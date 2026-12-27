@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-
 /// What a messenger plugin may hand the app, and the checks every value passes before
 /// the app uses it. A plugin is a third party's code in a sandbox: what it returns is
 /// untrusted input, drawn only as the app's own widgets and acted on only through the
@@ -184,9 +183,18 @@ List<ComposerEntry> parseComposerEntries(Object? raw) {
   final out = <ComposerEntry>[];
   for (final e in raw) {
     if (e is! Map || e['id'] is! String || e['label'] is! String || e['action'] is! Map) continue;
-    final actions = parseActions({'actions': [e['action']]});
+    final actions = parseActions({
+      'actions': [e['action']],
+    });
     if (actions.isEmpty) continue;
-    out.add(ComposerEntry(id: e['id'] as String, label: e['label'] as String, icon: '${e['icon'] ?? ''}', action: actions.first));
+    out.add(
+      ComposerEntry(
+        id: e['id'] as String,
+        label: e['label'] as String,
+        icon: '${e['icon'] ?? ''}',
+        action: actions.first,
+      ),
+    );
   }
   return out;
 }

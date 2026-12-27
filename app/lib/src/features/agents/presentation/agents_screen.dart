@@ -30,11 +30,7 @@ import 'bot_work.dart';
 /// The agents and apps the signed-in person created, as the body of the Bots
 /// tab of the Store page. They stay editable after they were created.
 class AgentsScreen extends ConsumerStatefulWidget {
-  const AgentsScreen({
-    super.key,
-    this.query = '',
-    this.padding,
-  });
+  const AgentsScreen({super.key, this.query = '', this.padding});
 
   /// Only the bots with this in their name.
   final String query;
@@ -53,20 +49,12 @@ class AgentsScreen extends ConsumerStatefulWidget {
 }
 
 class AgentsScreenState extends ConsumerState<AgentsScreen> {
-  EdgeInsets get _padding =>
-      widget.padding ??
-      EdgeInsets.symmetric(horizontal: context.metrics.gutter);
+  EdgeInsets get _padding => widget.padding ?? EdgeInsets.symmetric(horizontal: context.metrics.gutter);
 
-  late final _work = BotWork(
-    ref.read(buddyServiceProvider),
-    ref.read(myBotsProvider.notifier),
-  );
+  late final _work = BotWork(ref.read(buddyServiceProvider), ref.read(myBotsProvider.notifier));
 
   /// Runs [change] and says how it went; null from it says nothing.
-  Future<void> _do(
-    Future<String?> Function() change, {
-    required String Function(Object error) failed,
-  }) async {
+  Future<void> _do(Future<String?> Function() change, {required String Function(Object error) failed}) async {
     try {
       final done = await change();
       if (done != null) say(done);
@@ -86,14 +74,11 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
     }
   }
 
-  static String _saved(String name) =>
-      inLanguage('$name saved', '$name ذخیره شد');
-  static String _created(String name) =>
-      inLanguage('$name created', '$name ساخته شد');
+  static String _saved(String name) => inLanguage('$name saved', '$name ذخیره شد');
+  static String _created(String name) => inLanguage('$name created', '$name ساخته شد');
 
   /// Makes a new agent, or an app when [what] is 'tool'.
-  Future<void> create(String what) =>
-      what == 'tool' ? _createTool() : _createAgent();
+  Future<void> create(String what) => what == 'tool' ? _createTool() : _createAgent();
 
   Future<void> _createTool() async {
     final draft = await showCreateToolForm(context);
@@ -122,9 +107,7 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
     if (after == null) return;
     await _do(
       failed: appL10n.saveFailed,
-      () async => await _work.saveAgent(bot, before, after)
-          ? _saved(after.name)
-          : null,
+      () async => await _work.saveAgent(bot, before, after) ? _saved(after.name) : null,
     );
   }
 
@@ -146,10 +129,7 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
   Future<void> _editProfile(Bot bot) async {
     final description = await _read(() => _work.descriptionOf(bot));
     if (description == null || !mounted) return;
-    final edited = await showAppForm<(String, String)>(
-      context,
-      ProfileForm(name: bot.name, description: description),
-    );
+    final edited = await showAppForm<(String, String)>(context, ProfileForm(name: bot.name, description: description));
     if (edited == null) return;
     final (name, about) = edited;
     await _do(failed: appL10n.saveFailed, () async {
@@ -162,23 +142,18 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
     });
   }
 
-  Future<void> _lifecycle(Bot bot, String op) => _do(
-    failed: (e) =>
-        inLanguage('$op failed: $e', '${appL10n.dataLoose(op)} انجام نشد: $e'),
-    () async {
-      await _work.run(bot, op);
-      return null;
-    },
-  );
+  Future<void> _lifecycle(Bot bot, String op) =>
+      _do(failed: (e) => inLanguage('$op failed: $e', '${appL10n.dataLoose(op)} انجام نشد: $e'), () async {
+        await _work.run(bot, op);
+        return null;
+      });
 
   void _openApp(Bot bot) {
     if (bot.isUnifiedTool) {
       _openTool(bot);
       return;
     }
-    Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) =>
-            AppFrontendScreen(bot: bot)));
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AppFrontendScreen(bot: bot)));
   }
 
   /// An app runs in a space; from here, the owner's home space.
@@ -190,8 +165,7 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
       await _work.bringTo(home, bot);
       await navigator.push(
         MaterialPageRoute<void>(
-          builder: (_) =>
-              ToolScreen(bot: bot, spaceId: home),
+          builder: (_) => ToolScreen(bot: bot, spaceId: home),
         ),
       );
       return null;
@@ -201,9 +175,7 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
   Future<void> _chat(Bot bot) async {
     await showAdaptivePanel<void>(
       context,
-      AgentChatSheet(
-        bot: bot,
-      ),
+      AgentChatSheet(bot: bot),
       breakpoint: 720,
       maxWidth: 560,
       maxHeight: 780,
@@ -219,11 +191,7 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
         menuItem(() => _chat(bot), AppIcons.chat, l.chat)
       else
         menuItem(() => _openApp(bot), AppIcons.miniApps, l.open),
-      menuItem(
-        () => bot.isAgent ? _editAgent(bot) : _editTool(bot),
-        AppIcons.compose,
-        l.edit,
-      ),
+      menuItem(() => bot.isAgent ? _editAgent(bot) : _editTool(bot), AppIcons.compose, l.edit),
       if (bot.isAgent)
         menuItem(
           () => _lifecycle(bot, running ? 'stop' : 'start'),
@@ -245,16 +213,15 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
             icon: AppIcons.puzzle,
             size: context.metrics.avatar,
             subject: context.l10n.appPicture,
-            onChanged: (id) => _work.setAvatar(bot, id)),
+            onChanged: (id) => _work.setAvatar(bot, id),
+          ),
     title: bot.name,
     titleDirection: scriptDirectionOf(bot.name),
     subtitle: Text(
       botLine(bot),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: AppRow.subtitleStyle(context).copyWith(
-        color: bot.status == 'failed' ? context.palette.danger : null,
-      ),
+      style: AppRow.subtitleStyle(context).copyWith(color: bot.status == 'failed' ? context.palette.danger : null),
     ),
     end: Builder(
       builder: (anchor) => RoundAction(
@@ -295,11 +262,7 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
           if (error != null)
             NothingHere(
               icon: AppIcons.warning,
-              title: inlineText(
-                context,
-                'Your bots did not load',
-                'ربات‌های شما بارگیری نشد',
-              ),
+              title: inlineText(context, 'Your bots did not load', 'ربات‌های شما بارگیری نشد'),
               text: '$error',
               below: Center(
                 child: RowButton(label: l.tryAgain, onPressed: ref.read(myBotsProvider.notifier).refresh),
@@ -307,21 +270,10 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
             )
           else if (bots.isEmpty)
             words.isNotEmpty
-                ? NothingHere(
-                    icon: AppIcons.search,
-                    title: inlineText(
-                      context,
-                      'Nothing found',
-                      'چیزی پیدا نشد',
-                    ),
-                  )
+                ? NothingHere(icon: AppIcons.search, title: inlineText(context, 'Nothing found', 'چیزی پیدا نشد'))
                 : NothingHere(
                     icon: AppIcons.bot,
-                    title: inlineText(
-                      context,
-                      'No bots of yours yet',
-                      'هنوز رباتی نساخته‌اید',
-                    ),
+                    title: inlineText(context, 'No bots of yours yet', 'هنوز رباتی نساخته‌اید'),
                     text: l.spinUpAnAssistantWithIts,
                     below: Center(
                       child: RowButton(
@@ -342,8 +294,5 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
 }
 
 /// What a bot is and how it is: "Agent · Running".
-String botLine(Bot bot) => [
-  bot.isAgent ? appL10n.agent : bot.toolModeLabel,
-  if (bot.status.isNotEmpty) statusLabel(bot.status),
-].join(' · ');
-
+String botLine(Bot bot) =>
+    [bot.isAgent ? appL10n.agent : bot.toolModeLabel, if (bot.status.isNotEmpty) statusLabel(bot.status)].join(' · ');

@@ -13,10 +13,8 @@ mixin ListedChat on ProfileModel {
   BuddyService get service;
   ChatSummary? _listed;
 
-  Future<void> readListed(
-    Future<List<ChatSummary>> Function() list,
-    bool Function(ChatSummary chat) test,
-  ) => readAlso(() async => _listed = (await list()).where(test).firstOrNull);
+  Future<void> readListed(Future<List<ChatSummary>> Function() list, bool Function(ChatSummary chat) test) =>
+      readAlso(() async => _listed = (await list()).where(test).firstOrNull);
 
   List<ProfileCommand> muteCommands(BuildContext context) {
     final chat = _listed;
@@ -43,10 +41,7 @@ mixin ListedChat on ProfileModel {
         pinned: chat.pinned,
         onTap: () => context.change(this, () async {
           await service.setPinned(chat, !chat.pinned);
-          _listed = chat.copyWith(
-            clearPin: chat.pinned,
-            pinnedAt: chat.pinned ? null : DateTime.now(),
-          );
+          _listed = chat.copyWith(clearPin: chat.pinned, pinnedAt: chat.pinned ? null : DateTime.now());
           return null;
         }),
       ),

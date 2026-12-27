@@ -49,7 +49,8 @@ extension StaticLabels on AppLocalizations {
     'Balance, activity, top-ups and project usage' => balanceActivityTopUpsAndProject,
     'Balance, caps and how to call the API' => balanceCapsAndHowToCall,
     'Bot ID (or supply listing)' => botIdOrSupplyListing,
-    'Buddy is free to start. Buy credits for agent work, models and compute. Granted and purchased credits appear in your wallet; projects spend from the balance of whoever pays for the work.' => buddyIsFreeToStartBuy,
+    'Buddy is free to start. Buy credits for agent work, models and compute. Granted and purchased credits appear in your wallet; projects spend from the balance of whoever pays for the work.' =>
+      buddyIsFreeToStartBuy,
     'Build' => build,
     'By the way' => byTheWay,
     'Callout' => callout,
@@ -90,7 +91,8 @@ extension StaticLabels on AppLocalizations {
     'Couldn’t listen' => couldnTListen,
     'Countdown' => countdown,
     'Create a post' => createAPost,
-    'Create a project, add agents and apps, and work in rooms and chats. Your personal Decillion assistant has a chat of its own. Invite people, share files, and let agents handle research and routine work with your approval.' => createAProjectAddAgentsAnd,
+    'Create a project, add agents and apps, and work in rooms and chats. Your personal Decillion assistant has a chat of its own. Invite people, share files, and let agents handle research and routine work with your approval.' =>
+      createAProjectAddAgentsAnd,
     'Create agent' => createAgent,
     'Create routine' => createRoutine,
     'Create, price and approve agents' => createPriceAndApproveAgents,
@@ -193,7 +195,8 @@ extension StaticLabels on AppLocalizations {
     'Learning and semantic recall' => learningAndSemanticRecall,
     'Leave empty to create' => leaveEmptyToCreate,
     'Library' => libraryLabel,
-    'Link this app as a device: scan a QR code in WhatsApp (Settings → Linked devices), or enter a pairing code on your phone.' => linkThisAppAsADevice,
+    'Link this app as a device: scan a QR code in WhatsApp (Settings → Linked devices), or enter a pairing code on your phone.' =>
+      linkThisAppAsADevice,
     'Links' => links,
     'Linux machines driven through the API' => linuxMachinesDrivenThroughTheApi,
     'Listening…' => listening,
@@ -203,7 +206,8 @@ extension StaticLabels on AppLocalizations {
     'Low' => low,
     'MCP server address when the app is omitted' => mcpServerAddressWhenTheApp,
     'Machines running at the provider' => machinesRunningAtTheProvider,
-    'Makes images: the node\'s image model and the developer API. Priced per image, by its tokens, or both.' => makesImagesTheNodeSImage,
+    'Makes images: the node\'s image model and the developer API. Priced per image, by its tokens, or both.' =>
+      makesImagesTheNodeSImage,
     'Makes videos for the developer API, priced per second.' => makesVideosForTheDeveloperApi,
     'Managed' => managed,
     'Mar' => mar,
@@ -249,19 +253,22 @@ extension StaticLabels on AppLocalizations {
     'Oct' => oct,
     'October' => october,
     'Offer ID' => offerId,
-    'On your phone open Signal → Settings → Linked devices → +, then scan the code shown here.' => onYourPhoneOpenSignalSettings,
+    'On your phone open Signal → Settings → Linked devices → +, then scan the code shown here.' =>
+      onYourPhoneOpenSignalSettings,
     'Open' => open,
     'OpenID Connect providers' => openidConnectProviders,
     'Operate' => operate,
     'Optional RFC 3339 timestamp' => optionalRfc3339Timestamp,
-    'Optional realtime speech-to-speech model for Talk. Prefer separate Speech + Transcription for the local sidecar.' => optionalRealtimeSpeechToSpeechModel,
+    'Optional realtime speech-to-speech model for Talk. Prefer separate Speech + Transcription for the local sidecar.' =>
+      optionalRealtimeSpeechToSpeechModel,
     'Or a native module path' => orANativeModulePath,
     'Organizations, platforms and requests' => organizationsPlatformsAndRequests,
     'Other' => other,
     'Overview' => overview,
     'Pagination' => pagination,
     'Partial descriptor merge (avatar, description, …)' => partialDescriptorMergeAvatarDescription,
-    'Paste your Discord user token. It gives full access to your account (and Discord\'s rules discourage using it), so treat it like a password.' => pasteYourDiscordUserTokenIt,
+    'Paste your Discord user token. It gives full access to your account (and Discord\'s rules discourage using it), so treat it like a password.' =>
+      pasteYourDiscordUserTokenIt,
     'Payment details are invalid' => paymentDetailsAreInvalid,
     'Payout ID' => payoutId,
     'Pen' => pen,
@@ -334,11 +341,14 @@ extension StaticLabels on AppLocalizations {
     'Shape' => shape,
     'Sign in to Instagram on a computer and paste the request here.' => signInToInstagramOnA,
     'Sign in to LinkedIn on a computer and paste the request here, or use your password.' => signInToLinkedinOnA,
-    'Sign in to Messenger on a computer and paste the request here, or use your email and password with Messenger Lite.' => signInToMessengerOnA,
+    'Sign in to Messenger on a computer and paste the request here, or use your email and password with Messenger Lite.' =>
+      signInToMessengerOnA,
     'Sign in to X on a computer and paste the request here, or use your password.' => signInToXOnA,
     'Sign in with an email link, a token from your browser, or your Slack app tokens.' => signInWithAnEmailLink,
-    'Sign in with your Google account on a computer and paste the request here, then tap the emoji shown on your phone.' => signInWithYourGoogleAccount,
-    'Sign in with your phone number and the code Telegram sends you, or scan a QR code from the Telegram app.' => signInWithYourPhoneNumber,
+    'Sign in with your Google account on a computer and paste the request here, then tap the emoji shown on your phone.' =>
+      signInWithYourGoogleAccount,
+    'Sign in with your phone number and the code Telegram sends you, or scan a QR code from the Telegram app.' =>
+      signInWithYourPhoneNumber,
     'Sign-in identity, password and account controls' => signInIdentityPasswordAndAccount,
     'Silver' => silver,
     'Single sign-on' => singleSignOn,
@@ -380,9 +390,12 @@ extension StaticLabels on AppLocalizations {
     'Token endpoint (optional)' => tokenEndpointOptional,
     'Try a model against this organization' => tryAModelAgainstThisOrganization,
     'Tuesday' => tuesday,
-    'Turns audio into text for Talk (Admin → AI → Voice) and the developer API, priced per minute.' => turnsAudioIntoTextForTalk,
-    'Turns memories into vectors for semantic recall. Agents cannot use it as their main model.' => turnsMemoriesIntoVectorsForSemantic,
-    'Turns text into speech for Talk (Admin → AI → Voice) and the developer API, priced per character.' => turnsTextIntoSpeechForTalk,
+    'Turns audio into text for Talk (Admin → AI → Voice) and the developer API, priced per minute.' =>
+      turnsAudioIntoTextForTalk,
+    'Turns memories into vectors for semantic recall. Agents cannot use it as their main model.' =>
+      turnsMemoriesIntoVectorsForSemantic,
+    'Turns text into speech for Talk (Admin → AI → Voice) and the developer API, priced per character.' =>
+      turnsTextIntoSpeechForTalk,
     'Universal system instructions' => universalSystemInstructions,
     'Unpublish listing' => unpublishListing,
     'Update purchase environment' => updatePurchaseEnvironment,
@@ -391,13 +404,15 @@ extension StaticLabels on AppLocalizations {
     'Usage' => usage,
     'Use your Zulip address and an API key.' => useYourZulipAddressAndAn,
     'Use your handle and an app password.' => useYourHandleAndAnApp,
-    'Used for app selection, routing, progress, and completion checks. Agents cannot use it as their main model.' => usedForAppSelectionRoutingProgress,
+    'Used for app selection, routing, progress, and completion checks. Agents cannot use it as their main model.' =>
+      usedForAppSelectionRoutingProgress,
     'Users' => users,
     'Value' => value,
     'Vazirmatn' => vazirmatn,
     'Videos' => videos,
     'Voice' => voice,
-    'Voice is not set up on this node. Ask an admin to enable speech and transcription under Admin → AI → Voice.' => voiceIsNotSetUpOn,
+    'Voice is not set up on this node. Ask an admin to enable speech and transcription under Admin → AI → Voice.' =>
+      voiceIsNotSetUpOn,
     'Volumes and project files' => volumesAndProjectFiles,
     'Wallet' => wallet,
     'Waves' => waves,

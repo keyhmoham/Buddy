@@ -11,8 +11,11 @@ class HtmlTd {
       buildCell(node, children, header: false);
 
   /// Shared by `<td>` and `<th>` (bold, centred by default).
-  static Widget buildCell(ElpianNode node, List<Widget> children,
-      {required bool header}) {
+  static Widget buildCell(
+    ElpianNode node,
+    List<Widget> children, {
+    required bool header,
+  }) {
     final style = node.style;
     final text = node.props['text']?.toString() ?? '';
     final baseText = CSSProperties.createTextStyle(style);

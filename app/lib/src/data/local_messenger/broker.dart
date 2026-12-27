@@ -105,7 +105,8 @@ class Broker {
     policy.check(url, wantWs: false);
     final method = '${p['method'] ?? 'GET'}'.toUpperCase();
     final headers = <String, String>{
-      if (p['headers'] is Map) for (final e in (p['headers'] as Map).entries) '${e.key}': '${e.value}',
+      if (p['headers'] is Map)
+        for (final e in (p['headers'] as Map).entries) '${e.key}': '${e.value}',
     };
     Uint8List? body;
     if (p['bodyB64'] != null && '${p['bodyB64']}'.isNotEmpty) {
@@ -114,7 +115,13 @@ class Broker {
       body = Uint8List.fromList(utf8.encode('${p['body']}'));
     }
     final ms = p['timeoutMs'] is num ? (p['timeoutMs'] as num).toInt() : 30000;
-    final res = await net.fetch(url, method: method, headers: headers, body: body, timeout: Duration(milliseconds: ms.clamp(1, 120000)));
+    final res = await net.fetch(
+      url,
+      method: method,
+      headers: headers,
+      body: body,
+      timeout: Duration(milliseconds: ms.clamp(1, 120000)),
+    );
     if (res.body.length > maxResponseBytes) throw StateError('response too large');
     return {
       'status': res.status,

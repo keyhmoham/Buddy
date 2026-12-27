@@ -23,9 +23,7 @@ class FeelPad extends StatelessWidget {
     final across = ((at.dx - _knob / 2) / (size.width - _knob)).clamp(0.0, 1.0);
     model.turn({
       _x: _x.settle(rtl ? 1 - across : across),
-      _y: _y.settle(
-        1 - ((at.dy - _knob / 2) / (size.height - _knob)).clamp(0.0, 1.0),
-      ),
+      _y: _y.settle(1 - ((at.dy - _knob / 2) / (size.height - _knob)).clamp(0.0, 1.0)),
     });
   }
 
@@ -37,17 +35,12 @@ class FeelPad extends StatelessWidget {
     final words = TextStyle(fontSize: context.text.small, color: p.muted);
     return Container(
       height: 176,
-      decoration: ShapeDecoration(
-        color: p.field,
-        shape: context.style.shape(context.corner(16)),
-      ),
+      decoration: ShapeDecoration(color: p.field, shape: context.style.shape(context.corner(16))),
       child: LayoutBuilder(
         builder: (context, box) {
           final size = box.biggest;
-          Offset place(double x, double y) => Offset(
-            (rtl ? 1 - x : x) * (size.width - _knob),
-            (1 - y) * (size.height - _knob),
-          );
+          Offset place(double x, double y) =>
+              Offset((rtl ? 1 - x : x) * (size.width - _knob), (1 - y) * (size.height - _knob));
           final at = place(x, y);
           Widget word(Alignment where, String text) => Align(
             alignment: where,
@@ -61,11 +54,10 @@ class FeelPad extends StatelessWidget {
             // The finger is the pad's from the start: the list it stands in
             // must not scroll away under it.
             gestures: {
-              EagerGestureRecognizer:
-                  GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
-                    EagerGestureRecognizer.new,
-                    (_) {},
-                  ),
+              EagerGestureRecognizer: GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
+                EagerGestureRecognizer.new,
+                (_) {},
+              ),
             },
             child: Listener(
               behavior: HitTestBehavior.opaque,
@@ -78,23 +70,15 @@ class FeelPad extends StatelessWidget {
                   Positioned.fill(
                     child: CustomPaint(
                       painter: _Lines(
-                        rest:
-                            place(_x.rest, _y.rest) +
-                            const Offset(_knob / 2, _knob / 2),
+                        rest: place(_x.rest, _y.rest) + const Offset(_knob / 2, _knob / 2),
                         color: p.outline,
                       ),
                     ),
                   ),
                   word(Alignment.topCenter, _y.high),
                   word(Alignment.bottomCenter, _y.low),
-                  word(
-                    rtl ? Alignment.centerRight : Alignment.centerLeft,
-                    _x.low,
-                  ),
-                  word(
-                    rtl ? Alignment.centerLeft : Alignment.centerRight,
-                    _x.high,
-                  ),
+                  word(rtl ? Alignment.centerRight : Alignment.centerLeft, _x.low),
+                  word(rtl ? Alignment.centerLeft : Alignment.centerRight, _x.high),
                   Positioned(
                     left: at.dx,
                     top: at.dy,
@@ -102,18 +86,14 @@ class FeelPad extends StatelessWidget {
                     // list of props; here it only hears where they stand.
                     child: Semantics(
                       label: '${_x.label}, ${_y.label}',
-                      value: appDigits(
-                        '${(x * 100).round()}%، ${(y * 100).round()}%',
-                      ),
+                      value: appDigits('${(x * 100).round()}%، ${(y * 100).round()}%'),
                       child: Container(
                         width: _knob,
                         height: _knob,
                         decoration: ShapeDecoration(
                           color: p.accent,
                           shape: context.style.shape(x * _knob / 2),
-                          shadows: context.style.shadow(
-                            SurfaceProps.floatShadow,
-                          ),
+                          shadows: context.style.shadow(SurfaceProps.floatShadow),
                         ),
                       ),
                     ),
@@ -173,11 +153,7 @@ class DialSlider extends StatelessWidget {
                 Expanded(
                   child: Text(
                     dial.label,
-                    style: TextStyle(
-                      fontSize: context.text.body,
-                      fontWeight: context.weight(600),
-                      color: p.ink,
-                    ),
+                    style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(600), color: p.ink),
                   ),
                 ),
                 Text('${dial.low} – ${dial.high}', style: words),
@@ -187,8 +163,7 @@ class DialSlider extends StatelessWidget {
           Slider(
             key: ValueKey(dial),
             value: value,
-            semanticFormatterCallback: (v) =>
-                '${dial.label} ${appDigits('${(v * 100).round()}%')}',
+            semanticFormatterCallback: (v) => '${dial.label} ${appDigits('${(v * 100).round()}%')}',
             onChanged: (v) => model.turn({dial: dial.settle(v)}),
             onChangeEnd: (_) => model.settle(),
           ),

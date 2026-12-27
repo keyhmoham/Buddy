@@ -17,11 +17,7 @@ mixin _RoomChatMessageList on _RoomChatBase {
       padding: context.insets(const EdgeInsets.symmetric(vertical: 10)),
       child: Center(
         child: widget.loadingOlder
-            ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
+            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
             : SizedBox(height: context.space(18)),
       ),
     );
@@ -30,13 +26,11 @@ mixin _RoomChatMessageList on _RoomChatBase {
   /// The message rows with the host's own entries placed among them by time.
   List<Widget> _withExtras(List<RoomMessage> messages, List<Widget> rows) {
     if (widget.extraEntries.isEmpty) return rows;
-    final extras = [...widget.extraEntries]
-      ..sort((a, b) => a.at.compareTo(b.at));
+    final extras = [...widget.extraEntries]..sort((a, b) => a.at.compareTo(b.at));
     final out = <Widget>[];
     var e = 0;
     for (var i = 0; i < messages.length; i++) {
-      while (e < extras.length &&
-          !extras[e].at.isAfter(messages[i].createdAt)) {
+      while (e < extras.length && !extras[e].at.isAfter(messages[i].createdAt)) {
         out.add(extras[e++].child);
       }
       out.add(rows[i]);
@@ -61,33 +55,24 @@ mixin _RoomChatMessageList on _RoomChatBase {
       if (withHeader) ...[_chatHeader(), SizedBox(height: context.space(10))],
       if (widget.hasMore || widget.loadingOlder) _olderLoading(),
       if (messages.isEmpty && working == null && widget.typing.isEmpty)
-        (widget.loading
-            ? const SkeletonMessages(
-                count: 5,
-                scrollable: false,
-                padding: EdgeInsets.zero,
-              )
-            : _emptyState())
+        (widget.loading ? const SkeletonMessages(count: 5, scrollable: false, padding: EdgeInsets.zero) : _emptyState())
       else ...[
         ..._withExtras(
           messages,
-          List.generate(
-            messages.length,
-            (i) {
-              final bubble = _chatBubble(
-                context,
-                messages[i],
-                previous: i == 0 ? null : messages[i - 1],
-                next: i + 1 < messages.length ? messages[i + 1] : null,
-              );
-              return messages[i].id != _revealed
-                  ? bubble
-                  : KeyedSubtree(
-                      key: _revealedKey,
-                      child: Flash(key: ValueKey(_reveals), child: bubble),
-                    );
-            },
-          ),
+          List.generate(messages.length, (i) {
+            final bubble = _chatBubble(
+              context,
+              messages[i],
+              previous: i == 0 ? null : messages[i - 1],
+              next: i + 1 < messages.length ? messages[i + 1] : null,
+            );
+            return messages[i].id != _revealed
+                ? bubble
+                : KeyedSubtree(
+                    key: _revealedKey,
+                    child: Flash(key: ValueKey(_reveals), child: bubble),
+                  );
+          }),
         ),
         ?working,
         if (widget.typing.isNotEmpty) _typingRow(),
@@ -95,35 +80,25 @@ mixin _RoomChatMessageList on _RoomChatBase {
     ];
   }
 
-  Widget _messageList({
-    required EdgeInsets padding,
-    required List<Widget> children,
-  }) => LayoutBuilder(
+  Widget _messageList({required EdgeInsets padding, required List<Widget> children}) => LayoutBuilder(
     builder: (context, box) {
       // A wide pane keeps the talk in one column that is easy to read.
-      final spare =
-          (box.maxWidth - context.style(LayoutProps.readingWidth)) / 2;
+      final spare = (box.maxWidth - context.style(LayoutProps.readingWidth)) / 2;
       return ChatList(
         atEnd: true,
         controller: _chatScroll,
         cacheExtent: _messageCacheExtent,
-        padding: spare > padding.left
-            ? padding.copyWith(left: spare, right: spare)
-            : padding,
+        padding: spare > padding.left ? padding.copyWith(left: spare, right: spare) : padding,
         children: children,
       );
     },
   );
 
-  CustomPainter _wall(BuildContext context) =>
-      switch (context.style(ChatProps.wall)) {
-        ChatWall.glow => ChatWallPainter(context.palette),
-        ChatWall.plain => ChatWallPainter(context.palette, glow: false),
-        ChatWall.pattern => ChatPatternPainter(
-          Theme.of(context).colorScheme.primary,
-          widget.room,
-        ),
-      };
+  CustomPainter _wall(BuildContext context) => switch (context.style(ChatProps.wall)) {
+    ChatWall.glow => ChatWallPainter(context.palette),
+    ChatWall.plain => ChatWallPainter(context.palette, glow: false),
+    ChatWall.pattern => ChatPatternPainter(Theme.of(context).colorScheme.primary, widget.room),
+  };
 
   Widget _typingRow() {
     final scheme = Theme.of(context).colorScheme;
@@ -137,10 +112,7 @@ mixin _RoomChatMessageList on _RoomChatBase {
       padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(6, 8, 6, 4)),
       child: Text(
         who,
-        style: TextStyle(
-          fontSize: context.text.label,
-          color: scheme.onSurfaceVariant,
-        ),
+        style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
       ),
     );
   }
@@ -153,10 +125,7 @@ mixin _RoomChatMessageList on _RoomChatBase {
       child: LayoutBuilder(
         builder: (context, constraints) => Row(
           children: [
-            if (widget.leading != null) ...[
-              widget.leading!,
-              SizedBox(width: context.space(4)),
-            ],
+            if (widget.leading != null) ...[widget.leading!, SizedBox(width: context.space(4))],
             widget.avatar ??
                 Container(
                   width: 42,
@@ -164,8 +133,7 @@ mixin _RoomChatMessageList on _RoomChatBase {
                   alignment: Alignment.center,
                   decoration: ShapeDecoration(
                     color: ThemeRoles.wellFill(context),
-                    shape: context.style.shape(
-                      AppShape.controlOf(context)),
+                    shape: context.style.shape(AppShape.controlOf(context)),
                   ),
                   child: Text(
                     widget.room.isEmpty ? 'R' : widget.room[0].toUpperCase(),
@@ -185,10 +153,7 @@ mixin _RoomChatMessageList on _RoomChatBase {
                     widget.room,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: context.text.lead,
-                      fontWeight: context.weight(700),
-                    ),
+                    style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
                   ),
                   SizedBox(height: context.space(2)),
                   if (widget.threadTitle.isNotEmpty)
@@ -204,21 +169,15 @@ mixin _RoomChatMessageList on _RoomChatBase {
                     )
                   else
                     Text(
-                      widget.subtitle ??
-                          (count == 0 ? appL10n.data('Live room') : appL10n.messagesCountPlural(count)),
+                      widget.subtitle ?? (count == 0 ? appL10n.data('Live room') : appL10n.messagesCountPlural(count)),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: context.text.small,
-                        color: scheme.onSurfaceVariant,
-                      ),
+                      style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                     ),
                 ],
               ),
             ),
-            ..._roomTools(
-              compact: !_roomToolsFit(constraints.maxWidth),
-            ),
+            ..._roomTools(compact: !_roomToolsFit(constraints.maxWidth)),
             ...widget.headerActions,
           ],
         ),

@@ -8,6 +8,7 @@ import 'page_metrics.dart';
 
 class RowLine extends StatelessWidget {
   const RowLine({super.key, this.inset});
+
   /// How far past the start of a row it begins; past the picture when null.
   final double? inset;
 
@@ -93,7 +94,13 @@ class AppRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = titleStyle(context).copyWith(color: titleColor);
     final name = titleSpan == null
-        ? Text(title, textDirection: titleDirection, maxLines: titleLines, overflow: TextOverflow.ellipsis, style: style)
+        ? Text(
+            title,
+            textDirection: titleDirection,
+            maxLines: titleLines,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          )
         : Text.rich(
             titleSpan!,
             textDirection: titleDirection,
@@ -105,19 +112,12 @@ class AppRow extends StatelessWidget {
       onTap: onTap,
       onLongPress: onLongPress,
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: minHeight ?? context.metrics.row,
-        ),
+        constraints: BoxConstraints(minHeight: minHeight ?? context.metrics.row),
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: context.space(context.style(SpaceProps.row)),
-          ),
+          padding: EdgeInsets.symmetric(horizontal: context.space(context.style(SpaceProps.row))),
           child: Row(
             children: [
-              if (leading != null) ...[
-                leading!,
-                SizedBox(width: context.metrics.rowGap),
-              ],
+              if (leading != null) ...[leading!, SizedBox(width: context.metrics.rowGap)],
               Expanded(
                 child: Padding(
                   padding: context.insets(const EdgeInsets.symmetric(vertical: 8)),
@@ -131,10 +131,7 @@ class AppRow extends StatelessWidget {
                           if (mark != null) ...[SizedBox(width: context.space(5)), mark!],
                         ],
                       ),
-                      if (subtitle != null) ...[
-                        SizedBox(height: context.space(1)),
-                        subtitle!,
-                      ],
+                      if (subtitle != null) ...[SizedBox(height: context.space(1)), subtitle!],
                     ],
                   ),
                 ),
@@ -143,10 +140,7 @@ class AppRow extends StatelessWidget {
                 SizedBox(width: context.metrics.rowGap),
                 RowEnd(time: time, count: count),
               ],
-              if (end != null) ...[
-                SizedBox(width: context.metrics.rowGap),
-                end!,
-              ],
+              if (end != null) ...[SizedBox(width: context.metrics.rowGap), end!],
             ],
           ),
         ),
@@ -179,18 +173,11 @@ class RowEnd extends StatelessWidget {
               ?marks,
               Text(
                 time,
-                style: TextStyle(
-                  fontSize: context.text.label,
-                  height: 1.55,
-                  color: p.muted,
-                ),
+                style: TextStyle(fontSize: context.text.label, height: 1.55, color: p.muted),
               ),
             ],
           ),
-          if (count > 0) ...[
-            SizedBox(height: context.space(3)),
-            UnreadCount(count),
-          ],
+          if (count > 0) ...[SizedBox(height: context.space(3)), UnreadCount(count)],
         ],
       ),
     );
@@ -208,10 +195,7 @@ class UnreadCount extends StatelessWidget {
       height: 20,
       constraints: const BoxConstraints(minWidth: 20),
       padding: context.insets(const EdgeInsets.symmetric(horizontal: 6)),
-      decoration: ShapeDecoration(
-        color: p.unread,
-        shape: context.style.shapeOf(context.corners(10)),
-      ),
+      decoration: ShapeDecoration(color: p.unread, shape: context.style.shapeOf(context.corners(10))),
       child: Center(
         widthFactor: 1,
         child: Text(
@@ -231,12 +215,7 @@ class UnreadCount extends StatelessWidget {
 /// The quiet button at the end of a row, for something a tap on the row does
 /// not do: join, follow, get.
 class RowButton extends StatelessWidget {
-  const RowButton({
-    super.key,
-    required this.label,
-    required this.onPressed,
-    this.busy = false,
-  });
+  const RowButton({super.key, required this.label, required this.onPressed, this.busy = false});
   final String label;
   final VoidCallback? onPressed;
   final bool busy;
@@ -256,20 +235,13 @@ class RowButton extends StatelessWidget {
         // The colour is 36 high, the tap 48.
         tapTargetSize: MaterialTapTargetSize.padded,
         visualDensity: VisualDensity.standard,
-        shape: context.style.shape(
-          context.style(ShapeProps.button),
-          side: context.style.line(ShapeProps.buttonLine),
-        ),
-        textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-          fontSize: context.text.label,
-          fontWeight: context.weight(600),
-        ),
+        shape: context.style.shape(context.style(ShapeProps.button), side: context.style.line(ShapeProps.buttonLine)),
+        textStyle: Theme.of(
+          context,
+        ).textTheme.labelLarge?.copyWith(fontSize: context.text.label, fontWeight: context.weight(600)),
       ),
       child: busy
-          ? SizedBox.square(
-              dimension: 16,
-              child: CircularProgressIndicator(strokeWidth: 2, color: p.onSoft),
-            )
+          ? SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: p.onSoft))
           : Text(label, maxLines: 1),
     );
   }

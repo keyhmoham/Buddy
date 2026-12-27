@@ -2,8 +2,7 @@ import '../../../core/l10n/l10n.dart';
 
 String short(String s, int n) => s.length <= n ? s : s.substring(0, n);
 
-String fmtDuration(int sec) =>
-    appDigits(_fmtDurationText(sec));
+String fmtDuration(int sec) => appDigits(_fmtDurationText(sec));
 
 String _fmtDurationText(int sec) {
   if (sec < 60) return '${sec}s';

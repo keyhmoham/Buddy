@@ -5,7 +5,8 @@ import '../models/elpian_node.dart';
 class ElpianTweenAnimationBuilder {
   static Widget build(ElpianNode node, List<Widget> children) {
     final child = children.isNotEmpty ? children.first : const SizedBox();
-    final duration = node.style?.animationDuration ??
+    final duration =
+        node.style?.animationDuration ??
         node.style?.transitionDuration ??
         const Duration(milliseconds: 300);
     final curve = node.style?.transitionCurve ?? Curves.linear;
@@ -25,13 +26,19 @@ class ElpianTweenAnimationBuilder {
             return Transform.scale(scale: value, child: childWidget);
           case 'rotation':
             return Transform.rotate(
-                angle: value * 3.14159 * 2, child: childWidget);
+              angle: value * 3.14159 * 2,
+              child: childWidget,
+            );
           case 'translateX':
             return Transform.translate(
-                offset: Offset(value, 0), child: childWidget);
+              offset: Offset(value, 0),
+              child: childWidget,
+            );
           case 'translateY':
             return Transform.translate(
-                offset: Offset(0, value), child: childWidget);
+              offset: Offset(0, value),
+              child: childWidget,
+            );
           default:
             return Opacity(opacity: value.clamp(0.0, 1.0), child: childWidget);
         }

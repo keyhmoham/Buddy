@@ -12,7 +12,8 @@ import 'admin_widgets.dart';
 /// The console's sections as a Material 3 navigation drawer: section
 /// headings with pill-shaped destinations that fill in when selected.
 class Navigation extends StatelessWidget {
-  const Navigation({super.key, 
+  const Navigation({
+    super.key,
     required this.selectedSection,
     required this.selectedPage,
     required this.onSelect,
@@ -53,12 +54,7 @@ class Navigation extends StatelessWidget {
       ],
     );
     if (permanent) {
-      return GlassSurface(
-        overlay: true,
-        borderRadius: BorderRadius.zero,
-        border: false,
-        child: list,
-      );
+      return GlassSurface(overlay: true, borderRadius: BorderRadius.zero, border: false, child: list);
     }
     return Drawer(
       backgroundColor: Colors.transparent,
@@ -68,11 +64,7 @@ class Navigation extends StatelessWidget {
 }
 
 class _NavTile extends StatelessWidget {
-  const _NavTile({
-    required this.page,
-    required this.selected,
-    required this.onTap,
-  });
+  const _NavTile({required this.page, required this.selected, required this.onTap});
   final AdminPage page;
   final bool selected;
   final VoidCallback onTap;
@@ -80,9 +72,7 @@ class _NavTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final color = selected
-        ? ThemeRoles.selectedInk(context)
-        : scheme.onSurfaceVariant;
+    final color = selected ? ThemeRoles.selectedInk(context) : scheme.onSurfaceVariant;
     return Padding(
       padding: context.insets(const EdgeInsets.symmetric(vertical: 1)),
       child: Material(
@@ -117,9 +107,7 @@ class _NavTile extends StatelessWidget {
                       style: TextStyle(
                         fontSize: context.text.body,
                         color: selected ? color : scheme.onSurface,
-                        fontWeight: selected
-                            ? context.weight(700)
-                            : context.weight(500),
+                        fontWeight: selected ? context.weight(700) : context.weight(500),
                       ),
                     ),
                   ),
@@ -139,16 +127,11 @@ class AdminSearch extends SearchDelegate<(int, int)?> {
   final List<(int, int, AdminPage)> entries;
   @override
   List<Widget> buildActions(BuildContext context) => [
-    IconButton(
-      onPressed: () => query = '',
-      icon: const Icon(AppIcons.close),
-    ),
+    IconButton(onPressed: () => query = '', icon: const Icon(AppIcons.close)),
   ];
   @override
-  Widget buildLeading(BuildContext context) => IconButton(
-    onPressed: () => close(context, null),
-    icon: const Icon(AppIcons.chevronBack),
-  );
+  Widget buildLeading(BuildContext context) =>
+      IconButton(onPressed: () => close(context, null), icon: const Icon(AppIcons.chevronBack));
   @override
   Widget buildResults(BuildContext context) => buildSuggestions(context);
   @override
@@ -156,7 +139,8 @@ class AdminSearch extends SearchDelegate<(int, int)?> {
     final q = query.toLowerCase().trim();
     final shown = entries.where(
       (e) =>
-          q.isEmpty || '${context.l10n.data(e.$3.label)} ${context.l10n.data(e.$3.hint)} ${e.$3.label}'.toLowerCase().contains(q),
+          q.isEmpty ||
+          '${context.l10n.data(e.$3.label)} ${context.l10n.data(e.$3.hint)} ${e.$3.label}'.toLowerCase().contains(q),
     );
     return ListView(
       children: [

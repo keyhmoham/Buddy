@@ -62,7 +62,18 @@ class NetworkSearch extends ChangeNotifier {
 
   /// Networks asked without a first tap on their badge. The others are left to the person: they are meant to be used from
   /// their own apps, and see every search as account activity.
-  static const _onAtFirst = {'telegram', 'bluesky', 'discord', 'slack', 'zulip', 'irc', 'signal', 'gvoice', 'gmessages', 'whatsapp'};
+  static const _onAtFirst = {
+    'telegram',
+    'bluesky',
+    'discord',
+    'slack',
+    'zulip',
+    'irc',
+    'signal',
+    'gvoice',
+    'gmessages',
+    'whatsapp',
+  };
 
   /// How many questions one network is asked at the same time.
   static const _perSource = 2;
@@ -117,17 +128,34 @@ class NetworkSearch extends ChangeNotifier {
   // ── where to search ─────────────────────────────────────────────────────
 
   List<FindSource> get sources => [
-        for (final p in repo.platforms)
-          if (p.finds.isNotEmpty) ...[
-            for (final l in p.logins)
-              if (l.state != 'BAD_CREDENTIALS') FindSource(platform: p.id, name: p.logins.length > 1 && l.name.isNotEmpty ? l.name : p.name, login: l.id, offers: p.finds),
-            if (p.logins.isEmpty && p.finds.any((f) => f.public)) FindSource(platform: p.id, name: p.name, offers: [for (final f in p.finds) if (f.public) f]),
-          ],
-      ];
+    for (final p in repo.platforms)
+      if (p.finds.isNotEmpty) ...[
+        for (final l in p.logins)
+          if (l.state != 'BAD_CREDENTIALS')
+            FindSource(
+              platform: p.id,
+              name: p.logins.length > 1 && l.name.isNotEmpty ? l.name : p.name,
+              login: l.id,
+              offers: p.finds,
+            ),
+        if (p.logins.isEmpty && p.finds.any((f) => f.public))
+          FindSource(
+            platform: p.id,
+            name: p.name,
+            offers: [
+              for (final f in p.finds)
+                if (f.public) f,
+            ],
+          ),
+      ],
+  ];
 
   bool offers(Set<String> kinds) => sources.any((s) => s.offers.any((o) => kinds.contains(o.kind)));
 
-  List<FindSource> sourcesOf(Set<String> kinds) => [for (final s in sources) if (s.offers.any((o) => kinds.contains(o.kind))) s];
+  List<FindSource> sourcesOf(Set<String> kinds) => [
+    for (final s in sources)
+      if (s.offers.any((o) => kinds.contains(o.kind))) s,
+  ];
 
   static bool _byDefault(FindSource s) => _onAtFirst.contains(s.platform) && !s.onlyRisky;
 
@@ -171,7 +199,10 @@ class NetworkSearch extends ChangeNotifier {
 
   Future<void> _save() async {
     try {
-      await (await SharedPreferences.getInstance()).setString(prefsKey, jsonEncode({'on': _on, 'careful': _careful.toList()}));
+      await (await SharedPreferences.getInstance()).setString(
+        prefsKey,
+        jsonEncode({'on': _on, 'careful': _careful.toList()}),
+      );
     } catch (_) {}
   }
 
@@ -204,7 +235,10 @@ class NetworkSearch extends ChangeNotifier {
   Future<void> _searchKept(String q) async {
     final found = await finder.searchKept(q, limit: 30).catchError((Object _) => const <KeptMessage>[]);
     if (_disposed || q != _query) return;
-    kept = [for (final k in found) if (repo.chat(k.chatId) != null) k];
+    kept = [
+      for (final k in found)
+        if (repo.chat(k.chatId) != null) k,
+    ];
     _notify();
   }
 
@@ -255,7 +289,8 @@ class NetworkSearch extends ChangeNotifier {
     return true;
   }
 
-  String _keyOf(FindSource s, FindOffer o) => [s.key, o.kind, if (o.kind == FindKinds.media) media, if (o.sorts.contains(sort)) sort].join('|');
+  String _keyOf(FindSource s, FindOffer o) =>
+      [s.key, o.kind, if (o.kind == FindKinds.media) media, if (o.sorts.contains(sort)) sort].join('|');
 
   void _ask() {
     final q = submitted;
@@ -273,11 +308,11 @@ class NetworkSearch extends ChangeNotifier {
 
   /// The slots on screen now, a network after another.
   List<FindSlot> slotsOf(Set<String> kinds) => [
-        for (final s in sources)
-          for (final o in s.offers)
-            if (kinds.contains(o.kind) && _wanted(o) && _allowed(s, o))
-              if (_slots[_keyOf(s, o)] case final FindSlot slot) slot,
-      ];
+    for (final s in sources)
+      for (final o in s.offers)
+        if (kinds.contains(o.kind) && _wanted(o) && _allowed(s, o))
+          if (_slots[_keyOf(s, o)] case final FindSlot slot) slot,
+  ];
 
   void _run(FindSlot slot, {bool check = false, int stars = 0, bool more = false}) {
     if (more) {
@@ -292,19 +327,35 @@ class NetworkSearch extends ChangeNotifier {
     final so = slot.offer.sorts.contains(sort) ? sort : '';
     _queue(slot, () async {
       try {
-        final page = await finder.find(slot.source.platform, slot.source.login, slot.offer.kind, slot.query, cursor: more ? slot.next : '', limit: 20, media: m, sort: so, check: check, payStars: stars);
+        final page = await finder.find(
+          slot.source.platform,
+          slot.source.login,
+          slot.offer.kind,
+          slot.query,
+          cursor: more ? slot.next : '',
+          limit: 20,
+          media: m,
+          sort: so,
+          check: check,
+          payStars: stars,
+        );
         if (generation != _generation) return;
         if (page.waitUntil > 0) {
           slot.waitUntil = page.waitUntil;
           slot.state = more ? FindState.done : FindState.failed;
         } else {
           final seen = {for (final h in slot.hits) _idOf(h)};
-          slot.hits = [if (more) ...slot.hits, for (final h in page.hits) if (!more || seen.add(_idOf(h))) h];
+          slot.hits = [
+            if (more) ...slot.hits,
+            for (final h in page.hits)
+              if (!more || seen.add(_idOf(h))) h,
+          ];
           slot.next = page.next;
           slot.quota = page.quota ?? slot.quota;
           slot.state = FindState.done;
           // An allowance that is used up answers with its price instead of results.
-          final priced = page.quota != null && page.hits.isEmpty && !page.quota!.free && page.quota!.left <= 0 && stars == 0;
+          final priced =
+              page.quota != null && page.hits.isEmpty && !page.quota!.free && page.quota!.left <= 0 && stars == 0;
           slot.asked = !check && !priced && !(page.quota?.premium ?? false);
           // Nothing to spend: no reason to ask first.
           if (check && (page.quota == null || page.quota!.free)) _run(slot);
@@ -339,12 +390,14 @@ class NetworkSearch extends ChangeNotifier {
       _waiting.remove(w);
       _running[key] = (_running[key] ?? 0) + 1;
       final generation = _generation;
-      unawaited(w.$2().whenComplete(() {
-        if (generation != _generation || _disposed) return;
-        _running[key] = (_running[key] ?? 1) - 1;
-        _notify();
-        _pump();
-      }));
+      unawaited(
+        w.$2().whenComplete(() {
+          if (generation != _generation || _disposed) return;
+          _running[key] = (_running[key] ?? 1) - 1;
+          _notify();
+          _pump();
+        }),
+      );
     }
   }
 
@@ -362,7 +415,10 @@ class NetworkSearch extends ChangeNotifier {
 
   /// The answers of [kinds], the networks taking turns, so no network's ranking buries another's.
   List<FoundAt> hitsOf(Set<String> kinds) {
-    final lists = [for (final s in slotsOf(kinds)) if (s.hits.isNotEmpty) s];
+    final lists = [
+      for (final s in slotsOf(kinds))
+        if (s.hits.isNotEmpty) s,
+    ];
     final out = <FoundAt>[];
     final seen = <String>{};
     for (var i = 0; ; i++) {

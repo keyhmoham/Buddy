@@ -94,10 +94,7 @@ class _FloatingGadgetState extends ConsumerState<_FloatingGadget> {
     if (!widget.constrainToParent || bounds == Size.zero) return;
     final maxX = (bounds.width - _size.width).clamp(0.0, bounds.width);
     final maxY = (bounds.height - _size.height).clamp(0.0, bounds.height);
-    _offset = Offset(
-      _offset.dx.clamp(0.0, maxX),
-      _offset.dy.clamp(0.0, maxY),
-    );
+    _offset = Offset(_offset.dx.clamp(0.0, maxX), _offset.dy.clamp(0.0, maxY));
   }
 
   void _onDragUpdate(DragUpdateDetails d, Size bounds) {
@@ -119,12 +116,7 @@ class _FloatingGadgetState extends ConsumerState<_FloatingGadget> {
     final local = box?.globalToLocal(global) ?? global;
     final choice = await showAppMenu<String>(
       context: context,
-      position: RelativeRect.fromLTRB(
-        local.dx,
-        local.dy,
-        size.width - local.dx,
-        size.height - local.dy,
-      ),
+      position: RelativeRect.fromLTRB(local.dx, local.dy, size.width - local.dx, size.height - local.dy),
       items: [
         PopupMenuItem(
           value: 'minimise',
@@ -137,20 +129,12 @@ class _FloatingGadgetState extends ConsumerState<_FloatingGadget> {
         ),
         PopupMenuItem(
           value: 'page',
-          child: ListTile(
-            dense: true,
-            leading: const Icon(AppIcons.maximize2),
-            title: Text(context.l10n.openAsPage),
-          ),
+          child: ListTile(dense: true, leading: const Icon(AppIcons.maximize2), title: Text(context.l10n.openAsPage)),
         ),
         const PopupMenuDivider(),
         PopupMenuItem(
           value: 'close',
-          child: ListTile(
-            dense: true,
-            leading: const Icon(AppIcons.close),
-            title: Text(context.l10n.close),
-          ),
+          child: ListTile(dense: true, leading: const Icon(AppIcons.close), title: Text(context.l10n.close)),
         ),
       ],
     );
@@ -158,109 +142,97 @@ class _FloatingGadgetState extends ConsumerState<_FloatingGadget> {
     if (choice == 'minimise' || choice == 'close') {
       ref.read(gadgetsProvider.notifier).dock(widget.gadget.id);
     } else if (choice == 'page') {
-      await openGadgetPage(
-        context,
-        widget.gadget,
-        spaceId: widget.spaceId,
-        roomId: widget.roomId,
-      );
+      await openGadgetPage(context, widget.gadget, spaceId: widget.spaceId, roomId: widget.roomId);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return LayoutBuilder(builder: (context, box) {
-      final bounds = Size(
-        box.maxWidth.isFinite ? box.maxWidth : MediaQuery.sizeOf(context).width,
-        box.maxHeight.isFinite
-            ? box.maxHeight
-            : MediaQuery.sizeOf(context).height,
-      );
-      _clamp(bounds);
-      return Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned(
-            left: _offset.dx,
-            top: _offset.dy,
-            width: _size.width,
-            height: _size.height,
-            // Frameless: no glass pad / window frame — the app draws its own
-            // shape. A slim grabber is the only move affordance.
-            child: Material(
-              type: MaterialType.transparency,
-              child: Listener(
-                onPointerDown: (e) {
-                  if (e.buttons == kSecondaryMouseButton) {
-                    _menu(e.position);
-                  }
-                },
-                child: GestureDetector(
-                  behavior: HitTestBehavior.deferToChild,
-                  onLongPressStart: (d) => _menu(d.globalPosition),
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned.fill(
-                        child: GadgetView(
-                          gadget: widget.gadget,
-                          spaceId: widget.spaceId,
-                          roomId: widget.roomId,
+    return LayoutBuilder(
+      builder: (context, box) {
+        final bounds = Size(
+          box.maxWidth.isFinite ? box.maxWidth : MediaQuery.sizeOf(context).width,
+          box.maxHeight.isFinite ? box.maxHeight : MediaQuery.sizeOf(context).height,
+        );
+        _clamp(bounds);
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: _offset.dx,
+              top: _offset.dy,
+              width: _size.width,
+              height: _size.height,
+              // Frameless: no glass pad / window frame — the app draws its own
+              // shape. A slim grabber is the only move affordance.
+              child: Material(
+                type: MaterialType.transparency,
+                child: Listener(
+                  onPointerDown: (e) {
+                    if (e.buttons == kSecondaryMouseButton) {
+                      _menu(e.position);
+                    }
+                  },
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.deferToChild,
+                    onLongPressStart: (d) => _menu(d.globalPosition),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned.fill(
+                          child: GadgetView(gadget: widget.gadget, spaceId: widget.spaceId, roomId: widget.roomId),
                         ),
-                      ),
-                      // Always-on drag handle: a gadget grabber, not a title bar.
-                      Positioned(
-                        top: 6,
-                        left: 0,
-                        right: 0,
-                        child: Center(
-                          child: MouseRegion(
-                            cursor: _dragging
-                                ? SystemMouseCursors.grabbing
-                                : SystemMouseCursors.grab,
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onPanUpdate: (d) => _onDragUpdate(d, bounds),
-                              onPanEnd: (_) => _onDragEnd(),
-                              onPanCancel: _onDragEnd,
-                              child: Semantics(
-                                label: context.l10n.move(widget.gadget.name),
-                                button: true,
-                                child: AnimatedContainer(
-                                  duration: context.motion(120),
-                                  width: _dragging ? 48 : 40,
-                                  height: 18,
-                                  alignment: Alignment.center,
-                                  decoration: ShapeDecoration(
-                                    color: (_dragging
-                                            ? ThemeRoles.selectedFill(context)
-                                            : context.surfaceColor(SurfaceRole.inset))
-                                        .withValues(alpha: _dragging ? .95 : .72),
-                                    shape: context.style.shapeOf(context.corners(99), side: BorderSide(
-                                      color: (_dragging
-                                              ? ThemeRoles.selectedInk(context)
-                                              : scheme.outlineVariant)
-                                          .withValues(alpha: .55),
-                                    )),
-                                    shadows: [
-                                      BoxShadow(
-                                        color: scheme.shadow
-                                            .withValues(alpha: .18),
-                                        blurRadius: 6,
-                                        offset: const Offset(0, 1),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Container(
-                                    width: 18,
-                                    height: 3,
+                        // Always-on drag handle: a gadget grabber, not a title bar.
+                        Positioned(
+                          top: 6,
+                          left: 0,
+                          right: 0,
+                          child: Center(
+                            child: MouseRegion(
+                              cursor: _dragging ? SystemMouseCursors.grabbing : SystemMouseCursors.grab,
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onPanUpdate: (d) => _onDragUpdate(d, bounds),
+                                onPanEnd: (_) => _onDragEnd(),
+                                onPanCancel: _onDragEnd,
+                                child: Semantics(
+                                  label: context.l10n.move(widget.gadget.name),
+                                  button: true,
+                                  child: AnimatedContainer(
+                                    duration: context.motion(120),
+                                    width: _dragging ? 48 : 40,
+                                    height: 18,
+                                    alignment: Alignment.center,
                                     decoration: ShapeDecoration(
-                                      color: (_dragging
-                                              ? ThemeRoles.selectedInk(context)
-                                              : scheme.onSurfaceVariant)
-                                          .withValues(alpha: .75),
-                                      shape: context.style.shapeOf(context.corners(99)),
+                                      color:
+                                          (_dragging
+                                                  ? ThemeRoles.selectedFill(context)
+                                                  : context.surfaceColor(SurfaceRole.inset))
+                                              .withValues(alpha: _dragging ? .95 : .72),
+                                      shape: context.style.shapeOf(
+                                        context.corners(99),
+                                        side: BorderSide(
+                                          color: (_dragging ? ThemeRoles.selectedInk(context) : scheme.outlineVariant)
+                                              .withValues(alpha: .55),
+                                        ),
+                                      ),
+                                      shadows: [
+                                        BoxShadow(
+                                          color: scheme.shadow.withValues(alpha: .18),
+                                          blurRadius: 6,
+                                          offset: const Offset(0, 1),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Container(
+                                      width: 18,
+                                      height: 3,
+                                      decoration: ShapeDecoration(
+                                        color: (_dragging ? ThemeRoles.selectedInk(context) : scheme.onSurfaceVariant)
+                                            .withValues(alpha: .75),
+                                        shape: context.style.shapeOf(context.corners(99)),
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -268,29 +240,23 @@ class _FloatingGadgetState extends ConsumerState<_FloatingGadget> {
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
-      );
-    });
+          ],
+        );
+      },
+    );
   }
 }
 
 /// The open floaters of one surface. Minimised gadgets draw nothing (the
 /// gadgets manager lists them), and empty areas do not absorb pointer events.
 class GadgetLayer extends ConsumerWidget {
-  const GadgetLayer({
-    super.key,
-    required this.gadgets,
-    this.spaceId = '',
-    this.roomId = '',
-    this.compact = false,
-  });
+  const GadgetLayer({super.key, required this.gadgets, this.spaceId = '', this.roomId = '', this.compact = false});
   final List<GadgetInfo> gadgets;
   final String spaceId;
   final String roomId;
@@ -299,19 +265,17 @@ class GadgetLayer extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final shown = ref.watch(gadgetsProvider);
-    final open = [for (final g in gadgets) if (shown.isOpen(g.id)) g];
+    final open = [
+      for (final g in gadgets)
+        if (shown.isOpen(g.id)) g,
+    ];
     if (open.isEmpty) return const SizedBox.shrink();
     return Stack(
       fit: StackFit.expand,
       children: [
         for (final p in open)
           Positioned.fill(
-            child: Gadget(
-              gadget: p,
-              spaceId: spaceId,
-              roomId: roomId,
-              compact: compact,
-            ),
+            child: Gadget(gadget: p, spaceId: spaceId, roomId: roomId, compact: compact),
           ),
       ],
     );

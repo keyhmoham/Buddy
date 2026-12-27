@@ -62,10 +62,7 @@ class _VideoBubbleState extends State<VideoBubble> {
       final file = await localMedia(widget.url, maxBytes: 48 << 20, wait: false);
       final c = file != null
           ? VideoPlayerController.file(file)
-          : VideoPlayerController.networkUrl(
-              Uri.parse(widget.url),
-              httpHeaders: widget.headers,
-            );
+          : VideoPlayerController.networkUrl(Uri.parse(widget.url), httpHeaders: widget.headers);
       await c.initialize();
       if (!mounted) {
         await c.dispose();
@@ -78,12 +75,7 @@ class _VideoBubbleState extends State<VideoBubble> {
   }
 
   UploadedFile get _file =>
-      widget.file ??
-      UploadedFile(
-          id: sharedFileIdOf(widget.url),
-          name: context.l10n.video,
-          mime: 'video/mp4',
-          size: 0);
+      widget.file ?? UploadedFile(id: sharedFileIdOf(widget.url), name: context.l10n.video, mime: 'video/mp4', size: 0);
 
   String get _length {
     final total = _controller?.value.duration ?? Duration.zero;
@@ -120,75 +112,81 @@ class _VideoBubbleState extends State<VideoBubble> {
             child: Material(
               color: Colors.black,
               child: InkWell(
-                onTap: () => AppRoutes.current.openSharedFile(context,
-                    file: file,
-                    url: widget.url,
-                    headers: widget.headers,
-                    download: widget.download),
-                child: Stack(fit: StackFit.expand, children: [
-                  if (c != null)
-                    FittedBox(
-                      fit: BoxFit.cover,
-                      clipBehavior: Clip.hardEdge,
-                      child: SizedBox(
-                        width: c.value.size.width <= 0 ? 16 : c.value.size.width,
-                        height:
-                            c.value.size.height <= 0 ? 10 : c.value.size.height,
-                        child: VideoPlayer(c),
-                      ),
-                    )
-                  else
-                    widget.poster ??
-                        const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: AlignmentDirectional.topStart,
-                              end: AlignmentDirectional.bottomEnd,
-                              colors: [Color(0xFF2A2340), Color(0xFF0E0C16)],
+                onTap: () => AppRoutes.current.openSharedFile(
+                  context,
+                  file: file,
+                  url: widget.url,
+                  headers: widget.headers,
+                  download: widget.download,
+                ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (c != null)
+                      FittedBox(
+                        fit: BoxFit.cover,
+                        clipBehavior: Clip.hardEdge,
+                        child: SizedBox(
+                          width: c.value.size.width <= 0 ? 16 : c.value.size.width,
+                          height: c.value.size.height <= 0 ? 10 : c.value.size.height,
+                          child: VideoPlayer(c),
+                        ),
+                      )
+                    else
+                      widget.poster ??
+                          const DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: AlignmentDirectional.topStart,
+                                end: AlignmentDirectional.bottomEnd,
+                                colors: [Color(0xFF2A2340), Color(0xFF0E0C16)],
+                              ),
                             ),
                           ),
+                    // A shade at the foot keeps the caption readable.
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.center,
+                          end: Alignment.bottomCenter,
+                          colors: [Colors.transparent, Colors.black54],
                         ),
-                  // A shade at the foot keeps the caption readable.
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.center,
-                        end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, Colors.black54],
                       ),
                     ),
-                  ),
-                  const Center(child: PlayBadge(size: 54)),
-                  Positioned(
-                    left: 10,
-                    right: 10,
-                    bottom: 8,
-                    child: Row(children: [
-                      Icon(AppIcons.video,
-                          size: context.iconSize(14), color: Colors.white70),
-                      SizedBox(width: context.space(5)),
-                      Expanded(
-                        child: Text(caption,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                color: Colors.white70, fontSize: context.text.small)),
-                      ),
-                      if (length.isNotEmpty)
-                        Container(
-                          padding: context.insets(const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2)),
-                          decoration: ShapeDecoration(
-                            color: Colors.black54,
-                            shape: context.style.shapeOf(context.corners(6)),
+                    const Center(child: PlayBadge(size: 54)),
+                    Positioned(
+                      left: 10,
+                      right: 10,
+                      bottom: 8,
+                      child: Row(
+                        children: [
+                          Icon(AppIcons.video, size: context.iconSize(14), color: Colors.white70),
+                          SizedBox(width: context.space(5)),
+                          Expanded(
+                            child: Text(
+                              caption,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: Colors.white70, fontSize: context.text.small),
+                            ),
                           ),
-                          child: Text(length,
-                              style: TextStyle(
-                                  color: Colors.white, fontSize: context.text.small)),
-                        ),
-                    ]),
-                  ),
-                ]),
+                          if (length.isNotEmpty)
+                            Container(
+                              padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
+                              decoration: ShapeDecoration(
+                                color: Colors.black54,
+                                shape: context.style.shapeOf(context.corners(6)),
+                              ),
+                              child: Text(
+                                length,
+                                style: TextStyle(color: Colors.white, fontSize: context.text.small),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

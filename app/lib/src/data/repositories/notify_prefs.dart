@@ -17,7 +17,10 @@ abstract class NotifyPrefs with _$NotifyPrefs {
   }) = _NotifyPrefs;
 
   factory NotifyPrefs.fromJson(Map<String, dynamic> j) {
-    Set<String> ids(Object? list) => {if (list is List) for (final id in list) '$id'};
+    Set<String> ids(Object? list) => {
+      if (list is List)
+        for (final id in list) '$id',
+    };
     final kinds = j['categories'];
     return NotifyPrefs(
       off: {

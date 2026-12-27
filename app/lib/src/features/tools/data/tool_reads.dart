@@ -8,7 +8,10 @@ import '../../../domain/models/tool_models.dart';
 import 'tools_api.dart';
 
 /// The program an app brings for its own screen.
-final appFrontendProvider = FutureProvider.autoDispose.family<({String source, String? version}), String>((ref, bot) async {
+final appFrontendProvider = FutureProvider.autoDispose.family<({String source, String? version}), String>((
+  ref,
+  bot,
+) async {
   final bundle = asJsonMap(jsonDecode(await ref.watch(buddyServiceProvider).fetchBotFrontend(bot)));
   final version = asJsonMap(bundle['manifest'])['version'];
   return (source: '${bundle['source'] ?? ''}', version: version == null ? null : '$version');

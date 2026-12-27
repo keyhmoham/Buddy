@@ -14,12 +14,7 @@ import '../../fake_buddy_service.dart';
 import '../../navigation.dart';
 import '../../support/test_app.dart';
 
-typedef _Page = ({
-  List<RoomMessage> messages,
-  String working,
-  String workingDetail,
-  bool hasMore
-});
+typedef _Page = ({List<RoomMessage> messages, String working, String workingDetail, bool hasMore});
 
 class _Service extends FakeBuddyService {
   Completer<_Page>? pending;
@@ -28,56 +23,56 @@ class _Service extends FakeBuddyService {
   List<WorkEntry> entries = [];
 
   @override
-  Future<({List<WorkRun> live, List<WorkRun> queued, List<WorkEntry> entries})>
-      roomWork(String spaceId, {int limit = 40}) async =>
-          (live: <WorkRun>[], queued: <WorkRun>[], entries: entries);
+  Future<({List<WorkRun> live, List<WorkRun> queued, List<WorkEntry> entries})> roomWork(
+    String spaceId, {
+    int limit = 40,
+  }) async => (live: <WorkRun>[], queued: <WorkRun>[], entries: entries);
 
   @override
   Future<RoomMessage> sendRoomMessage(
-      String spaceId, String roomId, String body,
-      {List<String> mentions = const [],
-      List<String> attachments = const [],
-      String replyTo = ''}) {
+    String spaceId,
+    String roomId,
+    String body, {
+    List<String> mentions = const [],
+    List<String> attachments = const [],
+    String replyTo = '',
+  }) {
     if (failSending) {
       throw const ApiException('UNAVAILABLE', 'Test send failure');
     }
-    return super.sendRoomMessage(spaceId, roomId, body,
-        mentions: mentions, attachments: attachments, replyTo: replyTo);
+    return super.sendRoomMessage(spaceId, roomId, body, mentions: mentions, attachments: attachments, replyTo: replyTo);
   }
 
   @override
-  Future<_Page> fetchRoomMessages(String spaceId, String roomId,
-      {int limit = 50, DateTime? before}) {
+  Future<_Page> fetchRoomMessages(String spaceId, String roomId, {int limit = 50, DateTime? before}) {
     if (pending != null && roomId == 'a1') {
       pendingCalls++;
       return pending!.future;
     }
-    return super
-        .fetchRoomMessages(spaceId, roomId, limit: limit, before: before);
+    return super.fetchRoomMessages(spaceId, roomId, limit: limit, before: before);
   }
 }
 
 RoomMessage _message(String id, String room, String body) => RoomMessage(
-      id: id,
-      spaceId: FakeBuddyService.atlasId,
-      roomId: room,
-      senderId: '00000000000000010000000000000099',
-      body: body,
-      createdAt: DateTime.utc(2026),
-    );
+  id: id,
+  spaceId: FakeBuddyService.atlasId,
+  roomId: room,
+  senderId: '00000000000000010000000000000099',
+  body: body,
+  createdAt: DateTime.utc(2026),
+);
 
 void main() {
-  tearDown(() => TestWidgetsFlutterBinding.ensureInitialized()
-      .platformDispatcher
-      .clearAllTestValues());
+  tearDown(() => TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher.clearAllTestValues());
+
   /// Opens the general room of Atlas; the function it returns plays the node
   /// saying that the room changed.
   Future<VoidCallback> open(WidgetTester tester, _Service service) async {
     SharedPreferences.setMockInitialValues({
       'buddy.session':
           '{"account_id":"00000000000000010000000000000001","handle":"test",'
-              '"token":"x","private_key":"","public_key":"",'
-              '"home_space_id":"00000000000000010000000000000002"}'
+          '"token":"x","private_key":"","public_key":"",'
+          '"home_space_id":"00000000000000010000000000000002"}',
     });
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
@@ -88,28 +83,29 @@ void main() {
     return () => app.live.deliver(const LiveEvent('room', space: FakeBuddyService.atlasId, room: 'a1'));
   }
 
-  testWidgets('the room\'s Work button shows what its agents did',
-      (tester) async {
+  testWidgets('the room\'s Work button shows what its agents did', (tester) async {
     final service = _Service()
       ..entries = [
         WorkEntry(
-            at: DateTime.now(),
-            kind: 'done',
-            runId: 't1:bot',
-            turnId: 't1',
-            roomId: 'a1',
-            botId: 'bot',
-            botName: 'AssistBot',
-            prompt: 'Summarise the market',
-            durationMs: 4000),
+          at: DateTime.now(),
+          kind: 'done',
+          runId: 't1:bot',
+          turnId: 't1',
+          roomId: 'a1',
+          botId: 'bot',
+          botName: 'AssistBot',
+          prompt: 'Summarise the market',
+          durationMs: 4000,
+        ),
         WorkEntry(
-            at: DateTime.now(),
-            kind: 'done',
-            runId: 't2:bot',
-            turnId: 't2',
-            roomId: 'a2',
-            botId: 'bot',
-            botName: 'OtherRoomBot'),
+          at: DateTime.now(),
+          kind: 'done',
+          runId: 't2:bot',
+          turnId: 't2',
+          roomId: 'a2',
+          botId: 'bot',
+          botName: 'OtherRoomBot',
+        ),
       ];
     await open(tester, service);
     // Work lives in the header's 3-dot menu.
@@ -126,31 +122,25 @@ void main() {
   testWidgets('failed send preserves the room composer draft', (tester) async {
     final service = _Service()..failSending = true;
     await open(tester, service);
-    final composer = find.byWidgetPredicate((widget) =>
-        widget is TextField && widget.decoration?.hintText == 'Message general');
+    final composer = find.byWidgetPredicate(
+      (widget) => widget is TextField && widget.decoration?.hintText == 'Message general',
+    );
     await tester.enterText(composer, 'Keep my instruction');
     // An empty composer shows the microphone; the send button appears once the field has text.
     await tester.pump();
     await tester.tap(find.widgetWithIcon(IconButton, AppIcons.send).last);
     await tester.pumpAndSettle();
-    expect(tester.widget<TextField>(composer).controller!.text,
-        'Keep my instruction');
+    expect(tester.widget<TextField>(composer).controller!.text, 'Keep my instruction');
     expect(find.textContaining('Send failed:'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets(
-      'same-size message page rotation updates the visible conversation',
-      (tester) async {
+  testWidgets('same-size message page rotation updates the visible conversation', (tester) async {
     final service = _Service();
-    service.roomMessages['${FakeBuddyService.atlasId}/a1'] = [
-      _message('old', 'a1', 'Old delivery')
-    ];
+    service.roomMessages['${FakeBuddyService.atlasId}/a1'] = [_message('old', 'a1', 'Old delivery')];
     final changed = await open(tester, service);
     expect(find.textContaining('Old delivery'), findsOneWidget);
-    service.roomMessages['${FakeBuddyService.atlasId}/a1'] = [
-      _message('new', 'a1', 'Corrected delivery')
-    ];
+    service.roomMessages['${FakeBuddyService.atlasId}/a1'] = [_message('new', 'a1', 'Corrected delivery')];
     changed();
     await tester.pump();
     await tester.pump();
@@ -159,27 +149,26 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets(
-      'late room response cannot replace a different room or its composer',
-      (tester) async {
+  testWidgets('late room response cannot replace a different room or its composer', (tester) async {
     final service = _Service();
-    service.roomMessages['${FakeBuddyService.atlasId}/a2'] = [
-      _message('ideas', 'a2', 'Ideas room content')
-    ];
-    service.chats.add(ChatSummary(
-      spaceId: FakeBuddyService.atlasId,
-      roomId: 'a2',
-      spaceName: 'Atlas Collective',
-      roomName: 'Ideas',
-      role: 'owner',
-      lastBody: 'Ideas room content',
-      lastSenderId: '00000000000000010000000000000001',
-      lastSenderName: 'Sam',
-      updatedAt: DateTime(2026, 3, 5, 18, 5),
-    ));
+    service.roomMessages['${FakeBuddyService.atlasId}/a2'] = [_message('ideas', 'a2', 'Ideas room content')];
+    service.chats.add(
+      ChatSummary(
+        spaceId: FakeBuddyService.atlasId,
+        roomId: 'a2',
+        spaceName: 'Atlas Collective',
+        roomName: 'Ideas',
+        role: 'owner',
+        lastBody: 'Ideas room content',
+        lastSenderId: '00000000000000010000000000000001',
+        lastSenderName: 'Sam',
+        updatedAt: DateTime(2026, 3, 5, 18, 5),
+      ),
+    );
     final changed = await open(tester, service);
-    final composer = find.byWidgetPredicate((widget) =>
-        widget is TextField && widget.decoration?.hintText == 'Message general');
+    final composer = find.byWidgetPredicate(
+      (widget) => widget is TextField && widget.decoration?.hintText == 'Message general',
+    );
     await tester.enterText(composer, 'Draft for general');
     final pending = Completer<_Page>();
     service.pending = pending;
@@ -193,8 +182,9 @@ void main() {
     await tester.tap(find.textContaining('Ideas room content').last);
     await tester.pumpAndSettle();
     expect(find.textContaining('Ideas room content'), findsWidgets);
-    final other = find.byWidgetPredicate((widget) =>
-        widget is TextField && widget.decoration?.hintText == 'Message Ideas');
+    final other = find.byWidgetPredicate(
+      (widget) => widget is TextField && widget.decoration?.hintText == 'Message Ideas',
+    );
     expect(tester.widget<TextField>(other).controller!.text, isEmpty);
     pending.complete((
       messages: [_message('late', 'a1', 'Late general response')],

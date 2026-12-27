@@ -66,7 +66,8 @@ class SessionNotifier extends Notifier<SessionState> {
     if (ref.mounted) state = state.copyWith(ready: true);
   }
 
-  Future<bool> login(String account, String password) => _signIn(() => _service.login(account: account, password: password));
+  Future<bool> login(String account, String password) =>
+      _signIn(() => _service.login(account: account, password: password));
 
   Future<bool> oauth(String provider, String identityToken, {String inviteCode = ''}) =>
       _signIn(() => _service.oauth(provider, identityToken, inviteCode: inviteCode));
@@ -80,11 +81,10 @@ class SessionNotifier extends Notifier<SessionState> {
     String password, {
     String inviteCode = '',
     bool verifyFirst = false,
-  }) =>
-      _signIn(
-        () => _service.register(handle: handle, email: email, password: password, inviteCode: inviteCode),
-        keep: !verifyFirst,
-      );
+  }) => _signIn(
+    () => _service.register(handle: handle, email: email, password: password, inviteCode: inviteCode),
+    keep: !verifyFirst,
+  );
 
   Future<bool> _signIn(Future<Session> Function() make, {bool keep = true}) async {
     state = state.copyWith(busy: true, error: null);

@@ -25,19 +25,9 @@ const roomIcons = <String, IconData>{
 };
 
 /// The colours a room can wear.
-const roomColors = <String>[
-  '#3b82f6',
-  '#10b981',
-  '#f59e0b',
-  '#ef4444',
-  '#8b5cf6',
-  '#ec4899',
-  '#14b8a6',
-  '#64748b',
-];
+const roomColors = <String>['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#64748b'];
 
-Color roomColor(String hex) =>
-    Color(int.parse('ff${hex.substring(1)}', radix: 16));
+Color roomColor(String hex) => Color(int.parse('ff${hex.substring(1)}', radix: 16));
 
 class NewRoomDialog extends StatefulWidget {
   const NewRoomDialog({super.key});
@@ -61,8 +51,7 @@ class _NewRoomDialogState extends State<NewRoomDialog> {
   void _create() {
     final n = name.text.trim();
     if (n.isEmpty) return;
-    Navigator.pop<NewRoom>(
-        context, (name: n, purpose: purpose.text.trim(), icon: icon, color: color));
+    Navigator.pop<NewRoom>(context, (name: n, purpose: purpose.text.trim(), icon: icon, color: color));
   }
 
   @override
@@ -73,53 +62,66 @@ class _NewRoomDialogState extends State<NewRoomDialog> {
       content: SizedBox(
         width: 380,
         child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            TextField(
-              controller: name,
-              autofocus: true,
-              onSubmitted: (_) => _create(),
-              decoration: InputDecoration(labelText: context.l10n.roomName),
-            ),
-            SizedBox(height: context.space(8)),
-            TextField(
-              controller: purpose,
-              minLines: 1,
-              maxLines: 3,
-              decoration: InputDecoration(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: name,
+                autofocus: true,
+                onSubmitted: (_) => _create(),
+                decoration: InputDecoration(labelText: context.l10n.roomName),
+              ),
+              SizedBox(height: context.space(8)),
+              TextField(
+                controller: purpose,
+                minLines: 1,
+                maxLines: 3,
+                decoration: InputDecoration(
                   labelText: context.l10n.whatIsItForOptional,
-                  hintText: context.l10n.eGLaunchTheSpringSale),
-            ),
-            SizedBox(height: context.space(12)),
-            Wrap(spacing: context.space(4), runSpacing: context.space(4), children: [
-              for (final e in roomIcons.entries)
-                IconButton(
-                  tooltip: e.key,
-                  isSelected: icon == e.key,
-                  style: IconButton.styleFrom(
-                      backgroundColor: icon == e.key ? ThemeRoles.selectedFill(context) : null),
-                  onPressed: () => setState(() => icon = icon == e.key ? '' : e.key),
-                  icon: Icon(e.value, size: context.iconSize(20)),
+                  hintText: context.l10n.eGLaunchTheSpringSale,
                 ),
-            ]),
-            SizedBox(height: context.space(8)),
-            Wrap(spacing: context.space(8), runSpacing: context.space(8), children: [
-              for (final c in roomColors)
-                InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: () => setState(() => color = color == c ? '' : c),
-                  child: Container(
-                    width: 26,
-                    height: 26,
-                    decoration: BoxDecoration(
-                      color: roomColor(c),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                          color: color == c ? scheme.onSurface : Colors.transparent, width: 2),
+              ),
+              SizedBox(height: context.space(12)),
+              Wrap(
+                spacing: context.space(4),
+                runSpacing: context.space(4),
+                children: [
+                  for (final e in roomIcons.entries)
+                    IconButton(
+                      tooltip: e.key,
+                      isSelected: icon == e.key,
+                      style: IconButton.styleFrom(
+                        backgroundColor: icon == e.key ? ThemeRoles.selectedFill(context) : null,
+                      ),
+                      onPressed: () => setState(() => icon = icon == e.key ? '' : e.key),
+                      icon: Icon(e.value, size: context.iconSize(20)),
                     ),
-                  ),
-                ),
-            ]),
-          ]),
+                ],
+              ),
+              SizedBox(height: context.space(8)),
+              Wrap(
+                spacing: context.space(8),
+                runSpacing: context.space(8),
+                children: [
+                  for (final c in roomColors)
+                    InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => setState(() => color = color == c ? '' : c),
+                      child: Container(
+                        width: 26,
+                        height: 26,
+                        decoration: BoxDecoration(
+                          color: roomColor(c),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: color == c ? scheme.onSurface : Colors.transparent, width: 2),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
       actions: [

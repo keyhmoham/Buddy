@@ -12,11 +12,7 @@ import 'preview_states.dart';
 /// A preview drawn as a small browser window: the page live (looked at,
 /// not used) while the computer is awake, a dark screen while it sleeps.
 class PreviewThumbnail extends ConsumerWidget {
-  const PreviewThumbnail({
-    super.key,
-    required this.preview,
-    required this.state,
-  });
+  const PreviewThumbnail({super.key, required this.preview, required this.state});
   final PublishedPreview preview;
   final ComputerState state;
 
@@ -31,10 +27,7 @@ class PreviewThumbnail extends ConsumerWidget {
       decoration: BoxDecoration(color: c, shape: BoxShape.circle),
     );
     return Container(
-      decoration: context.surfaceDecoration(
-        SurfaceRole.inset,
-        borderRadius: context.corners(12),
-      ),
+      decoration: context.surfaceDecoration(SurfaceRole.inset, borderRadius: context.corners(12)),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
@@ -60,11 +53,7 @@ class PreviewThumbnail extends ConsumerWidget {
                     ),
                     child: Text(
                       ':${preview.port}',
-                      style: TextStyle(
-                        fontSize: context.text.small,
-                        height: 1,
-                        color: scheme.onSurfaceVariant,
-                      ),
+                      style: TextStyle(fontSize: context.text.small, height: 1, color: scheme.onSurfaceVariant),
                     ),
                   ),
                 ),

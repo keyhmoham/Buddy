@@ -36,8 +36,11 @@ class ElpianAppBar {
           flexibleSpace = widget;
           break;
         case 'bottom':
-          bottom = ElpianScaffold.preferredSized(widget, childNode,
-              fallbackHeight: kTextTabBarHeight);
+          bottom = ElpianScaffold.preferredSized(
+            widget,
+            childNode,
+            fallbackHeight: kTextTabBarHeight,
+          );
           break;
         default:
           actions.add(widget);
@@ -54,7 +57,9 @@ class ElpianAppBar {
             overflow: TextOverflow.ellipsis,
             style: (style?.fontSize != null || style?.fontWeight != null)
                 ? TextStyle(
-                    fontSize: style?.fontSize, fontWeight: style?.fontWeight)
+                    fontSize: style?.fontSize,
+                    fontWeight: style?.fontWeight,
+                  )
                 : null,
           );
 
@@ -73,8 +78,10 @@ class ElpianAppBar {
       automaticallyImplyLeading: flag('automaticallyImplyLeading') ?? true,
       primary: flag('primary') ?? true,
       elevation: sizeProp(node, 'elevation')?.toDouble(),
-      scrolledUnderElevation:
-          numProp(node, 'scrolledUnderElevation')?.toDouble(),
+      scrolledUnderElevation: numProp(
+        node,
+        'scrolledUnderElevation',
+      )?.toDouble(),
       titleSpacing: numProp(node, 'titleSpacing')?.toDouble(),
       toolbarHeight: style?.height ?? kToolbarHeight,
       backgroundColor: style?.backgroundColor,

@@ -7,10 +7,9 @@ import '../canvas/canvas_context_store.dart';
 import '../core/dom_api.dart';
 import '../core/elpian_services.dart';
 import 'host_api_catalog.dart';
-typedef RenderHostCallback = void Function(
-  Map<String, dynamic> viewJson,
-  String? scopeKey,
-);
+
+typedef RenderHostCallback =
+    void Function(Map<String, dynamic> viewJson, String? scopeKey);
 
 class HostHandler {
   final RenderHostCallback? onRender;
@@ -58,9 +57,9 @@ class HostHandler {
     ElpianDOM? dom,
     CanvasAPIExecutor? canvas,
     ElpianServices? services,
-  })  : dom = dom ?? ElpianDOM(),
-        canvas = canvas ?? CanvasAPIExecutor(),
-        services = services ?? ElpianServices.shared;
+  }) : dom = dom ?? ElpianDOM(),
+       canvas = canvas ?? CanvasAPIExecutor(),
+       services = services ?? ElpianServices.shared;
 
   /// Consulted before every host call. Return false to refuse it.
   ///
@@ -83,7 +82,8 @@ class HostHandler {
       onCallRefused?.call(apiName);
       assert(() {
         debugPrint(
-            'HostHandler[${services.appId}]: $apiName refused by policy');
+          'HostHandler[${services.appId}]: $apiName refused by policy',
+        );
         return true;
       }());
       // The typed null the VM produces for a denied capability, so a guest sees
@@ -134,7 +134,7 @@ class HostHandler {
       debugPrint(
         known
             ? 'HostHandler: $apiName is advertised by the VM but not serviced '
-                'here; returning null'
+                  'here; returning null'
             : 'HostHandler: unknown host API $apiName; returning null',
       );
       return true;
@@ -144,9 +144,9 @@ class HostHandler {
 
   /// A typed null — the same shape the VM produces when a capability is denied.
   String _nullResponse() => jsonEncode({
-        'type': 'null',
-        'data': {'value': null},
-      });
+    'type': 'null',
+    'data': {'value': null},
+  });
 
   String handleRender(String payload) {
     try {
@@ -159,13 +159,10 @@ class HostHandler {
       if (viewJson != null) {
         onRender?.call(viewJson, scopeKey);
       } else if (viewArg is String) {
-        onRender?.call(
-          {
-            'type': 'Text',
-            'props': {'text': viewArg},
-          },
-          scopeKey,
-        );
+        onRender?.call({
+          'type': 'Text',
+          'props': {'text': viewArg},
+        }, scopeKey);
       }
       return _makeResponse('i16', 0);
     } catch (e) {
@@ -210,33 +207,44 @@ class HostHandler {
         case 'dom.createElement':
           final tagName = args['tagName']?.toString() ?? 'div';
           final id = args['id']?.toString();
-          final classes =
-              (args['classes'] as List?)?.map((e) => e.toString()).toList();
+          final classes = (args['classes'] as List?)
+              ?.map((e) => e.toString())
+              .toList();
           final element = dom.createElement(tagName, id: id, classes: classes);
           return _makeResponse('object', _encodeElement(element));
         case 'dom.getElementById':
-          return _makeResponse('object',
-              _encodeElement(dom.getElementById(args['id']?.toString() ?? '')));
+          return _makeResponse(
+            'object',
+            _encodeElement(dom.getElementById(args['id']?.toString() ?? '')),
+          );
         case 'dom.getElementsByClassName':
           return _makeResponse(
-              'array',
-              _encodeElements(dom.getElementsByClassName(
-                  args['className']?.toString() ?? '')));
+            'array',
+            _encodeElements(
+              dom.getElementsByClassName(args['className']?.toString() ?? ''),
+            ),
+          );
         case 'dom.getElementsByTagName':
           return _makeResponse(
-              'array',
-              _encodeElements(
-                  dom.getElementsByTagName(args['tagName']?.toString() ?? '')));
+            'array',
+            _encodeElements(
+              dom.getElementsByTagName(args['tagName']?.toString() ?? ''),
+            ),
+          );
         case 'dom.querySelector':
           return _makeResponse(
-              'object',
-              _encodeElement(
-                  dom.querySelector(args['selector']?.toString() ?? '')));
+            'object',
+            _encodeElement(
+              dom.querySelector(args['selector']?.toString() ?? ''),
+            ),
+          );
         case 'dom.querySelectorAll':
           return _makeResponse(
-              'array',
-              _encodeElements(
-                  dom.querySelectorAll(args['selector']?.toString() ?? '')));
+            'array',
+            _encodeElements(
+              dom.querySelectorAll(args['selector']?.toString() ?? ''),
+            ),
+          );
         case 'dom.removeElement':
           final element = _elementFromArgs(args);
           if (element != null) dom.removeElement(element);
@@ -251,58 +259,72 @@ class HostHandler {
           _elementFromArgs(args)?.innerHTML = args['html']?.toString();
           return _makeResponse('i16', 0);
         case 'dom.setAttribute':
-          _elementFromArgs(args)
-              ?.setAttribute(args['name']?.toString() ?? '', args['value']);
+          _elementFromArgs(
+            args,
+          )?.setAttribute(args['name']?.toString() ?? '', args['value']);
           return _makeResponse('i16', 0);
         case 'dom.getAttribute':
           return _makeResponse(
-              'string',
-              (_elementFromArgs(args)
-                          ?.getAttribute(args['name']?.toString() ?? '') ??
-                      '')
-                  .toString());
+            'string',
+            (_elementFromArgs(
+                      args,
+                    )?.getAttribute(args['name']?.toString() ?? '') ??
+                    '')
+                .toString(),
+          );
         case 'dom.removeAttribute':
-          _elementFromArgs(args)
-              ?.removeAttribute(args['name']?.toString() ?? '');
+          _elementFromArgs(
+            args,
+          )?.removeAttribute(args['name']?.toString() ?? '');
           return _makeResponse('i16', 0);
         case 'dom.hasAttribute':
           return _makeResponse(
-              'bool',
-              _elementFromArgs(args)
-                      ?.hasAttribute(args['name']?.toString() ?? '') ??
-                  false);
+            'bool',
+            _elementFromArgs(
+                  args,
+                )?.hasAttribute(args['name']?.toString() ?? '') ??
+                false,
+          );
         case 'dom.setStyle':
-          _elementFromArgs(args)
-              ?.setStyle(args['property']?.toString() ?? '', args['value']);
+          _elementFromArgs(
+            args,
+          )?.setStyle(args['property']?.toString() ?? '', args['value']);
           return _makeResponse('i16', 0);
         case 'dom.getStyle':
           return _makeResponse(
-              'string',
-              (_elementFromArgs(args)
-                          ?.getStyle(args['property']?.toString() ?? '') ??
-                      '')
-                  .toString());
+            'string',
+            (_elementFromArgs(
+                      args,
+                    )?.getStyle(args['property']?.toString() ?? '') ??
+                    '')
+                .toString(),
+          );
         case 'dom.setStyleObject':
-          final styles =
-              Map<String, dynamic>.from(args['styles'] as Map? ?? const {});
+          final styles = Map<String, dynamic>.from(
+            args['styles'] as Map? ?? const {},
+          );
           _elementFromArgs(args)?.setStyleObject(styles);
           return _makeResponse('i16', 0);
         case 'dom.addClass':
           _elementFromArgs(args)?.addClass(args['className']?.toString() ?? '');
           return _makeResponse('i16', 0);
         case 'dom.removeClass':
-          _elementFromArgs(args)
-              ?.removeClass(args['className']?.toString() ?? '');
+          _elementFromArgs(
+            args,
+          )?.removeClass(args['className']?.toString() ?? '');
           return _makeResponse('i16', 0);
         case 'dom.hasClass':
           return _makeResponse(
-              'bool',
-              _elementFromArgs(args)
-                      ?.hasClass(args['className']?.toString() ?? '') ??
-                  false);
+            'bool',
+            _elementFromArgs(
+                  args,
+                )?.hasClass(args['className']?.toString() ?? '') ??
+                false,
+          );
         case 'dom.toggleClass':
-          _elementFromArgs(args)
-              ?.toggleClass(args['className']?.toString() ?? '');
+          _elementFromArgs(
+            args,
+          )?.toggleClass(args['className']?.toString() ?? '');
           return _makeResponse('i16', 0);
         case 'dom.appendChild':
           final parent = _elementFromArgs(args, key: 'parentId');
@@ -336,29 +358,33 @@ class HostHandler {
           final callbackName = args['callback']?.toString();
           if (element != null && callbackName != null) {
             element.addEventListener(
-                event,
-                () => onUpdateApp?.call({
-                      'domEvent': callbackName,
-                      'elementId': element.id,
-                      'event': event
-                    }));
+              event,
+              () => onUpdateApp?.call({
+                'domEvent': callbackName,
+                'elementId': element.id,
+                'event': event,
+              }),
+            );
           }
           return _makeResponse('i16', 0);
         case 'dom.removeEventListener':
-          _elementFromArgs(args)
-              ?.removeEventListener(args['event']?.toString() ?? '');
+          _elementFromArgs(
+            args,
+          )?.removeEventListener(args['event']?.toString() ?? '');
           return _makeResponse('i16', 0);
         case 'dom.dispatchEvent':
-          _elementFromArgs(args)?.dispatchEvent(args['event']?.toString() ?? '',
-              data: args['data']);
+          _elementFromArgs(
+            args,
+          )?.dispatchEvent(args['event']?.toString() ?? '', data: args['data']);
           return _makeResponse('i16', 0);
         case 'dom.toJson':
           final element = _elementFromArgs(args);
           return _makeResponse(
-              'object',
-              element == null
-                  ? <String, dynamic>{}
-                  : element.toElpianNode().toJson());
+            'object',
+            element == null
+                ? <String, dynamic>{}
+                : element.toElpianNode().toJson(),
+          );
         case 'dom.getAllElements':
           return _makeResponse('array', _encodeElements(dom.allElements));
       }
@@ -382,7 +408,9 @@ class HostHandler {
       }
       if (apiName == 'canvas.getCommands') {
         return _makeResponse(
-            'array', canvas.commands.map((c) => c.toJson()).toList());
+          'array',
+          canvas.commands.map((c) => c.toJson()).toList(),
+        );
       }
       if (apiName == 'canvas.addCommand') {
         final command = _canvasCommandFromArgs(args);
@@ -463,8 +491,9 @@ class HostHandler {
           if (ctx == null) return _makeResponse('i16', 0);
           final commandJson = args['command'] ?? args;
           if (commandJson is Map) {
-            final cmd =
-                CanvasCommand.fromJson(Map<String, dynamic>.from(commandJson));
+            final cmd = CanvasCommand.fromJson(
+              Map<String, dynamic>.from(commandJson),
+            );
             ctx.addCommand(cmd);
           }
           return _makeResponse('i16', 0);
@@ -478,8 +507,10 @@ class HostHandler {
           if (raw is List) {
             final commands = raw
                 .whereType<Map>()
-                .map((entry) =>
-                    CanvasCommand.fromJson(Map<String, dynamic>.from(entry)))
+                .map(
+                  (entry) =>
+                      CanvasCommand.fromJson(Map<String, dynamic>.from(entry)),
+                )
                 .toList();
             ctx.addCommands(commands);
           }
@@ -508,14 +539,20 @@ class HostHandler {
     if (typeRaw == null) return null;
     final type = _findCanvasType(typeRaw);
     if (type == null) return null;
-    final params =
-        Map<String, dynamic>.from(args['params'] as Map? ?? const {});
+    final params = Map<String, dynamic>.from(
+      args['params'] as Map? ?? const {},
+    );
     return CanvasCommand(
-        type: type, params: params, id: args['id']?.toString());
+      type: type,
+      params: params,
+      id: args['id']?.toString(),
+    );
   }
 
-  ElpianElement? _elementFromArgs(Map<String, dynamic> args,
-      {String key = 'id'}) {
+  ElpianElement? _elementFromArgs(
+    Map<String, dynamic> args, {
+    String key = 'id',
+  }) {
     final id = args[key]?.toString() ?? args['selector']?.toString();
     if (id == null || id.isEmpty) return null;
     return dom.getElementById(id) ?? dom.querySelector(id);

@@ -1,7 +1,6 @@
 import 'package:flutter/painting.dart';
 
-String colorToHex(Color c) =>
-    c.toARGB32().toRadixString(16).padLeft(8, '0');
+String colorToHex(Color c) => c.toARGB32().toRadixString(16).padLeft(8, '0');
 
 Color? parseColor(Object? raw) {
   if (raw == null) return null;

@@ -13,13 +13,13 @@ class LiveEvent {
   });
 
   factory LiveEvent.fromJson(Map<String, dynamic> j) => LiveEvent(
-        '${j['topic'] ?? ''}',
-        space: '${j['space'] ?? ''}',
-        room: '${j['room'] ?? ''}',
-        id: '${j['id'] ?? ''}',
-        people: [for (final p in j['people'] as List? ?? const []) '$p'],
-        data: j['data'] is Map ? (j['data'] as Map).cast<String, dynamic>() : const {},
-      );
+    '${j['topic'] ?? ''}',
+    space: '${j['space'] ?? ''}',
+    room: '${j['room'] ?? ''}',
+    id: '${j['id'] ?? ''}',
+    people: [for (final p in j['people'] as List? ?? const []) '$p'],
+    data: j['data'] is Map ? (j['data'] as Map).cast<String, dynamic>() : const {},
+  );
 
   /// Events may have been missed: everything on screen is read again.
   static const everything = LiveEvent('*');

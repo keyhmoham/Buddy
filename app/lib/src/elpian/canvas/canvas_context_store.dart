@@ -22,11 +22,7 @@ class CanvasContextStore {
     if (existing != null) {
       return existing;
     }
-    final ctx = CanvasContext(
-      id: resolvedId,
-      width: width,
-      height: height,
-    );
+    final ctx = CanvasContext(id: resolvedId, width: width, height: height);
     _contexts[resolvedId] = ctx;
     return ctx;
   }
@@ -58,11 +54,7 @@ class CanvasContext {
   final List<CanvasCommand> _pendingCommands = [];
   bool _forceFullRebuild = false;
 
-  CanvasContext({
-    required this.id,
-    required this.width,
-    required this.height,
-  }) {
+  CanvasContext({required this.id, required this.width, required this.height}) {
     executor.imageCache.addListener(_onImageLoaded);
   }
 

@@ -53,8 +53,7 @@ class SegmentedTabBar extends StatefulWidget {
   State<SegmentedTabBar> createState() => _SegmentedTabBarState();
 }
 
-class _SegmentedTabBarState extends State<SegmentedTabBar>
-    with TickerProviderStateMixin {
+class _SegmentedTabBarState extends State<SegmentedTabBar> with TickerProviderStateMixin {
   TabController? _own;
 
   /// Uses the given or inherited controller; only a bar with neither owns one.
@@ -65,13 +64,11 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
       _own = null;
       return given;
     }
-    final index =
-        (widget.selectedIndex ?? 0).clamp(0, widget.labels.length - 1).toInt();
+    final index = (widget.selectedIndex ?? 0).clamp(0, widget.labels.length - 1).toInt();
     final own = _own;
     if (own == null || own.length != widget.labels.length) {
       _retire(own);
-      return _own = TabController(
-          length: widget.labels.length, initialIndex: index, vsync: this);
+      return _own = TabController(length: widget.labels.length, initialIndex: index, vsync: this);
     }
     // Never animate during build — chats poll updates unread labels
     // ("All" → "All · 2") and a mid-build animateTo can trip the framework
@@ -115,26 +112,18 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
       fontWeight: fontWeight(style(TextProps.titleWeight)),
       color: underline ? p.accentText : p.onSoft,
     );
-    final other = base.copyWith(
-      fontWeight: fontWeight(style(TextProps.mediumWeight)),
-      color: p.tabInk,
-    );
+    final other = base.copyWith(fontWeight: fontWeight(style(TextProps.mediumWeight)), color: p.tabInk);
     final showIcons = icons != null && !compact;
     final counts = widget.counts;
     final height = style(SizeProps.tabs);
     final shape = style.shape(style(ShapeProps.tabs));
     // The mark of the chosen tab. The press and focus highlight takes its
     // corners; a bare TabBar draws it as a square-cornered block.
-    final corners = underline
-        ? BorderRadius.zero
-        : BorderRadius.circular(style(ShapeProps.tabs));
+    final corners = underline ? BorderRadius.zero : BorderRadius.circular(style(ShapeProps.tabs));
     final mark = underline
         ? ShapeDecoration(
             shape: Border(
-              bottom: BorderSide(
-                color: p.accent,
-                width: style(ShapeProps.focusLine).clamp(2, 4).toDouble(),
-              ),
+              bottom: BorderSide(color: p.accent, width: style(ShapeProps.focusLine).clamp(2, 4).toDouble()),
             ),
           )
         : ShapeDecoration(color: p.soft, shape: shape);
@@ -142,10 +131,7 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
       TabsLook.pill => (
         ShapeDecoration(
           color: context.surfaceColor(SurfaceRole.card),
-          shape: style.shape(
-            style(ShapeProps.tabs),
-            side: style.line(ShapeProps.cardLine),
-          ),
+          shape: style.shape(style(ShapeProps.tabs), side: style.line(ShapeProps.cardLine)),
           shadows: style.shadow(SurfaceProps.cardShadow),
         ),
         context.insets(const EdgeInsets.all(4)),
@@ -160,73 +146,72 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
     };
     return Align(
       alignment: widget.alignment,
-      child: LayoutBuilder(builder: (context, constraints) {
-        final room =
-            constraints.hasBoundedWidth ? math.min(w, constraints.maxWidth) : w;
-        // The bar takes the size its tabs lay out to, so no width is ever
-        // guessed; past the room it stops growing and the tabs scroll. On a
-        // phone, and in a pane as narrow as one, it runs from edge to edge.
-        final fill = constraints.maxWidth < Breakpoints.compact;
-        return Container(
-          constraints: BoxConstraints(
-            minWidth: fill ? constraints.maxWidth : 0,
-            maxWidth: fill ? constraints.maxWidth : room,
-          ),
-          height: height + 8,
-          margin: context.insets(const EdgeInsets.symmetric(vertical: 4)),
-          padding: inset,
-          decoration: track,
-          child: fill
-              ? _FilledTabs(
-                  controller: tabs,
-                  onTap: widget.onTap,
-                  labels: labels,
-                  counts: counts,
-                  height: height,
-                  mark: mark,
-                  corners: corners,
-                  selectedStyle: chosen,
-                  style: other,
-                )
-              : TabBar(
-                  controller: tabs,
-                  onTap: widget.onTap,
-                  isScrollable: true,
-                  tabAlignment: TabAlignment.start,
-                  // Without a divider height Material 3 stretches the bar to
-                  // all the room it is offered instead of wrapping its tabs.
-                  dividerHeight: 0,
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  indicator: mark,
-                  splashBorderRadius: corners,
-                  labelColor: chosen.color,
-                  unselectedLabelColor: other.color,
-                  labelStyle: chosen,
-                  unselectedLabelStyle: other,
-                  tabs: [
-                    for (var i = 0; i < labels.length; i++)
-                      Tab(
-                        height: height,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (showIcons && icons.length > i) ...[
-                              Icon(icons[i], size: context.iconSize(17)),
-                              SizedBox(width: context.space(7)),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final room = constraints.hasBoundedWidth ? math.min(w, constraints.maxWidth) : w;
+          // The bar takes the size its tabs lay out to, so no width is ever
+          // guessed; past the room it stops growing and the tabs scroll. On a
+          // phone, and in a pane as narrow as one, it runs from edge to edge.
+          final fill = constraints.maxWidth < Breakpoints.compact;
+          return Container(
+            constraints: BoxConstraints(
+              minWidth: fill ? constraints.maxWidth : 0,
+              maxWidth: fill ? constraints.maxWidth : room,
+            ),
+            height: height + 8,
+            margin: context.insets(const EdgeInsets.symmetric(vertical: 4)),
+            padding: inset,
+            decoration: track,
+            child: fill
+                ? _FilledTabs(
+                    controller: tabs,
+                    onTap: widget.onTap,
+                    labels: labels,
+                    counts: counts,
+                    height: height,
+                    mark: mark,
+                    corners: corners,
+                    selectedStyle: chosen,
+                    style: other,
+                  )
+                : TabBar(
+                    controller: tabs,
+                    onTap: widget.onTap,
+                    isScrollable: true,
+                    tabAlignment: TabAlignment.start,
+                    // Without a divider height Material 3 stretches the bar to
+                    // all the room it is offered instead of wrapping its tabs.
+                    dividerHeight: 0,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    indicator: mark,
+                    splashBorderRadius: corners,
+                    labelColor: chosen.color,
+                    unselectedLabelColor: other.color,
+                    labelStyle: chosen,
+                    unselectedLabelStyle: other,
+                    tabs: [
+                      for (var i = 0; i < labels.length; i++)
+                        Tab(
+                          height: height,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (showIcons && icons.length > i) ...[
+                                Icon(icons[i], size: context.iconSize(17)),
+                                SizedBox(width: context.space(7)),
+                              ],
+                              if (counts != null && counts.length > i && counts[i] > 0)
+                                _CountedLabel(labels[i], counts[i])
+                              else
+                                Text(labels[i]),
                             ],
-                            if (counts != null &&
-                                counts.length > i &&
-                                counts[i] > 0)
-                              _CountedLabel(labels[i], counts[i])
-                            else
-                              Text(labels[i]),
-                          ],
+                          ),
                         ),
-                      ),
-                  ],
-                ),
-        );
-      }),
+                    ],
+                  ),
+          );
+        },
+      ),
     );
   }
 }
@@ -295,22 +280,21 @@ class _FilledTabsState extends State<_FilledTabs> {
   }
 
   /// Scrolls the chosen tab into view when the tabs are wider than the page.
-  void _reveal({bool jump = false}) =>
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || _shown >= _keys.length) return;
-        final tab = _keys[_shown].currentContext;
-        if (tab == null) return;
-        final strip = Scrollable.maybeOf(tab, axis: Axis.horizontal);
-        final box = tab.findRenderObject();
-        if (strip == null || box == null) return;
-        // Only this strip moves, never the page around it.
-        strip.position.ensureVisible(
-          box,
-          alignment: .5,
-          duration: jump ? Duration.zero : context.motion(220),
-          curve: Curves.easeOutCubic,
-        );
-      });
+  void _reveal({bool jump = false}) => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted || _shown >= _keys.length) return;
+    final tab = _keys[_shown].currentContext;
+    if (tab == null) return;
+    final strip = Scrollable.maybeOf(tab, axis: Axis.horizontal);
+    final box = tab.findRenderObject();
+    if (strip == null || box == null) return;
+    // Only this strip moves, never the page around it.
+    strip.position.ensureVisible(
+      box,
+      alignment: .5,
+      duration: jump ? Duration.zero : context.motion(220),
+      curve: Curves.easeOutCubic,
+    );
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -390,8 +374,7 @@ class _ShareRow extends MultiChildRenderObjectWidget {
   final TextDirection textDirection;
 
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderShareRow(textDirection);
+  RenderObject createRenderObject(BuildContext context) => _RenderShareRow(textDirection);
 
   @override
   void updateRenderObject(BuildContext context, _RenderShareRow renderObject) =>
@@ -427,12 +410,10 @@ class _RenderShareRow extends RenderBox
   }
 
   @override
-  double computeMinIntrinsicWidth(double height) =>
-      _sum((c) => c.getMaxIntrinsicWidth(height));
+  double computeMinIntrinsicWidth(double height) => _sum((c) => c.getMaxIntrinsicWidth(height));
 
   @override
-  double computeMaxIntrinsicWidth(double height) =>
-      computeMinIntrinsicWidth(height);
+  double computeMaxIntrinsicWidth(double height) => computeMinIntrinsicWidth(height);
 
   double _tallest(double Function(RenderBox child) of) {
     var tallest = 0.0;
@@ -443,12 +424,10 @@ class _RenderShareRow extends RenderBox
   }
 
   @override
-  double computeMinIntrinsicHeight(double width) =>
-      _tallest((c) => c.getMinIntrinsicHeight(double.infinity));
+  double computeMinIntrinsicHeight(double width) => _tallest((c) => c.getMinIntrinsicHeight(double.infinity));
 
   @override
-  double computeMaxIntrinsicHeight(double width) =>
-      _tallest((c) => c.getMaxIntrinsicHeight(double.infinity));
+  double computeMaxIntrinsicHeight(double width) => _tallest((c) => c.getMaxIntrinsicHeight(double.infinity));
 
   @override
   Size computeDryLayout(BoxConstraints constraints) => constraints.constrain(
@@ -461,12 +440,8 @@ class _RenderShareRow extends RenderBox
   @override
   void performLayout() {
     final wanted = computeMinIntrinsicWidth(double.infinity);
-    final width = constraints.constrainWidth(
-      math.max(constraints.minWidth, wanted),
-    );
-    final extra = childCount == 0
-        ? 0.0
-        : math.max(0.0, width - wanted) / childCount;
+    final width = constraints.constrainWidth(math.max(constraints.minWidth, wanted));
+    final extra = childCount == 0 ? 0.0 : math.max(0.0, width - wanted) / childCount;
     var height = 0.0;
     for (var c = firstChild; c != null; c = childAfter(c)) {
       c.layout(
@@ -495,8 +470,7 @@ class _RenderShareRow extends RenderBox
       defaultHitTestChildren(result, position: position);
 
   @override
-  void paint(PaintingContext context, Offset offset) =>
-      defaultPaint(context, offset);
+  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
 }
 
 /// "Caption 12": the number is a size smaller than its caption.
@@ -522,12 +496,7 @@ class _CountedLabel extends StatelessWidget {
 
 /// One of a few values, chosen on a [SegmentedTabBar] as wide as its page.
 class SegmentedChoice<T> extends StatelessWidget {
-  const SegmentedChoice({
-    super.key,
-    required this.choices,
-    required this.value,
-    required this.onChanged,
-  });
+  const SegmentedChoice({super.key, required this.choices, required this.value, required this.onChanged});
 
   /// Each value with its caption, in order.
   final Map<T, String> choices;

@@ -10,11 +10,7 @@ import 'chat/message_rules.dart';
 /// A chat inside a workspace (a Discord server, a Slack workspace) is a room of
 /// that workspace, which the list groups as it groups a project. Every other
 /// chat (a person, or a WhatsApp or Telegram group) is a row of its own.
-ChatSummary summaryOfBridged(
-  BridgedChat c, {
-  String imageUrl = '',
-  DateTime? now,
-}) {
+ChatSummary summaryOfBridged(BridgedChat c, {String imageUrl = '', DateTime? now}) {
   final inWorkspace = c.workspace.isNotEmpty && c.kind != 'dm';
   final last = c.last;
   return ChatSummary(
@@ -37,7 +33,11 @@ ChatSummary summaryOfBridged(
     network: c.platform,
     imageUrl: imageUrl,
     // The node keeps the person's pin and mute; a pinned chat has no pin time of its own, so its last activity orders the pinned ones.
-    pinnedAt: c.pinned ? (c.activityAt > 0 ? DateTime.fromMillisecondsSinceEpoch(c.activityAt) : DateTime.fromMillisecondsSinceEpoch(1)) : null,
+    pinnedAt: c.pinned
+        ? (c.activityAt > 0
+              ? DateTime.fromMillisecondsSinceEpoch(c.activityAt)
+              : DateTime.fromMillisecondsSinceEpoch(1))
+        : null,
     muted: c.muted,
   );
 }

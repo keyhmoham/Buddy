@@ -6,12 +6,7 @@ import 'settings_kit.dart';
 /// Rows of the settings made of something that was [read]: why it could not
 /// be, above what is known, and the settings' own pull to refresh.
 class SettingsRead extends StatelessWidget {
-  const SettingsRead({
-    super.key,
-    required this.read,
-    required this.onRefresh,
-    required this.children,
-  });
+  const SettingsRead({super.key, required this.read, required this.onRefresh, required this.children});
 
   final AsyncValue<Object?> read;
   final Future<Object?> Function() onRefresh;
@@ -30,8 +25,7 @@ class SettingsRead extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (read.error case final error? when !read.isLoading)
-          SettingsError('$error', onRetry: _refresh),
+        if (read.error case final error? when !read.isLoading) SettingsError('$error', onRetry: _refresh),
         ...children,
       ],
     ),

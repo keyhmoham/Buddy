@@ -5,12 +5,7 @@ import 'package:sembast/sembast.dart';
 /// How much one account's offline cache may hold. The cache is a convenience, never the source of truth,
 /// so it is bounded: the oldest of everything goes first.
 class CacheLimits {
-  const CacheLimits({
-    this.messagesPerChat = 400,
-    this.chats = 150,
-    this.docs = 800,
-    this.docBytes = 16 * 1024 * 1024,
-  });
+  const CacheLimits({this.messagesPerChat = 400, this.chats = 150, this.docs = 800, this.docBytes = 16 * 1024 * 1024});
 
   /// Newest messages kept for one conversation; older ones are dropped (and fetched again if scrolled to).
   final int messagesPerChat;
@@ -69,7 +64,8 @@ class AccountCache {
 
   static final _docs = StoreRef<String, Map<String, Object?>>('docs');
   static final _meta = StoreRef<String, Map<String, Object?>>('logs');
-  static StoreRef<String, Map<String, Object?>> _log(String chat) => StoreRef<String, Map<String, Object?>>('log:$chat');
+  static StoreRef<String, Map<String, Object?>> _log(String chat) =>
+      StoreRef<String, Map<String, Object?>>('log:$chat');
 
   int _writes = 0;
   bool _closed = false;
@@ -95,7 +91,15 @@ class AccountCache {
   /// Drops every doc of a family (`spaces.space_list` …) whose key starts with [prefix] (all, when empty).
   Future<void> dropDocs(String family, {String prefix = ''}) async {
     if (_closed) return;
-    await _docs.delete(_db, finder: Finder(filter: Filter.and([Filter.equals('f', family), if (prefix.isNotEmpty) Filter.custom((r) => (r.key as String).startsWith(prefix))])));
+    await _docs.delete(
+      _db,
+      finder: Finder(
+        filter: Filter.and([
+          Filter.equals('f', family),
+          if (prefix.isNotEmpty) Filter.custom((r) => (r.key as String).startsWith(prefix)),
+        ]),
+      ),
+    );
   }
 
   Future<void> _trimDocs() async {
@@ -162,7 +166,10 @@ class AccountCache {
         } else {
           // Overlap: whatever is cached inside the page's time range but missing from it was removed.
           final ids = {for (final e in page) e.id};
-          final stale = [for (final r in held) if ((r.value['t'] as int) >= pageOldest && !ids.contains(r.key)) r.key];
+          final stale = [
+            for (final r in held)
+              if ((r.value['t'] as int) >= pageOldest && !ids.contains(r.key)) r.key,
+          ];
           if (stale.isNotEmpty) await store.records(stale).delete(txn);
         }
       } else {
@@ -177,13 +184,21 @@ class AccountCache {
       }
       var count = await store.count(txn);
       if (count > limits.messagesPerChat) {
-        final extraRows = await store.findKeys(txn, finder: Finder(sortOrders: [SortOrder('t')], limit: count - limits.messagesPerChat));
+        final extraRows = await store.findKeys(
+          txn,
+          finder: Finder(sortOrders: [SortOrder('t')], limit: count - limits.messagesPerChat),
+        );
         await store.records(extraRows).delete(txn);
         count = limits.messagesPerChat;
         reachedStart = false;
       }
       final merged = <String, dynamic>{...?((meta?['x'] as Map?)?.cast<String, dynamic>()), ...?extra};
-      await metaRec.put(txn, {'start': reachedStart, 'at': DateTime.now().millisecondsSinceEpoch, 'n': count, 'x': merged});
+      await metaRec.put(txn, {
+        'start': reachedStart,
+        'at': DateTime.now().millisecondsSinceEpoch,
+        'n': count,
+        'x': merged,
+      });
     });
     if (++_writes % 10 == 0) await _trimLogs();
   }
@@ -243,7 +258,14 @@ class AccountCache {
     final meta = await _meta.record(chat).get(_db);
     if (meta == null) return null;
     final store = _log(chat);
-    final rows = await store.find(_db, finder: Finder(filter: before == null ? null : Filter.lessThan('t', before), sortOrders: [SortOrder('t', false)], limit: limit));
+    final rows = await store.find(
+      _db,
+      finder: Finder(
+        filter: before == null ? null : Filter.lessThan('t', before),
+        sortOrders: [SortOrder('t', false)],
+        limit: limit,
+      ),
+    );
     final start = (meta['start'] as bool?) ?? false;
     if (rows.isEmpty && !(start && before == null)) {
       // Older than anything kept: only an empty conversation is known to have nothing.
@@ -252,7 +274,9 @@ class AccountCache {
     }
     final asc = rows.reversed.toList();
     // Older ones exist when the start was never reached, or more are held than were asked for.
-    final olderHeld = asc.isEmpty ? 0 : await store.count(_db, filter: Filter.lessThan('t', asc.first.value['t'] as int));
+    final olderHeld = asc.isEmpty
+        ? 0
+        : await store.count(_db, filter: Filter.lessThan('t', asc.first.value['t'] as int));
     return LogRead(
       [for (final r in asc) LogEntry(r.key, r.value['t'] as int, (r.value['j'] as Map).cast<String, dynamic>())],
       hasMore: !start || olderHeld > 0,
@@ -262,15 +286,36 @@ class AccountCache {
 
   /// The kept messages of the conversations under [prefix] that [matches] accepts, newest first within each, the
   /// conversation read last first. At most [perChat] of one conversation, so a busy one does not hide the others.
-  Future<List<(String, LogEntry)>> searchLogs(String prefix, bool Function(Map<String, dynamic> json) matches, {int limit = 20, int perChat = 3}) async {
+  Future<List<(String, LogEntry)>> searchLogs(
+    String prefix,
+    bool Function(Map<String, dynamic> json) matches, {
+    int limit = 20,
+    int perChat = 3,
+  }) async {
     final out = <(String, LogEntry)>[];
     if (_closed) return out;
-    final chats = await _meta.findKeys(_db, finder: Finder(filter: Filter.custom((r) => (r.key as String).startsWith(prefix)), sortOrders: [SortOrder('at', false)]));
+    final chats = await _meta.findKeys(
+      _db,
+      finder: Finder(
+        filter: Filter.custom((r) => (r.key as String).startsWith(prefix)),
+        sortOrders: [SortOrder('at', false)],
+      ),
+    );
     for (final chat in chats) {
       if (_closed || out.length >= limit) break;
-      final rows = await _log(chat).find(_db, finder: Finder(filter: Filter.custom((r) => matches((r['j'] as Map).cast<String, dynamic>())), sortOrders: [SortOrder('t', false)], limit: perChat));
+      final rows = await _log(chat).find(
+        _db,
+        finder: Finder(
+          filter: Filter.custom((r) => matches((r['j'] as Map).cast<String, dynamic>())),
+          sortOrders: [SortOrder('t', false)],
+          limit: perChat,
+        ),
+      );
       for (final r in rows) {
-        out.add((chat.substring(prefix.length), LogEntry(r.key, r.value['t'] as int, (r.value['j'] as Map).cast<String, dynamic>())));
+        out.add((
+          chat.substring(prefix.length),
+          LogEntry(r.key, r.value['t'] as int, (r.value['j'] as Map).cast<String, dynamic>()),
+        ));
       }
     }
     out.sort((a, b) => b.$2.ts.compareTo(a.$2.ts));

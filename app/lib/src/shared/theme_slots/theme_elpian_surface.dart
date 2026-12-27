@@ -134,8 +134,7 @@ class _ThemeElpianSurfaceState extends ConsumerState<ThemeElpianSurface> {
       if (source.isEmpty) {
         throw StateError('theme panel has no program source');
       }
-      final wrapped =
-          await ThemeElpianSdk.wrapProgram(source, sdk: widget.source.sdk);
+      final wrapped = await ThemeElpianSdk.wrapProgram(source, sdk: widget.source.sdk);
       if (!mounted) return;
       _host = ThemeElpianHost(
         service: service,
@@ -143,8 +142,7 @@ class _ThemeElpianSurfaceState extends ConsumerState<ThemeElpianSurface> {
         spaceId: widget.spaceId,
         roomId: widget.roomId,
         env: () => _env,
-        settle: (result) =>
-            _vm.callFunction('__decillionSettle', input: jsonEncode(result)),
+        settle: (result) => _vm.callFunction('__decillionSettle', input: jsonEncode(result)),
       );
       setState(() {
         _program = wrapped;
@@ -158,13 +156,7 @@ class _ThemeElpianSurfaceState extends ConsumerState<ThemeElpianSurface> {
   Future<String> _fetchProgram(String path, BuddyService service) async {
     if (path.startsWith('http://') || path.startsWith('https://')) {
       final uri = Uri.parse(path);
-      return readText(
-        uri,
-        headers: NodeAddress.headersFor(
-          uri,
-          service.authHeaders(),
-        ),
-      );
+      return readText(uri, headers: NodeAddress.headersFor(uri, service.authHeaders()));
     }
     final asset = path.startsWith('assets/') ? path : 'assets/$path';
     return rootBundle.loadString(asset);
@@ -180,8 +172,7 @@ class _ThemeElpianSurfaceState extends ConsumerState<ThemeElpianSurface> {
 
   void _layoutAt(Size size) {
     if (!size.width.isFinite || !size.height.isFinite) return;
-    final rounded =
-        Size(size.width.roundToDouble(), size.height.roundToDouble());
+    final rounded = Size(size.width.roundToDouble(), size.height.roundToDouble());
     if (rounded == _viewport) return;
     _viewport = rounded;
     _env = {..._env, 'viewport': _viewportJson()};
@@ -195,9 +186,7 @@ class _ThemeElpianSurfaceState extends ConsumerState<ThemeElpianSurface> {
     return {
       'width': w,
       'height': h,
-      'sizeClass': w < 600
-          ? 'compact'
-          : (w < 840 ? 'medium' : 'expanded'),
+      'sizeClass': w < 600 ? 'compact' : (w < 840 ? 'medium' : 'expanded'),
       'orientation': w > h ? 'landscape' : 'portrait',
     };
   }
@@ -206,8 +195,7 @@ class _ThemeElpianSurfaceState extends ConsumerState<ThemeElpianSurface> {
     final theme = Theme.of(context);
     final s = theme.colorScheme;
     final style = AppStyle.of(context), p = style.palette;
-    String hex(Color c) =>
-        '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+    String hex(Color c) => '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
     final session = ref.read(sessionProvider).session;
     final display = FrontendPresentation.displayOf(context);
     return {
@@ -219,10 +207,7 @@ class _ThemeElpianSurfaceState extends ConsumerState<ThemeElpianSurface> {
         'accent': hex(s.primary),
         'unified': true,
         'packId': style.themeId,
-        'parts': {
-          for (final part in ColorProps.parts)
-            part.partName: hex(style.accentOf(part)),
-        },
+        'parts': {for (final part in ColorProps.parts) part.partName: hex(style.accentOf(part))},
         'disabled': style.ui.disabled.toList(),
         'colors': {
           'primary': hex(s.primary),
@@ -237,10 +222,7 @@ class _ThemeElpianSurfaceState extends ConsumerState<ThemeElpianSurface> {
           'danger': hex(p.danger),
         },
       },
-      'user': {
-        'id': session?.accountId ?? '',
-        'handle': session?.handle ?? '',
-      },
+      'user': {'id': session?.accountId ?? '', 'handle': session?.handle ?? ''},
       'space': widget.spaceId,
       'room': widget.roomId,
       if (_viewport != Size.zero) 'viewport': _viewportJson(),
@@ -249,20 +231,22 @@ class _ThemeElpianSurfaceState extends ConsumerState<ThemeElpianSurface> {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, constraints) {
-      _layoutAt(constraints.biggest);
-      Widget body;
-      if (widget.source.hasProgram) {
-        body = _programBody(context);
-      } else if (widget.source.hasInline) {
-        _ensureHostChild();
-        body = _engine.renderFromJson(widget.source.inline!);
-      } else {
-        body = const SizedBox.shrink();
-      }
-      if (widget.padding == null) return body;
-      return Padding(padding: widget.padding!, child: body);
-    });
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        _layoutAt(constraints.biggest);
+        Widget body;
+        if (widget.source.hasProgram) {
+          body = _programBody(context);
+        } else if (widget.source.hasInline) {
+          _ensureHostChild();
+          body = _engine.renderFromJson(widget.source.inline!);
+        } else {
+          body = const SizedBox.shrink();
+        }
+        if (widget.padding == null) return body;
+        return Padding(padding: widget.padding!, child: body);
+      },
+    );
   }
 
   Widget _programBody(BuildContext context) {
@@ -272,9 +256,7 @@ class _ThemeElpianSurfaceState extends ConsumerState<ThemeElpianSurface> {
         padding: context.insets(const EdgeInsets.all(12)),
         child: Text(
           'Theme panel failed: $error',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.error,
-              ),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error),
         ),
       );
     }
@@ -283,11 +265,7 @@ class _ThemeElpianSurfaceState extends ConsumerState<ThemeElpianSurface> {
     if (code == null || host == null) {
       return Padding(
         padding: context.insets(const EdgeInsets.all(12)),
-        child: const Center(child: SizedBox(
-          width: 22,
-          height: 22,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        )),
+        child: const Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))),
       );
     }
     return ElpianVmScope(
@@ -299,10 +277,7 @@ class _ThemeElpianSurfaceState extends ConsumerState<ThemeElpianSurface> {
       engine: _engine,
       stylesheet: AppFrontendTheme.stylesheet(Theme.of(context)),
       hostHandlers: host.handlers(),
-      errorBuilder: (e) => Text(
-        e,
-        style: TextStyle(color: Theme.of(context).colorScheme.error),
-      ),
+      errorBuilder: (e) => Text(e, style: TextStyle(color: Theme.of(context).colorScheme.error)),
     );
   }
 }

@@ -19,8 +19,7 @@ class ProgressView extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = VizPalette.of(context);
     final v = asNum(props['value'])?.toDouble();
-    final max =
-        asNum(props['max'])?.toDouble() ?? (v != null && v <= 1 ? 1 : 100);
+    final max = asNum(props['max'])?.toDouble() ?? (v != null && v <= 1 ? 1 : 100);
     final t = v == null || max == 0 ? null : (v / max).clamp(0.0, 1.0);
     final color = p.parse(props['color'] ?? props['status']) ?? p.accent;
     final track = p.tonal(color, 1.5);
@@ -61,10 +60,9 @@ class ProgressView extends StatelessWidget {
                 if (text != null)
                   Text(
                     text,
-                    style: VizText.value(p).copyWith(
-                      fontSize: math.max(10, size / 4.5),
-                      fontWeight: context.weight(700),
-                    ),
+                    style: VizText.value(
+                      p,
+                    ).copyWith(fontSize: math.max(10, size / 4.5), fontWeight: context.weight(700)),
                   ),
               ],
             ),
@@ -78,50 +76,51 @@ class ProgressView extends StatelessWidget {
       );
     }
     // In an unbounded row the bar takes a natural width rather than throwing.
-    return LayoutBuilder(builder: (context, box) => SizedBox(
-      width: box.maxWidth.isFinite ? null : 160,
-      child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (label != null || text != null)
-          Padding(
-            padding: context.insets(const EdgeInsets.only(bottom: 8)),
-            child: Row(
-              children: [
-                if (label != null)
-                  Expanded(
-                    child: Text(
-                      label,
-                      overflow: TextOverflow.ellipsis,
-                      style: p.font(
-                        TextStyle(
-                          fontSize: context.text.label,
-                          fontWeight: context.weight(500),
-                          color: p.textPrimary,
+    return LayoutBuilder(
+      builder: (context, box) => SizedBox(
+        width: box.maxWidth.isFinite ? null : 160,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (label != null || text != null)
+              Padding(
+                padding: context.insets(const EdgeInsets.only(bottom: 8)),
+                child: Row(
+                  children: [
+                    if (label != null)
+                      Expanded(
+                        child: Text(
+                          label,
+                          overflow: TextOverflow.ellipsis,
+                          style: p.font(
+                            TextStyle(
+                              fontSize: context.text.label,
+                              fontWeight: context.weight(500),
+                              color: p.textPrimary,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                if (text != null)
-                  Text(
-                    text,
-                    style: VizText.value(
-                      p,
-                    ).copyWith(fontSize: context.text.label, fontWeight: context.weight(700)),
-                  ),
-              ],
+                    if (text != null)
+                      Text(
+                        text,
+                        style: VizText.value(p).copyWith(fontSize: context.text.label, fontWeight: context.weight(700)),
+                      ),
+                  ],
+                ),
+              ),
+            ExpressiveBar(
+              value: t,
+              color: color,
+              track: track,
+              thickness: asSize(props['thickness'], wavy ? 6 : 8).clamp(1, 48),
+              wavy: wavy,
             ),
-          ),
-        ExpressiveBar(
-          value: t,
-          color: color,
-          track: track,
-          thickness: asSize(props['thickness'], wavy ? 6 : 8).clamp(1, 48),
-          wavy: wavy,
+          ],
         ),
-      ],
-    )));
+      ),
+    );
   }
 }
 
@@ -149,12 +148,8 @@ class ExpressiveBar extends StatefulWidget {
   State<ExpressiveBar> createState() => _ExpressiveBarState();
 }
 
-class _ExpressiveBarState extends State<ExpressiveBar>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _phase = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 2),
-  );
+class _ExpressiveBarState extends State<ExpressiveBar> with SingleTickerProviderStateMixin {
+  late final AnimationController _phase = AnimationController(vsync: this, duration: const Duration(seconds: 2));
 
   bool get _moving => widget.wavy || widget.value == null;
 
@@ -253,20 +248,12 @@ class _BarPainter extends CustomPainter {
       line(math.max(half, end + gap + half), w - half, track);
       // The stop dot marks where the track ends.
       if (value! < 0.98) {
-        canvas.drawCircle(
-          Offset(w - half, cy),
-          thickness * 0.22,
-          Paint()..color = color,
-        );
+        canvas.drawCircle(Offset(w - half, cy), thickness * 0.22, Paint()..color = color);
       }
     }
     if (activeTo <= activeFrom) {
       if (end - start > 0) {
-        canvas.drawCircle(
-          Offset((start + end) / 2, cy),
-          half,
-          Paint()..color = color,
-        );
+        canvas.drawCircle(Offset((start + end) / 2, cy), half, Paint()..color = color);
       }
       return;
     }
@@ -289,11 +276,7 @@ class _BarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BarPainter old) =>
-      old.value != value ||
-      old.color != color ||
-      old.track != track ||
-      old.wavy != wavy ||
-      old.thickness != thickness;
+      old.value != value || old.color != color || old.track != track || old.wavy != wavy || old.thickness != thickness;
 }
 
 /// Stars: [value] of [max], with halves.
@@ -319,8 +302,8 @@ class RatingView extends StatelessWidget {
               v >= i
                   ? AppIcons.starFilled
                   : v >= i - 0.5
-                      ? AppIcons.starHalf
-                      : AppIcons.star,
+                  ? AppIcons.starHalf
+                  : AppIcons.star,
               size: size,
               color: v >= i - 0.5 ? color : p.textMuted,
             ),

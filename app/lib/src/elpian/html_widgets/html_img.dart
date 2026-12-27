@@ -24,11 +24,12 @@ class HtmlImg {
 
     final fit = parseBoxFit(node.props['fit'] ?? node.props['object-fit']);
     Widget result = ElpianMediaImage(
-        src: rawSrc,
-        fit: fit ?? BoxFit.contain,
-        width: node.style?.width,
-        height: node.style?.height,
-        alt: alt);
+      src: rawSrc,
+      fit: fit ?? BoxFit.contain,
+      width: node.style?.width,
+      height: node.style?.height,
+      alt: alt,
+    );
 
     // `<img usemap="#name">`: clickable regions from `<map name="name">`.
     final services = ElpianServices.current;
@@ -189,8 +190,12 @@ class _HtmlImageMapState extends State<HtmlImageMap> {
     _stopListening();
     _listener = ImageStreamListener((info, _) {
       if (!mounted) return;
-      setState(() => _natural =
-          Size(info.image.width.toDouble(), info.image.height.toDouble()));
+      setState(
+        () => _natural = Size(
+          info.image.width.toDouble(),
+          info.image.height.toDouble(),
+        ),
+      );
       info.dispose();
     }, onError: (_, __) {});
     _stream = stream..addListener(_listener!);
@@ -238,9 +243,11 @@ class _HtmlImageMapState extends State<HtmlImageMap> {
       final d = widget.dispatcher;
       d.registerNode(id, area, parentId: widget.imageId);
       if (area.events!.containsKey('tap')) {
-        NodeEvents.forDispatcher(area, d, id).pointer('tap',
-            position: details.globalPosition,
-            localPosition: details.localPosition);
+        NodeEvents.forDispatcher(area, d, id).pointer(
+          'tap',
+          position: details.globalPosition,
+          localPosition: details.localPosition,
+        );
       }
       d.dispatchClick(id, position: details.globalPosition);
     }

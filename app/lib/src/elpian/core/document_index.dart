@@ -70,7 +70,8 @@ class DocumentIndex {
     final out = <DatalistOption>[];
     for (final c in datalist.children) {
       if (c.type != 'option') continue;
-      final text = c.props['text']?.toString() ??
+      final text =
+          c.props['text']?.toString() ??
           c.children.map((t) => t.props['text']?.toString() ?? '').join();
       final value = c.props['value']?.toString() ?? text;
       if (value.isEmpty) continue;

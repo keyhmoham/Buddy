@@ -35,4 +35,3 @@ class BuddyService extends BuddyApi
         AdminApi {
   BuddyService(super.client);
 }
-

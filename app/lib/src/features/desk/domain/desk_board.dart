@@ -6,10 +6,8 @@ library;
 
 import 'dart:ui';
 
-Map<String, dynamic> _map(Object? v) =>
-    v is Map ? v.cast<String, dynamic>() : <String, dynamic>{};
-double _num(Object? v, [double fallback = 0]) =>
-    v is num ? v.toDouble() : fallback;
+Map<String, dynamic> _map(Object? v) => v is Map ? v.cast<String, dynamic>() : <String, dynamic>{};
+double _num(Object? v, [double fallback = 0]) => v is num ? v.toDouble() : fallback;
 
 /// What an item is.
 abstract final class DeskItemKind {
@@ -22,14 +20,7 @@ abstract final class DeskItemKind {
 
 /// What the node and every client agree can be drawn.
 abstract final class DeskBoardVocabulary {
-  static const shapes = [
-    'rect',
-    'round',
-    'ellipse',
-    'diamond',
-    'triangle',
-    'hexagon',
-  ];
+  static const shapes = ['rect', 'round', 'ellipse', 'diamond', 'triangle', 'hexagon'];
   static const colors = [
     'yellow',
     'pink',
@@ -55,10 +46,7 @@ class DeskEnd {
 
   factory DeskEnd.fromJson(Object? j) {
     final m = _map(j);
-    return DeskEnd(
-      ref: '${m['ref'] ?? ''}',
-      point: Offset(_num(m['x']), _num(m['y'])),
-    );
+    return DeskEnd(ref: '${m['ref'] ?? ''}', point: Offset(_num(m['x']), _num(m['y'])));
   }
 
   final String ref;
@@ -66,13 +54,11 @@ class DeskEnd {
 
   bool get stuck => ref.isNotEmpty;
 
-  Map<String, dynamic> toJson() => stuck
-      ? {'ref': ref}
-      : {'x': point.dx.roundToDouble(), 'y': point.dy.roundToDouble()};
+  Map<String, dynamic> toJson() =>
+      stuck ? {'ref': ref} : {'x': point.dx.roundToDouble(), 'y': point.dy.roundToDouble()};
 
   @override
-  bool operator ==(Object other) =>
-      other is DeskEnd && other.ref == ref && other.point == point;
+  bool operator ==(Object other) => other is DeskEnd && other.ref == ref && other.point == point;
 
   @override
   int get hashCode => Object.hash(ref, point);
@@ -103,12 +89,7 @@ class DeskItem {
   factory DeskItem.fromJson(Map<String, dynamic> j) => DeskItem(
     id: '${j['id'] ?? ''}',
     kind: '${j['kind'] ?? ''}',
-    rect: Rect.fromLTWH(
-      _num(j['x']),
-      _num(j['y']),
-      _num(j['w']),
-      _num(j['h']),
-    ),
+    rect: Rect.fromLTWH(_num(j['x']), _num(j['y']), _num(j['w']), _num(j['h'])),
     z: (j['z'] as num?)?.toInt() ?? 0,
     text: '${j['text'] ?? ''}',
     color: '${j['color'] ?? ''}',
@@ -167,14 +148,8 @@ class DeskItem {
   Map<String, dynamic> toJson() => {
     'id': id,
     'kind': kind,
-    if (!isArrow) ...{
-      'x': rect.left.roundToDouble(),
-      'y': rect.top.roundToDouble(),
-    },
-    if (isBox) ...{
-      'w': rect.width.roundToDouble(),
-      'h': rect.height.roundToDouble(),
-    },
+    if (!isArrow) ...{'x': rect.left.roundToDouble(), 'y': rect.top.roundToDouble()},
+    if (isBox) ...{'w': rect.width.roundToDouble(), 'h': rect.height.roundToDouble()},
     if (text.isNotEmpty) 'text': text,
     if (color.isNotEmpty) 'color': color,
     if (fill.isNotEmpty) 'fill': fill,
@@ -189,26 +164,16 @@ class DeskItem {
     if (width > 0) 'width': width,
     if (points.isNotEmpty)
       'points': [
-        for (final p in points)
-          {'x': p.dx.roundToDouble(), 'y': p.dy.roundToDouble()},
+        for (final p in points) {'x': p.dx.roundToDouble(), 'y': p.dy.roundToDouble()},
       ],
   };
 
   /// An update that puts this item back as it is, fields it lacks cleared.
   Map<String, dynamic> toPatch() {
-    final full = toJson()..remove('id')..remove('kind');
-    for (final k in const [
-      'text',
-      'color',
-      'fill',
-      'shape',
-      'font_size',
-      'head',
-      'tail',
-      'dash',
-      'path',
-      'width',
-    ]) {
+    final full = toJson()
+      ..remove('id')
+      ..remove('kind');
+    for (final k in const ['text', 'color', 'fill', 'shape', 'font_size', 'head', 'tail', 'dash', 'path', 'width']) {
       full.putIfAbsent(k, () => null);
     }
     return full;
@@ -254,16 +219,11 @@ class DeskItem {
   /// The stroke shifted by [d].
   DeskItem shifted(Offset d) {
     if (isArrow) {
-      DeskEnd move(DeskEnd? e) => e == null || e.stuck
-          ? (e ?? const DeskEnd())
-          : DeskEnd(point: e.point + d);
+      DeskEnd move(DeskEnd? e) => e == null || e.stuck ? (e ?? const DeskEnd()) : DeskEnd(point: e.point + d);
       return copyWith(from: move(from), to: move(to));
     }
     if (isStroke) {
-      return copyWith(
-        rect: rect.shift(d),
-        points: [for (final p in points) p + d],
-      );
+      return copyWith(rect: rect.shift(d), points: [for (final p in points) p + d]);
     }
     return copyWith(rect: rect.shift(d));
   }

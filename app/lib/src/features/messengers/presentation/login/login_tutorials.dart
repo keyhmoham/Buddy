@@ -40,11 +40,15 @@ const _tutorials = <String, LoginTutorial>{
     'Tap “Link with phone number instead” at the bottom.',
     'Type the 8-character code shown on this screen. This page continues by itself once WhatsApp accepts it.',
   ]),
-  'signal:qr': LoginTutorial('Scan with Signal', [
-    'Open Signal on your phone.',
-    'Android: tap your profile picture → Linked devices → +. iPhone: Settings → Linked devices → Link New Device.',
-    'Scan the QR code on this screen. Signal asks you to confirm the link on the phone.',
-  ], 'Signal only shows messages from the moment of linking; older history is never copied to a linked device.'),
+  'signal:qr': LoginTutorial(
+    'Scan with Signal',
+    [
+      'Open Signal on your phone.',
+      'Android: tap your profile picture → Linked devices → +. iPhone: Settings → Linked devices → Link New Device.',
+      'Scan the QR code on this screen. Signal asks you to confirm the link on the phone.',
+    ],
+    'Signal only shows messages from the moment of linking; older history is never copied to a linked device.',
+  ),
   'gmessages:google_account': LoginTutorial('Sign in with Google', [
     'Sign in to the same Google account that Google Messages on your phone uses.',
     'Finish any 2-step check Google shows. Nothing you type here is stored by Decillion; only the session is kept.',
@@ -62,18 +66,26 @@ const _tutorials = <String, LoginTutorial>{
     'Your phone shows a few emoji after the scan.',
     'Tap the emoji that matches the one on this screen.',
   ]),
-  'discord:token': LoginTutorial('Discord account token', [
-    'Normally the app signs in by itself in a window; sign in to Discord there and nothing else is needed.',
-    'If you must paste a token: open discord.com/app in a desktop browser and sign in, press F12 for the developer tools and open the Network tab.',
-    'Reload, click any request to discord.com/api, and copy the value of the “authorization” request header.',
-    'Paste it here and press Continue.',
-  ], 'A token is a full key to your account: never share it. Using it from third-party apps is against Discord\'s rules, so there is some risk of the account being limited.'),
-  'bluesky:password': LoginTutorial('Bluesky app password', [
-    'Your handle looks like you.bsky.social (or your own domain), without the @.',
-    'Do not use your main password. In Bluesky open Settings → Privacy and security → App passwords → Add app password.',
-    'Name it “Decillion”, leave direct-message access allowed, and copy the generated password (xxxx-xxxx-xxxx-xxxx).',
-    'Paste it here and press Continue.',
-  ], 'You can revoke this app password in Bluesky at any time without changing your main password.'),
+  'discord:token': LoginTutorial(
+    'Discord account token',
+    [
+      'Normally the app signs in by itself in a window; sign in to Discord there and nothing else is needed.',
+      'If you must paste a token: open discord.com/app in a desktop browser and sign in, press F12 for the developer tools and open the Network tab.',
+      'Reload, click any request to discord.com/api, and copy the value of the “authorization” request header.',
+      'Paste it here and press Continue.',
+    ],
+    'A token is a full key to your account: never share it. Using it from third-party apps is against Discord\'s rules, so there is some risk of the account being limited.',
+  ),
+  'bluesky:password': LoginTutorial(
+    'Bluesky app password',
+    [
+      'Your handle looks like you.bsky.social (or your own domain), without the @.',
+      'Do not use your main password. In Bluesky open Settings → Privacy and security → App passwords → Add app password.',
+      'Name it “Decillion”, leave direct-message access allowed, and copy the generated password (xxxx-xxxx-xxxx-xxxx).',
+      'Paste it here and press Continue.',
+    ],
+    'You can revoke this app password in Bluesky at any time without changing your main password.',
+  ),
   'zulip:login': LoginTutorial('Connect Zulip', [
     'Server is your organization\'s address, for example https://yourorg.zulipchat.com.',
     'Email is the one you sign in with.',
@@ -89,11 +101,15 @@ const _tutorials = <String, LoginTutorial>{
     'X encrypts chats with a 4-digit PIN that you chose when you first opened X Chat.',
     'Type that same PIN here. It is used on this device to unlock your encrypted chats.',
   ], 'If you never set a PIN, open X Chat once in the X app to create it, then come back.'),
-  '*:cookies': LoginTutorial('Sign in to {name}', [
-    'A sign-in window for {name} opens. Sign in exactly as you do on the website, including any 2-step check.',
-    'Wait until the window closes by itself. Decillion only keeps the session it needs; your password is not stored.',
-    'If your browser can\'t open the window, use “Paste instead” and follow the steps shown there.',
-  ], 'Tip: signing out of {name} in your normal browser can end this connection. A private window avoids that.'),
+  '*:cookies': LoginTutorial(
+    'Sign in to {name}',
+    [
+      'A sign-in window for {name} opens. Sign in exactly as you do on the website, including any 2-step check.',
+      'Wait until the window closes by itself. Decillion only keeps the session it needs; your password is not stored.',
+      'If your browser can\'t open the window, use “Paste instead” and follow the steps shown there.',
+    ],
+    'Tip: signing out of {name} in your normal browser can end this connection. A private window avoids that.',
+  ),
   'gvoice:cookies': LoginTutorial('Sign in to Google Voice', [
     'Sign in to the Google account that owns your Google Voice number.',
     'Finish any 2-step check Google shows, then wait for the window to close.',

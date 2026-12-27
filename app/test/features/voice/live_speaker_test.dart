@@ -29,8 +29,7 @@ class _Player implements ClipPlayer {
   Future<void> dispose() async {}
 }
 
-SpeechClip _clip(String text) =>
-    SpeechClip(Uint8List.fromList([text.length]), 'audio/wav');
+SpeechClip _clip(String text) => SpeechClip(Uint8List.fromList([text.length]), 'audio/wav');
 
 void main() {
   test('says pieces in order, asking for the next while one plays', () async {
@@ -75,8 +74,7 @@ void main() {
     expect(done, ['bad', 'ok']);
   });
 
-  test('stop cuts off what plays and drops what waits, finishing each',
-      () async {
+  test('stop cuts off what plays and drops what waits, finishing each', () async {
     final player = _Player()..hold = true;
     final speaker = LiveSpeaker(player: player, fetch: (t) async => _clip(t));
     final done = <String>[];

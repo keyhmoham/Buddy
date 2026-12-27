@@ -116,9 +116,17 @@ class _MessengersPanelState extends State<MessengersPanel> {
           subtitle: local && l.needsAttention && p.error.isNotEmpty ? p.error : name,
           onTap: () => unawaited(menu(context)),
           trailing: again
-              ? RowButton(label: inlineText(context, 'Sign in', 'ورود'), onPressed: () => unawaited(_connect(p, local: local)))
+              ? RowButton(
+                  label: inlineText(context, 'Sign in', 'ورود'),
+                  onPressed: () => unawaited(_connect(p, local: local)),
+                )
               : Builder(
-                  builder: (context) => RoundAction(icon: AppIcons.moreHorizontal, iconSize: 20, tooltip: context.l10n.account, onPressed: () => unawaited(menu(context))),
+                  builder: (context) => RoundAction(
+                    icon: AppIcons.moreHorizontal,
+                    iconSize: 20,
+                    tooltip: context.l10n.account,
+                    onPressed: () => unawaited(menu(context)),
+                  ),
                 ),
         );
       },
@@ -126,13 +134,18 @@ class _MessengersPanelState extends State<MessengersPanel> {
   }
 
   Widget _offer(MessengerPlatform p, {required bool local}) => NetworkTile(
-        key: ValueKey('${local ? 'device-' : ''}connect-${p.id}'),
-        network: p.id,
-        title: p.name,
-        subtitle: !local && p.support == 'experimental' && p.reason.isNotEmpty ? p.reason : PlatformTraits.of(p.id).connectHint,
-        onTap: () => _connect(p, local: local),
-        trailing: RowButton(label: p.logins.isEmpty ? context.l10n.connect : context.l10n.add2, onPressed: () => _connect(p, local: local)),
-      );
+    key: ValueKey('${local ? 'device-' : ''}connect-${p.id}'),
+    network: p.id,
+    title: p.name,
+    subtitle: !local && p.support == 'experimental' && p.reason.isNotEmpty
+        ? p.reason
+        : PlatformTraits.of(p.id).connectHint,
+    onTap: () => _connect(p, local: local),
+    trailing: RowButton(
+      label: p.logins.isEmpty ? context.l10n.connect : context.l10n.add2,
+      onPressed: () => _connect(p, local: local),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -141,52 +154,94 @@ class _MessengersPanelState extends State<MessengersPanel> {
     if (repo.available == false) {
       return SettingsCard(
         caption: context.l10n.messengers,
-        child: Column(children: [
-          SettingsEmpty(icon: AppIcons.cloudOff, title: context.l10n.messengersAreNotAvailable, message: context.l10n.messengersAreOffOnThisNode),
-          FilledButton.tonal(key: const ValueKey('retry-messengers'), onPressed: _load, child: Text(context.l10n.tryAgain)),
-        ]),
+        child: Column(
+          children: [
+            SettingsEmpty(
+              icon: AppIcons.cloudOff,
+              title: context.l10n.messengersAreNotAvailable,
+              message: context.l10n.messengersAreOffOnThisNode,
+            ),
+            FilledButton.tonal(
+              key: const ValueKey('retry-messengers'),
+              onPressed: _load,
+              child: Text(context.l10n.tryAgain),
+            ),
+          ],
+        ),
       );
     }
-    final connected = [for (final p in repo.platforms) if (p.logins.isNotEmpty) p];
-    final connectable = [for (final p in repo.platforms) if (p.isUp && p.flows.isNotEmpty) p];
-    final unavailable = [for (final p in repo.platforms) if (!p.isUp || p.flows.isEmpty) p];
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (connected.isNotEmpty)
+    final connected = [
+      for (final p in repo.platforms)
+        if (p.logins.isNotEmpty) p,
+    ];
+    final connectable = [
+      for (final p in repo.platforms)
+        if (p.isUp && p.flows.isNotEmpty) p,
+    ];
+    final unavailable = [
+      for (final p in repo.platforms)
+        if (!p.isUp || p.flows.isEmpty) p,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (connected.isNotEmpty)
+          SettingsGroup(
+            caption: context.l10n.yourAccounts,
+            children: [
+              for (final p in connected)
+                for (final l in p.logins) _account(p, l, local: p.onDevice),
+            ],
+          ),
         SettingsGroup(
-          caption: context.l10n.yourAccounts,
+          key: widget.addKey,
+          caption: context.l10n.add2,
+          footer: connected.isEmpty
+              ? context.l10n.onceConnectedAMessengerSChats
+              : inlineText(
+                  context,
+                  'Disconnecting deletes nothing from the messenger.',
+                  'قطع اتصال چیزی را از پیام‌رسان حذف نمی‌کند.',
+                ),
           children: [
-            for (final p in connected)
-              for (final l in p.logins) _account(p, l, local: p.onDevice),
+            if (connectable.isEmpty)
+              SettingsEmpty(
+                icon: AppIcons.messagesSquare,
+                title: context.l10n.nothingToConnectYet,
+                message: context.l10n.noMessengerIsTurnedOnOn,
+              )
+            else
+              for (final p in connectable) _offer(p, local: false),
           ],
         ),
-      SettingsGroup(
-        key: widget.addKey,
-        caption: context.l10n.add2,
-        footer: connected.isEmpty ? context.l10n.onceConnectedAMessengerSChats : inlineText(context, 'Disconnecting deletes nothing from the messenger.', 'قطع اتصال چیزی را از پیام‌رسان حذف نمی‌کند.'),
-        children: [
-          if (connectable.isEmpty)
-            SettingsEmpty(icon: AppIcons.messagesSquare, title: context.l10n.nothingToConnectYet, message: context.l10n.noMessengerIsTurnedOnOn)
-          else
-            for (final p in connectable) _offer(p, local: false),
-        ],
-      ),
-      AiMessengersGroup(repo: repo, api: widget.api, onOpenChat: widget.onOpenChat),
-      if (repo.devicePlatforms.isNotEmpty) ..._deviceSections(context),
-      if (unavailable.isNotEmpty)
-        SettingsGroup(
-          caption: context.l10n.notAvailableHere,
-          children: [
-            for (final p in unavailable) NetworkTile(key: ValueKey('unavailable-${p.id}'), network: p.id, title: p.name, subtitle: _whyNot(p), dimmed: true),
-          ],
-        ),
-    ]);
+        AiMessengersGroup(repo: repo, api: widget.api, onOpenChat: widget.onOpenChat),
+        if (repo.devicePlatforms.isNotEmpty) ..._deviceSections(context),
+        if (unavailable.isNotEmpty)
+          SettingsGroup(
+            caption: context.l10n.notAvailableHere,
+            children: [
+              for (final p in unavailable)
+                NetworkTile(
+                  key: ValueKey('unavailable-${p.id}'),
+                  network: p.id,
+                  title: p.name,
+                  subtitle: _whyNot(p),
+                  dimmed: true,
+                ),
+            ],
+          ),
+      ],
+    );
   }
 
   /// Networks whose client runs on this device: the session stays in this device's secure storage and the messages go
   /// between this device and the network, not through the node. Nothing runs while the app is closed.
   List<Widget> _deviceSections(BuildContext context) {
     final platforms = widget.repo.devicePlatforms;
-    final accounts = [for (final p in platforms) for (final l in p.logins) (p, l)];
+    final accounts = [
+      for (final p in platforms)
+        for (final l in p.logins) (p, l),
+    ];
     return [
       if (accounts.isNotEmpty)
         SettingsGroup(
@@ -217,11 +272,15 @@ class _MessengersPanelState extends State<MessengersPanel> {
 
 /// The plus of the Messengers page: it goes to the list of messengers to add.
 Widget goToAddMessenger(BuildContext context, GlobalKey add) => RoundAction(
-      icon: AppIcons.plus,
-      primary: true,
-      tooltip: context.l10n.addAMessenger,
-      onPressed: () {
-        final list = add.currentContext;
-        if (list != null) unawaited(Scrollable.ensureVisible(list, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic));
-      },
-    );
+  icon: AppIcons.plus,
+  primary: true,
+  tooltip: context.l10n.addAMessenger,
+  onPressed: () {
+    final list = add.currentContext;
+    if (list != null) {
+      unawaited(
+        Scrollable.ensureVisible(list, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic),
+      );
+    }
+  },
+);

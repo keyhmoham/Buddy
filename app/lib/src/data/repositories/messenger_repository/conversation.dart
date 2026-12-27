@@ -69,12 +69,20 @@ mixin _MessengerConversation on _MessengerBase {
     // A disappearing message is not shown past its time, even from a copy read earlier.
     final now = DateTime.now().millisecondsSinceEpoch;
     bool gone(BridgedMessage m) => m.expiresAt > 0 && m.expiresAt <= now;
-    if (real.any(gone)) real = [for (final m in real) if (!gone(m)) m];
+    if (real.any(gone)) {
+      real = [
+        for (final m in real)
+          if (!gone(m)) m,
+      ];
+    }
     real = _withOverlays(chatId, real);
     final echoes = _echoes[chatId];
     if (echoes == null || echoes.isEmpty) return real;
     final have = {for (final m in real) m.id};
-    final shown = [for (final e in echoes) if (e.confirmedId == null || !have.contains(e.confirmedId)) e.message];
+    final shown = [
+      for (final e in echoes)
+        if (e.confirmedId == null || !have.contains(e.confirmedId)) e.message,
+    ];
     if (shown.isEmpty) return real;
     return orderMessages([...real, ...shown]);
   }
@@ -201,7 +209,12 @@ mixin _MessengerConversation on _MessengerBase {
     final before = chat(chatId)?.unread ?? 0;
     try {
       // The badge goes at once; it comes back if the network could not be told.
-      await _optimisticChat(chatId, (c) => c.copyWith(unread: 0), (c) => c.copyWith(unread: before), () => api.markRead(chatId));
+      await _optimisticChat(
+        chatId,
+        (c) => c.copyWith(unread: 0),
+        (c) => c.copyWith(unread: before),
+        () => api.markRead(chatId),
+      );
     } on GatewayException {
       // Not being able to mark it read is not worth interrupting anyone for.
     }

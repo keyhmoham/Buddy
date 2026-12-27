@@ -133,11 +133,7 @@ class _WorkflowsState extends DeveloperPageState<Workflows> {
           child: SingleChildScrollView(
             child: SelectableText(
               text,
-              style: TextStyle(
-                fontFamily: 'monospace',
-                fontSize: context.text.label,
-                height: 1.4,
-              ),
+              style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label, height: 1.4),
             ),
           ),
         ),
@@ -146,10 +142,7 @@ class _WorkflowsState extends DeveloperPageState<Workflows> {
             onPressed: () => Clipboard.setData(ClipboardData(text: text)),
             child: const Text('Copy'),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
+          FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
         ],
       ),
     );
@@ -206,16 +199,13 @@ class _WorkflowsState extends DeveloperPageState<Workflows> {
       say(problem);
       return null;
     }
-    final declared = {
-      for (final s in asJsonMaps(_validation?['secrets'])) '${s['name']}',
-    };
+    final declared = {for (final s in asJsonMaps(_validation?['secrets'])) '${s['name']}'};
     return {
       'workflow': _doc.text,
       'inputs': jsonDecode(_inputs.text.trim().isEmpty ? '{}' : _inputs.text),
       'secrets': {
         for (final e in _secrets.entries)
-          if (declared.contains(e.key) && e.value.text.isNotEmpty)
-            e.key: e.value.text,
+          if (declared.contains(e.key) && e.value.text.isNotEmpty) e.key: e.value.text,
       },
     };
   }
@@ -247,11 +237,7 @@ class _WorkflowsState extends DeveloperPageState<Workflows> {
     try {
       final run = mode == 'plan'
           ? await call('workflow_plan', {...req, 'wait_seconds': 150})
-          : await call('workflow_run', {
-              ...req,
-              'async': true,
-              if (resume.isNotEmpty) 'resume_from': resume,
-            });
+          : await call('workflow_run', {...req, 'async': true, if (resume.isNotEmpty) 'resume_from': resume});
       if (!mounted) return;
       unawaited(reload());
       await _show(run);
@@ -297,11 +283,7 @@ class _WorkflowsState extends DeveloperPageState<Workflows> {
           if (v['valid'] == true)
             Row(
               children: [
-                Icon(
-                  AppIcons.circleCheck,
-                  size: context.iconSize(18),
-                  color: Colors.green.shade600,
-                ),
+                Icon(AppIcons.circleCheck, size: context.iconSize(18), color: Colors.green.shade600),
                 SizedBox(width: context.space(AppSpacing.xs)),
                 Expanded(
                   child: Text(
@@ -318,13 +300,9 @@ class _WorkflowsState extends DeveloperPageState<Workflows> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
-                    i['severity'] == 'error'
-                        ? AppIcons.circleAlert
-                        : AppIcons.warning,
+                    i['severity'] == 'error' ? AppIcons.circleAlert : AppIcons.warning,
                     size: context.iconSize(18),
-                    color: i['severity'] == 'error'
-                        ? scheme.error
-                        : Colors.orange.shade700,
+                    color: i['severity'] == 'error' ? scheme.error : Colors.orange.shade700,
                   ),
                   SizedBox(width: context.space(AppSpacing.xs)),
                   Expanded(
@@ -374,10 +352,7 @@ class _WorkflowsState extends DeveloperPageState<Workflows> {
             'organization\'s platform and keys, spaces, agents, apps, and '
             'an app\'s full source installed and served on a space\'s '
             'computer. Running it again changes only what differs.',
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              height: 1.35,
-            ),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.35),
           ),
           SizedBox(height: context.space(AppSpacing.sm)),
           TextField(
@@ -414,8 +389,7 @@ class _WorkflowsState extends DeveloperPageState<Workflows> {
               controller: _secrets['${s['name']}'],
               obscureText: true,
               decoration: InputDecoration(
-                labelText:
-                    'Secret ${s['name']}${s['required'] == true ? ' (required)' : ''}',
+                labelText: 'Secret ${s['name']}${s['required'] == true ? ' (required)' : ''}',
                 helperText: '${s['description'] ?? ''}'.isEmpty
                     ? 'Never stored; hidden in the run\'s report.'
                     : '${s['description']}',
@@ -456,11 +430,7 @@ class _WorkflowsState extends DeveloperPageState<Workflows> {
     return DeveloperCard(
       title: 'Runs',
       icon: AppIcons.history,
-      trailing: IconButton(
-        tooltip: 'Refresh',
-        onPressed: reload,
-        icon: const Icon(AppIcons.refreshCw),
-      ),
+      trailing: IconButton(tooltip: 'Refresh', onPressed: reload, icon: const Icon(AppIcons.refreshCw)),
       child: runs.isEmpty
           ? empty(context, 'No runs yet. Plan or run a workflow above.')
           : Column(

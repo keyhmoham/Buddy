@@ -72,9 +72,7 @@ class _ElpianAppViewState extends ConsumerState<ElpianAppView> {
   @override
   void didUpdateWidget(ElpianAppView old) {
     super.didUpdateWidget(old);
-    if (old.page != widget.page ||
-        old.entry != widget.entry ||
-        old.code != widget.code) {
+    if (old.page != widget.page || old.entry != widget.entry || old.code != widget.code) {
       _load();
     }
   }
@@ -143,8 +141,7 @@ class _ElpianAppViewState extends ConsumerState<ElpianAppView> {
       page: page,
       headers: ref.read(buddyServiceProvider).authHeaders,
       env: () => _env,
-      settle: (result) =>
-          _vm.callFunction('__decillionSettle', input: jsonEncode(result)),
+      settle: (result) => _vm.callFunction('__decillionSettle', input: jsonEncode(result)),
       onCompact: _onCompact,
       onExpand: () => FrontendPresentation.maybeOf(context)?.onExpand?.call(),
       onAsleep: widget.onAsleep,
@@ -180,27 +177,20 @@ class _ElpianAppViewState extends ConsumerState<ElpianAppView> {
     final theme = Theme.of(context);
     final s = theme.colorScheme;
     final style = AppStyle.of(context), p = style.palette;
-    String hex(Color c) =>
-        '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+    String hex(Color c) => '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
     final session = ref.read(buddyServiceProvider).session;
     final presentation = FrontendPresentation.maybeOf(context);
     final display = FrontendPresentation.displayOf(context);
     return {
       'display': display.name,
       if (display == FrontendDisplay.compact)
-        'widget': {
-          'size': presentation?.size ?? 'medium',
-          'shape': presentation?.shape ?? 'card',
-        },
+        'widget': {'size': presentation?.size ?? 'medium', 'shape': presentation?.shape ?? 'card'},
       'theme': {
         'mode': theme.brightness == Brightness.dark ? 'dark' : 'light',
         'accent': hex(s.primary),
         'unified': true,
         'packId': style.themeId,
-        'parts': {
-          for (final part in ColorProps.parts)
-            part.partName: hex(style.accentOf(part)),
-        },
+        'parts': {for (final part in ColorProps.parts) part.partName: hex(style.accentOf(part))},
         'disabled': style.ui.disabled.toList(),
         'colors': {
           'primary': hex(s.primary),
@@ -236,10 +226,7 @@ class _ElpianAppViewState extends ConsumerState<ElpianAppView> {
           'danger': hex(p.danger),
         },
       },
-      'user': {
-        'id': session?.accountId ?? '',
-        'handle': session?.handle ?? '',
-      },
+      'user': {'id': session?.accountId ?? '', 'handle': session?.handle ?? ''},
       'space': widget.spaceId,
       'room': widget.roomId,
       'title': widget.title,
@@ -248,10 +235,12 @@ class _ElpianAppViewState extends ConsumerState<ElpianAppView> {
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
-        _layoutAt(c.biggest);
-        return _content(context);
-      });
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      _layoutAt(c.biggest);
+      return _content(context);
+    },
+  );
 
   Widget _content(BuildContext context) {
     final compact = FrontendPresentation.isCompact(context);
@@ -259,15 +248,14 @@ class _ElpianAppViewState extends ConsumerState<ElpianAppView> {
     if (error != null) {
       // A widget says it quietly; the full app explains.
       return compact
-          ? Center(
-              child: Icon(AppIcons.cloudOff,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant))
+          ? Center(child: Icon(AppIcons.cloudOff, color: Theme.of(context).colorScheme.onSurfaceVariant))
           : _AppError(error: error, onRetry: _load);
     }
     final loading = compact
         ? Padding(
             padding: context.insets(const EdgeInsets.all(12)),
-            child: const SkeletonParagraph(lines: 2, lineHeight: 10))
+            child: const SkeletonParagraph(lines: 2, lineHeight: 10),
+          )
         : const SkeletonPage(stats: false, rows: 3);
     final code = _code;
     final host = _host;
@@ -283,16 +271,15 @@ class _ElpianAppViewState extends ConsumerState<ElpianAppView> {
       hostHandlers: host.handlers(),
       loadingWidget: loading,
       errorBuilder: (e) => compact
-          ? Center(
-              child: Icon(AppIcons.circleAlert,
-                  color: Theme.of(context).colorScheme.error))
+          ? Center(child: Icon(AppIcons.circleAlert, color: Theme.of(context).colorScheme.error))
           : _AppError(error: e, onRetry: _load),
     );
     if (widget.spaceId.isEmpty) return program;
     // Images and media load from the space's files as this person.
     return ElpianMediaScope(
-        resolver: ToolMedia.forSpace(ref.read(buddyServiceProvider), widget.spaceId).call,
-        child: program);
+      resolver: ToolMedia.forSpace(ref.read(buddyServiceProvider), widget.spaceId).call,
+      child: program,
+    );
   }
 }
 
@@ -308,18 +295,22 @@ class _AppError extends StatelessWidget {
     return Center(
       child: SingleChildScrollView(
         padding: context.insets(const EdgeInsets.all(20)),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(AppIcons.circleAlert, color: scheme.error),
-          SizedBox(height: context.space(8)),
-          Text('Could not open the app',
-              style: TextStyle(fontWeight: context.weight(800))),
-          SizedBox(height: context.space(4)),
-          Text('$error',
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(AppIcons.circleAlert, color: scheme.error),
+            SizedBox(height: context.space(8)),
+            Text('Could not open the app', style: TextStyle(fontWeight: context.weight(800))),
+            SizedBox(height: context.space(4)),
+            Text(
+              '$error',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
-          SizedBox(height: context.space(12)),
-          FilledButton.tonal(onPressed: onRetry, child: const Text('Retry')),
-        ]),
+              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+            ),
+            SizedBox(height: context.space(12)),
+            FilledButton.tonal(onPressed: onRetry, child: const Text('Retry')),
+          ],
+        ),
       ),
     );
   }

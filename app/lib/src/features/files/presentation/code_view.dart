@@ -98,6 +98,5 @@ class CodeView extends StatelessWidget {
 
   /// The highlighted spans of [text], or the text itself when its language
   /// is unknown or the highlighter fails.
-  List<TextSpan> highlighted(String text, Map<String, Color> palette) =>
-      CodeHighlight.spans(text, language, palette);
+  List<TextSpan> highlighted(String text, Map<String, Color> palette) => CodeHighlight.spans(text, language, palette);
 }

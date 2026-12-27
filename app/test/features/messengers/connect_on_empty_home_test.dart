@@ -1,4 +1,3 @@
-
 import 'package:buddy/src/domain/models/chat_summary.dart';
 import 'package:buddy/src/domain/models/messenger_login.dart';
 import 'package:buddy/src/domain/models/space.dart';
@@ -13,45 +12,31 @@ import 'themed.dart';
 /// An account with nothing in it: no direct chat and no space but the Buddy home.
 class _NewAccountService extends FakeBuddyService {
   @override
-  Future<List<ChatSummary>> fetchChats({
-    String kind = '',
-    String query = '',
-    bool includeSaved = false,
-  }) async => const [];
+  Future<List<ChatSummary>> fetchChats({String kind = '', String query = '', bool includeSaved = false}) async =>
+      const [];
 
   @override
-  Future<List<Workspace>> fetchSpaces({int limit = 100, int offset = 0}) async =>
-      const [Workspace(id: FakeBuddyService.homeId, ownerId: 'me', name: 'Buddy', home: true)];
+  Future<List<Workspace>> fetchSpaces({int limit = 100, int offset = 0}) async => const [
+    Workspace(id: FakeBuddyService.homeId, ownerId: 'me', name: 'Buddy', home: true),
+  ];
 }
 
 void main() {
-  MessengerPlatform platform({List<MessengerLogin> logins = const []}) =>
-      MessengerPlatform(
-        id: 'telegram',
-        name: 'Telegram',
-        state: 'up',
-        support: 'supported',
-        flows: const [LoginFlow(id: 'phone', name: 'Phone')],
-        logins: logins,
-      );
+  MessengerPlatform platform({List<MessengerLogin> logins = const []}) => MessengerPlatform(
+    id: 'telegram',
+    name: 'Telegram',
+    state: 'up',
+    support: 'supported',
+    flows: const [LoginFlow(id: 'phone', name: 'Phone')],
+    logins: logins,
+  );
 
-  Future<void> open(
-    WidgetTester tester,
-    FakeMessengerApi api, {
-    bool noChats = true,
-  }) async {
+  Future<void> open(WidgetTester tester, FakeMessengerApi api, {bool noChats = true}) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final deps = fakeDeps(
-      messenger: api,
-      svc: noChats ? _NewAccountService() : FakeBuddyService(),
-    );
-    await tester.pumpWidget(deps.wrap(themedHost(
-        themePacks.first,
-        false,
-        const MessengerPanel(embedded: true),
-      )));
+    final deps = fakeDeps(messenger: api, svc: noChats ? _NewAccountService() : FakeBuddyService());
+    await tester.pumpWidget(deps.wrap(themedHost(themePacks.first, false, const MessengerPanel(embedded: true))));
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 300));
     }
@@ -73,7 +58,9 @@ void main() {
   testWidgets('a connected messenger brings the normal chats list back', (tester) async {
     final api = FakeMessengerApi()
       ..platformList = [
-        platform(logins: const [MessengerLogin(id: 'l', name: 'me', state: 'CONNECTED')]),
+        platform(
+          logins: const [MessengerLogin(id: 'l', name: 'me', state: 'CONNECTED')],
+        ),
       ];
     await open(tester, api);
     expect(connectHome, findsNothing);

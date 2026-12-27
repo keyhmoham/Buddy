@@ -25,8 +25,7 @@ void main() {
     });
 
     test('knows the seasonal hats', () {
-      expect(parsePetLook('pet:v1:mint.sprout.round.santa.none')!.accessory,
-          'santa');
+      expect(parsePetLook('pet:v1:mint.sprout.round.santa.none')!.accessory, 'santa');
     });
 
     test('is null for a picture id or nothing', () {
@@ -37,13 +36,7 @@ void main() {
   });
 
   test('encodes to the text the Expo client writes', () {
-    const look = PetLook(
-      color: 'grape',
-      topper: 'ears',
-      eyes: 'round',
-      accessory: 'headphones',
-      pattern: 'none',
-    );
+    const look = PetLook(color: 'grape', topper: 'ears', eyes: 'round', accessory: 'headphones', pattern: 'none');
     expect(encodePetLook(look), 'pet:v1:grape.ears.round.headphones.none');
     expect(parsePetLook(encodePetLook(look)), look);
   });

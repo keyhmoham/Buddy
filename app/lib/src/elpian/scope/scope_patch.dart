@@ -38,10 +38,7 @@ class ScopePatch {
   /// Ensure the replacement subtree carries the target [key] so it matches on a
   /// subsequent scoped render. Returns [json] unchanged when it already has a
   /// non-empty key.
-  static Map<String, dynamic> ensureKey(
-    Map<String, dynamic> json,
-    String key,
-  ) {
+  static Map<String, dynamic> ensureKey(Map<String, dynamic> json, String key) {
     if ((json['key']?.toString().isNotEmpty ?? false)) return json;
     return <String, dynamic>{...json, 'key': key};
   }
@@ -138,8 +135,12 @@ class ScopePatch {
       final childMap = child is Map<String, dynamic>
           ? child
           : Map<String, dynamic>.from(child);
-      final replaced =
-          _replace(childMap, targetKey, replacement, scopeAncestors);
+      final replaced = _replace(
+        childMap,
+        targetKey,
+        replacement,
+        scopeAncestors,
+      );
       if (!identical(child, childMap)) children[i] = childMap;
       if (replaced) {
         if (isScope) scopeAncestors.removeLast();
@@ -153,8 +154,9 @@ class ScopePatch {
 
   static void _markNodes(List<Map<String, dynamic>> scopeNodes) {
     for (final scopeNode in scopeNodes) {
-      final props =
-          Map<String, dynamic>.from(scopeNode['props'] as Map? ?? const {});
+      final props = Map<String, dynamic>.from(
+        scopeNode['props'] as Map? ?? const {},
+      );
       props[ScopeContract.renderTokenProp] = ++_tokenCounter;
       scopeNode['props'] = props;
     }
@@ -163,8 +165,9 @@ class ScopePatch {
   static void _markTokensInPlace(dynamic node) {
     if (node is! Map) return;
     if (ScopeContract.isScopeNode(node)) {
-      final props =
-          Map<String, dynamic>.from(node['props'] as Map? ?? const {});
+      final props = Map<String, dynamic>.from(
+        node['props'] as Map? ?? const {},
+      );
       props[ScopeContract.renderTokenProp] = ++_tokenCounter;
       node['props'] = props;
     }

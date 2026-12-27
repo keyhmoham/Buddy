@@ -77,7 +77,15 @@ class AgentRichHost {
 /// What the reply cannot do is reach the chat's network: this is drawn beside the chat, and the
 /// only way anything goes there is the person's own Send.
 class AgentReplyView extends StatelessWidget {
-  const AgentReplyView({super.key, required this.reply, required this.id, this.host = const AgentRichHost(), this.onFollowUp, this.showReplies = false, this.textStyle});
+  const AgentReplyView({
+    super.key,
+    required this.reply,
+    required this.id,
+    this.host = const AgentRichHost(),
+    this.onFollowUp,
+    this.showReplies = false,
+    this.textStyle,
+  });
 
   /// What the agent wrote.
   final String reply;
@@ -106,39 +114,47 @@ class AgentReplyView extends StatelessWidget {
     final children = <Widget>[];
     final surface = parsed.surface;
     if (surface != null) {
-      children.add(AgUiSurfaceView(
-        surface: surface,
-        messageId: id,
-        onReply: onFollowUp == null ? null : (value, {meta}) => onFollowUp!(value),
-      ));
+      children.add(
+        AgUiSurfaceView(
+          surface: surface,
+          messageId: id,
+          onReply: onFollowUp == null ? null : (value, {meta}) => onFollowUp!(value),
+        ),
+      );
     } else if (parsed.pendingSurface) {
       children.add(const AgUiSkeleton());
     }
     for (final part in parsed.parts) {
       children.add(switch (part) {
         TextPart(:final text) => RichPostContent(
-            text,
-            headers: host.headers,
-            resolveUrl: host.mediaUrl,
-            onLinkTap: (link) => host.openLink(context, link),
-          ),
+          text,
+          headers: host.headers,
+          resolveUrl: host.mediaUrl,
+          onLinkTap: (link) => host.openLink(context, link),
+        ),
         HtmlPart(:final code) => AgentWebBlock(code: code),
         ElpianPart(:final code) => AgentElpianBlock(code: code, host: host),
         PendingPart() => const AgUiSkeleton(),
       });
     }
     if (showReplies && onFollowUp != null && parsed.replies.isNotEmpty) {
-      children.add(Padding(
-        padding: context.insets(const EdgeInsets.only(top: AppSpacing.xs)),
-        child: AgUiReplyChips(key: ValueKey('replies-$id'), replies: parsed.replies, onPick: onFollowUp!),
-      ));
+      children.add(
+        Padding(
+          padding: context.insets(const EdgeInsets.only(top: AppSpacing.xs)),
+          child: AgUiReplyChips(key: ValueKey('replies-$id'), replies: parsed.replies, onPick: onFollowUp!),
+        ),
+      );
     }
     if (children.isEmpty) return const SizedBox.shrink();
     Widget body = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (var i = 0; i < children.length; i++) Padding(padding: context.insets(EdgeInsets.only(top: i == 0 ? 0 : AppSpacing.xs)), child: children[i]),
+        for (var i = 0; i < children.length; i++)
+          Padding(
+            padding: context.insets(EdgeInsets.only(top: i == 0 ? 0 : AppSpacing.xs)),
+            child: children[i],
+          ),
       ],
     );
     final s = host.service;
@@ -149,7 +165,7 @@ class AgentReplyView extends StatelessWidget {
         roomId: host.roomId,
         connectBuilder: (context, props) {
           final card = LoginCard.fromProps(props);
-          return card == null ? const SizedBox.shrink() : McpLoginCardView( card: card);
+          return card == null ? const SizedBox.shrink() : McpLoginCardView(card: card);
         },
         child: body,
       );
@@ -175,37 +191,55 @@ class _AgentWebBlockState extends State<AgentWebBlock> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      decoration: context.surfaceDecoration(
-        SurfaceRole.inset,
-        borderRadius: context.corners(12),
-      ),
+      decoration: context.surfaceDecoration(SurfaceRole.inset, borderRadius: context.corners(12)),
       clipBehavior: Clip.antiAlias,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        Padding(
-          padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 0)),
-          child: Row(children: [
-            Icon(AppIcons.globe, size: context.iconSize(18), color: scheme.primary),
-            SizedBox(width: context.space(8)),
-            Expanded(child: Text(context.l10n.webPage, style: TextStyle(fontWeight: context.weight(700)))),
-            if (htmlPreviewSupported)
-              TextButton.icon(
-                key: const ValueKey('web-run'),
-                onPressed: () => setState(() => _run = !_run),
-                icon: Icon(_run ? AppIcons.code : AppIcons.play, size: context.iconSize(18)),
-                label: Text(_run ? context.l10n.showCode : context.l10n.runPage),
-              ),
-          ]),
-        ),
-        if (_run && htmlPreviewSupported)
-          SizedBox(height: 360, child: htmlPreview(key: ValueKey('web-${widget.code.hashCode}'), html: lockedHtml(widget.code), locked: true))
-        else
-          Padding(padding: context.insets(const EdgeInsets.all(8)), child: RichPostContent('```html\n${widget.code}\n```')),
-        if (_run)
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
           Padding(
-            padding: context.insets(const EdgeInsets.fromLTRB(12, 4, 12, 8)),
-            child: Text(context.l10n.runsWithNoNetworkLinksOpen, style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
+            padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 0)),
+            child: Row(
+              children: [
+                Icon(AppIcons.globe, size: context.iconSize(18), color: scheme.primary),
+                SizedBox(width: context.space(8)),
+                Expanded(
+                  child: Text(context.l10n.webPage, style: TextStyle(fontWeight: context.weight(700))),
+                ),
+                if (htmlPreviewSupported)
+                  TextButton.icon(
+                    key: const ValueKey('web-run'),
+                    onPressed: () => setState(() => _run = !_run),
+                    icon: Icon(_run ? AppIcons.code : AppIcons.play, size: context.iconSize(18)),
+                    label: Text(_run ? context.l10n.showCode : context.l10n.runPage),
+                  ),
+              ],
+            ),
           ),
-      ]),
+          if (_run && htmlPreviewSupported)
+            SizedBox(
+              height: 360,
+              child: htmlPreview(
+                key: ValueKey('web-${widget.code.hashCode}'),
+                html: lockedHtml(widget.code),
+                locked: true,
+              ),
+            )
+          else
+            Padding(
+              padding: context.insets(const EdgeInsets.all(8)),
+              child: RichPostContent('```html\n${widget.code}\n```'),
+            ),
+          if (_run)
+            Padding(
+              padding: context.insets(const EdgeInsets.fromLTRB(12, 4, 12, 8)),
+              child: Text(
+                context.l10n.runsWithNoNetworkLinksOpen,
+                style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -226,7 +260,10 @@ class AgentElpianBlock extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minHeight: 120, maxHeight: 420),
       decoration: ShapeDecoration(
-        shape: context.style.shapeOf(context.corners(12), side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .6))),
+        shape: context.style.shapeOf(
+          context.corners(12),
+          side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .6)),
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
@@ -245,7 +282,6 @@ class AgentElpianBlock extends StatelessWidget {
   }
 }
 
-
 /// The files an agent made while it worked (a report, a page, a spreadsheet), each a chip that opens
 /// the file the way the node's chats open one an agent delivered. Without a node there is nothing to
 /// open, and nothing is shown.
@@ -258,9 +294,11 @@ class AgentFiles extends StatelessWidget {
   Widget build(BuildContext context) {
     final service = host.service;
     if (service == null || ids.isEmpty) return const SizedBox.shrink();
-    return Wrap(spacing: context.space(AppSpacing.xs), runSpacing: context.space(AppSpacing.xxs), children: [
-      for (final id in ids.take(12)) _FileChip(key: ValueKey('file-$id'), id: id, host: host),
-    ]);
+    return Wrap(
+      spacing: context.space(AppSpacing.xs),
+      runSpacing: context.space(AppSpacing.xxs),
+      children: [for (final id in ids.take(12)) _FileChip(key: ValueKey('file-$id'), id: id, host: host)],
+    );
   }
 }
 

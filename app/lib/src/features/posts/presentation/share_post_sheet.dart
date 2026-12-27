@@ -23,10 +23,7 @@ import 'share_post_parts.dart';
 /// are in, and a forward to any of their chats and project rooms. Shared
 /// posts keep their original author. Returns how many places it was shared
 /// to inside the app.
-Future<int?> showSharePostSheet(
-  BuildContext context,
-  FeedPost post,
-) => showAdaptivePanel<int>(
+Future<int?> showSharePostSheet(BuildContext context, FeedPost post) => showAdaptivePanel<int>(
   context,
   SharePostSheet(post: post),
   breakpoint: 720,
@@ -36,10 +33,7 @@ Future<int?> showSharePostSheet(
 );
 
 class SharePostSheet extends ConsumerStatefulWidget {
-  const SharePostSheet({
-    super.key,
-    required this.post,
-  });
+  const SharePostSheet({super.key, required this.post});
   final FeedPost post;
 
   @override
@@ -65,8 +59,7 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
     super.dispose();
   }
 
-  List<ChatSummary> get _direct =>
-      ref.watch(directChatsProvider).value ?? const [];
+  List<ChatSummary> get _direct => ref.watch(directChatsProvider).value ?? const [];
 
   List<ChatSummary> get _chats => [
     for (final c in _direct)
@@ -90,32 +83,21 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
 
   String get _q => _query.text.trim().toLowerCase();
 
-  List<Workspace> get _visibleSpaces => _spaces
-      .where((s) => _q.isEmpty || s.name.toLowerCase().contains(_q))
-      .toList();
+  List<Workspace> get _visibleSpaces => _spaces.where((s) => _q.isEmpty || s.name.toLowerCase().contains(_q)).toList();
 
   List<ChatSummary> get _visibleChats => _chats
-      .where(
-        (c) =>
-            _q.isEmpty ||
-            '${c.title} ${c.spaceName} ${c.peer?.handle ?? ''}'
-                .toLowerCase()
-                .contains(_q),
-      )
+      .where((c) => _q.isEmpty || '${c.title} ${c.spaceName} ${c.peer?.handle ?? ''}'.toLowerCase().contains(_q))
       .toList();
 
   /// The original of the post: the post itself, or the one it shares.
-  String get _originalId =>
-      post.isForward ? post.forwardOf : (post.serverId ?? '');
+  String get _originalId => post.isForward ? post.forwardOf : (post.serverId ?? '');
 
   String _chatBody() {
     final directive = forwardedPostMarkup(
       id: _originalId,
       authorId: post.isForward ? post.forwardAuthorId : post.authorId,
       name: post.isForward ? post.forwardName : post.name,
-      handle: post.isForward
-          ? post.forwardHandle
-          : post.handle.replaceFirst('@', ''),
+      handle: post.isForward ? post.forwardHandle : post.handle.replaceFirst('@', ''),
       avatar: post.isForward ? post.forwardAvatar : post.avatar,
       body: post.body,
     );
@@ -143,18 +125,13 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
     ];
     final body = _chatBody();
     final results = await Future.wait([
-      for (final feed in _feeds)
-        attempt(
-          () => service.forwardPost(
-            id,
-            spaceId: feed == _publicFeed ? null : feed,
-          ),
-        ),
+      for (final feed in _feeds) attempt(() => service.forwardPost(id, spaceId: feed == _publicFeed ? null : feed)),
       for (final c in chats)
-        attempt(() => c.direct
-            ? service.sendDirectMessage(
-                c.peer?.id ?? c.roomId, body)
-            : service.sendRoomMessage(c.spaceId, c.roomId, body)),
+        attempt(
+          () => c.direct
+              ? service.sendDirectMessage(c.peer?.id ?? c.roomId, body)
+              : service.sendRoomMessage(c.spaceId, c.roomId, body),
+        ),
     ]);
     if (!mounted) return;
     final done = results.where((ok) => ok).length;
@@ -165,9 +142,7 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
       messenger(done == 1 ? context.l10n.shared : context.l10n.sharedToPlaces(done));
     } else {
       setState(() => _sending = false);
-      messenger(done == 0
-                ? context.l10n.couldNotShareThePost
-                : context.l10n.sharedToFailed(done, failed));
+      messenger(done == 0 ? context.l10n.couldNotShareThePost : context.l10n.sharedToFailed(done, failed));
     }
   }
 
@@ -230,11 +205,7 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
                           ),
                           SizedBox(width: context.space(8)),
                           Expanded(
-                            child: QuickAction(
-                              icon: AppIcons.copy,
-                              label: context.l10n.copyText,
-                              onTap: _copy,
-                            ),
+                            child: QuickAction(icon: AppIcons.copy, label: context.l10n.copyText, onTap: _copy),
                           ),
                         ],
                       ),
@@ -251,10 +222,7 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
                               : IconButton(
                                   tooltip: context.l10n.clear,
                                   onPressed: () => setState(_query.clear),
-                                  icon: Icon(
-                                    AppIcons.close,
-                                    size: context.iconSize(18),
-                                  ),
+                                  icon: Icon(AppIcons.close, size: context.iconSize(18)),
                                 ),
                         ),
                       ),
@@ -296,17 +264,14 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
                                 FeedTarget(
                                   label: context.l10n.publicFeed2,
                                   selected: _feeds.contains(_publicFeed),
-                                  onTap: () => setState(
-                                    () => _toggle(_feeds, _publicFeed),
-                                  ),
+                                  onTap: () => setState(() => _toggle(_feeds, _publicFeed)),
                                   child: AppAvatar(context.l10n.publicFeed2, size: 52, icon: AppIcons.globe),
                                 ),
                               for (final s in spaces)
                                 FeedTarget(
                                   label: s.name,
                                   selected: _feeds.contains(s.id),
-                                  onTap: () =>
-                                      setState(() => _toggle(_feeds, s.id)),
+                                  onTap: () => setState(() => _toggle(_feeds, s.id)),
                                   child: AppAvatar(s.name.isEmpty ? '#' : s.name, size: 52, avatar: s.avatar),
                                 ),
                             ],
@@ -315,16 +280,11 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
                 ),
                 SliverPadding(
                   padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 8)),
-                  sliver: SliverToBoxAdapter(
-                    child: ShareSectionLabel(context.l10n.sendToAChat),
-                  ),
+                  sliver: SliverToBoxAdapter(child: ShareSectionLabel(context.l10n.sendToAChat)),
                 ),
                 if (failed && _chats.isEmpty)
                   SliverToBoxAdapter(
-                    child: Note(
-                      icon: AppIcons.cloudOff,
-                      text: context.l10n.yourChatsCouldNotBeLoaded,
-                    ),
+                    child: Note(icon: AppIcons.cloudOff, text: context.l10n.yourChatsCouldNotBeLoaded),
                   )
                 else if (!loading && chats.isEmpty)
                   SliverToBoxAdapter(
@@ -346,11 +306,8 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
                         return ChatTarget(
                           chat: c,
                           selected: on,
-                          userId: ref.read(sessionProvider)
-                                  .session?.accountId ??
-                              '',
-                          onTap: () =>
-                              setState(() => _toggle(_chatKeys, c.key)),
+                          userId: ref.read(sessionProvider).session?.accountId ?? '',
+                          onTap: () => setState(() => _toggle(_chatKeys, c.key)),
                         );
                       },
                     ),
@@ -370,9 +327,7 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
     child: Container(
       padding: context.insets(const EdgeInsets.fromLTRB(16, 10, 16, 14)),
       decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: scheme.outlineVariant.withValues(alpha: .5)),
-        ),
+        border: Border(top: BorderSide(color: scheme.outlineVariant.withValues(alpha: .5))),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -398,25 +353,16 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
                   _selected == 0
                       ? context.l10n.pickFeedsOrChatsToShare
                       : [
-                          if (_feeds.isNotEmpty)
-                            '${_feeds.length} feed${_feeds.length == 1 ? '' : 's'}',
-                          if (_chatKeys.isNotEmpty)
-                            '${_chatKeys.length} chat${_chatKeys.length == 1 ? '' : 's'}',
+                          if (_feeds.isNotEmpty) '${_feeds.length} feed${_feeds.length == 1 ? '' : 's'}',
+                          if (_chatKeys.isNotEmpty) '${_chatKeys.length} chat${_chatKeys.length == 1 ? '' : 's'}',
                         ].join(' · '),
-                  style: TextStyle(
-                    fontSize: context.text.label,
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
                 ),
               ),
               FilledButton.icon(
                 onPressed: _selected == 0 || _sending ? null : _share,
                 icon: _sending
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                     : Icon(AppIcons.send, size: context.iconSize(18)),
                 label: Text(_selected <= 1 ? context.l10n.share : context.l10n.shareTo(_selected)),
               ),
@@ -431,4 +377,3 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
     if (!set.remove(key)) set.add(key);
   }
 }
-

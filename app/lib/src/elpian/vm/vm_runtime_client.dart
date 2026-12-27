@@ -42,7 +42,5 @@ abstract class VmRuntimeClient {
 /// This callback receives the API name and JSON payload, and should
 /// return a JSON response in the typed value format:
 /// `{"type": "string", "data": {"value": "hello"}}`
-typedef HostCallHandler = FutureOr<String> Function(
-  String apiName,
-  String payload,
-);
+typedef HostCallHandler =
+    FutureOr<String> Function(String apiName, String payload);

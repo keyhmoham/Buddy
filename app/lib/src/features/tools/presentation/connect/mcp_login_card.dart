@@ -18,11 +18,7 @@ import 'oauth_window.dart';
 /// that takes a key asks for it in a dialog; and once the person is connected
 /// the card says so, wherever it is read again.
 class McpLoginCardView extends ConsumerStatefulWidget {
-  const McpLoginCardView({
-    super.key,
-    required this.card,
-    this.sign,
-  });
+  const McpLoginCardView({super.key, required this.card, this.sign});
   final LoginCard card;
 
   /// Replaces the sign-in flow (tests).
@@ -48,30 +44,28 @@ class _McpLoginCardViewState extends ConsumerState<McpLoginCardView> {
     });
     final card = widget.card;
     try {
-      final out = await _sign.connect(context,
-          botId: card.bot,
-          spaceId: card.space,
-          reconnect: reconnect,
-          window: window);
+      final out = await _sign.connect(
+        context,
+        botId: card.bot,
+        spaceId: card.space,
+        reconnect: reconnect,
+        window: window,
+      );
       if (!mounted) return;
       if (out.needsToken) {
-        await connectMcpTool(context,
-            botId: card.bot,
-            spaceId: card.space,
-            name: card.name,
-            credential: out.credential.isEmpty
-                ? card.credential
-                : out.credential,
-            startWithKey: true);
+        await connectMcpTool(
+          context,
+          botId: card.bot,
+          spaceId: card.space,
+          name: card.name,
+          credential: out.credential.isEmpty ? card.credential : out.credential,
+          startWithKey: true,
+        );
       }
     } on McpNeedsClient {
       if (!mounted) return;
       // The provider registers no clients: the dialog asks for one.
-      await connectMcpTool(context,
-          botId: card.bot,
-          spaceId: card.space,
-          name: card.name,
-          reconnect: reconnect);
+      await connectMcpTool(context, botId: card.bot, spaceId: card.space, name: card.name, reconnect: reconnect);
     } catch (e) {
       if (mounted) setState(() => _problem = mcpSignInMessage(e));
     } finally {
@@ -96,68 +90,73 @@ class _McpLoginCardViewState extends ConsumerState<McpLoginCardView> {
     final title = connected
         ? context.l10n.signedInTo(card.name)
         : open
-            ? context.l10n.needsNoSignIn(card.name)
-            : context.l10n.signInTo2(card.name);
+        ? context.l10n.needsNoSignIn(card.name)
+        : context.l10n.signInTo2(card.name);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(children: [
-          Icon(connected ? AppIcons.circleCheck : AppIcons.logIn,
-              size: context.iconSize(18), color: scheme.primary),
-          SizedBox(width: context.space(8)),
-          Expanded(
-              child: Text(title,
-                  style: TextStyle(fontWeight: context.weight(700)))),
-        ]),
-        if (card.reason.isNotEmpty && !connected) ...[
-          SizedBox(height: context.space(4)),
-          Text(card.reason),
-        ],
+        Row(
+          children: [
+            Icon(connected ? AppIcons.circleCheck : AppIcons.logIn, size: context.iconSize(18), color: scheme.primary),
+            SizedBox(width: context.space(8)),
+            Expanded(
+              child: Text(title, style: TextStyle(fontWeight: context.weight(700))),
+            ),
+          ],
+        ),
+        if (card.reason.isNotEmpty && !connected) ...[SizedBox(height: context.space(4)), Text(card.reason)],
         SizedBox(height: context.space(8)),
         if (state == LoginCardState.loading)
-          const SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(strokeWidth: 2))
+          const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
         else if (connected)
-          Row(children: [
-            Text(context.l10n.connected,
-                style: TextStyle(
-                    fontWeight: context.weight(700), color: scheme.primary)),
-            SizedBox(width: context.space(12)),
-            InkWell(
-              onTap: _busy ? null : () => _signIn(reconnect: true),
-              child: Text(context.l10n.useAnotherAccount,
+          Row(
+            children: [
+              Text(
+                context.l10n.connected,
+                style: TextStyle(fontWeight: context.weight(700), color: scheme.primary),
+              ),
+              SizedBox(width: context.space(12)),
+              InkWell(
+                onTap: _busy ? null : () => _signIn(reconnect: true),
+                child: Text(
+                  context.l10n.useAnotherAccount,
                   style: TextStyle(
-                      fontSize: context.text.small,
-                      color: scheme.primary,
-                      decoration: TextDecoration.underline)),
-            ),
-          ])
+                    fontSize: context.text.small,
+                    color: scheme.primary,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+              ),
+            ],
+          )
         else if (!open) ...[
           Text(
-              context.l10n.youSignInAtSOwn(card.name),
-              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
+            context.l10n.youSignInAtSOwn(card.name),
+            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+          ),
           SizedBox(height: context.space(8)),
-          Wrap(spacing: context.space(12), crossAxisAlignment: WrapCrossAlignment.center, children: [
-            FilledButton.icon(
-              onPressed: _busy ? null : () => _signIn(),
-              icon: _busy
-                  ? const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : Icon(AppIcons.logIn, size: context.iconSize(18)),
-              label: Text(_busy ? context.l10n.waitingForSignIn : context.l10n.signIn),
-            ),
-            if (card.glamaUrl.isNotEmpty)
-              ExternalLink(url: card.glamaUrl, label: context.l10n.viewOnGlama),
-          ]),
+          Wrap(
+            spacing: context.space(12),
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              FilledButton.icon(
+                onPressed: _busy ? null : () => _signIn(),
+                icon: _busy
+                    ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                    : Icon(AppIcons.logIn, size: context.iconSize(18)),
+                label: Text(_busy ? context.l10n.waitingForSignIn : context.l10n.signIn),
+              ),
+              if (card.glamaUrl.isNotEmpty) ExternalLink(url: card.glamaUrl, label: context.l10n.viewOnGlama),
+            ],
+          ),
         ],
         if (_problem != null) ...[
           SizedBox(height: context.space(6)),
-          Text(_problem!, style: TextStyle(color: scheme.error, fontSize: context.text.small)),
+          Text(
+            _problem!,
+            style: TextStyle(color: scheme.error, fontSize: context.text.small),
+          ),
         ],
       ],
     );

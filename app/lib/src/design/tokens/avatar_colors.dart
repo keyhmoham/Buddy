@@ -34,14 +34,9 @@ abstract final class AvatarColors {
   /// From the corner the light comes from to the one across.
   static LinearGradient gradient(String name) {
     final (from, to) = of(name);
-    return LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [from, to],
-    );
+    return LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [from, to]);
   }
 
   /// `@Sara` and `sara ` are one person.
-  static String _plain(String name) =>
-      name.trim().replaceFirst(RegExp('^[@#]'), '').toLowerCase();
+  static String _plain(String name) => name.trim().replaceFirst(RegExp('^[@#]'), '').toLowerCase();
 }

@@ -48,39 +48,41 @@ mixin _BridgedRoomPageLibrary on _BridgedRoomPageBase {
     if (ok && mounted) _helpersChanged(space);
   }
 
-  Widget _library(BridgedChat chat, {bool card = false}) => Consumer(builder: (context, ref, _) {
-    final a = _agent;
-    final helpers = _helpersIn(ref);
-    return DirectChatLibrary(
-      title: chat.title,
-      tab: _libraryTab,
-      // Switching tab only changes what the drawer lists; it must stay open.
-      onTab: (t) => setState(() => _libraryTab = t),
-      spaceId: a?.spaceId ?? '',
-      roomId: a?.roomId ?? '',
-      agents: helpers?.agents ?? const [],
-      apps: helpers?.apps ?? const [],
-      onAddBot: _addLibraryBot,
-      onRemoveBot: _removeLibraryBot,
-      onAddApp: _addLibraryApp,
-      onOpenApp: (bot) {
-        if (bot.isUnifiedTool) _shell.openApp(bot.id, bot.name);
-      },
-      appConnections: helpers?.connections ?? const {},
-      onConnectApp: _connectLibraryApp,
-      card: card,
-      presence: isLocalChat(chat.id)
-          ? roomLibraryProvider((space: a?.spaceId ?? '', room: a?.roomId ?? '', whole: false, agents: ''))
-          : messengerLibraryProvider((api: widget.api, chat: chat.id)),
-      // A messenger chat's media is read from its network, not from the Decillion room's files.
-      mediaBuilder: isLocalChat(chat.id)
-          ? null
-          : (context, tab) => ChatMediaList(
-              key: ValueKey('${chat.id}-$tab'),
-              api: widget.api,
-              chat: chat,
-              kinds: _mediaKinds[tab] ?? const ['media'],
-            ),
-    );
-  });
+  Widget _library(BridgedChat chat, {bool card = false}) => Consumer(
+    builder: (context, ref, _) {
+      final a = _agent;
+      final helpers = _helpersIn(ref);
+      return DirectChatLibrary(
+        title: chat.title,
+        tab: _libraryTab,
+        // Switching tab only changes what the drawer lists; it must stay open.
+        onTab: (t) => setState(() => _libraryTab = t),
+        spaceId: a?.spaceId ?? '',
+        roomId: a?.roomId ?? '',
+        agents: helpers?.agents ?? const [],
+        apps: helpers?.apps ?? const [],
+        onAddBot: _addLibraryBot,
+        onRemoveBot: _removeLibraryBot,
+        onAddApp: _addLibraryApp,
+        onOpenApp: (bot) {
+          if (bot.isUnifiedTool) _shell.openApp(bot.id, bot.name);
+        },
+        appConnections: helpers?.connections ?? const {},
+        onConnectApp: _connectLibraryApp,
+        card: card,
+        presence: isLocalChat(chat.id)
+            ? roomLibraryProvider((space: a?.spaceId ?? '', room: a?.roomId ?? '', whole: false, agents: ''))
+            : messengerLibraryProvider((api: widget.api, chat: chat.id)),
+        // A messenger chat's media is read from its network, not from the Decillion room's files.
+        mediaBuilder: isLocalChat(chat.id)
+            ? null
+            : (context, tab) => ChatMediaList(
+                key: ValueKey('${chat.id}-$tab'),
+                api: widget.api,
+                chat: chat,
+                kinds: _mediaKinds[tab] ?? const ['media'],
+              ),
+      );
+    },
+  );
 }

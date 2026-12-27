@@ -68,20 +68,20 @@ void main() {
       final client = _AuthStubClient();
       final service = BuddyService(client);
       final s = register
-          ? await service.register(
-              handle: 'alice', email: 'a@x.com', password: 'pw')
+          ? await service.register(handle: 'alice', email: 'a@x.com', password: 'pw')
           : await service.login(account: 'alice', password: 'pw');
       expect(client.session, same(s));
       expect(client.session!.token, 'tok-1');
       await client.call('spaces', 'space_list');
-      expect(client.sessions['space_list']?.token, 'tok-1',
-          reason:
-              'calls after ${register ? 'register' : 'login'} must be authenticated');
+      expect(
+        client.sessions['space_list']?.token,
+        'tok-1',
+        reason: 'calls after ${register ? 'register' : 'login'} must be authenticated',
+      );
     }
   });
 
-  test('provider sign-in sends the SDK identity token in the backend contract',
-      () async {
+  test('provider sign-in sends the SDK identity token in the backend contract', () async {
     final client = _AuthStubClient();
     final service = BuddyService(client);
 
@@ -89,8 +89,7 @@ void main() {
     await service.oauth('apple', 'apple-identity-token');
 
     expect(client.bodies['oauth_google'], {'id_token': 'google-id-token'});
-    expect(client.bodies['oauth_apple'],
-        {'identity_token': 'apple-identity-token'});
+    expect(client.bodies['oauth_apple'], {'identity_token': 'apple-identity-token'});
     expect(client.session?.token, 'tok-1');
   });
 
@@ -107,8 +106,7 @@ void main() {
     expect(posts[0].tags, isEmpty);
   });
 
-  test('fetchFeed marks likedByMe when caller is in the liked_by string',
-      () async {
+  test('fetchFeed marks likedByMe when caller is in the liked_by string', () async {
     final client = _StubClient();
     client.session = const Session(
       accountId: '000000000000000119d3757c33cdf520',

@@ -1,4 +1,5 @@
 import '../l10n/l10n.dart';
+
 /// Money and credit conversions used at API/UI boundaries.
 ///
 /// The backend stores one US dollar as 1,000,000 ledger units. People see
@@ -13,10 +14,7 @@ int creditsToLedger(num credits) => (credits * ledgerUnitsPerCredit).round();
 
 String compactDecimal(num value, {int decimals = 4}) {
   if (value == value.roundToDouble()) return value.toStringAsFixed(0);
-  return value
-      .toStringAsFixed(decimals)
-      .replaceFirst(RegExp(r'0+$'), '')
-      .replaceFirst(RegExp(r'\.$'), '');
+  return value.toStringAsFixed(decimals).replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
 }
 
 String formatLedgerCredits(num units, {bool exact = false}) {
@@ -38,18 +36,13 @@ String formatLedgerUsdPerMillion(num units) {
   if (value == 0) return '\$0';
   final text = value >= 1
       ? value.toStringAsFixed(2)
-      : value
-          .toStringAsFixed(6)
-          .replaceFirst(RegExp(r'0+$'), '')
-          .replaceFirst(RegExp(r'\.$'), '');
+      : value.toStringAsFixed(6).replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
   return '\$$text';
 }
 
-String ledgerUsdField(num units) =>
-    units == 0 ? '' : compactDecimal(ledgerToUsd(units), decimals: 6);
+String ledgerUsdField(num units) => units == 0 ? '' : compactDecimal(ledgerToUsd(units), decimals: 6);
 
 int? parseUsdToLedger(String raw) {
-  final value = double.tryParse(
-      raw.trim().replaceFirst(RegExp(r'^\$'), '').replaceAll(',', ''));
+  final value = double.tryParse(raw.trim().replaceFirst(RegExp(r'^\$'), '').replaceAll(',', ''));
   return value == null || value < 0 ? null : usdToLedger(value);
 }

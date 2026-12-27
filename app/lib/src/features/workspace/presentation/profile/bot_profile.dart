@@ -24,13 +24,7 @@ import 'direct_chat.dart';
 
 /// An agent or an app.
 class BotProfilePage extends StatelessWidget {
-  const BotProfilePage({
-    super.key,
-    required this.isAgent,
-    this.botId = '',
-    this.name = '',
-    this.spaceId = '',
-  });
+  const BotProfilePage({super.key, required this.isAgent, this.botId = '', this.name = '', this.spaceId = ''});
   final bool isAgent;
   final String botId;
   final String name;
@@ -63,18 +57,10 @@ class BotProfilePage extends StatelessWidget {
         size: profileAvatarSize,
       ),
       name: b.name,
-      status: [
-        kind,
-        if (b.ownerHandle.isNotEmpty) context.l10n.by2(b.ownerHandle),
-      ].join(' · '),
+      status: [kind, if (b.ownerHandle.isNotEmpty) context.l10n.by2(b.ownerHandle)].join(' · '),
       bot: isAgent,
       actions: [
-        ProfileCommands.message(
-          context,
-          idle
-              ? () => messageFromProfile(context, model, b.id)
-              : null,
-        ),
+        ProfileCommands.message(context, idle ? () => messageFromProfile(context, model, b.id) : null),
         if (model.canAdd)
           ProfileCommands.join(
             context,
@@ -84,11 +70,7 @@ class BotProfilePage extends StatelessWidget {
             done: model.inSpace,
             onTap: idle && !model.inSpace ? () => _add(context, model) : null,
           ),
-        ProfileCommands.share(
-          context,
-          context.l10n.onBuddy2(kind, b.name),
-          about: b.description,
-        ),
+        ProfileCommands.share(context, context.l10n.onBuddy2(kind, b.name), about: b.description),
       ],
       modules: [
         ProfileModule(
@@ -99,21 +81,12 @@ class BotProfilePage extends StatelessWidget {
               label: context.l10n.data('Status'),
               onTap: null,
             ),
-            (
-              value: '${b.installs}',
-              label: context.l10n.data('Installs'),
-              onTap: null,
-            ),
-            (
-              value: fmtDuration(b.uptimeSec),
-              label: context.l10n.data('Uptime'),
-              onTap: null,
-            ),
+            (value: '${b.installs}', label: context.l10n.data('Installs'), onTap: null),
+            (value: fmtDuration(b.uptimeSec), label: context.l10n.data('Uptime'), onTap: null),
           ]),
         ),
         ProfileModule(ProfilePlace.about, _about(context, b)),
-        for (final section in _details(context, b))
-          ProfileModule(ProfilePlace.details, section),
+        for (final section in _details(context, b)) ProfileModule(ProfilePlace.details, section),
       ],
     );
   }
@@ -135,11 +108,7 @@ class BotProfilePage extends StatelessWidget {
           onTap: b.ownerId.isEmpty
               ? null
               : () => unawaited(
-                  AppRoutes.current.openAccountProfile(
-                    context,
-                    accountId: b.ownerId,
-                    handle: b.ownerHandle,
-                  ),
+                  AppRoutes.current.openAccountProfile(context, accountId: b.ownerId, handle: b.ownerHandle),
                 ),
         ),
     ],
@@ -153,29 +122,15 @@ class BotProfilePage extends StatelessWidget {
     final disk = b.resources['disk_mb'] as num?;
     final costPerMinute = b.cost['per_minute'] as num?;
     final category = b.listing['category'] as String? ?? '';
-    Widget row(IconData icon, String label, String value) => ProfileRow(
-      icon: icon,
-      label: label,
-      value: localDigits(context, value),
-      copy: false,
-    );
+    Widget row(IconData icon, String label, String value) =>
+        ProfileRow(icon: icon, label: label, value: localDigits(context, value), copy: false);
     return [
       ProfileSection(
         title: l10n.runtime,
         children: [
-          if (b.vmType.isNotEmpty)
-            row(AppIcons.activity, 'VM', b.vmType.toUpperCase()),
-          row(
-            AppIcons.layoutGrid,
-            l10n.frontend,
-            b.hasFrontend ? 'Elpian' : l10n.data('None'),
-          ),
-          if (b.imageRef.isNotEmpty)
-            ProfileRow(
-              icon: AppIcons.layers,
-              label: l10n.image,
-              value: b.imageRef,
-            ),
+          if (b.vmType.isNotEmpty) row(AppIcons.activity, 'VM', b.vmType.toUpperCase()),
+          row(AppIcons.layoutGrid, l10n.frontend, b.hasFrontend ? 'Elpian' : l10n.data('None')),
+          if (b.imageRef.isNotEmpty) ProfileRow(icon: AppIcons.layers, label: l10n.image, value: b.imageRef),
           if (cpu != null) row(AppIcons.brain, 'CPU', '$cpu vCPU'),
           if (ram != null) row(AppIcons.brain, 'RAM', '$ram MB'),
           if (disk != null) row(AppIcons.brain, l10n.disk, '$disk MB'),
@@ -186,24 +141,15 @@ class BotProfilePage extends StatelessWidget {
         children: [
           row(AppIcons.chartColumn, l10n.tokens, '${b.tokens}'),
           if (costPerMinute != null)
-            row(
-              AppIcons.wallet,
-              inlineText(context, 'Cost per minute', 'هزینه‌ی هر دقیقه'),
-              '$costPerMinute',
-            ),
+            row(AppIcons.wallet, inlineText(context, 'Cost per minute', 'هزینه‌ی هر دقیقه'), '$costPerMinute'),
         ],
       ),
       if (b.listing.isNotEmpty)
         ProfileSection(
           title: l10n.marketplace,
           children: [
-            row(
-              AppIcons.store,
-              l10n.price,
-              b.price == 0 ? l10n.free : '${b.price}',
-            ),
-            if (category.isNotEmpty)
-              row(AppIcons.shapes, l10n.category, l10n.dataLoose(category)),
+            row(AppIcons.store, l10n.price, b.price == 0 ? l10n.free : '${b.price}'),
+            if (category.isNotEmpty) row(AppIcons.shapes, l10n.category, l10n.dataLoose(category)),
           ],
         ),
       if (b.entities.isNotEmpty)
@@ -215,9 +161,7 @@ class BotProfilePage extends StatelessWidget {
               child: Wrap(
                 spacing: context.space(8),
                 runSpacing: context.space(8),
-                children: [
-                  for (final key in b.entities) SoftMetaChip(label: key),
-                ],
+                children: [for (final key in b.entities) SoftMetaChip(label: key)],
               ),
             ),
           ],
@@ -232,11 +176,6 @@ class BotProfilePage extends StatelessWidget {
       return l10n.addedToThisWorkspace(b.name);
     }, failed: l10n.actionFailed);
     if (!added || b.kind != 'tool' || !context.mounted) return;
-    await connectMcpToolIfNeeded(
-      context,
-      botId: b.id,
-      spaceId: spaceId,
-      name: b.name,
-    );
+    await connectMcpToolIfNeeded(context, botId: b.id, spaceId: spaceId, name: b.name);
   }
 }

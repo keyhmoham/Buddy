@@ -88,16 +88,15 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
   /// One settings page on its own (Back leaves it): what a row of the
   /// embedded hub opens.
-  const SettingsScreen._page(
-    this._only) : openMessengers = false,
-       embedded = false,
-       topInset = 0,
-       bottomInset = 0,
-       onOpenDeveloper = null,
-       onLogOut = null,
-       paneTop = null,
-       profileItems = const [];
-
+  const SettingsScreen._page(this._only)
+    : openMessengers = false,
+      embedded = false,
+      topInset = 0,
+      bottomInset = 0,
+      onOpenDeveloper = null,
+      onLogOut = null,
+      paneTop = null,
+      profileItems = const [];
 
   /// The phone You tab: the settings hub (account card + sectioned rows,
   /// plus Developer API and Log out) with no app bar of its own. Rows open
@@ -130,10 +129,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends _SettingsScreenBase
-    with
-        _SettingsScreenPreferences,
-        _SettingsScreenHub,
-        _SettingsScreenPanes {
+    with _SettingsScreenPreferences, _SettingsScreenHub, _SettingsScreenPanes {
   @override
   void initState() {
     super.initState();
@@ -152,9 +148,7 @@ class _SettingsScreenState extends _SettingsScreenBase
     // Below the large class, keep one centered column. Large and wider use
     // a section list beside the active section.
     final split = AppWindowScope.supportingPane(context);
-    final side = split
-        ? AppLayout.gutterWidth
-        : math.max(windowClass.margin, (width - 840) / 2);
+    final side = split ? AppLayout.gutterWidth : math.max(windowClass.margin, (width - 840) / 2);
     final isAdmin = ref.watch(sessionProvider.select((s) => s.isAdmin));
 
     // Opened from a shortcut (the Connect messengers button) it is one page with a Back that leaves it, at any width:
@@ -219,8 +213,7 @@ class _SettingsScreenState extends _SettingsScreenBase
                   child: PageTop(
                     title: _titleOf(_pane),
                     actions: [
-                      if (_pane == _SettingsPane.messengers)
-                        goToAddMessenger(context, _addMessenger),
+                      if (_pane == _SettingsPane.messengers) goToAddMessenger(context, _addMessenger),
                       if (_refreshable.contains(_pane))
                         RoundAction(
                           icon: AppIcons.refreshCw,
@@ -233,9 +226,7 @@ class _SettingsScreenState extends _SettingsScreenBase
               ),
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(pad, 0, pad, context.space(AppSpacing.xl)),
-                sliver: SliverList.list(
-                  children: [_paneBody(_pane, split: true)],
-                ),
+                sliver: SliverList.list(children: [_paneBody(_pane, split: true)]),
               ),
             ],
           );
@@ -251,19 +242,9 @@ class _SettingsScreenState extends _SettingsScreenBase
             width: AppLayout.supportingPaneWidth,
             child: paneTop == null
                 ? _buildHub(context, context.metrics.gutter, isAdmin, split: true)
-                : _hubPane(
-                    context,
-                    context.metrics.gutter,
-                    isAdmin,
-                    paneTop,
-                    split: true,
-                  ),
+                : _hubPane(context, context.metrics.gutter, isAdmin, paneTop, split: true),
           ),
-          VerticalDivider(
-            width: 1,
-            thickness: 1,
-            color: context.palette.paneLine,
-          ),
+          VerticalDivider(width: 1, thickness: 1, color: context.palette.paneLine),
           Expanded(child: page),
         ],
       ),
@@ -288,4 +269,3 @@ String _titleOf(_SettingsPane pane) => switch (pane) {
   _SettingsPane.about => appL10n.aboutBuddy,
   _SettingsPane.admin => appL10n.adminConsole,
 };
-

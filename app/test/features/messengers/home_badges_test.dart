@@ -9,44 +9,46 @@ import 'themed.dart';
 
 void main() {
   MessengerPlatform up(String id, String name) => MessengerPlatform(
-        id: id,
-        name: name,
-        state: 'up',
-        support: 'supported',
-        logins: const [MessengerLogin(id: 'l', name: 'me', state: 'CONNECTED')],
-      );
+    id: id,
+    name: name,
+    state: 'up',
+    support: 'supported',
+    logins: const [MessengerLogin(id: 'l', name: 'me', state: 'CONNECTED')],
+  );
 
   Future<void> open(WidgetTester tester, FakeMessengerApi api) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(fakeDeps(messenger: api).wrap(themedHost(themePacks.first, false, const MessengerPanel(embedded: true))));
+    await tester.pumpWidget(
+      fakeDeps(messenger: api).wrap(themedHost(themePacks.first, false, const MessengerPanel(embedded: true))),
+    );
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
   }
 
-  Finder chip(String name) => find.descendant(
-        of: find.byKey(const ValueKey('network-badges')),
-        matching: find.text(name),
-      );
+  Finder chip(String name) =>
+      find.descendant(of: find.byKey(const ValueKey('network-badges')), matching: find.text(name));
 
   Future<void> openMessengers(WidgetTester tester) async {
     await tester.tap(
-      find.descendant(
-        of: find.byKey(const ValueKey('chat-filters')),
-        matching: find.textContaining('Messengers', findRichText: true),
-      ).first,
+      find
+          .descendant(
+            of: find.byKey(const ValueKey('chat-filters')),
+            matching: find.textContaining('Messengers', findRichText: true),
+          )
+          .first,
     );
     await tester.pump(const Duration(milliseconds: 300));
   }
 
   BridgedChat on(String id, String platform, String title) => BridgedChat(
-        id: id,
-        platform: platform,
-        title: title,
-        kind: 'dm',
-        activityAt: DateTime(2026, 3, 5).millisecondsSinceEpoch,
-      );
+    id: id,
+    platform: platform,
+    title: title,
+    kind: 'dm',
+    activityAt: DateTime(2026, 3, 5).millisecondsSinceEpoch,
+  );
 
   testWidgets('the Messengers tab offers each connected messenger that has chats; others are hidden', (tester) async {
     final api = FakeMessengerApi()

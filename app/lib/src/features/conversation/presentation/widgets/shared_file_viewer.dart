@@ -94,9 +94,7 @@ class SharedFileViewer extends StatelessWidget {
     final messenger = context.messenger;
     try {
       final saved = await saveBytes(file.name, await get(file));
-      messenger(saved.isEmpty
-                ? appL10n.downloaded(file.name)
-                : appL10n.downloaded2(file.name, saved));
+      messenger(saved.isEmpty ? appL10n.downloaded(file.name) : appL10n.downloaded2(file.name, saved));
     } catch (e) {
       messenger(appL10n.downloadFailed(e));
     }
@@ -107,10 +105,7 @@ class SharedFileViewer extends StatelessWidget {
     final get = download;
     // Documents, books, PDFs, sheets, slides, code: the workspace's own
     // viewer, reading the shared file's bytes.
-    if (!file.isVideo &&
-        !file.isImage &&
-        !file.isPlayableAudio &&
-        get != null) {
+    if (!file.isVideo && !file.isImage && !file.isPlayableAudio && get != null) {
       return Material(
         color: context.surfaceColor(SurfaceRole.page),
         child: WorkspaceFileViewer(
@@ -173,18 +168,12 @@ class SharedFileViewer extends StatelessWidget {
                           name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: context.text.body,
-                            fontWeight: context.weight(700),
-                          ),
+                          style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700)),
                         ),
                         if (file.size > 0)
                           Text(
                             file.humanSize,
-                            style: TextStyle(
-                              fontSize: context.text.small,
-                              color: scheme.onSurfaceVariant,
-                            ),
+                            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                           ),
                       ],
                     ),
@@ -196,11 +185,7 @@ class SharedFileViewer extends StatelessWidget {
                       icon: Icon(AppIcons.download, size: context.iconSize(20)),
                     ),
                   if (onClose != null)
-                    IconButton(
-                      tooltip: context.l10n.close,
-                      onPressed: onClose,
-                      icon: const Icon(AppIcons.close),
-                    ),
+                    IconButton(tooltip: context.l10n.close, onPressed: onClose, icon: const Icon(AppIcons.close)),
                 ],
               ),
             ),
@@ -224,11 +209,7 @@ class SharedFileViewer extends StatelessWidget {
               url,
               headers: headers,
               fit: BoxFit.contain,
-              errorBuilder: (_, _, _) => Icon(
-                AppIcons.imageOff,
-                color: Colors.white54,
-                size: context.iconSize(56),
-              ),
+              errorBuilder: (_, _, _) => Icon(AppIcons.imageOff, color: Colors.white54, size: context.iconSize(56)),
             ),
           ),
         ),
@@ -239,18 +220,11 @@ class SharedFileViewer extends StatelessWidget {
         child: Container(
           margin: context.insets(const EdgeInsets.all(24)),
           padding: context.insets(const EdgeInsets.fromLTRB(20, 24, 20, 20)),
-          decoration: context.surfaceDecoration(
-            SurfaceRole.card,
-            borderRadius: context.corners(AppShape.inner),
-          ),
+          decoration: context.surfaceDecoration(SurfaceRole.card, borderRadius: context.corners(AppShape.inner)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                file.isVoice ? AppIcons.mic : AppIcons.music,
-                color: scheme.primary,
-                size: context.iconSize(40),
-              ),
+              Icon(file.isVoice ? AppIcons.mic : AppIcons.music, color: scheme.primary, size: context.iconSize(40)),
               SizedBox(height: context.space(10)),
               Text(
                 name,
@@ -319,9 +293,6 @@ class SharedFileWindow extends ConsumerWidget {
         child: Text(context.l10n.thisFileIsNoLongerAvailable, textAlign: TextAlign.center),
       ),
     ),
-    _ => Padding(
-      padding: context.insets(const EdgeInsets.all(24)),
-      child: const SkeletonParagraph(lines: 8),
-    ),
+    _ => Padding(padding: context.insets(const EdgeInsets.all(24)), child: const SkeletonParagraph(lines: 8)),
   };
 }

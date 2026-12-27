@@ -17,7 +17,11 @@ class ImageLoadError implements Exception {
 /// A short reason for a placeholder from whatever a picture failed with; never an address or a session token.
 String imageFailure(Object e) {
   if (e is ImageLoadError) return e.brief;
-  var t = '$e'.replaceAll(RegExp(r'https?://\S+'), '').replaceAll(RegExp(r'token=\S+'), '').replaceAll(RegExp(r'\s+'), ' ').trim();
+  var t = '$e'
+      .replaceAll(RegExp(r'https?://\S+'), '')
+      .replaceAll(RegExp(r'token=\S+'), '')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
   t = t.replaceAll(RegExp(r',?\s*uri\s*=\s*$'), '').trim();
   return t.length > 60 ? '${t.substring(0, 60)}…' : t;
 }

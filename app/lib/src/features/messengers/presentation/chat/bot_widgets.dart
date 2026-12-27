@@ -8,22 +8,23 @@ import '../../../../domain/models/room_work.dart';
 
 /// A bot's commands as the entries of the composer's "/" list.
 List<PromptCommand> botPromptCommands(BotInfo? bot) => [
-      for (final c in bot?.commands ?? const <BotCommand>[])
-        if (c.command.isNotEmpty) PromptCommand('/${c.command}', '', c.description.isEmpty ? '/${c.command}' : c.description),
-    ];
+  for (final c in bot?.commands ?? const <BotCommand>[])
+    if (c.command.isNotEmpty)
+      PromptCommand('/${c.command}', '', c.description.isEmpty ? '/${c.command}' : c.description),
+];
 
 IconData _iconOf(BridgedButton b) => switch (b.kind) {
-      'url' => AppIcons.externalLink,
-      'webapp' => AppIcons.layoutGrid,
-      'copy' => AppIcons.copy,
-      'switch_inline' => AppIcons.search,
-      'profile' => AppIcons.person,
-      'buy' => AppIcons.creditCard,
-      'request_phone' => AppIcons.phone,
-      'request_geo' => AppIcons.mapPin,
-      'request_poll' => AppIcons.chartBar,
-      _ => AppIcons.circle,
-    };
+  'url' => AppIcons.externalLink,
+  'webapp' => AppIcons.layoutGrid,
+  'copy' => AppIcons.copy,
+  'switch_inline' => AppIcons.search,
+  'profile' => AppIcons.person,
+  'buy' => AppIcons.creditCard,
+  'request_phone' => AppIcons.phone,
+  'request_geo' => AppIcons.mapPin,
+  'request_poll' => AppIcons.chartBar,
+  _ => AppIcons.circle,
+};
 
 /// Whether a button shows an icon beside its text (the ones that leave the chat, or ask for something).
 bool _iconed(BridgedButton b) => b.kind != 'callback' && b.kind != 'text' && b.kind != 'disabled';
@@ -52,20 +53,33 @@ class MessageButtons extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: context.insets(const EdgeInsets.only(top: 6)),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        for (final row in rows)
-          Padding(
-            padding: context.insets(const EdgeInsets.only(bottom: 4)),
-            child: IntrinsicHeight(
-              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                for (var i = 0; i < row.length; i++) ...[
-                  if (i > 0) SizedBox(width: context.space(4)),
-                  Expanded(child: _ButtonTile(button: row[i], busy: busy == row[i].id, onPress: onPress, fallback: scheme.primary)),
-                ],
-              ]),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final row in rows)
+            Padding(
+              padding: context.insets(const EdgeInsets.only(bottom: 4)),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < row.length; i++) ...[
+                      if (i > 0) SizedBox(width: context.space(4)),
+                      Expanded(
+                        child: _ButtonTile(
+                          button: row[i],
+                          busy: busy == row[i].id,
+                          onPress: onPress,
+                          fallback: scheme.primary,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
-          ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -94,14 +108,25 @@ class _ButtonTile extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 34),
             padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 6)),
             alignment: Alignment.center,
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (busy)
-                SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: color))
-              else if (_iconed(button))
-                Icon(_iconOf(button), size: context.iconSize(14), color: color),
-              if (busy || _iconed(button)) SizedBox(width: context.space(5)),
-              Flexible(child: Text(button.text, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: color, fontWeight: context.weight(700), fontSize: context.text.label))),
-            ]),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (busy)
+                  SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: color))
+                else if (_iconed(button))
+                  Icon(_iconOf(button), size: context.iconSize(14), color: color),
+                if (busy || _iconed(button)) SizedBox(width: context.space(5)),
+                Flexible(
+                  child: Text(
+                    button.text,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: color, fontWeight: context.weight(700), fontSize: context.text.label),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

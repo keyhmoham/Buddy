@@ -8,9 +8,7 @@ mixin _RoomChatWriting on _RoomChatBase {
     // offers the prompt commands.
     setState(() {});
     final now = DateTime.now();
-    if (widget.onTyping == null ||
-        _editing != null ||
-        now.difference(_typedAt) < const Duration(seconds: 4)) {
+    if (widget.onTyping == null || _editing != null || now.difference(_typedAt) < const Duration(seconds: 4)) {
       return;
     }
     _typedAt = now;
@@ -86,15 +84,8 @@ mixin _RoomChatWriting on _RoomChatBase {
                     return ListTile(
                       leading: BotAvatar(bot: b, size: 28),
                       title: Text(b.name, style: TextStyle(fontSize: context.text.label)),
-                      subtitle: Text(
-                        b.kind,
-                        style: TextStyle(fontSize: context.text.small),
-                      ),
-                      trailing: Icon(
-                        already
-                            ? AppIcons.circleCheck
-                            : AppIcons.circlePlus,
-                      ),
+                      subtitle: Text(b.kind, style: TextStyle(fontSize: context.text.small)),
+                      trailing: Icon(already ? AppIcons.circleCheck : AppIcons.circlePlus),
                       onTap: () => Navigator.pop(context, b),
                     );
                   },
@@ -127,18 +118,10 @@ mixin _RoomChatWriting on _RoomChatBase {
     final initial = input.text.trim().isEmpty ? null : input.text.trim();
     final md = await showMessageDesigner(context, initial: initial);
     if (md == null || md.trim().isEmpty || !mounted) return;
-    final attachments = _drafts
-        .where((d) => d.uploaded && d.fileId.isNotEmpty)
-        .map((d) => d.fileId)
-        .toList();
+    final attachments = _drafts.where((d) => d.uploaded && d.fileId.isNotEmpty).map((d) => d.fileId).toList();
     input.text = md;
     try {
-      await widget.onSend?.call(
-        md,
-        _mentions.toList(),
-        attachments,
-        replyTo: _replyTo?.id ?? '',
-      );
+      await widget.onSend?.call(md, _mentions.toList(), attachments, replyTo: _replyTo?.id ?? '');
     } catch (_) {
       // The parent reports the error. Keep the designed message and files.
       return;
@@ -159,10 +142,14 @@ mixin _RoomChatWriting on _RoomChatBase {
     final key = await showAppPicker<String>(
       context: context,
       builder: (context) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          for (final (icon, label, value) in widget.sendMenu) ListTile(leading: Icon(icon), title: Text(label), onTap: () => Navigator.pop(context, value)),
-          SizedBox(height: context.space(8)),
-        ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (icon, label, value) in widget.sendMenu)
+              ListTile(leading: Icon(icon), title: Text(label), onTap: () => Navigator.pop(context, value)),
+            SizedBox(height: context.space(8)),
+          ],
+        ),
       ),
     );
     if (key == null || !mounted) return;
@@ -191,20 +178,13 @@ mixin _RoomChatWriting on _RoomChatBase {
       }
       return;
     }
-    final drafts = _drafts
-        .where((d) => d.uploaded && d.fileId.isNotEmpty)
-        .toList();
+    final drafts = _drafts.where((d) => d.uploaded && d.fileId.isNotEmpty).toList();
     final attachments = drafts.map((d) => d.fileId).toList();
     if (value.trim().isEmpty && attachments.isEmpty) return;
     if (_sending) return;
     setState(() => _sending = true);
     try {
-      await widget.onSend?.call(
-        value.trim(),
-        _mentions.toList(),
-        attachments,
-        replyTo: _replyTo?.id ?? '',
-      );
+      await widget.onSend?.call(value.trim(), _mentions.toList(), attachments, replyTo: _replyTo?.id ?? '');
       if (!mounted) return;
       // Success: drop the sent attachments and clear the composer.
       for (final d in _drafts.toList()) {
@@ -226,12 +206,8 @@ mixin _RoomChatWriting on _RoomChatBase {
   @override
   void _dictated(String text) {
     final value = input.value;
-    final at = value.selection.isValid
-        ? value.selection.start
-        : value.text.length;
-    final end = value.selection.isValid
-        ? value.selection.end
-        : value.text.length;
+    final at = value.selection.isValid ? value.selection.start : value.text.length;
+    final end = value.selection.isValid ? value.selection.end : value.text.length;
     final before = value.text.substring(0, at);
     final spaced = before.isEmpty || before.endsWith(' ') ? text : ' $text';
     input.value = TextEditingValue(

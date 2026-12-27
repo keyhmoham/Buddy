@@ -35,24 +35,27 @@ class _BlockedMedia extends StatelessWidget {
         color: context.surfaceColor(SurfaceRole.inset),
         shape: context.style.shapeOf(context.corners(12)),
       ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(AppIcons.shield, size: context.iconSize(16), color: scheme.onSurfaceVariant),
-        SizedBox(width: context.space(6)),
-        Flexible(
-          child: Text(context.l10n.mediaFromAnotherSiteIsNot,
-              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant)),
-        ),
-      ]),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(AppIcons.shield, size: context.iconSize(16), color: scheme.onSurfaceVariant),
+          SizedBox(width: context.space(6)),
+          Flexible(
+            child: Text(
+              context.l10n.mediaFromAnotherSiteIsNot,
+              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
 /// The text of a post or a message: the line height is the one of the place it
 /// stands in, so an agent's answer and a bubble each keep their own.
-TextStyle _bodyText(BuildContext context) => TextStyle(
-  fontSize: context.text.body,
-  height: math.max(1.5, DefaultTextStyle.of(context).style.height ?? 0),
-);
+TextStyle _bodyText(BuildContext context) =>
+    TextStyle(fontSize: context.text.body, height: math.max(1.5, DefaultTextStyle.of(context).style.height ?? 0));
 
 /// Caps nested `:::post` / forward expansion in the widget tree so a hostile
 /// or cyclic body cannot blow the stack during chat/feed build (release
@@ -63,13 +66,15 @@ const _richPostMaxDepth = 6;
 /// formatted text, headings, lists, quotes, code, tables, images, video, audio,
 /// charts and user/agent/tool/space cards.
 class RichPostContent extends StatelessWidget {
-  const RichPostContent(this.source,
-      {super.key,
-      this.headers = const {},
-      this.resolveUrl,
-      this.onLinkTap,
-      this.depth = 0,
-      this.trusted = true});
+  const RichPostContent(
+    this.source, {
+    super.key,
+    this.headers = const {},
+    this.resolveUrl,
+    this.onLinkTap,
+    this.depth = 0,
+    this.trusted = true,
+  });
 
   final String source;
   final Map<String, String> headers;
@@ -102,15 +107,20 @@ class RichPostContent extends StatelessWidget {
     }
     if (blocks.isEmpty) return const SizedBox.shrink();
     try {
-      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        for (final (i, block) in blocks.indexed)
-          _BlockView(block,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (i, block) in blocks.indexed)
+            _BlockView(
+              block,
               last: i == blocks.length - 1,
               headers: headers,
               resolveUrl: _url,
               onLinkTap: onLinkTap,
-              depth: depth),
-      ]);
+              depth: depth,
+            ),
+        ],
+      );
     } catch (_) {
       return _plainFallback(context, source);
     }
@@ -121,19 +131,20 @@ class RichPostContent extends StatelessWidget {
     if (text.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: context.insets(const EdgeInsets.only(bottom: 6)),
-      child: Text(text,
-          style: _bodyText(context)),
+      child: Text(text, style: _bodyText(context)),
     );
   }
 }
 
 class _BlockView extends StatelessWidget {
-  const _BlockView(this.block,
-      {required this.headers,
-      required this.resolveUrl,
-      this.onLinkTap,
-      this.last = false,
-      this.depth = 0});
+  const _BlockView(
+    this.block, {
+    required this.headers,
+    required this.resolveUrl,
+    this.onLinkTap,
+    this.last = false,
+    this.depth = 0,
+  });
   final PostBlock block;
 
   /// Nothing follows it, so it leaves no space beneath.
@@ -143,8 +154,7 @@ class _BlockView extends StatelessWidget {
   final Future<void> Function(String link)? onLinkTap;
   final int depth;
 
-  List<InlineToken> get _run =>
-      block.inline.isNotEmpty ? block.inline.first : const [];
+  List<InlineToken> get _run => block.inline.isNotEmpty ? block.inline.first : const [];
 
   @override
   Widget build(BuildContext context) {
@@ -155,59 +165,54 @@ class _BlockView extends StatelessWidget {
         final size = level == 1
             ? context.text.heading
             : level == 2
-                ? context.text.lead
-                : context.text.body;
+            ? context.text.lead
+            : context.text.body;
         return Padding(
           padding: context.insets(const EdgeInsets.only(top: 8, bottom: 4)),
           child: Text.rich(
-              inline(context, _run,
-                  onLinkTap: onLinkTap,
-                  headers: headers,
-                  resolveUrl: resolveUrl,
-                  fontSize: size),
-              style: TextStyle(
-                  fontSize: size,
-                  fontWeight: context.weight(700),
-                  color: scheme.onSurface,
-                  height: 1.3)),
+            inline(context, _run, onLinkTap: onLinkTap, headers: headers, resolveUrl: resolveUrl, fontSize: size),
+            style: TextStyle(fontSize: size, fontWeight: context.weight(700), color: scheme.onSurface, height: 1.3),
+          ),
         );
       case BlockKind.paragraph:
         return Padding(
           padding: context.insets(EdgeInsets.only(bottom: last ? 0 : 6)),
           child: Text.rich(
-              inline(context, _run,
-                  onLinkTap: onLinkTap,
-                  headers: headers,
-                  resolveUrl: resolveUrl),
-              style: _bodyText(context)),
+            inline(context, _run, onLinkTap: onLinkTap, headers: headers, resolveUrl: resolveUrl),
+            style: _bodyText(context),
+          ),
         );
       case BlockKind.bulletList:
       case BlockKind.orderedList:
         return Padding(
           padding: context.insetsDirectional(EdgeInsetsDirectional.only(bottom: last ? 0 : 6)),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            for (var i = 0; i < block.inline.length; i++)
-              Padding(
-                padding: EdgeInsets.zero,
-                child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < block.inline.length; i++)
+                Padding(
+                  padding: EdgeInsets.zero,
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                          block.kind == BlockKind.bulletList
-                              ? '•  '
-                              : '${i + 1}.  ',
-                          style: _bodyText(context)),
+                      Text(block.kind == BlockKind.bulletList ? '•  ' : '${i + 1}.  ', style: _bodyText(context)),
                       Expanded(
-                          child: Text.rich(
-                              inline(context, block.inline[i],
-                                  onLinkTap: onLinkTap,
-                                  headers: headers,
-                                  resolveUrl: resolveUrl),
-                              style: _bodyText(context))),
-                    ]),
-              ),
-          ]),
+                        child: Text.rich(
+                          inline(
+                            context,
+                            block.inline[i],
+                            onLinkTap: onLinkTap,
+                            headers: headers,
+                            resolveUrl: resolveUrl,
+                          ),
+                          style: _bodyText(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
         );
       case BlockKind.callout:
         return Padding(
@@ -224,18 +229,19 @@ class _BlockView extends StatelessWidget {
         return Container(
           margin: context.insets(const EdgeInsets.only(bottom: 6)),
           padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 6)),
-          decoration: sideLineBox(fill: context.surfaceColor(SurfaceRole.inset), corners: context.corners(12), line: scheme.primary),
+          decoration: sideLineBox(
+            fill: context.surfaceColor(SurfaceRole.inset),
+            corners: context.corners(12),
+            line: scheme.primary,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final line in block.inline)
                 Text.rich(
-                    inline(context, line,
-                        onLinkTap: onLinkTap,
-                        headers: headers,
-                        resolveUrl: resolveUrl),
-                    style: _bodyText(context).copyWith(
-                        color: context.palette.secondary)),
+                  inline(context, line, onLinkTap: onLinkTap, headers: headers, resolveUrl: resolveUrl),
+                  style: _bodyText(context).copyWith(color: context.palette.secondary),
+                ),
             ],
           ),
         );
@@ -248,49 +254,58 @@ class _BlockView extends StatelessWidget {
           padding: context.insets(const EdgeInsets.all(10)),
           decoration: ShapeDecoration(
             color: CodeHighlight.background(brightness),
-            shape: context.style.shapeOf(context.corners(12), side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .4))),
-          ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (block.language.isNotEmpty)
-              Padding(
-                padding: context.insets(const EdgeInsets.only(bottom: 6)),
-                child: Text(block.language,
-                    style: TextStyle(
-                        fontSize: context.text.small,
-                        fontWeight: context.weight(700),
-                        color: palette['comment'])),
-              ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Text.rich(
-                  TextSpan(
-                      children: CodeHighlight.spans(
-                          block.code ?? '', block.language, palette)),
-                  style: TextStyle(
-                      fontSize: context.text.label,
-                      fontFamily: 'monospace',
-                      height: 1.4,
-                      color: palette['root'])),
+            shape: context.style.shapeOf(
+              context.corners(12),
+              side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .4)),
             ),
-          ]),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (block.language.isNotEmpty)
+                Padding(
+                  padding: context.insets(const EdgeInsets.only(bottom: 6)),
+                  child: Text(
+                    block.language,
+                    style: TextStyle(
+                      fontSize: context.text.small,
+                      fontWeight: context.weight(700),
+                      color: palette['comment'],
+                    ),
+                  ),
+                ),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Text.rich(
+                  TextSpan(children: CodeHighlight.spans(block.code ?? '', block.language, palette)),
+                  style: TextStyle(
+                    fontSize: context.text.label,
+                    fontFamily: 'monospace',
+                    height: 1.4,
+                    color: palette['root'],
+                  ),
+                ),
+              ),
+            ],
+          ),
         );
       case BlockKind.divider:
-        return Divider(
-            height: 20, color: scheme.outlineVariant.withValues(alpha: .5));
+        return Divider(height: 20, color: scheme.outlineVariant.withValues(alpha: .5));
       case BlockKind.table:
-        final grid = block.cells ??
+        final grid =
+            block.cells ??
             [
               for (final row in block.rows ?? const <List<InlineToken>>[])
-                [for (final cell in row) [cell]],
+                [
+                  for (final cell in row) [cell],
+                ],
             ];
         if (grid.isEmpty) return const SizedBox.shrink();
         final columns = grid.fold<int>(0, (n, row) => row.length > n ? row.length : n);
         return Container(
           margin: context.insets(const EdgeInsets.only(bottom: 8)),
           clipBehavior: Clip.antiAlias,
-          decoration: context.surfaceDecoration(
-              SurfaceRole.card,
-              borderRadius: context.corners(12)),
+          decoration: context.surfaceDecoration(SurfaceRole.card, borderRadius: context.corners(12)),
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Table(
@@ -299,29 +314,24 @@ class _BlockView extends StatelessWidget {
               children: [
                 for (var r = 0; r < grid.length; r++)
                   TableRow(
-                    decoration: r == 0
-                        ? BoxDecoration(
-                            color: scheme.primary.withValues(alpha: .12))
-                        : null,
+                    decoration: r == 0 ? BoxDecoration(color: scheme.primary.withValues(alpha: .12)) : null,
                     children: [
                       for (var c = 0; c < columns; c++)
                         Padding(
-                          padding: context.insets(const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 5)),
+                          padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 5)),
                           child: Text.rich(
-                              inline(
-                                  context,
-                                  c < grid[r].length
-                                      ? grid[r][c]
-                                      : const <InlineToken>[],
-                                  onLinkTap: onLinkTap,
-                                  headers: headers,
-                                  resolveUrl: resolveUrl),
-                              style: TextStyle(
-                                  fontSize: context.text.label,
-                                  fontWeight: r == 0
-                                      ? context.weight(700)
-                                      : context.weight(500))),
+                            inline(
+                              context,
+                              c < grid[r].length ? grid[r][c] : const <InlineToken>[],
+                              onLinkTap: onLinkTap,
+                              headers: headers,
+                              resolveUrl: resolveUrl,
+                            ),
+                            style: TextStyle(
+                              fontSize: context.text.label,
+                              fontWeight: r == 0 ? context.weight(700) : context.weight(500),
+                            ),
+                          ),
                         ),
                     ],
                   ),
@@ -344,17 +354,15 @@ class _BlockView extends StatelessWidget {
           child: CornerClip(
             corners: context.corners(12),
             child: NetworkContentImage(
-                url: url,
-                headers: headers,
-                fit: BoxFit.fitWidth,
-                alignment: Alignment.center,
-                errorBuilder: (_, _, _) =>
-                    mediaFallback(AppIcons.image, context.l10n.image2(raw)),
-                loadingBuilder: (_, child, progress) => progress == null
-                    ? child
-                    : const SkeletonBox(
-                        width: double.infinity, height: 180, radius: 0),
-                width: double.infinity),
+              url: url,
+              headers: headers,
+              fit: BoxFit.fitWidth,
+              alignment: Alignment.center,
+              errorBuilder: (_, _, _) => mediaFallback(AppIcons.image, context.l10n.image2(raw)),
+              loadingBuilder: (_, child, progress) =>
+                  progress == null ? child : const SkeletonBox(width: double.infinity, height: 180, radius: 0),
+              width: double.infinity,
+            ),
           ),
         );
       case BlockKind.video:
@@ -365,11 +373,13 @@ class _BlockView extends StatelessWidget {
         return Padding(
           padding: context.insets(const EdgeInsets.only(bottom: 8)),
           child: LayoutBuilder(
-              builder: (context, box) => VideoBubble(
-                  url: url,
-                  headers: mediaRequestHeaders(url, headers),
-                  radius: 12,
-                  width: box.maxWidth.isFinite ? box.maxWidth : 320)),
+            builder: (context, box) => VideoBubble(
+              url: url,
+              headers: mediaRequestHeaders(url, headers),
+              radius: 12,
+              width: box.maxWidth.isFinite ? box.maxWidth : 320,
+            ),
+          ),
         );
       case BlockKind.audio:
         final raw = block.url ?? '';
@@ -380,18 +390,19 @@ class _BlockView extends StatelessWidget {
           margin: context.insets(const EdgeInsets.only(bottom: 8)),
           padding: context.insets(const EdgeInsets.all(10)),
           decoration: ShapeDecoration(
-              color: context.surfaceColor(SurfaceRole.inset),
-              shape: context.style.shapeOf(context.corners(12))),
+            color: context.surfaceColor(SurfaceRole.inset),
+            shape: context.style.shapeOf(context.corners(12)),
+          ),
           child: LayoutBuilder(
-              builder: (context, box) => AudioBubble(
-                  url: url,
-                  headers: mediaRequestHeaders(url, headers),
-                  mime: '',
-                  durationLabel: 'audio',
-                  voice: false,
-                  width: box.maxWidth.isFinite
-                      ? (box.maxWidth - 60).clamp(120.0, 420.0)
-                      : 220)),
+            builder: (context, box) => AudioBubble(
+              url: url,
+              headers: mediaRequestHeaders(url, headers),
+              mime: '',
+              durationLabel: 'audio',
+              voice: false,
+              width: box.maxWidth.isFinite ? (box.maxWidth - 60).clamp(120.0, 420.0) : 220,
+            ),
+          ),
         );
       case BlockKind.card:
         return Padding(
@@ -414,6 +425,4 @@ class _BlockView extends StatelessWidget {
         );
     }
   }
-
 }
-

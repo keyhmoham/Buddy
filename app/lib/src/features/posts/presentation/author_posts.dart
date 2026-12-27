@@ -41,17 +41,11 @@ mixin AuthorPosts on ProfileModel {
   }
 
   void _replace(String id, SocialPost? Function(SocialPost) change) {
-    posts = [
-      for (final p in posts ?? const <SocialPost>[])
-        ?p.id == id ? change(p) : p,
-    ];
+    posts = [for (final p in posts ?? const <SocialPost>[]) ?p.id == id ? change(p) : p];
     notifyListeners();
   }
 
-  void postEdited(String id, String body) => _replace(
-    id,
-    (p) => p.copyWith(body: body, editedAt: DateTime.now()),
-  );
+  void postEdited(String id, String body) => _replace(id, (p) => p.copyWith(body: body, editedAt: DateTime.now()));
 
   void postDeleted(String id) => _replace(id, (_) => null);
 
@@ -60,10 +54,7 @@ mixin AuthorPosts on ProfileModel {
     final liked = !post.likedByMe;
     _replace(
       post.id,
-      (p) => p.withLike(
-        likes: liked ? p.likes + 1 : (p.likes > 0 ? p.likes - 1 : 0),
-        likedByMe: liked,
-      ),
+      (p) => p.withLike(likes: liked ? p.likes + 1 : (p.likes > 0 ? p.likes - 1 : 0), likedByMe: liked),
     );
     try {
       await (liked ? service.likePost(post.id) : service.unlikePost(post.id));
@@ -103,12 +94,7 @@ class AuthorPostList extends StatelessWidget {
       else if (model.posts!.isEmpty)
         Padding(
           padding: context.insets(const EdgeInsets.symmetric(vertical: 24)),
-          child: PanelEmpty(
-            compact: true,
-            icon: AppIcons.notebookPen,
-            title: none,
-            message: hint,
-          ),
+          child: PanelEmpty(compact: true, icon: AppIcons.notebookPen, title: none, message: hint),
         )
       else
         for (final p in model.shownPosts)
@@ -122,10 +108,7 @@ class AuthorPostList extends StatelessWidget {
           ),
       if (model.hasMorePosts)
         Center(
-          child: TextButton(
-            onPressed: model.showMorePosts,
-            child: Text(inlineText(context, 'Show more', 'بیشتر')),
-          ),
+          child: TextButton(onPressed: model.showMorePosts, child: Text(inlineText(context, 'Show more', 'بیشتر'))),
         ),
     ],
   );

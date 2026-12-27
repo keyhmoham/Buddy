@@ -19,9 +19,18 @@ EmbedPlan planOf(String name) {
 
 void main() {
   test('a hidden step (Google Messages\' BotGuard check) is a plan for the node\'s browser, not a paste box', () {
-    const c = LoginCookies(url: 'https://messages.google.com/web/config', hidden: true, extractJs: '({a: 1})', fields: [
-      CookieField(id: 'botguard_token', required: true, sources: [CookieSource(type: 'special', name: 'fi.mau.gmessages.botguard_token')]),
-    ]);
+    const c = LoginCookies(
+      url: 'https://messages.google.com/web/config',
+      hidden: true,
+      extractJs: '({a: 1})',
+      fields: [
+        CookieField(
+          id: 'botguard_token',
+          required: true,
+          sources: [CookieSource(type: 'special', name: 'fi.mau.gmessages.botguard_token')],
+        ),
+      ],
+    );
     final r = embedPlan(c);
     expect(r.ok, isTrue, reason: r.reason);
     expect(r.plan!.hidden, isTrue);
@@ -29,7 +38,17 @@ void main() {
   });
 
   test('the captured cookie steps are all signed in to by the app', () {
-    for (final f in ['facebook.facebook.start', 'facebook.messenger.start', 'instagram.instagram.start', 'twitter.cookies.start', 'slack.token.start', 'linkedin.cookies.start', 'gmessages.google.start', 'gvoice.cookies.start', 'instagram.instagram-password.answer']) {
+    for (final f in [
+      'facebook.facebook.start',
+      'facebook.messenger.start',
+      'instagram.instagram.start',
+      'twitter.cookies.start',
+      'slack.token.start',
+      'linkedin.cookies.start',
+      'gmessages.google.start',
+      'gvoice.cookies.start',
+      'instagram.instagram-password.answer',
+    ]) {
       expect(embedPlan(fixture(f).cookies).ok, isTrue, reason: f);
     }
   });
@@ -54,8 +73,16 @@ void main() {
     expect(r.missing, ['xs']);
     expect(r.done, isFalse);
     jar.add(const JarCookie('xs', '12%3Aabc', '.facebook.com'));
-    expect(finished(fb, url: 'https://www.facebook.com/login/?next=1', jar: jar).done, isFalse, reason: 'values found but still on the login page');
-    expect(finished(fb, url: 'https://www.facebook.com/login/?next=1', jar: jar, force: true).done, isTrue, reason: 'the person says they are signed in');
+    expect(
+      finished(fb, url: 'https://www.facebook.com/login/?next=1', jar: jar).done,
+      isFalse,
+      reason: 'values found but still on the login page',
+    );
+    expect(
+      finished(fb, url: 'https://www.facebook.com/login/?next=1', jar: jar, force: true).done,
+      isTrue,
+      reason: 'the person says they are signed in',
+    );
     r = finished(fb, url: 'https://www.facebook.com/messages/t/123/', jar: jar);
     expect(r.done, isTrue);
     expect(r.values, {'xs': '12%3Aabc', 'c_user': '100', 'datr': 'd'});
@@ -74,29 +101,70 @@ void main() {
 
   test('X names no cookie domain: any jar cookie of that name counts', () {
     final x = planOf('twitter.cookies.start');
-    final r = finished(x, url: 'https://x.com/home', jar: [const JarCookie('ct0', 'a', '.x.com'), const JarCookie('auth_token', 'b', '.x.com')]);
+    final r = finished(
+      x,
+      url: 'https://x.com/home',
+      jar: [const JarCookie('ct0', 'a', '.x.com'), const JarCookie('auth_token', 'b', '.x.com')],
+    );
     expect(r.done, isTrue);
   });
 
   test('Instagram’s CAPTCHA: the script’s answer is the whole step', () {
     final c = planOf('instagram.instagram-password.answer');
-    expect(finished(c, url: 'https://www.instagram.com/accounts/login/', jar: [], extracted: {'captcha_token': 'tok'}).values, {'captcha_token': 'tok'});
+    expect(
+      finished(
+        c,
+        url: 'https://www.instagram.com/accounts/login/',
+        jar: [],
+        extracted: {'captcha_token': 'tok'},
+      ).values,
+      {'captcha_token': 'tok'},
+    );
   });
 
   test('LinkedIn: the headers its page sends plus a Cookie header made from the store', () {
     final li = planOf('linkedin.cookies.start');
     expect(li.waitForUrlPattern, r'^https://www\.linkedin\.com/feed.*$');
-    expect(li.headers.map((h) => h.header).toSet(), {'sec-ch-prefers-color-scheme', 'sec-ch-ua', 'sec-ch-ua-mobile', 'sec-ch-ua-platform', 'user-agent', 'x-li-page-instance', 'x-li-track'});
+    expect(li.headers.map((h) => h.header).toSet(), {
+      'sec-ch-prefers-color-scheme',
+      'sec-ch-ua',
+      'sec-ch-ua-mobile',
+      'sec-ch-ua-platform',
+      'user-agent',
+      'x-li-page-instance',
+      'x-li-track',
+    });
     expect(li.cookieUrls, contains('https://www.linkedin.com/'));
-    final jar = [const JarCookie('li_at', 'AQ', '.linkedin.com'), const JarCookie('JSESSIONID', '"ajax:1"', '.www.linkedin.com'), const JarCookie('JSESSIONID', '"ajax:1"', '.www.linkedin.com')];
-    final headers = {'fi.mau.linkedin.login.x_li_track': '{"clientVersion":"1"}', 'fi.mau.linkedin.login.x_li_page_instance': 'urn:li:page:d_flagship3_feed;x'};
+    final jar = [
+      const JarCookie('li_at', 'AQ', '.linkedin.com'),
+      const JarCookie('JSESSIONID', '"ajax:1"', '.www.linkedin.com'),
+      const JarCookie('JSESSIONID', '"ajax:1"', '.www.linkedin.com'),
+    ];
+    final headers = {
+      'fi.mau.linkedin.login.x_li_track': '{"clientVersion":"1"}',
+      'fi.mau.linkedin.login.x_li_page_instance': 'urn:li:page:d_flagship3_feed;x',
+    };
     final ex = {'fi.mau.linkedin.login.header.user-agent': 'UA/1'};
-    expect(finished(li, url: 'https://www.linkedin.com/login', jar: jar, extracted: ex, headers: headers).done, isFalse, reason: 'not on the feed yet');
+    expect(
+      finished(li, url: 'https://www.linkedin.com/login', jar: jar, extracted: ex, headers: headers).done,
+      isFalse,
+      reason: 'not on the feed yet',
+    );
     final r = finished(li, url: 'https://www.linkedin.com/feed/', jar: jar, extracted: ex, headers: headers);
     expect(r.done, isTrue);
     expect(r.values['fi.mau.linkedin.login.cookie_header'], 'li_at=AQ; JSESSIONID="ajax:1"');
     expect(r.values['fi.mau.linkedin.login.header.user-agent'], 'UA/1');
-    expect(finished(li, url: 'https://www.linkedin.com/feed/', jar: jar, extracted: ex, headers: {...headers, 'fi.mau.linkedin.login.x_li_track': 'no'}).done, isFalse, reason: 'a header that does not fit the field’s pattern is not taken');
+    expect(
+      finished(
+        li,
+        url: 'https://www.linkedin.com/feed/',
+        jar: jar,
+        extracted: ex,
+        headers: {...headers, 'fi.mau.linkedin.login.x_li_track': 'no'},
+      ).done,
+      isFalse,
+      reason: 'a header that does not fit the field’s pattern is not taken',
+    );
   });
 
   test('origin of a request regex', () {
@@ -111,12 +179,19 @@ void main() {
     expect(dc!.submit, LoginSubmit.userInput);
     expect(finished(dc, url: 'https://discord.com/channels/@me', jar: [], headers: {'token': 'Bot abc'}).done, isFalse);
     final token = ['MTIzNDU2Nzg5MDEyMzQ1Njc4', 'GhIJkl', 'abcdefghijklmnopqrstuvwxyz0'].join('.');
-    expect(finished(dc, url: 'https://discord.com/channels/@me', jar: [], headers: {'token': token}).values, {'token': token});
+    expect(finished(dc, url: 'https://discord.com/channels/@me', jar: [], headers: {'token': token}).values, {
+      'token': token,
+    });
     expect(allowedUrl('https://evil.example/', dc), isFalse);
   });
 
   test('a cookie is judged by the node after it decodes it, so the encoded value is not held to the pattern', () {
-    const f = CookieField(id: 'a', required: true, pattern: r'^xoxd-[a-z+]+$', sources: [CookieSource(type: 'cookie', name: 'd')]);
+    const f = CookieField(
+      id: 'a',
+      required: true,
+      pattern: r'^xoxd-[a-z+]+$',
+      sources: [CookieSource(type: 'cookie', name: 'd')],
+    );
     expect(collect([f], [const JarCookie('d', 'xoxd-a%2B')], {}).missing, isEmpty);
   });
 
@@ -125,10 +200,22 @@ void main() {
     expect(baseDomain('.slack.com'), 'slack.com');
     expect(urlMatches('', 'https://a/'), isTrue);
     expect(urlMatches('(', 'https://a/'), isTrue, reason: 'an unreadable pattern does not hold the person back');
-    const f = CookieField(id: 'a', required: true, pattern: '^x', sources: [CookieSource(type: 'special', name: 'a')]);
+    const f = CookieField(
+      id: 'a',
+      required: true,
+      pattern: '^x',
+      sources: [CookieSource(type: 'special', name: 'a')],
+    );
     expect(collect([f], [], {'a': 'y'}).missing, ['a'], reason: 'a script value against the field’s pattern');
-    const g = CookieField(id: 'a', sources: [CookieSource(type: 'cookie', name: 'a', cookieDomain: 'facebook.com')]);
-    expect(collect([g], [const JarCookie('a', 'v', '.other.com')], {}).values['a'], isNull, reason: 'a cookie of another domain is not this one');
+    const g = CookieField(
+      id: 'a',
+      sources: [CookieSource(type: 'cookie', name: 'a', cookieDomain: 'facebook.com')],
+    );
+    expect(
+      collect([g], [const JarCookie('a', 'v', '.other.com')], {}).values['a'],
+      isNull,
+      reason: 'a cookie of another domain is not this one',
+    );
     expect(headerHook(const [], 'n'), isNull);
   });
 
@@ -136,12 +223,33 @@ void main() {
     final js = extractScript('new Promise(r => r({a: 1}))', 'n0nce');
     expect(js, contains('"n0nce"'));
     expect(js.trim(), endsWith('true;'));
-    final ok = readMessage(jsonEncode({'nonce': 'n', 'type': 'extract', 'value': {'a': '1'}}), 'n');
+    final ok = readMessage(
+      jsonEncode({
+        'nonce': 'n',
+        'type': 'extract',
+        'value': {'a': '1'},
+      }),
+      'n',
+    );
     expect(ok, isA<ExtractMessage>());
     expect((ok as ExtractMessage).value, {'a': '1'});
-    expect(readMessage(jsonEncode({'nonce': 'other', 'type': 'extract', 'value': <String, Object>{}}), 'n'), isNull, reason: 'a message without this attempt’s nonce is ignored');
+    expect(
+      readMessage(jsonEncode({'nonce': 'other', 'type': 'extract', 'value': <String, Object>{}}), 'n'),
+      isNull,
+      reason: 'a message without this attempt’s nonce is ignored',
+    );
     expect(readMessage('not json', 'n'), isNull);
     expect(readMessage(jsonEncode({'nonce': 'n', 'type': 'extract', 'value': 'str'}), 'n'), isNull);
-    expect(readMessage(jsonEncode({'nonce': 'n', 'type': 'headers', 'value': {'a': 'b', 'c': 1}}), 'n'), isA<HeadersMessage>().having((m) => m.value, 'value', {'a': 'b'}));
+    expect(
+      readMessage(
+        jsonEncode({
+          'nonce': 'n',
+          'type': 'headers',
+          'value': {'a': 'b', 'c': 1},
+        }),
+        'n',
+      ),
+      isA<HeadersMessage>().having((m) => m.value, 'value', {'a': 'b'}),
+    );
   });
 }

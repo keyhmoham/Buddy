@@ -40,11 +40,7 @@ Future<String?> showPostEditor(
 
 /// Opens the visual message designer used in chats, so users can design rich
 /// messages (headings, lists, tables, charts, media, cards) before sending.
-Future<String?> showMessageDesigner(
-  BuildContext context, {
-  String? initial,
-  String? hint,
-}) => showMarkupEditor(
+Future<String?> showMessageDesigner(BuildContext context, {String? initial, String? hint}) => showMarkupEditor(
   context,
   initial: initial,
   hint: hint ?? context.l10n.writeYourMessage,
@@ -157,11 +153,9 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
     if (mounted) setState(() {});
   }
 
-  String get _markup =>
-      _mode == _Mode.markdown ? _raw.text.trim() : designToMarkup(_blocks);
+  String get _markup => _mode == _Mode.markdown ? _raw.text.trim() : designToMarkup(_blocks);
 
-  bool get _tooLong =>
-      widget.maxLength != null && _markup.length > widget.maxLength!;
+  bool get _tooLong => widget.maxLength != null && _markup.length > widget.maxLength!;
 
   void _setMode(_Mode mode) {
     if (mode == _mode) return;
@@ -190,10 +184,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
       final at = _activeBlock == null ? -1 : _blocks.indexOf(_activeBlock!);
       // An empty paragraph being edited is replaced rather than left behind.
       final active = at < 0 ? null : _activeBlock;
-      if (active != null &&
-          active.kind == DesignKind.paragraph &&
-          active.isEmpty &&
-          kind != DesignKind.paragraph) {
+      if (active != null && active.kind == DesignKind.paragraph && active.isEmpty && kind != DesignKind.paragraph) {
         _blocks[at] = block;
         active.dispose();
       } else {
@@ -281,18 +272,12 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
         };
         return CallbackShortcuts(
           bindings: {
-            const SingleActivator(LogicalKeyboardKey.keyB, control: true): () =>
-                _activeText?.toggleWrap('**', '**'),
-            const SingleActivator(LogicalKeyboardKey.keyB, meta: true): () =>
-                _activeText?.toggleWrap('**', '**'),
-            const SingleActivator(LogicalKeyboardKey.keyI, control: true): () =>
-                _activeText?.toggleWrap('*', '*'),
-            const SingleActivator(LogicalKeyboardKey.keyI, meta: true): () =>
-                _activeText?.toggleWrap('*', '*'),
-            const SingleActivator(LogicalKeyboardKey.enter, control: true):
-                _publish,
-            const SingleActivator(LogicalKeyboardKey.enter, meta: true):
-                _publish,
+            const SingleActivator(LogicalKeyboardKey.keyB, control: true): () => _activeText?.toggleWrap('**', '**'),
+            const SingleActivator(LogicalKeyboardKey.keyB, meta: true): () => _activeText?.toggleWrap('**', '**'),
+            const SingleActivator(LogicalKeyboardKey.keyI, control: true): () => _activeText?.toggleWrap('*', '*'),
+            const SingleActivator(LogicalKeyboardKey.keyI, meta: true): () => _activeText?.toggleWrap('*', '*'),
+            const SingleActivator(LogicalKeyboardKey.enter, control: true): _publish,
+            const SingleActivator(LogicalKeyboardKey.enter, meta: true): _publish,
           },
           child: Padding(
             padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 12)),
@@ -300,10 +285,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
               children: [
                 _header(wide, box.maxWidth < 520),
                 SizedBox(height: context.space(10)),
-                if (mode != _Mode.preview) ...[
-                  Palette(onAdd: _add),
-                  SizedBox(height: context.space(8)),
-                ],
+                if (mode != _Mode.preview) ...[Palette(onAdd: _add), SizedBox(height: context.space(8))],
                 if (mode == _Mode.design)
                   AnimatedSwitcher(
                     duration: context.motion(150),
@@ -312,10 +294,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
                         : Container(
                             alignment: AlignmentDirectional.centerStart,
                             padding: context.insets(const EdgeInsets.only(bottom: 8)),
-                            child: FormatBar(
-                              controller: _activeText!,
-                              onLink: _insertLink,
-                            ),
+                            child: FormatBar(controller: _activeText!, onLink: _insertLink),
                           ),
                   ),
                 Expanded(
@@ -331,14 +310,10 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Padding(
-                                    padding: context.insetsDirectional(const EdgeInsetsDirectional.only(
-                                      start: 4,
-                                      bottom: 6,
-                                    )),
-                                    child: Text(
-                                      context.l10n.livePreview,
-                                      style: SectionTitle.styleOf(context),
+                                    padding: context.insetsDirectional(
+                                      const EdgeInsetsDirectional.only(start: 4, bottom: 6),
                                     ),
+                                    child: Text(context.l10n.livePreview, style: SectionTitle.styleOf(context)),
                                   ),
                                   Expanded(child: _Preview(markup: _markup)),
                                 ],
@@ -360,10 +335,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
 
   Widget _header(bool wide, bool narrow) => Row(
     children: [
-      if (!narrow) ...[
-        Icon(AppIcons.layoutDashboard, size: context.iconSize(24)),
-        SizedBox(width: context.space(10)),
-      ],
+      if (!narrow) ...[Icon(AppIcons.layoutDashboard, size: context.iconSize(24)), SizedBox(width: context.space(10))],
       Expanded(
         child: Text(
           context.l10n.data(widget.title),
@@ -397,10 +369,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
         ],
         selected: {wide && _mode == _Mode.preview ? _Mode.design : _mode},
         onSelectionChanged: (s) => _setMode(s.first),
-        style: const ButtonStyle(
-          visualDensity: VisualDensity.compact,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
+        style: const ButtonStyle(visualDensity: VisualDensity.compact, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
       ),
       SizedBox(width: context.space(4)),
       IconButton(
@@ -461,8 +430,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
     style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label, height: 1.5),
     decoration: InputDecoration(
       hintText: context.l10n.markdownForThoseWhoPreferWriting,
-      helperText:
-          context.l10n.switchBackToDesignToEdit,
+      helperText: context.l10n.switchBackToDesignToEdit,
       filled: true,
       fillColor: context.surfaceColor(SurfaceRole.inset),
     ),
@@ -492,10 +460,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
           SizedBox(width: context.space(8)),
           Text(
             _tooLong ? context.l10n.overTheLimit(length - max) : '$length / $max',
-            style: TextStyle(
-              fontSize: context.text.small,
-              color: _tooLong ? scheme.error : scheme.onSurfaceVariant,
-            ),
+            style: TextStyle(fontSize: context.text.small, color: _tooLong ? scheme.error : scheme.onSurfaceVariant),
           ),
         ] else
           Text(
@@ -505,10 +470,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
         const Spacer(),
         // On a phone the header's close button cancels.
         if (!narrow) ...[
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(context.l10n.cancel),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
           SizedBox(width: context.space(8)),
         ],
         FilledButton.icon(
@@ -531,27 +493,17 @@ class _Preview extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
-      decoration: context.surfaceDecoration(
-        SurfaceRole.inset,
-        borderRadius: context.corners(16),
-      ),
+      decoration: context.surfaceDecoration(SurfaceRole.inset, borderRadius: context.corners(16)),
       child: markup.isEmpty
           ? Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    AppIcons.eye,
-                    size: context.iconSize(28),
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  Icon(AppIcons.eye, size: context.iconSize(28), color: scheme.onSurfaceVariant),
                   SizedBox(height: context.space(6)),
                   Text(
                     context.l10n.yourDesignShowsHereAsYou,
-                    style: TextStyle(
-                      fontSize: context.text.small,
-                      color: scheme.onSurfaceVariant,
-                    ),
+                    style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -566,4 +518,3 @@ class _Preview extends StatelessWidget {
     );
   }
 }
-

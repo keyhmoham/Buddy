@@ -25,8 +25,7 @@ class RepoRow extends StatelessWidget implements SubtitledRow {
   String get subtitle => ' ';
 
   @override
-  Widget build(BuildContext context) =>
-      ListenableBuilder(listenable: repo, builder: (context, _) => builder(context));
+  Widget build(BuildContext context) => ListenableBuilder(listenable: repo, builder: (context, _) => builder(context));
 }
 
 /// Who is signed in; a tap opens the profile, where the picture is changed.
@@ -65,12 +64,7 @@ class AccountCard extends ConsumerWidget {
 /// A row that opens a related screen. Without [onTap] it is not available
 /// yet, and says so instead of doing nothing when tapped.
 class LinkTile extends StatelessWidget implements SubtitledRow {
-  const LinkTile({super.key, 
-    required this.icon,
-    required this.label,
-    this.subtitle,
-    this.onTap,
-  });
+  const LinkTile({super.key, required this.icon, required this.label, this.subtitle, this.onTap});
   final IconData icon;
   final String label;
   @override
@@ -83,12 +77,7 @@ class LinkTile extends StatelessWidget implements SubtitledRow {
     label: label,
     subtitle: subtitle,
     onTap: onTap,
-    trailing: onTap == null
-        ? SoftMetaChip(
-            label: context.l10n.soon,
-            accent: context.palette.secondary,
-          )
-        : null,
+    trailing: onTap == null ? SoftMetaChip(label: context.l10n.soon, accent: context.palette.secondary) : null,
   );
 }
 
@@ -108,7 +97,10 @@ class ThemeCard extends StatelessWidget {
       selected: selected,
       child: Material(
         color: p.card,
-        shape: context.style.shape(context.corner(AppShape.inner), side: BorderSide(color: selected ? p.accent : p.card, width: 2)),
+        shape: context.style.shape(
+          context.corner(AppShape.inner),
+          side: BorderSide(color: selected ? p.accent : p.card, width: 2),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -123,9 +115,7 @@ class ThemeCard extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: pack.meta.previewColors.length > 1
-                          ? pack.meta.previewColors
-                          : [p.soft, p.accent],
+                      colors: pack.meta.previewColors.length > 1 ? pack.meta.previewColors : [p.soft, p.accent],
                     ),
                   ),
                 ),

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,17 +21,13 @@ abstract final class Screen {
   static const text = Color(0x99E8ECEF);
 }
 
-Color computerStateColor(ComputerState s, [BuildContext? context]) =>
-    switch (s) {
-      ComputerState.awake =>
-        context != null ? AppColors.successOf(context) : AppColors.success,
-      ComputerState.failed =>
-        context != null ? AppColors.dangerOf(context) : AppColors.danger,
-      ComputerState.asleep =>
-        context != null ? AppColors.warningOf(context) : AppColors.warning,
-      ComputerState.none => context == null ? Colors.grey : context.palette.muted,
-      _ => context != null ? AppColors.cyanOf(context) : AppColors.cyan,
-    };
+Color computerStateColor(ComputerState s, [BuildContext? context]) => switch (s) {
+  ComputerState.awake => context != null ? AppColors.successOf(context) : AppColors.success,
+  ComputerState.failed => context != null ? AppColors.dangerOf(context) : AppColors.danger,
+  ComputerState.asleep => context != null ? AppColors.warningOf(context) : AppColors.warning,
+  ComputerState.none => context == null ? Colors.grey : context.palette.muted,
+  _ => context != null ? AppColors.cyanOf(context) : AppColors.cyan,
+};
 
 /// A small light saying what the computer is doing; it breathes while the
 /// computer is on its way somewhere.
@@ -45,12 +40,8 @@ class ComputerStateLight extends StatefulWidget {
   State<ComputerStateLight> createState() => _ComputerStateLightState();
 }
 
-class _ComputerStateLightState extends State<ComputerStateLight>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  );
+class _ComputerStateLightState extends State<ComputerStateLight> with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
 
   @override
   void initState() {
@@ -91,9 +82,7 @@ class _ComputerStateLightState extends State<ComputerStateLight>
         decoration: BoxDecoration(
           color: color,
           shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(color: color.withValues(alpha: .55), blurRadius: 6),
-          ],
+          boxShadow: [BoxShadow(color: color.withValues(alpha: .55), blurRadius: 6)],
         ),
       ),
     );
@@ -127,13 +116,7 @@ class ComputerMonitor extends ConsumerWidget {
                 decoration: ShapeDecoration(
                   color: Screen.bezel,
                   shape: context.style.shapeOf(context.corners(16), side: const BorderSide(color: Screen.bezelEdge)),
-                  shadows: const [
-                    BoxShadow(
-                      color: Color(0x33000000),
-                      blurRadius: 18,
-                      offset: Offset(0, 8),
-                    ),
-                  ],
+                  shadows: const [BoxShadow(color: Color(0x33000000), blurRadius: 18, offset: Offset(0, 8))],
                 ),
                 child: Column(
                   children: [
@@ -141,10 +124,7 @@ class ComputerMonitor extends ConsumerWidget {
                       corners: context.corners(12),
                       child: AspectRatio(
                         aspectRatio: 16 / 10,
-                        child: AnimatedSwitcher(
-                          duration: context.motion(350),
-                          child: _screenFor(state),
-                        ),
+                        child: AnimatedSwitcher(duration: context.motion(350), child: _screenFor(state)),
                       ),
                     ),
                     SizedBox(height: context.space(4)),
@@ -167,10 +147,7 @@ class ComputerMonitor extends ConsumerWidget {
               Container(
                 width: 72,
                 height: 4,
-                decoration: ShapeDecoration(
-                  color: Screen.bezelEdge,
-                  shape: context.style.shapeOf(context.corners(3)),
-                ),
+                decoration: ShapeDecoration(color: Screen.bezelEdge, shape: context.style.shapeOf(context.corners(3))),
               ),
             ],
           ),
@@ -181,11 +158,7 @@ class ComputerMonitor extends ConsumerWidget {
 
   Widget _screenFor(ComputerState state) {
     if (state == ComputerState.awake) {
-      return LiveDesktop(
-        key: const ValueKey('live'),
-        spaceId: spaceId,
-        view: true,
-      );
+      return LiveDesktop(key: const ValueKey('live'), spaceId: spaceId, view: true);
     }
     if (state.changing) {
       return BusyScreen(key: ValueKey(state), label: state.label);
@@ -220,11 +193,7 @@ class OffScreen extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment(-1, -1),
                 end: Alignment(.2, .4),
-                colors: [
-                  Color(0x14FFFFFF),
-                  Color(0x05FFFFFF),
-                  Color(0x00FFFFFF),
-                ],
+                colors: [Color(0x14FFFFFF), Color(0x05FFFFFF), Color(0x00FFFFFF)],
                 stops: [0, .45, .46],
               ),
             ),
@@ -238,9 +207,7 @@ class OffScreen extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      state == ComputerState.failed
-                          ? AppIcons.circleAlert
-                          : AppIcons.power,
+                      state == ComputerState.failed ? AppIcons.circleAlert : AppIcons.power,
                       size: context.iconSize(big ? 40 : 22),
                       color: state == ComputerState.failed
                           ? AppColors.dangerOf(context).withValues(alpha: .7)
@@ -262,10 +229,7 @@ class OffScreen extends StatelessWidget {
                         state == ComputerState.none
                             ? context.l10n.wakeItToStartItsDesktop
                             : context.l10n.itsFilesAreKeptWhileIt,
-                        style: TextStyle(
-                          color: const Color(0x66E8ECEF),
-                          fontSize: context.text.label,
-                        ),
+                        style: TextStyle(color: const Color(0x66E8ECEF), fontSize: context.text.label),
                       ),
                       SizedBox(height: context.space(16)),
                       action!,
@@ -363,11 +327,7 @@ class LiveDesktop extends ConsumerWidget {
 }
 
 class _DesktopTrouble extends StatelessWidget {
-  const _DesktopTrouble({
-    required this.message,
-    required this.onRetry,
-    this.big = false,
-  });
+  const _DesktopTrouble({required this.message, required this.onRetry, this.big = false});
   final String message;
   final VoidCallback onRetry;
   final bool big;
@@ -383,21 +343,14 @@ class _DesktopTrouble extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                AppIcons.monitorOff,
-                size: context.iconSize(big ? 34 : 20),
-                color: const Color(0x66FFFFFF),
-              ),
+              Icon(AppIcons.monitorOff, size: context.iconSize(big ? 34 : 20), color: const Color(0x66FFFFFF)),
               SizedBox(height: big ? context.space(10) : context.space(5)),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 360),
                 child: Text(
                   message,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Screen.text,
-                    fontSize: big ? context.text.label : context.text.small,
-                  ),
+                  style: TextStyle(color: Screen.text, fontSize: big ? context.text.label : context.text.small),
                 ),
               ),
               if (big) ...[

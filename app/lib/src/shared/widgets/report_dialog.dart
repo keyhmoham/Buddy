@@ -17,17 +17,19 @@ const reportReasons = <(String, String)>[
   ('harassment', 'Harassment or bullying'),
   ('scam', 'Scam or fraud'),
   ('inappropriate', 'Inappropriate content'),
-  ('other', 'Something else')
+  ('other', 'Something else'),
 ];
 
 /// Asks why a message (or a whole chat, when [messageId] is empty) is being
 /// reported and sends the report to the node's admins. Returns whether a
 /// report was sent. Direct chats use [peer] → `users.dm_report`.
-Future<bool> reportToAdmins(BuildContext context,
-    {String spaceId = '',
-    String roomId = '',
-    String peer = '',
-    String messageId = ''}) async {
+Future<bool> reportToAdmins(
+  BuildContext context, {
+  String spaceId = '',
+  String roomId = '',
+  String peer = '',
+  String messageId = '',
+}) async {
   final service = context.read(buddyServiceProvider);
   final wide = MediaQuery.sizeOf(context).width >= Breakpoints.expanded;
   final result = wide
@@ -44,11 +46,9 @@ Future<bool> reportToAdmins(BuildContext context,
   if (result == null || !context.mounted) return false;
   try {
     if (peer.isNotEmpty) {
-      await service.reportDirect(peer,
-          messageId: messageId, reason: result.$1, note: result.$2);
+      await service.reportDirect(peer, messageId: messageId, reason: result.$1, note: result.$2);
     } else {
-      await service.reportChat(spaceId, roomId,
-          messageId: messageId, reason: result.$1, note: result.$2);
+      await service.reportChat(spaceId, roomId, messageId: messageId, reason: result.$1, note: result.$2);
     }
     if (context.mounted) {
       context.showMessage(context.l10n.reportedTheAdminsWillTakeA);
@@ -89,44 +89,48 @@ class _ReportDialogState extends State<_ReportDialog> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final form = Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-              widget.chat
-                  ? context.l10n.theNodeSAdminsWillSee
-                  : context.l10n.theNodeSAdminsWillSee2,
-              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant)),
-          SizedBox(height: context.space(8)),
-          RadioGroup<String>(
-              groupValue: _reason,
-              onChanged: (v) => setState(() => _reason = v),
-              child: Column(children: [
-                for (final (value, label) in reportReasons)
-                  RadioListTile<String>(
-                      value: value,
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(context.l10n.data(label)))
-              ])),
-          SizedBox(height: context.space(8)),
-          TextField(
-              controller: _note,
-              maxLength: 1000,
-              minLines: 2,
-              maxLines: 4,
-              decoration: InputDecoration(
-                  labelText: context.l10n.anythingToAddOptional,
-                  border: const OutlineInputBorder()))
-        ]);
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          widget.chat ? context.l10n.theNodeSAdminsWillSee : context.l10n.theNodeSAdminsWillSee2,
+          style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
+        ),
+        SizedBox(height: context.space(8)),
+        RadioGroup<String>(
+          groupValue: _reason,
+          onChanged: (v) => setState(() => _reason = v),
+          child: Column(
+            children: [
+              for (final (value, label) in reportReasons)
+                RadioListTile<String>(
+                  value: value,
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(context.l10n.data(label)),
+                ),
+            ],
+          ),
+        ),
+        SizedBox(height: context.space(8)),
+        TextField(
+          controller: _note,
+          maxLength: 1000,
+          minLines: 2,
+          maxLines: 4,
+          decoration: InputDecoration(
+            labelText: context.l10n.anythingToAddOptional,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+      ],
+    );
     final actions = [
-      TextButton(
-          onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
       FilledButton(
-          onPressed: _reason == null
-              ? null
-              : () => Navigator.pop(context, (_reason!, _note.text)),
-          child: Text(context.l10n.report))
+        onPressed: _reason == null ? null : () => Navigator.pop(context, (_reason!, _note.text)),
+        child: Text(context.l10n.report),
+      ),
     ];
     if (widget.docked) {
       return Material(
@@ -137,16 +141,18 @@ class _ReportDialogState extends State<_ReportDialog> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(children: [
-                  Icon(AppIcons.flag, color: scheme.onSurfaceVariant),
-                  SizedBox(width: context.space(10)),
-                  Expanded(
-                    child: Text(
-                      widget.chat ? context.l10n.reportThisChat : context.l10n.reportThisMessage,
-                      style: Theme.of(context).textTheme.titleLarge,
+                Row(
+                  children: [
+                    Icon(AppIcons.flag, color: scheme.onSurfaceVariant),
+                    SizedBox(width: context.space(10)),
+                    Expanded(
+                      child: Text(
+                        widget.chat ? context.l10n.reportThisChat : context.l10n.reportThisMessage,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
                     ),
-                  ),
-                ]),
+                  ],
+                ),
                 SizedBox(height: context.space(16)),
                 Expanded(child: SingleChildScrollView(child: form)),
                 SizedBox(height: context.space(12)),
@@ -158,9 +164,10 @@ class _ReportDialogState extends State<_ReportDialog> {
       );
     }
     return AlertDialog(
-        icon: const Icon(AppIcons.flag),
-        title: Text(widget.chat ? context.l10n.reportThisChat : context.l10n.reportThisMessage),
-        content: SizedBox(width: 420, child: SingleChildScrollView(child: form)),
-        actions: actions);
+      icon: const Icon(AppIcons.flag),
+      title: Text(widget.chat ? context.l10n.reportThisChat : context.l10n.reportThisMessage),
+      content: SizedBox(width: 420, child: SingleChildScrollView(child: form)),
+      actions: actions,
+    );
   }
 }

@@ -7,23 +7,22 @@ import 'buddy_api.dart';
 mixin MarketApi on BuddyApi {
   /// Records that the caller has read a space's conversation up to [at].
   Future<void> markSeen(String spaceId, DateTime at) async {
-    await client.call('spaces', 'seen_set',
-        body: {'space': spaceId, 'at': at.toUtc().toIso8601String()});
+    await client.call('spaces', 'seen_set', body: {'space': spaceId, 'at': at.toUtc().toIso8601String()});
   }
 
-  Future<List<MarketListing>> fetchMarket(
-      {String? type, String? query, int limit = 50, int offset = 0}) async {
-    final resp = await client.call('market', 'list', body: {
-      if (type != null && type.isNotEmpty) 'type': type,
-      if (query != null && query.isNotEmpty) 'query': query,
-      'limit': limit,
-      if (offset > 0) 'offset': offset,
-    });
+  Future<List<MarketListing>> fetchMarket({String? type, String? query, int limit = 50, int offset = 0}) async {
+    final resp = await client.call(
+      'market',
+      'list',
+      body: {
+        if (type != null && type.isNotEmpty) 'type': type,
+        if (query != null && query.isNotEmpty) 'query': query,
+        'limit': limit,
+        if (offset > 0) 'offset': offset,
+      },
+    );
     final list = (resp.body as Map?)?['items'] as List? ?? [];
-    return list
-        .whereType<Map<String, dynamic>>()
-        .map(MarketListing.fromJson)
-        .toList();
+    return list.whereType<Map<String, dynamic>>().map(MarketListing.fromJson).toList();
   }
 
   Future<String> publishListing({
@@ -34,14 +33,18 @@ mixin MarketApi on BuddyApi {
     int price = 0,
     String category = '',
   }) async {
-    final resp = await client.call('market', 'publish', body: {
-      'bot': botId,
-      'type': type,
-      'name': name,
-      'description': description,
-      'price': price,
-      'category': category,
-    });
+    final resp = await client.call(
+      'market',
+      'publish',
+      body: {
+        'bot': botId,
+        'type': type,
+        'name': name,
+        'description': description,
+        'price': price,
+        'category': category,
+      },
+    );
     return ((resp.body as Map?)?['listing_id'] as String?) ?? '';
   }
 
@@ -54,10 +57,7 @@ mixin MarketApi on BuddyApi {
     if (spaceId == null || spaceId.isEmpty) {
       throw ArgumentError.value(spaceId, 'spaceId', 'market.install needs space');
     }
-    final resp = await client.call('market', 'install', body: {
-      'listing': listingId,
-      'space': spaceId,
-    });
+    final resp = await client.call('market', 'install', body: {'listing': listingId, 'space': spaceId});
     return ((resp.body as Map?)?['bot_id'] as String?) ?? '';
   }
 
@@ -72,12 +72,11 @@ mixin MarketApi on BuddyApi {
     required String packJson,
     bool publish = false,
   }) async {
-    final resp = await client.call('themes', 'create', body: {
-      'name': name,
-      'description': description,
-      'pack': packJson,
-      'publish': publish,
-    });
+    final resp = await client.call(
+      'themes',
+      'create',
+      body: {'name': name, 'description': description, 'pack': packJson, 'publish': publish},
+    );
     final body = resp.body as Map? ?? {};
     return CreatedTheme(
       themeId: '${body['theme_id'] ?? ''}',

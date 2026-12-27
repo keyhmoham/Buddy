@@ -31,10 +31,10 @@ typedef _FreeStringDart = void Function(ffi.Pointer<Utf8>);
 typedef _CreateVmC = ffi.Int32 Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>);
 typedef _CreateVmDart = int Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>);
 
-typedef _CreateVmBytecodeC = ffi.Int32 Function(
-    ffi.Pointer<Utf8>, ffi.Pointer<ffi.Uint8>, ffi.Size);
-typedef _CreateVmBytecodeDart = int Function(
-    ffi.Pointer<Utf8>, ffi.Pointer<ffi.Uint8>, int);
+typedef _CreateVmBytecodeC =
+    ffi.Int32 Function(ffi.Pointer<Utf8>, ffi.Pointer<ffi.Uint8>, ffi.Size);
+typedef _CreateVmBytecodeDart =
+    int Function(ffi.Pointer<Utf8>, ffi.Pointer<ffi.Uint8>, int);
 
 typedef _ValidateC = ffi.Int32 Function(ffi.Pointer<Utf8>);
 typedef _ValidateDart = int Function(ffi.Pointer<Utf8>);
@@ -42,25 +42,35 @@ typedef _ValidateDart = int Function(ffi.Pointer<Utf8>);
 typedef _ExecuteC = ffi.Pointer<Utf8> Function(ffi.Pointer<Utf8>);
 typedef _ExecuteDart = ffi.Pointer<Utf8> Function(ffi.Pointer<Utf8>);
 
-typedef _ExecuteFuncC = ffi.Pointer<Utf8> Function(
-    ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, ffi.Int64);
-typedef _ExecuteFuncDart = ffi.Pointer<Utf8> Function(
-    ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, int);
+typedef _ExecuteFuncC =
+    ffi.Pointer<Utf8> Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, ffi.Int64);
+typedef _ExecuteFuncDart =
+    ffi.Pointer<Utf8> Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, int);
 
-typedef _ExecuteFuncInputC = ffi.Pointer<Utf8> Function(
-    ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, ffi.Int64);
-typedef _ExecuteFuncInputDart = ffi.Pointer<Utf8> Function(
-    ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, int);
+typedef _ExecuteFuncInputC =
+    ffi.Pointer<Utf8> Function(
+      ffi.Pointer<Utf8>,
+      ffi.Pointer<Utf8>,
+      ffi.Pointer<Utf8>,
+      ffi.Int64,
+    );
+typedef _ExecuteFuncInputDart =
+    ffi.Pointer<Utf8> Function(
+      ffi.Pointer<Utf8>,
+      ffi.Pointer<Utf8>,
+      ffi.Pointer<Utf8>,
+      int,
+    );
 
-typedef _ContinueC = ffi.Pointer<Utf8> Function(
-    ffi.Pointer<Utf8>, ffi.Pointer<Utf8>);
-typedef _ContinueDart = ffi.Pointer<Utf8> Function(
-    ffi.Pointer<Utf8>, ffi.Pointer<Utf8>);
+typedef _ContinueC =
+    ffi.Pointer<Utf8> Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>);
+typedef _ContinueDart =
+    ffi.Pointer<Utf8> Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>);
 
-typedef _DeliverHostMessageC = ffi.Pointer<Utf8> Function(
-    ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, ffi.Int64);
-typedef _DeliverHostMessageDart = ffi.Pointer<Utf8> Function(
-    ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, int);
+typedef _DeliverHostMessageC =
+    ffi.Pointer<Utf8> Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, ffi.Int64);
+typedef _DeliverHostMessageDart =
+    ffi.Pointer<Utf8> Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, int);
 
 typedef _DestroyC = ffi.Int32 Function(ffi.Pointer<Utf8>);
 typedef _DestroyDart = int Function(ffi.Pointer<Utf8>);
@@ -83,10 +93,10 @@ ffi.DynamicLibrary _loadLibrary() {
 // ── Error result helper ─────────────────────────────────────────────
 
 VmExecResult _errorResult(String message) => VmExecResult(
-      hasHostCall: false,
-      hostCallData: '',
-      resultValue: '"$message"',
-    );
+  hasHostCall: false,
+  hostCallData: '',
+  resultValue: '"$message"',
+);
 
 // ── API class ───────────────────────────────────────────────────────
 
@@ -134,8 +144,9 @@ class ElpianVmApi {
   ElpianVmApi._() {
     _lib = _loadLibrary();
     _init = _lib.lookupFunction<_InitC, _InitDart>('elpian_init');
-    _freeString = _lib
-        .lookupFunction<_FreeStringC, _FreeStringDart>('elpian_free_string');
+    _freeString = _lib.lookupFunction<_FreeStringC, _FreeStringDart>(
+      'elpian_free_string',
+    );
     try {
       _createVmFromAst = _lib.lookupFunction<_CreateVmC, _CreateVmDart>(
         'elpian_create_vm_from_ast',
@@ -148,7 +159,8 @@ class ElpianVmApi {
     }
     try {
       _createVmFromCode = _lib.lookupFunction<_CreateVmC, _CreateVmDart>(
-          'elpian_create_vm_from_code');
+        'elpian_create_vm_from_code',
+      );
     } catch (e) {
       _createVmFromCode = null;
       _setLastError(
@@ -156,9 +168,10 @@ class ElpianVmApi {
       );
     }
     try {
-      _createVmFromBytecode =
-          _lib.lookupFunction<_CreateVmBytecodeC, _CreateVmBytecodeDart>(
-              'elpian_create_vm_from_bytecode');
+      _createVmFromBytecode = _lib
+          .lookupFunction<_CreateVmBytecodeC, _CreateVmBytecodeDart>(
+            'elpian_create_vm_from_bytecode',
+          );
     } catch (e) {
       _createVmFromBytecode = null;
       _setLastError(
@@ -171,9 +184,7 @@ class ElpianVmApi {
       );
     } catch (e) {
       _validateAst = null;
-      _setLastError(
-        "FFI symbol lookup failed for elpian_validate_ast: $e",
-      );
+      _setLastError("FFI symbol lookup failed for elpian_validate_ast: $e");
     }
     try {
       _execute = _lib.lookupFunction<_ExecuteC, _ExecuteDart>('elpian_execute');
@@ -183,15 +194,17 @@ class ElpianVmApi {
     }
     try {
       _executeFunc = _lib.lookupFunction<_ExecuteFuncC, _ExecuteFuncDart>(
-          'elpian_execute_func');
+        'elpian_execute_func',
+      );
     } catch (e) {
       _executeFunc = null;
       _setLastError("FFI symbol lookup failed for elpian_execute_func: $e");
     }
     try {
-      _executeFuncWithInput =
-          _lib.lookupFunction<_ExecuteFuncInputC, _ExecuteFuncInputDart>(
-              'elpian_execute_func_with_input');
+      _executeFuncWithInput = _lib
+          .lookupFunction<_ExecuteFuncInputC, _ExecuteFuncInputDart>(
+            'elpian_execute_func_with_input',
+          );
     } catch (e) {
       _executeFuncWithInput = null;
       _setLastError(
@@ -200,7 +213,8 @@ class ElpianVmApi {
     }
     try {
       _continueExecution = _lib.lookupFunction<_ContinueC, _ContinueDart>(
-          'elpian_continue_execution');
+        'elpian_continue_execution',
+      );
     } catch (e) {
       _continueExecution = null;
       _setLastError(
@@ -208,9 +222,10 @@ class ElpianVmApi {
       );
     }
     try {
-      _deliverHostMessage =
-          _lib.lookupFunction<_DeliverHostMessageC, _DeliverHostMessageDart>(
-              'elpian_deliver_host_message');
+      _deliverHostMessage = _lib
+          .lookupFunction<_DeliverHostMessageC, _DeliverHostMessageDart>(
+            'elpian_deliver_host_message',
+          );
     } catch (e) {
       _deliverHostMessage = null;
       _setLastError(
@@ -218,15 +233,17 @@ class ElpianVmApi {
       );
     }
     try {
-      _destroyVm =
-          _lib.lookupFunction<_DestroyC, _DestroyDart>('elpian_destroy_vm');
+      _destroyVm = _lib.lookupFunction<_DestroyC, _DestroyDart>(
+        'elpian_destroy_vm',
+      );
     } catch (e) {
       _destroyVm = null;
       _setLastError("FFI symbol lookup failed for elpian_destroy_vm: $e");
     }
     try {
-      _vmExists =
-          _lib.lookupFunction<_DestroyC, _DestroyDart>('elpian_vm_exists');
+      _vmExists = _lib.lookupFunction<_DestroyC, _DestroyDart>(
+        'elpian_vm_exists',
+      );
     } catch (e) {
       _vmExists = null;
       _setLastError("FFI symbol lookup failed for elpian_vm_exists: $e");
@@ -366,15 +383,14 @@ class ElpianVmApi {
     }
   }
 
-  static Future<VmExecResult> executeVm({
-    required String machineId,
-  }) async {
+  static Future<VmExecResult> executeVm({required String machineId}) async {
     final api = _tryGetApi();
     if (api == null) return _errorResult('native_lib_not_loaded');
     final fn = api._execute;
     if (fn == null) {
       _setLastError(
-          "executeVm unavailable: missing native symbol elpian_execute");
+        "executeVm unavailable: missing native symbol elpian_execute",
+      );
       return _errorResult('symbol_not_found');
     }
     final midPtr = machineId.toNativeUtf8();
@@ -395,7 +411,8 @@ class ElpianVmApi {
     final fn = api._executeFunc;
     if (fn == null) {
       _setLastError(
-          "executeVmFunc unavailable: missing native symbol elpian_execute_func");
+        "executeVmFunc unavailable: missing native symbol elpian_execute_func",
+      );
       return _errorResult('symbol_not_found');
     }
     final midPtr = machineId.toNativeUtf8();

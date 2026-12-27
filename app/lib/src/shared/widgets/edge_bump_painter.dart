@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 
 class EdgeBumpPainter extends CustomPainter {
-  const EdgeBumpPainter({
-    required this.fill,
-    required this.shadow,
-    this.mirror = false,
-  });
+  const EdgeBumpPainter({required this.fill, required this.shadow, this.mirror = false});
   final Color fill;
   final Color shadow;
 
@@ -35,6 +31,5 @@ class EdgeBumpPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant EdgeBumpPainter old) =>
-      old.fill != fill || old.shadow != shadow || old.mirror != mirror;
+  bool shouldRepaint(covariant EdgeBumpPainter old) => old.fill != fill || old.shadow != shadow || old.mirror != mirror;
 }

@@ -21,10 +21,10 @@ class HtmlTableRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: cells,
-      );
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: cells,
+  );
 }
 
 /// A built `<thead>` / `<tbody>` / `<tfoot>`: its rows. Outside a table it
@@ -46,10 +46,10 @@ class HtmlTableSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: rows,
-      );
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: rows,
+  );
 }
 
 /// `<caption>`: centred text above (or, with `caption-side: bottom`,
@@ -146,13 +146,13 @@ double? _px(Object? v) {
       final events = current;
       final outer = rewrap;
       Widget wrap(Widget w) => EventEnabledWidget(
-            node: events.node,
-            parentId: events.parentId,
-            handleGestures: events.handleGestures,
-            handleTaps: events.handleTaps,
-            dispatcher: events.dispatcher,
-            child: w,
-          );
+        node: events.node,
+        parentId: events.parentId,
+        handleGestures: events.handleGestures,
+        handleTaps: events.handleTaps,
+        dispatcher: events.dispatcher,
+        child: w,
+      );
       rewrap = outer == null ? wrap : (w) => outer(wrap(w));
       current = current.child;
     } else {
@@ -211,12 +211,14 @@ class HtmlTable {
         }
         if (rewrap != null) cell = rewrap(cell);
         final props = cellNode?.props ?? const {};
-        cells.add(_CellSpec(
-          cell,
-          (_int(props['colspan'] ?? props['colSpan']) ?? 1).clamp(1, 1000),
-          (_int(props['rowspan'] ?? props['rowSpan']) ?? 1).clamp(0, 65534),
-          _px(props['width']),
-        ));
+        cells.add(
+          _CellSpec(
+            cell,
+            (_int(props['colspan'] ?? props['colSpan']) ?? 1).clamp(1, 1000),
+            (_int(props['rowspan'] ?? props['rowSpan']) ?? 1).clamp(0, 65534),
+            _px(props['width']),
+          ),
+        );
       }
       return _RowSpec(cells);
     }
@@ -229,7 +231,7 @@ class HtmlTable {
           caption = widget;
           captionBottom =
               (childNode.style?.captionSide ?? node.style?.captionSide) ==
-                  'bottom';
+              'bottom';
           break;
         case 'thead':
         case 'tbody':
@@ -237,16 +239,18 @@ class HtmlTable {
           final target = childNode.type == 'thead'
               ? head
               : childNode.type == 'tfoot'
-                  ? foot
-                  : body;
+              ? foot
+              : body;
           final (section, _) = _unwrap<HtmlTableSection>(widget);
           if (section == null) {
             target.add(_RowSpec([_CellSpec(widget, 0, 1, null)]));
             break;
           }
-          for (var r = 0;
-              r < section.rows.length && r < section.rowNodes.length;
-              r++) {
+          for (
+            var r = 0;
+            r < section.rows.length && r < section.rowNodes.length;
+            r++
+          ) {
             target.add(rowOf(section.rows[r], section.rowNodes[r]));
           }
           break;
@@ -329,7 +333,8 @@ class HtmlTable {
         ? 0.0
         : style?.borderSpacing ?? _px(node.props['cellspacing']) ?? 2.0;
     final border = node.props['border'];
-    final bordered = border != null &&
+    final bordered =
+        border != null &&
         border != false &&
         border != 0 &&
         border != '0' &&

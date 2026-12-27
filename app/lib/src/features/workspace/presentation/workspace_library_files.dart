@@ -19,12 +19,8 @@ class LibraryEmpty extends StatelessWidget {
   final IconData icon;
   final String message;
   @override
-  Widget build(BuildContext context) => PanelEmpty(
-        compact: true,
-        icon: icon,
-        title: context.l10n.nothingHere,
-        message: message,
-      );
+  Widget build(BuildContext context) =>
+      PanelEmpty(compact: true, icon: icon, title: context.l10n.nothingHere, message: message);
 }
 
 /// File-backed library content for the Docs/Links/GIFs/Media/Audio tabs.
@@ -51,10 +47,7 @@ class LibraryFilesList extends ConsumerWidget {
           child: Text(
             context.l10n.noFilesInThisWorkspaceYet,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: context.text.small,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            style: TextStyle(fontSize: context.text.small, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
         ),
       );
@@ -76,10 +69,7 @@ class LibraryFilesList extends ConsumerWidget {
           return LibraryCard(
             title: file['name'] as String? ?? 'file',
             icon: _iconFor(mime),
-            subtitle: [
-              if (mime.isNotEmpty) mime,
-              if (size > 0) sizeLabel(size),
-            ].join(' · '),
+            subtitle: [if (mime.isNotEmpty) mime, if (size > 0) sizeLabel(size)].join(' · '),
           );
         },
       ),

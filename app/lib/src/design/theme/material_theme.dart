@@ -28,9 +28,7 @@ class _MaterialTheme {
   late final TextStyle label = text.labelLarge!;
   late final double k = style(SpaceProps.scale);
   late final double wait = style(ControlProps.disabled);
-  late final InteractiveInkFeatureFactory? splash = ThemeChrome.splashFor(
-    style(ControlProps.press),
-  );
+  late final InteractiveInkFeatureFactory? splash = ThemeChrome.splashFor(style(ControlProps.press));
 
   double icon(double size) => size * style(SizeProps.icons);
 
@@ -53,13 +51,8 @@ class _MaterialTheme {
   // -- Colours --------------------------------------------------------------
 
   ColorScheme _scheme() {
-    final seeded = ColorScheme.fromSeed(
-      seedColor: p.accent,
-      brightness: style.brightness,
-      surface: p.card,
-    );
-    Color step(double a) =>
-        Color.alphaBlend(p.ink.withValues(alpha: a), p.card);
+    final seeded = ColorScheme.fromSeed(seedColor: p.accent, brightness: style.brightness, surface: p.card);
+    Color step(double a) => Color.alphaBlend(p.ink.withValues(alpha: a), p.card);
     final tint = style.dark ? .26 : .14;
     Color wash(Color c) => Color.alphaBlend(c.withValues(alpha: tint), p.card);
     Color on(Color ground, Color ink) => readableOn(ground, ink, 4.5);
@@ -104,13 +97,8 @@ class _MaterialTheme {
       fontWeight: weight,
       letterSpacing: style(spacing),
     );
-    TextStyle title(TextStyle? s, NumberProp size) => of(
-      s,
-      size,
-      heading,
-      weight: titles,
-      spacing: TextProps.titleSpacing,
-    );
+    TextStyle title(TextStyle? s, NumberProp size) =>
+        of(s, size, heading, weight: titles, spacing: TextProps.titleSpacing);
     // Six sizes for the whole app; Material's names stand for them.
     return base
         .copyWith(
@@ -119,27 +107,12 @@ class _MaterialTheme {
           headlineMedium: title(base.headlineMedium, TextProps.title),
           headlineSmall: title(base.headlineSmall, TextProps.title),
           titleLarge: title(base.titleLarge, TextProps.heading),
-          titleMedium: of(
-            base.titleMedium,
-            TextProps.lead,
-            heading + .05,
-            weight: strong,
-          ),
-          titleSmall: of(
-            base.titleSmall,
-            TextProps.body,
-            heading + .05,
-            weight: strong,
-          ),
+          titleMedium: of(base.titleMedium, TextProps.lead, heading + .05, weight: strong),
+          titleSmall: of(base.titleSmall, TextProps.body, heading + .05, weight: strong),
           bodyLarge: of(base.bodyLarge, TextProps.body, reading),
           bodyMedium: of(base.bodyMedium, TextProps.body, reading),
           bodySmall: of(base.bodySmall, TextProps.label, reading - .05),
-          labelLarge: of(
-            base.labelLarge,
-            TextProps.label,
-            1.35,
-            weight: strong,
-          ),
+          labelLarge: of(base.labelLarge, TextProps.label, 1.35, weight: strong),
           labelMedium: of(base.labelMedium, TextProps.small, 1.35),
           labelSmall: of(base.labelSmall, TextProps.small, 1.35),
         )
@@ -152,12 +125,9 @@ class _MaterialTheme {
 
   // -- Buttons, fields and choices ------------------------------------------
 
-  WidgetStateProperty<Color?> ink(Color color, {bool ground = false}) =>
-      WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.disabled)
-            ? p.ink.withValues(alpha: ground ? .08 : wait)
-            : color,
-      );
+  WidgetStateProperty<Color?> ink(Color color, {bool ground = false}) => WidgetStateProperty.resolveWith(
+    (s) => s.contains(WidgetState.disabled) ? p.ink.withValues(alpha: ground ? .08 : wait) : color,
+  );
 
   ThemeData _controls(ThemeData base) {
     final line = style.line(ShapeProps.buttonLine);
@@ -168,12 +138,8 @@ class _MaterialTheme {
     final button = ButtonStyle(
       shape: WidgetStatePropertyAll(shape),
       side: line == BorderSide.none ? null : WidgetStatePropertyAll(line),
-      minimumSize: WidgetStatePropertyAll(
-        Size.square(style(SizeProps.button)),
-      ),
-      padding: WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: style(SpaceProps.button) * k),
-      ),
+      minimumSize: WidgetStatePropertyAll(Size.square(style(SizeProps.button))),
+      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: style(SpaceProps.button) * k)),
       elevation: WidgetStatePropertyAll(shadow ? 2 : 0),
       textStyle: WidgetStatePropertyAll(label),
       iconSize: WidgetStatePropertyAll(icon(18)),
@@ -195,9 +161,7 @@ class _MaterialTheme {
     final outlined = button.copyWith(
       backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
       foregroundColor: ink(p.ink),
-      side: WidgetStatePropertyAll(
-        line == BorderSide.none ? BorderSide(color: p.outline) : line,
-      ),
+      side: WidgetStatePropertyAll(line == BorderSide.none ? BorderSide(color: p.outline) : line),
       elevation: const WidgetStatePropertyAll(0),
     );
     final quiet = switch (style(ControlProps.quietButton)) {
@@ -212,14 +176,8 @@ class _MaterialTheme {
     };
     final filled = fill == null
         ? button
-        : button.copyWith(
-            backgroundColor: ink(fill, ground: true),
-            foregroundColor: ink(onFill!),
-          );
-    final chipLabel = label.copyWith(
-      fontWeight: fontWeight(style(TextProps.mediumWeight)),
-      color: p.ink,
-    );
+        : button.copyWith(backgroundColor: ink(fill, ground: true), foregroundColor: ink(onFill!));
+    final chipLabel = label.copyWith(fontWeight: fontWeight(style(TextProps.mediumWeight)), color: p.ink);
     final chipLine = style(ShapeProps.chipLine);
     final primary = p.accent;
     WidgetStateProperty<Color?> overlay = WidgetStateProperty.resolveWith((s) {
@@ -242,9 +200,7 @@ class _MaterialTheme {
         style: IconButton.styleFrom(
           minimumSize: Size.square(style(SizeProps.target)),
           iconSize: icon(22),
-          shape: style.shape(
-            style(ShapeProps.button) >= 99 ? 999 : style(ShapeProps.button),
-          ),
+          shape: style.shape(style(ShapeProps.button) >= 99 ? 999 : style(ShapeProps.button)),
           splashFactory: splash,
         ),
       ),
@@ -252,9 +208,7 @@ class _MaterialTheme {
         style: ButtonStyle(
           shape: WidgetStatePropertyAll(shape),
           side: WidgetStatePropertyAll(line),
-          backgroundColor: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.selected) ? p.soft : p.card,
-          ),
+          backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? p.soft : p.card),
           foregroundColor: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.selected) ? p.onSoft : p.tabInk,
           ),
@@ -266,10 +220,7 @@ class _MaterialTheme {
         side: WidgetStateBorderSide.resolveWith(
           (s) => chipLine <= 0
               ? BorderSide.none
-              : BorderSide(
-                  color: s.contains(WidgetState.selected) ? p.soft : p.outline,
-                  width: chipLine,
-                ),
+              : BorderSide(color: s.contains(WidgetState.selected) ? p.soft : p.outline, width: chipLine),
         ),
         showCheckmark: false,
         labelStyle: chipLabel,
@@ -288,9 +239,7 @@ class _MaterialTheme {
         thumbColor: const WidgetStatePropertyAll(Colors.white),
         trackColor: WidgetStateProperty.resolveWith((s) {
           final c = s.contains(WidgetState.selected) ? primary : p.switchOff;
-          return s.contains(WidgetState.disabled)
-              ? c.withValues(alpha: wait)
-              : c;
+          return s.contains(WidgetState.disabled) ? c.withValues(alpha: wait) : c;
         }),
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
         overlayColor: overlay,
@@ -300,9 +249,7 @@ class _MaterialTheme {
         shape: style.shape(style(ShapeProps.small).clamp(0, 4)),
         side: BorderSide(color: scheme.outline, width: 1.5),
         fillColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected)
-              ? scheme.primary
-              : Colors.transparent,
+          (s) => s.contains(WidgetState.selected) ? scheme.primary : Colors.transparent,
         ),
         checkColor: WidgetStatePropertyAll(scheme.onPrimary),
         overlayColor: overlay,
@@ -311,9 +258,7 @@ class _MaterialTheme {
       ),
       radioTheme: RadioThemeData(
         fillColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected)
-              ? scheme.primary
-              : scheme.outline,
+          (s) => s.contains(WidgetState.selected) ? scheme.primary : scheme.outline,
         ),
         overlayColor: overlay,
         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -353,9 +298,7 @@ class _MaterialTheme {
     // Outlined and underlined fields always have their line.
     final width = look == FieldLook.filled || drawn > 0 ? drawn : 1.0;
     InputBorder edge([Color? color, double w = 0]) {
-      final side = w <= 0 || color == null
-          ? BorderSide.none
-          : BorderSide(color: color, width: w);
+      final side = w <= 0 || color == null ? BorderSide.none : BorderSide(color: color, width: w);
       return look == FieldLook.underlined
           ? UnderlineInputBorder(
               borderRadius: BorderRadius.vertical(top: corners.topLeft),
@@ -400,15 +343,10 @@ class _MaterialTheme {
       hoverElevation: 4,
       highlightElevation: 3,
       disabledElevation: 0,
-      shape: style.shape(
-        style(ShapeProps.fab),
-        side: style.line(ShapeProps.buttonLine),
-      ),
+      shape: style.shape(style(ShapeProps.fab), side: style.line(ShapeProps.buttonLine)),
       extendedIconLabelSpacing: 10,
       extendedPadding: const EdgeInsetsDirectional.only(start: 12, end: 16),
-      extendedTextStyle: label.copyWith(
-        fontWeight: fontWeight(style(TextProps.titleWeight)),
-      ),
+      extendedTextStyle: label.copyWith(fontWeight: fontWeight(style(TextProps.titleWeight))),
     );
   }
 
@@ -417,8 +355,7 @@ class _MaterialTheme {
   ThemeData _boxes(ThemeData base) {
     final edge = style.line(ShapeProps.floatLine);
     final menu = style.shape(style(ShapeProps.menu), side: edge);
-    final shadow =
-        style(SurfaceProps.shadowColor) ?? const Color(0xFF1D3C39);
+    final shadow = style(SurfaceProps.shadowColor) ?? const Color(0xFF1D3C39);
     final menuStyle = MenuStyle(
       backgroundColor: WidgetStatePropertyAll(p.card),
       surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
@@ -437,15 +374,10 @@ class _MaterialTheme {
         minTileHeight: style(SizeProps.row) - 8,
         minLeadingWidth: 24,
         horizontalTitleGap: style(SpaceProps.rowGap) * k,
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: style(SpaceProps.row) * k,
-        ),
+        contentPadding: EdgeInsets.symmetric(horizontal: style(SpaceProps.row) * k),
         minVerticalPadding: 8 * k,
         titleTextStyle: text.bodyLarge!.merge(rowText),
-        subtitleTextStyle: text.bodySmall!.copyWith(
-          height: style(TextProps.rowLine),
-          color: p.secondary,
-        ),
+        subtitleTextStyle: text.bodySmall!.copyWith(height: style(TextProps.rowLine), color: p.secondary),
         leadingAndTrailingTextStyle: text.bodySmall!.copyWith(color: p.muted),
         iconColor: p.secondary,
         selectedTileColor: p.soft,
@@ -458,10 +390,7 @@ class _MaterialTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: style.shape(
-          style(ShapeProps.inner),
-          side: style.line(ShapeProps.cardLine),
-        ),
+        shape: style.shape(style(ShapeProps.inner), side: style.line(ShapeProps.cardLine)),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: p.page,
@@ -488,11 +417,7 @@ class _MaterialTheme {
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         scrimColor: p.barrier,
-        shape: style.shapeOf(
-          BorderRadius.horizontal(
-            right: Radius.circular(style(ShapeProps.inner)),
-          ),
-        ),
+        shape: style.shapeOf(BorderRadius.horizontal(right: Radius.circular(style(ShapeProps.inner)))),
       ),
       popupMenuTheme: PopupMenuThemeData(
         color: p.card,
@@ -502,9 +427,7 @@ class _MaterialTheme {
         shape: menu,
         textStyle: text.bodyLarge!.copyWith(color: p.ink),
         labelTextStyle: WidgetStateProperty.resolveWith(
-          (s) => text.bodyLarge!.copyWith(
-            color: s.contains(WidgetState.disabled) ? p.muted : p.ink,
-          ),
+          (s) => text.bodyLarge!.copyWith(color: s.contains(WidgetState.disabled) ? p.muted : p.ink),
         ),
         iconColor: p.ink,
         iconSize: icon(20),
@@ -515,9 +438,7 @@ class _MaterialTheme {
           textStyle: WidgetStatePropertyAll(text.bodyLarge),
           foregroundColor: WidgetStatePropertyAll(p.ink),
           iconColor: WidgetStatePropertyAll(p.ink),
-          minimumSize: WidgetStatePropertyAll(
-            Size(0, style(SizeProps.button)),
-          ),
+          minimumSize: WidgetStatePropertyAll(Size(0, style(SizeProps.button))),
         ),
       ),
       dropdownMenuTheme: DropdownMenuThemeData(menuStyle: menuStyle),
@@ -525,15 +446,10 @@ class _MaterialTheme {
         behavior: SnackBarBehavior.floating,
         elevation: 0,
         shape: style.shape(style(ShapeProps.control)),
-        contentTextStyle: text.bodyMedium!.copyWith(
-          color: scheme.onInverseSurface,
-        ),
+        contentTextStyle: text.bodyMedium!.copyWith(color: scheme.onInverseSurface),
       ),
       tooltipTheme: TooltipThemeData(
-        decoration: ShapeDecoration(
-          color: scheme.inverseSurface,
-          shape: style.shape(style(ShapeProps.control)),
-        ),
+        decoration: ShapeDecoration(color: scheme.inverseSurface, shape: style.shape(style(ShapeProps.control))),
         textStyle: label.copyWith(
           color: scheme.onInverseSurface,
           fontSize: style(TextProps.small),
@@ -547,10 +463,8 @@ class _MaterialTheme {
 
   ThemeData _bars(ThemeData base) => base.copyWith(
     actionIconTheme: ActionIconThemeData(
-      backButtonIconBuilder: (_) =>
-          Icon(AppIcons.chevronBack, size: icon(22), color: p.ink),
-      closeButtonIconBuilder: (_) =>
-          Icon(AppIcons.close, size: icon(22), color: p.ink),
+      backButtonIconBuilder: (_) => Icon(AppIcons.chevronBack, size: icon(22), color: p.ink),
+      closeButtonIconBuilder: (_) => Icon(AppIcons.close, size: icon(22), color: p.ink),
     ),
     badgeTheme: BadgeThemeData(
       backgroundColor: p.unread,
@@ -582,12 +496,9 @@ class _MaterialTheme {
       indicatorColor: p.soft,
       indicatorShape: style.shape(style(ShapeProps.tabs)),
       labelBehavior: switch (style(LayoutProps.navigationNames)) {
-        NavigationNames.always =>
-          NavigationDestinationLabelBehavior.alwaysShow,
-        NavigationNames.chosen =>
-          NavigationDestinationLabelBehavior.onlyShowSelected,
-        NavigationNames.never =>
-          NavigationDestinationLabelBehavior.alwaysHide,
+        NavigationNames.always => NavigationDestinationLabelBehavior.alwaysShow,
+        NavigationNames.chosen => NavigationDestinationLabelBehavior.onlyShowSelected,
+        NavigationNames.never => NavigationDestinationLabelBehavior.alwaysHide,
       },
     ),
     navigationRailTheme: NavigationRailThemeData(
@@ -599,10 +510,7 @@ class _MaterialTheme {
       indicatorColor: p.soft,
       selectedIconTheme: IconThemeData(size: icon(24), color: p.onSoft),
       unselectedIconTheme: IconThemeData(size: icon(24), color: p.secondary),
-      selectedLabelTextStyle: label.copyWith(
-        fontWeight: fontWeight(style(TextProps.mediumWeight)),
-        color: p.ink,
-      ),
+      selectedLabelTextStyle: label.copyWith(fontWeight: fontWeight(style(TextProps.mediumWeight)), color: p.ink),
       unselectedLabelTextStyle: label.copyWith(
         fontWeight: fontWeight(style(TextProps.mediumWeight)),
         color: p.secondary,
@@ -610,12 +518,8 @@ class _MaterialTheme {
       indicatorShape: style.shape(style(ShapeProps.tabs)),
     ),
     tabBarTheme: base.tabBarTheme.copyWith(
-      labelStyle: label.copyWith(
-        fontWeight: fontWeight(style(TextProps.titleWeight)),
-      ),
-      unselectedLabelStyle: label.copyWith(
-        fontWeight: fontWeight(style(TextProps.mediumWeight)),
-      ),
+      labelStyle: label.copyWith(fontWeight: fontWeight(style(TextProps.titleWeight))),
+      unselectedLabelStyle: label.copyWith(fontWeight: fontWeight(style(TextProps.mediumWeight))),
       splashFactory: splash,
     ),
     scrollbarTheme: ScrollbarThemeData(

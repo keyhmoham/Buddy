@@ -30,7 +30,9 @@ external JSBoolean _wasmCreateVmFromCode(JSString machineId, JSString code);
 
 @JS('elpian_wasm_create_vm_from_bytecode')
 external JSBoolean _wasmCreateVmFromBytecode(
-    JSString machineId, JSUint8Array bytecode);
+  JSString machineId,
+  JSUint8Array bytecode,
+);
 
 @JS('elpian_wasm_validate_ast')
 external JSBoolean _wasmValidateAst(JSString astJson);
@@ -40,19 +42,31 @@ external JSString _wasmExecute(JSString machineId);
 
 @JS('elpian_wasm_execute_func')
 external JSString _wasmExecuteFunc(
-    JSString machineId, JSString funcName, JSNumber cbId);
+  JSString machineId,
+  JSString funcName,
+  JSNumber cbId,
+);
 
 @JS('elpian_wasm_execute_func_with_input')
 external JSString _wasmExecuteFuncWithInput(
-    JSString machineId, JSString funcName, JSString inputJson, JSNumber cbId);
+  JSString machineId,
+  JSString funcName,
+  JSString inputJson,
+  JSNumber cbId,
+);
 
 @JS('elpian_wasm_continue_execution')
 external JSString _wasmContinueExecution(
-    JSString machineId, JSString inputJson);
+  JSString machineId,
+  JSString inputJson,
+);
 
 @JS('elpian_wasm_deliver_host_message')
 external JSString _wasmDeliverHostMessage(
-    JSString machineId, JSString messageJson, JSNumber cbId);
+  JSString machineId,
+  JSString messageJson,
+  JSNumber cbId,
+);
 
 @JS('elpian_wasm_destroy_vm')
 external JSBoolean _wasmDestroyVm(JSString machineId);
@@ -63,10 +77,10 @@ external JSBoolean _wasmVmExists(JSString machineId);
 // ── Error result helper ─────────────────────────────────────────────
 
 VmExecResult _errorResult(String message) => VmExecResult(
-      hasHostCall: false,
-      hostCallData: '',
-      resultValue: '"$message"',
-    );
+  hasHostCall: false,
+  hostCallData: '',
+  resultValue: '"$message"',
+);
 
 // ── API class for web (same name as native for conditional export) ───
 
@@ -88,7 +102,8 @@ class ElpianVmApi {
   /// ask the same question on either platform.
   static bool get isAvailable => _wasmAvailable;
 
-  static const _wasmMissing = 'Elpian WASM module is not loaded. The web '
+  static const _wasmMissing =
+      'Elpian WASM module is not loaded. The web '
       'runtime is imported on demand; if this persists, rebuild wasm with: '
       'cd rust/crates/elpian-vm && wasm-pack build --target web';
 
@@ -190,9 +205,7 @@ class ElpianVmApi {
     }
   }
 
-  static Future<VmExecResult> executeVm({
-    required String machineId,
-  }) async {
+  static Future<VmExecResult> executeVm({required String machineId}) async {
     if (!_wasmAvailable) {
       _lastError = _wasmMissing;
       return _errorResult('wasm_not_available');
@@ -216,8 +229,11 @@ class ElpianVmApi {
       return _errorResult('wasm_not_available');
     }
     try {
-      final result =
-          _wasmExecuteFunc(machineId.toJS, funcName.toJS, cbId.toJS).toDart;
+      final result = _wasmExecuteFunc(
+        machineId.toJS,
+        funcName.toJS,
+        cbId.toJS,
+      ).toDart;
       return VmExecResult.fromJsonString(result);
     } catch (e) {
       _lastError = 'WASM executeVmFunc failed: $e';
@@ -237,8 +253,11 @@ class ElpianVmApi {
     }
     try {
       final result = _wasmExecuteFuncWithInput(
-              machineId.toJS, funcName.toJS, inputJson.toJS, cbId.toJS)
-          .toDart;
+        machineId.toJS,
+        funcName.toJS,
+        inputJson.toJS,
+        cbId.toJS,
+      ).toDart;
       return VmExecResult.fromJsonString(result);
     } catch (e) {
       _lastError = 'WASM executeVmFuncWithInput failed: $e';
@@ -255,8 +274,10 @@ class ElpianVmApi {
       return _errorResult('wasm_not_available');
     }
     try {
-      final result =
-          _wasmContinueExecution(machineId.toJS, inputJson.toJS).toDart;
+      final result = _wasmContinueExecution(
+        machineId.toJS,
+        inputJson.toJS,
+      ).toDart;
       return VmExecResult.fromJsonString(result);
     } catch (e) {
       _lastError = 'WASM continueExecution failed: $e';
@@ -271,9 +292,11 @@ class ElpianVmApi {
   }) async {
     if (!_wasmAvailable) return _errorResult('wasm_not_available');
     try {
-      final result =
-          _wasmDeliverHostMessage(machineId.toJS, messageJson.toJS, cbId.toJS)
-              .toDart;
+      final result = _wasmDeliverHostMessage(
+        machineId.toJS,
+        messageJson.toJS,
+        cbId.toJS,
+      ).toDart;
       return VmExecResult.fromJsonString(result);
     } catch (e) {
       _lastError = 'WASM deliverHostMessage failed: $e';

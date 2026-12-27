@@ -4,10 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 /// `--dart-define=API_BASE_URL=...` (web/mobile) or edit here. The special
 /// value `same-origin` makes a web build call the server it is served from
 /// (the docker compose setup serves the app and proxies the API on one origin).
-const String kApiBaseUrl = String.fromEnvironment(
-  'API_BASE_URL',
-  defaultValue: 'http://10.0.2.2:8080',
-);
+const String kApiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'http://10.0.2.2:8080');
 
 /// Where Buddy's payments gateway (`gateway/`, `/_buddy/v1`) lives, for Bale
 /// (`--dart-define=PAYMENTS_BASE_URL=https://...`). Left empty (or `same-origin`) a web build looks for it

@@ -15,8 +15,13 @@ class _LiveService extends FakeBuddyService {
   final held = <String, Completer<void>>{};
 
   @override
-  Future<dynamic> invokeAction(String namespace, String action,
-      {Map<String, dynamic> body = const {}, Duration? timeout, bool anonymous = false}) async {
+  Future<dynamic> invokeAction(
+    String namespace,
+    String action, {
+    Map<String, dynamic> body = const {},
+    Duration? timeout,
+    bool anonymous = false,
+  }) async {
     final label = '$namespace.$action';
     final gate = held[label];
     if (gate != null) await gate.future;
@@ -25,23 +30,22 @@ class _LiveService extends FakeBuddyService {
 }
 
 Map<String, dynamic> _nodeStats(int plugins) => {
-      'node': {'id': 'node-a', 'plugins': plugins, 'goroutines': 12},
-      'resources': {
-        'cpu_cores': 4,
-        'load_avg': [1.0],
-        'mem_used_percent': 40
-      },
-    };
+  'node': {'id': 'node-a', 'plugins': plugins, 'goroutines': 12},
+  'resources': {
+    'cpu_cores': 4,
+    'load_avg': [1.0],
+    'mem_used_percent': 40,
+  },
+};
 
 Map<String, dynamic> _telemetry(String message) => {
-      'plugins': [
-        {'name': 'gateway', 'ok': true, 'message': message}
-      ]
-    };
+  'plugins': [
+    {'name': 'gateway', 'ok': true, 'message': message},
+  ],
+};
 
 void main() {
-  testWidgets('live node page updates each panel in place without a spinner',
-      (tester) async {
+  testWidgets('live node page updates each panel in place without a spinner', (tester) async {
     tester.view.physicalSize = const Size(1440, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -50,11 +54,9 @@ void main() {
     final service = _LiveService()
       ..responses['admin.node_stats'] = _nodeStats(3)
       ..responses['admin.telemetry'] = _telemetry('first reading');
-    await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(
-        home: AdminScreen())));
+    await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(home: AdminScreen())));
     await tester.pump();
-    (tester.state(find.byType(AdminScreen)) as dynamic)
-        .navigateToLabel('Node · Host');
+    (tester.state(find.byType(AdminScreen)) as dynamic).navigateToLabel('Node · Host');
     await tester.pump();
     await tester.pump();
     expect(find.text('3'), findsOneWidget);
@@ -80,20 +82,16 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('a failed background tick keeps the last good data',
-      (tester) async {
+  testWidgets('a failed background tick keeps the last good data', (tester) async {
     tester.view.physicalSize = const Size(1440, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final service = _FailingService()
-      ..responses['admin.node_stats'] = _nodeStats(3);
-    await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(
-        home: AdminScreen())));
+    final service = _FailingService()..responses['admin.node_stats'] = _nodeStats(3);
+    await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(home: AdminScreen())));
     await tester.pump();
-    (tester.state(find.byType(AdminScreen)) as dynamic)
-        .navigateToLabel('Node · Host');
+    (tester.state(find.byType(AdminScreen)) as dynamic).navigateToLabel('Node · Host');
     await tester.pump();
     await tester.pump();
     expect(find.text('3'), findsOneWidget);
@@ -112,10 +110,14 @@ class _FailingService extends _LiveService {
   bool failing = false;
 
   @override
-  Future<dynamic> invokeAction(String namespace, String action,
-      {Map<String, dynamic> body = const {}, Duration? timeout, bool anonymous = false}) async {
+  Future<dynamic> invokeAction(
+    String namespace,
+    String action, {
+    Map<String, dynamic> body = const {},
+    Duration? timeout,
+    bool anonymous = false,
+  }) async {
     if (failing) throw Exception('offline');
-    return super.invokeAction(namespace, action,
-        body: body, timeout: timeout, anonymous: anonymous);
+    return super.invokeAction(namespace, action, body: body, timeout: timeout, anonymous: anonymous);
   }
 }

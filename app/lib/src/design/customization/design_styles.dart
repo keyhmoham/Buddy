@@ -51,8 +51,7 @@ abstract final class DesignStyles {
   static ThemeChanges _shapeOf(ThemeChanges c) => c.where(isShape);
 
   /// Whether a change belongs to the look of a design and not to its colours.
-  static bool isShape(String path) =>
-      Props.byPath[path]?.group != PropGroup.color;
+  static bool isShape(String path) => Props.byPath[path]?.group != PropGroup.color;
 
   /// What a person reads for [name].
   static String labelOf(String name) => switch (name) {

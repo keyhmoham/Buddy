@@ -8,7 +8,8 @@ import 'package:sembast/sembast.dart';
 
 /// Encrypts every record the cache writes (AES-256-GCM, a fresh nonce per record, key kept in the system
 /// keychain). Sembast's codec hook is synchronous, so this uses the pure-Dart cipher's sync methods.
-SembastCodec encryptedCacheCodec(List<int> key) => SembastCodec(signature: 'buddy-cache-aes256gcm-v1', codec: _AesGcmCodec(key));
+SembastCodec encryptedCacheCodec(List<int> key) =>
+    SembastCodec(signature: 'buddy-cache-aes256gcm-v1', codec: _AesGcmCodec(key));
 
 /// A new 256-bit key, base64.
 String newCacheKey([Random? random]) {
@@ -17,9 +18,7 @@ String newCacheKey([Random? random]) {
 }
 
 class _AesGcmCodec extends Codec<Object?, String> {
-  _AesGcmCodec(List<int> key)
-      : _key = SecretKeyData(key),
-        _rng = Random.secure();
+  _AesGcmCodec(List<int> key) : _key = SecretKeyData(key), _rng = Random.secure();
 
   final SecretKeyData _key;
   final Random _rng;
@@ -38,7 +37,11 @@ class _AesGcmCodec extends Codec<Object?, String> {
 
   Object? open(String text) {
     final all = base64.decode(text);
-    final box = SecretBox(all.sublist(12, all.length - 16), nonce: all.sublist(0, 12), mac: Mac(all.sublist(all.length - 16)));
+    final box = SecretBox(
+      all.sublist(12, all.length - 16),
+      nonce: all.sublist(0, 12),
+      mac: Mac(all.sublist(all.length - 16)),
+    );
     return json.decode(utf8.decode(_aes.decryptSync(box, secretKeyData: _key)));
   }
 }

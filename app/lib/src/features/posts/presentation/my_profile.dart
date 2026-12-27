@@ -56,10 +56,7 @@ class _MyProfileState extends ConsumerState<MyProfile> {
   }
 
   Future<void> _edit() async {
-    final edit = await showAppForm<_Edit>(
-      context,
-      _EditForm((name: _model.displayName, bio: _model.bio)),
-    );
+    final edit = await showAppForm<_Edit>(context, _EditForm((name: _model.displayName, bio: _model.bio)));
     if (edit == null || !mounted) return;
     final l10n = context.l10n;
     await context.change(_model, () async {
@@ -86,17 +83,13 @@ class _MyProfileState extends ConsumerState<MyProfile> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _model,
-    builder: (context, _) =>
-        _model.ready ? ProfileContent(_view(context)) : const ProfileSkeleton(),
+    builder: (context, _) => _model.ready ? ProfileContent(_view(context)) : const ProfileSkeleton(),
   );
 
   ProfileView _view(BuildContext context) {
     final m = _model, l10n = context.l10n;
-    final numbers = NumberFormat.decimalPattern(
-      Localizations.localeOf(context).languageCode,
-    );
-    ProfileFact fact(int? n, String label) =>
-        (value: n == null ? '–' : numbers.format(n), label: label, onTap: null);
+    final numbers = NumberFormat.decimalPattern(Localizations.localeOf(context).languageCode);
+    ProfileFact fact(int? n, String label) => (value: n == null ? '–' : numbers.format(n), label: label, onTap: null);
     return ProfileView(
       avatar: AvatarEditor(
         avatar: ref.watch(sessionProvider).avatar,
@@ -111,11 +104,7 @@ class _MyProfileState extends ConsumerState<MyProfile> {
       status: '\u200E@${m.handle}',
       actions: [
         ProfileCommands.edit(context, m.busy ? null : _edit),
-        ProfileCommands.share(
-          context,
-          l10n.onBuddy(m.name, m.handle),
-          about: m.bio,
-        ),
+        ProfileCommands.share(context, l10n.onBuddy(m.name, m.handle), about: m.bio),
         if (m.accountId.isNotEmpty)
           ProfileCommand(
             id: 'profile-copy-id',
@@ -139,13 +128,7 @@ class _MyProfileState extends ConsumerState<MyProfile> {
             ProfilePlace.about,
             ProfileSection(
               title: inlineText(context, 'About', 'درباره'),
-              children: [
-                ProfileRow(
-                  key: const ValueKey('profile-about'),
-                  label: l10n.bio,
-                  value: m.bio,
-                ),
-              ],
+              children: [ProfileRow(key: const ValueKey('profile-about'), label: l10n.bio, value: m.bio)],
             ),
           ),
         ProfileModule(
@@ -155,11 +138,7 @@ class _MyProfileState extends ConsumerState<MyProfile> {
             title: l10n.yourPosts,
             none: l10n.noPostsYet,
             hint: l10n.publishYourFirstSignalAbove,
-            above: _Composer(
-              controller: _draft,
-              busy: m.busy,
-              onPublish: _publish,
-            ),
+            above: _Composer(controller: _draft, busy: m.busy, onPublish: _publish),
           ),
         ),
       ],
@@ -169,11 +148,7 @@ class _MyProfileState extends ConsumerState<MyProfile> {
 
 /// Where the person writes a post.
 class _Composer extends StatelessWidget {
-  const _Composer({
-    required this.controller,
-    required this.busy,
-    required this.onPublish,
-  });
+  const _Composer({required this.controller, required this.busy, required this.onPublish});
   final TextEditingController controller;
   final bool busy;
   final VoidCallback onPublish;
@@ -182,9 +157,7 @@ class _Composer extends StatelessWidget {
   Widget build(BuildContext context) => GlassSurface(
     borderRadius: context.corners(AppShape.inner),
     child: Padding(
-      padding: context.insetsDirectional(
-        const EdgeInsetsDirectional.fromSTEB(14, 8, 8, 8),
-      ),
+      padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(14, 8, 8, 8)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -195,18 +168,12 @@ class _Composer extends StatelessWidget {
                 controller: controller,
                 minLines: 1,
                 maxLines: 4,
-                decoration: InputDecoration.collapsed(
-                  hintText: context.l10n.shareAThesisChartOrSignal,
-                ),
+                decoration: InputDecoration.collapsed(hintText: context.l10n.shareAThesisChartOrSignal),
               ),
             ),
           ),
           SizedBox(width: context.space(8)),
-          RowButton(
-            label: context.l10n.publish,
-            busy: busy,
-            onPressed: onPublish,
-          ),
+          RowButton(label: context.l10n.publish, busy: busy, onPressed: onPublish),
         ],
       ),
     ),
@@ -239,10 +206,7 @@ class _EditFormState extends State<_EditForm> {
     icon: AppIcons.pencil,
     title: context.l10n.editProfile,
     submit: context.l10n.save,
-    onSubmit: () => Navigator.pop<_Edit>(context, (
-      name: _name.text.trim(),
-      bio: _bio.text.trim(),
-    )),
+    onSubmit: () => Navigator.pop<_Edit>(context, (name: _name.text.trim(), bio: _bio.text.trim())),
     children: [
       TextField(
         controller: _name,

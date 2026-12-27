@@ -2,13 +2,8 @@ import 'package:flutter/material.dart';
 
 /// Kept so workspace switches can still sequence leave and arrive. The
 /// duration is zero: panels appear and disappear in place.
-AnimationController workspaceMotionController(TickerProvider vsync,
-        {double value = 1}) =>
-    AnimationController(
-        vsync: vsync,
-        value: value,
-        duration: Duration.zero,
-        reverseDuration: Duration.zero);
+AnimationController workspaceMotionController(TickerProvider vsync, {double value = 1}) =>
+    AnimationController(vsync: vsync, value: value, duration: Duration.zero, reverseDuration: Duration.zero);
 
 /// Where each panel goes while the page is away. On wide screens the left
 /// panel slides out to the left, the center shrinks away and the right panel

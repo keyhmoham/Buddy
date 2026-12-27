@@ -1,8 +1,7 @@
 import 'package:buddy/src/domain/models/post.dart';
 import 'package:buddy/src/domain/models/uploaded_file.dart';
 import 'package:buddy/src/features/posts/presentation/post_media_grid.dart';
-import 'package:buddy/src/shared/media/media_players.dart'
-    show PlayBadge;
+import 'package:buddy/src/shared/media/media_players.dart' show PlayBadge;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -29,21 +28,22 @@ void main() {
   testWidgets('the grid shows four media and counts the rest', (tester) async {
     final files = [
       for (var i = 0; i < 6; i++)
-        UploadedFile(
-            id: 'f$i',
-            name: 'v$i.mp4',
-            mime: i == 0 ? 'video/mp4' : 'video/webm',
-            size: 1),
+        UploadedFile(id: 'f$i', name: 'v$i.mp4', mime: i == 0 ? 'video/mp4' : 'video/webm', size: 1),
     ];
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         home: Scaffold(
-            body: SingleChildScrollView(
-                child: PostMediaGrid(
-      media: files,
-      resolveUrl: (f) => 'https://node/v1/files/${f.id}/content',
-      headers: const {},
-      download: (_) async => throw UnimplementedError(),
-    )))));
+          body: SingleChildScrollView(
+            child: PostMediaGrid(
+              media: files,
+              resolveUrl: (f) => 'https://node/v1/files/${f.id}/content',
+              headers: const {},
+              download: (_) async => throw UnimplementedError(),
+            ),
+          ),
+        ),
+      ),
+    );
     expect(find.byType(PlayBadge), findsNWidgets(4));
     expect(find.text('+2'), findsOneWidget);
   });

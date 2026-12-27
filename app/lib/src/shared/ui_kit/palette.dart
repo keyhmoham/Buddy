@@ -37,9 +37,7 @@ class VizPalette {
   final TextStyle baseText;
 
   /// [style] in the app's font.
-  TextStyle font(TextStyle style) => baseText
-      .copyWith(decoration: TextDecoration.none, letterSpacing: 0)
-      .merge(style);
+  TextStyle font(TextStyle style) => baseText.copyWith(decoration: TextDecoration.none, letterSpacing: 0).merge(style);
 
   static const List<Color> _categoricalLight = [
     Color(0xFF2A78D6), Color(0xFFEB6834), Color(0xFF1BAF7A), //
@@ -87,16 +85,10 @@ class VizPalette {
       Color.lerp(scheme.surface, color, (dark ? 0.26 : 0.16) * strength)!;
 
   /// Ink of [color] that reads on its [tonal] fill.
-  Color onTonal(Color color) => Color.lerp(
-    color,
-    dark ? Colors.white : Colors.black,
-    dark ? 0.45 : 0.35,
-  )!;
-
+  Color onTonal(Color color) => Color.lerp(color, dark ? Colors.white : Colors.black, dark ? 0.45 : 0.35)!;
 
   /// The categorical slots for a light or dark surface.
-  static List<Color> categoricalOf(bool dark) =>
-      dark ? _categoricalDark : _categoricalLight;
+  static List<Color> categoricalOf(bool dark) => dark ? _categoricalDark : _categoricalLight;
 
   /// Categorical slot [i] (0-based); past the eighth, the "Other" gray.
   Color series(int i) => i >= 0 && i < maxSeries ? categorical[i] : other;
@@ -131,13 +123,12 @@ class VizPalette {
   }
 
   Color status(String? name) => switch (name) {
-        'good' || 'success' || 'positive' || 'up' => goodTone,
-        'warning' || 'warn' => warningTone,
-        'serious' => serious,
-        'critical' || 'error' || 'danger' || 'negative' || 'down' =>
-          criticalTone,
-        _ => scheme.primary,
-      };
+    'good' || 'success' || 'positive' || 'up' => goodTone,
+    'warning' || 'warn' => warningTone,
+    'serious' => serious,
+    'critical' || 'error' || 'danger' || 'negative' || 'down' => criticalTone,
+    _ => scheme.primary,
+  };
 
   /// A color spec: `#RRGGBB` / `#AARRGGBB`, a series slot (`series-3`, `3`),
   /// a hue name of the categorical set, a status name, `primary`, `muted`.
@@ -158,16 +149,7 @@ class VizPalette {
     }
     final slot = int.tryParse(s.replaceFirst('series-', ''));
     if (slot != null) return series(slot - 1);
-    const hues = [
-      'blue',
-      'orange',
-      'aqua',
-      'yellow',
-      'magenta',
-      'green',
-      'violet',
-      'red'
-    ];
+    const hues = ['blue', 'orange', 'aqua', 'yellow', 'magenta', 'green', 'violet', 'red'];
     final hue = hues.indexOf(s);
     if (hue >= 0) return series(hue);
     return switch (s) {
@@ -181,16 +163,13 @@ class VizPalette {
       'critical' ||
       'error' ||
       'danger' ||
-      'negative' =>
-        status(s),
+      'negative' => status(s),
       _ => null,
     };
   }
 
   /// Ink that reads on [fill]: white or near-black by luminance.
-  static Color onFill(Color fill) => fill.computeLuminance() > 0.45
-      ? const Color(0xFF0B0B0B)
-      : const Color(0xFFFFFFFF);
+  static Color onFill(Color fill) => fill.computeLuminance() > 0.45 ? const Color(0xFF0B0B0B) : const Color(0xFFFFFFFF);
 
   static Color _sample(List<Color> ramp, double t) {
     final x = t.clamp(0.0, 1.0) * (ramp.length - 1);
@@ -205,22 +184,18 @@ class VizText {
   static TextStyle label(VizPalette p) =>
       p.font(TextStyle(fontSize: AppText.small, color: p.textSecondary, height: 1.2));
 
-  static TextStyle value(VizPalette p) => p.font(TextStyle(
+  static TextStyle value(VizPalette p) => p.font(
+    TextStyle(
       fontSize: AppText.small,
       color: p.textPrimary,
       fontWeight: FontWeight.w500,
       height: 1.2,
-      fontFeatures: const [FontFeature.tabularFigures()]));
-
-  static TextStyle title(VizPalette p) => p.font(
-    TextStyle(
-      fontSize: AppText.lead,
-      color: p.textPrimary,
-      fontWeight: FontWeight.w600,
-      height: 1.25,
+      fontFeatures: const [FontFeature.tabularFigures()],
     ),
   );
 
-  static TextStyle subtitle(VizPalette p) =>
-      p.font(TextStyle(fontSize: AppText.small, color: p.textSecondary));
+  static TextStyle title(VizPalette p) =>
+      p.font(TextStyle(fontSize: AppText.lead, color: p.textPrimary, fontWeight: FontWeight.w600, height: 1.25));
+
+  static TextStyle subtitle(VizPalette p) => p.font(TextStyle(fontSize: AppText.small, color: p.textSecondary));
 }

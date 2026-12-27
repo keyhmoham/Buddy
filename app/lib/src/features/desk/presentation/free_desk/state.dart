@@ -2,8 +2,7 @@ part of '../free_desk.dart';
 
 /// What the parts of this page share: its state, and the steps one part takes
 /// for another.
-abstract class _FreeDeskBase extends State<FreeDesk>
-    with SingleTickerProviderStateMixin {
+abstract class _FreeDeskBase extends State<FreeDesk> with SingleTickerProviderStateMixin {
   // The view.
   late Offset _pan = Offset(0, widget.topInset);
 

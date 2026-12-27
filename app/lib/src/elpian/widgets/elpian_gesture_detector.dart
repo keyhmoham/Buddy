@@ -14,12 +14,12 @@ class ElpianGestureDetector {
     final child = children.isEmpty
         ? Container()
         : children.length == 1
-            ? children.first
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: children,
-              );
+        ? children.first
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: children,
+          );
 
     final behavior = switch (node.props['behavior']) {
       'translucent' => HitTestBehavior.translucent,

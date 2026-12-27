@@ -8,13 +8,8 @@ import '../../domain/models/space.dart';
 /// Asks for a workspace name and creates it — the same flow as the
 /// switcher's **New workspace** tile. Returns null if cancelled or create
 /// failed (failure shows a snackbar).
-Future<Workspace?> promptCreateWorkspace(
-  BuildContext context,
-) async {
-  final name = await showAppDialog<String>(
-    context: context,
-    builder: (_) => const _CreateWorkspaceDialog(),
-  );
+Future<Workspace?> promptCreateWorkspace(BuildContext context) async {
+  final name = await showAppDialog<String>(context: context, builder: (_) => const _CreateWorkspaceDialog());
   if (name == null || name.trim().isEmpty || !context.mounted) return null;
   try {
     return await context.read(buddyServiceProvider).createSpace(name.trim(), '');
@@ -55,10 +50,7 @@ class _CreateWorkspaceDialogState extends State<_CreateWorkspaceDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(context.l10n.cancel),
-        ),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
         FilledButton(
           onPressed: () {
             final v = controller.text.trim();

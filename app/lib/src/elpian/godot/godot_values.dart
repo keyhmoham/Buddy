@@ -31,14 +31,12 @@ abstract class GodotValue {
 
 class Vector2 extends GodotValue {
   const Vector2(this.x, this.y);
-  const Vector2.zero()
-      : x = 0,
-        y = 0;
+  const Vector2.zero() : x = 0, y = 0;
   final double x, y;
   @override
   Map<String, Object?> toWire() => {
-        'vec2': [x, y]
-      };
+    'vec2': [x, y],
+  };
   @override
   String toString() => 'Vector2($x, $y)';
 }
@@ -48,22 +46,16 @@ class Vector2i extends GodotValue {
   final int x, y;
   @override
   Map<String, Object?> toWire() => {
-        'vec2i': [x, y]
-      };
+    'vec2i': [x, y],
+  };
   @override
   String toString() => 'Vector2i($x, $y)';
 }
 
 class Vector3 extends GodotValue {
   const Vector3(this.x, this.y, this.z);
-  const Vector3.zero()
-      : x = 0,
-        y = 0,
-        z = 0;
-  const Vector3.all(double v)
-      : x = v,
-        y = v,
-        z = v;
+  const Vector3.zero() : x = 0, y = 0, z = 0;
+  const Vector3.all(double v) : x = v, y = v, z = v;
   final double x, y, z;
 
   Vector3 operator +(Vector3 o) => Vector3(x + o.x, y + o.y, z + o.z);
@@ -72,8 +64,8 @@ class Vector3 extends GodotValue {
 
   @override
   Map<String, Object?> toWire() => {
-        'vec3': [x, y, z]
-      };
+    'vec3': [x, y, z],
+  };
   @override
   String toString() => 'Vector3($x, $y, $z)';
 }
@@ -83,8 +75,8 @@ class Vector3i extends GodotValue {
   final int x, y, z;
   @override
   Map<String, Object?> toWire() => {
-        'vec3i': [x, y, z]
-      };
+    'vec3i': [x, y, z],
+  };
 }
 
 class Vector4 extends GodotValue {
@@ -92,8 +84,8 @@ class Vector4 extends GodotValue {
   final double x, y, z, w;
   @override
   Map<String, Object?> toWire() => {
-        'vec4': [x, y, z, w]
-      };
+    'vec4': [x, y, z, w],
+  };
 }
 
 class Vector4i extends GodotValue {
@@ -101,8 +93,8 @@ class Vector4i extends GodotValue {
   final int x, y, z, w;
   @override
   Map<String, Object?> toWire() => {
-        'vec4i': [x, y, z, w]
-      };
+    'vec4i': [x, y, z, w],
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -114,17 +106,17 @@ class GodotColor extends GodotValue {
 
   /// From an `0xRRGGBB` literal, the spelling most scene code wants.
   factory GodotColor.hex(int rgb, [double a = 1.0]) => GodotColor(
-        ((rgb >> 16) & 0xFF) / 255.0,
-        ((rgb >> 8) & 0xFF) / 255.0,
-        (rgb & 0xFF) / 255.0,
-        a,
-      );
+    ((rgb >> 16) & 0xFF) / 255.0,
+    ((rgb >> 8) & 0xFF) / 255.0,
+    (rgb & 0xFF) / 255.0,
+    a,
+  );
 
   final double r, g, b, a;
   @override
   Map<String, Object?> toWire() => {
-        'color': [r, g, b, a]
-      };
+    'color': [r, g, b, a],
+  };
   @override
   String toString() => 'GodotColor($r, $g, $b, $a)';
 }
@@ -134,8 +126,8 @@ class Rect2 extends GodotValue {
   final double x, y, w, h;
   @override
   Map<String, Object?> toWire() => {
-        'rect2': [x, y, w, h]
-      };
+    'rect2': [x, y, w, h],
+  };
 }
 
 class Rect2i extends GodotValue {
@@ -143,8 +135,8 @@ class Rect2i extends GodotValue {
   final int x, y, w, h;
   @override
   Map<String, Object?> toWire() => {
-        'rect2i': [x, y, w, h]
-      };
+    'rect2i': [x, y, w, h],
+  };
 }
 
 class Plane extends GodotValue {
@@ -152,8 +144,8 @@ class Plane extends GodotValue {
   final double nx, ny, nz, d;
   @override
   Map<String, Object?> toWire() => {
-        'plane': [nx, ny, nz, d]
-      };
+    'plane': [nx, ny, nz, d],
+  };
 }
 
 class Quaternion extends GodotValue {
@@ -161,8 +153,8 @@ class Quaternion extends GodotValue {
   final double x, y, z, w;
   @override
   Map<String, Object?> toWire() => {
-        'quat': [x, y, z, w]
-      };
+    'quat': [x, y, z, w],
+  };
 }
 
 class AABB extends GodotValue {
@@ -170,8 +162,8 @@ class AABB extends GodotValue {
   final double px, py, pz, sx, sy, sz;
   @override
   Map<String, Object?> toWire() => {
-        'aabb': [px, py, pz, sx, sy, sz]
-      };
+    'aabb': [px, py, pz, sx, sy, sz],
+  };
 }
 
 /// A 3x3 basis, as three row triples.
@@ -239,8 +231,8 @@ class GSignal extends GodotValue {
   final String name;
   @override
   Map<String, Object?> toWire() => {
-        'sig': [GodotRef(sourceHandle).toWire(), name]
-      };
+    'sig': [GodotRef(sourceHandle).toWire(), name],
+  };
 }
 
 /// A Callable bound to a registered Dart closure.
@@ -294,10 +286,10 @@ class GDict extends GodotValue {
   final List<(Object?, Object?)> entries;
   @override
   Map<String, Object?> toWire() => {
-        'dictv': [
-          for (final (k, v) in entries) [marshal(k), marshal(v)]
-        ]
-      };
+    'dictv': [
+      for (final (k, v) in entries) [marshal(k), marshal(v)],
+    ],
+  };
 }
 
 /// A packed array. [tag] is one of
@@ -344,9 +336,7 @@ Object? marshal(Object? v) {
   if (v is Map) {
     // A plain map becomes a Godot Dictionary with string keys.
     return {
-      'dict': {
-        for (final e in v.entries) '${e.key}': marshal(e.value),
-      }
+      'dict': {for (final e in v.entries) '${e.key}': marshal(e.value)},
     };
   }
   return v;
@@ -415,7 +405,7 @@ Object? unmarshal(Object? v) {
     case 'basis':
       return Basis([
         for (final row in data as List)
-          [for (final e in row as List) (e as num).toDouble()]
+          [for (final e in row as List) (e as num).toDouble()],
       ]);
     case 'xform2d':
       return Transform2D(nums());
@@ -436,13 +426,11 @@ Object? unmarshal(Object? v) {
     case 'callable':
       return GCallable(data as int);
     case 'dict':
-      return {
-        for (final e in (data as Map).entries) e.key: unmarshal(e.value),
-      };
+      return {for (final e in (data as Map).entries) e.key: unmarshal(e.value)};
     case 'dictv':
       return GDict([
         for (final pair in data as List)
-          (unmarshal((pair as List)[0]), unmarshal(pair[1]))
+          (unmarshal((pair as List)[0]), unmarshal(pair[1])),
       ]);
     case 'u8':
     case 'i32':

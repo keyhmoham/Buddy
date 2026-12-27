@@ -8,8 +8,9 @@ import '../css/css_properties.dart';
 class HtmlSummary {
   static Widget build(ElpianNode node, List<Widget> children) {
     final text = node.props['text']?.toString() ?? '';
-    final textStyle = const TextStyle(fontWeight: FontWeight.bold)
-        .merge(CSSProperties.createTextStyle(node.style));
+    final textStyle = const TextStyle(
+      fontWeight: FontWeight.bold,
+    ).merge(CSSProperties.createTextStyle(node.style));
 
     Widget result = children.isEmpty
         ? Text(text, style: textStyle)

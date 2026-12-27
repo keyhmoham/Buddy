@@ -17,24 +17,15 @@ import 'assistant_common.dart';
 class ConnectionsPanel extends StatelessWidget {
   const ConnectionsPanel({super.key});
 
-  static const _channelNames = {
-    'telegram': 'Telegram',
-    'slack': 'Slack',
-    'teams': 'Microsoft Teams',
-    'twilio': 'SMS',
-  };
+  static const _channelNames = {'telegram': 'Telegram', 'slack': 'Slack', 'teams': 'Microsoft Teams', 'twilio': 'SMS'};
 
   @override
   Widget build(BuildContext context) => LoadedPanel(
     title: context.l10n.connections,
     embedded: true,
     read: connectionsProvider,
-    body: (context, data, reload) => _body(
-      context,
-      asJsonMap(data['channels']),
-      asJsonMap(asJsonMap(data['proactive'])['settings']),
-      reload,
-    ),
+    body: (context, data, reload) =>
+        _body(context, asJsonMap(data['channels']), asJsonMap(asJsonMap(data['proactive'])['settings']), reload),
   );
 
   Widget _body(
@@ -46,20 +37,16 @@ class ConnectionsPanel extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final offered = asJsonMap(channels['offered']);
     final bindings = jsonList(channels['bindings']);
-    final available = _channelNames.keys
-        .where((k) => offered[k] == true)
-        .toList();
-    String nameOf(Map<String, dynamic> b) =>
-        _channelNames[b['provider']] ?? '${b['provider']}';
+    final available = _channelNames.keys.where((k) => offered[k] == true).toList();
+    String nameOf(Map<String, dynamic> b) => _channelNames[b['provider']] ?? '${b['provider']}';
     final hasChannels = channels['missing'] != true;
 
     Future<void> saveProactive(Map<String, dynamic> change) async {
-      final out =
-          await runAction(context, 'proactive', 'settings_set', {
-            'research': proactive['research'] == true,
-            'interval_hours': proactive['interval_hours'] ?? 6,
-            ...change,
-          });
+      final out = await runAction(context, 'proactive', 'settings_set', {
+        'research': proactive['research'] == true,
+        'interval_hours': proactive['interval_hours'] ?? 6,
+        ...change,
+      });
       if (out != null) await reload();
     }
 
@@ -77,9 +64,7 @@ class ConnectionsPanel extends StatelessWidget {
         if (hasChannels)
           SettingsGroup(
             caption: context.l10n.telegramSlackTeamsAndSms,
-            footer: bindings.isEmpty && available.isNotEmpty
-                ? context.l10n.talkToYourAgentsAnswerApprovals
-                : null,
+            footer: bindings.isEmpty && available.isNotEmpty ? context.l10n.talkToYourAgentsAnswerApprovals : null,
             children: [
               if (available.isEmpty && bindings.isEmpty)
                 SettingsEmpty(
@@ -90,17 +75,11 @@ class ConnectionsPanel extends StatelessWidget {
               for (final b in bindings) ...[
                 QuietSwitchTile(
                   icon: AppIcons.messagesSquare,
-                  label:
-                      '${nameOf(b)} · ${'${b['name'] ?? ''}'.isNotEmpty ? b['name'] : b['external']}',
+                  label: '${nameOf(b)} · ${'${b['name'] ?? ''}'.isNotEmpty ? b['name'] : b['external']}',
                   subtitle: context.l10n.sendMeBriefsAndFinishedTasks,
                   value: b['notify'] == true,
                   onChanged: (v) async {
-                    final out = await runAction(
-                      context,
-                      'channels',
-                      'binding_set',
-                      {'id': b['id'], 'notify': v},
-                    );
+                    final out = await runAction(context, 'channels', 'binding_set', {'id': b['id'], 'notify': v});
                     if (out != null) await reload();
                   },
                 ),
@@ -109,13 +88,9 @@ class ConnectionsPanel extends StatelessWidget {
                   danger: true,
                   label: context.l10n.unlink2(nameOf(b)),
                   onTap: () async {
-                    final out = await runAction(
-                      context,
-                      'channels',
-                      'unlink',
-                      {'id': b['id']},
-                      appL10n.data('Unlinked'),
-                    );
+                    final out = await runAction(context, 'channels', 'unlink', {
+                      'id': b['id'],
+                    }, appL10n.data('Unlinked'));
                     if (out != null) await reload();
                   },
                 ),
@@ -139,8 +114,7 @@ class ConnectionsPanel extends StatelessWidget {
               QuietSwitchTile(
                 icon: AppIcons.sunrise,
                 label: context.l10n.morningBrief,
-                subtitle:
-                    context.l10n.onceADayWhatNeedsYou,
+                subtitle: context.l10n.onceADayWhatNeedsYou,
                 value: proactive['brief_off'] != true,
                 onChanged: (v) => saveProactive({'brief_off': !v}),
               ),
@@ -170,11 +144,7 @@ class ConnectionsPanel extends StatelessWidget {
     );
   }
 
-  Future<void> _linkAccount(
-    BuildContext context,
-    List<String> available,
-    Future<void> Function() reload,
-  ) async {
+  Future<void> _linkAccount(BuildContext context, List<String> available, Future<void> Function() reload) async {
     final out = await runAction(context, 'channels', 'link_code');
     if (out == null || !context.mounted) return;
     await showAppDialog<void>(
@@ -186,16 +156,15 @@ class ConnectionsPanel extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              context.l10n.sendThisToTheBuddyApp(available.map((k) => _channelNames[k]).join(', '), "${out['expires_in_minutes'] ?? 10}"),
+              context.l10n.sendThisToTheBuddyApp(
+                available.map((k) => _channelNames[k]).join(', '),
+                "${out['expires_in_minutes'] ?? 10}",
+              ),
             ),
             SizedBox(height: context.space(12)),
             SelectableText(
               '${out['send']}',
-              style: TextStyle(
-                fontSize: context.text.heading,
-                fontWeight: context.weight(700),
-                letterSpacing: 1,
-              ),
+              style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700), letterSpacing: 1),
             ),
             if ('${out['url'] ?? ''}'.isNotEmpty) ...[
               SizedBox(height: context.space(12)),
@@ -205,12 +174,7 @@ class ConnectionsPanel extends StatelessWidget {
             ],
           ],
         ),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(context.l10n.done),
-          ),
-        ],
+        actions: [FilledButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.done))],
       ),
     );
     await reload();

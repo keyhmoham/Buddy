@@ -24,54 +24,49 @@ class _Owner extends FakeBuddyService {
   final edits = <Map<String, Object?>>[];
 
   @override
-  Future<List<Bot>> fetchBots({int limit = 100, int offset = 0}) async =>
-      const [
-        Bot(
-            id: 'mine',
-            ownerId: 'me',
-            accountId: 'acct-mine',
-            name: 'Nova Helper',
-            vmType: 'harness',
-            status: 'running'),
-      ];
+  Future<List<Bot>> fetchBots({int limit = 100, int offset = 0}) async => const [
+    Bot(id: 'mine', ownerId: 'me', accountId: 'acct-mine', name: 'Nova Helper', vmType: 'harness', status: 'running'),
+  ];
 
   @override
   Future<List<LlmProvider>> fetchLlmCatalog() async => const [_provider];
 
   @override
   Future<Map<String, dynamic>> fetchBotDetail(String botId) async => {
-        'id': botId,
-        'name': 'Nova Helper',
-        'kind': 'agent',
-        'vm_type': 'harness',
-        'description': 'Helps with research',
-        'resources': {'cpu': 2, 'memory_mb': 1024, 'disk_mb': 1024},
-        'agent': {
-          'description': 'Helps with research',
-          'instructions': 'Scan the market.',
-          'provider': 'p-openai',
-          'model': 'gpt-5.4-mini',
-          'max_turns': 10,
-          'max_tokens': 4000,
-          'skills': [
-            {'name': 'Research', 'description': 'Agent capability: Research'}
-          ],
-        },
-      };
+    'id': botId,
+    'name': 'Nova Helper',
+    'kind': 'agent',
+    'vm_type': 'harness',
+    'description': 'Helps with research',
+    'resources': {'cpu': 2, 'memory_mb': 1024, 'disk_mb': 1024},
+    'agent': {
+      'description': 'Helps with research',
+      'instructions': 'Scan the market.',
+      'provider': 'p-openai',
+      'model': 'gpt-5.4-mini',
+      'max_turns': 10,
+      'max_tokens': 4000,
+      'skills': [
+        {'name': 'Research', 'description': 'Agent capability: Research'},
+      ],
+    },
+  };
 
   @override
-  Future<void> editBot(String botId,
-      {String? name,
-      String? description,
-      String? instructions,
-      String? provider,
-      String? model,
-      int? maxTurns,
-      int? maxTokens,
-      List<Map<String, dynamic>>? skills,
-      int? cpu,
-      int? memoryMb,
-      int? diskMb}) async {
+  Future<void> editBot(
+    String botId, {
+    String? name,
+    String? description,
+    String? instructions,
+    String? provider,
+    String? model,
+    int? maxTurns,
+    int? maxTokens,
+    List<Map<String, dynamic>>? skills,
+    int? cpu,
+    int? memoryMb,
+    int? diskMb,
+  }) async {
     edits.add({
       'bot': botId,
       'name': ?name,
@@ -93,11 +88,7 @@ void main() {
     tester.view.physicalSize = const Size(1000, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(
-      home: Scaffold(
-          body:
-              AgentsScreen()),
-    )));
+    await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(home: Scaffold(body: AgentsScreen()))));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('More'));
     await tester.pumpAndSettle();
@@ -112,19 +103,17 @@ void main() {
     expect(find.widgetWithText(TextField, 'Nova Helper'), findsOneWidget);
     expect(find.widgetWithText(TextField, 'Scan the market.'), findsOneWidget);
     expect(find.text('gpt-5.4-mini'), findsWidgets);
-    final research =
-        tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Research'));
+    final research = tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Research'));
     expect(research.selected, isTrue);
   });
 
   testWidgets('saving sends only what was changed', (tester) async {
     final service = await open(tester);
-    await tester.enterText(
-        find.widgetWithText(TextField, 'Scan the market.'), 'Scan FX.');
+    await tester.enterText(find.widgetWithText(TextField, 'Scan the market.'), 'Scan FX.');
     await tester.tap(find.text('Save changes'));
     await tester.pumpAndSettle();
     expect(service.edits, [
-      {'bot': 'mine', 'instructions': 'Scan FX.'}
+      {'bot': 'mine', 'instructions': 'Scan FX.'},
     ]);
     expect(find.text('Nova Helper saved'), findsOneWidget);
   });

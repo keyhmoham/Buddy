@@ -6,9 +6,6 @@ class ElpianPadding {
     final child = children.isNotEmpty ? children.first : Container();
     final padding = node.style?.padding ?? const EdgeInsets.all(8.0);
 
-    return Padding(
-      padding: padding,
-      child: child,
-    );
+    return Padding(padding: padding, child: child);
   }
 }

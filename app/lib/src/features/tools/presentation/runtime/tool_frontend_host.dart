@@ -32,14 +32,16 @@ import '../../data/tools_api.dart';
 /// the space (and room) the frontend was opened in: the backend sees who is
 /// asking and from where.
 class ToolFrontendHost {
-  ToolFrontendHost(this.api,
-      {required this.botId,
-      required this.spaceId,
-      this.roomId = '',
-      this.userId = '',
-      this.display = 'full',
-      this.onCompact,
-      this.onExpand});
+  ToolFrontendHost(
+    this.api, {
+    required this.botId,
+    required this.spaceId,
+    this.roomId = '',
+    this.userId = '',
+    this.display = 'full',
+    this.onCompact,
+    this.onExpand,
+  });
 
   final ToolsApi api;
   final String botId;
@@ -57,14 +59,14 @@ class ToolFrontendHost {
   final void Function()? onExpand;
 
   Map<String, HostCallHandler> handlers() => {
-        'tool.compact': _compact,
-        'tool.expand': _expand,
-        'tool.call': _call,
-        'server.call': _call,
-        'host.request': _call,
-        'tool.microtools': _microtools,
-        'tool.context': _context,
-      };
+    'tool.compact': _compact,
+    'tool.expand': _expand,
+    'tool.call': _call,
+    'server.call': _call,
+    'host.request': _call,
+    'tool.microtools': _microtools,
+    'tool.context': _context,
+  };
 
   /// `[microtool, args]` or `{microtool, args}`.
   FutureOr<String> _call(String apiName, String payload) async {
@@ -85,8 +87,7 @@ class ToolFrontendHost {
       return HostValues.error('invalid_argument', appL10n.microtoolNameRequired);
     }
     try {
-      final value = await api.invoke(botId, name,
-          spaceId: spaceId, roomId: roomId, args: input);
+      final value = await api.invoke(botId, name, spaceId: spaceId, roomId: roomId, args: input);
       return HostValues.reply('object', value);
     } catch (e) {
       return HostValues.error('tool_error', e);
@@ -97,8 +98,7 @@ class ToolFrontendHost {
     try {
       final list = await api.microtools(botId, spaceId: spaceId);
       return HostValues.reply('object', [
-        for (final m in list)
-          {'name': m.name, 'description': m.description, 'input': m.schema},
+        for (final m in list) {'name': m.name, 'description': m.description, 'input': m.schema},
       ]);
     } catch (e) {
       return HostValues.error('tool_error', e);
@@ -106,23 +106,14 @@ class ToolFrontendHost {
   }
 
   FutureOr<String> _context(String apiName, String payload) =>
-      HostValues.reply('object', {
-        'tool': botId,
-        'space': spaceId,
-        'room': roomId,
-        'user': userId,
-        'display': display,
-      });
+      HostValues.reply('object', {'tool': botId, 'space': spaceId, 'room': roomId, 'user': userId, 'display': display});
 
   /// `{summary}` or `[summary]`.
   FutureOr<String> _compact(String apiName, String payload) {
     final args = HostValues.args(payload);
-    final summary = args.isNotEmpty && args.first is Map
-        ? (args.first as Map).cast<String, dynamic>()
-        : null;
+    final summary = args.isNotEmpty && args.first is Map ? (args.first as Map).cast<String, dynamic>() : null;
     if (summary == null) {
-      return HostValues.error(
-          'invalid_argument', appL10n.toolCompactTakesASummaryObject);
+      return HostValues.error('invalid_argument', appL10n.toolCompactTakesASummaryObject);
     }
     onCompact?.call(summary);
     return HostValues.reply('bool', true);

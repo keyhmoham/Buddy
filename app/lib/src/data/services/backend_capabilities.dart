@@ -74,14 +74,7 @@ abstract final class BackendCapabilities {
       'widget_get',
       'widget_set',
     ],
-    'channels': [
-      'admin_get',
-      'admin_set',
-      'binding_set',
-      'link_code',
-      'status',
-      'unlink'
-    ],
+    'channels': ['admin_get', 'admin_set', 'binding_set', 'link_code', 'status', 'unlink'],
     'developer': [
       'admin_logs',
       'admin_org',
@@ -147,7 +140,7 @@ abstract final class BackendCapabilities {
       'settings_set',
       'sso_complete',
       'sso_discover',
-      'sso_start'
+      'sso_start',
     ],
     'federation': ['node_info', 'nodes_list'],
     'finance': [
@@ -174,14 +167,7 @@ abstract final class BackendCapabilities {
       'wallet_get',
       'wallet_mint',
     ],
-    'google': [
-      'admin_get',
-      'admin_set',
-      'connect_finish',
-      'connect_start',
-      'disconnect',
-      'status'
-    ],
+    'google': ['admin_get', 'admin_set', 'connect_finish', 'connect_start', 'disconnect', 'status'],
     'governance': [
       'control_release',
       'control_state',
@@ -190,7 +176,7 @@ abstract final class BackendCapabilities {
       'secret_delete',
       'secret_list',
       'secret_set',
-      'secret_submit'
+      'secret_submit',
     ],
     'hostaccess': [
       'admin_get',
@@ -204,7 +190,7 @@ abstract final class BackendCapabilities {
       'register',
       'result',
       'set_enabled',
-      'status'
+      'status',
     ],
     'llm': [
       'llm_decision_get',
@@ -235,15 +221,7 @@ abstract final class BackendCapabilities {
       'stats',
       'unpublish',
     ],
-    'themes': [
-      'active',
-      'apply',
-      'create',
-      'edit',
-      'get',
-      'import_samples',
-      'uninstall',
-    ],
+    'themes': ['active', 'apply', 'create', 'edit', 'get', 'import_samples', 'uninstall'],
     'message': ['ask', 'get', 'list', 'requests', 'respond', 'send'],
     'posts': [
       'admin_post_report_resolve',
@@ -281,15 +259,7 @@ abstract final class BackendCapabilities {
       'tasks_list',
       'triage',
     ],
-    'responsibilities': [
-      'create',
-      'delete',
-      'list',
-      'pause',
-      'resume',
-      'test',
-      'triggers'
-    ],
+    'responsibilities': ['create', 'delete', 'list', 'pause', 'resume', 'test', 'triggers'],
     'routines': [
       'create',
       'delete',
@@ -302,10 +272,24 @@ abstract final class BackendCapabilities {
       'list',
       'pause',
       'resume',
-      'update'
+      'update',
     ],
     // A messenger chat's twin room: the ids its desk, whiteboard, routines and agents are asked by.
-    'messenger': ['agent_open', 'app_open', 'chat_search', 'find', 'first_message', 'join', 'members', 'page', 'page_act', 'page_reply', 'peek', 'reactions', 'sponsor'],
+    'messenger': [
+      'agent_open',
+      'app_open',
+      'chat_search',
+      'find',
+      'first_message',
+      'join',
+      'members',
+      'page',
+      'page_act',
+      'page_reply',
+      'peek',
+      'reactions',
+      'sponsor',
+    ],
     'settings': ['email_preview', 'email_templates', 'get', 'update'],
     'spaces': [
       'admin_files',
@@ -442,14 +426,7 @@ abstract final class BackendCapabilities {
       'tool_microtools',
       'tool_update',
     ],
-    'usage': [
-      'list',
-      'model_platform',
-      'model_summary',
-      'platform',
-      'projects',
-      'summary',
-    ],
+    'usage': ['list', 'model_platform', 'model_summary', 'platform', 'projects', 'summary'],
     'users': [
       'account_delete',
       'account_get',
@@ -523,6 +500,5 @@ abstract final class BackendCapabilities {
     ],
   };
 
-  static bool contains(String namespace, String action) =>
-      actions[namespace]?.contains(action) ?? false;
+  static bool contains(String namespace, String action) => actions[namespace]?.contains(action) ?? false;
 }

@@ -42,15 +42,24 @@ class ChatMediaList extends ConsumerWidget {
   );
 
   Widget _errorView(BuildContext context, Object error, VoidCallback again) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-              padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.md)),
-              child: Text(error is GatewayException ? error.message : '$error', maxLines: 3, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
-            ),
-          TextButton(onPressed: again, child: Text(inlineText(context, 'Could not load. Try again', 'بارگیری نشد. دوباره'))),
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Padding(
+        padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.md)),
+        child: Text(
+          error is GatewayException ? error.message : '$error',
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ),
+      TextButton(
+        onPressed: again,
+        child: Text(inlineText(context, 'Could not load. Try again', 'بارگیری نشد. دوباره')),
+      ),
+    ],
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -73,7 +82,11 @@ class ChatMediaList extends ConsumerWidget {
     final footer = list.hasMore
         ? Padding(
             padding: context.insets(const EdgeInsets.all(AppSpacing.sm)),
-            child: Center(child: list.moreError == null ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)) : _errorView(context, list.moreError!, more)),
+            child: Center(
+              child: list.moreError == null
+                  ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                  : _errorView(context, list.moreError!, more),
+            ),
           )
         : const SizedBox.shrink();
     final Widget body;
@@ -83,9 +96,16 @@ class ChatMediaList extends ConsumerWidget {
           SliverPadding(
             padding: EdgeInsets.zero,
             sliver: SliverGrid.builder(
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 128, mainAxisSpacing: 6, crossAxisSpacing: 6),
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 128,
+                mainAxisSpacing: 6,
+                crossAxisSpacing: 6,
+              ),
               itemCount: items.length,
-              itemBuilder: (c, i) => CornerClip(corners: context.corners(AppShape.control), child: LibraryTile(item: items[i], api: api, chat: chat)),
+              itemBuilder: (c, i) => CornerClip(
+                corners: context.corners(AppShape.control),
+                child: LibraryTile(item: items[i], api: api, chat: chat),
+              ),
             ),
           ),
           SliverToBoxAdapter(child: footer),
@@ -144,12 +164,7 @@ String _messageKind(BridgedMedia? media) {
 /// One square of the media grid: a picture, or a marked tile for a video or GIF (clips are not all started at once).
 /// A tap goes straight to the full-screen viewer.
 class LibraryTile extends StatelessWidget {
-  const LibraryTile({
-    super.key,
-    required this.item,
-    required this.api,
-    required this.chat,
-  });
+  const LibraryTile({super.key, required this.item, required this.api, required this.chat});
   final LibraryItem item;
   final MessengerApi api;
   final BridgedChat chat;
@@ -177,19 +192,12 @@ class LibraryTile extends StatelessWidget {
         color: scheme.surfaceContainerHighest,
         child: video || m == null
             ? Center(
-                child: Icon(
-                  AppIcons.circlePlay,
-                  size: context.iconSize(34),
-                  color: scheme.onSurfaceVariant,
-                ),
+                child: Icon(AppIcons.circlePlay, size: context.iconSize(34), color: scheme.onSurfaceVariant),
               )
             : Image(
                 image: cachedNetworkImage(api.mediaUrl(m.url, chat: chat.id) ?? '', cacheWidth: 240),
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Icon(
-                  AppIcons.imageOff,
-                  color: scheme.onSurfaceVariant,
-                ),
+                errorBuilder: (_, _, _) => Icon(AppIcons.imageOff, color: scheme.onSurfaceVariant),
               ),
       ),
     );

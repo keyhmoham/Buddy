@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:buddy/src/features/tools/data/tools_api.dart';
-import 'package:buddy/src/features/tools/presentation/mcp_app/mcp_app_frame_io.dart'
-    show withMcpShim;
+import 'package:buddy/src/features/tools/presentation/mcp_app/mcp_app_frame_io.dart' show withMcpShim;
 import 'package:buddy/src/features/tools/presentation/mcp_app/mcp_app_host.dart';
 import 'package:buddy/src/features/tools/presentation/mcp_app_view.dart';
 import 'package:flutter/material.dart';
@@ -33,15 +32,14 @@ void main() {
       );
     });
 
-    test('answers the handshake, then hands over the input and the result',
-        () async {
+    test('answers the handshake, then hands over the input and the result', () async {
       await host.receive({
         'jsonrpc': '2.0',
         'id': 0,
         'method': 'ui/initialize',
         'params': {
           'protocolVersion': '2025-11-21',
-          'appInfo': {'name': 'X'}
+          'appInfo': {'name': 'X'},
         },
       });
       expect(sent.single['id'], 0);
@@ -49,18 +47,16 @@ void main() {
       expect(init['protocolVersion'], '2025-11-21');
       expect((init['hostContext'] as Map)['theme'], 'dark');
 
-      await host.receive(
-          {'jsonrpc': '2.0', 'method': 'ui/notifications/initialized'});
+      await host.receive({'jsonrpc': '2.0', 'method': 'ui/notifications/initialized'});
       expect(sent[1]['method'], 'ui/notifications/tool-input');
       expect((sent[1]['params'] as Map)['arguments'], {'elements': '[]'});
 
       result.complete({
-        'structuredContent': {'checkpointId': 'c1'}
+        'structuredContent': {'checkpointId': 'c1'},
       });
       await Future<void>.delayed(Duration.zero);
       expect(sent[2]['method'], 'ui/notifications/tool-result');
-      expect((sent[2]['params'] as Map)['structuredContent'],
-          {'checkpointId': 'c1'});
+      expect((sent[2]['params'] as Map)['structuredContent'], {'checkpointId': 'c1'});
     });
 
     test('relays the app\'s calls to its server and opens links', () async {
@@ -70,7 +66,7 @@ void main() {
         'method': 'tools/call',
         'params': {
           'name': 'save_checkpoint',
-          'arguments': {'id': 'c1'}
+          'arguments': {'id': 'c1'},
         },
       });
       expect(rpcs.single.$1, 'tools/call');
@@ -78,7 +74,7 @@ void main() {
       expect(sent.single, {
         'jsonrpc': '2.0',
         'id': 7,
-        'result': {'content': <Object>[], 'echo': 'tools/call'}
+        'result': {'content': <Object>[], 'echo': 'tools/call'},
       });
 
       await host.receive({
@@ -125,39 +121,42 @@ void main() {
               {
                 'uri': 'ui://excalidraw/mcp-app.html',
                 'mimeType': 'text/html;profile=mcp-app',
-                'text': '<html><body>app</body></html>'
-              }
-            ]
-          }
+                'text': '<html><body>app</body></html>',
+              },
+            ],
+          },
         };
       }
       return {
-        'structuredContent': {'checkpointId': 'c9'}
+        'structuredContent': {'checkpointId': 'c9'},
       };
     });
     String? html;
     void Function(Object?)? toHost;
     final toApp = <Map<String, dynamic>>[];
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: McpAppView(
-          api: api,
-          botId: 'bot1',
-          spaceId: 'space1',
-          microtool: 'create_view',
-          args: const {'elements': '[1]'},
-          frame: ({key, required html, required onMessage, required onReady}) {
-            return _Frame(
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: McpAppView(
+            api: api,
+            botId: 'bot1',
+            spaceId: 'space1',
+            microtool: 'create_view',
+            args: const {'elements': '[1]'},
+            frame: ({key, required html, required onMessage, required onReady}) {
+              return _Frame(
                 key: key,
                 onCreated: () {
                   toHost = onMessage;
                   onReady(toApp.add);
                 },
-                child: Text(html));
-          },
+                child: Text(html),
+              );
+            },
+          ),
         ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
     html = tester.widget<Text>(find.byType(Text)).data;
     expect(html, contains('app'));
@@ -168,7 +167,7 @@ void main() {
       'jsonrpc': '2.0',
       'id': 0,
       'method': 'ui/initialize',
-      'params': {'protocolVersion': '2025-11-21'}
+      'params': {'protocolVersion': '2025-11-21'},
     });
     // The app waits for the handshake's answer before saying it is ready.
     await tester.pumpAndSettle();
@@ -177,15 +176,14 @@ void main() {
     expect(toApp.map((m) => m['method'] ?? 'reply'), [
       'reply',
       'ui/notifications/tool-input',
-      'ui/notifications/tool-result'
+      'ui/notifications/tool-result',
     ]);
     final call = calls.firstWhere((c) => c.$2['method'] == 'tools/call');
     expect(call.$2['params'], {
       'name': 'create_view',
-      'arguments': {'elements': '[1]'}
+      'arguments': {'elements': '[1]'},
     });
-    expect((toApp.last['params'] as Map)['structuredContent'],
-        {'checkpointId': 'c9'});
+    expect((toApp.last['params'] as Map)['structuredContent'], {'checkpointId': 'c9'});
   });
 }
 

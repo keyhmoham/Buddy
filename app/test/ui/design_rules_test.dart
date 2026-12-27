@@ -42,11 +42,7 @@ void main() {
   };
 
   /// Every match of [pattern] that [wrong] turns down, as `file:line  text`.
-  List<String> find(
-    RegExp pattern,
-    bool Function(RegExpMatch match) wrong, {
-    List<String> except = const [],
-  }) => [
+  List<String> find(RegExp pattern, bool Function(RegExpMatch match) wrong, {List<String> except = const []}) => [
     for (final MapEntry(key: path, value: lines) in sources.entries)
       if (!except.any(path.endsWith))
         for (final (i, line) in lines.indexed)
@@ -58,14 +54,7 @@ void main() {
   test('the six sizes of text are the ones of the design', () {
     expect(sources.length, greaterThan(300), reason: 'the source is read');
     expect(
-      [
-        AppText.title,
-        AppText.heading,
-        AppText.lead,
-        AppText.body,
-        AppText.label,
-        AppText.small,
-      ],
+      [AppText.title, AppText.heading, AppText.lead, AppText.body, AppText.label, AppText.small],
       [24, 20, 16, 15, 13, 12],
     );
   });
@@ -81,46 +70,24 @@ void main() {
       'context.text.title, heading, lead, body, label or small',
       (n) => n > 0 && n < 30,
     ),
-    (
-      'weights',
-      RegExp(r'FontWeight\.w([5-9])00'),
-      'context.weight(600)',
-      (_) => true,
-    ),
+    ('weights', RegExp(r'FontWeight\.w([5-9])00'), 'context.weight(600)', (_) => true),
     (
       'corners',
-      RegExp(
-        r'Radius\.circular\((\d+(?:\.\d+)?)\)',
-      ),
+      RegExp(r'Radius\.circular\((\d+(?:\.\d+)?)\)'),
       'context.corners(12)',
       // The end of a line or a pill, whatever its height.
       (n) => n >= 5 && n < 99,
     ),
-    (
-      'gaps',
-      RegExp(r'SizedBox\((?:width|height): (\d+(?:\.\d+)?)\)'),
-      'context.space(8)',
-      (n) => n < 48,
-    ),
+    ('gaps', RegExp(r'SizedBox\((?:width|height): (\d+(?:\.\d+)?)\)'), 'context.space(8)', (n) => n < 48),
     (
       'insets',
-      RegExp(
-        r'(?:padding|margin): (?:const )?EdgeInsets\w*\.\w+\([^()]*?\b(\d+(?:\.\d+)?)\s*[,)]',
-      ),
+      RegExp(r'(?:padding|margin): (?:const )?EdgeInsets\w*\.\w+\([^()]*?\b(\d+(?:\.\d+)?)\s*[,)]'),
       'context.insets(const EdgeInsets.all(8))',
       (n) => n > 0,
     ),
   ]) {
     test('$what follow the theme', () {
-      expect(
-        find(
-          pattern,
-          (m) => wrong(double.parse(m[1]!)),
-          except: pictures,
-        ),
-        isEmpty,
-        reason: 'use $ask',
-      );
+      expect(find(pattern, (m) => wrong(double.parse(m[1]!)), except: pictures), isEmpty, reason: 'use $ask');
     });
   }
 
@@ -129,9 +96,7 @@ void main() {
   test('boxes, presses and pictures take the kind of corner of the theme', () {
     final wrong = <String>[];
     for (final MapEntry(key: path, value: lines) in sources.entries) {
-      if (path.contains('/design/theme/') ||
-          path.endsWith('corner_clip.dart') ||
-          pictures.any(path.endsWith)) {
+      if (path.contains('/design/theme/') || path.endsWith('corner_clip.dart') || pictures.any(path.endsWith)) {
         continue;
       }
       final text = lines.join('\n');
@@ -142,9 +107,7 @@ void main() {
         if (!own.contains('borderRadius:')) continue;
         // A line at one side only, which no other kind of box can draw, and a
         // handle that is a circle or a small square.
-        if (own.contains('border: Border') ||
-            own.contains('BorderDirectional') ||
-            own.contains('shape:')) {
+        if (own.contains('border: Border') || own.contains('BorderDirectional') || own.contains('shape:')) {
           continue;
         }
         final line = '\n'.allMatches(text.substring(0, m.start)).length + 1;
@@ -165,11 +128,7 @@ void main() {
       find(
         RegExp(r'(?<![A-Za-z])(?:Cupertino)?Icons\.(\w+)'),
         // The marks of other companies.
-        (m) => !const {
-          'apple',
-          'android_rounded',
-          'g_mobiledata_rounded',
-        }.contains(m[1]),
+        (m) => !const {'apple', 'android_rounded', 'g_mobiledata_rounded'}.contains(m[1]),
       ),
       isEmpty,
       reason: 'use AppIcons',
@@ -187,9 +146,7 @@ void main() {
       isEmpty,
       reason: 'use SectionTitle, or its style',
     );
-    final words =
-        jsonDecode(File('lib/l10n/app_en.arb').readAsStringSync())
-            as Map<String, dynamic>;
+    final words = jsonDecode(File('lib/l10n/app_en.arb').readAsStringSync()) as Map<String, dynamic>;
     expect(
       [
         for (final MapEntry(:key, :value) in words.entries)
@@ -207,11 +164,7 @@ void main() {
 
   test('sheets open in one way', () {
     expect(
-      find(
-        RegExp(r'\bshowModalBottomSheet\b'),
-        (_) => true,
-        except: const ['design/widgets/adaptive_sheet.dart'],
-      ),
+      find(RegExp(r'\bshowModalBottomSheet\b'), (_) => true, except: const ['design/widgets/adaptive_sheet.dart']),
       isEmpty,
       reason: 'use showAppSheet: a sheet on a phone, a panel on a desktop',
     );

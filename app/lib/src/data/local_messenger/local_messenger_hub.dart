@@ -17,7 +17,6 @@ import 'room_sync.dart';
 import 'runtime_source.dart';
 import 'sandbox.dart';
 
-
 /// Hex Ed25519 public keys that may sign a plugin delivered after the app was built (none: only the plugins inside the app run).
 /// `--dart-define=LOCAL_PLUGIN_KEYS=key1,key2`.
 const _trustedKeys = String.fromEnvironment('LOCAL_PLUGIN_KEYS');
@@ -45,12 +44,18 @@ Future<List<PluginBundle>> loadBundledPlugins([AssetBundle? bundle]) async {
 /// namespace of that person's account, because sessions belong to the device, not to the account) and stops
 /// every sandbox on sign-out. Accounts and their sessions stay in secure storage.
 class LocalMessengerHub extends ChangeNotifier {
-  LocalMessengerHub(this._node, {SecureKV? kv, DeviceNet? net, SandboxFactory? sandbox, Future<List<PluginBundle>> Function()? plugins, Future<Uint8List> Function(String)? assets})
-      : _kv = kv,
-        _net = net,
-        _sandbox = sandbox,
-        _plugins = plugins ?? loadBundledPlugins,
-        _assets = assets;
+  LocalMessengerHub(
+    this._node, {
+    SecureKV? kv,
+    DeviceNet? net,
+    SandboxFactory? sandbox,
+    Future<List<PluginBundle>> Function()? plugins,
+    Future<Uint8List> Function(String)? assets,
+  }) : _kv = kv,
+       _net = net,
+       _sandbox = sandbox,
+       _plugins = plugins ?? loadBundledPlugins,
+       _assets = assets;
 
   final NodeMessengerApi _node;
   final SecureKV? _kv;
@@ -79,25 +84,39 @@ class LocalMessengerHub extends ChangeNotifier {
     notifyListeners();
     if (accountId == null || !supported) return;
     // The web build cannot run a plugin whose manifest says `web: "no"` (it needs headers or cookies a page cannot send, and the node's relay is not enabled for it).
-    final registry = [for (final b in await _plugins()) if (!kIsWeb || b.manifest.web != 'no') b];
+    final registry = [
+      for (final b in await _plugins())
+        if (!kIsWeb || b.manifest.web != 'no') b,
+    ];
     if (registry.isEmpty || g != _generation) return;
     final net = _net ?? HttpDeviceNet();
-    final engine = LocalMessengerEngine(EngineDeps(
-      registry: registry,
-      runtime: runtimeSource,
-      assets: _assets ?? _loadAsset,
-      sandbox: _sandbox ?? createSandbox,
-      net: net,
-      relayNet: kIsWeb ? RelayDeviceNet(net, _node.relayFetch) : null,
-      nodeFetch: (via) => NodeBrowserNet(net, via, _node.browserFetch),
-      nodeForget: _node.browserForget,
-      kv: namespacedKv(_kv ?? createSecureKv(), 'u${crypto.sha256.convert(utf8.encode(accountId)).toString().substring(0, 24)}'),
-      trustedKeys: [for (final k in _trustedKeys.split(',')) if (k.trim().isNotEmpty) k.trim()],
-      random: secureRandom,
-      // The node learns room entries only. A node without these actions answers an error, and local chats work all the same.
-      roomSync: (upsert, remove) async => [for (final r in await _node.localRoomsSync([for (final e in upsert) e.toJson()], remove)) RoomLink.fromJson(r)],
-      roomLinks: () async => [for (final r in await _node.localRooms()) RoomLink.fromJson(r)],
-    ));
+    final engine = LocalMessengerEngine(
+      EngineDeps(
+        registry: registry,
+        runtime: runtimeSource,
+        assets: _assets ?? _loadAsset,
+        sandbox: _sandbox ?? createSandbox,
+        net: net,
+        relayNet: kIsWeb ? RelayDeviceNet(net, _node.relayFetch) : null,
+        nodeFetch: (via) => NodeBrowserNet(net, via, _node.browserFetch),
+        nodeForget: _node.browserForget,
+        kv: namespacedKv(
+          _kv ?? createSecureKv(),
+          'u${crypto.sha256.convert(utf8.encode(accountId)).toString().substring(0, 24)}',
+        ),
+        trustedKeys: [
+          for (final k in _trustedKeys.split(','))
+            if (k.trim().isNotEmpty) k.trim(),
+        ],
+        random: secureRandom,
+        // The node learns room entries only. A node without these actions answers an error, and local chats work all the same.
+        roomSync: (upsert, remove) async => [
+          for (final r in await _node.localRoomsSync([for (final e in upsert) e.toJson()], remove))
+            RoomLink.fromJson(r),
+        ],
+        roomLinks: () async => [for (final r in await _node.localRooms()) RoomLink.fromJson(r)],
+      ),
+    );
     await engine.start();
     if (g != _generation) {
       engine.stop();
@@ -107,7 +126,8 @@ class LocalMessengerHub extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<Uint8List> _loadAsset(String name) async => (await rootBundle.load('assets/plugins/$name')).buffer.asUint8List();
+  Future<Uint8List> _loadAsset(String name) async =>
+      (await rootBundle.load('assets/plugins/$name')).buffer.asUint8List();
 
   @override
   void dispose() {

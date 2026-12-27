@@ -48,12 +48,9 @@ void main() {
 
   final sources = {
     for (final f in Directory('lib/src').listSync(recursive: true))
-      if (f is File && f.path.endsWith('.dart'))
-        f.path.substring('lib/src/'.length): f.readAsLinesSync(),
+      if (f is File && f.path.endsWith('.dart')) f.path.substring('lib/src/'.length): f.readAsLinesSync(),
   };
-  final import = RegExp(
-    r"""^(?:(?:import|export|part) |if \(dart\.[^)]*\) )'([^']+)'""",
-  );
+  final import = RegExp(r"""^(?:(?:import|export|part) |if \(dart\.[^)]*\) )'([^']+)'""");
 
   /// The files of the app that [path] imports, seen from `lib/src`.
   Iterable<String> imports(String path) sync* {
@@ -69,15 +66,12 @@ void main() {
   }
 
   Iterable<String> packages(String path) => [
-    for (final line in sources[path]!)
-      ?RegExp(r"^import 'package:(\w+)/").firstMatch(line)?[1],
+    for (final line in sources[path]!) ?RegExp(r"^import 'package:(\w+)/").firstMatch(line)?[1],
   ];
 
   test('every file is in a layer', () {
     expect(sources.length, greaterThan(800));
-    expect({for (final p in sources.keys) p.split('/').first}, {
-      ...layers.keys,
-    });
+    expect({for (final p in sources.keys) p.split('/').first}, {...layers.keys});
     expect({
       for (final p in sources.keys)
         if (p.startsWith('features/')) p.split('/')[1],
@@ -103,8 +97,7 @@ void main() {
           if (path.startsWith('features/'))
             for (final to in imports(path))
               if (to.startsWith('features/') &&
-                  features.indexOf(to.split('/')[1]) >
-                      features.indexOf(path.split('/')[1]))
+                  features.indexOf(to.split('/')[1]) > features.indexOf(path.split('/')[1]))
                 '$path uses $to',
       ],
       isEmpty,
@@ -123,8 +116,7 @@ void main() {
       // The parts of a library are one file in several.
       final parts = {
         for (final line in sources[path]!)
-          if (RegExp(r"^part '([^']+)'").firstMatch(line)?[1] case final to?)
-            Uri.parse(path).resolve(to).path,
+          if (RegExp(r"^part '([^']+)'").firstMatch(line)?[1] case final to?) Uri.parse(path).resolve(to).path,
       };
       for (final to in imports(path)) {
         if (!parts.contains(to)) visit(to);
@@ -161,8 +153,7 @@ void main() {
       for (final path in sources.keys)
         if (RegExp(r'^(features/\w+/)?domain/').hasMatch(path))
           for (final line in sources[path]!)
-            if (RegExp(r'package:flutter/(material|widgets|cupertino)').hasMatch(line))
-              '$path: $line',
+            if (RegExp(r'package:flutter/(material|widgets|cupertino)').hasMatch(line)) '$path: $line',
     ], isEmpty);
   });
 
@@ -187,48 +178,39 @@ void main() {
   // its page, and lower the number.
   test('pages do not take up calling services themselves', () {
     final call = RegExp(
-      r'await [^;(]*(\(buddyServiceProvider\)|\b\w*([sS]ervice|[aA]pi|[rR]epo|[rR]epository|[mM]essengers))[!?]?\.\w+\(',
+      r'await [^;{}]*?(\(buddyServiceProvider\)|\b\w*([sS]ervice|[aA]pi|[rR]epo|[rR]epository|[mM]essengers))[!?]?\s*\.\w+\(',
     );
-    final left = [
-      for (final MapEntry(key: path, value: lines) in sources.entries)
-        if (path.contains('/presentation/') &&
-            !RegExp(r'(model|controller)\.dart$').hasMatch(path))
-          for (final line in lines)
-            if (call.hasMatch(line)) path,
-    ];
-    expect(
-      left.length,
-      lessThanOrEqualTo(203),
-      reason: 'put the call in the provider of the page',
-    );
+    var left = 0;
+    for (final MapEntry(key: path, value: lines) in sources.entries) {
+      if (path.contains('/presentation/') && !RegExp(r'(model|controller)\.dart$').hasMatch(path)) {
+        left += call.allMatches(lines.join('\n')).length;
+      }
+    }
+    expect(left, lessThanOrEqualTo(222), reason: 'put the call in the provider of the page');
   });
 
   test('nothing asks the node on a clock', () {
-    expect(
-      filesWith(RegExp(r'Timer\.periodic\(')),
-      {
-        // The one line to the node: is it still alive?
-        'core/live/live_connection.dart',
-        // Says that this person is still in the call, or still at the computer.
-        'features/calls/presentation/call.dart',
-        'features/computer/presentation/keep_awake.dart',
-        // A computer that starts up, for as long as its page is open.
-        'features/computer/presentation/space_computer.dart',
-        // The machine's own numbers and logs, which change by the second.
-        'features/admin/presentation/admin_page_host.dart',
-        // Another server, or a window of another site, that announces nothing.
-        'features/account/presentation/bale_pay_panel.dart',
-        'features/messengers/presentation/login/embedded_login_view_io.dart',
-        'features/tools/presentation/connect/oauth_window_web.dart',
-        // Clocks on the screen: nothing is asked.
-        'features/auth/presentation/verify_code_dialog.dart',
-        'features/voice/live/live_voice_controller.dart',
-        'features/voice/voice_recorder_bar.dart',
-        'shared/ui_kit/kit_carousel.dart',
-        'shared/ui_kit/kit_clock.dart',
-      },
-      reason: 'follow the topic with ref.follow; see docs/architecture.md',
-    );
+    expect(filesWith(RegExp(r'Timer\.periodic\(')), {
+      // The one line to the node: is it still alive?
+      'core/live/live_connection.dart',
+      // Says that this person is still in the call, or still at the computer.
+      'features/calls/presentation/call.dart',
+      'features/computer/presentation/keep_awake.dart',
+      // A computer that starts up, for as long as its page is open.
+      'features/computer/presentation/space_computer.dart',
+      // The machine's own numbers and logs, which change by the second.
+      'features/admin/presentation/admin_page_host.dart',
+      // Another server, or a window of another site, that announces nothing.
+      'features/account/presentation/bale_pay_panel.dart',
+      'features/messengers/presentation/login/embedded_login_view_io.dart',
+      'features/tools/presentation/connect/oauth_window_web.dart',
+      // Clocks on the screen: nothing is asked.
+      'features/auth/presentation/verify_code_dialog.dart',
+      'features/voice/live/live_voice_controller.dart',
+      'features/voice/voice_recorder_bar.dart',
+      'shared/ui_kit/kit_carousel.dart',
+      'shared/ui_kit/kit_clock.dart',
+    }, reason: 'follow the topic with ref.follow; see docs/architecture.md');
   });
 
   test('what is shared is in a provider', () {
@@ -281,15 +263,11 @@ void main() {
   });
 
   test('a page watches what it shows, it does not load it', () {
-    expect(
-      filesWith(RegExp(r'\bFutureBuilder\b|\bStreamBuilder\b')),
-      {
-        // A file on this device, and the choices a caller already asked for.
-        'features/messengers/presentation/chat/animated_media.dart',
-        'shared/widgets/reaction_picker.dart',
-      },
-      reason: 'write a FutureProvider and watch it',
-    );
+    expect(filesWith(RegExp(r'\bFutureBuilder\b|\bStreamBuilder\b')), {
+      // A file on this device, and the choices a caller already asked for.
+      'features/messengers/presentation/chat/animated_media.dart',
+      'shared/widgets/reaction_picker.dart',
+    }, reason: 'write a FutureProvider and watch it');
   });
 
   test('there is one way to tell the person something', () {
@@ -316,17 +294,13 @@ void main() {
     expect(docs.length, greaterThan(6));
     expect([
       for (final doc in docs)
-        for (final m in RegExp(
-          r'`([\w./-]+\.(?:dart|arb))`',
-        ).allMatches(doc.readAsStringSync()))
+        for (final m in RegExp(r'`([\w./-]+\.(?:dart|arb))`').allMatches(doc.readAsStringSync()))
           if (!files.any((f) => '/$f'.endsWith('/${m[1]}'))) '${doc.path}: ${m[1]}',
     ], isEmpty);
     expect([
       for (final doc in docs)
         if (doc.path.contains('/docs/'))
-          for (final m in RegExp(
-            r'\]\((?!http|#)([^)#]+)',
-          ).allMatches(doc.readAsStringSync()))
+          for (final m in RegExp(r'\]\((?!http|#)([^)#]+)').allMatches(doc.readAsStringSync()))
             if (!File('${doc.parent.path}/${m[1]}').existsSync() &&
                 !Directory('${doc.parent.path}/${m[1]}').existsSync())
               '${doc.path}: ${m[1]}',

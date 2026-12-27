@@ -16,36 +16,80 @@ const int maxHtmlChars = 20000;
 const int _maxDepth = 40;
 
 /// Elements dropped with everything inside them.
-const _dropWithContent = {'script', 'style', 'iframe', 'object', 'embed', 'template', 'noscript', 'svg', 'math', 'mx-reply', 'head', 'title'};
+const _dropWithContent = {
+  'script',
+  'style',
+  'iframe',
+  'object',
+  'embed',
+  'template',
+  'noscript',
+  'svg',
+  'math',
+  'mx-reply',
+  'head',
+  'title',
+};
 
 /// One run of text with the styles it was written with.
 class HtmlRun {
-  const HtmlRun(this.text, {this.bold = false, this.italic = false, this.underline = false, this.strike = false, this.code = false, this.link, this.spoiler = false, this.quote = false});
+  const HtmlRun(
+    this.text, {
+    this.bold = false,
+    this.italic = false,
+    this.underline = false,
+    this.strike = false,
+    this.code = false,
+    this.link,
+    this.spoiler = false,
+    this.quote = false,
+  });
   final String text;
   final bool bold, italic, underline, strike, code, spoiler, quote;
   final Uri? link;
 
   @override
-  String toString() => 'HtmlRun($text${bold ? ' b' : ''}${italic ? ' i' : ''}${code ? ' code' : ''}${link != null ? ' ->$link' : ''}${spoiler ? ' spoiler' : ''})';
+  String toString() =>
+      'HtmlRun($text${bold ? ' b' : ''}${italic ? ' i' : ''}${code ? ' code' : ''}${link != null ? ' ->$link' : ''}${spoiler ? ' spoiler' : ''})';
 }
 
 /// Whether a link may be opened by the app. Anything else is shown as plain text.
-bool safeLink(Uri? u) => u != null && u.host.isNotEmpty && (u.scheme == 'https' || u.scheme == 'http') || u != null && (u.scheme == 'mailto' && u.path.isNotEmpty);
+bool safeLink(Uri? u) =>
+    u != null && u.host.isNotEmpty && (u.scheme == 'https' || u.scheme == 'http') ||
+    u != null && (u.scheme == 'mailto' && u.path.isNotEmpty);
 
 class _Style {
-  const _Style({this.bold = false, this.italic = false, this.underline = false, this.strike = false, this.code = false, this.link, this.spoiler = false, this.quote = false});
+  const _Style({
+    this.bold = false,
+    this.italic = false,
+    this.underline = false,
+    this.strike = false,
+    this.code = false,
+    this.link,
+    this.spoiler = false,
+    this.quote = false,
+  });
   final bool bold, italic, underline, strike, code, spoiler, quote;
   final Uri? link;
-  _Style copy({bool? bold, bool? italic, bool? underline, bool? strike, bool? code, Uri? link, bool? spoiler, bool? quote}) => _Style(
-        bold: bold ?? this.bold,
-        italic: italic ?? this.italic,
-        underline: underline ?? this.underline,
-        strike: strike ?? this.strike,
-        code: code ?? this.code,
-        link: link ?? this.link,
-        spoiler: spoiler ?? this.spoiler,
-        quote: quote ?? this.quote,
-      );
+  _Style copy({
+    bool? bold,
+    bool? italic,
+    bool? underline,
+    bool? strike,
+    bool? code,
+    Uri? link,
+    bool? spoiler,
+    bool? quote,
+  }) => _Style(
+    bold: bold ?? this.bold,
+    italic: italic ?? this.italic,
+    underline: underline ?? this.underline,
+    strike: strike ?? this.strike,
+    code: code ?? this.code,
+    link: link ?? this.link,
+    spoiler: spoiler ?? this.spoiler,
+    quote: quote ?? this.quote,
+  );
 }
 
 /// Reads [html] into runs of styled text, with newlines where blocks end.
@@ -54,7 +98,19 @@ List<HtmlRun> parseHtml(String html) {
   final runs = <HtmlRun>[];
   void text(String t, _Style s) {
     if (t.isEmpty) return;
-    runs.add(HtmlRun(t, bold: s.bold, italic: s.italic, underline: s.underline, strike: s.strike, code: s.code, link: s.link, spoiler: s.spoiler, quote: s.quote));
+    runs.add(
+      HtmlRun(
+        t,
+        bold: s.bold,
+        italic: s.italic,
+        underline: s.underline,
+        strike: s.strike,
+        code: s.code,
+        link: s.link,
+        spoiler: s.spoiler,
+        quote: s.quote,
+      ),
+    );
   }
 
   void newline(_Style s) {
@@ -136,7 +192,23 @@ List<HtmlRun> parseHtml(String html) {
           }
         }
       }
-      if (const {'p', 'div', 'blockquote', 'pre', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol'}.contains(name)) newline(style);
+      if (const {
+        'p',
+        'div',
+        'blockquote',
+        'pre',
+        'li',
+        'h1',
+        'h2',
+        'h3',
+        'h4',
+        'h5',
+        'h6',
+        'ul',
+        'ol',
+      }.contains(name)) {
+        newline(style);
+      }
       continue;
     }
 
@@ -214,7 +286,17 @@ List<HtmlRun> parseHtml(String html) {
   }
   if (runs.isNotEmpty) {
     final l = runs.last;
-    runs[runs.length - 1] = HtmlRun(l.text.trimRight(), bold: l.bold, italic: l.italic, underline: l.underline, strike: l.strike, code: l.code, link: l.link, spoiler: l.spoiler, quote: l.quote);
+    runs[runs.length - 1] = HtmlRun(
+      l.text.trimRight(),
+      bold: l.bold,
+      italic: l.italic,
+      underline: l.underline,
+      strike: l.strike,
+      code: l.code,
+      link: l.link,
+      spoiler: l.spoiler,
+      quote: l.quote,
+    );
   }
   return runs;
 }
@@ -237,7 +319,9 @@ String _decode(String s) {
   });
 }
 
-String? _cp(int? v) => v == null || v < 32 && v != 10 && v != 9 || v > 0x10FFFF || (v >= 0xD800 && v <= 0xDFFF) ? null : String.fromCharCode(v);
+String? _cp(int? v) => v == null || v < 32 && v != 10 && v != 9 || v > 0x10FFFF || (v >= 0xD800 && v <= 0xDFFF)
+    ? null
+    : String.fromCharCode(v);
 
 /// A plain-text body as runs, with web addresses made links.
 List<HtmlRun> parsePlain(String body) {
@@ -271,7 +355,14 @@ List<HtmlRun> parsePlain(String body) {
 /// links. Spoilers are hidden until tapped. A link opens through [onOpenLink] (the app's own
 /// handler), only when it is http(s) or mailto.
 class RichMessageText extends StatefulWidget {
-  const RichMessageText({super.key, required this.body, this.html = '', required this.style, this.linkColor, this.onOpenLink});
+  const RichMessageText({
+    super.key,
+    required this.body,
+    this.html = '',
+    required this.style,
+    this.linkColor,
+    this.onOpenLink,
+  });
   final String body;
   final String html;
   final TextStyle style;
@@ -304,7 +395,11 @@ class _RichMessageTextState extends State<RichMessageText> {
     final base = widget.style;
     final link = widget.linkColor ?? Theme.of(context).colorScheme.primary;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    final mono = base.copyWith(fontFamily: 'monospace', fontSize: (base.fontSize ?? 15) * .92, backgroundColor: base.color?.withValues(alpha: .10));
+    final mono = base.copyWith(
+      fontFamily: 'monospace',
+      fontSize: (base.fontSize ?? 15) * .92,
+      backgroundColor: base.color?.withValues(alpha: .10),
+    );
     final spans = <InlineSpan>[];
     for (var n = 0; n < runs.length; n++) {
       final r = runs[n];
@@ -321,22 +416,47 @@ class _RichMessageTextState extends State<RichMessageText> {
         tap = TapGestureRecognizer()..onTap = () => widget.onOpenLink?.call(uri);
       }
       if (r.spoiler && !_revealed.contains(n)) {
-        final hidden = s.copyWith(color: Colors.transparent, backgroundColor: base.color?.withValues(alpha: .35), decoration: TextDecoration.none);
+        final hidden = s.copyWith(
+          color: Colors.transparent,
+          backgroundColor: base.color?.withValues(alpha: .35),
+          decoration: TextDecoration.none,
+        );
         tap = TapGestureRecognizer()..onTap = () => setState(() => _revealed.add(n));
         _recognizers.add(tap);
         spans.add(TextSpan(text: r.text, style: hidden, recognizer: tap));
         continue;
       }
       if (tap != null) _recognizers.add(tap);
-      spans.add(TextSpan(text: r.quote && (n == 0 || runs[n - 1].text.endsWith('\n')) ? '│ ${r.text}' : r.text, style: s, recognizer: tap));
+      spans.add(
+        TextSpan(
+          text: r.quote && (n == 0 || runs[n - 1].text.endsWith('\n')) ? '│ ${r.text}' : r.text,
+          style: s,
+          recognizer: tap,
+        ),
+      );
     }
     // In a bubble that asked for it, the time rides at the end of the last line.
     final stamp = BubbleStamp.maybeOf(context);
-    if (stamp != null) spans.add(WidgetSpan(alignment: PlaceholderAlignment.bottom, child: SizedBox(width: stamp.reserve, height: 14)));
+    if (stamp != null) {
+      spans.add(
+        WidgetSpan(
+          alignment: PlaceholderAlignment.bottom,
+          child: SizedBox(width: stamp.reserve, height: 14),
+        ),
+      );
+    }
     final text = Text.rich(TextSpan(children: spans, style: base), softWrap: true);
     if (stamp == null) return text;
     // The time ends the text's own line: its direction, not the app's.
     final dir = scriptDirectionOf(runs.map((r) => r.text).join()) ?? Directionality.of(context);
-    return Directionality(textDirection: dir, child: Stack(children: [text, PositionedDirectional(end: 0, bottom: 1, child: stamp.stamp)]));
+    return Directionality(
+      textDirection: dir,
+      child: Stack(
+        children: [
+          text,
+          PositionedDirectional(end: 0, bottom: 1, child: stamp.stamp),
+        ],
+      ),
+    );
   }
 }

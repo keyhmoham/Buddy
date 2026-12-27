@@ -69,11 +69,7 @@ class NoMessages extends StatelessWidget {
                 color: ThemeRoles.wellFill(context),
                 shape: context.style.shape(AppShape.innerOf(context)),
               ),
-              child: Icon(
-                AppIcons.messagesSquare,
-                size: context.iconSize(30),
-                color: ThemeRoles.wellInk(context),
-              ),
+              child: Icon(AppIcons.messagesSquare, size: context.iconSize(30), color: ThemeRoles.wellInk(context)),
             ),
             SizedBox(height: context.space(14)),
             Text(
@@ -129,10 +125,7 @@ class EditedLabel extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         customBorder: context.style.shapeOf(context.corners(6)),
-        child: Padding(
-          padding: context.insets(const EdgeInsets.symmetric(horizontal: 2, vertical: 1)),
-          child: label,
-        ),
+        child: Padding(padding: context.insets(const EdgeInsets.symmetric(horizontal: 2, vertical: 1)), child: label),
       ),
     );
   }
@@ -147,18 +140,10 @@ class AiTag extends StatelessWidget {
     final p = context.palette;
     return Container(
       padding: context.insets(const EdgeInsets.symmetric(horizontal: 5)),
-      decoration: ShapeDecoration(
-        color: p.soft,
-        shape: context.style.shapeOf(context.corners(6)),
-      ),
+      decoration: ShapeDecoration(color: p.soft, shape: context.style.shapeOf(context.corners(6))),
       child: Text(
         'AI',
-        style: TextStyle(
-          fontSize: context.text.small,
-          height: 1.55,
-          fontWeight: context.weight(600),
-          color: p.onSoft,
-        ),
+        style: TextStyle(fontSize: context.text.small, height: 1.55, fontWeight: context.weight(600), color: p.onSoft),
       ),
     );
   }

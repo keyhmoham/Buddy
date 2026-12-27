@@ -9,8 +9,7 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 /// ICE servers come from users.call_start / call_accept when present; otherwise
 /// public STUN. Signaling (offer / answer / ice) is exchanged via CallService.
 class RtcSession {
-  RtcSession({this.video = false, List<Map<String, dynamic>>? iceServers})
-      : _iceServers = iceServers ?? const [];
+  RtcSession({this.video = false, List<Map<String, dynamic>>? iceServers}) : _iceServers = iceServers ?? const [];
 
   final bool video;
   final List<Map<String, dynamic>> _iceServers;
@@ -52,18 +51,14 @@ class RtcSession {
     }
     return const [
       {
-        'urls': [
-          'stun:stun.cloudflare.com:3478',
-          'stun:stun.l.google.com:19302',
-        ],
+        'urls': ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'],
       },
     ];
   }
 
   Future<void> startLocal() async {
     if (kIsWeb) {
-      throw UnsupportedError(
-          'WebRTC media is not available on web (use the mobile or desktop app)');
+      throw UnsupportedError('WebRTC media is not available on web (use the mobile or desktop app)');
     }
     await _localRenderer.initialize();
     await _remoteRenderer.initialize();
@@ -71,29 +66,16 @@ class RtcSession {
 
     _local = await navigator.mediaDevices.getUserMedia({
       'audio': true,
-      'video': video
-          ? {
-              'facingMode': 'user',
-              'width': 640,
-              'height': 480,
-            }
-          : false,
+      'video': video ? {'facingMode': 'user', 'width': 640, 'height': 480} : false,
     });
     _localRenderer.srcObject = _local;
 
-    _pc = await createPeerConnection({
-      'iceServers': _iceConfig,
-      'sdpSemantics': 'unified-plan',
-    });
+    _pc = await createPeerConnection({'iceServers': _iceConfig, 'sdpSemantics': 'unified-plan'});
     _pc!.onIceCandidate = (c) {
       if (c.candidate == null || c.candidate!.isEmpty) return;
       onLocalSignal?.call(
         'ice',
-        jsonEncode({
-          'candidate': c.candidate,
-          'sdpMid': c.sdpMid,
-          'sdpMLineIndex': c.sdpMLineIndex,
-        }),
+        jsonEncode({'candidate': c.candidate, 'sdpMid': c.sdpMid, 'sdpMLineIndex': c.sdpMLineIndex}),
       );
     };
     _pc!.onTrack = (ev) {
@@ -110,10 +92,7 @@ class RtcSession {
   Future<String> createOffer() async {
     final pc = _pc;
     if (pc == null) throw StateError('call startLocal first');
-    final offer = await pc.createOffer({
-      'offerToReceiveAudio': 1,
-      'offerToReceiveVideo': video ? 1 : 0,
-    });
+    final offer = await pc.createOffer({'offerToReceiveAudio': 1, 'offerToReceiveVideo': video ? 1 : 0});
     await pc.setLocalDescription(offer);
     return offer.sdp ?? '';
   }
@@ -122,10 +101,7 @@ class RtcSession {
     final pc = _pc;
     if (pc == null) throw StateError('call startLocal first');
     await pc.setRemoteDescription(RTCSessionDescription(sdp, 'offer'));
-    final answer = await pc.createAnswer({
-      'offerToReceiveAudio': 1,
-      'offerToReceiveVideo': video ? 1 : 0,
-    });
+    final answer = await pc.createAnswer({'offerToReceiveAudio': 1, 'offerToReceiveVideo': video ? 1 : 0});
     await pc.setLocalDescription(answer);
     return answer.sdp ?? '';
   }
@@ -144,11 +120,7 @@ class RtcSession {
       if (m is! Map) return;
       final candidate = '${m['candidate'] ?? ''}';
       if (candidate.isEmpty) return;
-      await pc.addCandidate(RTCIceCandidate(
-        candidate,
-        m['sdpMid'] as String?,
-        (m['sdpMLineIndex'] as num?)?.toInt(),
-      ));
+      await pc.addCandidate(RTCIceCandidate(candidate, m['sdpMid'] as String?, (m['sdpMLineIndex'] as num?)?.toInt()));
     } catch (_) {}
   }
 

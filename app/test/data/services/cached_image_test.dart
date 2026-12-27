@@ -14,8 +14,14 @@ void main() {
   tearDown(() => dir.delete(recursive: true));
 
   test('the session token does not make a different picture', () {
-    expect(cacheKeyOf('https://n/v1/messenger/media/abc?token=one'), cacheKeyOf('https://n/v1/messenger/media/abc?token=two'));
-    expect(cacheKeyOf('https://n/v1/messenger/media/abc?token=one'), isNot(cacheKeyOf('https://n/v1/messenger/media/abd?token=one')));
+    expect(
+      cacheKeyOf('https://n/v1/messenger/media/abc?token=one'),
+      cacheKeyOf('https://n/v1/messenger/media/abc?token=two'),
+    );
+    expect(
+      cacheKeyOf('https://n/v1/messenger/media/abc?token=one'),
+      isNot(cacheKeyOf('https://n/v1/messenger/media/abd?token=one')),
+    );
   });
 
   test('a picture is fetched once and then read from disk, however many ask', () async {
@@ -36,7 +42,10 @@ void main() {
 
   test('a failed download leaves nothing behind and is tried again later', () async {
     var ok = false;
-    final client = MockClient.streaming((req, _) async => ok ? http.StreamedResponse(Stream.value([9]), 200) : http.StreamedResponse(const Stream.empty(), 502));
+    final client = MockClient.streaming(
+      (req, _) async =>
+          ok ? http.StreamedResponse(Stream.value([9]), 200) : http.StreamedResponse(const Stream.empty(), 502),
+    );
     const url = 'https://n/v1/messenger/media/zzz';
     await expectLater(cachedFileFor(url, client: client), throwsA(isA<HttpException>()));
     expect(dir.listSync(), isEmpty);
@@ -46,7 +55,9 @@ void main() {
 
   test('an empty answer is not kept on disk', () async {
     var empty = true;
-    final client = MockClient.streaming((req, _) async => http.StreamedResponse(empty ? const Stream.empty() : Stream.value([7, 8]), 200));
+    final client = MockClient.streaming(
+      (req, _) async => http.StreamedResponse(empty ? const Stream.empty() : Stream.value([7, 8]), 200),
+    );
     const url = 'https://n/v1/messenger/media/e1';
     await expectLater(cachedFileFor(url, client: client), throwsA(isA<HttpException>()));
     expect(dir.listSync(), isEmpty);

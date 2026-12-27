@@ -3,13 +3,7 @@ import 'rule.dart';
 
 /// One place where a value was not kept as asked.
 class Finding {
-  const Finding({
-    required this.name,
-    required this.asked,
-    required this.used,
-    required this.why,
-    required this.source,
-  });
+  const Finding({required this.name, required this.asked, required this.used, required this.why, required this.source});
 
   final String name;
   final Object? asked;
@@ -59,15 +53,7 @@ class Guard {
       }
       final used = rule.settle(raw);
       if (used == null || !_kept(rule, raw, used)) {
-        findings.add(
-          Finding(
-            name: name,
-            asked: raw,
-            used: used,
-            why: rule.why,
-            source: rule.source,
-          ),
-        );
+        findings.add(Finding(name: name, asked: raw, used: used, why: rule.why, source: rule.source));
       }
       if (used != null) out[name] = used;
     }
@@ -88,15 +74,7 @@ class Guard {
     final out = {...values}, findings = <Finding>[];
     for (final r in relations) {
       for (final MapEntry(key: name, value: used) in r.repair(out).entries) {
-        findings.add(
-          Finding(
-            name: name,
-            asked: out[name],
-            used: used,
-            why: r.why,
-            source: r.source,
-          ),
-        );
+        findings.add(Finding(name: name, asked: out[name], used: used, why: r.why, source: r.source));
         out[name] = used;
       }
     }

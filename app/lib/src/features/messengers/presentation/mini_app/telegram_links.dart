@@ -25,4 +25,25 @@ String? telegramMiniAppLink(Uri u) {
 }
 
 /// The t.me addresses that lead to something else than an account.
-const telegramReserved = {'joinchat', 'addstickers', 'addemoji', 'share', 'proxy', 'socks', 'login', 'iv', 'c', 'boost', 'giftcode', 'addlist', 'addtheme', 'setlanguage', 'confirmphone', 'invoice', 'm', 'contact', 'bg', 'msg'};
+const telegramReserved = {
+  'joinchat',
+  'addstickers',
+  'addemoji',
+  'share',
+  'proxy',
+  'socks',
+  'login',
+  'iv',
+  'c',
+  'boost',
+  'giftcode',
+  'addlist',
+  'addtheme',
+  'setlanguage',
+  'confirmphone',
+  'invoice',
+  'm',
+  'contact',
+  'bg',
+  'msg',
+};

@@ -43,11 +43,7 @@ Future<T?> showAppPicker<T>({
     );
   }
 
-  final resolved = _resolvePickerAnchor(
-    anchor: anchor,
-    anchorRect: anchorRect,
-    anchorPoint: anchorPoint,
-  );
+  final resolved = _resolvePickerAnchor(anchor: anchor, anchorRect: anchorRect, anchorPoint: anchorPoint);
   if (resolved == null) {
     return showAppDialog<T>(
       context: context,
@@ -59,10 +55,7 @@ Future<T?> showAppPicker<T>({
           overlay: true,
           borderRadius: BorderRadius.circular(context.style(ShapeProps.dialog)),
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: maxWidth,
-              maxHeight: maxHeight,
-            ),
+            constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: maxHeight),
             child: builder(ctx),
           ),
         ),
@@ -84,18 +77,10 @@ Future<T?> showAppPicker<T>({
     barrierColor: AppSurfaces.barrierOf(context),
     transitionDuration: Duration.zero,
     pageBuilder: (routeContext, _, _) => CustomSingleChildLayout(
-      delegate: _AnchoredPickerLayout(
-        anchor: resolved,
-        padding: pad,
-        maxWidth: maxWidth,
-        maxHeight: maxHeight,
-      ),
+      delegate: _AnchoredPickerLayout(anchor: resolved, padding: pad, maxWidth: maxWidth, maxHeight: maxHeight),
       child: FloatingPanelSurface(
         elevation: 8,
-        child: Material(
-          type: MaterialType.transparency,
-          child: builder(routeContext),
-        ),
+        child: Material(type: MaterialType.transparency, child: builder(routeContext)),
       ),
     ),
     transitionBuilder: (routeContext, animation, _, child) =>
@@ -177,28 +162,15 @@ class MenuAction {
 }
 
 /// [showAppMenu] under the button [anchor] is.
-Future<T?> showButtonMenu<T>(
-  BuildContext anchor,
-  List<PopupMenuEntry<T>> items,
-) {
+Future<T?> showButtonMenu<T>(BuildContext anchor, List<PopupMenuEntry<T>> items) {
   final box = anchor.findRenderObject()! as RenderBox;
-  final overlay =
-      Overlay.of(anchor).context.findRenderObject()! as RenderBox;
+  final overlay = Overlay.of(anchor).context.findRenderObject()! as RenderBox;
   final at = box.localToGlobal(Offset.zero, ancestor: overlay) & box.size;
-  return showAppMenu<T>(
-    context: anchor,
-    position: RelativeRect.fromRect(at, Offset.zero & overlay.size),
-    items: items,
-  );
+  return showAppMenu<T>(context: anchor, position: RelativeRect.fromRect(at, Offset.zero & overlay.size), items: items);
 }
 
 /// One line of a menu: an icon and what it does.
-PopupMenuItem<T> menuItem<T>(
-  T value,
-  IconData icon,
-  String label, {
-  bool danger = false,
-}) => PopupMenuItem<T>(
+PopupMenuItem<T> menuItem<T>(T value, IconData icon, String label, {bool danger = false}) => PopupMenuItem<T>(
   value: value,
   child: Builder(
     builder: (context) {
@@ -233,10 +205,7 @@ class AppPopupMenuButton<T> extends StatelessWidget {
     this.padding = const EdgeInsets.all(8),
     this.splashRadius,
     this.style,
-  }) : assert(
-         icon == null || child == null,
-         'Only one of icon or child may be given.',
-       );
+  }) : assert(icon == null || child == null, 'Only one of icon or child may be given.');
 
   final PopupMenuItemBuilder<T> itemBuilder;
   final PopupMenuItemSelected<T>? onSelected;
@@ -254,19 +223,19 @@ class AppPopupMenuButton<T> extends StatelessWidget {
   AppPopupMenuButton<Object?> withActions(List<MenuAction> actions) {
     if (actions.isEmpty) {
       return AppPopupMenuButton<Object?>(
-      key: key,
-      itemBuilder: (c) => [for (final e in itemBuilder(c)) e as PopupMenuEntry<Object?>],
-      onSelected: onSelected == null ? null : (v) => onSelected!(v as T),
-      onCanceled: onCanceled,
-      tooltip: tooltip,
-      icon: icon,
-      iconSize: iconSize,
-      enabled: enabled,
-      padding: padding,
-      splashRadius: splashRadius,
-      style: style,
-      child: child,
-    );
+        key: key,
+        itemBuilder: (c) => [for (final e in itemBuilder(c)) e as PopupMenuEntry<Object?>],
+        onSelected: onSelected == null ? null : (v) => onSelected!(v as T),
+        onCanceled: onCanceled,
+        tooltip: tooltip,
+        icon: icon,
+        iconSize: iconSize,
+        enabled: enabled,
+        padding: padding,
+        splashRadius: splashRadius,
+        style: style,
+        child: child,
+      );
     }
     return AppPopupMenuButton<Object?>(
       key: key,
@@ -274,7 +243,13 @@ class AppPopupMenuButton<T> extends StatelessWidget {
         for (final a in actions)
           PopupMenuItem<Object?>(
             value: a,
-            child: Row(children: [a.icon, SizedBox(width: c.space(12)), Flexible(child: Text(a.label))]),
+            child: Row(
+              children: [
+                a.icon,
+                SizedBox(width: c.space(12)),
+                Flexible(child: Text(a.label)),
+              ],
+            ),
           ),
         const PopupMenuDivider(),
         for (final e in itemBuilder(c)) e as PopupMenuEntry<Object?>,
@@ -304,19 +279,9 @@ class AppPopupMenuButton<T> extends StatelessWidget {
     final overlay = Overlay.of(context).context.findRenderObject();
     if (overlay is! RenderBox) return;
     final topLeft = box.localToGlobal(Offset.zero, ancestor: overlay);
-    final bottomRight = box.localToGlobal(
-      box.size.bottomRight(Offset.zero),
-      ancestor: overlay,
-    );
-    final position = RelativeRect.fromRect(
-      Rect.fromPoints(topLeft, bottomRight),
-      Offset.zero & overlay.size,
-    );
-    final value = await showAppMenu<T>(
-      context: context,
-      position: position,
-      items: itemBuilder(context),
-    );
+    final bottomRight = box.localToGlobal(box.size.bottomRight(Offset.zero), ancestor: overlay);
+    final position = RelativeRect.fromRect(Rect.fromPoints(topLeft, bottomRight), Offset.zero & overlay.size);
+    final value = await showAppMenu<T>(context: context, position: position, items: itemBuilder(context));
     if (!context.mounted) return;
     if (value == null) {
       onCanceled?.call();
@@ -347,11 +312,7 @@ class AppPopupMenuButton<T> extends StatelessWidget {
 }
 
 /// Global rect of the widget / point that opened a desktop picker.
-Rect? _resolvePickerAnchor({
-  BuildContext? anchor,
-  Rect? anchorRect,
-  Offset? anchorPoint,
-}) {
+Rect? _resolvePickerAnchor({BuildContext? anchor, Rect? anchorRect, Offset? anchorPoint}) {
   if (anchorRect != null) return anchorRect;
   if (anchorPoint != null) {
     return Rect.fromCenter(center: anchorPoint, width: 1, height: 1);
@@ -365,12 +326,7 @@ Rect? _resolvePickerAnchor({
 /// Places a picker under its anchor when there is room, otherwise above, and
 /// keeps it on screen.
 class _AnchoredPickerLayout extends SingleChildLayoutDelegate {
-  _AnchoredPickerLayout({
-    required this.anchor,
-    required this.padding,
-    required this.maxWidth,
-    required this.maxHeight,
-  });
+  _AnchoredPickerLayout({required this.anchor, required this.padding, required this.maxWidth, required this.maxHeight});
 
   final Rect anchor;
   final EdgeInsets padding;
@@ -379,14 +335,8 @@ class _AnchoredPickerLayout extends SingleChildLayoutDelegate {
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
-    final maxW = math.min(
-      maxWidth,
-      math.max(0.0, constraints.maxWidth - padding.horizontal),
-    );
-    final maxH = math.min(
-      maxHeight,
-      math.max(0.0, constraints.maxHeight - padding.vertical),
-    );
+    final maxW = math.min(maxWidth, math.max(0.0, constraints.maxWidth - padding.horizontal));
+    final maxH = math.min(maxHeight, math.max(0.0, constraints.maxHeight - padding.vertical));
     return BoxConstraints(maxWidth: maxW, maxHeight: maxH);
   }
 
@@ -403,20 +353,13 @@ class _AnchoredPickerLayout extends SingleChildLayoutDelegate {
     }
     // Prefer the anchor's leading edge; clamp so the panel stays on screen.
     final maxLeft = size.width - padding.right - childSize.width;
-    final left = anchor.left
-        .clamp(padding.left, math.max(padding.left, maxLeft))
-        .toDouble();
+    final left = anchor.left.clamp(padding.left, math.max(padding.left, maxLeft)).toDouble();
     final maxTop = size.height - padding.bottom - childSize.height;
-    final clampedTop = top
-        .clamp(padding.top, math.max(padding.top, maxTop))
-        .toDouble();
+    final clampedTop = top.clamp(padding.top, math.max(padding.top, maxTop)).toDouble();
     return Offset(left, clampedTop);
   }
 
   @override
   bool shouldRelayout(covariant _AnchoredPickerLayout old) =>
-      old.anchor != anchor ||
-      old.padding != padding ||
-      old.maxWidth != maxWidth ||
-      old.maxHeight != maxHeight;
+      old.anchor != anchor || old.padding != padding || old.maxWidth != maxWidth || old.maxHeight != maxHeight;
 }

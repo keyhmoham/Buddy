@@ -60,11 +60,11 @@ class CachePolicy {
 
   /// Reads whose answers are one conversation's messages.
   LogAdapter? logAdapter(String namespace, String action) => switch ('$namespace.$action') {
-        'spaces.message_list' => const RoomLogAdapter(),
-        'users.dm_list' => const DmLogAdapter(),
-        'messenger.history' => const MessengerLogAdapter(),
-        _ => null,
-      };
+    'spaces.message_list' => const RoomLogAdapter(),
+    'users.dm_list' => const DmLogAdapter(),
+    'messenger.history' => const MessengerLogAdapter(),
+    _ => null,
+  };
 
   bool isDoc(String namespace, String action) => docActions.contains('$namespace.$action');
   bool handles(String namespace, String action) => isDoc(namespace, action) || logAdapter(namespace, action) != null;
@@ -88,7 +88,10 @@ abstract class LogAdapter {
 
   /// The non-message fields to remember with the conversation.
   Map<String, dynamic> extraOf(Map<String, dynamic> resp, List<LogEntry> page) {
-    return {for (final e in resp.entries) if (e.key != 'messages') e.key: e.value};
+    return {
+      for (final e in resp.entries)
+        if (e.key != 'messages') e.key: e.value,
+    };
   }
 
   /// An answer made from the cache.
@@ -141,17 +144,28 @@ class RoomLogAdapter extends LogAdapter {
   bool hasMore(Map<String, dynamic> resp) => resp['has_more'] == true;
 
   /// What was true at the last read is not true any more: who is typing, which agent is working.
-  static const _volatile = {'typing', 'peer_typing', 'working', 'working_detail', 'agents_working', 'messages', 'has_more'};
+  static const _volatile = {
+    'typing',
+    'peer_typing',
+    'working',
+    'working_detail',
+    'agents_working',
+    'messages',
+    'has_more',
+  };
 
   @override
-  Map<String, dynamic> extraOf(Map<String, dynamic> resp, List<LogEntry> page) => {for (final e in resp.entries) if (!_volatile.contains(e.key)) e.key: e.value};
+  Map<String, dynamic> extraOf(Map<String, dynamic> resp, List<LogEntry> page) => {
+    for (final e in resp.entries)
+      if (!_volatile.contains(e.key)) e.key: e.value,
+  };
 
   @override
   Map<String, dynamic> compose(LogRead read) => {
-        ...read.extra,
-        'messages': [for (final e in read.entries) e.json],
-        'has_more': read.hasMore,
-      };
+    ...read.extra,
+    'messages': [for (final e in read.entries) e.json],
+    'has_more': read.hasMore,
+  };
 }
 
 /// `users.dm_list` (a direct conversation, an agent's or the assistant's included).
@@ -177,7 +191,8 @@ class MessengerLogAdapter extends LogAdapter {
 
   /// A token means "older than the oldest message of the page that gave it": remembered when it was given.
   @override
-  int? anchorOf(Map<String, dynamic> body, Map<String, dynamic> extra) => (extra['$_tokenPrefix${body['before']}'] as num?)?.toInt();
+  int? anchorOf(Map<String, dynamic> body, Map<String, dynamic> extra) =>
+      (extra['$_tokenPrefix${body['before']}'] as num?)?.toInt();
 
   @override
   List<LogEntry> entries(Map<String, dynamic> resp) {
@@ -218,6 +233,9 @@ class MessengerLogAdapter extends LogAdapter {
         if (e.key.startsWith(_tokenPrefix) && e.value == oldest) next = e.key.substring(_tokenPrefix.length);
       }
     }
-    return {'messages': [for (final e in read.entries) e.json], 'next': next};
+    return {
+      'messages': [for (final e in read.entries) e.json],
+      'next': next,
+    };
   }
 }

@@ -32,8 +32,7 @@ class _Node {
     'items': items,
   };
 
-  Map<String, dynamic>? _item(Object? id) =>
-      items.where((i) => i['id'] == id).firstOrNull;
+  Map<String, dynamic>? _item(Object? id) => items.where((i) => i['id'] == id).firstOrNull;
 
   DeskApi get api => DeskApi((ns, action, body, {timeout}) async {
     if (action == 'desktop_get') return {'desktop': desk};
@@ -188,9 +187,20 @@ void main() {
     });
 
     test('an arrow whose end is gone is not drawn; free ends need nothing', () {
-      final stuck = const DeskItem(id: 'x', kind: 'arrow', from: DeskEnd(ref: 'gone'), to: DeskEnd(point: Offset(5, 5)));
+      final stuck = const DeskItem(
+        id: 'x',
+        kind: 'arrow',
+        from: DeskEnd(ref: 'gone'),
+        to: DeskEnd(point: Offset(5, 5)),
+      );
       expect(arrowShape(stuck, (_) => null), isNull);
-      final free = const DeskItem(id: 'y', kind: 'arrow', from: DeskEnd(point: Offset.zero), to: DeskEnd(point: Offset(50, 50)), path: 'elbow');
+      final free = const DeskItem(
+        id: 'y',
+        kind: 'arrow',
+        from: DeskEnd(point: Offset.zero),
+        to: DeskEnd(point: Offset(50, 50)),
+        path: 'elbow',
+      );
       expect(arrowShape(free, (_) => null), isNotNull);
     });
   });
@@ -203,14 +213,24 @@ void main() {
       await c.refresh(force: true);
 
       final a = c.addItem(const DeskItem(id: '', kind: 'note', rect: Rect.fromLTWH(10, 10, 200, 140), color: 'pink'));
-      final b = c.addItem(const DeskItem(id: '', kind: 'shape', rect: Rect.fromLTWH(400, 10, 160, 100), shape: 'ellipse'));
+      final b = c.addItem(
+        const DeskItem(id: '', kind: 'shape', rect: Rect.fromLTWH(400, 10, 160, 100), shape: 'ellipse'),
+      );
       expect(c.state.items.map((i) => i.id), [a, b], reason: 'at once, before the node answers');
       await Future<void>.delayed(Duration.zero);
       expect(node.items, hasLength(2));
       expect(node.ops.first['op'], 'item_add');
       expect(node.ops.first['id'], a);
 
-      final arrow = c.addItem(DeskItem(id: '', kind: 'arrow', from: DeskEnd(ref: a), to: DeskEnd(ref: b), head: 'arrow'));
+      final arrow = c.addItem(
+        DeskItem(
+          id: '',
+          kind: 'arrow',
+          from: DeskEnd(ref: a),
+          to: DeskEnd(ref: b),
+          head: 'arrow',
+        ),
+      );
       await Future<void>.delayed(Duration.zero);
 
       await c.updateItem(c.itemById(a)!.copyWith(text: 'plan', rect: const Rect.fromLTWH(30, 10, 200, 140)));
@@ -295,16 +315,19 @@ void main() {
       c.attach('s', 'r');
       await tester.runAsync(() => c.refresh(force: true));
       await tester.pumpWidget(
-        ProviderScope(retry: (_, _) => null, child: MaterialApp(
-          home: Scaffold(
-            body: FreeDesk(
-              controller: c,
-              windowContent: (context, w) => Center(child: Text('content of ${w.id}')),
-              pinPreview: (_) => const SizedBox.shrink(),
-              emptyState: const Center(child: Text('empty board')),
+        ProviderScope(
+          retry: (_, _) => null,
+          child: MaterialApp(
+            home: Scaffold(
+              body: FreeDesk(
+                controller: c,
+                windowContent: (context, w) => Center(child: Text('content of ${w.id}')),
+                pinPreview: (_) => const SizedBox.shrink(),
+                emptyState: const Center(child: Text('empty board')),
+              ),
             ),
           ),
-        )),
+        ),
       );
       await tester.pumpAndSettle();
       await tester.pump(const Duration(seconds: 1));
@@ -324,7 +347,17 @@ void main() {
         tester,
         items: [
           _note('n1', 40, 60, text: 'Remember the milk'),
-          {'id': 's1', 'kind': 'shape', 'shape': 'diamond', 'x': 400, 'y': 60, 'w': 160, 'h': 100, 'z': 2, 'text': 'Decide'},
+          {
+            'id': 's1',
+            'kind': 'shape',
+            'shape': 'diamond',
+            'x': 400,
+            'y': 60,
+            'w': 160,
+            'h': 100,
+            'z': 2,
+            'text': 'Decide',
+          },
         ],
         windows: [_window('w1', 40, 300)],
       );
@@ -373,7 +406,10 @@ void main() {
     testWidgets('the arrow tool joins two notes, and the arrow follows them', (tester) async {
       final (c, node) = await pump(
         tester,
-        items: [_note('a', 60, 100, text: 'one'), _note('b', 500, 100, text: 'two')],
+        items: [
+          _note('a', 60, 100, text: 'one'),
+          _note('b', 500, 100, text: 'two'),
+        ],
       );
       await tester.tap(tool('arrow'));
       await tester.pump();
@@ -495,7 +531,13 @@ void main() {
     });
 
     testWidgets('the zoom pill zooms and fits', (tester) async {
-      await pump(tester, items: [_note('near', 0, 0, text: 'near'), _note('far', 3000, 2000, text: 'far away')]);
+      await pump(
+        tester,
+        items: [
+          _note('near', 0, 0, text: 'near'),
+          _note('far', 3000, 2000, text: 'far away'),
+        ],
+      );
       expect(find.text('100%'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('board-fit')));
       await tester.pumpAndSettle();

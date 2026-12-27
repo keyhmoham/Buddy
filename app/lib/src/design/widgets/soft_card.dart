@@ -31,16 +31,9 @@ class SoftCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SurfaceBox(
-    color: ThemeChrome.cardFillColor(
-      context,
-      accent: accent,
-      selected: selected,
-      wash: wash,
-    ),
+    color: ThemeChrome.cardFillColor(context, accent: accent, selected: selected, wash: wash),
     shape: ThemeChrome.cardShape(context, accent: accent, selected: selected),
-    shadows: context.style.shadow(
-      elevated ? SurfaceProps.floatShadow : SurfaceProps.cardShadow,
-    ),
+    shadows: context.style.shadow(elevated ? SurfaceProps.floatShadow : SurfaceProps.cardShadow),
     onTap: onTap,
     accent: accent,
     blurs: Scrollable.maybeOf(context) == null,

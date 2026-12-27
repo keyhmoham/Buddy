@@ -32,12 +32,7 @@ class PanelEmpty extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconTile(
-            icon,
-            size: compact ? 44 : 64,
-            iconSize: compact ? 20 : 28,
-            warning: warning,
-          ),
+          IconTile(icon, size: compact ? 44 : 64, iconSize: compact ? 20 : 28, warning: warning),
           SizedBox(height: compact ? context.space(10) : context.space(14)),
           Text(
             title,
@@ -49,11 +44,7 @@ class PanelEmpty extends StatelessWidget {
               color: context.palette.ink,
             ),
           ),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: AppRow.subtitleStyle(context),
-          ),
+          Text(message, textAlign: TextAlign.center, style: AppRow.subtitleStyle(context)),
         ],
       ),
     ),

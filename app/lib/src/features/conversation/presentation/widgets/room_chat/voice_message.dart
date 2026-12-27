@@ -126,9 +126,7 @@ mixin _RoomChatVoiceMessage on _RoomChatBase {
       if (!draft.uploaded || draft.fileId.isEmpty) {
         throw StateError(draft.error ?? appL10n.uploadFailed);
       }
-      await widget.onSend?.call('', const [], [
-        draft.fileId,
-      ], replyTo: _replyTo?.id ?? '');
+      await widget.onSend?.call('', const [], [draft.fileId], replyTo: _replyTo?.id ?? '');
       if (!mounted) return;
       setState(() => _replyTo = null);
     } catch (e) {

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,7 +19,8 @@ import 'admin_tone.dart';
 import 'admin_widgets.dart';
 
 class UserDialog extends ConsumerStatefulWidget {
-  const UserDialog({super.key, 
+  const UserDialog({
+    super.key,
     required this.account,
     required this.onAction,
     required this.onEdit,
@@ -62,19 +62,13 @@ class _UserDialogState extends ConsumerState<UserDialog> {
       menu: AppPopupMenuButton<String>(
         onSelected: (value) {
           if (value == 'delete') {
-            widget.onAction('users', 'account_delete', {
-              'account': a['id'],
-              '_name': name,
-            });
+            widget.onAction('users', 'account_delete', {'account': a['id'], '_name': name});
           }
         },
         itemBuilder: (_) => [
           PopupMenuItem(
             value: 'delete',
-            child: ListTile(
-              leading: const Icon(AppIcons.trash2),
-              title: AdminText(context.l10n.deleteUser),
-            ),
+            child: ListTile(leading: const Icon(AppIcons.trash2), title: AdminText(context.l10n.deleteUser)),
           ),
         ],
       ),
@@ -88,9 +82,7 @@ class _UserDialogState extends ConsumerState<UserDialog> {
   }
 
   Widget _summary() {
-    final m = asJsonMap(finance['summary']).isNotEmpty
-        ? asJsonMap(finance['summary'])
-        : finance;
+    final m = asJsonMap(finance['summary']).isNotEmpty ? asJsonMap(finance['summary']) : finance;
     final palette = adminPalette(context);
     final kinds = asJsonMaps(m['by_kind'] ?? finance['by_kind']);
     final projects = asJsonMaps(m['projects'] ?? finance['projects']);
@@ -103,16 +95,14 @@ class _UserDialogState extends ConsumerState<UserDialog> {
               label: context.l10n.balance,
               value: money(m['balance']),
               icon: AppIcons.wallet,
-              hint:
-                  '${credits(m['balance'])}${asJsonNum(m['locked']) > 0 ? ' · ${credits(m['locked'])} locked' : ''}',
+              hint: '${credits(m['balance'])}${asJsonNum(m['locked']) > 0 ? ' · ${credits(m['locked'])} locked' : ''}',
             ),
             AdminStatCard(
               label: context.l10n.bought,
               value: money(m['bought']),
               icon: AppIcons.shoppingBag,
               tone: AppColors.successOf(context),
-              hint:
-                  context.l10n.packs("${m['bought_count'] ?? 0}", credits(m['bought'])),
+              hint: context.l10n.packs("${m['bought_count'] ?? 0}", credits(m['bought'])),
             ),
             AdminStatCard(
               label: context.l10n.addedByAdmin,
@@ -193,10 +183,7 @@ class _UserDialogState extends ConsumerState<UserDialog> {
           [
             AdminText(adminDate(p['created_at'])),
             AdminText('${p['product_id'] ?? 'Credit pack'}'),
-            AdminText(
-              money(p['amount'] ?? p['listed_amount']),
-              textAlign: TextAlign.end,
-            ),
+            AdminText(money(p['amount'] ?? p['listed_amount']), textAlign: TextAlign.end),
             AdminStatusPill('${p['status'] ?? 'credited'}'),
             SelectableText('${p['transaction_id'] ?? p['id']}'),
           ],
@@ -226,9 +213,7 @@ class _UserDialogState extends ConsumerState<UserDialog> {
               textAlign: TextAlign.end,
               style: TextStyle(
                 fontWeight: context.weight(700),
-                color: asJsonNum(e['amount']) < 0
-                    ? AppColors.dangerOf(context)
-                    : AppColors.successOf(context),
+                color: asJsonNum(e['amount']) < 0 ? AppColors.dangerOf(context) : AppColors.successOf(context),
               ),
             ),
             AdminText(credits(e['balance']), textAlign: TextAlign.end),
@@ -259,9 +244,7 @@ class _UserDialogState extends ConsumerState<UserDialog> {
               AdminKeyValue(context.l10n.email, '${a['email'] ?? '—'}'),
               AdminKeyValue(
                 context.l10n.role,
-                a['is_admin'] == true || '${a['role']}' == 'admin'
-                    ? 'Administrator'
-                    : 'Member',
+                a['is_admin'] == true || '${a['role']}' == 'admin' ? 'Administrator' : 'Member',
               ),
               AdminKeyValue(context.l10n.joined, adminDate(a['created_at'])),
               AdminKeyValue(context.l10n.userId, '${a['id']}', mono: true),
@@ -276,9 +259,7 @@ class _UserDialogState extends ConsumerState<UserDialog> {
             ActionTile(
               icon: disabled ? AppIcons.lockOpen : AppIcons.blocked,
               title: disabled ? context.l10n.allowSignIn : context.l10n.blockSignIn,
-              subtitle: disabled
-                  ? context.l10n.currentlyBlocked
-                  : context.l10n.dataAndWalletAreKept,
+              subtitle: disabled ? context.l10n.currentlyBlocked : context.l10n.dataAndWalletAreKept,
               tone: disabled ? AppColors.successOf(context) : AppColors.dangerOf(context),
               onTap: widget.onEdit,
             ),
@@ -286,20 +267,14 @@ class _UserDialogState extends ConsumerState<UserDialog> {
               icon: AppIcons.rectangleEllipsis,
               title: context.l10n.setNewPassword,
               subtitle: context.l10n.replaceTheirSignInPassword,
-              onTap: () => widget.onAction('users', 'account_password', {
-                'account': a['id'],
-                '_name': name,
-              }),
+              onTap: () => widget.onAction('users', 'account_password', {'account': a['id'], '_name': name}),
             ),
             ActionTile(
               icon: AppIcons.creditCard,
               title: context.l10n.grantCredits,
               subtitle: context.l10n.addCreditsToTheirWallet,
               tone: AppColors.successOf(context),
-              onTap: () => widget.onAction('finance', 'wallet_mint', {
-                'target': a['id'],
-                '_name': name,
-              }),
+              onTap: () => widget.onAction('finance', 'wallet_mint', {'target': a['id'], '_name': name}),
             ),
           ],
         ),
@@ -307,4 +282,3 @@ class _UserDialogState extends ConsumerState<UserDialog> {
     );
   }
 }
-

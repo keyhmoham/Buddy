@@ -49,10 +49,7 @@ class _FollowingPageState extends ConsumerState<FollowingPage> {
   @override
   Widget build(BuildContext context) {
     final feed = ref.watch(followingFeedProvider);
-    final pad = AppLayout.columnMargin(
-      context,
-      MediaQuery.sizeOf(context).width,
-    );
+    final pad = AppLayout.columnMargin(context, MediaQuery.sizeOf(context).width);
     return Scaffold(
       appBar: PageAppBar(
         title: Text(appL10n.data('Following')),
@@ -71,30 +68,26 @@ class _FollowingPageState extends ConsumerState<FollowingPage> {
         builder: (context) {
           final posts = feed.posts;
           if (posts.isEmpty) {
-            return _EmptyFeed(
-              message: context.l10n.nothingHereYetFollowPeopleOr,
-              hint: '',
-              icon: AppIcons.feed,
-            );
+            return _EmptyFeed(message: context.l10n.nothingHereYetFollowPeopleOr, hint: '', icon: AppIcons.feed);
           }
           return NearEnd(
             onNear: () => unawaited(_feed.loadMore()),
             child: ListView.builder(
-            padding: EdgeInsets.fromLTRB(pad, context.space(8), pad, context.space(32)),
-            itemCount: posts.length + (feed.loadingMore ? 1 : 0),
-            itemBuilder: (context, index) {
-              if (index >= posts.length) return const SkeletonPost();
-              final post = posts[index];
-              final id = post.serverId ?? '';
-              return FeedPostCard(
-                key: ValueKey('feed-post-$id'),
-                post: post,
-                onToggleLike: () => _feed.toggleLike(id, post.liked),
-                onEdited: (body) => _feed.edited(id, body),
-                onDeleted: () => _feed.deleted(id),
-                onShared: _feed.load,
-              );
-            },
+              padding: EdgeInsets.fromLTRB(pad, context.space(8), pad, context.space(32)),
+              itemCount: posts.length + (feed.loadingMore ? 1 : 0),
+              itemBuilder: (context, index) {
+                if (index >= posts.length) return const SkeletonPost();
+                final post = posts[index];
+                final id = post.serverId ?? '';
+                return FeedPostCard(
+                  key: ValueKey('feed-post-$id'),
+                  post: post,
+                  onToggleLike: () => _feed.toggleLike(id, post.liked),
+                  onEdited: (body) => _feed.edited(id, body),
+                  onDeleted: () => _feed.deleted(id),
+                  onShared: _feed.load,
+                );
+              },
             ),
           );
         },
@@ -124,11 +117,7 @@ class _EmptyFeed extends StatelessWidget {
               color: context.surfaceColor(SurfaceRole.inset),
               shape: context.style.shapeOf(context.corners(AppShape.inner)),
             ),
-            child: Icon(
-              icon,
-              size: context.iconSize(34),
-              color: scheme.onSurfaceVariant,
-            ),
+            child: Icon(icon, size: context.iconSize(34), color: scheme.onSurfaceVariant),
           ),
           SizedBox(height: context.space(14)),
           Text(

@@ -49,43 +49,52 @@ class _AppTagsFieldState extends State<AppTagsField> {
 
   @override
   Widget build(BuildContext context) {
-    final offered =
-        widget.suggestions.where((s) => !widget.values.contains(s)).toList();
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      AppFieldLabel(widget.label, hint: widget.hint),
-      if (widget.values.isNotEmpty) ...[
-        Wrap(spacing: context.space(8), runSpacing: context.space(8), children: [
-          for (final v in widget.values)
-            InputChip(
-              label: Text(v),
-              onDeleted: () => widget.onChanged([...widget.values]..remove(v)),
-            ),
-        ]),
-        SizedBox(height: context.space(10)),
-      ],
-      TextField(
-        controller: input,
-        onSubmitted: _add,
-        textInputAction: TextInputAction.done,
-        decoration: InputDecoration(
-          isDense: true,
-          hintText: context.l10n.typeAndPressEnter,
-          suffixIcon: IconButton(
+    final offered = widget.suggestions.where((s) => !widget.values.contains(s)).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppFieldLabel(widget.label, hint: widget.hint),
+        if (widget.values.isNotEmpty) ...[
+          Wrap(
+            spacing: context.space(8),
+            runSpacing: context.space(8),
+            children: [
+              for (final v in widget.values)
+                InputChip(label: Text(v), onDeleted: () => widget.onChanged([...widget.values]..remove(v))),
+            ],
+          ),
+          SizedBox(height: context.space(10)),
+        ],
+        TextField(
+          controller: input,
+          onSubmitted: _add,
+          textInputAction: TextInputAction.done,
+          decoration: InputDecoration(
+            isDense: true,
+            hintText: context.l10n.typeAndPressEnter,
+            suffixIcon: IconButton(
               tooltip: context.l10n.add2,
               onPressed: () => _add(input.text),
-              icon: const Icon(AppIcons.plus)),
+              icon: const Icon(AppIcons.plus),
+            ),
+          ),
         ),
-      ),
-      if (offered.isNotEmpty) ...[
-        SizedBox(height: context.space(10)),
-        Wrap(spacing: context.space(8), runSpacing: context.space(8), children: [
-          for (final s in offered)
-            ActionChip(
-                avatar: Icon(AppIcons.plus, size: context.iconSize(16)),
-                label: Text(s),
-                onPressed: () => _add(s)),
-        ]),
+        if (offered.isNotEmpty) ...[
+          SizedBox(height: context.space(10)),
+          Wrap(
+            spacing: context.space(8),
+            runSpacing: context.space(8),
+            children: [
+              for (final s in offered)
+                ActionChip(
+                  avatar: Icon(AppIcons.plus, size: context.iconSize(16)),
+                  label: Text(s),
+                  onPressed: () => _add(s),
+                ),
+            ],
+          ),
+        ],
       ],
-    ]);
+    );
   }
 }

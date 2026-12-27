@@ -260,5 +260,6 @@ class CallNotifier extends Notifier<OpenCall> {
   }
 }
 
-final callProvider = NotifierProvider.autoDispose
-    .family<CallNotifier, OpenCall, ({DirectCall call, bool incoming})>(CallNotifier.new);
+final callProvider = NotifierProvider.autoDispose.family<CallNotifier, OpenCall, ({DirectCall call, bool incoming})>(
+  CallNotifier.new,
+);

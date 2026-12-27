@@ -29,50 +29,97 @@ class PlatformTraits {
   /// What the keyboard offers when typing who to message.
   final TextInputType identifierKeyboard;
 
-  static const generic = PlatformTraits(color: Color(0xFF607D8B), short: '#', connectHint: 'Follow the steps to connect your account.');
+  static const generic = PlatformTraits(
+    color: Color(0xFF607D8B),
+    short: '#',
+    connectHint: 'Follow the steps to connect your account.',
+  );
 
   static const _all = <String, PlatformTraits>{
     'whatsapp': PlatformTraits(
       color: Color(0xFF25D366),
       short: 'WA',
-      connectHint: 'Link this app as a device: scan a QR code in WhatsApp (Settings → Linked devices), or enter a pairing code on your phone.',
+      connectHint:
+          'Link this app as a device: scan a QR code in WhatsApp (Settings → Linked devices), or enter a pairing code on your phone.',
       identifierKeyboard: TextInputType.phone,
     ),
     'telegram': PlatformTraits(
       color: Color(0xFF229ED9),
       short: 'TG',
-      connectHint: 'Sign in with your phone number and the code Telegram sends you, or scan a QR code from the Telegram app.',
+      connectHint:
+          'Sign in with your phone number and the code Telegram sends you, or scan a QR code from the Telegram app.',
     ),
     'signal': PlatformTraits(
       color: Color(0xFF3A76F0),
       short: 'SG',
       connectHint: 'On your phone open Signal → Settings → Linked devices → +, then scan the code shown here.',
     ),
-    'facebook': PlatformTraits(color: Color(0xFF0084FF), short: 'FB', connectHint: 'Sign in to Messenger on a computer and paste the request here, or use your email and password with Messenger Lite.'),
-    'instagram': PlatformTraits(color: Color(0xFFE4405F), short: 'IG', connectHint: 'Sign in to Instagram on a computer and paste the request here.'),
+    'facebook': PlatformTraits(
+      color: Color(0xFF0084FF),
+      short: 'FB',
+      connectHint:
+          'Sign in to Messenger on a computer and paste the request here, or use your email and password with Messenger Lite.',
+    ),
+    'instagram': PlatformTraits(
+      color: Color(0xFFE4405F),
+      short: 'IG',
+      connectHint: 'Sign in to Instagram on a computer and paste the request here.',
+    ),
     'gmessages': PlatformTraits(
       color: Color(0xFF1A73E8),
       short: 'GM',
-      connectHint: 'Sign in with your Google account on a computer and paste the request here, then tap the emoji shown on your phone.',
+      connectHint:
+          'Sign in with your Google account on a computer and paste the request here, then tap the emoji shown on your phone.',
       identifierKeyboard: TextInputType.phone,
     ),
     'discord': PlatformTraits(
       color: Color(0xFF5865F2),
       short: 'DC',
-      connectHint: 'Paste your Discord user token. It gives full access to your account (and Discord\'s rules discourage using it), so treat it like a password.',
+      connectHint:
+          'Paste your Discord user token. It gives full access to your account (and Discord\'s rules discourage using it), so treat it like a password.',
     ),
-    'slack': PlatformTraits(color: Color(0xFF4A154B), short: 'SL', connectHint: 'Sign in with an email link, a token from your browser, or your Slack app tokens.'),
-    'twitter': PlatformTraits(color: Color(0xFF14171A), short: 'X', connectHint: 'Sign in to X on a computer and paste the request here, or use your password.'),
-    'linkedin': PlatformTraits(color: Color(0xFF0A66C2), short: 'in', connectHint: 'Sign in to LinkedIn on a computer and paste the request here, or use your password.'),
-    'gvoice': PlatformTraits(color: Color(0xFF34A853), short: 'GV', connectHint: 'You will sign in with your Google account.', identifierKeyboard: TextInputType.phone),
-    'bluesky': PlatformTraits(color: Color(0xFF0085FF), short: 'BS', connectHint: 'Use your handle and an app password.'),
-    'claudeai': PlatformTraits(color: Color(0xFFD97757), short: 'CL', connectHint: 'Sign in to claude.ai in the window that opens. Unofficial: Anthropic\'s terms may not allow this, and it only reaches your Claude chats.'),
+    'slack': PlatformTraits(
+      color: Color(0xFF4A154B),
+      short: 'SL',
+      connectHint: 'Sign in with an email link, a token from your browser, or your Slack app tokens.',
+    ),
+    'twitter': PlatformTraits(
+      color: Color(0xFF14171A),
+      short: 'X',
+      connectHint: 'Sign in to X on a computer and paste the request here, or use your password.',
+    ),
+    'linkedin': PlatformTraits(
+      color: Color(0xFF0A66C2),
+      short: 'in',
+      connectHint: 'Sign in to LinkedIn on a computer and paste the request here, or use your password.',
+    ),
+    'gvoice': PlatformTraits(
+      color: Color(0xFF34A853),
+      short: 'GV',
+      connectHint: 'You will sign in with your Google account.',
+      identifierKeyboard: TextInputType.phone,
+    ),
+    'bluesky': PlatformTraits(
+      color: Color(0xFF0085FF),
+      short: 'BS',
+      connectHint: 'Use your handle and an app password.',
+    ),
+    'claudeai': PlatformTraits(
+      color: Color(0xFFD97757),
+      short: 'CL',
+      connectHint:
+          'Sign in to claude.ai in the window that opens. Unofficial: Anthropic\'s terms may not allow this, and it only reaches your Claude chats.',
+    ),
     // The AI assistants (ai_messengers.dart): not networks of their own, but badged like them.
     'grokbot': PlatformTraits(color: Color(0xFF16181C), short: 'GK', connectHint: 'Through Slack.'),
     'dots': PlatformTraits(color: Color(0xFF10A37F), short: 'DT', connectHint: 'Through Slack.'),
     'duet': PlatformTraits(color: Color(0xFFD97757), short: 'DU', connectHint: 'Through your claude.ai sign-in.'),
     'muse': PlatformTraits(color: Color(0xFF7C3AED), short: 'MU', connectHint: 'Through WhatsApp.'),
-    'zulip': PlatformTraits(color: Color(0xFF6492FE), short: 'ZU', connectHint: 'Use your Zulip address and an API key.'),
+    'zulip': PlatformTraits(
+      color: Color(0xFF6492FE),
+      short: 'ZU',
+      connectHint: 'Use your Zulip address and an API key.',
+    ),
     'irc': PlatformTraits(color: Color(0xFF607D8B), short: 'IR', connectHint: 'Choose a network and a nickname.'),
     'imessage': PlatformTraits(color: Color(0xFF34C759), short: 'iM', connectHint: ''),
     'googlechat': PlatformTraits(color: Color(0xFF00AC47), short: 'GC', connectHint: ''),
@@ -98,7 +145,10 @@ class PlatformBadge extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(color: t.color, shape: BoxShape.circle),
-      child: Text(t.short, style: TextStyle(color: Colors.white, fontWeight: context.weight(700), fontSize: size * .36)),
+      child: Text(
+        t.short,
+        style: TextStyle(color: Colors.white, fontWeight: context.weight(700), fontSize: size * .36),
+      ),
     );
   }
 }
@@ -118,7 +168,11 @@ class QrView extends StatelessWidget {
       qr = null;
     }
     if (qr == null) {
-      return SizedBox(width: size, height: size, child: const Center(child: CircularProgressIndicator()));
+      return SizedBox(
+        width: size,
+        height: size,
+        child: const Center(child: CircularProgressIndicator()),
+      );
     }
     return Semantics(
       label: context.l10n.qrCodeToScanWithYour,
@@ -152,11 +206,11 @@ class _QrPainter extends CustomPainter {
 
 /// A short label for an account state.
 String loginStateLabel(MessengerLogin l) => switch (l.state) {
-      'CONNECTED' => appL10n.connected,
-      'CONNECTING' => appL10n.connecting,
-      'TRANSIENT_DISCONNECT' => appL10n.reconnecting,
-      'BAD_CREDENTIALS' => appL10n.signInAgain,
-      'LOGGED_OUT' => appL10n.signedOut,
-      '' => appL10n.unknown,
-      _ => l.state.toLowerCase().replaceAll('_', ' '),
-    };
+  'CONNECTED' => appL10n.connected,
+  'CONNECTING' => appL10n.connecting,
+  'TRANSIENT_DISCONNECT' => appL10n.reconnecting,
+  'BAD_CREDENTIALS' => appL10n.signInAgain,
+  'LOGGED_OUT' => appL10n.signedOut,
+  '' => appL10n.unknown,
+  _ => l.state.toLowerCase().replaceAll('_', ' '),
+};

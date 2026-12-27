@@ -15,12 +15,7 @@ mixin _ChatPageLibrary on _ChatPageBase {
     try {
       await _does.addBot(bot);
       if (bot.kind == 'tool' && mounted) {
-        await connectMcpToolIfNeeded(
-          context,
-          botId: bot.id,
-          spaceId: chat.spaceId,
-          name: bot.name,
-        );
+        await connectMcpToolIfNeeded(context, botId: bot.id, spaceId: chat.spaceId, name: bot.name);
       }
       _does.helpersChanged();
     } catch (e) {
@@ -46,10 +41,7 @@ mixin _ChatPageLibrary on _ChatPageBase {
 
   Future<void> _addLibraryApp() async {
     if (chat.spaceId.isEmpty) return;
-    final added = await showAddApp(
-      context,
-      spaceId: chat.spaceId,
-    );
+    final added = await showAddApp(context, spaceId: chat.spaceId);
     if (added) _does.helpersChanged();
   }
 

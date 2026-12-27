@@ -37,16 +37,14 @@ const _sizes = {'phone': Size(390, 844), 'desktop': Size(1440, 900)};
 void main() {
   setUpAll(() async {
     // The chat composer creates an audio recorder; tests have no plugin.
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('com.llfbandit.record/messages'),
-          (_) async => null,
-        );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('com.llfbandit.record/messages'),
+      (_) async => null,
+    );
     if (_shots != null) await loadFonts();
   });
   tearDown(() {
-    TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher
-        .clearAllTestValues();
+    TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher.clearAllTestValues();
   });
 
   TestApp deps() {
@@ -65,8 +63,7 @@ void main() {
   }
 
   Widget host(ThemePack pack, bool dark, Widget child) {
-    final settings = AppSettingsController()
-      ..themeMode = dark ? ThemeMode.dark : ThemeMode.light;
+    final settings = AppSettingsController()..themeMode = dark ? ThemeMode.dark : ThemeMode.light;
     final packs = ThemePackController()..pack = pack;
     settings.syncPaletteToPack(pack);
     return AppSettingsScope(
@@ -89,16 +86,9 @@ void main() {
     'messenger': () => const MessengerPanel(),
     // The phone Chats tab: pinned / recent rows grouped into cards.
     'chats_tab': () => const MessengerPanel(embedded: true),
-    'chat_direct': () => ChatPage(
-      chat: FakeBuddyService().chats.firstWhere(
-        (c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false),
-      ),
-    ),
-    'chat_agent': () => ChatPage(
-      chat: FakeBuddyService().chats.firstWhere(
-        (c) => c.peer?.isAgent ?? false,
-      ),
-    ),
+    'chat_direct': () =>
+        ChatPage(chat: FakeBuddyService().chats.firstWhere((c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false))),
+    'chat_agent': () => ChatPage(chat: FakeBuddyService().chats.firstWhere((c) => c.peer?.isAgent ?? false)),
     'market': () => const MarketScreen(),
     'my_bots': () => const AgentsScreen(),
     'market_agents': () => const MarketScreen(tab: MarketTab.agents),
@@ -140,10 +130,7 @@ void main() {
         errors.add('bottom sheet shown on desktop');
       }
       if (_shots != null) {
-        await expectLater(
-          find.byType(MaterialApp).first,
-          matchesGoldenFile(Uri.file('$_shots/$name.png')),
-        );
+        await expectLater(find.byType(MaterialApp).first, matchesGoldenFile(Uri.file('$_shots/$name.png')));
       }
     } finally {
       await tester.pumpWidget(const SizedBox());
@@ -168,17 +155,9 @@ void main() {
           final failures = <String>[];
           for (final screen in screens.entries) {
             SharedPreferences.setMockInitialValues({});
-            final errors = await run(
-              tester,
-              size.value,
-              '${short}_${mode}_${size.key}_${screen.key}',
-              () async {
-                await tester.pumpWidget(
-                  deps().wrap(host(pack, dark, screen.value())),
-                );
-              },
-              desktop: desktop,
-            );
+            final errors = await run(tester, size.value, '${short}_${mode}_${size.key}_${screen.key}', () async {
+              await tester.pumpWidget(deps().wrap(host(pack, dark, screen.value())));
+            }, desktop: desktop);
             failures.addAll([for (final e in errors) '${screen.key}: $e']);
           }
           expect(failures, isEmpty);
@@ -186,10 +165,7 @@ void main() {
 
         testWidgets('$tag · app shell', (tester) async {
           final failures = <String>[];
-          Future<void> shell(
-            String name, [
-            Future<void> Function()? interact,
-          ]) async {
+          Future<void> shell(String name, [Future<void> Function()? interact]) async {
             SharedPreferences.setMockInitialValues({
               'buddy.session':
                   '{"account_id":"00000000000000010000000000000001",'
@@ -197,26 +173,15 @@ void main() {
                   '"public_key":"",'
                   '"home_space_id":"00000000000000010000000000000002"}',
               ThemePackController.idKey: pack.id,
-              if (!pack.id.startsWith('builtin.'))
-                ThemePackController.storageKey: pack.encode(),
+              if (!pack.id.startsWith('builtin.')) ThemePackController.storageKey: pack.encode(),
               AppSettingsController.storageKey: '{"mode":"$mode"}',
             });
-            final errors = await run(
-              tester,
-              size.value,
-              '${short}_${mode}_${size.key}_$name',
-              () async {
-                await tester.pumpWidget(
-                  TestApp(
-                      FakeBuddyService(),
-                    ).app,
-                );
-                await tester.pumpAndSettle();
-                await interact?.call();
-                await tester.pumpAndSettle();
-              },
-              desktop: desktop,
-            );
+            final errors = await run(tester, size.value, '${short}_${mode}_${size.key}_$name', () async {
+              await tester.pumpWidget(TestApp(FakeBuddyService()).app);
+              await tester.pumpAndSettle();
+              await interact?.call();
+              await tester.pumpAndSettle();
+            }, desktop: desktop);
             failures.addAll([for (final e in errors) '$name: $e']);
           }
 
@@ -228,13 +193,7 @@ void main() {
           if (!desktop) {
             await shell('shell_you', () async {
               // A theme may show the tabs without their names.
-              await tester.tap(
-                find
-                    .byWidgetPredicate(
-                      (w) => w is Semantics && w.properties.label == 'You',
-                    )
-                    .last,
-              );
+              await tester.tap(find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'You').last);
             });
           }
           expect(failures, isEmpty);

@@ -12,13 +12,7 @@ import 'bot_avatar.dart';
 ///
 /// Agent directs use [BotAvatar] (the agent's creature, picture or initials).
 class ChatAvatar extends StatelessWidget {
-  const ChatAvatar({
-    super.key,
-    required this.chat,
-    this.size = 48,
-    this.agent,
-    this.asSpace = false,
-  });
+  const ChatAvatar({super.key, required this.chat, this.size = 48, this.agent, this.asSpace = false});
 
   final ChatSummary chat;
 
@@ -35,12 +29,7 @@ class ChatAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final peer = chat.peer;
     if (chat.isBuddy) {
-      return AppAvatar(
-        chat.title,
-        size: size,
-        icon: AppIcons.spark,
-        identity: HaloRingCache.agent('buddy'),
-      );
+      return AppAvatar(chat.title, size: size, icon: AppIcons.spark, identity: HaloRingCache.agent('buddy'));
     }
     if (chat.isBridged) {
       return AppAvatar(
@@ -60,11 +49,7 @@ class ChatAvatar extends StatelessWidget {
       );
     }
     final name = asSpace ? chat.spaceName : chat.roomName;
-    return AppAvatar(
-      name.isEmpty ? '#' : name,
-      size: size,
-      avatar: chat.spaceAvatar,
-    );
+    return AppAvatar(name.isEmpty ? '#' : name, size: size, avatar: chat.spaceAvatar);
   }
 
   Widget _agent(ChatPeer peer) {
@@ -74,6 +59,7 @@ class ChatAvatar extends StatelessWidget {
       accountId: first(agent?.accountId, peer.id),
       name: first(agent?.name, peer.displayName),
       avatar: first(agent?.avatar, peer.avatar),
-      size: size);
+      size: size,
+    );
   }
 }

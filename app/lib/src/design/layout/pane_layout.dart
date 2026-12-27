@@ -115,10 +115,7 @@ class PaneLayout extends ChangeNotifier {
     _save = (_save ?? Future.value()).then((_) async {
       try {
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(
-          storageKey,
-          jsonEncode({'widths': _widths, 'flags': _flags}),
-        );
+        await prefs.setString(storageKey, jsonEncode({'widths': _widths, 'flags': _flags}));
       } catch (_) {}
     });
   }

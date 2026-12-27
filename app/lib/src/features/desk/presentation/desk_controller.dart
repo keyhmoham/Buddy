@@ -72,19 +72,15 @@ class DeskController extends ChangeNotifier {
   bool get hasContent => hasDesk || hasBoard;
   String get spaceId => _space;
   String get room => _room;
-  String? get focusTool =>
-      _state.windows.any((w) => w.tool == _focusTool) ? _focusTool : null;
+  String? get focusTool => _state.windows.any((w) => w.tool == _focusTool) ? _focusTool : null;
   bool get pinnedOpen => _pinnedOpen;
-  String? get maximized =>
-      _state.windows.any((w) => w.id == _maximized) ? _maximized : null;
+  String? get maximized => _state.windows.any((w) => w.id == _maximized) ? _maximized : null;
 
   /// Whether [id] is minimized to the dock on this screen.
-  bool isMinimized(String id) =>
-      _minimized.contains(id) && _state.windows.any((w) => w.id == id);
+  bool isMinimized(String id) => _minimized.contains(id) && _state.windows.any((w) => w.id == id);
 
   /// Whether [id] is open as a floating card over the workspace.
-  bool isPresented(String id) =>
-      _presented.contains(id) && _state.windows.any((w) => w.id == id);
+  bool isPresented(String id) => _presented.contains(id) && _state.windows.any((w) => w.id == id);
 
   /// Opens [id] as a floating card: back from the dock if it was minimized,
   /// and in front of the other cards.
@@ -187,10 +183,7 @@ class DeskController extends ChangeNotifier {
     }
   }
 
-  Future<List<String>> _send(
-    List<Map<String, dynamic>> ops, {
-    DeskState? optimistic,
-  }) async {
+  Future<List<String>> _send(List<Map<String, dynamic>> ops, {DeskState? optimistic}) async {
     if (_space.isEmpty) return const [];
     if (optimistic != null) {
       _state = optimistic;
@@ -270,37 +263,22 @@ class DeskController extends ChangeNotifier {
   /// Opens a web page of the space (a preview gateway path,
   /// `/v1/proxy/<id>/…`) as a card window; [tool] is the tool it is a
   /// frontend of, if any.
-  Future<String?> openPage(
-    String page, {
-    String tool = '',
-    String title = '',
-    Size? size,
-  }) => open(
-    tool,
-    kind: webKind,
-    args: {'page': page},
-    title: title,
-    size: size ?? const Size(720, 600),
-  );
+  Future<String?> openPage(String page, {String tool = '', String title = '', Size? size}) =>
+      open(tool, kind: webKind, args: {'page': page}, title: title, size: size ?? const Size(720, 600));
 
   /// Opens a file of the space's workspace (`/workspace/…`) as a card
   /// window, shown with the app's file viewer.
-  Future<String?> openFile(String path, {String title = '', Size? size}) =>
-      open(
-        fileTool,
-        kind: fileKind,
-        args: {'path': path},
-        title: title.isEmpty ? path.split('/').last : title,
-        size: size ?? const Size(680, 620),
-      );
+  Future<String?> openFile(String path, {String title = '', Size? size}) => open(
+    fileTool,
+    kind: fileKind,
+    args: {'path': path},
+    title: title.isEmpty ? path.split('/').last : title,
+    size: size ?? const Size(680, 620),
+  );
 
   /// Opens a file shared in a chat or a post (a video to play) as a card
   /// window, shown with the app's media viewer.
-  Future<String?> openSharedFile(
-    String fileId, {
-    String title = '',
-    Size? size,
-  }) => open(
+  Future<String?> openSharedFile(String fileId, {String title = '', Size? size}) => open(
     fileTool,
     kind: fileKind,
     args: {'file_id': fileId},
@@ -310,12 +288,8 @@ class DeskController extends ChangeNotifier {
 
   /// Opens the project's computer, its desktop live, as a card window (the
   /// one already open is brought to the front).
-  Future<String?> openComputer({Size? size}) => open(
-    computerTool,
-    kind: computerKind,
-    title: appL10n.computer,
-    size: size ?? const Size(960, 660),
-  );
+  Future<String?> openComputer({Size? size}) =>
+      open(computerTool, kind: computerKind, title: appL10n.computer, size: size ?? const Size(960, 660));
 
   Future<String?> openPin(DeskPin pin) => open(
     pin.tool,
@@ -327,14 +301,9 @@ class DeskController extends ChangeNotifier {
     compact: pin.compact,
   );
 
-  Future<void> move(String id, Rect rect) => _send(
-    [DeskOps.move(id, rect)],
-    optimistic: _state.copyWith(
-      windows: [
-        for (final w in _state.windows) w.id == id ? w.copyWith(rect: rect) : w,
-      ],
-    ),
-  );
+  Future<void> move(String id, Rect rect) => _send([
+    DeskOps.move(id, rect),
+  ], optimistic: _state.copyWith(windows: [for (final w in _state.windows) w.id == id ? w.copyWith(rect: rect) : w]));
 
   /// Moves window [id] on the phone board to index [order] (and gives it
   /// [shape] / [size]), at once here and then on the node.
@@ -354,62 +323,40 @@ class DeskController extends ChangeNotifier {
           size: next[i].id == id ? size : null,
         ),
     };
-    return _send(
-      [DeskOps.arrange(id, order: at, shape: shape, size: size)],
-      optimistic: _state.copyWith(
-        windows: [
-          for (final x in _state.windows) x.copyWith(compact: arranged[x.id]),
-        ],
-      ),
-    );
+    return _send([
+      DeskOps.arrange(id, order: at, shape: shape, size: size),
+    ], optimistic: _state.copyWith(windows: [for (final x in _state.windows) x.copyWith(compact: arranged[x.id])]));
   }
 
   /// Brings a window to the front.
   Future<void> raise(String id) async {
     final top = _topZ;
     final w = _state.windows.where((w) => w.id == id).firstOrNull;
-    if (w == null ||
-        (w.z == top && _state.windows.where((x) => x.z == top).length == 1)) {
+    if (w == null || (w.z == top && _state.windows.where((x) => x.z == top).length == 1)) {
       return;
     }
-    await _send(
-      [DeskOps.focus(id)],
-      optimistic: _state.copyWith(
-        windows: [
-          for (final x in _state.windows)
-            x.id == id ? x.copyWith(z: top + 1) : x,
-        ],
-      ),
-    );
+    await _send([
+      DeskOps.focus(id),
+    ], optimistic: _state.copyWith(windows: [for (final x in _state.windows) x.id == id ? x.copyWith(z: top + 1) : x]));
   }
 
   Future<void> close(String id) {
     if (_maximized == id) _maximized = null;
     _minimized.remove(id);
     _presented.remove(id);
-    return _send(
-      [DeskOps.close(id)],
-      optimistic: _state.copyWith(
-        windows: _state.windows.where((w) => w.id != id).toList(),
-      ),
-    );
+    return _send([
+      DeskOps.close(id),
+    ], optimistic: _state.copyWith(windows: _state.windows.where((w) => w.id != id).toList()));
   }
 
   /// Closes every window of [tool] (the dock's close).
   Future<void> closeTool(String tool) {
     if (_focusTool == tool) _focusTool = null;
-    _minimized.removeWhere(
-      (id) => _state.windows.any((w) => w.id == id && w.tool == tool),
-    );
-    _presented.removeWhere(
-      (id) => _state.windows.any((w) => w.id == id && w.tool == tool),
-    );
-    return _send(
-      [DeskOps.closeTool(tool)],
-      optimistic: _state.copyWith(
-        windows: _state.windows.where((w) => w.tool != tool).toList(),
-      ),
-    );
+    _minimized.removeWhere((id) => _state.windows.any((w) => w.id == id && w.tool == tool));
+    _presented.removeWhere((id) => _state.windows.any((w) => w.id == id && w.tool == tool));
+    return _send([
+      DeskOps.closeTool(tool),
+    ], optimistic: _state.copyWith(windows: _state.windows.where((w) => w.tool != tool).toList()));
   }
 
   /// Hides [id] to the dock on this screen without closing it on the node.
@@ -425,10 +372,7 @@ class DeskController extends ChangeNotifier {
   }
 
   /// The pin keeping [w].
-  bool _pins(DeskPin p, DeskWindow w) =>
-      p.tool == w.tool &&
-      p.microtool == w.microtool &&
-      mapEquals(p.args, w.args);
+  bool _pins(DeskPin p, DeskWindow w) => p.tool == w.tool && p.microtool == w.microtool && mapEquals(p.args, w.args);
 
   bool isPinned(DeskWindow w) => _state.pins.any((p) => _pins(p, w));
 
@@ -438,12 +382,9 @@ class DeskController extends ChangeNotifier {
     return _send([DeskOps.pin(w.id)]);
   }
 
-  Future<void> unpin(String pinId) => _send(
-    [DeskOps.unpin(pinId)],
-    optimistic: _state.copyWith(
-      pins: _state.pins.where((p) => p.id != pinId).toList(),
-    ),
-  );
+  Future<void> unpin(String pinId) => _send([
+    DeskOps.unpin(pinId),
+  ], optimistic: _state.copyWith(pins: _state.pins.where((p) => p.id != pinId).toList()));
 
   /// Shows only [tool]'s windows, gathered; the same tool again (or null)
   /// shows every window where it was. Tapping a tool with cards put away
@@ -499,11 +440,7 @@ class DeskController extends ChangeNotifier {
     _viewportTimer = Timer(const Duration(milliseconds: 700), () {
       _reported = size;
       _reportedFree = free;
-      unawaited(
-        api
-            .update(_space, _room, [DeskOps.viewport(size, free: free)])
-            .then((_) {}, onError: (_) {}),
-      );
+      unawaited(api.update(_space, _room, [DeskOps.viewport(size, free: free)]).then((_) {}, onError: (_) {}));
     });
   }
 
@@ -512,14 +449,10 @@ class DeskController extends ChangeNotifier {
   /// The front-most z of the windows and the items together.
   int get _topAll => _state.items.fold(_topZ, (z, i) => i.z > z ? i.z : z);
 
-  DeskItem? itemById(String id) =>
-      _state.items.where((i) => i.id == id).firstOrNull;
+  DeskItem? itemById(String id) => _state.items.where((i) => i.id == id).firstOrNull;
 
   /// A fresh id for an item made on this screen.
-  String newItemId() => List.generate(
-    12,
-    (_) => _random.nextInt(16).toRadixString(16),
-  ).join();
+  String newItemId() => List.generate(12, (_) => _random.nextInt(16).toRadixString(16)).join();
 
   /// Where the arrow end [e] lies: the middle of what it is stuck to, else
   /// its own point. [items] / [windows] default to the desk's.
@@ -534,16 +467,14 @@ class DeskController extends ChangeNotifier {
   /// [items] with every arrow end that was stuck to [id] let go where [id]
   /// was (what the node does when something an arrow points at goes).
   List<DeskItem> _detached(List<DeskItem> items, String id) {
-    final at = items.where((i) => i.id == id).firstOrNull?.rect.center ??
+    final at =
+        items.where((i) => i.id == id).firstOrNull?.rect.center ??
         _state.windows.where((w) => w.id == id).firstOrNull?.rect.center;
     if (at == null) return items;
-    DeskEnd? free(DeskEnd? e) =>
-        e != null && e.ref == id ? DeskEnd(point: at) : e;
+    DeskEnd? free(DeskEnd? e) => e != null && e.ref == id ? DeskEnd(point: at) : e;
     return [
       for (final i in items)
-        i.isArrow && (i.from?.ref == id || i.to?.ref == id)
-            ? i.copyWith(from: free(i.from), to: free(i.to))
-            : i,
+        i.isArrow && (i.from?.ref == id || i.to?.ref == id) ? i.copyWith(from: free(i.from), to: free(i.to)) : i,
     ];
   }
 
@@ -573,10 +504,7 @@ class DeskController extends ChangeNotifier {
       if (_undo.length > _historyMax) _undo.removeAt(0);
       _redo.clear();
     }
-    return _send(
-      ops,
-      optimistic: _state.copyWith(items: byId.values.toList()),
-    );
+    return _send(ops, optimistic: _state.copyWith(items: byId.values.toList()));
   }
 
   bool get canUndo => _undo.isNotEmpty;
@@ -608,12 +536,9 @@ class DeskController extends ChangeNotifier {
   /// Several items at once (a paste, a duplicate), as one undo step.
   List<String> addItems(List<DeskItem> items) {
     final made = [
-      for (final i in items)
-        DeskItem.fromJson({...i.toJson(), 'id': newItemId()}),
+      for (final i in items) DeskItem.fromJson({...i.toJson(), 'id': newItemId()}),
     ];
-    unawaited(
-      _applyEdit(_ItemEdit([for (final i in made) _Change(i.id, null, i)])),
-    );
+    unawaited(_applyEdit(_ItemEdit([for (final i in made) _Change(i.id, null, i)])));
     return [for (final i in made) i.id];
   }
 
@@ -631,8 +556,7 @@ class DeskController extends ChangeNotifier {
 
   Future<void> updateItem(DeskItem next) => updateItems({next.id: next});
 
-  static bool _same(DeskItem a, DeskItem b) =>
-      mapEquals(a.toJson(), b.toJson());
+  static bool _same(DeskItem a, DeskItem b) => mapEquals(a.toJson(), b.toJson());
 
   /// Takes [ids] off the whiteboard; arrows stuck to them are let go where
   /// they were. One undo step.
@@ -648,8 +572,7 @@ class DeskController extends ChangeNotifier {
         if (!identical(next[k], items[k]) && !gone.contains(next[k].id)) {
           final prior = changes.where((c) => c.id == next[k].id).firstOrNull;
           if (prior != null) {
-            changes[changes.indexOf(prior)] =
-                _Change(prior.id, prior.before, next[k]);
+            changes[changes.indexOf(prior)] = _Change(prior.id, prior.before, next[k]);
           } else {
             changes.add(_Change(next[k].id, items[k], next[k]));
           }
@@ -667,14 +590,9 @@ class DeskController extends ChangeNotifier {
   Future<void> frontItem(String id) {
     final item = itemById(id);
     if (item == null || item.z >= _topAll) return Future.value();
-    return _send(
-      [DeskOps.itemFront(id)],
-      optimistic: _state.copyWith(
-        items: [
-          for (final i in _state.items) i.id == id ? i.copyWith(z: _topAll + 1) : i,
-        ],
-      ),
-    );
+    return _send([
+      DeskOps.itemFront(id),
+    ], optimistic: _state.copyWith(items: [for (final i in _state.items) i.id == id ? i.copyWith(z: _topAll + 1) : i]));
   }
 
   void _notify() {
@@ -718,7 +636,5 @@ class _ItemEdit {
   final List<_Change> changes;
 
   /// The edit that undoes this one (its changes reversed, last first).
-  _ItemEdit get inverse => _ItemEdit([
-    for (final c in changes.reversed) _Change(c.id, c.after, c.before),
-  ]);
+  _ItemEdit get inverse => _ItemEdit([for (final c in changes.reversed) _Change(c.id, c.after, c.before)]);
 }

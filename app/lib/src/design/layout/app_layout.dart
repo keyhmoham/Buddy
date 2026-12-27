@@ -35,15 +35,12 @@ abstract final class AppLayout {
 
   /// The space on each side of a page that is [width] wide, so that what is on
   /// it stays one column that is easy to read.
-  static double columnMargin(BuildContext context, double width) => math.max(
-    context.metrics.gutter,
-    (width - context.style(LayoutProps.readingWidth)) / 2,
-  );
+  static double columnMargin(BuildContext context, double width) =>
+      math.max(context.metrics.gutter, (width - context.style(LayoutProps.readingWidth)) / 2);
 
   static double pageMargin(AppWindowClass windowClass) => windowClass.margin;
 
-  static double gutter(AppWindowClass windowClass) =>
-      windowClass.isCompact ? 16 : 24;
+  static double gutter(AppWindowClass windowClass) => windowClass.isCompact ? 16 : 24;
 
   /// Widths for a fixed-and-flexible row inside [innerWidth].
   ///
@@ -63,14 +60,8 @@ abstract final class AppLayout {
     final trailPref = trailing ? supportingPaneWidth : 0.0;
     final need = leadPref + trailPref + gutters + flexiblePaneMin;
     if (innerWidth >= need) return (leading: leadPref, trailing: trailPref);
-    final share = ((innerWidth - gutters - flexiblePaneMin) / fixedCount).clamp(
-      220.0,
-      list,
-    );
-    return (
-      leading: leading ? share : 0,
-      trailing: trailing ? math.min(share, supportingPaneWidth) : 0,
-    );
+    final share = ((innerWidth - gutters - flexiblePaneMin) / fixedCount).clamp(220.0, list);
+    return (leading: leading ? share : 0, trailing: trailing ? math.min(share, supportingPaneWidth) : 0);
   }
 
   static const double gutterWidth = 24;
@@ -81,10 +72,7 @@ abstract final class AppLayout {
   /// already taken from [innerWidth]. The result stays narrower than the chat
   /// pane that remains, and near a phone width so the widget grid matches
   /// the compact board.
-  static double roomDeskPaneWidth({
-    required double innerWidth,
-    required double libraryWidth,
-  }) {
+  static double roomDeskPaneWidth({required double innerWidth, required double libraryWidth}) {
     const preferred = 360.0;
     const least = 220.0;
     final dividers = libraryWidth > 0 ? 2.0 : 1.0;
@@ -108,18 +96,14 @@ abstract final class AppLayout {
     Alignment alignment = Alignment.topCenter,
   }) {
     final windowClass = AppWindowClass.of(context);
-    final insets =
-        padding ??
-        EdgeInsets.symmetric(horizontal: pageMargin(windowClass), vertical: 0);
+    final insets = padding ?? EdgeInsets.symmetric(horizontal: pageMargin(windowClass), vertical: 0);
     return LayoutBuilder(
       builder: (context, box) {
         final horizontal = insets.horizontal;
         final vertical = insets.vertical;
         final availableWidth = math.max(0.0, box.maxWidth - horizontal);
         final width = math.min(maxWidth, availableWidth);
-        final height = fillHeight && box.hasBoundedHeight
-            ? math.max(0.0, box.maxHeight - vertical)
-            : null;
+        final height = fillHeight && box.hasBoundedHeight ? math.max(0.0, box.maxHeight - vertical) : null;
         return Padding(
           padding: insets,
           child: Align(
@@ -192,10 +176,7 @@ class AppPane extends StatelessWidget {
 /// Standard destination metadata for the desktop navigation rail.
 @immutable
 class AppDestination {
-  const AppDestination({
-    required this.label,
-    required this.icon,
-  });
+  const AppDestination({required this.label, required this.icon});
 
   final String label;
   final IconData icon;

@@ -8,10 +8,16 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'protocol.dart';
 
 /// Whether a plugin sandbox can run here: a headless web view exists on Android, iOS, macOS and Windows.
-bool get sandboxSupported => const {TargetPlatform.android, TargetPlatform.iOS, TargetPlatform.macOS, TargetPlatform.windows}.contains(defaultTargetPlatform);
+bool get sandboxSupported => const {
+  TargetPlatform.android,
+  TargetPlatform.iOS,
+  TargetPlatform.macOS,
+  TargetPlatform.windows,
+}.contains(defaultTargetPlatform);
 
 // The runtime posts to `window.ReactNativeWebView` when it finds one (it is the Expo client's runtime, reused as it is).
-const _bridge = 'window.ReactNativeWebView={postMessage:function(s){window.flutter_inappwebview.callHandler("lm",s);}};';
+const _bridge =
+    'window.ReactNativeWebView={postMessage:function(s){window.flutter_inappwebview.callHandler("lm",s);}};';
 
 /// One plugin in a headless web view: incognito, no file access, navigation blocked, messages are strings only.
 ///
@@ -21,7 +27,11 @@ const _bridge = 'window.ReactNativeWebView={postMessage:function(s){window.flutt
 class HeadlessSandbox implements Transport {
   HeadlessSandbox(String html) {
     _web = HeadlessInAppWebView(
-      initialData: InAppWebViewInitialData(data: html, baseUrl: WebUri('about:blank'), historyUrl: WebUri('about:blank')),
+      initialData: InAppWebViewInitialData(
+        data: html,
+        baseUrl: WebUri('about:blank'),
+        historyUrl: WebUri('about:blank'),
+      ),
       initialSettings: InAppWebViewSettings(
         javaScriptEnabled: true,
         domStorageEnabled: false,
@@ -35,13 +45,18 @@ class HeadlessSandbox implements Transport {
         mixedContentMode: MixedContentMode.MIXED_CONTENT_NEVER_ALLOW,
         allowsLinkPreview: false,
       ),
-      initialUserScripts: UnmodifiableListView([UserScript(source: _bridge, injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START)]),
+      initialUserScripts: UnmodifiableListView([
+        UserScript(source: _bridge, injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START),
+      ]),
       onWebViewCreated: (c) {
         _c = c;
-        c.addJavaScriptHandler(handlerName: 'lm', callback: (args) {
-          if (args.isNotEmpty && args.first is String) _listener?.call(args.first as String);
-          return null;
-        });
+        c.addJavaScriptHandler(
+          handlerName: 'lm',
+          callback: (args) {
+            if (args.isNotEmpty && args.first is String) _listener?.call(args.first as String);
+            return null;
+          },
+        );
         for (final m in _queue) {
           _deliver(m);
         }

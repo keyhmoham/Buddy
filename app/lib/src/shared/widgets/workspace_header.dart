@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
@@ -13,9 +12,7 @@ import 'floating_app_bar_layout.dart';
 
 /// Icon buttons inside the short pill: the theme's 48px target would force
 /// the bar taller than the avatar. Shape / ink follow the active pack.
-ButtonStyle _barIconStyle(BuildContext context) => context.barIconButtonStyle(
-  iconSize: context.iconSize(18),
-);
+ButtonStyle _barIconStyle(BuildContext context) => context.barIconButtonStyle(iconSize: context.iconSize(18));
 
 /// Shared floating top app bar of the workspace and the feed: a long glass
 /// pill over the page. BUDDY sits in the middle. On the right: the widgets /
@@ -137,9 +134,7 @@ class WorkspaceHeader extends StatelessWidget {
           onPressed: onOpenNotifications,
           icon: Badge(
             isLabelVisible: unreadNotifications > 0,
-            label: Text(
-              unreadNotifications > 99 ? '99+' : '$unreadNotifications',
-            ),
+            label: Text(unreadNotifications > 99 ? '99+' : '$unreadNotifications'),
             child: const Icon(AppIcons.bell),
           ),
         )
@@ -183,11 +178,7 @@ class WorkspaceHeader extends StatelessWidget {
     ];
     final endItems = <Widget>[
       if (!compact && onOpenAdmin != null) ...[
-        IconButton.filledTonal(
-          style: iconStyle,
-          onPressed: onOpenAdmin,
-          icon: const Icon(AppIcons.layoutDashboard),
-        ),
+        IconButton.filledTonal(style: iconStyle, onPressed: onOpenAdmin, icon: const Icon(AppIcons.layoutDashboard)),
         SizedBox(width: context.space(6)),
       ],
       if (!compact && onOpenSpaceFeed != null) ...[
@@ -236,15 +227,8 @@ class WorkspaceHeader extends StatelessWidget {
               message: context.l10n.data(profileTooltip),
               child: InkWell(
                 onTap: () => onOpenProfile!(context),
-                customBorder: context.style.shapeOf(
-                  context.avatarBorderRadius(size),
-                ),
-                child: AppAvatar(
-                  handle,
-                  size: size,
-                  image: avatar,
-                  identity: HaloRingCache.person(accountId),
-                ),
+                customBorder: context.style.shapeOf(context.avatarBorderRadius(size)),
+                child: AppAvatar(handle, size: size, image: avatar, identity: HaloRingCache.person(accountId)),
               ),
             );
           },
@@ -253,15 +237,15 @@ class WorkspaceHeader extends StatelessWidget {
     ];
     final centerItems = <Widget>[
       Text(
-          'BUDDY',
-          maxLines: 1,
-          style: TextStyle(
-            fontSize: compact ? context.text.label : context.text.body,
-            fontWeight: context.weight(700),
-            letterSpacing: 1.4,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
+        'BUDDY',
+        maxLines: 1,
+        style: TextStyle(
+          fontSize: compact ? context.text.label : context.text.body,
+          fontWeight: context.weight(700),
+          letterSpacing: 1.4,
+          color: Theme.of(context).colorScheme.onSurface,
         ),
+      ),
     ];
     final bar = Row(
       children: [
@@ -297,11 +281,7 @@ class WorkspaceHeader extends StatelessWidget {
       child: Center(
         heightFactor: 1,
         child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: compact
-                ? double.infinity
-                : FloatingAppBarLayout.desktopMaxWidth,
-          ),
+          constraints: BoxConstraints(maxWidth: compact ? double.infinity : FloatingAppBarLayout.desktopMaxWidth),
           child: bar,
         ),
       ),
@@ -351,9 +331,7 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
     return Material(
       color: context.surfaceColor(SurfaceRole.pane),
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(bottom: context.surfaceEdge(SurfaceRole.pane)),
-        ),
+        decoration: BoxDecoration(border: Border(bottom: context.surfaceEdge(SurfaceRole.pane))),
         child: SizedBox(
           height: 64,
           child: Padding(
@@ -379,11 +357,7 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
                     onPressed: onOpenNotifications,
                     icon: Badge(
                       isLabelVisible: unreadNotifications > 0,
-                      label: Text(
-                        unreadNotifications > 99
-                            ? '99+'
-                            : '$unreadNotifications',
-                      ),
+                      label: Text(unreadNotifications > 99 ? '99+' : '$unreadNotifications'),
                       child: const Icon(AppIcons.bell),
                     ),
                   ),
@@ -445,9 +419,7 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
                 if (onOpenProfile != null)
                   Builder(
                     builder: (context) => Tooltip(
-                      message: context.l10n.data(
-                        WorkspaceHeader.profileTooltip,
-                      ),
+                      message: context.l10n.data(WorkspaceHeader.profileTooltip),
                       child: InkWell(
                         onTap: () => onOpenProfile!(context),
                         customBorder: context.style.shapeOf(context.avatarBorderRadius(32)),

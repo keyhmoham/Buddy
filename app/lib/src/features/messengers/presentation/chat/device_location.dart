@@ -23,10 +23,7 @@ Future<Fix> deviceFix() async {
     throw const FixException(FixProblem.denied);
   }
   final pos = await Geolocator.getCurrentPosition(
-    locationSettings: const LocationSettings(
-      accuracy: LocationAccuracy.high,
-      timeLimit: Duration(seconds: 20),
-    ),
+    locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 20)),
   );
   return (lat: pos.latitude, lng: pos.longitude, accuracy: pos.accuracy);
 }

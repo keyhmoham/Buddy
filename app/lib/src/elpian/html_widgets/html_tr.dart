@@ -7,10 +7,6 @@ import 'html_table.dart';
 /// `style.backgroundColor` paints behind the row's cells.
 class HtmlTr {
   static Widget build(ElpianNode node, List<Widget> children) {
-    return HtmlTableRow(
-      node: node,
-      cells: children,
-      cellNodes: node.children,
-    );
+    return HtmlTableRow(node: node, cells: children, cellNodes: node.children);
   }
 }

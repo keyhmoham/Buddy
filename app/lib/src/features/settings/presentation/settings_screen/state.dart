@@ -15,6 +15,7 @@ abstract class _SettingsScreenBase extends ConsumerState<SettingsScreen> {
 
   T _chosen<T extends Object>(String key, T usual);
   Future<void> _choose(String key, Object value);
+
   /// How much this device keeps for the app, in words.
   String get _cacheSize => switch (ref.watch(deviceCacheProvider).value) {
     final size? => appDigits(formatBytes(size)),

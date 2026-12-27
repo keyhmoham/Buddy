@@ -28,8 +28,18 @@ Future<List<PersonRef>?> showPeoplePicker(
   String title = 'Add people',
   String action = 'Add',
   bool needMxid = false,
-}) =>
-    showAppForm<List<PersonRef>>(context, PeoplePicker(api: api, platform: platform, login: login, exclude: exclude, title: title, action: action, needMxid: needMxid));
+}) => showAppForm<List<PersonRef>>(
+  context,
+  PeoplePicker(
+    api: api,
+    platform: platform,
+    login: login,
+    exclude: exclude,
+    title: title,
+    action: action,
+    needMxid: needMxid,
+  ),
+);
 
 class PeoplePicker extends ConsumerStatefulWidget {
   const PeoplePicker({
@@ -77,7 +87,8 @@ class _PeoplePickerState extends ConsumerState<PeoplePicker> {
     super.dispose();
   }
 
-  bool _offered(PersonRef p) => !widget.exclude.contains(p.id) && !widget.exclude.contains(p.mxid) && (!widget.needMxid || p.mxid.isNotEmpty);
+  bool _offered(PersonRef p) =>
+      !widget.exclude.contains(p.id) && !widget.exclude.contains(p.mxid) && (!widget.needMxid || p.mxid.isNotEmpty);
 
   Future<void> _find() async {
     final q = _query.text.trim();
@@ -97,7 +108,9 @@ class _PeoplePickerState extends ConsumerState<PeoplePicker> {
       try {
         out = [await widget.api.resolvePerson(widget.platform.id, widget.login, q)];
       } on GatewayException catch (e) {
-        _error = e.code == 'M_NOT_FOUND' || e.status == 404 ? appL10n.noOneOnIsCalledThat(widget.platform.name) : e.message;
+        _error = e.code == 'M_NOT_FOUND' || e.status == 404
+            ? appL10n.noOneOnIsCalledThat(widget.platform.name)
+            : e.message;
       }
     }
     if (!mounted) return;
@@ -115,63 +128,123 @@ class _PeoplePickerState extends ConsumerState<PeoplePicker> {
     final scheme = Theme.of(context).colorScheme;
     final q = _query.text.trim().toLowerCase();
     // Not every network has a list of contacts; people are then found by what they are called.
-    final read = ref.watch(networkContactsProvider((api: widget.api, platform: widget.platform.id, login: widget.login)));
+    final read = ref.watch(
+      networkContactsProvider((api: widget.api, platform: widget.platform.id, login: widget.login)),
+    );
     final contacts = read.value ?? const <PersonRef>[];
-    final shownContacts = [for (final c in contacts) if (_offered(c) && (q.isEmpty || c.label.toLowerCase().contains(q) || c.identifiers.any((i) => i.toLowerCase().contains(q)))) c];
+    final shownContacts = [
+      for (final c in contacts)
+        if (_offered(c) &&
+            (q.isEmpty || c.label.toLowerCase().contains(q) || c.identifiers.any((i) => i.toLowerCase().contains(q))))
+          c,
+    ];
     final hint = widget.platform.startChat.hint;
     return AppFormFrame(
       icon: AppIcons.userRoundPlus,
       title: context.l10n.data(widget.title),
       subtitle: context.l10n.peopleOn(widget.platform.name),
-      submit: _picked.isEmpty ? context.l10n.data(widget.action) : '${context.l10n.data(widget.action)} ${_picked.length}',
+      submit: _picked.isEmpty
+          ? context.l10n.data(widget.action)
+          : '${context.l10n.data(widget.action)} ${_picked.length}',
       onSubmit: _picked.isEmpty ? null : () => Navigator.pop(context, _picked.values.toList()),
       children: [
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Expanded(
-              child: TextField(
-                key: const ValueKey('people-query'),
-                controller: _query,
-                autofocus: true,
-                textInputAction: TextInputAction.search,
-                onSubmitted: (_) => _find(),
-                decoration: InputDecoration(hintText: hint.isEmpty ? context.l10n.namePhoneNumberOrUsername : hint, prefixIcon: const Icon(AppIcons.search)),
-              ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    key: const ValueKey('people-query'),
+                    controller: _query,
+                    autofocus: true,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (_) => _find(),
+                    decoration: InputDecoration(
+                      hintText: hint.isEmpty ? context.l10n.namePhoneNumberOrUsername : hint,
+                      prefixIcon: const Icon(AppIcons.search),
+                    ),
+                  ),
+                ),
+                SizedBox(width: context.space(AppSpacing.xs)),
+                FilledButton.tonal(
+                  key: const ValueKey('people-find'),
+                  onPressed: q.isEmpty || _finding ? null : _find,
+                  child: _finding
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      : Text(context.l10n.find),
+                ),
+              ],
             ),
-            SizedBox(width: context.space(AppSpacing.xs)),
-            FilledButton.tonal(key: const ValueKey('people-find'), onPressed: q.isEmpty || _finding ? null : _find, child: _finding ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(context.l10n.find)),
-          ]),
-          if (_error.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(top: AppSpacing.xs)), child: Text(_error, key: const ValueKey('people-error'), style: TextStyle(color: scheme.error, fontSize: context.text.label))),
-        ]),
+            if (_error.isNotEmpty)
+              Padding(
+                padding: context.insets(const EdgeInsets.only(top: AppSpacing.xs)),
+                child: Text(
+                  _error,
+                  key: const ValueKey('people-error'),
+                  style: TextStyle(color: scheme.error, fontSize: context.text.label),
+                ),
+              ),
+          ],
+        ),
         if (_picked.isNotEmpty)
-          Wrap(spacing: context.space(AppSpacing.xs), runSpacing: context.space(AppSpacing.xs), children: [
-            for (final p in _picked.values) InputChip(key: ValueKey('picked-${p.id}'), label: Text(p.label), onDeleted: () => _toggle(p)),
-          ]),
+          Wrap(
+            spacing: context.space(AppSpacing.xs),
+            runSpacing: context.space(AppSpacing.xs),
+            children: [
+              for (final p in _picked.values)
+                InputChip(key: ValueKey('picked-${p.id}'), label: Text(p.label), onDeleted: () => _toggle(p)),
+            ],
+          ),
         if (_found.isNotEmpty) _section(context, context.l10n.found, _found),
-        if (read.isLoading) Center(child: Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.sm)), child: const CircularProgressIndicator(strokeWidth: 2))),
+        if (read.isLoading)
+          Center(
+            child: Padding(
+              padding: context.insets(const EdgeInsets.all(AppSpacing.sm)),
+              child: const CircularProgressIndicator(strokeWidth: 2),
+            ),
+          ),
         if (shownContacts.isNotEmpty) _section(context, context.l10n.contacts, shownContacts.take(60).toList()),
         if (!read.isLoading && contacts.isEmpty && _found.isEmpty && _error.isEmpty)
-          Text(context.l10n.typeWhoToAddAndPress, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: context.text.label)),
+          Text(
+            context.l10n.typeWhoToAddAndPress,
+            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: context.text.label),
+          ),
       ],
     );
   }
 
   Widget _section(BuildContext context, String title, List<PersonRef> people) {
     final scheme = Theme.of(context).colorScheme;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(padding: context.insets(const EdgeInsets.only(bottom: 4)), child: Text(title, style: TextStyle(color: scheme.onSurfaceVariant, fontWeight: context.weight(700), fontSize: context.text.label))),
-      for (final p in people)
-        CheckboxListTile(
-          key: ValueKey('person-${p.id}'),
-          contentPadding: EdgeInsets.zero,
-          value: _picked.containsKey(p.id),
-          onChanged: (_) => _toggle(p),
-          controlAffinity: ListTileControlAffinity.trailing,
-          secondary: AppAvatar(p.label, size: 36, image: p.avatar.isEmpty ? null : _image(p.avatar)),
-          title: Text(p.label, maxLines: 1, overflow: TextOverflow.ellipsis),
-          subtitle: p.identifiers.isEmpty ? null : Text(p.identifiers.first, maxLines: 1, overflow: TextOverflow.ellipsis),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: context.insets(const EdgeInsets.only(bottom: 4)),
+          child: Text(
+            title,
+            style: TextStyle(
+              color: scheme.onSurfaceVariant,
+              fontWeight: context.weight(700),
+              fontSize: context.text.label,
+            ),
+          ),
         ),
-    ]);
+        for (final p in people)
+          CheckboxListTile(
+            key: ValueKey('person-${p.id}'),
+            contentPadding: EdgeInsets.zero,
+            value: _picked.containsKey(p.id),
+            onChanged: (_) => _toggle(p),
+            controlAffinity: ListTileControlAffinity.trailing,
+            secondary: AppAvatar(p.label, size: 36, image: p.avatar.isEmpty ? null : _image(p.avatar)),
+            title: Text(p.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: p.identifiers.isEmpty
+                ? null
+                : Text(p.identifiers.first, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
+      ],
+    );
   }
 
   ImageProvider? _image(String rel) {

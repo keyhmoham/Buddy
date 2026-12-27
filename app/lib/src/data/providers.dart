@@ -31,7 +31,12 @@ extension FollowsTheNode on Ref {
   /// Reads this provider again whenever the node says that [topics] changed;
   /// every [unheard] while the node announces nothing. Nothing is read while
   /// nobody looks at it.
-  void follow(Set<String> topics, {String space = '', String room = '', Duration unheard = const Duration(minutes: 1)}) {
+  void follow(
+    Set<String> topics, {
+    String space = '',
+    String room = '',
+    Duration unheard = const Duration(minutes: 1),
+  }) {
     final heard = watch(liveProvider).listen(
       LiveInterest(topics, space: space, room: room),
       (_) => invalidateSelf(),
@@ -58,7 +63,9 @@ final liveProvider = Provider<LiveConnection>((ref) {
 
 /// The node's `messenger` actions. A node without them says so
 /// (`messenger.status`) and the features do not appear.
-final nodeMessengerApiProvider = Provider<NodeMessengerApi>((ref) => NodeMessengerApi(ref.watch(apiClientProvider), ref.watch(liveProvider)));
+final nodeMessengerApiProvider = Provider<NodeMessengerApi>(
+  (ref) => NodeMessengerApi(ref.watch(apiClientProvider), ref.watch(liveProvider)),
+);
 
 /// The networks that run on this device (local mode), for the signed-in
 /// person only; their sessions stay in this device's secure storage.
@@ -130,4 +137,6 @@ extension ReadProvider on BuildContext {
 
 /// The platform this client was made for: its name and its frontend
 /// (`PlatformMode`).
-final platformInfoProvider = FutureProvider.autoDispose<PlatformInfo>((ref) => ref.watch(buddyServiceProvider).platformInfo());
+final platformInfoProvider = FutureProvider.autoDispose<PlatformInfo>(
+  (ref) => ref.watch(buddyServiceProvider).platformInfo(),
+);

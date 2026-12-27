@@ -2,8 +2,7 @@ part of '../room_chat.dart';
 
 /// What the parts of this page share: its state, and the steps one part takes
 /// for another.
-abstract class _RoomChatBase extends ConsumerState<RoomChat>
-    implements ChatScrollHost {
+abstract class _RoomChatBase extends ConsumerState<RoomChat> implements ChatScrollHost {
   /// Room message ids the caller hid this session (until the parent reloads).
   final Set<String> _hiddenHere = {};
 
@@ -13,8 +12,7 @@ abstract class _RoomChatBase extends ConsumerState<RoomChat>
   /// The message whose reply chips are offered (the newest, from an agent).
   String _repliesFor = '';
 
-  late final TextEditingController input =
-      widget.inputController ?? TextEditingController();
+  late final TextEditingController input = widget.inputController ?? TextEditingController();
 
   final Set<String> _mentions = {};
 
@@ -100,7 +98,7 @@ abstract class _RoomChatBase extends ConsumerState<RoomChat>
   Future<void> _sendOptions();
   Future<void> _submit(String value);
   RoomMessage? _byId(String id);
-  Future<void> _messageMenu( RoomMessage m, { Offset? at, BuildContext? anchor, });
+  Future<void> _messageMenu(RoomMessage m, {Offset? at, BuildContext? anchor});
   Widget _reactionChips(RoomMessage m, Color fg);
   String _avatarOf(RoomMessage m);
   String _agentPrefsId(RoomMessage m);
@@ -119,5 +117,5 @@ abstract class _RoomChatBase extends ConsumerState<RoomChat>
   bool _roomToolsFit(double width);
   List<Widget> _roomTools({required bool compact});
   void _dictated(String text);
-  Widget _chatBubble( BuildContext context, RoomMessage m, { RoomMessage? previous, RoomMessage? next, });
+  Widget _chatBubble(BuildContext context, RoomMessage m, {RoomMessage? previous, RoomMessage? next});
 }

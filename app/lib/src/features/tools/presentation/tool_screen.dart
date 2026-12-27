@@ -16,12 +16,7 @@ import 'tool_frontend_view.dart';
 
 /// A tool opened full screen in a space: its frontend and what its backend is.
 class ToolScreen extends ConsumerStatefulWidget {
-  const ToolScreen({
-    super.key,
-    required this.bot,
-    required this.spaceId,
-    this.roomId = '',
-  });
+  const ToolScreen({super.key, required this.bot, required this.spaceId, this.roomId = ''});
   final Bot bot;
   final String spaceId;
   final String roomId;
@@ -37,17 +32,18 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
   /// Bumped to reload the frontend (e.g. after connecting an account).
   int _generations = 0;
 
-  String get _me =>
-      ref.read(sessionProvider).session?.accountId ?? '';
+  String get _me => ref.read(sessionProvider).session?.accountId ?? '';
 
   void _askAgain() => ref.invalidate(toolConnectionProvider((bot: widget.bot.id, space: widget.spaceId)));
 
   Future<void> _connect(bool connected) async {
-    final ok = await connectMcpTool(context,
-        botId: widget.bot.id,
-        spaceId: widget.spaceId,
-        name: widget.bot.name,
-        reconnect: connected);
+    final ok = await connectMcpTool(
+      context,
+      botId: widget.bot.id,
+      spaceId: widget.spaceId,
+      name: widget.bot.name,
+      reconnect: connected,
+    );
     if (ok && mounted) {
       _askAgain();
       setState(() => _generations++); // reload what the tool shows, now as the person
@@ -66,25 +62,17 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
           };
     return Scaffold(
       appBar: PageAppBar(
-        title: Text(_payload?.title.isNotEmpty == true
-            ? _payload!.title
-            : widget.bot.name),
+        title: Text(_payload?.title.isNotEmpty == true ? _payload!.title : widget.bot.name),
         actions: [
           if (info != null) ...[
-            StatusTag(info.mode.label,
-                Theme.of(context).colorScheme.primary),
+            StatusTag(info.mode.label, Theme.of(context).colorScheme.primary),
             SizedBox(width: context.space(6)),
-            if (info.hasFrontend)
-              StatusTag(info.frontendMode.label,
-                  Theme.of(context).colorScheme.tertiary),
+            if (info.hasFrontend) StatusTag(info.frontendMode.label, Theme.of(context).colorScheme.tertiary),
           ],
           if (connected != null)
             IconButton(
-              tooltip: connected
-                  ? context.l10n.reconnectYourAccount
-                  : context.l10n.connectYourAccount,
-              icon: Icon(
-                  connected ? AppIcons.link : AppIcons.unlink),
+              tooltip: connected ? context.l10n.reconnectYourAccount : context.l10n.connectYourAccount,
+              icon: Icon(connected ? AppIcons.link : AppIcons.unlink),
               onPressed: () => _connect(connected),
             ),
           SizedBox(width: context.space(8)),

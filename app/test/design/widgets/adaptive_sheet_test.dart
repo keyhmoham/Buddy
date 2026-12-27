@@ -17,10 +17,7 @@ Future<void> _open(WidgetTester tester, Widget content) async {
       home: Builder(
         builder: (context) => Scaffold(
           body: Center(
-            child: FilledButton(
-              onPressed: () => showAppSheet<void>(context, content),
-              child: const Text('Open'),
-            ),
+            child: FilledButton(onPressed: () => showAppSheet<void>(context, content), child: const Text('Open')),
           ),
         ),
       ),
@@ -39,9 +36,7 @@ Widget _tall() => ListView(
 );
 
 void main() {
-  testWidgets('a tall sheet opens full screen, swipes to 2/3, and closes', (
-    tester,
-  ) async {
+  testWidgets('a tall sheet opens full screen, swipes to 2/3, and closes', (tester) async {
     await _open(tester, _tall());
     expect(tester.getSize(_sheet).height, closeTo(_screen.height, 80));
     final fullTop = tester.getTopLeft(_sheet).dy;
@@ -52,10 +47,7 @@ void main() {
     await tester.flingFrom(handle, const Offset(0, 160), 300);
     await tester.pumpAndSettle();
     expect(find.text('Row 0'), findsOneWidget);
-    expect(
-      tester.getSize(_sheet).height,
-      closeTo(_screen.height * kSheetDetent, 80),
-    );
+    expect(tester.getSize(_sheet).height, closeTo(_screen.height * kSheetDetent, 80));
 
     // Drag it back up: full screen again.
     await tester.flingFrom(tester.getCenter(_handle), const Offset(0, -400), 1500);
@@ -68,16 +60,10 @@ void main() {
     expect(_sheet, findsNothing);
   });
 
-  testWidgets('corners are round at 2/3 and sharp at full screen', (
-    tester,
-  ) async {
+  testWidgets('corners are round at 2/3 and sharp at full screen', (tester) async {
     await _open(tester, _tall());
-    double radius() => tester
-        .widget<GlassSurface>(find.byType(GlassSurface).last)
-        .borderRadius!
-        .resolve(TextDirection.ltr)
-        .topLeft
-        .x;
+    double radius() =>
+        tester.widget<GlassSurface>(find.byType(GlassSurface).last).borderRadius!.resolve(TextDirection.ltr).topLeft.x;
 
     expect(radius(), 0);
     await tester.flingFrom(tester.getCenter(_handle), const Offset(0, 160), 300);
@@ -85,13 +71,8 @@ void main() {
     expect(radius(), greaterThan(8));
   });
 
-  testWidgets('a short sheet hugs its content and closes with a swipe', (
-    tester,
-  ) async {
-    await _open(
-      tester,
-      const SizedBox(key: ValueKey('sheet-content'), height: 120, child: Text('Short')),
-    );
+  testWidgets('a short sheet hugs its content and closes with a swipe', (tester) async {
+    await _open(tester, const SizedBox(key: ValueKey('sheet-content'), height: 120, child: Text('Short')));
     expect(tester.getSize(_sheet).height, 120);
     expect(find.text('Short'), findsOneWidget);
     await tester.flingFrom(tester.getCenter(_sheet), const Offset(0, 300), 2500);

@@ -43,7 +43,12 @@ class WordCloud extends StatelessWidget {
     }
     words.sort((a, b) => b.value.compareTo(a.value));
     final shown = words.take(asCount(props['max'], 60)).toList();
-    if (shown.isEmpty) return ChartFrame(title: s(props['title']), child: NoData(height: height));
+    if (shown.isEmpty) {
+      return ChartFrame(
+        title: s(props['title']),
+        child: NoData(height: height),
+      );
+    }
     final hi = shown.first.value, lo = shown.last.value;
     final colorful = asBool(props['colorful'], true);
     Size? laid;
@@ -85,7 +90,12 @@ class WordCloud extends StatelessWidget {
           layout(s);
           for (var i = 0; i < shown.length; i++) {
             if (shown[i].rect != Rect.zero && shown[i].rect.contains(pos)) {
-              return VizHit(i, header: shown[i].text, items: [LegendItem(context.l10n.weight, shown[i].color, value: formatValue(shown[i].value, null))], detail: {'text': shown[i].text, 'value': shown[i].value, 'row': shown[i].row});
+              return VizHit(
+                i,
+                header: shown[i].text,
+                items: [LegendItem(context.l10n.weight, shown[i].color, value: formatValue(shown[i].value, null))],
+                detail: {'text': shown[i].text, 'value': shown[i].value, 'row': shown[i].row},
+              );
             }
           }
           return null;
@@ -106,9 +116,20 @@ class _CloudPainter extends CustomPainter {
     for (var i = 0; i < words.length; i++) {
       final w = words[i];
       if (w.rect == Rect.zero) continue;
-      paintText(canvas, w.text, w.rect.center,
-          p.font(TextStyle(fontSize: w.size, fontWeight: FontWeight.w700, color: hover == null || hover == i ? w.color : w.color.withValues(alpha: 0.35))),
-          align: 0, valign: 0);
+      paintText(
+        canvas,
+        w.text,
+        w.rect.center,
+        p.font(
+          TextStyle(
+            fontSize: w.size,
+            fontWeight: FontWeight.w700,
+            color: hover == null || hover == i ? w.color : w.color.withValues(alpha: 0.35),
+          ),
+        ),
+        align: 0,
+        valign: 0,
+      );
     }
   }
 

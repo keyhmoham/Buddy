@@ -13,24 +13,43 @@ class _Node extends FakeBuddyService {
   int asked = 0;
   final since = <String>[], left = <Map<String, dynamic>>[], sent = <String>[];
 
-  Map<String, dynamic> get _call => {'id': 'c', 'state': state, 'video': false, if (said.isNotEmpty) 'end_reason': said};
+  Map<String, dynamic> get _call => {
+    'id': 'c',
+    'state': state,
+    'video': false,
+    if (said.isNotEmpty) 'end_reason': said,
+  };
 
   @override
   Future<Map<String, dynamic>> callIncoming() async {
     asked++;
-    return {'call': rings ? _call : null, 'caller': const {'id': 'ada', 'display_name': 'Ada'}};
+    return {
+      'call': rings ? _call : null,
+      'caller': const {'id': 'ada', 'display_name': 'Ada'},
+    };
   }
 
   @override
   Future<Map<String, dynamic>> callAccept(String id) async {
     state = 'active';
-    return {'call': _call, 'ice_servers': const [{'urls': 'stun:x'}]};
+    return {
+      'call': _call,
+      'ice_servers': const [
+        {'urls': 'stun:x'},
+      ],
+    };
   }
 
   @override
   Future<Map<String, dynamic>> callPoll(String id, {String since = ''}) async {
     this.since.add(since);
-    return {'call': _call, 'signals': [for (final s in left) if ('${s['created_at']}'.compareTo(since) > 0) s]};
+    return {
+      'call': _call,
+      'signals': [
+        for (final s in left)
+          if ('${s['created_at']}'.compareTo(since) > 0) s,
+      ],
+    };
   }
 
   @override
@@ -64,8 +83,12 @@ class _Media implements RtcSession {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Map<String, dynamic> _signal(int n, String kind) =>
-    {'id': '$n', 'kind': kind, 'payload': '$kind$n', 'created_at': '2026-01-01T00:00:0${n}Z'};
+Map<String, dynamic> _signal(int n, String kind) => {
+  'id': '$n',
+  'kind': kind,
+  'payload': '$kind$n',
+  'created_at': '2026-01-01T00:00:0${n}Z',
+};
 
 void main() {
   const changed = LiveEvent('call', id: 'c');
@@ -102,9 +125,12 @@ void main() {
     required bool incoming,
   }) async {
     final node = _Node()..state = 'active', media = _Media();
-    final app = TestApp(node, overrides: [
-      callMediaProvider.overrideWithValue(({bool video = false, List<Map<String, dynamic>>? iceServers}) => media),
-    ])..signIn();
+    final app = TestApp(
+      node,
+      overrides: [
+        callMediaProvider.overrideWithValue(({bool video = false, List<Map<String, dynamic>>? iceServers}) => media),
+      ],
+    )..signIn();
     final page = app.container.listen(
       callProvider((call: const DirectCall(id: 'c', peer: 'Ada'), incoming: incoming)),
       (_, _) {},

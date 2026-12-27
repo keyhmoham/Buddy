@@ -58,10 +58,9 @@ class CompactWidgetTile extends StatelessWidget {
               window.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                fontWeight: context.weight(700),
-                color: scheme.onSurfaceVariant,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.labelMedium?.copyWith(fontWeight: context.weight(700), color: scheme.onSurfaceVariant),
             ),
           ),
         ] else
@@ -75,10 +74,7 @@ class CompactWidgetTile extends StatelessWidget {
               padding: EdgeInsets.zero,
               iconSize: context.iconSize(18),
               onPressed: onMenu,
-              icon: Icon(
-                AppIcons.moreHorizontal,
-                color: scheme.onSurfaceVariant,
-              ),
+              icon: Icon(AppIcons.moreHorizontal, color: scheme.onSurfaceVariant),
             ),
           ),
       ],
@@ -92,10 +88,7 @@ class CompactWidgetTile extends StatelessWidget {
         decoration: ShapeDecoration(
           shape: border is OutlinedBorder
               ? border.copyWith(
-                  side: BorderSide(
-                    color: fresh ? accent : AppSurfaces.cardBorder(scheme),
-                    width: fresh ? 2 : 1,
-                  ),
+                  side: BorderSide(color: fresh ? accent : AppSurfaces.cardBorder(scheme), width: fresh ? 2 : 1),
                 )
               : border,
           gradient: LinearGradient(
@@ -135,11 +128,7 @@ class CompactWidgetTile extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          ToolAvatar(
-                            tool: window.tool,
-                            name: window.name,
-                            size: 20,
-                          ),
+                          ToolAvatar(tool: window.tool, name: window.name, size: 20),
                           if (onMenu != null)
                             SizedBox(
                               width: 26,
@@ -180,11 +169,7 @@ class CompactWidgetTile extends StatelessWidget {
 /// The full frontend of a window in the sheet, with its title and actions;
 /// closes itself when the window closes or is minimized away.
 class WindowSheet extends StatelessWidget {
-  const WindowSheet({super.key, 
-    required this.controller,
-    required this.windowId,
-    required this.content,
-  });
+  const WindowSheet({super.key, required this.controller, required this.windowId, required this.content});
 
   final DeskController controller;
   final String windowId;
@@ -195,9 +180,7 @@ class WindowSheet extends StatelessWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
-        final w = controller.state.windows
-            .where((x) => x.id == windowId)
-            .firstOrNull;
+        final w = controller.state.windows.where((x) => x.id == windowId).firstOrNull;
         if (w == null) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (context.mounted) Navigator.of(context).maybePop();
@@ -205,21 +188,16 @@ class WindowSheet extends StatelessWidget {
           return const SizedBox(height: 120);
         }
         final scheme = Theme.of(context).colorScheme;
-        final subtitle = [
-          if (w.argsSummary.isNotEmpty) w.argsSummary,
-        ].join('  ·  ');
+        final subtitle = [if (w.argsSummary.isNotEmpty) w.argsSummary].join('  ·  ');
         final pinned = controller.isPinned(w);
         // Host [showAppSheet] sizes the chrome; fill whatever height it gives.
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(
-                AppSpacing.md + 4,
-                0,
-                AppSpacing.xs,
-                AppSpacing.xs,
-              )),
+              padding: context.insetsDirectional(
+                const EdgeInsetsDirectional.fromSTEB(AppSpacing.md + 4, 0, AppSpacing.xs, AppSpacing.xs),
+              ),
               child: Row(
                 children: [
                   ToolAvatar(tool: w.tool, name: w.name, size: 34),
@@ -232,32 +210,24 @@ class WindowSheet extends StatelessWidget {
                           w.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: context.weight(700)),
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: context.weight(700)),
                         ),
                         if (subtitle.isNotEmpty)
                           Text(
                             subtitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(color: scheme.onSurfaceVariant),
+                            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
                           ),
                       ],
                     ),
                   ),
                   if (pinned)
-                    SoftMetaChip(
-                      label: context.l10n.pinned,
-                      icon: AppIcons.pinFilled,
-                      accent: scheme.primary,
-                    ),
+                    SoftMetaChip(label: context.l10n.pinned, icon: AppIcons.pinFilled, accent: scheme.primary),
                   IconButton(
                     tooltip: pinned ? context.l10n.unpin : context.l10n.pinToThePinnedDesk,
                     onPressed: () => controller.togglePin(w),
-                    icon: Icon(
-                      pinned ? AppIcons.pinFilled : AppIcons.pin,
-                    ),
+                    icon: Icon(pinned ? AppIcons.pinFilled : AppIcons.pin),
                   ),
                   IconButton(
                     tooltip: context.l10n.minimize,
@@ -278,7 +248,8 @@ class WindowSheet extends StatelessWidget {
 
 /// A widget's options: its size and shape, open, pin, delete.
 class WidgetMenu extends StatefulWidget {
-  const WidgetMenu({super.key, 
+  const WidgetMenu({
+    super.key,
     required this.window,
     required this.shape,
     required this.size,
@@ -306,11 +277,7 @@ class _WidgetMenuState extends State<WidgetMenu> {
   late String _shape = widget.shape;
   late String _size = widget.size;
 
-  static const _sizeLabels = {
-    'small': 'Small',
-    'medium': 'Medium',
-    'large': 'Large',
-  };
+  static const _sizeLabels = {'small': 'Small', 'medium': 'Medium', 'large': 'Large'};
   static const _shapeLabels = {
     'card': 'Card',
     'squircle': 'Squircle',
@@ -337,9 +304,7 @@ class _WidgetMenuState extends State<WidgetMenu> {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final maxH = MediaQuery.sizeOf(context).height * .72;
-    final subtitle = [
-      if (widget.window.argsSummary.isNotEmpty) widget.window.argsSummary,
-    ].join('  ·  ');
+    final subtitle = [if (widget.window.argsSummary.isNotEmpty) widget.window.argsSummary].join('  ·  ');
     Widget label(String title) => Padding(
       padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.xs)),
       child: EyebrowLabel(title),
@@ -361,11 +326,7 @@ class _WidgetMenuState extends State<WidgetMenu> {
               padding: context.insets(const EdgeInsets.all(AppSpacing.sm)),
               child: Row(
                 children: [
-                  ToolAvatar(
-                    tool: widget.window.tool,
-                    name: widget.window.name,
-                    size: 40,
-                  ),
+                  ToolAvatar(tool: widget.window.tool, name: widget.window.name, size: 40),
                   SizedBox(width: context.space(AppSpacing.sm)),
                   Expanded(
                     child: Column(
@@ -375,17 +336,13 @@ class _WidgetMenuState extends State<WidgetMenu> {
                           widget.window.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: text.titleMedium?.copyWith(
-                            fontWeight: context.weight(700),
-                          ),
+                          style: text.titleMedium?.copyWith(fontWeight: context.weight(700)),
                         ),
                         Text(
                           subtitle.isEmpty ? context.l10n.boardWidget : subtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: text.labelSmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
+                          style: text.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -402,10 +359,7 @@ class _WidgetMenuState extends State<WidgetMenu> {
                   children: [
                     label(context.l10n.size),
                     SegmentedChoice<String>(
-                      choices: {
-                        for (final s in DeskCompact.sizes)
-                          s: context.l10n.data(_sizeLabels[s]!),
-                      },
+                      choices: {for (final s in DeskCompact.sizes) s: context.l10n.data(_sizeLabels[s]!)},
                       value: _size,
                       onChanged: (v) => _set(size: v),
                     ),
@@ -416,8 +370,7 @@ class _WidgetMenuState extends State<WidgetMenu> {
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: DeskCompact.shapes.length,
-                        separatorBuilder: (_, _) =>
-                            const SizedBox(width: AppSpacing.sm - 2),
+                        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm - 2),
                         itemBuilder: (context, i) {
                           final s = DeskCompact.shapes[i];
                           final selected = s == _shape;
@@ -447,8 +400,7 @@ class _WidgetMenuState extends State<WidgetMenu> {
                                       decoration: ShapeDecoration(
                                         color: selected
                                             ? scheme.primary
-                                            : scheme.onSurfaceVariant
-                                                  .withValues(alpha: .35),
+                                            : scheme.onSurfaceVariant.withValues(alpha: .35),
                                         shape: boardShape(context, s),
                                       ),
                                     ),
@@ -458,12 +410,8 @@ class _WidgetMenuState extends State<WidgetMenu> {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: text.labelSmall?.copyWith(
-                                        fontWeight: selected
-                                            ? context.weight(700)
-                                            : context.weight(500),
-                                        color: selected
-                                            ? scheme.onPrimaryContainer
-                                            : scheme.onSurfaceVariant,
+                                        fontWeight: selected ? context.weight(700) : context.weight(500),
+                                        color: selected ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
                                       ),
                                     ),
                                   ],
@@ -498,18 +446,14 @@ class _WidgetMenuState extends State<WidgetMenu> {
                     widget.onPin();
                     Navigator.of(context).pop();
                   },
-                  icon: Icon(
-                    widget.pinned ? AppIcons.pinFilled : AppIcons.pin,
-                  ),
+                  icon: Icon(widget.pinned ? AppIcons.pinFilled : AppIcons.pin),
                 ),
                 SizedBox(width: context.space(AppSpacing.xs)),
                 IconButton.filledTonal(
                   tooltip: context.l10n.deleteWindow,
                   style: IconButton.styleFrom(
                     foregroundColor: scheme.error,
-                    backgroundColor: scheme.errorContainer.withValues(
-                      alpha: .55,
-                    ),
+                    backgroundColor: scheme.errorContainer.withValues(alpha: .55),
                   ),
                   onPressed: () {
                     widget.onClose();

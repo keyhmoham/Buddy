@@ -14,11 +14,7 @@ import 'gadgets_edge_handle.dart';
 /// Explore / You) and every pushed workspace route — one shared layer, not
 /// per-tab.
 class GadgetsOverlay extends ConsumerStatefulWidget {
-  const GadgetsOverlay({
-    super.key,
-    required this.navigatorKey,
-    required this.child,
-  });
+  const GadgetsOverlay({super.key, required this.navigatorKey, required this.child});
 
   /// The app navigator — the overlay wraps it, so sheets and gadget pages
   /// use this key rather than an ancestor lookup.
@@ -57,9 +53,7 @@ class _GadgetsOverlayState extends ConsumerState<GadgetsOverlay> {
             widget.child,
             if (universal.isNotEmpty)
               Positioned.fill(
-                child: _PassThrough(
-                  child: GadgetLayer(gadgets: universal),
-                ),
+                child: _PassThrough(child: GadgetLayer(gadgets: universal)),
               ),
             // The edge tab is there only where there is a gadget to show or use: one of the account's own, or one of the
             // space (room, chat) on screen. With none, nothing is offered.
@@ -82,8 +76,7 @@ class _PassThrough extends SingleChildRenderObjectWidget {
   const _PassThrough({required Widget child}) : super(child: child);
 
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderPassThrough();
+  RenderObject createRenderObject(BuildContext context) => _RenderPassThrough();
 }
 
 class _RenderPassThrough extends RenderProxyBox {
@@ -98,12 +91,7 @@ class _RenderPassThrough extends RenderProxyBox {
 /// covers the whole workspace (left panel, chat and desk) — or a full-page
 /// chat outside the workspace shell. Placement no longer confines the host.
 class WorkspaceGadgets extends ConsumerStatefulWidget {
-  const WorkspaceGadgets({
-    super.key,
-    this.spaceId = '',
-    this.roomId = '',
-    this.compact = false,
-  });
+  const WorkspaceGadgets({super.key, this.spaceId = '', this.roomId = '', this.compact = false});
   final String spaceId;
   final String roomId;
   final bool compact;

@@ -19,14 +19,20 @@ InlineSpan inline(
   double? fontSize,
 }) {
   final scheme = Theme.of(context).colorScheme;
-  return TextSpan(children: [
-    for (final t in tokens)
-      _tokenSpan(context, t, scheme,
+  return TextSpan(
+    children: [
+      for (final t in tokens)
+        _tokenSpan(
+          context,
+          t,
+          scheme,
           onLinkTap: onLinkTap,
           headers: headers,
           resolveUrl: resolveUrl,
-          fontSize: fontSize),
-  ]);
+          fontSize: fontSize,
+        ),
+    ],
+  );
 }
 
 InlineSpan _tokenSpan(
@@ -40,61 +46,67 @@ InlineSpan _tokenSpan(
 }) {
   // A heading's runs keep its size.
   final size = fontSize ?? context.text.body;
-  final base =
-      TextStyle(fontSize: size, color: scheme.onSurface);
+  final base = TextStyle(fontSize: size, color: scheme.onSurface);
   switch (t.kind) {
     case InlineKind.bold:
       return TextSpan(
-          text: t.text, style: base.copyWith(fontWeight: context.weight(700)));
+        text: t.text,
+        style: base.copyWith(fontWeight: context.weight(700)),
+      );
     case InlineKind.italic:
       return TextSpan(
-          text: t.text, style: base.copyWith(fontStyle: FontStyle.italic));
+        text: t.text,
+        style: base.copyWith(fontStyle: FontStyle.italic),
+      );
     case InlineKind.strike:
       return TextSpan(
-          text: t.text,
-          style: base.copyWith(
-              decoration: TextDecoration.lineThrough,
-              color: scheme.onSurfaceVariant));
+        text: t.text,
+        style: base.copyWith(decoration: TextDecoration.lineThrough, color: scheme.onSurfaceVariant),
+      );
     case InlineKind.code:
       return TextSpan(
-          text: t.text,
-          style: base.copyWith(
-              fontFamily: 'monospace',
-              fontSize: size - 1,
-              color: scheme.primary,
-              backgroundColor: context.surfaceColor(SurfaceRole.inset)));
+        text: t.text,
+        style: base.copyWith(
+          fontFamily: 'monospace',
+          fontSize: size - 1,
+          color: scheme.primary,
+          backgroundColor: context.surfaceColor(SurfaceRole.inset),
+        ),
+      );
     case InlineKind.link:
       return WidgetSpan(
-          alignment: PlaceholderAlignment.baseline,
-          baseline: TextBaseline.alphabetic,
-          child: GestureDetector(
-            onTap: () async {
-              if (onLinkTap != null) {
-                await onLinkTap(t.href ?? '');
-                return;
-              }
-              final uri = Uri.tryParse(t.href ?? '');
-              if (uri != null) {
-                try {
-                  await launchUrl(uri, mode: LaunchMode.externalApplication);
-                } catch (_) {}
-              }
-            },
-            child: Text('${t.text} ↗',
-                style: TextStyle(
-                    fontSize: context.text.body,
-                    fontWeight: context.weight(700),
-                    color: scheme.primary,
-                    decoration: TextDecoration.underline,
-                    decorationColor: scheme.primary.withValues(alpha: .5))),
-          ));
-    case InlineKind.mention:
-      return TextSpan(
-          text: t.text,
-          style: TextStyle(
+        alignment: PlaceholderAlignment.baseline,
+        baseline: TextBaseline.alphabetic,
+        child: GestureDetector(
+          onTap: () async {
+            if (onLinkTap != null) {
+              await onLinkTap(t.href ?? '');
+              return;
+            }
+            final uri = Uri.tryParse(t.href ?? '');
+            if (uri != null) {
+              try {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              } catch (_) {}
+            }
+          },
+          child: Text(
+            '${t.text} ↗',
+            style: TextStyle(
               fontSize: context.text.body,
               fontWeight: context.weight(700),
-              color: scheme.primary));
+              color: scheme.primary,
+              decoration: TextDecoration.underline,
+              decorationColor: scheme.primary.withValues(alpha: .5),
+            ),
+          ),
+        ),
+      );
+    case InlineKind.mention:
+      return TextSpan(
+        text: t.text,
+        style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700), color: scheme.primary),
+      );
     case InlineKind.image:
       final raw = t.href ?? '';
       if (raw.isEmpty) return TextSpan(text: t.text, style: base);
@@ -103,20 +115,21 @@ InlineSpan _tokenSpan(
         return TextSpan(text: '[${t.text.isEmpty ? 'image' : t.text}]', style: base);
       }
       return WidgetSpan(
-          alignment: PlaceholderAlignment.middle,
-          child: Padding(
-            padding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
-            child: CornerClip(
-              corners: context.corners(12),
-              child: NetworkContentImage(
-                  url: url,
-                  headers: headers,
-                  width: 220,
-                  fit: BoxFit.fitWidth,
-                  errorBuilder: (_, _, _) => mediaFallback(
-                      AppIcons.image, context.l10n.image2(raw))),
+        alignment: PlaceholderAlignment.middle,
+        child: Padding(
+          padding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
+          child: CornerClip(
+            corners: context.corners(12),
+            child: NetworkContentImage(
+              url: url,
+              headers: headers,
+              width: 220,
+              fit: BoxFit.fitWidth,
+              errorBuilder: (_, _, _) => mediaFallback(AppIcons.image, context.l10n.image2(raw)),
             ),
-          ));
+          ),
+        ),
+      );
     case InlineKind.text:
       return TextSpan(text: t.text, style: base);
   }
@@ -127,20 +140,26 @@ InlineSpan _tokenSpan(
 /// agent that read someone else's message) must not make the app request it.
 const blockedMediaUrl = 'blocked://external-media';
 
-Widget mediaFallback(IconData icon, String label) =>
-    Builder(builder: (context) {
-      final scheme = Theme.of(context).colorScheme;
-      return Container(
-        height: 140,
-        alignment: Alignment.center,
-        color: context.surfaceColor(SurfaceRole.inset),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+Widget mediaFallback(IconData icon, String label) => Builder(
+  builder: (context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      height: 140,
+      alignment: Alignment.center,
+      color: context.surfaceColor(SurfaceRole.inset),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
           Icon(icon, size: context.iconSize(30), color: scheme.onSurfaceVariant),
           SizedBox(height: context.space(6)),
-          Text(label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
-        ]),
-      );
-    });
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
+  },
+);

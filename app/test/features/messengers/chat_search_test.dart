@@ -36,7 +36,15 @@ void main() {
     final deps = fakeDeps(messenger: api);
     repo = deps.messengers!;
     await repo.init();
-    await t.pumpWidget(deps.wrap(MaterialApp(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', platformName: 'WhatsApp'))));
+    await t.pumpWidget(
+      deps.wrap(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', platformName: 'WhatsApp'),
+        ),
+      ),
+    );
     await t.pump();
     await t.pump();
   }
@@ -52,26 +60,33 @@ void main() {
 
   List<BridgedMessage> many(int n) => [for (var i = 0; i < n; i++) msg('m$i', 'message number $i', ts: 1000 + i)];
 
-  testWidgets('typing looks through what the chat holds; the network is asked on search, and a scan goes on on demand', (t) async {
-    api.messages['chat1'] = [msg('a', 'The invoice is here', ts: 50000), msg('b', 'thanks', ts: 60000)];
-    api.matches['chat1/invoice'] = ChatMatches(messages: [msg('a', 'The invoice is here', ts: 50000), msg('old', 'Old invoice', ts: 4000)], next: 'h:x', until: 3000);
-    api.matches['chat1/invoice/h:x'] = ChatMatches(messages: [msg('older', 'Oldest invoice', ts: 100)]);
-    await open(t);
-    await openSearch(t, 'invoice');
-    expect(find.byKey(const ValueKey('chat-hit-a')), findsOneWidget);
-    expect(api.searched, isEmpty, reason: 'nothing leaves the device while typing');
-    await t.testTextInput.receiveAction(TextInputAction.search);
-    await t.pumpAndSettle();
-    expect(find.byKey(const ValueKey('chat-hit-a')), findsOneWidget, reason: 'one row for a message both have');
-    expect(find.byKey(const ValueKey('chat-hit-old')), findsOneWidget);
-    expect(find.textContaining('Looked back to'), findsOneWidget);
-    await t.tap(find.text('Search older messages'));
-    await t.pumpAndSettle();
-    expect(api.searched, ['chat1/invoice', 'chat1/invoice/h:x']);
-    expect(find.byKey(const ValueKey('chat-hit-older')), findsOneWidget);
-    expect(find.byKey(const ValueKey('chat-search-more')), findsNothing);
-    await t.pumpWidget(const SizedBox());
-  });
+  testWidgets(
+    'typing looks through what the chat holds; the network is asked on search, and a scan goes on on demand',
+    (t) async {
+      api.messages['chat1'] = [msg('a', 'The invoice is here', ts: 50000), msg('b', 'thanks', ts: 60000)];
+      api.matches['chat1/invoice'] = ChatMatches(
+        messages: [msg('a', 'The invoice is here', ts: 50000), msg('old', 'Old invoice', ts: 4000)],
+        next: 'h:x',
+        until: 3000,
+      );
+      api.matches['chat1/invoice/h:x'] = ChatMatches(messages: [msg('older', 'Oldest invoice', ts: 100)]);
+      await open(t);
+      await openSearch(t, 'invoice');
+      expect(find.byKey(const ValueKey('chat-hit-a')), findsOneWidget);
+      expect(api.searched, isEmpty, reason: 'nothing leaves the device while typing');
+      await t.testTextInput.receiveAction(TextInputAction.search);
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('chat-hit-a')), findsOneWidget, reason: 'one row for a message both have');
+      expect(find.byKey(const ValueKey('chat-hit-old')), findsOneWidget);
+      expect(find.textContaining('Looked back to'), findsOneWidget);
+      await t.tap(find.text('Search older messages'));
+      await t.pumpAndSettle();
+      expect(api.searched, ['chat1/invoice', 'chat1/invoice/h:x']);
+      expect(find.byKey(const ValueKey('chat-hit-older')), findsOneWidget);
+      expect(find.byKey(const ValueKey('chat-search-more')), findsNothing);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
 
   testWidgets('a search that failed says why and can be tried again; one with nothing says so', (t) async {
     api.matches['chat1/tea'] = const GatewayException('slow', 'The network is slow.');
@@ -111,7 +126,15 @@ void main() {
     t.view.physicalSize = const Size(420, 900);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    await t.pumpWidget(deps.wrap(MaterialApp(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram'))));
+    await t.pumpWidget(
+      deps.wrap(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram'),
+        ),
+      ),
+    );
     await t.pumpAndSettle();
     expect(find.textContaining('message number 30', findRichText: true).hitTestable(), findsOneWidget);
     expect(repo.takeGoTo('chat1'), isNull, reason: 'only once');
@@ -151,7 +174,16 @@ void main() {
         ..groupDetails = g;
       repo = fakeDeps(messenger: api).messengers!;
       await repo.init();
-      await t.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: GroupProfilePage(repo: repo, api: api, chatId: 'chat1'))));
+      await t.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: GroupProfilePage(repo: repo, api: api, chatId: 'chat1'),
+          ),
+        ),
+      );
       await t.pumpAndSettle();
     }
 
@@ -159,7 +191,10 @@ void main() {
       await info(t, GroupDetails(chatId: 'chat1', name: 'Club', members: [for (var i = 0; i < 5; i++) mem(i)]));
       expect(find.byKey(const ValueKey('member-search')), findsNothing);
       await t.pumpWidget(const SizedBox());
-      await info(t, GroupDetails(chatId: 'chat1', name: 'Club', members: [for (var i = 0; i < 14; i++) mem(i), mem(20, 'علي رضا')]));
+      await info(
+        t,
+        GroupDetails(chatId: 'chat1', name: 'Club', members: [for (var i = 0; i < 14; i++) mem(i), mem(20, 'علي رضا')]),
+      );
       await t.enterText(find.byType(TextField), 'علی');
       await t.pump();
       expect(find.text('علي رضا'), findsOneWidget, reason: 'either form of the letter finds the other');
@@ -193,11 +228,41 @@ void main() {
   testWidgets('Message on a profile writes to the address the network gave, on any network', (t) async {
     api
       ..chatList = [const BridgedChat(id: 'chat1', platform: 'whatsapp', loginId: 'L1', title: 'Club', kind: 'group')]
-      ..profiles['chat1|lid:5'] = BridgedProfile.fromJson(const {'profile': {'chat_id': 'chat1', 'platform': 'whatsapp', 'user_id': 'lid:5', 'name': 'Ann', 'can_message': true, 'message_to': '98912@s'}});
+      ..profiles['chat1|lid:5'] = BridgedProfile.fromJson(const {
+        'profile': {
+          'chat_id': 'chat1',
+          'platform': 'whatsapp',
+          'user_id': 'lid:5',
+          'name': 'Ann',
+          'can_message': true,
+          'message_to': '98912@s',
+        },
+      });
     repo = fakeDeps(messenger: api).messengers!;
     await repo.init();
     final opened = <String>[];
-    await t.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: Builder(builder: (c) => TextButton(onPressed: () => openChatProfile(c, repo: repo, api: api, chatId: 'chat1', userId: 'lid:5', onMessage: (id) async => opened.add(id)), child: const Text('open'))))));
+    await t.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (c) => TextButton(
+              onPressed: () => openChatProfile(
+                c,
+                repo: repo,
+                api: api,
+                chatId: 'chat1',
+                userId: 'lid:5',
+                onMessage: (id) async => opened.add(id),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
     await t.tap(find.text('open'));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('profile-message')));

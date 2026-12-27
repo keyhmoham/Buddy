@@ -24,46 +24,44 @@ void main() {
   });
 
   group('static frontends', () {
-    testWidgets('kit nodes render in the engine and send select events',
-        (tester) async {
+    testWidgets('kit nodes render in the engine and send select events', (tester) async {
       final engine = kitEngine();
       final selected = <Map<String, dynamic>>[];
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: Builder(
-            builder: (_) => engine.renderFromJson({
-              'type': 'Column',
-              'children': [
-                {
-                  'type': 'Chart',
-                  'key': 'chart',
-                  'props': {
-                    'type': 'bar',
-                    'data': [
-                      {'label': 'A', 'value': 3},
-                      {'label': 'B', 'value': 5},
-                    ],
-                    'height': 200,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (_) => engine.renderFromJson({
+                'type': 'Column',
+                'children': [
+                  {
+                    'type': 'Chart',
+                    'key': 'chart',
+                    'props': {
+                      'type': 'bar',
+                      'data': [
+                        {'label': 'A', 'value': 3},
+                        {'label': 'B', 'value': 5},
+                      ],
+                      'height': 200,
+                    },
+                    'events': {'select': (ElpianEvent e) => selected.add(e.data)},
                   },
-                  'events': {
-                    'select': (ElpianEvent e) => selected.add(e.data),
+                  {
+                    'type': 'Stat',
+                    'props': {'label': 'Users', 'value': 1284000},
                   },
-                },
-                {
-                  'type': 'Stat',
-                  'props': {'label': 'Users', 'value': 1284000},
-                },
-              ],
-            }),
+                ],
+              }),
+            ),
           ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
       expect(find.text('1.3M'), findsOneWidget);
       final chart = tester.getRect(find.byType(CartesianChart));
       // The second bar sits in the right half of the plot.
-      await tester
-          .tapAt(Offset(chart.left + chart.width * 0.75, chart.bottom - 40));
+      await tester.tapAt(Offset(chart.left + chart.width * 0.75, chart.bottom - 40));
       await tester.pumpAndSettle();
       expect(selected.single['row'], {'label': 'B', 'value': 5});
       expect(tester.takeException(), isNull);

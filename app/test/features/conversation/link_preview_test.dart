@@ -9,8 +9,13 @@ class _Node extends FakeBuddyService {
   final asked = <String>[];
 
   @override
-  Future<Map<String, dynamic>> actionMap(String namespace, String action,
-      {Map<String, dynamic> body = const {}, Duration? timeout, bool anonymous = false}) async {
+  Future<Map<String, dynamic>> actionMap(
+    String namespace,
+    String action, {
+    Map<String, dynamic> body = const {},
+    Duration? timeout,
+    bool anonymous = false,
+  }) async {
     asked.add('${body['url']}');
     return {
       'preview': {'url': body['url'], 'title': 'A post', 'description': 'About it', 'site': 'example.com'},
@@ -31,14 +36,20 @@ void main() {
 
   testWidgets('a message with a link gets its card by itself, with no tap', (tester) async {
     final node = _Node();
-    await tester.pumpWidget(TestApp(node).wrap(const MaterialApp(
-      home: Scaffold(
-        body: Column(children: [
-          LinkPreviewCard(text: 'look at https://example.com/post now', color: Colors.black),
-          LinkPreviewCard(text: 'again: https://example.com/post', color: Colors.black),
-        ]),
+    await tester.pumpWidget(
+      TestApp(node).wrap(
+        const MaterialApp(
+          home: Scaffold(
+            body: Column(
+              children: [
+                LinkPreviewCard(text: 'look at https://example.com/post now', color: Colors.black),
+                LinkPreviewCard(text: 'again: https://example.com/post', color: Colors.black),
+              ],
+            ),
+          ),
+        ),
       ),
-    )));
+    );
     await tester.pumpAndSettle();
     expect(node.asked, ['https://example.com/post'], reason: 'one page is read once');
     expect(find.text('A post'), findsNWidgets(2));
@@ -47,12 +58,18 @@ void main() {
 
   testWidgets('nothing is asked when previews are off or there is no link', (tester) async {
     final node = _Node();
-    await tester.pumpWidget(TestApp(node).wrap(const MaterialApp(
-      home: Column(children: [
-        LinkPreviewCard(text: 'https://example.com/a', color: Colors.black, enabled: false),
-        LinkPreviewCard(text: 'just words', color: Colors.black),
-      ]),
-    )));
+    await tester.pumpWidget(
+      TestApp(node).wrap(
+        const MaterialApp(
+          home: Column(
+            children: [
+              LinkPreviewCard(text: 'https://example.com/a', color: Colors.black, enabled: false),
+              LinkPreviewCard(text: 'just words', color: Colors.black),
+            ],
+          ),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(node.asked, isEmpty);
   });

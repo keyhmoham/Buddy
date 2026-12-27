@@ -14,7 +14,8 @@ import 'admin_widgets.dart';
 /// The full-screen frame of a detail view: an avatar header, tabs, and
 /// the selected tab's content.
 class DetailFrame extends StatelessWidget {
-  const DetailFrame({super.key, 
+  const DetailFrame({
+    super.key,
     required this.title,
     required this.subtitle,
     required this.avatar,
@@ -71,19 +72,13 @@ class DetailFrame extends StatelessWidget {
                           title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: context.text.heading,
-                            fontWeight: context.weight(700),
-                          ),
+                          style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
                         ),
                         AdminText(
                           subtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: context.text.small,
-                            color: scheme.onSurfaceVariant,
-                          ),
+                          style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -91,11 +86,7 @@ class DetailFrame extends StatelessWidget {
                 ],
               ),
               actions: [
-                IconButton(
-                  tooltip: context.l10n.refresh,
-                  onPressed: onRefresh,
-                  icon: const Icon(AppIcons.refreshCw),
-                ),
+                IconButton(tooltip: context.l10n.refresh, onPressed: onRefresh, icon: const Icon(AppIcons.refreshCw)),
                 menu,
               ],
               bottom: PreferredSize(
@@ -118,16 +109,10 @@ class DetailFrame extends StatelessWidget {
                     duration: context.motion(220),
                     child: ListView(
                       key: ValueKey(tab),
-                      padding: context.insets(EdgeInsets.symmetric(
-                        horizontal: narrow ? 16 : 28,
-                        vertical: 20,
-                      )),
+                      padding: context.insets(EdgeInsets.symmetric(horizontal: narrow ? 16 : 28, vertical: 20)),
                       children: [
                         Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 1100),
-                            child: child,
-                          ),
+                          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1100), child: child),
                         ),
                       ],
                     ),
@@ -153,9 +138,7 @@ class AdminPageContentTag extends StatelessWidget {
     return Container(
       padding: context.insets(const EdgeInsets.symmetric(horizontal: 9, vertical: 4)),
       decoration: ShapeDecoration(
-        color: color == null
-            ? context.surfaceColor(SurfaceRole.inset)
-            : tint.withValues(alpha: .15),
+        color: color == null ? context.surfaceColor(SurfaceRole.inset) : tint.withValues(alpha: .15),
         shape: context.style.shapeOf(context.corners(12)),
       ),
       child: Row(
@@ -188,11 +171,7 @@ class RoleBadge extends StatelessWidget {
   final bool admin;
   @override
   Widget build(BuildContext context) => admin
-      ? AdminPageContentTag(
-          context.l10n.admin,
-          color: Theme.of(context).colorScheme.primary,
-          icon: AppIcons.shield,
-        )
+      ? AdminPageContentTag(context.l10n.admin, color: Theme.of(context).colorScheme.primary, icon: AppIcons.shield)
       : const AdminPageContentTag('Member');
 }
 
@@ -230,10 +209,7 @@ Widget primaryCell(String primary, String secondary) => Column(
           secondary,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: context.text.small,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          style: TextStyle(fontSize: context.text.small, color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       ),
   ],

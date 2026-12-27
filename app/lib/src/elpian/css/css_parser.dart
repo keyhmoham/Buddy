@@ -15,9 +15,9 @@ class CSSParser {
   static const MapEquality<String, dynamic> _mapEquality = MapEquality();
   static final LinkedHashMap<Map<String, dynamic>, CSSStyle> _cache =
       LinkedHashMap<Map<String, dynamic>, CSSStyle>(
-    equals: _mapEquality.equals,
-    hashCode: _mapEquality.hash,
-  );
+        equals: _mapEquality.equals,
+        hashCode: _mapEquality.hash,
+      );
 
   /// Visible for testing/diagnostics.
   static int get cacheSize => _cache.length;
@@ -58,20 +58,33 @@ class CSSParser {
       height: _nonNegative(parseDimension(styleMap['height'], isWidth: false)),
       widthFactor: _percentFactor(styleMap['width']),
       heightFactor: _percentFactor(styleMap['height']),
-      aspectRatio:
-          parseAspectRatio(styleMap['aspectRatio'] ?? styleMap['aspect-ratio']),
-      minWidth: _nonNegative(parseDimension(
+      aspectRatio: parseAspectRatio(
+        styleMap['aspectRatio'] ?? styleMap['aspect-ratio'],
+      ),
+      minWidth: _nonNegative(
+        parseDimension(
           styleMap['minWidth'] ?? styleMap['min-width'],
-          isWidth: true)),
-      maxWidth: _nonNegative(parseDimension(
+          isWidth: true,
+        ),
+      ),
+      maxWidth: _nonNegative(
+        parseDimension(
           styleMap['maxWidth'] ?? styleMap['max-width'],
-          isWidth: true)),
-      minHeight: _nonNegative(parseDimension(
+          isWidth: true,
+        ),
+      ),
+      minHeight: _nonNegative(
+        parseDimension(
           styleMap['minHeight'] ?? styleMap['min-height'],
-          isWidth: false)),
-      maxHeight: _nonNegative(parseDimension(
+          isWidth: false,
+        ),
+      ),
+      maxHeight: _nonNegative(
+        parseDimension(
           styleMap['maxHeight'] ?? styleMap['max-height'],
-          isWidth: false)),
+          isWidth: false,
+        ),
+      ),
       padding: _nonNegativeInsets(_parseEdgeInsetsFor(styleMap, 'padding')),
       margin: _nonNegativeInsets(_parseEdgeInsetsFor(styleMap, 'margin')),
       alignment: parseAlignment(styleMap['alignment']),
@@ -82,73 +95,99 @@ class CSSParser {
       left: parseDimension(styleMap['left'], isWidth: true),
       zIndex: parseDouble(styleMap['zIndex'] ?? styleMap['z-index']),
       display: looseStr(styleMap['display']),
-      flexDirection:
-          looseStr(styleMap['flexDirection'] ?? styleMap['flex-direction']),
-      justifyContent:
-          looseStr(styleMap['justifyContent'] ?? styleMap['justify-content']),
+      flexDirection: looseStr(
+        styleMap['flexDirection'] ?? styleMap['flex-direction'],
+      ),
+      justifyContent: looseStr(
+        styleMap['justifyContent'] ?? styleMap['justify-content'],
+      ),
       alignItems: looseStr(styleMap['alignItems'] ?? styleMap['align-items']),
       flex: _nonNegativeInt(parseInt(styleMap['flex'])),
       flexGrow: parseInt(styleMap['flexGrow'] ?? styleMap['flex-grow']),
       flexShrink: parseInt(styleMap['flexShrink'] ?? styleMap['flex-shrink']),
       flexBasis: (styleMap['flexBasis'] ?? styleMap['flex-basis'])?.toString(),
       overflow: _parseOverflow(styleMap['overflow']),
-      overflowX:
-          _parseOverflow(styleMap['overflowX'] ?? styleMap['overflow-x']),
-      overflowY:
-          _parseOverflow(styleMap['overflowY'] ?? styleMap['overflow-y']),
+      overflowX: _parseOverflow(
+        styleMap['overflowX'] ?? styleMap['overflow-x'],
+      ),
+      overflowY: _parseOverflow(
+        styleMap['overflowY'] ?? styleMap['overflow-y'],
+      ),
       // CSS `background` shorthand: a `linear-gradient(...)`/`radial-gradient(...)`
       // value resolves to a gradient, any other value to a solid colour. Without
       // this the engine only honoured the explicit `gradient`/`backgroundColor`
       // keys, so every `background: linear-gradient(...)` (the app's primary way
       // of styling bars, cards, buttons, tabs) was silently dropped — flat UI.
-      backgroundColor: parseColor(
-              styleMap['backgroundColor'] ?? styleMap['background-color']) ??
+      backgroundColor:
+          parseColor(
+            styleMap['backgroundColor'] ?? styleMap['background-color'],
+          ) ??
           (_isGradientValue(styleMap['background'])
               ? null
               : parseColor(styleMap['background'])),
-      backgroundImage: looseStr(styleMap['backgroundImage'] ?? styleMap['background-image']),
+      backgroundImage: looseStr(
+        styleMap['backgroundImage'] ?? styleMap['background-image'],
+      ),
       backgroundSize: _parseBoxFit(
-          styleMap['backgroundSize'] ?? styleMap['background-size']),
+        styleMap['backgroundSize'] ?? styleMap['background-size'],
+      ),
       backgroundPosition: parseAlignment(
-          styleMap['backgroundPosition'] ?? styleMap['background-position']),
-      gradient: _parseGradient(styleMap['gradient']) ??
+        styleMap['backgroundPosition'] ?? styleMap['background-position'],
+      ),
+      gradient:
+          _parseGradient(styleMap['gradient']) ??
           (_isGradientValue(styleMap['background'])
               ? _parseGradient(styleMap['background'])
               : null),
       border: _parseBorder(styleMap['border']),
       borderRadius: _parseBorderRadius(
-          styleMap['borderRadius'] ?? styleMap['border-radius']),
-      borderColor:
-          parseColor(styleMap['borderColor'] ?? styleMap['border-color']),
-      borderWidth:
-          parseDouble(styleMap['borderWidth'] ?? styleMap['border-width']),
-      borderStyle:
-          looseStr(styleMap['borderStyle'] ?? styleMap['border-style']),
+        styleMap['borderRadius'] ?? styleMap['border-radius'],
+      ),
+      borderColor: parseColor(
+        styleMap['borderColor'] ?? styleMap['border-color'],
+      ),
+      borderWidth: parseDouble(
+        styleMap['borderWidth'] ?? styleMap['border-width'],
+      ),
+      borderStyle: looseStr(
+        styleMap['borderStyle'] ?? styleMap['border-style'],
+      ),
       color: parseColor(styleMap['color']),
       fontSize: parseDouble(styleMap['fontSize'] ?? styleMap['font-size']),
-      fontWeight:
-          _parseFontWeight(styleMap['fontWeight'] ?? styleMap['font-weight']),
-      fontStyle:
-          _parseFontStyle(styleMap['fontStyle'] ?? styleMap['font-style']),
+      fontWeight: _parseFontWeight(
+        styleMap['fontWeight'] ?? styleMap['font-weight'],
+      ),
+      fontStyle: _parseFontStyle(
+        styleMap['fontStyle'] ?? styleMap['font-style'],
+      ),
       fontFamily: looseStr(styleMap['fontFamily'] ?? styleMap['font-family']),
-      letterSpacing:
-          parseDouble(styleMap['letterSpacing'] ?? styleMap['letter-spacing']),
-      wordSpacing:
-          parseDouble(styleMap['wordSpacing'] ?? styleMap['word-spacing']),
-      lineHeight:
-          parseDouble(styleMap['lineHeight'] ?? styleMap['line-height']),
-      textAlign:
-          _parseTextAlign(styleMap['textAlign'] ?? styleMap['text-align']),
+      letterSpacing: parseDouble(
+        styleMap['letterSpacing'] ?? styleMap['letter-spacing'],
+      ),
+      wordSpacing: parseDouble(
+        styleMap['wordSpacing'] ?? styleMap['word-spacing'],
+      ),
+      lineHeight: parseDouble(
+        styleMap['lineHeight'] ?? styleMap['line-height'],
+      ),
+      textAlign: _parseTextAlign(
+        styleMap['textAlign'] ?? styleMap['text-align'],
+      ),
       textDecoration: _parseTextDecoration(
-          styleMap['textDecoration'] ?? styleMap['text-decoration']),
+        styleMap['textDecoration'] ?? styleMap['text-decoration'],
+      ),
       textOverflow: _parseTextOverflow(
-          styleMap['textOverflow'] ?? styleMap['text-overflow']),
-      textTransform:
-          looseStr(styleMap['textTransform'] ?? styleMap['text-transform']),
-      boxShadow:
-          _parseBoxShadow(styleMap['boxShadow'] ?? styleMap['box-shadow']),
-      textShadow:
-          _parseTextShadow(styleMap['textShadow'] ?? styleMap['text-shadow']),
+        styleMap['textOverflow'] ?? styleMap['text-overflow'],
+      ),
+      textTransform: looseStr(
+        styleMap['textTransform'] ?? styleMap['text-transform'],
+      ),
+      boxShadow: _parseBoxShadow(
+        styleMap['boxShadow'] ?? styleMap['box-shadow'],
+      ),
+      textShadow: _parseTextShadow(
+        styleMap['textShadow'] ?? styleMap['text-shadow'],
+      ),
       transform: _parseTransform(styleMap['transform']),
       rotate: parseDouble(styleMap['rotate']),
       scale: parseDouble(styleMap['scale']),
@@ -156,8 +195,9 @@ class CSSParser {
       opacity: parseDouble(styleMap['opacity'])?.clamp(0.0, 1.0),
       visible: looseBool(styleMap['visible']),
       cursor: looseStr(styleMap['cursor']),
-      pointerEvents:
-          looseStr(styleMap['pointerEvents'] ?? styleMap['pointer-events']),
+      pointerEvents: looseStr(
+        styleMap['pointerEvents'] ?? styleMap['pointer-events'],
+      ),
       gap: parseDouble(styleMap['gap']),
       rowGap: parseDouble(styleMap['rowGap'] ?? styleMap['row-gap']),
       columnGap: parseDouble(styleMap['columnGap'] ?? styleMap['column-gap']),
@@ -166,97 +206,150 @@ class CSSParser {
       // never read here, so every `display:grid` container fell through to a
       // plain vertical stack (finding #6). HtmlDiv now maps these to a
       // responsive Wrap.
-      gridTemplateColumns: looseStr(styleMap['gridTemplateColumns'] ?? styleMap['grid-template-columns']),
-      gridTemplateRows: looseStr(styleMap['gridTemplateRows'] ?? styleMap['grid-template-rows']),
-      gridTemplateAreas: looseStr(styleMap['gridTemplateAreas'] ?? styleMap['grid-template-areas']),
-      gridAutoColumns: looseStr(styleMap['gridAutoColumns'] ?? styleMap['grid-auto-columns']),
-      gridAutoRows:
-          looseStr(styleMap['gridAutoRows'] ?? styleMap['grid-auto-rows']),
-      gridAutoFlow:
-          looseStr(styleMap['gridAutoFlow'] ?? styleMap['grid-auto-flow']),
-      gridColumnGap: parseDouble(styleMap['gridColumnGap'] ??
-          styleMap['grid-column-gap'] ??
-          styleMap['columnGap'] ??
-          styleMap['column-gap']),
-      gridRowGap: parseDouble(styleMap['gridRowGap'] ??
-          styleMap['grid-row-gap'] ??
-          styleMap['rowGap'] ??
-          styleMap['row-gap']),
+      gridTemplateColumns: looseStr(
+        styleMap['gridTemplateColumns'] ?? styleMap['grid-template-columns'],
+      ),
+      gridTemplateRows: looseStr(
+        styleMap['gridTemplateRows'] ?? styleMap['grid-template-rows'],
+      ),
+      gridTemplateAreas: looseStr(
+        styleMap['gridTemplateAreas'] ?? styleMap['grid-template-areas'],
+      ),
+      gridAutoColumns: looseStr(
+        styleMap['gridAutoColumns'] ?? styleMap['grid-auto-columns'],
+      ),
+      gridAutoRows: looseStr(
+        styleMap['gridAutoRows'] ?? styleMap['grid-auto-rows'],
+      ),
+      gridAutoFlow: looseStr(
+        styleMap['gridAutoFlow'] ?? styleMap['grid-auto-flow'],
+      ),
+      gridColumnGap: parseDouble(
+        styleMap['gridColumnGap'] ??
+            styleMap['grid-column-gap'] ??
+            styleMap['columnGap'] ??
+            styleMap['column-gap'],
+      ),
+      gridRowGap: parseDouble(
+        styleMap['gridRowGap'] ??
+            styleMap['grid-row-gap'] ??
+            styleMap['rowGap'] ??
+            styleMap['row-gap'],
+      ),
       gridGap: parseDouble(styleMap['gridGap'] ?? styleMap['grid-gap']),
       transitionDuration: parseDuration(
-          styleMap['transitionDuration'] ?? styleMap['transition-duration']),
+        styleMap['transitionDuration'] ?? styleMap['transition-duration'],
+      ),
       transitionCurve: parseCurve(
-          styleMap['transitionCurve'] ?? styleMap['transition-curve']),
-      transitionProperty: looseStr(styleMap['transitionProperty'] ?? styleMap['transition-property']),
+        styleMap['transitionCurve'] ?? styleMap['transition-curve'],
+      ),
+      transitionProperty: looseStr(
+        styleMap['transitionProperty'] ?? styleMap['transition-property'],
+      ),
       transitionDelay: parseDuration(
-          styleMap['transitionDelay'] ?? styleMap['transition-delay']),
-      animationName:
-          looseStr(styleMap['animationName'] ?? styleMap['animation-name']),
+        styleMap['transitionDelay'] ?? styleMap['transition-delay'],
+      ),
+      animationName: looseStr(
+        styleMap['animationName'] ?? styleMap['animation-name'],
+      ),
       animationDuration: parseDuration(
-          styleMap['animationDuration'] ?? styleMap['animation-duration']),
-      animationTimingFunction: looseStr(styleMap['animationTimingFunction'] ?? styleMap['animation-timing-function']),
+        styleMap['animationDuration'] ?? styleMap['animation-duration'],
+      ),
+      animationTimingFunction: looseStr(
+        styleMap['animationTimingFunction'] ??
+            styleMap['animation-timing-function'],
+      ),
       animationDelay: parseDuration(
-          styleMap['animationDelay'] ?? styleMap['animation-delay']),
-      animationIterationCount: parseInt(styleMap['animationIterationCount'] ??
-          styleMap['animation-iteration-count']),
-      animationDirection: looseStr(styleMap['animationDirection'] ?? styleMap['animation-direction']),
-      animationFillMode: looseStr(styleMap['animationFillMode'] ?? styleMap['animation-fill-mode']),
-      animationPlayState: looseStr(styleMap['animationPlayState'] ?? styleMap['animation-play-state']),
-      animateOnBuild:
-          looseBool(styleMap['animateOnBuild'] ?? styleMap['animate-on-build']),
-      staggerDelay:
-          parseDuration(styleMap['staggerDelay'] ?? styleMap['stagger-delay']),
-      staggerChildren:
-          parseInt(styleMap['staggerChildren'] ?? styleMap['stagger-children']),
-      animationFrom:
-          parseDouble(styleMap['animationFrom'] ?? styleMap['animation-from']),
-      animationTo:
-          parseDouble(styleMap['animationTo'] ?? styleMap['animation-to']),
-      slideBegin:
-          parseOffset(styleMap['slideBegin'] ?? styleMap['slide-begin']),
+        styleMap['animationDelay'] ?? styleMap['animation-delay'],
+      ),
+      animationIterationCount: parseInt(
+        styleMap['animationIterationCount'] ??
+            styleMap['animation-iteration-count'],
+      ),
+      animationDirection: looseStr(
+        styleMap['animationDirection'] ?? styleMap['animation-direction'],
+      ),
+      animationFillMode: looseStr(
+        styleMap['animationFillMode'] ?? styleMap['animation-fill-mode'],
+      ),
+      animationPlayState: looseStr(
+        styleMap['animationPlayState'] ?? styleMap['animation-play-state'],
+      ),
+      animateOnBuild: looseBool(
+        styleMap['animateOnBuild'] ?? styleMap['animate-on-build'],
+      ),
+      staggerDelay: parseDuration(
+        styleMap['staggerDelay'] ?? styleMap['stagger-delay'],
+      ),
+      staggerChildren: parseInt(
+        styleMap['staggerChildren'] ?? styleMap['stagger-children'],
+      ),
+      animationFrom: parseDouble(
+        styleMap['animationFrom'] ?? styleMap['animation-from'],
+      ),
+      animationTo: parseDouble(
+        styleMap['animationTo'] ?? styleMap['animation-to'],
+      ),
+      slideBegin: parseOffset(
+        styleMap['slideBegin'] ?? styleMap['slide-begin'],
+      ),
       slideEnd: parseOffset(styleMap['slideEnd'] ?? styleMap['slide-end']),
-      scaleBegin:
-          parseDouble(styleMap['scaleBegin'] ?? styleMap['scale-begin']),
+      scaleBegin: parseDouble(
+        styleMap['scaleBegin'] ?? styleMap['scale-begin'],
+      ),
       scaleEnd: parseDouble(styleMap['scaleEnd'] ?? styleMap['scale-end']),
-      rotationBegin:
-          parseDouble(styleMap['rotationBegin'] ?? styleMap['rotation-begin']),
-      rotationEnd:
-          parseDouble(styleMap['rotationEnd'] ?? styleMap['rotation-end']),
+      rotationBegin: parseDouble(
+        styleMap['rotationBegin'] ?? styleMap['rotation-begin'],
+      ),
+      rotationEnd: parseDouble(
+        styleMap['rotationEnd'] ?? styleMap['rotation-end'],
+      ),
       fadeBegin: parseDouble(styleMap['fadeBegin'] ?? styleMap['fade-begin']),
       fadeEnd: parseDouble(styleMap['fadeEnd'] ?? styleMap['fade-end']),
       colorBegin: parseColor(styleMap['colorBegin'] ?? styleMap['color-begin']),
       colorEnd: parseColor(styleMap['colorEnd'] ?? styleMap['color-end']),
       paddingBegin: _parseEdgeInsets(
-          styleMap['paddingBegin'] ?? styleMap['padding-begin']),
-      paddingEnd:
-          _parseEdgeInsets(styleMap['paddingEnd'] ?? styleMap['padding-end']),
+        styleMap['paddingBegin'] ?? styleMap['padding-begin'],
+      ),
+      paddingEnd: _parseEdgeInsets(
+        styleMap['paddingEnd'] ?? styleMap['padding-end'],
+      ),
       alignmentBegin: parseAlignment(
-          styleMap['alignmentBegin'] ?? styleMap['alignment-begin']),
-      alignmentEnd:
-          parseAlignment(styleMap['alignmentEnd'] ?? styleMap['alignment-end']),
+        styleMap['alignmentBegin'] ?? styleMap['alignment-begin'],
+      ),
+      alignmentEnd: parseAlignment(
+        styleMap['alignmentEnd'] ?? styleMap['alignment-end'],
+      ),
       shimmerBaseColor: parseColor(
-          styleMap['shimmerBaseColor'] ?? styleMap['shimmer-base-color']),
-      shimmerHighlightColor: parseColor(styleMap['shimmerHighlightColor'] ??
-          styleMap['shimmer-highlight-color']),
-      animationAutoReverse: looseBool(styleMap['animationAutoReverse'] ?? styleMap['animation-auto-reverse']),
-      animationRepeat:
-          looseBool(styleMap['animationRepeat'] ?? styleMap['animation-repeat']),
+        styleMap['shimmerBaseColor'] ?? styleMap['shimmer-base-color'],
+      ),
+      shimmerHighlightColor: parseColor(
+        styleMap['shimmerHighlightColor'] ??
+            styleMap['shimmer-highlight-color'],
+      ),
+      animationAutoReverse: looseBool(
+        styleMap['animationAutoReverse'] ?? styleMap['animation-auto-reverse'],
+      ),
+      animationRepeat: looseBool(
+        styleMap['animationRepeat'] ?? styleMap['animation-repeat'],
+      ),
       keyframes: _parseKeyframes(styleMap['keyframes']),
       // Tables.
-      verticalAlign:
-          (styleMap['verticalAlign'] ?? styleMap['vertical-align'])?.toString(),
+      verticalAlign: (styleMap['verticalAlign'] ?? styleMap['vertical-align'])
+          ?.toString(),
       borderCollapse:
           (styleMap['borderCollapse'] ?? styleMap['border-collapse'])
               ?.toString(),
       // `border-spacing: H V` — the horizontal value is used for both axes.
       borderSpacing: parseDouble(
-          (styleMap['borderSpacing'] ?? styleMap['border-spacing'])
-              ?.toString()
-              .trim()
-              .split(RegExp(r'\s+'))
-              .first),
-      captionSide:
-          (styleMap['captionSide'] ?? styleMap['caption-side'])?.toString(),
+        (styleMap['borderSpacing'] ?? styleMap['border-spacing'])
+            ?.toString()
+            .trim()
+            .split(RegExp(r'\s+'))
+            .first,
+      ),
+      captionSide: (styleMap['captionSide'] ?? styleMap['caption-side'])
+          ?.toString(),
     );
   }
 
@@ -367,8 +460,10 @@ class CSSParser {
           body[i - 1] == ' ' &&
           i + 1 < body.length &&
           body[i + 1] == ' ') {
-        final v =
-            _resolveLength(body.substring(start, i).trim(), isWidth: isWidth);
+        final v = _resolveLength(
+          body.substring(start, i).trim(),
+          isWidth: isWidth,
+        );
         if (v == null) return null;
         sum += sign * v;
         sign = c == '+' ? 1 : -1;
@@ -383,8 +478,9 @@ class CSSParser {
   /// Resolve `env(safe-area-inset-top|right|bottom|left[, <fallback>])` against
   /// the device's safe-area insets (notch / status bar / home indicator).
   static double? _resolveEnv(String raw, {required bool isWidth}) {
-    final m = RegExp(r'^env\(\s*([a-z-]+)\s*(?:,\s*([^)]+))?\)$')
-        .firstMatch(raw.trim());
+    final m = RegExp(
+      r'^env\(\s*([a-z-]+)\s*(?:,\s*([^)]+))?\)$',
+    ).firstMatch(raw.trim());
     if (m == null) return null;
     final insets = _safeAreaInsets();
     switch (m.group(1)) {
@@ -570,9 +666,9 @@ class CSSParser {
 
       // RGB/RGBA
       if (colorStr.startsWith('rgb')) {
-        final match =
-            RegExp(r'rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)')
-                .firstMatch(colorStr);
+        final match = RegExp(
+          r'rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)',
+        ).firstMatch(colorStr);
         if (match != null) {
           final r = int.parse(match.group(1)!);
           final g = int.parse(match.group(2)!);
@@ -586,15 +682,16 @@ class CSSParser {
 
       // HSL/HSLA
       if (colorStr.startsWith('hsl')) {
-        final match =
-            RegExp(r'hsla?\((\d+),\s*(\d+)%?,\s*(\d+)%?(?:,\s*([\d.]+))?\)')
-                .firstMatch(colorStr);
+        final match = RegExp(
+          r'hsla?\((\d+),\s*(\d+)%?,\s*(\d+)%?(?:,\s*([\d.]+))?\)',
+        ).firstMatch(colorStr);
         if (match != null) {
           final h = double.parse(match.group(1)!);
           final s = double.parse(match.group(2)!) / 100;
           final l = double.parse(match.group(3)!) / 100;
-          final a =
-              match.group(4) != null ? double.parse(match.group(4)!) : 1.0;
+          final a = match.group(4) != null
+              ? double.parse(match.group(4)!)
+              : 1.0;
           return HSLColor.fromAHSL(a, h, s, l).toColor();
         }
       }
@@ -650,13 +747,13 @@ class CSSParser {
 
   static EdgeInsets? _nonNegativeInsets(EdgeInsets? e) =>
       e == null || e.isNonNegative
-          ? e
-          : EdgeInsets.fromLTRB(
-              e.left < 0 ? 0 : e.left,
-              e.top < 0 ? 0 : e.top,
-              e.right < 0 ? 0 : e.right,
-              e.bottom < 0 ? 0 : e.bottom,
-            );
+      ? e
+      : EdgeInsets.fromLTRB(
+          e.left < 0 ? 0 : e.left,
+          e.top < 0 ? 0 : e.top,
+          e.right < 0 ? 0 : e.right,
+          e.bottom < 0 ? 0 : e.bottom,
+        );
 
   static EdgeInsets? _parseEdgeInsets(dynamic value) {
     if (value == null) return null;
@@ -684,12 +781,7 @@ class CSSParser {
         final top = parseDouble(parts[0]) ?? 0;
         final h = parseDouble(parts[1]) ?? 0;
         final bottom = parseDouble(parts[2]) ?? 0;
-        return EdgeInsets.only(
-          top: top,
-          right: h,
-          bottom: bottom,
-          left: h,
-        );
+        return EdgeInsets.only(top: top, right: h, bottom: bottom, left: h);
       } else if (parts.length == 4) {
         return EdgeInsets.only(
           top: parseDouble(parts[0]) ?? 0,
@@ -940,10 +1032,7 @@ class CSSParser {
       );
     }
     if (value is List && value.length == 2) {
-      return Offset(
-        parseDouble(value[0]) ?? 0,
-        parseDouble(value[1]) ?? 0,
-      );
+      return Offset(parseDouble(value[0]) ?? 0, parseDouble(value[1]) ?? 0);
     }
     return null;
   }
@@ -951,9 +1040,7 @@ class CSSParser {
   static Matrix4? _parseTransform(dynamic value) {
     if (value == null) return null;
     if (value is List && value.length == 16) {
-      return Matrix4.fromList(
-        value.map((e) => (e as num).toDouble()).toList(),
-      );
+      return Matrix4.fromList(value.map((e) => (e as num).toDouble()).toList());
     }
     return null;
   }
@@ -1016,7 +1103,11 @@ class CSSParser {
     }
     final (begin, end) = _beginEndForAngle(angleDeg ?? 180);
     return LinearGradient(
-        colors: colors, begin: begin, end: end, stops: useStops);
+      colors: colors,
+      begin: begin,
+      end: end,
+      stops: useStops,
+    );
   }
 
   /// Split on top-level commas only (commas inside `rgba(...)` etc. are kept).
@@ -1105,21 +1196,25 @@ class CSSParser {
         if (type == 'linear') {
           return LinearGradient(
             colors: colors,
-            begin: parseAlignment(value['begin']) as Alignment? ??
+            begin:
+                parseAlignment(value['begin']) as Alignment? ??
                 Alignment.topCenter,
-            end: parseAlignment(value['end']) as Alignment? ??
+            end:
+                parseAlignment(value['end']) as Alignment? ??
                 Alignment.bottomCenter,
           );
         } else if (type == 'radial') {
           return RadialGradient(
             colors: colors,
-            center: parseAlignment(value['center']) as Alignment? ??
+            center:
+                parseAlignment(value['center']) as Alignment? ??
                 Alignment.center,
           );
         } else if (type == 'sweep') {
           return SweepGradient(
             colors: colors,
-            center: parseAlignment(value['center']) as Alignment? ??
+            center:
+                parseAlignment(value['center']) as Alignment? ??
                 Alignment.center,
           );
         }

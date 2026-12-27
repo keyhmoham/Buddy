@@ -18,8 +18,8 @@ String elementIdOf(ElpianNode node) => node.key ?? 'element_${node.hashCode}';
 /// right app.
 class NodeEvents {
   NodeEvents(this.node)
-      : dispatcher = ElpianServices.current.events,
-        id = elementIdOf(node);
+    : dispatcher = ElpianServices.current.events,
+      id = elementIdOf(node);
 
   /// Events of [node] dispatched through [dispatcher] under [id] (for nodes
   /// the engine does not render itself, e.g. image-map areas).
@@ -160,8 +160,9 @@ class NodeEvents {
   /// view (18 px) can take the touch. A stroke that starts on a drawing
   /// surface draws instead of scrolling the page; taps on children still
   /// work (they move less than this).
-  static const DeviceGestureSettings claimSettings =
-      DeviceGestureSettings(touchSlop: kTouchSlop / 4);
+  static const DeviceGestureSettings claimSettings = DeviceGestureSettings(
+    touchSlop: kTouchSlop / 4,
+  );
 
   static const scaleEvents = [
     'scalestart',
@@ -175,7 +176,12 @@ class NodeEvents {
     'rotateend',
   ];
   static const panEvents = ['dragstart', 'drag', 'dragend'];
-  static const swipeEvents = ['swipeleft', 'swiperight', 'swipeup', 'swipedown'];
+  static const swipeEvents = [
+    'swipeleft',
+    'swiperight',
+    'swipeup',
+    'swipedown',
+  ];
   static const tapEvents = [
     'tap',
     'click',
@@ -231,43 +237,66 @@ class NodeEvents {
     if ((taps && hasAny(tapEvents)) || alwaysTap || swipeX || swipeY) {
       out = GestureDetector(
         behavior: behavior,
-        onTap: taps && (alwaysTap || hasAny(['tap', 'click'])) ? activate : null,
+        onTap: taps && (alwaysTap || hasAny(['tap', 'click']))
+            ? activate
+            : null,
         onDoubleTap: taps && has('doubletap') ? () => emit('doubletap') : null,
         onLongPress: taps && has('longpress') ? () => emit('longpress') : null,
         onLongPressStart: taps && has('longpressstart')
-            ? (d) => pointer('longpressstart',
-                position: d.globalPosition, localPosition: d.localPosition)
+            ? (d) => pointer(
+                'longpressstart',
+                position: d.globalPosition,
+                localPosition: d.localPosition,
+              )
             : null,
         onLongPressMoveUpdate: taps && has('longpressmove')
-            ? (d) => pointer('longpressmove',
-                position: d.globalPosition, localPosition: d.localPosition)
+            ? (d) => pointer(
+                'longpressmove',
+                position: d.globalPosition,
+                localPosition: d.localPosition,
+              )
             : null,
         onLongPressEnd: taps && has('longpressend')
-            ? (d) => pointer('longpressend',
-                position: d.globalPosition, localPosition: d.localPosition)
+            ? (d) => pointer(
+                'longpressend',
+                position: d.globalPosition,
+                localPosition: d.localPosition,
+              )
             : null,
         onTapDown: taps && has('tapdown')
-            ? (d) => pointer('tapdown',
-                position: d.globalPosition, localPosition: d.localPosition)
+            ? (d) => pointer(
+                'tapdown',
+                position: d.globalPosition,
+                localPosition: d.localPosition,
+              )
             : null,
         onTapUp: taps && has('tapup')
-            ? (d) => pointer('tapup',
-                position: d.globalPosition, localPosition: d.localPosition)
+            ? (d) => pointer(
+                'tapup',
+                position: d.globalPosition,
+                localPosition: d.localPosition,
+              )
             : null,
         onTapCancel: taps && has('tapcancel') ? () => emit('tapcancel') : null,
         onSecondaryTapUp: taps && hasAny(['secondarytap', 'contextmenu'])
             ? (d) {
                 for (final t in ['secondarytap', 'contextmenu']) {
                   if (has(t)) {
-                    pointer(t,
-                        position: d.globalPosition,
-                        localPosition: d.localPosition);
+                    pointer(
+                      t,
+                      position: d.globalPosition,
+                      localPosition: d.localPosition,
+                    );
                   }
                 }
               }
             : null,
-        onHorizontalDragEnd: swipeX ? (d) => swipe(d.velocity, minSpeed: 1) : null,
-        onVerticalDragEnd: swipeY ? (d) => swipe(d.velocity, minSpeed: 1) : null,
+        onHorizontalDragEnd: swipeX
+            ? (d) => swipe(d.velocity, minSpeed: 1)
+            : null,
+        onVerticalDragEnd: swipeY
+            ? (d) => swipe(d.velocity, minSpeed: 1)
+            : null,
         child: out,
       );
     }
@@ -278,75 +307,94 @@ class NodeEvents {
         gestures: {
           ScaleGestureRecognizer:
               GestureRecognizerFactoryWithHandlers<ScaleGestureRecognizer>(
-            () => ScaleGestureRecognizer(debugOwner: this),
-            (r) => r
-              ..gestureSettings = claimSettings
-              ..dragStartBehavior = DragStartBehavior.down
-              ..onStart = (d) {
-                multiTouch = d.pointerCount > 1;
-                if (has('scalestart')) {
-                  gesture('scalestart', focalPoint: d.focalPoint);
-                }
-                if (multiTouch && has('pinchstart')) {
-                  gesture('pinchstart', focalPoint: d.focalPoint);
-                }
-                if (multiTouch && has('rotatestart')) {
-                  gesture('rotatestart', focalPoint: d.focalPoint);
-                }
-                if (panViaScale && has('dragstart')) {
-                  pointer('dragstart',
-                      position: d.focalPoint, localPosition: d.localFocalPoint);
-                }
-              }
-              ..onUpdate = (d) {
-                if (has('scaleupdate')) {
-                  gesture('scaleupdate',
-                      scale: d.scale,
-                      rotation: d.rotation,
-                      focalPoint: d.focalPoint,
-                      data: {'localFocalPoint': offsetJson(d.localFocalPoint)});
-                }
-                if (d.pointerCount > 1) {
-                  if (!multiTouch) {
-                    multiTouch = true;
-                    if (has('pinchstart')) {
+                () => ScaleGestureRecognizer(debugOwner: this),
+                (r) => r
+                  ..gestureSettings = claimSettings
+                  ..dragStartBehavior = DragStartBehavior.down
+                  ..onStart = (d) {
+                    multiTouch = d.pointerCount > 1;
+                    if (has('scalestart')) {
+                      gesture('scalestart', focalPoint: d.focalPoint);
+                    }
+                    if (multiTouch && has('pinchstart')) {
                       gesture('pinchstart', focalPoint: d.focalPoint);
                     }
-                    if (has('rotatestart')) {
+                    if (multiTouch && has('rotatestart')) {
                       gesture('rotatestart', focalPoint: d.focalPoint);
                     }
+                    if (panViaScale && has('dragstart')) {
+                      pointer(
+                        'dragstart',
+                        position: d.focalPoint,
+                        localPosition: d.localFocalPoint,
+                      );
+                    }
                   }
-                  if (has('pinchupdate')) {
-                    gesture('pinchupdate',
-                        scale: d.scale, focalPoint: d.focalPoint);
+                  ..onUpdate = (d) {
+                    if (has('scaleupdate')) {
+                      gesture(
+                        'scaleupdate',
+                        scale: d.scale,
+                        rotation: d.rotation,
+                        focalPoint: d.focalPoint,
+                        data: {
+                          'localFocalPoint': offsetJson(d.localFocalPoint),
+                        },
+                      );
+                    }
+                    if (d.pointerCount > 1) {
+                      if (!multiTouch) {
+                        multiTouch = true;
+                        if (has('pinchstart')) {
+                          gesture('pinchstart', focalPoint: d.focalPoint);
+                        }
+                        if (has('rotatestart')) {
+                          gesture('rotatestart', focalPoint: d.focalPoint);
+                        }
+                      }
+                      if (has('pinchupdate')) {
+                        gesture(
+                          'pinchupdate',
+                          scale: d.scale,
+                          focalPoint: d.focalPoint,
+                        );
+                      }
+                      if (has('rotateupdate')) {
+                        gesture(
+                          'rotateupdate',
+                          rotation: d.rotation,
+                          focalPoint: d.focalPoint,
+                        );
+                      }
+                    }
+                    if (panViaScale && has('drag')) {
+                      pointer(
+                        'drag',
+                        position: d.focalPoint,
+                        localPosition: d.localFocalPoint,
+                        delta: d.focalPointDelta,
+                      );
+                    }
                   }
-                  if (has('rotateupdate')) {
-                    gesture('rotateupdate',
-                        rotation: d.rotation, focalPoint: d.focalPoint);
-                  }
-                }
-                if (panViaScale && has('drag')) {
-                  pointer('drag',
-                      position: d.focalPoint,
-                      localPosition: d.localFocalPoint,
-                      delta: d.focalPointDelta);
-                }
-              }
-              ..onEnd = (d) {
-                if (has('scaleend')) {
-                  gesture('scaleend', velocity: d.velocity.pixelsPerSecond);
-                }
-                if (multiTouch && has('pinchend')) gesture('pinchend');
-                if (multiTouch && has('rotateend')) gesture('rotateend');
-                multiTouch = false;
-                if (panViaScale && has('dragend')) {
-                  pointer('dragend',
-                      position: Offset.zero,
-                      data: {'velocity': offsetJson(d.velocity.pixelsPerSecond)});
-                }
-                if (usesSwipe && d.pointerCount == 0) swipe(d.velocity);
-              },
-          ),
+                  ..onEnd = (d) {
+                    if (has('scaleend')) {
+                      gesture('scaleend', velocity: d.velocity.pixelsPerSecond);
+                    }
+                    if (multiTouch && has('pinchend')) gesture('pinchend');
+                    if (multiTouch && has('rotateend')) gesture('rotateend');
+                    multiTouch = false;
+                    if (panViaScale && has('dragend')) {
+                      pointer(
+                        'dragend',
+                        position: Offset.zero,
+                        data: {
+                          'velocity': offsetJson(d.velocity.pixelsPerSecond),
+                        },
+                      );
+                    }
+                    if (usesSwipe && d.pointerCount == 0) swipe(d.velocity);
+                  },
+              ),
         },
         child: out,
       );
@@ -356,36 +404,45 @@ class NodeEvents {
         gestures: {
           PanGestureRecognizer:
               GestureRecognizerFactoryWithHandlers<PanGestureRecognizer>(
-            () => PanGestureRecognizer(debugOwner: this),
-            (r) => r
-              ..gestureSettings = claimSettings
-              // The stroke starts where the finger went down.
-              ..dragStartBehavior = DragStartBehavior.down
-              ..onStart = (d) {
-                pointer('dragstart',
-                    position: d.globalPosition, localPosition: d.localPosition);
-              }
-              ..onUpdate = (d) {
-                pointer('drag',
-                    position: d.globalPosition,
-                    localPosition: d.localPosition,
-                    delta: d.delta);
-              }
-              ..onEnd = (d) {
-                if (has('dragend')) {
-                  pointer('dragend',
+                () => PanGestureRecognizer(debugOwner: this),
+                (r) => r
+                  ..gestureSettings = claimSettings
+                  // The stroke starts where the finger went down.
+                  ..dragStartBehavior = DragStartBehavior.down
+                  ..onStart = (d) {
+                    pointer(
+                      'dragstart',
                       position: d.globalPosition,
                       localPosition: d.localPosition,
-                      data: {'velocity': offsetJson(d.velocity.pixelsPerSecond)});
-                }
-                if (usesSwipe) swipe(d.velocity);
-              }
-              ..onCancel = has('dragend')
-                  ? () {
-                      pointer('dragend', position: Offset.zero);
+                    );
+                  }
+                  ..onUpdate = (d) {
+                    pointer(
+                      'drag',
+                      position: d.globalPosition,
+                      localPosition: d.localPosition,
+                      delta: d.delta,
+                    );
+                  }
+                  ..onEnd = (d) {
+                    if (has('dragend')) {
+                      pointer(
+                        'dragend',
+                        position: d.globalPosition,
+                        localPosition: d.localPosition,
+                        data: {
+                          'velocity': offsetJson(d.velocity.pixelsPerSecond),
+                        },
+                      );
                     }
-                  : null,
-          ),
+                    if (usesSwipe) swipe(d.velocity);
+                  }
+                  ..onCancel = has('dragend')
+                      ? () {
+                          pointer('dragend', position: Offset.zero);
+                        }
+                      : null,
+              ),
         },
         child: out,
       );
@@ -398,16 +455,16 @@ class NodeEvents {
   /// alone. For nodes that follow raw `pointermove` events (a Listener sees
   /// every move whoever wins, but the page would scroll underneath).
   static Widget claim(Widget child) => RawGestureDetector(
-        behavior: HitTestBehavior.translucent,
-        gestures: {
-          PanGestureRecognizer:
-              GestureRecognizerFactoryWithHandlers<PanGestureRecognizer>(
+    behavior: HitTestBehavior.translucent,
+    gestures: {
+      PanGestureRecognizer:
+          GestureRecognizerFactoryWithHandlers<PanGestureRecognizer>(
             () => PanGestureRecognizer(debugOwner: 'claim'),
             (r) => r
               ..gestureSettings = claimSettings
               ..onUpdate = (_) {},
           ),
-        },
-        child: child,
-      );
+    },
+    child: child,
+  );
 }

@@ -13,7 +13,8 @@ typedef SignInWays = ({AuthConfig config, bool google, bool googleReady, bool ap
 final signInWaysProvider = FutureProvider.autoDispose<SignInWays>((ref) async {
   final config = await ref.watch(buddyServiceProvider).authConfig();
   // One that this device cannot start must not take the others with it.
-  Future<bool> works(bool offered, Future<bool> Function() start) async => offered && await start().catchError((_) => false);
+  Future<bool> works(bool offered, Future<bool> Function() start) async =>
+      offered && await start().catchError((_) => false);
   return (
     config: config,
     google: config.google,

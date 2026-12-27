@@ -7,13 +7,7 @@ import 'app_inputs.dart';
 
 /// When something lapses: never, after a preset period, or on a picked date.
 class AppExpiryField extends StatelessWidget {
-  const AppExpiryField({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.onChanged,
-    this.hint,
-  });
+  const AppExpiryField({super.key, required this.label, required this.value, required this.onChanged, this.hint});
   final String label;
   final String? hint;
 
@@ -26,53 +20,60 @@ class AppExpiryField extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final now = DateTime.now();
     final presets = {'7 days': 7, '30 days': 30, '90 days': 90};
-    int? daysAway(DateTime d) =>
-        (d.difference(DateTime(now.year, now.month, now.day)).inHours / 24)
-            .round();
+    int? daysAway(DateTime d) => (d.difference(DateTime(now.year, now.month, now.day)).inHours / 24).round();
     final current = value == null ? null : daysAway(value!);
     final isPreset = current != null && presets.values.contains(current);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      AppFieldLabel(label, hint: hint),
-      Wrap(spacing: context.space(8), runSpacing: context.space(8), children: [
-        ChoiceChip(
-          selected: value == null,
-          avatar: Icon(AppIcons.infinity, size: context.iconSize(18)),
-          showCheckmark: false,
-          label: Text(context.l10n.never),
-          onSelected: (_) => onChanged(null),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppFieldLabel(label, hint: hint),
+        Wrap(
+          spacing: context.space(8),
+          runSpacing: context.space(8),
+          children: [
+            ChoiceChip(
+              selected: value == null,
+              avatar: Icon(AppIcons.infinity, size: context.iconSize(18)),
+              showCheckmark: false,
+              label: Text(context.l10n.never),
+              onSelected: (_) => onChanged(null),
+            ),
+            for (final p in presets.entries)
+              ChoiceChip(
+                selected: current == p.value,
+                label: Text(p.key),
+                onSelected: (_) => onChanged(DateTime(now.year, now.month, now.day).add(Duration(days: p.value))),
+              ),
+            ChoiceChip(
+              selected: value != null && !isPreset,
+              avatar: Icon(AppIcons.calendar, size: context.iconSize(18)),
+              showCheckmark: false,
+              label: Text(
+                value != null && !isPreset
+                    ? MaterialLocalizations.of(context).formatMediumDate(value!)
+                    : context.l10n.pickADate,
+              ),
+              onSelected: (_) async {
+                final picked = await showDatePicker(
+                  context: context,
+                  initialDate: value ?? now.add(const Duration(days: 14)),
+                  firstDate: now,
+                  lastDate: now.add(const Duration(days: 3650)),
+                );
+                if (picked != null) onChanged(picked);
+              },
+            ),
+          ],
         ),
-        for (final p in presets.entries)
-          ChoiceChip(
-            selected: current == p.value,
-            label: Text(p.key),
-            onSelected: (_) => onChanged(DateTime(now.year, now.month, now.day)
-                .add(Duration(days: p.value))),
-          ),
-        ChoiceChip(
-          selected: value != null && !isPreset,
-          avatar: Icon(AppIcons.calendar, size: context.iconSize(18)),
-          showCheckmark: false,
-          label: Text(value != null && !isPreset
-              ? MaterialLocalizations.of(context).formatMediumDate(value!)
-              : context.l10n.pickADate),
-          onSelected: (_) async {
-            final picked = await showDatePicker(
-              context: context,
-              initialDate: value ?? now.add(const Duration(days: 14)),
-              firstDate: now,
-              lastDate: now.add(const Duration(days: 3650)),
-            );
-            if (picked != null) onChanged(picked);
-          },
-        ),
-      ]),
-      if (value != null) ...[
-        SizedBox(height: context.space(8)),
-        Text(
+        if (value != null) ...[
+          SizedBox(height: context.space(8)),
+          Text(
             context.l10n.lapsesOn(MaterialLocalizations.of(context).formatFullDate(value!)),
-            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
+            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+          ),
+        ],
       ],
-    ]);
+    );
   }
 }
 
@@ -111,8 +112,7 @@ class AppDurationField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final options = <int>{...presets, ?seconds}.toList()
-      ..sort();
+    final options = <int>{...presets, ?seconds}.toList()..sort();
     return AppChoiceField<int>(
       label: label,
       hint: hint,

@@ -3,16 +3,9 @@ import 'package:google_sign_in_web/web_only.dart' as web;
 
 import '../../../design/widgets/skeleton.dart';
 
-Widget buildGoogleSignInButton({
-  required bool ready,
-  required bool busy,
-  required VoidCallback onPressed,
-}) {
+Widget buildGoogleSignInButton({required bool ready, required bool busy, required VoidCallback onPressed}) {
   if (!ready) {
-    return const SizedBox(
-      height: 48,
-      child: SkeletonBox(width: double.infinity, radius: 24),
-    );
+    return const SizedBox(height: 48, child: SkeletonBox(width: double.infinity, radius: 24));
   }
   return IgnorePointer(
     ignoring: busy,

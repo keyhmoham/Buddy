@@ -44,27 +44,29 @@ class ToolMedia {
   static final Map<String, ToolMedia> _spaces = {};
 
   factory ToolMedia.of(BuddyService service, String spaceId) => ToolMedia(
-        baseUrl: service.client.baseUrl,
-        headers: service.authHeaders,
-        fileUrl: service.fileContentUrl,
-        proxyUrl: service.proxyUrl,
-        readSandbox: (path) async {
-          final out = await service.actionMap('spaces', 'sandbox_files',
-              body: {'space': spaceId, 'operation': 'read', 'path': path},
-              timeout: const Duration(minutes: 2));
-          if (out['ok'] == false) {
-            throw StateError(
-                (out['error'] ?? 'could not read $path').toString());
-          }
-          final b64 = out['data_base64'];
-          if (b64 is String && b64.isNotEmpty) return base64.decode(b64);
-          final content = out['content'];
-          if (content is String) {
-            return Uint8List.fromList(utf8.encode(content));
-          }
-          throw StateError('could not read $path');
-        },
+    baseUrl: service.client.baseUrl,
+    headers: service.authHeaders,
+    fileUrl: service.fileContentUrl,
+    proxyUrl: service.proxyUrl,
+    readSandbox: (path) async {
+      final out = await service.actionMap(
+        'spaces',
+        'sandbox_files',
+        body: {'space': spaceId, 'operation': 'read', 'path': path},
+        timeout: const Duration(minutes: 2),
       );
+      if (out['ok'] == false) {
+        throw StateError((out['error'] ?? 'could not read $path').toString());
+      }
+      final b64 = out['data_base64'];
+      if (b64 is String && b64.isNotEmpty) return base64.decode(b64);
+      final content = out['content'];
+      if (content is String) {
+        return Uint8List.fromList(utf8.encode(content));
+      }
+      throw StateError('could not read $path');
+    },
+  );
 
   final String baseUrl;
   final Map<String, String> Function() headers;
@@ -86,17 +88,14 @@ class ToolMedia {
     src = src.trim();
     if (src.isEmpty) return null;
     final lower = src.toLowerCase();
-    if (lower.startsWith('data:') ||
-        lower.startsWith('asset:') ||
-        lower.startsWith('<')) {
+    if (lower.startsWith('data:') || lower.startsWith('asset:') || lower.startsWith('<')) {
       return null;
     }
 
     // Stored files.
     final id = fileIdOf(src);
     if (id != null) {
-      return ElpianMedia.network(fileUrl(id),
-          headers: headers(), mime: ElpianMedia.mimeOfName(src));
+      return ElpianMedia.network(fileUrl(id), headers: headers(), mime: ElpianMedia.mimeOfName(src));
     }
 
     // The project computer's files.
@@ -143,14 +142,7 @@ class ToolMedia {
   static String? workspacePathOf(String src) {
     String? path;
     final lower = src.toLowerCase();
-    for (final prefix in const [
-      'workspace://',
-      'sandbox://',
-      'computer://',
-      'file://',
-      'sandbox:',
-      'workspace:',
-    ]) {
+    for (final prefix in const ['workspace://', 'sandbox://', 'computer://', 'file://', 'sandbox:', 'workspace:']) {
       if (lower.startsWith(prefix)) {
         path = src.substring(prefix.length);
         break;
@@ -159,10 +151,7 @@ class ToolMedia {
     if (path == null) {
       if (src.startsWith('/workspace/') || src == '/workspace') {
         path = src;
-      } else if (!src.startsWith('/') &&
-          !src.startsWith('//') &&
-          !_scheme.hasMatch(src) &&
-          src.contains('.')) {
+      } else if (!src.startsWith('/') && !src.startsWith('//') && !_scheme.hasMatch(src) && src.contains('.')) {
         // A relative path: the project's own files.
         path = src.startsWith('./') ? src.substring(2) : src;
       } else {
@@ -177,7 +166,8 @@ class ToolMedia {
   }
 
   Future<ElpianMedia> _sandbox(String path) async {
-    final pending = _files.remove(path) ??
+    final pending =
+        _files.remove(path) ??
         readSandbox(path).catchError((Object e) {
           _files.remove(path);
           throw e;

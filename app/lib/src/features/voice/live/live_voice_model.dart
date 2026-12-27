@@ -54,11 +54,7 @@ class LiveSnapshot {
 /// their own notes (`agent_id`). Until it is stored, what is being written
 /// shows in `agents_working` (a note still being decided on shows nothing). A
 /// note Decillion kept without answering is acknowledged.
-LiveSnapshot parseLiveSnapshot(
-  Map<String, dynamic> json, {
-  required String noteId,
-  required String me,
-}) {
+LiveSnapshot parseLiveSnapshot(Map<String, dynamic> json, {required String noteId, required String me}) {
   final messages = [
     for (final m in json['messages'] as List? ?? const [])
       if (m is Map) m.cast<String, dynamic>(),
@@ -72,26 +68,17 @@ LiveSnapshot parseLiveSnapshot(
 
   final answer = messages.where(answers).firstOrNull;
   if (answer != null) {
-    return LiveSnapshot(
-      answer: LiveAnswer('${answer['body'] ?? ''}', done: true),
-    );
+    return LiveSnapshot(answer: LiveAnswer('${answer['body'] ?? ''}', done: true));
   }
   final note = messages.where((m) => m['id'] == noteId).firstOrNull;
   if (note != null && note['brain'] == 'saved') {
-    return LiveSnapshot(
-      answer: LiveAnswer(appL10n.noted, done: true),
-    );
+    return LiveSnapshot(answer: LiveAnswer(appL10n.noted, done: true));
   }
   final writing = [
     for (final w in json['agents_working'] as List? ?? const [])
-      if (w is Map && w['message_id'] == noteId && w['deciding'] != true)
-        w.cast<String, dynamic>(),
+      if (w is Map && w['message_id'] == noteId && w['deciding'] != true) w.cast<String, dynamic>(),
   ].firstOrNull;
-  return LiveSnapshot(
-    answer: writing == null
-        ? null
-        : LiveAnswer('${writing['text'] ?? ''}', done: false),
-  );
+  return LiveSnapshot(answer: writing == null ? null : LiveAnswer('${writing['text'] ?? ''}', done: false));
 }
 
 final _sentenceStop = RegExp(r'''[.!?؟…]+["”')\]]*(\s|$)|\n+''');
@@ -121,8 +108,7 @@ int sentenceEnd(String text, int from, bool isFinal, {bool eager = false}) {
   // A long run with no stop is spoken at a comma or a space, so a streamed
   // answer never waits on one sentence.
   if (rest.length > 160) {
-    final cut = [rest.lastIndexOf(', ', 160), rest.lastIndexOf(' ', 160)]
-        .reduce((a, b) => a > b ? a : b);
+    final cut = [rest.lastIndexOf(', ', 160), rest.lastIndexOf(' ', 160)].reduce((a, b) => a > b ? a : b);
     if (cut > 40) return from + cut + 1;
   }
   return isFinal && rest.trim().isNotEmpty ? text.length : -1;
@@ -142,5 +128,4 @@ String spokenText(String piece) => piece
     .trim();
 
 /// What the person said is worth sending: not just a sound or two.
-bool worthSending(String text) =>
-    text.replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '').length >= 2;
+bool worthSending(String text) => text.replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '').length >= 2;

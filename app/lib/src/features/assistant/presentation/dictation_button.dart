@@ -15,12 +15,9 @@ import 'assistant_common.dart';
 /// (the node's transcription model, billed to the person) and hands the text
 /// to [onText] to put in the composer, never sending it by itself.
 class DictationButton extends StatefulWidget {
-  const DictationButton({
-    super.key,
-    required this.onText,
-    this.style,
-  });
+  const DictationButton({super.key, required this.onText, this.style});
   final ValueChanged<String> onText;
+
   /// Optional chrome so the composer can match attach / send geometry.
   final ButtonStyle? style;
 
@@ -57,11 +54,7 @@ class _DictationButtonState extends State<DictationButton> {
       }
       _pcm.clear();
       final stream = await _recorder.startStream(
-        const RecordConfig(
-          encoder: AudioEncoder.pcm16bits,
-          sampleRate: _rate,
-          numChannels: 1,
-        ),
+        const RecordConfig(encoder: AudioEncoder.pcm16bits, sampleRate: _rate, numChannels: 1),
       );
       _stream = stream.listen(_pcm.add);
       _cap = Timer(_limit, _stop);
@@ -86,12 +79,10 @@ class _DictationButtonState extends State<DictationButton> {
         return;
       }
       if (!mounted) return;
-      final out = await runAction(
-        context,
-        'developer',
-        'dictate',
-        {'audio': base64Encode(wav(pcm, _rate)), 'media_type': 'audio/wav'},
-      );
+      final out = await runAction(context, 'developer', 'dictate', {
+        'audio': base64Encode(wav(pcm, _rate)),
+        'media_type': 'audio/wav',
+      });
       final text = '${out?['text'] ?? ''}'.trim();
       if (text.isNotEmpty) widget.onText(text);
     } finally {
@@ -119,13 +110,7 @@ class _DictationButtonState extends State<DictationButton> {
       _State.writing => const SizedBox(
         width: 40,
         height: 40,
-        child: Center(
-          child: SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-        ),
+        child: Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))),
       ),
     };
   }

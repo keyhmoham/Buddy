@@ -28,7 +28,9 @@ abstract class Geocoder {
 
 /// Nominatim. Its policy: one request a second at most, no search while typing, results kept so the same place is not asked twice.
 class NominatimGeocoder implements Geocoder {
-  NominatimGeocoder({http.Client? client, String? base}) : _http = client ?? http.Client(), _base = (base ?? kGeocoderUrl).replaceAll(RegExp(r'/+$'), '');
+  NominatimGeocoder({http.Client? client, String? base})
+    : _http = client ?? http.Client(),
+      _base = (base ?? kGeocoderUrl).replaceAll(RegExp(r'/+$'), '');
   final http.Client _http;
   final String _base;
   DateTime _last = DateTime.fromMillisecondsSinceEpoch(0);
@@ -45,12 +47,23 @@ class NominatimGeocoder implements Geocoder {
     final q = query.trim();
     if (q.isEmpty) return const [];
     await _turn();
-    final res = await _http.get(Uri.parse('$_base/search').replace(queryParameters: {'q': q, 'format': 'jsonv2', 'limit': '10', 'addressdetails': '0', 'accept-language': language}));
+    final res = await _http.get(
+      Uri.parse('$_base/search').replace(
+        queryParameters: {
+          'q': q,
+          'format': 'jsonv2',
+          'limit': '10',
+          'addressdetails': '0',
+          'accept-language': language,
+        },
+      ),
+    );
     if (res.statusCode != 200) throw StateError('HTTP ${res.statusCode}');
     final list = jsonDecode(utf8.decode(res.bodyBytes)) as List;
     return [
       for (final j in list.whereType<Map<String, dynamic>>())
-        if (double.tryParse('${j['lat']}') != null && double.tryParse('${j['lon']}') != null) _place(j, double.parse('${j['lat']}'), double.parse('${j['lon']}')),
+        if (double.tryParse('${j['lat']}') != null && double.tryParse('${j['lon']}') != null)
+          _place(j, double.parse('${j['lat']}'), double.parse('${j['lon']}')),
     ];
   }
 
@@ -59,7 +72,11 @@ class NominatimGeocoder implements Geocoder {
     final key = '${lat.toStringAsFixed(4)},${lng.toStringAsFixed(4)},$language';
     if (_seen.containsKey(key)) return _seen[key];
     await _turn();
-    final res = await _http.get(Uri.parse('$_base/reverse').replace(queryParameters: {'lat': '$lat', 'lon': '$lng', 'format': 'jsonv2', 'zoom': '18', 'accept-language': language}));
+    final res = await _http.get(
+      Uri.parse('$_base/reverse').replace(
+        queryParameters: {'lat': '$lat', 'lon': '$lng', 'format': 'jsonv2', 'zoom': '18', 'accept-language': language},
+      ),
+    );
     if (res.statusCode != 200) throw StateError('HTTP ${res.statusCode}');
     final j = jsonDecode(utf8.decode(res.bodyBytes));
     final p = j is Map<String, dynamic> && j['error'] == null ? _place(j, lat, lng) : null;
@@ -71,7 +88,9 @@ class NominatimGeocoder implements Geocoder {
     final full = '${j['display_name'] ?? ''}';
     final name = '${j['name'] ?? ''}';
     var rest = full;
-    if (name.isNotEmpty && full.startsWith(name)) rest = full.substring(name.length).replaceFirst(RegExp(r'^[,\s،]+'), '');
+    if (name.isNotEmpty && full.startsWith(name)) {
+      rest = full.substring(name.length).replaceFirst(RegExp(r'^[,\s،]+'), '');
+    }
     return MapPlace(lat: lat, lng: lng, name: name, address: rest);
   }
 

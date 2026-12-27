@@ -23,27 +23,43 @@ void main() {
   });
 
   for (final dark in [false, true]) {
-    testWidgets('the forward picker and the disappearing timer sit on the app sheet surface (dark: $dark)', (tester) async {
+    testWidgets('the forward picker and the disappearing timer sit on the app sheet surface (dark: $dark)', (
+      tester,
+    ) async {
       final api = FakeMessengerApi()
         ..chatList = [chatOf(id: 'a', title: 'Alpha'), chatOf(id: 'b', title: 'Beta', activity: 2)];
       final repo = MessengerRepository(api);
       await repo.refreshChats();
       late BuildContext ctx;
-      await tester.pumpWidget(themedHost(themePacks.first, dark, Builder(builder: (c) {
-        ctx = c;
-        return const SizedBox();
-      })));
+      await tester.pumpWidget(
+        themedHost(
+          themePacks.first,
+          dark,
+          Builder(
+            builder: (c) {
+              ctx = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
       unawaited(pickForwardTarget(ctx, repo, repo.chats.first));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('forward-search')), findsOneWidget);
-      expect(find.ancestor(of: find.byKey(const ValueKey('forward-search')), matching: find.byType(GlassSurface)), findsOneWidget);
+      expect(
+        find.ancestor(of: find.byKey(const ValueKey('forward-search')), matching: find.byType(GlassSurface)),
+        findsOneWidget,
+      );
       Navigator.of(ctx, rootNavigator: true).pop();
       await tester.pumpAndSettle();
 
       unawaited(pickDisappear(ctx, const BridgedCaps(setDisappear: true, disappearingMs: [86400000]), 0));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('ttl-86400')), findsOneWidget);
-      expect(find.ancestor(of: find.byKey(const ValueKey('ttl-86400')), matching: find.byType(GlassSurface)), findsOneWidget);
+      expect(
+        find.ancestor(of: find.byKey(const ValueKey('ttl-86400')), matching: find.byType(GlassSurface)),
+        findsOneWidget,
+      );
       Navigator.of(ctx, rootNavigator: true).pop();
       await tester.pumpAndSettle();
       repo.dispose();

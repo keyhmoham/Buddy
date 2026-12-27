@@ -13,10 +13,7 @@ class _ElpianScopeWidget extends StatefulWidget {
   final ElpianNode node;
   final List<Widget> children;
 
-  const _ElpianScopeWidget({
-    required this.node,
-    required this.children,
-  });
+  const _ElpianScopeWidget({required this.node, required this.children});
 
   @override
   State<_ElpianScopeWidget> createState() => _ElpianScopeWidgetState();

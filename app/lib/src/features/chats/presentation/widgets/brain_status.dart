@@ -22,9 +22,16 @@ class BrainStatusNotifier extends Notifier<BrainStatus> {
   @override
   BrainStatus build() {
     final me = ref.watch(accountIdProvider), live = ref.watch(liveProvider);
-    final reader = LiveReader(live, LiveInterest(const {'direct'}, among: {me}), _read, unheard: const Duration(seconds: 4));
+    final reader = LiveReader(
+      live,
+      LiveInterest(const {'direct'}, among: {me}),
+      _read,
+      unheard: const Duration(seconds: 4),
+    );
     final answers = live.listen(LiveInterest(const {'answers'}, among: {me}), (e) {
-      if (!e.isEverything) state = (thinking: (e.data['writers'] as List? ?? const []).isNotEmpty, logins: state.logins);
+      if (!e.isEverything) {
+        state = (thinking: (e.data['writers'] as List? ?? const []).isNotEmpty, logins: state.logins);
+      }
     });
     ref
       ..onDispose(reader.close)
@@ -75,16 +82,13 @@ class BrainStatusBar extends ConsumerWidget {
                 SizedBox(
                   width: 14,
                   height: 14,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: scheme.primary,
-                  ),
+                  child: CircularProgressIndicator(strokeWidth: 2, color: scheme.primary),
                 ),
                 SizedBox(width: context.space(10)),
-                Text(context.l10n.decillionAssistantIsThinking,
-                    style: TextStyle(
-                        fontStyle: FontStyle.italic,
-                        color: scheme.onSurfaceVariant)),
+                Text(
+                  context.l10n.decillionAssistantIsThinking,
+                  style: TextStyle(fontStyle: FontStyle.italic, color: scheme.onSurfaceVariant),
+                ),
               ],
             ),
           ),
@@ -93,10 +97,7 @@ class BrainStatusBar extends ConsumerWidget {
             margin: context.insets(const EdgeInsets.fromLTRB(12, 6, 12, 6)),
             child: Padding(
               padding: context.insets(const EdgeInsets.fromLTRB(14, 12, 14, 12)),
-              child: McpLoginCardView(
-                key: ValueKey('login:${login.bot}'),
-                card: login,
-              ),
+              child: McpLoginCardView(key: ValueKey('login:${login.bot}'), card: login),
             ),
           ),
       ],

@@ -35,28 +35,28 @@ class Session {
   bool get isLoggedIn => token.isNotEmpty && accountId.isNotEmpty;
 
   Map<String, dynamic> toJson() => {
-        'account_id': accountId,
-        'handle': handle,
-        'token': token,
-        'private_key': privateKey,
-        'public_key': publicKey,
-        'session_id': sessionId,
-        'home_space_id': homeSpaceId,
-        'email': email,
-        'platform_id': platformId,
-      };
+    'account_id': accountId,
+    'handle': handle,
+    'token': token,
+    'private_key': privateKey,
+    'public_key': publicKey,
+    'session_id': sessionId,
+    'home_space_id': homeSpaceId,
+    'email': email,
+    'platform_id': platformId,
+  };
 
   factory Session.fromJson(Map<String, dynamic> json) => Session(
-        accountId: json['account_id'] as String? ?? '',
-        handle: json['handle'] as String? ?? '',
-        token: json['token'] as String? ?? '',
-        privateKey: json['private_key'] as String? ?? '',
-        publicKey: json['public_key'] as String? ?? '',
-        sessionId: json['session_id'] as String? ?? '',
-        homeSpaceId: json['home_space_id'] as String? ?? '',
-        email: json['email'] as String? ?? '',
-        platformId: json['platform_id'] as String? ?? '',
-      );
+    accountId: json['account_id'] as String? ?? '',
+    handle: json['handle'] as String? ?? '',
+    token: json['token'] as String? ?? '',
+    privateKey: json['private_key'] as String? ?? '',
+    publicKey: json['public_key'] as String? ?? '',
+    sessionId: json['session_id'] as String? ?? '',
+    homeSpaceId: json['home_space_id'] as String? ?? '',
+    email: json['email'] as String? ?? '',
+    platformId: json['platform_id'] as String? ?? '',
+  );
 
   Session copyWith({
     String? accountId,
@@ -68,18 +68,17 @@ class Session {
     String? homeSpaceId,
     String? email,
     String? platformId,
-  }) =>
-      Session(
-        accountId: accountId ?? this.accountId,
-        handle: handle ?? this.handle,
-        token: token ?? this.token,
-        privateKey: privateKey ?? this.privateKey,
-        publicKey: publicKey ?? this.publicKey,
-        sessionId: sessionId ?? this.sessionId,
-        homeSpaceId: homeSpaceId ?? this.homeSpaceId,
-        email: email ?? this.email,
-        platformId: platformId ?? this.platformId,
-      );
+  }) => Session(
+    accountId: accountId ?? this.accountId,
+    handle: handle ?? this.handle,
+    token: token ?? this.token,
+    privateKey: privateKey ?? this.privateKey,
+    publicKey: publicKey ?? this.publicKey,
+    sessionId: sessionId ?? this.sessionId,
+    homeSpaceId: homeSpaceId ?? this.homeSpaceId,
+    email: email ?? this.email,
+    platformId: platformId ?? this.platformId,
+  );
 }
 
 /// One row from `auth.sessions_list`.

@@ -58,18 +58,18 @@ class HostSideGovernor implements VmGovernor {
 
   @override
   GovernanceSupport get governanceSupport => GovernanceSupport(
-        capabilities: true,
-        instructionBudget: _enforcesInstructions,
-        // Neither backend surfaces a live heap figure Dart can cap against.
-        memoryBudget: false,
-        // Storage is charged by the host filesystem, which this governor does
-        // not own.
-        storageBudget: false,
-        lifecycle: true,
-        // Nested spawn trees are an Elpian VM feature; these backends have no
-        // notion of a child instance.
-        hierarchy: false,
-      );
+    capabilities: true,
+    instructionBudget: _enforcesInstructions,
+    // Neither backend surfaces a live heap figure Dart can cap against.
+    memoryBudget: false,
+    // Storage is charged by the host filesystem, which this governor does
+    // not own.
+    storageBudget: false,
+    lifecycle: true,
+    // Nested spawn trees are an Elpian VM feature; these backends have no
+    // notion of a child instance.
+    hierarchy: false,
+  );
 
   /// Why this instance was stopped, if it was.
   String? get trapReason => _trapReason;
@@ -87,7 +87,8 @@ class HostSideGovernor implements VmGovernor {
       return 'instance is ${_state.wireName}';
     }
 
-    final capability = ElpianCapability.fromWireName(
+    final capability =
+        ElpianCapability.fromWireName(
           VmHostApiCatalog.capabilityFor(apiName),
         ) ??
         // An unrecognised gate must never be a pass.
@@ -201,8 +202,8 @@ class HostSideGovernor implements VmGovernor {
 
   @override
   Future<ElpianCapabilities> localCapabilities() async => ElpianCapabilities({
-        for (final c in ElpianCapability.values) c: _allows(c),
-      });
+    for (final c in ElpianCapability.values) c: _allows(c),
+  });
 
   /// Identical to [localCapabilities]: with no ancestors there is nothing to
   /// intersect with.
@@ -211,7 +212,8 @@ class HostSideGovernor implements VmGovernor {
 
   @override
   Future<bool> allowsApi(String apiName) async {
-    final capability = ElpianCapability.fromWireName(
+    final capability =
+        ElpianCapability.fromWireName(
           VmHostApiCatalog.capabilityFor(apiName),
         ) ??
         ElpianCapability.other;
@@ -219,11 +221,8 @@ class HostSideGovernor implements VmGovernor {
   }
 
   @override
-  Future<ElpianVmState> state() async => ElpianVmState(
-        state: _state,
-        trapReason: _trapReason,
-        processing: false,
-      );
+  Future<ElpianVmState> state() async =>
+      ElpianVmState(state: _state, trapReason: _trapReason, processing: false);
 
   @override
   Future<void> pause() async {
@@ -301,10 +300,10 @@ class UnenforcedGovernor implements VmGovernor {
 
   @override
   Future<ElpianVmState> state() async => const ElpianVmState(
-        state: ElpianRunState.terminated,
-        trapReason: null,
-        processing: false,
-      );
+    state: ElpianRunState.terminated,
+    trapReason: null,
+    processing: false,
+  );
 
   @override
   Future<void> pause() async {}

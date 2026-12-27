@@ -11,11 +11,15 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(body: ReactionPicker(choices: Future.value(choices), mine: mine, onPick: picked.add)),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: ReactionPicker(choices: Future.value(choices), mine: mine, onPick: picked.add),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     return picked;
   }
@@ -58,7 +62,11 @@ void main() {
   });
 
   test('the node answer and the caps read the same way', () {
-    final c = ReactionChoices.fromJson({'reaction': true, 'any_emoji': false, 'allowed_reactions': ['❤']});
+    final c = ReactionChoices.fromJson({
+      'reaction': true,
+      'any_emoji': false,
+      'allowed_reactions': ['❤'],
+    });
     expect((c.enabled, c.any), (true, false));
     expect(c.quick, ['❤']);
     final d = ReactionChoices.fromCaps(const BridgedCaps(reaction: true));

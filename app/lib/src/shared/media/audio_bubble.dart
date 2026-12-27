@@ -70,12 +70,7 @@ class _AudioBubbleState extends State<AudioBubble> {
       // A chat's voice message is kept on this device after the first time (other audio is streamed as before).
       final file = await localMedia(widget.url, maxBytes: 64 << 20);
       await player.setAudioSource(
-        file != null
-            ? AudioSource.file(file.path)
-            : AudioSource.uri(
-                Uri.parse(widget.url),
-                headers: widget.headers,
-              ),
+        file != null ? AudioSource.file(file.path) : AudioSource.uri(Uri.parse(widget.url), headers: widget.headers),
       );
       if (!mounted) {
         await player.dispose();
@@ -88,8 +83,7 @@ class _AudioBubbleState extends State<AudioBubble> {
       _stateSub = player.playerStateStream.listen((st) {
         if (!mounted) return;
         setState(() {
-          _playing =
-              st.playing && st.processingState != ProcessingState.completed;
+          _playing = st.playing && st.processingState != ProcessingState.completed;
           _loading = st.processingState == ProcessingState.loading;
         });
       });
@@ -135,8 +129,7 @@ class _AudioBubbleState extends State<AudioBubble> {
     return _fmt(_playing || pos.inSeconds > 0 ? pos : total);
   }
 
-  static String _fmt(Duration d) =>
-      appDigits(_fmtText(d));
+  static String _fmt(Duration d) => appDigits(_fmtText(d));
 
   static String _fmtText(Duration d) {
     final m = d.inMinutes.toString();
@@ -160,65 +153,76 @@ class _AudioBubbleState extends State<AudioBubble> {
     final muted = tg.time(widget.mine);
     const onTint = Colors.white;
     final ready = !_failed && _player != null;
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      Material(
-        color: ready ? tint : tint.withValues(alpha: .35),
-        shape: const CircleBorder(),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: ready && !_loading ? _toggle : null,
-          child: SizedBox(
-            width: TelegramChat.voiceButton,
-            height: TelegramChat.voiceButton,
-            child: Center(
-              child: _loading || (!ready && !_failed)
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: onTint))
-                  : Icon(
-                      _failed
-                          ? AppIcons.volumeX
-                          : _playing
-                              ? AppIcons.pause
-                              : AppIcons.play,
-                      size: context.iconSize(26),
-                      color: onTint),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Material(
+          color: ready ? tint : tint.withValues(alpha: .35),
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: ready && !_loading ? _toggle : null,
+            child: SizedBox(
+              width: TelegramChat.voiceButton,
+              height: TelegramChat.voiceButton,
+              child: Center(
+                child: _loading || (!ready && !_failed)
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: onTint),
+                      )
+                    : Icon(
+                        _failed
+                            ? AppIcons.volumeX
+                            : _playing
+                            ? AppIcons.pause
+                            : AppIcons.play,
+                        size: context.iconSize(26),
+                        color: onTint,
+                      ),
+              ),
             ),
           ),
         ),
-      ),
-      SizedBox(width: context.space(8)),
-      Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: widget.width,
-            child: AudioWaveform(
-              seed: widget.seed ?? widget.url,
-              bars: widget.waveform,
-              progress: _progress,
-              onSeek: ready ? _seek : null,
-              activeColor: tint,
-              inactiveColor: tg.seek(widget.mine),
-              height: 28,
+        SizedBox(width: context.space(8)),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: widget.width,
+              child: AudioWaveform(
+                seed: widget.seed ?? widget.url,
+                bars: widget.waveform,
+                progress: _progress,
+                onSeek: ready ? _seek : null,
+                activeColor: tint,
+                inactiveColor: tg.seek(widget.mine),
+                height: 28,
+              ),
             ),
-          ),
-          SizedBox(height: context.space(3)),
-          Row(mainAxisSize: MainAxisSize.min, children: [
-            Text(_failed ? context.l10n.cannotPlayHere : _time,
-                style: TextStyle(
+            SizedBox(height: context.space(3)),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _failed ? context.l10n.cannotPlayHere : _time,
+                  style: TextStyle(
                     fontSize: context.text.small,
                     color: muted,
-                    fontFeatures: const [FontFeature.tabularFigures()])),
-            if (widget.voice) ...[
-              SizedBox(width: context.space(4)),
-              Icon(AppIcons.mic, size: context.iconSize(12), color: muted),
-            ],
-          ]),
-        ],
-      ),
-    ]);
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                if (widget.voice) ...[
+                  SizedBox(width: context.space(4)),
+                  Icon(AppIcons.mic, size: context.iconSize(12), color: muted),
+                ],
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
   }
 }

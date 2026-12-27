@@ -14,9 +14,7 @@ import 'tool_avatar.dart';
 
 /// The corners of a button of the dock that is [size] large.
 BorderRadius _dockWellRadius(BuildContext context, double size) =>
-    BorderRadius.circular(
-      math.min(size / 2, context.style(ShapeProps.button)),
-    );
+    BorderRadius.circular(math.min(size / 2, context.style(ShapeProps.button)));
 
 /// The dock pinned to the bottom of the desk: the pinned desk, then the
 /// tools with windows open. A tool shows only its windows (again: all of
@@ -38,67 +36,65 @@ class DeskDock extends StatelessWidget {
       overlay: true,
       borderRadius: BorderRadius.circular(context.style(ShapeProps.bar)),
       child: Padding(
-          padding:
-              context.insets(EdgeInsets.symmetric(horizontal: compact ? 8 : 12, vertical: 8)),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _DockButton(
+        padding: context.insets(EdgeInsets.symmetric(horizontal: compact ? 8 : 12, vertical: 8)),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _DockButton(
+                size: item,
+                icon: AppIcons.layoutDashboard,
+                tooltip: context.l10n.pinnedDesk,
+                badge: controller.state.pins.length,
+                selected: controller.pinnedOpen,
+                onTap: () => controller.setPinnedOpen(!controller.pinnedOpen),
+              ),
+              Container(
+                width: 1,
+                height: item * .7,
+                margin: context.insets(const EdgeInsets.symmetric(horizontal: 10)),
+                color: scheme.outlineVariant,
+              ),
+              if (tools.isEmpty)
+                Padding(
+                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 8)),
+                  child: Text(
+                    context.l10n.openAppsShowUpHere,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
+                  ),
+                ),
+              for (final (tool, name, count) in tools)
+                _DockTool(
+                  key: ValueKey(tool),
                   size: item,
-                  icon: AppIcons.layoutDashboard,
-                  tooltip: context.l10n.pinnedDesk,
-                  badge: controller.state.pins.length,
-                  selected: controller.pinnedOpen,
-                  onTap: () => controller.setPinnedOpen(!controller.pinnedOpen),
+                  tool: tool,
+                  name: name,
+                  count: count,
+                  selected: focus == tool,
+                  dimmed: focus != null && focus != tool,
+                  onTap: () => controller.focusOn(tool),
+                  onClose: () => controller.closeTool(tool),
                 ),
-                Container(
-                  width: 1,
-                  height: item * .7,
-                  margin: context.insets(const EdgeInsets.symmetric(horizontal: 10)),
-                  color: scheme.outlineVariant,
-                ),
-                if (tools.isEmpty)
-                  Padding(
-                    padding: context.insets(const EdgeInsets.symmetric(horizontal: 8)),
-                    child: Text(context.l10n.openAppsShowUpHere,
-                        style: Theme.of(context)
-                            .textTheme
-                            .labelMedium
-                            ?.copyWith(color: scheme.onSurfaceVariant)),
-                  ),
-                for (final (tool, name, count) in tools)
-                  _DockTool(
-                    key: ValueKey(tool),
-                    size: item,
-                    tool: tool,
-                    name: name,
-                    count: count,
-                    selected: focus == tool,
-                    dimmed: focus != null && focus != tool,
-                    onTap: () => controller.focusOn(tool),
-                    onClose: () => controller.closeTool(tool),
-                  ),
-                AnimatedSize(
-                  duration: context.motion(260),
-                  curve: context.motionCurve,
-                  child: focus == null
-                      ? const SizedBox.shrink()
-                      : Padding(
-                          padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 6)),
-                          child: _DockButton(
-                            size: item,
-                            icon: AppIcons.panelsTopLeft,
-                            tooltip: context.l10n.showAllWindows,
-                            onTap: () => controller.focusOn(null),
-                          ),
+              AnimatedSize(
+                duration: context.motion(260),
+                curve: context.motionCurve,
+                child: focus == null
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 6)),
+                        child: _DockButton(
+                          size: item,
+                          icon: AppIcons.panelsTopLeft,
+                          tooltip: context.l10n.showAllWindows,
+                          onTap: () => controller.focusOn(null),
                         ),
-                ),
-              ],
-            ),
+                      ),
+              ),
+            ],
           ),
         ),
+      ),
     );
   }
 }
@@ -154,16 +150,14 @@ class _DockButtonState extends State<_DockButton> {
                 width: s,
                 height: s,
                 decoration: ShapeDecoration(
-                  color: widget.selected
-                      ? scheme.primary
-                      : context.surfaceColor(SurfaceRole.inset),
+                  color: widget.selected ? scheme.primary : context.surfaceColor(SurfaceRole.inset),
                   shape: context.style.shapeOf(_dockWellRadius(context, s)),
                 ),
-                child: Icon(widget.icon,
-                    size: s * .5,
-                    color: widget.selected
-                        ? scheme.onPrimary
-                        : scheme.onSurfaceVariant),
+                child: Icon(
+                  widget.icon,
+                  size: s * .5,
+                  color: widget.selected ? scheme.onPrimary : scheme.onSurfaceVariant,
+                ),
               ),
             ),
           ),
@@ -212,21 +206,13 @@ class _DockToolState extends State<_DockTool> {
           value: 'focus',
           child: ListTile(
             dense: true,
-            leading: Icon(widget.selected
-                ? AppIcons.panelsTopLeft
-                : AppIcons.scan),
-            title: Text(widget.selected
-                ? context.l10n.showAllWindows
-                : context.l10n.showOnly(widget.name)),
+            leading: Icon(widget.selected ? AppIcons.panelsTopLeft : AppIcons.scan),
+            title: Text(widget.selected ? context.l10n.showAllWindows : context.l10n.showOnly(widget.name)),
           ),
         ),
         PopupMenuItem(
           value: 'close',
-          child: ListTile(
-            dense: true,
-            leading: const Icon(AppIcons.close),
-            title: Text(context.l10n.close2(windows)),
-          ),
+          child: ListTile(dense: true, leading: const Icon(AppIcons.close), title: Text(context.l10n.close2(windows))),
         ),
       ],
     );
@@ -242,8 +228,7 @@ class _DockToolState extends State<_DockTool> {
     return Padding(
       padding: context.insets(const EdgeInsets.symmetric(horizontal: 4)),
       child: Tooltip(
-        message:
-            '${widget.name} · ${widget.count == 1 ? '1 window' : '${widget.count} windows'}',
+        message: '${widget.name} · ${widget.count == 1 ? '1 window' : '${widget.count} windows'}',
         child: MouseRegion(
           onEnter: (_) => setState(() => _hover = true),
           onExit: (_) => setState(() => _hover = false),
@@ -269,11 +254,7 @@ class _DockToolState extends State<_DockTool> {
                       child: Stack(
                         clipBehavior: Clip.none,
                         children: [
-                          ToolAvatar(
-                              tool: widget.tool,
-                              name: widget.name,
-                              size: s,
-                              selected: widget.selected),
+                          ToolAvatar(tool: widget.tool, name: widget.name, size: s, selected: widget.selected),
                           // Close every window of the tool.
                           Positioned(
                             top: -4,
@@ -284,19 +265,17 @@ class _DockToolState extends State<_DockTool> {
                               curve: Curves.easeOutBack,
                               child: Material(
                                 color: scheme.inverseSurface,
-                                shape: context.style.shapeOf(_dockWellRadius(
-                                    context,
-                                    18)),
+                                shape: context.style.shapeOf(_dockWellRadius(context, 18)),
                                 child: InkWell(
-                                  customBorder: context.style.shapeOf(_dockWellRadius(
-                                    context,
-                                    18)),
+                                  customBorder: context.style.shapeOf(_dockWellRadius(context, 18)),
                                   onTap: widget.onClose,
                                   child: Padding(
                                     padding: context.insets(const EdgeInsets.all(2)),
-                                    child: Icon(AppIcons.close,
-                                        size: context.iconSize(13),
-                                        color: scheme.onInverseSurface),
+                                    child: Icon(
+                                      AppIcons.close,
+                                      size: context.iconSize(13),
+                                      color: scheme.onInverseSurface,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -311,9 +290,7 @@ class _DockToolState extends State<_DockTool> {
                   AnimatedContainer(
                     duration: context.motion(300),
                     curve: Curves.easeOutBack,
-                    width: widget.selected
-                        ? 18
-                        : (widget.count.clamp(1, 3) * 6.0 + 2),
+                    width: widget.selected ? 18 : (widget.count.clamp(1, 3) * 6.0 + 2),
                     height: 4,
                     decoration: ShapeDecoration(
                       shape: context.style.shapeOf(context.corners(2)),
@@ -328,11 +305,8 @@ class _DockToolState extends State<_DockTool> {
                                 Container(
                                   width: 4,
                                   height: 4,
-                                  margin:
-                                      context.insets(const EdgeInsets.symmetric(horizontal: 1)),
-                                  decoration: BoxDecoration(
-                                      color: scheme.onSurfaceVariant,
-                                      shape: BoxShape.circle),
+                                  margin: context.insets(const EdgeInsets.symmetric(horizontal: 1)),
+                                  decoration: BoxDecoration(color: scheme.onSurfaceVariant, shape: BoxShape.circle),
                                 ),
                             ],
                           ),

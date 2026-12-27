@@ -14,8 +14,7 @@ const minVoiceMs = 600;
 const waveBars = 40;
 
 /// `0:07`, `1:05`, `12:30`.
-String formatVoiceClock(int ms) =>
-    appDigits(_formatVoiceClockText(ms));
+String formatVoiceClock(int ms) => appDigits(_formatVoiceClockText(ms));
 
 String _formatVoiceClockText(int ms) {
   final total = ms < 0 ? 0 : ms ~/ 1000;
@@ -33,8 +32,7 @@ List<int> levelsToWaveBars(List<double> levels, [int count = waveBars]) {
   final raw = <double>[];
   for (var i = 0; i < count; i++) {
     final from = (i * levels.length) ~/ count;
-    final to =
-        (((i + 1) * levels.length) ~/ count).clamp(from + 1, levels.length);
+    final to = (((i + 1) * levels.length) ~/ count).clamp(from + 1, levels.length);
     final slice = levels.sublist(from, to);
     final mean = slice.reduce((a, b) => a + b) / slice.length;
     final peak = slice.reduce((a, b) => a > b ? a : b);
@@ -42,9 +40,7 @@ List<int> levelsToWaveBars(List<double> levels, [int count = waveBars]) {
   }
   final peak = raw.reduce((a, b) => a > b ? a : b);
   final scale = peak > 1e-6 ? peak : 1e-6;
-  return [
-    for (final v in raw) (((v / scale) * 100).round().clamp(6, 100)),
-  ];
+  return [for (final v in raw) (((v / scale) * 100).round().clamp(6, 100))];
 }
 
 /// Loudness from a PCM16 little-endian mono chunk as 0..1.

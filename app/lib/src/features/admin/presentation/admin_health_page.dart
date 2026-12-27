@@ -18,31 +18,20 @@ import 'admin_widgets.dart';
 Widget healthPage(AdminPageHostState host) {
   final report = asJsonMap(host.widget.results['admin.health']);
   final checks = asJsonMaps(report['checks']);
-  final pluginHealth = asJsonMaps(
-    asJsonMap(host.widget.results['admin.plugins_health'])['health'],
-  );
+  final pluginHealth = asJsonMaps(asJsonMap(host.widget.results['admin.plugins_health'])['health']);
   final counts = asJsonMap(report['counts']);
-  String statusOf(Map<String, dynamic> c) =>
-      '${c['status'] ?? (c['ok'] == true ? 'ok' : 'fail')}';
+  String statusOf(Map<String, dynamic> c) => '${c['status'] ?? (c['ok'] == true ? 'ok' : 'fail')}';
   final groups = <String, List<Map<String, dynamic>>>{};
   for (final check in checks) {
     (groups['${check['group'] ?? 'Platform'}'] ??= []).add(check);
   }
   if (pluginHealth.isNotEmpty) groups['Module health'] = pluginHealth;
   for (final rows in groups.values) {
-    rows.sort(
-      (a, b) => healthRank(statusOf(a)).compareTo(healthRank(statusOf(b))),
-    );
+    rows.sort((a, b) => healthRank(statusOf(a)).compareTo(healthRank(statusOf(b))));
   }
-  final fail = counts.isNotEmpty
-      ? integer(counts['fail'])
-      : checks.where((c) => '${c['status']}' == 'fail').length;
-  final warn = counts.isNotEmpty
-      ? integer(counts['warn'])
-      : checks.where((c) => '${c['status']}' == 'warn').length;
-  final ok = counts.isNotEmpty
-      ? integer(counts['ok'])
-      : checks.where((c) => '${c['status']}' == 'ok').length;
+  final fail = counts.isNotEmpty ? integer(counts['fail']) : checks.where((c) => '${c['status']}' == 'fail').length;
+  final warn = counts.isNotEmpty ? integer(counts['warn']) : checks.where((c) => '${c['status']}' == 'warn').length;
+  final ok = counts.isNotEmpty ? integer(counts['ok']) : checks.where((c) => '${c['status']}' == 'ok').length;
   final total = ok + warn + fail;
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,9 +54,7 @@ Widget healthPage(AdminPageHostState host) {
             : host.context.l10n.healthyDeployment,
         message: total == 0
             ? host.context.l10n.reCheckTheDeploymentToLoad
-            : host.context.l10n.checkedSecretsAreNeverShownOnly(
-                adminDate(report['generated_at']),
-              ),
+            : host.context.l10n.checkedSecretsAreNeverShownOnly(adminDate(report['generated_at'])),
         actions: [
           FilledButton.tonalIcon(
             onPressed: host.widget.onRefresh,
@@ -80,21 +67,9 @@ Widget healthPage(AdminPageHostState host) {
           center: total == 0 ? '—' : '${(ok / total * 100).round()}%',
           caption: 'healthy',
           slices: [
-            AdminChartSlice(
-              host.context.l10n.healthy,
-              ok.toDouble(),
-              AppColors.successOf(host.context),
-            ),
-            AdminChartSlice(
-              host.context.l10n.worthALook,
-              warn.toDouble(),
-              AppColors.warningOf(host.context),
-            ),
-            AdminChartSlice(
-              host.context.l10n.needFixing,
-              fail.toDouble(),
-              AppColors.dangerOf(host.context),
-            ),
+            AdminChartSlice(host.context.l10n.healthy, ok.toDouble(), AppColors.successOf(host.context)),
+            AdminChartSlice(host.context.l10n.worthALook, warn.toDouble(), AppColors.warningOf(host.context)),
+            AdminChartSlice(host.context.l10n.needFixing, fail.toDouble(), AppColors.dangerOf(host.context)),
           ],
         ),
       ),
@@ -106,13 +81,9 @@ Widget healthPage(AdminPageHostState host) {
           AdminStatCard(
             label: host.context.l10n.needFixing,
             value: '$fail',
-            hint: fail > 0
-                ? host.context.l10n.brokenOrUnsafe
-                : host.context.l10n.nothingBroken,
+            hint: fail > 0 ? host.context.l10n.brokenOrUnsafe : host.context.l10n.nothingBroken,
             icon: AppIcons.circleX,
-            tone: fail > 0
-                ? AppColors.dangerOf(host.context)
-                : AppColors.successOf(host.context),
+            tone: fail > 0 ? AppColors.dangerOf(host.context) : AppColors.successOf(host.context),
           ),
           AdminStatCard(
             label: host.context.l10n.worthALook,
@@ -137,9 +108,7 @@ Widget healthPage(AdminPageHostState host) {
             '${group.value.where((c) => adminTone(statusOf(c)) == AdminTone.ok).length}/${group.value.length} ok',
             style: host.muted(),
           ),
-          padding: host.context.insets(
-            const EdgeInsets.fromLTRB(12, 0, 12, 10),
-          ),
+          padding: host.context.insets(const EdgeInsets.fromLTRB(12, 0, 12, 10)),
           child: Column(
             children: [
               for (final c in group.value)
@@ -153,19 +122,13 @@ Widget healthPage(AdminPageHostState host) {
                       margin: context.insets(const EdgeInsets.only(top: 6)),
                       padding: context.insets(const EdgeInsets.all(12)),
                       decoration: ShapeDecoration(
-                        color: tone == AdminTone.ok
-                            ? Colors.transparent
-                            : color.withValues(alpha: .08),
+                        color: tone == AdminTone.ok ? Colors.transparent : color.withValues(alpha: .08),
                         shape: context.style.shape(AppShape.controlOf(context)),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(
-                            adminToneIcon(tone),
-                            color: color,
-                            size: context.iconSize(22),
-                          ),
+                          Icon(adminToneIcon(tone), color: color, size: context.iconSize(22)),
                           SizedBox(width: context.space(12)),
                           Expanded(
                             child: Column(
@@ -173,9 +136,7 @@ Widget healthPage(AdminPageHostState host) {
                               children: [
                                 AdminText(
                                   '${c['label'] ?? c['name'] ?? c['id']}',
-                                  style: TextStyle(
-                                    fontWeight: context.weight(700),
-                                  ),
+                                  style: TextStyle(fontWeight: context.weight(700)),
                                 ),
                                 if (detail.isNotEmpty) ...[
                                   SizedBox(height: context.space(3)),
@@ -184,17 +145,10 @@ Widget healthPage(AdminPageHostState host) {
                                 if (fix.isNotEmpty && tone != AdminTone.ok) ...[
                                   SizedBox(height: context.space(8)),
                                   Container(
-                                    padding: context.insets(
-                                      const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 6,
-                                      ),
-                                    ),
+                                    padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 6)),
                                     decoration: ShapeDecoration(
                                       color: ThemeRoles.selectedFill(context),
-                                      shape: context.style.shapeOf(
-                                        context.corners(12),
-                                      ),
+                                      shape: context.style.shapeOf(context.corners(12)),
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -202,9 +156,7 @@ Widget healthPage(AdminPageHostState host) {
                                         Icon(
                                           AppIcons.wrench,
                                           size: context.iconSize(16),
-                                          color: ThemeRoles.selectedInk(
-                                            context,
-                                          ),
+                                          color: ThemeRoles.selectedInk(context),
                                         ),
                                         SizedBox(width: context.space(6)),
                                         Flexible(
@@ -212,9 +164,7 @@ Widget healthPage(AdminPageHostState host) {
                                             'Fix: $fix',
                                             style: TextStyle(
                                               fontSize: context.text.small,
-                                              color: ThemeRoles.selectedInk(
-                                                context,
-                                              ),
+                                              color: ThemeRoles.selectedInk(context),
                                               fontWeight: context.weight(600),
                                             ),
                                           ),

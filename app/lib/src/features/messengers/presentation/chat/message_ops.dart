@@ -35,9 +35,17 @@ Uri? mapLink(String geo) {
 /// A time for a scheduled message: a date, then an hour. Null when cancelled.
 Future<DateTime?> askScheduleTime(BuildContext context) async {
   final now = DateTime.now();
-  final day = await showDatePicker(context: context, initialDate: now, firstDate: now, lastDate: now.add(const Duration(days: 365)));
+  final day = await showDatePicker(
+    context: context,
+    initialDate: now,
+    firstDate: now,
+    lastDate: now.add(const Duration(days: 365)),
+  );
   if (day == null || !context.mounted) return null;
-  final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 30))));
+  final t = await showTimePicker(
+    context: context,
+    initialTime: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 30))),
+  );
   if (t == null) return null;
   final at = DateTime(day.year, day.month, day.day, t.hour, t.minute);
   return at.isAfter(now.add(const Duration(seconds: 10))) ? at : null;
@@ -47,31 +55,49 @@ Future<DateTime?> askScheduleTime(BuildContext context) async {
 Future<BridgedChat?> pickForwardTarget(BuildContext context, MessengerRepository repo, BridgedChat from) {
   final targets = [
     for (final c in repo.chats)
-      if (c.id != from.id && c.platform == from.platform && c.loginId == from.loginId && !c.blocked) c
+      if (c.id != from.id && c.platform == from.platform && c.loginId == from.loginId && !c.blocked) c,
   ]..sort((a, b) => b.activityAt.compareTo(a.activityAt));
   var q = '';
   return showAppSheet<BridgedChat>(
     context,
-    StatefulBuilder(builder: (context, set) {
-        final shown = [for (final c in targets) if (q.isEmpty || c.title.toLowerCase().contains(q.toLowerCase())) c];
+    StatefulBuilder(
+      builder: (context, set) {
+        final shown = [
+          for (final c in targets)
+            if (q.isEmpty || c.title.toLowerCase().contains(q.toLowerCase())) c,
+        ];
         return SafeArea(
           child: SizedBox(
             height: MediaQuery.sizeOf(context).height * .7,
-            child: Column(children: [
-              Padding(
-                padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 8)),
-                child: TextField(key: const ValueKey('forward-search'), decoration: const InputDecoration(prefixIcon: Icon(AppIcons.search), isDense: true), onChanged: (v) => set(() => q = v)),
-              ),
-              Expanded(
-                child: ListView(children: [
-                  for (final c in shown)
-                    ListTile(key: ValueKey('forward-to-${c.id}'), leading: NetworkMark(network: c.platform, size: 28), title: Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis), onTap: () => Navigator.pop(context, c)),
-                ]),
-              ),
-            ]),
+            child: Column(
+              children: [
+                Padding(
+                  padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 8)),
+                  child: TextField(
+                    key: const ValueKey('forward-search'),
+                    decoration: const InputDecoration(prefixIcon: Icon(AppIcons.search), isDense: true),
+                    onChanged: (v) => set(() => q = v),
+                  ),
+                ),
+                Expanded(
+                  child: ListView(
+                    children: [
+                      for (final c in shown)
+                        ListTile(
+                          key: ValueKey('forward-to-${c.id}'),
+                          leading: NetworkMark(network: c.platform, size: 28),
+                          title: Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          onTap: () => Navigator.pop(context, c),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         );
-    }),
+      },
+    ),
     fullScreen: false,
   );
 }
@@ -90,13 +116,29 @@ Future<int?> pickDisappear(BuildContext context, BridgedCaps caps, int current) 
   final options = [0, for (final ms in caps.disappearingMs) ms ~/ 1000];
   return showAppSheet<int>(
     context,
-    Builder(builder: (context) => SafeArea(
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Padding(padding: context.insets(const EdgeInsets.only(bottom: 8)), child: Text(context.l10n.disappearingMessages, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: context.weight(700)))),
-        for (final s in options)
-          ListTile(key: ValueKey('ttl-$s'), title: Text(label(s)), trailing: s == current ? const Icon(AppIcons.check) : null, onTap: () => Navigator.pop(context, s)),
-      ]),
-    )),
+    Builder(
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: context.insets(const EdgeInsets.only(bottom: 8)),
+              child: Text(
+                context.l10n.disappearingMessages,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: context.weight(700)),
+              ),
+            ),
+            for (final s in options)
+              ListTile(
+                key: ValueKey('ttl-$s'),
+                title: Text(label(s)),
+                trailing: s == current ? const Icon(AppIcons.check) : null,
+                onTap: () => Navigator.pop(context, s),
+              ),
+          ],
+        ),
+      ),
+    ),
     fullScreen: false,
   );
 }

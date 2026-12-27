@@ -23,12 +23,7 @@ class _Node {
   });
 }
 
-Map<String, dynamic> _gadget(
-  String id, {
-  String scope = 'account',
-  String space = '',
-  String placement = 'chat',
-}) => {
+Map<String, dynamic> _gadget(String id, {String scope = 'account', String space = '', String placement = 'chat'}) => {
   'id': id,
   'name': id,
   'scope': scope,
@@ -47,30 +42,19 @@ void main() {
   setUp(() {
     node = _Node();
     deps = TestApp(FakeBuddyService(), overrides: [gadgetsApiProvider.overrideWithValue(node.api)]);
-    deps.signIn(
-      const Session(
-        accountId: 'me',
-        handle: 'test',
-        token: 'x',
-        privateKey: '',
-        publicKey: '',
-      ),
-    );
+    deps.signIn(const Session(accountId: 'me', handle: 'test', token: 'x', privateKey: '', publicKey: ''));
     gadgets = deps.read(gadgetsProvider.notifier);
   });
 
   GadgetMode modeOf(String id) => deps.read(gadgetsProvider).layoutOf(id).mode;
 
-  test(
-    'what already exists is restored docked, not thrown onto the screen',
-    () async {
-      node.gadgets.addAll([_gadget('old-universal'), _gadget('old-board')]);
-      await gadgets.refresh(force: true);
+  test('what already exists is restored docked, not thrown onto the screen', () async {
+    node.gadgets.addAll([_gadget('old-universal'), _gadget('old-board')]);
+    await gadgets.refresh(force: true);
 
-      expect(modeOf('old-universal'), GadgetMode.docked);
-      expect(modeOf('old-board'), GadgetMode.docked);
-    },
-  );
+    expect(modeOf('old-universal'), GadgetMode.docked);
+    expect(modeOf('old-board'), GadgetMode.docked);
+  });
 
   test('a gadget made while the person is here floats open', () async {
     node.gadgets.add(_gadget('old'));
@@ -84,69 +68,50 @@ void main() {
     expect(modeOf('old'), GadgetMode.docked);
   });
 
-  test(
-    'a person who minimised a gadget keeps it minimised across polls',
-    () async {
-      await gadgets.refresh(force: true);
-      node.gadgets.add(_gadget('tracker'));
-      await gadgets.refresh();
-      expect(modeOf('tracker'), GadgetMode.open);
+  test('a person who minimised a gadget keeps it minimised across polls', () async {
+    await gadgets.refresh(force: true);
+    node.gadgets.add(_gadget('tracker'));
+    await gadgets.refresh();
+    expect(modeOf('tracker'), GadgetMode.open);
 
-      gadgets.dock('tracker');
-      await gadgets.refresh();
-      await gadgets.refresh();
+    gadgets.dock('tracker');
+    await gadgets.refresh();
+    await gadgets.refresh();
 
-      expect(modeOf('tracker'), GadgetMode.docked);
-    },
-  );
+    expect(modeOf('tracker'), GadgetMode.docked);
+  });
 
-  test(
-    'the first look at a space restores it; later gadgets of it float',
-    () async {
-      node.gadgets.add(_gadget('board', scope: 'space', space: 'atlas'));
-      await gadgets.refresh(force: true); // account only: space not asked
-      expect(deps.read(gadgetsProvider).listed, isEmpty);
+  test('the first look at a space restores it; later gadgets of it float', () async {
+    node.gadgets.add(_gadget('board', scope: 'space', space: 'atlas'));
+    await gadgets.refresh(force: true); // account only: space not asked
+    expect(deps.read(gadgetsProvider).listed, isEmpty);
 
-      gadgets.attach(spaceId: 'atlas');
-      await gadgets.refresh(force: true);
-      expect(modeOf('board'), GadgetMode.docked);
+    gadgets.attach(spaceId: 'atlas');
+    await gadgets.refresh(force: true);
+    expect(modeOf('board'), GadgetMode.docked);
 
-      node.gadgets.add(_gadget('chart', scope: 'space', space: 'atlas'));
-      await gadgets.refresh();
-      expect(modeOf('chart'), GadgetMode.open);
-    },
-  );
+    node.gadgets.add(_gadget('chart', scope: 'space', space: 'atlas'));
+    await gadgets.refresh();
+    expect(modeOf('chart'), GadgetMode.open);
+  });
 
   test('a space gadget that is its own page never floats', () async {
     gadgets.attach(spaceId: 'atlas');
     await gadgets.refresh(force: true);
 
-    node.gadgets.add(
-      _gadget('report', scope: 'space', space: 'atlas', placement: 'page'),
-    );
+    node.gadgets.add(_gadget('report', scope: 'space', space: 'atlas', placement: 'page'));
     await gadgets.refresh();
 
     expect(modeOf('report'), GadgetMode.docked);
   });
 
-  test(
-    'a person signing in finds their gadgets restored, not newly arrived',
-    () async {
-      await gadgets.refresh(force: true);
-      node.gadgets.add(_gadget('mine'));
+  test('a person signing in finds their gadgets restored, not newly arrived', () async {
+    await gadgets.refresh(force: true);
+    node.gadgets.add(_gadget('mine'));
 
-      deps.signIn(
-        const Session(
-          accountId: 'someone-else',
-          handle: 'other',
-          token: 'y',
-          privateKey: '',
-          publicKey: '',
-        ),
-      );
-      await gadgets.refresh(force: true);
+    deps.signIn(const Session(accountId: 'someone-else', handle: 'other', token: 'y', privateKey: '', publicKey: ''));
+    await gadgets.refresh(force: true);
 
-      expect(modeOf('mine'), GadgetMode.docked);
-    },
-  );
+    expect(modeOf('mine'), GadgetMode.docked);
+  });
 }

@@ -30,7 +30,8 @@ import 'workspace_wallpaper.dart';
 /// windows themselves are the floating cards. On that desktop, [underlay]
 /// holds the left/right panels under the windows so cards can float over them.
 class CenterDesk extends StatelessWidget {
-  const CenterDesk({super.key, 
+  const CenterDesk({
+    super.key,
     required this.workspace,
     required this.room,
     required this.pointer,
@@ -66,11 +67,7 @@ class CenterDesk extends StatelessWidget {
   /// A window's frontend, whatever its kind; the enclosing
   /// [FrontendPresentation] says whether in full or as a compact widget.
   Widget _windowContent(BuildContext context, DeskWindow w) =>
-      DeskSurfaceContent(
-        spaceId: spaceId,
-        roomId: roomId,
-        window: w,
-      );
+      DeskSurfaceContent(spaceId: spaceId, roomId: roomId, window: w);
 
   Widget _pinPreview(BuildContext context, DeskPin p) => p.isAgui || p.isHtmlReport || p.isElpianReport
       ? DeskKindPreview(pin: p)
@@ -78,11 +75,7 @@ class CenterDesk extends StatelessWidget {
       ? WebPinPreview(title: p.label)
       : p.isComputer
       ? const CompactSummaryView(
-          summary: CompactSummary(
-            title: 'Computer',
-            caption: 'The project’s desktop',
-            icon: 'computer',
-          ),
+          summary: CompactSummary(title: 'Computer', caption: 'The project’s desktop', icon: 'computer'),
         )
       : p.isFile
       ? FilePreview(path: p.fileId.isEmpty ? p.filePath : p.label)
@@ -90,11 +83,7 @@ class CenterDesk extends StatelessWidget {
       ? AppPinPreview(name: p.name)
       : _frontend(context, p.tool, p.shown);
 
-  Widget _emptyState(
-    BuildContext context, {
-    required bool widgets,
-    bool free = false,
-  }) {
+  Widget _emptyState(BuildContext context, {required bool widgets, bool free = false}) {
     final scheme = Theme.of(context).colorScheme;
     return Center(
       child: SingleChildScrollView(
@@ -105,10 +94,7 @@ class CenterDesk extends StatelessWidget {
             SizedBox(height: context.space(8)),
             Text(
               room == null ? context.l10n.myDesk : '$room desk',
-              style: TextStyle(
-                fontSize: context.text.heading,
-                fontWeight: context.weight(700),
-              ),
+              style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
             ),
             SizedBox(height: context.space(6)),
             ConstrainedBox(
@@ -119,7 +105,9 @@ class CenterDesk extends StatelessWidget {
                     : widgets
                     ? (board
                           ? context.l10n.data('Apps sit here as widgets. Open one and it floats over the workspace.')
-                          : context.l10n.data('App results open here as widgets. Ask an agent, or open an app from the library.'))
+                          : context.l10n.data(
+                              'App results open here as widgets. Ask an agent, or open an app from the library.',
+                            ))
                     : context.l10n.appResultsOpenHereAsWindows,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
@@ -139,11 +127,7 @@ class CenterDesk extends StatelessWidget {
         children: [
           if (ThemeChrome.paintsAtmosphere(context))
             Positioned.fill(
-              child: IgnorePointer(
-                child: CustomPaint(
-                  painter: WorkspacePatternPainter(workspace),
-                ),
-              ),
+              child: IgnorePointer(child: CustomPaint(painter: WorkspacePatternPainter(workspace))),
             ),
           Positioned.fill(
             // Every window's images, videos and audio load from the space's
@@ -164,11 +148,7 @@ class CenterDesk extends StatelessWidget {
                         topInset: topContentInset,
                         windowContent: _windowContent,
                         pinPreview: (p) => _pinPreview(context, p),
-                        emptyState: _emptyState(
-                          context,
-                          widgets: true,
-                          free: true,
-                        ),
+                        emptyState: _emptyState(context, widgets: true, free: true),
                       );
                     }
                     // A narrower one is the widget grid, or the whiteboard
@@ -185,11 +165,7 @@ class CenterDesk extends StatelessWidget {
                         topInset: topContentInset,
                         windowContent: _windowContent,
                         pinPreview: (p) => _pinPreview(context, p),
-                        emptyState: _emptyState(
-                          context,
-                          widgets: true,
-                          free: true,
-                        ),
+                        emptyState: _emptyState(context, widgets: true, free: true),
                         layoutSwitch: switchLayout ? const DeskLayoutSwitch(board: true) : null,
                       );
                     }
@@ -201,18 +177,19 @@ class CenterDesk extends StatelessWidget {
                             windowContent: _windowContent,
                             pinPreview: (p) => _pinPreview(context, p),
                             emptyState: _emptyState(context, widgets: true),
-                            layoutSwitch: switchLayout
-                                ? const DeskLayoutSwitch(board: false)
-                                : null,
+                            layoutSwitch: switchLayout ? const DeskLayoutSwitch(board: false) : null,
                           )
-                        : PlaceAccent(ColorProps.desk, child: FloatingDesk(
-                            controller: controller,
-                            topInset: topContentInset,
-                            underlay: underlay,
-                            windowContent: _windowContent,
-                            pinPreview: (p) => _pinPreview(context, p),
-                            emptyState: _emptyState(context, widgets: false),
-                          ));
+                        : PlaceAccent(
+                            ColorProps.desk,
+                            child: FloatingDesk(
+                              controller: controller,
+                              topInset: topContentInset,
+                              underlay: underlay,
+                              windowContent: _windowContent,
+                              pinPreview: (p) => _pinPreview(context, p),
+                              emptyState: _emptyState(context, widgets: false),
+                            ),
+                          );
                   },
                 ),
               ),
@@ -223,4 +200,3 @@ class CenterDesk extends StatelessWidget {
     );
   }
 }
-

@@ -24,20 +24,14 @@ const _fields = [
 
 /// Who may reach the person, by what they would do. Everyone may where nothing
 /// else is known.
-final _privacyProvider =
-    AsyncNotifierProvider.autoDispose<_Privacy, Map<String, String>>(
-      _Privacy.new,
-    );
+final _privacyProvider = AsyncNotifierProvider.autoDispose<_Privacy, Map<String, String>>(_Privacy.new);
 
 class _Privacy extends AsyncNotifier<Map<String, String>> {
   @override
   Future<Map<String, String>> build() async {
     final said = await ref.watch(buddyServiceProvider).privacyGet();
     return {
-      for (final (key, _, _) in _fields)
-        key: _audiences.any((a) => a.value == said[key])
-            ? '${said[key]}'
-            : 'everyone',
+      for (final (key, _, _) in _fields) key: _audiences.any((a) => a.value == said[key]) ? '${said[key]}' : 'everyone',
     };
   }
 

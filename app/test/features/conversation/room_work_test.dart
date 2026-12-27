@@ -9,16 +9,16 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
 
-WorkRun _run(String turn, String status,
-        {String room = 'room-1', String bot = 'bot-a', String name = 'Ada'}) =>
+WorkRun _run(String turn, String status, {String room = 'room-1', String bot = 'bot-a', String name = 'Ada'}) =>
     WorkRun(
-        runId: '$turn:$bot',
-        turnId: turn,
-        roomId: room,
-        botId: bot,
-        botName: name,
-        status: status,
-        prompt: 'Draft the launch post');
+      runId: '$turn:$bot',
+      turnId: turn,
+      roomId: room,
+      botId: bot,
+      botName: name,
+      status: status,
+      prompt: 'Draft the launch post',
+    );
 
 /// A node whose room has whatever work, drafts and questions a test sets.
 class _Node extends FakeBuddyService {
@@ -32,9 +32,10 @@ class _Node extends FakeBuddyService {
   final answers = <String>[];
 
   @override
-  Future<({List<WorkRun> live, List<WorkRun> queued, List<WorkEntry> entries})>
-      roomWork(String spaceId, {int limit = 40}) async =>
-          (live: live, queued: queued, entries: entries);
+  Future<({List<WorkRun> live, List<WorkRun> queued, List<WorkEntry> entries})> roomWork(
+    String spaceId, {
+    int limit = 40,
+  }) async => (live: live, queued: queued, entries: entries);
 
   @override
   Future<List<AgentQuestion>> agentQuestions(String spaceId) async => asked;
@@ -51,8 +52,7 @@ class _Node extends FakeBuddyService {
   Future<void> resumeTurn(String turnId) async => resumed.add(turnId);
 
   @override
-  Future<void> answerAgent(
-      String spaceId, AgentQuestion question, String answer) async {
+  Future<void> answerAgent(String spaceId, AgentQuestion question, String answer) async {
     answers.add('${question.id}:$answer');
     asked = [];
   }
@@ -61,17 +61,21 @@ class _Node extends FakeBuddyService {
 Future<List<String>> _pumpChat(WidgetTester tester, _Node node) async {
   final sent = <String>[];
   final app = TestApp(node);
-  await tester.pumpWidget(app.wrap(MaterialApp(
-    home: Scaffold(
-      body: RoomChat(
-        room: 'Launch',
-        messages: const [], spaceId: 'space-1',
-        roomId: 'room-1',
-        onSend: (body, mentions, attachments, {replyTo = ''}) async =>
-            sent.add('$body|${mentions.join(',')}'),
+  await tester.pumpWidget(
+    app.wrap(
+      MaterialApp(
+        home: Scaffold(
+          body: RoomChat(
+            room: 'Launch',
+            messages: const [],
+            spaceId: 'space-1',
+            roomId: 'room-1',
+            onSend: (body, mentions, attachments, {replyTo = ''}) async => sent.add('$body|${mentions.join(',')}'),
+          ),
+        ),
       ),
     ),
-  )));
+  );
   await tester.pump();
   app.live.deliver(LiveEvent('activity', room: 'room-1', data: {'writers': node.activity}));
   await tester.pump(const Duration(milliseconds: 100));
@@ -85,8 +89,7 @@ Future<void> _close(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('agent work shows once in the thread, with one Stop',
-      (tester) async {
+  testWidgets('agent work shows once in the thread, with one Stop', (tester) async {
     final node = _Node()
       ..live = [_run('t1', 'running')]
       ..queued = [_run('t2', 'queued', name: 'Bo', bot: 'bot-b')]
@@ -122,9 +125,7 @@ void main() {
   testWidgets('the answer shows as the agent writes it', (tester) async {
     final node = _Node()
       ..live = [_run('t1', 'running')]
-      ..activity = const [
-        LiveWriter(key: 'ada', agent: 'Ada', text: 'Here is a first take on the post')
-      ];
+      ..activity = const [LiveWriter(key: 'ada', agent: 'Ada', text: 'Here is a first take on the post')];
     await _pumpChat(tester, node);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Here is a first take on the post'), findsOneWidget);
@@ -132,25 +133,26 @@ void main() {
     await _close(tester);
   });
 
-  testWidgets('an agent\'s question is answered with a tap, not repeated',
-      (tester) async {
+  testWidgets('an agent\'s question is answered with a tap, not repeated', (tester) async {
     final node = _Node()
       ..asked = const [
         AgentQuestion(
-            id: 'q1',
-            botId: 'bot-a',
-            agent: 'Ada',
-            roomId: 'room-1',
-            question: 'Which audience?',
-            options: ['Builders', 'People']),
+          id: 'q1',
+          botId: 'bot-a',
+          agent: 'Ada',
+          roomId: 'room-1',
+          question: 'Which audience?',
+          options: ['Builders', 'People'],
+        ),
         // Another room's question stays there.
         AgentQuestion(
-            id: 'q2',
-            botId: 'bot-a',
-            agent: 'Ada',
-            roomId: 'room-2',
-            question: 'Elsewhere?',
-            options: ['Somewhere']),
+          id: 'q2',
+          botId: 'bot-a',
+          agent: 'Ada',
+          roomId: 'room-2',
+          question: 'Elsewhere?',
+          options: ['Somewhere'],
+        ),
       ];
     await _pumpChat(tester, node);
     expect(find.text('Answer Ada'), findsOneWidget);
@@ -169,19 +171,19 @@ void main() {
     final node = _Node()
       ..entries = [
         WorkEntry(
-            at: DateTime.now(),
-            kind: 'failed',
-            runId: 't1:bot-a',
-            turnId: 't1',
-            roomId: 'room-1',
-            botId: 'bot-a',
-            botName: 'Ada',
-            error: 'the model provider timed out',
-            prompt: 'Draft the launch post'),
+          at: DateTime.now(),
+          kind: 'failed',
+          runId: 't1:bot-a',
+          turnId: 't1',
+          roomId: 'room-1',
+          botId: 'bot-a',
+          botName: 'Ada',
+          error: 'the model provider timed out',
+          prompt: 'Draft the launch post',
+        ),
       ];
     final sent = await _pumpChat(tester, node);
-    expect(find.text('Ada couldn’t finish: the model provider timed out'),
-        findsOneWidget);
+    expect(find.text('Ada couldn’t finish: the model provider timed out'), findsOneWidget);
     await tester.tap(find.text('Run again'));
     await tester.pump(const Duration(milliseconds: 100));
     expect(sent, ['Draft the launch post|bot-a']);
@@ -205,15 +207,16 @@ void main() {
       ..queued = [_run('t2', 'queued', name: 'Bo', bot: 'bot-b')]
       ..entries = [
         WorkEntry(
-            at: DateTime.now(),
-            kind: 'done',
-            runId: 't0:bot-a',
-            turnId: 't0',
-            roomId: 'room-1',
-            botId: 'bot-a',
-            botName: 'Cy',
-            prompt: 'Find three competitors',
-            durationMs: 65000),
+          at: DateTime.now(),
+          kind: 'done',
+          runId: 't0:bot-a',
+          turnId: 't0',
+          roomId: 'room-1',
+          botId: 'bot-a',
+          botName: 'Cy',
+          prompt: 'Find three competitors',
+          durationMs: 65000,
+        ),
       ];
     await _pumpChat(tester, node);
     await tester.tap(find.byTooltip('Work'));
@@ -250,9 +253,7 @@ void main() {
     await _close(tester);
   });
 
-  testWidgets('work opens as a full-height drawer on a desktop window', (
-    tester,
-  ) async {
+  testWidgets('work opens as a full-height drawer on a desktop window', (tester) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

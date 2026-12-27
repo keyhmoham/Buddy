@@ -23,20 +23,13 @@ import 'account_hub_content.dart';
 import 'bale_pay_panel.dart';
 
 /// Opens one account area as a modal panel.
-Future<void> showAccountPanel(
-        BuildContext context, AccountArea area) =>
-    showFloatingPanel(
-        context, AccountPanel(area: area),
-        maxWidth: area == AccountArea.invitations ? 760 : 1000);
+Future<void> showAccountPanel(BuildContext context, AccountArea area) =>
+    showFloatingPanel(context, AccountPanel(area: area), maxWidth: area == AccountArea.invitations ? 760 : 1000);
 
 /// One account area (invitations, wallet, usage or account), backed directly
 /// by the platform action contract.
 class AccountPanel extends ConsumerStatefulWidget {
-  const AccountPanel({
-    super.key,
-    required this.area,
-    this.embedded = false,
-  });
+  const AccountPanel({super.key, required this.area, this.embedded = false});
   final AccountArea area;
 
   /// Draw the area in the settings page instead of a modal panel.
@@ -57,9 +50,14 @@ class _AccountPanelState extends ConsumerState<AccountPanel> {
   Future<void> buyWithBale(BalePayInfo balePay) async {
     final api = ref.read(balePayProvider);
     if (api == null || !balePay.canBuy) return;
-    await showBalePayPanel(context, api: api, info: balePay, onCredited: () {
-      if (mounted) unawaited(_refresh());
-    });
+    await showBalePayPanel(
+      context,
+      api: api,
+      info: balePay,
+      onCredited: () {
+        if (mounted) unawaited(_refresh());
+      },
+    );
   }
 
   Future<void> run(AccountCall endpoint) async {
@@ -71,9 +69,9 @@ class _AccountPanelState extends ConsumerState<AccountPanel> {
     );
     if (request == null || !mounted) return;
     try {
-      await ref.read(buddyServiceProvider).invokeAction(
-          endpoint.namespace, endpoint.action,
-          body: request, timeout: const Duration(minutes: 10));
+      await ref
+          .read(buddyServiceProvider)
+          .invokeAction(endpoint.namespace, endpoint.action, body: request, timeout: const Duration(minutes: 10));
       if (!mounted) return;
       context.showMessage(inLanguage('${endpoint.label} completed', '${appL10n.data(endpoint.label)} انجام شد'));
       await _refresh();
@@ -94,9 +92,11 @@ class _AccountPanelState extends ConsumerState<AccountPanel> {
         changed = true;
       }
       if (!mounted) return;
-      context.showMessage(changed
-              ? context.l10n.notifications2(enabled ? 'enabled' : 'disabled')
-              : context.l10n.notificationPermissionWasNotGranted);
+      context.showMessage(
+        changed
+            ? context.l10n.notifications2(enabled ? 'enabled' : 'disabled')
+            : context.l10n.notificationPermissionWasNotGranted,
+      );
     } catch (error) {
       if (mounted) {
         context.showMessage(context.l10n.notificationUpdateFailed(error));
@@ -114,16 +114,13 @@ class _AccountPanelState extends ConsumerState<AccountPanel> {
         ? ref.watch(balePayInfoProvider).value ?? BalePayInfo.off
         : BalePayInfo.off;
     final body = results == null
-        ? (widget.embedded
-            ? const SettingsLoading()
-            : const SkeletonPage(padding: EdgeInsets.zero))
+        ? (widget.embedded ? const SettingsLoading() : const SkeletonPage(padding: EdgeInsets.zero))
         : AccountHubContent(
             key: ValueKey(area),
             area: area,
             results: results,
             shrinkWrap: widget.embedded,
-            onAction: (namespace, action, body) =>
-                run(AccountCall(namespace, action, body)),
+            onAction: (namespace, action, body) => run(AccountCall(namespace, action, body)),
             onNotifications: setNotifications,
             notificationsSupported: PushNotificationService.supported,
             balePay: balePay,
@@ -139,12 +136,7 @@ class _AccountPanelState extends ConsumerState<AccountPanel> {
         title: area.label,
         subtitle: area.description,
         onClose: () => Navigator.pop(context),
-        actions: [
-          IconButton(
-              onPressed: _refresh,
-              tooltip: context.l10n.refresh,
-              icon: const Icon(AppIcons.refreshCw))
-        ],
+        actions: [IconButton(onPressed: _refresh, tooltip: context.l10n.refresh, icon: const Icon(AppIcons.refreshCw))],
       ),
       body: body,
     );

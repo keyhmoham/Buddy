@@ -8,8 +8,7 @@ DateTime? parseT(Object? v) {
 }
 
 /// Renders a duration in seconds as a compact human string.
-String fmtDur(int seconds) =>
-    appDigits(_fmtDurText(seconds));
+String fmtDur(int seconds) => appDigits(_fmtDurText(seconds));
 
 String _fmtDurText(int seconds) {
   if (seconds <= 0) return '0s';
@@ -25,8 +24,7 @@ String _fmtDurText(int seconds) {
 }
 
 /// Renders a time relative to [now] (e.g. "in 5m", "2m ago").
-String fmtRel(DateTime t, DateTime now) =>
-    appDigits(_fmtRelText(t, now));
+String fmtRel(DateTime t, DateTime now) => appDigits(_fmtRelText(t, now));
 
 String _fmtRelText(DateTime t, DateTime now) {
   final d = t.difference(now);

@@ -64,8 +64,7 @@ class AiStanding {
 
   /// Whether the network lets this app start a chat by name (Slack and WhatsApp do; claude.ai
   /// has its own "New conversation" chat instead).
-  bool get canStartChat =>
-      !ai.anyChatOfRoute && (connectedOn?.startChat.supported ?? false);
+  bool get canStartChat => !ai.anyChatOfRoute && (connectedOn?.startChat.supported ?? false);
 
   BridgedChat? get chat => chats.isEmpty ? null : chats.first;
 }
@@ -76,12 +75,7 @@ enum AiAction { connectCloud, connectDevice, open, start }
 /// The list of assistants in the Messengers screen: a brand badge, a line on what each is
 /// and whether it is connected. Tapping one opens its sheet.
 class AiMessengersGroup extends StatelessWidget {
-  const AiMessengersGroup({
-    super.key,
-    required this.repo,
-    required this.api,
-    this.onOpenChat,
-  });
+  const AiMessengersGroup({super.key, required this.repo, required this.api, this.onOpenChat});
   final MessengerRepository repo;
   final MessengerApi api;
   final OpenBridgedChat? onOpenChat;
@@ -105,15 +99,7 @@ class AiMessengersGroup extends StatelessWidget {
                 subtitle: ai.words(code).tagline,
                 state: s.connected ? copy.connected : (s.available ? '' : copy.unavailable),
                 alert: !s.connected && !s.available,
-                onTap: () => unawaited(
-                  showAiMessenger(
-                    context,
-                    ai: ai,
-                    repo: repo,
-                    api: api,
-                    onOpenChat: onOpenChat,
-                  ),
-                ),
+                onTap: () => unawaited(showAiMessenger(context, ai: ai, repo: repo, api: api, onOpenChat: onOpenChat)),
                 trailing: const RowArrow(),
               );
             },
@@ -149,11 +135,7 @@ class _StatusLine extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: context.text.small,
-              fontWeight: context.weight(600),
-              color: color,
-            ),
+            style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(600), color: color),
           ),
         ),
       ],
@@ -173,10 +155,7 @@ Future<void> showAiMessenger(
   for (var again = true; again;) {
     if (!context.mounted) return;
     again = false;
-    final action = await showAppForm<AiAction>(
-      context,
-      AiMessengerSheet(ai: ai, repo: repo),
-    );
+    final action = await showAppForm<AiAction>(context, AiMessengerSheet(ai: ai, repo: repo));
     if (action == null || !context.mounted) return;
     final s = AiStanding(ai, repo);
     switch (action) {
@@ -184,12 +163,7 @@ Future<void> showAiMessenger(
       case AiAction.connectDevice:
         final p = action == AiAction.connectDevice ? s.device : s.cloud;
         if (p == null) return;
-        final ok = await showLoginFlow(
-          context,
-          api,
-          p,
-          local: action == AiAction.connectDevice,
-        );
+        final ok = await showLoginFlow(context, api, p, local: action == AiAction.connectDevice);
         if (ok) {
           await repo.refreshPlatforms();
           await repo.refreshChats();
@@ -261,17 +235,13 @@ class _AiMessengerSheetState extends State<AiMessengerSheet> {
       onSubmit = () => Navigator.pop(context, AiAction.open);
     } else if (s.connected) {
       submit = s.canStartChat ? copy.startChat(ai.name) : words.openLabel;
-      onSubmit = s.canStartChat
-          ? () => Navigator.pop(context, AiAction.start)
-          : null;
+      onSubmit = s.canStartChat ? () => Navigator.pop(context, AiAction.start) : null;
     } else if (s.canConnectDevice && !s.canConnectCloud) {
       submit = copy.connectOnDevice(route);
       onSubmit = () => Navigator.pop(context, AiAction.connectDevice);
     } else {
       submit = copy.connectVia(route);
-      onSubmit = s.canConnectCloud
-          ? () => Navigator.pop(context, AiAction.connectCloud)
-          : null;
+      onSubmit = s.canConnectCloud ? () => Navigator.pop(context, AiAction.connectCloud) : null;
     }
 
     return AppFormFrame(
@@ -291,28 +261,16 @@ class _AiMessengerSheetState extends State<AiMessengerSheet> {
           ],
         ),
         _Numbered(title: copy.howItConnects, items: words.steps),
-        _Bulleted(
-          title: copy.limitsAndRisks,
-          items: words.limits,
-          color: AppColors.warningOf(context),
-        ),
+        _Bulleted(title: copy.limitsAndRisks, items: words.limits, color: AppColors.warningOf(context)),
         if (s.connected && s.chat == null && !s.canStartChat)
           Text(
             copy.noChatYet,
-            style: TextStyle(
-              fontSize: context.text.label,
-              height: 1.4,
-              color: scheme.onSurfaceVariant,
-            ),
+            style: TextStyle(fontSize: context.text.label, height: 1.4, color: scheme.onSurfaceVariant),
           ),
         if (!s.available)
           Text(
             copy.notOnThisServer(route),
-            style: TextStyle(
-              fontSize: context.text.label,
-              height: 1.4,
-              color: AppColors.warningOf(context),
-            ),
+            style: TextStyle(fontSize: context.text.label, height: 1.4, color: AppColors.warningOf(context)),
           ),
         if (!s.connected && s.canConnectCloud && s.canConnectDevice)
           Align(
@@ -354,10 +312,7 @@ class _Numbered extends StatelessWidget {
                   width: 22,
                   height: 22,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: scheme.primaryContainer,
-                    shape: BoxShape.circle,
-                  ),
+                  decoration: BoxDecoration(color: scheme.primaryContainer, shape: BoxShape.circle),
                   child: Text(
                     '${i + 1}',
                     style: TextStyle(
@@ -369,10 +324,7 @@ class _Numbered extends StatelessWidget {
                 ),
                 SizedBox(width: context.space(10)),
                 Expanded(
-                  child: Text(
-                    items[i],
-                    style: TextStyle(fontSize: context.text.label, height: 1.4),
-                  ),
+                  child: Text(items[i], style: TextStyle(fontSize: context.text.label, height: 1.4)),
                 ),
               ],
             ),
@@ -383,11 +335,7 @@ class _Numbered extends StatelessWidget {
 }
 
 class _Bulleted extends StatelessWidget {
-  const _Bulleted({
-    required this.title,
-    required this.items,
-    required this.color,
-  });
+  const _Bulleted({required this.title, required this.items, required this.color});
   final String title;
   final List<String> items;
   final Color color;
@@ -410,18 +358,11 @@ class _Bulleted extends StatelessWidget {
               children: [
                 Padding(
                   padding: context.insets(const EdgeInsets.only(top: 3)),
-                  child: Icon(
-                    AppIcons.warning,
-                    size: context.iconSize(16),
-                    color: color,
-                  ),
+                  child: Icon(AppIcons.warning, size: context.iconSize(16), color: color),
                 ),
                 SizedBox(width: context.space(10)),
                 Expanded(
-                  child: Text(
-                    t,
-                    style: TextStyle(fontSize: context.text.label, height: 1.4),
-                  ),
+                  child: Text(t, style: TextStyle(fontSize: context.text.label, height: 1.4)),
                 ),
               ],
             ),

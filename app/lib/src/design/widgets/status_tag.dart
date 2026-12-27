@@ -9,6 +9,5 @@ class StatusTag extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) =>
-      SoftMetaChip(label: text, accent: color);
+  Widget build(BuildContext context) => SoftMetaChip(label: text, accent: color);
 }

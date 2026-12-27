@@ -13,19 +13,23 @@ mixin ToolsApi on BuddyApi, AgentsApi {
   }
 
   /// Searches the directory (the newest and best first when [query] is empty).
-  Future<GlamaPage> glamaSearch(
-      {String query = '',
-      List<String> attributes = const [],
-      String after = '',
-      int first = 20}) async {
-    final resp = await client.call('tools', 'glama_search',
-        body: {
-          if (query.isNotEmpty) 'query': query,
-          if (attributes.isNotEmpty) 'attributes': attributes,
-          if (after.isNotEmpty) 'after': after,
-          'first': first,
-        },
-        requestTimeout: const Duration(seconds: 30));
+  Future<GlamaPage> glamaSearch({
+    String query = '',
+    List<String> attributes = const [],
+    String after = '',
+    int first = 20,
+  }) async {
+    final resp = await client.call(
+      'tools',
+      'glama_search',
+      body: {
+        if (query.isNotEmpty) 'query': query,
+        if (attributes.isNotEmpty) 'attributes': attributes,
+        if (after.isNotEmpty) 'after': after,
+        'first': first,
+      },
+      requestTimeout: const Duration(seconds: 30),
+    );
     return GlamaPage.fromJson((resp.body as Map?)?.cast<String, dynamic>() ?? const {});
   }
 
@@ -35,8 +39,7 @@ mixin ToolsApi on BuddyApi, AgentsApi {
     final list = (resp.body as Map?)?['attributes'] as List? ?? const [];
     return [
       for (final a in list)
-        if (a is Map)
-          GlamaFilter(key: '${a['key'] ?? ''}', name: '${a['name'] ?? ''}'),
+        if (a is Map) GlamaFilter(key: '${a['key'] ?? ''}', name: '${a['name'] ?? ''}'),
     ];
   }
 
@@ -50,79 +53,97 @@ mixin ToolsApi on BuddyApi, AgentsApi {
   /// ([key]) or one by its address ([url]). The node asks the server what it
   /// wants of the person first, so one that is down, or is not MCP, is reported
   /// at once.
-  Future<McpInstalled> mcpInstall(
-      {required String spaceId,
-      String key = '',
-      String url = '',
-      String name = '',
-      Map<String, String> headers = const {}}) async {
-    final resp = await client.call('tools', 'mcp_install',
-        body: {
-          'source': key.isNotEmpty ? 'glama' : 'custom',
-          if (key.isNotEmpty) 'key': key,
-          if (url.isNotEmpty) 'url': url,
-          if (name.isNotEmpty) 'name': name,
-          if (headers.isNotEmpty) 'headers': headers,
-          'space': spaceId,
-        },
-        requestTimeout: const Duration(minutes: 1));
+  Future<McpInstalled> mcpInstall({
+    required String spaceId,
+    String key = '',
+    String url = '',
+    String name = '',
+    Map<String, String> headers = const {},
+  }) async {
+    final resp = await client.call(
+      'tools',
+      'mcp_install',
+      body: {
+        'source': key.isNotEmpty ? 'glama' : 'custom',
+        if (key.isNotEmpty) 'key': key,
+        if (url.isNotEmpty) 'url': url,
+        if (name.isNotEmpty) 'name': name,
+        if (headers.isNotEmpty) 'headers': headers,
+        'space': spaceId,
+      },
+      requestTimeout: const Duration(minutes: 1),
+    );
     return McpInstalled.fromJson((resp.body as Map?)?.cast<String, dynamic>() ?? const {});
   }
 
   /// Begins signing the caller in to a server at its own provider (OAuth 2.1
   /// with PKCE, run by the node). Open the answer's `authorization_url`, then
   /// [mcpConnectFinish] with the code the provider sends back.
-  Future<ConnectStart> mcpConnectStart(
-      {required String botId,
-      required String spaceId,
-      required String redirectUri,
-      String clientId = '',
-      String clientSecret = '',
-      bool reconnect = false,
-      bool freshClient = false}) async {
-    final resp = await client.call('tools', 'mcp_connect_start',
-        body: {
-          'bot': botId,
-          'space': spaceId,
-          'redirect_uri': redirectUri,
-          if (clientId.isNotEmpty) 'client_id': clientId,
-          if (clientSecret.isNotEmpty) 'client_secret': clientSecret,
-          if (reconnect) 'reconnect': true,
-          if (freshClient) 'fresh_client': true,
-        },
-        requestTimeout: const Duration(seconds: 45));
+  Future<ConnectStart> mcpConnectStart({
+    required String botId,
+    required String spaceId,
+    required String redirectUri,
+    String clientId = '',
+    String clientSecret = '',
+    bool reconnect = false,
+    bool freshClient = false,
+  }) async {
+    final resp = await client.call(
+      'tools',
+      'mcp_connect_start',
+      body: {
+        'bot': botId,
+        'space': spaceId,
+        'redirect_uri': redirectUri,
+        if (clientId.isNotEmpty) 'client_id': clientId,
+        if (clientSecret.isNotEmpty) 'client_secret': clientSecret,
+        if (reconnect) 'reconnect': true,
+        if (freshClient) 'fresh_client': true,
+      },
+      requestTimeout: const Duration(seconds: 45),
+    );
     return ConnectStart.fromJson((resp.body as Map?)?.cast<String, dynamic>() ?? const {});
   }
 
   /// Finishes a sign-in with the code the provider sent back: the node keeps
   /// the connection, sealed; no token returns here.
   Future<void> mcpConnectFinish(String state, String code) async {
-    await client.call('tools', 'mcp_connect_finish',
-        body: {'state': state, 'code': code},
-        requestTimeout: const Duration(seconds: 45));
+    await client.call(
+      'tools',
+      'mcp_connect_finish',
+      body: {'state': state, 'code': code},
+      requestTimeout: const Duration(seconds: 45),
+    );
   }
 
   /// Connects the caller to a server with a key they hold (a login with
   /// [username]; under another header with [header]). The node checks it with
   /// the server before keeping it.
-  Future<void> mcpConnectToken(String botId, String spaceId, String token,
-      {String username = '', String header = ''}) async {
-    await client.call('tools', 'mcp_connect_token',
-        body: {
-          'bot': botId,
-          'space': spaceId,
-          'token': token.trim(),
-          if (username.isNotEmpty) 'username': username,
-          if (header.isNotEmpty) 'header': header,
-        },
-        requestTimeout: const Duration(seconds: 45));
+  Future<void> mcpConnectToken(
+    String botId,
+    String spaceId,
+    String token, {
+    String username = '',
+    String header = '',
+  }) async {
+    await client.call(
+      'tools',
+      'mcp_connect_token',
+      body: {
+        'bot': botId,
+        'space': spaceId,
+        'token': token.trim(),
+        if (username.isNotEmpty) 'username': username,
+        if (header.isNotEmpty) 'header': header,
+      },
+      requestTimeout: const Duration(seconds: 45),
+    );
   }
 
   /// Which servers of the directory a space already has, by their key: the
   /// apps of the space ([ids]) that the node knows came from the directory.
   Future<Set<String>> directoryKeysIn(String spaceId, Set<String> ids) async {
-    final resp =
-        await client.call('tools', 'commands_list', body: {'space': spaceId});
+    final resp = await client.call('tools', 'commands_list', body: {'space': spaceId});
     final list = (resp.body as Map?)?['tools'] as List? ?? const [];
     return {
       for (final t in list)
@@ -137,24 +158,17 @@ mixin ToolsApi on BuddyApi, AgentsApi {
   /// Whether a tool needs each person's own account ("user") and whether the
   /// caller connected theirs in the project. A tool that is not an MCP
   /// server reads as shared and connected.
-  Future<({String auth, bool connected, String name})> toolConnection(
-      String botId, String spaceId) async {
-    final resp = await client
-        .call('tools', 'commands_list', body: {'bot': botId, 'space': spaceId});
+  Future<({String auth, bool connected, String name})> toolConnection(String botId, String spaceId) async {
+    final resp = await client.call('tools', 'commands_list', body: {'bot': botId, 'space': spaceId});
     final m = (resp.body as Map?) ?? const {};
-    return (
-      auth: '${m['auth'] ?? ''}',
-      connected: m['connected'] != false,
-      name: '${m['name'] ?? ''}',
-    );
+    return (auth: '${m['auth'] ?? ''}', connected: m['connected'] != false, name: '${m['name'] ?? ''}');
   }
 
   /// How a person connects their own account to a connector app (Google, a
   /// broker like Composio): its `connect` description ({namespace, start,
   /// status, disconnect} or {url}), or null for any other app.
   Future<Map<String, dynamic>?> appAccount(String botId, String spaceId) async {
-    final resp = await client
-        .call('tools', 'commands_list', body: {'bot': botId, 'space': spaceId});
+    final resp = await client.call('tools', 'commands_list', body: {'bot': botId, 'space': spaceId});
     final m = (resp.body as Map?) ?? const {};
     final connect = m['connect'];
     if (m['auth'] != 'account' || connect is! Map) return null;
@@ -162,10 +176,8 @@ mixin ToolsApi on BuddyApi, AgentsApi {
   }
 
   /// Every tool's connection state in a project, by bot id.
-  Future<Map<String, ({String auth, bool connected, String name})>>
-      toolConnections(String spaceId) async {
-    final resp =
-        await client.call('tools', 'commands_list', body: {'space': spaceId});
+  Future<Map<String, ({String auth, bool connected, String name})>> toolConnections(String spaceId) async {
+    final resp = await client.call('tools', 'commands_list', body: {'space': spaceId});
     final list = (resp.body as Map?)?['tools'] as List? ?? const [];
     return {
       for (final t in list)
@@ -190,7 +202,7 @@ mixin ToolsApi on BuddyApi, AgentsApi {
             id: '${t['bot_id']}',
             name: '${t['name'] ?? ''}',
             auth: '${t['auth'] ?? ''}',
-            avatar: '${t['avatar'] ?? ''}'
+            avatar: '${t['avatar'] ?? ''}',
           ),
     ];
   }

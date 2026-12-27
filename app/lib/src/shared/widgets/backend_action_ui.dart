@@ -25,20 +25,11 @@ Future<Map<String, dynamic>?> showBackendActionForm(
   Map<String, dynamic> initialBody = const {},
 }) => showAppForm<Map<String, dynamic>>(
   context,
-  BackendActionDialog(
-    namespace: namespace,
-    action: action,
-    initialBody: initialBody,
-  ),
+  BackendActionDialog(namespace: namespace, action: action, initialBody: initialBody),
 );
 
 class BackendActionDialog extends StatefulWidget {
-  const BackendActionDialog({
-    super.key,
-    required this.namespace,
-    required this.action,
-    this.initialBody = const {},
-  });
+  const BackendActionDialog({super.key, required this.namespace, required this.action, this.initialBody = const {}});
 
   final String namespace;
   final String action;
@@ -61,14 +52,8 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
   void initState() {
     super.initState();
     final known = templates[key] ?? const <FieldTemplate>[];
-    final names = <String>{
-      ...widget.initialBody.keys,
-      ...known.map((e) => e.name),
-    };
-    fields = [
-      for (final name in names)
-        _make(name, known.where((item) => item.name == name).firstOrNull),
-    ];
+    final names = <String>{...widget.initialBody.keys, ...known.map((e) => e.name)};
+    fields = [for (final name in names) _make(name, known.where((item) => item.name == name).firstOrNull)];
     obscured.addAll(fields.where((f) => f.sensitive).map((f) => f.name));
   }
 
@@ -118,16 +103,12 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
     super.dispose();
   }
 
-  bool _flat(dynamic value) =>
-      value is Map &&
-      value.values.every((v) => v == null || v is! Map && v is! List);
+  bool _flat(dynamic value) => value is Map && value.values.every((v) => v == null || v is! Map && v is! List);
 
   bool _jsonEditor(Field f) =>
-      (f.type == BackendFieldType.object &&
-          (structuredObjects.contains(f.name) || !_flat(f.value))) ||
+      (f.type == BackendFieldType.object && (structuredObjects.contains(f.name) || !_flat(f.value))) ||
       (f.type == BackendFieldType.stringList &&
-          ((f.hint ?? '').contains('JSON') ||
-              (f.value as List).any((v) => v is Map || v is List)));
+          ((f.hint ?? '').contains('JSON') || (f.value as List).any((v) => v is Map || v is List)));
 
   /// The value to send, or null to leave the field out.
   Object? _parse(Field f) {
@@ -198,21 +179,16 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
     final visible = fields.where((f) => !f.hidden).toList();
     return AppFormFrame(
       formKey: formKey,
-      icon: destructive
-          ? AppIcons.warning
-          : actionIcons[widget.namespace] ?? AppIcons.filter,
+      icon: destructive ? AppIcons.warning : actionIcons[widget.namespace] ?? AppIcons.filter,
       title: appL10n.data(actionTitles[key] ?? humanLabel(widget.action)),
-      subtitle: switch (actionDescriptions[key] ??
-          (destructive ? 'This action can remove or disable data.' : null)) {
+      subtitle: switch (actionDescriptions[key] ?? (destructive ? 'This action can remove or disable data.' : null)) {
         final text? => appL10n.data(text),
         null => null,
       },
       destructive: destructive,
       submit: destructive
           ? context.l10n.confirm
-          : widget.action.contains('create') ||
-                widget.action.contains('register') ||
-                widget.action.contains('request')
+          : widget.action.contains('create') || widget.action.contains('register') || widget.action.contains('request')
           ? context.l10n.create
           : context.l10n.save,
       onSubmit: destructive && !understood ? null : submit,
@@ -232,9 +208,7 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
     final label = humanLabel(f.name);
     final choices = _choicesOf(f);
     if (choices != null) {
-      final options = [
-        for (final c in choices) AppChoice<String>(c, humanLabel(c)),
-      ];
+      final options = [for (final c in choices) AppChoice<String>(c, humanLabel(c))];
       final current = choices.contains('${f.value}') ? '${f.value}' : null;
       if (choices.length <= 3 && current != null) {
         return AppSegmentedField<String>(
@@ -269,20 +243,13 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
       };
       return AppAmountField(
         label: label,
-        hint:
-            f.hint ??
-            '≈ ${formatLedgerUsd(creditsToLedger((f.value as num?) ?? 0))}',
+        hint: f.hint ?? '≈ ${formatLedgerUsd(creditsToLedger((f.value as num?) ?? 0))}',
         value: ((f.value as num?) ?? 0).toDouble(),
         max: max,
         step: max >= 10000 ? 50 : 10,
         decimals: 2,
         unit: 'credits',
-        presets: [
-          max / 100,
-          max / 20,
-          max / 10,
-          max / 2,
-        ].map((v) => v.roundToDouble()).toList(),
+        presets: [max / 100, max / 20, max / 10, max / 2].map((v) => v.roundToDouble()).toList(),
         presetLabel: (v) => compactDecimal(v),
         format: (v) => '${compactDecimal(v)} ${appL10n.data('credits')}',
         onChanged: (v) => setState(() => f.value = v),
@@ -294,26 +261,14 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
         hint: f.hint == null || f.hint!.contains('RFC') ? null : f.hint,
         value: DateTime.tryParse('${f.value ?? ''}')?.toLocal(),
         onChanged: (v) => setState(
-          () => f.value = v == null
-              ? null
-              : DateTime.utc(
-                  v.year,
-                  v.month,
-                  v.day,
-                  23,
-                  59,
-                  59,
-                ).toIso8601String(),
+          () => f.value = v == null ? null : DateTime.utc(v.year, v.month, v.day, 23, 59, 59).toIso8601String(),
         ),
       );
     }
     if (f.name == 'at') {
       final parts = '${f.value ?? ''}'.split(':');
       final time = parts.length == 2
-          ? TimeOfDay(
-              hour: int.tryParse(parts[0]) ?? 9,
-              minute: int.tryParse(parts[1]) ?? 0,
-            )
+          ? TimeOfDay(hour: int.tryParse(parts[0]) ?? 9, minute: int.tryParse(parts[1]) ?? 0)
           : null;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -330,9 +285,7 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
               ),
               ActionChip(
                 avatar: Icon(AppIcons.clock, size: context.iconSize(18)),
-                label: Text(
-                  time == null ? context.l10n.pickATime : time.format(context),
-                ),
+                label: Text(time == null ? context.l10n.pickATime : time.format(context)),
                 onPressed: () async {
                   final picked = await showTimePicker(
                     context: context,
@@ -364,12 +317,7 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
       return AppChoiceField<int>(
         label: context.l10n.howMany,
         value: f.value as int?,
-        choices: const [
-          AppChoice(25, '25'),
-          AppChoice(50, '50'),
-          AppChoice(100, '100'),
-          AppChoice(200, '200'),
-        ],
+        choices: const [AppChoice(25, '25'), AppChoice(50, '50'), AppChoice(100, '100'), AppChoice(200, '200')],
         onChanged: (v) => setState(() => f.value = v),
       );
     }
@@ -421,15 +369,11 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
         label: label,
         hint: f.hint,
         obscureValues: f.sensitive,
-        initial: {
-          for (final e in (f.value as Map).entries) '${e.key}': '${e.value}',
-        },
+        initial: {for (final e in (f.value as Map).entries) '${e.key}': '${e.value}'},
         onChanged: (v) => f.value = v,
       );
     }
-    final numeric =
-        f.type == BackendFieldType.integer ||
-        f.type == BackendFieldType.decimal;
+    final numeric = f.type == BackendFieldType.integer || f.type == BackendFieldType.decimal;
     final multiline = f.type == BackendFieldType.multiline;
     final hidden = f.sensitive && obscured.contains(f.name);
     return TextFormField(
@@ -439,9 +383,7 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
       maxLines: hidden ? 1 : (multiline ? 8 : 1),
       keyboardType: switch (f.type) {
         BackendFieldType.integer => TextInputType.number,
-        BackendFieldType.decimal => const TextInputType.numberWithOptions(
-          decimal: true,
-        ),
+        BackendFieldType.decimal => const TextInputType.numberWithOptions(decimal: true),
         _ =>
           f.name.contains('email')
               ? TextInputType.emailAddress
@@ -450,13 +392,7 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
               : TextInputType.text,
       },
       inputFormatters: numeric
-          ? [
-              FilteringTextInputFormatter.allow(
-                RegExp(
-                  f.type == BackendFieldType.integer ? r'[0-9]' : r'[0-9.]',
-                ),
-              ),
-            ]
+          ? [FilteringTextInputFormatter.allow(RegExp(f.type == BackendFieldType.integer ? r'[0-9]' : r'[0-9.]'))]
           : null,
       decoration: InputDecoration(
         labelText: label,
@@ -464,14 +400,8 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
         alignLabelWithHint: multiline,
         suffixIcon: f.sensitive
             ? IconButton(
-                onPressed: () => setState(
-                  () => hidden ? obscured.remove(f.name) : obscured.add(f.name),
-                ),
-                icon: Icon(
-                  hidden
-                      ? AppIcons.eye
-                      : AppIcons.eyeOff,
-                ),
+                onPressed: () => setState(() => hidden ? obscured.remove(f.name) : obscured.add(f.name)),
+                icon: Icon(hidden ? AppIcons.eye : AppIcons.eyeOff),
               )
             : null,
       ),
@@ -482,12 +412,10 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
         if (f.type == BackendFieldType.integer && int.tryParse(text) == null) {
           return context.l10n.enterAWholeNumber;
         }
-        if (f.type == BackendFieldType.decimal &&
-            double.tryParse(text) == null) {
+        if (f.type == BackendFieldType.decimal && double.tryParse(text) == null) {
           return context.l10n.enterANumber;
         }
-        if (f.name.contains('email') &&
-            !RegExp(r'^\S+@\S+\.\S+$').hasMatch(text)) {
+        if (f.name.contains('email') && !RegExp(r'^\S+@\S+\.\S+$').hasMatch(text)) {
           return context.l10n.enterAValidEmailAddress;
         }
         return null;
@@ -495,4 +423,3 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
     );
   }
 }
-

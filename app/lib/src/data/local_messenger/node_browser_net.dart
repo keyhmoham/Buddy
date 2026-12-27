@@ -11,10 +11,25 @@ class NodeBrowserNet implements DeviceNet {
   NodeBrowserNet(this._direct, this._via, this._call);
   final DeviceNet _direct;
   final PluginVia _via;
-  final Future<({int status, String body, String contentType})> Function(String site, String method, String path, {Map<String, String> headers, String? body, String? accept, String? session}) _call;
+  final Future<({int status, String body, String contentType})> Function(
+    String site,
+    String method,
+    String path, {
+    Map<String, String> headers,
+    String? body,
+    String? accept,
+    String? session,
+  })
+  _call;
 
   @override
-  Future<FetchResult> fetch(String url, {required String method, required Map<String, String> headers, Uint8List? body, required Duration timeout}) async {
+  Future<FetchResult> fetch(
+    String url, {
+    required String method,
+    required Map<String, String> headers,
+    Uint8List? body,
+    required Duration timeout,
+  }) async {
     final u = Uri.parse(url);
     if (u.scheme != 'https' || u.host != _via.site) throw StateError('this plugin may only reach ${_via.site}');
     final keep = <String, String>{};
@@ -30,7 +45,15 @@ class NodeBrowserNet implements DeviceNet {
       }
     });
     final path = u.hasQuery ? '${u.path}?${u.query}' : u.path;
-    final r = await _call(_via.site, method, path, headers: keep, body: body == null ? null : utf8.decode(body), accept: accept, session: session).timeout(timeout);
+    final r = await _call(
+      _via.site,
+      method,
+      path,
+      headers: keep,
+      body: body == null ? null : utf8.decode(body),
+      accept: accept,
+      session: session,
+    ).timeout(timeout);
     return FetchResult(r.status, '', {'content-type': r.contentType}, Uint8List.fromList(utf8.encode(r.body)));
   }
 

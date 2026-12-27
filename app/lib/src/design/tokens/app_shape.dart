@@ -15,15 +15,11 @@ abstract final class AppShape {
   /// Boxes inside a card.
   static const control = 16.0;
 
-  static double innerOf(BuildContext context) =>
-      context.style(ShapeProps.inner);
-  static double controlOf(BuildContext context) =>
-      context.style(ShapeProps.control);
+  static double innerOf(BuildContext context) => context.style(ShapeProps.inner);
+  static double controlOf(BuildContext context) => context.style(ShapeProps.control);
 
   /// Corners that are [radius] in the design, see [StyleContext.corner].
-  static double resolve(BuildContext context, double radius) =>
-      context.corner(radius);
+  static double resolve(BuildContext context, double radius) => context.corner(radius);
 
-  static BorderRadius borderRadius(BuildContext context, double radius) =>
-      context.corners(radius);
+  static BorderRadius borderRadius(BuildContext context, double radius) => context.corners(radius);
 }

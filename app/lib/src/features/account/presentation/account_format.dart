@@ -5,20 +5,13 @@ import '../../../core/utils/billing_units.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 
+String credits(dynamic v) => v == null ? '—' : formatLedgerCredits(asJsonNum(v), exact: true);
 
-
-
-
-String credits(dynamic v) =>
-    v == null ? '—' : formatLedgerCredits(asJsonNum(v), exact: true);
-
-String signedCredits(dynamic v) =>
-    '${asJsonNum(v) >= 0 ? '+' : ''}${formatLedgerCredits(asJsonNum(v), exact: true)}';
+String signedCredits(dynamic v) => '${asJsonNum(v) >= 0 ? '+' : ''}${formatLedgerCredits(asJsonNum(v), exact: true)}';
 
 String usd(dynamic v) => formatLedgerUsd(asJsonNum(v));
 
-String accountDate(dynamic v) =>
-    appDigits(_dateText(v));
+String accountDate(dynamic v) => appDigits(_dateText(v));
 
 String _dateText(dynamic v) {
   if (v == null || '$v'.isEmpty) return '—';
@@ -32,17 +25,13 @@ Widget primary(String a, String b) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   children: [
     Builder(
-      builder: (context) =>
-          Text(a, style: TextStyle(fontWeight: context.weight(700))),
+      builder: (context) => Text(a, style: TextStyle(fontWeight: context.weight(700))),
     ),
     if (b.isNotEmpty)
       Builder(
         builder: (context) => Text(
           b,
-          style: TextStyle(
-            fontSize: context.text.small,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          style: TextStyle(fontSize: context.text.small, color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       ),
   ],

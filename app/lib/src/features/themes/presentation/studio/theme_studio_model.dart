@@ -20,13 +20,9 @@ import '../../domain/theme_dial.dart';
 /// The theme being made in the studio: what it changes, the way back from
 /// each step, what the standards say about it, and its file.
 class ThemeStudioModel extends ChangeNotifier {
-  ThemeStudioModel({
-    required String name,
-    required this.brightness,
-    this.store,
-    Random? random,
-  }) : _name = name,
-       _random = random ?? Random() {
+  ThemeStudioModel({required String name, required this.brightness, this.store, Random? random})
+    : _name = name,
+      _random = random ?? Random() {
     _draft = _fresh(DefaultThemePacks.defaultPack);
   }
 
@@ -121,30 +117,21 @@ class ThemeStudioModel extends ChangeNotifier {
   /// Takes on the shapes, sizes and spacing of a well known design language;
   /// the colours stay.
   void useStyle(String name) => _change(
-    _draft.copyWith(
-      changes: _draft.changes
-          .where((path) => !DesignStyles.isShape(path))
-          .merge(DesignStyles.of(name)),
-    ),
+    _draft.copyWith(changes: _draft.changes.where((path) => !DesignStyles.isShape(path)).merge(DesignStyles.of(name))),
   );
 
   /// Whether the theme has exactly the shapes of [name].
-  bool hasStyle(String name) => _same(
-    _draft.changes.where(DesignStyles.isShape),
-    DesignStyles.of(name),
-  );
+  bool hasStyle(String name) => _same(_draft.changes.where(DesignStyles.isShape), DesignStyles.of(name));
 
   /// Whether the theme still is [pack], but for its accent.
-  bool isAs(ThemePack pack) =>
-      _baseId == pack.id && _same(_draft.changes, pack.changes);
+  bool isAs(ThemePack pack) => _baseId == pack.id && _same(_draft.changes, pack.changes);
 
   static bool _same(ThemeChanges a, ThemeChanges b) =>
       jsonEncode(_sorted(a.toJson())) == jsonEncode(_sorted(b.toJson()));
 
   static Object? _sorted(Object? v) => v is Map
       ? {
-          for (final k in [...v.keys]..sort((a, b) => '$a'.compareTo('$b')))
-            '$k': _sorted(v[k]),
+          for (final k in [...v.keys]..sort((a, b) => '$a'.compareTo('$b'))) '$k': _sorted(v[k]),
         }
       : v;
 
@@ -157,9 +144,8 @@ class ThemeStudioModel extends ChangeNotifier {
   AppStyle? _style;
 
   /// Whether the theme itself says something about [prop] in this scope.
-  bool changes(Prop<Object?> prop) => _draft.changes
-      .listOf(only: _scope.brightness, on: _scope.window)
-      .containsKey(prop.path);
+  bool changes(Prop<Object?> prop) =>
+      _draft.changes.listOf(only: _scope.brightness, on: _scope.window).containsKey(prop.path);
 
   /// Sets one prop. With [live] it is still being dragged: see [settle].
   void set<T>(Prop<T> prop, T value, {bool live = false}) =>
@@ -168,20 +154,13 @@ class ThemeStudioModel extends ChangeNotifier {
   /// Back to what it is without this change.
   void reset(Prop<Object?> prop) => _put({prop.path: null});
 
-  void _put(Map<String, Object?> values, {String? live}) => _change(
-    _draft.copyWith(changes: _with(_draft.changes, values)),
-    live: live,
-  );
+  void _put(Map<String, Object?> values, {String? live}) =>
+      _change(_draft.copyWith(changes: _with(_draft.changes, values)), live: live);
 
   ThemeChanges _with(ThemeChanges changes, Map<String, Object?> values) {
     var next = changes;
     for (final e in values.entries) {
-      next = next.put(
-        e.key,
-        e.value,
-        only: _scope.brightness,
-        on: _scope.window,
-      );
+      next = next.put(e.key, e.value, only: _scope.brightness, on: _scope.window);
     }
     return next;
   }
@@ -190,19 +169,14 @@ class ThemeStudioModel extends ChangeNotifier {
   /// down.
   void turn(Map<ThemeDial, double> dials) => _put({
     for (final d in dials.entries)
-      for (final e in d.key.at(d.value).entries)
-        e.key.path: e.value == null ? null : e.key.rule.settle(e.value),
+      for (final e in d.key.at(d.value).entries) e.key.path: e.value == null ? null : e.key.rule.settle(e.value),
   }, live: dials.keys.map((d) => d.name).join('+'));
 
   /// The accent in use, when it is one of those every theme offers.
   String? get accentId {
     final now = style.palette.accent, b = style.brightness;
-    if (_draft.changes.at(b, WindowKind.phone)[ColorProps.accent.path]
-        case final Object own) {
-      return Accents.all
-          .where((o) => ColorProps.accent.write(o.forBrightness(b).accent) == own)
-          .firstOrNull
-          ?.id;
+    if (_draft.changes.at(b, WindowKind.phone)[ColorProps.accent.path] case final Object own) {
+      return Accents.all.where((o) => ColorProps.accent.write(o.forBrightness(b).accent) == own).firstOrNull?.id;
     }
     return _draft.palettes.isEmpty
         ? (Accents.byId(_draft.accent)?.id ?? Accents.standard)
@@ -231,10 +205,7 @@ class ThemeStudioModel extends ChangeNotifier {
       final scheme = await ColorScheme.fromImageProvider(provider: picture);
       set(ColorProps.accent, scheme.primary);
     } catch (_) {
-      error = inLanguage(
-        'No colour could be read from this picture.',
-        'رنگی از این تصویر خوانده نشد.',
-      );
+      error = inLanguage('No colour could be read from this picture.', 'رنگی از این تصویر خوانده نشد.');
     }
   }
 
@@ -255,19 +226,10 @@ class ThemeStudioModel extends ChangeNotifier {
     );
     for (final dial in [ThemeDial.round, ThemeDial.room, ThemeDial.depth]) {
       for (final e in dial.at(_random.nextDouble()).entries) {
-        changes = changes.put(
-          e.key.path,
-          e.value == null ? null : e.key.rule.settle(e.value),
-        );
+        changes = changes.put(e.key.path, e.value == null ? null : e.key.rule.settle(e.value));
       }
     }
-    _change(
-      _draft.copyWith(
-        accent: one(other).id,
-        palettes: const [],
-        changes: changes,
-      ),
-    );
+    _change(_draft.copyWith(accent: one(other).id, palettes: const [], changes: changes));
   }
 
   void setPage(String slot, {required bool shown}) => _change(
@@ -295,11 +257,7 @@ class ThemeStudioModel extends ChangeNotifier {
       for (final b in Brightness.values.reversed)
         for (final w in WindowKind.values)
           if (w == WindowKind.phone || _draft.changes.windows[w] != null)
-            for (final f in ThemeResolver.resolve(
-              _draft,
-              b,
-              window: w,
-            ).findings)
+            for (final f in ThemeResolver.resolve(_draft, b, window: w).findings)
               if (seen.add(f.name)) f,
     ];
   }
@@ -352,16 +310,11 @@ class ThemeStudioModel extends ChangeNotifier {
     final meta = _draft.meta, name = _name.trim();
     return _draft.copyWith(
       meta: ThemePackMeta(
-        id: meta.id.startsWith('builtin.')
-            ? 'user.${DateTime.now().millisecondsSinceEpoch}'
-            : meta.id,
+        id: meta.id.startsWith('builtin.') ? 'user.${DateTime.now().millisecondsSinceEpoch}' : meta.id,
         name: name.isEmpty ? meta.name : name,
         description: description.trim(),
         author: meta.author.isEmpty ? 'you' : meta.author,
-        previewColors: [
-          for (final b in Brightness.values.reversed)
-            ThemeResolver.resolve(_draft, b).palette.accent,
-        ],
+        previewColors: [for (final b in Brightness.values.reversed) ThemeResolver.resolve(_draft, b).palette.accent],
       ),
     );
   }

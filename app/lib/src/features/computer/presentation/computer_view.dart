@@ -14,13 +14,9 @@ const double computerSheetBreakpoint = Breakpoints.expanded;
 
 /// Opens the project's computer, its desktop live and driven: a card window
 /// on the desk on wide screens, a bottom sheet on phones.
-Future<void> openComputer(
-  BuildContext context,
-  String spaceId,
-) async {
+Future<void> openComputer(BuildContext context, String spaceId) async {
   final desk = DeskScope.maybeOf(context);
-  if (desk != null &&
-      MediaQuery.sizeOf(context).width >= computerSheetBreakpoint) {
+  if (desk != null && MediaQuery.sizeOf(context).width >= computerSheetBreakpoint) {
     await desk.openComputer();
     return;
   }
@@ -30,20 +26,14 @@ Future<void> openComputer(
 /// The computer in a bottom sheet on phones, or a docked panel on wide
 /// screens that have no desk to host it. Its body is a remote screen, so the
 /// sheet is not dragged by it: the handle and the close button dismiss it.
-Future<void> showComputerSheet(
-  BuildContext context, {
-  required String spaceId,
-}) {
+Future<void> showComputerSheet(BuildContext context, {required String spaceId}) {
   if (MediaQuery.sizeOf(context).width >= computerSheetBreakpoint) {
     return showFloatingPanel(
       context,
       Builder(
         builder: (panel) => ColoredBox(
           color: const Color(0xFF1B1F25),
-          child: ComputerSession(
-            spaceId: spaceId,
-            onClose: () => Navigator.of(panel).pop(),
-          ),
+          child: ComputerSession(spaceId: spaceId, onClose: () => Navigator.of(panel).pop()),
         ),
       ),
       maxWidth: 960,
@@ -55,11 +45,7 @@ Future<void> showComputerSheet(
     // so only the handle moves the sheet.
     color: const Color(0xFF1B1F25),
     body: Builder(
-      builder: (sheet) => ComputerSession(
-        spaceId: spaceId,
-        onClose: () => Navigator.of(sheet).pop(),
-      ),
+      builder: (sheet) => ComputerSession(spaceId: spaceId, onClose: () => Navigator.of(sheet).pop()),
     ),
   );
 }
-

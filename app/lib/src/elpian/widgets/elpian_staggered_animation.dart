@@ -30,13 +30,11 @@ class _ElpianStaggeredAnimationWidgetState
   void initState() {
     super.initState();
 
-    final totalDuration = widget.node.style?.animationDuration ??
+    final totalDuration =
+        widget.node.style?.animationDuration ??
         const Duration(milliseconds: 1000);
 
-    _controller = AnimationController(
-      duration: totalDuration,
-      vsync: this,
-    );
+    _controller = AnimationController(duration: totalDuration, vsync: this);
 
     _controller.forward();
   }
@@ -64,7 +62,7 @@ class _ElpianStaggeredAnimationWidgetState
         final startFraction = (staggerDelay.inMilliseconds * index) / totalMs;
         final endFraction =
             ((staggerDelay.inMilliseconds * index) + (totalMs - totalDelayMs)) /
-                totalMs;
+            totalMs;
 
         final animation = Tween<double>(begin: 0.0, end: 1.0).animate(
           CurvedAnimation(

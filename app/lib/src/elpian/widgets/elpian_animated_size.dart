@@ -11,10 +11,7 @@ class _ElpianAnimatedSizeWidget extends StatefulWidget {
   final ElpianNode node;
   final List<Widget> children;
 
-  const _ElpianAnimatedSizeWidget({
-    required this.node,
-    required this.children,
-  });
+  const _ElpianAnimatedSizeWidget({required this.node, required this.children});
 
   @override
   State<_ElpianAnimatedSizeWidget> createState() =>
@@ -28,14 +25,11 @@ class _ElpianAnimatedSizeWidgetState extends State<_ElpianAnimatedSizeWidget>
     final child = widget.children.isNotEmpty
         ? widget.children.first
         : const SizedBox.shrink();
-    final duration = widget.node.style?.transitionDuration ??
+    final duration =
+        widget.node.style?.transitionDuration ??
         const Duration(milliseconds: 300);
     final curve = widget.node.style?.transitionCurve ?? Curves.linear;
 
-    return AnimatedSize(
-      duration: duration,
-      curve: curve,
-      child: child,
-    );
+    return AnimatedSize(duration: duration, curve: curve, child: child);
   }
 }

@@ -25,10 +25,7 @@ import 'profile/entity_profile.dart';
 /// A post found by search, in full as the feed shows it; liking it here
 /// likes it.
 class SearchPostCard extends ConsumerStatefulWidget {
-  const SearchPostCard({
-    super.key,
-    required this.post,
-  });
+  const SearchPostCard({super.key, required this.post});
   final SocialPost post;
 
   @override
@@ -43,10 +40,7 @@ class _SearchPostCardState extends ConsumerState<SearchPostCard> {
     final was = _post;
     final liked = !was.likedByMe;
     setState(
-      () => _post = was.withLike(
-        likes: liked ? was.likes + 1 : (was.likes > 0 ? was.likes - 1 : 0),
-        likedByMe: liked,
-      ),
+      () => _post = was.withLike(likes: liked ? was.likes + 1 : (was.likes > 0 ? was.likes - 1 : 0), likedByMe: liked),
     );
     try {
       if (liked) {
@@ -66,9 +60,7 @@ class _SearchPostCardState extends ConsumerState<SearchPostCard> {
       : FeedPostCard(
           post: feedPostFromServer(_post),
           onToggleLike: _toggleLike,
-          onEdited: (body) => setState(
-            () => _post = _post.copyWith(body: body, editedAt: DateTime.now()),
-          ),
+          onEdited: (body) => setState(() => _post = _post.copyWith(body: body, editedAt: DateTime.now())),
           onDeleted: () => setState(() => _deleted = true),
         );
 }
@@ -77,7 +69,7 @@ class _SearchPostCardState extends ConsumerState<SearchPostCard> {
 /// play button, audio with its waveform, a picture or GIF, a link or a
 /// document; with its name and when it was shared.
 class SearchMediaCard extends ConsumerWidget {
-  const SearchMediaCard({super.key, required this.file,});
+  const SearchMediaCard({super.key, required this.file});
   final UploadedFile file;
 
   @override
@@ -96,7 +88,7 @@ class SearchMediaCard extends ConsumerWidget {
     final when = agoOf(context, file.createdAt);
     return Material(
       color: context.surfaceColor(SurfaceRole.card),
-      shape: context.style.shape(AppShape.innerOf(context)- 2),
+      shape: context.style.shape(AppShape.innerOf(context) - 2),
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: context.insets(const EdgeInsets.fromLTRB(14, 12, 14, 14)),
@@ -125,22 +117,12 @@ class SearchMediaCard extends ConsumerWidget {
                       file.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: context.text.label,
-                        fontWeight: context.weight(700),
-                      ),
+                      style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(700)),
                     ),
                   ),
                   Text(
-                    [
-                      kind,
-                      file.humanSize,
-                      if (when.isNotEmpty) when,
-                    ].join(' · '),
-                    style: TextStyle(
-                      fontSize: context.text.small,
-                      color: scheme.onSurfaceVariant,
-                    ),
+                    [kind, file.humanSize, if (when.isNotEmpty) when].join(' · '),
+                    style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -162,7 +144,8 @@ class SearchMediaCard extends ConsumerWidget {
 
 /// One search result as a compact row: its icon, name and a line about it.
 class SearchResultCard extends StatelessWidget {
-  const SearchResultCard({super.key, 
+  const SearchResultCard({
+    super.key,
     required this.section,
     required this.title,
     this.subtitle,
@@ -189,12 +172,7 @@ class SearchResultCard extends StatelessWidget {
   VoidCallback? _open(BuildContext context) => feed
       ? onOpen
       : _hasProfile
-      ? () => openEntityProfile(
-          context,
-          section: section,
-          title: title,
-          spaceId: spaceId,
-        )
+      ? () => openEntityProfile(context, section: section, title: title, spaceId: spaceId)
       : null;
 
   @override
@@ -217,7 +195,8 @@ class SearchResultCard extends StatelessWidget {
                       name: title,
                       kind: section == 'Apps' ? 'tool' : 'agent',
                       avatar: avatar,
-                      size: 36)
+                      size: 36,
+                    )
                   : AppAvatar(title, size: 36, avatar: avatar, icon: section == 'Users' ? null : sectionIcon(section)),
               SizedBox(width: context.space(12)),
               Expanded(
@@ -228,30 +207,20 @@ class SearchResultCard extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: context.text.body,
-                        fontWeight: context.weight(700),
-                      ),
+                      style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700)),
                     ),
                     SizedBox(height: context.space(2)),
                     Text(
                       subtitle ?? _description(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: context.text.small,
-                        color: scheme.onSurfaceVariant,
-                      ),
+                      style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                     ),
                   ],
                 ),
               ),
               if (open != null)
-                Icon(
-                  AppIcons.chevronForward,
-                  size: context.iconSize(20),
-                  color: scheme.onSurfaceVariant,
-                ),
+                Icon(AppIcons.chevronForward, size: context.iconSize(20), color: scheme.onSurfaceVariant),
             ],
           ),
         ),
@@ -273,14 +242,7 @@ class SearchResultCard extends StatelessWidget {
     'Posts' => appL10n.post,
     _ => appL10n.result,
   };
-  bool get _hasProfile => const [
-    'Users',
-    'Agents',
-    'Apps',
-    'Workspaces',
-    'Spaces',
-    'Rooms',
-  ].contains(section);
+  bool get _hasProfile => const ['Users', 'Agents', 'Apps', 'Workspaces', 'Spaces', 'Rooms'].contains(section);
 }
 
 /// A post found by the feed's search, rendered in full.

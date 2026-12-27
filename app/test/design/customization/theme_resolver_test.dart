@@ -89,28 +89,17 @@ void main() {
 
   test('says nothing about colours the theme did not choose', () {
     // The accent makes every other colour; only itself was asked for.
-    final style = ThemeResolver.resolve(
-      _pack([ColorProps.accent.to(const Color(0xFFFFF200))]),
-      Brightness.light,
-    );
-    expect(
-      style.findings.map((f) => f.name),
-      everyElement(ColorProps.accent.path),
-    );
+    final style = ThemeResolver.resolve(_pack([ColorProps.accent.to(const Color(0xFFFFF200))]), Brightness.light);
+    expect(style.findings.map((f) => f.name), everyElement(ColorProps.accent.path));
   });
 
   test('an accent of a person goes before the one of the theme', () {
     final pack = _pack([ColorProps.accent.to(const Color(0xFF884422))]);
-    Color accent({ThemePaletteOption? o}) =>
-        ThemeResolver.resolve(pack, Brightness.light, palette: o).palette.accent;
+    Color accent({ThemePaletteOption? o}) => ThemeResolver.resolve(pack, Brightness.light, palette: o).palette.accent;
     expect(accent(), const Color(0xFF884422));
     expect(
       accent(
-        o: const ThemePaletteOption(
-          id: 'mine',
-          label: '',
-          accent: Color(0xFF224488),
-        ),
+        o: const ThemePaletteOption(id: 'mine', label: '', accent: Color(0xFF224488)),
       ),
       const Color(0xFF224488),
     );
@@ -118,10 +107,7 @@ void main() {
 
   test('a place takes its own colour, or the accent', () {
     const nav = Color(0xFF3F35C0);
-    final style = ThemeResolver.resolve(
-      _pack([ColorProps.navigation.to(nav)]),
-      Brightness.light,
-    );
+    final style = ThemeResolver.resolve(_pack([ColorProps.navigation.to(nav)]), Brightness.light);
     expect(style.accentOf(ColorProps.navigation), nav);
     expect(style.accentOf(ColorProps.feed), style.palette.accent);
   });
@@ -140,11 +126,7 @@ void main() {
   });
 
   test('the theme of the app carries the style it was made from', () {
-    final theme = AppTheme.fromPack(
-      DefaultThemePacks.fluent,
-      Brightness.dark,
-      window: WindowKind.desktop,
-    );
+    final theme = AppTheme.fromPack(DefaultThemePacks.fluent, Brightness.dark, window: WindowKind.desktop);
     final style = theme.extension<AppStyle>()!;
     expect(style.themeId, DefaultThemePacks.fluentId);
     expect(style.window, WindowKind.desktop);

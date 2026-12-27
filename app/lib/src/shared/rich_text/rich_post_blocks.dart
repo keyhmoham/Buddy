@@ -1,4 +1,3 @@
-
 enum InlineKind { text, bold, italic, strike, code, link, image, mention }
 
 class InlineToken {
@@ -36,17 +35,20 @@ class PostCard {
 }
 
 class PostBlock {
-  const PostBlock(this.kind, this.inline,
-      {this.level,
-      this.code,
-      this.language = '',
-      this.tone = '',
-      this.rows,
-      this.cells,
-      this.chart,
-      this.url,
-      this.card,
-      this.data});
+  const PostBlock(
+    this.kind,
+    this.inline, {
+    this.level,
+    this.code,
+    this.language = '',
+    this.tone = '',
+    this.rows,
+    this.cells,
+    this.chart,
+    this.url,
+    this.card,
+    this.data,
+  });
   final BlockKind kind;
 
   /// Inline tokens for paragraph/heading/list/quote/callout lines.

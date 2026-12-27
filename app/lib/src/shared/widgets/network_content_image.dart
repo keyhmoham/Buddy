@@ -15,10 +15,7 @@ bool isStoredFileContentUrl(String url) {
 /// forces a CORS request CDNs reject, and blocks the `<img>` fallback. Stored
 /// files on native need [authHeaders]; on web [fileContentUrl] already puts
 /// `?token=` on the URL so headers stay empty.
-Map<String, String> mediaRequestHeaders(
-  String url,
-  Map<String, String> authHeaders,
-) {
+Map<String, String> mediaRequestHeaders(String url, Map<String, String> authHeaders) {
   if (authHeaders.isEmpty || !isStoredFileContentUrl(url)) return const {};
   if (kIsWeb) return const {};
   final uri = Uri.tryParse(url);
@@ -29,9 +26,7 @@ Map<String, String> mediaRequestHeaders(
 /// How Flutter web should fetch [headers]: `<img>` when there are none (public
 /// URLs and tokenised file URLs), XHR when the bearer must be sent.
 WebHtmlElementStrategy mediaWebStrategy(Map<String, String> headers) =>
-    kIsWeb && headers.isEmpty
-        ? WebHtmlElementStrategy.fallback
-        : WebHtmlElementStrategy.never;
+    kIsWeb && headers.isEmpty ? WebHtmlElementStrategy.fallback : WebHtmlElementStrategy.never;
 
 /// A network image that loads public URLs and this node's stored files.
 class NetworkContentImage extends StatelessWidget {

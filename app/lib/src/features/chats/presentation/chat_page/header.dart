@@ -10,7 +10,8 @@ mixin _ChatPageHeader on _ChatPageBase {
     if (!chat.direct || chat.saved || chat.isBuddy || peer == null) return null;
     if (peer.isAgent) {
       if (peer.botId.isEmpty) return null;
-      return () => unawaited(entry.showExploreEntity(context, section: 'Agents', title: peer.displayName, id: peer.botId));
+      return () =>
+          unawaited(entry.showExploreEntity(context, section: 'Agents', title: peer.displayName, id: peer.botId));
     }
     return () => unawaited(entry.showAccountProfile(context, accountId: peer.id, handle: peer.handle));
   }
@@ -19,8 +20,7 @@ mixin _ChatPageHeader on _ChatPageBase {
   Widget? _back(BuildContext context) {
     final back = widget.onBack;
     final modal = widget.asModal;
-    if (back == null &&
-        (widget.embedded || !(modal || Navigator.of(context).canPop()))) {
+    if (back == null && (widget.embedded || !(modal || Navigator.of(context).canPop()))) {
       return null;
     }
     return IconButton(
@@ -31,68 +31,73 @@ mixin _ChatPageHeader on _ChatPageBase {
   }
 
   Widget _menu() => AppPopupMenuButton<String>(
-        tooltip: context.l10n.chatOptions,
-        icon: const Icon(AppIcons.more),
-        onSelected: (value) {
-          switch (value) {
-            case 'voice':
-              unawaited(_openVoiceSheet());
-            case 'pin':
-              unawaited(_togglePin());
-            case 'clear':
-              unawaited(_clear());
-            case 'block':
-              unawaited(_toggleBlock());
-            case 'report':
-              unawaited(reportToAdmins(context,
-                  spaceId: chat.spaceId,
-                  roomId: chat.roomId,
-                  peer: chat.direct ? _talk.peerId : ''));
-          }
-        },
-        itemBuilder: (context) => [
-          if (_talk.withAi)
-            PopupMenuItem(
-              value: 'voice',
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(AppIcons.audioLines),
-                title: Text(context.l10n.voiceCall),
-              ),
-            ),
-          // The assistant (an AI chat) cannot be pinned; one pinned before keeps the row so it can be unpinned.
-          if (!_talk.withAi || chat.pinned)
-          PopupMenuItem(
-              value: 'pin',
-              child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(chat.pinned
-                      ? AppIcons.pinFilled
-                      : AppIcons.pin),
-                  title: Text(chat.pinned ? context.l10n.unpinChat : context.l10n.pinChat))),
-          if (chat.direct)
-            PopupMenuItem(
-                value: 'clear',
-                child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(AppIcons.trash2),
-                    title: Text(context.l10n.deleteChatForMe))),
-          if (chat.direct && !chat.saved)
-            PopupMenuItem(
-                value: 'block',
-                child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(AppIcons.blocked),
-                    title: Text(chat.blocked ? context.l10n.unblock : context.l10n.block2))),
-          if (!chat.saved)
-            PopupMenuItem(
-                value: 'report',
-                child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(AppIcons.flag),
-                    title: Text(context.l10n.reportChat))),
-        ],
-      );
+    tooltip: context.l10n.chatOptions,
+    icon: const Icon(AppIcons.more),
+    onSelected: (value) {
+      switch (value) {
+        case 'voice':
+          unawaited(_openVoiceSheet());
+        case 'pin':
+          unawaited(_togglePin());
+        case 'clear':
+          unawaited(_clear());
+        case 'block':
+          unawaited(_toggleBlock());
+        case 'report':
+          unawaited(
+            reportToAdmins(context, spaceId: chat.spaceId, roomId: chat.roomId, peer: chat.direct ? _talk.peerId : ''),
+          );
+      }
+    },
+    itemBuilder: (context) => [
+      if (_talk.withAi)
+        PopupMenuItem(
+          value: 'voice',
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(AppIcons.audioLines),
+            title: Text(context.l10n.voiceCall),
+          ),
+        ),
+      // The assistant (an AI chat) cannot be pinned; one pinned before keeps the row so it can be unpinned.
+      if (!_talk.withAi || chat.pinned)
+        PopupMenuItem(
+          value: 'pin',
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(chat.pinned ? AppIcons.pinFilled : AppIcons.pin),
+            title: Text(chat.pinned ? context.l10n.unpinChat : context.l10n.pinChat),
+          ),
+        ),
+      if (chat.direct)
+        PopupMenuItem(
+          value: 'clear',
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(AppIcons.trash2),
+            title: Text(context.l10n.deleteChatForMe),
+          ),
+        ),
+      if (chat.direct && !chat.saved)
+        PopupMenuItem(
+          value: 'block',
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(AppIcons.blocked),
+            title: Text(chat.blocked ? context.l10n.unblock : context.l10n.block2),
+          ),
+        ),
+      if (!chat.saved)
+        PopupMenuItem(
+          value: 'report',
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(AppIcons.flag),
+            title: Text(context.l10n.reportChat),
+          ),
+        ),
+    ],
+  );
 
   bool get _canCall =>
       chat.direct &&
@@ -104,30 +109,30 @@ mixin _ChatPageHeader on _ChatPageBase {
   /// Work and routines stay on the direct-chat bar. The room list header
   /// that usually holds them is hidden under the collapsing avatar.
   List<Widget> _directHeaderActions() => [
-        // Each entry is there only while the room has something in it; an agent asked in the chat fills them.
-        if (_roomChrome.showWork)
-          IconButton(
-            tooltip: context.l10n.work,
-            visualDensity: VisualDensity.compact,
-            onPressed: () => _roomChrome.openWork?.call(),
-            icon: const Icon(AppIcons.history),
-          ),
-        if (_roomChrome.showRoutines)
-          IconButton(
-            tooltip: context.l10n.routines,
-            visualDensity: VisualDensity.compact,
-            onPressed: () => _roomChrome.openRoutines?.call(),
-            icon: const Icon(AppIcons.clock),
-          ),
-        if (_hasDesk)
-          IconButton(
-            tooltip: context.l10n.hideDesk,
-            visualDensity: VisualDensity.compact,
-            onPressed: _hideDesk,
-            icon: const Icon(AppIcons.eyeOff),
-          ),
-        ..._callActions(),
-      ];
+    // Each entry is there only while the room has something in it; an agent asked in the chat fills them.
+    if (_roomChrome.showWork)
+      IconButton(
+        tooltip: context.l10n.work,
+        visualDensity: VisualDensity.compact,
+        onPressed: () => _roomChrome.openWork?.call(),
+        icon: const Icon(AppIcons.history),
+      ),
+    if (_roomChrome.showRoutines)
+      IconButton(
+        tooltip: context.l10n.routines,
+        visualDensity: VisualDensity.compact,
+        onPressed: () => _roomChrome.openRoutines?.call(),
+        icon: const Icon(AppIcons.clock),
+      ),
+    if (_hasDesk)
+      IconButton(
+        tooltip: context.l10n.hideDesk,
+        visualDensity: VisualDensity.compact,
+        onPressed: _hideDesk,
+        icon: const Icon(AppIcons.eyeOff),
+      ),
+    ..._callActions(),
+  ];
 
   List<Widget> _callActions() {
     if (!_canCall) return const [];
@@ -140,11 +145,7 @@ mixin _ChatPageHeader on _ChatPageBase {
         onPressed: () async {
           await _callPage.ensure();
           if (!mounted) return;
-          await call_page.startDirectCall(
-            context,
-            peerId: peer.id,
-            peerLabel: chat.title,
-          );
+          await call_page.startDirectCall(context, peerId: peer.id, peerLabel: chat.title);
         },
       ),
       IconButton(
@@ -154,12 +155,7 @@ mixin _ChatPageHeader on _ChatPageBase {
         onPressed: () async {
           await _callPage.ensure();
           if (!mounted) return;
-          await call_page.startDirectCall(
-            context,
-            peerId: peer.id,
-            peerLabel: chat.title,
-            video: true,
-          );
+          await call_page.startDirectCall(context, peerId: peer.id, peerLabel: chat.title, video: true);
         },
       ),
     ];
@@ -173,12 +169,7 @@ mixin _ChatPageHeader on _ChatPageBase {
     unawaited(voice.start());
     await showFloatingPanel(
       context,
-      AgentVoiceSheet(
-        title: chat.title,
-        voice: voice,
-        isBuddy: chat.isBuddy,
-        peerAvatar: chat.peer?.avatar ?? '',
-      ),
+      AgentVoiceSheet(title: chat.title, voice: voice, isBuddy: chat.isBuddy, peerAvatar: chat.peer?.avatar ?? ''),
       maxWidth: 420,
       maxHeight: 640,
       barrierLabel: context.l10n.closeVoiceCall,
@@ -216,8 +207,8 @@ mixin _ChatPageHeader on _ChatPageBase {
         mood: _voice?.state == LiveState.listening
             ? PetMood.asking
             : _talk.page.working.isNotEmpty
-                ? PetMood.working
-                : PetMood.idle,
+            ? PetMood.working
+            : PetMood.idle,
         interactive: true,
       );
     }
@@ -238,8 +229,9 @@ mixin _ChatPageHeader on _ChatPageBase {
         mood: _voice?.state == LiveState.listening
             ? PetMood.asking
             : _talk.page.working.isNotEmpty
-                ? PetMood.working
-                : PetMood.idle);
+            ? PetMood.working
+            : PetMood.idle,
+      );
     }
     return ChatAvatar(chat: chat, size: size);
   }

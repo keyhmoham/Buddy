@@ -1,4 +1,3 @@
-
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
 import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/domain/models/messenger_message.dart';
@@ -8,26 +7,45 @@ import 'package:flutter_test/flutter_test.dart';
 import 'fakes.dart';
 
 BridgedMessage _msg(String id, String senderId, String name, {bool me = false}) => BridgedMessage(
-      id: id,
-      chatId: 'g',
-      sender: BridgedSender(id: senderId, name: name, me: me),
-      kind: 'text',
-      body: 'hi',
-      ts: 1,
-    );
+  id: id,
+  chatId: 'g',
+  sender: BridgedSender(id: senderId, name: name, me: me),
+  kind: 'text',
+  body: 'hi',
+  ts: 1,
+);
 
-BridgedChat _chat(String kind, String title) => BridgedChat(id: 'g', platform: 'telegram', title: title, kind: kind, caps: const BridgedCaps(), agentAccess: false, activityAt: 1);
+BridgedChat _chat(String kind, String title) => BridgedChat(
+  id: 'g',
+  platform: 'telegram',
+  title: title,
+  kind: kind,
+  caps: const BridgedCaps(),
+  agentAccess: false,
+  activityAt: 1,
+);
 
 void main() {
   group('names of people in a bridged chat', () {
     test('a sender the network left unnamed is never shown by their id', () {
-      final names = bridgedMemberNames([_msg('1', 'u7', ''), _msg('2', 'u8', 'Ann')], _chat('group', 'Team'), 'Someone');
+      final names = bridgedMemberNames(
+        [_msg('1', 'u7', ''), _msg('2', 'u8', 'Ann')],
+        _chat('group', 'Team'),
+        'Someone',
+      );
       expect(names, {'u7': 'Someone', 'u8': 'Ann'});
-      expect(names.values.any((n) => n.startsWith('u') && n.length < 9 && int.tryParse(n.substring(1)) != null), isFalse);
+      expect(
+        names.values.any((n) => n.startsWith('u') && n.length < 9 && int.tryParse(n.substring(1)) != null),
+        isFalse,
+      );
     });
 
     test('a later message of the same person gives the name to their unnamed ones', () {
-      final names = bridgedMemberNames([_msg('1', 'u7', ''), _msg('2', 'u7', 'Mia Roy')], _chat('group', 'Team'), 'Someone');
+      final names = bridgedMemberNames(
+        [_msg('1', 'u7', ''), _msg('2', 'u7', 'Mia Roy')],
+        _chat('group', 'Team'),
+        'Someone',
+      );
       expect(names['u7'], 'Mia Roy');
     });
 

@@ -15,13 +15,7 @@ import '../../../conversation/presentation/widgets/new_room_dialog.dart';
 /// The rooms of a space, with what the reader may do about them: a null
 /// callback leaves its control out.
 class SpaceRooms extends StatelessWidget {
-  const SpaceRooms({
-    super.key,
-    required this.rooms,
-    this.onOpen,
-    this.onCreate,
-    this.onDelete,
-  });
+  const SpaceRooms({super.key, required this.rooms, this.onOpen, this.onCreate, this.onDelete});
   final List<WorkspaceRoom> rooms;
   final ValueChanged<WorkspaceRoom>? onOpen;
   final VoidCallback? onCreate;
@@ -39,12 +33,7 @@ class SpaceRooms extends StatelessWidget {
           titleDirection: scriptDirectionOf(room.name),
           subtitle: room.topic.isEmpty
               ? null
-              : Text(
-                  room.topic,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppRow.subtitleStyle(context),
-                ),
+              : Text(room.topic, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppRow.subtitleStyle(context)),
           end: onDelete != null
               ? _menu(context, room)
               : onOpen != null
@@ -55,12 +44,7 @@ class SpaceRooms extends StatelessWidget {
       if (rooms.isEmpty)
         SizedBox(
           height: context.metrics.row,
-          child: Center(
-            child: Text(
-              context.l10n.noRoomsYet,
-              style: AppRow.subtitleStyle(context),
-            ),
-          ),
+          child: Center(child: Text(context.l10n.noRoomsYet, style: AppRow.subtitleStyle(context))),
         ),
       if (onCreate != null)
         AppRow(

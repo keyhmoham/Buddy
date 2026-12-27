@@ -14,8 +14,7 @@ class SparkPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
     final path = Path()..moveTo(0, s.height * .7);
     for (var i = 1; i < 9; i++) {
-      path.lineTo(s.width * i / 8,
-          s.height * (.55 + math.sin(i * 1.5) * .2 - i * .025));
+      path.lineTo(s.width * i / 8, s.height * (.55 + math.sin(i * 1.5) * .2 - i * .025));
     }
     c.drawPath(path, p);
   }

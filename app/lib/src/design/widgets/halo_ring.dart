@@ -13,14 +13,7 @@ import '../tokens/theme_roles.dart';
 /// the same person or agent always gets the same bound colors from the
 /// device cache. Without it, [accent] builds a one-off theme-tinted sweep.
 class HaloRing extends StatelessWidget {
-  const HaloRing({
-    super.key,
-    required this.child,
-    this.identity = '',
-    this.accent,
-    this.pad = 2.2,
-    this.borderRadius,
-  });
+  const HaloRing({super.key, required this.child, this.identity = '', this.accent, this.pad = 2.2, this.borderRadius});
 
   final Widget child;
 
@@ -46,10 +39,7 @@ class HaloRing extends StatelessWidget {
             ? const []
             : identity.trim().isNotEmpty
             ? HaloRingCache.colorsFor(identity)
-            : _accentSweep(
-                accent ?? ThemeRoles.partAccent(context, ColorProps.halo),
-                context.palette.secondaryAccent,
-              ),
+            : _accentSweep(accent ?? ThemeRoles.partAccent(context, ColorProps.halo), context.palette.secondaryAccent),
         solidColor: line ? Theme.of(context).colorScheme.outline : null,
         stroke: line ? 1.25 : pad,
         borderRadius: borderRadius ?? context.avatarBorderRadius(48),
@@ -59,20 +49,15 @@ class HaloRing extends StatelessWidget {
   }
 
   static List<Color> _accentSweep(Color accent, Color cyan) => [
-        accent,
-        accent.withValues(alpha: .22),
-        cyan.withValues(alpha: .75),
-        accent,
-      ];
+    accent,
+    accent.withValues(alpha: .22),
+    cyan.withValues(alpha: .75),
+    accent,
+  ];
 }
 
 class _HaloRingPainter extends CustomPainter {
-  const _HaloRingPainter({
-    required this.colors,
-    required this.stroke,
-    required this.borderRadius,
-    this.solidColor,
-  });
+  const _HaloRingPainter({required this.colors, required this.stroke, required this.borderRadius, this.solidColor});
   final List<Color> colors;
   final double stroke;
 
@@ -86,12 +71,7 @@ class _HaloRingPainter extends CustomPainter {
     if (solidColor == null && colors.isEmpty) return;
     if (size.shortestSide <= stroke) return;
     final inset = stroke / 2;
-    final rect = Rect.fromLTWH(
-      inset,
-      inset,
-      size.width - inset * 2,
-      size.height - inset * 2,
-    );
+    final rect = Rect.fromLTWH(inset, inset, size.width - inset * 2, size.height - inset * 2);
     if (rect.width <= 0 || rect.height <= 0) return;
     final circular = borderRadius.topLeft.x >= rect.shortestSide / 2 - 0.5;
     final paint = Paint()

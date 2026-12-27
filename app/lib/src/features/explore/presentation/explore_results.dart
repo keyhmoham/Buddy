@@ -20,12 +20,7 @@ import 'explore_search.dart';
 /// The answers of a search: a card for each kind of thing, with Buddy's own and
 /// the messengers' in one list.
 class ExploreResults extends StatefulWidget {
-  const ExploreResults({
-    super.key,
-    required this.controller,
-    required this.onAsk,
-    this.onOpenSpace,
-  });
+  const ExploreResults({super.key, required this.controller, required this.onAsk, this.onOpenSpace});
 
   final ExploreSearchController controller;
   final ValueChanged<String> onAsk;
@@ -44,13 +39,11 @@ class _ExploreResultsState extends State<ExploreResults> {
   ExploreSearchController get c => widget.controller;
   NetworkSearch? get net => c.network;
   FoundActions? _found;
-  FoundActions get _actions =>
-      _found ??= foundActions(net!);
+  FoundActions get _actions => _found ??= foundActions(net!);
 
   bool get _all => c.scope == ExploreScope.all;
 
-  static String _idOf(FoundAt f) =>
-      '${f.source.key}:${f.hit.kind}:${f.hit.id}:${f.hit.message?.id ?? ''}';
+  static String _idOf(FoundAt f) => '${f.source.key}:${f.hit.kind}:${f.hit.id}:${f.hit.message?.id ?? ''}';
 
   Future<void> _open(FoundAt f) async {
     if (_opening != null) return;
@@ -64,17 +57,12 @@ class _ExploreResultsState extends State<ExploreResults> {
 
   // ── what there is ───────────────────────────────────────────────────────
 
-  List<ExploreHit> _own(Iterable<HitKind> kinds) =>
-      c.showsOwn ? [for (final k in kinds) ...?c.results[k]] : const [];
+  List<ExploreHit> _own(Iterable<HitKind> kinds) => c.showsOwn ? [for (final k in kinds) ...?c.results[k]] : const [];
 
-  List<FoundAt> _hits(String kind) =>
-      c.findKinds.contains(kind) ? net?.hitsOf({kind}) ?? const [] : const [];
+  List<FoundAt> _hits(String kind) => c.findKinds.contains(kind) ? net?.hitsOf({kind}) ?? const [] : const [];
 
   /// The chat a found thing already is among the person's own, or ''.
-  String _chatOf(FoundAt f) =>
-      f.hit.chatId.isNotEmpty && net?.repo.chat(f.hit.chatId) != null
-      ? f.hit.chatId
-      : '';
+  String _chatOf(FoundAt f) => f.hit.chatId.isNotEmpty && net?.repo.chat(f.hit.chatId) != null ? f.hit.chatId : '';
 
   /// Names that begin with the words first; the rest keeps its order.
   List<Answer> _bestFirst(List<Answer> all) {
@@ -90,10 +78,7 @@ class _ExploreResultsState extends State<ExploreResults> {
 
   /// Buddy's answers and the messengers', taking turns.
   static List<Answer> _turns(List<Answer> a, List<Answer> b) => [
-    for (var i = 0; i < a.length || i < b.length; i++) ...[
-      if (i < a.length) a[i],
-      if (i < b.length) b[i],
-    ],
+    for (var i = 0; i < a.length || i < b.length; i++) ...[if (i < a.length) a[i], if (i < b.length) b[i]],
   ];
 
   /// The person's chats, spaces and servers whose names match, each once.
@@ -117,8 +102,7 @@ class _ExploreResultsState extends State<ExploreResults> {
     ];
   }
 
-  static bool _isMember(ExploreHit h) =>
-      h.payload is Map && (h.payload as Map)['member'] != false;
+  static bool _isMember(ExploreHit h) => h.payload is Map && (h.payload as Map)['member'] != false;
 
   /// Matching messages: this device's own and the messengers', newest first.
   List<Answer> _messages() {
@@ -151,11 +135,7 @@ class _ExploreResultsState extends State<ExploreResults> {
     _turns(_own([HitKind.people]), [
       for (final f in _hits(FindKinds.people))
         // On the first tab a person whose chat is listed is there already.
-        if (!_all ||
-            !_own([HitKind.chats]).any(
-              (h) => h.id == f.hit.chatId && h.id.isNotEmpty,
-            ))
-          f,
+        if (!_all || !_own([HitKind.chats]).any((h) => h.id == f.hit.chatId && h.id.isNotEmpty)) f,
     ]),
   );
 
@@ -179,10 +159,7 @@ class _ExploreResultsState extends State<ExploreResults> {
           t('Channels', 'کانال‌ها'),
           _bestFirst(
             _turns(
-              [
-                for (final k in findKindsOf(ExploreScope.channels))
-                  ..._channels(k),
-              ],
+              [for (final k in findKindsOf(ExploreScope.channels)) ..._channels(k)],
               [
                 for (final h in _own([HitKind.spaces]))
                   if (!_isMember(h)) h,
@@ -210,34 +187,18 @@ class _ExploreResultsState extends State<ExploreResults> {
         ExploreSection(t('Your tasks', 'کارهای شما'), _own([HitKind.tasks])),
       ];
     }
-    ExploreSection kind(String k) => ExploreSection(
-      findKindLabel(context, k, popular: popular),
-      _channels(k),
-      kinds: [k],
-    );
+    ExploreSection kind(String k) =>
+        ExploreSection(findKindLabel(context, k, popular: popular), _channels(k), kinds: [k]);
     return switch (c.scope) {
       ExploreScope.chats => [
-        if (c.showsOwn)
-          ExploreSection(
-            t('Chats', 'گفتگوها'),
-            _chats(),
-            kinds: const [FindKinds.joined],
-          ),
+        if (c.showsOwn) ExploreSection(t('Chats', 'گفتگوها'), _chats(), kinds: const [FindKinds.joined]),
         if (c.findKinds.contains(FindKinds.media))
           kind(FindKinds.media)
         else
-          ExploreSection(
-            t('Messages', 'پیام‌ها'),
-            _messages(),
-            kinds: const [FindKinds.messages],
-          ),
+          ExploreSection(t('Messages', 'پیام‌ها'), _messages(), kinds: const [FindKinds.messages]),
       ],
       ExploreScope.people => [
-        ExploreSection(
-          t('People', 'افراد'),
-          _people(),
-          kinds: const [FindKinds.people],
-        ),
+        ExploreSection(t('People', 'افراد'), _people(), kinds: const [FindKinds.people]),
       ],
       ExploreScope.channels => [
         for (final k in findKindsOf(c.scope)) kind(k),
@@ -247,10 +208,7 @@ class _ExploreResultsState extends State<ExploreResults> {
         ]),
       ],
       ExploreScope.posts => [
-        ExploreSection(
-          t('From those you follow', 'از دنبال‌شده‌ها'),
-          _own([HitKind.posts]),
-        ),
+        ExploreSection(t('From those you follow', 'از دنبال‌شده‌ها'), _own([HitKind.posts])),
         kind(FindKinds.posts),
       ],
       _ => [
@@ -272,18 +230,14 @@ class _ExploreResultsState extends State<ExploreResults> {
           s,
   ];
 
-  bool _ownOn(ExploreScope s) => hitKindsOf(s).any(
-    (k) => (c.results[k] ?? const []).any(
-      (h) =>
-          k != HitKind.spaces || _isMember(h) == (s == ExploreScope.chats),
-    ),
-  );
+  bool _ownOn(ExploreScope s) => hitKindsOf(
+    s,
+  ).any((k) => (c.results[k] ?? const []).any((h) => k != HitKind.spaces || _isMember(h) == (s == ExploreScope.chats)));
 
   // ── the page ────────────────────────────────────────────────────────────
 
   @override
-  Widget build(BuildContext context) =>
-      ListenableBuilder(listenable: c, builder: (context, _) => _pageOf(context));
+  Widget build(BuildContext context) => ListenableBuilder(listenable: c, builder: (context, _) => _pageOf(context));
 
   Widget _pageOf(BuildContext context) {
     final q = c.query.trim();
@@ -315,9 +269,7 @@ class _ExploreResultsState extends State<ExploreResults> {
         ),
       if (c.scope == ExploreScope.posts && networked) ?_order(context),
     ];
-    final body = <Widget>[
-      for (final s in sections) ..._section(context, s, slots, q),
-    ];
+    final body = <Widget>[for (final s in sections) ..._section(context, s, slots, q)];
     final empty = body.isEmpty;
     out.addAll(body);
     if (empty && busy) out.add(const RowSkeleton());
@@ -325,26 +277,15 @@ class _ExploreResultsState extends State<ExploreResults> {
       out.add(
         Padding(
           padding: context.insets(EdgeInsets.only(top: empty && !_all ? 8 : 12)),
-          child: SearchNetworksRow(
-            query: q,
-            search: net!,
-          ),
+          child: SearchNetworksRow(query: q, search: net!),
         ),
       );
     }
     if (failed.isNotEmpty) {
-      out.add(
-        FindFailures(
-          failed: failed.values.toList(),
-          onRetry: (l) => l.forEach(net!.retry),
-        ),
-      );
+      out.add(FindFailures(failed: failed.values.toList(), onRetry: (l) => l.forEach(net!.retry)));
     }
     if (empty && !busy && !waiting && failed.isEmpty) out.add(_nothing(context, q));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: out,
-    );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: out);
   }
 
   Widget _nothing(BuildContext context, String q) {
@@ -354,10 +295,7 @@ class _ExploreResultsState extends State<ExploreResults> {
         icon: AppIcons.warning,
         title: t('Search is unavailable right now', 'جستجو فعلاً در دسترس نیست'),
         below: Center(
-          child: RowButton(
-            label: t('Try again', 'دوباره'),
-            onPressed: () => unawaited(c.reload()),
-          ),
+          child: RowButton(label: t('Try again', 'دوباره'), onPressed: () => unawaited(c.reload())),
         ),
       );
     }
@@ -366,10 +304,7 @@ class _ExploreResultsState extends State<ExploreResults> {
       return NothingHere(
         icon: AppIcons.search,
         title: t('Search in $tab', 'جستجو در $tab'),
-        text: t(
-          'Type a name or a few words.',
-          'یک نام یا چند کلمه بنویسید.',
-        ),
+        text: t('Type a name or a few words.', 'یک نام یا چند کلمه بنویسید.'),
       );
     }
     final where = _all ? const <ExploreScope>[] : _elsewhere();
@@ -380,14 +315,8 @@ class _ExploreResultsState extends State<ExploreResults> {
           ? t('No results for “$quoted”', 'نتیجه‌ای برای «$quoted» نیست')
           : t('Nothing in $tab', 'در $tab چیزی نبود'),
       text: where.isEmpty
-          ? t(
-              'Check the spelling, or try fewer words.',
-              'املای آن را ببینید یا کلمه‌های کمتری بنویسید.',
-            )
-          : t(
-              'Other tabs have results for “$quoted”:',
-              'برای «$quoted» در زبانه‌های دیگر نتیجه هست:',
-            ),
+          ? t('Check the spelling, or try fewer words.', 'املای آن را ببینید یا کلمه‌های کمتری بنویسید.')
+          : t('Other tabs have results for “$quoted”:', 'برای «$quoted» در زبانه‌های دیگر نتیجه هست:'),
       below: where.isEmpty
           ? null
           : ListCard(
@@ -432,40 +361,27 @@ class _ExploreResultsState extends State<ExploreResults> {
     return Padding(
       padding: context.insets(const EdgeInsets.only(top: 4)),
       child: ChoiceChips(
-        labels: [
-          inlineText(context, 'Latest', 'تازه‌ترین'),
-          inlineText(context, 'Top', 'برترین‌ها'),
-        ],
+        labels: [inlineText(context, 'Latest', 'تازه‌ترین'), inlineText(context, 'Top', 'برترین‌ها')],
         selected: net!.sort == 'top' ? 1 : 0,
         onSelected: (i) => net!.setSort(orders[i]),
       ),
     );
   }
 
-  List<Widget> _section(
-    BuildContext context,
-    ExploreSection s,
-    List<FindSlot> slots,
-    String q,
-  ) {
+  List<Widget> _section(BuildContext context, ExploreSection s, List<FindSlot> slots, String q) {
     final mine = [
       for (final x in slots)
         if (s.kinds.contains(x.offer.kind)) x,
     ];
     final offers = [
       for (final x in mine)
-        if (x.offer.quota &&
-            !x.asked &&
-            x.quota != null &&
-            x.state == FindState.done)
-          x,
+        if (x.offer.quota && !x.asked && x.quota != null && x.state == FindState.done) x,
     ];
     final recent = _all || q.isEmpty
         ? const <String>{}
         : {
             for (final x in mine)
-              if (x.offer.recent && x.state == FindState.done)
-                networkOf(x.source),
+              if (x.offer.recent && x.state == FindState.done) networkOf(x.source),
           };
     final note = recent.isEmpty ? null : RecentNote(networks: recent);
     if (s.answers.isEmpty && offers.isEmpty) return [?note];
@@ -474,9 +390,7 @@ class _ExploreResultsState extends State<ExploreResults> {
     final shown = s.answers.take(limit).toList();
     final more = s.answers.length > limit;
     final paged = mine.any((x) => x.next.isNotEmpty);
-    final grid =
-        s.kinds.contains(FindKinds.media) &&
-        const {'photo', 'video', 'gif'}.contains(net!.media);
+    final grid = s.kinds.contains(FindKinds.media) && const {'photo', 'video', 'gif'}.contains(net!.media);
     return [
       SectionTitle(
         s.title,
@@ -484,13 +398,12 @@ class _ExploreResultsState extends State<ExploreResults> {
         onMore: _all && more && s.tab != null ? () => c.setScope(s.tab!) : null,
       ),
       for (final x in offers)
-        QuotaCard(slot: x, onSpend: (stars) => net!.spend(x, stars: stars)),
+        QuotaCard(
+          slot: x,
+          onSpend: (stars) => net!.spend(x, stars: stars),
+        ),
       if (grid && s.answers.isNotEmpty)
-        FoundMediaGrid(
-          hits: s.answers.cast(),
-          search: net!,
-          onOpen: (f) => unawaited(_open(f)),
-        )
+        FoundMediaGrid(hits: s.answers.cast(), search: net!, onOpen: (f) => unawaited(_open(f)))
       else if (shown.isNotEmpty)
         ListCard(children: [for (final a in shown) _row(context, a, q)]),
       if (!_all && ((more && !grid) || paged))
@@ -516,12 +429,6 @@ class _ExploreResultsState extends State<ExploreResults> {
       onTap: () => unawaited(_open(a)),
     ),
     KeptMessage() => KeptRow(kept: a, actions: _actions, query: q),
-    _ => HitRow(
-      hit: a as ExploreHit,
-      query: q,
-      controller: c,
-      onOpenSpace: widget.onOpenSpace,
-    ),
+    _ => HitRow(hit: a as ExploreHit, query: q, controller: c, onOpenSpace: widget.onOpenSpace),
   };
 }
-

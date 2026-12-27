@@ -83,11 +83,8 @@ class CardWindow extends StatefulWidget {
   State<CardWindow> createState() => _CardWindowState();
 }
 
-class _CardWindowState extends State<CardWindow>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _life = AnimationController(
-    vsync: this,
-  );
+class _CardWindowState extends State<CardWindow> with SingleTickerProviderStateMixin {
+  late final AnimationController _life = AnimationController(vsync: this);
 
   @override
   void didChangeDependencies() {
@@ -125,13 +122,10 @@ class _CardWindowState extends State<CardWindow>
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final w = widget.window;
-    final appear = CurvedAnimation(
-        parent: _life, curve: Curves.easeOutBack, reverseCurve: Curves.easeIn);
+    final appear = CurvedAnimation(parent: _life, curve: Curves.easeOutBack, reverseCurve: Curves.easeIn);
     final subtitle = [
       if (w.argsSummary.isNotEmpty) w.argsSummary,
-      if (w.openedBy.isNotEmpty &&
-          !RegExp(r'^[0-9a-f]{20,}$').hasMatch(w.openedBy))
-        'by ${w.openedBy}',
+      if (w.openedBy.isNotEmpty && !RegExp(r'^[0-9a-f]{20,}$').hasMatch(w.openedBy)) 'by ${w.openedBy}',
     ].join('  ·  ');
     final shell = ThemeChrome.floatingShell(
       context,
@@ -141,159 +135,151 @@ class _CardWindowState extends State<CardWindow>
     final card = DecoratedBox(
       decoration: shell,
       child: GlassSurface(
-      border: true,
-      color: widget.front ? scheme.surfaceContainer : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // The title bar: drag by the label; chrome buttons stay tappable.
-          Container(
-            height: 56,
-            padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(12, 8, 6, 8)),
-            color: (widget.front
-                    ? scheme.surfaceContainer
-                    : scheme.surfaceContainerLow)
-                .withValues(alpha: .35),
-            child: Row(children: [
-              Expanded(
-                child: MouseRegion(
-                  cursor: widget.movable
-                      ? SystemMouseCursors.grab
-                      : MouseCursor.defer,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onDoubleTap: widget.onMaximize,
-                    onPanStart: widget.movable
-                        ? (_) {
-                            _hold(true);
-                            setState(() => _dragging = true);
-                            widget.onDragStart?.call();
-                          }
-                        : null,
-                    onPanUpdate: widget.movable
-                        ? (d) => widget.onDrag?.call(d.delta)
-                        : null,
-                    onPanEnd: widget.movable
-                        ? (_) {
-                            _hold(false);
-                            setState(() => _dragging = false);
-                            widget.onDragEnd?.call();
-                          }
-                        : null,
-                    child: Row(children: [
-                      ToolAvatar(tool: w.tool, name: w.name, size: 34),
-                      SizedBox(width: context.space(10)),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(w.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleSmall
-                                    ?.copyWith(fontWeight: context.weight(700))),
-                            if (subtitle.isNotEmpty)
-                              Text(subtitle,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .labelSmall
-                                      ?.copyWith(
-                                          color: scheme.onSurfaceVariant)),
-                          ],
-                        ),
-                      ),
-                    ]),
-                  ),
-                ),
-              ),
-              if (widget.showPin)
-                WindowChromeButton(
-                  overlayTooltip: widget.chromeOverlayTooltip,
-                  tooltip: widget.pinned ? context.l10n.unpin : context.l10n.pinToThePinnedDesk,
-                  icon:
-                      widget.pinned ? AppIcons.pinFilled : AppIcons.pin,
-                  selected: widget.pinned,
-                  onPressed: widget.onPin,
-                ),
-              if (widget.onSwapCompact != null)
-                WindowChromeButton(
-                  overlayTooltip: widget.chromeOverlayTooltip,
-                  tooltip: context.l10n.compactWidget,
-                  icon: AppIcons.miniApps,
-                  onPressed: widget.onSwapCompact,
-                ),
-              WindowChromeButton(
-                overlayTooltip: widget.chromeOverlayTooltip,
-                tooltip: context.l10n.minimize,
-                icon: AppIcons.minus,
-                onPressed: widget.onMinimize,
-              ),
-              if (widget.showMaximize)
-              WindowChromeButton(
-                overlayTooltip: widget.chromeOverlayTooltip,
-                tooltip: widget.maximized ? context.l10n.restore : context.l10n.maximize,
-                icon: widget.maximized
-                    ? AppIcons.minimize2
-                    : AppIcons.maximize2,
-                onPressed: widget.onMaximize,
-              ),
-              WindowChromeButton(
-                overlayTooltip: widget.chromeOverlayTooltip,
-                tooltip: context.l10n.data(widget.closeTooltip),
-                icon: AppIcons.close,
-                danger: true,
-                onPressed: widget.onClose == null ? null : _close,
-              ),
-            ]),
-          ),
-          Divider(
-              height: 1,
-              thickness: 1,
-              color: scheme.outlineVariant.withValues(alpha: .5)),
-          Expanded(
-            child: Stack(children: [
-              Positioned.fill(child: widget.child),
-              if (widget.movable)
-                Positioned(
-                  right: 0,
-                  bottom: 0,
-                  // The grip sits over the page's <iframe>, which would take
-                  // its pointer events. The interceptor keeps them in Flutter.
-                  child: PointerInterceptor(
+        border: true,
+        color: widget.front ? scheme.surfaceContainer : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The title bar: drag by the label; chrome buttons stay tappable.
+            Container(
+              height: 56,
+              padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(12, 8, 6, 8)),
+              color: (widget.front ? scheme.surfaceContainer : scheme.surfaceContainerLow).withValues(alpha: .35),
+              child: Row(
+                children: [
+                  Expanded(
                     child: MouseRegion(
-                      cursor: SystemMouseCursors.resizeDownRight,
+                      cursor: widget.movable ? SystemMouseCursors.grab : MouseCursor.defer,
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
-                        onPanStart: (_) {
-                          _hold(true);
-                          widget.onDragStart?.call();
-                        },
-                        onPanUpdate: (d) => widget.onResize?.call(d.delta),
-                        onPanEnd: (_) {
-                          _hold(false);
-                          widget.onResizeEnd?.call();
-                        },
-                        onPanCancel: () => _hold(false),
-                        child: SizedBox(
-                          width: 28,
-                          height: 28,
-                          child: CustomPaint(
-                              painter: _GripPainter(scheme.onSurfaceVariant
-                                  .withValues(alpha: .5))),
+                        onDoubleTap: widget.onMaximize,
+                        onPanStart: widget.movable
+                            ? (_) {
+                                _hold(true);
+                                setState(() => _dragging = true);
+                                widget.onDragStart?.call();
+                              }
+                            : null,
+                        onPanUpdate: widget.movable ? (d) => widget.onDrag?.call(d.delta) : null,
+                        onPanEnd: widget.movable
+                            ? (_) {
+                                _hold(false);
+                                setState(() => _dragging = false);
+                                widget.onDragEnd?.call();
+                              }
+                            : null,
+                        child: Row(
+                          children: [
+                            ToolAvatar(tool: w.tool, name: w.name, size: 34),
+                            SizedBox(width: context.space(10)),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    w.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleSmall?.copyWith(fontWeight: context.weight(700)),
+                                  ),
+                                  if (subtitle.isNotEmpty)
+                                    Text(
+                                      subtitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
-                ),
-            ]),
-          ),
-        ],
-      ),
+                  if (widget.showPin)
+                    WindowChromeButton(
+                      overlayTooltip: widget.chromeOverlayTooltip,
+                      tooltip: widget.pinned ? context.l10n.unpin : context.l10n.pinToThePinnedDesk,
+                      icon: widget.pinned ? AppIcons.pinFilled : AppIcons.pin,
+                      selected: widget.pinned,
+                      onPressed: widget.onPin,
+                    ),
+                  if (widget.onSwapCompact != null)
+                    WindowChromeButton(
+                      overlayTooltip: widget.chromeOverlayTooltip,
+                      tooltip: context.l10n.compactWidget,
+                      icon: AppIcons.miniApps,
+                      onPressed: widget.onSwapCompact,
+                    ),
+                  WindowChromeButton(
+                    overlayTooltip: widget.chromeOverlayTooltip,
+                    tooltip: context.l10n.minimize,
+                    icon: AppIcons.minus,
+                    onPressed: widget.onMinimize,
+                  ),
+                  if (widget.showMaximize)
+                    WindowChromeButton(
+                      overlayTooltip: widget.chromeOverlayTooltip,
+                      tooltip: widget.maximized ? context.l10n.restore : context.l10n.maximize,
+                      icon: widget.maximized ? AppIcons.minimize2 : AppIcons.maximize2,
+                      onPressed: widget.onMaximize,
+                    ),
+                  WindowChromeButton(
+                    overlayTooltip: widget.chromeOverlayTooltip,
+                    tooltip: context.l10n.data(widget.closeTooltip),
+                    icon: AppIcons.close,
+                    danger: true,
+                    onPressed: widget.onClose == null ? null : _close,
+                  ),
+                ],
+              ),
+            ),
+            Divider(height: 1, thickness: 1, color: scheme.outlineVariant.withValues(alpha: .5)),
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(child: widget.child),
+                  if (widget.movable)
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      // The grip sits over the page's <iframe>, which would take
+                      // its pointer events. The interceptor keeps them in Flutter.
+                      child: PointerInterceptor(
+                        child: MouseRegion(
+                          cursor: SystemMouseCursors.resizeDownRight,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onPanStart: (_) {
+                              _hold(true);
+                              widget.onDragStart?.call();
+                            },
+                            onPanUpdate: (d) => widget.onResize?.call(d.delta),
+                            onPanEnd: (_) {
+                              _hold(false);
+                              widget.onResizeEnd?.call();
+                            },
+                            onPanCancel: () => _hold(false),
+                            child: SizedBox(
+                              width: 28,
+                              height: 28,
+                              child: CustomPaint(painter: _GripPainter(scheme.onSurfaceVariant.withValues(alpha: .5))),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
     return Listener(
@@ -302,11 +288,7 @@ class _CardWindowState extends State<CardWindow>
         opacity: _life,
         child: ScaleTransition(
           scale: Tween(begin: .9, end: 1.0).animate(appear),
-          child: AnimatedScale(
-            scale: _dragging ? 1.015 : 1,
-            duration: context.motion(160),
-            child: card,
-          ),
+          child: AnimatedScale(scale: _dragging ? 1.015 : 1, duration: context.motion(160), child: card),
         ),
       ),
     );
@@ -314,7 +296,8 @@ class _CardWindowState extends State<CardWindow>
 }
 
 class WindowChromeButton extends StatefulWidget {
-  const WindowChromeButton({super.key, 
+  const WindowChromeButton({
+    super.key,
     required this.tooltip,
     required this.icon,
     this.onPressed,
@@ -368,9 +351,7 @@ class _WindowChromeButtonState extends State<WindowChromeButton> {
       child: MouseRegion(
         onEnter: (_) => _hoverTo(true),
         onExit: (_) => _hoverTo(false),
-        cursor: widget.onPressed == null
-            ? SystemMouseCursors.basic
-            : SystemMouseCursors.click,
+        cursor: widget.onPressed == null ? SystemMouseCursors.basic : SystemMouseCursors.click,
         child: GestureDetector(
           onTap: widget.onPressed,
           behavior: HitTestBehavior.opaque,
@@ -380,9 +361,7 @@ class _WindowChromeButtonState extends State<WindowChromeButton> {
             child: DecoratedBox(
               decoration: ShapeDecoration(
                 color: _hover
-                    ? (widget.danger
-                          ? scheme.error.withValues(alpha: .14)
-                          : scheme.primary.withValues(alpha: .10))
+                    ? (widget.danger ? scheme.error.withValues(alpha: .14) : scheme.primary.withValues(alpha: .10))
                     : Colors.transparent,
                 shape: context.style.shapeOf(context.corners(12)),
               ),
@@ -411,8 +390,7 @@ class _GripPainter extends CustomPainter {
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round;
     for (final d in [6.0, 11.0, 16.0]) {
-      canvas.drawLine(Offset(size.width - 6, size.height - 6 - d),
-          Offset(size.width - 6 - d, size.height - 6), p);
+      canvas.drawLine(Offset(size.width - 6, size.height - 6 - d), Offset(size.width - 6 - d, size.height - 6), p);
     }
   }
 

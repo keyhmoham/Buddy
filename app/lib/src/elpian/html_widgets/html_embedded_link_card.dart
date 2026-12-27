@@ -16,13 +16,13 @@ class EmbeddedContentBox extends StatelessWidget {
         final width = constraints.hasTightWidth
             ? null
             : (constraints.hasBoundedWidth
-                ? constraints.maxWidth.clamp(0.0, 300.0)
-                : 300.0);
+                  ? constraints.maxWidth.clamp(0.0, 300.0)
+                  : 300.0);
         final height = constraints.hasTightHeight
             ? null
             : (constraints.hasBoundedHeight
-                ? constraints.maxHeight.clamp(0.0, 150.0)
-                : 150.0);
+                  ? constraints.maxHeight.clamp(0.0, 150.0)
+                  : 150.0);
         return SizedBox(width: width, height: height, child: child);
       },
     );
@@ -52,8 +52,9 @@ class EmbeddedLinkCard extends StatelessWidget {
     }
     final uri = Uri.tryParse(url);
     return Container(
-      decoration:
-          BoxDecoration(border: Border.all(color: Colors.grey.shade400)),
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey.shade400),
+      ),
       padding: const EdgeInsets.all(12),
       child: Row(
         children: [

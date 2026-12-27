@@ -36,8 +36,10 @@ Map<String, dynamic> decodeGovernanceReply(String raw, {String? call}) {
   try {
     parsed = jsonDecode(raw);
   } on FormatException catch (e) {
-    throw ElpianGovernanceException('malformed reply: ${e.message}',
-        call: call);
+    throw ElpianGovernanceException(
+      'malformed reply: ${e.message}',
+      call: call,
+    );
   }
   if (parsed is! Map<String, dynamic>) {
     throw ElpianGovernanceException('expected an object, got $raw', call: call);
@@ -98,20 +100,20 @@ class ElpianLimits {
   );
 
   factory ElpianLimits.fromJson(Map<String, dynamic> json) => ElpianLimits(
-        maxInstructions: json['maxInstructions'] as int?,
-        maxInstructionsPerTurn: json['maxInstructionsPerTurn'] as int?,
-        maxMemoryBytes: json['maxMemoryBytes'] as int?,
-        maxStorageBytes: json['maxStorageBytes'] as int?,
-        maxCallDepth: json['maxCallDepth'] as int?,
-      );
+    maxInstructions: json['maxInstructions'] as int?,
+    maxInstructionsPerTurn: json['maxInstructionsPerTurn'] as int?,
+    maxMemoryBytes: json['maxMemoryBytes'] as int?,
+    maxStorageBytes: json['maxStorageBytes'] as int?,
+    maxCallDepth: json['maxCallDepth'] as int?,
+  );
 
   Map<String, dynamic> toJson() => {
-        'maxInstructions': maxInstructions,
-        'maxInstructionsPerTurn': maxInstructionsPerTurn,
-        'maxMemoryBytes': maxMemoryBytes,
-        'maxStorageBytes': maxStorageBytes,
-        'maxCallDepth': maxCallDepth,
-      };
+    'maxInstructions': maxInstructions,
+    'maxInstructionsPerTurn': maxInstructionsPerTurn,
+    'maxMemoryBytes': maxMemoryBytes,
+    'maxStorageBytes': maxStorageBytes,
+    'maxCallDepth': maxCallDepth,
+  };
 
   ElpianLimits copyWith({
     int? maxInstructions,
@@ -119,15 +121,14 @@ class ElpianLimits {
     int? maxMemoryBytes,
     int? maxStorageBytes,
     int? maxCallDepth,
-  }) =>
-      ElpianLimits(
-        maxInstructions: maxInstructions ?? this.maxInstructions,
-        maxInstructionsPerTurn:
-            maxInstructionsPerTurn ?? this.maxInstructionsPerTurn,
-        maxMemoryBytes: maxMemoryBytes ?? this.maxMemoryBytes,
-        maxStorageBytes: maxStorageBytes ?? this.maxStorageBytes,
-        maxCallDepth: maxCallDepth ?? this.maxCallDepth,
-      );
+  }) => ElpianLimits(
+    maxInstructions: maxInstructions ?? this.maxInstructions,
+    maxInstructionsPerTurn:
+        maxInstructionsPerTurn ?? this.maxInstructionsPerTurn,
+    maxMemoryBytes: maxMemoryBytes ?? this.maxMemoryBytes,
+    maxStorageBytes: maxStorageBytes ?? this.maxStorageBytes,
+    maxCallDepth: maxCallDepth ?? this.maxCallDepth,
+  );
 
   @override
   String toString() => 'ElpianLimits(${toJson()})';
@@ -171,15 +172,14 @@ class ElpianUsage {
   );
 
   factory ElpianUsage.fromJson(Map<String, dynamic> json) => ElpianUsage(
-        instructions: (json['instructions'] as num?)?.toInt() ?? 0,
-        instructionsThisTurn:
-            (json['instructionsThisTurn'] as num?)?.toInt() ?? 0,
-        memoryBytes: (json['memoryBytes'] as num?)?.toInt() ?? 0,
-        peakMemoryBytes: (json['peakMemoryBytes'] as num?)?.toInt() ?? 0,
-        storageBytes: (json['storageBytes'] as num?)?.toInt() ?? 0,
-        callDepth: (json['callDepth'] as num?)?.toInt() ?? 0,
-        peakCallDepth: (json['peakCallDepth'] as num?)?.toInt() ?? 0,
-      );
+    instructions: (json['instructions'] as num?)?.toInt() ?? 0,
+    instructionsThisTurn: (json['instructionsThisTurn'] as num?)?.toInt() ?? 0,
+    memoryBytes: (json['memoryBytes'] as num?)?.toInt() ?? 0,
+    peakMemoryBytes: (json['peakMemoryBytes'] as num?)?.toInt() ?? 0,
+    storageBytes: (json['storageBytes'] as num?)?.toInt() ?? 0,
+    callDepth: (json['callDepth'] as num?)?.toInt() ?? 0,
+    peakCallDepth: (json['peakCallDepth'] as num?)?.toInt() ?? 0,
+  );
 
   /// How much of [limits] this usage has consumed, per axis, as a 0..1 ratio.
   /// Unbounded axes are absent. Useful for a host that wants to warn before a
@@ -191,8 +191,11 @@ class ElpianUsage {
     }
 
     add('instructions', instructions, limits.maxInstructions);
-    add('instructionsPerTurn', instructionsThisTurn,
-        limits.maxInstructionsPerTurn);
+    add(
+      'instructionsPerTurn',
+      instructionsThisTurn,
+      limits.maxInstructionsPerTurn,
+    );
     add('memory', memoryBytes, limits.maxMemoryBytes);
     add('storage', storageBytes, limits.maxStorageBytes);
     add('callDepth', callDepth, limits.maxCallDepth);
@@ -200,7 +203,8 @@ class ElpianUsage {
   }
 
   @override
-  String toString() => 'ElpianUsage(instructions: $instructions, '
+  String toString() =>
+      'ElpianUsage(instructions: $instructions, '
       'memoryBytes: $memoryBytes, storageBytes: $storageBytes)';
 }
 
@@ -309,8 +313,9 @@ class ElpianCapabilities {
   Set<ElpianCapability> get denied =>
       _allowed.entries.where((e) => !e.value).map((e) => e.key).toSet();
 
-  Map<String, bool> toJson() =>
-      {for (final e in _allowed.entries) e.key.wireName: e.value};
+  Map<String, bool> toJson() => {
+    for (final e in _allowed.entries) e.key.wireName: e.value,
+  };
 
   @override
   String toString() =>
@@ -366,15 +371,17 @@ class ElpianVmState {
   factory ElpianVmState.fromJson(Map<String, dynamic> json) {
     final reason = json['trapReason'];
     return ElpianVmState(
-      state:
-          ElpianRunState.fromWireName(json['state'] as String? ?? 'terminated'),
+      state: ElpianRunState.fromWireName(
+        json['state'] as String? ?? 'terminated',
+      ),
       trapReason: reason is String && reason.isNotEmpty ? reason : null,
       processing: json['processing'] as bool? ?? false,
     );
   }
 
   @override
-  String toString() => 'ElpianVmState(${state.wireName}'
+  String toString() =>
+      'ElpianVmState(${state.wireName}'
       '${isTrapped ? ', trapped: $trapReason' : ''})';
 }
 
@@ -404,12 +411,11 @@ class ElpianVmTree {
   final List<String> subtree;
 
   factory ElpianVmTree.fromJson(Map<String, dynamic> json) => ElpianVmTree(
-        parent: json['parent'] as String?,
-        children:
-            (json['children'] as List?)?.map((e) => e as String).toList() ?? [],
-        subtree:
-            (json['subtree'] as List?)?.map((e) => e as String).toList() ?? [],
-      );
+    parent: json['parent'] as String?,
+    children:
+        (json['children'] as List?)?.map((e) => e as String).toList() ?? [],
+    subtree: (json['subtree'] as List?)?.map((e) => e as String).toList() ?? [],
+  );
 
   bool get isRoot => parent == null;
 
@@ -440,7 +446,7 @@ class ElpianBudgetViolation {
         axis: json['axis'] as String? ?? 'unknown',
         destroyed:
             (json['destroyed'] as List?)?.map((e) => e as String).toList() ??
-                [],
+            [],
       );
 
   @override
@@ -477,26 +483,29 @@ class ElpianVmSnapshot {
   final ElpianCapabilities effectiveCapabilities;
   final ElpianVmTree tree;
 
-  factory ElpianVmSnapshot.fromJson(Map<String, dynamic> json) =>
-      ElpianVmSnapshot(
-        machineId: json['machineId'] as String? ?? '',
-        state: ElpianVmState.fromJson(
-            json['state'] as Map<String, dynamic>? ?? {}),
-        limits: ElpianLimits.fromJson(
-            json['limits'] as Map<String, dynamic>? ?? {}),
-        usage:
-            ElpianUsage.fromJson(json['usage'] as Map<String, dynamic>? ?? {}),
-        subtreeUsage: ElpianUsage.fromJson(
-            json['subtreeUsage'] as Map<String, dynamic>? ?? {}),
-        localCapabilities: ElpianCapabilities.fromJson(
-            json['localCapabilities'] as Map<String, dynamic>? ?? {}),
-        effectiveCapabilities: ElpianCapabilities.fromJson(
-            json['effectiveCapabilities'] as Map<String, dynamic>? ?? {}),
-        tree:
-            ElpianVmTree.fromJson(json['tree'] as Map<String, dynamic>? ?? {}),
-      );
+  factory ElpianVmSnapshot.fromJson(
+    Map<String, dynamic> json,
+  ) => ElpianVmSnapshot(
+    machineId: json['machineId'] as String? ?? '',
+    state: ElpianVmState.fromJson(json['state'] as Map<String, dynamic>? ?? {}),
+    limits: ElpianLimits.fromJson(
+      json['limits'] as Map<String, dynamic>? ?? {},
+    ),
+    usage: ElpianUsage.fromJson(json['usage'] as Map<String, dynamic>? ?? {}),
+    subtreeUsage: ElpianUsage.fromJson(
+      json['subtreeUsage'] as Map<String, dynamic>? ?? {},
+    ),
+    localCapabilities: ElpianCapabilities.fromJson(
+      json['localCapabilities'] as Map<String, dynamic>? ?? {},
+    ),
+    effectiveCapabilities: ElpianCapabilities.fromJson(
+      json['effectiveCapabilities'] as Map<String, dynamic>? ?? {},
+    ),
+    tree: ElpianVmTree.fromJson(json['tree'] as Map<String, dynamic>? ?? {}),
+  );
 
   @override
-  String toString() => 'ElpianVmSnapshot($machineId, ${state.state.wireName}, '
+  String toString() =>
+      'ElpianVmSnapshot($machineId, ${state.state.wireName}, '
       'instructions: ${subtreeUsage.instructions})';
 }

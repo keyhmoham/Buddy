@@ -14,8 +14,7 @@ String _dayLabel(BuildContext context, DateTime t) {
   }
 }
 
-String _msgTime(DateTime t) =>
-    '${t.hour}:${t.minute.toString().padLeft(2, '0')}';
+String _msgTime(DateTime t) => '${t.hour}:${t.minute.toString().padLeft(2, '0')}';
 
 /// One message as it is drawn.
 mixin _RoomChatBubble on _RoomChatBase {
@@ -37,11 +36,7 @@ mixin _RoomChatBubble on _RoomChatBase {
               _isMine(original) ? context.l10n.you : _senderOf(original).name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: context.text.label,
-                fontWeight: context.weight(600),
-                color: tg.name(mine),
-              ),
+              style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(600), color: tg.name(mine)),
             ),
           AutoDirection(
             text: original == null ? '' : _quoteText(original),
@@ -62,12 +57,7 @@ mixin _RoomChatBubble on _RoomChatBase {
   }
 
   @override
-  Widget _chatBubble(
-    BuildContext context,
-    RoomMessage m, {
-    RoomMessage? previous,
-    RoomMessage? next,
-  }) {
+  Widget _chatBubble(BuildContext context, RoomMessage m, {RoomMessage? previous, RoomMessage? next}) {
     // Microtool replies (kind tool) are for the desk / command path —
     // never list them in chat (they are not conversation).
     if (m.kind == 'tool') {
@@ -98,11 +88,7 @@ mixin _RoomChatBubble on _RoomChatBase {
     final joinedBelow = sameRun(next);
     final time = localDigits(context, _msgTime(m.createdAt));
     final sender = _senderOf(m);
-    final seen =
-        mine &&
-        widget.receipts &&
-        widget.peerSeenAt != null &&
-        !m.createdAt.isAfter(widget.peerSeenAt!);
+    final seen = mine && widget.receipts && widget.peerSeenAt != null && !m.createdAt.isAfter(widget.peerSeenAt!);
     // Every person's message sits in a bubble (yours tinted, theirs neutral);
     // what an agent writes is long-form and stays plain text on the page, under
     // its name. A direct chat has no avatars or names: it is two people.
@@ -117,16 +103,19 @@ mixin _RoomChatBubble on _RoomChatBase {
     // A photo (or photos) alone is the whole bubble: a thin frame, the time on the picture.
     final framing = boxed ? (widget.bodyFraming?.call(m) ?? BodyFraming.none) : BodyFraming.none;
     final custom = widget.bodyBuilder?.call(context, m, fg);
-    final photoOnly = boxed && custom != null && framing == BodyFraming.mediaOnly && m.replyTo.isEmpty && !m.edited ||
+    final photoOnly =
+        boxed && custom != null && framing == BodyFraming.mediaOnly && m.replyTo.isEmpty && !m.edited ||
         boxed &&
-        images.isNotEmpty &&
-        images.length == m.attachments.length &&
-        !hasText &&
-        m.replyTo.isEmpty &&
-        widget.bodyBuilder == null &&
-        !m.edited;
+            images.isNotEmpty &&
+            images.length == m.attachments.length &&
+            !hasText &&
+            m.replyTo.isEmpty &&
+            widget.bodyBuilder == null &&
+            !m.edited;
     final media = m.attachments.where((f) => (f.isImage || f.isVideo) && !f.isFolder).toList();
-    final withPhoto = boxed && (media.isNotEmpty || (custom != null && (framing == BodyFraming.mediaOnly || framing == BodyFraming.mediaTop)));
+    final withPhoto =
+        boxed &&
+        (media.isNotEmpty || (custom != null && (framing == BodyFraming.mediaOnly || framing == BodyFraming.mediaTop)));
     // The app's own design gives the time a line of its own under every message.
     // What the assistant writes is a page to read: no time under it.
     final stampReserve = (m.edited ? 64.0 : 34.0) + (mine && widget.receipts ? 20 : 0);
@@ -135,9 +124,7 @@ mixin _RoomChatBubble on _RoomChatBase {
     final bodyDir = Directionality.of(context);
     final width = MediaQuery.sizeOf(context).width;
     // What an agent writes is long: it takes the line's whole width.
-    final bubbleMax = sender.agent
-        ? 540.0
-        : TelegramChat.maxBubble(context, width);
+    final bubbleMax = sender.agent ? 540.0 : TelegramChat.maxBubble(context, width);
     final photoWidth = bubbleMax.clamp(200.0, 300.0) - 8;
 
     Widget stamp({required bool onPhoto}) {
@@ -157,25 +144,30 @@ mixin _RoomChatBubble on _RoomChatBase {
                       }
                     },
             )
-          : Text(time, textDirection: TextDirection.ltr, style: TextStyle(fontSize: context.text.small, height: 1.55, color: ink));
+          : Text(
+              time,
+              textDirection: TextDirection.ltr,
+              style: TextStyle(fontSize: context.text.small, height: 1.55, color: ink),
+            );
       final row = Directionality(
         textDirection: onPhoto ? Directionality.of(context) : bodyDir,
         child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          label,
-          // In a direct chat, the caller's messages show whether the other side has read them.
-          if (mine && widget.receipts) ...[
-            SizedBox(width: context.space(3)),
-            Icon(
-              seen ? AppIcons.checkCheck : AppIcons.check,
-              size: context.iconSize(15),
-              semanticLabel: seen ? context.l10n.seen : context.l10n.sent,
-              color: onPhoto ? Colors.white : (boxed ? tg.checkOut : faint),
-            ),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            label,
+            // In a direct chat, the caller's messages show whether the other side has read them.
+            if (mine && widget.receipts) ...[
+              SizedBox(width: context.space(3)),
+              Icon(
+                seen ? AppIcons.checkCheck : AppIcons.check,
+                size: context.iconSize(15),
+                semanticLabel: seen ? context.l10n.seen : context.l10n.sent,
+                color: onPhoto ? Colors.white : (boxed ? tg.checkOut : faint),
+              ),
+            ],
           ],
-        ],
-      ));
+        ),
+      );
       if (!onPhoto) return row;
       return Container(
         padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
@@ -188,26 +180,20 @@ mixin _RoomChatBubble on _RoomChatBase {
     }
 
     Widget attachment(RoomMessage msg, UploadedFile f, {Widget? overlay}) => AttachmentBubble(
-          file: f,
-          headers: _actions?.mediaHeaders ?? const {},
-          resolveUrl: _actions == null
-              ? null
-              : (file) => _actions!.mediaUrl(file) ?? file.contentUrl,
-          fetchBytes: (file) =>
-              _actions?.mediaBytes(file) ?? Future.value(Uint8List(0)),
-          mine: mine,
-          compact: boxed && f.isImage,
-          radius: withPhoto || photoOnly ? context.framedPictureCorner : 0,
-          maxWidth: boxed && (f.isImage || f.isVideo) ? photoWidth : 240,
-          overlay: overlay,
-        );
+      file: f,
+      headers: _actions?.mediaHeaders ?? const {},
+      resolveUrl: _actions == null ? null : (file) => _actions!.mediaUrl(file) ?? file.contentUrl,
+      fetchBytes: (file) => _actions?.mediaBytes(file) ?? Future.value(Uint8List(0)),
+      mine: mine,
+      compact: boxed && f.isImage,
+      radius: withPhoto || photoOnly ? context.framedPictureCorner : 0,
+      maxWidth: boxed && (f.isImage || f.isVideo) ? photoWidth : 240,
+      overlay: overlay,
+    );
 
     // The text of a bubble keeps its own side padding when a photo takes the frame's edge.
     Widget pad(Widget w) => withPhoto
-        ? Padding(
-            padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 1)),
-            child: w,
-          )
+        ? Padding(padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 1)), child: w)
         : w;
 
     // A photo alone is just the picture, softly rounded; a photo with words fills the top of the bubble edge to edge.
@@ -216,94 +202,81 @@ mixin _RoomChatBubble on _RoomChatBase {
       padding: !boxed
           ? context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 4))
           : withPhoto
-                ? context.insets(const EdgeInsets.all(4))
-                : context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+          ? context.insets(const EdgeInsets.all(4))
+          : context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
       decoration: boxed
-          ? ThemeChrome.messageBubble(
-              context,
-              mine: mine,
-              joinedAbove: continued,
-              joinedBelow: joinedBelow,
-            )
+          ? ThemeChrome.messageBubble(context, mine: mine, joinedAbove: continued, joinedBelow: joinedBelow)
           : null,
       child: DefaultTextStyle.merge(
         style: TextStyle(
           color: fg,
           fontSize: context.text.body,
-          height: context.style(
-            boxed ? TextProps.rowLine : TextProps.longLine,
-          ),
+          height: context.style(boxed ? TextProps.rowLine : TextProps.longLine),
         ),
         child: Stack(
           children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (boxed && !mine && !direct && !continued)
-              pad(
-                Padding(
-                  padding: context.insets(const EdgeInsets.only(bottom: 2)),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          sender.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: context.text.label,
-                            fontWeight: context.weight(600),
-                            color: tg.sender(context, m.senderId),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (boxed && !mine && !direct && !continued)
+                  pad(
+                    Padding(
+                      padding: context.insets(const EdgeInsets.only(bottom: 2)),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              sender.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: context.text.label,
+                                fontWeight: context.weight(600),
+                                color: tg.sender(context, m.senderId),
+                              ),
+                            ),
                           ),
-                        ),
+                          if (sender.agent) ...[SizedBox(width: context.space(4)), const AiTag()],
+                        ],
                       ),
-                      if (sender.agent) ...[
-                        SizedBox(width: context.space(4)),
-                        const AiTag(),
-                      ],
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            if (m.replyTo.isNotEmpty) pad(_quote(m, fg)),
-            if (custom != null)
-              withPhoto
-                  ? custom
-                  : pad(custom)
-            else ...[
-              for (var i = 0; i < m.attachments.length; i++)
-                Padding(
-                  padding: EdgeInsets.only(bottom: photoOnly ? (i == m.attachments.length - 1 ? 0 : context.space(4)) : context.space(4)),
-                  child: attachment(m, m.attachments[i]),
-                ),
-              if (hasText)
-                for (final w in _agUiBody(context, m, fg))
-                  pad(AutoDirection(text: m.body, child: w)),
-            ],
-            // A gateway proxy message gets an "open in webview" button
-            // so the room's users can view the page served from the
-            // sandbox behind it.
-            if (proxyPathIn(m.body) != null)
-              pad(
-                Padding(
-                  padding: context.insets(const EdgeInsets.only(top: 6)),
-                  child: ProxyOpenButton(
-                    title: proxyTitle(m.body) ?? context.l10n.sandboxService,
-                    page: proxyPathIn(m.body) ?? '',
+                if (m.replyTo.isNotEmpty) pad(_quote(m, fg)),
+                if (custom != null)
+                  withPhoto ? custom : pad(custom)
+                else ...[
+                  for (var i = 0; i < m.attachments.length; i++)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        bottom: photoOnly ? (i == m.attachments.length - 1 ? 0 : context.space(4)) : context.space(4),
+                      ),
+                      child: attachment(m, m.attachments[i]),
+                    ),
+                  if (hasText)
+                    for (final w in _agUiBody(context, m, fg)) pad(AutoDirection(text: m.body, child: w)),
+                ],
+                // A gateway proxy message gets an "open in webview" button
+                // so the room's users can view the page served from the
+                // sandbox behind it.
+                if (proxyPathIn(m.body) != null)
+                  pad(
+                    Padding(
+                      padding: context.insets(const EdgeInsets.only(top: 6)),
+                      child: ProxyOpenButton(
+                        title: proxyTitle(m.body) ?? context.l10n.sandboxService,
+                        page: proxyPathIn(m.body) ?? '',
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            if (hasText && widget.linkPreviews)
-              pad(LinkPreviewCard(text: m.body, color: fg)),
-            pad(_reactionChips(m, fg)),
-            // The time sits on a line of its own under the content, drawn over this space: the bubble is as wide as its
-            // content (at least wide enough for the time), never as wide as the room allows.
-            if (boxed)
-              SizedBox(height: 20, width: stampReserve + (withPhoto ? 16 : 0)),
-          ],
-        ),
+                if (hasText && widget.linkPreviews) pad(LinkPreviewCard(text: m.body, color: fg)),
+                pad(_reactionChips(m, fg)),
+                // The time sits on a line of its own under the content, drawn over this space: the bubble is as wide as its
+                // content (at least wide enough for the time), never as wide as the room allows.
+                if (boxed) SizedBox(height: 20, width: stampReserve + (withPhoto ? 16 : 0)),
+              ],
+            ),
             if (boxed)
               Positioned(
                 left: bodyDir == TextDirection.rtl ? (withPhoto ? 8 : 0) : null,
@@ -325,73 +298,51 @@ mixin _RoomChatBubble on _RoomChatBase {
         width: 32,
         child: joinedBelow
             ? null
-            : _tappableFace(m, BotAvatar(
-                bot:
-                    _agentBotOf(m) ??
-                    Bot(
-                      id: _agentPrefsId(m),
-                      ownerId: '',
-                      accountId: m.senderId,
-                      name: sender.name,
-                      vmType: '',
-                      status: '',
-                      avatar: _avatarOf(m),
-                    ),
-                size: 32)),
+            : _tappableFace(
+                m,
+                BotAvatar(
+                  bot:
+                      _agentBotOf(m) ??
+                      Bot(
+                        id: _agentPrefsId(m),
+                        ownerId: '',
+                        accountId: m.senderId,
+                        name: sender.name,
+                        vmType: '',
+                        status: '',
+                        avatar: _avatarOf(m),
+                      ),
+                  size: 32,
+                ),
+              ),
       );
     } else if (showAvatar) {
       avatar = SizedBox(
         width: 32,
         child: joinedBelow
             ? null
-            : _tappableFace(
-                m,
-                AppAvatar(
-                  sender.name,
-                  size: 32,
-                  image: _actions?.avatarOf(m),
-                  avatar: _avatarOf(m),
-                ),
-              ),
+            : _tappableFace(m, AppAvatar(sender.name, size: 32, image: _actions?.avatarOf(m), avatar: _avatarOf(m))),
       );
     }
     final row = Padding(
-      padding: EdgeInsets.only(
-        top: context.space(context.style(ChatProps.gap)),
-      ),
+      padding: EdgeInsets.only(top: context.space(context.style(ChatProps.gap))),
       child: Row(
-        mainAxisAlignment: mine
-            ? MainAxisAlignment.end
-            : MainAxisAlignment.start,
+        mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (mine) SizedBox(width: context.space(32)),
-          if (!mine && avatar != null) ...[
-            avatar,
-            SizedBox(width: context.space(8)),
-          ],
+          if (!mine && avatar != null) ...[avatar, SizedBox(width: context.space(8))],
           Flexible(
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: bubbleMax),
               child: Column(
-                crossAxisAlignment: mine
-                    ? CrossAxisAlignment.end
-                    : CrossAxisAlignment.start,
+                crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
                 children: [
-                  
                   Builder(
                     builder: (bubbleCtx) => GestureDetector(
                       behavior: HitTestBehavior.opaque,
-                      onLongPressStart: (d) => _messageMenu(
-                        m,
-                        at: d.globalPosition,
-                        anchor: bubbleCtx,
-                      ),
-                      onSecondaryTapDown: (d) => _messageMenu(
-                        m,
-                        at: d.globalPosition,
-                        anchor: bubbleCtx,
-                      ),
+                      onLongPressStart: (d) => _messageMenu(m, at: d.globalPosition, anchor: bubbleCtx),
+                      onSecondaryTapDown: (d) => _messageMenu(m, at: d.globalPosition, anchor: bubbleCtx),
                       child: bubble,
                     ),
                   ),
@@ -411,11 +362,7 @@ mixin _RoomChatBubble on _RoomChatBase {
   }
 
   /// Caption markdown + AG-UI surface (if the body carries an `agui` fence).
-  List<Widget> _agUiBody(
-    BuildContext context,
-    RoomMessage m,
-    Color fg,
-  ) {
+  List<Widget> _agUiBody(BuildContext context, RoomMessage m, Color fg) {
     try {
       final offered = parseReplies(m.body);
       final parsed = parseAgUiBody(offered.text);
@@ -424,9 +371,7 @@ mixin _RoomChatBubble on _RoomChatBase {
       if (surface != null && surface.root != null) {
         out.add(
           Padding(
-            padding: context.insets(EdgeInsets.only(
-              bottom: parsed.caption.trim().isNotEmpty ? 8 : 0,
-            )),
+            padding: context.insets(EdgeInsets.only(bottom: parsed.caption.trim().isNotEmpty ? 8 : 0)),
             child: _withActions(
               AgUiSurfaceView(
                 surface: surface,
@@ -434,24 +379,14 @@ mixin _RoomChatBubble on _RoomChatBase {
                 onReply: widget.onSend == null
                     ? null
                     : (value, {meta}) {
-                        widget.onSend!(
-                          value,
-                          const [],
-                          const [],
-                          replyTo: m.id,
-                        );
+                        widget.onSend!(value, const [], const [], replyTo: m.id);
                       },
               ),
             ),
           ),
         );
       } else if (parsed.pending) {
-        out.add(
-          Padding(
-            padding: context.insets(const EdgeInsets.only(bottom: 4)),
-            child: const AgUiSkeleton(),
-          ),
-        );
+        out.add(Padding(padding: context.insets(const EdgeInsets.only(bottom: 4)), child: const AgUiSkeleton()));
       }
       if (parsed.caption.trim().isNotEmpty) {
         out.add(
@@ -463,21 +398,14 @@ mixin _RoomChatBubble on _RoomChatBase {
           ),
         );
       }
-      if (offered.replies.isNotEmpty &&
-          m.id == _repliesFor &&
-          widget.onSend != null) {
+      if (offered.replies.isNotEmpty && m.id == _repliesFor && widget.onSend != null) {
         out.add(
           Padding(
             padding: context.insets(const EdgeInsets.only(top: 8)),
             child: AgUiReplyChips(
               key: ValueKey('replies-${m.id}'),
               replies: offered.replies,
-              onPick: (reply) => widget.onSend!(
-                reply,
-                const [],
-                const [],
-                replyTo: m.id,
-              ),
+              onPick: (reply) => widget.onSend!(reply, const [], const [], replyTo: m.id),
             ),
           ),
         );
@@ -488,7 +416,10 @@ mixin _RoomChatBubble on _RoomChatBase {
       final plain = m.body.replaceAll(RegExp(r'\s+'), ' ').trim();
       if (plain.isEmpty) return const [];
       return [
-        Text(plain, style: TextStyle(color: fg, fontSize: context.text.body, height: 1.4)),
+        Text(
+          plain,
+          style: TextStyle(color: fg, fontSize: context.text.body, height: 1.4),
+        ),
       ];
     }
   }
@@ -497,20 +428,14 @@ mixin _RoomChatBubble on _RoomChatBase {
   /// the node and this conversation's project.
   Widget _withActions(Widget child) {
     return AgUiActions(
-      invoke: (namespace, action, body) =>
-          ref.read(buddyServiceProvider).invokeAction(namespace, action, body: body),
+      invoke: (namespace, action, body) => ref.read(buddyServiceProvider).invokeAction(namespace, action, body: body),
       spaceId: widget.spaceId,
       roomId: widget.roomId,
       onOpenTasks: () => showTasksPanel(context),
       // A login card: an app a person needs asks them to sign in, here.
       connectBuilder: (context, props) {
-        final card = LoginCard.fromProps({
-          ...props,
-          if ('${props['space'] ?? ''}'.isEmpty) 'space': widget.spaceId,
-        });
-        return card == null
-            ? const SizedBox.shrink()
-            : McpLoginCardView( card: card);
+        final card = LoginCard.fromProps({...props, if ('${props['space'] ?? ''}'.isEmpty) 'space': widget.spaceId});
+        return card == null ? const SizedBox.shrink() : McpLoginCardView(card: card);
       },
       child: child,
     );

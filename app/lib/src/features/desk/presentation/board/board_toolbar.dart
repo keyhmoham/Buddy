@@ -34,12 +34,7 @@ IconData shapeIcon(String shape) => switch (shape) {
 
 /// A coloured dot of the palette.
 class BoardSwatch extends StatelessWidget {
-  const BoardSwatch({
-    super.key,
-    required this.name,
-    this.selected = false,
-    this.size = 20,
-  });
+  const BoardSwatch({super.key, required this.name, this.selected = false, this.size = 20});
 
   final String name;
   final bool selected;
@@ -55,10 +50,7 @@ class BoardSwatch extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: ink.strong,
-        border: Border.all(
-          color: selected ? scheme.primary : scheme.outlineVariant,
-          width: selected ? 2.5 : 1,
-        ),
+        border: Border.all(color: selected ? scheme.primary : scheme.outlineVariant, width: selected ? 2.5 : 1),
       ),
     );
   }
@@ -66,12 +58,7 @@ class BoardSwatch extends StatelessWidget {
 
 /// The popup of palette colours.
 class BoardColorMenu extends StatelessWidget {
-  const BoardColorMenu({
-    super.key,
-    required this.value,
-    required this.onSelected,
-    this.tooltip = 'Color',
-  });
+  const BoardColorMenu({super.key, required this.value, required this.onSelected, this.tooltip = 'Color'});
 
   final String value;
   final ValueChanged<String> onSelected;
@@ -142,10 +129,7 @@ class BoardBarButton extends StatelessWidget {
         backgroundColor: selected ? scheme.primaryContainer : null,
         minimumSize: const Size(36, 36),
       ),
-      icon: Icon(
-        icon,
-        color: selected ? scheme.onPrimaryContainer : null,
-      ),
+      icon: Icon(icon, color: selected ? scheme.onPrimaryContainer : null),
     );
   }
 }
@@ -211,17 +195,13 @@ class BoardToolbar extends StatelessWidget {
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                      color: tool == BoardTool.shape
-                          ? scheme.primaryContainer
-                          : null,
+                      color: tool == BoardTool.shape ? scheme.primaryContainer : null,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       shapeIcon(shape),
                       size: context.iconSize(20),
-                      color: tool == BoardTool.shape
-                          ? scheme.onPrimaryContainer
-                          : scheme.onSurfaceVariant,
+                      color: tool == BoardTool.shape ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
                     ),
                   ),
                 )
@@ -234,15 +214,8 @@ class BoardToolbar extends StatelessWidget {
                   onPressed: () => onTool(t),
                 ),
             SizedBox(width: context.space(2)),
-            SizedBox(
-              height: 22,
-              child: VerticalDivider(color: scheme.outlineVariant, width: 10),
-            ),
-            BoardColorMenu(
-              value: color,
-              onSelected: onColor,
-              tooltip: context.l10n.colorForNewThings,
-            ),
+            SizedBox(height: 22, child: VerticalDivider(color: scheme.outlineVariant, width: 10)),
+            BoardColorMenu(value: color, onSelected: onColor, tooltip: context.l10n.colorForNewThings),
             apps,
           ],
         ),
@@ -278,14 +251,9 @@ class BoardContextBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final one = items.length == 1 ? items.first : null;
-    final color = items.map((i) => i.color).toSet().length == 1
-        ? items.first.color
-        : '';
+    final color = items.map((i) => i.color).toSet().length == 1 ? items.first.color : '';
     final withText = items.any((i) => i.isBox);
-    Widget divider() => SizedBox(
-      height: 22,
-      child: VerticalDivider(color: scheme.outlineVariant, width: 10),
-    );
+    Widget divider() => SizedBox(height: 22, child: VerticalDivider(color: scheme.outlineVariant, width: 10));
     return Material(
       elevation: 3,
       color: context.surfaceColor(SurfaceRole.overlay),
@@ -375,19 +343,11 @@ class BoardContextBar extends StatelessWidget {
                 ),
               ),
               BoardBarButton(
-                icon: one.head == 'none'
-                    ? AppIcons.minus
-                    : AppIcons.arrowRight,
+                icon: one.head == 'none' ? AppIcons.minus : AppIcons.arrowRight,
                 tooltip: one.head == 'none' ? context.l10n.addArrowhead : context.l10n.noArrowhead,
-                onPressed: () => onChange(
-                  (i) => i.copyWith(head: i.head == 'none' ? 'arrow' : 'none'),
-                ),
+                onPressed: () => onChange((i) => i.copyWith(head: i.head == 'none' ? 'arrow' : 'none')),
               ),
-              BoardBarButton(
-                icon: AppIcons.tag,
-                tooltip: context.l10n.label,
-                onPressed: onLabel,
-              ),
+              BoardBarButton(icon: AppIcons.tag, tooltip: context.l10n.label, onPressed: onLabel),
             ],
             if (withText) ...[
               BoardBarButton(
@@ -396,9 +356,7 @@ class BoardContextBar extends StatelessWidget {
                 onPressed: () => onChange(
                   (i) => i.isBox
                       ? i.copyWith(
-                          fontSize: ((i.fontSize > 0 ? i.fontSize : (i.isText ? 18 : 15)) - 2)
-                              .clamp(8, 96)
-                              .toDouble(),
+                          fontSize: ((i.fontSize > 0 ? i.fontSize : (i.isText ? 18 : 15)) - 2).clamp(8, 96).toDouble(),
                         )
                       : i,
                 ),
@@ -409,9 +367,7 @@ class BoardContextBar extends StatelessWidget {
                 onPressed: () => onChange(
                   (i) => i.isBox
                       ? i.copyWith(
-                          fontSize: ((i.fontSize > 0 ? i.fontSize : (i.isText ? 18 : 15)) + 2)
-                              .clamp(8, 96)
-                              .toDouble(),
+                          fontSize: ((i.fontSize > 0 ? i.fontSize : (i.isText ? 18 : 15)) + 2).clamp(8, 96).toDouble(),
                         )
                       : i,
                 ),

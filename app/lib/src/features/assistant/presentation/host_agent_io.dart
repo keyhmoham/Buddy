@@ -27,8 +27,7 @@ class HostAgent {
   static const _outputLimit = 200000;
   static const _execTimeout = Duration(minutes: 5);
 
-  static bool get supported =>
-      Platform.isMacOS || Platform.isLinux || Platform.isWindows;
+  static bool get supported => Platform.isMacOS || Platform.isLinux || Platform.isWindows;
 
   String _host = '';
   List<String> _folders = const [];
@@ -42,9 +41,7 @@ class HostAgent {
   /// administrator's choice, off by default).
   Future<bool> allowed() async {
     try {
-      final out = asJsonMap(
-        await _service.invokeAction('hostaccess', 'status'),
-      );
+      final out = asJsonMap(await _service.invokeAction('hostaccess', 'status'));
       return out['host_enabled'] == true;
     } catch (_) {
       return false;
@@ -94,11 +91,7 @@ class HostAgent {
     await prefs.remove(_foldersKey);
     if (_host.isEmpty) return;
     try {
-      await _service.invokeAction(
-        'hostaccess',
-        'set_enabled',
-        body: {'host': _host, 'enabled': false},
-      );
+      await _service.invokeAction('hostaccess', 'set_enabled', body: {'host': _host, 'enabled': false});
     } catch (_) {}
   }
 
@@ -144,11 +137,7 @@ class HostAgent {
     await _service.invokeAction(
       'hostaccess',
       'result',
-      body: {
-        'call': call['id'],
-        'output': output,
-        if (failure.isNotEmpty) 'error': failure,
-      },
+      body: {'call': call['id'], 'output': output, if (failure.isNotEmpty) 'error': failure},
     );
   }
 
@@ -158,10 +147,7 @@ class HostAgent {
         final path = '${args['path'] ?? ''}';
         if (path.isEmpty) return _folders.join('\n');
         final dir = Directory(await _inside(path));
-        final names = await dir
-            .list()
-            .map((e) => e is Directory ? '${_name(e.path)}/' : _name(e.path))
-            .toList();
+        final names = await dir.list().map((e) => e is Directory ? '${_name(e.path)}/' : _name(e.path)).toList();
         names.sort();
         return names.join('\n');
       case 'host_read':
@@ -174,21 +160,13 @@ class HostAgent {
         await File(path).writeAsString('${args['content'] ?? ''}');
         return appL10n.wrote("${args['path']}");
       case 'host_exec':
-        final dir = await _inside(
-          '${args['dir'] ?? (_folders.isEmpty ? '' : _folders.first)}',
-        );
+        final dir = await _inside('${args['dir'] ?? (_folders.isEmpty ? '' : _folders.first)}');
         final command = '${args['command']}';
         if (!await confirm(tool, '$command\nin $dir')) {
           throw 'refused on the computer';
         }
-        final shell = Platform.isWindows
-            ? ['cmd', '/c', command]
-            : ['/bin/sh', '-c', command];
-        final result = await Process.run(
-          shell.first,
-          shell.sublist(1),
-          workingDirectory: dir,
-        ).timeout(_execTimeout);
+        final shell = Platform.isWindows ? ['cmd', '/c', command] : ['/bin/sh', '-c', command];
+        final result = await Process.run(shell.first, shell.sublist(1), workingDirectory: dir).timeout(_execTimeout);
         return [
           if ('${result.stdout}'.isNotEmpty) '${result.stdout}',
           if ('${result.stderr}'.isNotEmpty) 'stderr:\n${result.stderr}',
@@ -202,10 +180,7 @@ class HostAgent {
 
   String _expand(String path) {
     if (path.startsWith('~')) {
-      final home =
-          Platform.environment['HOME'] ??
-          Platform.environment['USERPROFILE'] ??
-          '';
+      final home = Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'] ?? '';
       return home + path.substring(1);
     }
     return path;
@@ -218,8 +193,7 @@ class HostAgent {
     String real;
     if (mayNotExist && !await FileSystemEntity.isFile(wanted)) {
       final parent = File(wanted).parent;
-      real =
-          '${await parent.resolveSymbolicLinks()}${Platform.pathSeparator}${_name(wanted)}';
+      real = '${await parent.resolveSymbolicLinks()}${Platform.pathSeparator}${_name(wanted)}';
     } else {
       real = await File(wanted).resolveSymbolicLinks();
     }

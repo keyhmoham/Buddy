@@ -40,17 +40,14 @@ class TrendText extends StatelessWidget {
     if (v == null) return const SizedBox.shrink();
     final up = v > 0, down = v < 0;
     final good = goodDown ? down : up;
-    final color = up || down
-        ? (good ? VizPalette.good : VizPalette.critical)
-        : p.textSecondary;
+    final color = up || down ? (good ? VizPalette.good : VizPalette.critical) : p.textSecondary;
     final base = (style ?? VizText.value(p)).copyWith(color: color);
     final f = format ?? '+number';
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (arrow && (up || down))
-          Icon(up ? AppIcons.chevronUp : AppIcons.chevronDown,
-              size: (base.fontSize ?? 13) + 6, color: color),
+          Icon(up ? AppIcons.chevronUp : AppIcons.chevronDown, size: (base.fontSize ?? 13) + 6, color: color),
         Flexible(
           child: Text(
             '${formatValue(v, f.startsWith('+') ? f : '+$f')}${suffix == null ? '' : ' $suffix'}',
@@ -65,14 +62,7 @@ class TrendText extends StatelessWidget {
 
 /// A pill-shaped label (a badge, a tag, a status).
 class Pill extends StatelessWidget {
-  const Pill({
-    super.key,
-    required this.text,
-    required this.color,
-    this.variant = 'tonal',
-    this.icon,
-    this.dot = true,
-  });
+  const Pill({super.key, required this.text, required this.color, this.variant = 'tonal', this.icon, this.dot = true});
 
   final String text;
   final Color color;
@@ -101,7 +91,10 @@ class Pill extends StatelessWidget {
       padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 4)),
       decoration: ShapeDecoration(
         color: bg,
-        shape: context.style.shapeOf(context.corners(999), side: outline ? BorderSide(color: color.withValues(alpha: 0.7)) : BorderSide.none),
+        shape: context.style.shapeOf(
+          context.corners(999),
+          side: outline ? BorderSide(color: color.withValues(alpha: 0.7)) : BorderSide.none,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -147,65 +140,39 @@ class Pill extends StatelessWidget {
 }
 
 class KitAvatar extends StatelessWidget {
-  const KitAvatar({
-    super.key,
-    this.name = '',
-    this.url,
-    this.size = 36,
-    this.color,
-  });
+  const KitAvatar({super.key, this.name = '', this.url, this.size = 36, this.color});
   final String name;
   final String? url;
   final double size;
   final Color? color;
 
-  static Widget fromProps(Map<String, dynamic> props, VizPalette p) =>
-      KitAvatar(
-        name: asText(props['name'] ?? props['label']),
-        url: looseStr(props['url']) ?? looseStr(props['image']),
-        size: asSize(props['size'], 36),
-        color: p.parse(props['color']),
-      );
+  static Widget fromProps(Map<String, dynamic> props, VizPalette p) => KitAvatar(
+    name: asText(props['name'] ?? props['label']),
+    url: looseStr(props['url']) ?? looseStr(props['image']),
+    size: asSize(props['size'], 36),
+    color: p.parse(props['color']),
+  );
 
   @override
   Widget build(BuildContext context) {
     final p = VizPalette.of(context);
     final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
-    final initials = words
-        .take(2)
-        .map((w) => w.characters.first.toUpperCase())
-        .join();
-    final hue =
-        color ?? p.series(name.codeUnits.fold<int>(0, (a, b) => a + b) % 8);
+    final initials = words.take(2).map((w) => w.characters.first.toUpperCase()).join();
+    final hue = color ?? p.series(name.codeUnits.fold<int>(0, (a, b) => a + b) % 8);
     // Tonal: a soft fill of the hue with its ink, as M3 avatars are drawn.
     final fallback = Container(
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: p.tonal(hue, 1.6),
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: p.tonal(hue, 1.6), shape: BoxShape.circle),
       child: Text(
         initials,
-        style: p.font(
-          TextStyle(
-            fontSize: size * 0.38,
-            fontWeight: context.weight(700),
-            color: p.onTonal(hue),
-          ),
-        ),
+        style: p.font(TextStyle(fontSize: size * 0.38, fontWeight: context.weight(700), color: p.onTonal(hue))),
       ),
     );
     if (url == null || url!.isEmpty) return fallback;
     return ClipOval(
-      child: Image.network(
-        url!,
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => fallback,
-      ),
+      child: Image.network(url!, width: size, height: size, fit: BoxFit.cover, errorBuilder: (_, _, _) => fallback),
     );
   }
 }
@@ -223,22 +190,14 @@ class StatTile extends StatelessWidget {
     final size = '${props['size'] ?? 'default'}';
     final hero = size == 'hero';
     final compact = size == 'compact';
-    final raw = props['value'] ??
-        props['text'] ??
-        props['content'] ??
-        props['amount'] ??
-        props['reading'];
+    final raw = props['value'] ?? props['text'] ?? props['content'] ?? props['amount'] ?? props['reading'];
     final format = looseStr(props['format']);
-    final value = format == null && raw is num && raw.abs() >= 10000
-        ? formatCompact(raw)
-        : formatValue(raw, format);
+    final value = format == null && raw is num && raw.abs() >= 10000 ? formatCompact(raw) : formatValue(raw, format);
     final delta = asNum(props['delta']);
     final trend = asList(props['trend']);
     final icon = iconFor(props['icon']);
     final status = looseStr(props['status']);
-    final accent =
-        p.parse(props['color']) ??
-        (status != null ? p.status(status) : p.accent);
+    final accent = p.parse(props['color']) ?? (status != null ? p.status(status) : p.accent);
     final goodDown = props['goodDirection'] == 'down';
     final label = Text(
       asText(props['label'] ?? props['title'] ?? props['name']),
@@ -256,95 +215,81 @@ class StatTile extends StatelessWidget {
     final iconBox = compact ? 28.0 : 36.0;
     // Inside a Row (unbounded width) a flexible label would throw: there the
     // tile takes its natural width.
-    return LayoutBuilder(builder: (context, box) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          children: [
-            if (icon != null) ...[
-              Container(
-                width: iconBox,
-                height: iconBox,
-                decoration: ShapeDecoration(
-                  color: p.tonal(accent, 1.3),
-                  shape: context.style.shape(iconBox * 0.32),
+    return LayoutBuilder(
+      builder: (context, box) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              if (icon != null) ...[
+                Container(
+                  width: iconBox,
+                  height: iconBox,
+                  decoration: ShapeDecoration(color: p.tonal(accent, 1.3), shape: context.style.shape(iconBox * 0.32)),
+                  child: Icon(icon, size: iconBox * 0.55, color: p.onTonal(accent)),
                 ),
-                child: Icon(
-                  icon,
-                  size: iconBox * 0.55,
-                  color: p.onTonal(accent),
-                ),
-              ),
-              SizedBox(width: compact ? context.space(8) : context.space(10)),
+                SizedBox(width: compact ? context.space(8) : context.space(10)),
+              ],
+              if (box.maxWidth.isFinite) Expanded(child: label) else label,
             ],
-            if (box.maxWidth.isFinite) Expanded(child: label) else label,
-          ],
-        ),
-        SizedBox(height: compact ? context.space(4) : context.space(8)),
-        // Big figures shrink to fit rather than lose digits.
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
-          child: Text(
-            value,
-            maxLines: 1,
-            style: p.font(
-              TextStyle(
-                fontSize: hero
-                    ? 52
-                    : compact
-                    ? 22
-                    : 32,
-                height: 1.05,
-                letterSpacing: hero ? -1.2 : (compact ? -0.2 : -0.6),
-                fontWeight: hero ? context.weight(700) : context.weight(600),
-                fontFeatures: const [FontFeature.tabularFigures()],
-                color: p.textPrimary,
+          ),
+          SizedBox(height: compact ? context.space(4) : context.space(8)),
+          // Big figures shrink to fit rather than lose digits.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: p.font(
+                TextStyle(
+                  fontSize: hero
+                      ? 52
+                      : compact
+                      ? 22
+                      : 32,
+                  height: 1.05,
+                  letterSpacing: hero ? -1.2 : (compact ? -0.2 : -0.6),
+                  fontWeight: hero ? context.weight(700) : context.weight(600),
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  color: p.textPrimary,
+                ),
               ),
             ),
           ),
-        ),
-        if (delta != null ||
-            props['deltaLabel'] != null ||
-            props['caption'] != null)
-          Padding(
-            padding: context.insets(EdgeInsets.only(top: compact ? 4 : 8)),
-            child: Wrap(
-              spacing: context.space(6),
-              runSpacing: context.space(4),
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                if (delta != null)
-                  _DeltaChip(
-                    delta: delta,
-                    format: looseStr(props['deltaFormat']),
-                    goodDown: goodDown,
-                  ),
-                if (props['deltaLabel'] != null || props['caption'] != null)
-                  Text(
-                    asText(props['deltaLabel'] ?? props['caption']),
-                    overflow: TextOverflow.ellipsis,
-                    style: p.font(TextStyle(fontSize: context.text.small, color: p.textMuted)),
-                  ),
-              ],
+          if (delta != null || props['deltaLabel'] != null || props['caption'] != null)
+            Padding(
+              padding: context.insets(EdgeInsets.only(top: compact ? 4 : 8)),
+              child: Wrap(
+                spacing: context.space(6),
+                runSpacing: context.space(4),
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (delta != null)
+                    _DeltaChip(delta: delta, format: looseStr(props['deltaFormat']), goodDown: goodDown),
+                  if (props['deltaLabel'] != null || props['caption'] != null)
+                    Text(
+                      asText(props['deltaLabel'] ?? props['caption']),
+                      overflow: TextOverflow.ellipsis,
+                      style: p.font(TextStyle(fontSize: context.text.small, color: p.textMuted)),
+                    ),
+                ],
+              ),
             ),
-          ),
-        if (trend.length > 1)
-          Padding(
-            padding: context.insets(EdgeInsets.only(top: compact ? 6 : 10)),
-            child: Sparkline(
-              values: [
-                for (final t in trend)
-                  asNum(t is Map ? t['value'] : t)?.toDouble(),
-              ],
-              height: hero ? 56 : (compact ? 24 : 36),
-              color: accent,
-              area: true,
+          if (trend.length > 1)
+            Padding(
+              padding: context.insets(EdgeInsets.only(top: compact ? 6 : 10)),
+              child: Sparkline(
+                values: [for (final t in trend) asNum(t is Map ? t['value'] : t)?.toDouble()],
+                height: hero ? 56 : (compact ? 24 : 36),
+                color: accent,
+                area: true,
+              ),
             ),
-          ),
-      ],
-    ));
+        ],
+      ),
+    );
   }
 }
 
@@ -361,16 +306,11 @@ class _DeltaChip extends StatelessWidget {
     final p = VizPalette.of(context);
     final up = delta > 0, down = delta < 0;
     final good = goodDown ? down : up;
-    final color = up || down
-        ? (good ? VizPalette.good : VizPalette.critical)
-        : p.textSecondary;
+    final color = up || down ? (good ? VizPalette.good : VizPalette.critical) : p.textSecondary;
     final f = format ?? '+number';
     return Container(
       padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(4, 2, 8, 2)),
-      decoration: ShapeDecoration(
-        color: p.tonal(color),
-        shape: context.style.shapeOf(context.corners(999)),
-      ),
+      decoration: ShapeDecoration(color: p.tonal(color), shape: context.style.shapeOf(context.corners(999))),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -412,9 +352,7 @@ class Callout extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = VizPalette.of(context);
     final severity = '${props['severity'] ?? props['status'] ?? 'info'}';
-    final color =
-        p.parse(props['color']) ??
-        (severity == 'info' ? p.accent : p.status(severity));
+    final color = p.parse(props['color']) ?? (severity == 'info' ? p.accent : p.status(severity));
     final icon =
         iconFor(props['icon']) ??
         switch (severity) {
@@ -426,20 +364,14 @@ class Callout extends StatelessWidget {
     final ink = p.onTonal(color);
     return Container(
       padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(14, 14, 16, 14)),
-      decoration: ShapeDecoration(
-        color: p.tonal(color),
-        shape: context.style.shapeOf(context.corners(20)),
-      ),
+      decoration: ShapeDecoration(color: p.tonal(color), shape: context.style.shapeOf(context.corners(20))),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             width: 32,
             height: 32,
-            decoration: BoxDecoration(
-              color: p.tonal(color, 2.4),
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: p.tonal(color, 2.4), shape: BoxShape.circle),
             child: Icon(icon, size: context.iconSize(18), color: ink),
           ),
           SizedBox(width: context.space(12)),
@@ -450,8 +382,7 @@ class Callout extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (props['title'] != null &&
-                      asText(props['title']).isNotEmpty)
+                  if (props['title'] != null && asText(props['title']).isNotEmpty)
                     Text(
                       asText(props['title']),
                       style: p.font(
@@ -465,24 +396,13 @@ class Callout extends StatelessWidget {
                     ),
                   if (props['text'] != null)
                     Padding(
-                      padding: context.insets(EdgeInsets.only(
-                        top: props['title'] != null ? 4 : 0,
-                      )),
+                      padding: context.insets(EdgeInsets.only(top: props['title'] != null ? 4 : 0)),
                       child: Text(
                         asText(props['text']),
-                        style: p.font(
-                          TextStyle(
-                            fontSize: context.text.label,
-                            height: 1.4,
-                            color: p.textSecondary,
-                          ),
-                        ),
+                        style: p.font(TextStyle(fontSize: context.text.label, height: 1.4, color: p.textSecondary)),
                       ),
                     ),
-                  if (children.isNotEmpty) ...[
-                    SizedBox(height: context.space(10)),
-                    ...children,
-                  ],
+                  if (children.isNotEmpty) ...[SizedBox(height: context.space(10)), ...children],
                 ],
               ),
             ),

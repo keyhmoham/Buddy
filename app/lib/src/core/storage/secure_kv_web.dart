@@ -33,9 +33,15 @@ Future<web.CryptoKey> _makeKey() async {
   final db = await _open();
   final have = await _request<JSAny?>(db.transaction('keys'.toJS, 'readonly').objectStore('keys').get('kek'.toJS));
   if (have != null) return have as web.CryptoKey;
-  final fresh = await web.window.crypto.subtle
-      .generateKey(<String, Object>{'name': 'AES-GCM', 'length': 256}.jsify() as JSObject, false, ['encrypt'.toJS, 'decrypt'.toJS].toJS)
-      .toDart as web.CryptoKey;
+  final fresh =
+      await web.window.crypto.subtle
+              .generateKey(
+                <String, Object>{'name': 'AES-GCM', 'length': 256}.jsify() as JSObject,
+                false,
+                ['encrypt'.toJS, 'decrypt'.toJS].toJS,
+              )
+              .toDart
+          as web.CryptoKey;
   await _request<JSAny?>(db.transaction('keys'.toJS, 'readwrite').objectStore('keys').put(fresh, 'kek'.toJS));
   return fresh;
 }
@@ -46,7 +52,12 @@ Future<web.CryptoKey> _kek() => _key ??= _makeKey();
 String _slot(String k) => 'decillion.lm.$k';
 
 JSObject _params(Uint8List iv, String aad) =>
-    <String, Object>{'name': 'AES-GCM', 'iv': iv.toJS, 'additionalData': Uint8List.fromList(utf8.encode(aad)).toJS}.jsify() as JSObject;
+    <String, Object>{
+          'name': 'AES-GCM',
+          'iv': iv.toJS,
+          'additionalData': Uint8List.fromList(utf8.encode(aad)).toJS,
+        }.jsify()
+        as JSObject;
 
 class WebCryptoKv implements SecureKV {
   @override
@@ -55,9 +66,15 @@ class WebCryptoKv implements SecureKV {
     if (raw == null || raw.isEmpty) return null;
     try {
       final all = base64Decode(raw);
-      final plain = await web.window.crypto.subtle
-          .decrypt(_params(Uint8List.sublistView(all, 0, 12), key), await _kek(), Uint8List.sublistView(all, 12).toJS)
-          .toDart as JSArrayBuffer;
+      final plain =
+          await web.window.crypto.subtle
+                  .decrypt(
+                    _params(Uint8List.sublistView(all, 0, 12), key),
+                    await _kek(),
+                    Uint8List.sublistView(all, 12).toJS,
+                  )
+                  .toDart
+              as JSArrayBuffer;
       return utf8.decode(plain.toDart.asUint8List());
     } catch (_) {
       return null; // the key is gone (site data cleared in part): the account has to be connected again
@@ -68,11 +85,13 @@ class WebCryptoKv implements SecureKV {
   Future<void> set(String key, String value) async {
     final iv = Uint8List(12);
     web.window.crypto.getRandomValues(iv.toJS);
-    final ct = (await web.window.crypto.subtle
-            .encrypt(_params(iv, key), await _kek(), Uint8List.fromList(utf8.encode(value)).toJS)
-            .toDart as JSArrayBuffer)
-        .toDart
-        .asUint8List();
+    final ct =
+        (await web.window.crypto.subtle
+                    .encrypt(_params(iv, key), await _kek(), Uint8List.fromList(utf8.encode(value)).toJS)
+                    .toDart
+                as JSArrayBuffer)
+            .toDart
+            .asUint8List();
     web.window.localStorage.setItem(_slot(key), base64Encode([...iv, ...ct]));
   }
 

@@ -54,8 +54,7 @@ class CommentTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final name = commentAuthorName(comment);
-    void openAuthor() =>
-        PostLinks.open(context, comment.authorId, comment.authorHandle);
+    void openAuthor() => PostLinks.open(context, comment.authorId, comment.authorHandle);
     final muted = TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant);
     return AnimatedOpacity(
       duration: context.motion(160),
@@ -68,7 +67,12 @@ class CommentTile extends StatelessWidget {
             InkWell(
               onTap: openAuthor,
               customBorder: const CircleBorder(),
-              child: AppAvatar(name, size: 34, avatar: comment.authorAvatar, identity: HaloRingCache.person(comment.authorId)),
+              child: AppAvatar(
+                name,
+                size: 34,
+                avatar: comment.authorAvatar,
+                identity: HaloRingCache.person(comment.authorId),
+              ),
             ),
             SizedBox(width: context.space(10)),
             Expanded(
@@ -82,12 +86,14 @@ class CommentTile extends StatelessWidget {
                       padding: context.insets(const EdgeInsets.fromLTRB(14, 9, 14, 11)),
                       decoration: ShapeDecoration(
                         color: context.surfaceColor(SurfaceRole.inset),
-                        shape: context.style.shapeOf(BorderRadiusDirectional.only(
-                          topStart: Radius.circular(context.corner(6)),
-                          topEnd: Radius.circular(context.corner(20)),
-                          bottomStart: Radius.circular(context.corner(20)),
-                          bottomEnd: Radius.circular(context.corner(20)),
-                        ).resolve(Directionality.of(context))),
+                        shape: context.style.shapeOf(
+                          BorderRadiusDirectional.only(
+                            topStart: Radius.circular(context.corner(6)),
+                            topEnd: Radius.circular(context.corner(20)),
+                            bottomStart: Radius.circular(context.corner(20)),
+                            bottomEnd: Radius.circular(context.corner(20)),
+                          ).resolve(Directionality.of(context)),
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -102,10 +108,7 @@ class CommentTile extends StatelessWidget {
                                     name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: context.text.body,
-                                      fontWeight: context.weight(700),
-                                    ),
+                                    style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700)),
                                   ),
                                 ),
                               ),
@@ -117,20 +120,13 @@ class CommentTile extends StatelessWidget {
                                 _Badge(context.l10n.you, scheme.tertiary),
                               ],
                               SizedBox(width: context.space(6)),
-                              Text(
-                                '· ${agoOf(context, comment.createdAt)}',
-                                style: muted,
-                              ),
+                              Text('· ${agoOf(context, comment.createdAt)}', style: muted),
                             ],
                           ),
                           SizedBox(height: context.space(3)),
                           DefaultTextStyle.merge(
                             style: TextStyle(fontSize: context.text.body, height: 1.4),
-                            child: RichPostContent(
-                              comment.body,
-                              headers: headers,
-                              resolveUrl: resolveUrl,
-                            ),
+                            child: RichPostContent(comment.body, headers: headers, resolveUrl: resolveUrl),
                           ),
                         ],
                       ),
@@ -139,9 +135,7 @@ class CommentTile extends StatelessWidget {
                   Row(
                     children: [
                       _TextAction(
-                        icon: comment.likedByMe
-                            ? AppIcons.heartFilled
-                            : AppIcons.heart,
+                        icon: comment.likedByMe ? AppIcons.heartFilled : AppIcons.heart,
                         label: comment.likes > 0 ? '${comment.likes}' : context.l10n.like,
                         tooltip: comment.likedByMe ? context.l10n.unlike : context.l10n.like,
                         color: comment.likedByMe ? scheme.primary : null,
@@ -190,14 +184,8 @@ class CommentTile extends StatelessWidget {
         value: mine ? 'delete' : 'report',
         child: ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: Icon(
-            mine ? AppIcons.trash2 : AppIcons.flag,
-            color: scheme.error,
-          ),
-          title: Text(
-            mine ? appL10n.deleteComment : appL10n.reportComment,
-            style: TextStyle(color: scheme.error),
-          ),
+          leading: Icon(mine ? AppIcons.trash2 : AppIcons.flag, color: scheme.error),
+          title: Text(mine ? appL10n.deleteComment : appL10n.reportComment, style: TextStyle(color: scheme.error)),
         ),
       ),
     ],
@@ -206,13 +194,7 @@ class CommentTile extends StatelessWidget {
 
 /// A small action under a comment: an icon and a word.
 class _TextAction extends StatelessWidget {
-  const _TextAction({
-    required this.icon,
-    required this.label,
-    required this.tooltip,
-    required this.onTap,
-    this.color,
-  });
+  const _TextAction({required this.icon, required this.label, required this.tooltip, required this.onTap, this.color});
   final IconData icon;
   final String label;
   final String tooltip;
@@ -234,18 +216,13 @@ class _TextAction extends StatelessWidget {
             children: [
               AnimatedSwitcher(
                 duration: context.motion(200),
-                transitionBuilder: (child, a) =>
-                    ScaleTransition(scale: a, child: child),
+                transitionBuilder: (child, a) => ScaleTransition(scale: a, child: child),
                 child: Icon(icon, key: ValueKey(icon), size: context.iconSize(16), color: tint),
               ),
               SizedBox(width: context.space(4)),
               Text(
                 label,
-                style: TextStyle(
-                  fontSize: context.text.small,
-                  fontWeight: context.weight(700),
-                  color: tint,
-                ),
+                style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(700), color: tint),
               ),
             ],
           ),
@@ -263,17 +240,10 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 1)),
-    decoration: ShapeDecoration(
-      color: color.withValues(alpha: .14),
-      shape: context.style.shapeOf(context.corners(99)),
-    ),
+    decoration: ShapeDecoration(color: color.withValues(alpha: .14), shape: context.style.shapeOf(context.corners(99))),
     child: Text(
       text,
-      style: TextStyle(
-        fontSize: context.text.small,
-        fontWeight: context.weight(700),
-        color: color,
-      ),
+      style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(700), color: color),
     ),
   );
 }

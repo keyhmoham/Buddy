@@ -31,9 +31,10 @@ void main() {
 
   tearDown(() {
     debugDefaultTargetPlatformOverride = null;
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('buddy/push_notifications'), null);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('buddy/push_notifications'),
+      null,
+    );
   });
 
   test('push notifications are unsupported on web-like desktop hosts', () {
@@ -41,13 +42,11 @@ void main() {
     expect(PushNotificationService.supported, isFalse);
   });
 
-  test('iOS enable and disable keep APNs and backend registration in sync',
-      () async {
+  test('iOS enable and disable keep APNs and backend registration in sync', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     SharedPreferences.setMockInitialValues({});
     final nativeCalls = <String>[];
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('buddy/push_notifications'),
       (call) async {
         nativeCalls.add(call.method);
@@ -64,11 +63,7 @@ void main() {
     expect(await push.enable(), isTrue);
     expect(await push.isEnabled(), isTrue);
     expect(backend.calls, ['users.push_register']);
-    expect(backend.bodies.single, {
-      'token': 'abc123',
-      'platform': 'ios',
-      'environment': 'development',
-    });
+    expect(backend.bodies.single, {'token': 'abc123', 'platform': 'ios', 'environment': 'development'});
 
     await push.disable();
     expect(await push.isEnabled(), isFalse);
@@ -80,8 +75,7 @@ void main() {
   test('Android enable registers with platform android', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     SharedPreferences.setMockInitialValues({});
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('buddy/push_notifications'),
       (call) async {
         if (call.method == 'requestToken') return 'fcm-token';
@@ -100,8 +94,7 @@ void main() {
   test('Android enable returns false when FCM is not configured', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     SharedPreferences.setMockInitialValues({});
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('buddy/push_notifications'),
       (call) async => null,
     );

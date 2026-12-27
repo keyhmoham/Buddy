@@ -20,11 +20,7 @@ import '../room_work.dart';
 /// answers to the question an agent asked (AG-UI Question — same HITL widgets
 /// as in-chat surfaces), or the run that did not finish, to run again.
 class RoomWorkNeeds extends ConsumerWidget {
-  const RoomWorkNeeds(
-      {super.key,
-      required this.place,
-      required this.onAnswer,
-      required this.onRunAgain});
+  const RoomWorkNeeds({super.key, required this.place, required this.onAnswer, required this.onRunAgain});
 
   final RoomPlace place;
   final void Function(AgentQuestion question, String answer) onAnswer;
@@ -37,26 +33,28 @@ class RoomWorkNeeds extends ConsumerWidget {
     final row = q != null
         ? _answers(context, q)
         : work.interrupted != null
-            ? _notice(context,
-                icon: AppIcons.circlePause,
-                color: AppColors.warningOf(context),
-                text: context.l10n.wasInterrupted(work.interrupted!.botName),
-                action: context.l10n.retry,
-                onAction: () => does.resume(work.interrupted!),
-                onDismiss: () => does.dismiss(work.interrupted!.runId))
-            : work.failure != null
-                ? _notice(context,
-                    icon: AppIcons.circleAlert,
-                    color: Theme.of(context).colorScheme.error,
-                    text: work.failure!.error.isEmpty
-                        ? context.l10n.couldnTFinish(work.failure!.botName)
-                        : context.l10n.couldnTFinish2(work.failure!.botName, work.failure!.error),
-                    action: work.failure!.prompt.trim().isEmpty
-                        ? null
-                        : context.l10n.runAgain,
-                    onAction: () => onRunAgain(work.failure!),
-                    onDismiss: () => does.dismiss(work.failure!.runId))
-                : null;
+        ? _notice(
+            context,
+            icon: AppIcons.circlePause,
+            color: AppColors.warningOf(context),
+            text: context.l10n.wasInterrupted(work.interrupted!.botName),
+            action: context.l10n.retry,
+            onAction: () => does.resume(work.interrupted!),
+            onDismiss: () => does.dismiss(work.interrupted!.runId),
+          )
+        : work.failure != null
+        ? _notice(
+            context,
+            icon: AppIcons.circleAlert,
+            color: Theme.of(context).colorScheme.error,
+            text: work.failure!.error.isEmpty
+                ? context.l10n.couldnTFinish(work.failure!.botName)
+                : context.l10n.couldnTFinish2(work.failure!.botName, work.failure!.error),
+            action: work.failure!.prompt.trim().isEmpty ? null : context.l10n.runAgain,
+            onAction: () => onRunAgain(work.failure!),
+            onDismiss: () => does.dismiss(work.failure!.runId),
+          )
+        : null;
     if (row == null) return const SizedBox.shrink();
     return Padding(padding: context.insets(const EdgeInsets.only(bottom: 6)), child: row);
   }
@@ -73,86 +71,94 @@ class RoomWorkNeeds extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(children: [
-              Icon(AppIcons.reply, size: context.iconSize(16), color: scheme.primary),
-              SizedBox(width: context.space(6)),
-              Expanded(
-                child: Text(
+            Row(
+              children: [
+                Icon(AppIcons.reply, size: context.iconSize(16), color: scheme.primary),
+                SizedBox(width: context.space(6)),
+                Expanded(
+                  child: Text(
                     context.l10n.answer(q.agent),
                     style: TextStyle(
-                        fontSize: context.text.small,
-                        fontWeight: context.weight(700),
-                        color: scheme.onSurfaceVariant)),
-              ),
-            ]),
+                      fontSize: context.text.small,
+                      fontWeight: context.weight(700),
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
             SizedBox(height: context.space(8)),
             // The question itself is the agent's message in the thread, and
             // a typed answer goes through the composer: only its choices
             // are offered here.
-            if (options.isNotEmpty)
-              AgUiChoices(
-                options: options,
-                onSelect: (value) => onAnswer(q, value),
-              ),
+            if (options.isNotEmpty) AgUiChoices(options: options, onSelect: (value) => onAnswer(q, value)),
             Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                      padding: EdgeInsets.zero),
-                  onPressed: () => onAnswer(q,
-                      context.l10n.useReasonablePlaceholdersForNowAnd),
-                  child: Text(context.l10n.usePlaceholdersForNow,
-                      style: TextStyle(fontSize: context.text.small)),
-                ),
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: EdgeInsets.zero),
+                onPressed: () => onAnswer(q, context.l10n.useReasonablePlaceholdersForNowAnd),
+                child: Text(context.l10n.usePlaceholdersForNow, style: TextStyle(fontSize: context.text.small)),
               ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _notice(BuildContext context,
-      {required IconData icon,
-      required Color color,
-      required String text,
-      String? action,
-      required VoidCallback onAction,
-      required VoidCallback onDismiss}) {
-    return Row(children: [
-      Icon(icon, size: context.iconSize(16), color: color),
-      SizedBox(width: context.space(6)),
-      Expanded(
-          child: Text(text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: context.text.small))),
-      if (action != null)
-        TextButton(
+  Widget _notice(
+    BuildContext context, {
+    required IconData icon,
+    required Color color,
+    required String text,
+    String? action,
+    required VoidCallback onAction,
+    required VoidCallback onDismiss,
+  }) {
+    return Row(
+      children: [
+        Icon(icon, size: context.iconSize(16), color: color),
+        SizedBox(width: context.space(6)),
+        Expanded(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: context.text.small),
+          ),
+        ),
+        if (action != null)
+          TextButton(
             style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
             onPressed: onAction,
-            child: Text(action)),
-      IconButton(
+            child: Text(action),
+          ),
+        IconButton(
           tooltip: context.l10n.dismiss,
           visualDensity: VisualDensity.compact,
           iconSize: context.iconSize(16),
           onPressed: onDismiss,
-          icon: const Icon(AppIcons.close)),
-    ]);
+          icon: const Icon(AppIcons.close),
+        ),
+      ],
+    );
   }
 }
 
 /// The room's work: what is running and waiting now, then what ran. What an
 /// agent is doing is shown in the thread and Stop is the composer's; here a
 /// waiting request can be dropped and a failed one run again.
-Future<void> showRoomWork(BuildContext context, RoomPlace place,
-        {void Function(WorkEntry failed)? onRunAgain, VoidCallback? onHide}) =>
-    showFloatingPanel(
-      context,
-      RoomWorkPanel(place: place, onRunAgain: onRunAgain, onHide: onHide),
-      maxWidth: 520,
-      barrierLabel: context.l10n.closeWork,
-    );
+Future<void> showRoomWork(
+  BuildContext context,
+  RoomPlace place, {
+  void Function(WorkEntry failed)? onRunAgain,
+  VoidCallback? onHide,
+}) => showFloatingPanel(
+  context,
+  RoomWorkPanel(place: place, onRunAgain: onRunAgain, onHide: onHide),
+  maxWidth: 520,
+  barrierLabel: context.l10n.closeWork,
+);
 
 class RoomWorkPanel extends ConsumerWidget {
   const RoomWorkPanel({super.key, required this.place, this.onRunAgain, this.onHide});
@@ -164,52 +170,57 @@ class RoomWorkPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-          final work = ref.watch(roomWorkProvider(place)), does = ref.read(roomWorkProvider(place).notifier);
-          final scheme = Theme.of(context).colorScheme;
-          final now = [...work.live, ...work.queued];
-          final done = [
-            for (final e in work.history)
-              if (e.kind != 'accepted') e
-          ];
-          Widget heading(String text) => Padding(
-              padding: context.insets(const EdgeInsets.fromLTRB(8, 16, 8, 4)),
-              child: Text(text, style: SectionTitle.styleOf(context)));
-          return PanelScaffold(
-            header: PanelHeader(
-              icon: AppIcons.history,
-              title: context.l10n.work,
-              subtitle: context.l10n.whatTheRoomSAgentsAre,
-              inlineActions: true,
-              actions: [
-                if (onHide != null)
-                  IconButton(
-                    tooltip: context.l10n.hideWork,
-                    onPressed: () {
-                      onHide!();
-                      Navigator.of(context).maybePop();
-                    },
-                    icon: const Icon(AppIcons.eyeOff),
-                  ),
-              ],
-              onClose: () => Navigator.of(context).maybePop(),
+    final work = ref.watch(roomWorkProvider(place)), does = ref.read(roomWorkProvider(place).notifier);
+    final scheme = Theme.of(context).colorScheme;
+    final now = [...work.live, ...work.queued];
+    final done = [
+      for (final e in work.history)
+        if (e.kind != 'accepted') e,
+    ];
+    Widget heading(String text) => Padding(
+      padding: context.insets(const EdgeInsets.fromLTRB(8, 16, 8, 4)),
+      child: Text(text, style: SectionTitle.styleOf(context)),
+    );
+    return PanelScaffold(
+      header: PanelHeader(
+        icon: AppIcons.history,
+        title: context.l10n.work,
+        subtitle: context.l10n.whatTheRoomSAgentsAre,
+        inlineActions: true,
+        actions: [
+          if (onHide != null)
+            IconButton(
+              tooltip: context.l10n.hideWork,
+              onPressed: () {
+                onHide!();
+                Navigator.of(context).maybePop();
+              },
+              icon: const Icon(AppIcons.eyeOff),
             ),
-            body: ListView(
-                padding: context.insets(const EdgeInsets.only(bottom: 24)),
-                children: [
-                  if (now.isEmpty && done.isEmpty)
-                    Padding(
-                        padding: context.insets(const EdgeInsets.all(32)),
-                        child: Center(
-                            child: Text(context.l10n.noAgentHasWorkedInThis,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                    color: scheme.onSurfaceVariant)))),
-                  if (now.isNotEmpty) heading(inlineText(context, 'Now', 'اکنون')),
-                  for (final r in now) _run(context, does, r),
-                  if (done.isNotEmpty) heading(inlineText(context, 'Earlier', 'پیش از این')),
-                  for (final e in done) _entry(context, e),
-                ]),
-          );
+        ],
+        onClose: () => Navigator.of(context).maybePop(),
+      ),
+      body: ListView(
+        padding: context.insets(const EdgeInsets.only(bottom: 24)),
+        children: [
+          if (now.isEmpty && done.isEmpty)
+            Padding(
+              padding: context.insets(const EdgeInsets.all(32)),
+              child: Center(
+                child: Text(
+                  context.l10n.noAgentHasWorkedInThis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: scheme.onSurfaceVariant),
+                ),
+              ),
+            ),
+          if (now.isNotEmpty) heading(inlineText(context, 'Now', 'اکنون')),
+          for (final r in now) _run(context, does, r),
+          if (done.isNotEmpty) heading(inlineText(context, 'Earlier', 'پیش از این')),
+          for (final e in done) _entry(context, e),
+        ],
+      ),
+    );
   }
 
   Widget _run(BuildContext context, RoomWorkNotifier does, WorkRun r) {
@@ -221,22 +232,19 @@ class RoomWorkPanel extends ConsumerWidget {
     return ListTile(
       contentPadding: context.insets(const EdgeInsets.symmetric(horizontal: 8)),
       leading: Icon(icon, color: r.blocked ? AppColors.warningOf(context) : null),
-      title:
-          Text(r.botName, style: TextStyle(fontWeight: context.weight(700))),
+      title: Text(r.botName, style: TextStyle(fontWeight: context.weight(700))),
       subtitle: Text(
-          [
-            label,
-            if (r.startedAt != null)
-              formatWorkDuration(DateTime.now().difference(r.startedAt!)),
-            if (r.prompt.isNotEmpty) _clip(r.prompt),
-          ].join(' · '),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis),
+        [
+          label,
+          if (r.startedAt != null) formatWorkDuration(DateTime.now().difference(r.startedAt!)),
+          if (r.prompt.isNotEmpty) _clip(r.prompt),
+        ].join(' · '),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
       trailing: switch (r.status) {
-        'queued' => TextButton(
-            onPressed: () => does.stop(r), child: Text(context.l10n.remove)),
-        'blocked' => TextButton(
-            onPressed: () => does.resume(r), child: Text(context.l10n.retry)),
+        'queued' => TextButton(onPressed: () => does.stop(r), child: Text(context.l10n.remove)),
+        'blocked' => TextButton(onPressed: () => does.resume(r), child: Text(context.l10n.retry)),
         _ => null,
       },
     );
@@ -247,36 +255,32 @@ class RoomWorkPanel extends ConsumerWidget {
     final (icon, color, label) = switch (e.kind) {
       'done' => (AppIcons.circleCheck, AppColors.successOf(context), appL10n.data('Done')),
       'failed' => (AppIcons.circleAlert, scheme.error, appL10n.data('Failed')),
-      'cancelled' => (
-          AppIcons.circleStop,
-          scheme.onSurfaceVariant,
-          appL10n.data('Stopped')
-        ),
+      'cancelled' => (AppIcons.circleStop, scheme.onSurfaceVariant, appL10n.data('Stopped')),
       _ => (AppIcons.circle, scheme.onSurfaceVariant, e.kind),
     };
     return ListTile(
       contentPadding: context.insets(const EdgeInsets.symmetric(horizontal: 8)),
       leading: Icon(icon, color: color),
-      title:
-          Text(e.botName, style: TextStyle(fontWeight: context.weight(700))),
+      title: Text(e.botName, style: TextStyle(fontWeight: context.weight(700))),
       subtitle: Text(
-          [
-            label,
-            if (e.durationMs > 0)
-              formatWorkDuration(Duration(milliseconds: e.durationMs)),
-            _when(e.at),
-            if (e.prompt.isNotEmpty) _clip(e.prompt),
-            if (e.error.isNotEmpty) e.error,
-          ].join(' · '),
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis),
+        [
+          label,
+          if (e.durationMs > 0) formatWorkDuration(Duration(milliseconds: e.durationMs)),
+          _when(e.at),
+          if (e.prompt.isNotEmpty) _clip(e.prompt),
+          if (e.error.isNotEmpty) e.error,
+        ].join(' · '),
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+      ),
       trailing: e.failed && onRunAgain != null && e.prompt.trim().isNotEmpty
           ? TextButton(
               onPressed: () {
                 Navigator.of(context).pop();
                 onRunAgain!(e);
               },
-              child: Text(context.l10n.runAgain))
+              child: Text(context.l10n.runAgain),
+            )
           : null,
     );
   }
@@ -296,8 +300,7 @@ class RoomWorkPanel extends ConsumerWidget {
 }
 
 /// 4 s, 2 min 5 s, 1 h 3 min.
-String formatWorkDuration(Duration d) =>
-    appDigits(_formatWorkDurationText(d));
+String formatWorkDuration(Duration d) => appDigits(_formatWorkDurationText(d));
 
 String _formatWorkDurationText(Duration d) {
   if (d.inSeconds < 60) return '${d.inSeconds.clamp(0, 59)} s';
@@ -311,8 +314,13 @@ String _formatWorkDurationText(Duration d) {
 /// The prompt commands that match what is being typed at the start of the
 /// message (`/`, `/b`, …), to pick one with a tap.
 class PromptCommandSuggestions extends StatelessWidget {
-  const PromptCommandSuggestions(
-      {super.key, required this.typed, required this.onPick, this.extra = const [], this.showDefaults = true});
+  const PromptCommandSuggestions({
+    super.key,
+    required this.typed,
+    required this.onPick,
+    this.extra = const [],
+    this.showDefaults = true,
+  });
   final String typed;
   final ValueChanged<PromptCommand> onPick;
 
@@ -327,26 +335,29 @@ class PromptCommandSuggestions extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final shown = [
       for (final c in [...extra, if (showDefaults) ...promptCommands])
-        if (c.command.toLowerCase().startsWith(typed.toLowerCase())) c
+        if (c.command.toLowerCase().startsWith(typed.toLowerCase())) c,
     ];
     if (shown.isEmpty) return const SizedBox.shrink();
     return ConstrainedBox(
       constraints: const BoxConstraints(maxHeight: 232),
-      child: ListView(shrinkWrap: true, padding: EdgeInsets.zero, children: [
-      for (final c in shown)
-        ListTile(
-          dense: true,
-          visualDensity: VisualDensity.compact,
-          leading: Text(c.command,
-              style: TextStyle(
-                  fontWeight: context.weight(700),
-                  color: scheme.primary,
-                  fontFamily: 'monospace')),
-          title: Text(c.title.isEmpty ? c.description : c.title,
-              style: TextStyle(fontWeight: context.weight(700))),
-          subtitle: c.title.isEmpty ? null : Text(c.description, style: TextStyle(fontSize: context.text.small)),
-          onTap: () => onPick(c),
-        ),
-    ]));
+      child: ListView(
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
+        children: [
+          for (final c in shown)
+            ListTile(
+              dense: true,
+              visualDensity: VisualDensity.compact,
+              leading: Text(
+                c.command,
+                style: TextStyle(fontWeight: context.weight(700), color: scheme.primary, fontFamily: 'monospace'),
+              ),
+              title: Text(c.title.isEmpty ? c.description : c.title, style: TextStyle(fontWeight: context.weight(700))),
+              subtitle: c.title.isEmpty ? null : Text(c.description, style: TextStyle(fontSize: context.text.small)),
+              onTap: () => onPick(c),
+            ),
+        ],
+      ),
+    );
   }
 }

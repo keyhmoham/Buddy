@@ -10,7 +10,6 @@ void main() {
     final gadgets = app.read(gadgetsProvider.notifier);
     String space() => app.read(gadgetsProvider).spaceId;
 
-
     final workspace = gadgets.lease('atlas');
     expect(space(), 'atlas');
     final chat = gadgets.lease('direct');

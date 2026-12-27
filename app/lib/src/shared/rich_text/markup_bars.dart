@@ -47,10 +47,7 @@ class Palette extends StatelessWidget {
               child: InkWell(
                 onTap: () => onAdd(k),
                 child: Padding(
-                  padding: context.insets(const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 9,
-                  )),
+                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 9)),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -58,10 +55,7 @@ class Palette extends StatelessWidget {
                       SizedBox(width: context.space(6)),
                       Text(
                         k.label,
-                        style: TextStyle(
-                          fontSize: context.text.label,
-                          fontWeight: context.weight(600),
-                        ),
+                        style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(600)),
                       ),
                     ],
                   ),
@@ -105,40 +99,17 @@ class FormatBar extends StatelessWidget {
           spacing: 0,
           runSpacing: 0,
           children: [
-            button(
-              AppIcons.bold,
-              context.l10n.boldCtrlB,
-              () => controller.toggleWrap('**', '**'),
-            ),
-            button(
-              AppIcons.italic,
-              context.l10n.italicCtrlI,
-              () => controller.toggleWrap('*', '*'),
-            ),
-            button(
-              AppIcons.strikethrough,
-              context.l10n.strikethrough,
-              () => controller.toggleWrap('~~', '~~'),
-            ),
-            button(
-              AppIcons.code,
-              context.l10n.inlineCode,
-              () => controller.toggleWrap('`', '`', placeholder: 'code'),
-            ),
+            button(AppIcons.bold, context.l10n.boldCtrlB, () => controller.toggleWrap('**', '**')),
+            button(AppIcons.italic, context.l10n.italicCtrlI, () => controller.toggleWrap('*', '*')),
+            button(AppIcons.strikethrough, context.l10n.strikethrough, () => controller.toggleWrap('~~', '~~')),
+            button(AppIcons.code, context.l10n.inlineCode, () => controller.toggleWrap('`', '`', placeholder: 'code')),
             button(AppIcons.link, context.l10n.link2, onLink),
-            button(
-              AppIcons.at,
-              context.l10n.mention,
-              () => controller.insert('@'),
-            ),
+            button(AppIcons.at, context.l10n.mention, () => controller.insert('@')),
             Padding(
               padding: context.insets(const EdgeInsets.symmetric(horizontal: 8)),
               child: Text(
                 context.l10n.selectTextThenFormatIt,
-                style: TextStyle(
-                  fontSize: context.text.small,
-                  color: scheme.onSurfaceVariant,
-                ),
+                style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
               ),
             ),
           ],
@@ -170,10 +141,7 @@ class _LinkDialogState extends State<LinkDialog> {
   void _done() {
     final url = _url.text.trim();
     if (url.isEmpty) return;
-    Navigator.pop(context, (
-      _label.text.trim(),
-      Uri.tryParse(url)?.hasScheme ?? false ? url : 'https://$url',
-    ));
+    Navigator.pop(context, (_label.text.trim(), Uri.tryParse(url)?.hasScheme ?? false ? url : 'https://$url'));
   }
 
   @override
@@ -187,10 +155,7 @@ class _LinkDialogState extends State<LinkDialog> {
         children: [
           TextField(
             controller: _label,
-            decoration: InputDecoration(
-              labelText: context.l10n.text,
-              hintText: context.l10n.whatReadersSee,
-            ),
+            decoration: InputDecoration(labelText: context.l10n.text, hintText: context.l10n.whatReadersSee),
           ),
           SizedBox(height: context.space(10)),
           TextField(
@@ -198,19 +163,13 @@ class _LinkDialogState extends State<LinkDialog> {
             autofocus: true,
             keyboardType: TextInputType.url,
             onSubmitted: (_) => _done(),
-            decoration: InputDecoration(
-              labelText: context.l10n.address,
-              hintText: 'https://…',
-            ),
+            decoration: InputDecoration(labelText: context.l10n.address, hintText: 'https://…'),
           ),
         ],
       ),
     ),
     actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: Text(context.l10n.cancel),
-      ),
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
       FilledButton(onPressed: _done, child: Text(context.l10n.addLink)),
     ],
   );

@@ -102,9 +102,6 @@ class AdminPageContent extends StatelessWidget {
     'Settings · Agentic engine' => agenticEnginePage(host),
     'Settings · Agent instructions' => agentInstructionsPage(host),
     'Settings · Categories' => categoriesPage(host),
-    _ => AdminEmptyState(
-      host.context.l10n.pageUnavailable,
-      host.context.l10n.thisAdminRouteHasNoVisual,
-    ),
+    _ => AdminEmptyState(host.context.l10n.pageUnavailable, host.context.l10n.thisAdminRouteHasNoVisual),
   };
 }

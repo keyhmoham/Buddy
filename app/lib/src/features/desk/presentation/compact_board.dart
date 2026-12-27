@@ -46,9 +46,7 @@ List<BoardSlot> packBoard(List<BoardSpan> spans, int columns) {
   for (final s in spans) {
     var row = 0;
     while (true) {
-      final col = [
-        for (var c = 0; c < columns; c++) c,
-      ].firstWhere((c) => free(c, row, s), orElse: () => -1);
+      final col = [for (var c = 0; c < columns; c++) c].firstWhere((c) => free(c, row, s), orElse: () => -1);
       if (col >= 0) {
         for (var r = row; r < row + s.rows; r++) {
           for (var c = col; c < col + s.columns; c++) {
@@ -66,9 +64,7 @@ List<BoardSlot> packBoard(List<BoardSpan> spans, int columns) {
 
 /// The outline of a widget of [shape].
 ShapeBorder boardShape(BuildContext context, String shape) => switch (shape) {
-  'squircle' => const ContinuousRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(999)),
-  ),
+  'squircle' => const ContinuousRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(999))),
   'pill' => const StadiumBorder(),
   'circle' => const CircleBorder(),
   'leaf' => const RoundedRectangleBorder(

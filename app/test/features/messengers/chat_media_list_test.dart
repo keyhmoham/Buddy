@@ -9,9 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'fakes.dart';
 
 void main() {
-  testWidgets('a drawer tab lists a chat\'s links and moves on to the next kind', (
-    t,
-  ) async {
+  testWidgets('a drawer tab lists a chat\'s links and moves on to the next kind', (t) async {
     final api = FakeMessengerApi();
     api.libraryPage = const LibraryPage(
       items: [
@@ -26,17 +24,41 @@ void main() {
       ],
       counts: {'links': 1, 'media': 0},
     );
-    await t.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(home: Scaffold(body: ChatMediaList(api: api, chat: chatOf(), kinds: const ['links'])))));
+    await t.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        child: MaterialApp(
+          home: Scaffold(
+            body: ChatMediaList(api: api, chat: chatOf(), kinds: const ['links']),
+          ),
+        ),
+      ),
+    );
     await t.pumpAndSettle();
     expect(find.text('https://example.com/x'), findsOneWidget);
   });
 
   testWidgets('a tab of two kinds lists the first, then the second when the first is used up', (t) async {
     final api = FakeMessengerApi();
-    LibraryItem link(String id, String url) => LibraryItem(kind: 'links', messageId: id, ts: 1, sender: const BridgedSender(id: '@a', name: 'A'), url: url);
+    LibraryItem link(String id, String url) => LibraryItem(
+      kind: 'links',
+      messageId: id,
+      ts: 1,
+      sender: const BridgedSender(id: '@a', name: 'A'),
+      url: url,
+    );
     api.libraryByKind['docs'] = LibraryPage(items: [link('m1', 'https://one.test')], next: '');
     api.libraryByKind['files'] = LibraryPage(items: [link('m2', 'https://two.test')], next: '');
-    await t.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(home: Scaffold(body: ChatMediaList(api: api, chat: chatOf(), kinds: const ['docs', 'files'])))));
+    await t.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        child: MaterialApp(
+          home: Scaffold(
+            body: ChatMediaList(api: api, chat: chatOf(), kinds: const ['docs', 'files']),
+          ),
+        ),
+      ),
+    );
     await t.pumpAndSettle();
     expect(find.text('https://one.test'), findsOneWidget);
     // The next chunk is asked for by itself: no button to press.
@@ -48,8 +70,27 @@ void main() {
   testWidgets('a chunk that fails is asked again quietly, and small chunks are asked for', (t) async {
     final api = FakeMessengerApi();
     api.libraryFailures = 2;
-    api.libraryPage = const LibraryPage(items: [LibraryItem(kind: 'links', messageId: 'm1', ts: 1, sender: BridgedSender(id: '@a', name: 'A'), url: 'https://ok.test')]);
-    await t.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(home: Scaffold(body: ChatMediaList(api: api, chat: chatOf(), kinds: const ['links'])))));
+    api.libraryPage = const LibraryPage(
+      items: [
+        LibraryItem(
+          kind: 'links',
+          messageId: 'm1',
+          ts: 1,
+          sender: BridgedSender(id: '@a', name: 'A'),
+          url: 'https://ok.test',
+        ),
+      ],
+    );
+    await t.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        child: MaterialApp(
+          home: Scaffold(
+            body: ChatMediaList(api: api, chat: chatOf(), kinds: const ['links']),
+          ),
+        ),
+      ),
+    );
     await t.pumpAndSettle(const Duration(seconds: 2));
     expect(find.text('https://ok.test'), findsOneWidget);
     expect(find.textContaining('Try again'), findsNothing);
@@ -59,7 +100,16 @@ void main() {
   testWidgets('a chunk that keeps failing shows why, with a way to try again', (t) async {
     final api = FakeMessengerApi();
     api.libraryFailures = 99;
-    await t.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(home: Scaffold(body: ChatMediaList(api: api, chat: chatOf(), kinds: const ['links'])))));
+    await t.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        child: MaterialApp(
+          home: Scaffold(
+            body: ChatMediaList(api: api, chat: chatOf(), kinds: const ['links']),
+          ),
+        ),
+      ),
+    );
     await t.pumpAndSettle(const Duration(seconds: 5));
     expect(find.text('The network is busy'), findsOneWidget);
     expect(find.textContaining('Try again'), findsOneWidget);
@@ -67,10 +117,27 @@ void main() {
 
   testWidgets('tapping a grid picture opens the full-screen viewer directly, with no panel between', (t) async {
     final api = FakeMessengerApi();
-    api.libraryPage = const LibraryPage(items: [
-      LibraryItem(kind: 'media', messageId: 'm1', ts: 1, sender: BridgedSender(id: '@a', name: 'A'), media: BridgedMedia(url: 'mxc://x/1', mime: 'image/png', name: 'cat.png')),
-    ]);
-    await t.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(home: Scaffold(body: ChatMediaList(api: api, chat: chatOf(), kinds: const ['media'])))));
+    api.libraryPage = const LibraryPage(
+      items: [
+        LibraryItem(
+          kind: 'media',
+          messageId: 'm1',
+          ts: 1,
+          sender: BridgedSender(id: '@a', name: 'A'),
+          media: BridgedMedia(url: 'mxc://x/1', mime: 'image/png', name: 'cat.png'),
+        ),
+      ],
+    );
+    await t.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        child: MaterialApp(
+          home: Scaffold(
+            body: ChatMediaList(api: api, chat: chatOf(), kinds: const ['media']),
+          ),
+        ),
+      ),
+    );
     await t.pumpAndSettle();
     await t.tap(find.byType(InkWell).first);
     await t.pump();
@@ -82,10 +149,27 @@ void main() {
 
   testWidgets('tapping a grid video opens the full-screen player directly, with no card to tap first', (t) async {
     final api = FakeMessengerApi();
-    api.libraryPage = const LibraryPage(items: [
-      LibraryItem(kind: 'media', messageId: 'm1', ts: 1, sender: BridgedSender(id: '@a', name: 'A'), media: BridgedMedia(url: 'mxc://x/1', mime: 'video/mp4', name: 'clip.mp4')),
-    ]);
-    await t.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(home: Scaffold(body: ChatMediaList(api: api, chat: chatOf(), kinds: const ['media'])))));
+    api.libraryPage = const LibraryPage(
+      items: [
+        LibraryItem(
+          kind: 'media',
+          messageId: 'm1',
+          ts: 1,
+          sender: BridgedSender(id: '@a', name: 'A'),
+          media: BridgedMedia(url: 'mxc://x/1', mime: 'video/mp4', name: 'clip.mp4'),
+        ),
+      ],
+    );
+    await t.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        child: MaterialApp(
+          home: Scaffold(
+            body: ChatMediaList(api: api, chat: chatOf(), kinds: const ['media']),
+          ),
+        ),
+      ),
+    );
     await t.pumpAndSettle();
     await t.tap(find.byType(InkWell).first);
     await t.pump();
@@ -97,7 +181,16 @@ void main() {
 
   testWidgets('a kind with nothing shows the empty note', (t) async {
     final api = FakeMessengerApi();
-    await t.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(home: Scaffold(body: ChatMediaList(api: api, chat: chatOf(), kinds: const ['gif'])))));
+    await t.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        child: MaterialApp(
+          home: Scaffold(
+            body: ChatMediaList(api: api, chat: chatOf(), kinds: const ['gif']),
+          ),
+        ),
+      ),
+    );
     await t.pumpAndSettle();
     expect(find.text('Nothing here yet'), findsOneWidget);
   });

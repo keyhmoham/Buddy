@@ -14,13 +14,7 @@ part 'workspace_search.freezed.dart';
 /// One search result: what its card shows, the entity's id when known, and
 /// the record it came from (a chat, a post, a space row).
 class SearchHit {
-  const SearchHit(
-    this.title, {
-    this.subtitle,
-    this.id = '',
-    this.payload,
-    this.avatar = '',
-  });
+  const SearchHit(this.title, {this.subtitle, this.id = '', this.payload, this.avatar = ''});
   final String title;
   final String? subtitle;
   final String id;
@@ -32,13 +26,7 @@ class SearchHit {
 
 /// What is looked for: [section] of one space, of all of Buddy ([global]), or
 /// of what the feed shows ([feed]).
-typedef SearchAsk = ({
-  String section,
-  bool global,
-  bool feed,
-  String spaceId,
-  String query,
-});
+typedef SearchAsk = ({String section, bool global, bool feed, String spaceId, String query});
 
 /// What a search found so far.
 @freezed
@@ -54,8 +42,9 @@ abstract class SearchFound with _$SearchFound {
 
 /// The results of one section of a search, page by page: of one space (its
 /// people, bots, files and messages) or of all of Buddy.
-final workspaceSearchProvider = NotifierProvider.autoDispose
-    .family<WorkspaceSearch, SearchFound, SearchAsk>(WorkspaceSearch.new);
+final workspaceSearchProvider = NotifierProvider.autoDispose.family<WorkspaceSearch, SearchFound, SearchAsk>(
+  WorkspaceSearch.new,
+);
 
 class WorkspaceSearch extends Notifier<SearchFound> {
   WorkspaceSearch(this._ask);
@@ -93,11 +82,7 @@ class WorkspaceSearch extends Notifier<SearchFound> {
     if (!ref.mounted) return;
     _offset += page.length;
     _busy = false;
-    state = SearchFound(
-      items: [...state.items, ...page],
-      loading: false,
-      more: page.length >= pageSize,
-    );
+    state = SearchFound(items: [...state.items, ...page], loading: false, more: page.length >= pageSize);
   }
 
   /// Fetches one page of results for the active tab + scope.
@@ -107,40 +92,21 @@ class WorkspaceSearch extends Notifier<SearchFound> {
   }
 
   /// The feed's search: everything is the server's own search.
-  Future<List<SearchHit>> _fetchFeedPage(
-    int offset,
-  ) async {
+  Future<List<SearchHit>> _fetchFeedPage(int offset) async {
     final q = _ask.query.trim();
     switch (_ask.section) {
       case 'Users':
-        final users = await _service.searchUsers(
-          q,
-          limit: pageSize,
-          offset: offset,
-        );
-        return [
-          for (final u in users)
-            SearchHit(
-              u.handle,
-              id: u.id,
-              subtitle: '@${u.handle}',
-              avatar: u.avatar,
-            ),
-        ];
+        final users = await _service.searchUsers(q, limit: pageSize, offset: offset);
+        return [for (final u in users) SearchHit(u.handle, id: u.id, subtitle: '@${u.handle}', avatar: u.avatar)];
       case 'Spaces':
-        final spaces = await _service.searchSpaces(
-          q,
-          limit: pageSize,
-          offset: offset,
-        );
+        final spaces = await _service.searchSpaces(q, limit: pageSize, offset: offset);
         return [
           for (final sp in spaces)
             SearchHit(
               '${sp['name'] ?? ''}',
               id: '${sp['id'] ?? ''}',
               subtitle: [
-                if ('${sp['description'] ?? ''}'.isNotEmpty)
-                  '${sp['description']}',
+                if ('${sp['description'] ?? ''}'.isNotEmpty) '${sp['description']}',
                 sp['member'] == false ? appL10n.publicSpace : appL10n.yourSpace,
               ].join(' · '),
               payload: sp,
@@ -148,20 +114,9 @@ class WorkspaceSearch extends Notifier<SearchFound> {
             ),
         ];
       case 'Posts':
-        final posts = await _service.searchPosts(
-          q,
-          following: true,
-          limit: pageSize,
-          offset: offset,
-        );
+        final posts = await _service.searchPosts(q, following: true, limit: pageSize, offset: offset);
         return [
-          for (final p in posts)
-            SearchHit(
-              _firstLine(p.body),
-              id: p.id,
-              subtitle: _afterFirstLine(p.body),
-              payload: p,
-            ),
+          for (final p in posts) SearchHit(_firstLine(p.body), id: p.id, subtitle: _afterFirstLine(p.body), payload: p),
         ];
       case 'Chats':
         // The chat list is not paged: one page holds every match.
@@ -172,9 +127,7 @@ class WorkspaceSearch extends Notifier<SearchFound> {
             SearchHit(
               c.title,
               id: c.spaceId,
-              subtitle: c.lastBody.isEmpty
-                  ? appL10n.directChat
-                  : markupPreview(c.lastBody),
+              subtitle: c.lastBody.isEmpty ? appL10n.directChat : markupPreview(c.lastBody),
               payload: c,
               avatar: c.peer?.avatar ?? '',
             ),
@@ -192,9 +145,7 @@ class WorkspaceSearch extends Notifier<SearchFound> {
             SearchHit(
               l.name,
               id: l.botId,
-              subtitle: l.description.isEmpty
-                  ? appL10n.inTheMarket(l.kindLabel)
-                  : l.description,
+              subtitle: l.description.isEmpty ? appL10n.inTheMarket(l.kindLabel) : l.description,
               payload: l,
               avatar: l.avatar,
             ),
@@ -219,66 +170,31 @@ class WorkspaceSearch extends Notifier<SearchFound> {
   }
 
   /// One page of results inside a space or across Buddy.
-  Future<List<SearchHit>> _fetchTitles(
-    int offset,
-  ) async {
+  Future<List<SearchHit>> _fetchTitles(int offset) async {
     final q = _ask.query.trim().toLowerCase();
     final space = _ask.spaceId;
-    List<SearchHit> titles(Iterable<String> all) => [
-      for (final t in all) SearchHit(t),
-    ];
+    List<SearchHit> titles(Iterable<String> all) => [for (final t in all) SearchHit(t)];
     switch (_ask.section) {
       case 'Users':
         if (_ask.global) {
-          final users = await _service.searchUsers(
-            q,
-            limit: pageSize,
-            offset: offset,
-          );
-          return [
-            for (final u in users) SearchHit(u.handle, avatar: u.avatar),
-          ];
+          final users = await _service.searchUsers(q, limit: pageSize, offset: offset);
+          return [for (final u in users) SearchHit(u.handle, avatar: u.avatar)];
         }
         if (space.isEmpty) return const [];
-        final mems = await _service.fetchSpaceMembers(
-          space,
-          kind: 'user',
-          limit: pageSize,
-          offset: offset,
-        );
+        final mems = await _service.fetchSpaceMembers(space, kind: 'user', limit: pageSize, offset: offset);
         return [
-              for (final m in mems)
-                SearchHit(
-                  (m['handle'] as String?) ?? (m['member_id'] as String? ?? ''),
-                  avatar: '${m['avatar'] ?? ''}',
-                ),
-            ]
-            .where(
-              (h) => h.title.isNotEmpty && h.title.toLowerCase().contains(q),
-            )
-            .toList();
+          for (final m in mems)
+            SearchHit((m['handle'] as String?) ?? (m['member_id'] as String? ?? ''), avatar: '${m['avatar'] ?? ''}'),
+        ].where((h) => h.title.isNotEmpty && h.title.toLowerCase().contains(q)).toList();
       case 'Agents':
       case 'Apps':
         final isTool = _ask.section == 'Apps';
         if (_ask.global) {
           final kinds = isTool ? 'tool' : 'agent';
-          final bots = await _service.searchBots(
-            q,
-            kind: kinds,
-            limit: pageSize,
-            offset: offset,
-          );
+          final bots = await _service.searchBots(q, kind: kinds, limit: pageSize, offset: offset);
           return [
-                for (final b in bots)
-                  SearchHit(
-                    b['name'] as String? ?? '',
-                    avatar: '${b['avatar'] ?? ''}',
-                  ),
-              ]
-              .where(
-                (h) => h.title.isNotEmpty && h.title.toLowerCase().contains(q),
-              )
-              .toList();
+            for (final b in bots) SearchHit(b['name'] as String? ?? '', avatar: '${b['avatar'] ?? ''}'),
+          ].where((h) => h.title.isNotEmpty && h.title.toLowerCase().contains(q)).toList();
         }
         if (space.isEmpty) return const [];
         final sb = await _service.fetchSpaceBots(space);
@@ -291,52 +207,22 @@ class WorkspaceSearch extends Notifier<SearchFound> {
             .toList();
       case 'Workspaces':
         if (!_ask.global) return const [];
-        final spaces = await _service.searchSpaces(
-          q,
-          limit: pageSize,
-          offset: offset,
-        );
-        return [
-          for (final s in spaces)
-            SearchHit(
-              s['name'] as String? ?? '',
-              avatar: '${s['avatar'] ?? ''}',
-            ),
-        ];
+        final spaces = await _service.searchSpaces(q, limit: pageSize, offset: offset);
+        return [for (final s in spaces) SearchHit(s['name'] as String? ?? '', avatar: '${s['avatar'] ?? ''}')];
       case 'Posts':
         if (!_ask.global) return const [];
-        final posts = await _service.searchPosts(
-          q,
-          limit: pageSize,
-          offset: offset,
-        );
-        return [
-          for (final p in posts)
-            SearchHit(_firstLine(p.body), id: p.id, payload: p),
-        ];
+        final posts = await _service.searchPosts(q, limit: pageSize, offset: offset);
+        return [for (final p in posts) SearchHit(_firstLine(p.body), id: p.id, payload: p)];
       case 'Messages':
         if (space.isEmpty) return const [];
-        final msgs = await _service.searchSpaceMessages(
-          space,
-          query: q,
-          limit: pageSize,
-          offset: offset,
-        );
-        return titles(
-          msgs
-              .map((m) => m['body'] as String? ?? '')
-              .where((n) => n.isNotEmpty),
-        );
+        final msgs = await _service.searchSpaceMessages(space, query: q, limit: pageSize, offset: offset);
+        return titles(msgs.map((m) => m['body'] as String? ?? '').where((n) => n.isNotEmpty));
       case 'Media':
       case 'Documents':
       case 'Links':
       case 'GIFs':
         if (space.isEmpty) return const [];
-        final files = await _service.fetchFiles(
-          space,
-          limit: pageSize,
-          offset: offset,
-        );
+        final files = await _service.fetchFiles(space, limit: pageSize, offset: offset);
         // Each file shows as its own card: a player, a picture, a link or
         // a document.
         return [
@@ -361,10 +247,7 @@ class WorkspaceSearch extends Notifier<SearchFound> {
             mime.startsWith('video/') ||
             mime.startsWith('audio/');
       case 'Documents':
-        return mime.contains('pdf') ||
-            mime.contains('text') ||
-            mime.contains('markdown') ||
-            mime.contains('doc');
+        return mime.contains('pdf') || mime.contains('text') || mime.contains('markdown') || mime.contains('doc');
       case 'Links':
         return mime.contains('html') || mime.contains('url');
       case 'GIFs':

@@ -17,8 +17,7 @@ enum ThemeSurfaceMode {
   /// Wrap the built-in child (Elpian may embed it via ThemeHostChild).
   wrap;
 
-  static ThemeSurfaceMode parse(Object? raw,
-      [ThemeSurfaceMode fallback = replace]) {
+  static ThemeSurfaceMode parse(Object? raw, [ThemeSurfaceMode fallback = replace]) {
     final s = '$raw'.toLowerCase().trim();
     for (final v in ThemeSurfaceMode.values) {
       if (v.name == s) return v;
@@ -44,8 +43,7 @@ enum ThemeIslandPlacement {
   /// Free-floating overlay host (rendered only when explicitly shown).
   overlay;
 
-  static ThemeIslandPlacement parse(Object? raw,
-      [ThemeIslandPlacement fallback = page]) {
+  static ThemeIslandPlacement parse(Object? raw, [ThemeIslandPlacement fallback = page]) {
     final s = '$raw'.toLowerCase().trim().replaceAll('_', '').replaceAll('-', '');
     return switch (s) {
       'hometab' || 'home' || 'tab' => ThemeIslandPlacement.homeTab,
@@ -60,12 +58,7 @@ enum ThemeIslandPlacement {
 /// Source of an Elpian view: static tree and/or runnable program.
 @immutable
 class ThemeElpianSource {
-  const ThemeElpianSource({
-    this.inline,
-    this.code = '',
-    this.program = '',
-    this.sdk = true,
-  });
+  const ThemeElpianSource({this.inline, this.code = '', this.program = '', this.sdk = true});
 
   /// Inline Elpian JSON view tree (`type`/`props`/`children`).
   final Map<String, dynamic>? inline;
@@ -79,21 +72,18 @@ class ThemeElpianSource {
   /// When true, prepend the Buddy Elpian SDK before [code]/[program].
   final bool sdk;
 
-  bool get isEmpty =>
-      (inline == null || inline!.isEmpty) &&
-      code.trim().isEmpty &&
-      program.trim().isEmpty;
+  bool get isEmpty => (inline == null || inline!.isEmpty) && code.trim().isEmpty && program.trim().isEmpty;
 
   bool get hasInline => inline != null && inline!.isNotEmpty;
 
   bool get hasProgram => code.trim().isNotEmpty || program.trim().isNotEmpty;
 
   Map<String, dynamic> toJson() => {
-        if (hasInline) 'inline': inline,
-        if (code.trim().isNotEmpty) 'code': code,
-        if (program.trim().isNotEmpty) 'program': program.trim(),
-        if (!sdk) 'sdk': false,
-      };
+    if (hasInline) 'inline': inline,
+    if (code.trim().isNotEmpty) 'code': code,
+    if (program.trim().isNotEmpty) 'program': program.trim(),
+    if (!sdk) 'sdk': false,
+  };
 
   factory ThemeElpianSource.fromJson(Map<String, dynamic>? json) {
     if (json == null || json.isEmpty) return const ThemeElpianSource();
@@ -128,11 +118,7 @@ class ThemeSurfaceSpec {
 
   bool get isEmpty => elpian.isEmpty;
 
-  Map<String, dynamic> toJson() => {
-        'slot': slot,
-        'mode': mode.name,
-        'elpian': elpian.toJson(),
-      };
+  Map<String, dynamic> toJson() => {'slot': slot, 'mode': mode.name, 'elpian': elpian.toJson()};
 
   factory ThemeSurfaceSpec.fromJson(String slotKey, Map<String, dynamic> json) {
     final slot = '${json['slot'] ?? slotKey}'.trim();
@@ -142,11 +128,7 @@ class ThemeSurfaceSpec {
       elpian: ThemeElpianSource.fromJson(
         json['elpian'] is Map
             ? Map<String, dynamic>.from(json['elpian'] as Map)
-            : (json['inline'] is Map ||
-                    json['program'] != null ||
-                    json['code'] != null
-                ? json
-                : null),
+            : (json['inline'] is Map || json['program'] != null || json['code'] != null ? json : null),
       ),
     );
   }
@@ -177,13 +159,13 @@ class ThemeIslandSpec {
   IconData get iconData => _materialIcon(icon);
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        if (subtitle.isNotEmpty) 'subtitle': subtitle,
-        'icon': icon,
-        'placement': placement.name,
-        'elpian': elpian.toJson(),
-      };
+    'id': id,
+    'title': title,
+    if (subtitle.isNotEmpty) 'subtitle': subtitle,
+    'icon': icon,
+    'placement': placement.name,
+    'elpian': elpian.toJson(),
+  };
 
   factory ThemeIslandSpec.fromJson(String key, Map<String, dynamic> json) {
     var id = '${json['id'] ?? key}'.trim();
@@ -197,11 +179,7 @@ class ThemeIslandSpec {
       elpian: ThemeElpianSource.fromJson(
         json['elpian'] is Map
             ? Map<String, dynamic>.from(json['elpian'] as Map)
-            : (json['inline'] is Map ||
-                    json['program'] != null ||
-                    json['code'] != null
-                ? json
-                : null),
+            : (json['inline'] is Map || json['program'] != null || json['code'] != null ? json : null),
       ),
     );
   }
@@ -268,10 +246,7 @@ abstract final class ThemeSlotAliases {
     final canon = canonical(slot);
     final out = <String>{canon, slot};
     for (final e in _pairs.entries) {
-      if (e.key == slot ||
-          e.value == slot ||
-          e.value == canon ||
-          e.key == canon) {
+      if (e.key == slot || e.value == slot || e.value == canon || e.key == canon) {
         out.add(e.key);
         out.add(e.value);
       }
@@ -284,11 +259,7 @@ abstract final class ThemeSlotAliases {
 /// and/or contribute new working islands (pages / tabs / panels).
 @immutable
 class ThemeUiSpec {
-  const ThemeUiSpec({
-    this.disabled = const {},
-    this.surfaces = const {},
-    this.islands = const {},
-  });
+  const ThemeUiSpec({this.disabled = const {}, this.surfaces = const {}, this.islands = const {}});
 
   /// Slot / chrome ids that must not render (even prebuilt ones).
   final Set<String> disabled;
@@ -299,8 +270,7 @@ class ThemeUiSpec {
   /// New UI sections / pages contributed by the pack (`island.*`).
   final Map<String, ThemeIslandSpec> islands;
 
-  bool get isEmpty =>
-      disabled.isEmpty && surfaces.isEmpty && islands.isEmpty;
+  bool get isEmpty => disabled.isEmpty && surfaces.isEmpty && islands.isEmpty;
 
   bool isDisabled(String slot) {
     if (ThemeChromeSlots.required.contains(slot)) return false;
@@ -321,33 +291,26 @@ class ThemeUiSpec {
   ThemeIslandSpec? islandFor(String id) => islands[id];
 
   List<ThemeIslandSpec> islandsFor(ThemeIslandPlacement placement) => [
-        for (final island in islands.values)
-          if (island.placement == placement && !isDisabled(island.id)) island,
-      ];
+    for (final island in islands.values)
+      if (island.placement == placement && !isDisabled(island.id)) island,
+  ];
 
   ThemeUiSpec copyWith({
     Set<String>? disabled,
     Map<String, ThemeSurfaceSpec>? surfaces,
     Map<String, ThemeIslandSpec>? islands,
-  }) =>
-      ThemeUiSpec(
-        disabled: disabled ?? this.disabled,
-        surfaces: surfaces ?? this.surfaces,
-        islands: islands ?? this.islands,
-      );
+  }) => ThemeUiSpec(
+    disabled: disabled ?? this.disabled,
+    surfaces: surfaces ?? this.surfaces,
+    islands: islands ?? this.islands,
+  );
 
   Map<String, dynamic> toJson() {
     if (isEmpty) return const {};
     return {
       if (disabled.isNotEmpty) 'disabled': disabled.toList()..sort(),
-      if (surfaces.isNotEmpty)
-        'surfaces': {
-          for (final e in surfaces.entries) e.key: e.value.toJson(),
-        },
-      if (islands.isNotEmpty)
-        'islands': {
-          for (final e in islands.entries) e.key: e.value.toJson(),
-        },
+      if (surfaces.isNotEmpty) 'surfaces': {for (final e in surfaces.entries) e.key: e.value.toJson()},
+      if (islands.isNotEmpty) 'islands': {for (final e in islands.entries) e.key: e.value.toJson()},
     };
   }
 
@@ -374,10 +337,7 @@ class ThemeUiSpec {
       for (final e in rawSurfaces.entries) {
         final key = '${e.key}'.trim();
         if (key.isEmpty || e.value is! Map) continue;
-        final spec = ThemeSurfaceSpec.fromJson(
-          key,
-          Map<String, dynamic>.from(e.value as Map),
-        );
+        final spec = ThemeSurfaceSpec.fromJson(key, Map<String, dynamic>.from(e.value as Map));
         if (spec.slot.isEmpty || spec.isEmpty) continue;
         surfaces[spec.slot] = spec;
       }
@@ -388,18 +348,11 @@ class ThemeUiSpec {
       for (final e in rawIslands.entries) {
         final key = '${e.key}'.trim();
         if (key.isEmpty || e.value is! Map) continue;
-        final island = ThemeIslandSpec.fromJson(
-          key,
-          Map<String, dynamic>.from(e.value as Map),
-        );
+        final island = ThemeIslandSpec.fromJson(key, Map<String, dynamic>.from(e.value as Map));
         if (island.isEmpty) continue;
         islands[island.id] = island;
       }
     }
-    return ThemeUiSpec(
-      disabled: disabled,
-      surfaces: surfaces,
-      islands: islands,
-    );
+    return ThemeUiSpec(disabled: disabled, surfaces: surfaces, islands: islands);
   }
 }

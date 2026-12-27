@@ -29,28 +29,24 @@ class _SandboxStubService extends BuddyService {
 
   @override
   Future<Map<String, dynamic>> sandboxStatus(String spaceId) async => {
-        'space_id': spaceId,
-        'bot_id': 'sbx-1',
-        'name': 'sbx',
-        'status': 'running'
-      };
+    'space_id': spaceId,
+    'bot_id': 'sbx-1',
+    'name': 'sbx',
+    'status': 'running',
+  };
 
   @override
-  Future<Map<String, dynamic>> sandboxStart(String spaceId) async =>
-      {'bot_id': 'sbx-1', 'status': 'running'};
+  Future<Map<String, dynamic>> sandboxStart(String spaceId) async => {'bot_id': 'sbx-1', 'status': 'running'};
 
   @override
-  Future<Map<String, dynamic>> sandboxStop(String spaceId) async =>
-      {'bot_id': 'sbx-1', 'status': 'stopped'};
+  Future<Map<String, dynamic>> sandboxStop(String spaceId) async => {'bot_id': 'sbx-1', 'status': 'stopped'};
 }
 
 void main() {
   test('app theme stylesheet maps semantic classes to the design', () {
     final sheet = AppFrontendTheme.stylesheet();
     final rules = (sheet['rules'] as List).cast<Map<String, dynamic>>();
-    final bySelector = {
-      for (final r in rules) r['selector'] as String: (r['styles'] as Map),
-    };
+    final bySelector = {for (final r in rules) r['selector'] as String: (r['styles'] as Map)};
     expect(bySelector['.primary']?['color'], isNotEmpty);
     expect(bySelector['.danger']?['color'], isNotEmpty);
     expect(bySelector['.bg']?['backgroundColor'], isNotEmpty);
@@ -58,16 +54,14 @@ void main() {
 
     // The classes carry the actual theme hex values.
     final palette = AppStyle.standard(Brightness.dark).palette;
-    String hex(Color c) =>
-        '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+    String hex(Color c) => '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
     expect(bySelector['.primary']?['color'], hex(palette.accent));
     expect(bySelector['.muted']?['color'], hex(palette.secondary));
   });
 
   test('bridge sandbox.exec returns typed output', () async {
     final service = _SandboxStubService();
-    final bridge = AppHostBridge(service,
-        botId: 'bot-1', userId: 'u1', spaceId: 'space-1');
+    final bridge = AppHostBridge(service, botId: 'bot-1', userId: 'u1', spaceId: 'space-1');
     final handlers = bridge.buildHostHandlers();
 
     final raw = await handlers['sandbox.exec']!('sandbox.exec', '["ls -la"]');
@@ -79,10 +73,8 @@ void main() {
   });
 
   test('bridge sandbox.status returns typed object', () async {
-    final bridge = AppHostBridge(_SandboxStubService(),
-        botId: 'bot-1', spaceId: 'space-1');
-    final raw = await bridge.buildHostHandlers()['sandbox.status']!(
-        'sandbox.status', '[]');
+    final bridge = AppHostBridge(_SandboxStubService(), botId: 'bot-1', spaceId: 'space-1');
+    final raw = await bridge.buildHostHandlers()['sandbox.status']!('sandbox.status', '[]');
     final typed = jsonDecode(raw) as Map<String, dynamic>;
     final value = typed['data'] as Map<String, dynamic>;
     expect((value['value'] as Map<String, dynamic>)['bot_id'], 'sbx-1');
@@ -102,11 +94,7 @@ void main() {
     for (final asset in ElpianWebRuntimeAssets.all) {
       expect(File(asset).existsSync(), isTrue, reason: asset);
       // Listed either bare ("- assets/x") or with options ("- path: assets/x").
-      expect(
-        pubspec.contains('- $asset') || pubspec.contains('- path: $asset'),
-        isTrue,
-        reason: 'bundled: $asset',
-      );
+      expect(pubspec.contains('- $asset') || pubspec.contains('- path: $asset'), isTrue, reason: 'bundled: $asset');
       expect(ElpianWebRuntimeAssets.url(asset), 'assets/$asset');
     }
   });

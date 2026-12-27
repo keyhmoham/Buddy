@@ -19,10 +19,7 @@ import 'oauth_window.dart';
 /// Why adding a server failed, in words a person can act on.
 String mcpInstallFailure(Object error) {
   final text = '$error';
-  if (RegExp(
-    r'could not be reached|having trouble|not answering',
-    caseSensitive: false,
-  ).hasMatch(text)) {
+  if (RegExp(r'could not be reached|having trouble|not answering', caseSensitive: false).hasMatch(text)) {
     return mcpSignInMessage(error);
   }
   if (RegExp(r'not as an MCP server').hasMatch(text)) {
@@ -47,7 +44,10 @@ class ExternalLink extends StatelessWidget {
           unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
         }
       },
-      child: Text(label, style: TextStyle(fontSize: context.text.small, color: scheme.primary)),
+      child: Text(
+        label,
+        style: TextStyle(fontSize: context.text.small, color: scheme.primary),
+      ),
     );
   }
 }
@@ -116,22 +116,14 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
     });
     final window = c.auth == 'oauth2' ? OAuthWindow.open() : null;
     try {
-      final res = await ref.read(buddyServiceProvider).mcpInstall(
-        spaceId: widget.spaceId,
-        key: c.key,
-      );
+      final res = await ref.read(buddyServiceProvider).mcpInstall(spaceId: widget.spaceId, key: c.key);
       _added.add(c.key);
       widget.onInstalled();
       final next = res.next;
       if (!mounted) return;
       if (next.kind == 'oauth') {
         try {
-          final out = await _sign.connect(
-            context,
-            botId: res.botId,
-            spaceId: widget.spaceId,
-            window: window,
-          );
+          final out = await _sign.connect(context, botId: res.botId, spaceId: widget.spaceId, window: window);
           if (!mounted) return;
           if (out.needsToken) {
             await connectMcpTool(
@@ -146,20 +138,14 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
         } on McpNeedsClient {
           if (!mounted) return;
           // The provider registers no clients: the dialog asks for one.
-          await connectMcpTool(
-            context,
-            botId: res.botId,
-            spaceId: widget.spaceId,
-            name: res.name,
-          );
+          await connectMcpTool(context, botId: res.botId, spaceId: widget.spaceId, name: res.name);
         } catch (e) {
           if (mounted) {
             setState(
-              () => _message =
-                  inLanguage(
-                    '${res.name} was added, but signing in did not finish: ${mcpSignInMessage(e)}',
-                    '${res.name} افزوده شد، ولی ورود کامل نشد: ${mcpSignInMessage(e)}',
-                  ),
+              () => _message = inLanguage(
+                '${res.name} was added, but signing in did not finish: ${mcpSignInMessage(e)}',
+                '${res.name} افزوده شد، ولی ورود کامل نشد: ${mcpSignInMessage(e)}',
+              ),
             );
           }
         }
@@ -198,9 +184,7 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
     final attributes = directory.value;
     if (attributes == null) {
       return Text(
-        directory.hasError
-            ? context.l10n.theMcpDirectoryCouldNotBe
-            : context.l10n.theMcpDirectoryIsNotSet,
+        directory.hasError ? context.l10n.theMcpDirectoryCouldNotBe : context.l10n.theMcpDirectoryIsNotSet,
         style: TextStyle(color: scheme.onSurfaceVariant),
       );
     }
@@ -252,9 +236,7 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
           Padding(
             padding: context.insets(const EdgeInsets.symmetric(vertical: 12)),
             child: Text(
-              _term.isEmpty
-                  ? context.l10n.nothingIsListedForThisFilter
-                  : context.l10n.noMatchingAppsTryADifferent,
+              _term.isEmpty ? context.l10n.nothingIsListedForThisFilter : context.l10n.noMatchingAppsTryADifferent,
               style: TextStyle(color: scheme.onSurfaceVariant),
             ),
           )
@@ -265,11 +247,7 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
             child: TextButton(
               onPressed: pages.loadingMore ? null : ref.read(asked.notifier).more,
               child: pages.loadingMore
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                   : Text(context.l10n.showMore),
             ),
           ),
@@ -295,7 +273,10 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
         color: (warn ? scheme.error : scheme.onSurface).withValues(alpha: .08),
         shape: context.style.shapeOf(context.corners(20)),
       ),
-      child: Text(text, style: TextStyle(fontSize: context.text.small, color: ink)),
+      child: Text(
+        text,
+        style: TextStyle(fontSize: context.text.small, color: ink),
+      ),
     );
   }
 
@@ -307,11 +288,7 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
     final detail = open ? ref.watch(directoryServerProvider(c.key)).value ?? c : c;
     final tools = toolPreview(detail.tools);
     final action = _busy == c.key
-        ? const SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          )
+        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
         : has
         ? Row(
             mainAxisSize: MainAxisSize.min,
@@ -320,10 +297,7 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
               SizedBox(width: context.space(4)),
               Text(
                 context.l10n.added2,
-                style: TextStyle(
-                  color: scheme.primary,
-                  fontWeight: context.weight(700),
-                ),
+                style: TextStyle(color: scheme.primary, fontWeight: context.weight(700)),
               ),
             ],
           )
@@ -365,20 +339,14 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
                                   c.name,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: context.text.body,
-                                    fontWeight: context.weight(700),
-                                  ),
+                                  style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700)),
                                 ),
                               ),
                               if (c.boosted) ...[
                                 SizedBox(width: context.space(8)),
                                 Text(
                                   context.l10n.promoted,
-                                  style: TextStyle(
-                                    fontSize: context.text.small,
-                                    color: scheme.onSurfaceVariant,
-                                  ),
+                                  style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                                 ),
                               ],
                             ],
@@ -394,11 +362,7 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
                         c.description,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: context.text.label,
-                          height: 1.35,
-                          color: scheme.onSurfaceVariant,
-                        ),
+                        style: TextStyle(fontSize: context.text.label, height: 1.35, color: scheme.onSurfaceVariant),
                       ),
                     ],
                     SizedBox(height: context.space(10)),
@@ -407,16 +371,10 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
                       runSpacing: context.space(6),
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        if (c.toolCount > 0)
-                          _tag(context, context.l10n.toolsCount(c.toolCount)),
-                        if (authLabel(c.auth).isNotEmpty)
-                          _tag(context, authLabel(c.auth)),
-                        if (c.healthy == false)
-                          _tag(context, appL10n.notAnsweringLately, warn: true),
-                        ExternalLink(
-                          url: c.glamaUrl,
-                          label: context.l10n.viewOnGlama,
-                        ),
+                        if (c.toolCount > 0) _tag(context, context.l10n.toolsCount(c.toolCount)),
+                        if (authLabel(c.auth).isNotEmpty) _tag(context, authLabel(c.auth)),
+                        if (c.healthy == false) _tag(context, appL10n.notAnsweringLately, warn: true),
+                        ExternalLink(url: c.glamaUrl, label: context.l10n.viewOnGlama),
                       ],
                     ),
                   ],
@@ -428,25 +386,15 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
                 width: double.infinity,
                 padding: context.insets(const EdgeInsets.fromLTRB(14, 12, 14, 14)),
                 decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(
-                      color: scheme.outlineVariant.withValues(alpha: .5),
-                    ),
-                  ),
+                  border: Border(top: BorderSide(color: scheme.outlineVariant.withValues(alpha: .5))),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      authSentence(c.auth),
-                      style: TextStyle(fontSize: context.text.label, height: 1.4),
-                    ),
+                    Text(authSentence(c.auth), style: TextStyle(fontSize: context.text.label, height: 1.4)),
                     if (tools.shown.isNotEmpty) ...[
                       SizedBox(height: context.space(10)),
-                      Text(
-                        context.l10n.whatItCanDo,
-                        style: TextStyle(fontWeight: context.weight(700)),
-                      ),
+                      Text(context.l10n.whatItCanDo, style: TextStyle(fontWeight: context.weight(700))),
                       SizedBox(height: context.space(4)),
                       for (final t in tools.shown)
                         Padding(
@@ -455,19 +403,13 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
                             '${t.label}${t.description.isEmpty ? '' : ' — ${t.description}'}',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: context.text.small,
-                              color: scheme.onSurfaceVariant,
-                            ),
+                            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                           ),
                         ),
                       if (tools.more > 0)
                         Text(
                           context.l10n.andMore(tools.more),
-                          style: TextStyle(
-                            fontSize: context.text.small,
-                            color: scheme.onSurfaceVariant,
-                          ),
+                          style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                         ),
                     ],
                     SizedBox(height: context.space(10)),
@@ -478,21 +420,11 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
                         if (c.qualityLabel.isNotEmpty)
                           Text(
                             context.l10n.toolQuality(c.qualityLabel),
-                            style: TextStyle(
-                              fontSize: context.text.small,
-                              color: scheme.onSurfaceVariant,
-                            ),
+                            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                           ),
                         if (detail.repository.isNotEmpty)
-                          ExternalLink(
-                            url: detail.repository,
-                            label: context.l10n.source,
-                          ),
-                        if (detail.docs.isNotEmpty)
-                          ExternalLink(
-                            url: detail.docs,
-                            label: context.l10n.docs,
-                          ),
+                          ExternalLink(url: detail.repository, label: context.l10n.source),
+                        if (detail.docs.isNotEmpty) ExternalLink(url: detail.docs, label: context.l10n.docs),
                       ],
                     ),
                   ],

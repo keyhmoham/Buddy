@@ -95,25 +95,23 @@ class BotProfile {
   int get tokens => (usage['tokens'] as num?)?.toInt() ?? 0;
 
   factory BotProfile.fromJson(Map<String, dynamic> json) => BotProfile(
-        id: json['id'] as String? ?? '',
-        name: json['name'] as String? ?? '',
-        kind: json['kind'] as String? ?? '',
-        vmType: json['vm_type'] as String? ?? '',
-        status: json['status'] as String? ?? '',
-        imageRef: json['image_ref'] as String? ?? '',
-        ownerId: json['owner_id'] as String? ?? '',
-        ownerHandle: json['owner_handle'] as String? ?? '',
-        description: json['description'] as String? ?? '',
-        avatar: json['avatar'] as String? ?? '',
-        resources:
-            (json['resources'] as Map?)?.cast<String, dynamic>() ?? const {},
-        cost: (json['cost'] as Map?)?.cast<String, dynamic>() ?? const {},
-        usage: (json['usage'] as Map?)?.cast<String, dynamic>() ?? const {},
-        entities: (json['entities'] as List?)?.whereType<String>().toList() ??
-            const [],
-        hasFrontend: json['has_frontend'] as bool? ?? false,
-        listing: (json['listing'] as Map?)?.cast<String, dynamic>() ?? const {},
-      );
+    id: json['id'] as String? ?? '',
+    name: json['name'] as String? ?? '',
+    kind: json['kind'] as String? ?? '',
+    vmType: json['vm_type'] as String? ?? '',
+    status: json['status'] as String? ?? '',
+    imageRef: json['image_ref'] as String? ?? '',
+    ownerId: json['owner_id'] as String? ?? '',
+    ownerHandle: json['owner_handle'] as String? ?? '',
+    description: json['description'] as String? ?? '',
+    avatar: json['avatar'] as String? ?? '',
+    resources: (json['resources'] as Map?)?.cast<String, dynamic>() ?? const {},
+    cost: (json['cost'] as Map?)?.cast<String, dynamic>() ?? const {},
+    usage: (json['usage'] as Map?)?.cast<String, dynamic>() ?? const {},
+    entities: (json['entities'] as List?)?.whereType<String>().toList() ?? const [],
+    hasFrontend: json['has_frontend'] as bool? ?? false,
+    listing: (json['listing'] as Map?)?.cast<String, dynamic>() ?? const {},
+  );
 }
 
 class SpaceProfile {
@@ -154,25 +152,23 @@ class SpaceProfile {
   final String avatar;
 
   factory SpaceProfile.fromJson(Map<String, dynamic> json) => SpaceProfile(
-        id: json['id'] as String? ?? '',
-        name: json['name'] as String? ?? '',
-        description: json['description'] as String? ?? '',
-        public: json['public'] as bool? ?? false,
-        home: json['home'] as bool? ?? false,
-        ownerId: json['owner_id'] as String? ?? '',
-        ownerHandle: json['owner_handle'] as String? ?? '',
-        memberCount: (json['member_count'] as num?)?.toInt() ?? 0,
-        agentCount: (json['agent_count'] as num?)?.toInt() ?? 0,
-        roomCount: (json['room_count'] as num?)?.toInt() ?? 0,
-        rooms:
-            (json['rooms'] as List?)?.whereType<String>().toList() ?? const [],
-        postCount: (json['post_count'] as num?)?.toInt() ?? 0,
-        fileCount: (json['file_count'] as num?)?.toInt() ?? 0,
-        amMember: json['am_member'] as bool? ?? false,
-        metadata:
-            (json['metadata'] as Map?)?.cast<String, dynamic>() ?? const {},
-        avatar: json['avatar'] as String? ?? '',
-      );
+    id: json['id'] as String? ?? '',
+    name: json['name'] as String? ?? '',
+    description: json['description'] as String? ?? '',
+    public: json['public'] as bool? ?? false,
+    home: json['home'] as bool? ?? false,
+    ownerId: json['owner_id'] as String? ?? '',
+    ownerHandle: json['owner_handle'] as String? ?? '',
+    memberCount: (json['member_count'] as num?)?.toInt() ?? 0,
+    agentCount: (json['agent_count'] as num?)?.toInt() ?? 0,
+    roomCount: (json['room_count'] as num?)?.toInt() ?? 0,
+    rooms: (json['rooms'] as List?)?.whereType<String>().toList() ?? const [],
+    postCount: (json['post_count'] as num?)?.toInt() ?? 0,
+    fileCount: (json['file_count'] as num?)?.toInt() ?? 0,
+    amMember: json['am_member'] as bool? ?? false,
+    metadata: (json['metadata'] as Map?)?.cast<String, dynamic>() ?? const {},
+    avatar: json['avatar'] as String? ?? '',
+  );
 }
 
 class RoomProfile {
@@ -203,19 +199,16 @@ class RoomProfile {
   final List<Map<String, dynamic>> recentMessages;
 
   factory RoomProfile.fromJson(Map<String, dynamic> json) => RoomProfile(
-        id: json['id'] as String? ?? '',
-        name: json['name'] as String? ?? '',
-        topic: json['topic'] as String? ?? '',
-        spaceId: json['space_id'] as String? ?? '',
-        spaceName: json['space_name'] as String? ?? '',
-        memberCount: (json['member_count'] as num?)?.toInt() ?? 0,
-        agentCount: (json['agent_count'] as num?)?.toInt() ?? 0,
-        messageCount: (json['message_count'] as num?)?.toInt() ?? 0,
-        fileCount: (json['file_count'] as num?)?.toInt() ?? 0,
-        amMember: json['am_member'] as bool? ?? false,
-        recentMessages: (json['recent_messages'] as List?)
-                ?.whereType<Map<String, dynamic>>()
-                .toList() ??
-            const [],
-      );
+    id: json['id'] as String? ?? '',
+    name: json['name'] as String? ?? '',
+    topic: json['topic'] as String? ?? '',
+    spaceId: json['space_id'] as String? ?? '',
+    spaceName: json['space_name'] as String? ?? '',
+    memberCount: (json['member_count'] as num?)?.toInt() ?? 0,
+    agentCount: (json['agent_count'] as num?)?.toInt() ?? 0,
+    messageCount: (json['message_count'] as num?)?.toInt() ?? 0,
+    fileCount: (json['file_count'] as num?)?.toInt() ?? 0,
+    amMember: json['am_member'] as bool? ?? false,
+    recentMessages: (json['recent_messages'] as List?)?.whereType<Map<String, dynamic>>().toList() ?? const [],
+  );
 }

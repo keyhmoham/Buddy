@@ -6,9 +6,6 @@ class ElpianAlign {
     final child = children.isNotEmpty ? children.first : Container();
     final alignment = node.style?.alignment ?? Alignment.center;
 
-    return Align(
-      alignment: alignment,
-      child: child,
-    );
+    return Align(alignment: alignment, child: child);
   }
 }

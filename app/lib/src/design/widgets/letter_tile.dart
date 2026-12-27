@@ -11,13 +11,7 @@ import 'page_metrics.dart';
 /// What stands for a person, a chat or a space without a picture: its letter,
 /// or [icon], on its own colours.
 class LetterTile extends StatelessWidget {
-  const LetterTile(
-    this.name, {
-    super.key,
-    this.size,
-    this.letters = 1,
-    this.icon,
-  });
+  const LetterTile(this.name, {super.key, this.size, this.letters = 1, this.icon});
   final String name;
 
   /// As large as the pictures of rows when null.
@@ -45,9 +39,7 @@ class LetterTile extends StatelessWidget {
           AvatarFill.flat => AvatarColors.of(name).$1,
           AvatarFill.gradient => null,
         },
-        gradient: fill == AvatarFill.gradient
-            ? AvatarColors.gradient(name)
-            : null,
+        gradient: fill == AvatarFill.gradient ? AvatarColors.gradient(name) : null,
         shape: context.style.shapeOf(context.avatarBorderRadius(size)),
       ),
       child: icon != null

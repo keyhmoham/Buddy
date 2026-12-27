@@ -67,7 +67,9 @@ class NetPolicy {
     if (u == null) throw StateError('only https and wss addresses are allowed');
     if (!wantWs && u.protocol != 'https') throw StateError('fetch needs https');
     if (wantWs && u.protocol != 'wss') throw StateError('a socket needs wss');
-    if (!hostMatches(u.host, net) && !_extra.contains(u.host)) throw StateError('${u.host} is not allowed for this plugin');
+    if (!hostMatches(u.host, net) && !_extra.contains(u.host)) {
+      throw StateError('${u.host} is not allowed for this plugin');
+    }
     return u;
   }
 }
@@ -76,10 +78,12 @@ class NetPolicy {
 String sha256Hex(String text) => crypto.sha256.convert(utf8.encode(text)).toString();
 
 /// What a release key signs: the manifest and the source's hash together, so neither can be swapped alone.
-Uint8List bundleDigest(Map<String, dynamic> manifest, String sourceSha256) =>
-    Uint8List.fromList(crypto.sha256.convert(utf8.encode('decillion-plugin/v1\n${jsonEncode(manifest)}\n$sourceSha256')).bytes);
+Uint8List bundleDigest(Map<String, dynamic> manifest, String sourceSha256) => Uint8List.fromList(
+  crypto.sha256.convert(utf8.encode('decillion-plugin/v1\n${jsonEncode(manifest)}\n$sourceSha256')).bytes,
+);
 
-Uint8List _unhex(String s) => Uint8List.fromList([for (var i = 0; i + 1 < s.length; i += 2) int.parse(s.substring(i, i + 2), radix: 16)]);
+Uint8List _unhex(String s) =>
+    Uint8List.fromList([for (var i = 0; i + 1 < s.length; i += 2) int.parse(s.substring(i, i + 2), radix: 16)]);
 
 enum TrustFailure { hash, signatureMissing, signature, network }
 
@@ -94,7 +98,10 @@ Future<TrustFailure?> verifyBundle(PluginBundle b, List<String> trustedKeys) asy
   final digest = bundleDigest(b.manifest.raw, b.sha256);
   for (final key in trustedKeys) {
     try {
-      final ok = await Ed25519().verify(digest, signature: Signature(_unhex(sig), publicKey: SimplePublicKey(_unhex(key), type: KeyPairType.ed25519)));
+      final ok = await Ed25519().verify(
+        digest,
+        signature: Signature(_unhex(sig), publicKey: SimplePublicKey(_unhex(key), type: KeyPairType.ed25519)),
+      );
       if (ok) return null;
     } catch (_) {
       // a malformed key or signature is a failed one

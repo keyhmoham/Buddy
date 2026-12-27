@@ -24,17 +24,17 @@ Widget themedHost(ThemePack pack, bool dark, Widget child, {FakeBuddyService? se
     retry: (_, _) => null,
     overrides: [if (service != null) buddyServiceProvider.overrideWithValue(service)],
     child: AppSettingsScope(
-    controller: settings,
-    child: ThemePackScope(
-      controller: packs,
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.fromPack(pack, Brightness.light, accent: settings.accent, paletteId: settings.paletteId),
-        darkTheme: AppTheme.fromPack(pack, Brightness.dark, accent: settings.accent, paletteId: settings.paletteId),
-        themeMode: settings.themeMode,
-        home: child is Scaffold ? child : Scaffold(body: child),
+      controller: settings,
+      child: ThemePackScope(
+        controller: packs,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.fromPack(pack, Brightness.light, accent: settings.accent, paletteId: settings.paletteId),
+          darkTheme: AppTheme.fromPack(pack, Brightness.dark, accent: settings.accent, paletteId: settings.paletteId),
+          themeMode: settings.themeMode,
+          home: child is Scaffold ? child : Scaffold(body: child),
+        ),
       ),
-    ),
     ),
   );
 }
@@ -45,19 +45,16 @@ List<ThemePack> get themePacks => DefaultThemePacks.all;
 TestApp fakeDeps({FakeMessengerApi? messenger, FakeAgentApi? agents, FakeBuddyService? svc}) {
   final service = svc ?? FakeBuddyService();
   final api = messenger ?? FakeMessengerApi();
-  final d = TestApp(
-    service,
-    messengerApi: api,
-    messengers: MessengerRepository(api),
-    agents: agents ?? FakeAgentApi(),
+  final d = TestApp(service, messengerApi: api, messengers: MessengerRepository(api), agents: agents ?? FakeAgentApi());
+  d.signIn(
+    const Session(
+      accountId: '00000000000000010000000000000001',
+      handle: 'test',
+      token: 'x',
+      privateKey: '',
+      publicKey: '',
+      homeSpaceId: FakeBuddyService.homeId,
+    ),
   );
-  d.signIn(const Session(
-    accountId: '00000000000000010000000000000001',
-    handle: 'test',
-    token: 'x',
-    privateKey: '',
-    publicKey: '',
-    homeSpaceId: FakeBuddyService.homeId,
-  ));
   return d;
 }

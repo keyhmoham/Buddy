@@ -6,10 +6,6 @@ import '../../../core/utils/json_read.dart';
 /// when the node's admin has not given it its own host.
 const String kDeveloperApiBase = String.fromEnvironment('DEVELOPER_API_BASE');
 
-
-
-
-
 String usd(dynamic units) => formatLedgerUsd(asJsonNum(units));
 
 String count(dynamic v) {

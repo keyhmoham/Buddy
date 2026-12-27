@@ -49,8 +49,7 @@ List<PostBlock> parseRichMarkdown(String source, {bool trusted = true}) {
 
   void flushParagraph() {
     if (paragraphBuf.isEmpty) return;
-    blocks.add(
-        PostBlock(BlockKind.paragraph, [inline(paragraphBuf.join('\n'))]));
+    blocks.add(PostBlock(BlockKind.paragraph, [inline(paragraphBuf.join('\n'))]));
     paragraphBuf.clear();
   }
 
@@ -72,10 +71,7 @@ List<PostBlock> parseRichMarkdown(String source, {bool trusted = true}) {
       if (parts.isEmpty) continue;
       final rowCells = [for (final part in parts) inline(part)];
       grid.add(rowCells);
-      flat.add([
-        for (final cell in rowCells)
-          InlineToken(InlineKind.text, cell.map((t) => t.text).join()),
-      ]);
+      flat.add([for (final cell in rowCells) InlineToken(InlineKind.text, cell.map((t) => t.text).join())]);
     }
     if (grid.isNotEmpty) {
       blocks.add(PostBlock(BlockKind.table, const [], rows: flat, cells: grid));
@@ -89,8 +85,7 @@ List<PostBlock> parseRichMarkdown(String source, {bool trusted = true}) {
       blocks.add(PostBlock(BlockKind.chart, const [], chart: chart));
       return;
     }
-    blocks.add(PostBlock(BlockKind.code, const [],
-        code: code, language: language));
+    blocks.add(PostBlock(BlockKind.code, const [], code: code, language: language));
   }
 
   void flushFence() {
@@ -112,8 +107,7 @@ List<PostBlock> parseRichMarkdown(String source, {bool trusted = true}) {
         flushParagraph();
         flushTable();
         inFence = true;
-        fenceLanguage =
-            line.trimLeft().substring(3).trim().split(RegExp(r'\s')).first;
+        fenceLanguage = line.trimLeft().substring(3).trim().split(RegExp(r'\s')).first;
       }
       continue;
     }
@@ -170,21 +164,15 @@ List<PostBlock> parseRichMarkdown(String source, {bool trusted = true}) {
     }
 
     // A line that is only `![alt](url)` → block image (same as :::image).
-    final aloneImage = !trusted
-        ? null
-        : RegExp(r'^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)$')
-            .firstMatch(trimmed);
+    final aloneImage = !trusted ? null : RegExp(r'^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)$').firstMatch(trimmed);
     if (aloneImage != null) {
       flushParagraph();
-      blocks.add(
-          PostBlock(BlockKind.image, const [], url: aloneImage.group(2)!));
+      blocks.add(PostBlock(BlockKind.image, const [], url: aloneImage.group(2)!));
       continue;
     }
 
     // A line that is only a link to a picture, clip or audio file.
-    final aloneLink = !trusted
-        ? null
-        : RegExp(r'^\[([^\]]*)\]\((https?:[^)\s]+)\)$').firstMatch(trimmed);
+    final aloneLink = !trusted ? null : RegExp(r'^\[([^\]]*)\]\((https?:[^)\s]+)\)$').firstMatch(trimmed);
     if (aloneLink != null) {
       final kind = _mediaKind(aloneLink.group(2)!);
       if (kind != null) {
@@ -198,8 +186,7 @@ List<PostBlock> parseRichMarkdown(String source, {bool trusted = true}) {
     final hMatch = RegExp(r'^(#{1,6})\s+(.*)$').firstMatch(trimmed);
     if (hMatch != null) {
       flushParagraph();
-      blocks.add(PostBlock(BlockKind.heading, [inline(hMatch.group(2)!)],
-          level: hMatch.group(1)!.length));
+      blocks.add(PostBlock(BlockKind.heading, [inline(hMatch.group(2)!)], level: hMatch.group(1)!.length));
       continue;
     }
 
@@ -214,22 +201,19 @@ List<PostBlock> parseRichMarkdown(String source, {bool trusted = true}) {
     // (`> [!WARNING]`) keeps the lines under it.
     if (trimmed.startsWith('>')) {
       flushParagraph();
-      blocks.add(PostBlock(
-          BlockKind.quote, [inline(trimmed.substring(1).trim())]));
+      blocks.add(PostBlock(BlockKind.quote, [inline(trimmed.substring(1).trim())]));
       continue;
     }
 
     // Lists.
     if (RegExp(r'^[-*+]\s+').hasMatch(trimmed)) {
       flushParagraph();
-      blocks.add(PostBlock(BlockKind.bulletList,
-          [inline(trimmed.replaceFirst(RegExp(r'^[-*+]\s+'), ''))]));
+      blocks.add(PostBlock(BlockKind.bulletList, [inline(trimmed.replaceFirst(RegExp(r'^[-*+]\s+'), ''))]));
       continue;
     }
     if (RegExp(r'^\d+\.\s+').hasMatch(trimmed)) {
       flushParagraph();
-      blocks.add(PostBlock(BlockKind.orderedList,
-          [inline(trimmed.replaceFirst(RegExp(r'^\d+\.\s+'), ''))]));
+      blocks.add(PostBlock(BlockKind.orderedList, [inline(trimmed.replaceFirst(RegExp(r'^\d+\.\s+'), ''))]));
       continue;
     }
 
@@ -260,18 +244,15 @@ List<PostBlock> _joinQuotes(List<PostBlock> blocks) {
     }
     final first = lines.isEmpty ? '' : lines.first.map((t) => t.text).join();
     final call = RegExp(
-            r'^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(.*)$',
-            caseSensitive: false)
-        .firstMatch(first.trim());
+      r'^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(.*)$',
+      caseSensitive: false,
+    ).firstMatch(first.trim());
     if (call == null) {
       out.add(PostBlock(BlockKind.quote, lines));
       continue;
     }
     final rest = call.group(2)!.trim();
-    final body = <List<InlineToken>>[
-      if (rest.isNotEmpty) parseInline(rest),
-      ...lines.skip(1),
-    ];
+    final body = <List<InlineToken>>[if (rest.isNotEmpty) parseInline(rest), ...lines.skip(1)];
     out.add(PostBlock(BlockKind.callout, body, tone: call.group(1)!.toLowerCase()));
   }
   return out;
@@ -279,15 +260,13 @@ List<PostBlock> _joinQuotes(List<PostBlock> blocks) {
 
 BlockKind? _mediaKind(String href) {
   final path = href.split(RegExp(r'[?#]')).first;
-  if (RegExp(r'\.(png|jpe?g|gif|webp|avif|bmp|svg)$', caseSensitive: false)
-      .hasMatch(path)) {
+  if (RegExp(r'\.(png|jpe?g|gif|webp|avif|bmp|svg)$', caseSensitive: false).hasMatch(path)) {
     return BlockKind.image;
   }
   if (RegExp(r'\.(mp4|webm|mov|m4v)$', caseSensitive: false).hasMatch(path)) {
     return BlockKind.video;
   }
-  if (RegExp(r'\.(mp3|m4a|wav|ogg|aac|flac)$', caseSensitive: false)
-      .hasMatch(path)) {
+  if (RegExp(r'\.(mp3|m4a|wav|ogg|aac|flac)$', caseSensitive: false).hasMatch(path)) {
     return BlockKind.audio;
   }
   return null;
@@ -308,25 +287,18 @@ Map<String, dynamic>? chartFence(String lang, String text) {
   for (final raw in text.split('\n')) {
     final line = raw.trim();
     if (line.isEmpty || line.startsWith('#')) continue;
-    final titled = RegExp(r'^(?:title)\s*[:=]\s*(.+)$', caseSensitive: false)
-        .firstMatch(line);
+    final titled = RegExp(r'^(?:title)\s*[:=]\s*(.+)$', caseSensitive: false).firstMatch(line);
     if (titled != null && values.isEmpty) {
       title = titled.group(1)!.trim();
       continue;
     }
-    final pair =
-        RegExp(r'^([^:|,]+)\s*[:,|]\s*(-?\d+(?:\.\d+)?)\s*$').firstMatch(line);
+    final pair = RegExp(r'^([^:|,]+)\s*[:,|]\s*(-?\d+(?:\.\d+)?)\s*$').firstMatch(line);
     if (pair == null) return null;
     labels.add(pair.group(1)!.trim());
     values.add(num.parse(pair.group(2)!));
   }
   if (values.length < (type == 'line' ? 2 : 1)) return null;
-  return {
-    'type': type,
-    if (title.isNotEmpty) 'title': title,
-    'labels': labels,
-    'values': values,
-  };
+  return {'type': type, if (title.isNotEmpty) 'title': title, 'labels': labels, 'values': values};
 }
 
 /// Parses inline formatting into tokens (bold, italic, strike, code, links,
@@ -353,8 +325,7 @@ List<InlineToken> parseInline(String source, {bool trusted = true}) {
       final end = close < 0 ? -1 : source.indexOf(')', close + 2);
       if (close >= 0 && end >= 0) {
         flushText();
-        out.add(InlineToken(InlineKind.image, source.substring(i + 2, close),
-            href: source.substring(close + 2, end)));
+        out.add(InlineToken(InlineKind.image, source.substring(i + 2, close), href: source.substring(close + 2, end)));
         i = end + 1;
         continue;
       }
@@ -367,8 +338,7 @@ List<InlineToken> parseInline(String source, {bool trusted = true}) {
         final href = source.substring(close + 2, end);
         if (trusted || _safeHref(href)) {
           flushText();
-          out.add(InlineToken(InlineKind.link, source.substring(i + 1, close),
-              href: href));
+          out.add(InlineToken(InlineKind.link, source.substring(i + 1, close), href: href));
           i = end + 1;
           continue;
         }
@@ -410,12 +380,9 @@ List<InlineToken> parseInline(String source, {bool trusted = true}) {
       final strong = i + 1 < source.length && source[i + 1] == '_';
       final mark = strong ? '__' : '_';
       final close = source.indexOf(mark, i + mark.length + 1);
-      if (close >= 0 &&
-          (close + mark.length >= source.length ||
-              !_word(source[close + mark.length]))) {
+      if (close >= 0 && (close + mark.length >= source.length || !_word(source[close + mark.length]))) {
         flushText();
-        out.add(InlineToken(strong ? InlineKind.bold : InlineKind.italic,
-            source.substring(i + mark.length, close)));
+        out.add(InlineToken(strong ? InlineKind.bold : InlineKind.italic, source.substring(i + mark.length, close)));
         i = close + mark.length;
         continue;
       }
@@ -508,8 +475,7 @@ PostCard _card(String rest) {
     'space' => CardKind.space,
     _ => CardKind.user,
   };
-  return PostCard(
-      k, target.isEmpty ? (k == CardKind.user ? '@person' : 'Entity') : target);
+  return PostCard(k, target.isEmpty ? (k == CardKind.user ? '@person' : 'Entity') : target);
 }
 
 bool _isTableSeparator(String line) {
@@ -526,4 +492,3 @@ bool _isTableSeparator(String line) {
   }
   return hasSep;
 }
-

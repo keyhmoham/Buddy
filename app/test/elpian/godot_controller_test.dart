@@ -42,12 +42,12 @@ void main() {
       expect(ops[2]['props'], {
         'a': 1,
         'b': {
-          'vec3': [1.0, 2.0, 3.0]
-        }
+          'vec3': [1.0, 2.0, 3.0],
+        },
       });
       expect(ops[3]['method'], 'add_child');
       expect(ops[3]['args'], [
-        {'ref': node.handle}
+        {'ref': node.handle},
       ]);
       expect(ops[4], {'ref': node.handle, 'seti': 'position:x', 'value': 5.0});
     });
@@ -94,8 +94,11 @@ void main() {
       await node.get('visible');
 
       // create, set, then the get — the engine must observe them in that order.
-      expect(
-          binding.ops.map((o) => o.keys.first).toList(), ['new', 'ref', 'ref']);
+      expect(binding.ops.map((o) => o.keys.first).toList(), [
+        'new',
+        'ref',
+        'ref',
+      ]);
       expect(binding.ops[1]['set'], 'visible');
       expect(binding.ops[2]['get'], 'visible');
     });
@@ -114,8 +117,8 @@ void main() {
 
       binding.fireSignal(id, [
         {
-          'vec3': [1.0, 2.0, 3.0]
-        }
+          'vec3': [1.0, 2.0, 3.0],
+        },
       ]);
       expect(received, hasLength(1));
       expect(received!.single, isA<Vector3>());
@@ -135,26 +138,31 @@ void main() {
   group('G3 helpers', () {
     test('mesh builds MeshInstance3D + primitive + material', () async {
       controller.beginBatch();
-      controller.g3.mesh('sphere', options: {
-        'radius': 2.0,
-        'color': const GodotColor(1, 0, 0, 1),
-        'position': [0, 1, 0],
-      });
+      controller.g3.mesh(
+        'sphere',
+        options: {
+          'radius': 2.0,
+          'color': const GodotColor(1, 0, 0, 1),
+          'position': [0, 1, 0],
+        },
+      );
       await controller.endBatch();
 
       final created = binding.ops
           .where((o) => o.containsKey('new'))
           .map((o) => o['new'])
           .toList();
-      expect(created,
-          containsAll(['MeshInstance3D', 'SphereMesh', 'StandardMaterial3D']));
+      expect(
+        created,
+        containsAll(['MeshInstance3D', 'SphereMesh', 'StandardMaterial3D']),
+      );
 
       final radius = binding.ops.firstWhere((o) => o['set'] == 'radius');
       expect(radius['value'], {'float': 2.0});
 
       final position = binding.ops.firstWhere((o) => o['set'] == 'position');
       expect(position['value'], {
-        'vec3': [0.0, 1.0, 0.0]
+        'vec3': [0.0, 1.0, 0.0],
       });
     });
 
@@ -165,26 +173,33 @@ void main() {
       expect(binding.ops.first['new'], 'BoxMesh');
     });
 
-    test('environment writes enum values numerically, needing no round trip',
-        () async {
-      controller.beginBatch();
-      controller.g3.environment();
-      await controller.endBatch();
+    test(
+      'environment writes enum values numerically, needing no round trip',
+      () async {
+        controller.beginBatch();
+        controller.g3.environment();
+        await controller.endBatch();
 
-      final bg = binding.ops.firstWhere((o) => o['set'] == 'background_mode');
-      expect(bg['value'], {'int': 1}, reason: 'Environment.BG_COLOR');
-      final ambient =
-          binding.ops.firstWhere((o) => o['set'] == 'ambient_light_source');
-      expect(ambient['value'], {'int': 3},
-          reason: 'Environment.AMBIENT_SOURCE_COLOR');
-    });
+        final bg = binding.ops.firstWhere((o) => o['set'] == 'background_mode');
+        expect(bg['value'], {'int': 1}, reason: 'Environment.BG_COLOR');
+        final ambient = binding.ops.firstWhere(
+          (o) => o['set'] == 'ambient_light_source',
+        );
+        expect(ambient['value'], {
+          'int': 3,
+        }, reason: 'Environment.AMBIENT_SOURCE_COLOR');
+      },
+    );
 
     test('vec3 coerces lists, scalars and Vector3', () {
       expect(Godot3D.vec3(const Vector3(1, 2, 3), 0, 0, 0).x, 1);
       expect(Godot3D.vec3([4, 5, 6], 0, 0, 0).y, 5);
       expect(Godot3D.vec3(2, 0, 0, 0).z, 2, reason: 'a scalar is uniform');
-      expect(Godot3D.vec3(null, 7, 8, 9).x, 7,
-          reason: 'null takes the default');
+      expect(
+        Godot3D.vec3(null, 7, 8, 9).x,
+        7,
+        reason: 'null takes the default',
+      );
     });
   });
 
@@ -192,7 +207,9 @@ void main() {
     test('attach binds the root handle to this surface', () async {
       await controller.attachSurface();
       expect(
-          binding.surfaces[controller.surfaceId], HandleAllocator.selfHandle);
+        binding.surfaces[controller.surfaceId],
+        HandleAllocator.selfHandle,
+      );
     });
 
     test('detach releases it', () async {

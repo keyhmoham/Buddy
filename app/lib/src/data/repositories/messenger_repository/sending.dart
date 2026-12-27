@@ -36,7 +36,12 @@ BridgedMessage _voted(BridgedMessage m, List<String> answers) {
       voters: p.voters + (now && !was ? 1 : 0) - (!now && was ? 1 : 0),
       answers: [
         for (final a in p.answers)
-          PollAnswer(id: a.id, text: a.text, votes: a.votes + (answers.contains(a.id) ? 1 : 0) - (a.mine ? 1 : 0), mine: answers.contains(a.id)),
+          PollAnswer(
+            id: a.id,
+            text: a.text,
+            votes: a.votes + (answers.contains(a.id) ? 1 : 0) - (a.mine ? 1 : 0),
+            mine: answers.contains(a.id),
+          ),
       ],
     ),
   );
@@ -68,7 +73,11 @@ mixin _MessengerSending on _MessengerBase {
   }
 
   /// Shows [edits] (message id and what changes) at once, then runs [call]. Whatever [call] throws, the changes are taken back.
-  Future<T> _optimistic<T>(String chatId, List<(String, BridgedMessage Function(BridgedMessage))> edits, Future<T> Function() call) async {
+  Future<T> _optimistic<T>(
+    String chatId,
+    List<(String, BridgedMessage Function(BridgedMessage))> edits,
+    Future<T> Function() call,
+  ) async {
     final os = [for (final e in edits) _Overlay(e.$1, e.$2)];
     final now = DateTime.now();
     (_overlays[chatId] ??= []).removeWhere((o) => o.until != null && o.until!.isBefore(now));
@@ -91,7 +100,12 @@ mixin _MessengerSending on _MessengerBase {
 
   /// Changes a chat of the list at once; [undo] puts it back when [call] fails.
   @override
-  Future<T> _optimisticChat<T>(String chatId, BridgedChat Function(BridgedChat) apply, BridgedChat Function(BridgedChat) undo, Future<T> Function() call) async {
+  Future<T> _optimisticChat<T>(
+    String chatId,
+    BridgedChat Function(BridgedChat) apply,
+    BridgedChat Function(BridgedChat) undo,
+    Future<T> Function() call,
+  ) async {
     final c = chat(chatId);
     if (c != null) {
       chats = _sorted([for (final x in chats) x.id == chatId ? apply(x) : x]);
@@ -110,16 +124,18 @@ mixin _MessengerSending on _MessengerBase {
 
   /// Draws a message the person is sending, at once.
   _Echo _addEcho(String chatId, {String body = '', String replyTo = '', BridgedPoll? poll}) {
-    final echo = _Echo(BridgedMessage(
-      id: 'pending-${++_echoN}',
-      chatId: chatId,
-      sender: const BridgedSender(id: '', name: '', me: true),
-      kind: 'text',
-      body: body,
-      ts: DateTime.now().millisecondsSinceEpoch,
-      replyTo: replyTo,
-      poll: poll,
-    ));
+    final echo = _Echo(
+      BridgedMessage(
+        id: 'pending-${++_echoN}',
+        chatId: chatId,
+        sender: const BridgedSender(id: '', name: '', me: true),
+        kind: 'text',
+        body: body,
+        ts: DateTime.now().millisecondsSinceEpoch,
+        replyTo: replyTo,
+        poll: poll,
+      ),
+    );
     (_echoes[chatId] ??= []).add(echo);
     _notify();
     return echo;
@@ -146,7 +162,14 @@ mixin _MessengerSending on _MessengerBase {
   }
 
   /// Sends a message to the network. Returns the new message's id.
-  Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', bool silent = false, int scheduleAt = 0}) async {
+  Future<String> send(
+    String chatId,
+    String text, {
+    String replyTo = '',
+    String editOf = '',
+    bool silent = false,
+    int scheduleAt = 0,
+  }) async {
     // The message is on screen before the network answers (a send used to wait for the next answer of the live feed, which
     // could be seconds late). An edit changes a message already there, so it has no echo.
     _Echo? echo;
@@ -156,9 +179,19 @@ mixin _MessengerSending on _MessengerBase {
     }
     final String id;
     try {
-      Future<String> call() => api.send(chatId, text, replyTo: replyTo, editOf: editOf, silent: silent, scheduleAt: scheduleAt, txn: echo == null ? '' : 'app-${echo.message.id}-${DateTime.now().microsecondsSinceEpoch}');
+      Future<String> call() => api.send(
+        chatId,
+        text,
+        replyTo: replyTo,
+        editOf: editOf,
+        silent: silent,
+        scheduleAt: scheduleAt,
+        txn: echo == null ? '' : 'app-${echo.message.id}-${DateTime.now().microsecondsSinceEpoch}',
+      );
       // An edit shows the new text at once; the old one comes back if the network refuses it.
-      id = editOf.isEmpty ? await call() : await _optimistic(chatId, [(editOf, (m) => m.copyWith(body: text, html: '', edited: true))], call);
+      id = editOf.isEmpty
+          ? await call()
+          : await _optimistic(chatId, [(editOf, (m) => m.copyWith(body: text, html: '', edited: true))], call);
     } catch (_) {
       _dropEcho(chatId, echo);
       rethrow;
@@ -191,40 +224,76 @@ mixin _MessengerSending on _MessengerBase {
     }
   }
 
-  Future<void> react(String chatId, String eventId, String key, {required bool on}) => setReaction(chatId, eventId, on ? key : '', remove: on ? const [] : [key]);
+  Future<void> react(String chatId, String eventId, String key, {required bool on}) =>
+      setReaction(chatId, eventId, on ? key : '', remove: on ? const [] : [key]);
 
   /// Puts [key] on a message (when it is not empty) after taking [remove] off it (a network that takes one reaction per
   /// message replaces it). The message shows the end result at once; the calls go in order, and if one is refused the message
   /// goes back to how it was.
   Future<void> setReaction(String chatId, String eventId, String key, {List<String> remove = const []}) async {
-    await _optimistic(chatId, [
-      (eventId, (m) {
-        var out = m;
+    await _optimistic(
+      chatId,
+      [
+        (
+          eventId,
+          (m) {
+            var out = m;
+            for (final k in remove) {
+              out = _reacted(out, k, false);
+            }
+            return key.isEmpty ? out : _reacted(out, key, true);
+          },
+        ),
+      ],
+      () async {
         for (final k in remove) {
-          out = _reacted(out, k, false);
+          await api.react(chatId, eventId, k, on: false);
         }
-        return key.isEmpty ? out : _reacted(out, key, true);
-      }),
-    ], () async {
-      for (final k in remove) {
-        await api.react(chatId, eventId, k, on: false);
-      }
-      if (key.isNotEmpty) await api.react(chatId, eventId, key, on: true);
-    });
+        if (key.isNotEmpty) await api.react(chatId, eventId, key, on: true);
+      },
+    );
     unawaited(_syncMessages(chatId));
   }
 
   /// Sends a file, a photo or a voice note. The message is read back at once, so it is on the
   /// screen without waiting for the stream.
-  Future<String> sendMedia(String chatId, Uint8List bytes,
-      {required String name, required String mime, String caption = '', String replyTo = '', bool voice = false, int width = 0, int height = 0, int durationMs = 0, bool silent = false, int scheduleAt = 0, bool viewOnce = false, bool videoNote = false}) async {
+  Future<String> sendMedia(
+    String chatId,
+    Uint8List bytes, {
+    required String name,
+    required String mime,
+    String caption = '',
+    String replyTo = '',
+    bool voice = false,
+    int width = 0,
+    int height = 0,
+    int durationMs = 0,
+    bool silent = false,
+    int scheduleAt = 0,
+    bool viewOnce = false,
+    bool videoNote = false,
+  }) async {
     // The bubble is on the screen while the file goes up (it can take a while): the caption, or the file's name, until the real
     // message comes back. A scheduled message is not in the chat yet.
     final echo = scheduleAt == 0 ? _addEcho(chatId, body: caption.isNotEmpty ? caption : name, replyTo: replyTo) : null;
     final String id;
     try {
-      id = await api.sendMedia(chatId, bytes,
-          name: name, mime: mime, caption: caption, replyTo: replyTo, voice: voice, width: width, height: height, durationMs: durationMs, silent: silent, scheduleAt: scheduleAt, viewOnce: viewOnce, videoNote: videoNote);
+      id = await api.sendMedia(
+        chatId,
+        bytes,
+        name: name,
+        mime: mime,
+        caption: caption,
+        replyTo: replyTo,
+        voice: voice,
+        width: width,
+        height: height,
+        durationMs: durationMs,
+        silent: silent,
+        scheduleAt: scheduleAt,
+        viewOnce: viewOnce,
+        videoNote: videoNote,
+      );
     } catch (_) {
       _dropEcho(chatId, echo);
       rethrow;
@@ -251,7 +320,9 @@ mixin _MessengerSending on _MessengerBase {
   }
 
   Future<void> pinMessage(String chatId, String messageId, {required bool on}) async {
-    await _optimistic(chatId, [(messageId, (m) => m.copyWith(pinned: on))], () => api.pinMessage(chatId, messageId, on: on));
+    await _optimistic(chatId, [
+      (messageId, (m) => m.copyWith(pinned: on)),
+    ], () => api.pinMessage(chatId, messageId, on: on));
     unawaited(_syncMessages(chatId));
   }
 
@@ -261,11 +332,35 @@ mixin _MessengerSending on _MessengerBase {
   }
 
   /// Sends a location or a contact card.
-  Future<String> sendRich(String chatId, String kind, {double lat = 0, double lng = 0, String name = '', String address = '', String phone = '', String replyTo = '', bool silent = false}) async {
-    final echo = _addEcho(chatId, body: name.isNotEmpty ? name : (kind == 'contact' ? phone : '$lat, $lng'), replyTo: replyTo);
+  Future<String> sendRich(
+    String chatId,
+    String kind, {
+    double lat = 0,
+    double lng = 0,
+    String name = '',
+    String address = '',
+    String phone = '',
+    String replyTo = '',
+    bool silent = false,
+  }) async {
+    final echo = _addEcho(
+      chatId,
+      body: name.isNotEmpty ? name : (kind == 'contact' ? phone : '$lat, $lng'),
+      replyTo: replyTo,
+    );
     final String id;
     try {
-      id = await api.sendRich(chatId, kind, lat: lat, lng: lng, name: name, address: address, phone: phone, replyTo: replyTo, silent: silent);
+      id = await api.sendRich(
+        chatId,
+        kind,
+        lat: lat,
+        lng: lng,
+        name: name,
+        address: address,
+        phone: phone,
+        replyTo: replyTo,
+        silent: silent,
+      );
     } catch (_) {
       _dropEcho(chatId, echo);
       rethrow;
@@ -276,17 +371,31 @@ mixin _MessengerSending on _MessengerBase {
     return id;
   }
 
-  Future<String> startPoll(String chatId, {required String question, required List<String> answers, int maxSelections = 1, bool hidden = false}) async {
-    final echo = _addEcho(chatId,
-        poll: BridgedPoll(
-          question: question,
-          answers: [for (var i = 0; i < answers.length; i++) PollAnswer(id: 'pending-$i', text: answers[i])],
-          maxSelections: maxSelections,
-          disclosed: !hidden,
-        ));
+  Future<String> startPoll(
+    String chatId, {
+    required String question,
+    required List<String> answers,
+    int maxSelections = 1,
+    bool hidden = false,
+  }) async {
+    final echo = _addEcho(
+      chatId,
+      poll: BridgedPoll(
+        question: question,
+        answers: [for (var i = 0; i < answers.length; i++) PollAnswer(id: 'pending-$i', text: answers[i])],
+        maxSelections: maxSelections,
+        disclosed: !hidden,
+      ),
+    );
     final String id;
     try {
-      id = await api.startPoll(chatId, question: question, answers: answers, maxSelections: maxSelections, hidden: hidden);
+      id = await api.startPoll(
+        chatId,
+        question: question,
+        answers: answers,
+        maxSelections: maxSelections,
+        hidden: hidden,
+      );
     } catch (_) {
       _dropEcho(chatId, echo);
       rethrow;

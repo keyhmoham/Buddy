@@ -14,11 +14,12 @@ class ElpianImage {
     // Any source the engine or its host loads (network with the host's
     // credentials, the host's own files, data: URIs, SVG, assets).
     Widget result = ElpianMediaImage(
-        src: src,
-        fit: fit,
-        width: node.style?.width,
-        height: node.style?.height,
-        alt: alt);
+      src: src,
+      fit: fit,
+      width: node.style?.width,
+      height: node.style?.height,
+      alt: alt,
+    );
 
     if (node.style != null) {
       result = CSSProperties.applyStyle(result, node.style);

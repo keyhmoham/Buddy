@@ -29,7 +29,10 @@ class HtmlH6 {
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
-            children: [Text(text, style: textStyle), ...children],
+            children: [
+              Text(text, style: textStyle),
+              ...children,
+            ],
           )
         : Text(text, style: textStyle, textAlign: mergedStyle.textAlign);
     result = CSSProperties.applyStyle(result, mergedStyle);

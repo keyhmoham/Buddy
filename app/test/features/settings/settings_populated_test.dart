@@ -50,9 +50,7 @@ class _RichService extends FakeBuddyService {
             for (var i = 0; i < 5; i++)
               {
                 'created_at': '2026-11-0${i + 1}T10:00:00Z',
-                'description': i.isEven
-                    ? 'Agent run: quarterly report research for Atlas'
-                    : 'Credit pack top-up',
+                'description': i.isEven ? 'Agent run: quarterly report research for Atlas' : 'Credit pack top-up',
                 'amount': i.isEven ? -420 - i : 5000,
                 'type': i.isEven ? 'spend' : 'purchase',
               },
@@ -70,12 +68,7 @@ class _RichService extends FakeBuddyService {
       case 'finance.purchases_mine':
         return {
           'purchases': [
-            {
-              'product_id': 'Starter pack',
-              'created_at': '2026-11-02T10:00:00Z',
-              'amount': 5000,
-              'status': 'credited',
-            },
+            {'product_id': 'Starter pack', 'created_at': '2026-11-02T10:00:00Z', 'amount': 5000, 'status': 'credited'},
           ],
         };
       case 'finance.credit_requests_mine':
@@ -83,41 +76,22 @@ class _RichService extends FakeBuddyService {
       case 'usage.projects':
         return {
           'projects': [
-            {
-              'space_name': 'Atlas Collective',
-              'agent_time': 1200,
-              'llm': 3400,
-              'spent': 5200,
-            },
-            {
-              'space_name': 'Personal',
-              'agent_time': 300,
-              'llm': 700,
-              'spent': 1000,
-            },
+            {'space_name': 'Atlas Collective', 'agent_time': 1200, 'llm': 3400, 'spent': 5200},
+            {'space_name': 'Personal', 'agent_time': 300, 'llm': 700, 'spent': 1000},
           ],
         };
       case 'channels.status':
         return {
           'offered': {'telegram': true, 'slack': true},
           'bindings': [
-            {
-              'id': 'b1',
-              'provider': 'telegram',
-              'name': '@someone',
-              'notify': true,
-            },
+            {'id': 'b1', 'provider': 'telegram', 'name': '@someone', 'notify': true},
           ],
         };
       case 'google.status':
         return {};
       case 'proactive.settings_get':
         return {
-          'settings': {
-            'research': true,
-            'interval_hours': 6,
-            'last_result': 'Found 2 things worth doing',
-          },
+          'settings': {'research': true, 'interval_hours': 6, 'last_result': 'Found 2 things worth doing'},
         };
       case 'proactive.setup_check':
         return {
@@ -129,32 +103,16 @@ class _RichService extends FakeBuddyService {
               'detail': 'No account connected',
               'fix': 'Connect Google in Apps',
             },
-            {
-              'label': 'Notifications',
-              'status': 'unknown',
-              'detail': 'Not checked on this device',
-            },
-            {
-              'label': 'Calendar',
-              'status': 'ready',
-              'optional': true,
-              'detail': 'Connected',
-            },
+            {'label': 'Notifications', 'status': 'unknown', 'detail': 'Not checked on this device'},
+            {'label': 'Calendar', 'status': 'ready', 'optional': true, 'detail': 'Connected'},
           ],
         };
     }
-    return super.invokeAction(
-      namespace,
-      action,
-      body: body,
-      timeout: timeout,
-      anonymous: anonymous,
-    );
+    return super.invokeAction(namespace, action, body: body, timeout: timeout, anonymous: anonymous);
   }
 
   @override
-  Future<({List<DeviceSession> sessions, String sessionId})>
-  sessionsList() async => (
+  Future<({List<DeviceSession> sessions, String sessionId})> sessionsList() async => (
     sessions: const [
       DeviceSession(
         id: 's1',
@@ -183,9 +141,7 @@ void main() {
     if (_shots != null) await loadFonts();
   });
 
-  testWidgets('pages render populated data without layout errors', (
-    tester,
-  ) async {
+  testWidgets('pages render populated data without layout errors', (tester) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -202,29 +158,23 @@ void main() {
         homeSpaceId: FakeBuddyService.homeId,
       ),
     );
-    await tester.pumpWidget(d.wrap(AppSettingsScope(
-        controller: AppSettingsController(),
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: const Color(0xFF6750A4)),
-          home: const SettingsScreen(),
+    await tester.pumpWidget(
+      d.wrap(
+        AppSettingsScope(
+          controller: AppSettingsController(),
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: const Color(0xFF6750A4)),
+            home: const SettingsScreen(),
+          ),
         ),
-      )));
+      ),
+    );
     await tester.pumpAndSettle();
 
-    for (final label in [
-      'Account & sign-in',
-      'Wallet',
-      'Connections',
-      'Setup',
-      'Devices',
-    ]) {
+    for (final label in ['Account & sign-in', 'Wallet', 'Connections', 'Setup', 'Devices']) {
       final row = find.text(label);
-      await tester.scrollUntilVisible(
-        row,
-        120,
-        scrollable: find.byType(Scrollable).first,
-      );
+      await tester.scrollUntilVisible(row, 120, scrollable: find.byType(Scrollable).first);
       await tester.ensureVisible(row);
       await tester.pumpAndSettle();
       await tester.tap(row);
@@ -233,11 +183,7 @@ void main() {
       if (_shots != null) {
         await expectLater(
           find.byType(MaterialApp),
-          matchesGoldenFile(
-            Uri.file(
-              '$_shots/rich_${label.split(' ').first.toLowerCase()}.png',
-            ),
-          ),
+          matchesGoldenFile(Uri.file('$_shots/rich_${label.split(' ').first.toLowerCase()}.png')),
         );
       }
       await tester.tap(find.byTooltip('Back'));
@@ -262,14 +208,18 @@ void main() {
         homeSpaceId: FakeBuddyService.homeId,
       ),
     );
-    await tester.pumpWidget(d.wrap(AppSettingsScope(
-        controller: AppSettingsController(),
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: const Color(0xFF6750A4)),
-          home: const SettingsScreen(),
+    await tester.pumpWidget(
+      d.wrap(
+        AppSettingsScope(
+          controller: AppSettingsController(),
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: const Color(0xFF6750A4)),
+            home: const SettingsScreen(),
+          ),
         ),
-      )));
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -294,9 +244,7 @@ void main() {
     ('Appearance', 'More'),
   ];
 
-  testWidgets('desktop never opens a bottom sheet from settings', (
-    tester,
-  ) async {
+  testWidgets('desktop never opens a bottom sheet from settings', (tester) async {
     await pumpSettings(tester, const Size(1440, 1600));
     for (final (pane, trigger) in overlays) {
       final row = find.widgetWithText(QuietTile, pane);
@@ -310,25 +258,15 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(target);
       await tester.pumpAndSettle();
-      expect(
-        find.byType(BottomSheet),
-        findsNothing,
-        reason: '$pane · $trigger opened a bottom sheet on desktop',
-      );
+      expect(find.byType(BottomSheet), findsNothing, reason: '$pane · $trigger opened a bottom sheet on desktop');
       // Something did open: the screen has more than the settings page.
-      expect(
-        find.byType(ModalBarrier).evaluate().length,
-        greaterThan(1),
-        reason: '$pane · $trigger opened nothing',
-      );
+      expect(find.byType(ModalBarrier).evaluate().length, greaterThan(1), reason: '$pane · $trigger opened nothing');
       await dismiss(tester);
       expect(find.byType(BottomSheet), findsNothing);
     }
   });
 
-  testWidgets('a picker on desktop is anchored to its row, not a sheet', (
-    tester,
-  ) async {
+  testWidgets('a picker on desktop is anchored to its row, not a sheet', (tester) async {
     await pumpSettings(tester, const Size(1440, 900));
     await tester.tap(find.widgetWithText(QuietTile, 'Notifications'));
     await tester.pumpAndSettle();
@@ -345,9 +283,7 @@ void main() {
     expect(find.text('22:00 – 08:00'), findsOneWidget);
   });
 
-  testWidgets('a phone opens the same overlays as bottom sheets', (
-    tester,
-  ) async {
+  testWidgets('a phone opens the same overlays as bottom sheets', (tester) async {
     await pumpSettings(tester, const Size(390, 844));
     await tester.tap(find.text('Notifications'));
     await tester.pumpAndSettle();

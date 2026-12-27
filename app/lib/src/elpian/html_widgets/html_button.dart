@@ -44,9 +44,7 @@ class HtmlButton {
             : null,
         shape: node.style?.borderRadius != null
             ? WidgetStateProperty.all(
-                RoundedRectangleBorder(
-                  borderRadius: node.style!.borderRadius!,
-                ),
+                RoundedRectangleBorder(borderRadius: node.style!.borderRadius!),
               )
             : null,
       ),

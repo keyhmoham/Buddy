@@ -132,15 +132,39 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
       onTap: () => Navigator.of(context).pop(m),
       child: Padding(
         padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Expanded(child: Text(m.sender.me ? context.l10n.you : m.sender.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(700)))),
-            SizedBox(width: context.space(AppSpacing.sm)),
-            Text(foundWhen(context, m.ts), style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
-          ]),
-          SizedBox(height: context.space(2)),
-          SizedBox(width: double.infinity, child: markedText(context, text, _query, maxLines: 3, style: TextStyle(fontSize: context.text.label, height: 1.35, color: scheme.onSurface))),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    m.sender.me ? context.l10n.you : m.sender.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(700)),
+                  ),
+                ),
+                SizedBox(width: context.space(AppSpacing.sm)),
+                Text(
+                  foundWhen(context, m.ts),
+                  style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+                ),
+              ],
+            ),
+            SizedBox(height: context.space(2)),
+            SizedBox(
+              width: double.infinity,
+              child: markedText(
+                context,
+                text,
+                _query,
+                maxLines: 3,
+                style: TextStyle(fontSize: context.text.label, height: 1.35, color: scheme.onSurface),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -149,32 +173,56 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
   Widget _foot(BuildContext context, bool empty) {
     final q = _query;
     if (q.isEmpty) return const SizedBox.shrink();
-    if (_busy) return Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.lg)), child: const Center(child: SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))));
+    if (_busy) {
+      return Padding(
+        padding: context.insets(const EdgeInsets.all(AppSpacing.lg)),
+        child: const Center(child: SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))),
+      );
+    }
     final asked = _asked == q;
     final note = _error.isNotEmpty
         ? _error
         : !asked
-            ? (empty ? inlineText(context, 'Nothing in the messages shown so far.', 'در پیام‌هایی که تا اینجا آمده چیزی نیست.') : inlineText(context, 'From the messages shown so far.', 'از پیام‌هایی که تا اینجا آمده.'))
-            : _next.isNotEmpty && _until > 0
-                ? inlineText(context, 'Looked back to ${foundWhen(context, _until)}.', 'تا ${foundWhen(context, _until)} جستجو شد.')
-                : empty
-                    ? inlineText(context, 'No messages with “$q”.', 'پیامی با «$q» نیست.')
-                    : '';
+        ? (empty
+              ? inlineText(context, 'Nothing in the messages shown so far.', 'در پیام‌هایی که تا اینجا آمده چیزی نیست.')
+              : inlineText(context, 'From the messages shown so far.', 'از پیام‌هایی که تا اینجا آمده.'))
+        : _next.isNotEmpty && _until > 0
+        ? inlineText(
+            context,
+            'Looked back to ${foundWhen(context, _until)}.',
+            'تا ${foundWhen(context, _until)} جستجو شد.',
+          )
+        : empty
+        ? inlineText(context, 'No messages with “$q”.', 'پیامی با «$q» نیست.')
+        : '';
     final action = _error.isNotEmpty
         ? context.l10n.tryAgain
         : !asked
-            ? inlineText(context, 'Search the whole chat', 'جستجو در همه‌ی گفتگو')
-            : _next.isEmpty
-                ? ''
-                : _until > 0
-                    ? inlineText(context, 'Search older messages', 'جستجو در پیام‌های قدیمی‌تر')
-                    : inlineText(context, 'Show more', 'بیشتر');
+        ? inlineText(context, 'Search the whole chat', 'جستجو در همه‌ی گفتگو')
+        : _next.isEmpty
+        ? ''
+        : _until > 0
+        ? inlineText(context, 'Search older messages', 'جستجو در پیام‌های قدیمی‌تر')
+        : inlineText(context, 'Show more', 'بیشتر');
     return Padding(
       padding: context.insets(const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0)),
-      child: Column(children: [
-        if (note.isNotEmpty) Text(note, key: const ValueKey('chat-search-note'), textAlign: TextAlign.center, style: TextStyle(fontSize: context.text.label, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-        if (action.isNotEmpty && widget.api is ChatSearcher) TextButton(key: const ValueKey('chat-search-more'), onPressed: () => unawaited(_search()), child: Text(action)),
-      ]),
+      child: Column(
+        children: [
+          if (note.isNotEmpty)
+            Text(
+              note,
+              key: const ValueKey('chat-search-note'),
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: context.text.label, color: Theme.of(context).colorScheme.onSurfaceVariant),
+            ),
+          if (action.isNotEmpty && widget.api is ChatSearcher)
+            TextButton(
+              key: const ValueKey('chat-search-more'),
+              onPressed: () => unawaited(_search()),
+              child: Text(action),
+            ),
+        ],
+      ),
     );
   }
 }

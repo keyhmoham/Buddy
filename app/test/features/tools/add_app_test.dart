@@ -14,40 +14,42 @@ class _Service extends FakeBuddyService {
   final removed = <String>[];
 
   @override
-  Future<List<({String id, String name, String auth, String avatar})>> mcpCatalog() async =>
-      const [
-        (id: 'bot-gh', name: 'GitHub', auth: 'user', avatar: ''),
-        (id: 'bot-wx', name: 'Weather', auth: '', avatar: ''),
-      ];
+  Future<List<({String id, String name, String auth, String avatar})>> mcpCatalog() async => const [
+    (id: 'bot-gh', name: 'GitHub', auth: 'user', avatar: ''),
+    (id: 'bot-wx', name: 'Weather', auth: '', avatar: ''),
+  ];
 
   @override
   Future<List<Bot>> fetchBots({int limit = 50, int offset = 0}) async => const [
-        Bot(
-            id: 'bot-mine',
-            ownerId: 'me',
-            accountId: 'acct-mine',
-            name: 'My Chart',
-            kind: 'tool',
-            vmType: 'elpian',
-            status: 'running'),
-        // Listed in the catalog too: shown once.
-        Bot(
-            id: 'bot-gh',
-            ownerId: 'me',
-            accountId: 'acct-gh',
-            name: 'GitHub',
-            kind: 'tool',
-            vmType: 'mcp',
-            status: 'running'),
-        Bot(
-            id: 'agent-1',
-            ownerId: 'me',
-            accountId: 'acct-a',
-            name: 'Helper',
-            kind: 'agent',
-            vmType: 'harness',
-            status: 'running'),
-      ];
+    Bot(
+      id: 'bot-mine',
+      ownerId: 'me',
+      accountId: 'acct-mine',
+      name: 'My Chart',
+      kind: 'tool',
+      vmType: 'elpian',
+      status: 'running',
+    ),
+    // Listed in the catalog too: shown once.
+    Bot(
+      id: 'bot-gh',
+      ownerId: 'me',
+      accountId: 'acct-gh',
+      name: 'GitHub',
+      kind: 'tool',
+      vmType: 'mcp',
+      status: 'running',
+    ),
+    Bot(
+      id: 'agent-1',
+      ownerId: 'me',
+      accountId: 'acct-a',
+      name: 'Helper',
+      kind: 'agent',
+      vmType: 'harness',
+      status: 'running',
+    ),
+  ];
 
   /// The directory is off here: these tests are about the node's own catalog
   /// and servers added by address (the directory has its own tests).
@@ -61,31 +63,25 @@ class _Service extends FakeBuddyService {
 
   /// A server added by address: this one wants a sign-in at its own provider.
   @override
-  Future<McpInstalled> mcpInstall(
-      {required String spaceId,
-      String key = '',
-      String url = '',
-      String name = '',
-      Map<String, String> headers = const {}}) async {
+  Future<McpInstalled> mcpInstall({
+    required String spaceId,
+    String key = '',
+    String url = '',
+    String name = '',
+    Map<String, String> headers = const {},
+  }) async {
     byAddress.add({'space': spaceId, 'key': key, 'url': url, 'name': name});
     added.add('$spaceId/bot-new');
-    return McpInstalled(
-        botId: 'bot-new',
-        name: name,
-        status: 'needs_auth',
-        method: 'oauth',
-        auth: 'user');
+    return McpInstalled(botId: 'bot-new', name: name, status: 'needs_auth', method: 'oauth', auth: 'user');
   }
 
   @override
-  Future<void> addBotToSpace(String spaceId, String botId,
-      {String roomId = ''}) async {
+  Future<void> addBotToSpace(String spaceId, String botId, {String roomId = ''}) async {
     added.add('$spaceId/$botId');
   }
 
   @override
-  Future<void> removeBotFromSpace(String spaceId, String botId,
-      {String roomId = ''}) async {
+  Future<void> removeBotFromSpace(String spaceId, String botId, {String roomId = ''}) async {
     removed.add('$spaceId/$botId');
   }
 }
@@ -109,15 +105,18 @@ Future<void> _tapAdd(WidgetTester tester, int n) async {
 
 Future<Future<bool>> _open(WidgetTester tester, _Service service) async {
   late Future<bool> result;
-  await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
-    home: Builder(
-      builder: (context) => FilledButton(
-        onPressed: () =>
-            result = showAddApp(context, spaceId: 'space-1'),
-        child: const Text('open'),
+  await tester.pumpWidget(
+    TestApp(service).wrap(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => FilledButton(
+            onPressed: () => result = showAddApp(context, spaceId: 'space-1'),
+            child: const Text('open'),
+          ),
+        ),
       ),
     ),
-  )));
+  );
   await tester.tap(find.text('open'));
   await tester.pumpAndSettle();
   return result;
@@ -127,16 +126,15 @@ void main() {
   test('sign-in failures are told apart from other failures', () {
     expect(mcpNeedsSignIn(Exception('MCP provider returned HTTP 401')), isTrue);
     expect(mcpNeedsSignIn(Exception('MCP provider returned HTTP 403')), isTrue);
+    expect(mcpNeedsSignIn(Exception('MCP provider returned HTTP 404')), isFalse);
+    expect(mcpAddFailure(Exception('MCP provider returned HTTP 404')), contains('/mcp'));
     expect(
-        mcpNeedsSignIn(Exception('MCP provider returned HTTP 404')), isFalse);
-    expect(mcpAddFailure(Exception('MCP provider returned HTTP 404')),
-        contains('/mcp'));
-    expect(mcpAddFailure(Exception('that address answered, but not as an MCP server')),
-        contains('not as an MCP server'));
+      mcpAddFailure(Exception('that address answered, but not as an MCP server')),
+      contains('not as an MCP server'),
+    );
   });
 
-  testWidgets('adding a catalog app that needs an account asks to sign in',
-      (tester) async {
+  testWidgets('adding a catalog app that needs an account asks to sign in', (tester) async {
     final service = _Service();
     final result = await _open(tester, service);
     expect(find.text('Add an app'), findsOneWidget);
@@ -161,8 +159,7 @@ void main() {
     expect(await result, isFalse);
   });
 
-  testWidgets('the person\'s own apps can be added too, once each',
-      (tester) async {
+  testWidgets('the person\'s own apps can be added too, once each', (tester) async {
     final service = _Service();
     await _open(tester, service);
     expect(find.widgetWithText(ListTile, 'My Chart'), findsOneWidget);
@@ -173,8 +170,7 @@ void main() {
     expect(service.added, ['space-1/bot-mine']);
   });
 
-  testWidgets('a ready-to-use catalog app is added without a sign-in',
-      (tester) async {
+  testWidgets('a ready-to-use catalog app is added without a sign-in', (tester) async {
     final service = _Service();
     final result = await _open(tester, service);
     await _tapAdd(tester, 1);
@@ -184,21 +180,20 @@ void main() {
     expect(await result, isTrue);
   });
 
-  testWidgets(
-      'a server added by address is installed in one call and asks to sign in when it wants to',
-      (tester) async {
+  testWidgets('a server added by address is installed in one call and asks to sign in when it wants to', (
+    tester,
+  ) async {
     final service = _Service();
     await _open(tester, service);
     await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Linear');
-    await tester.enterText(find.widgetWithText(TextField, 'Server address'),
-        'https://mcp.linear.app/mcp');
+    await tester.enterText(find.widgetWithText(TextField, 'Server address'), 'https://mcp.linear.app/mcp');
     await tester.ensureVisible(find.text('Add server'));
     await tester.tap(find.text('Add server'));
     await _pumpDialogs(tester);
 
     // One call: the node asks the server what it wants, records it and adds it.
     expect(service.byAddress, [
-      {'space': 'space-1', 'key': '', 'url': 'https://mcp.linear.app/mcp', 'name': 'Linear'}
+      {'space': 'space-1', 'key': '', 'url': 'https://mcp.linear.app/mcp', 'name': 'Linear'},
     ]);
     expect(service.added, ['space-1/bot-new']);
     expect(find.text('Connect Linear'), findsOneWidget);

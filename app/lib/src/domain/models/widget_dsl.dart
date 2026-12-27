@@ -10,15 +10,13 @@ import '../../core/l10n/l10n.dart';
 
 // Local lenient readers — keep this domain file free of the Elpian engine
 // so the always-on API client does not pull ~30k LOC into the web entry chunk.
-String? _looseStr(Object? v) =>
-    v is String ? v : (v is num || v is bool ? '$v' : null);
+String? _looseStr(Object? v) => v is String ? v : (v is num || v is bool ? '$v' : null);
 
 num? _looseNum(Object? v) {
   if (v is num) return v;
   if (v is String) {
     final s = v.trim();
-    return num.tryParse(s) ??
-        num.tryParse(s.replaceFirst(RegExp(r'[a-z%]+$'), ''));
+    return num.tryParse(s) ?? num.tryParse(s.replaceFirst(RegExp(r'[a-z%]+$'), ''));
   }
   return null;
 }
@@ -93,7 +91,7 @@ class DslRow {
   });
 
   final String
-      type; // label | metric | sparkline | gauge | list | progress | status | button | toggle | text_field | divider | markdown
+  type; // label | metric | sparkline | gauge | list | progress | status | button | toggle | text_field | divider | markdown
   final String label;
   final String text;
   final Object? value;
@@ -109,36 +107,30 @@ class DslRow {
   final DslAction? submit;
 
   factory DslRow.fromJson(Map<String, dynamic> json) => DslRow(
-        type: _looseStr(json['type']) ?? 'label',
-        label: _looseStr(json['label']) ?? '',
-        text: _looseStr(json['text']) ?? '',
-        value: json['value'],
-        delta: _looseStr(json['delta']) ?? '',
-        color: _looseStr(json['color']) ?? '',
-        icon: _looseStr(json['icon']) ?? '',
-        data: (json['data'] as List?)
-                ?.whereType<num>()
-                .map((e) => e.toDouble())
-                .toList() ??
-            const [],
-        items: (json['items'] as List?)
-                ?.whereType<Map<dynamic, dynamic>>()
-                .map((e) => DslRow.fromJson(e.cast<String, dynamic>()))
-                .toList() ??
-            const [],
-        min: (_looseNum(json['min']))?.toDouble() ?? 0,
-        max: (_looseNum(json['max']))?.toDouble() ?? 0,
-        toggle: _looseBool(json['toggle']) ?? false,
-        action: _action(json['action']),
-        submit: _action(json['submit']),
-      );
+    type: _looseStr(json['type']) ?? 'label',
+    label: _looseStr(json['label']) ?? '',
+    text: _looseStr(json['text']) ?? '',
+    value: json['value'],
+    delta: _looseStr(json['delta']) ?? '',
+    color: _looseStr(json['color']) ?? '',
+    icon: _looseStr(json['icon']) ?? '',
+    data: (json['data'] as List?)?.whereType<num>().map((e) => e.toDouble()).toList() ?? const [],
+    items:
+        (json['items'] as List?)
+            ?.whereType<Map<dynamic, dynamic>>()
+            .map((e) => DslRow.fromJson(e.cast<String, dynamic>()))
+            .toList() ??
+        const [],
+    min: (_looseNum(json['min']))?.toDouble() ?? 0,
+    max: (_looseNum(json['max']))?.toDouble() ?? 0,
+    toggle: _looseBool(json['toggle']) ?? false,
+    action: _action(json['action']),
+    submit: _action(json['submit']),
+  );
 
   static List<DslRow> listFrom(Object? raw) {
     final list = raw is List ? raw : const <dynamic>[];
-    return list
-        .whereType<Map<dynamic, dynamic>>()
-        .map((e) => DslRow.fromJson(e.cast<String, dynamic>()))
-        .toList();
+    return list.whereType<Map<dynamic, dynamic>>().map((e) => DslRow.fromJson(e.cast<String, dynamic>())).toList();
   }
 
   static DslAction? _action(Object? raw) {
@@ -148,12 +140,7 @@ class DslRow {
 }
 
 class DslAction {
-  const DslAction({
-    required this.op,
-    this.args = const {},
-    this.label = '',
-    this.confirm = '',
-  });
+  const DslAction({required this.op, this.args = const {}, this.label = '', this.confirm = ''});
 
   final String op;
   final Map<String, dynamic> args;
@@ -161,9 +148,9 @@ class DslAction {
   final String confirm;
 
   factory DslAction.fromJson(Map<String, dynamic> json) => DslAction(
-        op: _looseStr(json['op']) ?? '',
-        args: (json['args'] as Map?)?.cast<String, dynamic>() ?? const {},
-        label: _looseStr(json['label']) ?? '',
-        confirm: _looseStr(json['confirm']) ?? '',
-      );
+    op: _looseStr(json['op']) ?? '',
+    args: (json['args'] as Map?)?.cast<String, dynamic>() ?? const {},
+    label: _looseStr(json['label']) ?? '',
+    confirm: _looseStr(json['confirm']) ?? '',
+  );
 }

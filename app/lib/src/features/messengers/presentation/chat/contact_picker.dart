@@ -32,11 +32,29 @@ String? phoneOf(PersonRef p) {
 /// confirm. A person with no number on the network cannot be sent as a card, so is left out. A number can be typed in as well.
 ///
 /// [how] is how the network takes it: '' as its own contact card, 'vcard' as a .vcf file, 'text' as the name and number.
-Future<ContactShare?> pickContact(BuildContext context, {required MessengerApi api, required String platformId, required String platformName, required String login, String how = ''}) =>
-    Navigator.of(context).push<ContactShare>(MaterialPageRoute(builder: (_) => ContactPickerPage(api: api, platformId: platformId, platformName: platformName, login: login, how: how)));
+Future<ContactShare?> pickContact(
+  BuildContext context, {
+  required MessengerApi api,
+  required String platformId,
+  required String platformName,
+  required String login,
+  String how = '',
+}) => Navigator.of(context).push<ContactShare>(
+  MaterialPageRoute(
+    builder: (_) =>
+        ContactPickerPage(api: api, platformId: platformId, platformName: platformName, login: login, how: how),
+  ),
+);
 
 class ContactPickerPage extends ConsumerStatefulWidget {
-  const ContactPickerPage({super.key, required this.api, required this.platformId, required this.platformName, required this.login, this.how = ''});
+  const ContactPickerPage({
+    super.key,
+    required this.api,
+    required this.platformId,
+    required this.platformName,
+    required this.login,
+    this.how = '',
+  });
   final MessengerApi api;
   final String platformId, platformName;
   final String login;
@@ -77,23 +95,58 @@ class _ContactPickerPageState extends ConsumerState<ContactPickerPage> {
       builder: (context) {
         final l10n = context.l10n;
         final scheme = Theme.of(context).colorScheme;
-        final how = switch (widget.how) { 'vcard' => l10n.contactAsVcard, 'text' => l10n.contactAsText, _ => '' };
+        final how = switch (widget.how) {
+          'vcard' => l10n.contactAsVcard,
+          'text' => l10n.contactAsText,
+          _ => '',
+        };
         return AlertDialog(
           title: Text(l10n.contactConfirm),
-          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              AppAvatar(name),
-              SizedBox(width: context.space(AppSpacing.sm)),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700))),
-                Text(phone, textDirection: TextDirection.ltr, style: TextStyle(color: scheme.onSurfaceVariant)),
-              ])),
-            ]),
-            if (how.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(top: AppSpacing.sm)), child: Text(how, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant))),
-          ]),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  AppAvatar(name),
+                  SizedBox(width: context.space(AppSpacing.sm)),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
+                        ),
+                        Text(
+                          phone,
+                          textDirection: TextDirection.ltr,
+                          style: TextStyle(color: scheme.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (how.isNotEmpty)
+                Padding(
+                  padding: context.insets(const EdgeInsets.only(top: AppSpacing.sm)),
+                  child: Text(
+                    how,
+                    style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
+                  ),
+                ),
+            ],
+          ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
-            FilledButton(key: const ValueKey('contact-confirm'), onPressed: () => Navigator.pop(context, true), child: Text(l10n.send)),
+            FilledButton(
+              key: const ValueKey('contact-confirm'),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.send),
+            ),
           ],
         );
       },
@@ -119,7 +172,10 @@ class _ContactPickerPageState extends ConsumerState<ContactPickerPage> {
     ]..sort((a, b) => _sortKey(a.person.label).compareTo(_sortKey(b.person.label)));
     final shown = [
       for (final c in all)
-        if (q.isEmpty || c.person.label.toLowerCase().contains(q) || (digits.isNotEmpty && c.phone.replaceAll(RegExp(r'\D'), '').contains(digits))) c,
+        if (q.isEmpty ||
+            c.person.label.toLowerCase().contains(q) ||
+            (digits.isNotEmpty && c.phone.replaceAll(RegExp(r'\D'), '').contains(digits)))
+          c,
     ];
     final items = <Widget>[];
     String? letter;
@@ -127,26 +183,59 @@ class _ContactPickerPageState extends ConsumerState<ContactPickerPage> {
       final l = _letter(c.person.label);
       if (l != letter) {
         letter = l;
-        items.add(Padding(padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(AppSpacing.md, 14, AppSpacing.md, 4)), child: Text(l, style: TextStyle(color: scheme.primary, fontWeight: context.weight(700), fontSize: context.text.label))));
-      }
-      items.add(InkWell(
-        key: ValueKey('contact-${c.person.id}'),
-        onTap: () => _choose(c.person.label, c.phone),
-        child: Padding(
-          padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 8)),
-          child: Row(children: [
-            AppAvatar(c.person.label, image: c.person.avatar.isEmpty ? null : _image(c.person.avatar)),
-            SizedBox(width: context.space(AppSpacing.sm)),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(c.person.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(600))),
-                SizedBox(height: context.space(2)),
-                Align(alignment: AlignmentDirectional.centerStart, child: Directionality(textDirection: TextDirection.ltr, child: Text(c.phone, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant)))),
-              ]),
+        items.add(
+          Padding(
+            padding: context.insetsDirectional(
+              const EdgeInsetsDirectional.fromSTEB(AppSpacing.md, 14, AppSpacing.md, 4),
             ),
-          ]),
+            child: Text(
+              l,
+              style: TextStyle(color: scheme.primary, fontWeight: context.weight(700), fontSize: context.text.label),
+            ),
+          ),
+        );
+      }
+      items.add(
+        InkWell(
+          key: ValueKey('contact-${c.person.id}'),
+          onTap: () => _choose(c.person.label, c.phone),
+          child: Padding(
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 8)),
+            child: Row(
+              children: [
+                AppAvatar(c.person.label, image: c.person.avatar.isEmpty ? null : _image(c.person.avatar)),
+                SizedBox(width: context.space(AppSpacing.sm)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        c.person.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(600)),
+                      ),
+                      SizedBox(height: context.space(2)),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Text(
+                            c.phone,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-      ));
+      );
     }
     return Scaffold(
       appBar: PageAppBar(
@@ -160,7 +249,11 @@ class _ContactPickerPageState extends ConsumerState<ContactPickerPage> {
               key: const ValueKey('contact-search'),
               controller: _query,
               textInputAction: TextInputAction.search,
-              decoration: InputDecoration(hintText: l10n.contactSearchHint, prefixIcon: const Icon(AppIcons.search), suffixIcon: q.isEmpty ? null : IconButton(icon: const Icon(AppIcons.close), onPressed: _query.clear)),
+              decoration: InputDecoration(
+                hintText: l10n.contactSearchHint,
+                prefixIcon: const Icon(AppIcons.search),
+                suffixIcon: q.isEmpty ? null : IconButton(icon: const Icon(AppIcons.close), onPressed: _query.clear),
+              ),
             ),
           ),
         ),
@@ -174,21 +267,51 @@ class _ContactPickerPageState extends ConsumerState<ContactPickerPage> {
               ListTile(
                 key: const ValueKey('contact-by-number'),
                 leading: const IconTile(AppIcons.userRoundPlus),
-                title: Text(l10n.contactByNumber, style: TextStyle(color: scheme.primary, fontWeight: context.weight(600))),
+                title: Text(
+                  l10n.contactByNumber,
+                  style: TextStyle(color: scheme.primary, fontWeight: context.weight(600)),
+                ),
                 subtitle: Text(l10n.contactByNumberSub),
                 onTap: _byNumber,
               ),
               Divider(height: 1, color: scheme.outlineVariant),
-              if (contacts.isLoading) Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.xl)), child: const Center(child: CircularProgressIndicator(strokeWidth: 2))),
+              if (contacts.isLoading)
+                Padding(
+                  padding: context.insets(const EdgeInsets.all(AppSpacing.xl)),
+                  child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                ),
               if (!contacts.isLoading && contacts.hasError)
-                Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.lg)), child: Column(children: [
-                  Text(l10n.contactLoadFailed, textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)),
-                  TextButton(onPressed: () => ref.invalidate(_contacts), child: Text(l10n.retry)),
-                ])),
+                Padding(
+                  padding: context.insets(const EdgeInsets.all(AppSpacing.lg)),
+                  child: Column(
+                    children: [
+                      Text(
+                        l10n.contactLoadFailed,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: scheme.onSurfaceVariant),
+                      ),
+                      TextButton(onPressed: () => ref.invalidate(_contacts), child: Text(l10n.retry)),
+                    ],
+                  ),
+                ),
               if (contacts.hasValue && !contacts.isLoading && all.isEmpty)
-                Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.lg)), child: Text(l10n.contactNone(widget.platformName), textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant))),
+                Padding(
+                  padding: context.insets(const EdgeInsets.all(AppSpacing.lg)),
+                  child: Text(
+                    l10n.contactNone(widget.platformName),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: scheme.onSurfaceVariant),
+                  ),
+                ),
               if (all.isNotEmpty && shown.isEmpty)
-                Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.lg)), child: Text(l10n.contactNoMatch, textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant))),
+                Padding(
+                  padding: context.insets(const EdgeInsets.all(AppSpacing.lg)),
+                  child: Text(
+                    l10n.contactNoMatch,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: scheme.onSurfaceVariant),
+                  ),
+                ),
               ...items,
             ],
           ),
@@ -225,14 +348,36 @@ class _NumberDialogState extends State<_NumberDialog> {
     final valid = _name.text.trim().isNotEmpty && _phone.text.replaceAll(RegExp(r'\D'), '').length >= 5;
     return AlertDialog(
       title: Text(context.l10n.contactByNumber),
-      content: Column(mainAxisSize: MainAxisSize.min, children: [
-        TextField(key: const ValueKey('contact-name'), controller: _name, autofocus: true, onChanged: (_) => setState(() {}), textCapitalization: TextCapitalization.words, decoration: InputDecoration(labelText: context.l10n.contactName)),
-        SizedBox(height: context.space(8)),
-        TextField(key: const ValueKey('contact-phone'), controller: _phone, onChanged: (_) => setState(() {}), keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: context.l10n.contactPhone)),
-      ]),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            key: const ValueKey('contact-name'),
+            controller: _name,
+            autofocus: true,
+            onChanged: (_) => setState(() {}),
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(labelText: context.l10n.contactName),
+          ),
+          SizedBox(height: context.space(8)),
+          TextField(
+            key: const ValueKey('contact-phone'),
+            controller: _phone,
+            onChanged: (_) => setState(() {}),
+            keyboardType: TextInputType.phone,
+            decoration: InputDecoration(labelText: context.l10n.contactPhone),
+          ),
+        ],
+      ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
-        FilledButton(key: const ValueKey('contact-send'), onPressed: valid ? () => Navigator.pop(context, ContactShare(name: _name.text.trim(), phone: _phone.text.trim())) : null, child: Text(context.l10n.send)),
+        FilledButton(
+          key: const ValueKey('contact-send'),
+          onPressed: valid
+              ? () => Navigator.pop(context, ContactShare(name: _name.text.trim(), phone: _phone.text.trim()))
+              : null,
+          child: Text(context.l10n.send),
+        ),
       ],
     );
   }

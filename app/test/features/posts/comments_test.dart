@@ -19,7 +19,13 @@ class _Node extends FakeBuddyService {
   @override
   Future<UserProfile> fetchUserProfile(String accountId) async {
     asked.add(accountId);
-    return UserProfile(id: accountId, handle: '$accountId-handle', displayName: 'Name of $accountId', kind: 'user', status: 'active');
+    return UserProfile(
+      id: accountId,
+      handle: '$accountId-handle',
+      displayName: 'Name of $accountId',
+      kind: 'user',
+      status: 'active',
+    );
   }
 
   @override

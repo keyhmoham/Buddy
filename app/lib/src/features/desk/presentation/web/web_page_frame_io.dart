@@ -69,17 +69,14 @@ class _WebPageWebView extends StatefulWidget {
   State<_WebPageWebView> createState() => _WebPageWebViewState();
 }
 
-class _WebPageWebViewState extends State<_WebPageWebView>
-    implements WebPageHandle {
+class _WebPageWebViewState extends State<_WebPageWebView> implements WebPageHandle {
   InAppWebViewController? _controller;
   late Map<String, dynamic> _theme = widget.theme;
   late final Uri _home = Uri.parse(widget.url);
 
   Future<void> _sendTheme() async {
     final json = jsonEncode({'type': 'decillion:theme', ..._theme});
-    await _controller?.evaluateJavascript(
-      source: 'window.__decillionSetTheme && window.__decillionSetTheme($json);',
-    );
+    await _controller?.evaluateJavascript(source: 'window.__decillionSetTheme && window.__decillionSetTheme($json);');
   }
 
   @override
@@ -110,11 +107,7 @@ class _WebPageWebViewState extends State<_WebPageWebView>
       // the touches nothing around it wants, and Android pages never scroll.
       gestureRecognizers: widget.claimGestures
           ? {const Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new)}
-          : {
-              const Factory<VerticalDragGestureRecognizer>(
-                VerticalDragGestureRecognizer.new,
-              ),
-            },
+          : {const Factory<VerticalDragGestureRecognizer>(VerticalDragGestureRecognizer.new)},
       initialUrlRequest: URLRequest(url: WebUri(widget.url)),
       initialSettings: InAppWebViewSettings(
         javaScriptEnabled: true,
@@ -140,18 +133,11 @@ class _WebPageWebViewState extends State<_WebPageWebView>
       },
       onReceivedError: (_, request, error) {
         if (request.isForMainFrame == false) return;
-        widget.onStatus(
-          loading: false,
-          error:
-              context.l10n.thePageIsUnavailableItsServer,
-        );
+        widget.onStatus(loading: false, error: context.l10n.thePageIsUnavailableItsServer);
       },
       onReceivedHttpError: (_, request, response) {
         if (request.isForMainFrame == false) return;
-        widget.onStatus(
-          loading: false,
-          error: context.l10n.thePageCouldNotLoad(response.statusCode ?? 'error'),
-        );
+        widget.onStatus(loading: false, error: context.l10n.thePageCouldNotLoad(response.statusCode ?? 'error'));
       },
       shouldOverrideUrlLoading: (_, action) async {
         final url = action.request.url;

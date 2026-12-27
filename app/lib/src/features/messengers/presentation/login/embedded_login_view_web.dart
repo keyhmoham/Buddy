@@ -6,7 +6,15 @@ import 'embedded_login.dart';
 bool get embeddedLoginSupported => false;
 
 class EmbeddedLoginView extends StatelessWidget {
-  const EmbeddedLoginView({super.key, this.height = 480, required this.plan, required this.networkName, required this.onResult, required this.onCancel, required this.onPaste});
+  const EmbeddedLoginView({
+    super.key,
+    this.height = 480,
+    required this.plan,
+    required this.networkName,
+    required this.onResult,
+    required this.onCancel,
+    required this.onPaste,
+  });
   final double height;
   final EmbedPlan plan;
   final String networkName;

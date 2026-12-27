@@ -15,26 +15,26 @@ mixin RoutinesApi on BuddyApi {
     int delaySec = 0,
     int intervalSec = 0,
   }) async {
-    final resp = await client.call('routines', 'create', body: {
-      'space': spaceId,
-      if (roomId.isNotEmpty) 'room': roomId,
-      if (name.isNotEmpty) 'name': name,
-      'type': type,
-      if (target.isNotEmpty) 'target': target,
-      'task': task,
-      if (delaySec > 0) 'delay_sec': delaySec,
-      if (intervalSec > 0) 'interval_sec': intervalSec,
-    });
+    final resp = await client.call(
+      'routines',
+      'create',
+      body: {
+        'space': spaceId,
+        if (roomId.isNotEmpty) 'room': roomId,
+        if (name.isNotEmpty) 'name': name,
+        'type': type,
+        if (target.isNotEmpty) 'target': target,
+        'task': task,
+        if (delaySec > 0) 'delay_sec': delaySec,
+        if (intervalSec > 0) 'interval_sec': intervalSec,
+      },
+    );
     return (resp.body as Map?)?.cast<String, dynamic>() ?? const {};
   }
 
   /// List the routines of a room.
-  Future<List<Map<String, dynamic>>> fetchRoutines(String spaceId,
-      {String roomId = ''}) async {
-    final resp = await client.call('routines', 'list', body: {
-      'space': spaceId,
-      if (roomId.isNotEmpty) 'room': roomId,
-    });
+  Future<List<Map<String, dynamic>>> fetchRoutines(String spaceId, {String roomId = ''}) async {
+    final resp = await client.call('routines', 'list', body: {'space': spaceId, if (roomId.isNotEmpty) 'room': roomId});
     final list = (resp.body as Map?)?['routines'] as List? ?? [];
     return list.whereType<Map<String, dynamic>>().toList();
   }
@@ -48,14 +48,18 @@ mixin RoutinesApi on BuddyApi {
     int delaySec = 0,
     int intervalSec = 0,
   }) async {
-    final resp = await client.call('routines', 'update', body: {
-      'routine': routineId,
-      if (name.isNotEmpty) 'name': name,
-      if (target.isNotEmpty) 'target': target,
-      if (task.isNotEmpty) 'task': task,
-      if (delaySec > 0) 'delay_sec': delaySec,
-      if (intervalSec > 0) 'interval_sec': intervalSec,
-    });
+    final resp = await client.call(
+      'routines',
+      'update',
+      body: {
+        'routine': routineId,
+        if (name.isNotEmpty) 'name': name,
+        if (target.isNotEmpty) 'target': target,
+        if (task.isNotEmpty) 'task': task,
+        if (delaySec > 0) 'delay_sec': delaySec,
+        if (intervalSec > 0) 'interval_sec': intervalSec,
+      },
+    );
     return (resp.body as Map?)?.cast<String, dynamic>() ?? const {};
   }
 
@@ -66,35 +70,27 @@ mixin RoutinesApi on BuddyApi {
 
   /// Pause / resume a routine.
   Future<void> setRoutineStatus(String routineId, bool paused) async {
-    await client.call('routines', paused ? 'pause' : 'resume',
-        body: {'routine': routineId});
+    await client.call('routines', paused ? 'pause' : 'resume', body: {'routine': routineId});
   }
 
   /// Search posts (`posts.post_search`: query, limit, offset). For a following
   /// feed Expo uses `posts.post_feed` with `following: true`, not a scope.
-  Future<List<SocialPost>> searchPosts(String query,
-      {bool following = false, int limit = 20, int offset = 0}) async {
+  Future<List<SocialPost>> searchPosts(String query, {bool following = false, int limit = 20, int offset = 0}) async {
     if (following && query.trim().isEmpty) {
-      final resp = await client.call('posts', 'post_feed', body: {
-        'following': true,
-        'limit': limit,
-        if (offset > 0) 'offset': offset,
-      });
+      final resp = await client.call(
+        'posts',
+        'post_feed',
+        body: {'following': true, 'limit': limit, if (offset > 0) 'offset': offset},
+      );
       final list = (resp.body as Map?)?['posts'] as List? ?? [];
-      return list
-          .whereType<Map<String, dynamic>>()
-          .map(SocialPost.fromJson)
-          .toList();
+      return list.whereType<Map<String, dynamic>>().map(SocialPost.fromJson).toList();
     }
-    final resp = await client.call('posts', 'post_search', body: {
-      'query': query,
-      'limit': limit,
-      if (offset > 0) 'offset': offset,
-    });
+    final resp = await client.call(
+      'posts',
+      'post_search',
+      body: {'query': query, 'limit': limit, if (offset > 0) 'offset': offset},
+    );
     final list = (resp.body as Map?)?['posts'] as List? ?? [];
-    return list
-        .whereType<Map<String, dynamic>>()
-        .map(SocialPost.fromJson)
-        .toList();
+    return list.whereType<Map<String, dynamic>>().map(SocialPost.fromJson).toList();
   }
 }

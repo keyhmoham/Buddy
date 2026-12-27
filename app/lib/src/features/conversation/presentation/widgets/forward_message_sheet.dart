@@ -26,40 +26,32 @@ Future<int?> showForwardMessageSheet(
   String fromName = '',
   String excludeSpaceId = '',
   String excludeRoomId = '',
-}) =>
-    showAdaptivePanel<int>(
-      context,
-      ForwardMessageSheet(
-        message: message,
-        fromName: fromName,
-        excludeSpaceId: excludeSpaceId,
-        excludeRoomId: excludeRoomId,
-      ),
-      breakpoint: 720,
-      maxWidth: 520,
-      maxHeight: 720,
-      heightFactor: .88,
-    );
+}) => showAdaptivePanel<int>(
+  context,
+  ForwardMessageSheet(
+    message: message,
+    fromName: fromName,
+    excludeSpaceId: excludeSpaceId,
+    excludeRoomId: excludeRoomId,
+  ),
+  breakpoint: 720,
+  maxWidth: 520,
+  maxHeight: 720,
+  heightFactor: .88,
+);
 
 /// Body sent when forwarding [message], with optional [note] and attribution.
 @visibleForTesting
-String forwardedMessageBody(
-  RoomMessage message, {
-  String fromName = '',
-  String note = '',
-}) {
+String forwardedMessageBody(RoomMessage message, {String fromName = '', String note = ''}) {
   final who = fromName.trim();
-  final attribution = who.isEmpty
-      ? appL10n.forwardedMessage
-      : appL10n.forwardedFrom(_escapeMd(who));
+  final attribution = who.isEmpty ? appL10n.forwardedMessage : appL10n.forwardedFrom(_escapeMd(who));
   final original = message.body.trim();
   final core = original.isEmpty ? attribution : '$attribution\n\n$original';
   final n = note.trim();
   return n.isEmpty ? core : '$n\n\n$core';
 }
 
-String _escapeMd(String text) =>
-    text.replaceAll(r'\', r'\\').replaceAll('*', r'\*').replaceAll('_', r'\_');
+String _escapeMd(String text) => text.replaceAll(r'\', r'\\').replaceAll('*', r'\*').replaceAll('_', r'\_');
 
 class ForwardMessageSheet extends ConsumerStatefulWidget {
   const ForwardMessageSheet({
@@ -96,10 +88,7 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
   /// The chats [chats] that this message can go to.
   List<ChatSummary> _open(List<ChatSummary>? chats) => [
     for (final c in chats ?? const <ChatSummary>[])
-      if (c.canSend &&
-          !(c.spaceId == widget.excludeSpaceId &&
-              c.roomId == widget.excludeRoomId))
-        c,
+      if (c.canSend && !(c.spaceId == widget.excludeSpaceId && c.roomId == widget.excludeRoomId)) c,
   ];
 
   List<ChatSummary> get _chats => _open(ref.watch(directChatsProvider).value);
@@ -107,22 +96,17 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
   String get _q => _query.text.trim().toLowerCase();
 
   List<ChatSummary> get _visible => _chats
-      .where((c) =>
-          _q.isEmpty ||
-          '${c.title} ${c.spaceName} ${c.peer?.handle ?? ''}'
-              .toLowerCase()
-              .contains(_q))
+      .where((c) => _q.isEmpty || '${c.title} ${c.spaceName} ${c.peer?.handle ?? ''}'.toLowerCase().contains(_q))
       .toList();
 
   Future<void> _send() async {
     if (_selected.isEmpty || _sending) return;
     setState(() => _sending = true);
     final service = ref.read(buddyServiceProvider);
-    final body = forwardedMessageBody(message,
-        fromName: widget.fromName, note: _note.text);
+    final body = forwardedMessageBody(message, fromName: widget.fromName, note: _note.text);
     final attachments = [
       for (final f in message.attachments)
-        if (f.id.isNotEmpty) f.id
+        if (f.id.isNotEmpty) f.id,
     ];
     final targets = _open(ref.read(directChatsProvider).value).where((c) => _selected.contains(c.key)).toList();
     final results = await Future.wait([
@@ -130,20 +114,15 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
         () async {
           try {
             if (c.direct) {
-              await service.sendDirectMessage(
-                c.peer?.id ?? c.roomId,
-                body,
-                attachments: attachments,
-              );
+              await service.sendDirectMessage(c.peer?.id ?? c.roomId, body, attachments: attachments);
             } else {
-              await service.sendRoomMessage(c.spaceId, c.roomId, body,
-                  attachments: attachments);
+              await service.sendRoomMessage(c.spaceId, c.roomId, body, attachments: attachments);
             }
             return true;
           } catch (_) {
             return false;
           }
-        }()
+        }(),
     ]);
     if (!mounted) return;
     final done = results.where((ok) => ok).length;
@@ -151,14 +130,10 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
     final messenger = context.messenger;
     if (failed == 0) {
       Navigator.pop(context, done);
-      messenger(done == 1
-              ? context.l10n.forwarded
-              : context.l10n.forwardedToChats(done));
+      messenger(done == 1 ? context.l10n.forwarded : context.l10n.forwardedToChats(done));
     } else {
       setState(() => _sending = false);
-      messenger(done == 0
-              ? context.l10n.couldNotForwardTheMessage
-              : context.l10n.forwardedToFailed(done, failed));
+      messenger(done == 0 ? context.l10n.couldNotForwardTheMessage : context.l10n.forwardedToFailed(done, failed));
     }
   }
 
@@ -181,22 +156,23 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(context.l10n.forwardTo,
-                          style: TextStyle(
-                              fontSize: context.text.heading, fontWeight: context.weight(700))),
+                      Text(
+                        context.l10n.forwardTo,
+                        style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
+                      ),
                       SizedBox(height: context.space(2)),
                       Text(
                         context.l10n.directChatsAndProjectRoomsYou,
-                        style: TextStyle(
-                            fontSize: context.text.label, color: scheme.onSurfaceVariant),
+                        style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
                       ),
                     ],
                   ),
                 ),
                 IconButton(
-                    tooltip: context.l10n.close,
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(AppIcons.close)),
+                  tooltip: context.l10n.close,
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(AppIcons.close),
+                ),
               ],
             ),
           ),
@@ -232,68 +208,58 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
             child: read.isLoading && !read.hasValue
                 ? Padding(
                     padding: context.insets(const EdgeInsets.all(16)),
-                    child: const Column(children: [
-                      SkeletonListTile(),
-                      SkeletonListTile(),
-                      SkeletonListTile(),
-                    ]),
+                    child: const Column(children: [SkeletonListTile(), SkeletonListTile(), SkeletonListTile()]),
                   )
                 : read.hasError && !read.hasValue
-                    ? Center(
-                        child: Padding(
-                          padding: context.insets(const EdgeInsets.all(24)),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(AppIcons.cloudOff,
-                                  size: context.iconSize(36), color: scheme.onSurfaceVariant),
-                              SizedBox(height: context.space(10)),
-                              Text(context.l10n.chatsCouldNotBeLoaded,
-                                  style:
-                                      TextStyle(fontWeight: context.weight(700))),
-                              SizedBox(height: context.space(8)),
-                              TextButton(
-                                  onPressed: () => ref.invalidate(directChatsProvider),
-                                  child: Text(context.l10n.tryAgain)),
-                            ],
+                ? Center(
+                    child: Padding(
+                      padding: context.insets(const EdgeInsets.all(24)),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(AppIcons.cloudOff, size: context.iconSize(36), color: scheme.onSurfaceVariant),
+                          SizedBox(height: context.space(10)),
+                          Text(context.l10n.chatsCouldNotBeLoaded, style: TextStyle(fontWeight: context.weight(700))),
+                          SizedBox(height: context.space(8)),
+                          TextButton(
+                            onPressed: () => ref.invalidate(directChatsProvider),
+                            child: Text(context.l10n.tryAgain),
                           ),
-                        ),
-                      )
-                    : chats.isEmpty
-                        ? Center(
-                            child: Padding(
-                              padding: context.insets(const EdgeInsets.all(28)),
-                              child: Text(
-                                _q.isEmpty
-                                    ? context.l10n.noOtherChatsToForwardTo
-                                    : context.l10n.noChatMatches(_query.text.trim()),
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                    fontSize: context.text.body,
-                                    color: scheme.onSurfaceVariant),
-                              ),
-                            ),
-                          )
-                        : ListView.builder(
-                            padding: context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 12)),
-                            itemCount: chats.length,
-                            itemBuilder: (context, i) {
-                              final c = chats[i];
-                              final on = _selected.contains(c.key);
-                              return _ChatRow(
-                                chat: c,
-                                selected: on,
-                                userId: ref.read(sessionProvider)
-                                        .session?.accountId ??
-                                    '',
-                                onTap: () => setState(() {
-                                  if (!_selected.remove(c.key)) {
-                                    _selected.add(c.key);
-                                  }
-                                }),
-                              );
-                            },
-                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : chats.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: context.insets(const EdgeInsets.all(28)),
+                      child: Text(
+                        _q.isEmpty
+                            ? context.l10n.noOtherChatsToForwardTo
+                            : context.l10n.noChatMatches(_query.text.trim()),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: context.text.body, color: scheme.onSurfaceVariant),
+                      ),
+                    ),
+                  )
+                : ListView.builder(
+                    padding: context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 12)),
+                    itemCount: chats.length,
+                    itemBuilder: (context, i) {
+                      final c = chats[i];
+                      final on = _selected.contains(c.key);
+                      return _ChatRow(
+                        chat: c,
+                        selected: on,
+                        userId: ref.read(sessionProvider).session?.accountId ?? '',
+                        onTap: () => setState(() {
+                          if (!_selected.remove(c.key)) {
+                            _selected.add(c.key);
+                          }
+                        }),
+                      );
+                    },
+                  ),
           ),
           _bottomBar(scheme),
         ],
@@ -302,66 +268,51 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
   }
 
   Widget _bottomBar(ColorScheme scheme) => Container(
-        padding: context.insets(const EdgeInsets.fromLTRB(16, 10, 16, 14)),
-        decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(
-                color: scheme.outlineVariant.withValues(alpha: .5)),
+    padding: context.insets(const EdgeInsets.fromLTRB(16, 10, 16, 14)),
+    decoration: BoxDecoration(
+      border: Border(top: BorderSide(color: scheme.outlineVariant.withValues(alpha: .5))),
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (_selected.isNotEmpty) ...[
+          TextField(
+            controller: _note,
+            minLines: 1,
+            maxLines: 3,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              isDense: true,
+              prefixIcon: const Icon(AppIcons.chat),
+              hintText: context.l10n.addAMessageOptional,
+            ),
           ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+          SizedBox(height: context.space(10)),
+        ],
+        Row(
           children: [
-            if (_selected.isNotEmpty) ...[
-              TextField(
-                controller: _note,
-                minLines: 1,
-                maxLines: 3,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  isDense: true,
-                  prefixIcon: const Icon(AppIcons.chat),
-                  hintText: context.l10n.addAMessageOptional,
-                ),
+            Expanded(
+              child: Text(
+                _selected.isEmpty ? context.l10n.pickOneOrMoreChats : '${_selected.length} selected',
+                style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
               ),
-              SizedBox(height: context.space(10)),
-            ],
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _selected.isEmpty
-                        ? context.l10n.pickOneOrMoreChats
-                        : '${_selected.length} selected',
-                    style: TextStyle(
-                        fontSize: context.text.label, color: scheme.onSurfaceVariant),
-                  ),
-                ),
-                FilledButton.icon(
-                  onPressed:
-                      _selected.isEmpty || _sending ? null : _send,
-                  icon: _sending
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2))
-                      : Icon(AppIcons.forwardTo, size: context.iconSize(18)),
-                  label: Text(_sending ? context.l10n.sending : context.l10n.forward),
-                ),
-              ],
+            ),
+            FilledButton.icon(
+              onPressed: _selected.isEmpty || _sending ? null : _send,
+              icon: _sending
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : Icon(AppIcons.forwardTo, size: context.iconSize(18)),
+              label: Text(_sending ? context.l10n.sending : context.l10n.forward),
             ),
           ],
         ),
-      );
+      ],
+    ),
+  );
 }
 
 class _Preview extends StatelessWidget {
-  const _Preview({
-    required this.message,
-    required this.fromName,
-    required this.headers,
-    this.resolveUrl,
-  });
+  const _Preview({required this.message, required this.fromName, required this.headers, this.resolveUrl});
 
   final RoomMessage message;
   final String fromName;
@@ -388,38 +339,41 @@ class _Preview extends StatelessWidget {
               Icon(AppIcons.forwardTo, size: context.iconSize(16), color: scheme.primary),
               SizedBox(width: context.space(6)),
               Expanded(
-                child: Text(context.l10n.from(who),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontSize: context.text.small,
-                        fontWeight: context.weight(700),
-                        color: scheme.primary)),
+                child: Text(
+                  context.l10n.from(who),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: context.text.small,
+                    fontWeight: context.weight(700),
+                    color: scheme.primary,
+                  ),
+                ),
               ),
               if (files > 0)
                 Text(
                   files == 1 ? context.l10n.n1File : '$files files',
-                  style: TextStyle(
-                      fontSize: context.text.small, color: scheme.onSurfaceVariant),
+                  style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                 ),
             ],
           ),
           if (body.isNotEmpty) ...[
             SizedBox(height: context.space(6)),
             DefaultTextStyle.merge(
-              style: TextStyle(
-                  fontSize: context.text.label, height: 1.35, color: scheme.onSurface),
-              child: RichPostContent(body,
-                  headers: headers, resolveUrl: resolveUrl),
+              style: TextStyle(fontSize: context.text.label, height: 1.35, color: scheme.onSurface),
+              child: RichPostContent(body, headers: headers, resolveUrl: resolveUrl),
             ),
           ] else if (files > 0)
             Padding(
               padding: context.insets(const EdgeInsets.only(top: 6)),
-              child: Text(context.l10n.attachment,
-                  style: TextStyle(
-                      fontSize: context.text.label,
-                      fontStyle: FontStyle.italic,
-                      color: scheme.onSurfaceVariant)),
+              child: Text(
+                context.l10n.attachment,
+                style: TextStyle(
+                  fontSize: context.text.label,
+                  fontStyle: FontStyle.italic,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
             ),
         ],
       ),
@@ -428,12 +382,7 @@ class _Preview extends StatelessWidget {
 }
 
 class _ChatRow extends StatelessWidget {
-  const _ChatRow({
-    required this.chat,
-    required this.selected,
-    required this.onTap,
-    this.userId = '',
-  });
+  const _ChatRow({required this.chat, required this.selected, required this.onTap, this.userId = ''});
 
   final ChatSummary chat;
   final bool selected;
@@ -446,16 +395,14 @@ class _ChatRow extends StatelessWidget {
     final subtitle = chat.saved
         ? context.l10n.yourAssistant
         : chat.direct
-            ? (chat.peer?.isAgent ?? false)
-                ? context.l10n.agent
-                : (chat.peer?.handle.isNotEmpty ?? false)
-                    ? '@${chat.peer!.handle}'
-                    : context.l10n.directChat
-            : context.l10n.room(chat.spaceName);
+        ? (chat.peer?.isAgent ?? false)
+              ? context.l10n.agent
+              : (chat.peer?.handle.isNotEmpty ?? false)
+              ? '@${chat.peer!.handle}'
+              : context.l10n.directChat
+        : context.l10n.room(chat.spaceName);
     return Material(
-      color: selected
-          ? ThemeRoles.selectedFill(context)
-          : Colors.transparent,
+      color: selected ? ThemeRoles.selectedFill(context) : Colors.transparent,
       shape: context.style.shapeOf(context.corners(16)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -464,23 +411,24 @@ class _ChatRow extends StatelessWidget {
           padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 7)),
           child: Row(
             children: [
-              ChatAvatar(
-                chat: chat,
-                size: 40),
+              ChatAvatar(chat: chat, size: 40),
               SizedBox(width: context.space(12)),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(chat.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontWeight: context.weight(700))),
-                    Text(subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: context.text.small, color: scheme.onSurfaceVariant)),
+                    Text(
+                      chat.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontWeight: context.weight(700)),
+                    ),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+                    ),
                   ],
                 ),
               ),
@@ -491,15 +439,9 @@ class _ChatRow extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: selected ? scheme.primary : Colors.transparent,
-                  border: Border.all(
-                    width: 2,
-                    color: selected ? scheme.primary : scheme.outline,
-                  ),
+                  border: Border.all(width: 2, color: selected ? scheme.primary : scheme.outline),
                 ),
-                child: selected
-                    ? Icon(AppIcons.check,
-                        size: context.iconSize(14), color: scheme.onPrimary)
-                    : null,
+                child: selected ? Icon(AppIcons.check, size: context.iconSize(14), color: scheme.onPrimary) : null,
               ),
             ],
           ),

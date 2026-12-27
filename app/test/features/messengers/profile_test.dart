@@ -20,7 +20,13 @@ void main() {
   late FakeMessengerApi api;
   late MessengerRepository repo;
 
-  final tg = const MessengerPlatform(id: 'telegram', name: 'Telegram', state: 'up', support: 'supported', logins: [MessengerLogin(id: 'L1', name: 'me', state: 'connected')]);
+  final tg = const MessengerPlatform(
+    id: 'telegram',
+    name: 'Telegram',
+    state: 'up',
+    support: 'supported',
+    logins: [MessengerLogin(id: 'L1', name: 'me', state: 'connected')],
+  );
 
   Future<void> setUpRepo(WidgetTester tester, List<BridgedChat> chats) async {
     tester.view.physicalSize = const Size(900, 1800);
@@ -34,14 +40,28 @@ void main() {
     await repo.refreshPlatforms();
   }
 
-  Future<void> show(WidgetTester tester, {String chat = 'chat1', String user = '', Future<void> Function(String)? onMessage}) async {
-    await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(
-      home: Builder(
-        builder: (context) => Scaffold(
-          body: TextButton(onPressed: () => openChatProfile(context, repo: repo, api: api, chatId: chat, userId: user, onMessage: onMessage), child: const Text('open')),
+  Future<void> show(
+    WidgetTester tester, {
+    String chat = 'chat1',
+    String user = '',
+    Future<void> Function(String)? onMessage,
+  }) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        child: MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () =>
+                    openChatProfile(context, repo: repo, api: api, chatId: chat, userId: user, onMessage: onMessage),
+                child: const Text('open'),
+              ),
+            ),
+          ),
         ),
       ),
-    )));
+    );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
   }
@@ -50,8 +70,17 @@ void main() {
     testWidgets('shows what the network answered: bio, handle, phone, presence, extra lines, a badge', (tester) async {
       await setUpRepo(tester, [chatOf()]);
       api.profiles['chat1|'] = const BridgedProfile(
-        chatId: 'chat1', platform: 'telegram', name: 'Dana Lee', username: 'dana', about: 'Designer in Tehran', phone: '+98 912 000 0000', verified: true, rich: true,
-        presence: BridgedPresence(online: true), commonChats: 3, birthday: '09-03',
+        chatId: 'chat1',
+        platform: 'telegram',
+        name: 'Dana Lee',
+        username: 'dana',
+        about: 'Designer in Tehran',
+        phone: '+98 912 000 0000',
+        verified: true,
+        rich: true,
+        presence: BridgedPresence(online: true),
+        commonChats: 3,
+        birthday: '09-03',
         fields: [ProfileField(key: 'pronouns', label: 'Pronouns', value: 'she/her')],
       );
       await show(tester);
@@ -67,7 +96,11 @@ void main() {
       expect(find.text('she/her'), findsOneWidget);
       expect(find.text('Groups in common'), findsOneWidget);
       expect(find.byKey(const ValueKey('profile-thin')), findsNothing);
-      expect(find.byKey(const ValueKey('profile-email')), findsNothing, reason: 'the network gave no email, so none is drawn');
+      expect(
+        find.byKey(const ValueKey('profile-email')),
+        findsNothing,
+        reason: 'the network gave no email, so none is drawn',
+      );
     });
 
     testWidgets('a network that says only a name gets a plain page that says so, with nothing made up', (tester) async {
@@ -77,12 +110,23 @@ void main() {
       expect(find.byKey(const ValueKey('profile-thin')), findsOneWidget);
       expect(find.byKey(const ValueKey('profile-phone')), findsNothing);
       expect(find.byKey(const ValueKey('profile-about')), findsNothing);
-      expect(find.byKey(const ValueKey('profile-status')), findsNothing, reason: 'no presence was given, so none is guessed');
+      expect(
+        find.byKey(const ValueKey('profile-status')),
+        findsNothing,
+        reason: 'no presence was given, so none is guessed',
+      );
     });
 
     testWidgets('a person seen in a group can be messaged: the direct chat is made and opened', (tester) async {
       await setUpRepo(tester, [chatOf(id: 'g1', title: 'Team'), chatOf(id: 'chat1')]);
-      api.profiles['g1|u7'] = const BridgedProfile(chatId: 'g1', platform: 'telegram', userId: 'u7', name: 'Ann', canMessage: true, rich: true);
+      api.profiles['g1|u7'] = const BridgedProfile(
+        chatId: 'g1',
+        platform: 'telegram',
+        userId: 'u7',
+        name: 'Ann',
+        canMessage: true,
+        rich: true,
+      );
       final opened = <String>[];
       await show(tester, chat: 'g1', user: 'u7', onMessage: (id) async => opened.add(id));
       expect(find.byKey(const ValueKey('profile-name')), findsOneWidget);
@@ -94,7 +138,13 @@ void main() {
 
     testWidgets('no Message action where the network does not say it can open a chat', (tester) async {
       await setUpRepo(tester, [chatOf(id: 'g1', title: 'Team')]);
-      api.profiles['g1|u7'] = const BridgedProfile(chatId: 'g1', platform: 'telegram', userId: 'u7', name: 'Ann', rich: true);
+      api.profiles['g1|u7'] = const BridgedProfile(
+        chatId: 'g1',
+        platform: 'telegram',
+        userId: 'u7',
+        name: 'Ann',
+        rich: true,
+      );
       await show(tester, chat: 'g1', user: 'u7');
       expect(find.byKey(const ValueKey('profile-message')), findsNothing);
     });
@@ -107,7 +157,12 @@ void main() {
 
     testWidgets('the menu of the profile pins the chat and copies the username', (tester) async {
       await setUpRepo(tester, [chatOf()]);
-      api.profiles['chat1|'] = const BridgedProfile(chatId: 'chat1', platform: 'telegram', name: 'Dana', username: 'dana');
+      api.profiles['chat1|'] = const BridgedProfile(
+        chatId: 'chat1',
+        platform: 'telegram',
+        name: 'Dana',
+        username: 'dana',
+      );
       String? copied;
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
         if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String;
@@ -132,7 +187,14 @@ void main() {
     testWidgets('a failed read says why and can be tried again', (tester) async {
       await setUpRepo(tester, [chatOf()]);
       api.profiles.clear();
-      await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(home: PersonProfilePage(repo: repo, api: api, chatId: 'missing'))));
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          child: MaterialApp(
+            home: PersonProfilePage(repo: repo, api: api, chatId: 'missing'),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('no such chat'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
@@ -140,19 +202,43 @@ void main() {
   });
 
   group('a group or channel', () {
-    BridgedChat grp(String id, String title, {String kind = 'group'}) => BridgedChat(id: id, platform: 'telegram', title: title, kind: kind, caps: const BridgedCaps(), activityAt: 1);
+    BridgedChat grp(String id, String title, {String kind = 'group'}) =>
+        BridgedChat(id: id, platform: 'telegram', title: title, kind: kind, caps: const BridgedCaps(), activityAt: 1);
 
-    GroupDetails details() => const GroupDetails(chatId: 'g1', name: 'Team', topic: 'weekly plans', can: GroupCan(leave: true), members: [
-          GroupMember(id: 'u1', name: 'Me', me: true),
-          GroupMember(id: 'u7', name: 'Ann'),
-        ]);
+    GroupDetails details() => const GroupDetails(
+      chatId: 'g1',
+      name: 'Team',
+      topic: 'weekly plans',
+      can: GroupCan(leave: true),
+      members: [
+        GroupMember(id: 'u1', name: 'Me', me: true),
+        GroupMember(id: 'u7', name: 'Ann'),
+      ],
+    );
 
     testWidgets('a channel shows subscribers, who is online, its link and what the network told', (tester) async {
       await setUpRepo(tester, [grp('g1', 'News', kind: 'channel')]);
-      api.groupDetails = const GroupDetails(chatId: 'g1', name: 'News', topic: 'daily', can: GroupCan(), members: [GroupMember(id: 'u7', name: 'Ann')]);
+      api.groupDetails = const GroupDetails(
+        chatId: 'g1',
+        name: 'News',
+        topic: 'daily',
+        can: GroupCan(),
+        members: [GroupMember(id: 'u7', name: 'Ann')],
+      );
       api.profiles['g1|'] = BridgedProfile(
-        chatId: 'g1', platform: 'telegram', kind: 'channel', name: 'News', about: 'daily', username: 'news', members: 1200, online: 14, verified: true, rich: true,
-        inviteLink: 'https://t.me/news', slowmodeSeconds: 30, created: DateTime(2020, 5, 17),
+        chatId: 'g1',
+        platform: 'telegram',
+        kind: 'channel',
+        name: 'News',
+        about: 'daily',
+        username: 'news',
+        members: 1200,
+        online: 14,
+        verified: true,
+        rich: true,
+        inviteLink: 'https://t.me/news',
+        slowmodeSeconds: 30,
+        created: DateTime(2020, 5, 17),
       );
       await show(tester, chat: 'g1');
       expect(find.text('1200 subscribers, 14 online · Telegram'), findsOneWidget);
@@ -175,14 +261,25 @@ void main() {
     testWidgets('tapping a member opens that person\'s profile, with their id', (tester) async {
       await setUpRepo(tester, [grp('g1', 'Team')]);
       api.groupDetails = details();
-      api.profiles['g1|u7'] = const BridgedProfile(chatId: 'g1', platform: 'telegram', userId: 'u7', name: 'Ann', about: 'hello', rich: true);
+      api.profiles['g1|u7'] = const BridgedProfile(
+        chatId: 'g1',
+        platform: 'telegram',
+        userId: 'u7',
+        name: 'Ann',
+        about: 'hello',
+        rich: true,
+      );
       await show(tester, chat: 'g1');
       await tester.tap(find.text('Ann'));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('profile-name')), findsOneWidget);
       expect(find.text('hello'), findsOneWidget);
       expect(api.profileCalls, contains('g1|u7'));
-      expect(find.byType(GroupProfilePage, skipOffstage: false), findsOneWidget, reason: 'the group page is still under it');
+      expect(
+        find.byType(GroupProfilePage, skipOffstage: false),
+        findsOneWidget,
+        reason: 'the group page is still under it',
+      );
     });
   });
 
@@ -193,7 +290,13 @@ void main() {
       final deps = fakeDeps(messenger: api);
       repo = deps.messengers!;
       await repo.init();
-      await tester.pumpWidget(deps.wrap(MaterialApp(home: BridgedRoomPage(repo: repo, api: api, chatId: id, platformName: 'Telegram'))));
+      await tester.pumpWidget(
+        deps.wrap(
+          MaterialApp(
+            home: BridgedRoomPage(repo: repo, api: api, chatId: id, platformName: 'Telegram'),
+          ),
+        ),
+      );
       await tester.pump();
       await tester.pump();
     }
@@ -206,7 +309,15 @@ void main() {
     });
 
     testWidgets('the avatar beside a message in a group opens that sender\'s profile', (tester) async {
-      final group = const BridgedChat(id: 'g1', platform: 'telegram', title: 'Team', kind: 'group', members: 3, caps: BridgedCaps(), activityAt: 1);
+      final group = const BridgedChat(
+        id: 'g1',
+        platform: 'telegram',
+        title: 'Team',
+        kind: 'group',
+        members: 3,
+        caps: BridgedCaps(),
+        activityAt: 1,
+      );
       await openRoom(tester, [group], 'g1');
       api.groupDetails = const GroupDetails(chatId: 'g1', name: 'Team', members: []);
       final avatar = find.byKey(const ValueKey(r'avatar-$1'));
@@ -221,14 +332,29 @@ void main() {
   group('words', () {
     testWidgets('presence in words: online, an exact time, a coarse bucket, or nothing', (tester) async {
       late BuildContext ctx;
-      await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(home: Builder(builder: (c) {
-        ctx = c;
-        return const SizedBox();
-      }))));
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          child: MaterialApp(
+            home: Builder(
+              builder: (c) {
+                ctx = c;
+                return const SizedBox();
+              },
+            ),
+          ),
+        ),
+      );
       final now = DateTime(2026, 12, 23, 15, 0);
       expect(presenceText(ctx, const BridgedPresence(online: true), now: now), 'online');
-      expect(presenceText(ctx, BridgedPresence(lastSeen: DateTime(2026, 12, 23, 9, 5)), now: now), 'last seen today at 09:05');
-      expect(presenceText(ctx, BridgedPresence(lastSeen: DateTime(2026, 12, 22, 23, 59)), now: now), 'last seen yesterday at 23:59');
+      expect(
+        presenceText(ctx, BridgedPresence(lastSeen: DateTime(2026, 12, 23, 9, 5)), now: now),
+        'last seen today at 09:05',
+      );
+      expect(
+        presenceText(ctx, BridgedPresence(lastSeen: DateTime(2026, 12, 22, 23, 59)), now: now),
+        'last seen yesterday at 23:59',
+      );
       expect(presenceText(ctx, const BridgedPresence(approx: 'last_week'), now: now), 'last seen within a week');
       expect(presenceText(ctx, const BridgedPresence(), now: now), '');
       expect(presenceText(ctx, null, now: now), '');

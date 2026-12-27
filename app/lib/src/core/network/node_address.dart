@@ -17,8 +17,5 @@ abstract final class NodeAddress {
   }
 
   /// [headers] when the node answers at [uri], none for anyone else.
-  static Map<String, String> headersFor(
-    Uri uri,
-    Map<String, String> headers,
-  ) => serves(uri) ? headers : const {};
+  static Map<String, String> headersFor(Uri uri, Map<String, String> headers) => serves(uri) ? headers : const {};
 }

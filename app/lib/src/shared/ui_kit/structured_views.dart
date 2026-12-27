@@ -44,40 +44,52 @@ class _TreeViewState extends State<TreeView> {
       final kids = asList(m[childrenField]);
       final open = _open[path] ?? level < depth;
       final icon = iconFor(m['icon']);
-      rows.add(InkWell(
-        onTap: () {
-          setState(() {
-            if (kids.isNotEmpty) _open[path] = !open;
-            _selected = path;
-          });
-          widget.onSelect?.call({'path': path, 'node': m});
-        },
-        child: Container(
-          color: _selected == path ? p.hover : null,
-          padding: EdgeInsetsDirectional.only(
-              start: context.space(4) + level * 18.0, top: context.space(6), bottom: context.space(6), end: context.space(8)),
-          child: Row(children: [
-            SizedBox(
-              width: 20,
-              child: kids.isEmpty
-                  ? null
-                  : Icon(open ? AppIcons.chevronDown : AppIcons.chevronForward,
-                      size: context.iconSize(18), color: p.textSecondary),
+      rows.add(
+        InkWell(
+          onTap: () {
+            setState(() {
+              if (kids.isNotEmpty) _open[path] = !open;
+              _selected = path;
+            });
+            widget.onSelect?.call({'path': path, 'node': m});
+          },
+          child: Container(
+            color: _selected == path ? p.hover : null,
+            padding: EdgeInsetsDirectional.only(
+              start: context.space(4) + level * 18.0,
+              top: context.space(6),
+              bottom: context.space(6),
+              end: context.space(8),
             ),
-            if (icon != null) ...[
-              Icon(icon, size: context.iconSize(16), color: p.textSecondary),
-              SizedBox(width: context.space(6)),
-            ],
-            Expanded(
-              child: Text(asText(m[labelField] ?? m['name'] ?? m['id']),
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: context.text.label, color: p.textPrimary)),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 20,
+                  child: kids.isEmpty
+                      ? null
+                      : Icon(
+                          open ? AppIcons.chevronDown : AppIcons.chevronForward,
+                          size: context.iconSize(18),
+                          color: p.textSecondary,
+                        ),
+                ),
+                if (icon != null) ...[
+                  Icon(icon, size: context.iconSize(16), color: p.textSecondary),
+                  SizedBox(width: context.space(6)),
+                ],
+                Expanded(
+                  child: Text(
+                    asText(m[labelField] ?? m['name'] ?? m['id']),
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: context.text.label, color: p.textPrimary),
+                  ),
+                ),
+                if (m['value'] != null) Text(formatValue(m['value'], format), style: VizText.value(p)),
+              ],
             ),
-            if (m['value'] != null)
-              Text(formatValue(m['value'], format), style: VizText.value(p)),
-          ]),
+          ),
         ),
-      ));
+      );
       if (open) {
         for (var i = 0; i < kids.length; i++) {
           walk(kids[i], '$path/$i', level + 1);
@@ -88,11 +100,7 @@ class _TreeViewState extends State<TreeView> {
     for (var i = 0; i < roots.length; i++) {
       walk(roots[i], '$i', 0);
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: rows,
-    );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: rows);
   }
 }
 
@@ -112,33 +120,35 @@ class _JsonViewState extends State<JsonView> {
   @override
   Widget build(BuildContext context) {
     final p = VizPalette.of(context);
-    final mono = TextStyle(
-        fontFamily: 'monospace',
-        fontSize: context.text.label,
-        color: p.textPrimary,
-        height: 1.45);
+    final mono = TextStyle(fontFamily: 'monospace', fontSize: context.text.label, color: p.textPrimary, height: 1.45);
     final rows = <Widget>[];
 
     TextSpan scalar(Object? v) {
       if (v is String) {
         return TextSpan(
-            text: '"$v"',
-            style: mono.copyWith(
-                color: p.dark
-                    ? const Color(0xFF7FC8A9)
-                    : const Color(0xFF1B7F5A)));
+          text: '"$v"',
+          style: mono.copyWith(color: p.dark ? const Color(0xFF7FC8A9) : const Color(0xFF1B7F5A)),
+        );
       }
       if (v is num) {
-        return TextSpan(text: '$v', style: mono.copyWith(color: p.series(0)));
+        return TextSpan(
+          text: '$v',
+          style: mono.copyWith(color: p.series(0)),
+        );
       }
-      return TextSpan(text: '$v', style: mono.copyWith(color: p.series(6)));
+      return TextSpan(
+        text: '$v',
+        style: mono.copyWith(color: p.series(6)),
+      );
     }
 
     void walk(String? key, Object? v, String path, int level) {
       final keySpan = key == null
           ? const TextSpan()
           : TextSpan(
-              text: '$key: ', style: mono.copyWith(color: p.textSecondary));
+              text: '$key: ',
+              style: mono.copyWith(color: p.textSecondary),
+            );
       final indent = EdgeInsetsDirectional.only(start: level * 16.0);
       if (v is Map || v is List) {
         final entries = v is Map
@@ -146,56 +156,66 @@ class _JsonViewState extends State<JsonView> {
             : [for (var i = 0; i < (v as List).length; i++) ('$i', v[i])];
         final open = _open[path] ?? level < widget.expanded;
         final brackets = v is Map ? ('{', '}') : ('[', ']');
-        rows.add(InkWell(
-          onTap: () => setState(() => _open[path] = !open),
-          child: Padding(
-            padding: indent,
-            // Inside a horizontal scroll: rows size to their content.
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(open ? AppIcons.chevronDown : AppIcons.chevronForward,
-                  size: context.iconSize(16), color: p.textSecondary),
-              Text.rich(TextSpan(children: [
-                keySpan,
-                TextSpan(
-                    text: open
-                        ? brackets.$1
-                        : '${brackets.$1} ${entries.length} ${v is Map ? 'keys' : 'items'} ${brackets.$2}',
-                    style: mono.copyWith(color: p.textMuted)),
-              ])),
-            ]),
+        rows.add(
+          InkWell(
+            onTap: () => setState(() => _open[path] = !open),
+            child: Padding(
+              padding: indent,
+              // Inside a horizontal scroll: rows size to their content.
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    open ? AppIcons.chevronDown : AppIcons.chevronForward,
+                    size: context.iconSize(16),
+                    color: p.textSecondary,
+                  ),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        keySpan,
+                        TextSpan(
+                          text: open
+                              ? brackets.$1
+                              : '${brackets.$1} ${entries.length} ${v is Map ? 'keys' : 'items'} ${brackets.$2}',
+                          style: mono.copyWith(color: p.textMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ));
+        );
         if (open) {
           for (final (k, child) in entries) {
             walk(v is Map ? k : null, child, '$path/$k', level + 1);
           }
-          rows.add(Padding(
-            padding: indent.add(context.insetsDirectional(const EdgeInsetsDirectional.only(start: 16))),
-            child: Text(brackets.$2, style: mono.copyWith(color: p.textMuted)),
-          ));
+          rows.add(
+            Padding(
+              padding: indent.add(context.insetsDirectional(const EdgeInsetsDirectional.only(start: 16))),
+              child: Text(brackets.$2, style: mono.copyWith(color: p.textMuted)),
+            ),
+          );
         }
         return;
       }
-      rows.add(Padding(
-        padding: indent.add(context.insetsDirectional(const EdgeInsetsDirectional.only(start: 16))),
-        child: Text.rich(TextSpan(children: [keySpan, scalar(v)])),
-      ));
+      rows.add(
+        Padding(
+          padding: indent.add(context.insetsDirectional(const EdgeInsetsDirectional.only(start: 16))),
+          child: Text.rich(TextSpan(children: [keySpan, scalar(v)])),
+        ),
+      );
     }
 
     walk(null, widget.value, '', 0);
     return Container(
       padding: context.insets(const EdgeInsets.all(8)),
-      decoration: ShapeDecoration(
-        color: p.hover,
-        shape: context.style.shapeOf(context.corners(12)),
-      ),
+      decoration: ShapeDecoration(color: p.hover, shape: context.style.shapeOf(context.corners(12))),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: rows,
-        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: rows),
       ),
     );
   }
@@ -214,11 +234,7 @@ class CodeBlock extends StatelessWidget {
     final language = looseStr(props['language']);
     final lines = code.split('\n');
     final numbers = asBool(props['lineNumbers']);
-    final mono = TextStyle(
-        fontFamily: 'monospace',
-        fontSize: context.text.label,
-        height: 1.5,
-        color: p.textPrimary);
+    final mono = TextStyle(fontFamily: 'monospace', fontSize: context.text.label, height: 1.5, color: p.textPrimary);
     Widget body = SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: context.insets(const EdgeInsets.all(12)),
@@ -257,20 +273,22 @@ class CodeBlock extends StatelessWidget {
           Container(
             padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 12)),
             decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: p.grid))),
-            child: Row(children: [
-              Expanded(
-                child: Text(language ?? '',
-                    style: VizText.label(p).copyWith(fontSize: context.text.small)),
-              ),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                iconSize: context.iconSize(16),
-                tooltip: context.l10n.copy,
-                icon: const Icon(AppIcons.copy),
-                onPressed: () => Clipboard.setData(ClipboardData(text: code)),
-              ),
-            ]),
+              border: Border(bottom: BorderSide(color: p.grid)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(language ?? '', style: VizText.label(p).copyWith(fontSize: context.text.small)),
+                ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  iconSize: context.iconSize(16),
+                  tooltip: context.l10n.copy,
+                  icon: const Icon(AppIcons.copy),
+                  onPressed: () => Clipboard.setData(ClipboardData(text: code)),
+                ),
+              ],
+            ),
           ),
           body,
         ],

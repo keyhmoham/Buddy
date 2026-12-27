@@ -23,7 +23,10 @@ class _Host implements MiniAppHost {
 void main() {
   group('telegramLaunchUrl', () {
     test('keeps what Telegram signed and adds version, platform and theme', () {
-      final u = telegramLaunchUrl('https://app.example/x?y=1#tgWebAppData=user%3D1%26hash%3Dab', theme: {'bg_color': '#ffffff'});
+      final u = telegramLaunchUrl(
+        'https://app.example/x?y=1#tgWebAppData=user%3D1%26hash%3Dab',
+        theme: {'bg_color': '#ffffff'},
+      );
       final hash = u.substring(u.indexOf('#') + 1);
       final p = Uri.splitQueryString(hash);
       expect(u.startsWith('https://app.example/x?y=1#'), isTrue);
@@ -34,7 +37,10 @@ void main() {
     });
 
     test('does not override parameters the address has', () {
-      final u = telegramLaunchUrl('https://a.b/#tgWebAppData=d&tgWebAppVersion=9.0&tgWebAppPlatform=ios&tgWebAppThemeParams=%7B%7D', theme: {'bg_color': '#000000'});
+      final u = telegramLaunchUrl(
+        'https://a.b/#tgWebAppData=d&tgWebAppVersion=9.0&tgWebAppPlatform=ios&tgWebAppThemeParams=%7B%7D',
+        theme: {'bg_color': '#000000'},
+      );
       final p = Uri.splitQueryString(u.substring(u.indexOf('#') + 1));
       expect(p['tgWebAppVersion'], '9.0');
       expect(p['tgWebAppPlatform'], 'ios');
@@ -50,7 +56,17 @@ void main() {
   test('theme params come from the colour scheme', () {
     final p = telegramThemeParams(ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal)));
     expect(p['bg_color'], matches(RegExp(r'^#[0-9a-f]{6}$')));
-    expect(p.keys, containsAll(['text_color', 'hint_color', 'link_color', 'button_color', 'button_text_color', 'secondary_bg_color']));
+    expect(
+      p.keys,
+      containsAll([
+        'text_color',
+        'hint_color',
+        'link_color',
+        'button_color',
+        'button_text_color',
+        'secondary_bg_color',
+      ]),
+    );
   });
 
   group('MiniAppState', () {
@@ -65,7 +81,14 @@ void main() {
 
     test('ready, main button, back button, colours', () {
       s.onEvent('web_app_ready', null);
-      s.onEvent('web_app_setup_main_button', {'is_visible': true, 'is_active': true, 'text': ' Pay ', 'color': '#ff0000', 'text_color': '#ffffff', 'is_progress_visible': false});
+      s.onEvent('web_app_setup_main_button', {
+        'is_visible': true,
+        'is_active': true,
+        'text': ' Pay ',
+        'color': '#ff0000',
+        'text_color': '#ffffff',
+        'is_progress_visible': false,
+      });
       s.onEvent('web_app_setup_back_button', {'is_visible': true});
       s.onEvent('web_app_set_header_color', {'color': '#112233'});
       s.onEvent('web_app_set_background_color', {'color': 'bad'});
@@ -109,7 +132,14 @@ void main() {
 
     test('a popup answers with the chosen button, or nothing', () async {
       host.popupAnswer = 'yes';
-      s.onEvent('web_app_open_popup', {'title': 'T', 'message': 'M', 'buttons': [{'id': 'yes', 'type': 'ok'}, {'id': 'no', 'type': 'cancel'}]});
+      s.onEvent('web_app_open_popup', {
+        'title': 'T',
+        'message': 'M',
+        'buttons': [
+          {'id': 'yes', 'type': 'ok'},
+          {'id': 'no', 'type': 'cancel'},
+        ],
+      });
       await Future<void>.delayed(Duration.zero);
       expect(sent.single.$1, 'popup_closed');
       expect(sent.single.$2, {'button_id': 'yes'});
@@ -127,7 +157,12 @@ void main() {
       s.onEvent('web_app_invoke_custom_method', {'req_id': 'r1', 'method': 'getStorageValues'});
       s.onEvent('web_app_request_write_access', null);
       s.onEvent('web_app_start_accelerometer', null);
-      expect(sent.map((e) => e.$1), ['invoice_closed', 'custom_method_invoked', 'write_access_requested', 'accelerometer_failed']);
+      expect(sent.map((e) => e.$1), [
+        'invoice_closed',
+        'custom_method_invoked',
+        'write_access_requested',
+        'accelerometer_failed',
+      ]);
       expect((sent[1].$2! as Map)['req_id'], 'r1');
       expect((sent[2].$2! as Map)['status'], 'cancelled');
     });

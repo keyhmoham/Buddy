@@ -12,13 +12,7 @@ import '../data/tool_pictures.dart';
 /// A tool's mark: an icon that fits its name, on a tonal well whose hue is
 /// derived from the **active pack palette** (stable per tool id).
 class ToolAvatar extends ConsumerWidget {
-  const ToolAvatar({
-    super.key,
-    required this.tool,
-    required this.name,
-    this.size = 36,
-    this.selected = false,
-  });
+  const ToolAvatar({super.key, required this.tool, required this.name, this.size = 36, this.selected = false});
 
   final String tool;
   final String name;
@@ -65,19 +59,14 @@ class ToolAvatar extends ConsumerWidget {
     final ambient = Theme.of(context).colorScheme;
     final accent = ThemeRoles.identity(context);
     final corners = context.avatarBorderRadius(size);
-    final well = selected
-        ? accent
-        : Color.alphaBlend(accent.withValues(alpha: .16), ambient.surface);
+    final well = selected ? accent : Color.alphaBlend(accent.withValues(alpha: .16), ambient.surface);
     final ink = selected ? ambient.onPrimary : accent;
     final mark = AnimatedContainer(
       duration: context.motion(320),
       curve: Curves.easeOutBack,
       width: size,
       height: size,
-      decoration: ShapeDecoration(
-        color: well,
-        shape: context.style.shapeOf(corners),
-      ),
+      decoration: ShapeDecoration(color: well, shape: context.style.shapeOf(corners)),
       child: Icon(iconFor(name), size: size * .54, color: ink),
     );
     return HaloRing(

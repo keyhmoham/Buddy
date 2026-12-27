@@ -20,11 +20,7 @@ import 'theme_pack_codec.dart';
 /// or run code) are never taken from a brief, so nothing it says can remove a
 /// way back.
 class AssistantTheme {
-  const AssistantTheme._({
-    required this.pack,
-    required this.mode,
-    required this.findings,
-  });
+  const AssistantTheme._({required this.pack, required this.mode, required this.findings});
 
   /// The generated pack, ready for `ThemePackController.apply`.
   final ThemePack pack;
@@ -51,16 +47,12 @@ class AssistantTheme {
     }
     final accent = _color(brief['accent'], 'accent');
     if (accent == null) {
-      throw const FormatException(
-        'The theme needs an accent colour, e.g. #7C4DFF.',
-      );
+      throw const FormatException('The theme needs an accent colour, e.g. #7C4DFF.');
     }
     final secondary = _color(brief['secondary'], 'secondary');
     final style = '${brief['style'] ?? ''}'.trim();
     if (style.isNotEmpty && !styles.contains(style)) {
-      throw FormatException(
-        'Unknown style "$style". Use one of: ${styles.join(', ')}.',
-      );
+      throw FormatException('Unknown style "$style". Use one of: ${styles.join(', ')}.');
     }
 
     final moved = <Finding>[];
@@ -81,14 +73,7 @@ class AssistantTheme {
           dark: _ground(brief, 'dark', moved),
         ),
       ),
-      palettes: [
-        ThemePaletteOption(
-          id: 'accent',
-          label: label,
-          accent: accent,
-          secondary: secondary,
-        ),
-      ],
+      palettes: [ThemePaletteOption(id: 'accent', label: label, accent: accent, secondary: secondary)],
     );
     final err = pack.validate();
     if (err != null) throw FormatException(err);
@@ -103,11 +88,7 @@ class AssistantTheme {
       },
       // What holds in light and in dark is said once.
       findings: {
-        for (final f in [
-          ...moved,
-          for (final b in Brightness.values)
-            ...ThemeResolver.resolve(pack, b).findings,
-        ])
+        for (final f in [...moved, for (final b in Brightness.values) ...ThemeResolver.resolve(pack, b).findings])
           '$f': f,
       }.values.toList(),
     );
@@ -115,11 +96,7 @@ class AssistantTheme {
 
   /// The page and the cards of one light; what had to change about them goes
   /// into [moved].
-  static Map<String, Object?> _ground(
-    Map<String, dynamic> brief,
-    String key,
-    List<Finding> moved,
-  ) {
+  static Map<String, Object?> _ground(Map<String, dynamic> brief, String key, List<Finding> moved) {
     final given = brief[key];
     if (given is! Map) return const {};
     Color? pick(ColorProp prop, List<String> names) {
@@ -156,9 +133,7 @@ class AssistantTheme {
   static Map<String, Object?> _props(Object? raw) {
     if (raw == null) return const {};
     if (raw is! Map) {
-      throw const FormatException(
-        '"props" is a map from the path of a prop to its value.',
-      );
+      throw const FormatException('"props" is a map from the path of a prop to its value.');
     }
     final out = <String, Object?>{};
     for (final e in raw.entries) {
@@ -192,9 +167,7 @@ class AssistantTheme {
     if (raw == null || '$raw'.trim().isEmpty) return null;
     final c = parseColor('$raw'.trim());
     if (c == null) {
-      throw FormatException(
-        '"$raw" is not a colour for $field. Use #RRGGBB, e.g. #7C4DFF.',
-      );
+      throw FormatException('"$raw" is not a colour for $field. Use #RRGGBB, e.g. #7C4DFF.');
     }
     return c;
   }

@@ -19,7 +19,8 @@ void main() {
   });
 
   Future<File> keep(String account, String name) async {
-    final folder = Directory('${storage.path}/messenger_images/${AccountScope.folderOf(account)}')..createSync(recursive: true);
+    final folder = Directory('${storage.path}/messenger_images/${AccountScope.folderOf(account)}')
+      ..createSync(recursive: true);
     return File('${folder.path}/$name')..writeAsBytesSync(List.filled(1000, 1));
   }
 

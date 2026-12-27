@@ -39,8 +39,8 @@ class EventEnabledWidget extends StatefulWidget {
     this.handleGestures = true,
     this.handleTaps = true,
     EventDispatcher? dispatcher,
-  })  : dispatcher = dispatcher ?? ElpianServices.current.events,
-        super(key: key);
+  }) : dispatcher = dispatcher ?? ElpianServices.current.events,
+       super(key: key);
 
   @override
   State<EventEnabledWidget> createState() => _EventEnabledWidgetState();
@@ -61,8 +61,11 @@ class _EventEnabledWidgetState extends State<EventEnabledWidget> {
     _elementId = _resolveElementId(widget.node);
 
     // Register node in dispatcher
-    _dispatcher.registerNode(_elementId, widget.node,
-        parentId: widget.parentId);
+    _dispatcher.registerNode(
+      _elementId,
+      widget.node,
+      parentId: widget.parentId,
+    );
 
     // Setup focus listener
     _focusNode.addListener(_onFocusChange);
@@ -115,8 +118,11 @@ class _EventEnabledWidgetState extends State<EventEnabledWidget> {
 
     // Gestures: taps (unless the widget recognises its own), drags, swipes
     // and scales, through the same detector a GestureDetector node uses.
-    final gestures =
-        NodeEvents.forDispatcher(widget.node, _dispatcher, _elementId);
+    final gestures = NodeEvents.forDispatcher(
+      widget.node,
+      _dispatcher,
+      _elementId,
+    );
     if (widget.handleGestures && gestures.hasGestures) {
       result = gestures.detector(result, taps: widget.handleTaps);
     }
@@ -147,16 +153,16 @@ class _EventEnabledWidgetState extends State<EventEnabledWidget> {
         // consumer like a joystick still resets instead of staying "held".
         onPointerCancel: events.containsKey('pointercancel')
             ? (details) => _dispatcher.dispatchEvent(
-                  ElpianPointerEvent(
-                    type: 'pointercancel',
-                    eventType: ElpianEventType.pointerCancel,
-                    target: _elementId,
-                    position: details.position,
-                    localPosition: details.localPosition,
-                    pointerId: details.pointer,
-                  ),
-                  _elementId,
-                )
+                ElpianPointerEvent(
+                  type: 'pointercancel',
+                  eventType: ElpianEventType.pointerCancel,
+                  target: _elementId,
+                  position: details.position,
+                  localPosition: details.localPosition,
+                  pointerId: details.pointer,
+                ),
+                _elementId,
+              )
             : null,
         child: result,
       );
@@ -174,39 +180,39 @@ class _EventEnabledWidgetState extends State<EventEnabledWidget> {
       result = MouseRegion(
         onEnter: events.containsKey('pointerenter')
             ? (event) => _dispatcher.dispatchEvent(
-                  ElpianPointerEvent(
-                    type: 'pointerenter',
-                    eventType: ElpianEventType.pointerEnter,
-                    target: _elementId,
-                    position: event.position,
-                    localPosition: event.localPosition,
-                  ),
-                  _elementId,
-                )
+                ElpianPointerEvent(
+                  type: 'pointerenter',
+                  eventType: ElpianEventType.pointerEnter,
+                  target: _elementId,
+                  position: event.position,
+                  localPosition: event.localPosition,
+                ),
+                _elementId,
+              )
             : null,
         onExit: events.containsKey('pointerexit')
             ? (event) => _dispatcher.dispatchEvent(
-                  ElpianPointerEvent(
-                    type: 'pointerexit',
-                    eventType: ElpianEventType.pointerExit,
-                    target: _elementId,
-                    position: event.position,
-                    localPosition: event.localPosition,
-                  ),
-                  _elementId,
-                )
+                ElpianPointerEvent(
+                  type: 'pointerexit',
+                  eventType: ElpianEventType.pointerExit,
+                  target: _elementId,
+                  position: event.position,
+                  localPosition: event.localPosition,
+                ),
+                _elementId,
+              )
             : null,
         onHover: events.containsKey('pointerhover')
             ? (event) => _dispatcher.dispatchEvent(
-                  ElpianPointerEvent(
-                    type: 'pointerhover',
-                    eventType: ElpianEventType.pointerHover,
-                    target: _elementId,
-                    position: event.position,
-                    localPosition: event.localPosition,
-                  ),
-                  _elementId,
-                )
+                ElpianPointerEvent(
+                  type: 'pointerhover',
+                  eventType: ElpianEventType.pointerHover,
+                  target: _elementId,
+                  position: event.position,
+                  localPosition: event.localPosition,
+                ),
+                _elementId,
+              )
             : null,
         child: result,
       );
@@ -252,10 +258,6 @@ class _EventEnabledWidgetState extends State<EventEnabledWidget> {
 /// Extension to easily wrap widgets with event handling
 extension EventExtension on Widget {
   Widget withEvents(ElpianNode node, {String? parentId}) {
-    return EventEnabledWidget(
-      node: node,
-      parentId: parentId,
-      child: this,
-    );
+    return EventEnabledWidget(node: node, parentId: parentId, child: this);
   }
 }

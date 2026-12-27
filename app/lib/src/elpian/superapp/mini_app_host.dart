@@ -61,8 +61,8 @@ class MiniAppHost {
     required this.runtime,
     required this.services,
     required this.parent,
-  })  : engine = ElpianEngine(services: services),
-        machineId = services.appId;
+  }) : engine = ElpianEngine(services: services),
+       machineId = services.appId;
 
   /// What this app may do and spend.
   final MiniAppPolicy policy;
@@ -115,7 +115,8 @@ class MiniAppHost {
     if (invalid != null) throw MiniAppException(manifest.id, invalid);
 
     final policy = MiniAppPolicy.resolve(manifest, grant);
-    final machineId = machineIdOverride ??
+    final machineId =
+        machineIdOverride ??
         (parent == null ? manifest.id : '${parent.machineId}.${manifest.id}');
 
     final runtime = await _startRuntime(manifest, source, machineId);
@@ -132,8 +133,10 @@ class MiniAppHost {
     // capabilities to its ancestor path, so the grants applied next can only
     // ever narrow further, never widen past the parent.
     if (parent != null) {
-      await ElpianVm.treeGovernor
-          .adopt(parentId: parent.machineId, childId: machineId);
+      await ElpianVm.treeGovernor.adopt(
+        parentId: parent.machineId,
+        childId: machineId,
+      );
     }
 
     await host._applyPolicy();
@@ -181,20 +184,20 @@ class MiniAppHost {
     void Function(String)? onPrintln,
     Map<String, dynamic> Function()? onGetEnvironment,
     void Function(String apiName)? onCallRefused,
-  }) =>
-      HostHandler(
-        services: services,
-        onRender: onRender,
-        onUpdateApp: onUpdateApp,
-        onPrintln: onPrintln,
-        onGetEnvironment: onGetEnvironment,
-        onAuthorize: authorizes,
-        onCallRefused: onCallRefused,
-      );
+  }) => HostHandler(
+    services: services,
+    onRender: onRender,
+    onUpdateApp: onUpdateApp,
+    onPrintln: onPrintln,
+    onGetEnvironment: onGetEnvironment,
+    onAuthorize: authorizes,
+    onCallRefused: onCallRefused,
+  );
 
   /// Whether this mini app may make [apiName].
   bool authorizes(String apiName) {
-    final capability = ElpianCapability.fromWireName(
+    final capability =
+        ElpianCapability.fromWireName(
           VmHostApiCatalog.capabilityFor(apiName),
         ) ??
         // An unrecognised gate is never a pass.
@@ -246,7 +249,8 @@ class MiniAppHost {
   /// to get wrong by accident: there is no call a parent can make that widens a
   /// child past itself.
   MiniAppGrant _narrow(MiniAppGrant? requested) {
-    final base = requested ??
+    final base =
+        requested ??
         MiniAppGrant(
           capabilities: policy.capabilities,
           limits: policy.limits,
@@ -304,7 +308,8 @@ class MiniAppHost {
   }
 
   @override
-  String toString() => 'MiniAppHost($machineId, '
+  String toString() =>
+      'MiniAppHost($machineId, '
       '${policy.capabilities.length} capabilities'
       '${_children.isEmpty ? '' : ', ${_children.length} children'})';
 }

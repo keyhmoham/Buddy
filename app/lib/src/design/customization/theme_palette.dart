@@ -38,42 +38,40 @@ class ThemePaletteOption {
 
   /// This option as it applies under [brightness]: dark mode swaps in
   /// [accentDark] when the option has one.
-  ThemePaletteOption forBrightness(Brightness brightness) =>
-      brightness == Brightness.dark && accentDark != null
-          ? ThemePaletteOption(
-              id: id,
-              label: label,
-              accent: accentDark!,
-              secondary: secondary,
-              success: success,
-              warning: warning,
-              danger: danger,
-              muted: muted,
-            )
-          : this;
+  ThemePaletteOption forBrightness(Brightness brightness) => brightness == Brightness.dark && accentDark != null
+      ? ThemePaletteOption(
+          id: id,
+          label: label,
+          accent: accentDark!,
+          secondary: secondary,
+          success: success,
+          warning: warning,
+          danger: danger,
+          muted: muted,
+        )
+      : this;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'label': label,
-        'accent': colorToHex(accent),
-        if (accentDark != null) 'accent_dark': colorToHex(accentDark!),
-        if (secondary != null) 'secondary': colorToHex(secondary!),
-        if (success != null) 'success': colorToHex(success!),
-        if (warning != null) 'warning': colorToHex(warning!),
-        if (danger != null) 'danger': colorToHex(danger!),
-        if (muted) 'muted': true,
-      };
+    'id': id,
+    'label': label,
+    'accent': colorToHex(accent),
+    if (accentDark != null) 'accent_dark': colorToHex(accentDark!),
+    if (secondary != null) 'secondary': colorToHex(secondary!),
+    if (success != null) 'success': colorToHex(success!),
+    if (warning != null) 'warning': colorToHex(warning!),
+    if (danger != null) 'danger': colorToHex(danger!),
+    if (muted) 'muted': true,
+  };
 
-  factory ThemePaletteOption.fromJson(Map<String, dynamic> json) =>
-      ThemePaletteOption(
-        id: '${json['id'] ?? ''}',
-        label: '${json['label'] ?? json['id'] ?? 'Accent'}',
-        accent: parseColor(json['accent']) ?? DesignPalette.standardAccent,
-        accentDark: parseColor(json['accent_dark']),
-        secondary: parseColor(json['secondary'] ?? json['secondary_accent']),
-        success: parseColor(json['success']),
-        warning: parseColor(json['warning']),
-        danger: parseColor(json['danger']),
-        muted: json['muted'] == true,
-      );
+  factory ThemePaletteOption.fromJson(Map<String, dynamic> json) => ThemePaletteOption(
+    id: '${json['id'] ?? ''}',
+    label: '${json['label'] ?? json['id'] ?? 'Accent'}',
+    accent: parseColor(json['accent']) ?? DesignPalette.standardAccent,
+    accentDark: parseColor(json['accent_dark']),
+    secondary: parseColor(json['secondary'] ?? json['secondary_accent']),
+    success: parseColor(json['success']),
+    warning: parseColor(json['warning']),
+    danger: parseColor(json['danger']),
+    muted: json['muted'] == true,
+  );
 }

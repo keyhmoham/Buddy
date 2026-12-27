@@ -69,9 +69,7 @@ Future<void> loadChatScreens() async {
 }
 
 /// The assistant's chat, or null after saying that it could not be opened.
-Future<ChatSummary?> openAssistantChat(
-  BuildContext context,
-) async {
+Future<ChatSummary?> openAssistantChat(BuildContext context) async {
   try {
     final app = ProviderScope.containerOf(context, listen: false);
     if (app.read(assistantChatProvider).hasError) app.invalidate(assistantChatProvider);
@@ -88,10 +86,7 @@ Future<ChatSummary?> openAssistantChat(
 /// full-height sheet stuck to the trailing edge; project rooms and compact
 /// widths keep a full-page push
 /// on the root navigator (so an embedded chats tab never hosts the chat).
-Future<void> showChat(
-  BuildContext context,
-  ChatSummary chat,
-) {
+Future<void> showChat(BuildContext context, ChatSummary chat) {
   final beside = context.getInheritedWidgetOfExactType<ChatBeside>();
   if (beside != null && (chat.isBridged || chat.direct)) {
     beside.show(chat);
@@ -117,9 +112,10 @@ Future<void> showChat(
     );
   }
   return Navigator.of(context, rootNavigator: true).push<void>(
-      MaterialPageRoute<void>(
-          builder: (_) =>
-              PlaceAccent(ColorProps.chat, child: ChatPage(chat: chat))));
+    MaterialPageRoute<void>(
+      builder: (_) => PlaceAccent(ColorProps.chat, child: ChatPage(chat: chat)),
+    ),
+  );
 }
 
 /// One conversation of the messenger, direct or a project room. Direct chats
@@ -165,13 +161,8 @@ class ChatPage extends ConsumerStatefulWidget {
 }
 
 class _ChatPageState extends _ChatPageBase
-    with
-        _ChatPageConversation,
-        _ChatPageLibrary,
-        _ChatPageDesk,
-        _ChatPageHeader {
-  String get _me =>
-      context.read(sessionProvider).session?.accountId ?? '';
+    with _ChatPageConversation, _ChatPageLibrary, _ChatPageDesk, _ChatPageHeader {
+  String get _me => context.read(sessionProvider).session?.accountId ?? '';
 
   @override
   void _hint(String text) => context.showMessage(text);
@@ -226,14 +217,10 @@ class _ChatPageState extends _ChatPageBase
         // The library needs its icon rail plus a readable list, and the chat
         // needs a composer. Below that, phones and narrow columns keep the
         // drawer and the Desk/Chat tabs.
-        final wide = chat.direct &&
-            box.maxWidth >= 900 &&
-            !AppHeightClass.fromHeight(box.maxHeight).isCompact;
+        final wide = chat.direct && box.maxWidth >= 900 && !AppHeightClass.fromHeight(box.maxHeight).isCompact;
         final beside = wide && _hasDesk;
         _deskBeside = beside;
-        if (wide &&
-            chat.spaceId.isNotEmpty &&
-            (_desk.spaceId != chat.spaceId || _desk.room != chat.roomId)) {
+        if (wide && chat.spaceId.isNotEmpty && (_desk.spaceId != chat.spaceId || _desk.room != chat.roomId)) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) _bindDesk();
           });
@@ -283,11 +270,13 @@ class _ChatPageState extends _ChatPageBase
         onSend: _send,
         onEdit: (m, body) => _change(() => _does.edit(m, body)),
         onDelete: (m) => _change(() => _does.delete(m)),
-        onReport: (m) => reportToAdmins(context,
-            spaceId: chat.spaceId,
-            roomId: _talk.roomId,
-            peer: chat.direct ? _talk.peerId : '',
-            messageId: m.id),
+        onReport: (m) => reportToAdmins(
+          context,
+          spaceId: chat.spaceId,
+          roomId: _talk.roomId,
+          peer: chat.direct ? _talk.peerId : '',
+          messageId: m.id,
+        ),
         onTyping: chat.saved ? null : _does.typing,
         typing: _talk.page.typing,
         receipts: receipts,
@@ -295,8 +284,8 @@ class _ChatPageState extends _ChatPageBase
         composerNotice: chat.canSend
             ? null
             : chat.blocked
-                ? context.l10n.youBlockedThisChatUnblockIt
-                : context.l10n.youCanTReplyToThis,
+            ? context.l10n.youBlockedThisChatUnblockIt
+            : context.l10n.youCanTReplyToThis,
         chrome: useOuterAvatar ? _roomChrome : null,
         headerActions: useOuterAvatar
             ? const []
@@ -320,37 +309,28 @@ class _ChatPageState extends _ChatPageBase
             ? inlineText(context, 'Message the assistant', 'پیام به دستیار')
             : chat.direct && !(peer?.isAgent ?? false)
             ? inlineText(context, 'Message', 'پیام')
-            : inlineText(
-                context,
-                'Message ${chat.title}',
-                'پیام به ${chat.title}',
-              ),
+            : inlineText(context, 'Message ${chat.title}', 'پیام به ${chat.title}'),
         subtitle: chat.isBuddy
             ? context.l10n.yourPersonalAssistant
             : chat.direct
-                ? (peer == null
-                    ? appL10n.data('Direct chat')
-                    : [
-                        if (peer.handle.isNotEmpty) '@${peer.handle}',
-                        peer.isAgent ? appL10n.data('Agent') : appL10n.data('Direct chat'),
-                      ].join(' · '))
-                : chat.spaceName,
-        memberNames: {
-          if (peer != null && peer.id.isNotEmpty) peer.id: peer.displayName,
-        },
+            ? (peer == null
+                  ? appL10n.data('Direct chat')
+                  : [
+                      if (peer.handle.isNotEmpty) '@${peer.handle}',
+                      peer.isAgent ? appL10n.data('Agent') : appL10n.data('Direct chat'),
+                    ].join(' · '))
+            : chat.spaceName,
+        memberNames: {if (peer != null && peer.id.isNotEmpty) peer.id: peer.displayName},
         leading: embedded || useOuterAvatar
             ? null
             : (modal || canPop
-                ? IconButton(
-                    tooltip: modal ? context.l10n.close : context.l10n.backToChats,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: Icon(modal
-                        ? AppIcons.close
-                        : AppIcons.chevronBack))
-                : null),
-        avatar: useOuterAvatar
-            ? null
-            : ChatAvatar(chat: chat, size: 42),
+                  ? IconButton(
+                      tooltip: modal ? context.l10n.close : context.l10n.backToChats,
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      icon: Icon(modal ? AppIcons.close : AppIcons.chevronBack),
+                    )
+                  : null),
+        avatar: useOuterAvatar ? null : ChatAvatar(chat: chat, size: 42),
         hasMore: _talk.page.hasMore,
         loadingOlder: _talk.loadingOlder,
         onLoadOlder: _does.loadOlder,
@@ -364,11 +344,7 @@ class _ChatPageState extends _ChatPageBase
         fit: StackFit.expand,
         children: [
           chatBody,
-          WorkspaceGadgets(
-            spaceId: chat.spaceId,
-            roomId: _talk.roomId,
-            compact: true,
-          ),
+          WorkspaceGadgets(spaceId: chat.spaceId, roomId: _talk.roomId, compact: true),
         ],
       );
     }
@@ -387,16 +363,14 @@ class _ChatPageState extends _ChatPageBase
             swappable: true,
             minSideWidth: 220,
             minMainWidth: 320,
-            defaultSideWidth: (total) =>
-                AppLayout.roomDeskPaneWidth(innerWidth: total, libraryWidth: 0),
+            defaultSideWidth: (total) => AppLayout.roomDeskPaneWidth(innerWidth: total, libraryWidth: 0),
             main: AppPane(
               child: Stack(
                 children: [
                   Positioned.fill(
                     child: Column(
                       children: [
-                        if (chat.isBuddy)
-                          const BrainStatusBar(),
+                        if (chat.isBuddy) const BrainStatusBar(),
                         Expanded(child: chatBody),
                       ],
                     ),
@@ -431,19 +405,18 @@ class _ChatPageState extends _ChatPageBase
               ),
             ),
           ),
-            SpaceLibraryFlyout(
-              open: _libraryOpen,
-              top: topPad + _avatarHeaderHeight,
-              onDismiss: () => setState(() => _libraryOpen = false),
-              builder: (_) => _library(card: true),
-            ),
+          SpaceLibraryFlyout(
+            open: _libraryOpen,
+            top: topPad + _avatarHeaderHeight,
+            onDismiss: () => setState(() => _libraryOpen = false),
+            builder: (_) => _library(card: true),
+          ),
         ],
       );
     } else if (!_showDualTabs) {
       final column = Column(
         children: [
-          if (chat.isBuddy)
-            const BrainStatusBar(),
+          if (chat.isBuddy) const BrainStatusBar(),
           Expanded(child: chatBody),
         ],
       );
@@ -488,17 +461,12 @@ class _ChatPageState extends _ChatPageBase
                   // On the desk the call button joins the desk's bottom
                   // row, after the grid / whiteboard switch.
                   trailing: _talk.withAi
-                      ? VoiceFab(
-                          active: _voice?.active ?? false,
-                          onPressed: _openVoiceSheet,
-                          mini: true,
-                        )
+                      ? VoiceFab(active: _voice?.active ?? false, onPressed: _openVoiceSheet, mini: true)
                       : null,
                 ),
                 Column(
                   children: [
-                    if (chat.isBuddy)
-                      const BrainStatusBar(),
+                    if (chat.isBuddy) const BrainStatusBar(),
                     Expanded(child: chatBody),
                   ],
                 ),
@@ -532,10 +500,7 @@ class _ChatPageState extends _ChatPageBase
                       selectedIndex: _surface,
                       onTap: _selectSurface,
                       labels: [context.l10n.desk, context.l10n.chat],
-                      icons: const [
-                        AppIcons.layoutDashboard,
-                        AppIcons.messagesSquare,
-                      ],
+                      icons: const [AppIcons.layoutDashboard, AppIcons.messagesSquare],
                     ),
                   ),
                 ),
@@ -549,9 +514,7 @@ class _ChatPageState extends _ChatPageBase
     // The home Buddy tab hosts this inside glass — stay clear so the frost
     // shows. Full-page pushes and floating panels need an opaque theme fill
     // or dark mode falls through to a white route backdrop.
-    final background = embedded
-        ? Colors.transparent
-        : Theme.of(context).scaffoldBackgroundColor;
+    final background = embedded ? Colors.transparent : Theme.of(context).scaffoldBackgroundColor;
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: background,
@@ -563,21 +526,13 @@ class _ChatPageState extends _ChatPageBase
                 // Embedded under the home app bar and tab pill, which float
                 // over this page: keep the library clear of both.
                 child: Padding(
-                  padding: EdgeInsets.only(
-                    top: widget.topInset,
-                    bottom: embedded ? bottomInset : 0,
-                  ),
+                  padding: EdgeInsets.only(top: widget.topInset, bottom: embedded ? bottomInset : 0),
                   child: SafeArea(child: _library()),
                 ),
               ),
             )
           : null,
-      body: SafeArea(
-        top: false,
-        bottom: !embedded,
-        child: body,
-      ),
+      body: SafeArea(top: false, bottom: !embedded, child: body),
     );
   }
 }
-

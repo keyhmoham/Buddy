@@ -112,33 +112,27 @@ class BridgedRoomPage extends ConsumerStatefulWidget {
 }
 
 class _BridgedRoomPageState extends _BridgedRoomPageBase
-    with
-        _BridgedRoomPageSending,
-        _BridgedRoomPageAgents,
-        _BridgedRoomPageBots,
-        _BridgedRoomPageLibrary {
+    with _BridgedRoomPageSending, _BridgedRoomPageAgents, _BridgedRoomPageBots, _BridgedRoomPageLibrary {
   /// The page of another chat of the same account.
   Widget _pageOf(String id) => PlaceAccent(
-        ColorProps.chat,
-        child: BridgedRoomPage(
-          repo: widget.repo,
-          api: widget.api,
-          chatId: id,
-          agents: widget.agents,
-          platformName: widget.platformName,
-          plugins: widget.plugins,
-          richHost: widget.richHost,
-          openUrl: widget.openUrl,
-        ),
-      );
+    ColorProps.chat,
+    child: BridgedRoomPage(
+      repo: widget.repo,
+      api: widget.api,
+      chatId: id,
+      agents: widget.agents,
+      platformName: widget.platformName,
+      plugins: widget.plugins,
+      richHost: widget.richHost,
+      openUrl: widget.openUrl,
+    ),
+  );
 
   /// A thread started under a message is a chat of its own: it opens next to this one.
   @override
   void _openThread(String id) {
     if (!mounted || widget.repo.chat(id) == null) return;
-    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => _pageOf(id),
-    )));
+    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _pageOf(id))));
   }
 
   @override
@@ -157,9 +151,7 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
       if (!mounted) return;
       if (id.isNotEmpty && id != widget.chatId && widget.repo.chat(id) != null) {
         // The network gave the joined chat another id: the page follows it.
-        await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
-          builder: (_) => _pageOf(id),
-        ));
+        await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => _pageOf(id)));
         return;
       }
     } catch (e) {
@@ -213,7 +205,11 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
   }
 
   Future<void> _searchChat() async {
-    final m = await Navigator.of(context).push<BridgedMessage>(MaterialPageRoute(builder: (_) => ChatSearchScreen(repo: widget.repo, api: widget.api, chatId: widget.chatId)));
+    final m = await Navigator.of(context).push<BridgedMessage>(
+      MaterialPageRoute(
+        builder: (_) => ChatSearchScreen(repo: widget.repo, api: widget.api, chatId: widget.chatId),
+      ),
+    );
     if (m != null && mounted) await _goTo(m);
   }
 
@@ -264,7 +260,14 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
 
   /// The profile of the chat, or of one person seen in it ([userId]); a group's page also manages the group.
   Future<void> _openProfile(BridgedChat chat, {String userId = ''}) async {
-    final r = await openChatProfile(context, repo: widget.repo, api: widget.api, chatId: chat.id, userId: userId, onMessage: _openDirect);
+    final r = await openChatProfile(
+      context,
+      repo: widget.repo,
+      api: widget.api,
+      chatId: chat.id,
+      userId: userId,
+      onMessage: _openDirect,
+    );
     if (r == leftGroup && mounted) Navigator.of(context).pop();
   }
 
@@ -279,13 +282,18 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
         say(e.message);
         return;
       }
-      if (chat == null) return say(inLanguage('The chat was made, but is not here yet. Try again in a moment.', 'گفتگو ساخته شد ولی هنوز نرسیده است. کمی بعد دوباره امتحان کنید.'));
+      if (chat == null) {
+        return say(
+          inLanguage(
+            'The chat was made, but is not here yet. Try again in a moment.',
+            'گفتگو ساخته شد ولی هنوز نرسیده است. کمی بعد دوباره امتحان کنید.',
+          ),
+        );
+      }
       widget.repo.visit(Visit(chat));
     }
     if (!mounted) return;
-    await Navigator.of(context).push<void>(MaterialPageRoute(
-      builder: (_) => _pageOf(chatId),
-    ));
+    await Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => _pageOf(chatId)));
   }
 
   Future<void> _chatPref(BridgedChat chat, String what) async {
@@ -308,28 +316,39 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
     final out = <RoomChatEntry>[];
     if (agent != null) {
       for (final e in agent.exchanges) {
-        out.add(RoomChatEntry(
-          id: e.runId,
-          at: e.startedAt,
-          child: AgentExchangeCard(
-            exchange: e,
-            platformName: _platformName,
-            onCancel: () => unawaited(agent.cancel(e)),
-            onAnswer: (a) => unawaited(agent.answer(e, a)),
-            onUseAsDraft: (t) => _input.text = t,
-            onSendAsMe: _sendAsMe,
-            host: widget.richHost.inThread(agent.spaceId, agent.roomId),
-            latest: agent.exchanges.isNotEmpty && agent.exchanges.last.runId == e.runId,
-            onFollowUp: (t) => unawaited(_followUp(e, t)),
+        out.add(
+          RoomChatEntry(
+            id: e.runId,
+            at: e.startedAt,
+            child: AgentExchangeCard(
+              exchange: e,
+              platformName: _platformName,
+              onCancel: () => unawaited(agent.cancel(e)),
+              onAnswer: (a) => unawaited(agent.answer(e, a)),
+              onUseAsDraft: (t) => _input.text = t,
+              onSendAsMe: _sendAsMe,
+              host: widget.richHost.inThread(agent.spaceId, agent.roomId),
+              latest: agent.exchanges.isNotEmpty && agent.exchanges.last.runId == e.runId,
+              onFollowUp: (t) => unawaited(_followUp(e, t)),
+            ),
           ),
-        ));
+        );
       }
     }
     if (_unreadAtOpen > 0 && msgs.isNotEmpty) {
-      final others = [for (final m in msgs) if (!m.sender.me) m];
+      final others = [
+        for (final m in msgs)
+          if (!m.sender.me) m,
+      ];
       if (others.isNotEmpty) {
         final first = others.length >= _unreadAtOpen ? others[others.length - _unreadAtOpen] : others.first;
-        out.add(RoomChatEntry(id: 'unread', at: DateTime.fromMillisecondsSinceEpoch(first.ts - 1), child: _UnreadDivider(count: _unreadAtOpen)));
+        out.add(
+          RoomChatEntry(
+            id: 'unread',
+            at: DateTime.fromMillisecondsSinceEpoch(first.ts - 1),
+            child: _UnreadDivider(count: _unreadAtOpen),
+          ),
+        );
       }
     }
     return out;
@@ -339,7 +358,10 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
   Widget build(BuildContext context) {
     final chat = _chat;
     if (chat == null) {
-      return Scaffold(appBar: PageAppBar(title: const SizedBox.shrink()), body: Center(child: Text(context.l10n.thisChatIsNotAvailable)));
+      return Scaffold(
+        appBar: PageAppBar(title: const SizedBox.shrink()),
+        body: Center(child: Text(context.l10n.thisChatIsNotAvailable)),
+      );
     }
     final msgs = widget.repo.messagesOf(chat.id);
     _prefetch(msgs, chat);
@@ -358,13 +380,33 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
       avatarBuilder: (size) => bridgedFace(chat, summary, size),
       spaceId: agent?.spaceId ?? '',
       roomId: agent?.roomId ?? '',
-      actions: _join != null ? [
-        // A chat that is only looked at has no menu.
-        IconButton(key: const ValueKey('search-chat'), tooltip: inlineText(context, 'Search', 'جستجو'), visualDensity: VisualDensity.compact, onPressed: () => unawaited(_searchChat()), icon: const Icon(AppIcons.search)),
-      ] : [
-        if (_chrome.showWork) IconButton(tooltip: context.l10n.work, visualDensity: VisualDensity.compact, onPressed: () => _chrome.openWork?.call(), icon: const Icon(AppIcons.history)),
-        if (_chrome.showRoutines) IconButton(tooltip: context.l10n.routines, visualDensity: VisualDensity.compact, onPressed: () => _chrome.openRoutines?.call(), icon: const Icon(AppIcons.clock)),
-      ],
+      actions: _join != null
+          ? [
+              // A chat that is only looked at has no menu.
+              IconButton(
+                key: const ValueKey('search-chat'),
+                tooltip: inlineText(context, 'Search', 'جستجو'),
+                visualDensity: VisualDensity.compact,
+                onPressed: () => unawaited(_searchChat()),
+                icon: const Icon(AppIcons.search),
+              ),
+            ]
+          : [
+              if (_chrome.showWork)
+                IconButton(
+                  tooltip: context.l10n.work,
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => _chrome.openWork?.call(),
+                  icon: const Icon(AppIcons.history),
+                ),
+              if (_chrome.showRoutines)
+                IconButton(
+                  tooltip: context.l10n.routines,
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => _chrome.openRoutines?.call(),
+                  icon: const Icon(AppIcons.clock),
+                ),
+            ],
       menu: _join != null ? null : _menu(chat),
       library: (context, {bool card = false}) => _library(chat, card: card),
       chat: (context, topInset) => RoomChat(
@@ -382,12 +424,22 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
             ? null
             : (m) {
                 final who = byId[m.id]?.sender;
-                if (who != null && !who.me && who.id.isNotEmpty) unawaited(_openProfile(chat, userId: chat.kind == 'dm' ? '' : who.id));
+                if (who != null && !who.me && who.id.isNotEmpty) {
+                  unawaited(_openProfile(chat, userId: chat.kind == 'dm' ? '' : who.id));
+                }
               },
         onTyping: () => unawaited(repo.typing(chat.id, on: true)),
         typing: typingNames(repo.typingIn(chat.id), chat, context.l10n.someone),
-        composerBar: _join == null ? null : _JoinBar(kind: chat.kind, busy: _joining, onJoin: () => unawaited(_joinChat())),
-        composerNotice: _join != null ? context.l10n.joinToSendMessages : chat.blocked ? context.l10n.youBlockedThisChat : (chat.caps.noSend ? noSendNotice(context, chat.caps.noSendWhy) : (chat.request ? context.l10n.thisIsAMessageRequestNothing : null)),
+        composerBar: _join == null
+            ? null
+            : _JoinBar(kind: chat.kind, busy: _joining, onJoin: () => unawaited(_joinChat())),
+        composerNotice: _join != null
+            ? context.l10n.joinToSendMessages
+            : chat.blocked
+            ? context.l10n.youBlockedThisChat
+            : (chat.caps.noSend
+                  ? noSendNotice(context, chat.caps.noSendWhy)
+                  : (chat.request ? context.l10n.thisIsAMessageRequestNothing : null)),
         chrome: _chrome,
         inputController: _input,
         bare: true,
@@ -395,7 +447,9 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
         showListHeader: false,
         topContentInset: topInset,
         twoPeople: chat.kind == 'dm',
-        hint: chat.kind == 'dm' ? inlineText(context, 'Message', 'پیام') : inlineText(context, 'Message ${chat.title}', 'پیام به ${chat.title}'),
+        hint: chat.kind == 'dm'
+            ? inlineText(context, 'Message', 'پیام')
+            : inlineText(context, 'Message ${chat.title}', 'پیام به ${chat.title}'),
         subtitle: _platformName,
         hasMore: repo.hasOlder(chat.id),
         loading: msgs.isEmpty && repo.isOpening(chat.id),
@@ -406,11 +460,29 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
         extraEntries: _extras(chat, msgs),
         attachExtras: [
           if (chat.caps.botCommands && (widget.repo.botOf(chat.id)?.menuUrl.isNotEmpty ?? false))
-            RoomChatAttachOption(icon: AppIcons.layoutGrid, label: widget.repo.botOf(chat.id)!.menuText.isEmpty ? context.l10n.botMenu : widget.repo.botOf(chat.id)!.menuText, onTap: () => unawaited(_openBotMenu(chat))),
-          if (chat.caps.location) RoomChatAttachOption(icon: AppIcons.mapPin, label: context.l10n.sendLocation, onTap: () => unawaited(_sendLocation())),
-          if (chat.caps.contact) RoomChatAttachOption(icon: AppIcons.person, label: context.l10n.sendContact, onTap: () => unawaited(_sendContact())),
-          if (chat.caps.poll) RoomChatAttachOption(icon: AppIcons.chartBar, label: context.l10n.poll, onTap: () => unawaited(_newPoll())),
-          for (final e in _entries) RoomChatAttachOption(icon: AppIcons.puzzle, label: e.label, onTap: () => unawaited(_run(e.action, null))),
+            RoomChatAttachOption(
+              icon: AppIcons.layoutGrid,
+              label: widget.repo.botOf(chat.id)!.menuText.isEmpty
+                  ? context.l10n.botMenu
+                  : widget.repo.botOf(chat.id)!.menuText,
+              onTap: () => unawaited(_openBotMenu(chat)),
+            ),
+          if (chat.caps.location)
+            RoomChatAttachOption(
+              icon: AppIcons.mapPin,
+              label: context.l10n.sendLocation,
+              onTap: () => unawaited(_sendLocation()),
+            ),
+          if (chat.caps.contact)
+            RoomChatAttachOption(
+              icon: AppIcons.person,
+              label: context.l10n.sendContact,
+              onTap: () => unawaited(_sendContact()),
+            ),
+          if (chat.caps.poll)
+            RoomChatAttachOption(icon: AppIcons.chartBar, label: context.l10n.poll, onTap: () => unawaited(_newPoll())),
+          for (final e in _entries)
+            RoomChatAttachOption(icon: AppIcons.puzzle, label: e.label, onTap: () => unawaited(_run(e.action, null))),
         ],
         linkPreviews: !isLocalChat(chat.id),
         botCommands: chat.caps.botCommands ? botPromptCommands(widget.repo.botOf(chat.id)) : const [],
@@ -420,7 +492,18 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
         bodyBuilder: (context, m, fg) {
           final b = byId[m.id];
           if (b == null) return null;
-          return bridgedBody(context, b, fg, api: widget.api, slots: widget.plugins?.peek(b, chat), onOpenLink: (u) => unawaited(_openUrl(u)), onPluginEvent: (h, d) => unawaited(_onPlugin(b, h, d)), onButton: chat.caps.buttons ? (btn) => unawaited(_pressButton(b, btn)) : null, pressing: _pressing, framing: framingOf(b, slots: widget.plugins?.peek(b, chat)));
+          return bridgedBody(
+            context,
+            b,
+            fg,
+            api: widget.api,
+            slots: widget.plugins?.peek(b, chat),
+            onOpenLink: (u) => unawaited(_openUrl(u)),
+            onPluginEvent: (h, d) => unawaited(_onPlugin(b, h, d)),
+            onButton: chat.caps.buttons ? (btn) => unawaited(_pressButton(b, btn)) : null,
+            pressing: _pressing,
+            framing: framingOf(b, slots: widget.plugins?.peek(b, chat)),
+          );
         },
         bodyFraming: (m) {
           final b = byId[m.id];
@@ -432,28 +515,43 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
 
   /// The direct chat's own options menu (same widget, same rows), with what a network chat adds.
   Widget _menu(BridgedChat chat) => AppPopupMenuButton<String>(
-        tooltip: context.l10n.chatOptions,
-        icon: const Icon(AppIcons.more),
-        onSelected: (v) {
-          if (v == 'search') unawaited(_searchChat());
-          if (v == 'ask') unawaited(_ask());
-          if (v == 'forget') unawaited(_agent!.clear());
-          if (v == 'pin' || v == 'mute' || v == 'clear') unawaited(_chatPref(chat, v));
-          if (v == 'ttl') unawaited(_setDisappear(chat));
-        },
-        itemBuilder: (context) {
-          Widget row(IconData icon, String text) => ListTile(contentPadding: EdgeInsets.zero, leading: Icon(icon), title: Text(text));
-          return [
-            PopupMenuItem(value: 'search', child: row(AppIcons.search, inlineText(context, 'Search', 'جستجو'))),
-            PopupMenuItem(value: 'pin', child: row(chat.pinned ? AppIcons.pinFilled : AppIcons.pin, chat.pinned ? context.l10n.unpinChat : context.l10n.pinChat)),
-            PopupMenuItem(value: 'mute', child: row(chat.muted ? AppIcons.bellRing : AppIcons.bellOff, chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat)),
-            PopupMenuItem(value: 'clear', child: row(AppIcons.trash2, context.l10n.clearChatHere)),
-            if (chat.caps.setDisappear) PopupMenuItem(value: 'ttl', child: row(AppIcons.timer, context.l10n.disappearingMessages)),
-            if (_agent != null) PopupMenuItem(value: 'ask', child: row(AppIcons.spark, context.l10n.askAnAgent)),
-            if (_agent?.exchanges.isNotEmpty ?? false) PopupMenuItem(value: 'forget', child: row(AppIcons.brushCleaning, context.l10n.clearWhatIAskedAgentsHere)),
-          ];
-        },
-      );
+    tooltip: context.l10n.chatOptions,
+    icon: const Icon(AppIcons.more),
+    onSelected: (v) {
+      if (v == 'search') unawaited(_searchChat());
+      if (v == 'ask') unawaited(_ask());
+      if (v == 'forget') unawaited(_agent!.clear());
+      if (v == 'pin' || v == 'mute' || v == 'clear') unawaited(_chatPref(chat, v));
+      if (v == 'ttl') unawaited(_setDisappear(chat));
+    },
+    itemBuilder: (context) {
+      Widget row(IconData icon, String text) =>
+          ListTile(contentPadding: EdgeInsets.zero, leading: Icon(icon), title: Text(text));
+      return [
+        PopupMenuItem(value: 'search', child: row(AppIcons.search, inlineText(context, 'Search', 'جستجو'))),
+        PopupMenuItem(
+          value: 'pin',
+          child: row(
+            chat.pinned ? AppIcons.pinFilled : AppIcons.pin,
+            chat.pinned ? context.l10n.unpinChat : context.l10n.pinChat,
+          ),
+        ),
+        PopupMenuItem(
+          value: 'mute',
+          child: row(
+            chat.muted ? AppIcons.bellRing : AppIcons.bellOff,
+            chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat,
+          ),
+        ),
+        PopupMenuItem(value: 'clear', child: row(AppIcons.trash2, context.l10n.clearChatHere)),
+        if (chat.caps.setDisappear)
+          PopupMenuItem(value: 'ttl', child: row(AppIcons.timer, context.l10n.disappearingMessages)),
+        if (_agent != null) PopupMenuItem(value: 'ask', child: row(AppIcons.spark, context.l10n.askAnAgent)),
+        if (_agent?.exchanges.isNotEmpty ?? false)
+          PopupMenuItem(value: 'forget', child: row(AppIcons.brushCleaning, context.l10n.clearWhatIAskedAgentsHere)),
+      ];
+    },
+  );
 }
 
 /// What was typed and not sent, per chat, until the app closes.
@@ -477,16 +575,20 @@ class _JoinBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: double.infinity,
-        child: FilledButton(
-          key: const ValueKey('join-found-chat'),
-          onPressed: busy ? null : onJoin,
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-          child: busy
-              ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-              : Text(kind == 'channel' ? inlineText(context, 'Join channel', 'عضویت در کانال') : inlineText(context, 'Join group', 'عضویت در گروه')),
-        ),
-      );
+    width: double.infinity,
+    child: FilledButton(
+      key: const ValueKey('join-found-chat'),
+      onPressed: busy ? null : onJoin,
+      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+      child: busy
+          ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+          : Text(
+              kind == 'channel'
+                  ? inlineText(context, 'Join channel', 'عضویت در کانال')
+                  : inlineText(context, 'Join group', 'عضویت در گروه'),
+            ),
+    ),
+  );
 }
 
 class _UnreadDivider extends StatelessWidget {
@@ -498,11 +600,19 @@ class _UnreadDivider extends StatelessWidget {
     return Padding(
       key: const ValueKey('unread-divider'),
       padding: context.insets(const EdgeInsets.symmetric(vertical: AppSpacing.xs, horizontal: AppSpacing.md)),
-      child: Row(children: [
-        Expanded(child: Divider(color: s.primary.withValues(alpha: .5))),
-        Padding(padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.sm)), child: Text(count == 1 ? context.l10n.n1UnreadMessage : context.l10n.unreadMessages(count), style: TextStyle(color: s.primary, fontSize: context.text.small, fontWeight: context.weight(700)))),
-        Expanded(child: Divider(color: s.primary.withValues(alpha: .5))),
-      ]),
+      child: Row(
+        children: [
+          Expanded(child: Divider(color: s.primary.withValues(alpha: .5))),
+          Padding(
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.sm)),
+            child: Text(
+              count == 1 ? context.l10n.n1UnreadMessage : context.l10n.unreadMessages(count),
+              style: TextStyle(color: s.primary, fontSize: context.text.small, fontWeight: context.weight(700)),
+            ),
+          ),
+          Expanded(child: Divider(color: s.primary.withValues(alpha: .5))),
+        ],
+      ),
     );
   }
 }

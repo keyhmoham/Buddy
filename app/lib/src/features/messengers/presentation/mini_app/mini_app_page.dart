@@ -19,7 +19,13 @@ import 'telegram_launch.dart';
 /// without the bridge.
 ///
 /// A phone gets a full page; a wide screen gets a centred window like Telegram Desktop's.
-Future<void> showMiniApp(BuildContext context, {required String title, required String signedUrl, bool full = true, Future<void> Function(Uri url)? openExternal}) async {
+Future<void> showMiniApp(
+  BuildContext context, {
+  required String title,
+  required String signedUrl,
+  bool full = true,
+  Future<void> Function(Uri url)? openExternal,
+}) async {
   Future<void> external(Uri u) async {
     if (openExternal != null) return openExternal(u);
     await launchUrl(u, mode: LaunchMode.externalApplication);
@@ -70,29 +76,40 @@ class _MiniAppHandle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: 22,
-        child: Center(
-          child: Container(
-            width: 36,
-            height: 4,
-            decoration: ShapeDecoration(color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: .4), shape: context.style.shapeOf(context.corners(2))),
-          ),
+    height: 22,
+    child: Center(
+      child: Container(
+        width: 36,
+        height: 4,
+        decoration: ShapeDecoration(
+          color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: .4),
+          shape: context.style.shapeOf(context.corners(2)),
         ),
-      );
+      ),
+    ),
+  );
 }
 
-typedef MiniAppFrameBuilder = Widget Function({
-  Key? key,
-  required String url,
-  required void Function(String type, Object? data) onEvent,
-  required void Function(void Function(String type, Object? data) send) onReady,
-  required void Function({required bool loading, String? error}) onStatus,
-  required Future<void> Function(Uri url) openExternal,
-  required Color background,
-});
+typedef MiniAppFrameBuilder =
+    Widget Function({
+      Key? key,
+      required String url,
+      required void Function(String type, Object? data) onEvent,
+      required void Function(void Function(String type, Object? data) send) onReady,
+      required void Function({required bool loading, String? error}) onStatus,
+      required Future<void> Function(Uri url) openExternal,
+      required Color background,
+    });
 
 class MiniAppPage extends StatefulWidget {
-  const MiniAppPage({super.key, required this.title, required this.signedUrl, required this.openExternal, this.inSheet = false, this.frameBuilder = miniAppFrame});
+  const MiniAppPage({
+    super.key,
+    required this.title,
+    required this.signedUrl,
+    required this.openExternal,
+    this.inSheet = false,
+    this.frameBuilder = miniAppFrame,
+  });
 
   /// The view that runs the page; a test puts a stand-in here.
   final MiniAppFrameBuilder frameBuilder;
@@ -203,7 +220,9 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
         actions: [
           for (final b in popup.buttons)
             TextButton(
-              style: b.type == 'destructive' ? TextButton.styleFrom(foregroundColor: Theme.of(c).colorScheme.error) : null,
+              style: b.type == 'destructive'
+                  ? TextButton.styleFrom(foregroundColor: Theme.of(c).colorScheme.error)
+                  : null,
               onPressed: () => Navigator.pop(c, b.id),
               child: Text(label(b)),
             ),
@@ -323,7 +342,9 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
                 surfaceTintColor: Colors.transparent,
                 scrolledUnderElevation: 0,
                 leading: IconButton(
-                  tooltip: _state.backVisible ? MaterialLocalizations.of(context).backButtonTooltip : context.l10n.close,
+                  tooltip: _state.backVisible
+                      ? MaterialLocalizations.of(context).backButtonTooltip
+                      : context.l10n.close,
                   icon: Icon(_state.backVisible ? AppIcons.chevronBack : AppIcons.close),
                   onPressed: () => unawaited(_onBack()),
                 ),
@@ -341,22 +362,36 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
                       }
                     },
                     itemBuilder: (_) => [
-                      if (_state.settingsVisible) PopupMenuItem(value: 'settings', child: Text(MaterialLocalizations.of(context).moreButtonTooltip)),
+                      if (_state.settingsVisible)
+                        PopupMenuItem(
+                          value: 'settings',
+                          child: Text(MaterialLocalizations.of(context).moreButtonTooltip),
+                        ),
                       PopupMenuItem(value: 'reload', child: Text(context.l10n.reload)),
                       PopupMenuItem(value: 'browser', child: Text(context.l10n.openInBrowser)),
                     ],
                   ),
                 ],
-                bottom: _loading ? const PreferredSize(preferredSize: Size.fromHeight(2), child: LinearProgressIndicator(minHeight: 2)) : null,
+                bottom: _loading
+                    ? const PreferredSize(
+                        preferredSize: Size.fromHeight(2),
+                        child: LinearProgressIndicator(minHeight: 2),
+                      )
+                    : null,
               ),
         body: Column(
           children: [
             Expanded(
               child: _error != null && !_state.ready
-                  ? _Failed(message: _error!, onRetry: _reload, onBrowser: () => unawaited(widget.openExternal(Uri.parse(widget.signedUrl))))
+                  ? _Failed(
+                      message: _error!,
+                      onRetry: _reload,
+                      onBrowser: () => unawaited(widget.openExternal(Uri.parse(widget.signedUrl))),
+                    )
                   : frame,
             ),
-            if (_silent && !_heard) _Silent(onRetry: _reload, onBrowser: () => unawaited(widget.openExternal(Uri.parse(widget.signedUrl)))),
+            if (_silent && !_heard)
+              _Silent(onRetry: _reload, onBrowser: () => unawaited(widget.openExternal(Uri.parse(widget.signedUrl)))),
             _BottomButtons(state: _state, scheme: scheme),
           ],
         ),
@@ -372,16 +407,23 @@ class _Silent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Theme.of(context).colorScheme.errorContainer,
-        child: Padding(
-          padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 8, 8)),
-          child: Row(children: [
-            Expanded(child: Text(context.l10n.miniAppNotStarting, style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer))),
-            TextButton(onPressed: onBrowser, child: Text(context.l10n.openInBrowser)),
-            TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
-          ]),
-        ),
-      );
+    color: Theme.of(context).colorScheme.errorContainer,
+    child: Padding(
+      padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 8, 8)),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              context.l10n.miniAppNotStarting,
+              style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer),
+            ),
+          ),
+          TextButton(onPressed: onBrowser, child: Text(context.l10n.openInBrowser)),
+          TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
+        ],
+      ),
+    ),
+  );
 }
 
 class _Failed extends StatelessWidget {
@@ -391,16 +433,19 @@ class _Failed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: context.insets(const EdgeInsets.all(24)),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(message, textAlign: TextAlign.center),
-            SizedBox(height: context.space(16)),
-            FilledButton(onPressed: onRetry, child: Text(context.l10n.retry)),
-            TextButton(onPressed: onBrowser, child: Text(context.l10n.openInBrowser)),
-          ]),
-        ),
-      );
+    child: Padding(
+      padding: context.insets(const EdgeInsets.all(24)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(message, textAlign: TextAlign.center),
+          SizedBox(height: context.space(16)),
+          FilledButton(onPressed: onRetry, child: Text(context.l10n.retry)),
+          TextButton(onPressed: onBrowser, child: Text(context.l10n.openInBrowser)),
+        ],
+      ),
+    ),
+  );
 }
 
 /// The page's own main and secondary buttons.
@@ -423,7 +468,9 @@ class _BottomButtons extends StatelessWidget {
           disabledForegroundColor: fg.withValues(alpha: 0.7),
           shape: context.style.shape(context.corner(12)),
         ),
-        child: b.progress ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: fg)) : Text(b.text, maxLines: 1, overflow: TextOverflow.ellipsis),
+        child: b.progress
+            ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: fg))
+            : Text(b.text, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
     );
   }
@@ -431,7 +478,9 @@ class _BottomButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final main = state.main.visible ? _button(context, state.main, state.pressMain, main: true) : null;
-    final second = state.secondary.visible ? _button(context, state.secondary, state.pressSecondary, main: false) : null;
+    final second = state.secondary.visible
+        ? _button(context, state.secondary, state.pressSecondary, main: false)
+        : null;
     if (main == null && second == null) return const SizedBox.shrink();
     final Widget content;
     if (main != null && second != null) {
@@ -440,14 +489,33 @@ class _BottomButtons extends StatelessWidget {
       final first = pos == 'top' || pos == 'left';
       final kids = first ? [second, main] : [main, second];
       content = vertical
-          ? Column(mainAxisSize: MainAxisSize.min, children: [for (final k in kids) Padding(padding: context.insets(const EdgeInsets.only(bottom: 8)), child: SizedBox(width: double.infinity, child: k))])
-          : Row(children: [for (final k in kids) Expanded(child: Padding(padding: context.insets(const EdgeInsets.symmetric(horizontal: 4)), child: k))]);
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final k in kids)
+                  Padding(
+                    padding: context.insets(const EdgeInsets.only(bottom: 8)),
+                    child: SizedBox(width: double.infinity, child: k),
+                  ),
+              ],
+            )
+          : Row(
+              children: [
+                for (final k in kids)
+                  Expanded(
+                    child: Padding(padding: context.insets(const EdgeInsets.symmetric(horizontal: 4)), child: k),
+                  ),
+              ],
+            );
     } else {
       content = SizedBox(width: double.infinity, child: main ?? second);
     }
     return Material(
       color: state.bottomBarColor ?? scheme.surfaceContainer,
-      child: SafeArea(top: false, child: Padding(padding: context.insets(const EdgeInsets.fromLTRB(12, 10, 12, 10)), child: content)),
+      child: SafeArea(
+        top: false,
+        child: Padding(padding: context.insets(const EdgeInsets.fromLTRB(12, 10, 12, 10)), child: content),
+      ),
     );
   }
 }

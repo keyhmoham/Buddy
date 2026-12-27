@@ -14,8 +14,7 @@ import 'shared_folders_panel.dart';
 /// to a message: it is shared with their own agents (read and write) and
 /// returned for the message to carry as `folder:<id>`. Returns null when
 /// cancelled.
-Future<Map<String, dynamic>?> attachProjectFolder(
-    BuildContext context, {String initialSpace = ''}) async {
+Future<Map<String, dynamic>?> attachProjectFolder(BuildContext context, {String initialSpace = ''}) async {
   var space = initialSpace;
   if (space.isEmpty) {
     final spaces = await context.read(mySpacesProvider.future);
@@ -30,11 +29,8 @@ Future<Map<String, dynamic>?> attachProjectFolder(
     context: context,
     maxWidth: 480,
     maxHeight: 620,
-    builder: (_) => ProjectFolderPicker(
-      space: space,
-      onManage: (context) =>
-          openPanel(context, const SharedFoldersPanel()),
-    ),
+    builder: (_) =>
+        ProjectFolderPicker(space: space, onManage: (context) => openPanel(context, const SharedFoldersPanel())),
   );
   if (picked == null || !context.mounted) return null;
   final out = await runAction(context, 'hostaccess', 'folder_share', picked);

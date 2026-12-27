@@ -12,25 +12,28 @@ class AccountCall {
 /// panel (a bottom sheet on phones, a floating window on wider screens).
 enum AccountArea {
   invitations(
-      'Invitations',
-      'Project invitations waiting for you',
-      [AccountCall('spaces', 'invitations_list')], {'invitations'}),
-  wallet('Wallet',
-      'Balance, activity, top-ups and project usage', [
-    AccountCall('finance', 'account'),
-    AccountCall('finance', 'wallet_get'),
-    AccountCall('finance', 'purchases_mine'),
-    AccountCall('finance', 'credit_requests_mine'),
-    AccountCall('usage', 'projects'),
-  ], {'wallet'}),
-  usage('Usage',
-      'Project spend, events and model token accounting', [
-    AccountCall('usage', 'projects'),
-  ], {'wallet'}),
-  account(
-      'Account',
-      'Sign-in identity, password and account controls',
-      [AccountCall('auth', 'me'), AccountCall('auth', 'config')]);
+    'Invitations',
+    'Project invitations waiting for you',
+    [AccountCall('spaces', 'invitations_list')],
+    {'invitations'},
+  ),
+  wallet(
+    'Wallet',
+    'Balance, activity, top-ups and project usage',
+    [
+      AccountCall('finance', 'account'),
+      AccountCall('finance', 'wallet_get'),
+      AccountCall('finance', 'purchases_mine'),
+      AccountCall('finance', 'credit_requests_mine'),
+      AccountCall('usage', 'projects'),
+    ],
+    {'wallet'},
+  ),
+  usage('Usage', 'Project spend, events and model token accounting', [AccountCall('usage', 'projects')], {'wallet'}),
+  account('Account', 'Sign-in identity, password and account controls', [
+    AccountCall('auth', 'me'),
+    AccountCall('auth', 'config'),
+  ]);
 
   const AccountArea(this._label, this._description, this.loads, [this.follows = const {}]);
   final String _label;

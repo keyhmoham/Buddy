@@ -6,9 +6,6 @@ class ElpianTooltip {
     final child = children.isNotEmpty ? children.first : Container();
     final message = '${node.props['message'] ?? ''}';
 
-    return Tooltip(
-      message: message,
-      child: child,
-    );
+    return Tooltip(message: message, child: child);
   }
 }

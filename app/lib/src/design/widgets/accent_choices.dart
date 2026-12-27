@@ -10,12 +10,7 @@ import '../tokens/app_icons.dart';
 /// The accents to choose from, as many in a line as fit and each line in the
 /// same places.
 class AccentGrid extends StatelessWidget {
-  const AccentGrid({
-    super.key,
-    required this.options,
-    required this.chosen,
-    required this.onChosen,
-  });
+  const AccentGrid({super.key, required this.options, required this.chosen, required this.onChosen});
   final List<ThemePaletteOption> options;
 
   /// The id of the one in use; null when it is none of them.
@@ -25,14 +20,9 @@ class AccentGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final perLine = math.min(
-        options.length,
-        ((box.maxWidth + 8) / 52).floor().clamp(1, 9),
-      );
+      final perLine = math.min(options.length, ((box.maxWidth + 8) / 52).floor().clamp(1, 9));
       return Wrap(
-        spacing: perLine < 2
-            ? 0
-            : (box.maxWidth - perLine * 44) / (perLine - 1) - .01,
+        spacing: perLine < 2 ? 0 : (box.maxWidth - perLine * 44) / (perLine - 1) - .01,
         runSpacing: context.space(12),
         children: [
           for (final option in options)
@@ -79,9 +69,7 @@ class AccentChoice extends StatelessWidget {
               ? Icon(
                   AppIcons.check,
                   size: context.iconSize(20),
-                  color: color.computeLuminance() > .45
-                      ? Colors.black87
-                      : Colors.white,
+                  color: color.computeLuminance() > .45 ? Colors.black87 : Colors.white,
                 )
               : null,
         ),

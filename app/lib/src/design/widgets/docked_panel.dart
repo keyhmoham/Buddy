@@ -13,11 +13,7 @@ import 'glass_surface.dart';
 /// Slides and fades an edge panel by its own width, in and out. [fromRight]
 /// picks the edge it travels from.
 class _DrawerMotion extends StatefulWidget {
-  const _DrawerMotion({
-    required this.animation,
-    required this.child,
-    required this.fromRight,
-  });
+  const _DrawerMotion({required this.animation, required this.child, required this.fromRight});
 
   final Animation<double> animation;
   final Widget child;
@@ -88,10 +84,7 @@ Future<T?> showDockedPanel<T>({
       final corner = Radius.circular(style(ShapeProps.sheet));
       final radius = full
           ? BorderRadius.zero
-          : BorderRadius.horizontal(
-              left: onTrailing ? corner : Radius.zero,
-              right: onTrailing ? Radius.zero : corner,
-            );
+          : BorderRadius.horizontal(left: onTrailing ? corner : Radius.zero, right: onTrailing ? Radius.zero : corner);
       // The slide child is the panel, so Offset(1, 0) travels [panelWidth],
       // not the window.
       Widget panel = GlassSurface(
@@ -104,15 +97,8 @@ Future<T?> showDockedPanel<T>({
           child: AppSheetScope(child: builder(routeContext)),
         ),
       );
-      panel = _DrawerMotion(
-        animation: animation,
-        fromRight: fromRight,
-        child: panel,
-      );
-      return Align(
-        alignment: onTrailing ? Alignment.centerRight : Alignment.centerLeft,
-        child: panel,
-      );
+      panel = _DrawerMotion(animation: animation, fromRight: fromRight, child: panel);
+      return Align(alignment: onTrailing ? Alignment.centerRight : Alignment.centerLeft, child: panel);
     },
     transitionBuilder: (_, _, _, child) => child,
   );
@@ -130,10 +116,5 @@ Future<T?> showPageOrDock<T>(
   if (MediaQuery.sizeOf(context).width < Breakpoints.expanded) {
     return Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: builder));
   }
-  return showDockedPanel<T>(
-    context: context,
-    width: width,
-    barrierLabel: barrierLabel,
-    builder: builder,
-  );
+  return showDockedPanel<T>(context: context, width: width, barrierLabel: barrierLabel, builder: builder);
 }

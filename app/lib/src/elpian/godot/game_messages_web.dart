@@ -9,7 +9,10 @@ import 'dart:js_interop_unsafe';
 @JS('window')
 external JSObject get _window;
 
-void Function()? listenGameMessages(String origin, void Function(Object? event) onEvent) {
+void Function()? listenGameMessages(
+  String origin,
+  void Function(Object? event) onEvent,
+) {
   final listener = ((JSObject message) {
     final from = message.getProperty<JSString?>('origin'.toJS)?.toDart ?? '';
     if (origin.isNotEmpty && from != origin) return;
@@ -17,5 +20,9 @@ void Function()? listenGameMessages(String origin, void Function(Object? event) 
     if (data is Map && data.containsKey('arena')) onEvent(data['arena']);
   }).toJS;
   _window.callMethod<JSAny?>('addEventListener'.toJS, 'message'.toJS, listener);
-  return () => _window.callMethod<JSAny?>('removeEventListener'.toJS, 'message'.toJS, listener);
+  return () => _window.callMethod<JSAny?>(
+    'removeEventListener'.toJS,
+    'message'.toJS,
+    listener,
+  );
 }

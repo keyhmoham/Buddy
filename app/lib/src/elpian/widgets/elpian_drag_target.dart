@@ -22,8 +22,8 @@ class ElpianDragTarget {
     final child = children.isEmpty
         ? Container()
         : children.length == 1
-            ? children.first
-            : Column(mainAxisSize: MainAxisSize.min, children: children);
+        ? children.first
+        : Column(mainAxisSize: MainAxisSize.min, children: children);
     final accepts = node.props['accepts'] ?? node.props['accept'];
     final activeStyle = _style(node.props['activeStyle']);
     final rejectStyle = _style(node.props['rejectStyle']);
@@ -43,8 +43,11 @@ class ElpianDragTarget {
       onMove: e.has('dragover')
           ? (details) {
               if (!acceptable(details.data)) return;
-              e.pointer('dragover',
-                  position: details.offset, data: {'data': details.data});
+              e.pointer(
+                'dragover',
+                position: details.offset,
+                data: {'data': details.data},
+              );
             }
           : null,
       onLeave: (data) => e.emit('dragleave', data: {'data': data}),

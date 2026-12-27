@@ -86,10 +86,7 @@ class AgUiCard extends StatelessWidget {
     final statusColor = agUiToneColor(context, statusTone);
     return Container(
       padding: context.insets(const EdgeInsets.fromLTRB(14, 14, 14, 14)),
-      decoration: context.surfaceDecoration(
-        SurfaceRole.card,
-        borderRadius: context.corners(16),
-      ),
+      decoration: context.surfaceDecoration(SurfaceRole.card, borderRadius: context.corners(16)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -128,11 +125,7 @@ class AgUiCard extends StatelessWidget {
                           padding: context.insets(const EdgeInsets.only(top: 2)),
                           child: Text(
                             subtitle,
-                            style: TextStyle(
-                              fontSize: context.text.small,
-                              height: 1.3,
-                              color: scheme.onSurfaceVariant,
-                            ),
+                            style: TextStyle(fontSize: context.text.small, height: 1.3, color: scheme.onSurfaceVariant),
                           ),
                         ),
                     ],
@@ -142,31 +135,21 @@ class AgUiCard extends StatelessWidget {
               if (status.isNotEmpty) ...[
                 SizedBox(width: context.space(8)),
                 Container(
-                  padding: context.insets(const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 3,
-                  )),
+                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 3)),
                   decoration: ShapeDecoration(
                     color: statusColor.withValues(alpha: .14),
                     shape: context.style.shapeOf(context.corners(999)),
                   ),
                   child: Text(
                     status,
-                    style: TextStyle(
-                      fontSize: context.text.small,
-                      fontWeight: context.weight(700),
-                      color: statusColor,
-                    ),
+                    style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(700), color: statusColor),
                   ),
                 ),
               ],
             ],
           ),
           if (children.isNotEmpty) SizedBox(height: context.space(10)),
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) SizedBox(height: context.space(8)),
-            children[i],
-          ],
+          for (var i = 0; i < children.length; i++) ...[if (i > 0) SizedBox(height: context.space(8)), children[i]],
         ],
       ),
     );
@@ -211,19 +194,13 @@ class AgUiAnswered extends StatelessWidget {
           Expanded(
             child: Text.rich(
               TextSpan(
-                style: TextStyle(
-                  fontSize: context.text.label,
-                  color: scheme.onSurfaceVariant,
-                ),
+                style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
                 children: [
                   TextSpan(text: text.isEmpty ? prefix : '$prefix: '),
                   if (text.isNotEmpty)
                     TextSpan(
                       text: text,
-                      style: TextStyle(
-                        fontWeight: context.weight(700),
-                        color: scheme.onSurface,
-                      ),
+                      style: TextStyle(fontWeight: context.weight(700), color: scheme.onSurface),
                     ),
                 ],
               ),
@@ -246,12 +223,9 @@ class AgUiSkeleton extends StatefulWidget {
   State<AgUiSkeleton> createState() => _AgUiSkeletonState();
 }
 
-class _AgUiSkeletonState extends State<AgUiSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  )..repeat(reverse: true);
+class _AgUiSkeletonState extends State<AgUiSkeleton> with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))
+    ..repeat(reverse: true);
 
   @override
   void dispose() {
@@ -267,10 +241,7 @@ class _AgUiSkeletonState extends State<AgUiSkeleton>
       alignment: AlignmentDirectional.centerStart,
       child: Container(
         height: 10,
-        decoration: ShapeDecoration(
-          color: scheme.outlineVariant,
-          shape: context.style.shapeOf(context.corners(5)),
-        ),
+        decoration: ShapeDecoration(color: scheme.outlineVariant, shape: context.style.shapeOf(context.corners(5))),
       ),
     );
     return Semantics(
@@ -281,10 +252,7 @@ class _AgUiSkeletonState extends State<AgUiSkeleton>
         child: Container(
           width: 260,
           padding: context.insets(const EdgeInsets.all(14)),
-          decoration: context.surfaceDecoration(
-            SurfaceRole.inset,
-            borderRadius: context.corners(16),
-          ),
+          decoration: context.surfaceDecoration(SurfaceRole.inset, borderRadius: context.corners(16)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,

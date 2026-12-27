@@ -79,8 +79,7 @@ class _BuddyAppState extends ConsumerState<BuddyApp> {
     settings.syncPaletteToPack(themePacks.pack);
     // Builtin Sky (etc.): drop legacy account-level `user_themes` so
     // `themes.active` cannot leak an old pack into unrelated flows.
-    if (themePacks.pack.meta.builtin ||
-        themePacks.pack.id.startsWith('builtin.')) {
+    if (themePacks.pack.meta.builtin || themePacks.pack.id.startsWith('builtin.')) {
       unawaited(_sessionTheme.clearServerActiveTheme());
     }
     _onAppearanceChanged();
@@ -114,18 +113,17 @@ class _BuddyAppState extends ConsumerState<BuddyApp> {
   }
 
   /// The theme in the light and on the window it is seen on.
-  ThemeData _themeIn(BuildContext context, Brightness brightness) =>
-      AppTheme.fromPack(
-        themePacks.pack,
-        brightness,
-        accent: settings.accent,
-        paletteId: settings.paletteId,
-        highContrast: MediaQuery.highContrastOf(context),
-        // Follows the window only where the theme treats windows differently.
-        window: themePacks.pack.changes.windows.isEmpty
-            ? WindowKind.phone
-            : WindowKind.ofWidth(MediaQuery.sizeOf(context).width),
-      );
+  ThemeData _themeIn(BuildContext context, Brightness brightness) => AppTheme.fromPack(
+    themePacks.pack,
+    brightness,
+    accent: settings.accent,
+    paletteId: settings.paletteId,
+    highContrast: MediaQuery.highContrastOf(context),
+    // Follows the window only where the theme treats windows differently.
+    window: themePacks.pack.changes.windows.isEmpty
+        ? WindowKind.phone
+        : WindowKind.ofWidth(MediaQuery.sizeOf(context).width),
+  );
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
@@ -152,8 +150,7 @@ class _BuddyAppState extends ConsumerState<BuddyApp> {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          localeListResolutionCallback: (locales, supported) =>
-              AppLocales.resolve(locales, supported),
+          localeListResolutionCallback: (locales, supported) => AppLocales.resolve(locales, supported),
           // Overlay above the navigator so the gadgets and their edge handle
           // cover home and every pushed workspace.
           builder: (context, child) {
@@ -162,10 +159,7 @@ class _BuddyAppState extends ConsumerState<BuddyApp> {
               child: _DesktopSnackBarWidth(
                 child: AuthGate(
                   child: CallOverlay(
-                    child: GadgetsOverlay(
-                      navigatorKey: appNavigatorKey,
-                      child: child ?? const SizedBox.shrink(),
-                    ),
+                    child: GadgetsOverlay(navigatorKey: appNavigatorKey, child: child ?? const SizedBox.shrink()),
                   ),
                 ),
               ),
@@ -174,9 +168,7 @@ class _BuddyAppState extends ConsumerState<BuddyApp> {
           // A platform's client opens on the platform's frontend.
           // Deferred so main Buddy builds do not ship PlatformHome's
           // Elpian host in the initial JS chunk.
-          home: PlatformMode.active
-              ? const _DeferredPlatformHome()
-              : const AppShell(),
+          home: PlatformMode.active ? const _DeferredPlatformHome() : const AppShell(),
         ),
       ),
     ),
@@ -208,13 +200,7 @@ class _DeferredPlatformHomeState extends State<_DeferredPlatformHome> {
   Widget build(BuildContext context) {
     if (!_ready) {
       return const Scaffold(
-        body: Center(
-          child: SizedBox(
-            width: 28,
-            height: 28,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-        ),
+        body: Center(child: SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2))),
       );
     }
     return platform.PlatformHome();
@@ -239,10 +225,7 @@ class _DesktopSnackBarWidth extends StatelessWidget {
     final theme = Theme.of(context);
     return Theme(
       data: theme.copyWith(
-        snackBarTheme: theme.snackBarTheme.copyWith(
-          behavior: SnackBarBehavior.floating,
-          width: _maxWidth,
-        ),
+        snackBarTheme: theme.snackBarTheme.copyWith(behavior: SnackBarBehavior.floating, width: _maxWidth),
       ),
       child: child,
     );
@@ -277,9 +260,7 @@ class _LocaleTypography extends StatelessWidget {
     return Theme(
       data: theme.copyWith(
         textTheme: theme.textTheme.apply(fontFamilyFallback: _fallback),
-        primaryTextTheme: theme.primaryTextTheme.apply(
-          fontFamilyFallback: _fallback,
-        ),
+        primaryTextTheme: theme.primaryTextTheme.apply(fontFamilyFallback: _fallback),
       ),
       child: DefaultTextStyle.merge(
         style: const TextStyle(fontFamilyFallback: _fallback),

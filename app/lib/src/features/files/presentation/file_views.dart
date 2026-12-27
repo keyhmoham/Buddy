@@ -74,10 +74,7 @@ class _ZoomableState extends State<Zoomable> {
             maxScale: 12,
             boundaryMargin: context.insets(const EdgeInsets.all(200)),
             child: Center(
-              child: Padding(
-                padding: context.insets(const EdgeInsets.all(16)),
-                child: widget.child,
-              ),
+              child: Padding(padding: context.insets(const EdgeInsets.all(16)), child: widget.child),
             ),
           ),
         ),
@@ -97,8 +94,7 @@ class _ZoomableState extends State<Zoomable> {
                 ),
                 IconButton(
                   tooltip: context.l10n.fit,
-                  onPressed: () =>
-                      setState(() => _transform.value = Matrix4.identity()),
+                  onPressed: () => setState(() => _transform.value = Matrix4.identity()),
                   icon: Icon(AppIcons.expand, size: context.iconSize(19)),
                 ),
                 IconButton(
@@ -124,11 +120,7 @@ class _Checkerboard extends CustomPainter {
     canvas.drawRect(Offset.zero & size, Paint()..color = a);
     final paint = Paint()..color = b;
     for (var y = 0.0; y < size.height; y += cell) {
-      for (
-        var x = ((y / cell).floor().isEven ? 0.0 : cell);
-        x < size.width;
-        x += cell * 2
-      ) {
+      for (var x = ((y / cell).floor().isEven ? 0.0 : cell); x < size.width; x += cell * 2) {
         canvas.drawRect(Rect.fromLTWH(x, y, cell, cell), paint);
       }
     }
@@ -163,16 +155,12 @@ class _PdfViewState extends State<PdfView> {
             params: PdfViewerParams(
               margin: 12,
               backgroundColor: context.surfaceColor(SurfaceRole.page),
-              onViewerReady: (doc, controller) =>
-                  setState(() => _pages = doc.pages.length),
+              onViewerReady: (doc, controller) => setState(() => _pages = doc.pages.length),
               onPageChanged: (page) {
                 if (page != null) setState(() => _page = page);
               },
-              errorBannerBuilder: (context, error, stack, ref) => FileMessage(
-                icon: AppIcons.fileText,
-                title: context.l10n.thisPdfCouldNotBeOpened,
-                detail: '$error',
-              ),
+              errorBannerBuilder: (context, error, stack, ref) =>
+                  FileMessage(icon: AppIcons.fileText, title: context.l10n.thisPdfCouldNotBeOpened, detail: '$error'),
             ),
           ),
         ),
@@ -191,9 +179,7 @@ class _PdfViewState extends State<PdfView> {
                   children: [
                     IconButton(
                       tooltip: context.l10n.previousPage,
-                      onPressed: _page <= 1
-                          ? null
-                          : () => _controller.goToPage(pageNumber: _page - 1),
+                      onPressed: _page <= 1 ? null : () => _controller.goToPage(pageNumber: _page - 1),
                       icon: const Icon(AppIcons.chevronBack),
                     ),
                     Text(
@@ -205,9 +191,7 @@ class _PdfViewState extends State<PdfView> {
                     ),
                     IconButton(
                       tooltip: context.l10n.nextPage,
-                      onPressed: _page >= _pages
-                          ? null
-                          : () => _controller.goToPage(pageNumber: _page + 1),
+                      onPressed: _page >= _pages ? null : () => _controller.goToPage(pageNumber: _page + 1),
                       icon: const Icon(AppIcons.chevronForward),
                     ),
                     SizedBox(width: context.space(4)),
@@ -251,12 +235,9 @@ class _FontPreviewState extends State<FontPreview> {
   }
 
   Future<void> _loadFont() async {
-    final family =
-        'workspace-font-${widget.name.hashCode}-${widget.bytes.length}';
+    final family = 'workspace-font-${widget.name.hashCode}-${widget.bytes.length}';
     try {
-      await (FontLoader(
-        family,
-      )..addFont(Future.value(ByteData.sublistView(widget.bytes)))).load();
+      await (FontLoader(family)..addFont(Future.value(ByteData.sublistView(widget.bytes)))).load();
       if (mounted) setState(() => _family = family);
     } catch (_) {
       if (mounted) setState(() => _failed = true);
@@ -324,16 +305,9 @@ class HexView extends StatelessWidget {
             padding: context.insets(const EdgeInsets.all(12)),
             itemCount: rows,
             itemBuilder: (_, r) {
-              final line = shown.sublist(
-                r * 16,
-                (r * 16 + 16).clamp(0, shown.length),
-              );
-              final hex = [
-                for (final b in line) b.toRadixString(16).padLeft(2, '0'),
-              ].join(' ');
-              final ascii = String.fromCharCodes([
-                for (final b in line) b >= 32 && b < 127 ? b : 46,
-              ]);
+              final line = shown.sublist(r * 16, (r * 16 + 16).clamp(0, shown.length));
+              final hex = [for (final b in line) b.toRadixString(16).padLeft(2, '0')].join(' ');
+              final ascii = String.fromCharCodes([for (final b in line) b >= 32 && b < 127 ? b : 46]);
               return Text.rich(
                 TextSpan(
                   children: [
@@ -360,12 +334,7 @@ class HexView extends StatelessWidget {
 }
 
 class FileMessage extends StatelessWidget {
-  const FileMessage({super.key, 
-    required this.icon,
-    required this.title,
-    this.detail = '',
-    this.onRetry,
-  });
+  const FileMessage({super.key, required this.icon, required this.title, this.detail = '', this.onRetry});
   final IconData icon;
   final String title;
   final String detail;

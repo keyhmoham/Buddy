@@ -31,22 +31,21 @@ class _ElpianSlideTransitionWidgetState
   void initState() {
     super.initState();
 
-    final duration = widget.node.style?.animationDuration ??
+    final duration =
+        widget.node.style?.animationDuration ??
         widget.node.style?.transitionDuration ??
         const Duration(milliseconds: 300);
     final curve = widget.node.style?.transitionCurve ?? Curves.linear;
 
-    _controller = AnimationController(
-      duration: duration,
-      vsync: this,
-    );
+    _controller = AnimationController(duration: duration, vsync: this);
 
     final begin = widget.node.style?.slideBegin ?? const Offset(-1.0, 0.0);
     final end = widget.node.style?.slideEnd ?? Offset.zero;
 
-    _animation = Tween<Offset>(begin: begin, end: end).animate(
-      CurvedAnimation(parent: _controller, curve: curve),
-    );
+    _animation = Tween<Offset>(
+      begin: begin,
+      end: end,
+    ).animate(CurvedAnimation(parent: _controller, curve: curve));
 
     final repeat = widget.node.style?.animationRepeat ?? false;
     final autoReverse = widget.node.style?.animationAutoReverse ?? false;
@@ -68,12 +67,10 @@ class _ElpianSlideTransitionWidgetState
 
   @override
   Widget build(BuildContext context) {
-    final child =
-        widget.children.isNotEmpty ? widget.children.first : const SizedBox();
+    final child = widget.children.isNotEmpty
+        ? widget.children.first
+        : const SizedBox();
 
-    return SlideTransition(
-      position: _animation,
-      child: child,
-    );
+    return SlideTransition(position: _animation, child: child);
   }
 }

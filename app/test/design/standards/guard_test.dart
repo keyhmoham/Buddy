@@ -18,22 +18,14 @@ Guard _guard({List<Relation> relations = const []}) => Guard(
     'on': FlagRule(why: _why, source: _source),
     'ink': ColorRule(why: _why, source: _source),
     'veil': ColorRule(opaque: false, why: _why, source: _source),
-    'order': OrderRule(
-      ['a', 'b', 'c'],
-      min: 2,
-      max: 3,
-      required: ['c'],
-      why: _why,
-      source: _source,
-    ),
+    'order': OrderRule(['a', 'b', 'c'], min: 2, max: 3, required: ['c'], why: _why, source: _source),
   }[name],
   relations: relations,
 );
 
 void main() {
   group('a value on its own', () {
-    Object? settled(String name, Object? asked) =>
-        _guard().settle({name: asked}).values[name];
+    Object? settled(String name, Object? asked) => _guard().settle({name: asked}).values[name];
 
     test('a number is held in its range and on its steps', () {
       expect(settled('big', 15), 15);
@@ -118,11 +110,7 @@ void main() {
 
     test('a later step is not smaller than the one before', () {
       const r = Ascending(['a', 'b', 'c'], why: _why, source: _source);
-      expect(related(r, {'a': 12.0, 'b': 10.0, 'c': 11.0}), {
-        'a': 12.0,
-        'b': 12.0,
-        'c': 12.0,
-      });
+      expect(related(r, {'a': 12.0, 'b': 10.0, 'c': 11.0}), {'a': 12.0, 'b': 12.0, 'c': 12.0});
       expect(related(r, {'a': 1.0, 'c': 3.0}), {'a': 1.0, 'c': 3.0});
     });
 
@@ -145,11 +133,7 @@ void main() {
           final ink = HSVColor.fromAHSV(1, h.toDouble(), .8, .6).toColor();
           final out = related(r, {'ink': ink, 'ground': ground});
           expect(out['ground'], ground);
-          expect(
-            contrastRatio(out['ink']! as Color, ground),
-            greaterThanOrEqualTo(4.49),
-            reason: '$ink on $ground',
-          );
+          expect(contrastRatio(out['ink']! as Color, ground), greaterThanOrEqualTo(4.49), reason: '$ink on $ground');
         }
       }
     });
@@ -180,21 +164,9 @@ void main() {
     });
 
     test('a designer can ask for more contrast, never for less', () {
-      const r = Contrast(
-        'ink',
-        ['ground'],
-        ratio: 4.5,
-        ratioFrom: 'ratio',
-        why: _why,
-        source: _source,
-      );
+      const r = Contrast('ink', ['ground'], ratio: 4.5, ratioFrom: 'ratio', why: _why, source: _source);
       Color ink(double ratio) =>
-          related(r, {
-                'ink': const Color(0xFF999999),
-                'ground': Colors.white,
-                'ratio': ratio,
-              })['ink']!
-              as Color;
+          related(r, {'ink': const Color(0xFF999999), 'ground': Colors.white, 'ratio': ratio})['ink']! as Color;
       expect(contrastRatio(ink(7), Colors.white), greaterThanOrEqualTo(6.99));
       expect(contrastRatio(ink(1), Colors.white), greaterThanOrEqualTo(4.49));
     });

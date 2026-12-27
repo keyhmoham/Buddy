@@ -33,12 +33,7 @@ abstract final class ColorProps {
       PaletteRecipe.tonal: ('Tones of the accent', 'سایه‌های رنگ اصلی'),
     },
   );
-  static const accent = ColorProp(
-    'color.accent',
-    rule: Standards.signal,
-    en: 'Accent',
-    fa: 'رنگ اصلی',
-  );
+  static const accent = ColorProp('color.accent', rule: Standards.signal, en: 'Accent', fa: 'رنگ اصلی');
   static const tint = NumberProp(
     'color.tint',
     group: PropGroup.color,
@@ -47,7 +42,8 @@ abstract final class ColorProps {
       .45,
       step: .01,
       unit: StandardUnit.percent,
-      why: 'A stronger tint fights with the text on it, a weaker one is not '
+      why:
+          'A stronger tint fights with the text on it, a weaker one is not '
           'seen.',
       source: StandardSource.wcagContrast,
     ),
@@ -76,24 +72,12 @@ abstract final class ColorProps {
   static const card = _Ground('card', 'Cards and rows', 'کارت‌ها و سطرها');
   static const field = _Ground('field', 'Fields', 'فیلدها');
   static const island = _Veil('island', 'Floating bars', 'نوارهای شناور');
-  static const barrier = _Veil(
-    'barrier',
-    'Behind an open panel',
-    'پشت پنجره‌ی باز',
-  );
+  static const barrier = _Veil('barrier', 'Behind an open panel', 'پشت پنجره‌ی باز');
   static const ink = _Signal('ink', 'Text', 'نوشته');
-  static const secondary = _Signal(
-    'ink_secondary',
-    'Second line of text',
-    'خط دوم نوشته',
-  );
+  static const secondary = _Signal('ink_secondary', 'Second line of text', 'خط دوم نوشته');
   static const muted = _Signal('ink_muted', 'Notes and times', 'زمان و یادداشت');
   static const tabInk = _Signal('ink_tab', 'Tabs not chosen', 'زبانه‌ی انتخاب‌نشده');
-  static const accentText = _Signal(
-    'accent_text',
-    'Accent as text',
-    'نوشته با رنگ اصلی',
-  );
+  static const accentText = _Signal('accent_text', 'Accent as text', 'نوشته با رنگ اصلی');
   static const icon = _Signal('icon', 'Icon buttons', 'دکمه‌های آیکنی');
   static const soft = _Ground('soft', 'Chosen and tinted', 'انتخاب‌شده و رنگی');
   static const onSoft = _Signal('on_soft', 'Text on tinted', 'نوشته روی رنگی');
@@ -158,20 +142,17 @@ abstract final class ColorProps {
 
 /// What text stands on.
 class _Ground extends ColorProp {
-  const _Ground(String name, String en, String fa)
-    : super('color.$name', rule: Standards.ground, en: en, fa: fa);
+  const _Ground(String name, String en, String fa) : super('color.$name', rule: Standards.ground, en: en, fa: fa);
 }
 
 /// Text, icons and marks.
 class _Signal extends ColorProp {
-  const _Signal(String name, String en, String fa)
-    : super('color.$name', rule: Standards.signal, en: en, fa: fa);
+  const _Signal(String name, String en, String fa) : super('color.$name', rule: Standards.signal, en: en, fa: fa);
 }
 
 /// May let through what is under it.
 class _Veil extends ColorProp {
-  const _Veil(String name, String en, String fa)
-    : super('color.$name', rule: Standards.veil, en: en, fa: fa);
+  const _Veil(String name, String en, String fa) : super('color.$name', rule: Standards.veil, en: en, fa: fa);
 }
 
 /// A place of the app; without a colour of its own it takes the accent.

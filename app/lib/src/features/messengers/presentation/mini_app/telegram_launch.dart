@@ -44,11 +44,9 @@ String telegramLaunchUrl(String signed, {required Map<String, String> theme, Str
     if (hash.isNotEmpty) hash,
     if (!have.contains('tgWebAppVersion')) 'tgWebAppVersion=$miniAppVersion',
     if (!have.contains('tgWebAppPlatform')) 'tgWebAppPlatform=$platform',
-    if (!have.contains('tgWebAppThemeParams'))
-      'tgWebAppThemeParams=${Uri.encodeComponent(_json(theme))}',
+    if (!have.contains('tgWebAppThemeParams')) 'tgWebAppThemeParams=${Uri.encodeComponent(_json(theme))}',
   ];
   return '$base#${parts.join('&')}';
 }
 
-String _json(Map<String, String> m) =>
-    '{${m.entries.map((e) => '"${e.key}":"${e.value}"').join(',')}}';
+String _json(Map<String, String> m) => '{${m.entries.map((e) => '"${e.key}":"${e.value}"').join(',')}}';

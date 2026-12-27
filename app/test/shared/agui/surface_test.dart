@@ -38,11 +38,7 @@ Here is a snapshot
   });
 
   test('callout props map tone and content', () {
-    final props = calloutPropsForKit({
-      'tone': 'warning',
-      'title': 'Careful',
-      'content': 'Look out',
-    });
+    final props = calloutPropsForKit({'tone': 'warning', 'title': 'Careful', 'content': 'Look out'});
     expect(props['severity'], 'warning');
     expect(props['text'], 'Look out');
   });
@@ -80,9 +76,7 @@ Here is a snapshot
     expect(find.text('Yes'), findsOneWidget);
   });
 
-  testWidgets('a chart sent as points draws, and markdown is not a raw fence', (
-    tester,
-  ) async {
+  testWidgets('a chart sent as points draws, and markdown is not a raw fence', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -126,9 +120,7 @@ Here is a snapshot
     expect(find.textContaining('```'), findsNothing);
   });
 
-  testWidgets('a forecast table shows its cells, and a card shows its fields', (
-    tester,
-  ) async {
+  testWidgets('a forecast table shows its cells, and a card shows its fields', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -181,9 +173,7 @@ Here is a snapshot
     expect(find.text('59%'), findsOneWidget);
   });
 
-  testWidgets('a conditions card shows its fields instead of an empty body', (
-    tester,
-  ) async {
+  testWidgets('a conditions card shows its fields instead of an empty body', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -204,11 +194,7 @@ Here is a snapshot
                         'type': 'line',
                         'height': 240,
                         'data': [
-                          {
-                            'condition': 'Clear',
-                            'temperature_text': '22.4°C',
-                            'humidity_text': '59%',
-                          },
+                          {'condition': 'Clear', 'temperature_text': '22.4°C', 'humidity_text': '59%'},
                         ],
                       },
                     },
@@ -287,10 +273,7 @@ Here is a snapshot
 
   test('a card that brings its frame is not titled twice', () {
     expect(visibleTitle(AgUiSurface.question('Pick one')), '');
-    expect(
-      visibleTitle(const AgUiSurface(title: 'Sales', root: {'c': 'Column'})),
-      'Sales',
-    );
+    expect(visibleTitle(const AgUiSurface(title: 'Sales', root: {'c': 'Column'})), 'Sales');
     expect(
       visibleTitle(
         const AgUiSurface(
@@ -318,25 +301,12 @@ Here is a snapshot
     ]);
     expect(fields.map((f) => f.key), ['Name', 'Name_1', 'pick', 'Notes']);
     expect(fields[2].type, 'select');
-    expect(
-      agUiFormReady(fields, {
-        'Name': '',
-        'Name_1': '',
-        'pick': 'a',
-        'Notes': '',
-      }),
-      isFalse,
-    );
+    expect(agUiFormReady(fields, {'Name': '', 'Name_1': '', 'pick': 'a', 'Notes': ''}), isFalse);
     expect(agUiFormReady(fields, {'Name': 'Ana', 'pick': 'a'}), isTrue);
-    expect(
-      agUiFormReply(fields, {'Name': 'Ana', 'pick': 'b', 'Notes': ' hi '}),
-      'Name: Ana\npick: b\nNotes: hi',
-    );
+    expect(agUiFormReply(fields, {'Name': 'Ana', 'pick': 'b', 'Notes': ' hi '}), 'Name: Ana\npick: b\nNotes: hi');
   });
 
-  testWidgets('a question is answered once and keeps its answer', (
-    tester,
-  ) async {
+  testWidgets('a question is answered once and keeps its answer', (tester) async {
     final sent = <String>[];
     await tester.pumpWidget(
       MaterialApp(

@@ -38,16 +38,11 @@ extension ThemeMetricsContext on BuildContext {
 }
 
 /// [n] in the digits of the page's language; more than 99 is "99+".
-String countLabel(BuildContext context, int n) =>
-    localDigits(context, n > 99 ? '99+' : '$n');
+String countLabel(BuildContext context, int n) => localDigits(context, n > 99 ? '99+' : '$n');
 
 /// [text] with the digits of the page's language.
 String localDigits(BuildContext context, String text) =>
-    Localizations.localeOf(context).languageCode == 'fa'
-    ? persianDigits(text)
-    : text;
+    Localizations.localeOf(context).languageCode == 'fa' ? persianDigits(text) : text;
 
-String persianDigits(String text) => text.replaceAllMapped(
-  RegExp('[0-9]'),
-  (m) => String.fromCharCode(0x06F0 + int.parse(m[0]!)),
-);
+String persianDigits(String text) =>
+    text.replaceAllMapped(RegExp('[0-9]'), (m) => String.fromCharCode(0x06F0 + int.parse(m[0]!)));

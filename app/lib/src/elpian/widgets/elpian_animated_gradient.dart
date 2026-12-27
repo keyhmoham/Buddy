@@ -31,17 +31,16 @@ class _ElpianAnimatedGradientWidgetState
   void initState() {
     super.initState();
 
-    final duration = widget.node.style?.animationDuration ??
+    final duration =
+        widget.node.style?.animationDuration ??
         const Duration(milliseconds: 2000);
 
-    _controller = AnimationController(
-      duration: duration,
-      vsync: this,
-    );
+    _controller = AnimationController(duration: duration, vsync: this);
 
-    _animation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.linear),
-    );
+    _animation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.linear));
 
     _controller.repeat();
   }
@@ -55,7 +54,8 @@ class _ElpianAnimatedGradientWidgetState
   @override
   Widget build(BuildContext context) {
     final child = widget.children.isNotEmpty ? widget.children.first : null;
-    final colors = widget.node.style?.gradientColors ??
+    final colors =
+        widget.node.style?.gradientColors ??
         [Colors.blue, Colors.purple, Colors.pink, Colors.blue];
     final borderRadius = widget.node.style?.borderRadius;
 

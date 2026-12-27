@@ -19,8 +19,7 @@ abstract final class DeskGeometry {
   static const double defaultW = 460, defaultH = 560;
 }
 
-Map<String, dynamic> _map(Object? v) =>
-    v is Map ? v.cast<String, dynamic>() : <String, dynamic>{};
+Map<String, dynamic> _map(Object? v) => v is Map ? v.cast<String, dynamic>() : <String, dynamic>{};
 double _num(Object? v, double fallback) => v is num ? v.toDouble() : fallback;
 
 /// The frontend of a window that shows its result with the tool's own app
@@ -32,6 +31,7 @@ const String appFrontend = 'app';
 /// tool, a site it built); its args hold `{"page": "/v1/proxy/<id>/…"}`.
 /// Pages of no tool share the dock entry [webTool].
 const String webKind = 'web';
+
 /// The kind of a window that shows a file of the space's workspace with the
 /// app's own viewer; its args hold `{"path": "/workspace/…"}`. Every file
 /// window shares the dock entry [fileTool].
@@ -47,6 +47,7 @@ const String computerTool = 'computer';
 /// The kind of a window that shows an AG-UI generative surface (complex
 /// non-interactive data viz). Args hold `{"surface": {…}}`.
 const String aguiKind = 'agui';
+
 /// How a window sits on the phone board (the desk as compact widgets).
 /// Empty [shape] / [size] take the frontend's hint, else a medium card.
 class DeskCompact {
@@ -71,16 +72,13 @@ class DeskCompact {
   bool get isEmpty => shape.isEmpty && size.isEmpty;
 
   DeskCompact copyWith({int? order, String? shape, String? size}) =>
-      DeskCompact(
-          order: order ?? this.order,
-          shape: shape ?? this.shape,
-          size: size ?? this.size);
+      DeskCompact(order: order ?? this.order, shape: shape ?? this.shape, size: size ?? this.size);
 
   Map<String, dynamic> toJson() => {
-        'order': order,
-        if (shape.isNotEmpty) 'shape': shape,
-        if (size.isNotEmpty) 'size': size,
-      };
+    'order': order,
+    if (shape.isNotEmpty) 'shape': shape,
+    if (size.isNotEmpty) 'size': size,
+  };
 }
 
 class DeskWindow {
@@ -100,24 +98,24 @@ class DeskWindow {
   });
 
   factory DeskWindow.fromJson(Map<String, dynamic> j) => DeskWindow(
-        id: '${j['id'] ?? ''}',
-        tool: '${j['tool'] ?? ''}',
-        kind: '${j['kind'] ?? ''}',
-        name: '${j['name'] ?? ''}',
-        title: '${j['title'] ?? ''}',
-        frontend: '${j['frontend'] ?? ''}',
-        microtool: '${j['microtool'] ?? ''}',
-        args: _map(j['args']),
-        rect: Rect.fromLTWH(
-            _num(j['x'], 0),
-            _num(j['y'], 0),
-            _num(j['w'], DeskGeometry.defaultW),
-            _num(j['h'], DeskGeometry.defaultH)),
-        z: (j['z'] as num?)?.toInt() ?? 0,
-        compact:
-            j['compact'] is Map ? DeskCompact.fromJson(j['compact']) : null,
-        openedBy: '${j['opened_by'] ?? ''}',
-      );
+    id: '${j['id'] ?? ''}',
+    tool: '${j['tool'] ?? ''}',
+    kind: '${j['kind'] ?? ''}',
+    name: '${j['name'] ?? ''}',
+    title: '${j['title'] ?? ''}',
+    frontend: '${j['frontend'] ?? ''}',
+    microtool: '${j['microtool'] ?? ''}',
+    args: _map(j['args']),
+    rect: Rect.fromLTWH(
+      _num(j['x'], 0),
+      _num(j['y'], 0),
+      _num(j['w'], DeskGeometry.defaultW),
+      _num(j['h'], DeskGeometry.defaultH),
+    ),
+    z: (j['z'] as num?)?.toInt() ?? 0,
+    compact: j['compact'] is Map ? DeskCompact.fromJson(j['compact']) : null,
+    openedBy: '${j['opened_by'] ?? ''}',
+  );
 
   final String id;
 
@@ -145,8 +143,7 @@ class DeskWindow {
 
   /// The source is in the window, not a preview the computer is serving.
   bool get isElpianReport => isWeb && reportProgram.trim().isNotEmpty;
-  bool get isHtmlReport =>
-      isWeb && !isElpianReport && reportHtml.trim().isNotEmpty;
+  bool get isHtmlReport => isWeb && !isElpianReport && reportHtml.trim().isNotEmpty;
 
   /// An Elpian app's program in its app (`elpian/app.js`): the window runs
   /// it natively rather than showing a web page ('' for a web page).
@@ -184,14 +181,11 @@ class DeskWindow {
     if (s is Map) return Map<String, dynamic>.from(s);
     final root = args['root'];
     if (root is Map) {
-      return {
-        'layout': 'desk',
-        'title': title,
-        'root': Map<String, dynamic>.from(root),
-      };
+      return {'layout': 'desk', 'title': title, 'root': Map<String, dynamic>.from(root)};
     }
     return null;
   }
+
   final String name;
   final String title;
 
@@ -209,33 +203,27 @@ class DeskWindow {
   String get label => title.isNotEmpty ? title : name;
 
   /// The result the window's frontend opens on, if any.
-  ShownResult? get shown => microtool.isEmpty && args.isEmpty
-      ? null
-      : ShownResult(microtool: microtool, args: args);
+  ShownResult? get shown => microtool.isEmpty && args.isEmpty ? null : ShownResult(microtool: microtool, args: args);
 
   /// "city: New York · units: metric" (nothing for web, file, or AG-UI).
   String get argsSummary => isWeb || isFile || isAgui
       ? ''
-      : args.entries
-          .where((e) => e.value is! Map && e.value is! List)
-          .map((e) => '${e.key}: ${e.value}')
-          .join(' · ');
+      : args.entries.where((e) => e.value is! Map && e.value is! List).map((e) => '${e.key}: ${e.value}').join(' · ');
 
-  DeskWindow copyWith({Rect? rect, int? z, DeskCompact? compact}) =>
-      DeskWindow(
-        id: id,
-        tool: tool,
-        kind: kind,
-        name: name,
-        title: title,
-        frontend: frontend,
-        microtool: microtool,
-        args: args,
-        rect: rect ?? this.rect,
-        z: z ?? this.z,
-        compact: compact ?? this.compact,
-        openedBy: openedBy,
-      );
+  DeskWindow copyWith({Rect? rect, int? z, DeskCompact? compact}) => DeskWindow(
+    id: id,
+    tool: tool,
+    kind: kind,
+    name: name,
+    title: title,
+    frontend: frontend,
+    microtool: microtool,
+    args: args,
+    rect: rect ?? this.rect,
+    z: z ?? this.z,
+    compact: compact ?? this.compact,
+    openedBy: openedBy,
+  );
 }
 
 class DeskPin {
@@ -253,19 +241,17 @@ class DeskPin {
   });
 
   factory DeskPin.fromJson(Map<String, dynamic> j) => DeskPin(
-        id: '${j['id'] ?? ''}',
-        tool: '${j['tool'] ?? ''}',
-        kind: '${j['kind'] ?? ''}',
-        name: '${j['name'] ?? ''}',
-        title: '${j['title'] ?? ''}',
-        frontend: '${j['frontend'] ?? ''}',
-        microtool: '${j['microtool'] ?? ''}',
-        args: _map(j['args']),
-        size: Size(_num(j['w'], DeskGeometry.defaultW),
-            _num(j['h'], DeskGeometry.defaultH)),
-        compact:
-            j['compact'] is Map ? DeskCompact.fromJson(j['compact']) : null,
-      );
+    id: '${j['id'] ?? ''}',
+    tool: '${j['tool'] ?? ''}',
+    kind: '${j['kind'] ?? ''}',
+    name: '${j['name'] ?? ''}',
+    title: '${j['title'] ?? ''}',
+    frontend: '${j['frontend'] ?? ''}',
+    microtool: '${j['microtool'] ?? ''}',
+    args: _map(j['args']),
+    size: Size(_num(j['w'], DeskGeometry.defaultW), _num(j['h'], DeskGeometry.defaultH)),
+    compact: j['compact'] is Map ? DeskCompact.fromJson(j['compact']) : null,
+  );
 
   final String id;
   final String tool;
@@ -289,8 +275,7 @@ class DeskPin {
   String get reportHtml => isWeb ? '${args['html'] ?? ''}' : '';
   String get reportProgram => isWeb ? '${args['program'] ?? ''}' : '';
   bool get isElpianReport => isWeb && reportProgram.trim().isNotEmpty;
-  bool get isHtmlReport =>
-      isWeb && !isElpianReport && reportHtml.trim().isNotEmpty;
+  bool get isHtmlReport => isWeb && !isElpianReport && reportHtml.trim().isNotEmpty;
   String get elpian => isWeb ? '${args['elpian'] ?? ''}' : '';
 
   /// A workspace file.
@@ -306,30 +291,25 @@ class DeskPin {
 
   String get label => title.isNotEmpty ? title : name;
 
-  ShownResult? get shown => microtool.isEmpty && args.isEmpty
-      ? null
-      : ShownResult(microtool: microtool, args: args);
+  ShownResult? get shown => microtool.isEmpty && args.isEmpty ? null : ShownResult(microtool: microtool, args: args);
 
   String get argsSummary => isWeb || isFile || isAgui
       ? ''
-      : args.entries
-          .where((e) => e.value is! Map && e.value is! List)
-          .map((e) => '${e.key}: ${e.value}')
-          .join(' · ');
+      : args.entries.where((e) => e.value is! Map && e.value is! List).map((e) => '${e.key}: ${e.value}').join(' · ');
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'tool': tool,
-        'kind': kind,
-        'name': name,
-        'title': title,
-        'frontend': frontend,
-        'microtool': microtool,
-        if (args.isNotEmpty) 'args': args,
-        'w': size.width,
-        'h': size.height,
-        if (compact != null) 'compact': compact!.toJson(),
-      };
+    'id': id,
+    'tool': tool,
+    'kind': kind,
+    'name': name,
+    'title': title,
+    'frontend': frontend,
+    'microtool': microtool,
+    if (args.isNotEmpty) 'args': args,
+    'w': size.width,
+    'h': size.height,
+    if (compact != null) 'compact': compact!.toJson(),
+  };
 }
 
 class DeskState {
@@ -342,22 +322,21 @@ class DeskState {
   });
 
   factory DeskState.fromJson(Map<String, dynamic> j) => DeskState(
-        version: (j['version'] as num?)?.toInt() ?? 0,
-        viewport: Size(_num(_map(j['viewport'])['w'], 0),
-            _num(_map(j['viewport'])['h'], 0)),
-        windows: [
-          for (final w in (j['windows'] as List?) ?? const [])
-            if (w is Map) DeskWindow.fromJson(w.cast<String, dynamic>())
-        ],
-        pins: [
-          for (final p in (j['pins'] as List?) ?? const [])
-            if (p is Map) DeskPin.fromJson(p.cast<String, dynamic>())
-        ],
-        items: [
-          for (final i in (j['items'] as List?) ?? const [])
-            if (i is Map) DeskItem.fromJson(i.cast<String, dynamic>())
-        ],
-      );
+    version: (j['version'] as num?)?.toInt() ?? 0,
+    viewport: Size(_num(_map(j['viewport'])['w'], 0), _num(_map(j['viewport'])['h'], 0)),
+    windows: [
+      for (final w in (j['windows'] as List?) ?? const [])
+        if (w is Map) DeskWindow.fromJson(w.cast<String, dynamic>()),
+    ],
+    pins: [
+      for (final p in (j['pins'] as List?) ?? const [])
+        if (p is Map) DeskPin.fromJson(p.cast<String, dynamic>()),
+    ],
+    items: [
+      for (final i in (j['items'] as List?) ?? const [])
+        if (i is Map) DeskItem.fromJson(i.cast<String, dynamic>()),
+    ],
+  );
 
   static const empty = DeskState();
 
@@ -394,11 +373,7 @@ class DeskState {
     return [for (final e in indexed) e.$2];
   }
 
-  DeskState copyWith({
-    List<DeskWindow>? windows,
-    List<DeskPin>? pins,
-    List<DeskItem>? items,
-  }) => DeskState(
+  DeskState copyWith({List<DeskWindow>? windows, List<DeskPin>? pins, List<DeskItem>? items}) => DeskState(
     version: version,
     viewport: viewport,
     windows: windows ?? this.windows,

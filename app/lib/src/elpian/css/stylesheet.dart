@@ -24,10 +24,7 @@ class CSSStylesheet {
 
       final styles = _parseDeclarations(declarations);
 
-      final rule = CSSRule(
-        selector: selector,
-        styles: styles,
-      );
+      final rule = CSSRule(selector: selector, styles: styles);
 
       _orderedRules.add(rule);
 
@@ -77,10 +74,7 @@ class CSSStylesheet {
 
   /// Add a CSS rule
   void addRule(String selector, Map<String, dynamic> styles) {
-    final rule = CSSRule(
-      selector: selector,
-      styles: styles,
-    );
+    final rule = CSSRule(selector: selector, styles: styles);
 
     _orderedRules.add(rule);
     _storeRuleByType(selector, styles);
@@ -144,12 +138,14 @@ class CSSStylesheet {
     Map<String, dynamic>? inlineStyles,
   }) {
     // Parse is memoized in CSSParser, so repeated identical cascades are cheap.
-    return CSSParser.parse(getComputedStyleMap(
-      tagName: tagName,
-      id: id,
-      classes: classes,
-      inlineStyles: inlineStyles,
-    ));
+    return CSSParser.parse(
+      getComputedStyleMap(
+        tagName: tagName,
+        id: id,
+        classes: classes,
+        inlineStyles: inlineStyles,
+      ),
+    );
   }
 
   /// Get style for a specific selector
@@ -202,10 +198,7 @@ class CSSRule {
   final String selector;
   final Map<String, dynamic> styles;
 
-  CSSRule({
-    required this.selector,
-    required this.styles,
-  });
+  CSSRule({required this.selector, required this.styles});
 
   String toCSS() {
     final buffer = StringBuffer();
@@ -228,14 +221,12 @@ class MediaQuery {
   final String query;
   final CSSStylesheet stylesheet;
 
-  MediaQuery({
-    required this.query,
-    required this.stylesheet,
-  });
+  MediaQuery({required this.query, required this.stylesheet});
 
   static final _dimensionPattern = RegExp(r'(min|max)-(width|height):\s*(\d+)');
-  static final _orientationPattern =
-      RegExp(r'orientation:\s*(portrait|landscape)');
+  static final _orientationPattern = RegExp(
+    r'orientation:\s*(portrait|landscape)',
+  );
 
   bool matches(double width, double height) {
     for (final match in _dimensionPattern.allMatches(query)) {
@@ -261,10 +252,7 @@ class KeyframeFrame {
   final double offset; // 0.0 to 1.0
   final Map<String, dynamic> styles;
 
-  KeyframeFrame({
-    required this.offset,
-    required this.styles,
-  });
+  KeyframeFrame({required this.offset, required this.styles});
 }
 
 /// Global stylesheet manager
@@ -284,10 +272,7 @@ class GlobalStylesheetManager {
     // server-driven host re-loads the stylesheet each build) can't accumulate
     // duplicate media queries unboundedly.
     _mediaQueries.removeWhere((mq) => mq.query == query);
-    _mediaQueries.add(MediaQuery(
-      query: query,
-      stylesheet: stylesheet,
-    ));
+    _mediaQueries.add(MediaQuery(query: query, stylesheet: stylesheet));
   }
 
   /// Build the merged **raw** style map for an element (global + matching
@@ -334,11 +319,13 @@ class GlobalStylesheetManager {
     }
 
     // 1. Global rules — the full raw cascade (tag + class + id), every property.
-    mergeRaw(_globalStylesheet.getComputedStyleMap(
-      tagName: tagName,
-      id: id,
-      classes: classes,
-    ));
+    mergeRaw(
+      _globalStylesheet.getComputedStyleMap(
+        tagName: tagName,
+        id: id,
+        classes: classes,
+      ),
+    );
 
     // 2. Matching `@media` rules. Default to the live viewport so responsive
     //    rules work without the caller having to thread a screen size through.
@@ -350,11 +337,13 @@ class GlobalStylesheetManager {
         if (mediaQuery.matches(w, h)) {
           // Resolve against the SAME element (tag + class + id), so class/id
           // media rules (e.g. `.game-window`) match, not just bare tags.
-          mergeRaw(mediaQuery.stylesheet.getComputedStyleMap(
-            tagName: tagName,
-            id: id,
-            classes: classes,
-          ));
+          mergeRaw(
+            mediaQuery.stylesheet.getComputedStyleMap(
+              tagName: tagName,
+              id: id,
+              classes: classes,
+            ),
+          );
         }
       }
     }
@@ -378,14 +367,16 @@ class GlobalStylesheetManager {
     double? screenWidth,
     double? screenHeight,
   }) {
-    return CSSParser.parse(getComputedStyleMap(
-      tagName: tagName,
-      id: id,
-      classes: classes,
-      inlineStyles: inlineStyles,
-      screenWidth: screenWidth,
-      screenHeight: screenHeight,
-    ));
+    return CSSParser.parse(
+      getComputedStyleMap(
+        tagName: tagName,
+        id: id,
+        classes: classes,
+        inlineStyles: inlineStyles,
+        screenWidth: screenWidth,
+        screenHeight: screenHeight,
+      ),
+    );
   }
 
   void clear() {

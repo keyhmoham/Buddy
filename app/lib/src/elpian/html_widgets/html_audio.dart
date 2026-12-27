@@ -107,14 +107,18 @@ class _HtmlAudioPlayerState extends State<_HtmlAudioPlayer> {
       final media = await resolveElpianMedia(_resolver, _src);
       if (media == null) throw StateError('nothing to play');
       if (media.bytes != null) {
-        final uri = await mediaUriForBytes(media.bytes!,
-            media.mime.isEmpty ? ElpianMedia.sniff(media.bytes!) : media.mime);
+        final uri = await mediaUriForBytes(
+          media.bytes!,
+          media.mime.isEmpty ? ElpianMedia.sniff(media.bytes!) : media.mime,
+        );
         await _player.setUrl(uri.toString());
       } else if (media.asset) {
         await _player.setAsset(media.url);
       } else {
-        await _player.setUrl(media.url,
-            headers: media.headers.isEmpty ? null : media.headers);
+        await _player.setUrl(
+          media.url,
+          headers: media.headers.isEmpty ? null : media.headers,
+        );
       }
       await _player.setLoopMode(_loop ? LoopMode.one : LoopMode.off);
       await _player.setVolume(_muted ? 0 : 1);
@@ -193,11 +197,7 @@ class _HtmlAudioPlayerState extends State<_HtmlAudioPlayer> {
               },
             ),
             Expanded(
-              child: Text(
-                _src,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              child: Text(_src, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ],
         ),

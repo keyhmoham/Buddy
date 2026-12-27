@@ -14,12 +14,9 @@ import '../../../design/widgets/settings_kit.dart';
 /// Shared plumbing for the assistant's panels: JSON helpers, a loader that
 /// shows errors in place, and calls that report failures in a snack bar.
 
+List<Map<String, dynamic>> jsonList(dynamic v) => v is List ? [for (final e in v) asJsonMap(e)] : const [];
 
-List<Map<String, dynamic>> jsonList(dynamic v) =>
-    v is List ? [for (final e in v) asJsonMap(e)] : const [];
-
-List<String> jsonStrings(dynamic v) =>
-    v is List ? [for (final e in v) '$e'] : const [];
+List<String> jsonStrings(dynamic v) => v is List ? [for (final e in v) '$e'] : const [];
 
 /// A node error without its transport prefix.
 String errorText(Object e) {
@@ -37,9 +34,7 @@ Future<Map<String, dynamic>?> runAction(
   String? done,
 ]) async {
   try {
-    final out = asJsonMap(
-      await context.read(buddyServiceProvider).invokeAction(namespace, action, body: body),
-    );
+    final out = asJsonMap(await context.read(buddyServiceProvider).invokeAction(namespace, action, body: body));
     if (done != null && context.mounted) context.showMessage(done);
     return out;
   } catch (e) {
@@ -62,12 +57,7 @@ class LoadedPanel extends ConsumerWidget {
 
   final String title;
   final FutureProvider<Map<String, dynamic>> read;
-  final Widget Function(
-    BuildContext context,
-    Map<String, dynamic> data,
-    Future<void> Function() reload,
-  )
-  body;
+  final Widget Function(BuildContext context, Map<String, dynamic> data, Future<void> Function() reload) body;
   final double maxWidth;
 
   /// Settings hosts the body in its own scroll, without this panel's scaffold.
@@ -108,13 +98,7 @@ class LoadedPanel extends ConsumerWidget {
       backgroundColor: Colors.transparent,
       appBar: PageAppBar(
         title: Text(title),
-        actions: [
-          IconButton(
-            tooltip: context.l10n.refresh,
-            onPressed: reload,
-            icon: const Icon(AppIcons.refreshCw),
-          ),
-        ],
+        actions: [IconButton(tooltip: context.l10n.refresh, onPressed: reload, icon: const Icon(AppIcons.refreshCw))],
       ),
       body: Center(
         child: ConstrainedBox(
@@ -126,10 +110,7 @@ class LoadedPanel extends ConsumerWidget {
                 )
               : data == null
               ? const Center(child: CircularProgressIndicator())
-              : RefreshIndicator(
-                  onRefresh: reload,
-                  child: body(context, data, reload),
-                ),
+              : RefreshIndicator(onRefresh: reload, child: body(context, data, reload)),
         ),
       ),
     );
@@ -138,12 +119,7 @@ class LoadedPanel extends ConsumerWidget {
 
 /// A titled group in a panel.
 class PanelSection extends StatelessWidget {
-  const PanelSection({
-    super.key,
-    required this.title,
-    this.subtitle,
-    required this.children,
-  });
+  const PanelSection({super.key, required this.title, this.subtitle, required this.children});
   final String title;
   final String? subtitle;
   final List<Widget> children;
@@ -199,14 +175,8 @@ Future<String?> askText(
         decoration: InputDecoration(hintText: hint),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(context.l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, controller.text),
-          child: Text(appL10n.data('OK')),
-        ),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
+        FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(appL10n.data('OK'))),
       ],
     ),
   ).whenComplete(controller.dispose);

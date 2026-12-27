@@ -21,13 +21,12 @@ class SkyAtmospherePainter extends CustomPainter {
   });
 
   /// Convenience from a [ColorScheme] (+ optional pack cyan).
-  factory SkyAtmospherePainter.of(ColorScheme scheme, {Color? cyan}) =>
-      SkyAtmospherePainter(
-        primary: scheme.primary,
-        tertiary: scheme.tertiary,
-        cyan: cyan ?? scheme.secondary,
-        dark: scheme.brightness == Brightness.dark,
-      );
+  factory SkyAtmospherePainter.of(ColorScheme scheme, {Color? cyan}) => SkyAtmospherePainter(
+    primary: scheme.primary,
+    tertiary: scheme.tertiary,
+    cyan: cyan ?? scheme.secondary,
+    dark: scheme.brightness == Brightness.dark,
+  );
 
   final Color primary;
   final Color tertiary;
@@ -52,22 +51,16 @@ class SkyAtmospherePainter extends CustomPainter {
       );
     }
 
-    orb(Offset(size.width * .12, size.height * .08), size.width * .42,
-        primary, a);
+    orb(Offset(size.width * .12, size.height * .08), size.width * .42, primary, a);
     orb(Offset(size.width * .92, size.height * .18), size.width * .34, cyan, b);
-    orb(Offset(size.width * .55, size.height * .95), size.width * .4, tertiary,
-        b * .85);
+    orb(Offset(size.width * .55, size.height * .95), size.width * .4, tertiary, b * .85);
     // Soft crown glow so pages without a top sheet still feel lit.
-    orb(Offset(size.width * .5, -size.width * .08), size.width * .38, primary,
-        a * .7);
+    orb(Offset(size.width * .5, -size.width * .08), size.width * .38, primary, a * .7);
   }
 
   @override
   bool shouldRepaint(covariant SkyAtmospherePainter old) =>
-      old.primary != primary ||
-      old.tertiary != tertiary ||
-      old.cyan != cyan ||
-      old.dark != dark;
+      old.primary != primary || old.tertiary != tertiary || old.cyan != cyan || old.dark != dark;
 }
 
 /// Full-bleed atmospheric backdrop. Put content in [child]; the wash is
@@ -88,13 +81,10 @@ class SkyBackdrop extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (absorb)
-          ColoredBox(color: Theme.of(context).scaffoldBackgroundColor),
+        if (absorb) ColoredBox(color: Theme.of(context).scaffoldBackgroundColor),
         if (wash)
           Positioned.fill(
-            child: IgnorePointer(
-              child: CustomPaint(painter: SkyAtmospherePainter.of(scheme)),
-            ),
+            child: IgnorePointer(child: CustomPaint(painter: SkyAtmospherePainter.of(scheme))),
           ),
         child,
       ],

@@ -69,17 +69,11 @@ extension DesignKindInfo on DesignKind {
   };
 
   /// Whether the block is edited as formatted text (bold, links, …).
-  bool get isText =>
-      this == DesignKind.paragraph ||
-      this == DesignKind.heading ||
-      this == DesignKind.quote;
+  bool get isText => this == DesignKind.paragraph || this == DesignKind.heading || this == DesignKind.quote;
 
   bool get isList => this == DesignKind.bullets || this == DesignKind.numbers;
 
-  bool get isMedia =>
-      this == DesignKind.image ||
-      this == DesignKind.video ||
-      this == DesignKind.audio;
+  bool get isMedia => this == DesignKind.image || this == DesignKind.video || this == DesignKind.audio;
 }
 
 /// The kinds of `:::card` the designer offers, with their labels.
@@ -146,10 +140,7 @@ class DesignBlock {
             (kind == DesignKind.chart
                 ? const [('Q1', '12'), ('Q2', '18'), ('Q3', '15'), ('Q4', '24')]
                 : const <(String, String)>[])) {
-      this.points.add((
-        TextEditingController(text: label),
-        TextEditingController(text: value),
-      ));
+      this.points.add((TextEditingController(text: label), TextEditingController(text: value)));
     }
   }
 
@@ -220,8 +211,7 @@ class DesignBlock {
       items
         ..clear()
         ..addAll([
-          for (final l in lines.isEmpty ? [''] : lines)
-            MarkupTextController(text: l),
+          for (final l in lines.isEmpty ? [''] : lines) MarkupTextController(text: l),
         ]);
       kind = to;
       return;
@@ -235,9 +225,7 @@ class DesignBlock {
   /// Whether the block has nothing in it worth publishing.
   bool get isEmpty => switch (kind) {
     DesignKind.divider => false,
-    DesignKind.table => cells.every(
-      (row) => row.every((c) => c.text.trim().isEmpty),
-    ),
+    DesignKind.table => cells.every((row) => row.every((c) => c.text.trim().isEmpty)),
     DesignKind.chart => _chartValues().isEmpty,
     DesignKind.card => target.text.trim().isEmpty,
     _ when kind.isList => items.every((i) => i.text.trim().isEmpty),
@@ -258,11 +246,7 @@ class DesignBlock {
       case DesignKind.heading:
         return '${'#' * level.clamp(1, 6)} ${_oneLine(text.text)}';
       case DesignKind.quote:
-        return text.text
-            .trimRight()
-            .split('\n')
-            .map((l) => l.trim().isEmpty ? '>' : '> $l')
-            .join('\n');
+        return text.text.trimRight().split('\n').map((l) => l.trim().isEmpty ? '>' : '> $l').join('\n');
       case DesignKind.bullets:
         return [
           for (final i in items)
@@ -270,15 +254,11 @@ class DesignBlock {
         ].join('\n');
       case DesignKind.numbers:
         final kept = items.where((i) => i.text.trim().isNotEmpty).toList();
-        return [
-          for (var n = 0; n < kept.length; n++)
-            '${n + 1}. ${_oneLine(kept[n].text)}',
-        ].join('\n');
+        return [for (var n = 0; n < kept.length; n++) '${n + 1}. ${_oneLine(kept[n].text)}'].join('\n');
       case DesignKind.code:
         return '```$language\n${text.text.trimRight()}\n```';
       case DesignKind.table:
-        String row(List<TextEditingController> r) =>
-            '| ${r.map((c) => _cell(c.text)).join(' | ')} |';
+        String row(List<TextEditingController> r) => '| ${r.map((c) => _cell(c.text)).join(' | ')} |';
         if (cells.isEmpty) return '';
         return [
           row(cells.first),
@@ -327,18 +307,14 @@ class DesignBlock {
     }
   }
 
-  static String _oneLine(String s) =>
-      s.replaceAll(RegExp(r'\s*\n\s*'), ' ').trim();
+  static String _oneLine(String s) => s.replaceAll(RegExp(r'\s*\n\s*'), ' ').trim();
 
   static String _cell(String s) => _oneLine(s).replaceAll('|', '/');
 }
 
 /// Writes [blocks] as one markup document, leaving out empty ones.
-String designToMarkup(List<DesignBlock> blocks) => blocks
-    .where((b) => !b.isEmpty)
-    .map((b) => b.toMarkup())
-    .where((m) => m.trim().isNotEmpty)
-    .join('\n\n');
+String designToMarkup(List<DesignBlock> blocks) =>
+    blocks.where((b) => !b.isEmpty).map((b) => b.toMarkup()).where((m) => m.trim().isNotEmpty).join('\n\n');
 
 /// Reads a markup document into designer blocks. Everything it does not
 /// recognize becomes a custom-markup block, so nothing is lost.
@@ -373,9 +349,7 @@ List<DesignBlock> markupToDesign(String source) {
         i++;
       }
       i++; // the closing fence
-      blocks.add(
-        DesignBlock(DesignKind.code, text: code.join('\n'), language: language),
-      );
+      blocks.add(DesignBlock(DesignKind.code, text: code.join('\n'), language: language));
       continue;
     }
     if (t.startsWith('|') && t.endsWith('|')) {
@@ -384,11 +358,7 @@ List<DesignBlock> markupToDesign(String source) {
       while (i < lines.length) {
         final r = lines[i].trim();
         if (!(r.startsWith('|') && r.endsWith('|'))) break;
-        final cells = r
-            .substring(1, r.length - 1)
-            .split('|')
-            .map((c) => c.trim())
-            .toList();
+        final cells = r.substring(1, r.length - 1).split('|').map((c) => c.trim()).toList();
         if (!cells.every((c) => RegExp(r'^:?-{2,}:?$').hasMatch(c))) {
           rows.add(cells);
         }
@@ -415,13 +385,7 @@ List<DesignBlock> markupToDesign(String source) {
     final heading = RegExp(r'^(#{1,6})\s+(.*)$').firstMatch(t);
     if (heading != null) {
       flush();
-      blocks.add(
-        DesignBlock(
-          DesignKind.heading,
-          text: heading.group(2)!,
-          level: heading.group(1)!.length,
-        ),
-      );
+      blocks.add(DesignBlock(DesignKind.heading, text: heading.group(2)!, level: heading.group(1)!.length));
       i++;
       continue;
     }
@@ -442,8 +406,7 @@ List<DesignBlock> markupToDesign(String source) {
       continue;
     }
     // A line that is only `![alt](url)` — same as :::image for the designer.
-    final aloneImage = RegExp(r'^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)$')
-        .firstMatch(t);
+    final aloneImage = RegExp(r'^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)$').firstMatch(t);
     if (aloneImage != null) {
       flush();
       blocks.add(DesignBlock(DesignKind.image, url: aloneImage.group(2)!));
@@ -500,14 +463,10 @@ DesignBlock _directive(String line) {
           return DesignBlock(
             DesignKind.chart,
             chartType: '${data['type'] ?? 'bar'}' == 'line' ? 'line' : 'bar',
-            points: [
-              for (var n = 0; n < values.length; n++)
-                (n < labels.length ? '${labels[n]}' : '', '${values[n]}'),
-            ],
+            points: [for (var n = 0; n < values.length; n++) (n < labels.length ? '${labels[n]}' : '', '${values[n]}')],
           );
         }
       } catch (_) {}
   }
   return DesignBlock(DesignKind.raw, text: line);
 }
-

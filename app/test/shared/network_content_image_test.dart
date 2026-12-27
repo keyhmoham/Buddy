@@ -4,8 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  const fileUrl =
-      'https://node.example/v1/files/00000000000000010000000000000001/content';
+  const fileUrl = 'https://node.example/v1/files/00000000000000010000000000000001/content';
   const auth = {'Authorization': 'Bearer t'};
 
   test('public web images never get the session bearer', () {
@@ -15,10 +14,7 @@ void main() {
 
   test('stored file paths are recognised', () {
     expect(isStoredFileContentUrl(fileUrl), isTrue);
-    expect(
-        isStoredFileContentUrl(
-            '/v1/files/00000000000000010000000000000001/content'),
-        isTrue);
+    expect(isStoredFileContentUrl('/v1/files/00000000000000010000000000000001/content'), isTrue);
   });
 
   test('native loads of stored files keep the session bearer', () {
@@ -39,12 +35,13 @@ void main() {
   });
 
   testWidgets('public images render without auth headers', (tester) async {
-    await tester.pumpWidget(const MaterialApp(
-      home: Scaffold(
-        body: NetworkContentImage(
-            url: 'https://cdn.example/a.png', headers: auth),
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: NetworkContentImage(url: 'https://cdn.example/a.png', headers: auth),
+        ),
       ),
-    ));
+    );
     final image = tester.widget<Image>(find.byType(Image));
     expect(image.image, isA<NetworkImage>());
     final provider = image.image as NetworkImage;

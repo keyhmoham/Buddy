@@ -15,10 +15,7 @@ void main() {
     for (final file in dir.listSync(recursive: true).whereType<File>()) {
       if (!file.path.endsWith('.dart')) continue;
       final source = file.readAsStringSync();
-      for (final m in [
-        ...call.allMatches(source),
-        ...invoke.allMatches(source)
-      ]) {
+      for (final m in [...call.allMatches(source), ...invoke.allMatches(source)]) {
         calls.add('${m[1]}.${m[2]}');
       }
     }

@@ -2,15 +2,9 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
 import '../../../core/utils/json_read.dart';
 
+List<String> stringList(dynamic value) => asJsonList(value).map((x) => '$x').toList();
 
-
-
-List<String> stringList(dynamic value) =>
-    asJsonList(value).map((x) => '$x').toList();
-
-List<double> doubleList(dynamic value) =>
-    asJsonList(value).map((x) => asJsonNum(x)).toList();
-
+List<double> doubleList(dynamic value) => asJsonList(value).map((x) => asJsonNum(x)).toList();
 
 int integer(dynamic value) => asJsonNum(value).round();
 
@@ -32,8 +26,7 @@ String money(dynamic credits) {
 }
 
 /// Dollars with cents, or up to four decimals below a cent.
-String usd(double v) =>
-    v >= .01 || v == 0 ? '\$${v.toStringAsFixed(2)}' : '\$${compactDecimal(v)}';
+String usd(double v) => v >= .01 || v == 0 ? '\$${v.toStringAsFixed(2)}' : '\$${compactDecimal(v)}';
 
 String perMinute(dynamic units) {
   if (units == null || '$units'.isEmpty || asJsonNum(units) == 0) {
@@ -45,28 +38,21 @@ String perMinute(dynamic units) {
 String humanKey(String key) {
   final words = key.replaceAll(RegExp(r'[_-]+'), ' ').trim();
   if (words.isEmpty) return key;
-  return words.length <= 4
-      ? words.toUpperCase()
-      : '${words[0].toUpperCase()}${words.substring(1)}';
+  return words.length <= 4 ? words.toUpperCase() : '${words[0].toUpperCase()}${words.substring(1)}';
 }
 
-String modelPrice(dynamic credits) =>
-    '\$${compactDecimal(ledgerToUsd(asJsonNum(credits)), decimals: 6)}';
+String modelPrice(dynamic credits) => '\$${compactDecimal(ledgerToUsd(asJsonNum(credits)), decimals: 6)}';
 
 String adminDate(dynamic value) {
   if (value == null || '$value'.isEmpty || value == 0) return '—';
-  final date = value is num
-      ? DateTime.fromMillisecondsSinceEpoch(value.toInt())
-      : DateTime.tryParse('$value');
+  final date = value is num ? DateTime.fromMillisecondsSinceEpoch(value.toInt()) : DateTime.tryParse('$value');
   if (date == null) return '$value';
   final local = date.toLocal();
   return '${local.year}-${local.month.toString().padLeft(2, '0')}-${local.day.toString().padLeft(2, '0')} ${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
 }
 
 String adminTime(dynamic value) {
-  final date = value is num
-      ? DateTime.fromMillisecondsSinceEpoch(value.toInt())
-      : DateTime.tryParse('$value');
+  final date = value is num ? DateTime.fromMillisecondsSinceEpoch(value.toInt()) : DateTime.tryParse('$value');
   if (date == null) return '';
   final local = date.toLocal();
   return '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}:${local.second.toString().padLeft(2, '0')}';
@@ -95,31 +81,23 @@ String displayName(Map<String, dynamic> user) {
     profile['firstName'] ?? profile['first_name'],
     profile['lastName'] ?? profile['last_name'],
   ].where((x) => x != null && '$x'.trim().isNotEmpty).join(' ');
-  return name.isNotEmpty
-      ? name
-      : '${user['name'] ?? user['handle'] ?? user['id'] ?? 'Unknown'}';
+  return name.isNotEmpty ? name : '${user['name'] ?? user['handle'] ?? user['id'] ?? 'Unknown'}';
 }
 
 String owner(Map<String, dynamic> space) {
   final owner = asJsonMap(space['owner']);
   if (owner['deleted'] == true) return appL10n.deletedAccount;
   final handle = owner['handle'] ?? space['owner_handle'];
-  return handle == null
-      ? shortId(space['owner_id'])
-      : '@${'$handle'.replaceFirst(RegExp(r'^@+'), '')}';
+  return handle == null ? shortId(space['owner_id']) : '@${'$handle'.replaceFirst(RegExp(r'^@+'), '')}';
 }
 
 String machineState(Map<String, dynamic> space) =>
     '${asJsonMap(space['machine'])['state'] ?? space['machine_state'] ?? 'none'}';
 
-String rowId(Map<String, dynamic> row) =>
-    '${row['transaction_id'] ?? row['id']}';
+String rowId(Map<String, dynamic> row) => '${row['transaction_id'] ?? row['id']}';
 
-double sumOf(List<Map<String, dynamic>> rows, String key) => rows.fold(
-  0,
-  (sum, row) =>
-      sum + asJsonNum(row[key] ?? row['credits'] ?? row['listed_amount']),
-);
+double sumOf(List<Map<String, dynamic>> rows, String key) =>
+    rows.fold(0, (sum, row) => sum + asJsonNum(row[key] ?? row['credits'] ?? row['listed_amount']));
 
 /// What a model is for: its capability, and the label the console shows.
 const modelKinds = <(String, String)>[
@@ -164,25 +142,16 @@ String _unitUsd(num units) {
 /// What a model costs, in one line: tokens, or its unit, as it is priced.
 String modelPriceText(Map<String, dynamic> m) {
   if (m['unpriced'] == true) return appL10n.needsAPrice2;
-  final kind = modelKinds
-      .firstWhere(
-        (k) => k.$2 == modelPurpose(m),
-        orElse: () => modelKinds.first,
-      )
-      .$1;
+  final kind = modelKinds.firstWhere((k) => k.$2 == modelPurpose(m), orElse: () => modelKinds.first).$1;
   final u = asJsonMap(m['units']);
   final parts = <String>[
     if (asJsonNum(u['image']) > 0) appL10n.pricePerImage(_unitUsd(asJsonNum(u['image']))),
     if (kind == 'video' && asJsonMap(u['second_by']).isNotEmpty)
-      asJsonMap(u['second_by']).entries
-          .map((e) => '${e.key} ${_unitUsd(asJsonNum(e.value))}/s')
-          .join(' · ')
+      asJsonMap(u['second_by']).entries.map((e) => '${e.key} ${_unitUsd(asJsonNum(e.value))}/s').join(' · ')
     else if (kind == 'video' && asJsonNum(u['second']) > 0)
       '${_unitUsd(asJsonNum(u['second']))} / second',
-    if (kind == 'transcription' && asJsonNum(u['second']) > 0)
-      '${_unitUsd(asJsonNum(u['second']) * 60)} / minute',
-    if (asJsonNum(u['character']) > 0)
-      '${_unitUsd(asJsonNum(u['character']) * 1e6)} / 1M characters',
+    if (kind == 'transcription' && asJsonNum(u['second']) > 0) '${_unitUsd(asJsonNum(u['second']) * 60)} / minute',
+    if (asJsonNum(u['character']) > 0) '${_unitUsd(asJsonNum(u['character']) * 1e6)} / 1M characters',
     if (asJsonNum(u['search']) > 0) '${_unitUsd(asJsonNum(u['search']))} / search',
   ];
   final input = asJsonNum(m['input_price']), output = asJsonNum(m['output_price']);

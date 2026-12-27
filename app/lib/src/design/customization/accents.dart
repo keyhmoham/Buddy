@@ -24,14 +24,12 @@ abstract final class Accents {
 
   static const standard = 'teal', warmGrey = 'warm_grey';
 
-  static ThemePaletteOption? byId(String id) =>
-      all.where((o) => o.id == id).firstOrNull;
+  static ThemePaletteOption? byId(String id) => all.where((o) => o.id == id).firstOrNull;
 
   /// The one closest to [color] to the eye: where an accent that is no longer
   /// offered goes.
-  static ThemePaletteOption nearest(Color color) => all.reduce(
-    (a, b) => _apart(a.accent, color) <= _apart(b.accent, color) ? a : b,
-  );
+  static ThemePaletteOption nearest(Color color) =>
+      all.reduce((a, b) => _apart(a.accent, color) <= _apart(b.accent, color) ? a : b);
 
   /// How far two colours are apart, weighed as the eye does ("redmean").
   static double _apart(Color a, Color b) {

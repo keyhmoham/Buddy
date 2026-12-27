@@ -18,7 +18,11 @@ import 'themed.dart';
 void main() {
   late FakeMessengerApi api;
 
-  Future<MessengerRepository> open(WidgetTester tester, {BridgedCaps caps = const BridgedCaps(reply: true, edit: true, reaction: true, files: true, typing: true), void Function(FakeMessengerApi api)? before}) async {
+  Future<MessengerRepository> open(
+    WidgetTester tester, {
+    BridgedCaps caps = const BridgedCaps(reply: true, edit: true, reaction: true, files: true, typing: true),
+    void Function(FakeMessengerApi api)? before,
+  }) async {
     tester.view.physicalSize = const Size(900, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -29,20 +33,34 @@ void main() {
     final deps = fakeDeps(messenger: api);
     final repo = deps.messengers!;
     await repo.init();
-    await tester.pumpWidget(deps.wrap(MaterialApp(home: BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram'))));
+    await tester.pumpWidget(
+      deps.wrap(
+        MaterialApp(
+          home: BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram'),
+        ),
+      ),
+    );
     await tester.pump();
     await tester.pump();
     return repo;
   }
 
-  testWidgets('no composer where the network says this person may not write; it stays when rights are unknown', (tester) async {
-    var repo = await open(tester, caps: BridgedCaps.fromJson({'reply': true, 'files': true, 'no_send': true, 'no_send_why': 'readonly'}));
+  testWidgets('no composer where the network says this person may not write; it stays when rights are unknown', (
+    tester,
+  ) async {
+    var repo = await open(
+      tester,
+      caps: BridgedCaps.fromJson({'reply': true, 'files': true, 'no_send': true, 'no_send_why': 'readonly'}),
+    );
     expect(find.byType(TextField), findsNothing);
     expect(find.text('Only admins can send messages here.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     repo.dispose();
 
-    repo = await open(tester, caps: BridgedCaps.fromJson({'reply': true, 'files': true, 'no_send': true, 'no_send_why': 'left'}));
+    repo = await open(
+      tester,
+      caps: BridgedCaps.fromJson({'reply': true, 'files': true, 'no_send': true, 'no_send_why': 'left'}),
+    );
     expect(find.text('Join this chat to send messages.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     repo.dispose();
@@ -73,9 +91,12 @@ void main() {
 
   testWidgets('a chat with no messages says so instead of loading for good', (tester) async {
     final gate = Completer<void>();
-    final repo = await open(tester, before: (a) => a
-      ..messages['chat1'] = []
-      ..historyGate = gate.future);
+    final repo = await open(
+      tester,
+      before: (a) => a
+        ..messages['chat1'] = []
+        ..historyGate = gate.future,
+    );
     expect(find.byType(SkeletonMessages), findsOneWidget, reason: 'the first page is on its way');
     gate.complete();
     await tester.pump();
@@ -86,7 +107,9 @@ void main() {
     repo.dispose();
   });
 
-  testWidgets('messages that could not be read show why, stay so while other reads work, and can be asked again', (tester) async {
+  testWidgets('messages that could not be read show why, stay so while other reads work, and can be asked again', (
+    tester,
+  ) async {
     final repo = await open(tester, before: (a) => a.historyError = 'Your phone did not answer');
     expect(find.byType(SkeletonMessages), findsNothing);
     expect(find.text('Your phone did not answer'), findsWidgets);
@@ -197,7 +220,15 @@ void main() {
   testWidgets('clearing a chat says what the network will do, asks, and says what happened', (tester) async {
     final repo = await open(tester);
     api.chatList = [
-      const BridgedChat(id: 'chat1', platform: 'telegram', title: 'Dana', kind: 'dm', clearMode: 'empties', activityAt: 1, caps: BridgedCaps(reply: true)),
+      const BridgedChat(
+        id: 'chat1',
+        platform: 'telegram',
+        title: 'Dana',
+        kind: 'dm',
+        clearMode: 'empties',
+        activityAt: 1,
+        caps: BridgedCaps(reply: true),
+      ),
     ];
     await repo.refreshChats();
     api.clearAnswer = ChatClearResult(chat: chatOf(activity: 0), scope: 'network');

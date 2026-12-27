@@ -36,8 +36,7 @@ abstract final class FloatingAppBarLayout {
 
   /// Top space hosts should reserve inside scrollable / page content so the
   /// first paint clears the bar; when that content scrolls, it passes under.
-  static double contentInset(bool compact) =>
-      topMargin(compact) + height + contentGap;
+  static double contentInset(bool compact) => topMargin(compact) + height + contentGap;
 
   /// Like [contentInset], but collapses when the active theme disables the
   /// floating workspace header / app bar slot.
@@ -51,10 +50,6 @@ abstract final class FloatingAppBarLayout {
     return contentInset(compact);
   }
 
-  static EdgeInsets margin(bool compact) => EdgeInsets.fromLTRB(
-    horizontalMargin(compact),
-    topMargin(compact),
-    horizontalMargin(compact),
-    0,
-  );
+  static EdgeInsets margin(bool compact) =>
+      EdgeInsets.fromLTRB(horizontalMargin(compact), topMargin(compact), horizontalMargin(compact), 0);
 }

@@ -18,22 +18,10 @@ class Padded extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gutter = context.space(
-      MediaQuery.sizeOf(context).width < 600 ? 16 : 28,
-    );
+    final gutter = context.space(MediaQuery.sizeOf(context).width < 600 ? 16 : 28);
     return ListView(
-      padding: EdgeInsets.fromLTRB(
-        gutter,
-        context.space(8),
-        gutter,
-        context.space(48),
-      ),
-      children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 820),
-          child: child,
-        ),
-      ],
+      padding: EdgeInsets.fromLTRB(gutter, context.space(8), gutter, context.space(48)),
+      children: [ConstrainedBox(constraints: const BoxConstraints(maxWidth: 820), child: child)],
     );
   }
 }
@@ -43,8 +31,7 @@ abstract class AdminSettingsForm extends ConsumerStatefulWidget {
   const AdminSettingsForm({super.key});
 }
 
-abstract class AdminSettingsFormState<T extends AdminSettingsForm>
-    extends ConsumerState<T> {
+abstract class AdminSettingsFormState<T extends AdminSettingsForm> extends ConsumerState<T> {
   FutureProvider<Map<String, dynamic>> get read;
 
   /// Puts what the node has in the fields.
@@ -58,12 +45,7 @@ abstract class AdminSettingsFormState<T extends AdminSettingsForm>
     }, fireImmediately: true);
   }
 
-  Future<Map<String, dynamic>?> call(
-    String ns,
-    String action,
-    Map<String, dynamic> body, [
-    String? done,
-  ]) async {
+  Future<Map<String, dynamic>?> call(String ns, String action, Map<String, dynamic> body, [String? done]) async {
     final out = await runAction(context, ns, action, body, done);
     if (out != null && mounted) ref.invalidate(read);
     return out;
@@ -75,24 +57,14 @@ abstract class AdminSettingsFormState<T extends AdminSettingsForm>
   Widget build(BuildContext context) {
     final shown = ref.watch(read);
     if (shown.error case final error? when !shown.hasValue) {
-      return AdminEmptyState(
-        context.l10n.couldNotLoad,
-        errorText(error),
-        icon: AppIcons.cloudOff,
-      );
+      return AdminEmptyState(context.l10n.couldNotLoad, errorText(error), icon: AppIcons.cloudOff);
     }
     if (!shown.hasValue) return const SkeletonList(itemCount: 4);
     return body(shown.requireValue);
   }
 }
 
-Widget adminField(
-  TextEditingController c,
-  String label, {
-  String? help,
-  bool secret = false,
-  int lines = 1,
-}) => Builder(
+Widget adminField(TextEditingController c, String label, {String? help, bool secret = false, int lines = 1}) => Builder(
   builder: (context) => Padding(
     padding: context.insets(const EdgeInsets.only(bottom: 12)),
     child: TextField(
@@ -100,11 +72,7 @@ Widget adminField(
       obscureText: secret,
       minLines: secret ? 1 : lines,
       maxLines: secret ? 1 : lines,
-      decoration: InputDecoration(
-        labelText: label,
-        helperText: help,
-        alignLabelWithHint: lines > 1,
-      ),
+      decoration: InputDecoration(labelText: label, helperText: help, alignLabelWithHint: lines > 1),
     ),
   ),
 );
@@ -117,9 +85,7 @@ Widget copyable(BuildContext context, String label, String value) {
     child: GlassSurface(
       borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
       child: Padding(
-        padding: context.insetsDirectional(
-          const EdgeInsetsDirectional.fromSTEB(14, 10, 6, 10),
-        ),
+        padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(14, 10, 6, 10)),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -138,11 +104,7 @@ Widget copyable(BuildContext context, String label, String value) {
                   SizedBox(height: context.space(4)),
                   SelectableText(
                     text,
-                    style: TextStyle(
-                      fontFamily: 'monospace',
-                      fontSize: context.text.small,
-                      height: 1.35,
-                    ),
+                    style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small, height: 1.35),
                   ),
                 ],
               ),
@@ -164,8 +126,5 @@ Widget copyable(BuildContext context, String label, String value) {
   );
 }
 
-List<String> adminList(String text) => text
-    .split(RegExp(r'[\s,]+'))
-    .map((s) => s.trim())
-    .where((s) => s.isNotEmpty)
-    .toList();
+List<String> adminList(String text) =>
+    text.split(RegExp(r'[\s,]+')).map((s) => s.trim()).where((s) => s.isNotEmpty).toList();

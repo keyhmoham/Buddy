@@ -5,5 +5,4 @@ library;
 
 export 'html_lock.dart';
 
-export 'html_preview_io.dart'
-    if (dart.library.js_interop) 'html_preview_web.dart';
+export 'html_preview_io.dart' if (dart.library.js_interop) 'html_preview_web.dart';

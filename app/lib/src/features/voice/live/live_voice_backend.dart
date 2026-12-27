@@ -60,18 +60,12 @@ class ServiceLiveVoiceBackend implements LiveVoiceBackend {
   @override
   Future<LiveVoiceConfig> config() async {
     final out = await service.voiceConfig();
-    return LiveVoiceConfig(
-      speech: out['speech'] == true,
-      transcription: out['transcription'] == true,
-    );
+    return LiveVoiceConfig(speech: out['speech'] == true, transcription: out['transcription'] == true);
   }
 
   @override
   Future<String> transcribeChunk(Uint8List wav) async {
-    final out = await service.voiceTranscribeChunk(
-      audio: wav,
-      mime: 'audio/wav',
-    );
+    final out = await service.voiceTranscribeChunk(audio: wav, mime: 'audio/wav');
     return '${out['text'] ?? ''}'.trim();
   }
 
@@ -81,10 +75,7 @@ class ServiceLiveVoiceBackend implements LiveVoiceBackend {
     final audio = '${out['audio'] ?? ''}';
     if (audio.isEmpty) throw LiveVoiceException(appL10n.noSpeechCameBack);
     final mime = '${out['mime'] ?? ''}';
-    return SpeechClip(
-      base64Decode(audio),
-      mime.isEmpty ? 'audio/wav' : mime,
-    );
+    return SpeechClip(base64Decode(audio), mime.isEmpty ? 'audio/wav' : mime);
   }
 
   @override
@@ -111,7 +102,10 @@ class ServiceLiveVoiceBackend implements LiveVoiceBackend {
 
     // What is being written comes with the event itself.
     bool take(LiveEvent event) {
-      final writer = (event.data['writers'] as List? ?? const []).whereType<LiveWriter>().where((w) => w.key == noteId).firstOrNull;
+      final writer = (event.data['writers'] as List? ?? const [])
+          .whereType<LiveWriter>()
+          .where((w) => w.key == noteId)
+          .firstOrNull;
       if (writer == null) return false;
       if (writer.extra['deciding'] != true) out.add(LiveSnapshot(answer: LiveAnswer(writer.text, done: false)));
       return true;

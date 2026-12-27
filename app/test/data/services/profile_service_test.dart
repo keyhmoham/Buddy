@@ -36,12 +36,7 @@ class _ProfileStubClient extends BuddyApiClient {
       case 'following_list':
         return const ApiResponse(200, {
           'users': [
-            {
-              'id': 'u-2',
-              'handle': 'jordan',
-              'kind': 'user',
-              'status': 'active'
-            },
+            {'id': 'u-2', 'handle': 'jordan', 'kind': 'user', 'status': 'active'},
           ],
         });
       case 'bot_profile':
@@ -89,11 +84,7 @@ class _ProfileStubClient extends BuddyApiClient {
           'file_count': 3,
           'am_member': true,
           'recent_messages': [
-            {
-              'sender_id': 'u-2',
-              'body': 'levels strong',
-              'created_at': '2026-10-01T09:00:00Z'
-            },
+            {'sender_id': 'u-2', 'body': 'levels strong', 'created_at': '2026-10-01T09:00:00Z'},
           ],
         });
       case 'join':
@@ -134,8 +125,7 @@ void main() {
     expect(list.single.handle, 'jordan');
   });
 
-  test('fetchBotProfile parses resources, usage, entities and listing',
-      () async {
+  test('fetchBotProfile parses resources, usage, entities and listing', () async {
     final service = BuddyService(_ProfileStubClient());
     final b = await service.fetchBotProfile('b-1');
     expect(b.name, 'AssistBot');

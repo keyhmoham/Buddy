@@ -47,17 +47,14 @@ mixin _FreeDeskSelection on _FreeDeskBase {
   bool get _typing {
     final focus = FocusManager.instance.primaryFocus;
     return _editing != null ||
-        (focus?.context?.findAncestorWidgetOfExactType<EditableText>() !=
-            null) ||
+        (focus?.context?.findAncestorWidgetOfExactType<EditableText>() != null) ||
         focus?.context?.widget is EditableText;
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent || _typing) return KeyEventResult.ignored;
     final key = event.logicalKey;
-    final ctrl =
-        HardwareKeyboard.instance.isControlPressed ||
-        HardwareKeyboard.instance.isMetaPressed;
+    final ctrl = HardwareKeyboard.instance.isControlPressed || HardwareKeyboard.instance.isMetaPressed;
     final shift = HardwareKeyboard.instance.isShiftPressed;
     if (ctrl) {
       if (key == LogicalKeyboardKey.keyZ) {
@@ -78,8 +75,7 @@ mixin _FreeDeskSelection on _FreeDeskBase {
       }
       return KeyEventResult.ignored;
     }
-    if (key == LogicalKeyboardKey.delete ||
-        key == LogicalKeyboardKey.backspace) {
+    if (key == LogicalKeyboardKey.delete || key == LogicalKeyboardKey.backspace) {
       if (_selected.isEmpty) return KeyEventResult.ignored;
       _delete();
       return KeyEventResult.handled;
@@ -107,12 +103,7 @@ mixin _FreeDeskSelection on _FreeDeskBase {
     if (r == null) return;
     await c.move(
       id,
-      Rect.fromLTWH(
-        r.left.roundToDouble(),
-        r.top.roundToDouble(),
-        r.width.roundToDouble(),
-        r.height.roundToDouble(),
-      ),
+      Rect.fromLTWH(r.left.roundToDouble(), r.top.roundToDouble(), r.width.roundToDouble(), r.height.roundToDouble()),
     );
     if (mounted) setState(() => _liveWindows.remove(id));
   }
@@ -168,10 +159,7 @@ mixin _FreeDeskSelection on _FreeDeskBase {
       },
     );
     final bar = Positioned(
-      left: (union.center.dx - 180).clamp(
-        8.0,
-        math.max(8.0, _viewport.width - 368),
-      ),
+      left: (union.center.dx - 180).clamp(8.0, math.max(8.0, _viewport.width - 368)),
       top: union.top - 54 < widget.topInset + 4
           ? math.min(union.bottom + 14, _viewport.height - _bottomBand - 50)
           : union.top - 54,
@@ -179,10 +167,7 @@ mixin _FreeDeskSelection on _FreeDeskBase {
           // A phone may be narrower than the bar: it scrolls sideways.
           ? ConstrainedBox(
               constraints: BoxConstraints(maxWidth: _viewport.width - 16),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: selectionBar,
-              ),
+              child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: selectionBar),
             )
           : selectionBar,
     );
@@ -258,15 +243,11 @@ mixin _FreeDeskSelection on _FreeDeskBase {
           _resizeAcc += d;
           final p = _toWorld(_endBase + _resizeAcc);
           final box = _boxAt(p);
-          final e = box != null && box.ref != arrow.id
-              ? DeskEnd(ref: box.ref)
-              : DeskEnd(point: p);
+          final e = box != null && box.ref != arrow.id ? DeskEnd(ref: box.ref) : DeskEnd(point: p);
           final cur = _live[arrow.id] ?? arrow;
           setState(() {
             _snap = box?.rect;
-            _live[arrow.id] = isFrom
-                ? cur.copyWith(from: e)
-                : cur.copyWith(to: e);
+            _live[arrow.id] = isFrom ? cur.copyWith(from: e) : cur.copyWith(to: e);
           });
         },
         onEnd: () {

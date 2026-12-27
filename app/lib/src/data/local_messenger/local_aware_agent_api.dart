@@ -36,13 +36,29 @@ class LocalAwareAgentApi implements AgentApi {
   }) {
     final chat = chatOf(threadKey);
     if (chat == null) {
-      return inner.start(agent: agent, instruction: instruction, threadKey: threadKey, context: context, computer: computer, memory: memory, submission: submission);
+      return inner.start(
+        agent: agent,
+        instruction: instruction,
+        threadKey: threadKey,
+        context: context,
+        computer: computer,
+        memory: memory,
+        submission: submission,
+      );
     }
     final messages = [
       for (final m in (context['messages'] as List? ?? const []))
-        if (m is Map) m.cast<String, Object?>()
+        if (m is Map) m.cast<String, Object?>(),
     ];
-    return node.localAgentAsk(chat, instruction, agent, messages, computer: computer, memory: memory, submission: submission);
+    return node.localAgentAsk(
+      chat,
+      instruction,
+      agent,
+      messages,
+      computer: computer,
+      memory: memory,
+      submission: submission,
+    );
   }
 
   @override
@@ -59,5 +75,6 @@ class LocalAwareAgentApi implements AgentApi {
   Future<void> clear(String key) => inner.clear(_key(key));
   // A chat on this device is never seen by the node: it has no room there.
   @override
-  Future<({String spaceId, String roomId})?> openRoom(String chatId) async => chatId.startsWith('lc_') ? null : inner.openRoom(chatId);
+  Future<({String spaceId, String roomId})?> openRoom(String chatId) async =>
+      chatId.startsWith('lc_') ? null : inner.openRoom(chatId);
 }

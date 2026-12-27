@@ -46,34 +46,68 @@ class LinkPreviewCard extends ConsumerWidget {
     final p = url == null ? null : ref.watch(linkPreviewProvider(url)).value;
     if (p == null) return const SizedBox.shrink();
     final c = color;
-        return Padding(
-          padding: context.insets(const EdgeInsets.only(top: 6)),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 320),
-            child: Material(
-              color: c.withValues(alpha: .10),
-              shape: context.style.shape(context.corner(12), side: BorderSide(color: c.withValues(alpha: .25))),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () {
-                  final u = Uri.tryParse(p.url.isEmpty ? url! : p.url);
-                  if (u != null) launchUrl(u, mode: LaunchMode.externalApplication);
-                },
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                  if (p.image != null)
-                    AspectRatio(aspectRatio: 1.91, child: Image.memory(p.image!, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, _, _) => const SizedBox.shrink())),
-                  Padding(
-                    padding: context.insets(const EdgeInsets.all(8)),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      if (p.site.isNotEmpty) Text(p.site, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.small, color: c.withValues(alpha: .7))),
-                      if (p.title.isNotEmpty) Text(p.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700), color: c)),
-                      if (p.description.isNotEmpty) Text(p.description, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.label, color: c.withValues(alpha: .8))),
-                    ]),
+    return Padding(
+      padding: context.insets(const EdgeInsets.only(top: 6)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 320),
+        child: Material(
+          color: c.withValues(alpha: .10),
+          shape: context.style.shape(context.corner(12), side: BorderSide(color: c.withValues(alpha: .25))),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () {
+              final u = Uri.tryParse(p.url.isEmpty ? url! : p.url);
+              if (u != null) launchUrl(u, mode: LaunchMode.externalApplication);
+            },
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (p.image != null)
+                  AspectRatio(
+                    aspectRatio: 1.91,
+                    child: Image.memory(
+                      p.image!,
+                      fit: BoxFit.cover,
+                      gaplessPlayback: true,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
                   ),
-                ]),
-              ),
+                Padding(
+                  padding: context.insets(const EdgeInsets.all(8)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (p.site.isNotEmpty)
+                        Text(
+                          p.site,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: context.text.small, color: c.withValues(alpha: .7)),
+                        ),
+                      if (p.title.isNotEmpty)
+                        Text(
+                          p.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700), color: c),
+                        ),
+                      if (p.description.isNotEmpty)
+                        Text(
+                          p.description,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: context.text.label, color: c.withValues(alpha: .8)),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-        );
+        ),
+      ),
+    );
   }
 }

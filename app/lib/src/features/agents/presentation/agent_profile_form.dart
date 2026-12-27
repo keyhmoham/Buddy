@@ -30,28 +30,29 @@ class _ProfileFormState extends State<ProfileForm> {
 
   @override
   Widget build(BuildContext context) => AppFormFrame(
-        icon: AppIcons.pencil,
-        title: context.l10n.editApp,
-        subtitle: context.l10n.itsNameAndWhatPeopleAnd,
-        submit: context.l10n.saveChanges,
-        onSubmit: () {
-          if (name.text.trim().isEmpty) {
-            context.showMessage(context.l10n.nameTheApp);
-            return;
-          }
-          Navigator.pop(context, (name.text.trim(), description.text.trim()));
-        },
-        children: [
-          TextField(
-              controller: name,
-              autofocus: true,
-              decoration: InputDecoration(labelText: context.l10n.name)),
-          TextField(
-              controller: description,
-              minLines: 2,
-              maxLines: 2,
-              decoration: InputDecoration(
-                  labelText: context.l10n.description, alignLabelWithHint: true)),
-        ],
-      );
+    icon: AppIcons.pencil,
+    title: context.l10n.editApp,
+    subtitle: context.l10n.itsNameAndWhatPeopleAnd,
+    submit: context.l10n.saveChanges,
+    onSubmit: () {
+      if (name.text.trim().isEmpty) {
+        context.showMessage(context.l10n.nameTheApp);
+        return;
+      }
+      Navigator.pop(context, (name.text.trim(), description.text.trim()));
+    },
+    children: [
+      TextField(
+        controller: name,
+        autofocus: true,
+        decoration: InputDecoration(labelText: context.l10n.name),
+      ),
+      TextField(
+        controller: description,
+        minLines: 2,
+        maxLines: 2,
+        decoration: InputDecoration(labelText: context.l10n.description, alignLabelWithHint: true),
+      ),
+    ],
+  );
 }

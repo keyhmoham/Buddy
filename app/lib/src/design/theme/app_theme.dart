@@ -7,10 +7,8 @@ import 'material_theme.dart';
 
 /// From a theme package to the [ThemeData] the app runs with.
 abstract final class AppTheme {
-  static ThemeData get dark =>
-      fromPack(DefaultThemePacks.defaultPack, Brightness.dark);
-  static ThemeData get light =>
-      fromPack(DefaultThemePacks.defaultPack, Brightness.light);
+  static ThemeData get dark => fromPack(DefaultThemePacks.defaultPack, Brightness.dark);
+  static ThemeData get light => fromPack(DefaultThemePacks.defaultPack, Brightness.light);
 
   /// [accent] and [paletteId] are what the person chose from the accents the
   /// theme offers; a colour that is none of them gives the closest. [highContrast]
@@ -28,12 +26,7 @@ abstract final class AppTheme {
       brightness,
       window: window,
       highContrast: highContrast,
-      palette: paletteId == null && accent == null
-          ? null
-          : pack.resolvePalette(
-              paletteId: paletteId,
-              accent: accent,
-            ),
+      palette: paletteId == null && accent == null ? null : pack.resolvePalette(paletteId: paletteId, accent: accent),
     ),
   );
 

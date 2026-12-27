@@ -34,24 +34,11 @@ Future<bool> _confirmOnDesktop(String tool, String summary) async {
     context: context,
     barrierDismissible: false,
     builder: (context) => AlertDialog(
-      title: Text(
-        tool == 'host_exec'
-            ? context.l10n.anAgentWantsToRunA
-            : context.l10n.anAgentWantsToChangeA,
-      ),
-      content: SelectableText(
-        summary,
-        style: const TextStyle(fontFamily: 'monospace'),
-      ),
+      title: Text(tool == 'host_exec' ? context.l10n.anAgentWantsToRunA : context.l10n.anAgentWantsToChangeA),
+      content: SelectableText(summary, style: const TextStyle(fontFamily: 'monospace')),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: Text(context.l10n.refuse),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: Text(context.l10n.allow),
-        ),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.refuse)),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(context.l10n.allow)),
       ],
     ),
   );
@@ -87,10 +74,7 @@ class _SharedFoldersPanelState extends ConsumerState<SharedFoldersPanel> {
             children: [
               Padding(
                 padding: context.insets(const EdgeInsets.fromLTRB(20, 8, 20, 8)),
-                child: Text(
-                  context.l10n.project,
-                  style: Theme.of(ctx).textTheme.titleMedium,
-                ),
+                child: Text(context.l10n.project, style: Theme.of(ctx).textTheme.titleMedium),
               ),
               for (final p in projectNames.entries)
                 ListTile(
@@ -142,9 +126,7 @@ class _SharedFoldersPanelState extends ConsumerState<SharedFoldersPanel> {
   }
 
   Future<void> _addHostFolder() async {
-    final path = await getDirectoryPath(
-      confirmButtonText: context.l10n.shareWithMyAgents,
-    );
+    final path = await getDirectoryPath(confirmButtonText: context.l10n.shareWithMyAgents);
     if (path != null && !hostFolders.contains(path)) {
       setState(() => hostFolders = [...hostFolders, path]);
     }
@@ -162,8 +144,7 @@ class _SharedFoldersPanelState extends ConsumerState<SharedFoldersPanel> {
         children: [
           PanelSection(
             title: context.l10n.fromYourProjects,
-            subtitle:
-                context.l10n.shareAFolderOfAProject,
+            subtitle: context.l10n.shareAFolderOfAProject,
             children: [
               if (folders.isEmpty) Text(context.l10n.nothingSharedYet),
               for (final f in folders)
@@ -179,65 +160,48 @@ class _SharedFoldersPanelState extends ConsumerState<SharedFoldersPanel> {
                             const Icon(AppIcons.folderSymlink),
                             SizedBox(width: context.space(10)),
                             Expanded(
-                              child: Text(
-                                '${f['name']}',
-                                style: TextStyle(
-                                  fontWeight: context.weight(700),
-                                ),
-                              ),
+                              child: Text('${f['name']}', style: TextStyle(fontWeight: context.weight(700))),
                             ),
                             PackSwitch(
                               value: f['enabled'] == true,
                               onChanged: (v) async {
-                                final out = await runAction(
-                                  context,
-                                  'hostaccess',
-                                  'folder_set', {
-                                    'id': f['id'],
-                                    'access': f['access'],
-                                    'enabled': v,
-                                  },
-                                );
+                                final out = await runAction(context, 'hostaccess', 'folder_set', {
+                                  'id': f['id'],
+                                  'access': f['access'],
+                                  'enabled': v,
+                                });
                                 if (out != null) await reload();
                               },
                             ),
                           ],
                         ),
                         Text(
-                          context.l10n.projectWorkspacePath('${projectNames[f['space_id']] ?? context.l10n.aProject}', '${f['path']}'),
+                          context.l10n.projectWorkspacePath(
+                            '${projectNames[f['space_id']] ?? context.l10n.aProject}',
+                            '${f['path']}',
+                          ),
                           style: TextStyle(fontSize: context.text.small),
                         ),
                         Row(
                           children: [
                             SegmentedChoice<String>(
-                              choices: {
-                                'read': context.l10n.read,
-                                'write': context.l10n.readAndWrite,
-                              },
+                              choices: {'read': context.l10n.read, 'write': context.l10n.readAndWrite},
                               value: '${f['access']}',
                               onChanged: (v) async {
-                                final out = await runAction(
-                                  context,
-                                  'hostaccess',
-                                  'folder_set', {
-                                    'id': f['id'],
-                                    'access': v,
-                                    'enabled': f['enabled'] == true,
-                                  },
-                                );
+                                final out = await runAction(context, 'hostaccess', 'folder_set', {
+                                  'id': f['id'],
+                                  'access': v,
+                                  'enabled': f['enabled'] == true,
+                                });
                                 if (out != null) await reload();
                               },
                             ),
                             const Spacer(),
                             TextButton(
                               onPressed: () async {
-                                final out = await runAction(
-                                  context,
-                                  'hostaccess',
-                                  'folder_unshare',
-                                  {'id': f['id']},
-                                  appL10n.data('No longer shared'),
-                                );
+                                final out = await runAction(context, 'hostaccess', 'folder_unshare', {
+                                  'id': f['id'],
+                                }, appL10n.data('No longer shared'));
                                 if (out != null) await reload();
                               },
                               child: Text(context.l10n.stopSharing),
@@ -261,14 +225,7 @@ class _SharedFoldersPanelState extends ConsumerState<SharedFoldersPanel> {
           if (hostOn && HostAgent.supported) _thisComputer(reload),
           if (hostOn) _hosts(jsonList(data['hosts']), reload),
           if (!hostOn && HostAgent.supported)
-            PanelSection(
-              title: context.l10n.thisComputer,
-              children: [
-                Text(
-                  context.l10n.agentsCannotReachPeopleSOwn,
-                ),
-              ],
-            ),
+            PanelSection(title: context.l10n.thisComputer, children: [Text(context.l10n.agentsCannotReachPeopleSOwn)]),
           SizedBox(height: context.space(32)),
         ],
       );
@@ -277,8 +234,7 @@ class _SharedFoldersPanelState extends ConsumerState<SharedFoldersPanel> {
 
   Widget _thisComputer(Future<void> Function() reload) => PanelSection(
     title: context.l10n.thisComputer,
-    subtitle:
-        context.l10n.yourAdministratorAllowsAgentsOnPeople,
+    subtitle: context.l10n.yourAdministratorAllowsAgentsOnPeople,
     children: [
       AppSwitchTile(
         contentPadding: EdgeInsets.zero,
@@ -297,11 +253,7 @@ class _SharedFoldersPanelState extends ConsumerState<SharedFoldersPanel> {
             onPressed: busy
                 ? null
                 : () async {
-                    setState(
-                      () => hostFolders = hostFolders
-                          .where((x) => x != f)
-                          .toList(),
-                    );
+                    setState(() => hostFolders = hostFolders.where((x) => x != f).toList());
                     if (agent.running) {
                       await _toggleHost(hostFolders.isNotEmpty, reload);
                     }
@@ -324,10 +276,7 @@ class _SharedFoldersPanelState extends ConsumerState<SharedFoldersPanel> {
     ],
   );
 
-  Widget _hosts(
-    List<Map<String, dynamic>> hosts,
-    Future<void> Function() reload,
-  ) => PanelSection(
+  Widget _hosts(List<Map<String, dynamic>> hosts, Future<void> Function() reload) => PanelSection(
     title: context.l10n.yourComputers,
     children: [
       if (hosts.isEmpty) Text(context.l10n.noneConnected),
@@ -339,16 +288,10 @@ class _SharedFoldersPanelState extends ConsumerState<SharedFoldersPanel> {
           subtitle: Text(jsonStrings(h['folders']).join('\n')),
           value: h['enabled'] == true,
           onChanged: (v) async {
-            final out = await runAction(
-              context,
-              'hostaccess',
-              'set_enabled',
-              {'host': h['id'], 'enabled': v},
-            );
+            final out = await runAction(context, 'hostaccess', 'set_enabled', {'host': h['id'], 'enabled': v});
             if (out != null) await reload();
           },
         ),
     ],
   );
 }
-

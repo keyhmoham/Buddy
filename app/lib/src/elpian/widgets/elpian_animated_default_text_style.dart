@@ -4,8 +4,9 @@ import '../css/css_properties.dart';
 
 class ElpianAnimatedDefaultTextStyle {
   static Widget build(ElpianNode node, List<Widget> children) {
-    final child =
-        children.isNotEmpty ? children.first : const SizedBox.shrink();
+    final child = children.isNotEmpty
+        ? children.first
+        : const SizedBox.shrink();
     final textStyle =
         CSSProperties.createTextStyle(node.style) ?? const TextStyle();
     final duration =

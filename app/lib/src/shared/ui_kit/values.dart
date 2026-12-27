@@ -68,20 +68,18 @@ List<Object?> asList(Object? v) {
   return [v];
 }
 
-Map<String, dynamic> asMap(Object? v) =>
-    v is Map ? v.map((k, v) => MapEntry('$k', v)) : <String, dynamic>{};
+Map<String, dynamic> asMap(Object? v) => v is Map ? v.map((k, v) => MapEntry('$k', v)) : <String, dynamic>{};
 
 /// Rows of a data set: maps stay maps; a scalar `x` becomes `{"value": x}`.
 List<Map<String, dynamic>> asRows(Object? v) => [
-      for (final item in asList(v))
-        if (item is Map) asMap(item) else {'value': item, 'label': asText(item)}
-    ];
+  for (final item in asList(v))
+    if (item is Map) asMap(item) else {'value': item, 'label': asText(item)},
+];
 
 /// A table cell. [key] is tried as written, then [label], then without
 /// caring about case. [index] is the column's place, for a row that arrived
 /// as a list (`"0"`, `"1"`, …).
-Object? looseField(Map<String, dynamic> row, String key,
-    {String? label, int? index}) {
+Object? looseField(Map<String, dynamic> row, String key, {String? label, int? index}) {
   if (key.isNotEmpty && row.containsKey(key)) return row[key];
   if (label != null && label.isNotEmpty && label != key && row.containsKey(label)) {
     return row[label];
@@ -129,8 +127,7 @@ List<Map<String, dynamic>> tableRows(Object? raw, List<String> fields) {
 
 /// When no column name is on the row, line the row's plain values up with
 /// the columns in order. A row that already matches is left as it is.
-void alignRowToColumns(Map<String, dynamic> row, List<String> fields,
-    List<String> labels) {
+void alignRowToColumns(Map<String, dynamic> row, List<String> fields, List<String> labels) {
   if (fields.isEmpty) return;
   final unmatched = <int>[];
   for (var i = 0; i < fields.length; i++) {
@@ -151,39 +148,9 @@ void alignRowToColumns(Map<String, dynamic> row, List<String> fields,
   }
 }
 
-const _pairLabels = [
-  'label',
-  'key',
-  'name',
-  'title',
-  'k',
-  'field',
-  'heading',
-  'metric',
-];
-const _pairValues = [
-  'value',
-  'text',
-  'content',
-  'v',
-  'amount',
-  'display',
-  'detail',
-  'description',
-  'reading',
-];
-const _pairSkip = {
-  'format',
-  'type',
-  'color',
-  'icon',
-  'style',
-  'width',
-  'height',
-  'variant',
-  'align',
-  'unit',
-};
+const _pairLabels = ['label', 'key', 'name', 'title', 'k', 'field', 'heading', 'metric'];
+const _pairValues = ['value', 'text', 'content', 'v', 'amount', 'display', 'detail', 'description', 'reading'];
+const _pairSkip = {'format', 'type', 'color', 'icon', 'style', 'width', 'height', 'variant', 'align', 'unit'};
 
 /// One row of a card: a label, the value to show, and an optional format.
 class RecordPair {
@@ -199,11 +166,7 @@ class RecordPair {
 /// A list of `{label, value}` stays that. A map, or a list of one-field
 /// maps (`{Humidity: "59%"}`), becomes one row per field. Empty rows are
 /// dropped so a card is not a blank slab.
-List<RecordPair> recordPairs(
-  Object? raw, {
-  Map<String, dynamic>? labels,
-  Map<String, dynamic>? formats,
-}) {
+List<RecordPair> recordPairs(Object? raw, {Map<String, dynamic>? labels, Map<String, dynamic>? formats}) {
   final out = <RecordPair>[];
   void add(String label, Object? value, {String? format, String? type}) {
     final shown = _shown(value);
@@ -219,8 +182,7 @@ List<RecordPair> recordPairs(
       } else if (item is Map) {
         final m = asMap(item);
         if (_explicitPair(m)) {
-          add(_pairLabel(m), _pairValue(m),
-              format: looseStr(m['format']), type: looseStr(m['type']));
+          add(_pairLabel(m), _pairValue(m), format: looseStr(m['format']), type: looseStr(m['type']));
         } else {
           for (final e in m.entries) {
             if (_pairSkip.contains(e.key)) continue;
@@ -234,14 +196,11 @@ List<RecordPair> recordPairs(
   } else if (raw is Map) {
     final m = asMap(raw);
     if (_explicitPair(m)) {
-      add(_pairLabel(m), _pairValue(m),
-          format: looseStr(m['format']), type: looseStr(m['type']));
+      add(_pairLabel(m), _pairValue(m), format: looseStr(m['format']), type: looseStr(m['type']));
     } else {
       for (final e in m.entries) {
         if (_pairSkip.contains(e.key)) continue;
-        final named = labels != null && labels[e.key] != null
-            ? asText(labels[e.key])
-            : _pairHeading(e.key);
+        final named = labels != null && labels[e.key] != null ? asText(labels[e.key]) : _pairHeading(e.key);
         add(named, e.value, format: looseStr(formats?[e.key]));
       }
     }
@@ -468,9 +427,7 @@ List<double> niceTicks(double min, double max, {int count = 5}) {
   }
   final raw = range / math.max(1, count - 1);
   final mag = math.pow(10, (math.log(raw) / math.ln10).floor()).toDouble();
-  final step = [1.0, 2.0, 2.5, 5.0, 10.0]
-      .map((m) => m * mag)
-      .firstWhere((s) => s >= raw, orElse: () => 10 * mag);
+  final step = [1.0, 2.0, 2.5, 5.0, 10.0].map((m) => m * mag).firstWhere((s) => s >= raw, orElse: () => 10 * mag);
   if (!step.isFinite || step <= 0) return [min, max];
   final start = (min / step).floor() * step;
   final end = (max / step).ceil() * step;

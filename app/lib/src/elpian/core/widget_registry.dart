@@ -7,8 +7,8 @@ import '../models/elpian_node.dart';
 /// its own (`Widget Function(BuildContext)`), so a file importing both
 /// `package:flutter/material.dart` and this library cannot name either without
 /// a prefix.
-typedef ElpianWidgetBuilder = Widget Function(
-    ElpianNode node, List<Widget> children);
+typedef ElpianWidgetBuilder =
+    Widget Function(ElpianNode node, List<Widget> children);
 
 /// The original spelling, kept so existing embedders keep compiling.
 /// Ambiguous against Flutter's own `WidgetBuilder` — use

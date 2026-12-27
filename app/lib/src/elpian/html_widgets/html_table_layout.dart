@@ -31,8 +31,11 @@ class _CellParentData extends ContainerBoxParentData<RenderBox> {
 
 /// Places one cell widget at its [slot] of an [HtmlTableLayout].
 class HtmlTableCellSlot extends ParentDataWidget<_CellParentData> {
-  const HtmlTableCellSlot(
-      {super.key, required this.slot, required super.child});
+  const HtmlTableCellSlot({
+    super.key,
+    required this.slot,
+    required super.child,
+  });
 
   final HtmlTableSlot slot;
 
@@ -84,12 +87,12 @@ class HtmlTableLayout extends MultiChildRenderObjectWidget {
 
   @override
   RenderHtmlTable createRenderObject(BuildContext context) => RenderHtmlTable(
-        rows: rows,
-        columns: columns,
-        spacing: spacing,
-        gridLines: gridLines,
-        columnWidths: columnWidths,
-      );
+    rows: rows,
+    columns: columns,
+    spacing: spacing,
+    gridLines: gridLines,
+    columnWidths: columnWidths,
+  );
 
   @override
   void updateRenderObject(BuildContext context, RenderHtmlTable renderObject) {
@@ -112,11 +115,11 @@ class RenderHtmlTable extends RenderBox
     double spacing = 2,
     BorderSide? gridLines,
     List<double?> columnWidths = const [],
-  })  : _rows = rows,
-        _columns = columns,
-        _spacing = spacing,
-        _gridLines = gridLines,
-        _columnWidths = columnWidths;
+  }) : _rows = rows,
+       _columns = columns,
+       _spacing = spacing,
+       _gridLines = gridLines,
+       _columnWidths = columnWidths;
 
   int _rows;
   int get rows => _rows;
@@ -212,7 +215,9 @@ class RenderHtmlTable extends RenderBox
       final s = _slotOf(child);
       final min = _safe(() => child.getMinIntrinsicWidth(double.infinity));
       final max = math.max(
-          min, _safe(() => child.getMaxIntrinsicWidth(double.infinity)));
+        min,
+        _safe(() => child.getMaxIntrinsicWidth(double.infinity)),
+      );
       if (s.columnSpan == 1) {
         mins[s.column] = math.max(mins[s.column], min);
         maxs[s.column] = math.max(maxs[s.column], max);
@@ -267,21 +272,22 @@ class RenderHtmlTable extends RenderBox
     final available = math.max(0.0, constraints.maxWidth - chrome);
     final fill = constraints.hasTightWidth;
     final minTarget = math.max(0.0, constraints.minWidth - chrome);
-    final target =
-        fill ? available : math.max(minTarget, math.min(sumMax, available));
+    final target = fill
+        ? available
+        : math.max(minTarget, math.min(sumMax, available));
 
     if (target >= sumMax) {
       final extra = target - sumMax;
       if (extra <= 0) return maxs;
       return [
         for (var c = 0; c < _columns; c++)
-          maxs[c] + (sumMax > 0 ? extra * maxs[c] / sumMax : extra / _columns)
+          maxs[c] + (sumMax > 0 ? extra * maxs[c] / sumMax : extra / _columns),
       ];
     }
     if (target >= sumMin && sumMax > sumMin) {
       final t = (target - sumMin) / (sumMax - sumMin);
       return [
-        for (var c = 0; c < _columns; c++) mins[c] + (maxs[c] - mins[c]) * t
+        for (var c = 0; c < _columns; c++) mins[c] + (maxs[c] - mins[c]) * t,
       ];
     }
     return mins;
@@ -296,7 +302,9 @@ class RenderHtmlTable extends RenderBox
   }
 
   List<double> _resolveRowHeights(
-      List<double> widths, double Function(RenderBox, double) measure) {
+    List<double> widths,
+    double Function(RenderBox, double) measure,
+  ) {
     final heights = List<double>.filled(_rows, 0);
     final spanning = <(HtmlTableSlot, double)>[];
     for (final child in _cells) {
@@ -330,9 +338,9 @@ class RenderHtmlTable extends RenderBox
   }
 
   Size _sizeFor(List<double> widths, List<double> heights) => Size(
-        widths.fold<double>(0, (a, b) => a + b) + _spacing * (_columns + 1),
-        heights.fold<double>(0, (a, b) => a + b) + _spacing * (_rows + 1),
-      );
+    widths.fold<double>(0, (a, b) => a + b) + _spacing * (_columns + 1),
+    heights.fold<double>(0, (a, b) => a + b) + _spacing * (_rows + 1),
+  );
 
   @override
   void performLayout() {
@@ -346,8 +354,10 @@ class RenderHtmlTable extends RenderBox
     }
     final widths = _resolveColumnWidths(constraints);
     final heights = _resolveRowHeights(widths, (child, width) {
-      child.layout(BoxConstraints(minWidth: width, maxWidth: width),
-          parentUsesSize: true);
+      child.layout(
+        BoxConstraints(minWidth: width, maxWidth: width),
+        parentUsesSize: true,
+      );
       return child.size.height;
     });
     final xs = _offsets(widths);
@@ -357,8 +367,10 @@ class RenderHtmlTable extends RenderBox
       final w = _span(widths, s.column, s.columnSpan);
       final h = _span(heights, s.row, s.rowSpan);
       child.layout(BoxConstraints.tight(Size(w, h)));
-      (child.parentData! as _CellParentData).offset =
-          Offset(xs[s.column], ys[s.row]);
+      (child.parentData! as _CellParentData).offset = Offset(
+        xs[s.column],
+        ys[s.row],
+      );
     }
     _colX = xs;
     _colW = widths;
@@ -375,9 +387,11 @@ class RenderHtmlTable extends RenderBox
     final widths = _resolveColumnWidths(constraints);
     final heights = _resolveRowHeights(
       widths,
-      (child, width) => _safe(() => child
-          .getDryLayout(BoxConstraints(minWidth: width, maxWidth: width))
-          .height),
+      (child, width) => _safe(
+        () => child
+            .getDryLayout(BoxConstraints(minWidth: width, maxWidth: width))
+            .height,
+      ),
     );
     return constraints.constrain(_sizeFor(widths, heights));
   }
@@ -398,14 +412,16 @@ class RenderHtmlTable extends RenderBox
 
   double _intrinsicHeight(double width, bool max) {
     if (_rows == 0 || _columns == 0) return 0;
-    final widths = _resolveColumnWidths(width.isFinite
-        ? BoxConstraints(maxWidth: width)
-        : const BoxConstraints());
+    final widths = _resolveColumnWidths(
+      width.isFinite ? BoxConstraints(maxWidth: width) : const BoxConstraints(),
+    );
     final heights = _resolveRowHeights(
       widths,
-      (child, w) => _safe(() => max
-          ? child.getMaxIntrinsicHeight(w)
-          : child.getMinIntrinsicHeight(w)),
+      (child, w) => _safe(
+        () => max
+            ? child.getMaxIntrinsicHeight(w)
+            : child.getMinIntrinsicHeight(w),
+      ),
     );
     return heights.fold<double>(0, (a, b) => a + b) + _spacing * (_rows + 1);
   }

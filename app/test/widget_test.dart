@@ -21,19 +21,13 @@ import 'support/test_app.dart';
 
 void main() {
   tearDown(() {
-    TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher
-        .clearAllTestValues();
+    TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher.clearAllTestValues();
   });
 
   /// Opens Atlas Collective from the home chats list (expand the space, then
   /// open a room — that jumps into the workspace).
   Future<void> openAtlas(WidgetTester tester) async {
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AppRail),
-        matching: find.text('Chats'),
-      ),
-    );
+    await tester.tap(find.descendant(of: find.byType(AppRail), matching: find.text('Chats')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Atlas Collective').first);
     await tester.pumpAndSettle();
@@ -43,17 +37,13 @@ void main() {
 
   /// Opens a place of the app from the rail of a wide window.
   Future<void> openFromRail(WidgetTester tester, String name) async {
-    await tester.tap(
-      find.descendant(of: find.byType(AppRail), matching: find.text(name)),
-    );
+    await tester.tap(find.descendant(of: find.byType(AppRail), matching: find.text(name)));
     await tester.pumpAndSettle();
   }
 
   /// Opens the You tab of a phone.
   Future<void> openYouTab(WidgetTester tester) async {
-    await tester.tap(
-      find.descendant(of: find.byType(HomeTabBar), matching: find.text('You')),
-    );
+    await tester.tap(find.descendant(of: find.byType(HomeTabBar), matching: find.text('You')));
     await tester.pumpAndSettle();
   }
 
@@ -100,62 +90,34 @@ void main() {
     // Beside the feed the assistant has its chat; its desk joins it only once something is on the desk.
     expect(find.text('Decillion assistant desk'), findsNothing);
     expect(find.text('Message the assistant'), findsWidgets);
-    final feedPane = find.ancestor(
-      of: find.text('Discover'),
-      matching: find.byType(AppPane),
-    );
+    final feedPane = find.ancestor(of: find.text('Discover'), matching: find.byType(AppPane));
     expect(tester.getSize(feedPane.first).width, greaterThan(280));
     expect(tester.getSize(feedPane.first).width, lessThan(420));
-    final buddyPane = find.ancestor(
-      of: find.text('Message the assistant'),
-      matching: find.byType(AppPane),
-    );
-    expect(
-      tester.getTopLeft(buddyPane.first).dx,
-      greaterThan(tester.getTopLeft(feedPane.first).dx),
-    );
+    final buddyPane = find.ancestor(of: find.text('Message the assistant'), matching: find.byType(AppPane));
+    expect(tester.getTopLeft(buddyPane.first).dx, greaterThan(tester.getTopLeft(feedPane.first).dx));
     expect(find.text('Maya Chen'), findsNothing);
     expect(find.text('Open a workspace or start a new one'), findsNothing);
-    expect(
-      find.descendant(
-        of: find.byType(AppRail),
-        matching: find.text('Chats'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.descendant(of: find.byType(AppRail), matching: find.text('Chats')), findsOneWidget);
 
     // Explore shows the newest of what the person follows.
-    expect(
-      find.text('Private update inside the Home workspace.'),
-      findsOneWidget,
-    );
+    expect(find.text('Private update inside the Home workspace.'), findsOneWidget);
   });
 
-  testWidgets('phone home bottom nav switches assistant, chats, explore, you', (
-    tester,
-  ) async {
+  testWidgets('phone home bottom nav switches assistant, chats, explore, you', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(app().app);
     await tester.pumpAndSettle();
 
-    Finder navLabel(String label) => find.descendant(
-      of: find.byType(HomeTabBar),
-      matching: find.text(label),
-    );
+    Finder navLabel(String label) => find.descendant(of: find.byType(HomeTabBar), matching: find.text(label));
 
     // Phones land on Chats; the assistant is not a tab (it is the round button beside them), so the pill is
     // Chats, Explore, You.
     expect(find.text('Maya Chen'), findsOneWidget);
     expect(find.text('Message the assistant'), findsNothing);
     final capsule = tester.getRect(
-      find
-          .descendant(
-            of: find.byType(HomeTabBar),
-            matching: find.byType(GlassSurface),
-          )
-          .first,
+      find.descendant(of: find.byType(HomeTabBar), matching: find.byType(GlassSurface)).first,
     );
     expect(capsule.width, lessThan(320));
     expect(capsule.left, greaterThanOrEqualTo(0));
@@ -165,8 +127,7 @@ void main() {
     expect(navLabel('You'), findsOneWidget);
     expect(navLabel('Assistant'), findsNothing);
     final order = [
-      for (final label in ['Chats', 'Explore', 'You'])
-        tester.getCenter(navLabel(label)).dx,
+      for (final label in ['Chats', 'Explore', 'You']) tester.getCenter(navLabel(label)).dx,
     ];
     expect(order, [...order]..sort(), reason: 'Chats is the leftmost tab');
 
@@ -179,10 +140,7 @@ void main() {
     for (final place in ['Channels', 'Mini apps', 'Agents & apps', 'Themes']) {
       expect(find.text(place), findsOneWidget, reason: place);
     }
-    expect(
-      find.text('Private update inside the Home workspace.'),
-      findsOneWidget,
-    );
+    expect(find.text('Private update inside the Home workspace.'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await tester.tap(navLabel('You'));
@@ -208,11 +166,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // The pinned widgets are a row of the You tab.
-    await tester.scrollUntilVisible(
-      find.text('Widgets & windows'),
-      300,
-      scrollable: find.byType(Scrollable).last,
-    );
+    await tester.scrollUntilVisible(find.text('Widgets & windows'), 300, scrollable: find.byType(Scrollable).last);
     await tester.drag(find.byType(Scrollable).last, const Offset(0, -200));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Widgets & windows'));
@@ -223,10 +177,7 @@ void main() {
 
   /// Types into the Explore page's own search field and waits out the debounce.
   Future<void> searchExplore(WidgetTester tester, String text) async {
-    await tester.enterText(
-      find.byKey(const ValueKey('explore-search-field')),
-      text,
-    );
+    await tester.enterText(find.byKey(const ValueKey('explore-search-field')), text);
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
   }
@@ -237,21 +188,14 @@ void main() {
     // The chips scroll sideways; one off the edge is still in the tree.
     skipOffstage: false,
   );
-  Finder inResults(String text) => find.descendant(
-    of: find.byType(ExploreResults),
-    matching: find.text(text),
-  );
+  Finder inResults(String text) => find.descendant(of: find.byType(ExploreResults), matching: find.text(text));
 
-  testWidgets('the Explore page searches Buddy in place, one scope at a time', (
-    tester,
-  ) async {
+  testWidgets('the Explore page searches Buddy in place, one scope at a time', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
     final service = FakeBuddyService();
-    await tester.pumpWidget(
-      TestApp(service).app,
-    );
+    await tester.pumpWidget(TestApp(service).app);
     await tester.pumpAndSettle();
 
     expect(find.byType(ExploreResults), findsNothing);
@@ -280,10 +224,7 @@ void main() {
     await tester.ensureVisible(inScopes('Posts'));
     await tester.tap(inScopes('Posts'));
     await tester.pumpAndSettle();
-    expect(
-      inResults('Private update inside the Home workspace.'),
-      findsOneWidget,
-    );
+    expect(inResults('Private update inside the Home workspace.'), findsOneWidget);
     expect(service.postSearches.last, ('home', true));
 
     // Cancel puts the resting page back.
@@ -293,9 +234,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a space found in Explore opens it, a chat opens the chat', (
-    tester,
-  ) async {
+  testWidgets('a space found in Explore opens it, a chat opens the chat', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
@@ -309,18 +248,13 @@ void main() {
     await tester.pumpAndSettle();
     // It opens beside the results, which stay where they were.
     expect(find.text('Message'), findsWidgets);
-    expect(
-      find.byWidgetPredicate((w) => w is ChatPage && w.chat.title == 'Maya Chen'),
-      findsOneWidget,
-    );
+    expect(find.byWidgetPredicate((w) => w is ChatPage && w.chat.title == 'Maya Chen'), findsOneWidget);
     await tester.tap(inResults('Atlas Collective'));
     await tester.pumpAndSettle();
     expect(find.byType(RoomChat), findsNothing, reason: 'the workspace opens on its feed');
   });
 
-  testWidgets('a tablet has the rail, and Explore alone beside it', (
-    tester,
-  ) async {
+  testWidgets('a tablet has the rail, and Explore alone beside it', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(820, 1180);
     tester.view.devicePixelRatio = 1;
@@ -340,9 +274,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('leaving a workspace returns to the chats list', (
-    tester,
-  ) async {
+  testWidgets('leaving a workspace returns to the chats list', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
@@ -352,13 +284,7 @@ void main() {
     await openAtlas(tester);
     expect(find.byType(RoomChat), findsOneWidget, reason: 'the general room, its desk only once something is on it');
     expect(find.byTooltip('Switch workspace'), findsNothing);
-    expect(
-      find.descendant(
-        of: find.byType(AppRail),
-        matching: find.text('Spaces'),
-      ),
-      findsNothing,
-    );
+    expect(find.descendant(of: find.byType(AppRail), matching: find.text('Spaces')), findsNothing);
 
     // The gadgets edge tab is there only when some gadget can be shown (none here).
     expect(find.byTooltip('Gadgets'), findsNothing);
@@ -369,40 +295,24 @@ void main() {
     expect(find.byType(WorkspaceScreen), findsNothing);
     expect(find.text('Search or ask Buddy'), findsOneWidget);
     expect(find.descendant(of: find.byType(ExploreSearchHeader), matching: find.text('Ask')), findsNothing);
-    expect(
-      find.descendant(
-        of: find.byType(AppRail),
-        matching: find.text('Chats'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.descendant(of: find.byType(AppRail), matching: find.text('Chats')), findsOneWidget);
   });
 
-  testWidgets('new workspace hall room shows its own feed and the composer', (
-    tester,
-  ) async {
+  testWidgets('new workspace hall room shows its own feed and the composer', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(app().app);
     await tester.pumpAndSettle();
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AppRail),
-        matching: find.text('Chats'),
-      ),
-    );
+    await tester.tap(find.descendant(of: find.byType(AppRail), matching: find.text('Chats')));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('New'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('New room or group'));
     await tester.pumpAndSettle();
 
-    final dialogField = find.descendant(
-      of: find.byType(AlertDialog),
-      matching: find.byType(TextField),
-    );
+    final dialogField = find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField));
     await tester.enterText(dialogField, 'New Alpha');
     await tester.tap(find.widgetWithText(FilledButton, 'Create'));
     await tester.pumpAndSettle();
@@ -421,21 +331,13 @@ void main() {
     await tester.pumpWidget(app().app);
     await tester.pumpAndSettle();
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AppRail),
-        matching: find.text('Chats'),
-      ),
-    );
+    await tester.tap(find.descendant(of: find.byType(AppRail), matching: find.text('Chats')));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('New'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('New room or group'));
     await tester.pumpAndSettle();
-    final dialogField = find.descendant(
-      of: find.byType(AlertDialog),
-      matching: find.byType(TextField),
-    );
+    final dialogField = find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField));
     await tester.enterText(dialogField, 'New Alpha');
     await tester.tap(find.widgetWithText(FilledButton, 'Create'));
     await tester.pumpAndSettle();
@@ -452,9 +354,7 @@ void main() {
     expect(find.text('AssistBot'), findsNothing);
   });
 
-  testWidgets('room chat mentions a workspace agent and triggers it', (
-    tester,
-  ) async {
+  testWidgets('room chat mentions a workspace agent and triggers it', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
@@ -475,9 +375,7 @@ void main() {
     expect(find.text('@AssistBot'), findsOneWidget);
 
     // Sending the message keeps the structured mention attached.
-    final composerField = find.byWidgetPredicate(
-      (w) => w is TextField && w.decoration?.hintText == 'Message general',
-    );
+    final composerField = find.byWidgetPredicate((w) => w is TextField && w.decoration?.hintText == 'Message general');
     await tester.enterText(composerField, 'Please summarize the room notes');
     await tester.tap(find.byIcon(AppIcons.send));
     await tester.pumpAndSettle();
@@ -501,20 +399,13 @@ void main() {
 
     await openFromRail(tester, 'Explore');
     await tester.tap(find.text('Agents & apps'));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
     await tester.pumpAndSettle();
-    expect(
-      find.descendant(of: find.bySubtype<AppBar>(), matching: find.text('Agents & apps')),
-      findsOneWidget,
-    );
+    expect(find.descendant(of: find.bySubtype<AppBar>(), matching: find.text('Agents & apps')), findsOneWidget);
     expect(find.byTooltip('Create'), findsOneWidget);
   });
 
-  testWidgets('the phone Chats tab has a button to connect messengers', (
-    tester,
-  ) async {
+  testWidgets('the phone Chats tab has a button to connect messengers', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -523,23 +414,18 @@ void main() {
     final button = find.byKey(const ValueKey('connect-messengers'));
     expect(button, findsOneWidget);
     await tester.tap(button);
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Explore rests on its places, and searches in place', (
-    tester,
-  ) async {
+  testWidgets('Explore rests on its places, and searches in place', (tester) async {
     // The chat composer creates an audio recorder; tests have no plugin.
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('com.llfbandit.record/messages'),
-          (_) async => null,
-        );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('com.llfbandit.record/messages'),
+      (_) async => null,
+    );
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
@@ -561,17 +447,9 @@ void main() {
     // Each place opens a page of its own.
     Future<void> open(String place, String title) async {
       await tester.tap(find.text(place));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await tester.pumpAndSettle();
-      expect(
-        find.descendant(
-          of: find.bySubtype<AppBar>(),
-          matching: find.text(title),
-        ),
-        findsOneWidget,
-      );
+      expect(find.descendant(of: find.bySubtype<AppBar>(), matching: find.text(title)), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pageBack();
       await tester.pumpAndSettle();
@@ -583,13 +461,7 @@ void main() {
     // Every followed post is a page of its own, behind More.
     await tester.tap(find.text('More').last);
     await tester.pumpAndSettle();
-    expect(
-      find.descendant(
-        of: find.bySubtype<AppBar>(),
-        matching: find.text('Following'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.descendant(of: find.bySubtype<AppBar>(), matching: find.text('Following')), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
   });
@@ -610,9 +482,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('mobile profile menu opens the responsive admin console', (
-    tester,
-  ) async {
+  testWidgets('mobile profile menu opens the responsive admin console', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -620,11 +490,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await openYouTab(tester);
-    await tester.scrollUntilVisible(
-      find.text('Admin console'),
-      300,
-      scrollable: find.byType(Scrollable).last,
-    );
+    await tester.scrollUntilVisible(find.text('Admin console'), 300, scrollable: find.byType(Scrollable).last);
     // Lift the row clear of the floating tab bar before tapping it.
     await tester.drag(find.byType(Scrollable).last, const Offset(0, -200));
     await tester.pumpAndSettle();
@@ -638,29 +504,17 @@ void main() {
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
-    expect(
-      find.descendant(
-        of: find.byType(Drawer),
-        matching: find.text('Admin console'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.descendant(of: find.byType(Drawer), matching: find.text('Admin console')), findsOneWidget);
     expect(find.text('Users'), findsWidgets);
     expect(find.text('Projects'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('profile menu hides the admin console from non-admins', (
-    tester,
-  ) async {
+  testWidgets('profile menu hides the admin console from non-admins', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(
-      TestApp(
-          FakeBuddyService(admin: false),
-        ).app,
-    );
+    await tester.pumpWidget(TestApp(FakeBuddyService(admin: false)).app);
     await tester.pumpAndSettle();
 
     await openYouTab(tester);
@@ -668,9 +522,7 @@ void main() {
     expect(find.text('Admin console'), findsNothing);
   });
 
-  testWidgets('You of a wide window opens its pages beside the list', (
-    tester,
-  ) async {
+  testWidgets('You of a wide window opens its pages beside the list', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
@@ -688,9 +540,7 @@ void main() {
     expect(find.text('Quiet hours'), findsOneWidget);
   });
 
-  testWidgets('room chat renders attachments and offers an attach button', (
-    tester,
-  ) async {
+  testWidgets('room chat renders attachments and offers an attach button', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
@@ -704,16 +554,9 @@ void main() {
       mime: 'application/pdf',
       bytes: Uint8List.fromList(List.generate(900, (i) => i % 256)),
     );
-    await service.sendRoomMessage(
-      FakeBuddyService.atlasId,
-      'a1',
-      'See attached',
-      attachments: [doc.id],
-    );
+    await service.sendRoomMessage(FakeBuddyService.atlasId, 'a1', 'See attached', attachments: [doc.id]);
 
-    await tester.pumpWidget(
-      TestApp(service).app,
-    );
+    await tester.pumpWidget(TestApp(service).app);
     await tester.pumpAndSettle();
 
     await openAtlas(tester);
@@ -729,9 +572,7 @@ void main() {
     expect(find.text('Mention an agent'), findsOneWidget);
   });
 
-  testWidgets('workspace left panel classifies uploaded attachments', (
-    tester,
-  ) async {
+  testWidgets('workspace left panel classifies uploaded attachments', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
@@ -759,9 +600,7 @@ void main() {
       bytes: Uint8List.fromList(List.generate(200, (i) => i % 256)),
     );
 
-    await tester.pumpWidget(
-      TestApp(service).app,
-    );
+    await tester.pumpWidget(TestApp(service).app);
     await tester.pumpAndSettle();
 
     await openAtlas(tester);
@@ -785,9 +624,7 @@ void main() {
     expect(find.text('voice-note.mp3'), findsOneWidget);
   });
 
-  testWidgets('agent profile renders real backend data and wired action', (
-    tester,
-  ) async {
+  testWidgets('agent profile renders real backend data and wired action', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
@@ -815,9 +652,7 @@ void main() {
     expect(find.text('Added'), findsOneWidget);
   });
 
-  testWidgets('search scopes agents to the workspace vs the whole platform', (
-    tester,
-  ) async {
+  testWidgets('search scopes agents to the workspace vs the whole platform', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
@@ -851,9 +686,7 @@ void main() {
     expect(find.text('AlphaBot'), findsWidgets);
   });
 
-  testWidgets('buddy logs render as collapsible sections in the room', (
-    tester,
-  ) async {
+  testWidgets('buddy logs render as collapsible sections in the room', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
@@ -880,9 +713,7 @@ void main() {
       ),
     ];
 
-    await tester.pumpWidget(
-      TestApp(service).app,
-    );
+    await tester.pumpWidget(TestApp(service).app);
     await tester.pumpAndSettle();
     await openAtlas(tester);
 
@@ -896,9 +727,7 @@ void main() {
     expect(find.textContaining('Execution Plan'), findsOneWidget);
   });
 
-  testWidgets('room chat shows a working-agent indicator with the agent name', (
-    tester,
-  ) async {
+  testWidgets('room chat shows a working-agent indicator with the agent name', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
@@ -926,12 +755,7 @@ void main() {
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AppRail),
-        matching: find.text('Chats'),
-      ),
-    );
+    await tester.tap(find.descendant(of: find.byType(AppRail), matching: find.text('Chats')));
     // A working agent animates in the list too (a working chip), so settle by fixed pumps, not pumpAndSettle.
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 200));
@@ -963,9 +787,7 @@ void main() {
     expect(find.textContaining('working'), findsNothing);
   });
 
-  testWidgets('proxy messages render an open-on-the-desk button', (
-    tester,
-  ) async {
+  testWidgets('proxy messages render an open-on-the-desk button', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
@@ -977,15 +799,12 @@ void main() {
         spaceId: FakeBuddyService.atlasId,
         roomId: 'a1',
         senderId: '00000000000000015c00dfede113ae2e',
-        body:
-            '🔗 **Landing Page** is now live on the gateway.\n\nOpen it: /v1/proxy/0000000000000001626f3df602aaad3d/',
+        body: '🔗 **Landing Page** is now live on the gateway.\n\nOpen it: /v1/proxy/0000000000000001626f3df602aaad3d/',
         createdAt: DateTime.now(),
       ),
     ];
 
-    await tester.pumpWidget(
-      TestApp(service).app,
-    );
+    await tester.pumpWidget(TestApp(service).app);
     await tester.pumpAndSettle();
     await openAtlas(tester);
 
@@ -993,17 +812,13 @@ void main() {
     expect(find.text('Open on the desk'), findsOneWidget);
   });
 
-  testWidgets('message designer sends a designed message to the room chat', (
-    tester,
-  ) async {
+  testWidgets('message designer sends a designed message to the room chat', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
 
     final service = FakeBuddyService();
-    await tester.pumpWidget(
-      TestApp(service).app,
-    );
+    await tester.pumpWidget(TestApp(service).app);
     await tester.pumpAndSettle();
     await openAtlas(tester);
 
@@ -1016,10 +831,7 @@ void main() {
 
     // Author markdown and send it to the chat.
     await tester.enterText(
-      find.descendant(
-        of: find.byType(Dialog),
-        matching: find.byType(TextField),
-      ),
+      find.descendant(of: find.byType(Dialog), matching: find.byType(TextField)),
       '## Hello\n\n- point one\n- point two',
     );
     await tester.pumpAndSettle();

@@ -11,8 +11,11 @@ class HtmlDiv {
     if (children.isEmpty) {
       Widget result = const SizedBox.shrink();
       if (node.style != null) {
-        result =
-            CSSProperties.applyStyle(result, node.style, layoutHandled: true);
+        result = CSSProperties.applyStyle(
+          result,
+          node.style,
+          layoutHandled: true,
+        );
       }
       return result;
     }
@@ -28,8 +31,11 @@ class HtmlDiv {
     if (positioned != null) {
       Widget result = Container(child: positioned);
       if (node.style != null) {
-        result =
-            CSSProperties.applyStyle(result, node.style, layoutHandled: true);
+        result = CSSProperties.applyStyle(
+          result,
+          node.style,
+          layoutHandled: true,
+        );
       }
       return result;
     }
@@ -37,8 +43,11 @@ class HtmlDiv {
     Widget result = Container(child: _buildFlow(node, children));
 
     if (node.style != null) {
-      result =
-          CSSProperties.applyStyle(result, node.style, layoutHandled: true);
+      result = CSSProperties.applyStyle(
+        result,
+        node.style,
+        layoutHandled: true,
+      );
     }
 
     return result;
@@ -57,7 +66,8 @@ class HtmlDiv {
     }
 
     if (display == 'flex' || display == 'inline-flex') {
-      final isRow = flexDirection == null ||
+      final isRow =
+          flexDirection == null ||
           flexDirection == 'row' ||
           flexDirection == 'row-reverse';
       final isWrap = flexWrap == 'wrap' || flexWrap == 'wrap-reverse';
@@ -303,10 +313,7 @@ class HtmlDiv {
           runSpacing: rowGap,
           children: [
             for (final child in children)
-              SizedBox(
-                width: itemWidth > 0 ? itemWidth : 0,
-                child: child,
-              ),
+              SizedBox(width: itemWidth > 0 ? itemWidth : 0, child: child),
           ],
         );
       },
@@ -339,8 +346,10 @@ class HtmlDiv {
 
     // An explicit track list ("1fr 1fr 1fr", "120px 1fr", …): count the tracks.
     if (!value.contains('repeat') && !value.contains('minmax')) {
-      final tracks =
-          value.split(RegExp(r'\s+')).where((t) => t.isNotEmpty).length;
+      final tracks = value
+          .split(RegExp(r'\s+'))
+          .where((t) => t.isNotEmpty)
+          .length;
       if (tracks > 0) return _GridColumnSpec(fixedCount: tracks);
     }
 
@@ -410,16 +419,18 @@ class HtmlDiv {
       final style = styles[i]!;
       final hasLeftRight = style.left != null && style.right != null;
       final hasTopBottom = style.top != null && style.bottom != null;
-      stackChildren.add(Positioned(
-        top: style.top,
-        left: style.left,
-        right: style.right,
-        bottom: style.bottom,
-        // Positioned forbids over-constraining one axis (left+right+width).
-        width: hasLeftRight ? null : style.width,
-        height: hasTopBottom ? null : style.height,
-        child: children[i],
-      ));
+      stackChildren.add(
+        Positioned(
+          top: style.top,
+          left: style.left,
+          right: style.right,
+          bottom: style.bottom,
+          // Positioned forbids over-constraining one axis (left+right+width).
+          width: hasLeftRight ? null : style.width,
+          height: hasTopBottom ? null : style.height,
+          child: children[i],
+        ),
+      );
     }
 
     // Loose fit (default): when the div has its own explicit size the tight
@@ -447,8 +458,11 @@ class HtmlDiv {
   /// When the main axis is unbounded we shrink-wrap with Intrinsic{Width,Height}
   /// so the flex children get a finite axis to divide; when it is bounded (the
   /// overwhelming common case) the container is returned untouched at no cost.
-  static Widget _flexSafe(Widget flexBox,
-      {required bool isRow, required bool hasFlex}) {
+  static Widget _flexSafe(
+    Widget flexBox, {
+    required bool isRow,
+    required bool hasFlex,
+  }) {
     // Only rows are guarded: an unbounded WIDTH is the common nesting case (a
     // flex row dropped into another flex container) and [IntrinsicWidth] is
     // robust for the small pill/label rows it wraps. Columns are deliberately
@@ -471,10 +485,12 @@ class HtmlDiv {
     for (int i = 0; i < children.length; i++) {
       result.add(children[i]);
       if (i < children.length - 1) {
-        result.add(SizedBox(
-          width: axis == Axis.horizontal ? gap : 0,
-          height: axis == Axis.vertical ? gap : 0,
-        ));
+        result.add(
+          SizedBox(
+            width: axis == Axis.horizontal ? gap : 0,
+            height: axis == Axis.vertical ? gap : 0,
+          ),
+        );
       }
     }
     return result;

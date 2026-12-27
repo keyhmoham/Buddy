@@ -7,16 +7,8 @@ import 'room_profile.dart';
 import 'space_profile.dart';
 
 /// Opens the profile of the account [accountId] (known as [handle]).
-Future<void> showAccountProfile(
-  BuildContext context, {
-  required String accountId,
-  String handle = '',
-}) => openEntityProfile(
-  context,
-  section: 'Users',
-  title: handle,
-  id: accountId,
-);
+Future<void> showAccountProfile(BuildContext context, {required String accountId, String handle = ''}) =>
+    openEntityProfile(context, section: 'Users', title: handle, id: accountId);
 
 /// Opens the profile of what a list or a search calls [title].
 ///
@@ -32,25 +24,10 @@ Future<void> openEntityProfile(
   String spaceId = '',
 }) async {
   final Widget page = switch (section) {
-    'Users' => AccountProfilePage(
-      accountId: id,
-      handle: title,
-    ),
-    'Agents' || 'Apps' => BotProfilePage(
-      isAgent: section == 'Agents',
-      botId: id,
-      name: title,
-      spaceId: spaceId,
-    ),
-    'Spaces' || 'Workspaces' => SpaceProfilePage(
-      spaceId: id,
-      name: title,
-    ),
-    'Rooms' => RoomProfilePage(
-      roomId: id,
-      name: title,
-      spaceId: spaceId,
-    ),
+    'Users' => AccountProfilePage(accountId: id, handle: title),
+    'Agents' || 'Apps' => BotProfilePage(isAgent: section == 'Agents', botId: id, name: title, spaceId: spaceId),
+    'Spaces' || 'Workspaces' => SpaceProfilePage(spaceId: id, name: title),
+    'Rooms' => RoomProfilePage(roomId: id, name: title, spaceId: spaceId),
     _ => throw ArgumentError.value(section, 'section'),
   };
   await openProfile<void>(context, (_) => page);

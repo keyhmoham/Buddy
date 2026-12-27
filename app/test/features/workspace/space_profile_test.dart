@@ -36,24 +36,14 @@ class _Service extends FakeBuddyService {
     String kind = '',
     int limit = 50,
     int offset = 0,
-  }) => member
-      ? super.fetchSpaceMembers(spaceId, kind: kind, limit: limit)
-      : Future.error('not a member');
+  }) => member ? super.fetchSpaceMembers(spaceId, kind: kind, limit: limit) : Future.error('not a member');
 
   @override
-  Future<void> updateSpace(
-    String spaceId, {
-    String? name,
-    String? description,
-    bool? public,
-  }) async => calls.add('edit:$name:$description:$public');
+  Future<void> updateSpace(String spaceId, {String? name, String? description, bool? public}) async =>
+      calls.add('edit:$name:$description:$public');
 
   @override
-  Future<void> setMemberRole(
-    String spaceId,
-    String memberId,
-    String role,
-  ) async => calls.add('role:$memberId:$role');
+  Future<void> setMemberRole(String spaceId, String memberId, String role) async => calls.add('role:$memberId:$role');
 
   @override
   Future<void> joinSpace(String spaceId) async {
@@ -72,11 +62,7 @@ void main() {
   late _Service service;
   setUp(() => service = _Service());
 
-  Future<List<String?>> open(
-    WidgetTester tester,
-    String spaceId, {
-    Size size = const Size(430, 2400),
-  }) async {
+  Future<List<String?>> open(WidgetTester tester, String spaceId, {Size size = const Size(430, 2400)}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -92,21 +78,22 @@ void main() {
       ),
     );
     final closed = <String?>[];
-    await tester.pumpWidget(deps.wrap(MaterialApp(
-        home: Builder(
-          builder: (context) => TextButton(
-            onPressed: () async => closed.add(
-              await Navigator.of(context).push<String>(
-                MaterialPageRoute(
-                  builder: (_) =>
-                      SpaceProfilePage(spaceId: spaceId),
-                ),
+    await tester.pumpWidget(
+      deps.wrap(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async => closed.add(
+                await Navigator.of(
+                  context,
+                ).push<String>(MaterialPageRoute(builder: (_) => SpaceProfilePage(spaceId: spaceId))),
               ),
+              child: const Text('open'),
             ),
-            child: const Text('open'),
           ),
         ),
-      )));
+      ),
+    );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     return closed;
@@ -114,9 +101,7 @@ void main() {
 
   double topOf(WidgetTester tester, Finder f) => tester.getTopLeft(f.first).dy;
 
-  testWidgets('its parts stand in the order every profile has them', (
-    tester,
-  ) async {
+  testWidgets('its parts stand in the order every profile has them', (tester) async {
     await open(tester, FakeBuddyService.atlasId);
     expect(find.byKey(const ValueKey('group-title')), findsOneWidget);
     expect(find.text('3 members · public space'), findsOneWidget);
@@ -139,9 +124,7 @@ void main() {
     expect(find.text('@test (you)'), findsOneWidget);
   });
 
-  testWidgets('an owner deletes it, after agreeing, and the page closes', (
-    tester,
-  ) async {
+  testWidgets('an owner deletes it, after agreeing, and the page closes', (tester) async {
     final closed = await open(tester, FakeBuddyService.atlasId);
     expect(find.text('Leave workspace'), findsNothing);
     await tester.tap(find.text('Delete workspace'));
@@ -157,9 +140,7 @@ void main() {
     expect(closed, [leftSpace]);
   });
 
-  testWidgets('a member leaves it, and is offered nothing they may not do', (
-    tester,
-  ) async {
+  testWidgets('a member leaves it, and is offered nothing they may not do', (tester) async {
     final closed = await open(tester, FakeBuddyService.sharedId);
     expect(find.text('Delete workspace'), findsNothing);
     expect(find.byKey(const ValueKey('profile-edit')), findsNothing);

@@ -17,8 +17,7 @@ import 'play_badge.dart';
 
 export 'play_badge.dart' show PlayBadge;
 
-String _clock(Duration d) =>
-    appDigits(_clockText(d));
+String _clock(Duration d) => appDigits(_clockText(d));
 
 String _clockText(Duration d) {
   final h = d.inHours, m = d.inMinutes % 60, s = d.inSeconds % 60;
@@ -76,22 +75,18 @@ class _Transport extends StatelessWidget {
                 seed: waveSeed!,
                 height: 34,
                 progress: total <= 0 ? 0 : at / total,
-                onSeek: total <= 0
-                    ? null
-                    : (f) => onSeek(Duration(milliseconds: (total * f).round())),
+                onSeek: total <= 0 ? null : (f) => onSeek(Duration(milliseconds: (total * f).round())),
               ),
             ),
           )
         else
-        Expanded(
-          child: Slider(
-            value: total <= 0 ? 0 : at.toDouble(),
-            max: total <= 0 ? 1 : total,
-            onChanged: total <= 0
-                ? null
-                : (v) => onSeek(Duration(milliseconds: v.round())),
+          Expanded(
+            child: Slider(
+              value: total <= 0 ? 0 : at.toDouble(),
+              max: total <= 0 ? 1 : total,
+              onChanged: total <= 0 ? null : (v) => onSeek(Duration(milliseconds: v.round())),
+            ),
           ),
-        ),
         Text(_clock(duration), style: style),
         ?trailing,
         SizedBox(width: context.space(6)),
@@ -107,19 +102,13 @@ class FileVideoPlayer extends StatelessWidget {
   final String mime;
 
   @override
-  Widget build(BuildContext context) =>
-      _VideoView(open: () => videoControllerForBytes(bytes, mime));
+  Widget build(BuildContext context) => _VideoView(open: () => videoControllerForBytes(bytes, mime));
 }
 
 /// A video streamed from [url] (a shared file's content URL) with its own
 /// controls; [autoplay] starts it once it is ready.
 class NetworkVideoPlayer extends StatelessWidget {
-  const NetworkVideoPlayer({
-    super.key,
-    required this.url,
-    this.headers = const {},
-    this.autoplay = true,
-  });
+  const NetworkVideoPlayer({super.key, required this.url, this.headers = const {}, this.autoplay = true});
   final String url;
   final Map<String, String> headers;
   final bool autoplay;
@@ -127,8 +116,7 @@ class NetworkVideoPlayer extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _VideoView(
     autoplay: autoplay,
-    open: () async =>
-        VideoPlayerController.networkUrl(Uri.parse(url), httpHeaders: headers),
+    open: () async => VideoPlayerController.networkUrl(Uri.parse(url), httpHeaders: headers),
   );
 }
 
@@ -194,11 +182,7 @@ class _VideoViewState extends State<_VideoView> {
     if (c == null) {
       return const ColoredBox(
         color: Colors.black,
-        child: Skeleton(
-          baseColor: Color(0xFF161616),
-          highlightColor: Color(0xFF2A2A2A),
-          child: SkeletonBox.expand(),
-        ),
+        child: Skeleton(baseColor: Color(0xFF161616), highlightColor: Color(0xFF2A2A2A), child: SkeletonBox.expand()),
       );
     }
     final v = c.value;
@@ -214,10 +198,7 @@ class _VideoViewState extends State<_VideoView> {
                 alignment: Alignment.center,
                 children: [
                   Center(
-                    child: AspectRatio(
-                      aspectRatio: v.aspectRatio <= 0 ? 16 / 9 : v.aspectRatio,
-                      child: VideoPlayer(c),
-                    ),
+                    child: AspectRatio(aspectRatio: v.aspectRatio <= 0 ? 16 / 9 : v.aspectRatio, child: VideoPlayer(c)),
                   ),
                   AnimatedOpacity(
                     opacity: v.isPlaying ? 0 : 1,
@@ -239,11 +220,7 @@ class _VideoViewState extends State<_VideoView> {
               tooltip: v.volume == 0 ? context.l10n.unmute : context.l10n.mute,
               color: Colors.white,
               onPressed: () => c.setVolume(v.volume == 0 ? 1 : 0),
-              icon: Icon(
-                v.volume == 0
-                    ? AppIcons.volumeX
-                    : AppIcons.volume2,
-              ),
+              icon: Icon(v.volume == 0 ? AppIcons.volumeX : AppIcons.volume2),
             ),
           ),
         ],
@@ -254,13 +231,7 @@ class _VideoViewState extends State<_VideoView> {
 
 /// An audio file, played from its bytes: a cover, its name and controls.
 class FileAudioPlayer extends StatefulWidget {
-  const FileAudioPlayer({
-    super.key,
-    required this.bytes,
-    required this.mime,
-    required this.name,
-    required this.color,
-  });
+  const FileAudioPlayer({super.key, required this.bytes, required this.mime, required this.name, required this.color});
   final Uint8List bytes;
   final String mime;
   final String name;
@@ -330,11 +301,7 @@ class _FileAudioPlayerState extends State<FileAudioPlayer> {
                     colors: [widget.color, widget.color.withValues(alpha: .45)],
                   ),
                   shadows: [
-                    BoxShadow(
-                      color: widget.color.withValues(alpha: .35),
-                      blurRadius: 32,
-                      offset: const Offset(0, 12),
-                    ),
+                    BoxShadow(color: widget.color.withValues(alpha: .35), blurRadius: 32, offset: const Offset(0, 12)),
                   ],
                 ),
                 child: Icon(
@@ -349,28 +316,21 @@ class _FileAudioPlayerState extends State<FileAudioPlayer> {
                 maxLines: 2,
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: context.text.lead,
-                  fontWeight: context.weight(700),
-                ),
+                style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
               ),
               SizedBox(height: context.space(14)),
               if (!_ready)
                 const SkeletonField(height: 64)
               else
                 Container(
-                  decoration: context.surfaceDecoration(
-                    SurfaceRole.card,
-                    borderRadius: context.corners(20),
-                  ),
+                  decoration: context.surfaceDecoration(SurfaceRole.card, borderRadius: context.corners(20)),
                   child: _Transport(
                     playing: playing,
                     position: _player.position,
                     duration: _player.duration ?? Duration.zero,
                     onToggle: () async {
                       if (playing) return _player.pause();
-                      if (_player.processingState ==
-                          ProcessingState.completed) {
+                      if (_player.processingState == ProcessingState.completed) {
                         await _player.seek(Duration.zero);
                       }
                       unawaited(_player.play());

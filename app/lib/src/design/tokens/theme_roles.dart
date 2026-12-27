@@ -12,13 +12,11 @@ export '../customization/props/color_props.dart' show ColorProps;
 /// Colours by what they mark.
 abstract final class ThemeRoles {
   /// The accent of one place of the app.
-  static Color partAccent(BuildContext context, ColorProp part) =>
-      context.style.accentOf(part);
+  static Color partAccent(BuildContext context, ColorProp part) => context.style.accentOf(part);
 
   /// The colour of names and marks. One for everybody: many colours at once
   /// say nothing.
-  static Color identity(BuildContext context) =>
-      partAccent(context, ColorProps.identity);
+  static Color identity(BuildContext context) => partAccent(context, ColorProps.identity);
 
   /// The colour of a state, from the word a service uses for it.
   static Color status(BuildContext context, String status) {
@@ -41,8 +39,7 @@ abstract final class ThemeRoles {
   static Color selectedInk(BuildContext context) => context.palette.onSoft;
 
   /// Behind an icon that stands for something missing, and the icon.
-  static Color wellFill(BuildContext context) =>
-      context.surfaceColor(SurfaceRole.inset);
+  static Color wellFill(BuildContext context) => context.surfaceColor(SurfaceRole.inset);
   static Color wellInk(BuildContext context) => context.palette.secondary;
 
   /// Behind a message that is marked.

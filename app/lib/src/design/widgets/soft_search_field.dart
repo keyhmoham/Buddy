@@ -40,31 +40,27 @@ class SoftSearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return TextField(
-        controller: controller,
-        focusNode: focusNode,
-        textInputAction: textInputAction,
-        autofocus: autofocus,
-        enabled: enabled,
-        readOnly: readOnly,
-        onTap: onTap,
-        onChanged: onChanged,
-        onSubmitted: onSubmitted,
-        style: TextStyle(
-          fontSize: dense ? context.text.label : context.text.body,
-          height: 1.4,
-          color: p.ink,
+      controller: controller,
+      focusNode: focusNode,
+      textInputAction: textInputAction,
+      autofocus: autofocus,
+      enabled: enabled,
+      readOnly: readOnly,
+      onTap: onTap,
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
+      style: TextStyle(fontSize: dense ? context.text.label : context.text.body, height: 1.4, color: p.ink),
+      textAlignVertical: TextAlignVertical.center,
+      decoration: ThemeChrome.searchDecoration(
+        context,
+        hintText: context.l10n.data(hintText),
+        dense: dense,
+        prefixIcon: Padding(
+          padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 14, end: 10)),
+          child: Icon(AppIcons.search, size: context.iconSize(20), color: p.muted),
         ),
-        textAlignVertical: TextAlignVertical.center,
-        decoration: ThemeChrome.searchDecoration(
-          context,
-          hintText: context.l10n.data(hintText),
-          dense: dense,
-          prefixIcon: Padding(
-            padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 14, end: 10)),
-            child: Icon(AppIcons.search, size: context.iconSize(20), color: p.muted),
-          ),
-          suffixIcon: trailing,
-        ),
-      );
+        suffixIcon: trailing,
+      ),
+    );
   }
 }

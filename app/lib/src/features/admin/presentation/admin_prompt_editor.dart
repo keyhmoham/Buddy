@@ -25,11 +25,9 @@ class _PromptEditorState extends State<PromptEditor> {
   static const limit = 20000;
   static const snippets = {
     'Reply in the user’s language': 'Always answer in the user’s language.',
-    'No invented facts':
-        'Never invent facts, figures or dates; say when you are not sure.',
+    'No invented facts': 'Never invent facts, figures or dates; say when you are not sure.',
     'Cite sources': 'Cite the source of every figure you use.',
-    'Ask before spending':
-        'Ask before any action that spends more than 100 credits.',
+    'Ask before spending': 'Ask before any action that spends more than 100 credits.',
     'Be concise': 'Keep answers short and lead with the conclusion.',
   };
 
@@ -67,9 +65,7 @@ class _PromptEditorState extends State<PromptEditor> {
           SaveBar(
             dirty: controller.text != widget.value,
             busy: busy || over,
-            message: over
-                ? context.l10n.tooLongShortenToCharactersTo(limit)
-                : context.l10n.youHaveUnsavedChanges,
+            message: over ? context.l10n.tooLongShortenToCharactersTo(limit) : context.l10n.youHaveUnsavedChanges,
             onReset: () => controller.text = widget.value,
             onSave: () async {
               setState(() => busy = true);
@@ -101,8 +97,7 @@ class _PromptEditorState extends State<PromptEditor> {
               ),
               AdminStatCard(
                 label: context.l10n.rules,
-                value:
-                    '${controller.text.split('\n').where((l) => l.trim().isNotEmpty).length}',
+                value: '${controller.text.split('\n').where((l) => l.trim().isNotEmpty).length}',
                 hint: context.l10n.nonEmptyLines,
                 icon: AppIcons.listChecks,
                 tone: AppColors.cyanOf(context),
@@ -113,8 +108,7 @@ class _PromptEditorState extends State<PromptEditor> {
           AdminSectionCard(
             title: context.l10n.platformRules,
             icon: AppIcons.fileText,
-            subtitle:
-                context.l10n.addedToEveryAgentSInstructions,
+            subtitle: context.l10n.addedToEveryAgentSInstructions,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -127,15 +121,11 @@ class _PromptEditorState extends State<PromptEditor> {
                     for (final e in snippets.entries)
                       ActionChip(
                         avatar: Icon(
-                          controller.text.contains(e.value)
-                              ? AppIcons.check
-                              : AppIcons.plus,
+                          controller.text.contains(e.value) ? AppIcons.check : AppIcons.plus,
                           size: context.iconSize(18),
                         ),
                         label: AdminText(e.key),
-                        onPressed: controller.text.contains(e.value)
-                            ? null
-                            : () => _insert(e.value),
+                        onPressed: controller.text.contains(e.value) ? null : () => _insert(e.value),
                       ),
                   ],
                 ),
@@ -146,8 +136,7 @@ class _PromptEditorState extends State<PromptEditor> {
                   maxLines: 24,
                   style: const TextStyle(height: 1.5),
                   decoration: InputDecoration(
-                    hintText:
-                        context.l10n.alwaysAnswerInTheUserS2,
+                    hintText: context.l10n.alwaysAnswerInTheUserS2,
                     errorText: over ? context.l10n.overTheCharacterLimit(limit) : null,
                     alignLabelWithHint: true,
                   ),
@@ -161,8 +150,5 @@ class _PromptEditorState extends State<PromptEditor> {
   }
 }
 
-TextStyle _labelStyle(BuildContext context) => TextStyle(
-  fontSize: context.text.label,
-  fontWeight: context.weight(700),
-  color: context.palette.secondary,
-);
+TextStyle _labelStyle(BuildContext context) =>
+    TextStyle(fontSize: context.text.label, fontWeight: context.weight(700), color: context.palette.secondary);

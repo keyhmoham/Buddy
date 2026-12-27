@@ -4,27 +4,9 @@ import '../prop.dart';
 
 /// How large things are.
 abstract final class SizeProps {
-  static const target = _Size(
-    'target',
-    Standards.touchTarget,
-    44,
-    'Round buttons',
-    'دکمه‌های گرد',
-  );
-  static const button = _Size(
-    'button',
-    Standards.touchTarget,
-    44,
-    'Height of buttons',
-    'ارتفاع دکمه‌ها',
-  );
-  static const field = _Size(
-    'field',
-    Standards.touchTarget,
-    48,
-    'Height of fields',
-    'ارتفاع فیلدها',
-  );
+  static const target = _Size('target', Standards.touchTarget, 44, 'Round buttons', 'دکمه‌های گرد');
+  static const button = _Size('button', Standards.touchTarget, 44, 'Height of buttons', 'ارتفاع دکمه‌ها');
+  static const field = _Size('field', Standards.touchTarget, 48, 'Height of fields', 'ارتفاع فیلدها');
   static const row = _Size(
     'row',
     RangeRule(
@@ -51,20 +33,15 @@ abstract final class SizeProps {
     'Height of tabs',
     'ارتفاع زبانه‌ها',
   );
-  static const bar = _Size(
-    'bar',
-    Standards.barHeight,
-    48,
-    'Height of the top bar',
-    'ارتفاع نوار بالا',
-  );
+  static const bar = _Size('bar', Standards.barHeight, 48, 'Height of the top bar', 'ارتفاع نوار بالا');
   static const navigation = _Size(
     'navigation',
     RangeRule(
       52,
       88,
       step: 1,
-      why: 'An icon and its name need this much; more takes a row from the '
+      why:
+          'An icon and its name need this much; more takes a row from the '
           'page.',
       source: StandardSource.touchTarget,
     ),
@@ -98,22 +75,10 @@ abstract final class SizeProps {
     'Pictures in rows',
     'تصویر سطرها',
   );
-  static const icons = _Size(
-    'icons',
-    Standards.iconScale,
-    1,
-    'All icons at once',
-    'همه‌ی آیکن‌ها با هم',
-  );
+  static const icons = _Size('icons', Standards.iconScale, 1, 'All icons at once', 'همه‌ی آیکن‌ها با هم');
   static const handleWidth = _Size(
     'handle_width',
-    RangeRule(
-      24,
-      64,
-      step: 1,
-      why: 'A handle is seen, not read.',
-      source: StandardSource.wcagShapes,
-    ),
+    RangeRule(24, 64, step: 1, why: 'A handle is seen, not read.', source: StandardSource.wcagShapes),
     36,
     'Width of the handle of a sheet',
     'عرض دستگیره‌ی برگه',
@@ -126,18 +91,6 @@ abstract final class SizeProps {
 }
 
 class _Size extends NumberProp {
-  const _Size(
-    String name,
-    RangeRule rule,
-    double standard,
-    String en,
-    String fa,
-  ) : super(
-        'size.$name',
-        group: PropGroup.size,
-        rule: rule,
-        standard: standard,
-        en: en,
-        fa: fa,
-      );
+  const _Size(String name, RangeRule rule, double standard, String en, String fa)
+    : super('size.$name', group: PropGroup.size, rule: rule, standard: standard, en: en, fa: fa);
 }

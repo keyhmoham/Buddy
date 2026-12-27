@@ -16,21 +16,9 @@ class ShellTabMeta {
   final IconData icon;
 
   static const home = <String, ShellTabMeta>{
-    FeatureSlots.homeChats: ShellTabMeta(
-      FeatureSlots.homeChats,
-      'Chats',
-      AppIcons.chat,
-    ),
-    FeatureSlots.homeExplore: ShellTabMeta(
-      FeatureSlots.homeExplore,
-      'Explore',
-      AppIcons.compass,
-    ),
-    FeatureSlots.homeYou: ShellTabMeta(
-      FeatureSlots.homeYou,
-      'You',
-      AppIcons.person,
-    ),
+    FeatureSlots.homeChats: ShellTabMeta(FeatureSlots.homeChats, 'Chats', AppIcons.chat),
+    FeatureSlots.homeExplore: ShellTabMeta(FeatureSlots.homeExplore, 'Explore', AppIcons.compass),
+    FeatureSlots.homeYou: ShellTabMeta(FeatureSlots.homeYou, 'You', AppIcons.person),
   };
 }
 
@@ -42,41 +30,26 @@ class ShellTabMeta {
 List<ShellTabMeta> homePhoneTabsOf(BuildContext context) {
   final ui = AppStyle.of(context).ui;
   return [
-    for (final id in _places(
-      context,
-      LayoutProps.homeTabs,
-      ThemeIslandPlacement.homeTab,
-    ))
+    for (final id in _places(context, LayoutProps.homeTabs, ThemeIslandPlacement.homeTab))
       if (id != FeatureSlots.homeAssistant)
         if (ShellTabMeta.home[id] case final place?)
           place
-        else if (ui.islandFor(id) case final island?
-            when island.placement == ThemeIslandPlacement.homeTab)
+        else if (ui.islandFor(id) case final island? when island.placement == ThemeIslandPlacement.homeTab)
           ShellTabMeta(island.id, island.title, island.iconData),
   ];
 }
 
 /// The sections of the settings in the order of the theme.
-List<String> settingsSectionsOf(BuildContext context) => _places(
-  context,
-  LayoutProps.settingsSections,
-  ThemeIslandPlacement.settings,
-);
+List<String> settingsSectionsOf(BuildContext context) =>
+    _places(context, LayoutProps.settingsSections, ThemeIslandPlacement.settings);
 
 /// The entries of the You page in the order of the theme.
-List<String> profileEntriesOf(BuildContext context) => _places(
-  context,
-  LayoutProps.profileEntries,
-  ThemeIslandPlacement.profile,
-);
+List<String> profileEntriesOf(BuildContext context) =>
+    _places(context, LayoutProps.profileEntries, ThemeIslandPlacement.profile);
 
 /// What [prop] lists, and at its end the pages of the theme that belong there
 /// and that it does not list.
-List<String> _places(
-  BuildContext context,
-  OrderProp prop,
-  ThemeIslandPlacement placement,
-) {
+List<String> _places(BuildContext context, OrderProp prop, ThemeIslandPlacement placement) {
   final style = AppStyle.of(context), ui = style.ui;
   return {
     for (final id in style(prop))

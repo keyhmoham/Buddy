@@ -33,7 +33,10 @@ void main() {
   Paged<int> now() => c.read(_numbers).requireValue;
 
   test('the next page is put after the first, what repeats is there once', () async {
-    _Numbers.pages = [[1, 2], [2, 3]];
+    _Numbers.pages = [
+      [1, 2],
+      [2, 3],
+    ];
     await c.read(_numbers.future);
     expect(now().items, [1, 2]);
     expect(now().hasMore, isTrue);
@@ -45,7 +48,11 @@ void main() {
   });
 
   test('a node that ignores where to start ends the list', () async {
-    _Numbers.pages = [[1, 2], [1, 2], [1, 2]];
+    _Numbers.pages = [
+      [1, 2],
+      [1, 2],
+      [1, 2],
+    ];
     await c.read(_numbers.future);
     await c.read(_numbers.notifier).more();
     expect(now().items, [1, 2]);
@@ -53,7 +60,11 @@ void main() {
   });
 
   test('two asks at once read one page', () async {
-    _Numbers.pages = [[1], [2], [3]];
+    _Numbers.pages = [
+      [1],
+      [2],
+      [3],
+    ];
     await c.read(_numbers.future);
     final gate = _Numbers.gate = Completer<void>();
     final both = [c.read(_numbers.notifier).more(), c.read(_numbers.notifier).more()];
@@ -65,7 +76,11 @@ void main() {
   });
 
   test('a page that fails keeps what is there and can be asked for again', () async {
-    _Numbers.pages = [[1], null, [2]];
+    _Numbers.pages = [
+      [1],
+      null,
+      [2],
+    ];
     await c.read(_numbers.future);
     await c.read(_numbers.notifier).more();
     expect(now().items, [1]);

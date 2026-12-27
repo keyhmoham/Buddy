@@ -172,16 +172,10 @@ class VmHostApiCatalog {
   };
 
   /// Wall-clock and monotonic time.
-  static const timeApiNames = <String>{
-    'time.now',
-    'time.monotonic',
-  };
+  static const timeApiNames = <String>{'time.now', 'time.monotonic'};
 
   /// Non-deterministic randomness.
-  static const randomApiNames = <String>{
-    'random.next',
-    'random.bytes',
-  };
+  static const randomApiNames = <String>{'random.next', 'random.bytes'};
 
   /// Guest compute offloaded onto the host's worker pool.
   static const taskApiNames = <String>{
@@ -194,10 +188,7 @@ class VmHostApiCatalog {
   };
 
   /// The embedder-defined message pipe.
-  static const hostMessagingApiNames = <String>{
-    'host.send',
-    'host.request',
-  };
+  static const hostMessagingApiNames = <String>{'host.send', 'host.request'};
 
   /// The host's drawing surface — the op seams a guest submits UI
   /// through, whichever host is underneath.

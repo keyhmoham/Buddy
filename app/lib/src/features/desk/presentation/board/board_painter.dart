@@ -10,11 +10,7 @@ import 'board_palette.dart';
 /// The dotted ground of the whiteboard, drawn in screen space so the dots
 /// stay crisp at every zoom.
 class BoardGridPainter extends CustomPainter {
-  const BoardGridPainter({
-    required this.pan,
-    required this.scale,
-    required this.color,
-  });
+  const BoardGridPainter({required this.pan, required this.scale, required this.color});
 
   final Offset pan;
   final double scale;
@@ -39,8 +35,7 @@ class BoardGridPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(BoardGridPainter old) =>
-      old.pan != pan || old.scale != scale || old.color != color;
+  bool shouldRepaint(BoardGridPainter old) => old.pan != pan || old.scale != scale || old.color != color;
 }
 
 /// Draws [path] dashed or dotted ([dash] solid draws it whole).
@@ -55,24 +50,14 @@ void drawStyledPath(Canvas canvas, Path path, Paint paint, String dash) {
   for (final m in path.computeMetrics()) {
     var d = 0.0;
     while (d < m.length) {
-      canvas.drawPath(
-        m.extractPath(d, math.min(m.length, d + on)),
-        dash == 'dotted' ? dotted : paint,
-      );
+      canvas.drawPath(m.extractPath(d, math.min(m.length, d + on)), dash == 'dotted' ? dotted : paint);
       d += on + off;
     }
   }
 }
 
 /// An arrow's head (or tail) of [style] at [tip] pointing along [dir].
-void drawArrowHead(
-  Canvas canvas,
-  Offset tip,
-  Offset dir,
-  String style,
-  Color color,
-  double width,
-) {
+void drawArrowHead(Canvas canvas, Offset tip, Offset dir, String style, Color color, double width) {
   if (style == 'none' || style.isEmpty) return;
   final paint = Paint()
     ..color = color
@@ -85,11 +70,7 @@ void drawArrowHead(
     case 'dot':
       canvas.drawCircle(tip - dir * (len / 3), len / 3, paint..style = PaintingStyle.fill);
     case 'bar':
-      canvas.drawLine(
-        tip + normal * (len * .6),
-        tip - normal * (len * .6),
-        paint..style = PaintingStyle.stroke,
-      );
+      canvas.drawLine(tip + normal * (len * .6), tip - normal * (len * .6), paint..style = PaintingStyle.stroke);
     default:
       final back = tip - dir * len;
       final head = Path()
@@ -237,10 +218,7 @@ class BoardInkPainter extends CustomPainter {
       return path;
     }
     for (var i = 1; i < pts.length - 1; i++) {
-      final mid = Offset(
-        (pts[i].dx + pts[i + 1].dx) / 2,
-        (pts[i].dy + pts[i + 1].dy) / 2,
-      );
+      final mid = Offset((pts[i].dx + pts[i + 1].dx) / 2, (pts[i].dy + pts[i + 1].dy) / 2);
       path.quadraticBezierTo(pts[i].dx, pts[i].dy, mid.dx, mid.dy);
     }
     path.lineTo(pts.last.dx, pts.last.dy);

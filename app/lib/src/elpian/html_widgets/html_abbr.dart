@@ -11,8 +11,10 @@ class HtmlAbbr {
 
     Widget result = Tooltip(
       message: title,
-      child: Text(text,
-          style: const TextStyle(decoration: TextDecoration.underline)),
+      child: Text(
+        text,
+        style: const TextStyle(decoration: TextDecoration.underline),
+      ),
     );
 
     if (node.style != null) {

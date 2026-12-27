@@ -35,15 +35,7 @@ const _bowKnot = Color(0xFFFF9DB8);
 const _spot = Color.fromRGBO(255, 255, 255, 0.2);
 
 class _Motion {
-  const _Motion(
-    this.bob,
-    this.bobMs,
-    this.sway,
-    this.swayMs,
-    this.tilt,
-    this.look,
-    this.hop,
-  );
+  const _Motion(this.bob, this.bobMs, this.sway, this.swayMs, this.tilt, this.look, this.hop);
   final double bob;
   final int bobMs;
   final double sway;
@@ -124,10 +116,7 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
   late final AnimationController _tilt = _loopController();
   late final AnimationController _look = _loopController();
   late final AnimationController _bubbleC = _loopController();
-  late final AnimationController _hop = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 820),
-  );
+  late final AnimationController _hop = AnimationController(vsync: this, duration: const Duration(milliseconds: 820));
   late final AnimationController _blink = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 180),
@@ -142,10 +131,8 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
   /// or when motion is off altogether.
   bool get _animated => widget.animated && Pet.motionEnabled && !_reduceMotion;
 
-  AnimationController _loopController() => AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1000),
-  );
+  AnimationController _loopController() =>
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1000));
 
   PetMood get _shown => _poked ? PetMood.happy : widget.mood;
 
@@ -208,9 +195,7 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
   void _scheduleBlink({bool first = false}) {
     _blinkTimer?.cancel();
     if (!_animated || _shown == PetMood.sleeping) return;
-    final wait = first
-        ? const Duration(milliseconds: 900)
-        : Duration(milliseconds: 2200 + math.Random().nextInt(2600));
+    final wait = first ? const Duration(milliseconds: 900) : Duration(milliseconds: 2200 + math.Random().nextInt(2600));
     _blinkTimer = Timer(wait, () {
       if (!mounted) return;
       _blink.forward(from: 0).whenComplete(() {
@@ -273,16 +258,11 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
     final u = widget.size;
     final look = widget.look;
     final faceColor = widget.face ?? scheme.onPrimary;
-    final body =
-        widget.tint ?? (look != null ? petColorOf(look.color) : accent);
+    final body = widget.tint ?? (look != null ? petColorOf(look.color) : accent);
     final accessory = look?.accessory ?? 'none';
     final pattern = look?.pattern ?? 'none';
     // A hat takes the place of whatever would grow on top.
-    final hat =
-        accessory == 'cap' ||
-        accessory == 'santa' ||
-        accessory == 'witch' ||
-        accessory == 'party';
+    final hat = accessory == 'cap' || accessory == 'santa' || accessory == 'witch' || accessory == 'party';
     final topper = hat ? 'none' : (look?.topper ?? 'sprout');
     final eyesKind = look?.eyes ?? 'round';
     final eyeW = u * (eyesKind == 'wide' ? 0.17 : 0.13);
@@ -313,15 +293,7 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
               Align(
                 alignment: Alignment.bottomCenter,
                 child: AnimatedBuilder(
-                  animation: Listenable.merge([
-                    _bob,
-                    _sway,
-                    _tilt,
-                    _look,
-                    _hop,
-                    _blink,
-                    _bubbleC,
-                  ]),
+                  animation: Listenable.merge([_bob, _sway, _tilt, _look, _hop, _blink, _bubbleC]),
                   builder: (context, _) {
                     final bob = _bob.value;
                     final sway = -1 + 2 * _sway.value;
@@ -332,11 +304,7 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
                     final hopY = -u * m.hop * _hopValue;
                     final leafDeg = sway * m.sway;
                     final leafRad = leafDeg * math.pi / 180;
-                    final bodyDeg = _lerp(
-                      -m.tilt * 0.4,
-                      m.tilt,
-                      (tilt + 1) / 2,
-                    );
+                    final bodyDeg = _lerp(-m.tilt * 0.4, m.tilt, (tilt + 1) / 2);
                     final lookX = lookV * u * m.look;
                     final eyeScale = asleep
                         ? 0.1
@@ -385,9 +353,7 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
                       animation: _bubbleC,
                       builder: (context, _) {
                         final b = _bubbleC.value;
-                        final opacity = b < .3
-                            ? _lerp(.25, 1, b / .3)
-                            : _lerp(1, .55, (b - .3) / .7);
+                        final opacity = b < .3 ? _lerp(.25, 1, b / .3) : _lerp(1, .55, (b - .3) / .7);
                         return Opacity(
                           opacity: opacity,
                           child: Transform.translate(
@@ -440,14 +406,13 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
     return Positioned(top: top, left: left, right: right, child: child);
   }
 
-  Widget _box(double w, double h, {Color? color, BorderRadius? radius}) =>
-      SizedBox(
-        width: w,
-        height: h,
-        child: DecoratedBox(
-          decoration: BoxDecoration(color: color, borderRadius: radius),
-        ),
-      );
+  Widget _box(double w, double h, {Color? color, BorderRadius? radius}) => SizedBox(
+    width: w,
+    height: h,
+    child: DecoratedBox(
+      decoration: BoxDecoration(color: color, borderRadius: radius),
+    ),
+  );
 
   Widget _body({
     required double u,
@@ -547,27 +512,12 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
                 children: [
                   Transform.rotate(
                     angle: -22 * math.pi / 180,
-                    child: _box(
-                      u * 0.13,
-                      u * 0.1,
-                      color: _bow,
-                      radius: r(u * 0.05),
-                    ),
+                    child: _box(u * 0.13, u * 0.1, color: _bow, radius: r(u * 0.05)),
                   ),
-                  _box(
-                    u * 0.06,
-                    u * 0.06,
-                    color: _bowKnot,
-                    radius: r(u * 0.03),
-                  ),
+                  _box(u * 0.06, u * 0.06, color: _bowKnot, radius: r(u * 0.03)),
                   Transform.rotate(
                     angle: 22 * math.pi / 180,
-                    child: _box(
-                      u * 0.13,
-                      u * 0.1,
-                      color: _bow,
-                      radius: r(u * 0.05),
-                    ),
+                    child: _box(u * 0.13, u * 0.1, color: _bow, radius: r(u * 0.05)),
                   ),
                 ],
               ),
@@ -620,11 +570,7 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
                     top: eyeH / 2,
                     child: Opacity(
                       opacity: 0.95,
-                      child: _box(
-                        u * 0.2 - (lens - eyeW) + u * 0.01,
-                        math.max(1.5, u * 0.03),
-                        color: faceColor,
-                      ),
+                      child: _box(u * 0.2 - (lens - eyeW) + u * 0.01, math.max(1.5, u * 0.03), color: faceColor),
                     ),
                   ),
                 ],
@@ -668,13 +614,7 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
     }
     if (accessory == 'headphones') {
       children.addAll([
-        _at(
-          -u * 0.03,
-          CustomPaint(
-            size: Size(u * 0.8, u * 0.42),
-            painter: ArchPainter(_headphone, stroke2),
-          ),
-        ),
+        _at(-u * 0.03, CustomPaint(size: Size(u * 0.8, u * 0.42), painter: ArchPainter(_headphone, stroke2))),
         _at(
           u * 0.22,
           _box(u * 0.1, u * 0.22, color: _headphone, radius: r(u * 0.05)),
@@ -695,10 +635,7 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
             u * 0.56,
             u * 0.26,
             color: _cap,
-            radius: BorderRadius.only(
-              topLeft: Radius.circular(u * 0.28),
-              topRight: Radius.circular(u * 0.28),
-            ),
+            radius: BorderRadius.only(topLeft: Radius.circular(u * 0.28), topRight: Radius.circular(u * 0.28)),
           ),
         ),
         _at(
@@ -706,10 +643,7 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
           _box(u * 0.24, u * 0.06, color: _cap, radius: r(u * 0.03)),
           right: u * 0.05,
         ),
-        _at(
-          -u * 0.15,
-          _box(u * 0.07, u * 0.07, color: _capTop, radius: r(u * 0.035)),
-        ),
+        _at(-u * 0.15, _box(u * 0.07, u * 0.07, color: _capTop, radius: r(u * 0.035))),
       ]);
     }
     if (accessory == 'santa') {
@@ -731,10 +665,7 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
           ),
           left: u * 0.1,
         ),
-        _at(
-          u * 0.06,
-          _box(u * 0.66, u * 0.1, color: _santaTrim, radius: r(u * 0.05)),
-        ),
+        _at(u * 0.06, _box(u * 0.66, u * 0.1, color: _santaTrim, radius: r(u * 0.05))),
         _at(
           -u * 0.22,
           _box(u * 0.12, u * 0.12, color: _santaTrim, radius: r(u * 0.06)),
@@ -748,16 +679,10 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
           -u * 0.34,
           Transform.rotate(
             angle: 6 * math.pi / 180,
-            child: CustomPaint(
-              size: Size(u * 0.4, u * 0.4),
-              painter: const TrianglePainter(_witch),
-            ),
+            child: CustomPaint(size: Size(u * 0.4, u * 0.4), painter: const TrianglePainter(_witch)),
           ),
         ),
-        _at(
-          u * 0.04,
-          _box(u * 0.72, u * 0.08, color: _witch, radius: r(u * 0.04)),
-        ),
+        _at(u * 0.04, _box(u * 0.72, u * 0.08, color: _witch, radius: r(u * 0.04))),
         _at(0, _box(u * 0.3, u * 0.05, color: _witchBand)),
       ]);
     }
@@ -767,24 +692,15 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
           -u * 0.3,
           Transform.rotate(
             angle: -6 * math.pi / 180,
-            child: CustomPaint(
-              size: Size(u * 0.34, u * 0.36),
-              painter: const TrianglePainter(_party),
-            ),
+            child: CustomPaint(size: Size(u * 0.34, u * 0.36), painter: const TrianglePainter(_party)),
           ),
         ),
-        _at(
-          -u * 0.34,
-          _box(u * 0.1, u * 0.1, color: _partyPom, radius: r(u * 0.05)),
-        ),
+        _at(-u * 0.34, _box(u * 0.1, u * 0.1, color: _partyPom, radius: r(u * 0.05))),
       ]);
     }
     if (accessory == 'scarf') {
       children.addAll([
-        _at(
-          u * 0.56,
-          _box(u * 0.72, u * 0.12, color: _scarf, radius: r(u * 0.06)),
-        ),
+        _at(u * 0.56, _box(u * 0.72, u * 0.12, color: _scarf, radius: r(u * 0.06))),
         _at(
           u * 0.62,
           _box(u * 0.1, u * 0.16, color: _scarfTail, radius: r(u * 0.04)),
@@ -793,12 +709,8 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
       ]);
     }
 
-    Widget cheek() =>
-        _box(u * 0.11, u * 0.07, color: _blush, radius: r(u * 0.05));
-    children.addAll([
-      _at(u * 0.42, cheek(), left: u * 0.1),
-      _at(u * 0.42, cheek(), right: u * 0.1),
-    ]);
+    Widget cheek() => _box(u * 0.11, u * 0.07, color: _blush, radius: r(u * 0.05));
+    children.addAll([_at(u * 0.42, cheek(), left: u * 0.1), _at(u * 0.42, cheek(), right: u * 0.1)]);
     // The mouth: a smile, or a small "o" while it works.
     if (shown == PetMood.working) {
       children.add(
@@ -806,12 +718,7 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
           u * 0.5,
           Opacity(
             opacity: 0.9,
-            child: _box(
-              u * 0.08,
-              u * 0.08,
-              color: faceColor,
-              radius: r(u * 0.04),
-            ),
+            child: _box(u * 0.08, u * 0.08, color: faceColor, radius: r(u * 0.04)),
           ),
         ),
       );
@@ -838,4 +745,3 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
     );
   }
 }
-

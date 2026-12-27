@@ -4,9 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('rich post content renders formatted markdown and info cards', (
-    tester,
-  ) async {
+  testWidgets('rich post content renders formatted markdown and info cards', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -21,21 +19,14 @@ void main() {
       ),
     );
     expect(find.text('Title', findRichText: true), findsOneWidget);
-    expect(
-      find.textContaining('bold text', findRichText: true),
-      findsOneWidget,
-    );
+    expect(find.textContaining('bold text', findRichText: true), findsOneWidget);
     expect(find.textContaining('italic.', findRichText: true), findsOneWidget);
     expect(find.text('Agent'), findsOneWidget);
     expect(find.text('AssistBot'), findsOneWidget);
     expect(find.text('A', findRichText: true), findsOneWidget);
   });
 
-  Future<Future<String?> Function()> openEditor(
-    WidgetTester tester,
-    Size size, {
-    String? initial,
-  }) async {
+  Future<Future<String?> Function()> openEditor(WidgetTester tester, Size size, {String? initial}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -59,9 +50,7 @@ void main() {
     return () async => result;
   }
 
-  testWidgets('post editor opens as a desktop modal and returns markdown', (
-    tester,
-  ) async {
+  testWidgets('post editor opens as a desktop modal and returns markdown', (tester) async {
     final result = await openEditor(tester, const Size(1440, 900));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
@@ -88,9 +77,7 @@ void main() {
     expect(find.byTooltip('Preview'), findsOneWidget);
   });
 
-  testWidgets('the designer builds a post from blocks, without markdown', (
-    tester,
-  ) async {
+  testWidgets('the designer builds a post from blocks, without markdown', (tester) async {
     final result = await openEditor(tester, const Size(1440, 900));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
@@ -104,16 +91,10 @@ void main() {
     // A bullet list after it; Enter adds the next item.
     await tester.tap(find.byTooltip('Add bullet list'));
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.widgetWithText(TextField, 'List item').first,
-      'Notes stay pinned',
-    );
+    await tester.enterText(find.widgetWithText(TextField, 'List item').first, 'Notes stay pinned');
     await tester.testTextInput.receiveAction(TextInputAction.next);
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.widgetWithText(TextField, 'List item').last,
-      'Docs lag',
-    );
+    await tester.enterText(find.widgetWithText(TextField, 'List item').last, 'Docs lag');
     await tester.pumpAndSettle();
 
     // Bold through the formatting bar: select the text, then Bold.
@@ -126,24 +107,15 @@ void main() {
 
     await tester.tap(find.text('Publish'));
     await tester.pumpAndSettle();
-    expect(
-      await result(),
-      '## Weekly outlook\n\n- Notes stay pinned\n- **Docs** lag',
-    );
+    expect(await result(), '## Weekly outlook\n\n- Notes stay pinned\n- **Docs** lag');
   });
 
-  testWidgets('editing a post opens its blocks with their own controls', (
-    tester,
-  ) async {
+  testWidgets('editing a post opens its blocks with their own controls', (tester) async {
     const post =
         '# Title\n\n'
         ':::chart {"type":"line","labels":["A","B"],"values":[1,2]}\n\n'
         '| Item | Count |\n|---|---|\n| Notes | 100 |';
-    final result = await openEditor(
-      tester,
-      const Size(1440, 900),
-      initial: post,
-    );
+    final result = await openEditor(tester, const Size(1440, 900), initial: post);
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 

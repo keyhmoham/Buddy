@@ -23,8 +23,7 @@ class McpNeedsClient implements Exception {
 
 /// Opens [authorizationUrl] and returns the address the provider sent the
 /// person back to. [McpSignIn] uses the platform's window; tests replace it.
-typedef OAuthOpener = Future<String> Function(
-    String authorizationUrl, String redirectUri, String state);
+typedef OAuthOpener = Future<String> Function(String authorizationUrl, String redirectUri, String state);
 
 /// What connecting a person to a server came to.
 class McpConnectOutcome {
@@ -52,9 +51,7 @@ class McpSignIn {
   McpSignIn(this.service);
   final BuddyService service;
 
-  String get redirectUri => kOAuthRedirectUri.isNotEmpty
-      ? kOAuthRedirectUri
-      : oauthRedirectUri(service.client.baseUrl);
+  String get redirectUri => kOAuthRedirectUri.isNotEmpty ? kOAuthRedirectUri : oauthRedirectUri(service.client.baseUrl);
 
   /// A server whose sign-in failed is signed in to afresh next time: the
   /// provider may no longer know the client the node kept.
@@ -66,30 +63,32 @@ class McpSignIn {
   /// platform's sign-in window, opened right away so a browser keeps it as
   /// part of the tap. Throws [McpNeedsClient] for a provider that registers
   /// no clients.
-  Future<McpConnectOutcome> connect(BuildContext context,
-      {required String botId,
-      required String spaceId,
-      String clientId = '',
-      String clientSecret = '',
-      bool reconnect = false,
-      OAuthOpener? open,
-      OAuthWindow? window}) async {
+  Future<McpConnectOutcome> connect(
+    BuildContext context, {
+    required String botId,
+    required String spaceId,
+    String clientId = '',
+    String clientSecret = '',
+    bool reconnect = false,
+    OAuthOpener? open,
+    OAuthWindow? window,
+  }) async {
     if (open == null) {
       window ??= OAuthWindow.open();
       final w = window;
-      open = (url, redirect, state) =>
-          w.signIn(context, url, redirectUri: redirect, state: state);
+      open = (url, redirect, state) => w.signIn(context, url, redirectUri: redirect, state: state);
     }
     try {
       final redirect = redirectUri;
       final start = await service.mcpConnectStart(
-          botId: botId,
-          spaceId: spaceId,
-          redirectUri: redirect,
-          clientId: clientId,
-          clientSecret: clientSecret,
-          reconnect: reconnect,
-          freshClient: _failed.contains(botId));
+        botId: botId,
+        spaceId: spaceId,
+        redirectUri: redirect,
+        clientId: clientId,
+        clientSecret: clientSecret,
+        reconnect: reconnect,
+        freshClient: _failed.contains(botId),
+      );
       switch (start.status) {
         case 'ready':
         case 'connected':
@@ -97,25 +96,19 @@ class McpSignIn {
           return McpConnectOutcome(start.status);
         case 'needs_token':
           window?.close();
-          return McpConnectOutcome('needs_token',
-              credential: start.credential);
+          return McpConnectOutcome('needs_token', credential: start.credential);
         case 'needs_client':
           throw McpNeedsClient(
-              start.error.isEmpty
-                  ? appL10n.thisProviderNeedsAnOauthClient2
-                  : start.error,
-              start.redirectUri.isEmpty ? redirect : start.redirectUri);
+            start.error.isEmpty ? appL10n.thisProviderNeedsAnOauthClient2 : start.error,
+            start.redirectUri.isEmpty ? redirect : start.redirectUri,
+          );
         case 'authorize':
           break;
         default:
           throw StateError(context.l10n.thatAppDidNotOfferA);
       }
-      final returned =
-          Uri.parse(await open(start.authorizationUrl, redirect, start.state));
-      final params = {
-        ...Uri.splitQueryString(returned.fragment),
-        ...returned.queryParameters,
-      };
+      final returned = Uri.parse(await open(start.authorizationUrl, redirect, start.state));
+      final params = {...Uri.splitQueryString(returned.fragment), ...returned.queryParameters};
       final error = params['error_description'] ?? params['error'];
       if (error != null && error.isNotEmpty) throw StateError(error);
       final code = params['code'] ?? '';
@@ -138,10 +131,13 @@ class McpSignIn {
 
   /// Connects [botId] with a key the person holds. The node checks it with
   /// the server before keeping it.
-  Future<void> connectWithToken(String botId, String spaceId, String token,
-          {String username = '', String header = ''}) =>
-      service.mcpConnectToken(botId, spaceId, token.trim(),
-          username: username.trim(), header: header.trim());
+  Future<void> connectWithToken(
+    String botId,
+    String spaceId,
+    String token, {
+    String username = '',
+    String header = '',
+  }) => service.mcpConnectToken(botId, spaceId, token.trim(), username: username.trim(), header: header.trim());
 }
 
 /// A sign-in failure in words a person can act on, with addresses reduced to

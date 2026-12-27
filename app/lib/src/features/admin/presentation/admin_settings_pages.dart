@@ -12,29 +12,22 @@ import 'admin_prompt_editor.dart';
 import 'admin_widgets.dart';
 
 Widget pricingPage(AdminPageHostState host) => PricingEditor(
-  key: ValueKey(
-    jsonEncode(asJsonMap(host.widget.results['settings.get'])['pricing']),
-  ),
+  key: ValueKey(jsonEncode(asJsonMap(host.widget.results['settings.get'])['pricing'])),
   settings: asJsonMap(host.widget.results['settings.get']),
-  onSave: (pricing) =>
-      host.widget.onDirectAction('settings', 'update', {'pricing': pricing}),
+  onSave: (pricing) => host.widget.onDirectAction('settings', 'update', {'pricing': pricing}),
   onModels: () => host.widget.onNavigate(host.context.l10n.models),
 );
 
 Widget machinePage(AdminPageHostState host) => MachineEditor(
-  key: ValueKey(
-    jsonEncode(asJsonMap(host.widget.results['settings.get'])['machine']),
-  ),
+  key: ValueKey(jsonEncode(asJsonMap(host.widget.results['settings.get'])['machine'])),
   settings: asJsonMap(host.widget.results['settings.get']),
-  onSave: (machine) =>
-      host.widget.onDirectAction('settings', 'update', {'machine': machine}),
+  onSave: (machine) => host.widget.onDirectAction('settings', 'update', {'machine': machine}),
 );
 
 /// The engine the node's agents run on (settings.agentic_engine): deep
 /// agents (the default) or DeepSeek Harness. Agents move on their next turn.
 Widget agenticEnginePage(AdminPageHostState host) {
-  final current =
-      '${asJsonMap(host.widget.results['settings.get'])['agentic_engine'] ?? 'deepagents'}';
+  final current = '${asJsonMap(host.widget.results['settings.get'])['agentic_engine'] ?? 'deepagents'}';
   const engines = {'deepagents': 'Deep agents', 'harness': 'DeepSeek Harness'};
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,9 +44,7 @@ Widget agenticEnginePage(AdminPageHostState host) {
               selected: e.key == current,
               onSelected: (_) {
                 if (e.key != current) {
-                  host.widget.onDirectAction('settings', 'update', {
-                    'agentic_engine': e.key,
-                  });
+                  host.widget.onDirectAction('settings', 'update', {'agentic_engine': e.key});
                 }
               },
             ),
@@ -64,12 +55,7 @@ Widget agenticEnginePage(AdminPageHostState host) {
 }
 
 Widget agentInstructionsPage(AdminPageHostState host) => PromptEditor(
-  key: ValueKey(
-    asJsonMap(host.widget.results['settings.get'])['universal_system_prompt'],
-  ),
-  value:
-      '${asJsonMap(host.widget.results['settings.get'])['universal_system_prompt'] ?? ''}',
-  onSave: (value) => host.widget.onDirectAction('settings', 'update', {
-    'universal_system_prompt': value,
-  }),
+  key: ValueKey(asJsonMap(host.widget.results['settings.get'])['universal_system_prompt']),
+  value: '${asJsonMap(host.widget.results['settings.get'])['universal_system_prompt'] ?? ''}',
+  onSave: (value) => host.widget.onDirectAction('settings', 'update', {'universal_system_prompt': value}),
 );

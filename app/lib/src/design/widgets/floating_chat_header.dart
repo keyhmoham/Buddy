@@ -17,12 +17,7 @@ import 'row_parts.dart';
 /// reads as separate pieces. Parts without content are left out, and a chat
 /// shows the same shape while selecting or searching.
 class FloatingChatPill extends StatelessWidget {
-  const FloatingChatPill({
-    super.key,
-    required this.child,
-    this.start,
-    this.end,
-  });
+  const FloatingChatPill({super.key, required this.child, this.start, this.end});
 
   /// The bar's height with the space over it.
   static const height = ChatMetrics.header;
@@ -38,9 +33,7 @@ class FloatingChatPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget island(Widget content, {bool fill = false}) => ConstrainedBox(
-      constraints: BoxConstraints(
-        minWidth: fill ? double.infinity : ChatMetrics.island,
-      ),
+      constraints: BoxConstraints(minWidth: fill ? double.infinity : ChatMetrics.island),
       child: ChatIsland(child: Center(heightFactor: 1, child: content)),
     );
     return IconButtonTheme(
@@ -56,33 +49,26 @@ class FloatingChatPill extends StatelessWidget {
       child: SizedBox(
         height: height,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            ChatMetrics.side,
-            ChatMetrics.islandTop,
-            ChatMetrics.side,
-            0,
-          ),
+          padding: const EdgeInsets.fromLTRB(ChatMetrics.side, ChatMetrics.islandTop, ChatMetrics.side, 0),
           child: context.style(ChatProps.bar) == ChatBar.whole
               ? island(
                   Row(
-                    children: [?start, Expanded(child: child), ?end],
+                    children: [
+                      ?start,
+                      Expanded(child: child),
+                      ?end,
+                    ],
                   ),
                   fill: true,
                 )
               : Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (start != null) ...[
-                island(start!),
-                const SizedBox(width: ChatMetrics.gap),
-              ],
-              Expanded(child: island(child, fill: true)),
-              if (end != null) ...[
-                const SizedBox(width: ChatMetrics.gap),
-                island(end!),
-              ],
-            ],
-          ),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (start != null) ...[island(start!), const SizedBox(width: ChatMetrics.gap)],
+                    Expanded(child: island(child, fill: true)),
+                    if (end != null) ...[const SizedBox(width: ChatMetrics.gap), island(end!)],
+                  ],
+                ),
         ),
       ),
     );
@@ -136,11 +122,7 @@ class FloatingChatHeader extends StatelessWidget {
   Widget? _foldedMenu(BuildContext context) {
     final folded = <MenuAction>[
       if (onRoom != null)
-        MenuAction(
-          icon: const Icon(AppIcons.folders),
-          label: roomTooltip ?? context.l10n.libraryLabel,
-          onTap: onRoom!,
-        ),
+        MenuAction(icon: const Icon(AppIcons.folders), label: roomTooltip ?? context.l10n.libraryLabel, onTap: onRoom!),
       for (final a in actions)
         if (a is IconButton && a.onPressed != null)
           MenuAction(icon: a.icon, label: a.tooltip ?? '', onTap: a.onPressed!),
@@ -176,47 +158,44 @@ class FloatingChatHeader extends StatelessWidget {
       padding: context.insets(const EdgeInsets.symmetric(horizontal: 6)),
       child: LayoutBuilder(
         builder: (context, box) => Row(
-        children: [
-          // With many actions the title island can get narrower than the
-          // avatar; the face then shrinks instead of overflowing.
-          SizedBox.square(
-            dimension: math.min(size, box.maxWidth),
-            child: avatarBuilder(size),
-          ),
-          Expanded(
-            child: ClipRect(
-              child: Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: math.min(10, box.maxWidth - math.min(size, box.maxWidth)),
-                end: box.maxWidth > 60 ? context.space(6) : 0,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppRow.titleStyle(context).copyWith(height: 1.4),
+          children: [
+            // With many actions the title island can get narrower than the
+            // avatar; the face then shrinks instead of overflowing.
+            SizedBox.square(dimension: math.min(size, box.maxWidth), child: avatarBuilder(size)),
+            Expanded(
+              child: ClipRect(
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: math.min(10, box.maxWidth - math.min(size, box.maxWidth)),
+                    end: box.maxWidth > 60 ? context.space(6) : 0,
                   ),
-                  if (subtitle.isNotEmpty)
-                    Text(
-                      subtitle,
-                      key: subtitleKey,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppRow.subtitleStyle(
-                        context,
-                      ).copyWith(height: 1.4, color: subtitleColor ?? p.secondary),
-                    ),
-                ],
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppRow.titleStyle(context).copyWith(height: 1.4),
+                      ),
+                      if (subtitle.isNotEmpty)
+                        Text(
+                          subtitle,
+                          key: subtitleKey,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppRow.subtitleStyle(
+                            context,
+                          ).copyWith(height: 1.4, color: subtitleColor ?? p.secondary),
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ),
-            ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
     // The bar stays minimal: its icon buttons (work, routines, calls, search)
@@ -228,9 +207,7 @@ class FloatingChatHeader extends StatelessWidget {
     ];
     return FloatingChatPill(
       start: leading,
-      end: endItems.isEmpty
-          ? null
-          : Row(mainAxisSize: MainAxisSize.min, children: endItems),
+      end: endItems.isEmpty ? null : Row(mainAxisSize: MainAxisSize.min, children: endItems),
       child: onTap == null
           ? KeyedSubtree(key: titleKey, child: face)
           : InkWell(key: titleKey, onTap: onTap, child: face),

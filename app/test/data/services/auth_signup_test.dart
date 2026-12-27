@@ -50,50 +50,29 @@ void main() {
     expect(config.emailVerify, isTrue);
     expect(config.googleClientId, 'id.apps.googleusercontent.com');
     expect(AuthConfig.fromJson(const {}).signup, 'open');
-    expect(
-      AuthConfig.fromJson(const {'signup': 'CLOSED'}).signupClosed,
-      isTrue,
-    );
+    expect(AuthConfig.fromJson(const {'signup': 'CLOSED'}).signupClosed, isTrue);
     expect(AuthConfig.fromJson(const {'signup': 'something'}).signup, 'open');
   });
 
-  test(
-    'a sign-up carries its invite code; without one it sends none',
-    () async {
-      final client = _RecordingClient();
-      final service = BuddyService(client);
-      await service.register(
-        handle: 'ada',
-        email: 'a@x.io',
-        password: 'secret123',
-        inviteCode: ' C0DE ',
-      );
-      expect(client.sent['auth.register']!['invite_code'], 'C0DE');
-      await service.register(
-        handle: 'ada',
-        email: 'a@x.io',
-        password: 'secret123',
-      );
-      expect(client.sent['auth.register']!.containsKey('invite_code'), isFalse);
-    },
-  );
+  test('a sign-up carries its invite code; without one it sends none', () async {
+    final client = _RecordingClient();
+    final service = BuddyService(client);
+    await service.register(handle: 'ada', email: 'a@x.io', password: 'secret123', inviteCode: ' C0DE ');
+    expect(client.sent['auth.register']!['invite_code'], 'C0DE');
+    await service.register(handle: 'ada', email: 'a@x.io', password: 'secret123');
+    expect(client.sent['auth.register']!.containsKey('invite_code'), isFalse);
+  });
 
   test('a first Google sign-in carries the invite code', () async {
     final client = _RecordingClient();
     await BuddyService(client).oauth('google', 'tok', inviteCode: 'C0DE');
-    expect(
-      client.sent['auth.oauth_google'],
-      containsPair('invite_code', 'C0DE'),
-    );
+    expect(client.sent['auth.oauth_google'], containsPair('invite_code', 'C0DE'));
     expect(client.sent['auth.oauth_google'], containsPair('id_token', 'tok'));
   });
 
   test('a verification code is sent, and says how it is delivered', () async {
     final client = _RecordingClient();
     expect(await BuddyService(client).sendVerification('a@x.io'), 'log');
-    expect(
-      client.sent['auth.send_verification'],
-      containsPair('email', 'a@x.io'),
-    );
+    expect(client.sent['auth.send_verification'], containsPair('email', 'a@x.io'));
   });
 }

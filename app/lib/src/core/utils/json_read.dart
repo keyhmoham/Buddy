@@ -2,9 +2,8 @@
 /// not there, or is something else, becomes the empty value.
 library;
 
-Map<String, dynamic> asJsonMap(Object? value) => value is Map
-    ? value.map((key, item) => MapEntry('$key', item))
-    : <String, dynamic>{};
+Map<String, dynamic> asJsonMap(Object? value) =>
+    value is Map ? value.map((key, item) => MapEntry('$key', item)) : <String, dynamic>{};
 
 List<dynamic> asJsonList(Object? value) => value is List ? value : const [];
 

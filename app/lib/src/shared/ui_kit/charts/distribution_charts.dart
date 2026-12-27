@@ -53,20 +53,54 @@ class BoxPlotChart extends StatelessWidget {
     for (var i = 0; i < rows.length; i++) {
       final r = rows[i];
       final label = formatValue(field(r, lf) ?? '${i + 1}', null);
-      final color = p.parse(r['color']) ?? (rows.length <= VizPalette.maxSeries && asBool(props['colorful']) ? p.series(i) : p.accent);
-      final samples = [for (final v in asList(r['values'] ?? r['samples'])) asNum(v)?.toDouble()].whereType<double>().toList()..sort();
+      final color =
+          p.parse(r['color']) ??
+          (rows.length <= VizPalette.maxSeries && asBool(props['colorful']) ? p.series(i) : p.accent);
+      final samples = [
+        for (final v in asList(r['values'] ?? r['samples'])) asNum(v)?.toDouble(),
+      ].whereType<double>().toList()..sort();
       if (samples.isNotEmpty) {
         final q1 = _quantile(samples, .25), q3 = _quantile(samples, .75), iqr = q3 - q1;
         final inside = samples.where((v) => v >= q1 - 1.5 * iqr && v <= q3 + 1.5 * iqr).toList();
-        boxes.add(_Box(label, inside.first, q1, _quantile(samples, .5), q3, inside.last,
-            samples.where((v) => v < q1 - 1.5 * iqr || v > q3 + 1.5 * iqr).toList(), r, color));
+        boxes.add(
+          _Box(
+            label,
+            inside.first,
+            q1,
+            _quantile(samples, .5),
+            q3,
+            inside.last,
+            samples.where((v) => v < q1 - 1.5 * iqr || v > q3 + 1.5 * iqr).toList(),
+            r,
+            color,
+          ),
+        );
       } else {
-        final n = [for (final k in ['min', 'q1', 'median', 'q3', 'max']) asNum(r[k])?.toDouble()];
+        final n = [
+          for (final k in ['min', 'q1', 'median', 'q3', 'max']) asNum(r[k])?.toDouble(),
+        ];
         if (n.any((v) => v == null)) continue;
-        boxes.add(_Box(label, n[0]!, n[1]!, n[2]!, n[3]!, n[4]!, [for (final v in asList(r['outliers'])) asNum(v)?.toDouble()].whereType<double>().toList(), r, color));
+        boxes.add(
+          _Box(
+            label,
+            n[0]!,
+            n[1]!,
+            n[2]!,
+            n[3]!,
+            n[4]!,
+            [for (final v in asList(r['outliers'])) asNum(v)?.toDouble()].whereType<double>().toList(),
+            r,
+            color,
+          ),
+        );
       }
     }
-    if (boxes.isEmpty) return ChartFrame(title: s(props['title']), child: NoData(height: height));
+    if (boxes.isEmpty) {
+      return ChartFrame(
+        title: s(props['title']),
+        child: NoData(height: height),
+      );
+    }
     final all = boxes.expand((b) => [b.min, b.max, ...b.outliers]);
     final ticks = niceTicks(all.reduce(math.min), all.reduce(math.max));
     Rect plotOf(Size s) => Rect.fromLTRB(44, 8, s.width - 4, s.height - 24);
@@ -83,17 +117,27 @@ class BoxPlotChart extends StatelessWidget {
           if (i < 0 || i >= boxes.length) return null;
           final b = boxes[i];
           String f(double v) => formatValue(v, format);
-          return VizHit(i,
-              header: b.label,
-              items: [
-                LegendItem(context.l10n.max, b.color, value: f(b.max)),
-                LegendItem('Q3', b.color, value: f(b.q3)),
-                LegendItem(context.l10n.median, b.color, value: f(b.median)),
-                LegendItem('Q1', b.color, value: f(b.q1)),
-                LegendItem(context.l10n.min3, b.color, value: f(b.min)),
-                if (b.outliers.isNotEmpty) LegendItem(context.l10n.outliers, p.other, value: '${b.outliers.length}'),
-              ],
-              detail: {'row': b.row, 'label': b.label, 'median': b.median, 'q1': b.q1, 'q3': b.q3, 'min': b.min, 'max': b.max});
+          return VizHit(
+            i,
+            header: b.label,
+            items: [
+              LegendItem(context.l10n.max, b.color, value: f(b.max)),
+              LegendItem('Q3', b.color, value: f(b.q3)),
+              LegendItem(context.l10n.median, b.color, value: f(b.median)),
+              LegendItem('Q1', b.color, value: f(b.q1)),
+              LegendItem(context.l10n.min3, b.color, value: f(b.min)),
+              if (b.outliers.isNotEmpty) LegendItem(context.l10n.outliers, p.other, value: '${b.outliers.length}'),
+            ],
+            detail: {
+              'row': b.row,
+              'label': b.label,
+              'median': b.median,
+              'q1': b.q1,
+              'q3': b.q3,
+              'min': b.min,
+              'max': b.max,
+            },
+          );
         },
       ),
     );
@@ -115,25 +159,62 @@ class _BoxPainter extends CustomPainter {
     double y(double v) => plot.bottom - (v - lo) / (hi - lo) * plot.height;
     for (final t in ticks) {
       canvas.drawLine(Offset(plot.left, y(t)), Offset(plot.right, y(t)), Paint()..color = p.grid);
-      paintText(canvas, formatValue(t, format ?? 'compact'), Offset(plot.left - 6, y(t)), VizText.label(p), align: 1, valign: 0);
+      paintText(
+        canvas,
+        formatValue(t, format ?? 'compact'),
+        Offset(plot.left - 6, y(t)),
+        VizText.label(p),
+        align: 1,
+        valign: 0,
+      );
     }
     final band = plot.width / boxes.length;
     final w = math.min(48.0, band * 0.5);
     for (var i = 0; i < boxes.length; i++) {
       final b = boxes[i];
       final cx = plot.left + band * (i + .5);
-      if (hover == i) canvas.drawRect(Rect.fromLTRB(plot.left + band * i, plot.top, plot.left + band * (i + 1), plot.bottom), Paint()..color = p.hover);
-      final line = Paint()..color = b.color..strokeWidth = 2..strokeCap = StrokeCap.round;
+      if (hover == i) {
+        canvas.drawRect(
+          Rect.fromLTRB(plot.left + band * i, plot.top, plot.left + band * (i + 1), plot.bottom),
+          Paint()..color = p.hover,
+        );
+      }
+      final line = Paint()
+        ..color = b.color
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round;
       canvas.drawLine(Offset(cx, y(b.max)), Offset(cx, y(b.q3)), line);
       canvas.drawLine(Offset(cx, y(b.q1)), Offset(cx, y(b.min)), line);
       canvas.drawLine(Offset(cx - w / 4, y(b.max)), Offset(cx + w / 4, y(b.max)), line);
       canvas.drawLine(Offset(cx - w / 4, y(b.min)), Offset(cx + w / 4, y(b.min)), line);
-      final box = RRect.fromRectAndRadius(Rect.fromLTRB(cx - w / 2, y(b.q3), cx + w / 2, y(b.q1)), const Radius.circular(8));
+      final box = RRect.fromRectAndRadius(
+        Rect.fromLTRB(cx - w / 2, y(b.q3), cx + w / 2, y(b.q1)),
+        const Radius.circular(8),
+      );
       canvas.drawRRect(box, Paint()..color = p.tonal(b.color, 1.8));
-      canvas.drawRRect(box, Paint()..color = b.color..style = PaintingStyle.stroke..strokeWidth = 2);
-      canvas.drawLine(Offset(cx - w / 2, y(b.median)), Offset(cx + w / 2, y(b.median)), Paint()..color = p.onTonal(b.color)..strokeWidth = 3);
+      canvas.drawRRect(
+        box,
+        Paint()
+          ..color = b.color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+      canvas.drawLine(
+        Offset(cx - w / 2, y(b.median)),
+        Offset(cx + w / 2, y(b.median)),
+        Paint()
+          ..color = p.onTonal(b.color)
+          ..strokeWidth = 3,
+      );
       for (final o in b.outliers) {
-        canvas.drawCircle(Offset(cx, y(o)), 3.5, Paint()..color = b.color..style = PaintingStyle.stroke..strokeWidth = 1.5);
+        canvas.drawCircle(
+          Offset(cx, y(o)),
+          3.5,
+          Paint()
+            ..color = b.color
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5,
+        );
       }
       paintText(canvas, b.label, Offset(cx, plot.bottom + 6), VizText.label(p), align: 0, maxWidth: band - 2);
     }
@@ -177,63 +258,99 @@ class BulletChart extends StatelessWidget {
     final max = asNum(it['max'])?.toDouble() ?? [value, target ?? 0, ...ranges].reduce(math.max) * 1.08;
     final color = p.parse(it['color'] ?? it['status']) ?? p.accent;
     final met = target == null || value >= target;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      Row(children: [
-        Expanded(child: Text(asText(it['label']), overflow: TextOverflow.ellipsis, style: VizText.title(p).copyWith(fontSize: 14))),
-        Text(formatValue(value, format), style: VizText.value(p).copyWith(fontSize: 14, fontWeight: FontWeight.w700)),
-        if (target != null) Text('  / ${formatValue(target, format)}', style: VizText.subtitle(p)),
-        if (target != null) ...[
-          const SizedBox(width: 6),
-          Icon(met ? AppIcons.circleCheck : AppIcons.circle, size: 16, color: met ? VizPalette.good : p.textMuted),
-        ],
-      ]),
-      const SizedBox(height: 6),
-      SizedBox(
-        height: 22,
-        child: LayoutBuilder(builder: (context, box) {
-          final w = widthIn(box, 240);
-          double x(double v) => (v / (max <= 0 ? 1 : max)).clamp(0.0, 1.0) * w;
-          return SizedBox(
-            width: w,
-            child: Stack(clipBehavior: Clip.none, children: [
-              // Ranges, darkest first so lighter bands sit on top of their start.
-              Positioned.fill(child: Container(decoration: ShapeDecoration(color: p.neutral, shape: context.style.shapeOf(context.corners(11))))),
-              for (var k = ranges.length - 1; k >= 0; k--)
-                Positioned(
-                  left: 0,
-                  top: 0,
-                  bottom: 0,
-                  width: x(ranges[k]),
-                  child: Container(
-                    decoration: ShapeDecoration(
-                      color: Color.lerp(p.neutral, p.textMuted, 0.18 + 0.16 * (ranges.length - 1 - k)),
-                      shape: context.style.shapeOf(context.corners(11)),
-                    ),
-                  ),
-                ),
-              Positioned(
-                left: 0,
-                top: 6,
-                bottom: 6,
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0, end: x(value)),
-                  duration: context.motion(700),
-                  curve: context.motionCurve,
-                  builder: (context, v, _) => Container(width: v, decoration: ShapeDecoration(color: color, shape: context.style.shapeOf(context.corners(5)))),
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                asText(it['label']),
+                overflow: TextOverflow.ellipsis,
+                style: VizText.title(p).copyWith(fontSize: 14),
               ),
-              if (target != null)
-                Positioned(
-                  left: x(target) - 2,
-                  top: -3,
-                  bottom: -3,
-                  child: Container(width: 4, decoration: ShapeDecoration(color: p.textPrimary, shape: context.style.shapeOf(context.corners(2)))),
+            ),
+            Text(
+              formatValue(value, format),
+              style: VizText.value(p).copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+            ),
+            if (target != null) Text('  / ${formatValue(target, format)}', style: VizText.subtitle(p)),
+            if (target != null) ...[
+              const SizedBox(width: 6),
+              Icon(met ? AppIcons.circleCheck : AppIcons.circle, size: 16, color: met ? VizPalette.good : p.textMuted),
+            ],
+          ],
+        ),
+        const SizedBox(height: 6),
+        SizedBox(
+          height: 22,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final w = widthIn(box, 240);
+              double x(double v) => (v / (max <= 0 ? 1 : max)).clamp(0.0, 1.0) * w;
+              return SizedBox(
+                width: w,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    // Ranges, darkest first so lighter bands sit on top of their start.
+                    Positioned.fill(
+                      child: Container(
+                        decoration: ShapeDecoration(
+                          color: p.neutral,
+                          shape: context.style.shapeOf(context.corners(11)),
+                        ),
+                      ),
+                    ),
+                    for (var k = ranges.length - 1; k >= 0; k--)
+                      Positioned(
+                        left: 0,
+                        top: 0,
+                        bottom: 0,
+                        width: x(ranges[k]),
+                        child: Container(
+                          decoration: ShapeDecoration(
+                            color: Color.lerp(p.neutral, p.textMuted, 0.18 + 0.16 * (ranges.length - 1 - k)),
+                            shape: context.style.shapeOf(context.corners(11)),
+                          ),
+                        ),
+                      ),
+                    Positioned(
+                      left: 0,
+                      top: 6,
+                      bottom: 6,
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0, end: x(value)),
+                        duration: context.motion(700),
+                        curve: context.motionCurve,
+                        builder: (context, v, _) => Container(
+                          width: v,
+                          decoration: ShapeDecoration(color: color, shape: context.style.shapeOf(context.corners(5))),
+                        ),
+                      ),
+                    ),
+                    if (target != null)
+                      Positioned(
+                        left: x(target) - 2,
+                        top: -3,
+                        bottom: -3,
+                        child: Container(
+                          width: 4,
+                          decoration: ShapeDecoration(
+                            color: p.textPrimary,
+                            shape: context.style.shapeOf(context.corners(2)),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-            ]),
-          );
-        }),
-      ),
-    ]);
+              );
+            },
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -254,7 +371,12 @@ class SegmentedBar extends StatelessWidget {
     for (var i = 0; i < rows.length; i++) {
       final v = asNum(field(rows[i], vf))?.toDouble() ?? 0;
       if (v <= 0) continue;
-      parts.add((i, formatValue(field(rows[i], lf) ?? '${i + 1}', null), v, p.parse(rows[i]['color'] ?? rows[i]['status']) ?? p.series(parts.length)));
+      parts.add((
+        i,
+        formatValue(field(rows[i], lf) ?? '${i + 1}', null),
+        v,
+        p.parse(rows[i]['color'] ?? rows[i]['status']) ?? p.series(parts.length),
+      ));
     }
     final total = parts.fold<double>(0, (s, x) => s + x.$3);
     final thickness = asSize(props['thickness'], 14);
@@ -262,51 +384,80 @@ class SegmentedBar extends StatelessWidget {
     return ChartFrame(
       title: s(props['title']),
       subtitle: s(props['subtitle']),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        LayoutBuilder(builder: (context, box) {
-          final w = widthIn(box, 280);
-          final gaps = 3.0 * (parts.length - 1);
-          return SizedBox(
-            width: w,
-            height: thickness,
-            child: Row(children: [
-              for (final (n, part) in parts.indexed) ...[
-                if (n > 0) SizedBox(width: context.space(3)),
-                GestureDetector(
-                  onTap: onSelect == null ? null : () => onSelect!({'index': part.$1, 'row': rows[part.$1], 'label': part.$2, 'value': part.$3}),
-                  child: Tooltip(
-                    message: '${part.$2}: ${formatValue(part.$3, format)} (${formatValue(part.$3 / total, 'percent:0')})',
-                    child: Container(
-                      width: math.max(3, (w - gaps) * part.$3 / total),
-                      decoration: ShapeDecoration(
-                        color: part.$4,
-                        shape: context.style.shapeOf(BorderRadius.horizontal(
-                          left: Radius.circular(n == 0 ? thickness / 2 : 3),
-                          right: Radius.circular(n == parts.length - 1 ? thickness / 2 : 3),
-                        )),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          LayoutBuilder(
+            builder: (context, box) {
+              final w = widthIn(box, 280);
+              final gaps = 3.0 * (parts.length - 1);
+              return SizedBox(
+                width: w,
+                height: thickness,
+                child: Row(
+                  children: [
+                    for (final (n, part) in parts.indexed) ...[
+                      if (n > 0) SizedBox(width: context.space(3)),
+                      GestureDetector(
+                        onTap: onSelect == null
+                            ? null
+                            : () => onSelect!({
+                                'index': part.$1,
+                                'row': rows[part.$1],
+                                'label': part.$2,
+                                'value': part.$3,
+                              }),
+                        child: Tooltip(
+                          message:
+                              '${part.$2}: ${formatValue(part.$3, format)} (${formatValue(part.$3 / total, 'percent:0')})',
+                          child: Container(
+                            width: math.max(3, (w - gaps) * part.$3 / total),
+                            decoration: ShapeDecoration(
+                              color: part.$4,
+                              shape: context.style.shapeOf(
+                                BorderRadius.horizontal(
+                                  left: Radius.circular(n == 0 ? thickness / 2 : 3),
+                                  right: Radius.circular(n == parts.length - 1 ? thickness / 2 : 3),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
+                    ],
+                  ],
                 ),
+              );
+            },
+          ),
+          if (asBool(props['legend'], true)) ...[
+            SizedBox(height: context.space(10)),
+            Wrap(
+              spacing: context.space(16),
+              runSpacing: context.space(6),
+              children: [
+                for (final part in parts)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Swatch(color: part.$4),
+                      SizedBox(width: context.space(6)),
+                      Text(part.$2, style: VizText.label(p).copyWith(fontSize: 12)),
+                      SizedBox(width: context.space(6)),
+                      Text(
+                        asBool(props['showPercent'], true)
+                            ? formatValue(part.$3 / total, 'percent:0')
+                            : formatValue(part.$3, format),
+                        style: VizText.value(p),
+                      ),
+                    ],
+                  ),
               ],
-            ]),
-          );
-        }),
-        if (asBool(props['legend'], true)) ...[
-          SizedBox(height: context.space(10)),
-          Wrap(spacing: context.space(16), runSpacing: context.space(6), children: [
-            for (final part in parts)
-              Row(mainAxisSize: MainAxisSize.min, children: [
-                Swatch(color: part.$4),
-                SizedBox(width: context.space(6)),
-                Text(part.$2, style: VizText.label(p).copyWith(fontSize: 12)),
-                SizedBox(width: context.space(6)),
-                Text(asBool(props['showPercent'], true) ? formatValue(part.$3 / total, 'percent:0') : formatValue(part.$3, format), style: VizText.value(p)),
-              ]),
-          ]),
+            ),
+          ],
         ],
-      ]),
+      ),
     );
   }
 }
-

@@ -24,34 +24,30 @@ class OAuthWindow {
   static OAuthWindow open() {
     const width = 500, height = 650;
     final screen = _window.getProperty<JSObject>('screen'.toJS);
-    final left = ((screen.getProperty<JSNumber>('width'.toJS).toDartDouble -
-                width) /
-            2)
-        .clamp(0, 10000);
-    final top = ((screen.getProperty<JSNumber>('height'.toJS).toDartDouble -
-                height) /
-            2)
-        .clamp(0, 10000);
+    final left = ((screen.getProperty<JSNumber>('width'.toJS).toDartDouble - width) / 2).clamp(0, 10000);
+    final top = ((screen.getProperty<JSNumber>('height'.toJS).toDartDouble - height) / 2).clamp(0, 10000);
     final popup = _window.callMethod<JSObject?>(
-        'open'.toJS,
-        'about:blank'.toJS,
-        'buddy-mcp-oauth'.toJS,
-        'popup=yes,width=$width,height=$height,left=${left.round()},top=${top.round()}'
-            .toJS);
+      'open'.toJS,
+      'about:blank'.toJS,
+      'buddy-mcp-oauth'.toJS,
+      'popup=yes,width=$width,height=$height,left=${left.round()},top=${top.round()}'.toJS,
+    );
     if (popup == null) {
-      throw StateError(
-          appL10n.theBrowserBlockedTheSignIn);
+      throw StateError(appL10n.theBrowserBlockedTheSignIn);
     }
     return OAuthWindow._(popup);
   }
 
-  bool get _closed =>
-      _popup.getProperty<JSBoolean?>('closed'.toJS)?.toDart ?? true;
+  bool get _closed => _popup.getProperty<JSBoolean?>('closed'.toJS)?.toDart ?? true;
 
   /// Loads [authorizationUrl] and completes with the address the provider
   /// sent the window back to (carrying the code, or an error).
-  Future<String> signIn(BuildContext context, String authorizationUrl,
-      {required String redirectUri, required String state}) {
+  Future<String> signIn(
+    BuildContext context,
+    String authorizationUrl, {
+    required String redirectUri,
+    required String state,
+  }) {
     if (_closed) return Future.error(StateError(context.l10n.signInWasCancelled));
     final done = Completer<String>();
     final storage = _window.getProperty<JSObject>('localStorage'.toJS);
@@ -63,15 +59,12 @@ class OAuthWindow {
       if (done.isCompleted) return;
       poll?.cancel();
       timeout?.cancel();
-      _window.callMethod<JSAny?>(
-          'removeEventListener'.toJS, 'message'.toJS, listener);
+      _window.callMethod<JSAny?>('removeEventListener'.toJS, 'message'.toJS, listener);
       try {
         storage.callMethod<JSAny?>('removeItem'.toJS, key.toJS);
       } catch (_) {}
       close();
-      url == null
-          ? done.completeError(StateError(error ?? context.l10n.signInWasCancelled))
-          : done.complete(url);
+      url == null ? done.completeError(StateError(error ?? context.l10n.signInWasCancelled)) : done.complete(url);
     }
 
     listener = ((JSObject event) {
@@ -81,31 +74,25 @@ class OAuthWindow {
       final data = event.getProperty<JSAny?>('data'.toJS);
       if (data == null || !data.isA<JSObject>()) return;
       final message = data as JSObject;
-      if (message.getProperty<JSString?>('type'.toJS)?.toDart !=
-              'buddy:oauth' ||
+      if (message.getProperty<JSString?>('type'.toJS)?.toDart != 'buddy:oauth' ||
           message.getProperty<JSString?>('state'.toJS)?.toDart != state) {
         return;
       }
       finish(message.getProperty<JSString?>('url'.toJS)?.toDart);
     }).toJS;
-    _window.callMethod<JSAny?>(
-        'addEventListener'.toJS, 'message'.toJS, listener);
+    _window.callMethod<JSAny?>('addEventListener'.toJS, 'message'.toJS, listener);
     // A provider that cuts the window off from its opener still lands on
     // /oauth.html, which leaves the address in storage.
     poll = Timer.periodic(const Duration(milliseconds: 400), (_) {
-      final saved =
-          storage.callMethod<JSString?>('getItem'.toJS, key.toJS)?.toDart;
+      final saved = storage.callMethod<JSString?>('getItem'.toJS, key.toJS)?.toDart;
       if (saved != null && saved.isNotEmpty) {
         finish(saved);
       } else if (_closed) {
         finish(null);
       }
     });
-    timeout = Timer(const Duration(minutes: 5),
-        () => finish(null, context.l10n.signInTookTooLongTry));
-    _popup
-        .getProperty<JSObject>('location'.toJS)
-        .setProperty('href'.toJS, authorizationUrl.toJS);
+    timeout = Timer(const Duration(minutes: 5), () => finish(null, context.l10n.signInTookTooLongTry));
+    _popup.getProperty<JSObject>('location'.toJS).setProperty('href'.toJS, authorizationUrl.toJS);
     return done.future;
   }
 

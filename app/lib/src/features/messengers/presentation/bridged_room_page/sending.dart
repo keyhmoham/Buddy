@@ -25,13 +25,20 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
       WidgetsBinding.instance.scheduleFrame();
       return;
     }
-    final note = inlineText(context, 'This message is too far back to scroll to, or was deleted since.', 'این پیام خیلی قدیمی‌تر از آن است که بتوان به آن رفت، یا پس از آن حذف شده است.');
+    final note = inlineText(
+      context,
+      'This message is too far back to scroll to, or was deleted since.',
+      'این پیام خیلی قدیمی‌تر از آن است که بتوان به آن رفت، یا پس از آن حذف شده است.',
+    );
     final chat = _chat;
     if (chat == null || (m.body.isEmpty && m.media == null)) return say(note);
     await showAppSheet<void>(
       context,
       FoundPostSheet(
-        found: FoundAt(FindSource(platform: chat.platform, name: _platformName, offers: const []), Found(kind: FindKinds.messages, id: m.id, title: chat.title, avatar: chat.avatar, message: m)),
+        found: FoundAt(
+          FindSource(platform: chat.platform, name: _platformName, offers: const []),
+          Found(kind: FindKinds.messages, id: m.id, title: chat.title, avatar: chat.avatar, message: m),
+        ),
         api: widget.api,
         note: note,
         onLink: (_, u) {
@@ -52,11 +59,14 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
 
   /// The Send button's long-press choices that this chat's network has.
   List<(IconData, String, String)> _sendMenu(BridgedChat chat) => [
-        if (chat.caps.silent) (AppIcons.bellOff, context.l10n.sendSilently, 'silent'),
-        if (chat.caps.schedule) (AppIcons.clockArrowUp, context.l10n.scheduleMessage, 'schedule'),
-        if (chat.caps.viewOnce && _actions.pending.values.any((f) => f.mime.startsWith('image/') || f.mime.startsWith('video/'))) (AppIcons.filter, context.l10n.sendViewOnce, 'viewonce'),
-        if (chat.caps.videoNote && _actions.pending.values.any((f) => f.mime.startsWith('video/'))) (AppIcons.circleDot, context.l10n.sendRoundVideo, 'videonote'),
-      ];
+    if (chat.caps.silent) (AppIcons.bellOff, context.l10n.sendSilently, 'silent'),
+    if (chat.caps.schedule) (AppIcons.clockArrowUp, context.l10n.scheduleMessage, 'schedule'),
+    if (chat.caps.viewOnce &&
+        _actions.pending.values.any((f) => f.mime.startsWith('image/') || f.mime.startsWith('video/')))
+      (AppIcons.filter, context.l10n.sendViewOnce, 'viewonce'),
+    if (chat.caps.videoNote && _actions.pending.values.any((f) => f.mime.startsWith('video/')))
+      (AppIcons.circleDot, context.l10n.sendRoundVideo, 'videonote'),
+  ];
 
   Future<bool> _sendOption(String key) async {
     switch (key) {
@@ -91,7 +101,14 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
   Future<void> _sendContact() async {
     final chat = _chat;
     if (chat == null) return;
-    final c = await pickContact(context, api: widget.api, platformId: chat.platform, platformName: _platformName, login: chat.loginId, how: chat.caps.contactAs);
+    final c = await pickContact(
+      context,
+      api: widget.api,
+      platformId: chat.platform,
+      platformName: _platformName,
+      login: chat.loginId,
+      how: chat.caps.contactAs,
+    );
     if (c == null) return;
     try {
       await widget.repo.sendRich(chat.id, 'contact', name: c.name, phone: c.phone);
@@ -113,7 +130,10 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
   Future<void> _send(String body, List<String> mentions, List<String> attachments, {String replyTo = ''}) async {
     final chat = _chat;
     if (chat == null) return;
-    final files = [for (final id in attachments) if (_actions.pending[id] != null) _actions.pending[id]!];
+    final files = [
+      for (final id in attachments)
+        if (_actions.pending[id] != null) _actions.pending[id]!,
+    ];
     final silent = _silentNext, viewOnce = _viewOnceNext, videoNote = _videoNoteNext, at = _scheduleNext;
     _silentNext = _viewOnceNext = _videoNoteNext = false;
     _scheduleNext = 0;
@@ -124,14 +144,36 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
         var w = 0, h = 0;
         if (f.mime.startsWith('image/')) (w, h) = await _imageSize(f.bytes!);
         final caption = files.length == 1 && chat.caps.caption && body.isNotEmpty;
-        await widget.repo.sendMedia(chat.id, f.bytes!,
-            name: f.name, mime: f.mime, caption: caption ? body : '', replyTo: reply, voice: f.voice, width: w, height: h, durationMs: f.durationMs, silent: silent, scheduleAt: at, viewOnce: viewOnce && f.mime.startsWith('image/') || viewOnce && f.mime.startsWith('video/'), videoNote: videoNote && f.mime.startsWith('video/'));
+        await widget.repo.sendMedia(
+          chat.id,
+          f.bytes!,
+          name: f.name,
+          mime: f.mime,
+          caption: caption ? body : '',
+          replyTo: reply,
+          voice: f.voice,
+          width: w,
+          height: h,
+          durationMs: f.durationMs,
+          silent: silent,
+          scheduleAt: at,
+          viewOnce: viewOnce && f.mime.startsWith('image/') || viewOnce && f.mime.startsWith('video/'),
+          videoNote: videoNote && f.mime.startsWith('video/'),
+        );
         captioned = captioned || caption;
         reply = '';
         _actions.pending.remove(f.id);
       }
-      if (body.isNotEmpty && !captioned) await widget.repo.send(chat.id, body, replyTo: reply, silent: silent, scheduleAt: at);
-      if (at > 0 && mounted) say(context.l10n.scheduledFor('${MaterialLocalizations.of(context).formatShortDate(DateTime.fromMillisecondsSinceEpoch(at))} ${TimeOfDay.fromDateTime(DateTime.fromMillisecondsSinceEpoch(at)).format(context)}'));
+      if (body.isNotEmpty && !captioned) {
+        await widget.repo.send(chat.id, body, replyTo: reply, silent: silent, scheduleAt: at);
+      }
+      if (at > 0 && mounted) {
+        say(
+          context.l10n.scheduledFor(
+            '${MaterialLocalizations.of(context).formatShortDate(DateTime.fromMillisecondsSinceEpoch(at))} ${TimeOfDay.fromDateTime(DateTime.fromMillisecondsSinceEpoch(at)).format(context)}',
+          ),
+        );
+      }
       _drafts.remove(widget.chatId);
     } catch (e) {
       say(_errorText(e));
@@ -162,7 +204,13 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
     final draft = await showPollForm(context, chat.caps);
     if (draft == null || !mounted) return;
     try {
-      await widget.repo.startPoll(chat.id, question: draft.question, answers: draft.answers, maxSelections: draft.multiple ? draft.answers.length : 1, hidden: draft.hidden);
+      await widget.repo.startPoll(
+        chat.id,
+        question: draft.question,
+        answers: draft.answers,
+        maxSelections: draft.multiple ? draft.answers.length : 1,
+        hidden: draft.hidden,
+      );
     } on GatewayException catch (e) {
       say(e.message);
     }

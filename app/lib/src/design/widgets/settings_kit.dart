@@ -24,8 +24,7 @@ import 'sky_ui.dart';
 
 /// An account id the way people can read it: `0000…0001`, never the full
 /// 32 characters running off the card.
-String shortAccountId(String id) =>
-    id.length <= 14 ? id : '${id.substring(0, 6)}…${id.substring(id.length - 4)}';
+String shortAccountId(String id) => id.length <= 14 ? id : '${id.substring(0, 6)}…${id.substring(id.length - 4)}';
 
 /// The name of a group, with an optional widget at its end.
 class SettingsCaption extends StatelessWidget {
@@ -39,10 +38,7 @@ class SettingsCaption extends StatelessWidget {
       : Row(
           children: [
             Expanded(child: SectionTitle(text)),
-            Padding(
-              padding: context.insets(const EdgeInsets.fromLTRB(4, 16, 4, 6)),
-              child: trailing,
-            ),
+            Padding(padding: context.insets(const EdgeInsets.fromLTRB(4, 16, 4, 6)), child: trailing),
           ],
         );
 }
@@ -61,14 +57,7 @@ class SettingsFooter extends StatelessWidget {
 
 /// A named card of rows with a line between them.
 class SettingsGroup extends StatelessWidget {
-  const SettingsGroup({
-    super.key,
-    required this.children,
-    this.caption,
-    this.captionTrailing,
-    this.footer,
-    this.inset,
-  });
+  const SettingsGroup({super.key, required this.children, this.caption, this.captionTrailing, this.footer, this.inset});
   final List<Widget> children;
   final String? caption;
   final Widget? captionTrailing;
@@ -90,14 +79,7 @@ class SettingsGroup extends StatelessWidget {
 
 /// A named card around free content (controls, text, chips).
 class SettingsCard extends StatelessWidget {
-  const SettingsCard({
-    super.key,
-    required this.child,
-    this.caption,
-    this.captionTrailing,
-    this.footer,
-    this.padding,
-  });
+  const SettingsCard({super.key, required this.child, this.caption, this.captionTrailing, this.footer, this.padding});
   final Widget child;
   final String? caption;
   final Widget? captionTrailing;
@@ -111,21 +93,13 @@ class SettingsCard extends StatelessWidget {
     footer: footer,
     child: GlassSurface(
       borderRadius: context.corners(AppShape.inner),
-      child: Padding(
-        padding: padding ?? context.insets(const EdgeInsets.all(16)),
-        child: child,
-      ),
+      child: Padding(padding: padding ?? context.insets(const EdgeInsets.all(16)), child: child),
     ),
   );
 }
 
 class _Captioned extends StatelessWidget {
-  const _Captioned({
-    required this.child,
-    this.caption,
-    this.trailing,
-    this.footer,
-  });
+  const _Captioned({required this.child, this.caption, this.trailing, this.footer});
   final Widget child;
   final String? caption, footer;
   final Widget? trailing;
@@ -134,10 +108,7 @@ class _Captioned extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      if (caption == null)
-        SizedBox(height: context.space(12))
-      else
-        SettingsCaption(caption!, trailing: trailing),
+      if (caption == null) SizedBox(height: context.space(12)) else SettingsCaption(caption!, trailing: trailing),
       child,
       if (footer != null) SettingsFooter(footer!),
     ],
@@ -146,12 +117,7 @@ class _Captioned extends StatelessWidget {
 
 /// A row that shows a fact: its name, and the value at the end.
 class SettingsInfoRow extends StatelessWidget {
-  const SettingsInfoRow({
-    super.key,
-    required this.label,
-    this.value,
-    this.trailing,
-  });
+  const SettingsInfoRow({super.key, required this.label, this.value, this.trailing});
   final String label;
   final String? value;
 
@@ -165,28 +131,25 @@ class SettingsInfoRow extends StatelessWidget {
       padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
       child: LayoutBuilder(
         builder: (context, box) => Row(
-        children: [
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: box.maxWidth * .65),
-            child: Text(label, style: AppRow.titleStyle(context)),
-          ),
-          SizedBox(width: context.metrics.rowGap),
-          Expanded(
-            child: trailing != null
-                ? Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: trailing,
-                  )
-                : Text(
-                    value == null || value!.isEmpty ? '—' : value!,
-                    textAlign: TextAlign.end,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppRow.subtitleStyle(context),
-                  ),
-          ),
-        ],
-      ),
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: box.maxWidth * .65),
+              child: Text(label, style: AppRow.titleStyle(context)),
+            ),
+            SizedBox(width: context.metrics.rowGap),
+            Expanded(
+              child: trailing != null
+                  ? Align(alignment: AlignmentDirectional.centerEnd, child: trailing)
+                  : Text(
+                      value == null || value!.isEmpty ? '—' : value!,
+                      textAlign: TextAlign.end,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppRow.subtitleStyle(context),
+                    ),
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -218,13 +181,7 @@ class SettingsChoiceRow<T> extends StatelessWidget {
       icon: icon,
       label: label,
       onTap: () async {
-        final picked = await showSettingsChoice<T>(
-          context,
-          title: label,
-          hint: hint,
-          choices: choices,
-          value: value,
-        );
+        final picked = await showSettingsChoice<T>(context, title: label, hint: hint, choices: choices, value: value);
         if (picked != null && picked != value) onChanged(picked);
       },
       trailing: Row(
@@ -278,11 +235,7 @@ Future<T?> showSettingsChoice<T>(
                   label: c.label,
                   subtitle: c.hint,
                   trailing: c.value == value
-                      ? Icon(
-                          AppIcons.check,
-                          size: context.iconSize(20),
-                          color: context.palette.accentText,
-                        )
+                      ? Icon(AppIcons.check, size: context.iconSize(20), color: context.palette.accentText)
                       : const SizedBox.shrink(),
                   onTap: () => Navigator.of(context).pop(c.value),
                 ),
@@ -296,12 +249,7 @@ Future<T?> showSettingsChoice<T>(
 
 /// Centred icon, title and message for a group with nothing to show.
 class SettingsEmpty extends StatelessWidget {
-  const SettingsEmpty({
-    super.key,
-    required this.icon,
-    required this.title,
-    this.message,
-  });
+  const SettingsEmpty({super.key, required this.icon, required this.title, this.message});
   final IconData icon;
   final String title;
   final String? message;
@@ -309,12 +257,7 @@ class SettingsEmpty extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: context.insets(const EdgeInsets.symmetric(vertical: 24)),
-    child: PanelEmpty(
-      icon: icon,
-      title: title,
-      message: message ?? '',
-      compact: true,
-    ),
+    child: PanelEmpty(icon: icon, title: title, message: message ?? '', compact: true),
   );
 }
 
@@ -325,13 +268,7 @@ class SettingsLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: context.insets(const EdgeInsets.symmetric(vertical: AppSpacing.xl)),
-    child: const Center(
-      child: SizedBox(
-        width: 24,
-        height: 24,
-        child: CircularProgressIndicator(strokeWidth: 2.5),
-      ),
-    ),
+    child: const Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))),
   );
 }
 
@@ -350,15 +287,8 @@ class SettingsError extends StatelessWidget {
           minHeight: 56,
           leading: const IconTile(AppIcons.warning, size: 36, warning: true),
           title: context.l10n.couldNotLoad,
-          subtitle: Text(
-            message,
-            maxLines: 4,
-            overflow: TextOverflow.ellipsis,
-            style: AppRow.subtitleStyle(context),
-          ),
-          end: onRetry == null
-              ? null
-              : RowButton(label: context.l10n.retry, onPressed: onRetry),
+          subtitle: Text(message, maxLines: 4, overflow: TextOverflow.ellipsis, style: AppRow.subtitleStyle(context)),
+          end: onRetry == null ? null : RowButton(label: context.l10n.retry, onPressed: onRetry),
         ),
       ],
     ),
@@ -373,8 +303,7 @@ class SettingsPill extends StatelessWidget {
   final IconData? icon;
 
   @override
-  Widget build(BuildContext context) =>
-      SoftMetaChip(label: label, icon: icon, accent: color);
+  Widget build(BuildContext context) => SoftMetaChip(label: label, icon: icon, accent: color);
 }
 
 // ---------------------------------------------------------------- refresh
@@ -388,23 +317,17 @@ class SettingsRefreshRegistry {
   void remove(Future<void> Function() callback) => _callbacks.remove(callback);
 
   /// Reloads every registered panel.
-  Future<void> refreshAll() =>
-      Future.wait([for (final c in List.of(_callbacks)) c()]);
+  Future<void> refreshAll() => Future.wait([for (final c in List.of(_callbacks)) c()]);
 
   bool get isEmpty => _callbacks.isEmpty;
 }
 
 class SettingsRefreshScope extends InheritedWidget {
-  const SettingsRefreshScope({
-    super.key,
-    required this.registry,
-    required super.child,
-  });
+  const SettingsRefreshScope({super.key, required this.registry, required super.child});
   final SettingsRefreshRegistry registry;
 
-  static SettingsRefreshRegistry? maybeOf(BuildContext context) => context
-      .getInheritedWidgetOfExactType<SettingsRefreshScope>()
-      ?.registry;
+  static SettingsRefreshRegistry? maybeOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<SettingsRefreshScope>()?.registry;
 
   @override
   bool updateShouldNotify(SettingsRefreshScope old) => registry != old.registry;
@@ -413,11 +336,7 @@ class SettingsRefreshScope extends InheritedWidget {
 /// Registers [onRefresh] with the surrounding [SettingsRefreshScope] for as
 /// long as it is mounted. Outside settings it does nothing.
 class SettingsRefreshHook extends StatefulWidget {
-  const SettingsRefreshHook({
-    super.key,
-    required this.onRefresh,
-    required this.child,
-  });
+  const SettingsRefreshHook({super.key, required this.onRefresh, required this.child});
   final Future<void> Function() onRefresh;
   final Widget child;
 

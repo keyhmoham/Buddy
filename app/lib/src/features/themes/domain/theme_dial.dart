@@ -16,15 +16,7 @@ enum ThemeDial {
   voice('Voice', 'لحن', 'Quiet', 'آرام', 'Bold', 'پررنگ', .5),
   motion('Movement', 'حرکت', 'Still', 'ساکن', 'Slow', 'آهسته', .6);
 
-  const ThemeDial(
-    this._en,
-    this._fa,
-    this._lowEn,
-    this._lowFa,
-    this._highEn,
-    this._highFa,
-    this.rest,
-  );
+  const ThemeDial(this._en, this._fa, this._lowEn, this._lowFa, this._highEn, this._highFa, this.rest);
 
   final String _en, _fa, _lowEn, _lowFa, _highEn, _highFa;
   final double rest;
@@ -69,9 +61,7 @@ enum ThemeDial {
   /// What the props of this dial become at [t]; null is the app's own value.
   Map<Prop<Object?>, double?> at(double t) {
     final still = (t - rest).abs() < _pull;
-    return {
-      for (final e in _values(t).entries) e.key: still ? null : e.value,
-    };
+    return {for (final e in _values(t).entries) e.key: still ? null : e.value};
   }
 
   /// [t], or [rest] when it is next to it.
@@ -83,12 +73,9 @@ enum ThemeDial {
     round => {
       for (final p in _corners)
         // What is a pill by itself is one until the corners get small.
-        p: p.range.also.contains(p.standard)
-            ? (t >= .6 ? p.standard : 24 * t / .6)
-            : p.standard * t / rest,
+        p: p.range.also.contains(p.standard) ? (t >= .6 ? p.standard : 24 * t / .6) : p.standard * t / rest,
       ShapeProps.avatar: t >= .97 ? .5 : ShapeProps.avatar.standard * t / rest,
-      ShapeProps.iconTile:
-          t >= .97 ? .5 : ShapeProps.iconTile.standard * t / rest,
+      ShapeProps.iconTile: t >= .97 ? .5 : ShapeProps.iconTile.standard * t / rest,
     },
     room => {
       SpaceProps.scale: _over(SpaceProps.scale, t),
@@ -125,8 +112,7 @@ enum ThemeDial {
     ShapeProps.bubbleNear,
   ];
 
-  double _over(NumberProp p, double t) =>
-      _step(t, p.range.min, p.standard, p.range.max);
+  double _over(NumberProp p, double t) => _step(t, p.range.min, p.standard, p.range.max);
 
   /// [low] at 0, [middle] at [rest], [high] at 1.
   double _step(double t, double low, double middle, double high) => t <= rest
@@ -134,8 +120,7 @@ enum ThemeDial {
       : lerpDouble(middle, high, (t - rest) / (1 - rest))!;
 
   /// The other way round.
-  double _between(double v, double low, double middle, double high) =>
-      v <= middle
+  double _between(double v, double low, double middle, double high) => v <= middle
       ? (middle == low ? rest : (v - low) / (middle - low) * rest)
       : rest + (v - middle) / (high - middle) * (1 - rest);
 

@@ -19,11 +19,7 @@ import '../../data/space_notes.dart';
 /// The agent team's memory: the shared AGENTS.md every agent reads, and
 /// each agent's own notes. Written as Markdown, read back rendered.
 class SpaceMemoryTab extends ConsumerStatefulWidget {
-  const SpaceMemoryTab({
-    super.key,
-    required this.spaceId,
-    this.agents = const [],
-  });
+  const SpaceMemoryTab({super.key, required this.spaceId, this.agents = const []});
   final String spaceId;
 
   /// The space's agents, each of which keeps its own notes too.
@@ -41,8 +37,7 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
   bool _saving = false;
   bool _preview = false;
 
-  AsyncNotifierProvider<SpaceNotes, String> get _notes =>
-      spaceNotesProvider((space: widget.spaceId, agent: _agent));
+  AsyncNotifierProvider<SpaceNotes, String> get _notes => spaceNotesProvider((space: widget.spaceId, agent: _agent));
 
   /// What is saved: the editor differs from it while there are changes. Null
   /// until it is read.
@@ -102,14 +97,8 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
           title: Text(context.l10n.discardYourChanges),
           content: Text(context.l10n.theseNotesHaveChangesThatAre),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialog, false),
-              child: Text(context.l10n.keepEditing),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialog, true),
-              child: Text(context.l10n.discard),
-            ),
+            TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(context.l10n.keepEditing)),
+            FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(context.l10n.discard)),
           ],
         ),
       );
@@ -161,9 +150,7 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
                   _WhoseChip(
                     label: a.name,
                     bot: a,
-                    userId: ref.read(sessionProvider)
-                            .session?.accountId ??
-                        '',
+                    userId: ref.read(sessionProvider).session?.accountId ?? '',
                     selected: a.id == _agent,
                     onTap: () => _choose(a.id),
                   ),
@@ -175,11 +162,12 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
             child: Container(
               decoration: ShapeDecoration(
                 color: ThemeChrome.cardFillColor(context),
-                shape: context.style.shapeOf(ThemeChrome.cardCorners(context), side: BorderSide(
-                  color: _dirty
-                      ? scheme.primary.withValues(alpha: .55)
-                      : scheme.outlineVariant.withValues(alpha: .5),
-                )),
+                shape: context.style.shapeOf(
+                  ThemeChrome.cardCorners(context),
+                  side: BorderSide(
+                    color: _dirty ? scheme.primary.withValues(alpha: .55) : scheme.outlineVariant.withValues(alpha: .5),
+                  ),
+                ),
               ),
               clipBehavior: Clip.antiAlias,
               child: Column(
@@ -189,11 +177,7 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
                     padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6)),
                     child: Row(
                       children: [
-                        Icon(
-                          AppIcons.fileText,
-                          size: context.iconSize(15),
-                          color: scheme.onSurfaceVariant,
-                        ),
+                        Icon(AppIcons.fileText, size: context.iconSize(15), color: scheme.onSurfaceVariant),
                         SizedBox(width: context.space(6)),
                         Expanded(
                           child: Column(
@@ -201,10 +185,7 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
                             children: [
                               Text(
                                 'AGENTS.md',
-                                style: TextStyle(
-                                  fontSize: context.text.small,
-                                  fontWeight: context.weight(700),
-                                ),
+                                style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(700)),
                               ),
                               Text(
                                 loading
@@ -216,9 +197,7 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
                                     : context.l10n.saved,
                                 style: TextStyle(
                                   fontSize: context.text.small,
-                                  color: _dirty
-                                      ? scheme.primary
-                                      : scheme.onSurfaceVariant,
+                                  color: _dirty ? scheme.primary : scheme.onSurfaceVariant,
                                 ),
                               ),
                             ],
@@ -229,19 +208,14 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
                           visualDensity: VisualDensity.compact,
                           iconSize: context.iconSize(18),
                           isSelected: _preview,
-                          onPressed: loading
-                              ? null
-                              : () => setState(() => _preview = !_preview),
+                          onPressed: loading ? null : () => setState(() => _preview = !_preview),
                           icon: const Icon(AppIcons.eye),
                           selectedIcon: const Icon(AppIcons.pencil),
                         ),
                       ],
                     ),
                   ),
-                  Divider(
-                    height: 1,
-                    color: scheme.outlineVariant.withValues(alpha: .5),
-                  ),
+                  Divider(height: 1, color: scheme.outlineVariant.withValues(alpha: .5)),
                   Expanded(
                     child: loading
                         ? Padding(
@@ -253,10 +227,7 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
                               ? Center(
                                   child: Text(
                                     context.l10n.nothingWrittenYet,
-                                    style: TextStyle(
-                                      fontSize: context.text.small,
-                                      color: scheme.onSurfaceVariant,
-                                    ),
+                                    style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                                   ),
                                 )
                               : SingleChildScrollView(
@@ -268,19 +239,14 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
                             expands: true,
                             maxLines: null,
                             textAlignVertical: TextAlignVertical.top,
-                            style: TextStyle(
-                              fontFamily: 'monospace',
-                              fontSize: context.text.small,
-                              height: 1.5,
-                            ),
+                            style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small, height: 1.5),
                             decoration: InputDecoration(
                               border: InputBorder.none,
                               enabledBorder: InputBorder.none,
                               focusedBorder: InputBorder.none,
                               filled: false,
                               contentPadding: context.insets(const EdgeInsets.all(12)),
-                              hintText:
-                                  appL10n.data('# Project memory\n\nDecisions, preferences and ways of working…'),
+                              hintText: appL10n.data('# Project memory\n\nDecisions, preferences and ways of working…'),
                             ),
                           ),
                   ),
@@ -292,25 +258,15 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
           Row(
             children: [
               if (_dirty) ...[
-                TextButton(
-                  onPressed: _saving ? null : _discard,
-                  child: Text(context.l10n.discard),
-                ),
+                TextButton(onPressed: _saving ? null : _discard, child: Text(context.l10n.discard)),
                 SizedBox(width: context.space(6)),
               ],
               Expanded(
                 child: FilledButton.icon(
                   onPressed: _dirty && !_saving ? _save : null,
                   icon: _saving
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Icon(
-                          _dirty ? AppIcons.save : AppIcons.check,
-                          size: context.iconSize(17),
-                        ),
+                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                      : Icon(_dirty ? AppIcons.save : AppIcons.check, size: context.iconSize(17)),
                   label: Text(_dirty ? context.l10n.save : context.l10n.saved),
                 ),
               ),
@@ -349,8 +305,8 @@ class _WhoseChip extends StatelessWidget {
       avatar: icon != null
           ? Icon(icon, size: context.iconSize(16))
           : bot != null
-              ? BotAvatar(bot: bot!, size: 20)
-              : null,
+          ? BotAvatar(bot: bot!, size: 20)
+          : null,
       label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
   }

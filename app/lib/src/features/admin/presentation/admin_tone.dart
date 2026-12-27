@@ -41,16 +41,7 @@ const _warn = {
   'review',
 };
 
-const _bad = {
-  'denied',
-  'failed',
-  'rejected',
-  'reversed',
-  'error',
-  'fail',
-  'disabled',
-  'unreachable',
-};
+const _bad = {'denied', 'failed', 'rejected', 'reversed', 'error', 'fail', 'disabled', 'unreachable'};
 
 /// The semantic tone of a backend status word.
 enum AdminTone { ok, warn, bad, neutral }
@@ -64,18 +55,18 @@ AdminTone adminTone(String status) {
 }
 
 Color adminToneColor(BuildContext context, AdminTone tone) => switch (tone) {
-      AdminTone.ok => AppColors.successOf(context),
-      AdminTone.warn => AppColors.warningOf(context),
-      AdminTone.bad => AppColors.dangerOf(context),
-      AdminTone.neutral => Theme.of(context).colorScheme.onSurfaceVariant,
-    };
+  AdminTone.ok => AppColors.successOf(context),
+  AdminTone.warn => AppColors.warningOf(context),
+  AdminTone.bad => AppColors.dangerOf(context),
+  AdminTone.neutral => Theme.of(context).colorScheme.onSurfaceVariant,
+};
 
 IconData adminToneIcon(AdminTone tone) => switch (tone) {
-      AdminTone.ok => AppIcons.circleCheck,
-      AdminTone.warn => AppIcons.circleAlert,
-      AdminTone.bad => AppIcons.circleX,
-      AdminTone.neutral => AppIcons.circle,
-    };
+  AdminTone.ok => AppIcons.circleCheck,
+  AdminTone.warn => AppIcons.circleAlert,
+  AdminTone.bad => AppIcons.circleX,
+  AdminTone.neutral => AppIcons.circle,
+};
 
 /// How many distinct series colours [adminPalette] gives.
 const adminPaletteSize = 6;

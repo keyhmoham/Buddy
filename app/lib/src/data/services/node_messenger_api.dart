@@ -71,7 +71,10 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   @override
   Future<List<MessengerPlatform>> platforms() async {
     final j = await _call('platforms', const {}, _slow);
-    return [for (final p in (j['platforms'] as List? ?? const [])) if (p is Map) MessengerPlatform.fromJson(p.cast())];
+    return [
+      for (final p in (j['platforms'] as List? ?? const []))
+        if (p is Map) MessengerPlatform.fromJson(p.cast()),
+    ];
   }
 
   @override
@@ -84,7 +87,14 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   final Set<String> _left = {};
 
   @override
-  Future<LoginStep> loginStep(String process, String stepId, String type, Map<String, dynamic> data, {String paste = '', String browser = ''}) async {
+  Future<LoginStep> loginStep(
+    String process,
+    String stepId,
+    String type,
+    Map<String, dynamic> data, {
+    String paste = '',
+    String browser = '',
+  }) async {
     // A step can take as long as a person takes (typing a code into another app), so it is
     // asked for in short calls: the node answers "pending" and the same call is made again.
     // A call lost on the way (a phone's browser in the background, a proxy) is made again too:
@@ -94,10 +104,19 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
     while (true) {
       if (_left.contains(process)) throw GatewayException('cancelled', appL10n.theLoginWasStopped);
       try {
-        final j = await _call('login_step', {'process': process, 'step_id': stepId, 'type': type, 'data': data, if (paste.isNotEmpty) 'paste': paste, if (browser.isNotEmpty) 'browser': browser}, _slow);
+        final j = await _call('login_step', {
+          'process': process,
+          'step_id': stepId,
+          'type': type,
+          'data': data,
+          if (paste.isNotEmpty) 'paste': paste,
+          if (browser.isNotEmpty) 'browser': browser,
+        }, _slow);
         lost = 0;
         if (j['pending'] == true) {
-          if (DateTime.now().isAfter(deadline)) throw GatewayException('timeout', appL10n.thisTookTooLongStartAgain, status: 504);
+          if (DateTime.now().isAfter(deadline)) {
+            throw GatewayException('timeout', appL10n.thisTookTooLongStartAgain, status: 504);
+          }
           continue;
         }
         // What was pasted could not be read: nothing reached the network and the login goes on.
@@ -122,8 +141,24 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   }
 
   /// One question to an agent about a chat on this device, with the messages the person chose (read on the device, sent now).
-  Future<({String runId, String status, String agentName})> localAgentAsk(String chat, String instruction, String agent, List<Map<String, Object?>> messages, {bool computer = true, bool memory = true, String submission = ''}) async {
-    final j = await _call('local_agent_ask', {'chat': chat, 'instruction': instruction, if (agent.isNotEmpty) 'agent': agent, 'messages': messages, 'computer': computer, 'memory': memory, if (submission.isNotEmpty) 'submission': submission}, _slow);
+  Future<({String runId, String status, String agentName})> localAgentAsk(
+    String chat,
+    String instruction,
+    String agent,
+    List<Map<String, Object?>> messages, {
+    bool computer = true,
+    bool memory = true,
+    String submission = '',
+  }) async {
+    final j = await _call('local_agent_ask', {
+      'chat': chat,
+      'instruction': instruction,
+      if (agent.isNotEmpty) 'agent': agent,
+      'messages': messages,
+      'computer': computer,
+      'memory': memory,
+      if (submission.isNotEmpty) 'submission': submission,
+    }, _slow);
     final who = j['agent'] is Map ? '${(j['agent'] as Map)['name']}' : '';
     return (runId: '${j['run_id']}', status: '${j['status']}', agentName: who);
   }
@@ -131,8 +166,18 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   // ── local mode: what the node does for a chat that lives on the person's device ──
 
   /// A request a web plugin cannot make itself (it needs `Cookie` or `Referer`): the node makes it as the plugin wrote it. It sees the request and answer and stores none of it.
-  Future<({int status, Map<String, String> headers, Uint8List body})> relayFetch(String url, String method, Map<String, String> headers, Uint8List? body) async {
-    final j = await _call('relay_fetch', {'url': url, 'method': method, 'headers': headers, if (body != null) 'body_b64': base64Encode(body)}, const Duration(seconds: 45));
+  Future<({int status, Map<String, String> headers, Uint8List body})> relayFetch(
+    String url,
+    String method,
+    Map<String, String> headers,
+    Uint8List? body,
+  ) async {
+    final j = await _call('relay_fetch', {
+      'url': url,
+      'method': method,
+      'headers': headers,
+      if (body != null) 'body_b64': base64Encode(body),
+    }, const Duration(seconds: 45));
     return (
       status: (j['status'] as num?)?.toInt() ?? 0,
       headers: {for (final e in ((j['headers'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}'},
@@ -142,9 +187,29 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
 
   /// For a site that answers only a real browser (claude.ai): the node keeps a browser signed in for the person and makes the request from
   /// inside the site's own page. It keeps the session until [browserForget], and sees every request and answer.
-  Future<({int status, String body, String contentType})> browserFetch(String site, String method, String path, {Map<String, String> headers = const {}, String? body, String? accept, String? session}) async {
-    final j = await _call('browser_fetch', {'site': site, 'method': method, 'path': path, if (headers.isNotEmpty) 'headers': headers, 'body': ?body, 'accept': ?accept, 'session': ?session}, const Duration(seconds: 130));
-    return (status: (j['status'] as num?)?.toInt() ?? 0, body: '${j['body'] ?? ''}', contentType: '${j['content_type'] ?? ''}');
+  Future<({int status, String body, String contentType})> browserFetch(
+    String site,
+    String method,
+    String path, {
+    Map<String, String> headers = const {},
+    String? body,
+    String? accept,
+    String? session,
+  }) async {
+    final j = await _call('browser_fetch', {
+      'site': site,
+      'method': method,
+      'path': path,
+      if (headers.isNotEmpty) 'headers': headers,
+      'body': ?body,
+      'accept': ?accept,
+      'session': ?session,
+    }, const Duration(seconds: 130));
+    return (
+      status: (j['status'] as num?)?.toInt() ?? 0,
+      body: '${j['body'] ?? ''}',
+      contentType: '${j['content_type'] ?? ''}',
+    );
   }
 
   /// Stops the person's kept browser for a site and deletes its session from the node.
@@ -155,23 +220,40 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   /// The room entries of the person's on-device chats (an opaque id, the network, the kind, the activity to the minute, a sealed title). An older node answers `unknown action`: local chats work without it.
   Future<List<Map<String, dynamic>>> localRoomsSync(List<Map<String, Object?>> upsert, List<String> remove) async {
     final j = await _call('local_rooms_sync', {'upsert': upsert, 'remove': remove});
-    return [for (final r in (j['rooms'] as List? ?? const [])) if (r is Map) r.cast<String, dynamic>()];
+    return [
+      for (final r in (j['rooms'] as List? ?? const []))
+        if (r is Map) r.cast<String, dynamic>(),
+    ];
   }
 
   Future<List<Map<String, dynamic>>> localRooms() async {
     final j = await _call('local_rooms');
-    return [for (final r in (j['rooms'] as List? ?? const [])) if (r is Map) r.cast<String, dynamic>()];
+    return [
+      for (final r in (j['rooms'] as List? ?? const []))
+        if (r is Map) r.cast<String, dynamic>(),
+    ];
   }
 
   /// A local-mode sign-in done in the node's browser: the node signs in and reads the session; [browserHandoff] gives the values once and the node forgets them.
-  Future<BrowserSession> browserHandoffStart(Map<String, dynamic> step, {required int width, required int height}) async {
-    final j = await _call('browser_handoff_start', {'step': step, 'w': width, 'h': height}, const Duration(seconds: 45));
+  Future<BrowserSession> browserHandoffStart(
+    Map<String, dynamic> step, {
+    required int width,
+    required int height,
+  }) async {
+    final j = await _call('browser_handoff_start', {
+      'step': step,
+      'w': width,
+      'h': height,
+    }, const Duration(seconds: 45));
     return BrowserSession.fromJson(j, windowUrl(_client.baseUrl, '${j['path']}', '${j['ticket']}'));
   }
 
   Future<Map<String, String>> browserHandoff(String process, String session) async {
     final j = await _call('browser_handoff', {'process': process, 'session': session}, const Duration(seconds: 30));
-    return {for (final e in ((j['values'] as Map?) ?? const {}).entries) if (e.value is String && (e.value as String).isNotEmpty) '${e.key}': e.value as String};
+    return {
+      for (final e in ((j['values'] as Map?) ?? const {}).entries)
+        if (e.value is String && (e.value as String).isNotEmpty) '${e.key}': e.value as String,
+    };
   }
 
   Future<void> browserHandoffCancel(String process) async {
@@ -190,12 +272,16 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   }
 
   @override
-  Future<PlatformSync> syncPlatform(String platform) async => PlatformSync.fromJson(await _call('platform_sync', {'platform': platform}, _slow));
+  Future<PlatformSync> syncPlatform(String platform) async =>
+      PlatformSync.fromJson(await _call('platform_sync', {'platform': platform}, _slow));
 
   @override
   Future<List<BridgedChat>> chats() async {
     final j = await _call('chats');
-    return [for (final c in (j['chats'] as List? ?? const [])) if (c is Map) BridgedChat.fromJson(c.cast())];
+    return [
+      for (final c in (j['chats'] as List? ?? const []))
+        if (c is Map) BridgedChat.fromJson(c.cast()),
+    ];
   }
 
   @override
@@ -203,7 +289,10 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
     final r = await _client.peek(_ns, 'chats');
     final j = r?.body;
     if (j is! Map) return null;
-    return [for (final c in (j['chats'] as List? ?? const [])) if (c is Map) BridgedChat.fromJson(c.cast())];
+    return [
+      for (final c in (j['chats'] as List? ?? const []))
+        if (c is Map) BridgedChat.fromJson(c.cast()),
+    ];
   }
 
   @override
@@ -212,32 +301,61 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
     final j = r?.body;
     if (j is! Map) return null;
     return (
-      messages: [for (final m in (j['messages'] as List? ?? const [])) if (m is Map) BridgedMessage.fromJson(m.cast())],
+      messages: [
+        for (final m in (j['messages'] as List? ?? const []))
+          if (m is Map) BridgedMessage.fromJson(m.cast()),
+      ],
       next: '${j['next'] ?? ''}',
     );
   }
 
   @override
-  Future<({List<BridgedMessage> messages, String next})> history(String chatId, {String before = '', int limit = 40}) async {
+  Future<({List<BridgedMessage> messages, String next})> history(
+    String chatId, {
+    String before = '',
+    int limit = 40,
+  }) async {
     final j = await _call('history', {'chat': chatId, 'limit': limit, if (before.isNotEmpty) 'before': before}, _slow);
     return (
-      messages: [for (final m in (j['messages'] as List? ?? const [])) if (m is Map) BridgedMessage.fromJson(m.cast())],
+      messages: [
+        for (final m in (j['messages'] as List? ?? const []))
+          if (m is Map) BridgedMessage.fromJson(m.cast()),
+      ],
       next: '${j['next'] ?? ''}',
     );
   }
 
   @override
   Future<LibraryPage> library(String chatId, {String kind = 'all', String before = '', int limit = 60}) async {
-    final j = await _call('library', {'chat': chatId, 'kind': kind, 'limit': limit, if (before.isNotEmpty) 'before': before}, _slow);
+    final j = await _call('library', {
+      'chat': chatId,
+      'kind': kind,
+      'limit': limit,
+      if (before.isNotEmpty) 'before': before,
+    }, _slow);
     return LibraryPage(
-      items: [for (final m in (j['items'] as List? ?? const [])) if (m is Map) LibraryItem.fromJson(m.cast())],
+      items: [
+        for (final m in (j['items'] as List? ?? const []))
+          if (m is Map) LibraryItem.fromJson(m.cast()),
+      ],
       next: '${j['next'] ?? ''}',
-      counts: {for (final e in ((j['counts'] as Map?) ?? const {}).entries) '${e.key}': (e.value is num) ? (e.value as num).toInt() : 0},
+      counts: {
+        for (final e in ((j['counts'] as Map?) ?? const {}).entries)
+          '${e.key}': (e.value is num) ? (e.value as num).toInt() : 0,
+      },
     );
   }
 
   @override
-  Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', String txn = '', bool silent = false, int scheduleAt = 0}) async {
+  Future<String> send(
+    String chatId,
+    String text, {
+    String replyTo = '',
+    String editOf = '',
+    String txn = '',
+    bool silent = false,
+    int scheduleAt = 0,
+  }) async {
     final j = await _call('send', {
       'chat': chatId,
       'text': text,
@@ -261,11 +379,26 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   }
 
   @override
-  Future<ReactionChoices> reactionChoices(String chatId) async => ReactionChoices.fromJson(await _call('reactions', {'chat': chatId}, _slow));
+  Future<ReactionChoices> reactionChoices(String chatId) async =>
+      ReactionChoices.fromJson(await _call('reactions', {'chat': chatId}, _slow));
 
   @override
-  Future<String> sendMedia(String chatId, Uint8List bytes,
-      {required String name, required String mime, String caption = '', String replyTo = '', bool voice = false, int width = 0, int height = 0, int durationMs = 0, bool silent = false, int scheduleAt = 0, bool viewOnce = false, bool videoNote = false}) async {
+  Future<String> sendMedia(
+    String chatId,
+    Uint8List bytes, {
+    required String name,
+    required String mime,
+    String caption = '',
+    String replyTo = '',
+    bool voice = false,
+    int width = 0,
+    int height = 0,
+    int durationMs = 0,
+    bool silent = false,
+    int scheduleAt = 0,
+    bool viewOnce = false,
+    bool videoNote = false,
+  }) async {
     final j = await _call('send_media', {
       'chat': chatId,
       'name': name,
@@ -286,8 +419,20 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   }
 
   @override
-  Future<String> startPoll(String chatId, {required String question, required List<String> answers, int maxSelections = 1, bool hidden = false}) async {
-    final j = await _call('poll_start', {'chat': chatId, 'question': question, 'answers': answers, 'max_selections': maxSelections, 'hidden': hidden}, _slow);
+  Future<String> startPoll(
+    String chatId, {
+    required String question,
+    required List<String> answers,
+    int maxSelections = 1,
+    bool hidden = false,
+  }) async {
+    final j = await _call('poll_start', {
+      'chat': chatId,
+      'question': question,
+      'answers': answers,
+      'max_selections': maxSelections,
+      'hidden': hidden,
+    }, _slow);
     return '${j['id'] ?? ''}';
   }
 
@@ -298,7 +443,12 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
 
   @override
   Future<void> forward(String chatId, List<String> messageIds, String toChatId, {bool hideAuthor = false}) async {
-    await _call('forward', {'chat': chatId, 'messages': messageIds, 'to': toChatId, if (hideAuthor) 'hide_author': true}, _slow);
+    await _call('forward', {
+      'chat': chatId,
+      'messages': messageIds,
+      'to': toChatId,
+      if (hideAuthor) 'hide_author': true,
+    }, _slow);
   }
 
   @override
@@ -323,8 +473,17 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   }
 
   @override
-  Future<String> sendRich(String chatId, String kind,
-      {double lat = 0, double lng = 0, String name = '', String address = '', String phone = '', String replyTo = '', bool silent = false}) async {
+  Future<String> sendRich(
+    String chatId,
+    String kind, {
+    double lat = 0,
+    double lng = 0,
+    String name = '',
+    String address = '',
+    String phone = '',
+    String replyTo = '',
+    bool silent = false,
+  }) async {
     final j = await _call('send_rich', {
       'chat': chatId,
       'kind': kind,
@@ -381,8 +540,14 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
     final j = await _call('chat_clear', {'chat': chatId});
     _forget(chatId);
     final c = j['chat'];
-    final chat = c is Map ? BridgedChat.fromJson(c.cast<String, dynamic>()) : BridgedChat.fromJson((await _call('chat', {'chat': chatId}))['chat'] as Map<String, dynamic>);
-    return ChatClearResult(chat: chat, scope: j['scope'] == 'network' ? 'network' : 'device', removed: j['removed'] == true);
+    final chat = c is Map
+        ? BridgedChat.fromJson(c.cast<String, dynamic>())
+        : BridgedChat.fromJson((await _call('chat', {'chat': chatId}))['chat'] as Map<String, dynamic>);
+    return ChatClearResult(
+      chat: chat,
+      scope: j['scope'] == 'network' ? 'network' : 'device',
+      removed: j['removed'] == true,
+    );
   }
 
   @override
@@ -393,30 +558,45 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
 
   @override
   Future<String> startDm(String platform, String login, String identifier) async {
-    final j = await _call('chat_start', {'platform': platform, 'identifier': identifier, if (login.isNotEmpty) 'login': login}, _slow);
+    final j = await _call('chat_start', {
+      'platform': platform,
+      'identifier': identifier,
+      if (login.isNotEmpty) 'login': login,
+    }, _slow);
     return '${j['chat_id']}';
   }
 
   // ── searching the networks (Explore) ──
 
-  static Map<String, dynamic> _at(String platform, String login) => {'platform': platform, if (login.isNotEmpty) 'login': login};
+  static Map<String, dynamic> _at(String platform, String login) => {
+    'platform': platform,
+    if (login.isNotEmpty) 'login': login,
+  };
 
   @override
-  Future<FindPage> find(String platform, String login, String kind, String query, {String cursor = '', int limit = 20, String media = '', String sort = '', bool check = false, int payStars = 0}) async {
-    final j = await _call(
-        'find',
-        {
-          ..._at(platform, login),
-          'kind': kind,
-          'query': query,
-          'limit': limit,
-          if (cursor.isNotEmpty) 'cursor': cursor,
-          if (media.isNotEmpty) 'media': media,
-          if (sort.isNotEmpty) 'sort': sort,
-          if (check) 'check': true,
-          if (payStars > 0) 'pay_stars': payStars,
-        },
-        const Duration(seconds: 40));
+  Future<FindPage> find(
+    String platform,
+    String login,
+    String kind,
+    String query, {
+    String cursor = '',
+    int limit = 20,
+    String media = '',
+    String sort = '',
+    bool check = false,
+    int payStars = 0,
+  }) async {
+    final j = await _call('find', {
+      ..._at(platform, login),
+      'kind': kind,
+      'query': query,
+      'limit': limit,
+      if (cursor.isNotEmpty) 'cursor': cursor,
+      if (media.isNotEmpty) 'media': media,
+      if (sort.isNotEmpty) 'sort': sort,
+      if (check) 'check': true,
+      if (payStars > 0) 'pay_stars': payStars,
+    }, const Duration(seconds: 40));
     return FindPage.fromJson(j);
   }
 
@@ -433,16 +613,22 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   }
 
   @override
-  Future<FoundPage> foundPage(String platform, String login, String target, {String tab = '', String cursor = '', bool hitsOnly = false}) async => FoundPage.fromJson(await _call(
-      'page',
-      {
-        ..._at(platform, login),
-        'target': target,
-        if (tab.isNotEmpty) 'tab': tab,
-        if (cursor.isNotEmpty) 'cursor': cursor,
-        if (hitsOnly) 'hits': true,
-      },
-      _slow));
+  Future<FoundPage> foundPage(
+    String platform,
+    String login,
+    String target, {
+    String tab = '',
+    String cursor = '',
+    bool hitsOnly = false,
+  }) async => FoundPage.fromJson(
+    await _call('page', {
+      ..._at(platform, login),
+      'target': target,
+      if (tab.isNotEmpty) 'tab': tab,
+      if (cursor.isNotEmpty) 'cursor': cursor,
+      if (hitsOnly) 'hits': true,
+    }, _slow),
+  );
 
   @override
   Future<void> actOnFound(String platform, String login, String target, String act, {bool on = true}) async {
@@ -451,20 +637,30 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
 
   @override
   Future<Found> replyToFound(String platform, String login, String target, String text, {bool quote = false}) async =>
-      Found.fromJson(await _call('page_reply', {..._at(platform, login), 'target': target, 'text': text, if (quote) 'quote': true}, _slow));
+      Found.fromJson(
+        await _call('page_reply', {
+          ..._at(platform, login),
+          'target': target,
+          'text': text,
+          if (quote) 'quote': true,
+        }, _slow),
+      );
 
   @override
   Future<String> firstMessage(String platform, String login, String target, String text) async =>
       '${(await _call('first_message', {..._at(platform, login), 'target': target, 'text': text}, _slow))['chat_id'] ?? ''}';
 
   @override
-  Future<String> joinFound(String platform, String login, String target) async => '${(await _call('join', {..._at(platform, login), 'target': target}, _slow))['chat_id'] ?? ''}';
+  Future<String> joinFound(String platform, String login, String target) async =>
+      '${(await _call('join', {..._at(platform, login), 'target': target}, _slow))['chat_id'] ?? ''}';
 
   @override
-  Future<String> startFound(String platform, String login, String target) async => '${(await _call('chat_start', {..._at(platform, login), 'found': target}, _slow))['chat_id'] ?? ''}';
+  Future<String> startFound(String platform, String login, String target) async =>
+      '${(await _call('chat_start', {..._at(platform, login), 'found': target}, _slow))['chat_id'] ?? ''}';
 
   @override
-  Future<ButtonResult> openFoundApp(String platform, String login, String target) async => ButtonResult.fromJson(await _call('app_open', {..._at(platform, login), 'target': target}, _slow));
+  Future<ButtonResult> openFoundApp(String platform, String login, String target) async =>
+      ButtonResult.fromJson(await _call('app_open', {..._at(platform, login), 'target': target}, _slow));
 
   @override
   Future<void> sponsorEvent(String platform, String login, String ad, String event) async {
@@ -476,7 +672,10 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
     final account = _client.session?.accountId;
     final cache = _client.cache;
     if (account == null || cache == null) return const [];
-    return [for (final (chat, m) in await cache.searchMessenger(account, query, limit: limit)) KeptMessage(chat, BridgedMessage.fromJson(m))];
+    return [
+      for (final (chat, m) in await cache.searchMessenger(account, query, limit: limit))
+        KeptMessage(chat, BridgedMessage.fromJson(m)),
+    ];
   }
 
   @override
@@ -490,7 +689,10 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   @override
   Future<List<PluginInfo>> plugins() async {
     final j = await _call('plugins');
-    return [for (final p in (j['plugins'] as List? ?? const [])) if (p is Map) PluginInfo.fromJson(p.cast())];
+    return [
+      for (final p in (j['plugins'] as List? ?? const []))
+        if (p is Map) PluginInfo.fromJson(p.cast()),
+    ];
   }
 
   @override
@@ -503,24 +705,39 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   // ── groups ──
 
   @override
-  Future<GroupTypes> groupTypes(String platform) async => GroupTypes.fromJson(await _call('group_types', {'platform': platform}));
+  Future<GroupTypes> groupTypes(String platform) async =>
+      GroupTypes.fromJson(await _call('group_types', {'platform': platform}));
 
   @override
   Future<PersonRef> resolvePerson(String platform, String login, String identifier) async {
-    final j = await _call('group_resolve', {'platform': platform, 'identifier': identifier, if (login.isNotEmpty) 'login': login}, _slow);
+    final j = await _call('group_resolve', {
+      'platform': platform,
+      'identifier': identifier,
+      if (login.isNotEmpty) 'login': login,
+    }, _slow);
     return PersonRef.fromJson((j['contact'] as Map).cast());
   }
 
   @override
   Future<List<PersonRef>> contacts(String platform, String login) async {
     final j = await _call('contacts', {'platform': platform, if (login.isNotEmpty) 'login': login}, _slow);
-    return [for (final c in (j['contacts'] as List? ?? const [])) if (c is Map) PersonRef.fromJson(c.cast())];
+    return [
+      for (final c in (j['contacts'] as List? ?? const []))
+        if (c is Map) PersonRef.fromJson(c.cast()),
+    ];
   }
 
   @override
   Future<List<PersonRef>> searchPeople(String platform, String login, String query) async {
-    final j = await _call('search', {'platform': platform, 'query': query, if (login.isNotEmpty) 'login': login}, _slow);
-    return [for (final c in (j['results'] as List? ?? const [])) if (c is Map) PersonRef.fromJson(c.cast())];
+    final j = await _call('search', {
+      'platform': platform,
+      'query': query,
+      if (login.isNotEmpty) 'login': login,
+    }, _slow);
+    return [
+      for (final c in (j['results'] as List? ?? const []))
+        if (c is Map) PersonRef.fromJson(c.cast()),
+    ];
   }
 
   @override
@@ -556,33 +773,56 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   }
 
   @override
-  Future<GroupDetails> group(String chatId) async => GroupDetails.fromJson(await _call('group', {'chat': chatId}, _slow));
+  Future<GroupDetails> group(String chatId) async =>
+      GroupDetails.fromJson(await _call('group', {'chat': chatId}, _slow));
 
   @override
   Future<BridgedProfile> profile(String chatId, {String userId = ''}) async =>
       BridgedProfile.fromJson(await _call('profile', {'chat': chatId, if (userId.isNotEmpty) 'user': userId}, _slow));
 
   @override
-  Future<ChatMatches> searchChat(String chatId, String query, {String cursor = ''}) async =>
-      ChatMatches.fromJson(await _call('chat_search', {'chat': chatId, 'query': query, 'limit': 30, if (cursor.isNotEmpty) 'cursor': cursor}, _slow));
+  Future<ChatMatches> searchChat(String chatId, String query, {String cursor = ''}) async => ChatMatches.fromJson(
+    await _call('chat_search', {
+      'chat': chatId,
+      'query': query,
+      'limit': 30,
+      if (cursor.isNotEmpty) 'cursor': cursor,
+    }, _slow),
+  );
 
   @override
-  Future<MemberPage> searchMembers(String chatId, String query, {String cursor = ''}) async =>
-      MemberPage.fromJson(await _call('members', {'chat': chatId, 'query': query, 'limit': 50, if (cursor.isNotEmpty) 'cursor': cursor}, _slow));
+  Future<MemberPage> searchMembers(String chatId, String query, {String cursor = ''}) async => MemberPage.fromJson(
+    await _call('members', {
+      'chat': chatId,
+      'query': query,
+      'limit': 50,
+      if (cursor.isNotEmpty) 'cursor': cursor,
+    }, _slow),
+  );
 
   @override
-  Future<GroupOutcome> editGroup(String chatId, {String? name, String? topic, String avatarMxc = ''}) async => GroupOutcome.fromJson(
-      await _call('group_edit', {'chat': chatId, 'name': ?name, 'topic': ?topic, if (avatarMxc.isNotEmpty) 'avatar_mxc': avatarMxc}, _slow));
+  Future<GroupOutcome> editGroup(String chatId, {String? name, String? topic, String avatarMxc = ''}) async =>
+      GroupOutcome.fromJson(
+        await _call('group_edit', {
+          'chat': chatId,
+          'name': ?name,
+          'topic': ?topic,
+          if (avatarMxc.isNotEmpty) 'avatar_mxc': avatarMxc,
+        }, _slow),
+      );
 
   @override
-  Future<GroupOutcome> addMember(String chatId, String user) async => GroupOutcome.fromJson(await _call('member_add', {'chat': chatId, 'user': user}, _slow));
+  Future<GroupOutcome> addMember(String chatId, String user) async =>
+      GroupOutcome.fromJson(await _call('member_add', {'chat': chatId, 'user': user}, _slow));
 
   @override
-  Future<GroupOutcome> removeMember(String chatId, String user) async => GroupOutcome.fromJson(await _call('member_remove', {'chat': chatId, 'user': user}, _slow));
+  Future<GroupOutcome> removeMember(String chatId, String user) async =>
+      GroupOutcome.fromJson(await _call('member_remove', {'chat': chatId, 'user': user}, _slow));
 
   @override
-  Future<GroupOutcome> setRole(String chatId, String user, {required bool admin}) async =>
-      GroupOutcome.fromJson(await _call('member_role', {'chat': chatId, 'user': user, 'role': admin ? 'admin' : 'member'}, _slow));
+  Future<GroupOutcome> setRole(String chatId, String user, {required bool admin}) async => GroupOutcome.fromJson(
+    await _call('member_role', {'chat': chatId, 'user': user, 'role': admin ? 'admin' : 'member'}, _slow),
+  );
 
   @override
   Future<GroupOutcome> leaveGroup(String chatId) async {
@@ -619,7 +859,9 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   @override
   String? mediaUrl(String relative, {String chat = ''}) {
     if (relative.isEmpty) return null;
-    if (relative.startsWith(BridgedChat.avatarFilePrefix)) return _fileUrl(relative.substring(BridgedChat.avatarFilePrefix.length));
+    if (relative.startsWith(BridgedChat.avatarFilePrefix)) {
+      return _fileUrl(relative.substring(BridgedChat.avatarFilePrefix.length));
+    }
     return _streamUrl(relative);
   }
 
@@ -643,7 +885,15 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
       if (out.isClosed) return;
       cursor = '${news['cursor'] ?? cursor}';
       if (news['reset'] == true) {
-        out.add(GatewayEvent('snapshot', snapshot: [for (final c in (news['chats'] as List? ?? const [])) if (c is Map) BridgedChat.fromJson(c.cast())]));
+        out.add(
+          GatewayEvent(
+            'snapshot',
+            snapshot: [
+              for (final c in (news['chats'] as List? ?? const []))
+                if (c is Map) BridgedChat.fromJson(c.cast()),
+            ],
+          ),
+        );
       }
       for (final e in (news['events'] as List? ?? const [])) {
         if (e is Map) out.add(_event(e.cast()));
@@ -664,11 +914,17 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
 
     out = StreamController(
       onListen: () {
-        reader = LiveReader(_live, const LiveInterest({'messenger'}), catchUp, unheard: const Duration(seconds: 3), take: (event) {
-          if (cursor.isEmpty || event.data['from'] != cursor) return false;
-          apply(event.data);
-          return true;
-        });
+        reader = LiveReader(
+          _live,
+          const LiveInterest({'messenger'}),
+          catchUp,
+          unheard: const Duration(seconds: 3),
+          take: (event) {
+            if (cursor.isEmpty || event.data['from'] != cursor) return false;
+            apply(event.data);
+            return true;
+          },
+        );
         unawaited(reader!.refresh());
       },
       onCancel: () => reader?.close(),

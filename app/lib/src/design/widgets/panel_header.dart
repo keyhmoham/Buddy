@@ -37,61 +37,59 @@ class PanelHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, box) {
-      final rail = box.maxWidth < 380;
-      final heading = SkySectionHeader(
-        icon: icon,
-        title: title,
-        subtitle: subtitle,
-        dense: rail,
-        actions: inlineActions ? actions : const [],
-        onClose: box.maxWidth < 560 ? onClose : null,
-      );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final rail = box.maxWidth < 380;
+        final heading = SkySectionHeader(
+          icon: icon,
+          title: title,
+          subtitle: subtitle,
+          dense: rail,
+          actions: inlineActions ? actions : const [],
+          onClose: box.maxWidth < 560 ? onClose : null,
+        );
 
-      final actionRow = [
-        for (final a in actions) ...[
-          a,
-          if (a != actions.last) SizedBox(width: context.space(AppSpacing.xs)),
-        ],
-        if (box.maxWidth >= 560 && onClose != null) ...[
-          if (actions.isNotEmpty) SizedBox(width: context.space(AppSpacing.xs)),
-          IconButton(
-            tooltip: context.l10n.close,
-            onPressed: onClose,
-            style: IconButton.styleFrom(
-              backgroundColor: context.surfaceColor(SurfaceRole.inset),
+        final actionRow = [
+          for (final a in actions) ...[a, if (a != actions.last) SizedBox(width: context.space(AppSpacing.xs))],
+          if (box.maxWidth >= 560 && onClose != null) ...[
+            if (actions.isNotEmpty) SizedBox(width: context.space(AppSpacing.xs)),
+            IconButton(
+              tooltip: context.l10n.close,
+              onPressed: onClose,
+              style: IconButton.styleFrom(backgroundColor: context.surfaceColor(SurfaceRole.inset)),
+              icon: const Icon(AppIcons.close),
             ),
-            icon: const Icon(AppIcons.close),
-          ),
-        ],
-      ];
+          ],
+        ];
 
-      if (box.maxWidth >= 560) {
-        return Row(children: [
-          Expanded(
-            child: SkySectionHeader(
-              icon: icon,
-              title: title,
-              subtitle: subtitle,
-              dense: false,
-            ),
-          ),
-          ...actionRow,
-        ]);
-      }
-      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        heading,
-        if (actions.isNotEmpty && !inlineActions) ...[
-          SizedBox(height: context.space(AppSpacing.sm)),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: Wrap(
-                spacing: context.space(AppSpacing.xs),
-                runSpacing: context.space(AppSpacing.xs),
-                children: actions),
-          ),
-        ],
-      ]);
-    });
+        if (box.maxWidth >= 560) {
+          return Row(
+            children: [
+              Expanded(
+                child: SkySectionHeader(icon: icon, title: title, subtitle: subtitle, dense: false),
+              ),
+              ...actionRow,
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            heading,
+            if (actions.isNotEmpty && !inlineActions) ...[
+              SizedBox(height: context.space(AppSpacing.sm)),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Wrap(
+                  spacing: context.space(AppSpacing.xs),
+                  runSpacing: context.space(AppSpacing.xs),
+                  children: actions,
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
   }
 }

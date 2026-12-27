@@ -8,10 +8,7 @@ import 'preview_view.dart';
 /// screen, where no desk is on screen (the messenger); in the same view the
 /// desk's card windows use, on every platform that has one.
 class ProxyWebView extends StatelessWidget {
-  const ProxyWebView(
-      {super.key,
-      required this.title,
-      required this.page});
+  const ProxyWebView({super.key, required this.title, required this.page});
 
   final String title;
 
@@ -22,15 +19,11 @@ class ProxyWebView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: PageAppBar(
-        leading: IconButton(
-          icon: const Icon(AppIcons.close),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        leading: IconButton(icon: const Icon(AppIcons.close), onPressed: () => Navigator.of(context).pop()),
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
       // Woken and started when needed, then shown.
-      body: LivePreview(
-          page: page, title: title, embed: 'screen'),
+      body: LivePreview(page: page, title: title, embed: 'screen'),
     );
   }
 }

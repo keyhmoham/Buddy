@@ -32,7 +32,13 @@ ImageProvider cachedNetworkImage(String url, {int? cacheWidth}) {
 String cacheKeyOf(String url) {
   final uri = Uri.parse(url);
   final query = Map<String, String>.of(uri.queryParameters)..remove('token');
-  final stable = Uri(scheme: uri.scheme, host: uri.host, port: uri.hasPort ? uri.port : null, path: uri.path, queryParameters: query.isEmpty ? null : query);
+  final stable = Uri(
+    scheme: uri.scheme,
+    host: uri.host,
+    port: uri.hasPort ? uri.port : null,
+    path: uri.path,
+    queryParameters: query.isEmpty ? null : query,
+  );
   return sha256.convert(stable.toString().codeUnits).toString();
 }
 
@@ -75,11 +81,13 @@ Future<File?> _fetch(String url, String key, http.Client client, int? maxBytes) 
   final sink = part.openWrite();
   var seen = 0;
   try {
-    await resp.stream.map((chunk) {
-      seen += chunk.length;
-      if (maxBytes != null && seen > maxBytes) throw const _TooBig();
-      return chunk;
-    }).pipe(sink);
+    await resp.stream
+        .map((chunk) {
+          seen += chunk.length;
+          if (maxBytes != null && seen > maxBytes) throw const _TooBig();
+          return chunk;
+        })
+        .pipe(sink);
   } on _TooBig {
     try {
       await part.delete();
@@ -175,7 +183,7 @@ class _CachedImage extends ImageProvider<_CachedImage> {
   Future<ui.Codec> _load(ImageDecoderCallback decode) async {
     File? file;
     // The node fails a request at random now and then (a busy network, a hiccup): ask again before giving up.
-    for (var i = 0;; i++) {
+    for (var i = 0; ; i++) {
       try {
         file = await cachedFileFor(url);
         break;

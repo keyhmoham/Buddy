@@ -55,7 +55,9 @@ abstract class FollowingFeed with _$FollowingFeed {
       final last = s.posts.last.createdAt;
       if (cutoff == null || last.isAfter(cutoff)) cutoff = last;
     }
-    final byId = {for (final p in [...followed.posts, ...spaces.posts]) p.id: p};
+    final byId = {
+      for (final p in [...followed.posts, ...spaces.posts]) p.id: p,
+    };
     return [
       for (final p in byId.values)
         if (cutoff == null || !p.createdAt.isBefore(cutoff)) p,
@@ -163,7 +165,14 @@ class FollowingFeedNotifier extends Notifier<FollowingFeed> {
       state = state.withPost(postId, (p) => p.copyWith(body: body, editedAt: DateTime.now()));
 
   /// Drops a post its author deleted.
-  void deleted(String postId) => state = state.changed((posts) => [for (final p in posts) if (p.id != postId) p]);
+  void deleted(String postId) => state = state.changed(
+    (posts) => [
+      for (final p in posts)
+        if (p.id != postId) p,
+    ],
+  );
 }
 
-final followingFeedProvider = NotifierProvider.autoDispose<FollowingFeedNotifier, FollowingFeed>(FollowingFeedNotifier.new);
+final followingFeedProvider = NotifierProvider.autoDispose<FollowingFeedNotifier, FollowingFeed>(
+  FollowingFeedNotifier.new,
+);

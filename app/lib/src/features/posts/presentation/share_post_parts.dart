@@ -31,7 +31,12 @@ class SharePostPreview extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppAvatar(name, size: 36, avatar: post.isForward ? post.forwardAvatar : post.avatar, identity: HaloRingCache.person(post.isForward ? post.forwardAuthorId : post.authorId)),
+          AppAvatar(
+            name,
+            size: 36,
+            avatar: post.isForward ? post.forwardAvatar : post.avatar,
+            identity: HaloRingCache.person(post.isForward ? post.forwardAuthorId : post.authorId),
+          ),
           SizedBox(width: context.space(10)),
           Expanded(
             child: Column(
@@ -41,19 +46,14 @@ class SharePostPreview extends StatelessWidget {
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      letterSpacing: -.2, fontWeight: context.weight(700)),
+                  style: TextStyle(letterSpacing: -.2, fontWeight: context.weight(700)),
                 ),
                 SizedBox(height: context.space(2)),
                 Text(
                   text.isEmpty ? context.l10n.aPost2 : text,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: context.text.label,
-                    height: 1.35,
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  style: TextStyle(fontSize: context.text.label, height: 1.35, color: scheme.onSurfaceVariant),
                 ),
               ],
             ),
@@ -65,11 +65,7 @@ class SharePostPreview extends StatelessWidget {
 }
 
 class QuickAction extends StatelessWidget {
-  const QuickAction({super.key, 
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
+  const QuickAction({super.key, required this.icon, required this.label, required this.onTap});
   final IconData icon;
   final String label;
   final VoidCallback onTap;
@@ -94,10 +90,7 @@ class QuickAction extends StatelessWidget {
                 child: Text(
                   label,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontWeight: context.weight(700),
-                    color: scheme.onSurface,
-                  ),
+                  style: TextStyle(fontWeight: context.weight(700), color: scheme.onSurface),
                 ),
               ),
             ],
@@ -113,18 +106,12 @@ class ShareSectionLabel extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) =>
-      Text(text, style: SectionTitle.styleOf(context));
+  Widget build(BuildContext context) => Text(text, style: SectionTitle.styleOf(context));
 }
 
 /// A feed to repost to: its picture with a check when picked, and its name.
 class FeedTarget extends StatelessWidget {
-  const FeedTarget({super.key, 
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    required this.child,
-  });
+  const FeedTarget({super.key, required this.label, required this.selected, required this.onTap, required this.child});
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -152,10 +139,10 @@ class FeedTarget extends StatelessWidget {
                     duration: context.motion(160),
                     padding: context.insets(const EdgeInsets.all(2)),
                     decoration: ShapeDecoration(
-                      shape: context.style.shapeOf(context.corners(20), side: BorderSide(
-                        width: 2,
-                        color: selected ? scheme.primary : Colors.transparent,
-                      )),
+                      shape: context.style.shapeOf(
+                        context.corners(20),
+                        side: BorderSide(width: 2, color: selected ? scheme.primary : Colors.transparent),
+                      ),
                     ),
                     child: child,
                   ),
@@ -166,11 +153,7 @@ class FeedTarget extends StatelessWidget {
                       child: CircleAvatar(
                         radius: 10,
                         backgroundColor: scheme.primary,
-                        child: Icon(
-                          AppIcons.check,
-                          size: context.iconSize(14),
-                          color: scheme.onPrimary,
-                        ),
+                        child: Icon(AppIcons.check, size: context.iconSize(14), color: scheme.onPrimary),
                       ),
                     ),
                 ],
@@ -196,12 +179,7 @@ class FeedTarget extends StatelessWidget {
 
 /// A chat or room to send the post to, with a round check box.
 class ChatTarget extends StatelessWidget {
-  const ChatTarget({super.key, 
-    required this.chat,
-    required this.selected,
-    required this.onTap,
-    this.userId = '',
-  });
+  const ChatTarget({super.key, required this.chat, required this.selected, required this.onTap, this.userId = ''});
   final ChatSummary chat;
   final bool selected;
   final VoidCallback onTap;
@@ -220,9 +198,7 @@ class ChatTarget extends StatelessWidget {
               : context.l10n.directChat
         : context.l10n.room(chat.spaceName);
     return Material(
-      color: selected
-          ? ThemeRoles.selectedFill(context)
-          : Colors.transparent,
+      color: selected ? ThemeRoles.selectedFill(context) : Colors.transparent,
       shape: context.style.shapeOf(context.corners(16)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -247,10 +223,7 @@ class ChatTarget extends StatelessWidget {
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: context.text.small,
-                        color: scheme.onSurfaceVariant,
-                      ),
+                      style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -262,18 +235,9 @@ class ChatTarget extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: selected ? scheme.primary : Colors.transparent,
-                  border: Border.all(
-                    width: 2,
-                    color: selected ? scheme.primary : scheme.outline,
-                  ),
+                  border: Border.all(width: 2, color: selected ? scheme.primary : scheme.outline),
                 ),
-                child: selected
-                    ? Icon(
-                        AppIcons.check,
-                        size: context.iconSize(16),
-                        color: scheme.onPrimary,
-                      )
-                    : null,
+                child: selected ? Icon(AppIcons.check, size: context.iconSize(16), color: scheme.onPrimary) : null,
               ),
             ],
           ),

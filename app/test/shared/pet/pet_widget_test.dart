@@ -7,31 +7,36 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _host(Widget child) => ProviderScope(
-      child: MaterialApp(home: Scaffold(body: Center(child: child))),
-    );
+  child: MaterialApp(
+    home: Scaffold(body: Center(child: child)),
+  ),
+);
 
 void main() {
   setUp(() => Pet.motionEnabled = true);
   tearDown(() => Pet.motionEnabled = false);
 
-  testWidgets('every mood, topper, accessory, pattern and eyes draws',
-      (tester) async {
+  testWidgets('every mood, topper, accessory, pattern and eyes draws', (tester) async {
     for (final mood in PetMood.values) {
       for (final topper in petToppers) {
         for (final acc in [...petAccessories, ...petSeasonal]) {
           for (final pattern in petPatterns) {
             for (final eyes in petEyes) {
-              await tester.pumpWidget(_host(Pet(
-                size: 96,
-                mood: mood,
-                look: PetLook(
-                  color: 'sky',
-                  topper: topper.id,
-                  eyes: eyes.id,
-                  accessory: acc.id,
-                  pattern: pattern.id,
+              await tester.pumpWidget(
+                _host(
+                  Pet(
+                    size: 96,
+                    mood: mood,
+                    look: PetLook(
+                      color: 'sky',
+                      topper: topper.id,
+                      eyes: eyes.id,
+                      accessory: acc.id,
+                      pattern: pattern.id,
+                    ),
+                  ),
                 ),
-              )));
+              );
               await tester.pump(const Duration(milliseconds: 1200));
               expect(tester.takeException(), isNull);
             }
@@ -46,15 +51,11 @@ void main() {
     // First blink after 900 ms: mid-blink the eyes are squashed.
     await tester.pump(const Duration(milliseconds: 900));
     await tester.pump(const Duration(milliseconds: 60));
-    final scales = tester
-        .widgetList<Transform>(find.byType(Transform))
-        .map((t) => t.transform.storage[5])
-        .toList();
+    final scales = tester.widgetList<Transform>(find.byType(Transform)).map((t) => t.transform.storage[5]).toList();
     expect(scales.any((y) => y < 0.5), isTrue);
     await tester.pumpWidget(_host(const SizedBox()));
 
-    await tester.pumpWidget(
-        _host(const Pet(size: 80, mood: PetMood.sleeping, animated: true)));
+    await tester.pumpWidget(_host(const Pet(size: 80, mood: PetMood.sleeping, animated: true)));
     await tester.pump(const Duration(seconds: 6));
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(_host(const SizedBox()));
@@ -69,34 +70,36 @@ void main() {
     await tester.pumpWidget(_host(const SizedBox()));
   });
 
-  testWidgets('an agent whose avatar is a look shows its creature',
-      (tester) async {
-    await tester.pumpWidget(_host(const BotAvatar(
-      bot: Bot(
-        id: 'a1',
-        ownerId: '',
-        accountId: 'acc1',
-        name: 'Researcher',
-        vmType: '',
-        status: '',
-        avatar: 'pet:v1:sky.antenna.wide.glasses.none',
+  testWidgets('an agent whose avatar is a look shows its creature', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        const BotAvatar(
+          bot: Bot(
+            id: 'a1',
+            ownerId: '',
+            accountId: 'acc1',
+            name: 'Researcher',
+            vmType: '',
+            status: '',
+            avatar: 'pet:v1:sky.antenna.wide.glasses.none',
+          ),
+          size: 48,
+        ),
       ),
-      size: 48)));
+    );
     expect(find.byType(Pet), findsOneWidget);
     await tester.pumpWidget(_host(const SizedBox()));
   });
 
   testWidgets('an agent without an avatar shows its initials', (tester) async {
-    await tester.pumpWidget(_host(const BotAvatar(
-      bot: Bot(
-        id: 'a2',
-        ownerId: '',
-        accountId: 'acc2',
-        name: 'Data Analyst',
-        vmType: '',
-        status: '',
+    await tester.pumpWidget(
+      _host(
+        const BotAvatar(
+          bot: Bot(id: 'a2', ownerId: '', accountId: 'acc2', name: 'Data Analyst', vmType: '', status: ''),
+          size: 48,
+        ),
       ),
-      size: 48)));
+    );
     expect(find.text('DA'), findsOneWidget);
     expect(find.byType(Pet), findsNothing);
   });

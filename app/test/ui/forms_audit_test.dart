@@ -46,10 +46,7 @@ class _Catalog extends FakeBuddyService {
 
 class _NoRoutinesService extends FakeBuddyService {
   @override
-  Future<List<Map<String, dynamic>>> fetchRoutines(
-    String spaceId, {
-    String roomId = '',
-  }) async => [];
+  Future<List<Map<String, dynamic>>> fetchRoutines(String spaceId, {String roomId = ''}) async => [];
 }
 
 void main() {
@@ -72,69 +69,55 @@ void main() {
     return d;
   }
 
-  final forms =
-      <
-        String,
-        (Widget Function(), Future<void> Function(WidgetTester))
-      >{
-        'agent_create': (
-          () => Builder(
-            builder: (context) => FilledButton(
-              onPressed: () => showCreateBotForm(context),
-              child: const Text('open'),
-            ),
+  final forms = <String, (Widget Function(), Future<void> Function(WidgetTester))>{
+    'agent_create': (
+      () => Builder(
+        builder: (context) => FilledButton(onPressed: () => showCreateBotForm(context), child: const Text('open')),
+      ),
+      (t) => t.tap(find.text('open')),
+    ),
+    'routine_new': (
+      () => const RoutinesPanel(spaceId: FakeBuddyService.atlasId, roomId: 'room-1', roomName: 'General'),
+      (t) => t.tap(find.text('Create first routine')),
+    ),
+    'market_publish': (
+      () => const MarketScreen(),
+      (t) async {
+        await t.tap(find.byTooltip('Create'));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Publish'));
+      },
+    ),
+    'wallet_add_credits': (() => const AccountPanel(area: AccountArea.wallet), (t) => t.tap(find.text('Add credits'))),
+    'payout_request': (
+      () => Builder(
+        builder: (context) => FilledButton(
+          onPressed: () => showAccountActionForm(
+            context,
+            namespace: 'finance',
+            action: 'payout_request',
+            initialBody: const {'_available': 25000000},
           ),
-          (t) => t.tap(find.text('open')),
+          child: const Text('open'),
         ),
-        'routine_new': (
-          () => const RoutinesPanel(
-            spaceId: FakeBuddyService.atlasId,
-            roomId: 'room-1',
-            roomName: 'General',
+      ),
+      (t) => t.tap(find.text('open')),
+    ),
+    'generic_routine': (
+      () => Builder(
+        builder: (context) => FilledButton(
+          onPressed: () => showBackendActionForm(
+            context,
+            namespace: 'routines',
+            action: 'create',
+            initialBody: const {'space': 'space-1'},
           ),
-          (t) => t.tap(find.text('Create first routine')),
+          child: const Text('open'),
         ),
-        'market_publish': (
-          () => const MarketScreen(),
-          (t) async {
-            await t.tap(find.byTooltip('Create'));
-            await t.pumpAndSettle();
-            await t.tap(find.text('Publish'));
-          },
-        ),
-        'wallet_add_credits': (
-          () => const AccountPanel(area: AccountArea.wallet),
-          (t) => t.tap(find.text('Add credits')),
-        ),
-        'payout_request': (
-          () => Builder(
-            builder: (context) => FilledButton(
-              onPressed: () => showAccountActionForm(
-                context,
-                namespace: 'finance',
-                action: 'payout_request',
-                initialBody: const {'_available': 25000000},
-              ),
-              child: const Text('open'),
-            ),
-          ),
-          (t) => t.tap(find.text('open')),
-        ),
-        'generic_routine': (
-          () => Builder(
-            builder: (context) => FilledButton(
-              onPressed: () => showBackendActionForm(
-                context,
-                namespace: 'routines',
-                action: 'create',
-                initialBody: const {'space': 'space-1'},
-              ),
-              child: const Text('open'),
-            ),
-          ),
-          (t) => t.tap(find.text('open')),
-        ),
-      };
+      ),
+      (t) => t.tap(find.text('open')),
+    ),
+  };
 
   for (final size in sizes.entries) {
     for (final form in forms.entries) {
@@ -142,31 +125,29 @@ void main() {
         final errors = <String>[];
         final previous = FlutterError.onError;
         FlutterError.onError = (details) {
-          final where = RegExp(r'file:///\S+')
-              .allMatches(details.toString())
-              .map((m) => m.group(0)!.split('/lib/').last)
-              .take(2)
-              .join(' < ');
-          errors.add(
-            '${details.exceptionAsString().split('\n').first} @ $where',
-          );
+          final where = RegExp(
+            r'file:///\S+',
+          ).allMatches(details.toString()).map((m) => m.group(0)!.split('/lib/').last).take(2).join(' < ');
+          errors.add('${details.exceptionAsString().split('\n').first} @ $where');
         };
         tester.view.physicalSize = size.value;
         tester.view.devicePixelRatio = 1;
         try {
           await tester.pumpWidget(
-            deps(form.key == 'routine_new' ? _NoRoutinesService() : null).wrap(AppSettingsScope(
-              controller: AppSettingsController(),
-              child: MaterialApp(
-                debugShowCheckedModeBanner: false,
-                theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
-                home: Scaffold(
-                  body: Center(
-                    child: form.value.$1(),
+            deps(form.key == 'routine_new' ? _NoRoutinesService() : null).wrap(
+              AppSettingsScope(
+                controller: AppSettingsController(),
+                child: MaterialApp(
+                  debugShowCheckedModeBanner: false,
+                  theme: AppTheme.fromPack(
+                    DefaultThemePacks.defaultPack,
+                    Brightness.dark,
+                    accent: const Color(0xFF8B7BFF),
                   ),
+                  home: Scaffold(body: Center(child: form.value.$1())),
                 ),
               ),
-            )),
+            ),
           );
           await tester.pumpAndSettle();
           await form.value.$2(tester);
@@ -174,9 +155,7 @@ void main() {
           if (shots != null) {
             await expectLater(
               find.byType(MaterialApp),
-              matchesGoldenFile(
-                Uri.file('$shots/form_${size.key}_${form.key}.png'),
-              ),
+              matchesGoldenFile(Uri.file('$shots/form_${size.key}_${form.key}.png')),
             );
           }
         } finally {

@@ -106,8 +106,11 @@ class _HtmlInputState extends State<HtmlInput> {
     final options = _suggestions ?? const <DatalistOption>[];
     final q = typed.trim().toLowerCase();
     if (q.isEmpty) return options;
-    return options.where((o) =>
-        o.value.toLowerCase().contains(q) || o.label.toLowerCase().contains(q));
+    return options.where(
+      (o) =>
+          o.value.toLowerCase().contains(q) ||
+          o.label.toLowerCase().contains(q),
+    );
   }
 
   @override
@@ -142,8 +145,9 @@ class _HtmlInputState extends State<HtmlInput> {
       const fieldBorderFocus = Color(0xFFD6B36A);
       result = TextField(
         controller: _controller,
-        keyboardType:
-            _type == 'number' ? TextInputType.number : TextInputType.text,
+        keyboardType: _type == 'number'
+            ? TextInputType.number
+            : TextInputType.text,
         obscureText: _type == 'password',
         style: const TextStyle(color: textColor, fontSize: 13),
         decoration: InputDecoration(
@@ -152,8 +156,10 @@ class _HtmlInputState extends State<HtmlInput> {
           isDense: true,
           filled: true,
           fillColor: fieldFill,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 10,
+            vertical: 10,
+          ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
             borderSide: const BorderSide(color: fieldBorder),
@@ -163,10 +169,8 @@ class _HtmlInputState extends State<HtmlInput> {
             borderSide: const BorderSide(color: fieldBorderFocus),
           ),
         ),
-        onChanged: (value) =>
-            _events.dispatchInput(_elementId, value),
-        onSubmitted: (value) =>
-            _events.dispatchSubmit(_elementId),
+        onChanged: (value) => _events.dispatchInput(_elementId, value),
+        onSubmitted: (value) => _events.dispatchSubmit(_elementId),
       );
       if (_suggestions != null) {
         result = _withSuggestions(result as TextField);
@@ -228,7 +232,9 @@ class _HtmlInputState extends State<HtmlInput> {
                     child: Container(
                       color: highlighted ? Theme.of(context).focusColor : null,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 10),
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
                       child: o.label == o.value
                           ? Text(o.value)
                           : Column(
@@ -236,9 +242,10 @@ class _HtmlInputState extends State<HtmlInput> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(o.value),
-                                Text(o.label,
-                                    style:
-                                        Theme.of(context).textTheme.bodySmall),
+                                Text(
+                                  o.label,
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
                               ],
                             ),
                     ),

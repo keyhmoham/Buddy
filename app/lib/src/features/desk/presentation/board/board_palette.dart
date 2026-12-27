@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 /// How a whiteboard colour name looks on the current theme. A name is one of
@@ -17,9 +16,7 @@ class BoardInk {
 
   /// Words on a solid fill of [strong].
   Color get onStrong =>
-      ThemeData.estimateBrightnessForColor(strong) == Brightness.dark
-      ? Colors.white
-      : const Color(0xFF1B1B1F);
+      ThemeData.estimateBrightnessForColor(strong) == Brightness.dark ? Colors.white : const Color(0xFF1B1B1F);
 
   static const _named = <String, Color>{
     'yellow': Color(0xFFF2B705),
@@ -44,18 +41,10 @@ class BoardInk {
   }
 
   /// [name] on [scheme]. Unknown names fall back to [fallback].
-  static BoardInk of(
-    ColorScheme scheme,
-    String name, {
-    String fallback = 'gray',
-  }) {
+  static BoardInk of(ColorScheme scheme, String name, {String fallback = 'gray'}) {
     final dark = scheme.brightness == Brightness.dark;
     if (name == 'black') {
-      return BoardInk(
-        strong: scheme.onSurface,
-        soft: scheme.surfaceContainerHighest,
-        text: scheme.onSurface,
-      );
+      return BoardInk(strong: scheme.onSurface, soft: scheme.surfaceContainerHighest, text: scheme.onSurface);
     }
     if (name == 'white') {
       return BoardInk(

@@ -15,7 +15,8 @@ import 'package:http/testing.dart';
 import 'engine_test.dart' show FakePlugin;
 import 'host_test.dart' show FakeNet, MemKv;
 
-http.Response json(Object body, [int status = 200]) => http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
+http.Response json(Object body, [int status = 200]) =>
+    http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
 
 const _src = 'Decillion.register({});';
 
@@ -38,15 +39,40 @@ void main() {
           case 'status':
             return json({'enabled': true});
           case 'platforms':
-            return json({'platforms': [{'id': 'bluesky', 'name': 'Bluesky', 'state': 'up', 'support': 'supported', 'flows': [{'id': 'cloud', 'name': 'Cloud'}], 'logins': <dynamic>[]}]});
+            return json({
+              'platforms': [
+                {
+                  'id': 'bluesky',
+                  'name': 'Bluesky',
+                  'state': 'up',
+                  'support': 'supported',
+                  'flows': [
+                    {'id': 'cloud', 'name': 'Cloud'},
+                  ],
+                  'logins': <dynamic>[],
+                },
+              ],
+            });
           case 'chats':
-            return json({'chats': [{'id': 'cloud-1', 'platform': 'bluesky', 'title': 'Cloud chat', 'kind': 'dm', 'activity_at': 5}]});
+            return json({
+              'chats': [
+                {'id': 'cloud-1', 'platform': 'bluesky', 'title': 'Cloud chat', 'kind': 'dm', 'activity_at': 5},
+              ],
+            });
           case 'history':
             return json({'messages': <dynamic>[], 'next': ''});
           case 'browser_handoff_start':
-            return json({'session': 'S1', 'ticket': 't', 'path': '/v1/messenger/browser/S1', 'process': 'H1', 'status': {'state': 'waiting', 'w': 300, 'h': 500}});
+            return json({
+              'session': 'S1',
+              'ticket': 't',
+              'path': '/v1/messenger/browser/S1',
+              'process': 'H1',
+              'status': {'state': 'waiting', 'w': 300, 'h': 500},
+            });
           case 'browser_handoff':
-            return json({'values': {'sid': 'VALUE'}});
+            return json({
+              'values': {'sid': 'VALUE'},
+            });
           case 'local_rooms_sync':
             return json({'rooms': <dynamic>[]});
           case 'local_rooms':
@@ -57,11 +83,28 @@ void main() {
     );
     final node = NodeMessengerApi(client, LiveConnection.still());
     final bundle = PluginBundle(
-      manifest: PluginManifest.fromJson({'id': 'bluesky', 'network': 'bluesky', 'name': 'Bluesky', 'version': '1', 'net': ['bsky.social'], 'web': 'yes', 'flows': [{'id': 'pw', 'name': 'Password'}], 'caps': <String, dynamic>{}}),
+      manifest: PluginManifest.fromJson({
+        'id': 'bluesky',
+        'network': 'bluesky',
+        'name': 'Bluesky',
+        'version': '1',
+        'net': ['bsky.social'],
+        'web': 'yes',
+        'flows': [
+          {'id': 'pw', 'name': 'Password'},
+        ],
+        'caps': <String, dynamic>{},
+      }),
       source: _src,
       sha256: sha256Hex(_src),
     );
-    hub = LocalMessengerHub(node, kv: MemKv(), net: FakeNet(), sandbox: (_) => FakePlugin(pluginLog), plugins: () async => [bundle]);
+    hub = LocalMessengerHub(
+      node,
+      kv: MemKv(),
+      net: FakeNet(),
+      sandbox: (_) => FakePlugin(pluginLog),
+      plugins: () async => [bundle],
+    );
     api = CompositeMessengerApi(node, hub);
     // The hub is only on where a sandbox exists; the tests run on the VM, which has a stand-in.
   });
@@ -92,7 +135,11 @@ void main() {
     calls.clear();
     await api.history(local);
     await api.send(local, 'hi');
-    expect(calls.where((c) => c.startsWith('history')), isEmpty, reason: 'a chat on this device never asks the node for its messages');
+    expect(
+      calls.where((c) => c.startsWith('history')),
+      isEmpty,
+      reason: 'a chat on this device never asks the node for its messages',
+    );
     await api.history('cloud-1');
     expect(calls.single, startsWith('history'));
     // Searching in it reads it back here; the words go nowhere.
@@ -106,28 +153,49 @@ void main() {
     // Agent access, pin, mute and clear for a chat on this device are device-only settings.
     expect((await api.setAgentAccess(local, true)).agentAccess, isTrue);
     expect((await api.setChatPrefs(local, pinned: true)).pinned, isTrue);
-    expect(calls.where((c) => c.contains('pin') || c.contains('agent')), isEmpty, reason: 'the node is not asked about a chat on this device');
+    expect(
+      calls.where((c) => c.contains('pin') || c.contains('agent')),
+      isEmpty,
+      reason: 'the node is not asked about a chat on this device',
+    );
   });
 
-  test('a sign-in done in the node’s browser: the values come to this device once and go to the plugin, not to the node', () async {
-    await hub.setAccount('acct-1');
-    final s = await api.startLogin('bluesky', 'pw', local: true);
-    final b = await api.browserStart(s.processId, width: 300, height: 500);
-    expect(b.session, 'S1');
-    expect(b.url, 'wss://node.test/v1/messenger/browser/S1?ticket=t');
-    expect(calls.firstWhere((c) => c.startsWith('browser_handoff_start')), contains('"step_id":"creds"'), reason: 'the plugin’s own step goes to the node’s browser');
-    final done = await api.loginStep(s.processId, 'creds', 'cookies', const {}, browser: 'S1');
-    expect(done.done, isTrue);
-    expect(calls.where((c) => c.startsWith('login_step')), isEmpty, reason: 'a local login never goes through the node’s bridge');
-    expect(pluginLog.where((l) => l.startsWith('loginStep')).single, contains('"sid":"VALUE"'));
-    // The session is single-use.
-    await expectLater(api.loginStep(s.processId, 'creds', 'cookies', const {}, browser: 'S1'), throwsA(isA<GatewayException>()));
-  });
+  test(
+    'a sign-in done in the node’s browser: the values come to this device once and go to the plugin, not to the node',
+    () async {
+      await hub.setAccount('acct-1');
+      final s = await api.startLogin('bluesky', 'pw', local: true);
+      final b = await api.browserStart(s.processId, width: 300, height: 500);
+      expect(b.session, 'S1');
+      expect(b.url, 'wss://node.test/v1/messenger/browser/S1?ticket=t');
+      expect(
+        calls.firstWhere((c) => c.startsWith('browser_handoff_start')),
+        contains('"step_id":"creds"'),
+        reason: 'the plugin’s own step goes to the node’s browser',
+      );
+      final done = await api.loginStep(s.processId, 'creds', 'cookies', const {}, browser: 'S1');
+      expect(done.done, isTrue);
+      expect(
+        calls.where((c) => c.startsWith('login_step')),
+        isEmpty,
+        reason: 'a local login never goes through the node’s bridge',
+      );
+      expect(pluginLog.where((l) => l.startsWith('loginStep')).single, contains('"sid":"VALUE"'));
+      // The session is single-use.
+      await expectLater(
+        api.loginStep(s.processId, 'creds', 'cookies', const {}, browser: 'S1'),
+        throwsA(isA<GatewayException>()),
+      );
+    },
+  );
 
   test('a paste on this device is a JSON object of the values; anything else is explained', () async {
     await hub.setAccount('acct-1');
     final s = await api.startLogin('bluesky', 'pw', local: true);
-    await expectLater(api.loginStep(s.processId, 'creds', 'cookies', const {}, paste: "curl 'https://x' -H 'cookie: a=b'"), throwsA(isA<GatewayException>().having((e) => e.code, 'code', 'bad_input')));
+    await expectLater(
+      api.loginStep(s.processId, 'creds', 'cookies', const {}, paste: "curl 'https://x' -H 'cookie: a=b'"),
+      throwsA(isA<GatewayException>().having((e) => e.code, 'code', 'bad_input')),
+    );
     expect((await api.loginStep(s.processId, 'creds', 'cookies', const {}, paste: '{"sid":"abc"}')).done, isTrue);
     expect(pluginLog.where((l) => l.startsWith('loginStep')).single, contains('"sid":"abc"'));
   });

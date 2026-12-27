@@ -5,9 +5,8 @@ import '../../../data/providers.dart';
 
 /// What the person chose in the settings, kept with their account, and the
 /// name they show.
-final myPreferencesProvider = AsyncNotifierProvider.autoDispose<MyPreferences, ({String name, Map<String, dynamic> chosen})>(
-  MyPreferences.new,
-);
+final myPreferencesProvider =
+    AsyncNotifierProvider.autoDispose<MyPreferences, ({String name, Map<String, dynamic> chosen})>(MyPreferences.new);
 
 class MyPreferences extends AsyncNotifier<({String name, Map<String, dynamic> chosen})> {
   @override

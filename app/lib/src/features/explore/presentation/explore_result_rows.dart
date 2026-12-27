@@ -75,18 +75,10 @@ class AskRow extends StatelessWidget {
                   SizedBox(width: context.space(10)),
                   Expanded(
                     child: Text(
-                      inlineText(
-                        context,
-                        'Ask Buddy: “${isolated(query)}”',
-                        'از بادی بپرسید: «${isolated(query)}»',
-                      ),
+                      inlineText(context, 'Ask Buddy: “${isolated(query)}”', 'از بادی بپرسید: «${isolated(query)}»'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: context.text.body,
-                        fontWeight: context.weight(600),
-                        color: p.onSoft,
-                      ),
+                      style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(600), color: p.onSoft),
                     ),
                   ),
                   Icon(AppIcons.chevronForward, size: context.iconSize(16), color: p.onSoft),
@@ -103,10 +95,7 @@ class AskRow extends StatelessWidget {
 /// Sends the words to the messengers. Until this, or Search on the keyboard,
 /// they stay on the device.
 class SearchNetworksRow extends StatelessWidget {
-  const SearchNetworksRow({super.key, 
-    required this.query,
-    required this.search,
-  });
+  const SearchNetworksRow({super.key, required this.query, required this.search});
   final String query;
   final NetworkSearch search;
 
@@ -128,11 +117,7 @@ class SearchNetworksRow extends StatelessWidget {
           ),
           subtitle: Text(
             on.isEmpty
-                ? inlineText(
-                    context,
-                    'None is chosen. Tap to choose.',
-                    'هیچ‌کدام انتخاب نشده. برای انتخاب بزنید.',
-                  )
+                ? inlineText(context, 'None is chosen. Tap to choose.', 'هیچ‌کدام انتخاب نشده. برای انتخاب بزنید.')
                 : sourcesLine(context, on),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -140,12 +125,7 @@ class SearchNetworksRow extends StatelessWidget {
           ),
           end: const RowArrow(),
           onTap: on.isEmpty
-              ? () => unawaited(
-                  showAppSheet<void>(
-                    context,
-                    SourcesSheet(search: search),
-                  ),
-                )
+              ? () => unawaited(showAppSheet<void>(context, SourcesSheet(search: search)))
               : search.submit,
         ),
       ],
@@ -155,11 +135,7 @@ class SearchNetworksRow extends StatelessWidget {
 
 /// A message this device keeps. Finding it sent nothing anywhere.
 class KeptRow extends StatelessWidget {
-  const KeptRow({super.key, 
-    required this.kept,
-    required this.actions,
-    required this.query,
-  });
+  const KeptRow({super.key, required this.kept, required this.actions, required this.query});
   final KeptMessage kept;
   final FoundActions actions;
   final String query;
@@ -170,12 +146,8 @@ class KeptRow extends StatelessWidget {
     final chat = repo.chat(kept.chatId);
     if (chat == null) return const SizedBox.shrink();
     final m = kept.message;
-    final by = m.sender.me
-        ? inlineText(context, 'You', 'شما')
-        : (chat.kind == 'dm' ? '' : m.sender.name);
-    final text = m.body.isEmpty
-        ? (m.media?.name ?? '')
-        : m.body.replaceAll(RegExp(r'\s*\n\s*'), ' ');
+    final by = m.sender.me ? inlineText(context, 'You', 'شما') : (chat.kind == 'dm' ? '' : m.sender.name);
+    final text = m.body.isEmpty ? (m.media?.name ?? '') : m.body.replaceAll(RegExp(r'\s*\n\s*'), ' ');
     return AppRow(
       onTap: () => unawaited(actions.openKept(context, kept)),
       leading: RowAvatar(
@@ -203,12 +175,7 @@ class KeptRow extends StatelessWidget {
 
 /// One of Buddy's own answers.
 class HitRow extends StatefulWidget {
-  const HitRow({super.key, 
-    required this.hit,
-    required this.query,
-    required this.controller,
-    this.onOpenSpace,
-  });
+  const HitRow({super.key, required this.hit, required this.query, required this.controller, this.onOpenSpace});
 
   final ExploreHit hit;
   final String query;
@@ -224,23 +191,17 @@ class _HitRowState extends State<HitRow> {
   ExploreSearchController get controller => widget.controller;
   bool _acting = false;
 
-  MarketListing? get _listing =>
-      hit.payload is MarketListing ? hit.payload as MarketListing : null;
+  MarketListing? get _listing => hit.payload is MarketListing ? hit.payload as MarketListing : null;
 
-  bool get _installed =>
-      _listing != null && controller.installedBotIds.contains(_listing!.botId);
+  bool get _installed => _listing != null && controller.installedBotIds.contains(_listing!.botId);
 
   bool get _suggested => switch (hit.payload) {
     {'task': {'status': 'suggested'}} => true,
     _ => false,
   };
 
-  Future<void> _entity(String section) => entry.showExploreEntity(
-    context,
-    section: section,
-    title: hit.title,
-    id: hit.id,
-  );
+  Future<void> _entity(String section) =>
+      entry.showExploreEntity(context, section: section, title: hit.title, id: hit.id);
 
   Future<void> _open() async {
     final p = hit.payload;
@@ -287,12 +248,7 @@ class _HitRowState extends State<HitRow> {
         case HitKind.themes when listing != null:
           await store.applyListingTheme(context, listing);
         case HitKind.tasks:
-          final out = await runAction(
-            context,
-            'proactive',
-            'task_start',
-            {'id': hit.id},
-          );
+          final out = await runAction(context, 'proactive', 'task_start', {'id': hit.id});
           if (out != null && mounted) {
             await context.read(todayProvider.notifier).load();
             await controller.reload();
@@ -306,11 +262,7 @@ class _HitRowState extends State<HitRow> {
   }
 
   String? _action(BuildContext context) => switch (hit.kind) {
-    HitKind.agents || HitKind.apps when !_installed => inlineText(
-      context,
-      'Get',
-      'دریافت',
-    ),
+    HitKind.agents || HitKind.apps when !_installed => inlineText(context, 'Get', 'دریافت'),
     HitKind.themes => inlineText(context, 'Apply', 'اعمال'),
     HitKind.tasks when _suggested => context.l10n.start,
     _ => null,
@@ -326,7 +278,8 @@ class _HitRowState extends State<HitRow> {
         name: hit.title,
         kind: hit.kind == HitKind.apps ? 'tool' : 'agent',
         avatar: hit.avatar,
-        size: size),
+        size: size,
+      ),
       HitKind.tasks => const IconTile(AppIcons.check, warning: true),
       HitKind.themes => const IconTile(AppIcons.palette),
       HitKind.chats when payload is ChatSummary => WithNetwork(
@@ -340,51 +293,31 @@ class _HitRowState extends State<HitRow> {
   @override
   Widget build(BuildContext context) {
     final action = _action(context);
-    final chat = hit.payload is ChatSummary
-        ? hit.payload! as ChatSummary
-        : null;
+    final chat = hit.payload is ChatSummary ? hit.payload! as ChatSummary : null;
     return AppRow(
       onTap: () => unawaited(_open()),
       leading: _leading(context),
       title: hit.title,
       titleDirection: textDirectionOf(hit.title),
-      titleSpan: hit.kind == HitKind.posts
-          ? null
-          : markedSpan(context, hit.title, widget.query),
+      titleSpan: hit.kind == HitKind.posts ? null : markedSpan(context, hit.title, widget.query),
       subtitle: hit.subtitle.isEmpty
           ? null
           : SizedBox(
               width: double.infinity,
               child: hit.kind == HitKind.posts
-                  ? markedText(
-                      context,
-                      hit.subtitle,
-                      widget.query,
-                      maxLines: 1,
-                      style: AppRow.subtitleStyle(context),
-                    )
+                  ? markedText(context, hit.subtitle, widget.query, maxLines: 1, style: AppRow.subtitleStyle(context))
                   : Text(
                       hit.subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textDirection: textDirectionOf(hit.subtitle),
-                      textAlign: Directionality.of(context) == TextDirection.rtl
-                          ? TextAlign.right
-                          : TextAlign.left,
+                      textAlign: Directionality.of(context) == TextDirection.rtl ? TextAlign.right : TextAlign.left,
                       style: AppRow.subtitleStyle(context),
                     ),
             ),
-      time: hit.at == null
-          ? ''
-          : foundWhen(context, hit.at!.millisecondsSinceEpoch),
+      time: hit.at == null ? '' : foundWhen(context, hit.at!.millisecondsSinceEpoch),
       count: chat?.unread ?? 0,
-      end: action == null
-          ? null
-          : RowButton(
-              label: action,
-              busy: _acting,
-              onPressed: () => unawaited(_act()),
-            ),
+      end: action == null ? null : RowButton(label: action, busy: _acting, onPressed: () => unawaited(_act())),
     );
   }
 }

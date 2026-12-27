@@ -29,18 +29,14 @@ class ProgramRequests {
       sent.body = body is String ? body : jsonEncode(body);
     }
     final streamed = await _client.send(sent).timeout(timeout);
-    return ProgramAnswer(
-      await http.Response.fromStream(streamed).timeout(timeout),
-    );
+    return ProgramAnswer(await http.Response.fromStream(streamed).timeout(timeout));
   }
 
   void close() => _client.close();
 
   static bool _reserved(String name) {
     final n = name.toLowerCase();
-    return n == 'authorization' ||
-        n == 'cookie' ||
-        n.startsWith('x-decillion-');
+    return n == 'authorization' || n == 'cookie' || n.startsWith('x-decillion-');
   }
 }
 

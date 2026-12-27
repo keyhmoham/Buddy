@@ -30,9 +30,7 @@ const _anthropic = LlmProvider(
   id: 'p-anthropic',
   name: 'Anthropic',
   kind: 'anthropic',
-  models: [
-    LlmModel(id: 'claude-sonnet-5-5', inputPrice: 3000, outputPrice: 15000)
-  ],
+  models: [LlmModel(id: 'claude-sonnet-5-5', inputPrice: 3000, outputPrice: 15000)],
 );
 
 /// Records the admin LLM calls instead of reaching a server.
@@ -47,12 +45,9 @@ class _FakeLlmService extends BuddyService {
 
   @override
   Future<List<LlmKind>> adminLlmKinds() async => const [
-        LlmKind(
-            kind: 'openai',
-            name: 'OpenAI',
-            baseUrl: 'https://api.openai.com/v1'),
-        LlmKind(kind: 'grok', name: 'xAI Grok', baseUrl: 'https://api.x.ai/v1'),
-      ];
+    LlmKind(kind: 'openai', name: 'OpenAI', baseUrl: 'https://api.openai.com/v1'),
+    LlmKind(kind: 'grok', name: 'xAI Grok', baseUrl: 'https://api.x.ai/v1'),
+  ];
 
   @override
   Future<LlmProvider> adminSetLlmProvider({
@@ -74,8 +69,7 @@ class _FakeLlmService extends BuddyService {
       'api_key': apiKey,
       'models': [for (final m in models) m.toJson()],
     });
-    final p = LlmProvider(
-        id: 'new', name: name, kind: kind, baseUrl: baseUrl, models: models);
+    final p = LlmProvider(id: 'new', name: name, kind: kind, baseUrl: baseUrl, models: models);
     providers = [...providers, p];
     return p;
   }
@@ -111,19 +105,22 @@ void main() {
     expect(formatCredits(1000), '0.1');
   });
 
-  testWidgets('agent form picks the backbone from the admin LLM catalog',
-      (tester) async {
+  testWidgets('agent form picks the backbone from the admin LLM catalog', (tester) async {
     BotFormResult? result;
-    await tester.pumpWidget(TestApp(_Catalog([_openai, _anthropic])).wrap(MaterialApp(
-      home: Builder(
-        builder: (context) => TextButton(
-          onPressed: () async {
-            result = await showCreateBotForm(context);
-          },
-          child: const Text('open'),
+    await tester.pumpWidget(
+      TestApp(_Catalog([_openai, _anthropic])).wrap(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                result = await showCreateBotForm(context);
+              },
+              child: const Text('open'),
+            ),
+          ),
         ),
       ),
-    )));
+    );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
@@ -140,8 +137,7 @@ void main() {
     expect(find.textContaining(r'$0.015 output'), findsOneWidget);
 
     await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Nova');
-    await tester.enterText(
-        find.widgetWithText(TextField, 'Instructions'), 'Stay careful.');
+    await tester.enterText(find.widgetWithText(TextField, 'Instructions'), 'Stay careful.');
     await tester.ensureVisible(find.widgetWithText(FilledButton, 'Create'));
     await tester.tap(find.widgetWithText(FilledButton, 'Create'));
     await tester.pumpAndSettle();
@@ -151,40 +147,33 @@ void main() {
     expect(result!.model, 'claude-sonnet-5-5');
   });
 
-  testWidgets('agent form explains when no LLM provider is configured',
-      (tester) async {
-    await tester.pumpWidget(TestApp(_Catalog(const [])).wrap(MaterialApp(
-      home: Builder(
-        builder: (context) => TextButton(
-          onPressed: () =>
-              showCreateBotForm(context),
-          child: const Text('open'),
+  testWidgets('agent form explains when no LLM provider is configured', (tester) async {
+    await tester.pumpWidget(
+      TestApp(_Catalog(const [])).wrap(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(onPressed: () => showCreateBotForm(context), child: const Text('open')),
+          ),
         ),
       ),
-    )));
+    );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    expect(
-        find.textContaining('No LLM provider is configured'), findsOneWidget);
+    expect(find.textContaining('No LLM provider is configured'), findsOneWidget);
   });
 
-  testWidgets('admin LLM tab lists providers and adds a new one',
-      (tester) async {
+  testWidgets('admin LLM tab lists providers and adds a new one', (tester) async {
     tester.view.physicalSize = const Size(1400, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final service = _FakeLlmService();
-    await tester.pumpWidget(TestApp(service).wrap(
-        const MaterialApp(home: Scaffold(body: LlmProvidersTab()))));
+    await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(home: Scaffold(body: LlmProvidersTab()))));
     await tester.pumpAndSettle();
 
     expect(find.text('OpenAI'), findsOneWidget);
     expect(find.text('Default'), findsOneWidget);
     // The provider card lists how many models it serves.
-    expect(
-        find.descendant(
-            of: find.byType(AdminKeyValue), matching: find.text('2')),
-        findsOneWidget);
+    expect(find.descendant(of: find.byType(AdminKeyValue), matching: find.text('2')), findsOneWidget);
     expect(find.textContaining('set under Models'), findsOneWidget);
 
     await tester.tap(find.text('Add provider'));
@@ -192,14 +181,10 @@ void main() {
     // Picking a kind fills its preset name and endpoint.
     await tester.tap(find.widgetWithText(ChoiceChip, 'xAI Grok'));
     await tester.pumpAndSettle();
-    await tester.enterText(
-        find.widgetWithText(TextField, 'API key'), 'xai-secret');
-    await tester.enterText(
-        find.widgetWithText(TextField, 'Model id'), 'grok-5');
-    await tester.enterText(
-        find.widgetWithText(TextField, 'Input price'), '2000');
-    await tester.enterText(
-        find.widgetWithText(TextField, 'Output price'), '8000');
+    await tester.enterText(find.widgetWithText(TextField, 'API key'), 'xai-secret');
+    await tester.enterText(find.widgetWithText(TextField, 'Model id'), 'grok-5');
+    await tester.enterText(find.widgetWithText(TextField, 'Input price'), '2000');
+    await tester.enterText(find.widgetWithText(TextField, 'Output price'), '8000');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
@@ -210,7 +195,7 @@ void main() {
     expect(s['base_url'], 'https://api.x.ai/v1');
     expect(s['api_key'], 'xai-secret');
     expect(s['models'], [
-      {'id': 'grok-5', 'input_price': 20000000.0, 'output_price': 80000000.0}
+      {'id': 'grok-5', 'input_price': 20000000.0, 'output_price': 80000000.0},
     ]);
     // The list reloads with the new provider.
     expect(find.text('xAI Grok'), findsOneWidget);

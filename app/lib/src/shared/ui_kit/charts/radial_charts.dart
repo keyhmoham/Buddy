@@ -29,7 +29,7 @@ class RadialBars extends StatelessWidget {
           asDouble(rows[i]['value'], 0),
           asDouble(rows[i]['max'] ?? props['max'], 100),
           p.parse(rows[i]['color']) ?? (i == 0 ? p.accent : p.series(i)),
-        )
+        ),
     ];
     if (rings.isEmpty) return const NoData();
     final chart = TweenAnimationBuilder<double>(
@@ -41,33 +41,56 @@ class RadialBars extends StatelessWidget {
         child: CustomPaint(
           painter: _RingsPainter(rings, t, p),
           child: Center(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              if (props['centerLabel'] != null)
-                Text(asText(props['centerLabel']), style: VizText.value(p).copyWith(fontSize: size / 7, fontWeight: context.weight(700))),
-              if (props['centerCaption'] != null) Text(asText(props['centerCaption']), style: VizText.label(p)),
-            ]),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (props['centerLabel'] != null)
+                  Text(
+                    asText(props['centerLabel']),
+                    style: VizText.value(p).copyWith(fontSize: size / 7, fontWeight: context.weight(700)),
+                  ),
+                if (props['centerCaption'] != null) Text(asText(props['centerCaption']), style: VizText.label(p)),
+              ],
+            ),
           ),
         ),
       ),
     );
-    final legend = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-      for (final r in rings)
-        Padding(
-          padding: context.insets(const EdgeInsets.symmetric(vertical: 3)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Swatch(color: r.$4),
-            SizedBox(width: context.space(8)),
-            Text(r.$1, style: VizText.label(p).copyWith(fontSize: 13)),
-            SizedBox(width: context.space(8)),
-            Text(format != null ? formatValue(r.$2, format) : '${formatValue(r.$2, null)} / ${formatValue(r.$3, null)}', style: VizText.value(p)),
-          ]),
-        ),
-    ]);
+    final legend = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final r in rings)
+          Padding(
+            padding: context.insets(const EdgeInsets.symmetric(vertical: 3)),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Swatch(color: r.$4),
+                SizedBox(width: context.space(8)),
+                Text(r.$1, style: VizText.label(p).copyWith(fontSize: 13)),
+                SizedBox(width: context.space(8)),
+                Text(
+                  format != null
+                      ? formatValue(r.$2, format)
+                      : '${formatValue(r.$2, null)} / ${formatValue(r.$3, null)}',
+                  style: VizText.value(p),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
     return ChartFrame(
       title: s(props['title']),
       subtitle: s(props['subtitle']),
       child: asBool(props['legend'], true)
-          ? Wrap(spacing: context.space(20), runSpacing: context.space(12), crossAxisAlignment: WrapCrossAlignment.center, children: [chart, legend])
+          ? Wrap(
+              spacing: context.space(20),
+              runSpacing: context.space(12),
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [chart, legend],
+            )
           : chart,
     );
   }
@@ -88,15 +111,28 @@ class _RingsPainter extends CustomPainter {
       final r = outer - thick / 2 - i * thick * 1.25;
       final ring = rings[i];
       final rect = Rect.fromCircle(center: c, radius: r);
-      final track = Paint()..color = p.tonal(ring.$4, 1.4)..style = PaintingStyle.stroke..strokeWidth = thick;
+      final track = Paint()
+        ..color = p.tonal(ring.$4, 1.4)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = thick;
       canvas.drawCircle(c, r, track);
       final frac = (ring.$3 <= 0 ? 0.0 : ring.$2 / ring.$3) * t;
       if (frac <= 0) continue;
-      final arc = Paint()..color = ring.$4..style = PaintingStyle.stroke..strokeWidth = thick..strokeCap = StrokeCap.round;
+      final arc = Paint()
+        ..color = ring.$4
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = thick
+        ..strokeCap = StrokeCap.round;
       canvas.drawArc(rect, -math.pi / 2, 2 * math.pi * math.min(frac, 0.999), false, arc);
       if (frac > 1) {
         // Past the goal: the overlap laps around again, slightly darker.
-        canvas.drawArc(rect, -math.pi / 2, 2 * math.pi * math.min(frac - 1, 0.999), false, arc..color = p.onTonal(ring.$4));
+        canvas.drawArc(
+          rect,
+          -math.pi / 2,
+          2 * math.pi * math.min(frac - 1, 0.999),
+          false,
+          arc..color = p.onTonal(ring.$4),
+        );
       }
     }
   }
@@ -149,8 +185,11 @@ class SunburstChart extends StatelessWidget {
         final v = _total(m);
         if (v <= 0) continue;
         final span = (a1 - a0) * v / sum;
-        final color = p.parse(m['color']) ??
-            (parent == null ? p.series(i % VizPalette.maxSeries) : Color.lerp(parent, p.surface, 0.18 + 0.12 * (i % 3))!);
+        final color =
+            p.parse(m['color']) ??
+            (parent == null
+                ? p.series(i % VizPalette.maxSeries)
+                : Color.lerp(parent, p.surface, 0.18 + 0.12 * (i % 3))!);
         final label = asText(m['label'] ?? m['name']);
         arcs.add(_Arc(label, v, depth, a, a + span, color, [...path, label], m));
         depthMax = math.max(depthMax, depth);
@@ -160,7 +199,12 @@ class SunburstChart extends StatelessWidget {
     }
 
     place(roots, 0, 2 * math.pi, 0, null, const []);
-    if (arcs.isEmpty) return ChartFrame(title: s(props['title']), child: NoData(height: size));
+    if (arcs.isEmpty) {
+      return ChartFrame(
+        title: s(props['title']),
+        child: NoData(height: size),
+      );
+    }
     final total = roots.fold<double>(0, (s, n) => s + _total(n));
     final hole = 0.28;
     double ringW(Size s) => (s.shortestSide / 2 * (1 - hole)) / (depthMax + 1);
@@ -172,7 +216,15 @@ class SunburstChart extends StatelessWidget {
           height: size,
           fallbackWidth: size,
           onSelect: onSelect,
-          painter: (s, hover) => _SunPainter(arcs, hole, ringW(s), p, hover, formatValue(total, format ?? 'compact'), asText(props['centerCaption'] ?? 'Total')),
+          painter: (s, hover) => _SunPainter(
+            arcs,
+            hole,
+            ringW(s),
+            p,
+            hover,
+            formatValue(total, format ?? 'compact'),
+            asText(props['centerCaption'] ?? 'Total'),
+          ),
           hitTest: (pos, s) {
             final c = s.center(Offset.zero);
             final d = pos - c;
@@ -184,10 +236,26 @@ class SunburstChart extends StatelessWidget {
             for (var i = 0; i < arcs.length; i++) {
               final arc = arcs[i];
               if (arc.depth == depth && a >= arc.a0 && a < arc.a1) {
-                return VizHit(i,
-                    header: arc.path.join(' › '),
-                    items: [LegendItem(formatValue(arc.value / total, 'percent:1'), arc.color, value: formatValue(arc.value, format))],
-                    detail: {'label': arc.label, 'path': arc.path, 'value': arc.value, 'node': {for (final e in arc.node.entries) if (e.key != 'children') e.key: e.value}});
+                return VizHit(
+                  i,
+                  header: arc.path.join(' › '),
+                  items: [
+                    LegendItem(
+                      formatValue(arc.value / total, 'percent:1'),
+                      arc.color,
+                      value: formatValue(arc.value, format),
+                    ),
+                  ],
+                  detail: {
+                    'label': arc.label,
+                    'path': arc.path,
+                    'value': arc.value,
+                    'node': {
+                      for (final e in arc.node.entries)
+                        if (e.key != 'children') e.key: e.value,
+                    },
+                  },
+                );
               }
             }
             return null;
@@ -220,10 +288,20 @@ class _SunPainter extends CustomPainter {
         ..arcTo(Rect.fromCircle(center: c, radius: r1), s0, s1 - s0, true)
         ..arcTo(Rect.fromCircle(center: c, radius: r0), s1, s0 - s1, false)
         ..close();
-      final lit = hovered == null || (hovered.path.length <= a.path.length && a.path.take(hovered.path.length).join('\u0000') == hovered.path.join('\u0000'));
+      final lit =
+          hovered == null ||
+          (hovered.path.length <= a.path.length &&
+              a.path.take(hovered.path.length).join('\u0000') == hovered.path.join('\u0000'));
       canvas.drawPath(path, Paint()..color = a.color.withValues(alpha: lit ? 1 : 0.35));
     }
-    paintText(canvas, center, c.translate(0, -2), VizText.value(p).copyWith(fontSize: math.max(12, inner / 2.6), fontWeight: FontWeight.w700), align: 0, valign: 1);
+    paintText(
+      canvas,
+      center,
+      c.translate(0, -2),
+      VizText.value(p).copyWith(fontSize: math.max(12, inner / 2.6), fontWeight: FontWeight.w700),
+      align: 0,
+      valign: 1,
+    );
     paintText(canvas, caption, c.translate(0, 2), VizText.label(p), align: 0, valign: -1);
   }
 

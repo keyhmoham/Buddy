@@ -25,8 +25,9 @@ bool get _inAppWebView =>
 /// Signs in with the provider that serves [email]. Errors are thrown with
 /// the node's message.
 Future<void> signInWithSso(BuildContext context, String email) async {
-  final out = await context.read(buddyServiceProvider).invokeAction('enterprise', 'sso_start',
-      body: {'email': email, 'return': '/'}, anonymous: true);
+  final out = await context
+      .read(buddyServiceProvider)
+      .invokeAction('enterprise', 'sso_start', body: {'email': email, 'return': '/'}, anonymous: true);
   final url = Uri.parse('${out is Map ? out['url'] : ''}');
   if (kIsWeb) {
     await launchUrl(url, webOnlyWindowName: '_self');
@@ -37,8 +38,9 @@ Future<void> signInWithSso(BuildContext context, String email) async {
     throw appL10n.finishSigningInInYourBrowser;
   }
   if (!context.mounted) return;
-  final done = await Navigator.of(context).push<Uri>(
-      MaterialPageRoute(fullscreenDialog: true, builder: (_) => _SsoWebView(start: url)));
+  final done = await Navigator.of(
+    context,
+  ).push<Uri>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => _SsoWebView(start: url)));
   if (done == null || !context.mounted) return;
   await completeSso(context, done);
 }
@@ -67,19 +69,23 @@ class _SsoWebView extends StatefulWidget {
 class _SsoWebViewState extends State<_SsoWebView> {
   late final WebViewController controller = WebViewController()
     ..setJavaScriptMode(JavaScriptMode.unrestricted)
-    ..setNavigationDelegate(NavigationDelegate(onNavigationRequest: (request) {
-      final uri = Uri.tryParse(request.url);
-      if (uri != null && uri.path.endsWith('/sso/complete')) {
-        Navigator.of(context).pop(uri);
-        return NavigationDecision.prevent;
-      }
-      return NavigationDecision.navigate;
-    }))
+    ..setNavigationDelegate(
+      NavigationDelegate(
+        onNavigationRequest: (request) {
+          final uri = Uri.tryParse(request.url);
+          if (uri != null && uri.path.endsWith('/sso/complete')) {
+            Navigator.of(context).pop(uri);
+            return NavigationDecision.prevent;
+          }
+          return NavigationDecision.navigate;
+        },
+      ),
+    )
     ..loadRequest(widget.start);
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: PageAppBar(title: Text(context.l10n.singleSignOn)),
-        body: WebViewWidget(controller: controller),
-      );
+    appBar: PageAppBar(title: Text(context.l10n.singleSignOn)),
+    body: WebViewWidget(controller: controller),
+  );
 }

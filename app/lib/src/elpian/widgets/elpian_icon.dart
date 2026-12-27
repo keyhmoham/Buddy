@@ -17,11 +17,7 @@ class ElpianIcon {
     final svgPath = node.props['svgPath'];
     if (svgPath is String && svgPath.isNotEmpty) {
       final label = looseStr(node.props['semanticLabel']);
-      Widget icon = SvgPathIcon(
-        path: svgPath,
-        size: size,
-        color: color,
-      );
+      Widget icon = SvgPathIcon(path: svgPath, size: size, color: color);
       if (label != null && label.isNotEmpty) {
         icon = Semantics(label: label, image: true, child: icon);
       }
@@ -29,11 +25,7 @@ class ElpianIcon {
       return icon;
     }
 
-    Widget result = Icon(
-      _getIcon(iconName),
-      size: size,
-      color: color,
-    );
+    Widget result = Icon(_getIcon(iconName), size: size, color: color);
 
     if (node.style != null) {
       result = CSSProperties.applyStyle(result, node.style);
@@ -740,4 +732,3 @@ class ElpianIcon {
     'dot': Icons.circle_rounded,
   };
 }
-

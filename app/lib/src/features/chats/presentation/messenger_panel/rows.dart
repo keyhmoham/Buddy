@@ -23,8 +23,7 @@ mixin _ChatListRows on _ChatListBase {
         key: const ValueKey('network-badges'),
         labels: [context.l10n.all, for (final b in badges) b.name],
         selected: badges.indexWhere((b) => b.id == _network) + 1,
-        onSelected: (i) =>
-            setState(() => _network = i == 0 ? null : badges[i - 1].id),
+        onSelected: (i) => setState(() => _network = i == 0 ? null : badges[i - 1].id),
       ),
     );
   }
@@ -81,20 +80,13 @@ mixin _ChatListRows on _ChatListBase {
       if (expand) return const SkeletonList();
       return Column(
         children: [
-          for (var i = 0; i < 6; i++) ...[
-            if (i > 0) SizedBox(height: context.space(4)),
-            const SkeletonListTile(),
-          ],
+          for (var i = 0; i < 6; i++) ...[if (i > 0) SizedBox(height: context.space(4)), const SkeletonListTile()],
         ],
       );
     }
     final Widget message;
     if (_chats.error case final error?) {
-      message = NothingHere(
-        icon: AppIcons.warning,
-        title: context.l10n.couldNotLoadChats,
-        text: error,
-      );
+      message = NothingHere(icon: AppIcons.warning, title: context.l10n.couldNotLoadChats, text: error);
     } else {
       final rooms = _filter == ChatFilter.rooms;
       message = NothingHere(
@@ -111,9 +103,7 @@ mixin _ChatListRows on _ChatListBase {
             : context.l10n.startOneWithAPersonOr,
       );
     }
-    return expand
-        ? Center(child: SingleChildScrollView(child: message))
-        : message;
+    return expand ? Center(child: SingleChildScrollView(child: message)) : message;
   }
 
   /// A slim line under the header while a connected messenger's chats are still being read in:
@@ -133,32 +123,17 @@ mixin _ChatListRows on _ChatListBase {
         ? context.l10n.syncingNamesNoCount(names.join(', '))
         : chats == 1
         ? context.l10n.syncingNamesOneChat(names.join(', '))
-        : context.l10n.syncingNamesChats(
-            names.join(', '),
-            localDigits(context, '$chats'),
-          );
+        : context.l10n.syncingNamesChats(names.join(', '), localDigits(context, '$chats'));
     final scheme = Theme.of(context).colorScheme;
     return Padding(
       key: const ValueKey('messenger-sync-notice'),
       padding: context.insets(const EdgeInsets.only(top: 8, bottom: 4)),
       child: Row(
         children: [
-          SizedBox(
-            width: 14,
-            height: 14,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: scheme.primary,
-            ),
-          ),
+          SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: scheme.primary)),
           SizedBox(width: context.space(10)),
           Expanded(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppRow.subtitleStyle(context),
-            ),
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppRow.subtitleStyle(context)),
           ),
         ],
       ),
@@ -186,9 +161,7 @@ mixin _ChatListRows on _ChatListBase {
       clipBehavior: Clip.antiAlias,
       decoration: ShapeDecoration(
         color: context.palette.ask.withValues(alpha: open ? .6 : 0),
-        shape: context.style.shapeOf(grouped
-            ? BorderRadius.zero
-            : BorderRadius.circular(AppShape.innerOf(context))),
+        shape: context.style.shapeOf(grouped ? BorderRadius.zero : BorderRadius.circular(AppShape.innerOf(context))),
       ),
       child: Column(
         children: [
@@ -209,8 +182,7 @@ mixin _ChatListRows on _ChatListBase {
                     me: _me,
                     dense: dense,
                     onOpen: _open,
-                    onMenu: (chat, at, anchor) =>
-                        _chatMenu(chat, at: at, anchor: anchor),
+                    onMenu: (chat, at, anchor) => _chatMenu(chat, at: at, anchor: anchor),
                     agentOf: _chats.agentOf,
                   )
                 : const SizedBox(width: double.infinity),

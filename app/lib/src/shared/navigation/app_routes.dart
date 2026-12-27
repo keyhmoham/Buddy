@@ -22,21 +22,13 @@ abstract class AppRoutes {
   /// Set once at start, by the app and by the tests' set-up.
   static set current(AppRoutes routes) => _installed = routes;
 
-  static AppRoutes get current =>
-      _installed ?? (throw StateError('AppRoutes.current is not set'));
+  static AppRoutes get current => _installed ?? (throw StateError('AppRoutes.current is not set'));
 
   /// A chat: beside the page, in a panel or as a page of its own.
-  Future<void> openChat(
-    BuildContext context,
-    ChatSummary chat,
-  );
+  Future<void> openChat(BuildContext context, ChatSummary chat);
 
   /// The profile of a person.
-  Future<void> openAccountProfile(
-    BuildContext context, {
-    required String accountId,
-    String handle = '',
-  });
+  Future<void> openAccountProfile(BuildContext context, {required String accountId, String handle = ''});
 
   /// The profile of something found by name in [section] (Agents, Apps…).
   Future<void> openEntityProfile(
@@ -47,15 +39,10 @@ abstract class AppRoutes {
   });
 
   /// Where messengers are connected and set up.
-  Future<void> openMessengerSettings(
-    BuildContext context,
-  );
+  Future<void> openMessengerSettings(BuildContext context);
 
   /// The account's menu, at [anchor].
-  Future<void> openProfileMenu(
-    BuildContext context, {
-    BuildContext? anchor,
-  });
+  Future<void> openProfileMenu(BuildContext context, {BuildContext? anchor});
 
   /// A shared file (a video, a photo, a document), to play or read.
   Future<void> openSharedFile(

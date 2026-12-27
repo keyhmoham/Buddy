@@ -38,8 +38,15 @@ const waGroup = GroupType(
 const dee = PersonRef(id: '1555123', name: 'Dee', mxid: '@whatsapp_1555123:s.test', identifiers: ['+1555123']);
 const eli = PersonRef(id: '1555456', name: 'Eli', mxid: '@whatsapp_1555456:s.test');
 
-GroupMember mem(String id, String name, {bool me = false, bool admin = false, bool pending = false, bool remove = false, bool role = false}) =>
-    GroupMember(id: id, name: name, me: me, admin: admin, pending: pending, canRemove: remove, canSetRole: role);
+GroupMember mem(
+  String id,
+  String name, {
+  bool me = false,
+  bool admin = false,
+  bool pending = false,
+  bool remove = false,
+  bool role = false,
+}) => GroupMember(id: id, name: name, me: me, admin: admin, pending: pending, canRemove: remove, canSetRole: role);
 
 void main() {
   late FakeMessengerApi api;
@@ -48,7 +55,16 @@ void main() {
   Future<void> setUpRepo() async {
     api = FakeMessengerApi()
       ..platformList = [wa]
-      ..chatList = [const BridgedChat(id: 'g1', platform: 'whatsapp', title: 'Team', kind: 'channel', loginId: 'L1', caps: BridgedCaps(reply: true))];
+      ..chatList = [
+        const BridgedChat(
+          id: 'g1',
+          platform: 'whatsapp',
+          title: 'Team',
+          kind: 'channel',
+          loginId: 'L1',
+          caps: BridgedCaps(reply: true),
+        ),
+      ];
     repo = MessengerRepository(api);
     await repo.init();
     await repo.refreshPlatforms();
@@ -73,18 +89,32 @@ void main() {
       api.people['+1555123'] = dee;
       api.people['+1555456'] = eli;
       // Pushed over another page, as in the app: a message shown after it closes lands on that page.
-      await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(
-        home: Builder(
-          builder: (context) => Scaffold(
-            body: TextButton(
-              onPressed: () => Navigator.of(context).push<BridgedChat>(MaterialPageRoute(
-                builder: (_) => NewGroupPage(repo: repo, api: api, offers: [GroupOffer(wa, GroupTypes(types: [type]))], pickPicture: pick ?? () async => null),
-              )),
-              child: const Text('new group'),
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          child: MaterialApp(
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: TextButton(
+                  onPressed: () => Navigator.of(context).push<BridgedChat>(
+                    MaterialPageRoute(
+                      builder: (_) => NewGroupPage(
+                        repo: repo,
+                        api: api,
+                        offers: [
+                          GroupOffer(wa, GroupTypes(types: [type])),
+                        ],
+                        pickPicture: pick ?? () async => null,
+                      ),
+                    ),
+                  ),
+                  child: const Text('new group'),
+                ),
+              ),
             ),
           ),
         ),
-      )));
+      );
       await tester.tap(find.text('new group'));
       await tester.pumpAndSettle();
     }
@@ -122,7 +152,11 @@ void main() {
 
     testWidgets('only the fields the bridge accepts are there', (tester) async {
       await openNew(tester);
-      expect(find.byKey(const ValueKey('group-topic')), findsNothing, reason: 'WhatsApp\'s bridge takes no topic when creating');
+      expect(
+        find.byKey(const ValueKey('group-topic')),
+        findsNothing,
+        reason: 'WhatsApp\'s bridge takes no topic when creating',
+      );
       expect(find.byKey(const ValueKey('group-username')), findsNothing);
       expect(find.byKey(const ValueKey('group-picture')), findsNothing);
       expect(find.text('24 hours'), findsOneWidget);
@@ -140,7 +174,9 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('create-group')));
       await tester.tap(find.byKey(const ValueKey('create-group')));
       await tester.pumpAndSettle();
-      expect(api.groupCalls.where((c) => c.startsWith('create:')), ['create:whatsapp:L1:group:Crew:::mxc_none:1555123,1555456:604800000'.replaceAll('mxc_none', '')]);
+      expect(api.groupCalls.where((c) => c.startsWith('create:')), [
+        'create:whatsapp:L1:group:Crew:::mxc_none:1555123,1555456:604800000'.replaceAll('mxc_none', ''),
+      ]);
       expect(find.textContaining('They only let contacts add them'), findsOneWidget);
       expect(find.textContaining('Eli'), findsWidgets);
       await close(tester);
@@ -150,12 +186,22 @@ void main() {
       await openNew(tester);
       await tester.enterText(find.byKey(const ValueKey('group-name')), 'Crew');
       await addPerson(tester, '+1555123');
-      api.groupFailure = const GatewayException('M_INVALID_PARAM', 'Must have at most 5 members', status: 400, source: 'bridge');
+      api.groupFailure = const GatewayException(
+        'M_INVALID_PARAM',
+        'Must have at most 5 members',
+        status: 400,
+        source: 'bridge',
+      );
       // the failure applies to the next group call: skip the ones before create
       api.groupFailure = null;
       api.created = const NewGroup(chatId: 'g1');
       await tester.ensureVisible(find.byKey(const ValueKey('create-group')));
-      api.groupFailure = const GatewayException('M_INVALID_PARAM', 'Must have at most 5 members', status: 400, source: 'bridge');
+      api.groupFailure = const GatewayException(
+        'M_INVALID_PARAM',
+        'Must have at most 5 members',
+        status: 400,
+        source: 'bridge',
+      );
       await tester.tap(find.byKey(const ValueKey('create-group')));
       await tester.pumpAndSettle();
       expect(find.text('Must have at most 5 members'), findsOneWidget);
@@ -163,7 +209,9 @@ void main() {
       await close(tester);
     });
 
-    testWidgets('a network that takes a topic, a username and a picture shows them, and the picture is stored first', (tester) async {
+    testWidgets('a network that takes a topic, a username and a picture shows them, and the picture is stored first', (
+      tester,
+    ) async {
       const channel = GroupType(
         id: 'public-channel',
         description: 'Public channel',
@@ -172,7 +220,12 @@ void main() {
         username: GroupFieldRule(allowed: true, required: true),
         avatar: GroupFieldRule(allowed: true),
       );
-      await openNew(tester, type: channel, pick: () async => PickedAttachment(bytes: Uint8List.fromList(List.filled(10, 1)), name: 'p.png', mime: 'image/png'));
+      await openNew(
+        tester,
+        type: channel,
+        pick: () async =>
+            PickedAttachment(bytes: Uint8List.fromList(List.filled(10, 1)), name: 'p.png', mime: 'image/png'),
+      );
       expect(find.byKey(const ValueKey('group-topic')), findsOneWidget);
       await tester.enterText(find.byKey(const ValueKey('group-name')), 'ab');
       await tester.pump();
@@ -185,7 +238,13 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('create-group')));
       await tester.tap(find.byKey(const ValueKey('create-group')));
       await tester.pumpAndSettle();
-      expect(api.groupCalls, containsAllInOrder(['avatar:image/png:10', 'create:whatsapp:L1:public-channel:abc:plans:abc_team:mxc://s.test/pic::0']));
+      expect(
+        api.groupCalls,
+        containsAllInOrder([
+          'avatar:image/png:10',
+          'create:whatsapp:L1:public-channel:abc:plans:abc_team:mxc://s.test/pic::0',
+        ]),
+      );
       await close(tester);
     });
   });
@@ -194,7 +253,16 @@ void main() {
     Future<void> openPicker(WidgetTester tester, {Set<String> exclude = const {}, bool needMxid = false}) async {
       phone(tester);
       await setUpRepo();
-      await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(home: Scaffold(body: PeoplePicker(api: api, platform: wa, login: 'L1', exclude: exclude, needMxid: needMxid)))));
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          child: MaterialApp(
+            home: Scaffold(
+              body: PeoplePicker(api: api, platform: wa, login: 'L1', exclude: exclude, needMxid: needMxid),
+            ),
+          ),
+        ),
+      );
       await tester.pump();
       await tester.pump();
     }
@@ -225,7 +293,16 @@ void main() {
       phone(tester);
       await setUpRepo();
       api.contactList = [dee, eli];
-      await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(home: Scaffold(body: PeoplePicker(api: api, platform: wa, login: 'L1', exclude: const {'1555456'})))));
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          child: MaterialApp(
+            home: Scaffold(
+              body: PeoplePicker(api: api, platform: wa, login: 'L1', exclude: const {'1555456'}),
+            ),
+          ),
+        ),
+      );
       await tester.pump();
       await tester.pump();
       expect(find.byKey(const ValueKey('person-1555123')), findsOneWidget);
@@ -237,7 +314,16 @@ void main() {
       phone(tester);
       await setUpRepo();
       api.contactList = [dee, const PersonRef(id: 'x', name: 'No Matrix user')];
-      await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(home: Scaffold(body: PeoplePicker(api: api, platform: wa, login: 'L1', needMxid: true)))));
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          child: MaterialApp(
+            home: Scaffold(
+              body: PeoplePicker(api: api, platform: wa, login: 'L1', needMxid: true),
+            ),
+          ),
+        ),
+      );
       await tester.pump();
       await tester.pump();
       expect(find.byKey(const ValueKey('person-1555123')), findsOneWidget);
@@ -247,31 +333,59 @@ void main() {
   });
 
   group('group info', () {
-    GroupDetails details({GroupCan can = const GroupCan(rename: true, topic: true, avatar: true, invite: true, kick: true, roles: true, leave: true), List<GroupMember>? members}) => GroupDetails(
-          chatId: 'g1',
-          name: 'Team',
-          topic: 'weekly plans',
-          can: can,
-          members: members ?? [mem('@me', 'Me', me: true, admin: true), mem('@ann', 'Ann', remove: true, role: true), mem('@bob', 'Bob', admin: true), mem('@cleo', 'Cleo', pending: true, remove: true)],
-        );
+    GroupDetails details({
+      GroupCan can = const GroupCan(
+        rename: true,
+        topic: true,
+        avatar: true,
+        invite: true,
+        kick: true,
+        roles: true,
+        leave: true,
+      ),
+      List<GroupMember>? members,
+    }) => GroupDetails(
+      chatId: 'g1',
+      name: 'Team',
+      topic: 'weekly plans',
+      can: can,
+      members:
+          members ??
+          [
+            mem('@me', 'Me', me: true, admin: true),
+            mem('@ann', 'Ann', remove: true, role: true),
+            mem('@bob', 'Bob', admin: true),
+            mem('@cleo', 'Cleo', pending: true, remove: true),
+          ],
+    );
 
     Future<void> openInfo(WidgetTester tester, GroupDetails d, {AvatarPicker? pick, List<String>? popped}) async {
       phone(tester);
       await setUpRepo();
       api.groupDetails = d;
-      await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(
-        home: Builder(
-          builder: (context) => Scaffold(
-            body: TextButton(
-              onPressed: () async {
-                final r = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => GroupProfilePage(repo: repo, api: api, chatId: 'g1', pickPicture: pick ?? () async => null)));
-                popped?.add('$r');
-              },
-              child: const Text('open'),
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          child: MaterialApp(
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: TextButton(
+                  onPressed: () async {
+                    final r = await Navigator.of(context).push<String>(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            GroupProfilePage(repo: repo, api: api, chatId: 'g1', pickPicture: pick ?? () async => null),
+                      ),
+                    );
+                    popped?.add('$r');
+                  },
+                  child: const Text('open'),
+                ),
+              ),
             ),
           ),
         ),
-      )));
+      );
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
     }
@@ -280,33 +394,58 @@ void main() {
       await openInfo(tester, details());
       expect(find.byKey(const ValueKey('group-title')), findsOneWidget);
       expect(find.text('weekly plans'), findsOneWidget);
-      expect(find.text('3 members · WhatsApp'), findsOneWidget, reason: 'the invited person is not counted as a member yet');
+      expect(
+        find.text('3 members · WhatsApp'),
+        findsOneWidget,
+        reason: 'the invited person is not counted as a member yet',
+      );
       expect(find.text('Me (you)'), findsOneWidget);
       expect(find.text('Admin'), findsNWidgets(2));
       expect(find.text('Invited'), findsOneWidget);
       await close(tester);
     });
 
-    testWidgets('a channel whose member list the network keeps from a subscriber still opens, with nothing the person cannot do', (tester) async {
-      phone(tester);
-      await setUpRepo();
-      // the group call is refused (the network lists a channel's members to its admins only); the profile answers
-      api.groupFailure = const GatewayException('permission_denied', 'CHAT_ADMIN_REQUIRED', status: 403);
-      api.profiles['g1|'] = const BridgedProfile(chatId: 'g1', platform: 'telegram', kind: 'channel', name: 'News', about: 'daily news', members: 4200, rich: true);
-      await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(home: GroupProfilePage(repo: repo, api: api, chatId: 'g1'))));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('group-title')), findsOneWidget);
-      expect(find.text('News'), findsWidgets);
-      expect(find.text('CHAT_ADMIN_REQUIRED'), findsNothing, reason: 'a refusal is not shown as the page');
-      expect(find.byKey(const ValueKey('profile-edit')), findsNothing);
-      expect(find.byKey(const ValueKey('profile-add')), findsNothing);
-      expect(find.byKey(const ValueKey('leave-group')), findsNothing);
-      expect(find.text('Members'), findsNothing, reason: 'no member list, so no empty heading');
-      await close(tester);
-    });
+    testWidgets(
+      'a channel whose member list the network keeps from a subscriber still opens, with nothing the person cannot do',
+      (tester) async {
+        phone(tester);
+        await setUpRepo();
+        // the group call is refused (the network lists a channel's members to its admins only); the profile answers
+        api.groupFailure = const GatewayException('permission_denied', 'CHAT_ADMIN_REQUIRED', status: 403);
+        api.profiles['g1|'] = const BridgedProfile(
+          chatId: 'g1',
+          platform: 'telegram',
+          kind: 'channel',
+          name: 'News',
+          about: 'daily news',
+          members: 4200,
+          rich: true,
+        );
+        await tester.pumpWidget(
+          ProviderScope(
+            retry: (_, _) => null,
+            child: MaterialApp(
+              home: GroupProfilePage(repo: repo, api: api, chatId: 'g1'),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('group-title')), findsOneWidget);
+        expect(find.text('News'), findsWidgets);
+        expect(find.text('CHAT_ADMIN_REQUIRED'), findsNothing, reason: 'a refusal is not shown as the page');
+        expect(find.byKey(const ValueKey('profile-edit')), findsNothing);
+        expect(find.byKey(const ValueKey('profile-add')), findsNothing);
+        expect(find.byKey(const ValueKey('leave-group')), findsNothing);
+        expect(find.text('Members'), findsNothing, reason: 'no member list, so no empty heading');
+        await close(tester);
+      },
+    );
 
     testWidgets('a person who can do nothing sees no controls but Leave', (tester) async {
-      await openInfo(tester, details(can: const GroupCan(leave: true), members: [mem('@me', 'Me', me: true), mem('@ann', 'Ann')]));
+      await openInfo(
+        tester,
+        details(can: const GroupCan(leave: true), members: [mem('@me', 'Me', me: true), mem('@ann', 'Ann')]),
+      );
       expect(find.byKey(const ValueKey('profile-edit')), findsNothing);
       expect(find.byKey(const ValueKey('profile-add')), findsNothing);
       expect(find.byKey(const ValueKey('member-menu-@ann')), findsNothing, reason: 'nothing to do to Ann');
@@ -327,7 +466,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('edit-topic')), findsNothing);
       expect(find.byKey(const ValueKey('edit-picture')), findsNothing);
-      expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Save')).onPressed, isNull, reason: 'nothing changed');
+      expect(
+        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Save')).onPressed,
+        isNull,
+        reason: 'nothing changed',
+      );
       await tester.enterText(find.byKey(const ValueKey('edit-name')), 'Crew');
       await tester.pump();
       await tester.tap(find.widgetWithText(FilledButton, 'Save'));
@@ -346,7 +489,11 @@ void main() {
       // The edit call fails the way the gateway reports a refused change.
       final failing = api;
       await tester.tap(find.widgetWithText(FilledButton, 'Save'));
-      failing.groupFailure = const GatewayException('network_refused', 'the network did not accept that: Only admins can do that', status: 422);
+      failing.groupFailure = const GatewayException(
+        'network_refused',
+        'the network did not accept that: Only admins can do that',
+        status: 422,
+      );
       await tester.pumpAndSettle();
       await close(tester);
     });
@@ -430,7 +577,13 @@ void main() {
       phone(tester);
       await setUpRepo();
       api.groupDetails = const GroupDetails(chatId: 'g1', name: 'Team', members: []);
-      await tester.pumpWidget(fakeDeps(messenger: api).wrap(MaterialApp(home: BridgedRoomPage(repo: repo, api: api, chatId: 'g1', platformName: 'WhatsApp'))));
+      await tester.pumpWidget(
+        fakeDeps(messenger: api).wrap(
+          MaterialApp(
+            home: BridgedRoomPage(repo: repo, api: api, chatId: 'g1', platformName: 'WhatsApp'),
+          ),
+        ),
+      );
       await tester.pump();
       await tester.pump();
       await tester.tap(find.descendant(of: find.byType(FloatingChatHeader), matching: find.text('Team')));
@@ -442,7 +595,13 @@ void main() {
       api = FakeMessengerApi()..chatList = [chatOf()];
       repo = MessengerRepository(api);
       await repo.init();
-      await tester.pumpWidget(fakeDeps(messenger: api).wrap(MaterialApp(home: BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram'))));
+      await tester.pumpWidget(
+        fakeDeps(messenger: api).wrap(
+          MaterialApp(
+            home: BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram'),
+          ),
+        ),
+      );
       await tester.pump();
       await tester.tap(find.descendant(of: find.byType(FloatingChatHeader), matching: find.text('Dana')));
       await tester.pumpAndSettle();
@@ -458,11 +617,24 @@ void main() {
       addTearDown(tester.view.reset);
       await setUpRepo();
       api.groupDetails = GroupDetails(
-          chatId: 'g1',
-          name: 'A group with a rather long name that has to wrap',
-          topic: 'A long topic ' * 8,
-          can: const GroupCan(rename: true, topic: true, avatar: true, invite: true, kick: true, roles: true, leave: true),
-          members: [mem('@me', 'Me', me: true, admin: true), mem('@ann', 'Ann with a really long display name indeed', remove: true, role: true), mem('@cleo', 'Cleo', pending: true)]);
+        chatId: 'g1',
+        name: 'A group with a rather long name that has to wrap',
+        topic: 'A long topic ' * 8,
+        can: const GroupCan(
+          rename: true,
+          topic: true,
+          avatar: true,
+          invite: true,
+          kick: true,
+          roles: true,
+          leave: true,
+        ),
+        members: [
+          mem('@me', 'Me', me: true, admin: true),
+          mem('@ann', 'Ann with a really long display name indeed', remove: true, role: true),
+          mem('@cleo', 'Cleo', pending: true),
+        ],
+      );
       for (final dark in [false, true]) {
         await tester.pumpWidget(themedHost(pack, dark, GroupProfilePage(repo: repo, api: api, chatId: 'g1')));
         await tester.pumpAndSettle();
@@ -473,7 +645,20 @@ void main() {
         expect(find.byKey(const ValueKey('edit-name')), findsOneWidget);
         await tester.tapAt(const Offset(5, 5));
         await tester.pumpAndSettle();
-        await tester.pumpWidget(themedHost(pack, dark, NewGroupPage(repo: repo, api: api, offers: [const GroupOffer(wa, GroupTypes(types: [waGroup]))], pickPicture: () async => null)));
+        await tester.pumpWidget(
+          themedHost(
+            pack,
+            dark,
+            NewGroupPage(
+              repo: repo,
+              api: api,
+              offers: [
+                const GroupOffer(wa, GroupTypes(types: [waGroup])),
+              ],
+              pickPicture: () async => null,
+            ),
+          ),
+        );
         await tester.pump();
         expect(tester.takeException(), isNull);
       }

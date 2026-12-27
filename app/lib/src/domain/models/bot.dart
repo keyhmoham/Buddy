@@ -34,67 +34,59 @@ class Bot {
   bool get isTheme => kind == 'theme';
 
   /// Built-in Decillion assistant or lead — personal assistant chat, not a New-chat peer.
-  bool get isBuiltin =>
-      imageRef == 'decillion-chat' || imageRef == 'decillion.wasm';
+  bool get isBuiltin => imageRef == 'decillion-chat' || imageRef == 'decillion.wasm';
 
   /// The space's own computer (its sandbox), shown as the space's files
   /// rather than as an app. Matches the backend [Bot.IsSandbox] rule.
-  bool get isSandbox =>
-      isTool &&
-      name.startsWith('sbx-') &&
-      const {'container', 'docker', 'modal'}.contains(vmType);
+  bool get isSandbox => isTool && name.startsWith('sbx-') && const {'container', 'docker', 'modal'}.contains(vmType);
 
   /// A tool whose backend serves microtools over MCP — an external server, a
   /// backend this node runs (Elpian VM, QuickJS or docker) or one installed
   /// into each space's sandbox. It is used through its frontend
   /// (features/tools).
   bool get isUnifiedTool =>
-      isTool &&
-      !isSandbox &&
-      const {'mcp', 'elpian', 'quickjs', 'installed', 'docker'}
-          .contains(vmType);
+      isTool && !isSandbox && const {'mcp', 'elpian', 'quickjs', 'installed', 'docker'}.contains(vmType);
 
   /// Where a tool's backend runs, for display: External, Managed (with its
   /// runtime) or Installed.
   String get toolModeLabel => switch (vmType) {
-        'mcp' => appL10n.externalLabel,
-        'installed' => appL10n.installed,
-        'elpian' => appL10n.managedElpianVm,
-        'quickjs' => appL10n.managedQuickjs,
-        'docker' => appL10n.managedDocker,
-        _ => appL10n.app,
-      };
+    'mcp' => appL10n.externalLabel,
+    'installed' => appL10n.installed,
+    'elpian' => appL10n.managedElpianVm,
+    'quickjs' => appL10n.managedQuickjs,
+    'docker' => appL10n.managedDocker,
+    _ => appL10n.app,
+  };
 
   /// The same bot with another picture.
   Bot withAvatar(String avatar) => Bot(
-        id: id,
-        ownerId: ownerId,
-        accountId: accountId,
-        name: name,
-        kind: kind,
-        vmType: vmType,
-        status: status,
-        imageRef: imageRef,
-        hasFrontend: hasFrontend,
-        avatar: avatar,
-      );
+    id: id,
+    ownerId: ownerId,
+    accountId: accountId,
+    name: name,
+    kind: kind,
+    vmType: vmType,
+    status: status,
+    imageRef: imageRef,
+    hasFrontend: hasFrontend,
+    avatar: avatar,
+  );
 
   /// What it is, for display: an agent, an app, or a theme.
-  String get kindLabel =>
-      isTheme ? appL10n.theme : (isAgent ? 'Agent' : 'App');
+  String get kindLabel => isTheme ? appL10n.theme : (isAgent ? 'Agent' : 'App');
 
   factory Bot.fromJson(Map<String, dynamic> json) => Bot(
-        id: json['id'] as String? ?? '',
-        ownerId: json['owner_id'] as String? ?? '',
-        accountId: json['account_id'] as String? ?? '',
-        name: json['name'] as String? ?? '',
-        kind: json['kind'] as String? ?? 'agent',
-        vmType: json['vm_type'] as String? ?? 'docker',
-        status: json['status'] as String? ?? 'pending',
-        imageRef: json['image_ref'] as String? ?? '',
-        hasFrontend: json['has_frontend'] as bool? ?? false,
-        avatar: '${json['avatar'] ?? ''}',
-      );
+    id: json['id'] as String? ?? '',
+    ownerId: json['owner_id'] as String? ?? '',
+    accountId: json['account_id'] as String? ?? '',
+    name: json['name'] as String? ?? '',
+    kind: json['kind'] as String? ?? 'agent',
+    vmType: json['vm_type'] as String? ?? 'docker',
+    status: json['status'] as String? ?? 'pending',
+    imageRef: json['image_ref'] as String? ?? '',
+    hasFrontend: json['has_frontend'] as bool? ?? false,
+    avatar: '${json['avatar'] ?? ''}',
+  );
 }
 
 /// A marketplace listing, optionally joined with its bot.
@@ -133,8 +125,7 @@ class MarketListing {
   bool get isTheme => type == 'theme';
 
   /// What it lists, for display: an agent, an app, or a theme.
-  String get kindLabel =>
-      isTheme ? appL10n.theme : (isAgent ? 'Agent' : 'App');
+  String get kindLabel => isTheme ? appL10n.theme : (isAgent ? 'Agent' : 'App');
   bool get isAgent => type == 'agent';
 
   factory MarketListing.fromJson(Map<String, dynamic> json) {
@@ -165,10 +156,8 @@ class Wallet {
 
   int get available => balance - locked;
 
-  factory Wallet.fromJson(Map<String, dynamic> json) => Wallet(
-        balance: (json['balance'] as num?)?.toInt() ?? 0,
-        locked: (json['locked'] as num?)?.toInt() ?? 0,
-      );
+  factory Wallet.fromJson(Map<String, dynamic> json) =>
+      Wallet(balance: (json['balance'] as num?)?.toInt() ?? 0, locked: (json['locked'] as num?)?.toInt() ?? 0);
 }
 
 /// A user account summary.
@@ -190,10 +179,10 @@ class AccountSummary {
   final String avatar;
 
   factory AccountSummary.fromJson(Map<String, dynamic> json) => AccountSummary(
-        id: json['id'] as String? ?? '',
-        handle: json['handle'] as String? ?? '',
-        kind: json['kind'] as String? ?? 'user',
-        status: json['status'] as String? ?? 'active',
-        avatar: '${json['avatar'] ?? ''}',
-      );
+    id: json['id'] as String? ?? '',
+    handle: json['handle'] as String? ?? '',
+    kind: json['kind'] as String? ?? 'user',
+    status: json['status'] as String? ?? 'active',
+    avatar: '${json['avatar'] ?? ''}',
+  );
 }

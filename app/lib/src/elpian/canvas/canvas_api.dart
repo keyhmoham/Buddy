@@ -100,11 +100,7 @@ class CanvasCommand {
   final Map<String, dynamic> params;
   final String? id;
 
-  const CanvasCommand({
-    required this.type,
-    this.params = const {},
-    this.id,
-  });
+  const CanvasCommand({required this.type, this.params = const {}, this.id});
 
   factory CanvasCommand.fromJson(Map<String, dynamic> json) {
     final typeStr = looseStr(json['type']);
@@ -115,16 +111,18 @@ class CanvasCommand {
 
     return CanvasCommand(
       type: type,
-      params: json['params'] is Map ? Map<String, dynamic>.from(json['params'] as Map) : {},
+      params: json['params'] is Map
+          ? Map<String, dynamic>.from(json['params'] as Map)
+          : {},
       id: looseStr(json['id']),
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'type': type.name,
-        'params': params,
-        if (id != null) 'id': id,
-      };
+    'type': type.name,
+    'params': params,
+    if (id != null) 'id': id,
+  };
 }
 
 /// Canvas drawing state
@@ -195,12 +193,13 @@ class CanvasState {
     this.textBaseline = TextBaseline.alphabetic,
     this.textBaselineName = 'alphabetic',
     Matrix4? transform,
-  })  : fillPaint = fillPaint ?? (Paint()..color = Colors.black),
-        strokePaint = strokePaint ??
-            (Paint()
-              ..color = Colors.black
-              ..style = PaintingStyle.stroke),
-        transform = transform ?? Matrix4.identity();
+  }) : fillPaint = fillPaint ?? (Paint()..color = Colors.black),
+       strokePaint =
+           strokePaint ??
+           (Paint()
+             ..color = Colors.black
+             ..style = PaintingStyle.stroke),
+       transform = transform ?? Matrix4.identity();
 
   CanvasState copy() {
     return CanvasState(
@@ -270,10 +269,10 @@ class CanvasGradient {
     this.focal,
     this.focalRadius = 0.0,
     this.isRadial = false,
-  })  : colors = List<Color>.of(colors),
-        stops = List<double>.of(stops),
-        _baseColors = List<Color>.unmodifiable(colors),
-        _baseStops = List<double>.unmodifiable(stops);
+  }) : colors = List<Color>.of(colors),
+       stops = List<double>.of(stops),
+       _baseColors = List<Color>.unmodifiable(colors),
+       _baseStops = List<double>.unmodifiable(stops);
 
   /// `addColorStop`: insert a stop, keeping the stops sorted (a stop at an
   /// offset already present goes after it, as on an HTML canvas).
@@ -366,22 +365,22 @@ class CanvasImageData {
 
   /// Transparent black, [width] × [height].
   factory CanvasImageData.blank(int width, int height) => CanvasImageData(
-        width: width,
-        height: height,
-        pixels: Uint8List(width * height * 4),
-      );
+    width: width,
+    height: height,
+    pixels: Uint8List(width * height * 4),
+  );
 
   void dispose() => image?.dispose();
 }
 
 /// A host-registered painter for `custom` commands.
-typedef CanvasCustomPainter = void Function(
-    Canvas canvas, Size size, Map<String, dynamic> params);
+typedef CanvasCustomPainter =
+    void Function(Canvas canvas, Size size, Map<String, dynamic> params);
 
 /// Canvas API executor
 class CanvasAPIExecutor {
   CanvasAPIExecutor({CanvasImageCache? imageCache})
-      : imageCache = imageCache ?? CanvasImageCache.shared;
+    : imageCache = imageCache ?? CanvasImageCache.shared;
 
   final List<CanvasCommand> commands = [];
   final List<CanvasState> stateStack = [];
@@ -515,8 +514,9 @@ class CanvasAPIExecutor {
     final data = imageData[id];
     if (data == null) return null;
     if (data.pixels != null) return Uint8List.fromList(data.pixels!);
-    final bytes = await data.image!
-        .toByteData(format: ui.ImageByteFormat.rawStraightRgba);
+    final bytes = await data.image!.toByteData(
+      format: ui.ImageByteFormat.rawStraightRgba,
+    );
     return bytes?.buffer.asUint8List();
   }
 
@@ -548,8 +548,10 @@ class CanvasAPIExecutor {
         break;
 
       case CanvasCommandType.bezierCurveTo:
-        final cp1 =
-            Offset(_getDouble(params, 'cp1x'), _getDouble(params, 'cp1y'));
+        final cp1 = Offset(
+          _getDouble(params, 'cp1x'),
+          _getDouble(params, 'cp1y'),
+        );
         _ensureSubpath(cp1);
         final p = _point(params);
         currentPath.cubicTo(
@@ -623,11 +625,12 @@ class CanvasAPIExecutor {
       case CanvasCommandType.strokeCircle:
         _strokePath(
           canvas,
-          Path()
-            ..addOval(Rect.fromCircle(
+          Path()..addOval(
+            Rect.fromCircle(
               center: _point(params),
               radius: _getDouble(params, 'radius').abs(),
-            )),
+            ),
+          ),
         );
         break;
 
@@ -756,8 +759,11 @@ class CanvasAPIExecutor {
         break;
 
       case CanvasCommandType.setGlobalAlpha:
-        currentState.globalAlpha =
-            _getDouble(params, 'alpha', 1.0).clamp(0.0, 1.0);
+        currentState.globalAlpha = _getDouble(
+          params,
+          'alpha',
+          1.0,
+        ).clamp(0.0, 1.0);
         break;
 
       case CanvasCommandType.setMiterLimit:
@@ -768,10 +774,12 @@ class CanvasAPIExecutor {
         final segments = params['segments'];
         final dash = segments is List
             ? segments
-                .map((e) => e is num
-                    ? e.toDouble()
-                    : double.tryParse(e.toString()) ?? 0.0)
-                .toList()
+                  .map(
+                    (e) => e is num
+                        ? e.toDouble()
+                        : double.tryParse(e.toString()) ?? 0.0,
+                  )
+                  .toList()
             : <double>[];
         // HTML: any negative / non-finite value makes the call a no-op.
         if (dash.any((d) => d < 0 || !d.isFinite)) break;
@@ -791,18 +799,23 @@ class CanvasAPIExecutor {
         break;
 
       case CanvasCommandType.setShadowOffsetX:
-        currentState.shadowOffsetX =
-            _getDouble(params, 'offset', _getDouble(params, 'x'));
+        currentState.shadowOffsetX = _getDouble(
+          params,
+          'offset',
+          _getDouble(params, 'x'),
+        );
         break;
 
       case CanvasCommandType.setShadowOffsetY:
-        currentState.shadowOffsetY =
-            _getDouble(params, 'offset', _getDouble(params, 'y'));
+        currentState.shadowOffsetY = _getDouble(
+          params,
+          'offset',
+          _getDouble(params, 'y'),
+        );
         break;
 
       case CanvasCommandType.setGlobalCompositeOperation:
-        currentState.blendMode =
-            _parseBlendMode(looseStr(params['operation']));
+        currentState.blendMode = _parseBlendMode(looseStr(params['operation']));
         break;
 
       case CanvasCommandType.setFont:
@@ -810,14 +823,14 @@ class CanvasAPIExecutor {
         break;
 
       case CanvasCommandType.setTextAlign:
-        currentState.textAlign =
-            _parseTextAlignName(looseStr(params['align']));
+        currentState.textAlign = _parseTextAlignName(looseStr(params['align']));
         break;
 
       case CanvasCommandType.setTextBaseline:
         final name = looseStr(params['baseline']);
-        currentState.textBaselineName =
-            _baselineNames.contains(name) ? name! : 'alphabetic';
+        currentState.textBaselineName = _baselineNames.contains(name)
+            ? name!
+            : 'alphabetic';
         currentState.textBaseline = _parseTextBaselineName(name);
         break;
 
@@ -835,7 +848,9 @@ class CanvasAPIExecutor {
             gradients[(params['gradientId'] ?? params['id'])?.toString()];
         if (gradient == null) break;
         gradient.addColorStop(
-            _getDouble(params, 'offset'), _parseColor(params['color']));
+          _getDouble(params, 'offset'),
+          _parseColor(params['color']),
+        );
         break;
 
       case CanvasCommandType.createPattern:
@@ -889,11 +904,11 @@ class CanvasAPIExecutor {
       Offset(_getDouble(params, 'x'), _getDouble(params, 'y'));
 
   Rect _rect(Map<String, dynamic> params) => Rect.fromLTWH(
-        _getDouble(params, 'x'),
-        _getDouble(params, 'y'),
-        _getDouble(params, 'width'),
-        _getDouble(params, 'height'),
-      );
+    _getDouble(params, 'x'),
+    _getDouble(params, 'y'),
+    _getDouble(params, 'width'),
+    _getDouble(params, 'height'),
+  );
 
   /// A path segment with no current point starts a subpath at [p] (HTML
   /// "ensure there is a subpath").
@@ -912,7 +927,8 @@ class CanvasAPIExecutor {
       final r = [
         for (final v in raw)
           Radius.circular(
-              (v is num ? v.toDouble() : double.tryParse('$v') ?? 0).abs())
+            (v is num ? v.toDouble() : double.tryParse('$v') ?? 0).abs(),
+          ),
       ];
       // CSS-style 1/2/3/4-value shorthand: TL, TR, BR, BL.
       radii = switch (r.length) {
@@ -949,7 +965,12 @@ class CanvasAPIExecutor {
   /// Append an arc of [rect] to [path], splitting a full turn into halves
   /// (Skia treats a single 360° `arcTo` as degenerate).
   static void _appendArc(
-      Path path, Rect rect, double start, double sweep, bool forceMoveTo) {
+    Path path,
+    Rect rect,
+    double start,
+    double sweep,
+    bool forceMoveTo,
+  ) {
     if (sweep.abs() >= 2 * math.pi - 1e-9) {
       final half = sweep / 2;
       path.arcTo(rect, start, half, forceMoveTo);
@@ -974,7 +995,9 @@ class CanvasAPIExecutor {
     _appendArc(currentPath, rect, startAngle, sweep, !hadPoint);
     if (!hadPoint) {
       _subpathStart = Offset(
-          x + radius * math.cos(startAngle), y + radius * math.sin(startAngle));
+        x + radius * math.cos(startAngle),
+        y + radius * math.sin(startAngle),
+      );
     }
     final end = startAngle + sweep;
     _cur = Offset(x + radius * math.cos(end), y + radius * math.sin(end));
@@ -1048,7 +1071,8 @@ class CanvasAPIExecutor {
     if (!hasAngles && rotation == 0) {
       // A whole, unrotated ellipse: a closed oval subpath.
       currentPath.addOval(
-          Rect.fromCenter(center: center, width: rx * 2, height: ry * 2));
+        Rect.fromCenter(center: center, width: rx * 2, height: ry * 2),
+      );
       _cur = center + Offset(rx, 0);
       _subpathStart = _cur;
       return;
@@ -1060,11 +1084,12 @@ class CanvasAPIExecutor {
 
     final arc = Path();
     _appendArc(
-        arc,
-        Rect.fromCenter(center: Offset.zero, width: rx * 2, height: ry * 2),
-        start,
-        sweep,
-        true);
+      arc,
+      Rect.fromCenter(center: Offset.zero, width: rx * 2, height: ry * 2),
+      start,
+      sweep,
+      true,
+    );
     final m = Matrix4.identity()
       ..translateByDouble(center.dx, center.dy, 0, 1)
       ..rotateZ(rotation);
@@ -1074,8 +1099,10 @@ class CanvasAPIExecutor {
       final px = rx * math.cos(a);
       final py = ry * math.sin(a);
       return center +
-          Offset(px * math.cos(rotation) - py * math.sin(rotation),
-              px * math.sin(rotation) + py * math.cos(rotation));
+          Offset(
+            px * math.cos(rotation) - py * math.sin(rotation),
+            px * math.sin(rotation) + py * math.cos(rotation),
+          );
     }
 
     if (_cur != null) {
@@ -1096,7 +1123,7 @@ class CanvasAPIExecutor {
     if (raw.first is num || raw.first is String) {
       return [
         for (var i = 0; i + 1 < raw.length; i += 2)
-          Offset(n(raw[i]), n(raw[i + 1]))
+          Offset(n(raw[i]), n(raw[i + 1])),
       ];
     }
     return [
@@ -1106,7 +1133,7 @@ class CanvasAPIExecutor {
         else if (p is Map)
           Offset(n(p['x']), n(p['y']))
         else if (p is Offset)
-          p
+          p,
     ];
   }
 
@@ -1123,8 +1150,8 @@ class CanvasAPIExecutor {
 
   static PathFillType _fillType(Map<String, dynamic> params) =>
       params['fillRule'] == 'evenodd'
-          ? PathFillType.evenOdd
-          : PathFillType.nonZero;
+      ? PathFillType.evenOdd
+      : PathFillType.nonZero;
 
   // ---------------------------------------------------------------------------
   // Transforms
@@ -1141,10 +1168,22 @@ class CanvasAPIExecutor {
     // Column-major: (a b) is the first column, (c d) the second, (e f) the
     // translation.
     return Matrix4(
-      a, b, 0, 0, //
-      c, d, 0, 0, //
-      0, 0, 1, 0, //
-      e, f, 0, 1,
+      a,
+      b,
+      0,
+      0, //
+      c,
+      d,
+      0,
+      0, //
+      0,
+      0,
+      1,
+      0, //
+      e,
+      f,
+      0,
+      1,
     );
   }
 
@@ -1204,7 +1243,10 @@ class CanvasAPIExecutor {
   /// The HTML shadow model: a blurred, offset copy drawn beneath the shape.
   /// The offset is in canvas units, unaffected by the current transform.
   void _drawShadow(
-      Canvas canvas, Paint shape, void Function(Canvas, Paint) draw) {
+    Canvas canvas,
+    Paint shape,
+    void Function(Canvas, Paint) draw,
+  ) {
     final shadow = _shadowPaint();
     if (shadow == null) return;
     shadow
@@ -1245,7 +1287,9 @@ class CanvasAPIExecutor {
         final segment = math.min(remaining, metric.length - distance);
         if (index.isEven && segment > 0) {
           out.addPath(
-              metric.extractPath(distance, distance + segment), Offset.zero);
+            metric.extractPath(distance, distance + segment),
+            Offset.zero,
+          );
         }
         distance += segment;
         index = (index + 1) % dash.length;
@@ -1288,8 +1332,9 @@ class CanvasAPIExecutor {
       'top' || 'hanging' => 0.0,
       'middle' => -height / 2,
       'bottom' => -height,
-      'ideographic' =>
-        -painter.computeDistanceToActualBaseline(TextBaseline.ideographic),
+      'ideographic' => -painter.computeDistanceToActualBaseline(
+        TextBaseline.ideographic,
+      ),
       _ => -painter.computeDistanceToActualBaseline(TextBaseline.alphabetic),
     };
 
@@ -1304,8 +1349,9 @@ class CanvasAPIExecutor {
   TextStyle _parseTextStyle(bool fill) {
     // Parse font string (e.g., "16px Arial") once per distinct font; only the
     // color below varies per draw.
-    final parsed =
-        _fontCache[currentState.font] ??= _ParsedFont.parse(currentState.font);
+    final parsed = _fontCache[currentState.font] ??= _ParsedFont.parse(
+      currentState.font,
+    );
 
     final alpha = currentState.globalAlpha;
     final base = fill ? currentState.fillColor : currentState.strokeColor;
@@ -1314,10 +1360,13 @@ class CanvasAPIExecutor {
     final shadow = _shadowPaint() != null
         ? [
             Shadow(
-              color: currentState.shadowColor
-                  .withValues(alpha: currentState.shadowColor.a * alpha),
+              color: currentState.shadowColor.withValues(
+                alpha: currentState.shadowColor.a * alpha,
+              ),
               offset: Offset(
-                  currentState.shadowOffsetX, currentState.shadowOffsetY),
+                currentState.shadowOffsetX,
+                currentState.shadowOffsetY,
+              ),
               blurRadius: currentState.shadowBlur / 2.0,
             ),
           ]
@@ -1330,10 +1379,10 @@ class CanvasAPIExecutor {
       foreground: fill
           ? null
           : (Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = currentState.lineWidth
-            ..strokeJoin = currentState.lineJoin
-            ..color = color),
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = currentState.lineWidth
+              ..strokeJoin = currentState.lineJoin
+              ..color = color),
       fontWeight: parsed.bold ? FontWeight.bold : FontWeight.normal,
       fontStyle: parsed.italic ? FontStyle.italic : FontStyle.normal,
       shadows: shadow,
@@ -1359,7 +1408,10 @@ class CanvasAPIExecutor {
   /// and `(sx, sy, sw, sh, dx, dy, dw, dh)` — and `drawImageRect`
   /// (always the nine-argument form).
   void _drawImage(
-      Canvas canvas, Map<String, dynamic> params, CanvasCommandType type) {
+    Canvas canvas,
+    Map<String, dynamic> params,
+    CanvasCommandType type,
+  ) {
     final src = (params['src'] ?? params['imageId'] ?? '').toString();
     final image = _image(src);
     if (image == null) return;
@@ -1460,13 +1512,17 @@ class CanvasAPIExecutor {
     var data = id == null ? null : imageData[id];
     final bytes = _pixelsOf(params['data']);
     if (bytes != null) {
-      final w = _getDouble(params, 'width', (data?.width ?? 1).toDouble())
-          .round()
-          .clamp(1, 8192);
+      final w = _getDouble(
+        params,
+        'width',
+        (data?.width ?? 1).toDouble(),
+      ).round().clamp(1, 8192);
       final defaultHeight = data?.height ?? (bytes.length / 4 / w).ceil();
-      final h = _getDouble(params, 'height', defaultHeight.toDouble())
-          .round()
-          .clamp(1, 8192);
+      final h = _getDouble(
+        params,
+        'height',
+        defaultHeight.toDouble(),
+      ).round().clamp(1, 8192);
       final pixels = Uint8List(w * h * 4)
         ..setRange(0, math.min(w * h * 4, bytes.length), bytes);
       data = CanvasImageData(width: w, height: h, pixels: pixels);
@@ -1479,15 +1535,21 @@ class CanvasAPIExecutor {
 
     final x = _getDouble(params, 'x', _getDouble(params, 'dx'));
     final y = _getDouble(params, 'y', _getDouble(params, 'dy'));
-    var dirty =
-        Rect.fromLTWH(0, 0, data.width.toDouble(), data.height.toDouble());
+    var dirty = Rect.fromLTWH(
+      0,
+      0,
+      data.width.toDouble(),
+      data.height.toDouble(),
+    );
     if (params.containsKey('dirtyX') || params.containsKey('dirtyWidth')) {
-      dirty = dirty.intersect(Rect.fromLTWH(
-        _getDouble(params, 'dirtyX'),
-        _getDouble(params, 'dirtyY'),
-        _getDouble(params, 'dirtyWidth', data.width.toDouble()),
-        _getDouble(params, 'dirtyHeight', data.height.toDouble()),
-      ));
+      dirty = dirty.intersect(
+        Rect.fromLTWH(
+          _getDouble(params, 'dirtyX'),
+          _getDouble(params, 'dirtyY'),
+          _getDouble(params, 'dirtyWidth', data.width.toDouble()),
+          _getDouble(params, 'dirtyHeight', data.height.toDouble()),
+        ),
+      );
       if (dirty.width <= 0 || dirty.height <= 0) return;
     }
 
@@ -1498,7 +1560,10 @@ class CanvasAPIExecutor {
       final image = target.image;
       if (image != null) {
         canvas.drawImage(
-            image, Offset(x, y), Paint()..blendMode = BlendMode.src);
+          image,
+          Offset(x, y),
+          Paint()..blendMode = BlendMode.src,
+        );
       } else {
         _drawPixels(canvas, target, x, y, dirty);
       }
@@ -1509,7 +1574,12 @@ class CanvasAPIExecutor {
   /// Paint unpremultiplied RGBA [data] at (x, y) synchronously: each run of
   /// equal pixels on a row becomes one flat-coloured quad of a vertex mesh.
   static void _drawPixels(
-      Canvas canvas, CanvasImageData data, double x, double y, Rect dirty) {
+    Canvas canvas,
+    CanvasImageData data,
+    double x,
+    double y,
+    Rect dirty,
+  ) {
     final px = data.pixels!;
     final positions = <double>[];
     final colors = <int>[];
@@ -1548,7 +1618,10 @@ class CanvasAPIExecutor {
     // "destination", so BlendMode.dst paints the vertex colours; the paint's
     // own BlendMode.src makes them replace the canvas pixels.
     canvas.drawVertices(
-        vertices, BlendMode.dst, Paint()..blendMode = BlendMode.src);
+      vertices,
+      BlendMode.dst,
+      Paint()..blendMode = BlendMode.src,
+    );
     vertices.dispose();
   }
 
@@ -1558,7 +1631,7 @@ class CanvasAPIExecutor {
     if (data is List) {
       return Uint8List.fromList([
         for (final v in data)
-          (v is num ? v.round() : int.tryParse('$v') ?? 0).clamp(0, 255)
+          (v is num ? v.round() : int.tryParse('$v') ?? 0).clamp(0, 255),
       ]);
     }
     if (data is String && data.isNotEmpty) {
@@ -1629,7 +1702,10 @@ class CanvasAPIExecutor {
   /// colour. A pattern whose image is not loaded yet calls [unusable] so the
   /// draw paints nothing, as a canvas does with an unusable pattern.
   Shader? _shaderFor(
-      String? gradientId, String? patternId, void Function() unusable) {
+    String? gradientId,
+    String? patternId,
+    void Function() unusable,
+  ) {
     if (gradientId != null) {
       return gradients[gradientId]?.createShader(Rect.largest);
     }
@@ -1660,8 +1736,10 @@ class CanvasAPIExecutor {
     final raw = params['stops'];
     if (raw is List && raw.length == count) {
       return raw
-          .map((e) => (e is num ? e.toDouble() : double.tryParse('$e') ?? 0.0)
-              .clamp(0.0, 1.0))
+          .map(
+            (e) => (e is num ? e.toDouble() : double.tryParse('$e') ?? 0.0)
+                .clamp(0.0, 1.0),
+          )
           .toList();
     }
     if (count <= 1) return List.filled(count, 0.0);
@@ -1807,7 +1885,8 @@ class CanvasAPIExecutor {
   /// null.
   Paint? _shadowPaint() {
     final s = currentState;
-    final hasShadow = s.shadowColor.a != 0 &&
+    final hasShadow =
+        s.shadowColor.a != 0 &&
         (s.shadowBlur > 0 || s.shadowOffsetX != 0 || s.shadowOffsetY != 0);
     if (!hasShadow) return null;
     final baseAlpha = s.shadowColor.a;
@@ -1825,8 +1904,11 @@ class CanvasAPIExecutor {
     final s = currentState;
     final alpha = s.globalAlpha;
     var unusable = false;
-    final shader =
-        _shaderFor(s.fillGradientId, s.fillPatternId, () => unusable = true);
+    final shader = _shaderFor(
+      s.fillGradientId,
+      s.fillPatternId,
+      () => unusable = true,
+    );
     final paint = s.fillPaint
       ..shader = shader
       ..blendMode = s.blendMode;
@@ -1850,7 +1932,10 @@ class CanvasAPIExecutor {
     final alpha = s.globalAlpha;
     var unusable = false;
     final shader = _shaderFor(
-        s.strokeGradientId, s.strokePatternId, () => unusable = true);
+      s.strokeGradientId,
+      s.strokePatternId,
+      () => unusable = true,
+    );
     final paint = s.strokePaint
       ..style = PaintingStyle.stroke
       ..strokeWidth = s.lineWidth
@@ -1871,14 +1956,16 @@ class CanvasAPIExecutor {
     return paint;
   }
 
-  double _getDouble(Map<String, dynamic> params, String key,
-          [double defaultValue = 0.0]) =>
-      switch (params[key]) {
-        double v when v.isFinite => v,
-        int v => v.toDouble(),
-        String v => double.tryParse(v.trim()) ?? defaultValue,
-        _ => defaultValue,
-      };
+  double _getDouble(
+    Map<String, dynamic> params,
+    String key, [
+    double defaultValue = 0.0,
+  ]) => switch (params[key]) {
+    double v when v.isFinite => v,
+    int v => v.toDouble(),
+    String v => double.tryParse(v.trim()) ?? defaultValue,
+    _ => defaultValue,
+  };
 
   Color _parseColor(dynamic value) {
     if (value is Color) return value;
@@ -1920,8 +2007,9 @@ class _ParsedFont {
 
   const _ParsedFont(this.size, this.family, this.bold, this.italic);
 
-  static final _sizePattern =
-      RegExp(r'^(\d+(?:\.\d+)?)(px|pt|em|rem)(?:/\S+)?$');
+  static final _sizePattern = RegExp(
+    r'^(\d+(?:\.\d+)?)(px|pt|em|rem)(?:/\S+)?$',
+  );
 
   /// A CSS `font` shorthand: `[style] [weight] size[/line-height] family…`.
   factory _ParsedFont.parse(String font) {

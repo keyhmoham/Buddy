@@ -54,8 +54,7 @@ class NetworkTile extends StatelessWidget {
                         text: state,
                         style: TextStyle(color: alert ? p.danger : p.accentText),
                       ),
-                    if (state.isNotEmpty && line.isNotEmpty)
-                      const TextSpan(text: ' · '),
+                    if (state.isNotEmpty && line.isNotEmpty) const TextSpan(text: ' · '),
                     TextSpan(text: line),
                   ],
                 ),

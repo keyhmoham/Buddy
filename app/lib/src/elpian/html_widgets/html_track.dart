@@ -18,11 +18,15 @@ class HtmlTrack {
   /// `<track>`, else the first one; `null` when it has none.
   static ElpianNode? captionTrack(ElpianNode media) {
     final tracks = media.children
-        .where((c) =>
-            c.type == 'track' &&
-            (c.props['src']?.toString() ?? '').isNotEmpty &&
-            const {'subtitles', 'captions'}
-                .contains((c.props['kind'] ?? 'subtitles').toString()))
+        .where(
+          (c) =>
+              c.type == 'track' &&
+              (c.props['src']?.toString() ?? '').isNotEmpty &&
+              const {
+                'subtitles',
+                'captions',
+              }.contains((c.props['kind'] ?? 'subtitles').toString()),
+        )
         .toList();
     if (tracks.isEmpty) return null;
     return tracks.firstWhere(
@@ -44,8 +48,9 @@ class HtmlTrack {
     } else if (src.startsWith('data:')) {
       text = UriData.parse(src).contentAsString();
     } else {
-      text = await rootBundle
-          .loadString(src.startsWith('asset:') ? src.substring(6) : src);
+      text = await rootBundle.loadString(
+        src.startsWith('asset:') ? src.substring(6) : src,
+      );
     }
     return parse(text, srcHint: src);
   }
@@ -54,7 +59,8 @@ class HtmlTrack {
   /// `.srt`), WebVTT otherwise.
   static ClosedCaptionFile parse(String text, {String srcHint = ''}) {
     final trimmed = text.trimLeft();
-    final isSrt = srcHint.toLowerCase().split('?').first.endsWith('.srt') ||
+    final isSrt =
+        srcHint.toLowerCase().split('?').first.endsWith('.srt') ||
         (!trimmed.startsWith('WEBVTT') &&
             RegExp(r'^\d+\s*\r?\n\d\d:\d\d:\d\d,\d\d\d').hasMatch(trimmed));
     return isSrt ? SubRipCaptionFile(text) : WebVTTCaptionFile(text);

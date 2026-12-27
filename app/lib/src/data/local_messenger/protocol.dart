@@ -73,7 +73,10 @@ class PluginManifest {
       version: '${j['version'] ?? ''}',
       net: [for (final h in (j['net'] as List? ?? const [])) '$h'],
       dynamicHosts: j['dynamicHosts'] == true,
-      flows: [for (final f in (j['flows'] as List? ?? const [])) if (f is Map) f.cast<String, dynamic>()],
+      flows: [
+        for (final f in (j['flows'] as List? ?? const []))
+          if (f is Map) f.cast<String, dynamic>(),
+      ],
       caps: (j['caps'] as Map?)?.cast<String, dynamic>() ?? const {},
       license: '${j['license'] ?? ''}',
       upstream: '${j['upstream'] ?? ''}',
@@ -100,7 +103,13 @@ class PluginWasm {
 
 /// A plugin as the app holds it: its manifest, the exact source that runs, and the proof of where it came from.
 class PluginBundle {
-  const PluginBundle({required this.manifest, required this.source, required this.sha256, this.signature, this.bundled = true});
+  const PluginBundle({
+    required this.manifest,
+    required this.source,
+    required this.sha256,
+    this.signature,
+    this.bundled = true,
+  });
   final PluginManifest manifest;
   final String source;
 
@@ -136,7 +145,13 @@ class FetchResult {
 
 /// The device's own network, injected so the broker is the same on every platform and testable without one.
 abstract class DeviceNet {
-  Future<FetchResult> fetch(String url, {required String method, required Map<String, String> headers, Uint8List? body, required Duration timeout});
+  Future<FetchResult> fetch(
+    String url, {
+    required String method,
+    required Map<String, String> headers,
+    Uint8List? body,
+    required Duration timeout,
+  });
   DeviceSocket openSocket(String url, List<String>? protocols);
 }
 
@@ -144,7 +159,12 @@ abstract class DeviceNet {
 abstract class DeviceSocket {
   void send(Object data); // String or Uint8List
   void close();
-  void listen({required void Function() onOpen, required void Function(Object data) onMessage, required void Function(int? code) onClose, required void Function() onError});
+  void listen({
+    required void Function() onOpen,
+    required void Function(Object data) onMessage,
+    required void Function(int? code) onClose,
+    required void Function() onError,
+  });
 }
 
 typedef Json = Map<String, dynamic>;

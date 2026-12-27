@@ -9,6 +9,5 @@ class MiniTag extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) =>
-      SoftMetaChip(label: label, accent: color);
+  Widget build(BuildContext context) => SoftMetaChip(label: label, accent: color);
 }

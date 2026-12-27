@@ -89,15 +89,16 @@ class ElpianScaffold {
       }
     }
 
-    final Widget? bodyWidget = explicitBody ??
+    final Widget? bodyWidget =
+        explicitBody ??
         (body.isEmpty
             ? null
             : body.length == 1
-                ? body.first
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: body,
-                  ));
+            ? body.first
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: body,
+              ));
 
     final e = NodeEvents(node);
     bool flag(String key, bool fallback) {
@@ -107,36 +108,38 @@ class ElpianScaffold {
 
     return Builder(
       builder: (context) => Scaffold(
-      appBar: appBar,
-      body: bodyWidget,
-      drawer: drawer,
-      endDrawer: endDrawer,
-      floatingActionButton: fab,
-      floatingActionButtonLocation:
-          _fabLocation(node.props['floatingActionButtonLocation']) ??
-          (context.style(LayoutProps.fab) == Side.start
-              ? FloatingActionButtonLocation.startFloat
-              : null),
-      bottomNavigationBar: bottomNavigationBar,
-      bottomSheet: bottomSheet,
-      persistentFooterButtons: footerButtons.isEmpty ? null : footerButtons,
-      backgroundColor: node.style?.backgroundColor,
-      extendBody: flag('extendBody', false),
-      extendBodyBehindAppBar: flag('extendBodyBehindAppBar', false),
-      resizeToAvoidBottomInset: node.props['resizeToAvoidBottomInset'] is bool
-          ? node.props['resizeToAvoidBottomInset'] as bool
-          : null,
-      primary: flag('primary', true),
-      drawerEnableOpenDragGesture: flag('drawerEnableOpenDragGesture', true),
-      endDrawerEnableOpenDragGesture:
-          flag('endDrawerEnableOpenDragGesture', true),
-      onDrawerChanged: e.has('drawerchange')
-          ? (open) => e.emit('drawerchange', data: {'open': open})
-          : null,
-      onEndDrawerChanged: e.has('enddrawerchange')
-          ? (open) => e.emit('enddrawerchange', data: {'open': open})
-          : null,
-    ),
+        appBar: appBar,
+        body: bodyWidget,
+        drawer: drawer,
+        endDrawer: endDrawer,
+        floatingActionButton: fab,
+        floatingActionButtonLocation:
+            _fabLocation(node.props['floatingActionButtonLocation']) ??
+            (context.style(LayoutProps.fab) == Side.start
+                ? FloatingActionButtonLocation.startFloat
+                : null),
+        bottomNavigationBar: bottomNavigationBar,
+        bottomSheet: bottomSheet,
+        persistentFooterButtons: footerButtons.isEmpty ? null : footerButtons,
+        backgroundColor: node.style?.backgroundColor,
+        extendBody: flag('extendBody', false),
+        extendBodyBehindAppBar: flag('extendBodyBehindAppBar', false),
+        resizeToAvoidBottomInset: node.props['resizeToAvoidBottomInset'] is bool
+            ? node.props['resizeToAvoidBottomInset'] as bool
+            : null,
+        primary: flag('primary', true),
+        drawerEnableOpenDragGesture: flag('drawerEnableOpenDragGesture', true),
+        endDrawerEnableOpenDragGesture: flag(
+          'endDrawerEnableOpenDragGesture',
+          true,
+        ),
+        onDrawerChanged: e.has('drawerchange')
+            ? (open) => e.emit('drawerchange', data: {'open': open})
+            : null,
+        onEndDrawerChanged: e.has('enddrawerchange')
+            ? (open) => e.emit('enddrawerchange', data: {'open': open})
+            : null,
+      ),
     );
   }
 
@@ -145,8 +148,11 @@ class ElpianScaffold {
   /// The engine may have wrapped the built AppBar (a [KeyedSubtree] for a
   /// keyed node, an [EventEnabledWidget] for one with events); its size is
   /// read from the AppBar inside, and the wrapper is kept.
-  static PreferredSizeWidget preferredSized(Widget widget, ElpianNode node,
-      {double fallbackHeight = kToolbarHeight}) {
+  static PreferredSizeWidget preferredSized(
+    Widget widget,
+    ElpianNode node, {
+    double fallbackHeight = kToolbarHeight,
+  }) {
     if (widget is PreferredSizeWidget) return widget;
     Widget? inner = widget;
     while (inner != null && inner is! PreferredSizeWidget) {

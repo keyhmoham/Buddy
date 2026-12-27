@@ -109,13 +109,26 @@ class _RemoteWindowState extends State<RemoteWindow> {
         onDone: _lost,
       );
       // A socket the proxy or the node refuses (a wrong Origin, no WebSocket upgrade through a proxy) fails here, not on the stream.
-      unawaited(ch.ready.then<void>((_) {}, onError: (Object e) {
-        _lost(why: 'The window could not be opened: $e. A proxy in front of the node must pass WebSocket upgrades, and the page\'s Origin must be the node\'s own host.');
-      }));
+      unawaited(
+        ch.ready.then<void>(
+          (_) {},
+          onError: (Object e) {
+            _lost(
+              why:
+                  'The window could not be opened: $e. A proxy in front of the node must pass WebSocket upgrades, and the page\'s Origin must be the node\'s own host.',
+            );
+          },
+        ),
+      );
       // The browser started but nothing is drawn: say so instead of a spinner for ever.
       _noPicture = Timer(const Duration(seconds: 20), () {
-        if (_closed || _frame != null || _finished || _status?.state == 'failed') return; // a closed window has said why already
-        setState(() => _detail = 'Connected, but the node has sent no picture for 20 s. Its browser may be slow to start or have stopped: see the node\'s log.');
+        if (_closed || _frame != null || _finished || _status?.state == 'failed') {
+          return; // a closed window has said why already
+        }
+        setState(
+          () => _detail =
+              'Connected, but the node has sent no picture for 20 s. Its browser may be slow to start or have stopped: see the node\'s log.',
+        );
       });
     } on GatewayException catch (e) {
       if (!_closed) setState(() => _error = e.message);
@@ -156,10 +169,16 @@ class _RemoteWindowState extends State<RemoteWindow> {
     if (s != null && (s.state == 'failed' || s.state == 'done')) return;
     final code = _channel?.closeCode;
     final reason = _channel?.closeReason;
-    final detail = why ?? (code != null ? 'Closed by the other side ($code${reason != null && reason.isNotEmpty ? ': $reason' : ''}).' : null);
+    final detail =
+        why ??
+        (code != null
+            ? 'Closed by the other side ($code${reason != null && reason.isNotEmpty ? ': $reason' : ''}).'
+            : null);
     setState(() => _detail = _frame == null ? (detail ?? 'The connection closed before any picture arrived.') : detail);
     if (_frame == null) unawaited(_explain());
-    setState(() => _status = BrowserStatus(state: 'failed', reason: appL10n.remoteConnectionLost, width: _w, height: _h));
+    setState(
+      () => _status = BrowserStatus(state: 'failed', reason: appL10n.remoteConnectionLost, width: _w, height: _h),
+    );
   }
 
   void _onData(Object? data) {
@@ -188,7 +207,8 @@ class _RemoteWindowState extends State<RemoteWindow> {
 
   void _send(String message) => _channel?.sink.add(message);
 
-  ({double x, double y}) _at(Offset local, double boxH) => toRemote(local.dx, local.dy, width: _boxW, height: boxH, remoteW: _w, remoteH: _h);
+  ({double x, double y}) _at(Offset local, double boxH) =>
+      toRemote(local.dx, local.dy, width: _boxW, height: boxH, remoteW: _w, remoteH: _h);
 
   int _mods() {
     final k = HardwareKeyboard.instance;
@@ -265,68 +285,114 @@ class _RemoteWindowState extends State<RemoteWindow> {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final over = _status?.state == 'failed' || _status?.state == 'closed';
-    return LayoutBuilder(builder: (context, c) {
-      _boxW = c.maxWidth.isFinite ? c.maxWidth : 360;
-      if (!_opened) WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_start(_boxW)));
-      final boxH = _boxW * _h / _w;
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(_status != null && _status!.host.isNotEmpty ? '🔒 ${_status!.host}' : context.l10n.signInTo(widget.networkName),
-              style: text.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-          SizedBox(height: context.space(8)),
-          CornerClip(
-            corners: context.corners(12),
-            child: SizedBox(
-              width: _boxW,
-              height: boxH,
-              child: Listener(
-                key: const ValueKey('remote-window'),
-                behavior: HitTestBehavior.opaque,
-                onPointerDown: (e) => _down(e, boxH),
-                onPointerMove: (e) => _move(e, boxH),
-                onPointerUp: (e) => _up(e, boxH),
-                onPointerSignal: (e) {
-                  if (e is PointerScrollEvent) _send(wheelMessage(_at(e.localPosition, boxH), e.scrollDelta.dx, e.scrollDelta.dy, mods: _mods()));
-                },
-                child: ColoredBox(
-                  color: context.surfaceColor(SurfaceRole.inset),
-                  child: _frame == null
-                      ? const Center(child: CircularProgressIndicator())
-                      : Image.memory(_frame!, fit: BoxFit.fill, gaplessPlayback: true, filterQuality: FilterQuality.low),
+    return LayoutBuilder(
+      builder: (context, c) {
+        _boxW = c.maxWidth.isFinite ? c.maxWidth : 360;
+        if (!_opened) WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_start(_boxW)));
+        final boxH = _boxW * _h / _w;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              _status != null && _status!.host.isNotEmpty
+                  ? '🔒 ${_status!.host}'
+                  : context.l10n.signInTo(widget.networkName),
+              style: text.titleSmall,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            SizedBox(height: context.space(8)),
+            CornerClip(
+              corners: context.corners(12),
+              child: SizedBox(
+                width: _boxW,
+                height: boxH,
+                child: Listener(
+                  key: const ValueKey('remote-window'),
+                  behavior: HitTestBehavior.opaque,
+                  onPointerDown: (e) => _down(e, boxH),
+                  onPointerMove: (e) => _move(e, boxH),
+                  onPointerUp: (e) => _up(e, boxH),
+                  onPointerSignal: (e) {
+                    if (e is PointerScrollEvent) {
+                      _send(
+                        wheelMessage(_at(e.localPosition, boxH), e.scrollDelta.dx, e.scrollDelta.dy, mods: _mods()),
+                      );
+                    }
+                  },
+                  child: ColoredBox(
+                    color: context.surfaceColor(SurfaceRole.inset),
+                    child: _frame == null
+                        ? const Center(child: CircularProgressIndicator())
+                        : Image.memory(
+                            _frame!,
+                            fit: BoxFit.fill,
+                            gaplessPlayback: true,
+                            filterQuality: FilterQuality.low,
+                          ),
+                  ),
                 ),
               ),
             ),
-          ),
-          SizedBox(height: context.space(8)),
-          Focus(
-            onKeyEvent: _key,
-            child: TextField(
-              key: const ValueKey('remote-typing'),
-              controller: _typing,
-              focusNode: _typingFocus,
-              enabled: !over && _error == null,
-              autocorrect: false,
-              enableSuggestions: false,
-              decoration: InputDecoration(isDense: true, hintText: context.l10n.remoteTypeHint, border: const OutlineInputBorder()),
-              onChanged: (t) {
-                if (t.isNotEmpty) _send(textMessage(t));
-                _typing.clear();
-              },
+            SizedBox(height: context.space(8)),
+            Focus(
+              onKeyEvent: _key,
+              child: TextField(
+                key: const ValueKey('remote-typing'),
+                controller: _typing,
+                focusNode: _typingFocus,
+                enabled: !over && _error == null,
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: InputDecoration(
+                  isDense: true,
+                  hintText: context.l10n.remoteTypeHint,
+                  border: const OutlineInputBorder(),
+                ),
+                onChanged: (t) {
+                  if (t.isNotEmpty) _send(textMessage(t));
+                  _typing.clear();
+                },
+              ),
             ),
-          ),
-          SizedBox(height: context.space(8)),
-          Text(_error ?? statusLine(_status, widget.networkName), style: text.bodySmall?.copyWith(color: _error != null ? scheme.error : scheme.onSurfaceVariant)),
-          if (_detail != null) Padding(padding: context.insets(const EdgeInsets.only(top: 4)), child: SelectableText(_detail!, key: const ValueKey('remote-detail'), style: text.bodySmall?.copyWith(color: scheme.error))),
-          SizedBox(height: context.space(8)),
-          Wrap(spacing: context.space(8), runSpacing: context.space(8), children: [
-            if (!over && _error == null) OutlinedButton(key: const ValueKey('remote-force'), onPressed: () => _send(forceMessage), child: Text(context.l10n.imSignedIn)),
-            if (widget.onPaste != null) TextButton(key: const ValueKey('remote-paste'), onPressed: widget.onPaste, child: Text(context.l10n.pasteInstead)),
-            TextButton(onPressed: widget.onCancel, child: Text(context.l10n.cancel)),
-          ]),
-        ],
-      );
-    });
+            SizedBox(height: context.space(8)),
+            Text(
+              _error ?? statusLine(_status, widget.networkName),
+              style: text.bodySmall?.copyWith(color: _error != null ? scheme.error : scheme.onSurfaceVariant),
+            ),
+            if (_detail != null)
+              Padding(
+                padding: context.insets(const EdgeInsets.only(top: 4)),
+                child: SelectableText(
+                  _detail!,
+                  key: const ValueKey('remote-detail'),
+                  style: text.bodySmall?.copyWith(color: scheme.error),
+                ),
+              ),
+            SizedBox(height: context.space(8)),
+            Wrap(
+              spacing: context.space(8),
+              runSpacing: context.space(8),
+              children: [
+                if (!over && _error == null)
+                  OutlinedButton(
+                    key: const ValueKey('remote-force'),
+                    onPressed: () => _send(forceMessage),
+                    child: Text(context.l10n.imSignedIn),
+                  ),
+                if (widget.onPaste != null)
+                  TextButton(
+                    key: const ValueKey('remote-paste'),
+                    onPressed: widget.onPaste,
+                    child: Text(context.l10n.pasteInstead),
+                  ),
+                TextButton(onPressed: widget.onCancel, child: Text(context.l10n.cancel)),
+              ],
+            ),
+          ],
+        );
+      },
+    );
   }
 }

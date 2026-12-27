@@ -5,20 +5,16 @@ import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-ThemeData _theme(List<Change> changes, [Brightness b = Brightness.light]) =>
-    AppTheme.fromPack(
-      ThemePack(
-        meta: const ThemePackMeta(id: 'test.mine', name: 'Mine'),
-        changes: ThemeChanges.of(changes),
-      ),
-      b,
-    );
+ThemeData _theme(List<Change> changes, [Brightness b = Brightness.light]) => AppTheme.fromPack(
+  ThemePack(
+    meta: const ThemePackMeta(id: 'test.mine', name: 'Mine'),
+    changes: ThemeChanges.of(changes),
+  ),
+  b,
+);
 
-double _corner(ShapeBorder? shape) => (shape! as RoundedRectangleBorder)
-    .borderRadius
-    .resolve(TextDirection.ltr)
-    .topLeft
-    .x;
+double _corner(ShapeBorder? shape) =>
+    (shape! as RoundedRectangleBorder).borderRadius.resolve(TextDirection.ltr).topLeft.x;
 
 void main() {
   test('the design: pills, soft second buttons, filled fields, no lines', () {
@@ -27,10 +23,7 @@ void main() {
       final s = t.colorScheme;
       final button = t.filledButtonTheme.style!;
       expect(button.shape!.resolve({}), isA<StadiumBorder>());
-      expect(
-        t.elevatedButtonTheme.style!.backgroundColor!.resolve({}),
-        s.primaryContainer,
-      );
+      expect(t.elevatedButtonTheme.style!.backgroundColor!.resolve({}), s.primaryContainer);
       final field = t.inputDecorationTheme;
       expect(field.filled, isTrue);
       expect(field.enabledBorder!.borderSide, BorderSide.none);
@@ -43,10 +36,7 @@ void main() {
 
   test('a filled button leaves its colours to Material, so that a tonal one '
       'keeps its own', () {
-    expect(
-      AppTheme.light.filledButtonTheme.style!.backgroundColor,
-      isNull,
-    );
+    expect(AppTheme.light.filledButtonTheme.style!.backgroundColor, isNull);
   });
 
   test("Material's own controls follow the theme", () {
@@ -70,19 +60,13 @@ void main() {
     expect(button.side!.resolve({})!.width, 2);
     expect(button.minimumSize!.resolve({})!.height, 52);
     expect(button.backgroundColor!.resolve({}), t.colorScheme.onSurface);
-    expect(
-      t.elevatedButtonTheme.style!.backgroundColor!.resolve({}),
-      Colors.transparent,
-    );
+    expect(t.elevatedButtonTheme.style!.backgroundColor!.resolve({}), Colors.transparent);
     expect(_corner(t.chipTheme.shape), 4);
     expect(_corner(t.dialogTheme.shape), 10);
     expect(_corner(t.popupMenuTheme.shape), 7);
     final field = t.inputDecorationTheme;
     expect(field.filled, isFalse);
-    expect(
-      (field.enabledBorder! as OutlineInputBorder).borderRadius,
-      BorderRadius.circular(3),
-    );
+    expect((field.enabledBorder! as OutlineInputBorder).borderRadius, BorderRadius.circular(3));
     expect(field.enabledBorder!.borderSide.width, greaterThan(0));
     expect(t.textTheme.bodyLarge!.fontSize, 17);
     expect(t.textTheme.titleMedium!.fontWeight, FontWeight.w500);
@@ -90,10 +74,8 @@ void main() {
   });
 
   test('every kind of corner reaches the controls', () {
-    ShapeBorder? of(CornerStyle c) => _theme([
-      ShapeProps.corners.to(c),
-      ShapeProps.button.to(10),
-    ]).filledButtonTheme.style!.shape!.resolve({});
+    ShapeBorder? of(CornerStyle c) =>
+        _theme([ShapeProps.corners.to(c), ShapeProps.button.to(10)]).filledButtonTheme.style!.shape!.resolve({});
     expect(of(CornerStyle.round), isA<RoundedRectangleBorder>());
     expect(of(CornerStyle.smooth), isA<RoundedSuperellipseBorder>());
     expect(of(CornerStyle.cut), isA<BeveledRectangleBorder>());
@@ -102,9 +84,7 @@ void main() {
   test('a control that waits is quieter but still there', () {
     for (final b in Brightness.values) {
       final t = _theme([ControlProps.disabled.to(0)], b);
-      final ink = t.elevatedButtonTheme.style!.foregroundColor!.resolve({
-        WidgetState.disabled,
-      })!;
+      final ink = t.elevatedButtonTheme.style!.foregroundColor!.resolve({WidgetState.disabled})!;
       expect(ink.a, greaterThanOrEqualTo(.3));
     }
   });

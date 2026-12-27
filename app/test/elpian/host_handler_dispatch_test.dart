@@ -21,8 +21,11 @@ void main() {
 
       for (final api in ['time.now', 'net.fetch', 'fs.read', 'random.next']) {
         final r = reply(handler.handleHostCall(api, '{}'));
-        expect(r['type'], 'null',
-            reason: '$api should report that nothing is listening');
+        expect(
+          r['type'],
+          'null',
+          reason: '$api should report that nothing is listening',
+        );
         expect(r['data']['value'], isNull);
       }
     });
@@ -42,30 +45,38 @@ void main() {
       handler.handleHostCall('time.now', '{}');
       handler.handleHostCall('not.a.real.api', '{}');
 
-      expect(seen['time.now'], isTrue,
-          reason: 'time.now is advertised by the VM, just not wired up here');
-      expect(seen['not.a.real.api'], isFalse,
-          reason: 'nothing advertises this name');
+      expect(
+        seen['time.now'],
+        isTrue,
+        reason: 'time.now is advertised by the VM, just not wired up here',
+      );
+      expect(
+        seen['not.a.real.api'],
+        isFalse,
+        reason: 'nothing advertises this name',
+      );
     });
 
     test('serviced APIs are unaffected', () {
       var rendered = false;
       final handler = HostHandler(onRender: (_, __) => rendered = true);
 
-      final r = reply(handler.handleHostCall(
-        'render',
-        jsonEncode({
-          'type': 'array',
-          'data': {
-            'value': [
-              {
-                'type': 'string',
-                'data': {'value': '{"type":"text","text":"hi"}'}
-              }
-            ]
-          }
-        }),
-      ));
+      final r = reply(
+        handler.handleHostCall(
+          'render',
+          jsonEncode({
+            'type': 'array',
+            'data': {
+              'value': [
+                {
+                  'type': 'string',
+                  'data': {'value': '{"type":"text","text":"hi"}'},
+                },
+              ],
+            },
+          }),
+        ),
+      );
 
       expect(rendered, isTrue);
       expect(r['type'], isNot('null'));

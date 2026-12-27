@@ -16,10 +16,15 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(
-      theme: ThemeData.dark(useMaterial3: true),
-      home: Scaffold(body: child),
-    )));
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        child: MaterialApp(
+          theme: ThemeData.dark(useMaterial3: true),
+          home: Scaffold(body: child),
+        ),
+      ),
+    );
     await tester.pump();
   }
 
@@ -39,8 +44,8 @@ void main() {
                 'status': 'active',
                 'balance': 250,
                 'profile': {'firstName': 'Ada', 'lastName': 'Lovelace'},
-              }
-            ]
+              },
+            ],
           },
           'admin.admins_list': {'admins': <Map<String, dynamic>>[]},
         },
@@ -53,11 +58,7 @@ void main() {
 
     expect(find.text('Accounts'), findsOneWidget);
     expect(find.text('Search name, handle, email, or user id'), findsOneWidget);
-    expect(
-        find.descendant(
-            of: find.byType(AdminDataTable),
-            matching: find.text('Ada Lovelace')),
-        findsOneWidget);
+    expect(find.descendant(of: find.byType(AdminDataTable), matching: find.text('Ada Lovelace')), findsOneWidget);
     // Status filters are chips with counts, not a dropdown.
     expect(find.byType(DropdownButton<String>), findsNothing);
     expect(find.widgetWithText(ChoiceChip, 'Everyone'), findsOneWidget);
@@ -65,15 +66,14 @@ void main() {
     expect(find.text('Balance'), findsOneWidget);
   });
 
-  testWidgets('projects choose the space every platform admin joins',
-      (tester) async {
+  testWidgets('projects choose the space every platform admin joins', (tester) async {
     final calls = <String>[];
     Map<String, dynamic> project(String id, String name) => {
-          'id': id,
-          'name': name,
-          'owner': {'handle': 'ada'},
-          'created_at': '2026-01-01T00:00:00Z',
-        };
+      'id': id,
+      'name': name,
+      'owner': {'handle': 'ada'},
+      'created_at': '2026-01-01T00:00:00Z',
+    };
     await pumpWide(
       tester,
       AdminPageContent(
@@ -85,13 +85,13 @@ void main() {
               project('space-1', 'Operations'),
               project('space-2', 'Admins HQ'),
               {...project('space-3', 'Direct chat'), 'direct_key': 'a:b'},
-            ]
+            ],
           },
           'admin.admins_list': {
             'admins': [
               {'id': 'a1', 'handle': 'ada'},
               {'id': 'a2', 'handle': 'bob'},
-            ]
+            ],
           },
         },
         onRefresh: () async {},
@@ -111,8 +111,7 @@ void main() {
     expect(calls, isEmpty);
   });
 
-  testWidgets('finance overview presents KPIs and visual breakdown',
-      (tester) async {
+  testWidgets('finance overview presents KPIs and visual breakdown', (tester) async {
     await pumpWide(
       tester,
       AdminPageContent(
@@ -121,22 +120,12 @@ void main() {
         results: const {
           'finance.overview': {
             'income': {'credits_sold': 10000, 'purchases': 4},
-            'charged': {
-              'total': 8000,
-              'compute': 2000,
-              'tools': 1000,
-              'llm': 3000,
-              'agent_time': 2000,
-            },
+            'charged': {'total': 8000, 'compute': 2000, 'tools': 1000, 'llm': 3000, 'agent_time': 2000},
             'paid_out': {'creators': 3000},
             'kept': 5000,
             'held_by_users': 2000,
           },
-          'finance.reconcile': {
-            'ok': true,
-            'checked': 2,
-            'issues': <Map<String, dynamic>>[]
-          },
+          'finance.reconcile': {'ok': true, 'checked': 2, 'issues': <Map<String, dynamic>>[]},
         },
         onRefresh: () async {},
         onAction: (_, _, _) async {},
@@ -153,8 +142,7 @@ void main() {
     expect(find.textContaining('Balanced'), findsOneWidget);
   });
 
-  testWidgets('account billing and project files use dedicated controls',
-      (tester) async {
+  testWidgets('account billing and project files use dedicated controls', (tester) async {
     await pumpWide(
       tester,
       AccountHubContent(
@@ -179,7 +167,7 @@ void main() {
                 'expires_at': '2026-02-01T00:00:00Z',
                 'grant_status': 'expired',
               },
-            ]
+            ],
           },
           'finance.purchases_mine': {'purchases': <Map<String, dynamic>>[]},
         },
@@ -198,20 +186,21 @@ void main() {
     expect(find.text('Promo · expired 1 Feb 2026'), findsOneWidget);
   });
 
-  testWidgets('admin charts get a distinct colour for every series slot', (
-    tester,
-  ) async {
+  testWidgets('admin charts get a distinct colour for every series slot', (tester) async {
     late List<Color> palette;
     await tester.pumpWidget(
-      ProviderScope(retry: (_, _) => null, child: MaterialApp(
-        theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
-        home: Builder(
-          builder: (context) {
-            palette = adminPalette(context);
-            return const SizedBox();
-          },
+      ProviderScope(
+        retry: (_, _) => null,
+        child: MaterialApp(
+          theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
+          home: Builder(
+            builder: (context) {
+              palette = adminPalette(context);
+              return const SizedBox();
+            },
+          ),
         ),
-      )),
+      ),
     );
     expect(palette, hasLength(adminPaletteSize));
     expect(palette.toSet(), hasLength(adminPaletteSize));

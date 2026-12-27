@@ -8,7 +8,8 @@ mixin _BridgedRoomPageAgents on _BridgedRoomPageBase {
     final agents = widget.agents;
     // A chat that is only looked at gets no twin room and no agents until it is joined.
     if (_agent != null || agents == null || chat == null || _join != null) return;
-    _agent = AgentChatController(agents, ref.read(liveProvider), platform: chat.platform, chatId: chat.id)..addListener(_agentChanged);
+    _agent = AgentChatController(agents, ref.read(liveProvider), platform: chat.platform, chatId: chat.id)
+      ..addListener(_agentChanged);
     unawaited(_agent!.load());
   }
 
@@ -21,13 +22,18 @@ mixin _BridgedRoomPageAgents on _BridgedRoomPageBase {
   void _prefetch(List<BridgedMessage> msgs, BridgedChat chat) {
     final host = widget.plugins;
     if (host == null || _prefetching) return;
-    final todo = [for (final m in msgs.reversed) if (!host.known(m, chat)) m].take(60).toList();
+    final todo = [
+      for (final m in msgs.reversed)
+        if (!host.known(m, chat)) m,
+    ].take(60).toList();
     if (todo.isEmpty) return;
     _prefetching = true;
-    unawaited(host.prefetch(todo, chat).catchError((Object _) {}).whenComplete(() {
-      _prefetching = false;
-      if (mounted) setState(() {});
-    }));
+    unawaited(
+      host.prefetch(todo, chat).catchError((Object _) {}).whenComplete(() {
+        _prefetching = false;
+        if (mounted) setState(() {});
+      }),
+    );
   }
 
   Future<void> _loadEntries() async {
@@ -38,7 +44,10 @@ mixin _BridgedRoomPageAgents on _BridgedRoomPageBase {
       final all = await host.composerEntries(chat);
       // The sheet has its own Poll tile wherever the chat takes polls, and the generic plugin offers
       // the same dialog: one tile for it, not two.
-      final keep = [for (final e in all) if (!(chat.caps.poll && e.action is PluginDialog && (e.action as PluginDialog).kind == 'poll')) e];
+      final keep = [
+        for (final e in all)
+          if (!(chat.caps.poll && e.action is PluginDialog && (e.action as PluginDialog).kind == 'poll')) e,
+      ];
       if (mounted) setState(() => _entries = keep);
     } catch (_) {
       // The menu just has no extras.
@@ -55,7 +64,13 @@ mixin _BridgedRoomPageAgents on _BridgedRoomPageBase {
     final messages = widget.repo.messagesOf(chat.id);
     final shown = agentContextFor(chat, _platformName, messages);
     final n = (shown['messages'] as List).length;
-    await agent.ask(choice.instruction, shown, agent: choice.agent, computer: choice.computer, about: appL10n.theLatestMessages(n));
+    await agent.ask(
+      choice.instruction,
+      shown,
+      agent: choice.agent,
+      computer: choice.computer,
+      about: appL10n.theLatestMessages(n),
+    );
     if (agent.error != null && mounted) say(agent.error!);
   }
 

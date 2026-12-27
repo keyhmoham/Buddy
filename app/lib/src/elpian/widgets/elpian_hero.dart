@@ -6,9 +6,6 @@ class ElpianHero {
     final child = children.isNotEmpty ? children.first : Container();
     final tag = node.props['tag'] ?? 'hero';
 
-    return Hero(
-      tag: tag,
-      child: child,
-    );
+    return Hero(tag: tag, child: child);
   }
 }

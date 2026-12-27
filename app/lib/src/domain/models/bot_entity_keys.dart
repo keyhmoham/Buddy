@@ -1,4 +1,3 @@
-
 /// Contract keys for the per-bot entity store. These are set at runtime and
 /// mirror the backend bot contract, so new entity types can be added without
 /// client changes.

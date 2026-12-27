@@ -44,7 +44,11 @@ import 'protocol.dart';
 typedef SceneAssetEvent = void Function(String type, Map<String, Object?> data);
 
 class SceneAssets {
-  SceneAssets(this.controller, {this.onEvent, this.timeout = const Duration(minutes: 5)});
+  SceneAssets(
+    this.controller, {
+    this.onEvent,
+    this.timeout = const Duration(minutes: 5),
+  });
 
   final GodotController controller;
   final SceneAssetEvent? onEvent;
@@ -90,17 +94,26 @@ class SceneAssets {
   // -------------------------------------------------------------------------
 
   /// Loads the glTF at [spec]'s `src` under [holder].
-  Future<GodotObject?> loadModel(GodotObject holder, Map<String, Object?> spec) async {
+  Future<GodotObject?> loadModel(
+    GodotObject holder,
+    Map<String, Object?> spec,
+  ) async {
     // No engine, nothing to load into (the Scene3D shows its placeholder).
     if (!controller.isLive) return null;
     final src = looseStr(spec['src']) ?? '';
     final id = looseStr(spec['id']) ?? src;
     if (src.isEmpty) {
-      _emit('asseterror', {'id': id, 'src': src, 'message': 'a model needs src'});
+      _emit('asseterror', {
+        'id': id,
+        'src': src,
+        'message': 'a model needs src',
+      });
       return null;
     }
     final version = looseStr(spec['version']) ?? '';
-    final ext = src.toLowerCase().split('?').first.endsWith('.gltf') ? 'gltf' : 'glb';
+    final ext = src.toLowerCase().split('?').first.endsWith('.gltf')
+        ? 'gltf'
+        : 'glb';
     final path = cachePath(src, version, ext);
     try {
       var scene = await _gltf(path);
@@ -109,7 +122,11 @@ class SceneAssets {
         scene = await _gltf(path);
       }
       if (scene == null) {
-        _emit('asseterror', {'id': id, 'src': src, 'message': 'not a glTF model'});
+        _emit('asseterror', {
+          'id': id,
+          'src': src,
+          'message': 'not a glTF model',
+        });
         return null;
       }
       holder.addChild(scene);
@@ -140,7 +157,10 @@ class SceneAssets {
 
   /// Mounts the pack at [spec]'s `src`, instances its `scene` under
   /// [holder] and starts it with `params`.
-  Future<GodotObject?> loadPack(GodotObject holder, Map<String, Object?> spec) async {
+  Future<GodotObject?> loadPack(
+    GodotObject holder,
+    Map<String, Object?> spec,
+  ) async {
     // No engine: the Scene3D runs the pack's browser build (`web`) or shows
     // its placeholder instead.
     if (!controller.isLive) return null;
@@ -148,7 +168,11 @@ class SceneAssets {
     final scenePath = looseStr(spec['scene']) ?? '';
     final id = looseStr(spec['id']) ?? src;
     if (src.isEmpty || !scenePath.startsWith('res://')) {
-      _emit('asseterror', {'id': id, 'src': src, 'message': 'a pack needs src and a res:// scene'});
+      _emit('asseterror', {
+        'id': id,
+        'src': src,
+        'message': 'a pack needs src and a res:// scene',
+      });
       return null;
     }
     final version = looseStr(spec['version']) ?? '';
@@ -162,7 +186,11 @@ class SceneAssets {
           ok = await settings.call('load_resource_pack', [path, true]);
         }
         if (ok != true) {
-          _emit('asseterror', {'id': id, 'src': src, 'message': 'the pack could not be mounted'});
+          _emit('asseterror', {
+            'id': id,
+            'src': src,
+            'message': 'the pack could not be mounted',
+          });
           return null;
         }
         _mounted.add(path);
@@ -170,7 +198,11 @@ class SceneAssets {
       final packed = controller.load(scenePath);
       final made = await packed.call('instantiate');
       if (made is! GodotRef) {
-        _emit('asseterror', {'id': id, 'src': src, 'message': 'the pack has no scene $scenePath'});
+        _emit('asseterror', {
+          'id': id,
+          'src': src,
+          'message': 'the pack has no scene $scenePath',
+        });
         return null;
       }
       final game = GodotObject(controller, made.id);
@@ -187,7 +219,10 @@ class SceneAssets {
           }
           _emit('gameevent', {
             'id': id,
-            if (decoded is Map) ...decoded.map((k, v) => MapEntry('$k', v)) else 'value': decoded,
+            if (decoded is Map)
+              ...decoded.map((k, v) => MapEntry('$k', v))
+            else
+              'value': decoded,
           });
         });
       }
@@ -195,7 +230,12 @@ class SceneAssets {
       final params = spec['params'];
       final starts = await game.call('has_method', ['arena_start']);
       if (starts == true) {
-        game.callVoid('call_deferred', ['arena_start', params is Map ? params.map((k, v) => MapEntry('$k', v)) : <String, Object?>{}]);
+        game.callVoid('call_deferred', [
+          'arena_start',
+          params is Map
+              ? params.map((k, v) => MapEntry('$k', v))
+              : <String, Object?>{},
+        ]);
       }
       _emit('assetload', {'id': id, 'src': src, 'kind': 'pack'});
       return game;
@@ -213,7 +253,11 @@ class SceneAssets {
   /// progress about twice a second.
   Future<void> _download(String src, String path, String id) async {
     final http = controller.create('HTTPRequest');
-    http.setAll({'download_file': path, 'use_threads': true, 'timeout': timeout.inSeconds.toDouble()});
+    http.setAll({
+      'download_file': path,
+      'use_threads': true,
+      'timeout': timeout.inSeconds.toDouble(),
+    });
     controller.mount(http);
     final done = Completer<List<Object?>>();
     http.connect('request_completed', (args) {
@@ -229,7 +273,12 @@ class SceneAssets {
       try {
         final loaded = await http.call('get_downloaded_bytes');
         final total = await http.call('get_body_size');
-        _emit('assetprogress', {'id': id, 'src': src, 'loaded': loaded, 'total': total});
+        _emit('assetprogress', {
+          'id': id,
+          'src': src,
+          'loaded': loaded,
+          'total': total,
+        });
       } catch (_) {}
     });
     try {

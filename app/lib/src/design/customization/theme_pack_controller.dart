@@ -52,11 +52,7 @@ class ThemePackController extends ChangeNotifier {
   }
 
   /// Apply a pack locally (from store install, studio, or builtin picker).
-  Future<void> apply(
-    ThemePack next, {
-    String? listing,
-    String? botId,
-  }) async {
+  Future<void> apply(ThemePack next, {String? listing, String? botId}) async {
     final err = next.validate();
     if (err != null) {
       throw FormatException(err);
@@ -70,15 +66,10 @@ class ThemePackController extends ChangeNotifier {
     await flush();
   }
 
-  Future<void> applyBuiltin(String id) =>
-      apply(DefaultThemePacks.byId(id), listing: null, botId: null);
+  Future<void> applyBuiltin(String id) => apply(DefaultThemePacks.byId(id), listing: null, botId: null);
 
   /// Replace pack JSON from the server active-theme sync without wiping ids.
-  Future<void> syncFromServer({
-    required ThemePack next,
-    String? listing,
-    String? botId,
-  }) async {
+  Future<void> syncFromServer({required ThemePack next, String? listing, String? botId}) async {
     var resolved = next;
     final listingEmpty = listing == null || listing.isEmpty;
     if (listingEmpty) {
@@ -88,10 +79,7 @@ class ThemePackController extends ChangeNotifier {
     if (resolved.id == pack.id &&
         listing == listingId &&
         botId == themeBotId &&
-        listEquals(
-          utf8.encode(resolved.encode()),
-          utf8.encode(pack.encode()),
-        )) {
+        listEquals(utf8.encode(resolved.encode()), utf8.encode(pack.encode()))) {
       return;
     }
     await apply(resolved, listing: listing, botId: botId);
@@ -137,20 +125,15 @@ class ThemePackController extends ChangeNotifier {
 }
 
 class ThemePackScope extends InheritedNotifier<ThemePackController> {
-  const ThemePackScope({
-    super.key,
-    required ThemePackController controller,
-    required super.child,
-  }) : super(notifier: controller);
+  const ThemePackScope({super.key, required ThemePackController controller, required super.child})
+    : super(notifier: controller);
 
   static ThemePackController of(BuildContext context) {
-    final scope =
-        context.dependOnInheritedWidgetOfExactType<ThemePackScope>();
+    final scope = context.dependOnInheritedWidgetOfExactType<ThemePackScope>();
     assert(scope != null, 'No ThemePackScope found');
     return scope!.notifier!;
   }
 
-  static ThemePackController? maybeOf(BuildContext context) => context
-      .dependOnInheritedWidgetOfExactType<ThemePackScope>()
-      ?.notifier;
+  static ThemePackController? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ThemePackScope>()?.notifier;
 }

@@ -165,7 +165,9 @@ class _ElpianTextFieldViewState extends State<_ElpianTextFieldView> {
     final obscure = _props['obscureText'] == true;
     final multiline = _props['multiline'] == true;
     final lines = looseInt(_props['maxLines']);
-    final maxLines = obscure ? 1 : (lines != null && lines >= 1 ? lines : (multiline ? null : 1));
+    final maxLines = obscure
+        ? 1
+        : (lines != null && lines >= 1 ? lines : (multiline ? null : 1));
     String? text(String key) {
       final v = _props[key];
       return v == null || '$v'.isEmpty ? null : '$v';

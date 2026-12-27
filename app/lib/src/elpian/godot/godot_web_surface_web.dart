@@ -39,17 +39,17 @@ external JSObject _createElement(JSString tag);
 void _register() {
   if (_registered) return;
   _registered = true;
-  ui_web.platformViewRegistry.registerViewFactory(
-    godotWebViewType,
-    (int viewId, {Object? params}) {
-      final surfaceId = params is Map ? (looseInt(params['surfaceId']) ?? 0) : 0;
-      final element = _surfaceFactory?.callAsFunction(null, surfaceId.toJS);
-      // No glue on the page: an empty box, so the tree still builds. Not
-      // normally reached — `Scene3D` only asks for a viewport once the binding
-      // reports `isLive`, which requires the glue.
-      return element ?? _createElement('div'.toJS);
-    },
-  );
+  ui_web.platformViewRegistry.registerViewFactory(godotWebViewType, (
+    int viewId, {
+    Object? params,
+  }) {
+    final surfaceId = params is Map ? (looseInt(params['surfaceId']) ?? 0) : 0;
+    final element = _surfaceFactory?.callAsFunction(null, surfaceId.toJS);
+    // No glue on the page: an empty box, so the tree still builds. Not
+    // normally reached — `Scene3D` only asks for a viewport once the binding
+    // reports `isLive`, which requires the glue.
+    return element ?? _createElement('div'.toJS);
+  });
 }
 
 /// The Godot canvas for [surfaceId], embedded as a platform view.

@@ -15,7 +15,11 @@ void main() {
   });
 
   test('a message joined below has no tail, and the joined corner is tight', () {
-    final joined = const TelegramBubbleBorder(tailAtRight: true, joinedAbove: true, joinedBelow: true).getOuterPath(rect);
+    final joined = const TelegramBubbleBorder(
+      tailAtRight: true,
+      joinedAbove: true,
+      joinedBelow: true,
+    ).getOuterPath(rect);
     expect(joined.getBounds(), rect);
     // 6dp near corner: the point 4dp in from the top right corner along each edge is inside the body, 17dp-round would clip it.
     expect(joined.contains(const Offset(218, 12)), isTrue);
@@ -23,9 +27,7 @@ void main() {
     expect(round.contains(const Offset(218, 12)), isFalse);
   });
 
-  testWidgets('a message takes its share of the window, within bounds', (
-    tester,
-  ) async {
+  testWidgets('a message takes its share of the window, within bounds', (tester) async {
     late BuildContext context;
     await tester.pumpWidget(
       Builder(

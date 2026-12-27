@@ -35,8 +35,7 @@ class CompactHint {
   bool get isEmpty => shape.isEmpty && size.isEmpty;
 
   @override
-  bool operator ==(Object other) =>
-      other is CompactHint && other.shape == shape && other.size == size;
+  bool operator ==(Object other) => other is CompactHint && other.shape == shape && other.size == size;
 
   @override
   int get hashCode => Object.hash(shape, size);
@@ -78,16 +77,11 @@ class FrontendPresentation extends InheritedWidget {
 
   /// How the frontend at [context] is shown ([FrontendDisplay.full] when
   /// nothing says otherwise).
-  static FrontendDisplay displayOf(BuildContext context) =>
-      maybeOf(context)?.display ?? FrontendDisplay.full;
+  static FrontendDisplay displayOf(BuildContext context) => maybeOf(context)?.display ?? FrontendDisplay.full;
 
-  static bool isCompact(BuildContext context) =>
-      displayOf(context) == FrontendDisplay.compact;
+  static bool isCompact(BuildContext context) => displayOf(context) == FrontendDisplay.compact;
 
   @override
   bool updateShouldNotify(FrontendPresentation old) =>
-      old.display != display ||
-      old.shape != shape ||
-      old.size != size ||
-      old.accent != accent;
+      old.display != display || old.shape != shape || old.size != size || old.accent != accent;
 }

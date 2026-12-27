@@ -26,8 +26,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../messengers/themed.dart';
 
 void main() {
-  ThemeStudioModel model() =>
-      ThemeStudioModel(name: 'Mine', brightness: Brightness.light);
+  ThemeStudioModel model() => ThemeStudioModel(name: 'Mine', brightness: Brightness.light);
 
   group('the theme being made', () {
     test('starts as the design of the app and changes nothing', () {
@@ -69,10 +68,7 @@ void main() {
         expect(m.style(ColorProps.accent), const Color(0xFF7A3E9D));
         final at = m.draft.changes.at(Brightness.light, WindowKind.phone);
         for (final path in at.keys.where(DesignStyles.isShape)) {
-          expect(
-            DesignStyles.of(name).at(Brightness.light, WindowKind.phone),
-            contains(path),
-          );
+          expect(DesignStyles.of(name).at(Brightness.light, WindowKind.phone), contains(path));
         }
       }
     });
@@ -196,11 +192,7 @@ void main() {
 
   test('a surprise is another look within the standards, in one step', () {
     for (var seed = 0; seed < 60; seed++) {
-      final m = ThemeStudioModel(
-        name: 'x',
-        brightness: Brightness.light,
-        random: Random(seed),
-      )..surprise();
+      final m = ThemeStudioModel(name: 'x', brightness: Brightness.light, random: Random(seed))..surprise();
       expect(m.accentId, isNot(Accents.standard));
       expect(m.findings, isEmpty, reason: 'seed $seed');
       expect(m.draft.validate(), isNull);
@@ -219,11 +211,8 @@ void main() {
 
   test('what was left unfinished is there again, until it is stored', () async {
     SharedPreferences.setMockInitialValues({});
-    ThemeStudioModel kept() => ThemeStudioModel(
-      name: 'Evening',
-      brightness: Brightness.light,
-      store: const ThemeDraftStore(),
-    );
+    ThemeStudioModel kept() =>
+        ThemeStudioModel(name: 'Evening', brightness: Brightness.light, store: const ThemeDraftStore());
     kept()
       ..set(ShapeProps.card, 9.0)
       ..dispose();
@@ -247,21 +236,14 @@ void main() {
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(fakeDeps().wrap(themedHost(
-        DefaultThemePacks.sky,
-        false,
-        const ThemeStudioScreen(),
-      )));
+    await tester.pumpWidget(fakeDeps().wrap(themedHost(DefaultThemePacks.sky, false, const ThemeStudioScreen())));
     await tester.pumpAndSettle();
   }
 
-  ThemeStudioModel made(WidgetTester tester) =>
-      tester.widget<StudioDeck>(find.byType(StudioDeck)).model;
+  ThemeStudioModel made(WidgetTester tester) => tester.widget<StudioDeck>(find.byType(StudioDeck)).model;
 
   for (final size in const [Size(360, 640), Size(390, 844), Size(1240, 900)]) {
-    testWidgets('every prop can be seen and changed at ${size.width}', (
-      tester,
-    ) async {
+    testWidgets('every prop can be seen and changed at ${size.width}', (tester) async {
       await open(tester, size);
       await tester.tap(find.text('All').last);
       await tester.pumpAndSettle();
@@ -269,29 +251,19 @@ void main() {
           .state<ScrollableState>(
             find
                 .descendant(
-                  of: find.descendant(
-                    of: find.byType(StudioDeck),
-                    matching: find.byType(ListView),
-                  ).first,
+                  of: find.descendant(of: find.byType(StudioDeck), matching: find.byType(ListView)).first,
                   matching: find.byType(Scrollable),
                 )
                 .first,
           )
           .position;
       for (final group in PropGroup.values) {
-        tester
-            .widget<ChoiceChips>(find.byType(ChoiceChips))
-            .onSelected(group.index);
+        tester.widget<ChoiceChips>(find.byType(ChoiceChips)).onSelected(group.index);
         await tester.pumpAndSettle();
         final wanted = {for (final p in Props.of(group)) p.path};
         final seen = <String>{};
         for (var i = 0; i < 160 && !seen.containsAll(wanted); i++) {
-          seen.addAll([
-            for (final e in tester.widgetList<PropEditor>(
-              find.byType(PropEditor),
-            ))
-              e.prop.path,
-          ]);
+          seen.addAll([for (final e in tester.widgetList<PropEditor>(find.byType(PropEditor))) e.prop.path]);
           final at = list();
           at.jumpTo(min(at.pixels + 300, at.maxScrollExtent));
           await tester.pump();
@@ -303,9 +275,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('the tools and pages of the picture fit at ${size.width}', (
-      tester,
-    ) async {
+    testWidgets('the tools and pages of the picture fit at ${size.width}', (tester) async {
       await open(tester, size);
       for (final tab in ['Colour', 'Style', 'Feel']) {
         await tester.tap(find.text(tab).last);
@@ -321,30 +291,20 @@ void main() {
     });
   }
 
-  testWidgets('a tap on a part opens its props and changes that part', (
-    tester,
-  ) async {
+  testWidgets('a tap on a part opens its props and changes that part', (tester) async {
     await open(tester, const Size(390, 844));
     final light = find.byKey(const ValueKey(('picture', Brightness.light)));
-    await tester.tap(
-      find.descendant(of: light, matching: find.byType(SoftSearchField)),
-      warnIfMissed: false,
-    );
+    await tester.tap(find.descendant(of: light, matching: find.byType(SoftSearchField)), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(made(tester).part, StudioPart.field);
     expect(find.text(StudioPart.field.label), findsOneWidget);
-    expect(
-      find.byKey(ValueKey(ControlProps.field.path)),
-      findsOneWidget,
-    );
+    expect(find.byKey(ValueKey(ControlProps.field.path)), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('studio-part-close')));
     await tester.pumpAndSettle();
     expect(find.byType(FeelPad), findsOneWidget);
   });
 
-  testWidgets('one drag on the pad moves corners and space, in one step', (
-    tester,
-  ) async {
+  testWidgets('one drag on the pad moves corners and space, in one step', (tester) async {
     await open(tester, const Size(390, 844));
     final m = made(tester);
     final pad = tester.getRect(find.byKey(const ValueKey('feel-pad')));
@@ -362,13 +322,9 @@ void main() {
 
   testWidgets('the handle moves between light and dark', (tester) async {
     await open(tester, const Size(390, 844));
-    double at() =>
-        tester.getCenter(find.byKey(const ValueKey('studio-split'))).dx;
+    double at() => tester.getCenter(find.byKey(const ValueKey('studio-split'))).dx;
     final before = at();
-    await tester.drag(
-      find.byKey(const ValueKey('studio-split')),
-      const Offset(-90, 0),
-    );
+    await tester.drag(find.byKey(const ValueKey('studio-split')), const Offset(-90, 0));
     await tester.pumpAndSettle();
     expect(at(), lessThan(before - 40));
   });
@@ -400,13 +356,7 @@ void main() {
   testWidgets('says what is allowed and where that is written', (tester) async {
     final m = model();
     addTearDown(m.dispose);
-    await tester.pumpWidget(
-      themedHost(
-        DefaultThemePacks.sky,
-        false,
-        PropEditor(model: m, prop: ShapeProps.card),
-      ),
-    );
+    await tester.pumpWidget(themedHost(DefaultThemePacks.sky, false, PropEditor(model: m, prop: ShapeProps.card)));
     await tester.tap(find.byTooltip('What is allowed'));
     await tester.pumpAndSettle();
     expect(find.text(ShapeProps.card.rule.why), findsOneWidget);

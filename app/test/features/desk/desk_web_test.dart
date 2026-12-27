@@ -32,7 +32,12 @@ void main() {
     expect(w.page, _page);
     expect(w.argsSummary, isEmpty);
     expect(w.shown, isNotNull, reason: 'pins match it by its args');
-    final p = DeskPin.fromJson({'id': 'p1', 'tool': 'pages', 'kind': 'web', 'args': {'page': _page}});
+    final p = DeskPin.fromJson({
+      'id': 'p1',
+      'tool': 'pages',
+      'kind': 'web',
+      'args': {'page': _page},
+    });
     expect(p.isWeb, isTrue);
     expect(p.page, _page);
     expect(w.isHtmlReport, isFalse);
@@ -46,7 +51,10 @@ void main() {
       'kind': 'web',
       'title': 'Brief',
       'args': {'html': '<h1>Brief</h1>'},
-      'x': 0, 'y': 0, 'w': 720, 'h': 560,
+      'x': 0,
+      'y': 0,
+      'w': 720,
+      'h': 560,
     });
     expect(web.isHtmlReport, isTrue);
     expect(web.isElpianReport, isFalse);
@@ -57,7 +65,10 @@ void main() {
       'tool': 'pages',
       'kind': 'web',
       'args': {'program': "Text('hi')"},
-      'x': 0, 'y': 0, 'w': 720, 'h': 560,
+      'x': 0,
+      'y': 0,
+      'w': 720,
+      'h': 560,
     });
     expect(board.isElpianReport, isTrue);
     expect(board.isHtmlReport, isFalse);
@@ -72,11 +83,20 @@ void main() {
 
   test('openPage opens a web window on the desk', () async {
     final sent = <Map<String, dynamic>>[];
-    final controller = DeskController(DeskApi((ns, action, body, {timeout}) async {
-      if (action == 'desktop_get') return {'desktop': {'version': 1, 'windows': <dynamic>[], 'pins': <dynamic>[]}};
-      sent.addAll((body['ops'] as List).cast<Map<String, dynamic>>());
-      return {'desktop': {'version': 2, 'windows': <dynamic>[], 'pins': <dynamic>[]}, 'ids': ['w9']};
-    }));
+    final controller = DeskController(
+      DeskApi((ns, action, body, {timeout}) async {
+        if (action == 'desktop_get') {
+          return {
+            'desktop': {'version': 1, 'windows': <dynamic>[], 'pins': <dynamic>[]},
+          };
+        }
+        sent.addAll((body['ops'] as List).cast<Map<String, dynamic>>());
+        return {
+          'desktop': {'version': 2, 'windows': <dynamic>[], 'pins': <dynamic>[]},
+          'ids': ['w9'],
+        };
+      }),
+    );
     controller.attach('space1', 'room1');
     final id = await controller.openPage(_page, tool: 'bot-wx', title: 'Weather console');
     expect(id, 'w9');
@@ -92,13 +112,15 @@ void main() {
     controller.dispose();
   });
 
-  String hex(Color c) =>
-      '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+  String hex(Color c) => '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
   test('the page loads signed in, in the app theme', () async {
     final service = FakeBuddyService();
     const accent = Color(0xFF8B7BFF);
-    final theme = webPageTheme(AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: accent), accent: accent);
+    final theme = webPageTheme(
+      AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: accent),
+      accent: accent,
+    );
     expect(theme['mode'], 'dark');
     expect(theme['accent'], '#8b7bff');
     // The page gets the app's own scheme: its primary is the accent itself.
@@ -112,27 +134,25 @@ void main() {
     expect(url.queryParameters['decillion_embed'], 'desk');
     expect(url.queryParameters['decillion_accent'], '#8b7bff');
     final scheme = jsonDecode(
-      utf8.decode(
-        base64Url.decode(
-          base64Url.normalize(url.queryParameters['decillion_scheme']!),
-        ),
-      ),
+      utf8.decode(base64Url.decode(base64Url.normalize(url.queryParameters['decillion_scheme']!))),
     );
     expect(
       scheme['surface'],
       hex(AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: accent).colorScheme.surface),
     );
-    expect(
-      () => webPageUrl(service, 'https://evil.example/', theme),
-      throwsFormatException,
-    );
+    expect(() => webPageUrl(service, 'https://evil.example/', theme), throwsFormatException);
   });
 
   testWidgets('where pages cannot show in the app, they open in the browser', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
-    await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(MaterialApp(
-        theme: AppTheme.light,
-        home: const Scaffold(body: WebPageView( page: _page)))));
+    await tester.pumpWidget(
+      TestApp(FakeBuddyService()).wrap(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: WebPageView(page: _page)),
+        ),
+      ),
+    );
     expect(find.text('/orders'), findsOneWidget);
     expect(find.text('Opens in your browser'), findsOneWidget);
     expect(find.text('Open page'), findsOneWidget);

@@ -21,16 +21,36 @@ class PickedAttachment {
 enum AttachmentKind { media, file }
 
 const _extMime = {
-  'jpg': 'image/jpeg', 'jpeg': 'image/jpeg', 'png': 'image/png', 'gif': 'image/gif', 'webp': 'image/webp', 'heic': 'image/heic',
-  'mp4': 'video/mp4', 'mov': 'video/quicktime', 'webm': 'video/webm', 'mkv': 'video/x-matroska',
-  'mp3': 'audio/mpeg', 'm4a': 'audio/mp4', 'ogg': 'audio/ogg', 'opus': 'audio/ogg', 'wav': 'audio/wav', 'aac': 'audio/aac',
-  'pdf': 'application/pdf', 'zip': 'application/zip', 'txt': 'text/plain', 'csv': 'text/csv', 'json': 'application/json',
-  'doc': 'application/msword', 'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'xls': 'application/vnd.ms-excel', 'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'jpg': 'image/jpeg',
+  'jpeg': 'image/jpeg',
+  'png': 'image/png',
+  'gif': 'image/gif',
+  'webp': 'image/webp',
+  'heic': 'image/heic',
+  'mp4': 'video/mp4',
+  'mov': 'video/quicktime',
+  'webm': 'video/webm',
+  'mkv': 'video/x-matroska',
+  'mp3': 'audio/mpeg',
+  'm4a': 'audio/mp4',
+  'ogg': 'audio/ogg',
+  'opus': 'audio/ogg',
+  'wav': 'audio/wav',
+  'aac': 'audio/aac',
+  'pdf': 'application/pdf',
+  'zip': 'application/zip',
+  'txt': 'text/plain',
+  'csv': 'text/csv',
+  'json': 'application/json',
+  'doc': 'application/msword',
+  'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'xls': 'application/vnd.ms-excel',
+  'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 };
 
 /// The media type of a file name; octet-stream when it is not known.
-String mimeOfName(String name) => _extMime[name.contains('.') ? name.split('.').last.toLowerCase() : ''] ?? 'application/octet-stream';
+String mimeOfName(String name) =>
+    _extMime[name.contains('.') ? name.split('.').last.toLowerCase() : ''] ?? 'application/octet-stream';
 
 /// What a person typed into the poll form.
 class PollDraft {
@@ -42,7 +62,8 @@ class PollDraft {
 }
 
 /// The poll form, with the limits the chat's bridge states (how many options, how long each).
-Future<PollDraft?> showPollForm(BuildContext context, BridgedCaps caps) => showAppForm<PollDraft>(context, _PollForm(caps: caps));
+Future<PollDraft?> showPollForm(BuildContext context, BridgedCaps caps) =>
+    showAppForm<PollDraft>(context, _PollForm(caps: caps));
 
 class _PollForm extends StatefulWidget {
   const _PollForm({required this.caps});
@@ -68,8 +89,12 @@ class _PollFormState extends State<_PollForm> {
     super.dispose();
   }
 
-  List<String> get _answers => [for (final c in _options) if (c.text.trim().isNotEmpty) c.text.trim()];
-  bool get _valid => _question.text.trim().isNotEmpty && _answers.length >= 2 && _answers.toSet().length == _answers.length;
+  List<String> get _answers => [
+    for (final c in _options)
+      if (c.text.trim().isNotEmpty) c.text.trim(),
+  ];
+  bool get _valid =>
+      _question.text.trim().isNotEmpty && _answers.length >= 2 && _answers.toSet().length == _answers.length;
 
   @override
   Widget build(BuildContext context) {
@@ -82,26 +107,84 @@ class _PollFormState extends State<_PollForm> {
       subtitle: context.l10n.peopleInTheChatCanVote,
       submit: context.l10n.sendPoll,
       onSubmit: _valid
-          ? () => Navigator.pop(context, PollDraft(question: _question.text.trim(), answers: _answers, multiple: caps.pollMultipleOnly || _multiple, hidden: _hidden && caps.pollHiddenVotes))
+          ? () => Navigator.pop(
+              context,
+              PollDraft(
+                question: _question.text.trim(),
+                answers: _answers,
+                multiple: caps.pollMultipleOnly || _multiple,
+                hidden: _hidden && caps.pollHiddenVotes,
+              ),
+            )
           : null,
       children: [
-        TextField(key: const ValueKey('poll-question'), controller: _question, onChanged: (_) => setState(() {}), textCapitalization: TextCapitalization.sentences, maxLength: 255, decoration: InputDecoration(labelText: context.l10n.question)),
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (var i = 0; i < _options.length; i++)
-            Padding(
-              padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.xs)),
-              child: Row(children: [
-                Expanded(child: TextField(key: ValueKey('poll-option-$i'), controller: _options[i], onChanged: (_) => setState(() {}), maxLength: maxLen, buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null, decoration: InputDecoration(labelText: context.l10n.option(i + 1)))),
-                if (_options.length > 2) IconButton(tooltip: context.l10n.removeOption(i + 1), icon: const Icon(AppIcons.close), onPressed: () => setState(() => _options.removeAt(i).dispose())),
-              ]),
-            ),
-          if (dup) Text(context.l10n.twoOptionsAreTheSame, style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: context.text.small)),
-          if (_options.length < _max) TextButton.icon(key: const ValueKey('poll-add'), onPressed: () => setState(() => _options.add(TextEditingController())), icon: const Icon(AppIcons.plus), label: Text(context.l10n.addOption)),
-        ]),
-        Column(children: [
-          if (!caps.pollMultipleOnly) AppSwitchTile(contentPadding: EdgeInsets.zero, title: Text(context.l10n.allowSeveralAnswers), value: _multiple, onChanged: (v) => setState(() => _multiple = v)),
-          if (caps.pollHiddenVotes) AppSwitchTile(contentPadding: EdgeInsets.zero, title: Text(context.l10n.hideResultsUntilThePollEnds), value: _hidden, onChanged: (v) => setState(() => _hidden = v)),
-        ]),
+        TextField(
+          key: const ValueKey('poll-question'),
+          controller: _question,
+          onChanged: (_) => setState(() {}),
+          textCapitalization: TextCapitalization.sentences,
+          maxLength: 255,
+          decoration: InputDecoration(labelText: context.l10n.question),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < _options.length; i++)
+              Padding(
+                padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.xs)),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        key: ValueKey('poll-option-$i'),
+                        controller: _options[i],
+                        onChanged: (_) => setState(() {}),
+                        maxLength: maxLen,
+                        buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+                        decoration: InputDecoration(labelText: context.l10n.option(i + 1)),
+                      ),
+                    ),
+                    if (_options.length > 2)
+                      IconButton(
+                        tooltip: context.l10n.removeOption(i + 1),
+                        icon: const Icon(AppIcons.close),
+                        onPressed: () => setState(() => _options.removeAt(i).dispose()),
+                      ),
+                  ],
+                ),
+              ),
+            if (dup)
+              Text(
+                context.l10n.twoOptionsAreTheSame,
+                style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: context.text.small),
+              ),
+            if (_options.length < _max)
+              TextButton.icon(
+                key: const ValueKey('poll-add'),
+                onPressed: () => setState(() => _options.add(TextEditingController())),
+                icon: const Icon(AppIcons.plus),
+                label: Text(context.l10n.addOption),
+              ),
+          ],
+        ),
+        Column(
+          children: [
+            if (!caps.pollMultipleOnly)
+              AppSwitchTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(context.l10n.allowSeveralAnswers),
+                value: _multiple,
+                onChanged: (v) => setState(() => _multiple = v),
+              ),
+            if (caps.pollHiddenVotes)
+              AppSwitchTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(context.l10n.hideResultsUntilThePollEnds),
+                value: _hidden,
+                onChanged: (v) => setState(() => _hidden = v),
+              ),
+          ],
+        ),
       ],
     );
   }

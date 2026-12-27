@@ -14,27 +14,13 @@ void main() {
     await first.restore();
     expect(first.themeMode, ThemeMode.system);
     expect(first.accent, AppSettingsController.defaultAccent);
-    expect(
-      first.accent.toARGB32(),
-      DefaultThemePacks.defaultPack.defaultPalette.accent.toARGB32(),
-    );
+    expect(first.accent.toARGB32(), DefaultThemePacks.defaultPack.defaultPalette.accent.toARGB32());
     expect(DefaultThemePacks.defaultPack.defaultPalette.id, 'teal');
     // A fresh install (no palette id) lands on the default pack's first accent.
-    expect(
-      DefaultThemePacks.defaultPack
-          .resolvePalette(paletteId: first.paletteId, accent: first.accent)
-          .id,
-      'teal',
-    );
+    expect(DefaultThemePacks.defaultPack.resolvePalette(paletteId: first.paletteId, accent: first.accent).id, 'teal');
 
     first.setThemeMode(ThemeMode.dark);
-    first.setPalette(
-      const ThemePaletteOption(
-        id: 'cyan',
-        label: 'Cyan',
-        accent: Color(0xFF00BCD4),
-      ),
-    );
+    first.setPalette(const ThemePaletteOption(id: 'cyan', label: 'Cyan', accent: Color(0xFF00BCD4)));
     await first.flush();
 
     final prefs = await SharedPreferences.getInstance();
@@ -48,9 +34,7 @@ void main() {
   });
 
   test('keeps defaults when the cached theme is unreadable', () async {
-    SharedPreferences.setMockInitialValues({
-      AppSettingsController.storageKey: '{not json',
-    });
+    SharedPreferences.setMockInitialValues({AppSettingsController.storageKey: '{not json'});
     final settings = AppSettingsController();
     await settings.restore();
     expect(settings.themeMode, ThemeMode.system);
@@ -58,9 +42,7 @@ void main() {
   });
 
   test('accepts a 6-digit accent and an unknown mode as a no-op', () async {
-    SharedPreferences.setMockInitialValues({
-      AppSettingsController.storageKey: '{"mode":"sepia","accent":"00bcd4"}',
-    });
+    SharedPreferences.setMockInitialValues({AppSettingsController.storageKey: '{"mode":"sepia","accent":"00bcd4"}'});
     final settings = AppSettingsController();
     await settings.restore();
     expect(settings.themeMode, ThemeMode.system);
@@ -68,8 +50,7 @@ void main() {
   });
 
   test('the accent of a theme changes with the theme', () {
-    final settings = AppSettingsController()
-      ..syncPaletteToPack(DefaultThemePacks.sky);
+    final settings = AppSettingsController()..syncPaletteToPack(DefaultThemePacks.sky);
     expect(settings.paletteId, 'teal');
     settings.syncPaletteToPack(DefaultThemePacks.paper);
     expect(settings.paletteId, Accents.warmGrey);
@@ -87,13 +68,7 @@ void main() {
 
   test('an accent from an older version gives the closest one', () {
     final settings = AppSettingsController()
-      ..setPalette(
-        const ThemePaletteOption(
-          id: 'violet',
-          label: 'Violet',
-          accent: Color(0xFF8B7BFF),
-        ),
-      )
+      ..setPalette(const ThemePaletteOption(id: 'violet', label: 'Violet', accent: Color(0xFF8B7BFF)))
       ..syncPaletteToPack(DefaultThemePacks.sky);
     expect(settings.paletteId, Accents.nearest(const Color(0xFF8B7BFF)).id);
   });

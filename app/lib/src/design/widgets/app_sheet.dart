@@ -21,8 +21,7 @@ class AppSheetScope extends InheritedWidget {
   const AppSheetScope({super.key, required super.child});
 
   /// Whether [context] sits inside a [showAppSheet] glass host.
-  static bool inSheetOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<AppSheetScope>() != null;
+  static bool inSheetOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<AppSheetScope>() != null;
 
   @override
   bool updateShouldNotify(covariant AppSheetScope oldWidget) => false;
@@ -38,9 +37,7 @@ class _AppSheetDragHandle extends StatelessWidget {
     final theme = Theme.of(context);
     final sheetTheme = theme.bottomSheetTheme;
     final size = sheetTheme.dragHandleSize ?? const Size(32, 4);
-    final color =
-        sheetTheme.dragHandleColor ??
-        theme.colorScheme.onSurfaceVariant.withValues(alpha: .4);
+    final color = sheetTheme.dragHandleColor ?? theme.colorScheme.onSurfaceVariant.withValues(alpha: .4);
     return Container(
       // The sheet's own content, which drags too, starts 20 from the top.
       height: 20,
@@ -54,10 +51,7 @@ class _AppSheetDragHandle extends StatelessWidget {
           child: Container(
             width: size.width,
             height: size.height,
-            decoration: ShapeDecoration(
-              color: color,
-              shape: context.style.shape(size.height / 2),
-            ),
+            decoration: ShapeDecoration(color: color, shape: context.style.shape(size.height / 2)),
           ),
         ),
       ),
@@ -175,38 +169,25 @@ class _RenderSheetScroll extends RenderProxyBox {
       _contentHeight = 0;
       return;
     }
-    final width = constraints.hasBoundedWidth
-        ? constraints.maxWidth
-        : constraints.minWidth;
+    final width = constraints.hasBoundedWidth ? constraints.maxWidth : constraints.minWidth;
     final maxH = constraints.maxHeight;
     final extent = _contentExtent(current, width);
     final flexing = _hasFlexOrViewport(current);
     if (!flexing && extent > maxH + 0.5 && maxH.isFinite) {
       // Give the child its full height so a tall column is not clipped, then
       // scroll that height inside the sheet.
-      current.layout(
-        BoxConstraints(minWidth: width, maxWidth: width, maxHeight: extent),
-        parentUsesSize: true,
-      );
+      current.layout(BoxConstraints(minWidth: width, maxWidth: width, maxHeight: extent), parentUsesSize: true);
     } else {
       current.layout(constraints, parentUsesSize: true);
       final revealed = _contentExtent(current, width);
       final revealedFlex = _hasFlexOrViewport(current);
       if (!revealedFlex && revealed > maxH + 0.5 && maxH.isFinite) {
-        current.layout(
-          BoxConstraints(minWidth: width, maxWidth: width, maxHeight: revealed),
-          parentUsesSize: true,
-        );
+        current.layout(BoxConstraints(minWidth: width, maxWidth: width, maxHeight: revealed), parentUsesSize: true);
       }
     }
     final measured = current.size.height;
     _contentHeight = measured.isFinite ? measured : 0;
-    size = constraints.constrain(
-      Size(
-        current.size.width.isFinite ? current.size.width : width,
-        _contentHeight,
-      ),
-    );
+    size = constraints.constrain(Size(current.size.width.isFinite ? current.size.width : width, _contentHeight));
     _canScroll = _contentHeight > size.height + 0.5;
     _offset = _canScroll ? _offset.clamp(0.0, _maxOffset) : 0;
   }
@@ -237,10 +218,7 @@ class _RenderSheetScroll extends RenderProxyBox {
       context.paintChild(current, offset);
       return;
     }
-    context.pushClipRect(needsCompositing, offset, Offset.zero & size, (
-      PaintingContext context,
-      Offset offset,
-    ) {
+    context.pushClipRect(needsCompositing, offset, Offset.zero & size, (PaintingContext context, Offset offset) {
       context.paintChild(current, offset + Offset(0, -_offset));
     });
   }
@@ -261,11 +239,7 @@ class _SheetScrollBehavior extends MaterialScrollBehavior {
   const _SheetScrollBehavior();
 
   @override
-  Widget buildScrollbar(
-    BuildContext context,
-    Widget child,
-    ScrollableDetails details,
-  ) {
+  Widget buildScrollbar(BuildContext context, Widget child, ScrollableDetails details) {
     if (axisDirectionToAxis(details.direction) == Axis.horizontal) {
       return child;
     }
@@ -315,15 +289,9 @@ Future<T?> showAppSheet<T>(
   cornerRadius: context.style(ShapeProps.sheet),
   alwaysExpandable: heightFactor != null,
   initialExtent: fullScreen ? 1 : (heightFactor ?? 1),
-  handle: showDragHandle
-      ? const _AppSheetDragHandle(key: ValueKey('app-sheet-handle'))
-      : null,
-  surface: (context, radius, content) => GlassSurface(
-    overlay: true,
-    borderRadius: radius,
-    border: false,
-    child: content,
-  ),
+  handle: showDragHandle ? const _AppSheetDragHandle(key: ValueKey('app-sheet-handle')) : null,
+  surface: (context, radius, content) =>
+      GlassSurface(overlay: true, borderRadius: radius, border: false, child: content),
   body: ScrollConfiguration(
     behavior: const _SheetScrollBehavior(),
     child: _SheetScroll(child: AppSheetScope(child: child)),

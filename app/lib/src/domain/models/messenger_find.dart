@@ -10,12 +10,20 @@ int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 String _str(Object? v) => v is String ? v : (v == null ? '' : '$v');
 List<String> _strings(Object? v) => [for (final e in (v is List ? v : const [])) '$e'];
 
-List<Map<String, dynamic>> _maps(Object? v) => [for (final e in (v is List ? v : const [])) if (e is Map) e.cast()];
+List<Map<String, dynamic>> _maps(Object? v) => [
+  for (final e in (v is List ? v : const []))
+    if (e is Map) e.cast(),
+];
 List<BridgedMedia> _medias(Object? v) => [for (final m in _maps(v)) BridgedMedia.fromJson(m)];
 
 /// The kinds of thing a messenger can be searched for.
 abstract final class FindKinds {
-  static const people = 'people', channels = 'channels', groups = 'groups', servers = 'servers', bots = 'bots', apps = 'apps';
+  static const people = 'people',
+      channels = 'channels',
+      groups = 'groups',
+      servers = 'servers',
+      bots = 'bots',
+      apps = 'apps';
   static const feeds = 'feeds', packs = 'packs', posts = 'posts', messages = 'messages', media = 'media';
 
   /// Only met on a page, never searched for.
@@ -32,7 +40,17 @@ abstract final class FoundActs {
 
 /// One kind of thing a network can be searched for (`finds` of `messenger.platforms`).
 class FindOffer {
-  const FindOffer({required this.kind, this.scope = 'public', this.discover = false, this.public = false, this.quota = false, this.careful = '', this.recent = false, this.media = const [], this.sorts = const []});
+  const FindOffer({
+    required this.kind,
+    this.scope = 'public',
+    this.discover = false,
+    this.public = false,
+    this.quota = false,
+    this.careful = '',
+    this.recent = false,
+    this.media = const [],
+    this.sorts = const [],
+  });
   final String kind;
 
   /// `public`: the network's public directory or posts. `mine`: the person's own chats, contacts or workspace.
@@ -59,16 +77,16 @@ class FindOffer {
   bool get risky => careful.isNotEmpty;
 
   factory FindOffer.fromJson(Map<String, dynamic> j) => FindOffer(
-        kind: _str(j['kind']),
-        scope: _str(j['scope']),
-        discover: j['discover'] == true,
-        public: j['public'] == true,
-        quota: j['quota'] == true,
-        careful: _str(j['careful']),
-        recent: j['recent'] == true,
-        media: _strings(j['media']),
-        sorts: _strings(j['sorts']),
-      );
+    kind: _str(j['kind']),
+    scope: _str(j['scope']),
+    discover: j['discover'] == true,
+    public: j['public'] == true,
+    quota: j['quota'] == true,
+    careful: _str(j['careful']),
+    recent: j['recent'] == true,
+    media: _strings(j['media']),
+    sorts: _strings(j['sorts']),
+  );
 }
 
 /// One search answer.
@@ -150,7 +168,30 @@ class Found {
   final String ad, adInfo;
 
   /// The same post [deep] levels below the post of its thread.
-  Found under(int deep) => Found(kind: kind, id: id, title: title, handle: handle, text: text, avatar: avatar, verified: verified, warning: warning, open: open, url: url, message: message, where: where, likes: likes, reposts: reposts, replies: replies, album: album, card: card, quote: quote, author: author, can: can, did: did, depth: deep);
+  Found under(int deep) => Found(
+    kind: kind,
+    id: id,
+    title: title,
+    handle: handle,
+    text: text,
+    avatar: avatar,
+    verified: verified,
+    warning: warning,
+    open: open,
+    url: url,
+    message: message,
+    where: where,
+    likes: likes,
+    reposts: reposts,
+    replies: replies,
+    album: album,
+    card: card,
+    quote: quote,
+    author: author,
+    can: can,
+    did: did,
+    depth: deep,
+  );
 
   bool get sponsored => ad.isNotEmpty;
   bool get sensitive => warning == 'sensitive';
@@ -159,46 +200,47 @@ class Found {
   bool get suspicious => warning == 'scam' || warning == 'fake';
 
   factory Found.fromJson(Map<String, dynamic> j) => Found(
-        kind: _str(j['kind']),
-        id: _str(j['id']),
-        handle: _str(j['handle']),
-        title: _str(j['title']),
-        text: _str(j['text']),
-        avatar: _str(j['avatar']),
-        members: _int(j['members']),
-        online: _int(j['online']),
-        verified: j['verified'] == true,
-        warning: _str(j['warning']),
-        joined: j['joined'] == true,
-        chatId: _str(j['chat_id']),
-        open: _str(j['open']),
-        url: _str(j['url']),
-        message: j['message'] is Map ? BridgedMessage.fromJson((j['message'] as Map).cast()) : null,
-        where: _str(j['where']),
-        views: _int(j['views']),
-        likes: _int(j['likes']),
-        reposts: _int(j['reposts']),
-        replies: _int(j['replies']),
-        album: _medias(j['album']),
-        card: j['card'] is Map ? FoundCard.fromJson((j['card'] as Map).cast()) : null,
-        quote: j['quote'] is Map ? Found.fromJson((j['quote'] as Map).cast()) : null,
-        author: _str(j['author']),
-        by: _str(j['by']),
-        pinned: j['pinned'] == true,
-        depth: _int(j['depth']),
-        page: j['page'] is Map ? FoundPage.fromJson((j['page'] as Map).cast()) : null,
-        can: _strings(j['can']),
-        did: _strings(j['did']),
-        ad: _str(j['ad']),
-        adInfo: _str(j['ad_info']),
-      );
+    kind: _str(j['kind']),
+    id: _str(j['id']),
+    handle: _str(j['handle']),
+    title: _str(j['title']),
+    text: _str(j['text']),
+    avatar: _str(j['avatar']),
+    members: _int(j['members']),
+    online: _int(j['online']),
+    verified: j['verified'] == true,
+    warning: _str(j['warning']),
+    joined: j['joined'] == true,
+    chatId: _str(j['chat_id']),
+    open: _str(j['open']),
+    url: _str(j['url']),
+    message: j['message'] is Map ? BridgedMessage.fromJson((j['message'] as Map).cast()) : null,
+    where: _str(j['where']),
+    views: _int(j['views']),
+    likes: _int(j['likes']),
+    reposts: _int(j['reposts']),
+    replies: _int(j['replies']),
+    album: _medias(j['album']),
+    card: j['card'] is Map ? FoundCard.fromJson((j['card'] as Map).cast()) : null,
+    quote: j['quote'] is Map ? Found.fromJson((j['quote'] as Map).cast()) : null,
+    author: _str(j['author']),
+    by: _str(j['by']),
+    pinned: j['pinned'] == true,
+    depth: _int(j['depth']),
+    page: j['page'] is Map ? FoundPage.fromJson((j['page'] as Map).cast()) : null,
+    can: _strings(j['can']),
+    did: _strings(j['did']),
+    ad: _str(j['ad']),
+    adInfo: _str(j['ad_info']),
+  );
 }
 
 /// A web page a post points to.
 class FoundCard {
   const FoundCard({this.url = '', this.title = '', this.text = '', this.picture = ''});
   final String url, title, text, picture;
-  factory FoundCard.fromJson(Map<String, dynamic> j) => FoundCard(url: _str(j['url']), title: _str(j['title']), text: _str(j['text']), picture: _str(j['picture']));
+  factory FoundCard.fromJson(Map<String, dynamic> j) =>
+      FoundCard(url: _str(j['url']), title: _str(j['title']), text: _str(j['text']), picture: _str(j['picture']));
 }
 
 /// What a network shows of a person, a post with its answers, a feed, a list, a server or an app, for Buddy to draw itself
@@ -254,28 +296,35 @@ class FoundPage {
   final String note;
 
   factory FoundPage.fromJson(Map<String, dynamic> j) => FoundPage(
-        about: j['about'] is Map ? Found.fromJson((j['about'] as Map).cast()) : null,
-        banner: _str(j['banner']),
-        facts: [for (final f in _maps(j['facts'])) (_str(f['key']), _int(f['value']))],
-        tags: _strings(j['tags']),
-        pictures: _medias(j['pictures']),
-        commands: [for (final c in _maps(j['commands'])) (_str(c['name']), _str(c['text']))],
-        links: [for (final l in _maps(j['links'])) ProfileLink(label: _str(l['label']), url: _str(l['url']))],
-        tabs: _strings(j['tabs']),
-        tab: _str(j['tab']),
-        above: [for (final h in _maps(j['above'])) Found.fromJson(h)],
-        hits: [for (final h in _maps(j['hits'])) Found.fromJson(h)],
-        next: _str(j['next']),
-        message: _str(j['message']),
-        act: _str(j['act']),
-        actUrl: _str(j['act_url']),
-        note: _str(j['note']),
-      );
+    about: j['about'] is Map ? Found.fromJson((j['about'] as Map).cast()) : null,
+    banner: _str(j['banner']),
+    facts: [for (final f in _maps(j['facts'])) (_str(f['key']), _int(f['value']))],
+    tags: _strings(j['tags']),
+    pictures: _medias(j['pictures']),
+    commands: [for (final c in _maps(j['commands'])) (_str(c['name']), _str(c['text']))],
+    links: [for (final l in _maps(j['links'])) ProfileLink(label: _str(l['label']), url: _str(l['url']))],
+    tabs: _strings(j['tabs']),
+    tab: _str(j['tab']),
+    above: [for (final h in _maps(j['above'])) Found.fromJson(h)],
+    hits: [for (final h in _maps(j['hits'])) Found.fromJson(h)],
+    next: _str(j['next']),
+    message: _str(j['message']),
+    act: _str(j['act']),
+    actUrl: _str(j['act_url']),
+    note: _str(j['note']),
+  );
 }
 
 /// What is left of a network's search allowance.
 class FindQuota {
-  const FindQuota({this.total = 0, this.left = 0, this.resetAt = 0, this.stars = 0, this.free = false, this.premium = false});
+  const FindQuota({
+    this.total = 0,
+    this.left = 0,
+    this.resetAt = 0,
+    this.stars = 0,
+    this.free = false,
+    this.premium = false,
+  });
   final int total, left;
 
   /// When it is whole again (ms); 0 when the network did not say.
@@ -290,8 +339,14 @@ class FindQuota {
   /// The network answers this search only to paying accounts.
   final bool premium;
 
-  factory FindQuota.fromJson(Map<String, dynamic> j) =>
-      FindQuota(total: _int(j['total']), left: _int(j['left']), resetAt: _int(j['reset_at']), stars: _int(j['stars']), free: j['free'] == true, premium: j['premium'] == true);
+  factory FindQuota.fromJson(Map<String, dynamic> j) => FindQuota(
+    total: _int(j['total']),
+    left: _int(j['left']),
+    resetAt: _int(j['reset_at']),
+    stars: _int(j['stars']),
+    free: j['free'] == true,
+    premium: j['premium'] == true,
+  );
 }
 
 /// A page of answers.
@@ -305,11 +360,14 @@ class FindPage {
   final int waitUntil;
 
   factory FindPage.fromJson(Map<String, dynamic> j) => FindPage(
-        hits: [for (final h in (j['hits'] as List? ?? const [])) if (h is Map) Found.fromJson(h.cast())],
-        next: _str(j['next']),
-        quota: j['quota'] is Map ? FindQuota.fromJson((j['quota'] as Map).cast()) : null,
-        waitUntil: _int(j['wait_until']),
-      );
+    hits: [
+      for (final h in (j['hits'] as List? ?? const []))
+        if (h is Map) Found.fromJson(h.cast()),
+    ],
+    next: _str(j['next']),
+    quota: j['quota'] is Map ? FindQuota.fromJson((j['quota'] as Map).cast()) : null,
+    waitUntil: _int(j['wait_until']),
+  );
 }
 
 /// A public chat looked at before joining it.
@@ -339,10 +397,13 @@ class ChatMatches {
   final int until;
 
   factory ChatMatches.fromJson(Map<String, dynamic> j) => ChatMatches(
-        messages: [for (final m in (j['messages'] as List? ?? const [])) if (m is Map) BridgedMessage.fromJson(m.cast())],
-        next: _str(j['next']),
-        until: (j['until'] as num? ?? 0).toInt(),
-      );
+    messages: [
+      for (final m in (j['messages'] as List? ?? const []))
+        if (m is Map) BridgedMessage.fromJson(m.cast()),
+    ],
+    next: _str(j['next']),
+    until: (j['until'] as num? ?? 0).toInt(),
+  );
 }
 
 /// Members of a group whose names hold some words.
@@ -351,5 +412,11 @@ class MemberPage {
   final List<GroupMember> members;
   final String next;
 
-  factory MemberPage.fromJson(Map<String, dynamic> j) => MemberPage(members: [for (final m in (j['members'] as List? ?? const [])) if (m is Map) GroupMember.fromJson(m.cast())], next: _str(j['next']));
+  factory MemberPage.fromJson(Map<String, dynamic> j) => MemberPage(
+    members: [
+      for (final m in (j['members'] as List? ?? const []))
+        if (m is Map) GroupMember.fromJson(m.cast()),
+    ],
+    next: _str(j['next']),
+  );
 }

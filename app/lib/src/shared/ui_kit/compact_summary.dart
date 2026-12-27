@@ -38,13 +38,7 @@ IconData? _iconOf(String name) {
 
 /// The headline number.
 class CompactHero {
-  const CompactHero({
-    this.label = '',
-    this.value,
-    this.delta,
-    this.progress,
-    this.status = '',
-  });
+  const CompactHero({this.label = '', this.value, this.delta, this.progress, this.status = ''});
 
   factory CompactHero.fromJson(Map<Object?, Object?> m) {
     final progress = m['progress'];
@@ -104,20 +98,13 @@ class CompactSummary {
   factory CompactSummary.fromJson(Object? json) {
     final m = _map(json);
     var hero = m['hero'] is Map ? CompactHero.fromJson(m['hero'] as Map) : null;
-    if (hero == null &&
-        (m.containsKey('value') ||
-            m.containsKey('progress') ||
-            m.containsKey('trend'))) {
+    if (hero == null && (m.containsKey('value') || m.containsKey('progress') || m.containsKey('trend'))) {
       hero = CompactHero.fromJson({...m, 'label': m['label'] ?? m['title']});
     }
     final metrics = [
       for (final x in _list(m['metrics']))
         if (x is Map && x['value'] != null)
-          CompactMetric(
-            label: _s(x['label']),
-            value: x['value'],
-            delta: _toNum(x['delta']),
-          ),
+          CompactMetric(label: _s(x['label']), value: x['value'], delta: _toNum(x['delta'])),
     ];
     final chips = [
       for (final c in _list(m['chips']))
@@ -125,17 +112,14 @@ class CompactSummary {
           CompactChip(_s(c['text']), _s(c['status']))
         else if (c is String && c.isNotEmpty)
           CompactChip(c),
-      if (_s(m['badge']).isNotEmpty)
-        CompactChip(_s(m['badge']), _s(m['status'])),
+      if (_s(m['badge']).isNotEmpty) CompactChip(_s(m['badge']), _s(m['status'])),
     ];
     return CompactSummary(
       title: _s(m['title']),
       caption: _s(m['caption']),
       icon: _s(m['icon']),
       image: _s(m['image']),
-      hero: hero == null || (!hero.hasValue && hero.progress == null)
-          ? null
-          : hero,
+      hero: hero == null || (!hero.hasValue && hero.progress == null) ? null : hero,
       metrics: metrics,
       chips: chips,
     );
@@ -150,12 +134,7 @@ class CompactSummary {
   final List<CompactChip> chips;
 
   bool get isEmpty =>
-      hero == null &&
-      metrics.isEmpty &&
-      chips.isEmpty &&
-      title.isEmpty &&
-      caption.isEmpty &&
-      icon.isEmpty;
+      hero == null && metrics.isEmpty && chips.isEmpty && title.isEmpty && caption.isEmpty && icon.isEmpty;
 }
 
 /// A [CompactSummary] laid out for the enclosing [FrontendPresentation].
@@ -170,8 +149,7 @@ class CompactSummaryView extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final accent = presentation?.accent ?? scheme.primary;
     final size = presentation?.size ?? 'medium';
-    final round =
-        presentation?.shape == 'circle' || presentation?.shape == 'pill';
+    final round = presentation?.shape == 'circle' || presentation?.shape == 'pill';
     if (summary.isEmpty) return const SizedBox.shrink();
     if (size == 'small' || presentation?.shape == 'circle') {
       return _Small(summary: summary, accent: accent, centered: round);
@@ -181,8 +159,7 @@ class CompactSummaryView extends StatelessWidget {
 }
 
 class _Small extends StatelessWidget {
-  const _Small(
-      {required this.summary, required this.accent, required this.centered});
+  const _Small({required this.summary, required this.accent, required this.centered});
   final CompactSummary summary;
   final Color accent;
   final bool centered;
@@ -191,8 +168,7 @@ class _Small extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = summary;
     final hero = s.hero;
-    final align =
-        centered ? CrossAxisAlignment.center : CrossAxisAlignment.start;
+    final align = centered ? CrossAxisAlignment.center : CrossAxisAlignment.start;
     final icon = _iconOf(s.icon);
     return Padding(
       padding: context.insets(const EdgeInsets.all(10)),
@@ -203,20 +179,20 @@ class _Small extends StatelessWidget {
           if (icon != null) Icon(icon, color: accent, size: context.iconSize(22)),
           if (hero != null && hero.hasValue) ...[
             if (icon != null) SizedBox(height: context.space(4)),
-            Text(hero.shown,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    fontSize: context.text.lead,
-                    fontWeight: context.weight(700),
-                    color: accent)),
+            Text(
+              hero.shown,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700), color: accent),
+            ),
           ] else if (s.title.isNotEmpty)
-            Text(s.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: centered ? TextAlign.center : TextAlign.start,
-                style:
-                    TextStyle(fontSize: context.text.small, fontWeight: context.weight(700))),
+            Text(
+              s.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: centered ? TextAlign.center : TextAlign.start,
+              style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(700)),
+            ),
         ],
       ),
     );
@@ -239,51 +215,53 @@ class _Medium extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            if (icon != null) ...[
-              Icon(icon, size: context.iconSize(18), color: accent),
-              SizedBox(width: context.space(8)),
-            ],
-            Expanded(
-              child: Text(
-                s.title.isNotEmpty
-                    ? s.title
-                    : (hero?.label.isNotEmpty == true ? hero!.label : 'App'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style:
-                    TextStyle(fontSize: context.text.body, fontWeight: context.weight(700)),
+          Row(
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: context.iconSize(18), color: accent),
+                SizedBox(width: context.space(8)),
+              ],
+              Expanded(
+                child: Text(
+                  s.title.isNotEmpty ? s.title : (hero?.label.isNotEmpty == true ? hero!.label : 'App'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700)),
+                ),
               ),
-            ),
-          ]),
+            ],
+          ),
           if (hero != null && hero.hasValue) ...[
             SizedBox(height: context.space(8)),
-            Text(hero.shown,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    fontSize: context.text.heading,
-                    fontWeight: context.weight(700),
-                    color: accent,
-                    height: 1.1)),
+            Text(
+              hero.shown,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: context.text.heading,
+                fontWeight: context.weight(700),
+                color: accent,
+                height: 1.1,
+              ),
+            ),
             if (hero.delta != null)
               Text(
                 hero.delta! >= 0 ? '+${hero.delta}' : '${hero.delta}',
                 style: TextStyle(
-                    fontSize: context.text.small,
-                    color: hero.delta! >= 0
-                        ? scheme.primary
-                        : scheme.error,
-                    fontWeight: context.weight(600)),
+                  fontSize: context.text.small,
+                  color: hero.delta! >= 0 ? scheme.primary : scheme.error,
+                  fontWeight: context.weight(600),
+                ),
               ),
           ],
           if (s.caption.isNotEmpty) ...[
             SizedBox(height: context.space(4)),
-            Text(s.caption,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    fontSize: context.text.small, color: scheme.onSurfaceVariant, height: 1.3)),
+            Text(
+              s.caption,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant, height: 1.3),
+            ),
           ],
           if (s.metrics.isNotEmpty) ...[
             SizedBox(height: context.space(8)),
@@ -292,11 +270,14 @@ class _Medium extends StatelessWidget {
               runSpacing: context.space(4),
               children: [
                 for (final m in s.metrics.take(4))
-                  Text('${m.label}: ${_s(m.value)}',
-                      style: TextStyle(
-                          fontSize: context.text.small,
-                          color: scheme.onSurfaceVariant,
-                          fontWeight: context.weight(600))),
+                  Text(
+                    '${m.label}: ${_s(m.value)}',
+                    style: TextStyle(
+                      fontSize: context.text.small,
+                      color: scheme.onSurfaceVariant,
+                      fontWeight: context.weight(600),
+                    ),
+                  ),
               ],
             ),
           ],

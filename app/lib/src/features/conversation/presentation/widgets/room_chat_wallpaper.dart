@@ -13,21 +13,14 @@ class ChatPatternPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            color.withValues(alpha: .075),
-            Colors.transparent,
-            color.withValues(alpha: .035),
-          ],
+          colors: [color.withValues(alpha: .075), Colors.transparent, color.withValues(alpha: .035)],
         ).createShader(Offset.zero & size),
     );
     final seed = room.codeUnits.fold(29, (a, b) => a * 37 + b);
     final random = math.Random(seed);
     final count = math.max(18, (size.width * size.height / 12500).round());
     for (var i = 0; i < count; i++) {
-      final center = Offset(
-        size.width * random.nextDouble(),
-        size.height * random.nextDouble(),
-      );
+      final center = Offset(size.width * random.nextDouble(), size.height * random.nextDouble());
       final scale = 7 + random.nextDouble() * 15;
       final paint = Paint()
         ..color = color.withValues(alpha: .035 + random.nextDouble() * .055)
@@ -38,27 +31,13 @@ class ChatPatternPainter extends CustomPainter {
       canvas.rotate(random.nextDouble() * math.pi * 2);
       switch (i % 5) {
         case 0:
-          canvas.drawArc(
-            Rect.fromCircle(center: Offset.zero, radius: scale),
-            0,
-            math.pi * 1.45,
-            false,
-            paint,
-          );
+          canvas.drawArc(Rect.fromCircle(center: Offset.zero, radius: scale), 0, math.pi * 1.45, false, paint);
           canvas.drawCircle(Offset(scale * .8, scale * .5), 2, paint);
           break;
         case 1:
-          canvas.drawLine(
-            Offset(-scale, scale * .5),
-            Offset(scale, -scale * .5),
-            paint,
-          );
+          canvas.drawLine(Offset(-scale, scale * .5), Offset(scale, -scale * .5), paint);
           for (var x = -1; x <= 1; x++) {
-            canvas.drawCircle(
-              Offset(x * scale * .65, x.isEven ? -2 : 4),
-              2.2,
-              paint,
-            );
+            canvas.drawCircle(Offset(x * scale * .65, x.isEven ? -2 : 4), 2.2, paint);
           }
           break;
         case 2:
@@ -96,6 +75,5 @@ class ChatPatternPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant ChatPatternPainter old) =>
-      old.color != color || old.room != room;
+  bool shouldRepaint(covariant ChatPatternPainter old) => old.color != color || old.room != room;
 }

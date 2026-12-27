@@ -52,22 +52,15 @@ abstract final class CodeHighlight {
     return _aliases[n] ?? n;
   }
 
-  static Map<String, Color> palette(Brightness brightness) =>
-      brightness == Brightness.dark ? _dark : _light;
+  static Map<String, Color> palette(Brightness brightness) => brightness == Brightness.dark ? _dark : _light;
 
-  static Color background(Brightness brightness) =>
-      palette(brightness)['background']!;
+  static Color background(Brightness brightness) => palette(brightness)['background']!;
 
-  static Color foreground(Brightness brightness) =>
-      palette(brightness)['root']!;
+  static Color foreground(Brightness brightness) => palette(brightness)['root']!;
 
   /// [text] as coloured spans in [language]; the text as it is when the
   /// language is unknown or the grammar fails.
-  static List<TextSpan> spans(
-    String text,
-    String language,
-    Map<String, Color> palette,
-  ) {
+  static List<TextSpan> spans(String text, String language, Map<String, Color> palette) {
     final grammar = CodeHighlight.language(language);
     if (grammar.isEmpty) return [TextSpan(text: text)];
     try {
@@ -85,26 +78,15 @@ abstract final class CodeHighlight {
         ? null
         : TextStyle(
             color: color,
-            fontStyle:
-                node.className == 'comment' ||
-                    node.className == 'quote' ||
-                    node.className == 'emphasis'
+            fontStyle: node.className == 'comment' || node.className == 'quote' || node.className == 'emphasis'
                 ? FontStyle.italic
                 : null,
-            fontWeight:
-                node.className == 'strong' ||
-                    node.className == 'section' ||
-                    node.className == 'title'
+            fontWeight: node.className == 'strong' || node.className == 'section' || node.className == 'title'
                 ? FontWeight.w700
                 : null,
           );
     if (node.value != null) return TextSpan(text: node.value, style: style);
-    return TextSpan(
-      style: style,
-      children: [
-        for (final c in node.children ?? const <Node>[]) _span(c, palette),
-      ],
-    );
+    return TextSpan(style: style, children: [for (final c in node.children ?? const <Node>[]) _span(c, palette)]);
   }
 
   // One Dark and One Light, by highlight.js class.

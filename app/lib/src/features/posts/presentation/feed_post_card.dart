@@ -39,14 +39,7 @@ import 'share_post_sheet.dart';
 /// rich content and media, its tags, likes, comments and sharing. Its menu
 /// lets the author edit or delete it and everyone else report it.
 class FeedPostCard extends ConsumerStatefulWidget {
-  const FeedPostCard({
-    super.key,
-    required this.post,
-    this.onToggleLike,
-    this.onEdited,
-    this.onDeleted,
-    this.onShared,
-  });
+  const FeedPostCard({super.key, required this.post, this.onToggleLike, this.onEdited, this.onDeleted, this.onShared});
   final FeedPost post;
   final VoidCallback? onToggleLike;
 
@@ -74,8 +67,7 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
   @override
   void didUpdateWidget(FeedPostCard old) {
     super.didUpdateWidget(old);
-    if (old.post.serverId != post.serverId ||
-        old.post.comments != post.comments) {
+    if (old.post.serverId != post.serverId || old.post.comments != post.comments) {
       _comments = null;
     }
   }
@@ -95,23 +87,28 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
       await sharePostExternally(context, post);
       return;
     }
-    final shared =
-        await showSharePostSheet(context, post);
+    final shared = await showSharePostSheet(context, post);
     if ((shared ?? 0) > 0) widget.onShared?.call();
   }
 
   Future<void> _openComments() => showCommentsSheet(
-      context, post,
-      onCount: (n) {
-        if (mounted) setState(() => _comments = n);
-      });
+    context,
+    post,
+    onCount: (n) {
+      if (mounted) setState(() => _comments = n);
+    },
+  );
 
   Future<void> _edit() async {
     final id = post.serverId;
     if (id == null) return;
     final service = ref.read(buddyServiceProvider);
-    final body = await showPostEditor(context,
-        initial: post.body, title: context.l10n.editPost, publishLabel: context.l10n.save);
+    final body = await showPostEditor(
+      context,
+      initial: post.body,
+      title: context.l10n.editPost,
+      publishLabel: context.l10n.save,
+    );
     if (body == null || body.trim().isEmpty || body.trim() == post.body) {
       return;
     }
@@ -157,8 +154,7 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
     }
   }
 
-  void _openAuthor() => PostLinks.open(
-      context, post.authorId, post.handle.replaceFirst('@', ''));
+  void _openAuthor() => PostLinks.open(context, post.authorId, post.handle.replaceFirst('@', ''));
 
   @override
   Widget build(BuildContext context) {
@@ -173,12 +169,14 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
         opacity: _busy ? .55 : 1,
         child: SoftCard(
           // Post accent is for avatars / chips only — keep the card surface quiet.
-          padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(
-              AppSpacing.md, AppSpacing.md - 2, AppSpacing.sm, AppSpacing.sm)),
+          padding: context.insetsDirectional(
+            const EdgeInsetsDirectional.fromSTEB(AppSpacing.md, AppSpacing.md - 2, AppSpacing.sm, AppSpacing.sm),
+          ),
           child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(children: [
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
                   InkWell(
                     onTap: post.authorId.isEmpty ? null : _openAuthor,
                     customBorder: const CircleBorder(),
@@ -186,165 +184,161 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
                   ),
                   SizedBox(width: context.space(AppSpacing.sm)),
                   Expanded(
-                      child: InkWell(
-                    onTap: post.authorId.isEmpty ? null : _openAuthor,
-                    customBorder: context.style.shapeOf(context.corners(12)),
-                    child: Column(
+                    child: InkWell(
+                      onTap: post.authorId.isEmpty ? null : _openAuthor,
+                      customBorder: context.style.shapeOf(context.corners(12)),
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(children: [
-                            Flexible(
-                                child: Text(post.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppRow.titleStyle(context))),
-                            if (post.verified) ...[
-                              SizedBox(width: context.space(5)),
-                              Icon(AppIcons.badgeCheck,
-                                  size: context.iconSize(16), color: scheme.primary),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  post.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppRow.titleStyle(context),
+                                ),
+                              ),
+                              if (post.verified) ...[
+                                SizedBox(width: context.space(5)),
+                                Icon(AppIcons.badgeCheck, size: context.iconSize(16), color: scheme.primary),
+                              ],
                             ],
-                          ]),
+                          ),
                           SizedBox(height: context.space(1)),
                           Text(
-                              [
-                                    isolated(post.handle),
-                                    agoOf(context, post.at),
-                                    if (post.edited)
-                                      inlineText(
-                                          context, 'edited', 'ویرایش شده'),
-                                  ].join(' · '),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppRow.subtitleStyle(context)),
-                        ]),
-                  )),
-                  if (post.pinned)
-                    SoftMetaChip(
-                      label: context.l10n.pinned,
-                      icon: AppIcons.pinFilled,
+                            [
+                              isolated(post.handle),
+                              agoOf(context, post.at),
+                              if (post.edited) inlineText(context, 'edited', 'ویرایش شده'),
+                            ].join(' · '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppRow.subtitleStyle(context),
+                          ),
+                        ],
+                      ),
                     ),
-                  _menu(scheme, server),
-                ]),
-                if (post.isForward) ...[
-                  const SizedBox(height: AppSpacing.sm - 2),
-                  ForwardedTag(
-                    name: post.forwardName,
-                    handle: post.forwardHandle,
-                    avatar: post.forwardAvatar,
-                    authorId: post.forwardAuthorId,
-                    onTap: post.forwardAuthorId.isEmpty
-                        ? null
-                        : () => PostLinks.open(context, post.forwardAuthorId,
-                            post.forwardHandle),
                   ),
+                  if (post.pinned) SoftMetaChip(label: context.l10n.pinned, icon: AppIcons.pinFilled),
+                  _menu(scheme, server),
                 ],
-                Padding(
-                  padding: context.insets(const EdgeInsets.only(top: AppSpacing.sm)),
-                  child: DefaultTextStyle.merge(
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                height: 1.55,
-                                fontSize: context.text.body,
-                              ) ??
-                          TextStyle(
-                              fontSize: context.text.body, height: 1.55),
-                      child: RichPostContent(post.body,
-                          headers: ref.read(buddyServiceProvider).authHeaders(),
-                          resolveUrl:
-                              ref.read(buddyServiceProvider).resolveContentUrl)),
+              ),
+              if (post.isForward) ...[
+                const SizedBox(height: AppSpacing.sm - 2),
+                ForwardedTag(
+                  name: post.forwardName,
+                  handle: post.forwardHandle,
+                  avatar: post.forwardAvatar,
+                  authorId: post.forwardAuthorId,
+                  onTap: post.forwardAuthorId.isEmpty
+                      ? null
+                      : () => PostLinks.open(context, post.forwardAuthorId, post.forwardHandle),
                 ),
-                if (post.media.isNotEmpty) ...[
-                  SizedBox(height: context.space(AppSpacing.sm)),
-                  PostMediaGrid(
-                      media: post.media,
-                      resolveUrl: (f) =>
-                          ref.read(buddyServiceProvider).fileContentUrl(f.id),
-                      headers: ref.read(buddyServiceProvider).authHeaders(),
-                      download: (f) =>
-                          ref.read(buddyServiceProvider).downloadFile(f.id)),
-                ],
-                if (post.chart) ...[
-                  SizedBox(height: context.space(AppSpacing.sm)),
-                  Container(
-                      height: 96,
-                      clipBehavior: Clip.antiAlias,
-                      decoration: ThemeChrome.cardDecoration(context),
-                      child: Stack(fit: StackFit.expand, children: [
-                        CustomPaint(
-                            painter: SparkPainter(accent),
-                            child: const SizedBox.expand()),
-                        Positioned(
-                            left: 12,
-                            top: 10,
-                            child: MiniTag(post.coin ?? 'CHART', accent))
-                      ])),
-                ],
-                if (post.workspace != null) ...[
-                  SizedBox(height: context.space(AppSpacing.sm)),
-                  Wrap(
-                    spacing: context.space(6),
-                    runSpacing: context.space(6),
-                    crossAxisAlignment: WrapCrossAlignment.center,
+              ],
+              Padding(
+                padding: context.insets(const EdgeInsets.only(top: AppSpacing.sm)),
+                child: DefaultTextStyle.merge(
+                  style:
+                      Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.55, fontSize: context.text.body) ??
+                      TextStyle(fontSize: context.text.body, height: 1.55),
+                  child: RichPostContent(
+                    post.body,
+                    headers: ref.read(buddyServiceProvider).authHeaders(),
+                    resolveUrl: ref.read(buddyServiceProvider).resolveContentUrl,
+                  ),
+                ),
+              ),
+              if (post.media.isNotEmpty) ...[
+                SizedBox(height: context.space(AppSpacing.sm)),
+                PostMediaGrid(
+                  media: post.media,
+                  resolveUrl: (f) => ref.read(buddyServiceProvider).fileContentUrl(f.id),
+                  headers: ref.read(buddyServiceProvider).authHeaders(),
+                  download: (f) => ref.read(buddyServiceProvider).downloadFile(f.id),
+                ),
+              ],
+              if (post.chart) ...[
+                SizedBox(height: context.space(AppSpacing.sm)),
+                Container(
+                  height: 96,
+                  clipBehavior: Clip.antiAlias,
+                  decoration: ThemeChrome.cardDecoration(context),
+                  child: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      
-                      if (post.workspace != null)
-                        SoftMetaChip(
-                          label: post.workspace!,
-                        ),
+                      CustomPaint(painter: SparkPainter(accent), child: const SizedBox.expand()),
+                      Positioned(left: 12, top: 10, child: MiniTag(post.coin ?? 'CHART', accent)),
                     ],
                   ),
-                ],
-                const SizedBox(height: AppSpacing.sm - 2),
-                Divider(height: 1, color: AppSurfaces.cardBorder(scheme)),
-                SizedBox(height: context.space(AppSpacing.xs)),
-                Row(children: [
+                ),
+              ],
+              if (post.workspace != null) ...[
+                SizedBox(height: context.space(AppSpacing.sm)),
+                Wrap(
+                  spacing: context.space(6),
+                  runSpacing: context.space(6),
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [if (post.workspace != null) SoftMetaChip(label: post.workspace!)],
+                ),
+              ],
+              const SizedBox(height: AppSpacing.sm - 2),
+              Divider(height: 1, color: AppSurfaces.cardBorder(scheme)),
+              SizedBox(height: context.space(AppSpacing.xs)),
+              Row(
+                children: [
                   Expanded(
-                    child: Wrap(spacing: context.space(6), runSpacing: context.space(6), children: [
-                      _PostAction(
-                        icon: post.liked
-                            ? AppIcons.heartFilled
-                            : AppIcons.heart,
-                        label: post.likes,
-                        tooltip: post.liked ? context.l10n.unlike : context.l10n.like,
-                        active: post.liked,
-                        activeColor: scheme.primary,
-                        onTap: widget.onToggleLike,
-                      ),
-                      _PostAction(
+                    child: Wrap(
+                      spacing: context.space(6),
+                      runSpacing: context.space(6),
+                      children: [
+                        _PostAction(
+                          icon: post.liked ? AppIcons.heartFilled : AppIcons.heart,
+                          label: post.likes,
+                          tooltip: post.liked ? context.l10n.unlike : context.l10n.like,
+                          active: post.liked,
+                          activeColor: scheme.primary,
+                          onTap: widget.onToggleLike,
+                        ),
+                        _PostAction(
                           icon: AppIcons.chat,
-                          label: _comments == null
-                              ? post.comments
-                              : compactCount(_comments!),
+                          label: _comments == null ? post.comments : compactCount(_comments!),
                           tooltip: context.l10n.comments,
-                          onTap: server ? _openComments : null),
-                      _PostAction(
+                          onTap: server ? _openComments : null,
+                        ),
+                        _PostAction(
                           icon: AppIcons.forwardTo,
                           label: context.l10n.share,
                           tooltip: context.l10n.shareToFeedsChatsOrOther,
-                          onTap: _share),
-                    ]),
+                          onTap: _share,
+                        ),
+                      ],
+                    ),
                   ),
                   IconButton(
                     tooltip: context.l10n.copyText,
                     onPressed: _copy,
-                    icon: Icon(AppIcons.copy,
-                        size: context.iconSize(20), color: scheme.onSurfaceVariant),
+                    icon: Icon(AppIcons.copy, size: context.iconSize(20), color: scheme.onSurfaceVariant),
                   ),
-                ]),
-              ]),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _menu(ColorScheme scheme, bool server) {
-    PopupMenuItem<String> item(String value, IconData icon, String label,
-            {Color? color}) =>
-        PopupMenuItem(
-            value: value,
-            child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(icon, color: color),
-                title: Text(label, style: TextStyle(color: color))));
+    PopupMenuItem<String> item(String value, IconData icon, String label, {Color? color}) => PopupMenuItem(
+      value: value,
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(icon, color: color),
+        title: Text(label, style: TextStyle(color: color)),
+      ),
+    );
     return AppPopupMenuButton<String>(
       tooltip: context.l10n.more,
       enabled: !_busy,
@@ -365,12 +359,10 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
         if (server && _mine) ...[
           const PopupMenuDivider(),
           if (!post.isForward) item('edit', AppIcons.pencil, context.l10n.editPost),
-          item('delete', AppIcons.trash2, context.l10n.deletePost,
-              color: scheme.error),
+          item('delete', AppIcons.trash2, context.l10n.deletePost, color: scheme.error),
         ] else if (server) ...[
           const PopupMenuDivider(),
-          item('report', AppIcons.flag, context.l10n.reportPost,
-              color: scheme.error),
+          item('report', AppIcons.flag, context.l10n.reportPost, color: scheme.error),
         ],
       ],
     );
@@ -397,36 +389,34 @@ class _PostAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final color =
-        active ? activeColor ?? scheme.primary : scheme.onSurfaceVariant;
+    final color = active ? activeColor ?? scheme.primary : scheme.onSurfaceVariant;
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: active
-            ? color.withValues(alpha: .14)
-            : context.surfaceColor(SurfaceRole.card),
+        color: active ? color.withValues(alpha: .14) : context.surfaceColor(SurfaceRole.card),
         shape: StadiumBorder(
-          side: active
-              ? BorderSide(color: color.withValues(alpha: .28))
-              : context.surfaceEdge(SurfaceRole.card),
+          side: active ? BorderSide(color: color.withValues(alpha: .28)) : context.surfaceEdge(SurfaceRole.card),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: Padding(
             padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 7)),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              AnimatedSwitcher(
-                duration: context.motion(200),
-                transitionBuilder: (child, a) =>
-                    ScaleTransition(scale: a, child: child),
-                child: Icon(icon, key: ValueKey(icon), size: context.iconSize(20), color: color),
-              ),
-              SizedBox(width: context.space(6)),
-              Text(localDigits(context, label),
-                  style: TextStyle(
-                      fontSize: context.text.label, fontWeight: context.weight(600), color: color)),
-            ]),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedSwitcher(
+                  duration: context.motion(200),
+                  transitionBuilder: (child, a) => ScaleTransition(scale: a, child: child),
+                  child: Icon(icon, key: ValueKey(icon), size: context.iconSize(20), color: color),
+                ),
+                SizedBox(width: context.space(6)),
+                Text(
+                  localDigits(context, label),
+                  style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(600), color: color),
+                ),
+              ],
+            ),
           ),
         ),
       ),

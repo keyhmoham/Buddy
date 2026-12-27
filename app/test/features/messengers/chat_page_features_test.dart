@@ -30,26 +30,38 @@ BridgedMessage m(
   bool redacted = false,
   bool edited = false,
   Map<String, dynamic>? plugin,
-}) =>
-    BridgedMessage(
-      id: id,
-      chatId: 'chat1',
-      sender: BridgedSender(id: me ? '@me' : from, name: me ? 'Me' : name, me: me),
-      kind: kind,
-      body: body,
-      ts: at(min),
-      replyTo: reply,
-      html: html,
-      reactions: reactions,
-      poll: poll,
-      media: media,
-      redacted: redacted,
-      edited: edited,
-      plugin: plugin,
-    );
+}) => BridgedMessage(
+  id: id,
+  chatId: 'chat1',
+  sender: BridgedSender(id: me ? '@me' : from, name: me ? 'Me' : name, me: me),
+  kind: kind,
+  body: body,
+  ts: at(min),
+  replyTo: reply,
+  html: html,
+  reactions: reactions,
+  poll: poll,
+  media: media,
+  redacted: redacted,
+  edited: edited,
+  plugin: plugin,
+);
 
-BridgedChat chat({String kind = 'dm', BridgedCaps caps = const BridgedCaps(reply: true, edit: true, delete: true, reaction: true, files: true, poll: true), bool blocked = false, int unread = 0}) =>
-    BridgedChat(id: 'chat1', platform: 'whatsapp', title: 'Dana', kind: kind, caps: caps, blocked: blocked, unread: unread, members: kind == 'dm' ? 0 : 5);
+BridgedChat chat({
+  String kind = 'dm',
+  BridgedCaps caps = const BridgedCaps(reply: true, edit: true, delete: true, reaction: true, files: true, poll: true),
+  bool blocked = false,
+  int unread = 0,
+}) => BridgedChat(
+  id: 'chat1',
+  platform: 'whatsapp',
+  title: 'Dana',
+  kind: kind,
+  caps: caps,
+  blocked: blocked,
+  unread: unread,
+  members: kind == 'dm' ? 0 : 5,
+);
 
 void main() {
   agentCardTests();
@@ -73,16 +85,38 @@ void main() {
       ..chatList = [c ?? chat()]
       ..messages['chat1'] = messages;
     if (withPlugins) {
-      api.pluginList = const [PluginInfo(id: 'generic', name: 'Generic', version: '1', hash: 'h', networks: ['*'], hooks: ['renderMessage', 'onAction'], capabilities: ['messenger.render', 'messenger.vote'])];
+      api.pluginList = const [
+        PluginInfo(
+          id: 'generic',
+          name: 'Generic',
+          version: '1',
+          hash: 'h',
+          networks: ['*'],
+          hooks: ['renderMessage', 'onAction'],
+          capabilities: ['messenger.render', 'messenger.vote'],
+        ),
+      ];
       host = MessengerPluginHost(api);
     } else {
       host = null;
     }
     repo = MessengerRepository(api);
     await repo.init();
-    await tester.pumpWidget(fakeDeps(messenger: api).wrap(MaterialApp(
-      home: BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', platformName: 'WhatsApp', plugins: host, openUrl: openUrl, agents: agents),
-    )));
+    await tester.pumpWidget(
+      fakeDeps(messenger: api).wrap(
+        MaterialApp(
+          home: BridgedRoomPage(
+            repo: repo,
+            api: api,
+            chatId: 'chat1',
+            platformName: 'WhatsApp',
+            plugins: host,
+            openUrl: openUrl,
+            agents: agents,
+          ),
+        ),
+      ),
+    );
     await tester.pump();
     await tester.pump();
     await tester.pump();
@@ -108,8 +142,17 @@ void main() {
   final composer = find.byType(TextField);
 
   testWidgets('a group shows each sender once per run, day labels, and a deleted message as deleted', (tester) async {
-    await open(tester, [m('1', 'first', min: 0, name: 'Dana'), m('2', 'second', min: 1, name: 'Dana'), m('3', 'hi', min: 2, from: '@eli', name: 'Eli'), m('4', 'gone', min: 3, me: true, redacted: true)], c: chat(kind: 'group'));
-    expect(find.text('Dana'), findsNWidgets(2), reason: 'the title in the app bar, and the name over the first bubble only');
+    await open(tester, [
+      m('1', 'first', min: 0, name: 'Dana'),
+      m('2', 'second', min: 1, name: 'Dana'),
+      m('3', 'hi', min: 2, from: '@eli', name: 'Eli'),
+      m('4', 'gone', min: 3, me: true, redacted: true),
+    ], c: chat(kind: 'group'));
+    expect(
+      find.text('Dana'),
+      findsNWidgets(2),
+      reason: 'the title in the app bar, and the name over the first bubble only',
+    );
     expect(find.text('Eli'), findsOneWidget);
     expect(find.text('Today'), findsOneWidget);
     expect(find.text('This message was deleted'), findsOneWidget);
@@ -118,7 +161,10 @@ void main() {
   });
 
   testWidgets('a reply shows the message it answers; formatted text is drawn, not shown as markup', (tester) async {
-    await open(tester, [m('1', 'Lunch at noon?', min: 0), m('2', 'Yes', min: 1, me: true, reply: '1', html: '<b>Yes</b> <script>x()</script>please')]);
+    await open(tester, [
+      m('1', 'Lunch at noon?', min: 0),
+      m('2', 'Yes', min: 1, me: true, reply: '1', html: '<b>Yes</b> <script>x()</script>please'),
+    ]);
     expect(find.text('Lunch at noon?'), findsNWidgets(2), reason: 'once as a message, once as the quote in the reply');
     expect(find.text('Dana'), findsNWidgets(2), reason: 'the app bar and the quote');
     expect(find.textContaining('Yes please', findRichText: true), findsOneWidget);
@@ -128,7 +174,9 @@ void main() {
 
   testWidgets('a link opens through the app\'s handler; a javascript: link is only text', (tester) async {
     final opened = <Uri>[];
-    await open(tester, [m('1', 'see https://example.test/a, ok', html: '<a href="javascript:evil()">trap</a>')], openUrl: (u) async => opened.add(u));
+    await open(tester, [
+      m('1', 'see https://example.test/a, ok', html: '<a href="javascript:evil()">trap</a>'),
+    ], openUrl: (u) async => opened.add(u));
     expect(find.textContaining('trap', findRichText: true), findsOneWidget);
     await close(tester);
 
@@ -140,15 +188,25 @@ void main() {
   });
 
   testWidgets('reactions show their count', (tester) async {
-    await open(tester, [m('1', 'ok', reactions: const [BridgedReaction(key: '👍', count: 2, by: ['Dana', 'Eli']), BridgedReaction(key: '❤️', count: 1, mine: true)])]);
+    await open(tester, [
+      m(
+        '1',
+        'ok',
+        reactions: const [
+          BridgedReaction(key: '👍', count: 2, by: ['Dana', 'Eli']),
+          BridgedReaction(key: '❤️', count: 1, mine: true),
+        ],
+      ),
+    ]);
     expect(find.textContaining('👍 2'), findsOneWidget);
     expect(find.textContaining('❤️'), findsOneWidget);
     await close(tester);
   });
 
   testWidgets('a network that allows one reaction replaces it instead of adding a second', (tester) async {
-    await open(tester, [m('1', 'hello', reactions: const [BridgedReaction(key: '👍', count: 1, mine: true)])],
-        c: chat(caps: const BridgedCaps(reply: true, reaction: true, reactionLimit: 1)));
+    await open(tester, [
+      m('1', 'hello', reactions: const [BridgedReaction(key: '👍', count: 1, mine: true)]),
+    ], c: chat(caps: const BridgedCaps(reply: true, reaction: true, reactionLimit: 1)));
     await menuOf(tester, 'hello');
     await tapText(tester, 'React');
     await tapText(tester, '❤️');
@@ -156,19 +214,42 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('the sheet offers only what the network allows: reactions from its list, no edit after its window, no reply when it has none', (tester) async {
-    final old = DateTime.now().subtract(const Duration(hours: 2)).millisecondsSinceEpoch;
-    final mine = BridgedMessage(id: '1', chatId: 'chat1', sender: const BridgedSender(id: '@me', name: 'Me', me: true), kind: 'text', body: 'typo', ts: old);
-    await open(tester, [mine], c: chat(caps: const BridgedCaps(edit: true, delete: true, editMaxAgeSeconds: 900, deleteMaxAgeSeconds: 7200 * 2, reaction: true, allowedReactions: ['👍', '🔥', '✅'])));
-    await menuOf(tester, 'typo');
-    expect(find.text('Edit'), findsNothing, reason: 'the 15 minute window is over');
-    expect(find.text('Delete for everyone'), findsOneWidget);
-    expect(find.text('Reply'), findsNothing, reason: 'this network has no reply');
-    await tapText(tester, 'React');
-    expect(find.text('🔥'), findsOneWidget);
-    expect(find.text('😂'), findsNothing, reason: 'not an allowed reaction');
-    await close(tester);
-  });
+  testWidgets(
+    'the sheet offers only what the network allows: reactions from its list, no edit after its window, no reply when it has none',
+    (tester) async {
+      final old = DateTime.now().subtract(const Duration(hours: 2)).millisecondsSinceEpoch;
+      final mine = BridgedMessage(
+        id: '1',
+        chatId: 'chat1',
+        sender: const BridgedSender(id: '@me', name: 'Me', me: true),
+        kind: 'text',
+        body: 'typo',
+        ts: old,
+      );
+      await open(
+        tester,
+        [mine],
+        c: chat(
+          caps: const BridgedCaps(
+            edit: true,
+            delete: true,
+            editMaxAgeSeconds: 900,
+            deleteMaxAgeSeconds: 7200 * 2,
+            reaction: true,
+            allowedReactions: ['👍', '🔥', '✅'],
+          ),
+        ),
+      );
+      await menuOf(tester, 'typo');
+      expect(find.text('Edit'), findsNothing, reason: 'the 15 minute window is over');
+      expect(find.text('Delete for everyone'), findsOneWidget);
+      expect(find.text('Reply'), findsNothing, reason: 'this network has no reply');
+      await tapText(tester, 'React');
+      expect(find.text('🔥'), findsOneWidget);
+      expect(find.text('😂'), findsNothing, reason: 'not an allowed reaction');
+      await close(tester);
+    },
+  );
 
   testWidgets('editing a message: the composer shows what is edited, and Save sends it as an edit', (tester) async {
     await open(tester, [m('1', 'teh', min: 0, me: true)]);
@@ -251,7 +332,13 @@ void main() {
   });
 
   testWidgets('what a network\'s plugin draws is in the bubble, and a vote on it goes to the network', (tester) async {
-    const poll = BridgedPoll(question: 'Lunch?', answers: [PollAnswer(id: 'a', text: 'Pizza'), PollAnswer(id: 'b', text: 'Sushi')]);
+    const poll = BridgedPoll(
+      question: 'Lunch?',
+      answers: [
+        PollAnswer(id: 'a', text: 'Pizza'),
+        PollAnswer(id: 'b', text: 'Sushi'),
+      ],
+    );
     // The node runs the plugins: the message arrives with the tree the generic plugin drew for the poll.
     final drawn = {
       'body': {
@@ -259,7 +346,10 @@ void main() {
         'key': 'poll-1',
         'props': {
           'question': 'Lunch?',
-          'answers': [{'id': 'a', 'text': 'Pizza', 'votes': 0, 'mine': false}, {'id': 'b', 'text': 'Sushi', 'votes': 0, 'mine': false}],
+          'answers': [
+            {'id': 'a', 'text': 'Pizza', 'votes': 0, 'mine': false},
+            {'id': 'b', 'text': 'Sushi', 'votes': 0, 'mine': false},
+          ],
           'maxSelections': 1,
           'voters': 0,
           'disclosed': true,
@@ -283,14 +373,21 @@ void main() {
   });
 
   testWidgets('without plugins a poll message is still readable (the network\'s own text)', (tester) async {
-    const poll = BridgedPoll(question: 'Lunch?', answers: [PollAnswer(id: 'a', text: 'Pizza')]);
+    const poll = BridgedPoll(
+      question: 'Lunch?',
+      answers: [PollAnswer(id: 'a', text: 'Pizza')],
+    );
     await open(tester, [m('1', 'Lunch?\n1. Pizza', poll: poll)]);
     expect(find.textContaining('Pizza', findRichText: true), findsOneWidget);
     await close(tester);
   });
 
   testWidgets('unread messages are marked where the person stopped reading', (tester) async {
-    await open(tester, [m('1', 'old', min: 0), m('2', 'new one', min: 1), m('3', 'new two', min: 2)], c: chat(unread: 2));
+    await open(tester, [
+      m('1', 'old', min: 0),
+      m('2', 'new one', min: 1),
+      m('3', 'new two', min: 2),
+    ], c: chat(unread: 2));
     expect(find.text('2 unread messages'), findsOneWidget);
     await close(tester);
   });
@@ -314,68 +411,181 @@ void main() {
   // drawn follows the pack (the bubble is the pack's own bubble, not a fixed colour).
   for (final pack in themePacks) {
     for (final dark in [false, true]) {
-      testWidgets('the chat page builds in the "${pack.id}" pack (${dark ? 'dark' : 'light'}) with every kind of message', (tester) async {
-        tester.view.physicalSize = const Size(420, 900);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final prev = FlutterError.onError;
-        FlutterError.onError = (d) {
-          debugPrint(d.toString());
-          prev?.call(d);
-        };
-        addTearDown(() => FlutterError.onError = prev);
-        api = FakeMessengerApi()
-          ..chatList = [chat(kind: 'group')]
-          ..messages['chat1'] = [
-            m('1', 'Lunch at noon? https://example.test/long/path/that/keeps/going', min: 0),
-            m('2', 'Yes!', min: 1, me: true, reply: '1', html: '<b>Yes</b> <i>please</i><ul><li>one</li><li>two</li></ul>'),
-            m('3', '', min: 2, kind: 'file', media: const BridgedMedia(url: 'f', name: 'invoice-final-final-v2.pdf', size: 123456, mime: 'application/pdf')),
-            m('4', 'photo.jpg', min: 3, kind: 'image', media: const BridgedMedia(url: 'i', name: 'photo.jpg', mime: 'image/jpeg', width: 800, height: 600)),
-            m('5', 'gone', min: 4, redacted: true, me: true),
-            m('6', 'ok', min: 5, from: '@eli', name: 'Eli', reactions: const [BridgedReaction(key: '👍', count: 3, mine: true), BridgedReaction(key: '🎉', count: 1)], edited: true),
-            m('7', 'Poll?', min: 6, poll: const BridgedPoll(question: 'Poll?', answers: [PollAnswer(id: 'a', text: 'A'), PollAnswer(id: 'b', text: 'B')])),
-          ];
-        repo = MessengerRepository(api);
-        await repo.init();
-        await tester.pumpWidget(fakeDeps(messenger: api).wrap(themedHost(pack, dark, BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', platformName: 'WhatsApp', agents: FakeAgentApi()))));
-        for (var i = 0; i < 4; i++) {
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-        final ex = tester.takeException();
-        if (ex is FlutterError) debugPrint(ex.toStringDeep());
-        expect(ex, isNull);
-        expect(find.textContaining('Poll?', findRichText: true), findsWidgets, reason: 'the newest message is at the bottom');
-        expect(composer, findsOneWidget);
-        await tester.longPress(find.textContaining('ok', findRichText: true).last);
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-        expect(find.text('Copy text'), findsOneWidget);
-        await tester.tapAt(const Offset(10, 10));
-        await tester.pumpAndSettle();
-        await tester.pumpWidget(const SizedBox());
-        repo.dispose();
-      });
+      testWidgets(
+        'the chat page builds in the "${pack.id}" pack (${dark ? 'dark' : 'light'}) with every kind of message',
+        (tester) async {
+          tester.view.physicalSize = const Size(420, 900);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          final prev = FlutterError.onError;
+          FlutterError.onError = (d) {
+            debugPrint(d.toString());
+            prev?.call(d);
+          };
+          addTearDown(() => FlutterError.onError = prev);
+          api = FakeMessengerApi()
+            ..chatList = [chat(kind: 'group')]
+            ..messages['chat1'] = [
+              m('1', 'Lunch at noon? https://example.test/long/path/that/keeps/going', min: 0),
+              m(
+                '2',
+                'Yes!',
+                min: 1,
+                me: true,
+                reply: '1',
+                html: '<b>Yes</b> <i>please</i><ul><li>one</li><li>two</li></ul>',
+              ),
+              m(
+                '3',
+                '',
+                min: 2,
+                kind: 'file',
+                media: const BridgedMedia(
+                  url: 'f',
+                  name: 'invoice-final-final-v2.pdf',
+                  size: 123456,
+                  mime: 'application/pdf',
+                ),
+              ),
+              m(
+                '4',
+                'photo.jpg',
+                min: 3,
+                kind: 'image',
+                media: const BridgedMedia(url: 'i', name: 'photo.jpg', mime: 'image/jpeg', width: 800, height: 600),
+              ),
+              m('5', 'gone', min: 4, redacted: true, me: true),
+              m(
+                '6',
+                'ok',
+                min: 5,
+                from: '@eli',
+                name: 'Eli',
+                reactions: const [
+                  BridgedReaction(key: '👍', count: 3, mine: true),
+                  BridgedReaction(key: '🎉', count: 1),
+                ],
+                edited: true,
+              ),
+              m(
+                '7',
+                'Poll?',
+                min: 6,
+                poll: const BridgedPoll(
+                  question: 'Poll?',
+                  answers: [
+                    PollAnswer(id: 'a', text: 'A'),
+                    PollAnswer(id: 'b', text: 'B'),
+                  ],
+                ),
+              ),
+            ];
+          repo = MessengerRepository(api);
+          await repo.init();
+          await tester.pumpWidget(
+            fakeDeps(messenger: api).wrap(
+              themedHost(
+                pack,
+                dark,
+                BridgedRoomPage(
+                  repo: repo,
+                  api: api,
+                  chatId: 'chat1',
+                  platformName: 'WhatsApp',
+                  agents: FakeAgentApi(),
+                ),
+              ),
+            ),
+          );
+          for (var i = 0; i < 4; i++) {
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          final ex = tester.takeException();
+          if (ex is FlutterError) debugPrint(ex.toStringDeep());
+          expect(ex, isNull);
+          expect(
+            find.textContaining('Poll?', findRichText: true),
+            findsWidgets,
+            reason: 'the newest message is at the bottom',
+          );
+          expect(composer, findsOneWidget);
+          await tester.longPress(find.textContaining('ok', findRichText: true).last);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          expect(find.text('Copy text'), findsOneWidget);
+          await tester.tapAt(const Offset(10, 10));
+          await tester.pumpAndSettle();
+          await tester.pumpWidget(const SizedBox());
+          repo.dispose();
+        },
+      );
     }
   }
 }
 
-
 void agentCardTests() {
   for (final pack in themePacks) {
-    testWidgets('the agent card is the "${pack.id}" pack\'s agent bubble in every state, and fits a phone', (tester) async {
+    testWidgets('the agent card is the "${pack.id}" pack\'s agent bubble in every state, and fits a phone', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(380, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final now = DateTime.now();
       final states = [
-        AgentExchange(runId: 'a', instruction: 'Summarise this very long conversation with a long instruction that wraps', startedAt: now, status: 'running', agentName: 'Decillion', about: 'the latest 40 messages'),
-        AgentExchange(runId: 'b', instruction: 'Pick', startedAt: now, status: 'needs_input', questionId: 'q', question: 'Which invoice do you mean, the March one or the April one?', options: const ['March', 'April']),
-        AgentExchange(runId: 'c', instruction: 'Reply', startedAt: now, status: 'done', reply: 'Dana wants the invoice today. ' * 6),
-        AgentExchange(runId: 'd', instruction: 'Fail', startedAt: now, status: 'failed', error: 'The agent could not finish.'),
+        AgentExchange(
+          runId: 'a',
+          instruction: 'Summarise this very long conversation with a long instruction that wraps',
+          startedAt: now,
+          status: 'running',
+          agentName: 'Decillion',
+          about: 'the latest 40 messages',
+        ),
+        AgentExchange(
+          runId: 'b',
+          instruction: 'Pick',
+          startedAt: now,
+          status: 'needs_input',
+          questionId: 'q',
+          question: 'Which invoice do you mean, the March one or the April one?',
+          options: const ['March', 'April'],
+        ),
+        AgentExchange(
+          runId: 'c',
+          instruction: 'Reply',
+          startedAt: now,
+          status: 'done',
+          reply: 'Dana wants the invoice today. ' * 6,
+        ),
+        AgentExchange(
+          runId: 'd',
+          instruction: 'Fail',
+          startedAt: now,
+          status: 'failed',
+          error: 'The agent could not finish.',
+        ),
       ];
-      await tester.pumpWidget(themedHost(pack, false, Scaffold(
-        body: ListView(children: [for (final e in states) AgentExchangeCard(exchange: e, platformName: 'WhatsApp', onCancel: () {}, onAnswer: (_) {}, onUseAsDraft: (_) {}, onSendAsMe: (_) async {})]),
-      )));
+      await tester.pumpWidget(
+        themedHost(
+          pack,
+          false,
+          Scaffold(
+            body: ListView(
+              children: [
+                for (final e in states)
+                  AgentExchangeCard(
+                    exchange: e,
+                    platformName: 'WhatsApp',
+                    onCancel: () {},
+                    onAnswer: (_) {},
+                    onUseAsDraft: (_) {},
+                    onSendAsMe: (_) async {},
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 100));
       expect(tester.takeException(), isNull);
       expect(find.text(onlyYouNotice('WhatsApp')), findsWidgets);

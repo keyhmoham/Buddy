@@ -32,7 +32,14 @@ const leftGroup = 'left';
 /// A group or channel of a messenger. Nothing is offered that the person cannot do; a change goes to the network and
 /// the page says what the network answered.
 class GroupProfilePage extends StatelessWidget {
-  const GroupProfilePage({super.key, required this.repo, required this.api, required this.chatId, this.pickPicture = pickGroupPicture, this.onMessage});
+  const GroupProfilePage({
+    super.key,
+    required this.repo,
+    required this.api,
+    required this.chatId,
+    this.pickPicture = pickGroupPicture,
+    this.onMessage,
+  });
   final MessengerRepository repo;
   final MessengerApi api;
   final String chatId;
@@ -80,7 +87,13 @@ class GroupProfilePage extends StatelessWidget {
             ProfilePlace.about,
             ProfileSection(
               title: inlineText(context, 'About', 'درباره'),
-              children: [ProfileRow(key: const ValueKey('group-topic-text'), label: inlineText(context, 'Description', 'توضیحات'), value: g.topic)],
+              children: [
+                ProfileRow(
+                  key: const ValueKey('group-topic-text'),
+                  label: inlineText(context, 'Description', 'توضیحات'),
+                  value: g.topic,
+                ),
+              ],
             ),
           ),
         if (chat != null) ProfileModule(ProfilePlace.media, SharedMedia(api: api, chat: chat)),
@@ -89,7 +102,11 @@ class GroupProfilePage extends StatelessWidget {
           ProfileModule(
             ProfilePlace.note,
             ProfileNote(
-              inlineText(context, '$network shares only the name, picture and topic of a group here.', '$network فقط نام، تصویر و موضوع گروه را می‌دهد.'),
+              inlineText(
+                context,
+                '$network shares only the name, picture and topic of a group here.',
+                '$network فقط نام، تصویر و موضوع گروه را می‌دهد.',
+              ),
               key: const ValueKey('profile-thin'),
             ),
           ),
@@ -98,7 +115,13 @@ class GroupProfilePage extends StatelessWidget {
             ProfilePlace.leave,
             SettingsGroup(
               children: [
-                QuietTile(key: const ValueKey('leave-group'), icon: AppIcons.logOut, label: context.l10n.leaveGroup, danger: true, onTap: idle ? () => _leave(context, model, g) : null),
+                QuietTile(
+                  key: const ValueKey('leave-group'),
+                  icon: AppIcons.logOut,
+                  label: context.l10n.leaveGroup,
+                  danger: true,
+                  onTap: idle ? () => _leave(context, model, g) : null,
+                ),
               ],
             ),
           ),
@@ -133,16 +156,24 @@ class GroupProfilePage extends StatelessWidget {
       note: model.findError.isNotEmpty
           ? model.findError
           : searching
-          ? (model.finding || shown.isNotEmpty || waits ? '' : inlineText(context, 'No member with that name.', 'عضوی با این نام نیست.'))
+          ? (model.finding || shown.isNotEmpty || waits
+                ? ''
+                : inlineText(context, 'No member with that name.', 'عضوی با این نام نیست.'))
           : g.partial
-          ? inlineText(context, 'Only ${g.members.length} members are listed here. Search to find the others.', 'اینجا فقط ${g.members.length} عضو دیده می‌شود. برای یافتن بقیه جستجو کنید.')
+          ? inlineText(
+              context,
+              'Only ${g.members.length} members are listed here. Search to find the others.',
+              'اینجا فقط ${g.members.length} عضو دیده می‌شود. برای یافتن بقیه جستجو کنید.',
+            )
           : '',
       more: !model.asked
           ? inlineText(context, 'Search all members', 'جستجو در همه‌ی اعضا')
           : model.findError.isNotEmpty
           ? context.l10n.tryAgain
           : inlineText(context, 'Show more', 'بیشتر'),
-      onMore: !model.finding && searching && model.canAsk && (waits || model.hasMore || model.findError.isNotEmpty) ? () => unawaited(model.ask()) : null,
+      onMore: !model.finding && searching && model.canAsk && (waits || model.hasMore || model.findError.isNotEmpty)
+          ? () => unawaited(model.ask())
+          : null,
     );
   }
 
@@ -155,7 +186,14 @@ class GroupProfilePage extends StatelessWidget {
       me: m.me,
       pending: m.pending,
       role: m.admin ? context.l10n.admin : '',
-      onTap: m.me ? null : () => unawaited(openProfile<void>(context, (_) => PersonProfilePage(repo: repo, api: api, chatId: chatId, userId: m.id, onMessage: onMessage))),
+      onTap: m.me
+          ? null
+          : () => unawaited(
+              openProfile<void>(
+                context,
+                (_) => PersonProfilePage(repo: repo, api: api, chatId: chatId, userId: m.id, onMessage: onMessage),
+              ),
+            ),
       commands: [
         if (m.canSetRole)
           ProfileCommand(
@@ -184,7 +222,12 @@ class GroupProfilePage extends StatelessWidget {
   }
 
   /// Runs a change, then says what the network answered.
-  Future<bool> _apply(BuildContext context, GroupProfileModel model, Future<GroupOutcome> Function() change, {required String done}) {
+  Future<bool> _apply(
+    BuildContext context,
+    GroupProfileModel model,
+    Future<GroupOutcome> Function() change, {
+    required String done,
+  }) {
     final waiting = context.l10n.sentHasNotConfirmedItYet(_network(context, model));
     return context.change(model, () async => (await change()).pending ? waiting : done);
   }
@@ -192,15 +235,28 @@ class GroupProfilePage extends StatelessWidget {
   Future<void> _edit(BuildContext context, GroupProfileModel model, GroupDetails g) async {
     final edit = await showAppForm<GroupEdit>(context, GroupEditForm(group: g, pick: pickPicture));
     if (edit == null || !context.mounted) return;
-    await _apply(context, model, () => model.edit(name: edit.name, topic: edit.topic, picture: edit.picture), done: context.l10n.saved);
+    await _apply(
+      context,
+      model,
+      () => model.edit(name: edit.name, topic: edit.topic, picture: edit.picture),
+      done: context.l10n.saved,
+    );
   }
 
   Future<void> _add(BuildContext context, GroupProfileModel model, GroupDetails g) async {
     final platform = model.platform, chat = model.chat;
     if (platform == null || chat == null) return;
     final l10n = context.l10n;
-    final picked = await showPeoplePicker(context,
-        api: api, platform: platform, login: chat.loginId, exclude: {for (final m in g.members) m.id}, title: l10n.addPeople, action: l10n.add2, needMxid: true);
+    final picked = await showPeoplePicker(
+      context,
+      api: api,
+      platform: platform,
+      login: chat.loginId,
+      exclude: {for (final m in g.members) m.id},
+      title: l10n.addPeople,
+      action: l10n.add2,
+      needMxid: true,
+    );
     if (picked == null || picked.isEmpty || !context.mounted) return;
     await context.change(model, () async {
       final (:added, :pending) = await model.add(picked);
@@ -215,15 +271,27 @@ class GroupProfilePage extends StatelessWidget {
 
   Future<void> _remove(BuildContext context, GroupProfileModel model, GroupMember m) async {
     final l10n = context.l10n;
-    final ok = await confirmAppAction(context,
-        icon: AppIcons.userRoundMinus, title: l10n.remove3(m.name), message: l10n.theyWillBeTakenOutOf(_network(context, model)), action: l10n.remove, destructive: false);
+    final ok = await confirmAppAction(
+      context,
+      icon: AppIcons.userRoundMinus,
+      title: l10n.remove3(m.name),
+      message: l10n.theyWillBeTakenOutOf(_network(context, model)),
+      action: l10n.remove,
+      destructive: false,
+    );
     if (ok && context.mounted) await _apply(context, model, () => model.remove(m), done: l10n.wasRemoved(m.name));
   }
 
   Future<void> _leave(BuildContext context, GroupProfileModel model, GroupDetails g) async {
     final l10n = context.l10n, network = _network(context, model);
-    final ok = await confirmAppAction(context,
-        icon: AppIcons.logOut, title: l10n.leave2(g.name), message: l10n.youWillLeaveTheGroupOn(network), action: l10n.leave, destructive: false);
+    final ok = await confirmAppAction(
+      context,
+      icon: AppIcons.logOut,
+      title: l10n.leave2(g.name),
+      message: l10n.youWillLeaveTheGroupOn(network),
+      action: l10n.leave,
+      destructive: false,
+    );
     if (!ok || !context.mounted) return;
     var left = false;
     await context.change(model, () async {

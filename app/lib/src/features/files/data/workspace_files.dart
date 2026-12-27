@@ -5,12 +5,7 @@ import '../../../data/services/buddy_service.dart';
 
 /// A file or folder of a space's shared workspace.
 class WorkspaceEntry {
-  const WorkspaceEntry({
-    required this.name,
-    required this.path,
-    required this.isDirectory,
-    this.size = 0,
-  });
+  const WorkspaceEntry({required this.name, required this.path, required this.isDirectory, this.size = 0});
 
   final String name;
 
@@ -65,9 +60,7 @@ class WorkspaceFiles {
     );
     final map = res is Map ? res.cast<String, dynamic>() : <String, dynamic>{};
     if (map['ok'] == false) {
-      throw WorkspaceFileUnavailable(
-        '${map['error'] ?? 'The workspace could not be read.'}',
-      );
+      throw WorkspaceFileUnavailable('${map['error'] ?? 'The workspace could not be read.'}');
     }
     return map;
   }
@@ -75,13 +68,7 @@ class WorkspaceFiles {
   /// Changes the workspace. Files are changed while the computer sleeps
   /// (it is not woken for them); what needs it throws
   /// [WorkspaceNeedsComputer] unless [wake] allows waking it.
-  Future<void> _change(
-    String operation,
-    String path, {
-    String? to,
-    Uint8List? data,
-    bool wake = false,
-  }) async {
+  Future<void> _change(String operation, String path, {String? to, Uint8List? data, bool wake = false}) async {
     // Expo sandbox_files: list|read|write|mkdir|delete|preview with
     // path/content/data_base64 — no wake flag. Wake via spaces.computer first.
     if (wake) {
@@ -117,16 +104,13 @@ class WorkspaceFiles {
       _change('write', path, data: data, wake: wake);
 
   /// Makes a folder (and its parents).
-  Future<void> mkdir(String path, {bool wake = false}) =>
-      _change('mkdir', path, wake: wake);
+  Future<void> mkdir(String path, {bool wake = false}) => _change('mkdir', path, wake: wake);
 
   /// Moves or renames a file or folder; [to] must not exist yet.
-  Future<void> move(String from, String to, {bool wake = false}) =>
-      _change('move', from, to: to, wake: wake);
+  Future<void> move(String from, String to, {bool wake = false}) => _change('move', from, to: to, wake: wake);
 
   /// Deletes a file or a folder with everything in it.
-  Future<void> delete(String path, {bool wake = false}) =>
-      _change('delete', path, wake: wake);
+  Future<void> delete(String path, {bool wake = false}) => _change('delete', path, wake: wake);
 
   /// The folder's entries, folders first, each in name order.
   Future<List<WorkspaceEntry>> list([String folder = root]) async {
@@ -137,20 +121,12 @@ class WorkspaceFiles {
         ? folder
         : '$root/${relative(folder)}';
     final entries = [
-      for (final e
-          in (res['items'] ??
-                  res['files'] ??
-                  res['entries'] ??
-                  const <dynamic>[])
-              as List)
+      for (final e in (res['items'] ?? res['files'] ?? res['entries'] ?? const <dynamic>[]) as List)
         if (e is Map && '${e['name'] ?? ''}'.isNotEmpty)
           WorkspaceEntry(
             name: '${e['name']}',
             path: '$base/${e['name']}',
-            isDirectory:
-                e['type'] == 'dir' ||
-                e['type'] == 'directory' ||
-                e['directory'] == true,
+            isDirectory: e['type'] == 'dir' || e['type'] == 'directory' || e['directory'] == true,
             size: (e['size'] as num?)?.toInt() ?? 0,
           ),
     ];

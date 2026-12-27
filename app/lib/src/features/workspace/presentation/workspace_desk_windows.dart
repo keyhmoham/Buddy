@@ -41,10 +41,7 @@ class WebPinPreview extends StatelessWidget {
         children: [
           Icon(AppIcons.globe, color: scheme.primary, size: context.iconSize(32)),
           SizedBox(height: context.space(8)),
-          Text(
-            title.isEmpty ? context.l10n.webPage : title,
-            style: TextStyle(fontWeight: context.weight(700)),
-          ),
+          Text(title.isEmpty ? context.l10n.webPage : title, style: TextStyle(fontWeight: context.weight(700))),
           Text(
             context.l10n.anInteractivePageOfTheSpace,
             style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
@@ -111,10 +108,7 @@ class AppPinPreview extends StatelessWidget {
         children: [
           Icon(AppIcons.miniApps, color: scheme.primary, size: context.iconSize(32)),
           SizedBox(height: context.space(8)),
-          Text(
-            name.isEmpty ? context.l10n.thisApp : name,
-            style: TextStyle(fontWeight: context.weight(700)),
-          ),
+          Text(name.isEmpty ? context.l10n.thisApp : name, style: TextStyle(fontWeight: context.weight(700))),
           Text(
             context.l10n.opensWithItsOwnInterface,
             style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
@@ -132,8 +126,7 @@ class MachineFace extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final dx = ((pointer.dx - size.width / 2) / size.width).clamp(-.5, .5) * 18;
-    final dy =
-        ((pointer.dy - size.height / 3) / size.height).clamp(-.4, .4) * 12;
+    final dy = ((pointer.dy - size.height / 3) / size.height).clamp(-.4, .4) * 12;
     return Center(
       child: Transform.translate(
         offset: Offset(dx, dy),
@@ -145,14 +138,7 @@ class MachineFace extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               boxShadow: ThemeChrome.paintsAtmosphere(context)
-                  ? [
-                      BoxShadow(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.primary.withValues(alpha: .28),
-                        blurRadius: 48,
-                      ),
-                    ]
+                  ? [BoxShadow(color: Theme.of(context).colorScheme.primary.withValues(alpha: .28), blurRadius: 48)]
                   : null,
             ),
             child: Image.asset(
@@ -173,11 +159,7 @@ class MachineFace extends StatelessWidget {
 /// Empty space does not take taps. Only windows opened from the widget grid,
 /// the library, or an agent are shown; the grid itself stays in the desk pane.
 class DeskFloatLayer extends StatelessWidget {
-  const DeskFloatLayer({super.key, 
-    required this.controller,
-    required this.spaceId,
-    required this.roomId,
-  });
+  const DeskFloatLayer({super.key, required this.controller, required this.spaceId, required this.roomId});
 
   final DeskController controller;
   final String spaceId;
@@ -188,20 +170,19 @@ class DeskFloatLayer extends StatelessWidget {
     final pad = MediaQuery.paddingOf(context);
     return ElpianMediaScope(
       resolver: ToolMedia.forSpace(context.read(buddyServiceProvider), spaceId).call,
-      child: PlaceAccent(ColorProps.desk, child: FloatingDesk(
-        controller: controller,
-        topInset: pad.top,
-        bottomInset: pad.bottom,
-        captureSurface: false,
-        onlyPresented: true,
-        showDock: false,
-        windowContent: (context, window) => DeskSurfaceContent(
-          spaceId: spaceId,
-          roomId: roomId,
-          window: window,
+      child: PlaceAccent(
+        ColorProps.desk,
+        child: FloatingDesk(
+          controller: controller,
+          topInset: pad.top,
+          bottomInset: pad.bottom,
+          captureSurface: false,
+          onlyPresented: true,
+          showDock: false,
+          windowContent: (context, window) => DeskSurfaceContent(spaceId: spaceId, roomId: roomId, window: window),
+          pinPreview: (_) => const SizedBox.shrink(),
         ),
-        pinPreview: (_) => const SizedBox.shrink(),
-      )),
+      ),
     );
   }
 }
@@ -247,12 +228,7 @@ class _DeskWindowPortalState extends State<DeskWindowPortal> {
 /// A desk window's frontend, in full or as the compact widget the enclosing
 /// [FrontendPresentation] asks for. Shared by a room desk and the feed canvas.
 class DeskSurfaceContent extends StatelessWidget {
-  const DeskSurfaceContent({
-    super.key,
-    required this.spaceId,
-    required this.roomId,
-    required this.window,
-  });
+  const DeskSurfaceContent({super.key, required this.spaceId, required this.roomId, required this.window});
   final String spaceId;
   final String roomId;
   final DeskWindow window;
@@ -270,14 +246,8 @@ class DeskSurfaceContent extends StatelessWidget {
   /// A web page window: the page itself, or, as a phone-board widget, a
   /// summary that opens it. An Elpian app ([elpian], its program) runs
   /// natively instead of as a web page.
-  Widget _page(
-    BuildContext context,
-    String id,
-    String page,
-    String title, {
-    String elpian = '',
-    String widget = '',
-  }) => FrontendPresentation.isCompact(context)
+  Widget _page(BuildContext context, String id, String page, String title, {String elpian = '', String widget = ''}) =>
+      FrontendPresentation.isCompact(context)
       ? (widget.isEmpty
             ? CompactSummaryView(
                 summary: CompactSummary(
@@ -326,20 +296,9 @@ class DeskSurfaceContent extends StatelessWidget {
     return w.isAgui
         ? DeskAgUiView(window: w)
         : w.isHtmlReport || w.isElpianReport
-        ? DeskReportView(
-            window: w,
-            spaceId: spaceId,
-            roomId: roomId,
-          )
+        ? DeskReportView(window: w, spaceId: spaceId, roomId: roomId)
         : w.isWeb
-        ? _page(
-            context,
-            w.id,
-            w.page,
-            w.label,
-            elpian: w.elpian,
-            widget: w.widget,
-          )
+        ? _page(context, w.id, w.page, w.label, elpian: w.elpian, widget: w.widget)
         : w.isComputer
         ? (FrontendPresentation.isCompact(context)
               ? CompactSummaryView(
@@ -349,18 +308,12 @@ class DeskSurfaceContent extends StatelessWidget {
                     icon: 'computer',
                   ),
                 )
-              : ComputerSession(
-                  key: ValueKey('computer-${w.id}'),
-                  spaceId: spaceId,
-                ))
+              : ComputerSession(key: ValueKey('computer-${w.id}'), spaceId: spaceId))
         : w.isFile
         ? (FrontendPresentation.isCompact(context)
               ? FilePreview(path: w.fileId.isEmpty ? w.filePath : w.label)
               : w.fileId.isNotEmpty
-              ? SharedFileWindow(
-                  key: ValueKey('shared-${w.id}-${w.fileId}'),
-                  fileId: w.fileId,
-                )
+              ? SharedFileWindow(key: ValueKey('shared-${w.id}-${w.fileId}'), fileId: w.fileId)
               : WorkspaceFileViewer(
                   key: ValueKey('file-${w.id}-${w.filePath}'),
                   spaceId: spaceId,

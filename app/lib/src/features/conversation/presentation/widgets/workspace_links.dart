@@ -12,8 +12,7 @@ import 'attachment_bubble.dart';
 
 /// Resolve server report links through the current signed-in workspace client.
 /// Never attach credentials to an arbitrary external URL from model output.
-Future<void> openWorkspaceLink(
-    BuildContext context, String link) async {
+Future<void> openWorkspaceLink(BuildContext context, String link) async {
   final service = context.read(buddyServiceProvider);
   try {
     final uri = Uri.tryParse(link);
@@ -26,25 +25,21 @@ Future<void> openWorkspaceLink(
       final file = await service.fetchFile(uri.host);
       if (!context.mounted) return;
       await showAppDialog<void>(
-          context: context,
-          builder: (_) => AlertDialog(
-                title: Text(context.l10n.deliveredFile),
-                content: AttachmentBubble(
-                    file: file,
-                    headers: service.authHeaders(),
-                    resolveUrl: (file) => service.fileContentUrl(file.id),
-                    fetchBytes: (file) => service.downloadFile(file.id)),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text(context.l10n.close))
-                ],
-              ));
+        context: context,
+        builder: (_) => AlertDialog(
+          title: Text(context.l10n.deliveredFile),
+          content: AttachmentBubble(
+            file: file,
+            headers: service.authHeaders(),
+            resolveUrl: (file) => service.fileContentUrl(file.id),
+            fetchBytes: (file) => service.downloadFile(file.id),
+          ),
+          actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.close))],
+        ),
+      );
       return;
     }
-    if (!uri.hasScheme &&
-        !uri.hasAuthority &&
-        RegExp(r'^/v1/proxy/[0-9a-fA-F]{32}/').hasMatch(uri.path)) {
+    if (!uri.hasScheme && !uri.hasAuthority && RegExp(r'^/v1/proxy/[0-9a-fA-F]{32}/').hasMatch(uri.path)) {
       await openWorkspacePage(context, link, title: context.l10n.websitePreview);
       return;
     }
@@ -66,29 +61,27 @@ Future<void> openWorkspaceLink(
 /// the app where it can show pages; else in the browser.
 enum WorkspacePageTarget { desk, screen, browser }
 
-WorkspacePageTarget workspacePageTarget(BuildContext context) =>
-    DeskScope.maybeOf(context) != null
-        ? WorkspacePageTarget.desk
-        : webPageFrameSupported
-            ? WorkspacePageTarget.screen
-            : WorkspacePageTarget.browser;
+WorkspacePageTarget workspacePageTarget(BuildContext context) => DeskScope.maybeOf(context) != null
+    ? WorkspacePageTarget.desk
+    : webPageFrameSupported
+    ? WorkspacePageTarget.screen
+    : WorkspacePageTarget.browser;
 
 /// Opens [page] (a preview gateway path, `/v1/proxy/<id>/…`) in the app.
-Future<void> openWorkspacePage(
-    BuildContext context, String page,
-    {required String title}) async {
+Future<void> openWorkspacePage(BuildContext context, String page, {required String title}) async {
   final address = context.read(buddyServiceProvider).proxyUrl(page);
   final target = workspacePageTarget(context);
   switch (target) {
     case WorkspacePageTarget.desk:
       await DeskScope.maybeOf(context)!.openPage(page, title: title);
     case WorkspacePageTarget.screen:
-      await Navigator.of(context).push(MaterialPageRoute<void>(
-          builder: (_) =>
-              ProxyWebView(title: title, page: page)));
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ProxyWebView(title: title, page: page),
+        ),
+      );
     case WorkspacePageTarget.browser:
-      if (!await launchUrl(Uri.parse(address),
-          mode: LaunchMode.externalApplication)) {
+      if (!await launchUrl(Uri.parse(address), mode: LaunchMode.externalApplication)) {
         throw StateError(appL10n.couldNotOpenPreview);
       }
   }

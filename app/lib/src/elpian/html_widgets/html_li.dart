@@ -9,8 +9,9 @@ class HtmlLi {
     final text = looseStr(node.props['text']) ?? '';
     final child = children.isNotEmpty ? children.first : Text(text);
 
-    final bulletStyle =
-        node.style != null ? CSSProperties.createTextStyle(node.style) : null;
+    final bulletStyle = node.style != null
+        ? CSSProperties.createTextStyle(node.style)
+        : null;
 
     Widget result = Row(
       crossAxisAlignment: CrossAxisAlignment.start,

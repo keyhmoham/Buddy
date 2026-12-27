@@ -16,17 +16,13 @@ Some **bold** and *italic* with a [link](https://example.com) and `code`.
     expect(blocks, isNotEmpty);
     expect(blocks[0].kind, BlockKind.heading);
     expect(blocks[0].level, 1);
-    expect(
-        blocks[0].inline.first.any((t) => t.kind == InlineKind.text), isTrue);
+    expect(blocks[0].inline.first.any((t) => t.kind == InlineKind.text), isTrue);
 
     final para = blocks.firstWhere((b) => b.kind == BlockKind.paragraph);
     final tokens = para.inline.first;
     expect(tokens.any((t) => t.kind == InlineKind.bold), isTrue);
     expect(tokens.any((t) => t.kind == InlineKind.italic), isTrue);
-    expect(
-        tokens.any((t) =>
-            t.kind == InlineKind.link && t.href == 'https://example.com'),
-        isTrue);
+    expect(tokens.any((t) => t.kind == InlineKind.link && t.href == 'https://example.com'), isTrue);
     expect(tokens.any((t) => t.kind == InlineKind.code), isTrue);
 
     final bullets = blocks.where((b) => b.kind == BlockKind.bulletList);
@@ -44,15 +40,13 @@ Some **bold** and *italic* with a [link](https://example.com) and `code`.
 ''';
     final blocks = parseRichMarkdown(md);
     expect(blocks.any((b) => b.kind == BlockKind.image), isTrue);
-    expect(blocks.firstWhere((b) => b.kind == BlockKind.image).url,
-        'https://cdn/photo.png');
+    expect(blocks.firstWhere((b) => b.kind == BlockKind.image).url, 'https://cdn/photo.png');
     expect(blocks.any((b) => b.kind == BlockKind.chart), isTrue);
     final chart = blocks.firstWhere((b) => b.kind == BlockKind.chart);
     expect(chart.chart?['type'], 'bar');
 
     expect(blocks.any((b) => b.kind == BlockKind.video), isTrue);
-    expect(blocks.firstWhere((b) => b.kind == BlockKind.video).url,
-        'https://cdn/clip.mp4');
+    expect(blocks.firstWhere((b) => b.kind == BlockKind.video).url, 'https://cdn/clip.mp4');
     expect(blocks.any((b) => b.kind == BlockKind.audio), isTrue);
 
     final cards = blocks.where((b) => b.kind == BlockKind.card).toList();
@@ -63,13 +57,8 @@ Some **bold** and *italic* with a [link](https://example.com) and `code`.
   });
 
   test('a lone markdown image is a block image like :::image', () {
-    final blocks = parseRichMarkdown(
-        'Before\n\n![alt text](https://cdn/a.png)\n\nAfter');
-    expect(blocks.map((b) => b.kind).toList(), [
-      BlockKind.paragraph,
-      BlockKind.image,
-      BlockKind.paragraph,
-    ]);
+    final blocks = parseRichMarkdown('Before\n\n![alt text](https://cdn/a.png)\n\nAfter');
+    expect(blocks.map((b) => b.kind).toList(), [BlockKind.paragraph, BlockKind.image, BlockKind.paragraph]);
     expect(blocks[1].url, 'https://cdn/a.png');
   });
 
@@ -94,34 +83,33 @@ Some **bold** and *italic* with a [link](https://example.com) and `code`.
     final code = blocks.firstWhere((b) => b.kind == BlockKind.code);
     expect(code.code, contains('void main() {}'));
     final para = blocks.firstWhere((b) => b.kind == BlockKind.paragraph);
-    expect(
-        para.inline.first
-            .any((t) => t.kind == InlineKind.mention && t.text == '@person'),
-        isTrue);
+    expect(para.inline.first.any((t) => t.kind == InlineKind.mention && t.text == '@person'), isTrue);
   });
 
   test('fenced charts, callouts and media links are visual blocks', () {
-    final blocks = parseRichMarkdown([
-      '> [!WARNING]',
-      '> look out',
-      '',
-      '[clip](https://cdn.example.com/note.mp3)',
-      '',
-      '```chart',
-      'title: Sales',
-      'Jan: 3',
-      'Feb: 9',
-      '```',
-      '',
-      '```spark',
-      'Mon: 1',
-      'Tue: 4',
-      '```',
-      '',
-      '```ts',
-      'const n = 1',
-      '```',
-    ].join('\n'));
+    final blocks = parseRichMarkdown(
+      [
+        '> [!WARNING]',
+        '> look out',
+        '',
+        '[clip](https://cdn.example.com/note.mp3)',
+        '',
+        '```chart',
+        'title: Sales',
+        'Jan: 3',
+        'Feb: 9',
+        '```',
+        '',
+        '```spark',
+        'Mon: 1',
+        'Tue: 4',
+        '```',
+        '',
+        '```ts',
+        'const n = 1',
+        '```',
+      ].join('\n'),
+    );
     expect(blocks[0].kind, BlockKind.callout);
     expect(blocks[0].tone, 'warning');
     expect(blocks[0].inline.first.map((t) => t.text).join(), 'look out');
@@ -146,8 +134,7 @@ Some **bold** and *italic* with a [link](https://example.com) and `code`.
     expect(table.cells!.last.last.map((t) => t.text).join(), '');
   });
 
-  test('underscores emphasise at word edges only, and fences keep their language',
-      () {
+  test('underscores emphasise at word edges only, and fences keep their language', () {
     final tokens = parseInline('_soft_ and __loud__ but snake_case_name');
     expect(tokens.map((t) => (t.kind, t.text)), [
       (InlineKind.italic, 'soft'),

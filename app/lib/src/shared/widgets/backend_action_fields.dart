@@ -4,15 +4,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/utils/capitalized.dart';
 import '../../design/tokens/app_icons.dart';
 
-enum BackendFieldType {
-  text,
-  multiline,
-  integer,
-  decimal,
-  boolean,
-  stringList,
-  object,
-}
+enum BackendFieldType { text, multiline, integer, decimal, boolean, stringList, object }
 
 class FieldTemplate {
   const FieldTemplate(
@@ -32,16 +24,7 @@ class FieldTemplate {
   final String? hint;
 }
 
-const destructiveWords = <String>{
-  'delete',
-  'deny',
-  'remove',
-  'revoke',
-  'stop',
-  'uninstall',
-  'unload',
-  'unpublish',
-};
+const destructiveWords = <String>{'delete', 'deny', 'remove', 'revoke', 'stop', 'uninstall', 'unload', 'unpublish'};
 
 const templates = <String, List<FieldTemplate>>{
   'users.account_update': [
@@ -56,9 +39,7 @@ const templates = <String, List<FieldTemplate>>{
     FieldTemplate('account', required: true, hint: 'Account ID'),
     FieldTemplate('password', required: true, sensitive: true),
   ],
-  'users.account_delete': [
-    FieldTemplate('account', required: true, hint: 'Account ID'),
-  ],
+  'users.account_delete': [FieldTemplate('account', required: true, hint: 'Account ID')],
   'finance.wallet_mint': [
     FieldTemplate('target', required: true, hint: 'Account ID'),
     FieldTemplate(
@@ -77,19 +58,10 @@ const templates = <String, List<FieldTemplate>>{
   ],
   'finance.budget_set': [
     FieldTemplate('space', required: true, hint: 'Project ID'),
-    FieldTemplate(
-      'cap',
-      type: BackendFieldType.decimal,
-      required: true,
-      ledgerCredits: true,
-    ),
+    FieldTemplate('cap', type: BackendFieldType.decimal, required: true, ledgerCredits: true),
   ],
   'finance.purchases_label': [
-    FieldTemplate(
-      'transaction_ids',
-      type: BackendFieldType.stringList,
-      required: true,
-    ),
+    FieldTemplate('transaction_ids', type: BackendFieldType.stringList, required: true),
     FieldTemplate('sandbox', type: BackendFieldType.boolean, required: true),
   ],
   'finance.payout_resolve': [
@@ -106,24 +78,14 @@ const templates = <String, List<FieldTemplate>>{
     FieldTemplate('listed_currency'),
   ],
   'finance.credit_request': [
-    FieldTemplate('reason',
-        type: BackendFieldType.multiline, required: true),
+    FieldTemplate('reason', type: BackendFieldType.multiline, required: true),
     FieldTemplate('amount_usd', type: BackendFieldType.decimal),
   ],
   'finance.payout_request': [
-    FieldTemplate(
-      'amount',
-      type: BackendFieldType.decimal,
-      required: true,
-      ledgerCredits: true,
-    ),
+    FieldTemplate('amount', type: BackendFieldType.decimal, required: true, ledgerCredits: true),
     FieldTemplate('request_id', required: true),
     FieldTemplate('method', required: true),
-    FieldTemplate(
-      'destination',
-      type: BackendFieldType.object,
-      required: true,
-    ),
+    FieldTemplate('destination', type: BackendFieldType.object, required: true),
   ],
   'spaces.space_detail': [
     FieldTemplate('space', required: true, hint: 'Project ID'),
@@ -133,27 +95,15 @@ const templates = <String, List<FieldTemplate>>{
     FieldTemplate('space', required: true, hint: 'Project ID'),
     FieldTemplate('limit', type: BackendFieldType.integer),
   ],
-  'spaces.admin_files': [
-    FieldTemplate('space', required: true, hint: 'Project ID'),
-  ],
-  'spaces.space_delete': [
-    FieldTemplate('space', required: true, hint: 'Project ID'),
-  ],
+  'spaces.admin_files': [FieldTemplate('space', required: true, hint: 'Project ID')],
+  'spaces.space_delete': [FieldTemplate('space', required: true, hint: 'Project ID')],
   'spaces.computer': [
     FieldTemplate('space', required: true, hint: 'Project ID'),
-    FieldTemplate(
-      'operation',
-      required: true,
-      hint: 'status, provision, keepalive, sleep, replace or forget_logins',
-    ),
+    FieldTemplate('operation', required: true, hint: 'status, provision, keepalive, sleep, replace or forget_logins'),
   ],
   'spaces.sandbox_files': [
     FieldTemplate('space', required: true, hint: 'Project ID'),
-    FieldTemplate(
-      'operation',
-      required: true,
-      hint: 'list, read, write, mkdir, delete, or preview',
-    ),
+    FieldTemplate('operation', required: true, hint: 'list, read, write, mkdir, delete, or preview'),
     FieldTemplate('path', required: true),
     FieldTemplate('content', type: BackendFieldType.multiline),
   ],
@@ -170,12 +120,8 @@ const templates = <String, List<FieldTemplate>>{
     FieldTemplate('title'),
     FieldTemplate('preserve_path', type: BackendFieldType.boolean),
   ],
-  'spaces.proxy_open': [
-    FieldTemplate('proxy', required: true, hint: 'Preview/proxy ID'),
-  ],
-  'spaces.proxy_delete': [
-    FieldTemplate('proxy', required: true, hint: 'Preview/proxy ID'),
-  ],
+  'spaces.proxy_open': [FieldTemplate('proxy', required: true, hint: 'Preview/proxy ID')],
+  'spaces.proxy_delete': [FieldTemplate('proxy', required: true, hint: 'Preview/proxy ID')],
   'spaces.desktop_install': [FieldTemplate('space', required: true)],
   'spaces.desktop_uninstall': [FieldTemplate('space', required: true)],
   'bots.bot_create': [
@@ -198,11 +144,7 @@ const templates = <String, List<FieldTemplate>>{
     FieldTemplate('max_tokens', type: BackendFieldType.integer),
     FieldTemplate('allowed_tools', type: BackendFieldType.stringList),
     FieldTemplate('max_turns', type: BackendFieldType.integer),
-    FieldTemplate(
-      'skills',
-      type: BackendFieldType.stringList,
-      hint: 'JSON list of skill objects',
-    ),
+    FieldTemplate('skills', type: BackendFieldType.stringList, hint: 'JSON list of skill objects'),
     FieldTemplate('module'),
     FieldTemplate('widget_dsl', type: BackendFieldType.multiline),
   ],
@@ -214,9 +156,11 @@ const templates = <String, List<FieldTemplate>>{
     FieldTemplate('model'),
     FieldTemplate('cost', type: BackendFieldType.object),
     FieldTemplate('descriptor', type: BackendFieldType.object),
-    FieldTemplate('descriptor_patch',
-        type: BackendFieldType.object,
-        hint: 'Partial descriptor merge (avatar, description, …)'),
+    FieldTemplate(
+      'descriptor_patch',
+      type: BackendFieldType.object,
+      hint: 'Partial descriptor merge (avatar, description, …)',
+    ),
   ],
   'bots.bot_delete': [FieldTemplate('bot', required: true, hint: 'Agent ID')],
   'market.publish': [
@@ -224,11 +168,7 @@ const templates = <String, List<FieldTemplate>>{
     FieldTemplate('type', required: true, hint: 'agent or tool (an app)'),
     FieldTemplate('name'),
     FieldTemplate('description', type: BackendFieldType.multiline),
-    FieldTemplate(
-      'price',
-      type: BackendFieldType.decimal,
-      ledgerCredits: true,
-    ),
+    FieldTemplate('price', type: BackendFieldType.decimal, ledgerCredits: true),
     FieldTemplate('category'),
     FieldTemplate('image_ref'),
   ],
@@ -259,9 +199,7 @@ const templates = <String, List<FieldTemplate>>{
     FieldTemplate('auth', hint: 'Empty for shared credentials or user'),
   ],
   'tools.mcp_delete': [FieldTemplate('bot', required: true, hint: 'App ID')],
-  'tools.mcp_oauth_get': [
-    FieldTemplate('bot', required: true, hint: 'App ID'),
-  ],
+  'tools.mcp_oauth_get': [FieldTemplate('bot', required: true, hint: 'App ID')],
   'tools.mcp_oauth_set': [
     FieldTemplate('bot', required: true, hint: 'App ID'),
     FieldTemplate('client_id', required: true),
@@ -300,12 +238,7 @@ const templates = <String, List<FieldTemplate>>{
   'talent.create': [
     FieldTemplate('space', required: true),
     FieldTemplate('recipient', required: true),
-    FieldTemplate(
-      'amount',
-      type: BackendFieldType.decimal,
-      required: true,
-      ledgerCredits: true,
-    ),
+    FieldTemplate('amount', type: BackendFieldType.decimal, required: true, ledgerCredits: true),
     FieldTemplate('message', type: BackendFieldType.multiline),
     FieldTemplate('request_id', required: true),
   ],
@@ -322,11 +255,7 @@ const templates = <String, List<FieldTemplate>>{
   'admin.plugins_unload': [FieldTemplate('name', required: true)],
   'admin.plugins_stop': [FieldTemplate('name', required: true)],
   'admin.plugins_set_active': [
-    FieldTemplate(
-      'category',
-      required: true,
-      hint: 'database, cache, network, filesystem, or vmm',
-    ),
+    FieldTemplate('category', required: true, hint: 'database, cache, network, filesystem, or vmm'),
     FieldTemplate('plugin', required: true),
   ],
   'routines.create': [
@@ -367,12 +296,8 @@ const templates = <String, List<FieldTemplate>>{
     FieldTemplate('code', required: true),
     FieldTemplate('password', sensitive: true),
   ],
-  'auth.account_delete': [
-    FieldTemplate('confirmation', required: true, hint: 'DELETE'),
-  ],
-  'users.metadata_public': [
-    FieldTemplate('paths', type: BackendFieldType.stringList, required: true),
-  ],
+  'auth.account_delete': [FieldTemplate('confirmation', required: true, hint: 'DELETE')],
+  'users.metadata_public': [FieldTemplate('paths', type: BackendFieldType.stringList, required: true)],
   'users.file_upload': [
     FieldTemplate('name', required: true),
     FieldTemplate('mime'),
@@ -381,10 +306,7 @@ const templates = <String, List<FieldTemplate>>{
     FieldTemplate('public', type: BackendFieldType.boolean),
   ],
   'users.file_delete': [FieldTemplate('file', required: true)],
-  'users.dm_list': [
-    FieldTemplate('peer', required: true),
-    FieldTemplate('limit', type: BackendFieldType.integer),
-  ],
+  'users.dm_list': [FieldTemplate('peer', required: true), FieldTemplate('limit', type: BackendFieldType.integer)],
   'users.dm_send': [
     FieldTemplate('to', required: true, hint: 'Account or agent ID'),
     FieldTemplate('body', type: BackendFieldType.multiline, required: true),
@@ -392,19 +314,10 @@ const templates = <String, List<FieldTemplate>>{
   'users.push_register': [
     FieldTemplate('token', required: true, sensitive: true),
     FieldTemplate('platform', required: true, hint: 'ios'),
-    FieldTemplate(
-      'environment',
-      required: true,
-      hint: 'development or production',
-    ),
+    FieldTemplate('environment', required: true, hint: 'development or production'),
   ],
-  'users.push_unregister': [
-    FieldTemplate('token', required: true, sensitive: true),
-  ],
-  'usage.summary': [
-    FieldTemplate('space'),
-    FieldTemplate('limit', type: BackendFieldType.integer),
-  ],
+  'users.push_unregister': [FieldTemplate('token', required: true, sensitive: true)],
+  'usage.summary': [FieldTemplate('space'), FieldTemplate('limit', type: BackendFieldType.integer)],
   'usage.list': [
     FieldTemplate('space'),
     FieldTemplate('limit', type: BackendFieldType.integer),
@@ -421,22 +334,11 @@ const templates = <String, List<FieldTemplate>>{
     FieldTemplate('api_key', sensitive: true),
     FieldTemplate('enabled', type: BackendFieldType.boolean),
     FieldTemplate('is_default', type: BackendFieldType.boolean),
-    FieldTemplate(
-      'models',
-      type: BackendFieldType.stringList,
-      required: true,
-      hint: 'JSON list of model objects',
-    ),
+    FieldTemplate('models', type: BackendFieldType.stringList, required: true, hint: 'JSON list of model objects'),
     FieldTemplate('image_model'),
-    FieldTemplate(
-      'image_price',
-      type: BackendFieldType.decimal,
-      ledgerCredits: true,
-    ),
+    FieldTemplate('image_price', type: BackendFieldType.decimal, ledgerCredits: true),
   ],
-  'llm.llm_provider_delete': [
-    FieldTemplate('id', required: true, hint: 'Provider ID'),
-  ],
+  'llm.llm_provider_delete': [FieldTemplate('id', required: true, hint: 'Provider ID')],
   'llm.llm_decision_set': [
     FieldTemplate('enabled', type: BackendFieldType.boolean, required: true),
     FieldTemplate('provider_id'),
@@ -457,10 +359,7 @@ BackendFieldType inferType(String name, Object? value) {
   if (value is List) return BackendFieldType.stringList;
   if (value is Map) return BackendFieldType.object;
   final key = name.toLowerCase();
-  if (key.contains('password') ||
-      key.contains('token') ||
-      key.contains('secret') ||
-      key.contains('api_key')) {
+  if (key.contains('password') || key.contains('token') || key.contains('secret') || key.contains('api_key')) {
     return BackendFieldType.text;
   }
   if (key == 'content' ||
@@ -516,19 +415,13 @@ const actionDescriptions = <String, String>{
   'users.account_update': 'Update this person’s identity, role, and access.',
   'finance.wallet_mint': 'Add expiring or permanent credits to this wallet.',
   'finance.budget_set': 'Set the maximum credits this project may spend.',
-  'finance.payout_resolve':
-      'Record the external payment confirmation or return the reserved funds.',
-  'bots.bot_create':
-      'Choose the model, public details, price, and working instructions.',
+  'finance.payout_resolve': 'Record the external payment confirmation or return the reserved funds.',
+  'bots.bot_create': 'Choose the model, public details, price, and working instructions.',
   'bots.bot_edit': 'Update the agent’s model, price, and instructions.',
-  'market.publish':
-      'Set how this item appears and what it costs in the market.',
-  'tools.mcp_register':
-      'Connect an app\'s MCP server and its shared credentials.',
-  'spaces.proxy_create':
-      'Publish a sandbox port behind a secure project preview link.',
-  'finance.payout_request':
-      'The requested amount is reserved until an operator resolves it.',
+  'market.publish': 'Set how this item appears and what it costs in the market.',
+  'tools.mcp_register': 'Connect an app\'s MCP server and its shared credentials.',
+  'spaces.proxy_create': 'Publish a sandbox port behind a secure project preview link.',
+  'finance.payout_request': 'The requested amount is reserved until an operator resolves it.',
   'auth.account_delete': 'This permanently removes your account and access.',
 };
 
@@ -538,31 +431,12 @@ const fieldChoices = <String, List<String>>{
   'finance.payout_resolve.status': ['paid', 'rejected'],
   'bots.bot_create.kind': ['agent', 'tool'],
   'market.publish.type': ['agent', 'tool'],
-  'spaces.computer.operation': [
-    'status',
-    'provision',
-    'keepalive',
-    'sleep',
-    'replace',
-  ],
-  'spaces.sandbox_files.operation': [
-    'list',
-    'read',
-    'write',
-    'mkdir',
-    'delete',
-    'preview',
-  ],
+  'spaces.computer.operation': ['status', 'provision', 'keepalive', 'sleep', 'replace'],
+  'spaces.sandbox_files.operation': ['list', 'read', 'write', 'mkdir', 'delete', 'preview'],
   'talent.respond.status': ['accepted', 'declined'],
   'routines.create.type': ['delayed', 'periodic'],
   'users.push_register.environment': ['development', 'production'],
-  'admin.plugins_set_active.category': [
-    'database',
-    'cache',
-    'network',
-    'filesystem',
-    'vmm',
-  ],
+  'admin.plugins_set_active.category': ['database', 'cache', 'network', 'filesystem', 'vmm'],
 };
 
 String humanLabel(String name) {
@@ -590,9 +464,7 @@ String humanLabel(String name) {
   };
   if (overrides[name] case final label?) return label;
   final words = name.replaceAll('_', ' ');
-  return words.isEmpty
-      ? appL10n.field
-      : capitalized(words);
+  return words.isEmpty ? appL10n.field : capitalized(words);
 }
 
 /// Field names that identify the record an action works on. When the screen
@@ -618,16 +490,7 @@ const identifiers = {
 
 /// Objects whose shape is free-form; everything else that is a flat map is
 /// edited as name/value rows.
-const structuredObjects = {
-  'arguments',
-  'payload',
-  'descriptor',
-  'config',
-  'entities',
-  'resources',
-  'cost',
-  'profile',
-};
+const structuredObjects = {'arguments', 'payload', 'descriptor', 'config', 'entities', 'resources', 'cost', 'profile'};
 
 const actionIcons = <String, IconData>{
   'users': AppIcons.person,
@@ -655,9 +518,7 @@ class Field {
     required this.fromInitialBody,
     required this.value,
     this.hint,
-  }) : text = TextEditingController(
-         text: value is String || value is num ? '$value' : '',
-       );
+  }) : text = TextEditingController(text: value is String || value is num ? '$value' : '');
 
   final String name;
   final BackendFieldType type;

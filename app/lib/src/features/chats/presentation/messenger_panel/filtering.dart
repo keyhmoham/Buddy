@@ -19,14 +19,10 @@ mixin _ChatListFiltering on _ChatListBase {
   @override
   Derived get _d {
     final repo = ref.read(messengersProvider);
-    final bridged = (repo == null || repo.available != true)
-        ? null
-        : repo.chats;
+    final bridged = (repo == null || repo.available != true) ? null : repo.chats;
     final accounts = repo?.hasAccounts ?? false;
     final connected = _connectedIds;
-    final connectedHash = connected == null
-        ? -1
-        : Object.hashAllUnordered(connected);
+    final connectedHash = connected == null ? -1 : Object.hashAllUnordered(connected);
     final chats = _chats;
     final cached = _derived;
     if (cached != null &&
@@ -59,11 +55,7 @@ mixin _ChatListFiltering on _ChatListBase {
     return fresh;
   }
 
-  Derived _derive(
-    List<BridgedChat>? bridged,
-    bool accounts,
-    Set<String>? connected,
-  ) {
+  Derived _derive(List<BridgedChat>? bridged, bool accounts, Set<String>? connected) {
     final chats = <ChatSummary>[
       ..._chats.all,
       if (bridged != null)
@@ -95,8 +87,7 @@ mixin _ChatListFiltering on _ChatListBase {
         if (_chatMatches(chat, q)) directs.add(DirectEntry(chat));
         continue;
       }
-      if (!_chatMatches(chat, q) &&
-          !(q.isEmpty || chat.spaceName.toLowerCase().contains(q))) {
+      if (!_chatMatches(chat, q) && !(q.isEmpty || chat.spaceName.toLowerCase().contains(q))) {
         continue;
       }
       final existing = roomsBySpace[chat.spaceId];
@@ -125,9 +116,7 @@ mixin _ChatListFiltering on _ChatListBase {
   bool _inNetwork(ChatSummary chat) {
     final n = _network;
     if (n == null) return true;
-    return n == decillionNetwork
-        ? !chat.isBridged
-        : chat.isBridged && canonicalNetwork(chat.network) == n;
+    return n == decillionNetwork ? !chat.isBridged : chat.isBridged && canonicalNetwork(chat.network) == n;
   }
 
   /// Ids of the networks with a login, or null while that is not known.

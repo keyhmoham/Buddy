@@ -50,20 +50,13 @@ class NotificationsBell extends ConsumerWidget {
 /// **Invites** for pending project invitations. Tapping a message notification
 /// opens its space through [onOpenSpace] (by name); tapping an invite
 /// notification switches to the Invites tab.
-Future<void> showNotificationsMenu(
-  BuildContext context, {
-  ValueChanged<String>? onOpenSpace,
-}) async {
+Future<void> showNotificationsMenu(BuildContext context, {ValueChanged<String>? onOpenSpace}) async {
   final compact = MediaQuery.sizeOf(context).width < Breakpoints.expanded;
   final AppNotification? picked;
   if (compact) {
     picked = await showAppSheet<AppNotification>(
       context,
-      Builder(
-        builder: (sheetContext) => _NotificationsBody(
-          onSelect: (n) => Navigator.pop(sheetContext, n),
-        ),
-      ),
+      Builder(builder: (sheetContext) => _NotificationsBody(onSelect: (n) => Navigator.pop(sheetContext, n))),
       // Two thirds of the screen, and all of it when pulled up.
       heightFactor: 2 / 3,
       fullScreen: false,
@@ -77,9 +70,7 @@ Future<void> showNotificationsMenu(
       builder: (panelContext) => SafeArea(
         child: Padding(
           padding: context.insets(const EdgeInsets.only(top: 20)),
-          child: _NotificationsBody(
-            onSelect: (n) => Navigator.pop(panelContext, n),
-          ),
+          child: _NotificationsBody(onSelect: (n) => Navigator.pop(panelContext, n)),
         ),
       ),
     );
@@ -131,29 +122,29 @@ class _NotificationsBodyState extends ConsumerState<_NotificationsBody> {
   Widget build(BuildContext context) {
     final invitations = ref.watch(invitationsProvider);
     return Padding(
-    padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SheetTitle(context.l10n.notifications),
-        SegmentedTabBar(
-          labels: [context.l10n.all, appL10n.data('Invites')],
-          counts: [0, invitations.value?.length ?? 0],
-          width: double.infinity,
-          selectedIndex: _tab,
-          onTap: (i) => setState(() => _tab = i),
-        ),
-        Flexible(
-          child: IndexedStack(
-            index: _tab,
-            sizing: StackFit.expand,
-            children: [_all(context, invitations), _invites(context, invitations)],
+      padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SheetTitle(context.l10n.notifications),
+          SegmentedTabBar(
+            labels: [context.l10n.all, appL10n.data('Invites')],
+            counts: [0, invitations.value?.length ?? 0],
+            width: double.infinity,
+            selectedIndex: _tab,
+            onTap: (i) => setState(() => _tab = i),
           ),
-        ),
-      ],
-    ),
-  );
+          Flexible(
+            child: IndexedStack(
+              index: _tab,
+              sizing: StackFit.expand,
+              children: [_all(context, invitations), _invites(context, invitations)],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _all(BuildContext context, AsyncValue<List<Invitation>> invitations) {
@@ -204,11 +195,7 @@ class _NotificationsBodyState extends ConsumerState<_NotificationsBody> {
       );
     }
     return _card([
-      for (final r in rows)
-        _InviteRow(
-          r,
-          onAnswer: _answering ? null : (accept) => _answer(r, accept: accept),
-        ),
+      for (final r in rows) _InviteRow(r, onAnswer: _answering ? null : (accept) => _answer(r, accept: accept)),
     ]);
   }
 
@@ -234,10 +221,7 @@ class _InviteRow extends StatelessWidget {
       title: inlineText(context, 'Invited to $spaceName', 'دعوت به $spaceName'),
       titleLines: 2,
       subtitle: Text(
-        [
-          if (from.isNotEmpty) inlineText(context, 'From $from', 'از طرف $from'),
-          if (when.isNotEmpty) when,
-        ].join(' · '),
+        [if (from.isNotEmpty) inlineText(context, 'From $from', 'از طرف $from'), if (when.isNotEmpty) when].join(' · '),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: AppRow.subtitleStyle(context),
@@ -251,10 +235,7 @@ class _InviteRow extends StatelessWidget {
             tooltip: context.l10n.decline,
             onPressed: answer == null ? null : () => answer(false),
           ),
-          RowButton(
-            label: context.l10n.accept,
-            onPressed: answer == null ? null : () => answer(true),
-          ),
+          RowButton(label: context.l10n.accept, onPressed: answer == null ? null : () => answer(true)),
         ],
       ),
     );
@@ -280,10 +261,7 @@ class _NotificationRow extends StatelessWidget {
           : Container(
               width: 8,
               height: 8,
-              decoration: BoxDecoration(
-                color: p.accent,
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(color: p.accent, shape: BoxShape.circle),
             ),
       subtitle: Text(
         note.body,
@@ -293,9 +271,7 @@ class _NotificationRow extends StatelessWidget {
         style: AppRow.subtitleStyle(context),
       ),
       time: accept == null ? agoOf(context, note.createdAt) : '',
-      end: accept == null
-          ? null
-          : RowButton(label: context.l10n.accept, onPressed: accept),
+      end: accept == null ? null : RowButton(label: context.l10n.accept, onPressed: accept),
       onTap: onTap,
     );
   }

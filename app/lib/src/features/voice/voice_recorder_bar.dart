@@ -58,8 +58,7 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
     _tick = Timer.periodic(const Duration(milliseconds: 100), (_) {
       if (!mounted) return;
       if (_recording) {
-        final elapsed =
-            DateTime.now().difference(widget.startedAt).inMilliseconds;
+        final elapsed = DateTime.now().difference(widget.startedAt).inMilliseconds;
         if (elapsed >= maxVoiceMs) {
           widget.onLimit();
           return;
@@ -109,11 +108,7 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
       if (player == null) {
         player = AudioPlayer();
         _player = player;
-        await player.setAudioSource(
-          AudioSource.uri(
-            Uri.dataFromBytes(file.bytes, mimeType: file.mime),
-          ),
-        );
+        await player.setAudioSource(AudioSource.uri(Uri.dataFromBytes(file.bytes, mimeType: file.mime)));
         player.playerStateStream.listen((s) {
           if (!mounted) return;
           if (s.processingState == ProcessingState.completed) {
@@ -158,18 +153,12 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
                       Container(
                         width: 8,
                         height: 8,
-                        decoration: const BoxDecoration(
-                          color: _red,
-                          shape: BoxShape.circle,
-                        ),
+                        decoration: const BoxDecoration(color: _red, shape: BoxShape.circle),
                       ),
                       SizedBox(width: context.space(8)),
                       Text(
                         formatVoiceClock(elapsed),
-                        style: TextStyle(
-                          fontWeight: context.weight(700),
-                          color: scheme.onSurface,
-                        ),
+                        style: TextStyle(fontWeight: context.weight(700), color: scheme.onSurface),
                       ),
                       SizedBox(width: context.space(8)),
                       Expanded(
@@ -179,48 +168,39 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
                           height: 26,
                           activeColor: _red,
                           inactiveColor: _red.withValues(alpha: .35),
-                          bars: [
-                            for (final l in _heard) (l * 100).round().clamp(0, 100),
-                          ],
+                          bars: [for (final l in _heard) (l * 100).round().clamp(0, 100)],
                         ),
                       ),
                     ],
                   )
                 : file == null
-                    ? const SizedBox.shrink()
-                    : Row(
-                        children: [
-                          IconButton(
-                            tooltip: _playing ? context.l10n.pause : context.l10n.play,
-                            onPressed: _togglePreview,
-                            icon: Icon(
-                              _playing
-                                  ? AppIcons.circlePause
-                                  : AppIcons.circlePlay,
-                              color: scheme.primary,
-                            ),
-                          ),
-                          Expanded(
-                            child: AudioWaveform(
-                              seed: file.name,
-                              progress: 0,
-                              height: 26,
-                              bars: file.waveform.isEmpty
-                                  ? null
-                                  : file.waveform,
-                            ),
-                          ),
-                          SizedBox(width: context.space(8)),
-                          Text(
-                            formatVoiceClock(file.durationMs),
-                            style: TextStyle(
-                              fontWeight: context.weight(600),
-                              color: scheme.onSurfaceVariant,
-                              fontSize: context.text.small,
-                            ),
-                          ),
-                        ],
+                ? const SizedBox.shrink()
+                : Row(
+                    children: [
+                      IconButton(
+                        tooltip: _playing ? context.l10n.pause : context.l10n.play,
+                        onPressed: _togglePreview,
+                        icon: Icon(_playing ? AppIcons.circlePause : AppIcons.circlePlay, color: scheme.primary),
                       ),
+                      Expanded(
+                        child: AudioWaveform(
+                          seed: file.name,
+                          progress: 0,
+                          height: 26,
+                          bars: file.waveform.isEmpty ? null : file.waveform,
+                        ),
+                      ),
+                      SizedBox(width: context.space(8)),
+                      Text(
+                        formatVoiceClock(file.durationMs),
+                        style: TextStyle(
+                          fontWeight: context.weight(600),
+                          color: scheme.onSurfaceVariant,
+                          fontSize: context.text.small,
+                        ),
+                      ),
+                    ],
+                  ),
           ),
           if (_recording)
             IconButton(
@@ -231,9 +211,7 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
           IconButton.filled(
             tooltip: context.l10n.sendVoiceMessage,
             onPressed: widget.onSend,
-            style: IconButton.styleFrom(
-              shape: context.style.shapeOf(context.corners(20)),
-            ),
+            style: IconButton.styleFrom(shape: context.style.shapeOf(context.corners(20))),
             icon: Icon(AppIcons.send, size: context.iconSize(20)),
           ),
         ],
@@ -241,4 +219,3 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
     );
   }
 }
-

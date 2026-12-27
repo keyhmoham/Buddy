@@ -15,25 +15,17 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
         SettingsGroup(
           caption: context.l10n.identity,
           children: [
-            SettingsInfoRow(
-              label: context.l10n.username,
-              value: '@${me['handle'] ?? '—'}',
-            ),
+            SettingsInfoRow(label: context.l10n.username, value: '@${me['handle'] ?? '—'}'),
             SettingsInfoRow(label: context.l10n.email, value: '${me['email'] ?? ''}'),
             SettingsInfoRow(
               label: context.l10n.emailStatus,
               trailing: SettingsPill(
                 verified ? context.l10n.verified : context.l10n.notVerified,
-                icon: verified
-                    ? AppIcons.circleCheck
-                    : AppIcons.circleAlert,
-                color: verified
-                    ? AppColors.successOf(context)
-                    : AppColors.warningOf(context),
+                icon: verified ? AppIcons.circleCheck : AppIcons.circleAlert,
+                color: verified ? AppColors.successOf(context) : AppColors.warningOf(context),
               ),
             ),
-            if (providers.isNotEmpty)
-              SettingsInfoRow(label: context.l10n.signInMethod, value: providers),
+            if (providers.isNotEmpty) SettingsInfoRow(label: context.l10n.signInMethod, value: providers),
           ],
         ),
         SettingsGroup(
@@ -43,10 +35,8 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
               QuietTile(
                 icon: AppIcons.mail,
                 label: context.l10n.sendVerificationEmail,
-                subtitle:
-                    context.l10n.confirmThatEmailIsYours('${me['email'] ?? context.l10n.yourEmail}'),
-                onTap: () =>
-                    widget.onAction('auth', 'send_verification', const {}),
+                subtitle: context.l10n.confirmThatEmailIsYours('${me['email'] ?? context.l10n.yourEmail}'),
+                onTap: () => widget.onAction('auth', 'send_verification', const {}),
               ),
             QuietTile(
               icon: AppIcons.person,
@@ -61,17 +51,14 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
             QuietTile(
               icon: AppIcons.rectangleEllipsis,
               label: context.l10n.changePassword,
-              onTap: () => widget.onAction('auth', 'profile_update', const {
-                '_mode': 'password',
-              }),
+              onTap: () => widget.onAction('auth', 'profile_update', const {'_mode': 'password'}),
             ),
           ],
         ),
         if (widget.notificationsSupported)
           SettingsGroup(
             caption: context.l10n.pushNotifications,
-            footer:
-                context.l10n.keepsProjectInvitationsDirectMessagesAnd,
+            footer: context.l10n.keepsProjectInvitationsDirectMessagesAnd,
             children: [
               QuietTile(
                 icon: AppIcons.bellRing,
@@ -87,16 +74,13 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
           ),
         SettingsGroup(
           caption: context.l10n.dangerZone,
-          footer:
-              context.l10n.permanentlyDeletesYourIdentityProjectsOwned,
+          footer: context.l10n.permanentlyDeletesYourIdentityProjectsOwned,
           children: [
             QuietTile(
               icon: AppIcons.trash2,
               label: context.l10n.deleteAccount,
               danger: true,
-              onTap: () => widget.onAction('auth', 'account_delete', {
-                'confirmation': 'DELETE',
-              }),
+              onTap: () => widget.onAction('auth', 'account_delete', {'confirmation': 'DELETE'}),
             ),
           ],
         ),
@@ -119,9 +103,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
     final credits = ledgerToCredits(value);
     final whole = credits.floor();
     // The cents of a credit, only when there are some: "3,048" is calmer than "3048.0041".
-    final fraction = balance == null || credits == whole
-        ? ''
-        : compactDecimal(credits - whole).replaceFirst('0', '');
+    final fraction = balance == null || credits == whole ? '' : compactDecimal(credits - whole).replaceFirst('0', '');
 
     Widget action(IconData icon, String label, VoidCallback? onTap, {required bool primary, Key? key}) {
       final child = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
@@ -171,10 +153,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
 
     final divider = SizedBox(
       height: 36,
-      child: VerticalDivider(
-        width: 1,
-        color: scheme.outlineVariant.withValues(alpha: .6),
-      ),
+      child: VerticalDivider(width: 1, color: scheme.outlineVariant.withValues(alpha: .6)),
     );
 
     return SoftCard(
@@ -199,11 +178,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
                       children: [
                         TextSpan(
                           text: balance == null ? '—' : groupDigits(whole),
-                          style: TextStyle(
-                            fontSize: 38,
-                            fontWeight: context.weight(700),
-                            letterSpacing: -1,
-                          ),
+                          style: TextStyle(fontSize: 38, fontWeight: context.weight(700), letterSpacing: -1),
                         ),
                         if (fraction.isNotEmpty)
                           TextSpan(
@@ -231,10 +206,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
               ),
             ],
           ),
-          Text(
-            balance == null ? '' : '≈ ${usd(balance)}',
-            style: TextStyle(color: scheme.onSurfaceVariant),
-          ),
+          Text(balance == null ? '' : '≈ ${usd(balance)}', style: TextStyle(color: scheme.onSurfaceVariant)),
           SizedBox(height: context.space(AppSpacing.md)),
           // Side by side where there is room; stacked, full width, on a narrow phone.
           LayoutBuilder(
@@ -266,8 +238,9 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
             padding: context.insets(const EdgeInsets.symmetric(vertical: AppSpacing.sm + 2)),
             decoration: ShapeDecoration(
               color: scheme.surface.withValues(alpha: .55),
-              shape: context.style.shapeOf(context.corners(AppShape.inner), side: 
-                context.style.line(ShapeProps.cardLine),
+              shape: context.style.shapeOf(
+                context.corners(AppShape.inner),
+                side: context.style.line(ShapeProps.cardLine),
               ),
             ),
             child: Row(
@@ -315,12 +288,13 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
                           style: TextStyle(fontWeight: context.weight(700)),
                         ),
                         Text(
-                          context.l10n.invitedByWhoOnDate('${invite['inviter_handle'] ?? asJsonMap(invite['inviter'])['handle'] ?? context.l10n.aTeammate}', accountDate(invite['created_at'])),
+                          context.l10n.invitedByWhoOnDate(
+                            '${invite['inviter_handle'] ?? asJsonMap(invite['inviter'])['handle'] ?? context.l10n.aTeammate}',
+                            accountDate(invite['created_at']),
+                          ),
                           style: TextStyle(
                             fontSize: context.text.small,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -330,19 +304,11 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
                     spacing: context.space(8),
                     children: [
                       OutlinedButton(
-                        onPressed: () => widget.onAction(
-                          'spaces',
-                          'invitation_decline',
-                          {'invitation': invite['id']},
-                        ),
+                        onPressed: () => widget.onAction('spaces', 'invitation_decline', {'invitation': invite['id']}),
                         child: Text(context.l10n.decline),
                       ),
                       FilledButton(
-                        onPressed: () => widget.onAction(
-                          'spaces',
-                          'invitation_accept',
-                          {'invitation': invite['id']},
-                        ),
+                        onPressed: () => widget.onAction('spaces', 'invitation_accept', {'invitation': invite['id']}),
                         child: Text(context.l10n.accept),
                       ),
                     ],
@@ -371,16 +337,12 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
                 context.l10n.emailStatus,
                 me['email_verified'] == true ? appL10n.data('Verified') : appL10n.data('Not verified'),
               ),
-              AdminKeyValue(
-                context.l10n.authentication,
-                asJsonList(config['providers']).join(', '),
-              ),
+              AdminKeyValue(context.l10n.authentication, asJsonList(config['providers']).join(', ')),
               if (me['email_verified'] != true)
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
                   child: TextButton(
-                    onPressed: () =>
-                        widget.onAction('auth', 'send_verification', const {}),
+                    onPressed: () => widget.onAction('auth', 'send_verification', const {}),
                     child: Text(context.l10n.sendVerificationEmail),
                   ),
                 ),
@@ -404,11 +366,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
                 label: Text(context.l10n.editIdentity),
               ),
               OutlinedButton.icon(
-                onPressed: () => widget.onAction(
-                  'auth',
-                  'profile_update',
-                  const {'_mode': 'password'},
-                ),
+                onPressed: () => widget.onAction('auth', 'profile_update', const {'_mode': 'password'}),
                 icon: Icon(AppIcons.rectangleEllipsis, size: context.iconSize(17)),
                 label: Text(context.l10n.changePassword),
               ),
@@ -419,8 +377,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
           SizedBox(height: context.space(18)),
           AdminSectionCard(
             title: context.l10n.notifications,
-            subtitle:
-                context.l10n.keepProjectInvitationsDirectMessagesAnd,
+            subtitle: context.l10n.keepProjectInvitationsDirectMessagesAnd,
             child: Wrap(
               spacing: context.space(8),
               children: [
@@ -428,10 +385,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
                   onPressed: () => widget.onNotifications(true),
                   child: Text(context.l10n.enableNotifications),
                 ),
-                OutlinedButton(
-                  onPressed: () => widget.onNotifications(false),
-                  child: Text(context.l10n.disable),
-                ),
+                OutlinedButton(onPressed: () => widget.onNotifications(false), child: Text(context.l10n.disable)),
               ],
             ),
           ),
@@ -439,17 +393,12 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
         SizedBox(height: context.space(18)),
         AdminSectionCard(
           title: context.l10n.dangerZone,
-          subtitle:
-              context.l10n.permanentlyDeleteYourIdentityProjectsOwned,
+          subtitle: context.l10n.permanentlyDeleteYourIdentityProjectsOwned,
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.dangerOf(context),
-              ),
-              onPressed: () => widget.onAction('auth', 'account_delete', {
-                'confirmation': 'DELETE',
-              }),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.dangerOf(context)),
+              onPressed: () => widget.onAction('auth', 'account_delete', {'confirmation': 'DELETE'}),
               icon: const Icon(AppIcons.trash2),
               label: Text(context.l10n.deleteAccount),
             ),

@@ -54,10 +54,7 @@ enum _Filter { all, onScreen, minimised }
 /// can be put on screen, minimised (off screen, kept here), or (for its
 /// owner) removed. Only people remove gadgets; agents only create them.
 class GadgetManager extends ConsumerStatefulWidget {
-  const GadgetManager({
-    super.key,
-    required this.hostContext,
-  });
+  const GadgetManager({super.key, required this.hostContext});
   final BuildContext hostContext;
 
   @override
@@ -74,24 +71,21 @@ class _GadgetManagerState extends ConsumerState<GadgetManager> {
   String get _me => ref.read(accountIdProvider);
 
   /// A gadget's state on screen. Page gadgets of a space have no gadget.
-  GadgetMode? _mode(GadgetInfo p) =>
-      _isPage(p) ? null : _gadgets.layoutOf(p.id).mode;
+  GadgetMode? _mode(GadgetInfo p) => _isPage(p) ? null : _gadgets.layoutOf(p.id).mode;
 
-  bool _isPage(GadgetInfo p) =>
-      !p.appWide && p.placement == GadgetPlacement.page;
+  bool _isPage(GadgetInfo p) => !p.appWide && p.placement == GadgetPlacement.page;
 
   bool _passes(GadgetInfo p) => switch (_filter) {
-        _Filter.all => true,
-        _Filter.onScreen => _mode(p) == GadgetMode.open,
-        _Filter.minimised => _mode(p) == GadgetMode.docked,
-      };
+    _Filter.all => true,
+    _Filter.onScreen => _mode(p) == GadgetMode.open,
+    _Filter.minimised => _mode(p) == GadgetMode.docked,
+  };
 
   void _openPage(GadgetInfo p) {
     Navigator.of(context).maybePop();
     final host = widget.hostContext;
     if (!host.mounted) return;
-    unawaited(
-        openGadgetPage(host, p, spaceId: _gadgets.spaceId));
+    unawaited(openGadgetPage(host, p, spaceId: _gadgets.spaceId));
   }
 
   Future<void> _remove(GadgetInfo p) async {
@@ -115,12 +109,16 @@ class _GadgetManagerState extends ConsumerState<GadgetManager> {
     _gadgets = ref.watch(gadgetsProvider);
     final scheme = Theme.of(context).colorScheme;
     final all = _gadgets.manageable;
-    final universal = [for (final p in all) if (p.appWide && _passes(p)) p];
-    final space = [for (final p in all) if (!p.appWide && _passes(p)) p];
-    final open =
-        all.where((p) => _mode(p) == GadgetMode.open).length;
-    final docked =
-        all.where((p) => _mode(p) == GadgetMode.docked).length;
+    final universal = [
+      for (final p in all)
+        if (p.appWide && _passes(p)) p,
+    ];
+    final space = [
+      for (final p in all)
+        if (!p.appWide && _passes(p)) p,
+    ];
+    final open = all.where((p) => _mode(p) == GadgetMode.open).length;
+    final docked = all.where((p) => _mode(p) == GadgetMode.docked).length;
 
     final children = <Widget>[
       if (_gadgets.error != null && all.isEmpty)
@@ -128,17 +126,10 @@ class _GadgetManagerState extends ConsumerState<GadgetManager> {
           icon: AppIcons.cloudOff,
           title: context.l10n.couldNotLoadYourGadgets,
           body: '${_gadgets.error}',
-          action: FilledButton.tonal(
-              onPressed: () => _notifier.refresh(force: true),
-              child: Text(context.l10n.retry)),
+          action: FilledButton.tonal(onPressed: () => _notifier.refresh(force: true), child: Text(context.l10n.retry)),
         )
       else if (all.isEmpty && !_gadgets.loading)
-        Notice(
-          icon: AppIcons.spark,
-          title: context.l10n.noGadgetsYet,
-          body:
-              context.l10n.askYourDecillionAssistantOrAn,
-        )
+        Notice(icon: AppIcons.spark, title: context.l10n.noGadgetsYet, body: context.l10n.askYourDecillionAssistantOrAn)
       else if (universal.isEmpty && space.isEmpty)
         Notice(
           icon: AppIcons.funnelX,
@@ -147,16 +138,18 @@ class _GadgetManagerState extends ConsumerState<GadgetManager> {
         ),
       if (universal.isNotEmpty) ...[
         GadgetSectionLabel(
-            icon: AppIcons.globe,
-            label: context.l10n.universal,
-            hint: context.l10n.yourAccountEverywhere),
+          icon: AppIcons.globe,
+          label: context.l10n.universal,
+          hint: context.l10n.yourAccountEverywhere,
+        ),
         for (final p in universal) _tile(p),
       ],
       if (space.isNotEmpty) ...[
         GadgetSectionLabel(
-            icon: AppIcons.boxes,
-            label: context.l10n.thisWorkspace,
-            hint: context.l10n.sharedWithItsMembers),
+          icon: AppIcons.boxes,
+          label: context.l10n.thisWorkspace,
+          hint: context.l10n.sharedWithItsMembers,
+        ),
         for (final p in space) _tile(p),
       ],
     ];
@@ -169,55 +162,55 @@ class _GadgetManagerState extends ConsumerState<GadgetManager> {
         children: [
           Padding(
             padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(18, 14, 10, 6)),
-            child: Row(children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: context.iconWellDecoration(size: 40),
-                child: Icon(AppIcons.puzzle,
-                    size: context.iconSize(20), color: scheme.primary),
-              ),
-              SizedBox(width: context.space(12)),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(context.l10n.gadgets,
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: context.iconWellDecoration(size: 40),
+                  child: Icon(AppIcons.puzzle, size: context.iconSize(20), color: scheme.primary),
+                ),
+                SizedBox(width: context.space(12)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        context.l10n.gadgets,
                         style: TextStyle(
-                            fontSize: context.text.heading,
-                            fontWeight: context.weight(700),
-                            letterSpacing: -.2)),
-                    SizedBox(height: context.space(2)),
-                    Text(
-                      all.isEmpty
-                          ? context.l10n.madeForYouInCreatorMode
-                          : context.l10n.onScreenMinimised(open, docked),
-                      style: TextStyle(
-                          fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                    ),
-                  ],
+                          fontSize: context.text.heading,
+                          fontWeight: context.weight(700),
+                          letterSpacing: -.2,
+                        ),
+                      ),
+                      SizedBox(height: context.space(2)),
+                      Text(
+                        all.isEmpty
+                            ? context.l10n.madeForYouInCreatorMode
+                            : context.l10n.onScreenMinimised(open, docked),
+                        style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              if (open > 0)
-                IconButton(
-                  tooltip: context.l10n.minimiseAll,
-                  onPressed: _minimiseAll,
-                  icon: Icon(AppIcons.minimize2, size: context.iconSize(19)),
-                ),
-              _gadgets.loading
-                  ? Padding(
-                      padding: context.insets(const EdgeInsets.all(12)),
-                      child: const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2)),
-                    )
-                  : IconButton(
-                      tooltip: context.l10n.refresh,
-                      onPressed: () => unawaited(_notifier.refresh(force: true)),
-                      icon: Icon(AppIcons.refreshCw, size: context.iconSize(20)),
-                    ),
-            ]),
+                if (open > 0)
+                  IconButton(
+                    tooltip: context.l10n.minimiseAll,
+                    onPressed: _minimiseAll,
+                    icon: Icon(AppIcons.minimize2, size: context.iconSize(19)),
+                  ),
+                _gadgets.loading
+                    ? Padding(
+                        padding: context.insets(const EdgeInsets.all(12)),
+                        child: const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                      )
+                    : IconButton(
+                        tooltip: context.l10n.refresh,
+                        onPressed: () => unawaited(_notifier.refresh(force: true)),
+                        icon: Icon(AppIcons.refreshCw, size: context.iconSize(20)),
+                      ),
+              ],
+            ),
           ),
           if (all.isNotEmpty)
             SizedBox(
@@ -228,8 +221,7 @@ class _GadgetManagerState extends ConsumerState<GadgetManager> {
                 children: [
                   for (final f in _Filter.values)
                     Padding(
-                      padding: context.insets(const EdgeInsets.symmetric(
-                          horizontal: 3, vertical: 4)),
+                      padding: context.insets(const EdgeInsets.symmetric(horizontal: 3, vertical: 4)),
                       child: ChoiceChip(
                         label: Text(_filterLabel(f)),
                         selected: _filter == f,
@@ -245,7 +237,11 @@ class _GadgetManagerState extends ConsumerState<GadgetManager> {
             child: ListView(
               shrinkWrap: true,
               padding: EdgeInsets.fromLTRB(
-                  context.space(12), context.space(4), context.space(12), context.space(16) + MediaQuery.paddingOf(context).bottom),
+                context.space(12),
+                context.space(4),
+                context.space(12),
+                context.space(16) + MediaQuery.paddingOf(context).bottom,
+              ),
               children: children,
             ),
           ),
@@ -255,10 +251,10 @@ class _GadgetManagerState extends ConsumerState<GadgetManager> {
   }
 
   static String _filterLabel(_Filter f) => switch (f) {
-        _Filter.all => appL10n.all,
-        _Filter.onScreen => appL10n.onScreen,
-        _Filter.minimised => appL10n.minimised,
-      };
+    _Filter.all => appL10n.all,
+    _Filter.onScreen => appL10n.onScreen,
+    _Filter.minimised => appL10n.minimised,
+  };
 
   Widget _tile(GadgetInfo p) {
     final mode = _mode(p);
@@ -275,12 +271,9 @@ class _GadgetManagerState extends ConsumerState<GadgetManager> {
           _notifier.open(p.id);
         }
       },
-      onMinimise: mode == null || mode == GadgetMode.docked
-          ? null
-          : () => _notifier.dock(p.id),
+      onMinimise: mode == null || mode == GadgetMode.docked ? null : () => _notifier.dock(p.id),
       onOpenPage: () => _openPage(p),
       onRemove: () => _remove(p),
     );
   }
 }
-

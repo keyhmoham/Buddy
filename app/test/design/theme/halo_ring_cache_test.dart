@@ -20,34 +20,19 @@ void main() {
     final firstAgent = HaloRingCache.colorsFor(agent);
     expect(firstPerson, isNotEmpty);
     expect(firstAgent, isNotEmpty);
-    expect(
-      firstPerson.map((c) => c.toARGB32()).toList(),
-      isNot(equals(firstAgent.map((c) => c.toARGB32()).toList())),
-    );
+    expect(firstPerson.map((c) => c.toARGB32()).toList(), isNot(equals(firstAgent.map((c) => c.toARGB32()).toList())));
 
     // Same identity always yields the same stops in-session.
-    expect(
-      HaloRingCache.colorsFor(person).map((c) => c.toARGB32()),
-      firstPerson.map((c) => c.toARGB32()),
-    );
-    expect(
-      HaloRingCache.colorsFor(agent).map((c) => c.toARGB32()),
-      firstAgent.map((c) => c.toARGB32()),
-    );
+    expect(HaloRingCache.colorsFor(person).map((c) => c.toARGB32()), firstPerson.map((c) => c.toARGB32()));
+    expect(HaloRingCache.colorsFor(agent).map((c) => c.toARGB32()), firstAgent.map((c) => c.toARGB32()));
 
     await HaloRingCache.flush();
 
     // Survives a cold restore from the device cache.
     await HaloRingCache.clear();
     await HaloRingCache.restore();
-    expect(
-      HaloRingCache.colorsFor(person).map((c) => c.toARGB32()),
-      firstPerson.map((c) => c.toARGB32()),
-    );
-    expect(
-      HaloRingCache.colorsFor(agent).map((c) => c.toARGB32()),
-      firstAgent.map((c) => c.toARGB32()),
-    );
+    expect(HaloRingCache.colorsFor(person).map((c) => c.toARGB32()), firstPerson.map((c) => c.toARGB32()));
+    expect(HaloRingCache.colorsFor(agent).map((c) => c.toARGB32()), firstAgent.map((c) => c.toARGB32()));
   });
 
   test('person and agent keys do not collide on the same raw id', () {

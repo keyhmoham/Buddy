@@ -1,4 +1,3 @@
-
 /// How a node takes new people and signs them in (`auth.config`).
 class AuthConfig {
   const AuthConfig({
@@ -10,16 +9,16 @@ class AuthConfig {
   });
 
   factory AuthConfig.fromJson(Map<String, dynamic> json) => AuthConfig(
-        signup: switch ('${json['signup'] ?? ''}'.trim().toLowerCase()) {
-          'invite' => 'invite',
-          'closed' => 'closed',
-          _ => 'open',
-        },
-        emailVerify: json['email_verify'] == true,
-        google: json['google'] == true,
-        googleClientId: '${json['google_client_id'] ?? ''}'.trim(),
-        apple: json['apple'] == true,
-      );
+    signup: switch ('${json['signup'] ?? ''}'.trim().toLowerCase()) {
+      'invite' => 'invite',
+      'closed' => 'closed',
+      _ => 'open',
+    },
+    emailVerify: json['email_verify'] == true,
+    google: json['google'] == true,
+    googleClientId: '${json['google_client_id'] ?? ''}'.trim(),
+    apple: json['apple'] == true,
+  );
 
   /// `open` (anyone), `invite` (only with an invite code) or `closed`.
   final String signup;

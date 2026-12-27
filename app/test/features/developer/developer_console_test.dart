@@ -14,42 +14,34 @@ class _Service extends FakeBuddyService {
   final runs = <Map<String, dynamic>>[];
 
   Map<String, dynamic> _report(String status) => {
-        'status': status,
-        'counts': {'created': 2, 'updated': 0, 'unchanged': 1},
-        'steps': [
-          {'path': 'space', 'action': 'upsert:space', 'status': status == 'running' ? 'running' : 'succeeded', 'operation': 'created'},
-          {'path': 'site', 'action': 'sandbox', 'status': status == 'planned' ? 'planned' : 'succeeded'},
-        ],
-        'outputs': {'preview': '/v1/proxy/p1/'},
-        'events': [
-          {'level': 'info', 'path': 'site', 'message': 'wrote 1 file(s)'}
-        ],
-      };
+    'status': status,
+    'counts': {'created': 2, 'updated': 0, 'unchanged': 1},
+    'steps': [
+      {
+        'path': 'space',
+        'action': 'upsert:space',
+        'status': status == 'running' ? 'running' : 'succeeded',
+        'operation': 'created',
+      },
+      {'path': 'site', 'action': 'sandbox', 'status': status == 'planned' ? 'planned' : 'succeeded'},
+    ],
+    'outputs': {'preview': '/v1/proxy/p1/'},
+    'events': [
+      {'level': 'info', 'path': 'site', 'message': 'wrote 1 file(s)'},
+    ],
+  };
 
   @override
-  Future<Map<String, dynamic>> developer(String action,
-      [Map<String, dynamic> body = const {}]) async {
+  Future<Map<String, dynamic>> developer(String action, [Map<String, dynamic> body = const {}]) async {
     calls.add(action);
     bodies[action] = body;
     switch (action) {
       case 'platforms_list':
         return {
           'platforms': [
-            {
-              'id': 'pf1',
-              'slug': 'acme',
-              'name': 'Acme',
-              'mainAccess': false,
-              'frontend': frontend,
-            },
-            {
-              'id': 'pf2',
-              'slug': 'acme-shop',
-              'name': 'Acme Shop',
-              'mainAccess': false,
-              'frontend': null,
-            },
-          ]
+            {'id': 'pf1', 'slug': 'acme', 'name': 'Acme', 'mainAccess': false, 'frontend': frontend},
+            {'id': 'pf2', 'slug': 'acme-shop', 'name': 'Acme Shop', 'mainAccess': false, 'frontend': null},
+          ],
         };
       case 'platform_stats':
         return {'users': 0, 'spaces': 1, 'bots': 2};
@@ -66,12 +58,12 @@ class _Service extends FakeBuddyService {
               'space_name': 'Studio',
               'wiring': {
                 'agents': [
-                  {'id': 'a1', 'name': 'Advisor'}
+                  {'id': 'a1', 'name': 'Advisor'},
                 ],
                 'apps': <dynamic>[],
               },
-            }
-          ]
+            },
+          ],
         };
       case 'platform_frontend_publish':
         frontend = {
@@ -81,7 +73,7 @@ class _Service extends FakeBuddyService {
           'url': '/v1/platforms/acme/app/',
           'wiring': {
             'agents': [
-              {'id': 'a1', 'name': 'Advisor'}
+              {'id': 'a1', 'name': 'Advisor'},
             ],
             'apps': <dynamic>[],
           },
@@ -93,10 +85,10 @@ class _Service extends FakeBuddyService {
       case 'orgs_list':
         return {
           'orgs': [
-            {'id': 'personal', 'name': 'Personal', 'role': 'owner'}
+            {'id': 'personal', 'name': 'Personal', 'role': 'owner'},
           ],
           'invites': [
-            {'org': 'org-1', 'name': 'Acme', 'role': 'developer', 'invitedBy': 'ada'}
+            {'org': 'org-1', 'name': 'Acme', 'role': 'developer', 'invitedBy': 'ada'},
           ],
         };
       case 'wallet_get':
@@ -108,7 +100,7 @@ class _Service extends FakeBuddyService {
           'total': {'spend': 3000000, 'requests': 1200, 'errors': 3},
           'days': <dynamic>[],
           'byModel': [
-            {'name': 'gpt-5.4', 'spend': 2000000, 'requests': 900, 'tokens': 50000}
+            {'name': 'gpt-5.4', 'spend': 2000000, 'requests': 900, 'tokens': 50000},
           ],
         };
       case 'keys_list':
@@ -135,16 +127,28 @@ class _Service extends FakeBuddyService {
           'issues': doc.contains('decillion_workflow')
               ? <dynamic>[]
               : [
-                  {'severity': 'error', 'path': 'decillion_workflow', 'message': 'must be "1"'}
+                  {'severity': 'error', 'path': 'decillion_workflow', 'message': 'must be "1"'},
                 ],
           'secrets': [
-            {'name': 'API_TOKEN', 'required': true}
+            {'name': 'API_TOKEN', 'required': true},
           ],
         };
       case 'workflow_plan':
-        return {'id': 'r-plan', 'name': 'my-product', 'mode': 'plan', 'status': 'planned', 'report': _report('planned')};
+        return {
+          'id': 'r-plan',
+          'name': 'my-product',
+          'mode': 'plan',
+          'status': 'planned',
+          'report': _report('planned'),
+        };
       case 'workflow_run':
-        final run = {'id': 'r1', 'name': 'my-product', 'mode': 'run', 'status': 'running', 'started_at': '2026-11-05T10:00:00Z'};
+        final run = {
+          'id': 'r1',
+          'name': 'my-product',
+          'mode': 'run',
+          'status': 'running',
+          'started_at': '2026-11-05T10:00:00Z',
+        };
         runs.insert(0, run);
         return run;
       case 'workflow_run_get':
@@ -172,23 +176,18 @@ class _Service extends FakeBuddyService {
           {
             'namespace': 'spaces',
             'actions': [
-              {
-                'name': 'message_send',
-                'summary': 'Send a message',
-              }
+              {'name': 'message_send', 'summary': 'Send a message'},
             ],
-          }
+          },
         ],
       };
     }
-    return super.invokeAction(namespace, action,
-        body: body, timeout: timeout, anonymous: anonymous);
+    return super.invokeAction(namespace, action, body: body, timeout: timeout, anonymous: anonymous);
   }
 }
 
 void main() {
-  testWidgets('the console shows money and makes a key shown once',
-      (tester) async {
+  testWidgets('the console shows money and makes a key shown once', (tester) async {
     tester.view.physicalSize = const Size(1280, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -217,8 +216,7 @@ void main() {
     expect((service.bodies['key_create']!['input'] as Map)['platform'], 'pf1');
   });
 
-  testWidgets('an owner publishes an agent-built app as the platform frontend',
-      (tester) async {
+  testWidgets('an owner publishes an agent-built app as the platform frontend', (tester) async {
     tester.view.physicalSize = const Size(1280, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -261,8 +259,7 @@ void main() {
     expect(find.text('@acme-shop'), findsOneWidget);
   });
 
-  testWidgets('a workflow is checked, planned and run, and its run followed',
-      (tester) async {
+  testWidgets('a workflow is checked, planned and run, and its run followed', (tester) async {
     tester.view.physicalSize = const Size(1400, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

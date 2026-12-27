@@ -49,23 +49,21 @@ class GodotObject implements GodotHandle {
 
   /// Call any method by name without awaiting a result — the hot path.
   void callVoid(String method, [List<Object?>? args]) => controller.enqueue({
-        OpKey.ref: handle,
-        OpKey.method: method,
-        OpKey.args: marshalArgs(args),
-      });
+    OpKey.ref: handle,
+    OpKey.method: method,
+    OpKey.args: marshalArgs(args),
+  });
 
   /// Read any property.
-  Future<Object?> get(String property) => controller.request({
-        OpKey.ref: handle,
-        OpKey.get: property,
-      });
+  Future<Object?> get(String property) =>
+      controller.request({OpKey.ref: handle, OpKey.get: property});
 
   /// Write any property. Fire-and-forget.
   void set(String property, Object? value) => controller.enqueue({
-        OpKey.ref: handle,
-        OpKey.set: property,
-        OpKey.value: marshal(value),
-      });
+    OpKey.ref: handle,
+    OpKey.set: property,
+    OpKey.value: marshal(value),
+  });
 
   /// Write several properties in one op — cheaper than one op each when
   /// configuring a freshly created node.
@@ -80,17 +78,15 @@ class GodotObject implements GodotHandle {
   }
 
   /// Read a nested sub-property, e.g. `position:x`.
-  Future<Object?> getIndexed(String path) => controller.request({
-        OpKey.ref: handle,
-        OpKey.getIndexed: path,
-      });
+  Future<Object?> getIndexed(String path) =>
+      controller.request({OpKey.ref: handle, OpKey.getIndexed: path});
 
   /// Write a nested sub-property, e.g. `position:x`.
   void setIndexed(String path, Object? value) => controller.enqueue({
-        OpKey.ref: handle,
-        OpKey.setIndexed: path,
-        OpKey.value: marshal(value),
-      });
+    OpKey.ref: handle,
+    OpKey.setIndexed: path,
+    OpKey.value: marshal(value),
+  });
 
   // -------------------------------------------------------------------------
   // Signals

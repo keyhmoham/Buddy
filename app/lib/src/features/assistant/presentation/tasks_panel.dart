@@ -26,13 +26,8 @@ import 'today.dart';
 
 /// Opens the day and its tasks: a page on phones, a panel at the side on
 /// wider screens.
-Future<void> showTasksPanel(
-  BuildContext context,
-) => showPageOrDock(
-  context,
-  (_) => const TasksPanel(),
-  barrierLabel: context.l10n.closeTasks,
-);
+Future<void> showTasksPanel(BuildContext context) =>
+    showPageOrDock(context, (_) => const TasksPanel(), barrierLabel: context.l10n.closeTasks);
 
 /// The person's day: what is planned, what their agents need from them, and
 /// what those suggest, work on or finished. Start hands a suggestion to the
@@ -76,46 +71,46 @@ class _TasksPanelState extends ConsumerState<TasksPanel> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-      appBar: PageAppBar(
-        title: Text(context.l10n.today),
-        actions: [
-          RoundAction(
-            icon: AppIcons.plus,
-            tooltip: context.l10n.lookNow,
-            primary: true,
-            onPressed: _looking ? null : _look,
+    appBar: PageAppBar(
+      title: Text(context.l10n.today),
+      actions: [
+        RoundAction(
+          icon: AppIcons.plus,
+          tooltip: context.l10n.lookNow,
+          primary: true,
+          onPressed: _looking ? null : _look,
+        ),
+      ],
+    ),
+    body: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
+          child: SegmentedTabBar(
+            labels: [for (final f in TodayFilter.values) _name(f)],
+            selectedIndex: _day.filter.index,
+            onTap: (i) => _notifier.pick(TodayFilter.values[i]),
           ),
-        ],
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
-            child: SegmentedTabBar(
-              labels: [for (final f in TodayFilter.values) _name(f)],
-              selectedIndex: _day.filter.index,
-              onTap: (i) => _notifier.pick(TodayFilter.values[i]),
-            ),
-          ),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: _notifier.load,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(
-                  context.metrics.gutter,
-                  0,
-                  context.metrics.gutter,
-                  context.space(24) + MediaQuery.viewPaddingOf(context).bottom,
-                ),
-                children: _parts(),
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: _notifier.load,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(
+                context.metrics.gutter,
+                0,
+                context.metrics.gutter,
+                context.space(24) + MediaQuery.viewPaddingOf(context).bottom,
               ),
+              children: _parts(),
             ),
           ),
-        ],
-      ),
-    );
+        ),
+      ],
+    ),
+  );
 
   List<Widget> _parts() {
     if (!_day.loaded) {
@@ -130,16 +125,9 @@ class _TasksPanelState extends ConsumerState<TasksPanel> {
       return [
         NothingHere(
           icon: AppIcons.warning,
-          title: inlineText(
-            context,
-            'Your day did not load',
-            'برنامه‌ی روز بارگیری نشد',
-          ),
+          title: inlineText(context, 'Your day did not load', 'برنامه‌ی روز بارگیری نشد'),
           below: Center(
-            child: RowButton(
-              label: context.l10n.tryAgain,
-              onPressed: () => unawaited(_notifier.load()),
-            ),
+            child: RowButton(label: context.l10n.tryAgain, onPressed: () => unawaited(_notifier.load())),
           ),
         ),
       ];
@@ -148,9 +136,7 @@ class _TasksPanelState extends ConsumerState<TasksPanel> {
     final plan = filter == TodayFilter.needsYou ? _plan() : const <Widget>[];
     final parts = [
       if (plan.isNotEmpty) ...[
-        SectionTitle(
-          inlineText(context, 'Today’s plan', 'برنامه‌ی روز'),
-        ),
+        SectionTitle(inlineText(context, 'Today’s plan', 'برنامه‌ی روز')),
         ListCard(children: plan),
       ],
       ..._tasks(filter),
@@ -173,14 +159,7 @@ class _TasksPanelState extends ConsumerState<TasksPanel> {
     return [
       SectionTitle(_name(f)),
       ListCard(
-        children: [
-          for (final t in tasks)
-            TaskRow(
-              key: ValueKey('task-${t['id']}'),
-              task: t,
-              reload: _notifier.load,
-            ),
-        ],
+        children: [for (final t in tasks) TaskRow(key: ValueKey('task-${t['id']}'), task: t, reload: _notifier.load)],
       ),
     ];
   }
@@ -195,27 +174,17 @@ class _TasksPanelState extends ConsumerState<TasksPanel> {
       titleDirection: scriptDirectionOf('$title'),
       subtitle: text.isEmpty
           ? null
-          : Text(
-              text,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppRow.subtitleStyle(context),
-            ),
+          : Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppRow.subtitleStyle(context)),
     );
     return [
-      for (final e in jsonList(content['calendar']))
-        line(AppIcons.calendar, e['summary'], _when(e)),
+      for (final e in jsonList(content['calendar'])) line(AppIcons.calendar, e['summary'], _when(e)),
       for (final n in jsonList(content['needs_you']))
         line(
           AppIcons.info,
           n['subject'],
-          [
-            n['from'],
-            n['reason'],
-          ].map((x) => '${x ?? ''}').where((x) => x.isNotEmpty).join(' · '),
+          [n['from'], n['reason']].map((x) => '${x ?? ''}').where((x) => x.isNotEmpty).join(' · '),
         ),
-      for (final t in jsonList(content['tasks']))
-        line(AppIcons.check, t['subject'], '${t['reason'] ?? ''}'),
+      for (final t in jsonList(content['tasks'])) line(AppIcons.check, t['subject'], '${t['reason'] ?? ''}'),
     ];
   }
 
@@ -231,11 +200,7 @@ class _TasksPanelState extends ConsumerState<TasksPanel> {
 /// One task of an agent, with the next thing to do about it as its button. A
 /// tap shows all of it.
 class TaskRow extends StatelessWidget {
-  const TaskRow({
-    super.key,
-    required this.task,
-    required this.reload,
-  });
+  const TaskRow({super.key, required this.task, required this.reload});
   final Map<String, dynamic> task;
   final Future<void> Function() reload;
 
@@ -248,15 +213,8 @@ class TaskRow extends StatelessWidget {
     task['error'],
   ].map((x) => '${x ?? ''}').firstWhere((x) => x.isNotEmpty, orElse: () => '');
 
-  Future<void> _do(
-    BuildContext context,
-    String action, [
-    Map<String, dynamic> extra = const {},
-  ]) async {
-    final out = await runAction(context, 'proactive', action, {
-      'id': task['id'],
-      ...extra,
-    });
+  Future<void> _do(BuildContext context, String action, [Map<String, dynamic> extra = const {}]) async {
+    final out = await runAction(context, 'proactive', action, {'id': task['id'], ...extra});
     if (out != null) await reload();
   }
 
@@ -267,28 +225,14 @@ class TaskRow extends StatelessWidget {
   }
 
   /// What can be done about it, the likeliest first.
-  List<(String, Future<void> Function(BuildContext))> _acts(
-    BuildContext context,
-  ) {
+  List<(String, Future<void> Function(BuildContext))> _acts(BuildContext context) {
     final l = context.l10n;
-    (String, Future<void> Function(BuildContext)) act(
-      String label,
-      String action,
-    ) => (label, (c) => _do(c, action));
+    (String, Future<void> Function(BuildContext)) act(String label, String action) => (label, (c) => _do(c, action));
     return [
       ...switch (_status) {
-        'suggested' => [
-          act(l.start, 'task_start'),
-          act(l.hideLabel, 'task_hide'),
-        ],
-        'needs_input' => [
-          (l.answer3, _answer),
-          act(l.resolve, 'task_resolve'),
-        ],
-        'failed' => [
-          if (task['retryable'] == true) act(l.tryAgain, 'task_start'),
-          act(l.resolve, 'task_resolve'),
-        ],
+        'suggested' => [act(l.start, 'task_start'), act(l.hideLabel, 'task_hide')],
+        'needs_input' => [(l.answer3, _answer), act(l.resolve, 'task_resolve')],
+        'failed' => [if (task['retryable'] == true) act(l.tryAgain, 'task_start'), act(l.resolve, 'task_resolve')],
         'ready_for_review' => [act(l.resolve, 'task_resolve')],
         'resolved' => [act(l.reopen, 'task_reopen')],
         _ => const [],
@@ -297,16 +241,8 @@ class TaskRow extends StatelessWidget {
   }
 
   String _state(BuildContext context) => switch (_status) {
-    'needs_input' => inlineText(
-      context,
-      'Waits for your answer',
-      'منتظر پاسخ شما',
-    ),
-    'ready_for_review' => inlineText(
-      context,
-      'Ready for you to look at',
-      'آماده‌ی بازبینی شما',
-    ),
+    'needs_input' => inlineText(context, 'Waits for your answer', 'منتظر پاسخ شما'),
+    'ready_for_review' => inlineText(context, 'Ready for you to look at', 'آماده‌ی بازبینی شما'),
     'failed' => inlineText(context, 'It did not work out', 'انجام نشد'),
     'working' => inlineText(context, 'In progress', 'در حال انجام'),
     'suggested' => inlineText(context, 'Suggested', 'پیشنهاد'),
@@ -320,12 +256,7 @@ class TaskRow extends StatelessWidget {
       showAppSheet<void>(
         context,
         Padding(
-          padding: EdgeInsets.fromLTRB(
-            context.metrics.gutter,
-            0,
-            context.metrics.gutter,
-            context.space(16),
-          ),
+          padding: EdgeInsets.fromLTRB(context.metrics.gutter, 0, context.metrics.gutter, context.space(16)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -362,15 +293,12 @@ class TaskRow extends StatelessWidget {
     final detail = _detail;
     final title = '${task['title']}';
     return AppRow(
-      leading: IconTile(
-        switch (_status) {
-          'needs_input' || 'failed' => AppIcons.warning,
-          'working' => AppIcons.clock,
-          'suggested' => AppIcons.spark,
-          _ => AppIcons.check,
-        },
-        warning: _status == 'needs_input' || _status == 'failed',
-      ),
+      leading: IconTile(switch (_status) {
+        'needs_input' || 'failed' => AppIcons.warning,
+        'working' => AppIcons.clock,
+        'suggested' => AppIcons.spark,
+        _ => AppIcons.check,
+      }, warning: _status == 'needs_input' || _status == 'failed'),
       title: title,
       titleDirection: scriptDirectionOf(title),
       subtitle: Text(
@@ -378,16 +306,9 @@ class TaskRow extends StatelessWidget {
         textDirection: detail.isEmpty ? null : scriptDirectionOf(detail),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: AppRow.subtitleStyle(context).copyWith(
-          color: _status == 'failed' ? context.palette.danger : null,
-        ),
+        style: AppRow.subtitleStyle(context).copyWith(color: _status == 'failed' ? context.palette.danger : null),
       ),
-      end: acts.isEmpty
-          ? null
-          : RowButton(
-              label: acts.first.$1,
-              onPressed: () => unawaited(acts.first.$2(context)),
-            ),
+      end: acts.isEmpty ? null : RowButton(label: acts.first.$1, onPressed: () => unawaited(acts.first.$2(context))),
       onTap: () => _showAll(context),
     );
   }
@@ -396,10 +317,7 @@ class TaskRow extends StatelessWidget {
 /// The latest suggestion, shown above the home chat's composer until it is
 /// started or hidden.
 class SuggestionBanner extends ConsumerWidget {
-  const SuggestionBanner({
-    super.key,
-    this.onOpenTasks,
-  });
+  const SuggestionBanner({super.key, this.onOpenTasks});
   final VoidCallback? onOpenTasks;
 
   @override
@@ -418,17 +336,11 @@ class SuggestionBanner extends ConsumerWidget {
         padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6)),
         child: Row(
           children: [
-            Icon(
-              AppIcons.lightbulb,
-              size: context.iconSize(18),
-              color: ThemeRoles.selectedInk(context),
-            ),
+            Icon(AppIcons.lightbulb, size: context.iconSize(18), color: ThemeRoles.selectedInk(context)),
             SizedBox(width: context.space(8)),
             Expanded(
               child: InkWell(
-                onTap:
-                    onOpenTasks ??
-                    () => showTasksPanel(context),
+                onTap: onOpenTasks ?? () => showTasksPanel(context),
                 child: Text(
                   '${task['title']}',
                   maxLines: 2,
@@ -437,10 +349,7 @@ class SuggestionBanner extends ConsumerWidget {
                 ),
               ),
             ),
-            TextButton(
-              onPressed: () => answer('task_start'),
-              child: Text(context.l10n.start),
-            ),
+            TextButton(onPressed: () => answer('task_start'), child: Text(context.l10n.start)),
             IconButton(
               tooltip: context.l10n.hideLabel,
               onPressed: () => answer('task_hide'),

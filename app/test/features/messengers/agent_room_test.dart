@@ -9,7 +9,9 @@ final live = LiveConnection.still();
 
 void main() {
   test('a chat nobody asked about still gets its room, so its desk and whiteboard open', () async {
-    final api = FakeAgentApi()..openedSpace = 's1'..openedRoom = 'r1';
+    final api = FakeAgentApi()
+      ..openedSpace = 's1'
+      ..openedRoom = 'r1';
     final c = AgentChatController(api, live, platform: 'telegram', chatId: 'c1');
     await c.load();
     expect(c.hasDesk, isTrue);

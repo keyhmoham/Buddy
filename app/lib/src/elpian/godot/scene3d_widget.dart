@@ -62,8 +62,11 @@ import 'godot_transport.dart';
 /// to a rebuilt `Scene3D` keeps the world alive.
 class GodotSceneController extends ChangeNotifier {
   GodotSceneController({GodotBinding? binding, SceneAssetEvent? onAssetEvent})
-      : godot = GodotController(binding: binding) {
-    assets = SceneAssets(godot, onEvent: (type, data) => onAssetEvent?.call(type, data));
+    : godot = GodotController(binding: binding) {
+    assets = SceneAssets(
+      godot,
+      onEvent: (type, data) => onAssetEvent?.call(type, data),
+    );
   }
 
   /// The full engine API — `create`, `singleton`, `g3`, batching, callbacks.
@@ -214,7 +217,9 @@ class _Scene3DState extends State<Scene3D> {
   /// Without the engine, a pack's browser build runs in an embedded page;
   /// its events are relayed as the node's `gameevent`.
   void _syncWebFallback() {
-    final fallback = _controller.isLive ? null : Scene3D.webFallbackOf(widget.initialScene);
+    final fallback = _controller.isLive
+        ? null
+        : Scene3D.webFallbackOf(widget.initialScene);
     final url = fallback?['url'];
     if (url == _listeningTo) return;
     _stopMessages?.call();
@@ -223,17 +228,26 @@ class _Scene3DState extends State<Scene3D> {
     if (fallback == null || url == null) return;
     final uri = Uri.base.resolve(url);
     final id = fallback['id']!;
-    _stopMessages = listenGameMessages(uri.hasAuthority ? uri.origin : '', (event) {
+    _stopMessages = listenGameMessages(uri.hasAuthority ? uri.origin : '', (
+      event,
+    ) {
       if (!mounted) return;
       widget.onEvent?.call('gameevent', {
         'id': id,
-        if (event is Map) ...event.map((k, v) => MapEntry('$k', v)) else 'value': event,
+        if (event is Map)
+          ...event.map((k, v) => MapEntry('$k', v))
+        else
+          'value': event,
       });
     });
     // Reported after this frame: this can run inside a build.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _listeningTo == url) {
-        widget.onEvent?.call('assetload', {'id': id, 'src': url, 'kind': 'web'});
+        widget.onEvent?.call('assetload', {
+          'id': id,
+          'src': url,
+          'kind': 'web',
+        });
       }
     });
   }
@@ -243,7 +257,8 @@ class _Scene3DState extends State<Scene3D> {
     super.initState();
     if (widget.controller == null) {
       _owned = GodotSceneController(
-          onAssetEvent: (type, data) => widget.onEvent?.call(type, data));
+        onAssetEvent: (type, data) => widget.onEvent?.call(type, data),
+      );
     }
     // Attaching touches the platform channel, so it must not run during build.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -324,17 +339,22 @@ class _Scene3DState extends State<Scene3D> {
 
   @override
   Widget build(BuildContext context) {
-    final fallback = _controller.isLive ? null : Scene3D.webFallbackOf(widget.initialScene);
+    final fallback = _controller.isLive
+        ? null
+        : Scene3D.webFallbackOf(widget.initialScene);
     Widget surface = _controller.isLive
         ? _viewport()
         : fallback != null
-            ? HtmlEmbeddedContent(
-                key: ValueKey(fallback['url']),
-                url: fallback['url']!,
-                label: 'game',
-                attributes: const {'allow': 'fullscreen; gamepad; autoplay', 'allowfullscreen': ''},
-              )
-            : (widget.placeholder ?? const _Scene3DPlaceholder());
+        ? HtmlEmbeddedContent(
+            key: ValueKey(fallback['url']),
+            url: fallback['url']!,
+            label: 'game',
+            attributes: const {
+              'allow': 'fullscreen; gamepad; autoplay',
+              'allowfullscreen': '',
+            },
+          )
+        : (widget.placeholder ?? const _Scene3DPlaceholder());
 
     if (widget.clickable) {
       surface = GestureDetector(onTap: _handleTap, child: surface);
@@ -393,27 +413,27 @@ class _Scene3DPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF10141D), Color(0xFF1A2233)],
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF10141D), Color(0xFF1A2233)],
+      ),
+    ),
+    child: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.view_in_ar_outlined, size: 36, color: Colors.white24),
+          SizedBox(height: 8),
+          Text(
+            '3D unavailable on this platform',
+            style: TextStyle(color: Colors.white38, fontSize: 12),
           ),
-        ),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.view_in_ar_outlined, size: 36, color: Colors.white24),
-              SizedBox(height: 8),
-              Text(
-                '3D unavailable on this platform',
-                style: TextStyle(color: Colors.white38, fontSize: 12),
-              ),
-            ],
-          ),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 }
 
 /// A size: a finite, non-negative number, else null.

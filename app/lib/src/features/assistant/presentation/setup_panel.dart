@@ -17,10 +17,7 @@ import 'assistant_common.dart';
 /// it. First-day onboarding ends here; Settings → Your assistant → Setup
 /// checklist opens it again.
 class SetupPanel extends StatelessWidget {
-  const SetupPanel({
-    super.key,
-    this.embedded = false,
-  });
+  const SetupPanel({super.key, this.embedded = false});
 
   /// Draw the checklist in the settings page instead of its own screen.
   final bool embedded;
@@ -41,9 +38,7 @@ class SetupPanel extends StatelessWidget {
       final children = <Widget>[
         Padding(
           padding: context.insets(const EdgeInsets.fromLTRB(16, 16, 16, 0)),
-          child: LinearProgressIndicator(
-            value: required.isEmpty ? 1 : ready / required.length,
-          ),
+          child: LinearProgressIndicator(value: required.isEmpty ? 1 : ready / required.length),
         ),
         PanelSection(
           title: context.l10n.ofReady(ready, required.length),
@@ -81,26 +76,17 @@ class SetupPanel extends StatelessWidget {
               children: [
                 Text(
                   done ? context.l10n.allSet : context.l10n.ofReady(ready, required.length),
-                  style: TextStyle(
-                    fontSize: context.text.heading,
-                    fontWeight: context.weight(700),
-                    letterSpacing: -.4,
-                  ),
+                  style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700), letterSpacing: -.4),
                 ),
                 SizedBox(height: context.space(2)),
                 Text(
-                  done
-                      ? context.l10n.everythingYourAssistantDependsOnIs
-                      : context.l10n.finishTheseSoYourAssistantCan,
+                  done ? context.l10n.everythingYourAssistantDependsOnIs : context.l10n.finishTheseSoYourAssistantCan,
                   style: TextStyle(color: scheme.onSurfaceVariant),
                 ),
                 SizedBox(height: context.space(AppSpacing.md)),
                 CornerClip(
                   corners: context.corners(12),
-                  child: LinearProgressIndicator(
-                    minHeight: 8,
-                    value: required.isEmpty ? 1 : ready / required.length,
-                  ),
+                  child: LinearProgressIndicator(minHeight: 8, value: required.isEmpty ? 1 : ready / required.length),
                 ),
               ],
             ),
@@ -109,20 +95,13 @@ class SetupPanel extends StatelessWidget {
         SettingsGroup(
           caption: context.l10n.requiredLabel,
           children: required.isEmpty
-              ? [
-                  SettingsEmpty(
-                    icon: AppIcons.listChecks,
-                    title: context.l10n.nothingToSetUp,
-                  ),
-                ]
+              ? [SettingsEmpty(icon: AppIcons.listChecks, title: context.l10n.nothingToSetUp)]
               : [for (final i in required) _SetupTile(item: i, quiet: true)],
         ),
         if (optional.isNotEmpty)
           SettingsGroup(
             caption: context.l10n.optional,
-            children: [
-              for (final i in optional) _SetupTile(item: i, quiet: true),
-            ],
+            children: [for (final i in optional) _SetupTile(item: i, quiet: true)],
           ),
       ],
     );

@@ -17,8 +17,7 @@ import 'admin_widgets.dart';
 /// Creates or edits an agent (or, with a non-agent kind, a tool's name and
 /// rate). The backbone is chosen from the node's configured models.
 class AgentForm extends ConsumerStatefulWidget {
-  const AgentForm(
-      {super.key, required this.initial, required this.editing});
+  const AgentForm({super.key, required this.initial, required this.editing});
   final Map<String, dynamic> initial;
   final bool editing;
   @override
@@ -27,23 +26,17 @@ class AgentForm extends ConsumerStatefulWidget {
 
 class _AgentFormState extends ConsumerState<AgentForm> {
   final formKey = GlobalKey<FormState>();
-  late final name =
-      TextEditingController(text: '${widget.initial['name'] ?? ''}');
-  late final description =
-      TextEditingController(text: '${widget.initial['description'] ?? ''}');
-  late final instructions =
-      TextEditingController(text: '${widget.initial['instructions'] ?? ''}');
+  late final name = TextEditingController(text: '${widget.initial['name'] ?? ''}');
+  late final description = TextEditingController(text: '${widget.initial['description'] ?? ''}');
+  late final instructions = TextEditingController(text: '${widget.initial['instructions'] ?? ''}');
   late final Map<String, dynamic> cost = asJsonMap(widget.initial['cost']);
-  late double rate =
-      ledgerToUsd(asJsonNum(cost['per_minute'] ?? widget.initial['_cost'] ?? 0))
-          .toDouble();
+  late double rate = ledgerToUsd(asJsonNum(cost['per_minute'] ?? widget.initial['_cost'] ?? 0)).toDouble();
   late String provider = '${widget.initial['provider'] ?? ''}';
   late String model = '${widget.initial['model'] ?? ''}';
   List<Map<String, dynamic>> providers = const [];
   bool loading = true;
 
-  String get kind =>
-      '${widget.initial['kind'] ?? widget.initial['_kind'] ?? 'agent'}';
+  String get kind => '${widget.initial['kind'] ?? widget.initial['_kind'] ?? 'agent'}';
   bool get agent => kind == 'agent';
 
   @override
@@ -53,25 +46,24 @@ class _AgentFormState extends ConsumerState<AgentForm> {
       loading = false;
       return;
     }
-    ref.listenManual(
-      adminReadProvider((namespace: 'llm', action: 'llm_providers_list')),
-      fireImmediately: true,
-      (_, now) {
-        if (now.isLoading) return;
-        setState(() {
-          loading = false;
-          providers = [
-            for (final p in asJsonMaps(now.value?['providers']))
-              if (p['enabled'] != false) p,
-          ];
-          // Agents may store the provider's kind or name: match it to an id.
-          final match = providers
-              .where((p) => [p['id'], p['kind'], p['name']].any((name) => '$name' == provider))
-              .firstOrNull;
-          if (match != null) provider = '${match['id']}';
-        });
-      },
-    );
+    ref.listenManual(adminReadProvider((namespace: 'llm', action: 'llm_providers_list')), fireImmediately: true, (
+      _,
+      now,
+    ) {
+      if (now.isLoading) return;
+      setState(() {
+        loading = false;
+        providers = [
+          for (final p in asJsonMaps(now.value?['providers']))
+            if (p['enabled'] != false) p,
+        ];
+        // Agents may store the provider's kind or name: match it to an id.
+        final match = providers
+            .where((p) => [p['id'], p['kind'], p['name']].any((name) => '$name' == provider))
+            .firstOrNull;
+        if (match != null) provider = '${match['id']}';
+      });
+    });
   }
 
   @override
@@ -84,14 +76,10 @@ class _AgentFormState extends ConsumerState<AgentForm> {
 
   List<Map<String, dynamic>> _models(String providerId) {
     final p = providers.where((p) => '${p['id']}' == providerId).firstOrNull;
-    final models =
-        p?['models'] is List ? p!['models'] as List : const <dynamic>[];
+    final models = p?['models'] is List ? p!['models'] as List : const <dynamic>[];
     return models.map(asJsonMap).where((m) {
-      final caps = m['capabilities'] is List
-          ? (m['capabilities'] as List).map((c) => '$c').toList()
-          : const <String>[];
-      return !caps
-          .any((c) => c.contains('embedding') || c.contains('decision'));
+      final caps = m['capabilities'] is List ? (m['capabilities'] as List).map((c) => '$c').toList() : const <String>[];
+      return !caps.any((c) => c.contains('embedding') || c.contains('decision'));
     }).toList();
   }
 
@@ -104,10 +92,8 @@ class _AgentFormState extends ConsumerState<AgentForm> {
       Navigator.pop(context, {
         'kind': kind,
         'name': name.text.trim(),
-        if (description.text.trim().isNotEmpty)
-          'description': description.text.trim(),
-        if (agent && instructions.text.trim().isNotEmpty)
-          'instructions': instructions.text,
+        if (description.text.trim().isNotEmpty) 'description': description.text.trim(),
+        if (agent && instructions.text.trim().isNotEmpty) 'instructions': instructions.text,
         if (agent && provider.isNotEmpty) 'provider': provider,
         if (agent && model.isNotEmpty) 'model': model,
         if (perMinute > 0) 'cost': {...cost, 'per_minute': perMinute},
@@ -140,18 +126,17 @@ class _AgentFormState extends ConsumerState<AgentForm> {
       formKey: formKey,
       icon: agent ? AppIcons.bot : AppIcons.wrench,
       title: widget.editing ? context.l10n.edit4(noun) : context.l10n.newLabel(noun),
-      subtitle: agent
-          ? context.l10n.itsNameHowItWorksThe
-          : context.l10n.itsNameAndWhatItCosts,
+      subtitle: agent ? context.l10n.itsNameHowItWorksThe : context.l10n.itsNameAndWhatItCosts,
       submit: widget.editing ? context.l10n.save : context.l10n.create2(noun),
       onSubmit: submit,
       children: [
         TextFormField(
           controller: name,
           decoration: InputDecoration(
-              labelText: context.l10n.name,
-              prefixIcon: const Icon(AppIcons.tag),
-              hintText: agent ? context.l10n.researchAnalyst : null),
+            labelText: context.l10n.name,
+            prefixIcon: const Icon(AppIcons.tag),
+            hintText: agent ? context.l10n.researchAnalyst : null,
+          ),
           validator: (v) => (v ?? '').trim().isEmpty ? context.l10n.giveItAName : null,
         ),
         if (!widget.editing)
@@ -160,9 +145,10 @@ class _AgentFormState extends ConsumerState<AgentForm> {
             minLines: 2,
             maxLines: 4,
             decoration: InputDecoration(
-                labelText: context.l10n.shortDescription,
-                hintText: context.l10n.whatPeopleHireItFor,
-                alignLabelWithHint: true),
+              labelText: context.l10n.shortDescription,
+              hintText: context.l10n.whatPeopleHireItFor,
+              alignLabelWithHint: true,
+            ),
           ),
         if (agent)
           TextFormField(
@@ -171,56 +157,44 @@ class _AgentFormState extends ConsumerState<AgentForm> {
             maxLines: 10,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-                labelText: context.l10n.instructions,
-                hintText:
-                    context.l10n.youAreACarefulResearchAnalyst,
-                helperText:
-                    context.l10n.charactersItsSystemPrompt(instructions.text.length),
-                alignLabelWithHint: true),
+              labelText: context.l10n.instructions,
+              hintText: context.l10n.youAreACarefulResearchAnalyst,
+              helperText: context.l10n.charactersItsSystemPrompt(instructions.text.length),
+              alignLabelWithHint: true,
+            ),
           ),
         if (agent)
           loading
               ? const SkeletonField()
               : providers.isEmpty
-                  ? AdminText(
-                      context.l10n.noLlmProviderIsEnabledYet,
-                      style: TextStyle(color: scheme.onSurfaceVariant))
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                          AppChoiceField<String>(
-                            label: context.l10n.provider,
-                            value: provider,
-                            onChanged: (v) => setState(() {
-                              provider = v;
-                              model = '';
-                            }),
-                            choices: [
-                              for (final p in providers)
-                                AppChoice('${p['id']}', '${p['name']}',
-                                    icon: AppIcons.hub),
-                            ],
-                          ),
-                          SizedBox(height: context.space(18)),
-                          AppChoiceField<String>(
-                            label: context.l10n.model,
-                            hint: provider.isEmpty
-                                ? context.l10n.pickAProviderFirstOrKeep
-                                : null,
-                            value: model,
-                            onChanged: (v) => setState(() => model = v),
-                            choices: [
-                              AppChoice('', context.l10n.platformDefault,
-                                  icon: AppIcons.refreshCw),
-                              for (final m in models)
-                                AppChoice(
-                                    '${m['id']}', '${m['name'] ?? m['id']}'),
-                              if (model.isNotEmpty &&
-                                  !models.any((m) => '${m['id']}' == model))
-                                AppChoice(model, '$model (current)'),
-                            ],
-                          ),
-                        ]),
+              ? AdminText(context.l10n.noLlmProviderIsEnabledYet, style: TextStyle(color: scheme.onSurfaceVariant))
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppChoiceField<String>(
+                      label: context.l10n.provider,
+                      value: provider,
+                      onChanged: (v) => setState(() {
+                        provider = v;
+                        model = '';
+                      }),
+                      choices: [for (final p in providers) AppChoice('${p['id']}', '${p['name']}', icon: AppIcons.hub)],
+                    ),
+                    SizedBox(height: context.space(18)),
+                    AppChoiceField<String>(
+                      label: context.l10n.model,
+                      hint: provider.isEmpty ? context.l10n.pickAProviderFirstOrKeep : null,
+                      value: model,
+                      onChanged: (v) => setState(() => model = v),
+                      choices: [
+                        AppChoice('', context.l10n.platformDefault, icon: AppIcons.refreshCw),
+                        for (final m in models) AppChoice('${m['id']}', '${m['name'] ?? m['id']}'),
+                        if (model.isNotEmpty && !models.any((m) => '${m['id']}' == model))
+                          AppChoice(model, '$model (current)'),
+                      ],
+                    ),
+                  ],
+                ),
         AppAmountField(
           label: context.l10n.pricePerMinute,
           hint: rate == 0
@@ -231,10 +205,8 @@ class _AgentFormState extends ConsumerState<AgentForm> {
           step: .01,
           unit: '\$',
           presets: const [0, .02, .05, .1, .25],
-          presetLabel: (v) =>
-              v == 0 ? context.l10n.platformRate : '\$${v.toStringAsFixed(2)}',
-          format: (v) =>
-              v == 0 ? context.l10n.platformRate : context.l10n.min2(compactDecimal(v)),
+          presetLabel: (v) => v == 0 ? context.l10n.platformRate : '\$${v.toStringAsFixed(2)}',
+          format: (v) => v == 0 ? context.l10n.platformRate : context.l10n.min2(compactDecimal(v)),
           onChanged: (v) => setState(() => rate = v),
         ),
       ],
@@ -250,10 +222,8 @@ class PublishForm extends ConsumerStatefulWidget {
 }
 
 class _PublishFormState extends ConsumerState<PublishForm> {
-  late final name =
-      TextEditingController(text: '${widget.initial['name'] ?? ''}');
-  late final description =
-      TextEditingController(text: '${widget.initial['description'] ?? ''}');
+  late final name = TextEditingController(text: '${widget.initial['name'] ?? ''}');
+  late final description = TextEditingController(text: '${widget.initial['description'] ?? ''}');
   double price = 0;
   String category = '';
 
@@ -272,36 +242,33 @@ class _PublishFormState extends ConsumerState<PublishForm> {
     return AppFormFrame(
       icon: AppIcons.store,
       title: context.l10n.listInTheMarket,
-      subtitle:
-          context.l10n.howThisAppearsToPeopleBrowsing(type),
+      subtitle: context.l10n.howThisAppearsToPeopleBrowsing(type),
       submit: context.l10n.publish,
       onSubmit: name.text.trim().isEmpty
           ? null
           : () => Navigator.pop(context, {
-                'bot': widget.initial['bot'],
-                'type': type,
-                'name': name.text.trim(),
-                if (description.text.trim().isNotEmpty)
-                  'description': description.text.trim(),
-                if (price > 0) 'price': creditsToLedger(price),
-                if (category.isNotEmpty) 'category': category,
-              }),
+              'bot': widget.initial['bot'],
+              'type': type,
+              'name': name.text.trim(),
+              if (description.text.trim().isNotEmpty) 'description': description.text.trim(),
+              if (price > 0) 'price': creditsToLedger(price),
+              if (category.isNotEmpty) 'category': category,
+            }),
       children: [
         TextField(
           controller: name,
           onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-              labelText: context.l10n.listingTitle,
-              prefixIcon: const Icon(AppIcons.tag)),
+          decoration: InputDecoration(labelText: context.l10n.listingTitle, prefixIcon: const Icon(AppIcons.tag)),
         ),
         TextField(
           controller: description,
           minLines: 3,
           maxLines: 6,
           decoration: InputDecoration(
-              labelText: context.l10n.description,
-              hintText: context.l10n.whatItDoesAndWhoIt,
-              alignLabelWithHint: true),
+            labelText: context.l10n.description,
+            hintText: context.l10n.whatItDoesAndWhoIt,
+            alignLabelWithHint: true,
+          ),
         ),
         if (categories.isNotEmpty)
           AppChoiceField<String>(
@@ -310,8 +277,7 @@ class _PublishFormState extends ConsumerState<PublishForm> {
             onChanged: (v) => setState(() => category = v),
             choices: [
               AppChoice('', context.l10n.none),
-              for (final c in categories)
-                AppChoice(c, '${c[0].toUpperCase()}${c.substring(1)}'),
+              for (final c in categories) AppChoice(c, '${c[0].toUpperCase()}${c.substring(1)}'),
             ],
           ),
         AppAmountField(
@@ -363,12 +329,9 @@ class _DenyFormState extends State<DenyForm> {
       onSubmit: reason == 'Other' && note.text.trim().isEmpty
           ? null
           : () => Navigator.pop(context, {
-                ...clean(widget.initial),
-                'reason': [
-                  if (reason != 'Other') reason,
-                  if (note.text.trim().isNotEmpty) note.text.trim(),
-                ].join(' — '),
-              }),
+              ...clean(widget.initial),
+              'reason': [if (reason != 'Other') reason, if (note.text.trim().isNotEmpty) note.text.trim()].join(' — '),
+            }),
       children: [
         AppChoiceField<String>(
           label: context.l10n.reason,
@@ -389,10 +352,9 @@ class _DenyFormState extends State<DenyForm> {
           maxLines: 4,
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
-              labelText: reason == 'Other'
-                  ? context.l10n.reason
-                  : context.l10n.adviceForTheOwnerOptional,
-              alignLabelWithHint: true),
+            labelText: reason == 'Other' ? context.l10n.reason : context.l10n.adviceForTheOwnerOptional,
+            alignLabelWithHint: true,
+          ),
         ),
       ],
     );

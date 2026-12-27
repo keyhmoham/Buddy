@@ -27,11 +27,7 @@ abstract class ClipPlayer {
 /// the node cannot speak is skipped (and reported), never left to stall the
 /// ones after it. A port of Decillion's `remoteSpeech.ts`.
 class LiveSpeaker {
-  LiveSpeaker({
-    required this.fetch,
-    required ClipPlayer player,
-    this.onFailure,
-  }) : _player = player;
+  LiveSpeaker({required this.fetch, required ClipPlayer player, this.onFailure}) : _player = player;
 
   /// Asks the node to say [text]; throws when it cannot.
   final Future<SpeechClip> Function(String text) fetch;

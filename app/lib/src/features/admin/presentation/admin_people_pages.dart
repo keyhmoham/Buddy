@@ -26,30 +26,18 @@ import 'admin_widgets.dart';
 Widget overviewPage(AdminPageHostState host) {
   final scheme = Theme.of(host.context).colorScheme;
   final stats = asJsonMap(host.widget.results['admin.stats']);
-  final counters = asJsonMap(stats['counters']).isNotEmpty
-      ? asJsonMap(stats['counters'])
-      : stats;
+  final counters = asJsonMap(stats['counters']).isNotEmpty ? asJsonMap(stats['counters']) : stats;
   final health = asJsonMap(host.widget.results['admin.health']);
   final counts = asJsonMap(health['counts']);
-  final runs = asJsonMaps(
-    asJsonMap(host.widget.results['admin.runs_list'])['runs'],
-  );
+  final runs = asJsonMaps(asJsonMap(host.widget.results['admin.runs_list'])['runs']);
   final payouts = asJsonMaps(
     asJsonMap(host.widget.results['finance.payouts_list'])['payouts'] ??
         asJsonMap(host.widget.results['finance.payouts_list'])['requests'],
   );
-  final listings = asJsonMaps(
-    asJsonMap(host.widget.results['market.catalog'])['listings'],
-  );
-  final resources = asJsonMap(
-    asJsonMap(host.widget.results['admin.node_stats'])['resources'],
-  );
-  final pendingPayouts = payouts
-      .where((p) => '${p['status']}' == 'pending')
-      .toList();
-  final pendingListings = listings
-      .where((l) => '${l['status']}' == 'pending')
-      .length;
+  final listings = asJsonMaps(asJsonMap(host.widget.results['market.catalog'])['listings']);
+  final resources = asJsonMap(asJsonMap(host.widget.results['admin.node_stats'])['resources']);
+  final pendingPayouts = payouts.where((p) => '${p['status']}' == 'pending').toList();
+  final pendingListings = listings.where((l) => '${l['status']}' == 'pending').length;
   final fail = integer(counts['fail']);
   final warn = integer(counts['warn']);
   final ok = integer(counts['ok']);
@@ -62,8 +50,7 @@ Widget overviewPage(AdminPageHostState host) {
   final needs = <({String text, String target, Color tone, IconData icon})>[
     if (fail > 0)
       (
-        text:
-            '$fail deploy ${fail == 1 ? 'check needs' : 'checks need'} fixing',
+        text: '$fail deploy ${fail == 1 ? 'check needs' : 'checks need'} fixing',
         target: 'Health',
         tone: AppColors.dangerOf(host.context),
         icon: AppIcons.shieldAlert,
@@ -78,24 +65,21 @@ Widget overviewPage(AdminPageHostState host) {
       ),
     if (pendingListings > 0)
       (
-        text:
-            '$pendingListings marketplace ${pendingListings == 1 ? 'listing waits' : 'listings wait'} for review',
+        text: '$pendingListings marketplace ${pendingListings == 1 ? 'listing waits' : 'listings wait'} for review',
         target: 'Agents',
         tone: AppColors.warningOf(host.context),
         icon: AppIcons.messageSquareText,
       ),
     if (failedRuns > 0)
       (
-        text:
-            '$failedRuns agent ${failedRuns == 1 ? 'run' : 'runs'} failed recently',
+        text: '$failedRuns agent ${failedRuns == 1 ? 'run' : 'runs'} failed recently',
         target: 'Projects',
         tone: AppColors.dangerOf(host.context),
         icon: AppIcons.circleAlert,
       ),
     if (warn > 0)
       (
-        text:
-            '$warn deployment ${warn == 1 ? 'check is' : 'checks are'} worth a look',
+        text: '$warn deployment ${warn == 1 ? 'check is' : 'checks are'} worth a look',
         target: 'Health',
         tone: AppColors.warningOf(host.context),
         icon: AppIcons.lightbulb,
@@ -138,9 +122,7 @@ Widget overviewPage(AdminPageHostState host) {
             children: [
               for (final item in needs)
                 ListTile(
-                  shape: host.context.style.shape(
-                    AppShape.controlOf(host.context),
-                  ),
+                  shape: host.context.style.shape(AppShape.controlOf(host.context)),
                   leading: Container(
                     width: 40,
                     height: 40,
@@ -148,16 +130,9 @@ Widget overviewPage(AdminPageHostState host) {
                       color: item.tone.withValues(alpha: .16),
                       shape: host.context.style.shape(host.context.corner(16)),
                     ),
-                    child: Icon(
-                      item.icon,
-                      color: item.tone,
-                      size: host.context.iconSize(21),
-                    ),
+                    child: Icon(item.icon, color: item.tone, size: host.context.iconSize(21)),
                   ),
-                  title: AdminText(
-                    item.text,
-                    style: TextStyle(fontWeight: host.context.weight(700)),
-                  ),
+                  title: AdminText(item.text, style: TextStyle(fontWeight: host.context.weight(700))),
                   subtitle: AdminText(item.target),
                   trailing: const Icon(AppIcons.chevronForward),
                   onTap: () => host.widget.onNavigate(item.target),
@@ -220,21 +195,9 @@ Widget overviewPage(AdminPageHostState host) {
               center: '$checks',
               caption: 'checks',
               slices: [
-                AdminChartSlice(
-                  host.context.l10n.healthy,
-                  ok.toDouble(),
-                  AppColors.successOf(host.context),
-                ),
-                AdminChartSlice(
-                  host.context.l10n.worthALook,
-                  warn.toDouble(),
-                  AppColors.warningOf(host.context),
-                ),
-                AdminChartSlice(
-                  host.context.l10n.needFixing,
-                  fail.toDouble(),
-                  AppColors.dangerOf(host.context),
-                ),
+                AdminChartSlice(host.context.l10n.healthy, ok.toDouble(), AppColors.successOf(host.context)),
+                AdminChartSlice(host.context.l10n.worthALook, warn.toDouble(), AppColors.warningOf(host.context)),
+                AdminChartSlice(host.context.l10n.needFixing, fail.toDouble(), AppColors.dangerOf(host.context)),
               ],
             ),
           ),
@@ -257,16 +220,8 @@ Widget overviewPage(AdminPageHostState host) {
                   (runTones[AdminTone.warn] ?? 0).toDouble(),
                   AppColors.cyanOf(host.context),
                 ),
-                AdminChartSlice(
-                  host.context.l10n.failed,
-                  failedRuns.toDouble(),
-                  AppColors.dangerOf(host.context),
-                ),
-                AdminChartSlice(
-                  host.context.l10n.other,
-                  (runTones[AdminTone.neutral] ?? 0).toDouble(),
-                  scheme.outline,
-                ),
+                AdminChartSlice(host.context.l10n.failed, failedRuns.toDouble(), AppColors.dangerOf(host.context)),
+                AdminChartSlice(host.context.l10n.other, (runTones[AdminTone.neutral] ?? 0).toDouble(), scheme.outline),
               ],
             ),
           ),
@@ -274,15 +229,11 @@ Widget overviewPage(AdminPageHostState host) {
             title: host.context.l10n.thisNode,
             icon: AppIcons.server,
             trailing: TextButton(
-              onPressed: () =>
-                  host.widget.onNavigate(host.context.l10n.nodeHost),
+              onPressed: () => host.widget.onNavigate(host.context.l10n.nodeHost),
               child: AdminText(host.context.l10n.live2),
             ),
             child: resources.isEmpty
-                ? AdminText(
-                    host.context.l10n.noHostReadingYet,
-                    style: host.muted(),
-                  )
+                ? AdminText(host.context.l10n.noHostReadingYet, style: host.muted())
                 : Wrap(
                     alignment: WrapAlignment.spaceAround,
                     spacing: host.context.space(8),
@@ -292,9 +243,7 @@ Widget overviewPage(AdminPageHostState host) {
                         size: 96,
                         thickness: 10,
                         label: 'CPU',
-                        value:
-                            (load.isEmpty ? 0 : load.first) /
-                            (cores == 0 ? 1 : cores),
+                        value: (load.isEmpty ? 0 : load.first) / (cores == 0 ? 1 : cores),
                       ),
                       AdminGauge(
                         size: 96,
@@ -318,31 +267,20 @@ Widget overviewPage(AdminPageHostState host) {
 }
 
 Widget usersPage(AdminPageHostState host) {
-  final accounts = asJsonMaps(
-    asJsonMap(host.widget.results['users.accounts_list'])['accounts'],
-  );
-  final admins = asJsonMaps(
-    asJsonMap(host.widget.results['admin.admins_list'])['admins'],
-  );
+  final accounts = asJsonMaps(asJsonMap(host.widget.results['users.accounts_list'])['accounts']);
+  final admins = asJsonMaps(asJsonMap(host.widget.results['admin.admins_list'])['admins']);
   final adminIds = admins.map((a) => '${a['id']}').toSet();
   bool isAdmin(Map<String, dynamic> a) =>
-      a['is_admin'] == true ||
-      '${a['role']}' == 'admin' ||
-      adminIds.contains('${a['id']}');
-  String status(Map<String, dynamic> a) =>
-      '${a['status'] ?? 'active'}'.toLowerCase();
+      a['is_admin'] == true || '${a['role']}' == 'admin' || adminIds.contains('${a['id']}');
+  String status(Map<String, dynamic> a) => '${a['status'] ?? 'active'}'.toLowerCase();
   final q = host.search.text.trim().toLowerCase();
   final rows = accounts.where((a) {
     if (host.filter == 'admin' && !isAdmin(a)) return false;
-    if (host.filter != 'all' &&
-        host.filter != 'admin' &&
-        host.filter != status(a)) {
+    if (host.filter != 'all' && host.filter != 'admin' && host.filter != status(a)) {
       return false;
     }
     return q.isEmpty ||
-        '${a['handle']} ${a['email']} ${a['id']} ${jsonEncode(a['profile'] ?? {})}'
-            .toLowerCase()
-            .contains(q);
+        '${a['handle']} ${a['email']} ${a['id']} ${jsonEncode(a['profile'] ?? {})}'.toLowerCase().contains(q);
   }).toList();
   final active = accounts.where((a) => status(a) == 'active').length;
   final disabled = accounts.where((a) => status(a) == 'disabled').length;
@@ -364,21 +302,9 @@ Widget usersPage(AdminPageHostState host) {
               center: '${accounts.length}',
               caption: 'accounts',
               slices: [
-                AdminChartSlice(
-                  host.context.l10n.active,
-                  active.toDouble(),
-                  AppColors.successOf(host.context),
-                ),
-                AdminChartSlice(
-                  host.context.l10n.pending,
-                  pending.toDouble(),
-                  AppColors.warningOf(host.context),
-                ),
-                AdminChartSlice(
-                  host.context.l10n.disabled,
-                  disabled.toDouble(),
-                  AppColors.dangerOf(host.context),
-                ),
+                AdminChartSlice(host.context.l10n.active, active.toDouble(), AppColors.successOf(host.context)),
+                AdminChartSlice(host.context.l10n.pending, pending.toDouble(), AppColors.warningOf(host.context)),
+                AdminChartSlice(host.context.l10n.disabled, disabled.toDouble(), AppColors.dangerOf(host.context)),
               ],
             ),
           ),
@@ -412,74 +338,34 @@ Widget usersPage(AdminPageHostState host) {
         selected: host.filter,
         onSelected: (v) => host.update(() => host.filter = v),
         options: [
-          AdminFilterOption(
-            'all',
-            host.context.l10n.everyone,
-            count: accounts.length,
-          ),
-          AdminFilterOption(
-            'active',
-            host.context.l10n.active,
-            count: active,
-            icon: AppIcons.circleCheck,
-          ),
+          AdminFilterOption('all', host.context.l10n.everyone, count: accounts.length),
+          AdminFilterOption('active', host.context.l10n.active, count: active, icon: AppIcons.circleCheck),
           if (pending > 0)
-            AdminFilterOption(
-              'pending',
-              host.context.l10n.pending,
-              count: pending,
-              icon: AppIcons.hourglass,
-            ),
-          AdminFilterOption(
-            'disabled',
-            host.context.l10n.blocked,
-            count: disabled,
-            icon: AppIcons.blocked,
-          ),
-          AdminFilterOption(
-            'admin',
-            host.context.l10n.admins,
-            count: adminCount,
-            icon: AppIcons.shield,
-          ),
+            AdminFilterOption('pending', host.context.l10n.pending, count: pending, icon: AppIcons.hourglass),
+          AdminFilterOption('disabled', host.context.l10n.blocked, count: disabled, icon: AppIcons.blocked),
+          AdminFilterOption('admin', host.context.l10n.admins, count: adminCount, icon: AppIcons.shield),
         ],
       ),
       SizedBox(height: host.context.space(14)),
       AdminDataTable(
-        empty: q.isEmpty
-            ? host.context.l10n.noAccountsRegisteredYet
-            : host.context.l10n.noUsersMatch,
+        empty: q.isEmpty ? host.context.l10n.noAccountsRegisteredYet : host.context.l10n.noUsersMatch,
         onRowTap: (index) => showUser(host, rows[index]),
         columns: [
           AdminTableColumn(host.context.l10n.user, width: 220),
           AdminTableColumn(host.context.l10n.email, width: 210),
           AdminTableColumn(host.context.l10n.role, width: 100),
           AdminTableColumn(host.context.l10n.status, width: 110),
-          AdminTableColumn(
-            host.context.l10n.balance,
-            width: 110,
-            align: TextAlign.end,
-          ),
+          AdminTableColumn(host.context.l10n.balance, width: 110, align: TextAlign.end),
           AdminTableColumn(host.context.l10n.lastSeen2, width: 130),
           // Three 48 px icon buttons plus cell padding, on one line.
-          AdminTableColumn(
-            host.context.l10n.actions,
-            width: 172,
-            align: TextAlign.end,
-          ),
+          AdminTableColumn(host.context.l10n.actions, width: 172, align: TextAlign.end),
         ],
         rows: [
           for (final a in rows)
             [
-              host.personCell(
-                displayName(a),
-                '@${a['handle'] ?? 'unknown'}',
-                avatar: avatarOf(a),
-              ),
+              host.personCell(displayName(a), '@${a['handle'] ?? 'unknown'}', avatar: avatarOf(a)),
               AdminText('${a['email'] ?? '—'}'),
-              isAdmin(a)
-                  ? const RoleBadge(admin: true)
-                  : const RoleBadge(admin: false),
+              isAdmin(a) ? const RoleBadge(admin: true) : const RoleBadge(admin: false),
               AdminStatusPill(status(a)),
               AdminText(credits(a['balance']), textAlign: TextAlign.end),
               AdminText(adminDate(a['last_seen'] ?? a['created_at'])),
@@ -490,22 +376,13 @@ Widget usersPage(AdminPageHostState host) {
                   IconButton(
                     tooltip: host.context.l10n.editProfileAndAccess,
                     onPressed: () => editUser(host, a),
-                    icon: Icon(
-                      AppIcons.pencil,
-                      size: host.context.iconSize(18),
-                    ),
+                    icon: Icon(AppIcons.pencil, size: host.context.iconSize(18)),
                   ),
                   IconButton(
                     tooltip: host.context.l10n.grantCredits,
-                    onPressed: () => host.widget.onAction(
-                      'finance',
-                      'wallet_mint',
-                      {'target': a['id'], '_name': displayName(a)},
-                    ),
-                    icon: Icon(
-                      AppIcons.creditCard,
-                      size: host.context.iconSize(18),
-                    ),
+                    onPressed: () =>
+                        host.widget.onAction('finance', 'wallet_mint', {'target': a['id'], '_name': displayName(a)}),
+                    icon: Icon(AppIcons.creditCard, size: host.context.iconSize(18)),
                   ),
                   AppPopupMenuButton<String>(
                     tooltip: host.context.l10n.moreActions,
@@ -518,10 +395,7 @@ Widget usersPage(AdminPageHostState host) {
                       } else if (value == 'ledger') {
                         showUser(host, a, tab: 2);
                       } else {
-                        host.widget.onAction('users', 'account_delete', {
-                          'account': a['id'],
-                          '_name': displayName(a),
-                        });
+                        host.widget.onAction('users', 'account_delete', {'account': a['id'], '_name': displayName(a)});
                       }
                     },
                     itemBuilder: (_) => [
@@ -555,37 +429,29 @@ Widget usersPage(AdminPageHostState host) {
         ],
       ),
       SizedBox(height: host.context.space(10)),
-      AdminText(
-        host.context.l10n.ofUsers(rows.length, accounts.length),
-        style: host.muted(),
-      ),
+      AdminText(host.context.l10n.ofUsers(rows.length, accounts.length), style: host.muted()),
     ],
   );
 }
 
-void editUser(AdminPageHostState host, Map<String, dynamic> a) =>
-    host.widget.onAction('users', 'account_update', {
-      'account': a['id'],
-      'handle': a['handle'],
-      'email': a['email'],
-      'role': a['role'],
-      'is_admin': a['is_admin'],
-      'status': a['status'],
-      'profile': a['profile'] ?? <String, dynamic>{},
-    });
+void editUser(AdminPageHostState host, Map<String, dynamic> a) => host.widget.onAction('users', 'account_update', {
+  'account': a['id'],
+  'handle': a['handle'],
+  'email': a['email'],
+  'role': a['role'],
+  'is_admin': a['is_admin'],
+  'status': a['status'],
+  'profile': a['profile'] ?? <String, dynamic>{},
+});
 
 Widget projectsPage(AdminPageHostState host) {
-  final spaces = asJsonMaps(
-    asJsonMap(host.widget.results['spaces.space_list_all'])['spaces'],
-  );
+  final spaces = asJsonMaps(asJsonMap(host.widget.results['spaces.space_list_all'])['spaces']);
   final q = host.search.text.trim().toLowerCase();
   final rows = spaces.where((s) {
     if (host.filter == 'awake' && machineState(s) != 'awake') return false;
     if (host.filter == 'asleep' && machineState(s) == 'awake') return false;
     return q.isEmpty ||
-        '${s['name']} ${s['id']} ${s['owner_id']} ${asJsonMap(s['owner'])['handle']}'
-            .toLowerCase()
-            .contains(q);
+        '${s['name']} ${s['id']} ${s['owner_id']} ${asJsonMap(s['owner'])['handle']}'.toLowerCase().contains(q);
   }).toList();
   rows.sort((a, b) {
     dynamic av;
@@ -607,10 +473,7 @@ Widget projectsPage(AdminPageHostState host) {
     return host.ascending ? order : -order;
   });
   final awake = spaces.where((s) => machineState(s) == 'awake').length;
-  final totalSpend = spaces.fold<double>(
-    0,
-    (sum, s) => sum + asJsonNum(s['spent'] ?? asJsonMap(s['usage'])['spent']),
-  );
+  final totalSpend = spaces.fold<double>(0, (sum, s) => sum + asJsonNum(s['spent'] ?? asJsonMap(s['usage'])['spent']));
   final palette = adminPalette(host.context);
   // Expo never calls spaces.admins_space_*; no admins-space card.
   return Column(
@@ -629,25 +492,15 @@ Widget projectsPage(AdminPageHostState host) {
               center: '${spaces.length}',
               caption: 'projects',
               slices: [
-                AdminChartSlice(
-                  host.context.l10n.awake,
-                  awake.toDouble(),
-                  AppColors.successOf(host.context),
-                ),
-                AdminChartSlice(
-                  host.context.l10n.asleepOrNone,
-                  (spaces.length - awake).toDouble(),
-                  palette.first,
-                ),
+                AdminChartSlice(host.context.l10n.awake, awake.toDouble(), AppColors.successOf(host.context)),
+                AdminChartSlice(host.context.l10n.asleepOrNone, (spaces.length - awake).toDouble(), palette.first),
               ],
             ),
           ),
           AdminSectionCard(
             title: host.context.l10n.topSpenders,
             icon: AppIcons.trendingUp,
-            subtitle: host.context.l10n.totalAcrossProjects(
-              credits(totalSpend),
-            ),
+            subtitle: host.context.l10n.totalAcrossProjects(credits(totalSpend)),
             child: AdminBarList(
               maxItems: 4,
               empty: host.context.l10n.noProjectHasSpentAnythingYet,
@@ -657,9 +510,7 @@ Widget projectsPage(AdminPageHostState host) {
                     '${s['name'] ?? s['id']}',
                     asJsonNum(s['spent'] ?? asJsonMap(s['usage'])['spent']),
                     palette[1],
-                    display: credits(
-                      s['spent'] ?? asJsonMap(s['usage'])['spent'],
-                    ),
+                    display: credits(s['spent'] ?? asJsonMap(s['usage'])['spent']),
                   ),
               ],
             ),
@@ -708,45 +559,21 @@ Widget projectsPage(AdminPageHostState host) {
         selected: host.filter,
         onSelected: (v) => host.update(() => host.filter = v),
         options: [
-          AdminFilterOption(
-            'all',
-            host.context.l10n.allProjects,
-            count: spaces.length,
-          ),
-          AdminFilterOption(
-            'awake',
-            host.context.l10n.awake,
-            count: awake,
-            icon: AppIcons.zap,
-          ),
-          AdminFilterOption(
-            'asleep',
-            host.context.l10n.asleep,
-            count: spaces.length - awake,
-            icon: AppIcons.moon,
-          ),
+          AdminFilterOption('all', host.context.l10n.allProjects, count: spaces.length),
+          AdminFilterOption('awake', host.context.l10n.awake, count: awake, icon: AppIcons.zap),
+          AdminFilterOption('asleep', host.context.l10n.asleep, count: spaces.length - awake, icon: AppIcons.moon),
         ],
       ),
       SizedBox(height: host.context.space(14)),
       AdminDataTable(
-        empty: spaces.isEmpty
-            ? host.context.l10n.noProjectsCreatedYet
-            : host.context.l10n.noProjectsMatch,
+        empty: spaces.isEmpty ? host.context.l10n.noProjectsCreatedYet : host.context.l10n.noProjectsMatch,
         onRowTap: (index) => showProject(host, rows[index]),
         columns: [
           AdminTableColumn(host.context.l10n.project, width: 260),
           AdminTableColumn(host.context.l10n.owner, width: 160),
-          AdminTableColumn(
-            host.context.l10n.agents,
-            width: 90,
-            align: TextAlign.end,
-          ),
+          AdminTableColumn(host.context.l10n.agents, width: 90, align: TextAlign.end),
           AdminTableColumn(host.context.l10n.machine, width: 120),
-          AdminTableColumn(
-            host.context.l10n.spend,
-            width: 120,
-            align: TextAlign.end,
-          ),
+          AdminTableColumn(host.context.l10n.spend, width: 120, align: TextAlign.end),
           AdminTableColumn(host.context.l10n.created, width: 150),
         ],
         rows: [
@@ -770,24 +597,15 @@ Widget projectsPage(AdminPageHostState host) {
                 ],
               ),
               AdminText(owner(s)),
-              AdminText(
-                '${s['agents'] ?? asJsonList(s['workers']).length}',
-                textAlign: TextAlign.end,
-              ),
+              AdminText('${s['agents'] ?? asJsonList(s['workers']).length}', textAlign: TextAlign.end),
               AdminStatusPill(machineState(s)),
-              AdminText(
-                credits(s['spent'] ?? asJsonMap(s['usage'])['spent']),
-                textAlign: TextAlign.end,
-              ),
+              AdminText(credits(s['spent'] ?? asJsonMap(s['usage'])['spent']), textAlign: TextAlign.end),
               AdminText(adminDate(s['created_at'])),
             ],
         ],
       ),
       SizedBox(height: host.context.space(10)),
-      AdminText(
-        host.context.l10n.projectsTapARowForOverview(rows.length),
-        style: host.muted(),
-      ),
+      AdminText(host.context.l10n.projectsTapARowForOverview(rows.length), style: host.muted()),
     ],
   );
 }
@@ -795,18 +613,11 @@ Widget projectsPage(AdminPageHostState host) {
 void showProject(AdminPageHostState host, Map<String, dynamic> project) {
   showAppDialog<void>(
     context: host.context,
-    builder: (context) => ProjectDialog(
-      project: project,
-      onAction: host.widget.onAction,
-    ),
+    builder: (context) => ProjectDialog(project: project, onAction: host.widget.onAction),
   );
 }
 
-void showUser(
-  AdminPageHostState host,
-  Map<String, dynamic> account, {
-  int tab = 0,
-}) {
+void showUser(AdminPageHostState host, Map<String, dynamic> account, {int tab = 0}) {
   showAppDialog<void>(
     context: host.context,
     builder: (context) => UserDialog(

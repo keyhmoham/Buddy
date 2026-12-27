@@ -38,25 +38,41 @@ void parity(Size size) {
     };
   }
 
-  testWidgets('header, tabs, library button and composer sit where a direct chat has them at ${size.width.toInt()} wide', (tester) async {
-    final api = FakeMessengerApi()
-      ..chatList = [chatOf(caps: const BridgedCaps(reply: true, reaction: true, files: true, voice: true))]
-      ..messages['chat1'] = [msg(r'$1', 'Hello', ts: 1)];
-    final deps = fakeDeps(messenger: api);
-    await deps.messengers!.init();
-    final bridged = await rects(tester, deps, BridgedRoomPage(repo: deps.messengers!, api: api, chatId: 'chat1', platformName: 'Telegram'), size);
-    await tester.pumpWidget(const SizedBox());
+  testWidgets(
+    'header, tabs, library button and composer sit where a direct chat has them at ${size.width.toInt()} wide',
+    (tester) async {
+      final api = FakeMessengerApi()
+        ..chatList = [chatOf(caps: const BridgedCaps(reply: true, reaction: true, files: true, voice: true))]
+        ..messages['chat1'] = [msg(r'$1', 'Hello', ts: 1)];
+      final deps = fakeDeps(messenger: api);
+      await deps.messengers!.init();
+      final bridged = await rects(
+        tester,
+        deps,
+        BridgedRoomPage(repo: deps.messengers!, api: api, chatId: 'chat1', platformName: 'Telegram'),
+        size,
+      );
+      await tester.pumpWidget(const SizedBox());
 
-    final direct = await rects(
-      tester,
-      fakeDeps(),
-      const ChatPage(
-        chat: ChatSummary(spaceId: FakeBuddyService.homeId, roomId: 'direct-1', direct: true, spaceName: 'Direct', roomName: 'Dana', role: 'owner', peer: ChatPeer(id: 'peer-1', handle: 'dana', name: 'Dana')),
-      ),
-      size,
-    );
-    for (final k in direct.keys) {
-      expect(bridged[k], direct[k], reason: '$k differs: messenger ${bridged[k]} vs direct ${direct[k]}');
-    }
-  });
+      final direct = await rects(
+        tester,
+        fakeDeps(),
+        const ChatPage(
+          chat: ChatSummary(
+            spaceId: FakeBuddyService.homeId,
+            roomId: 'direct-1',
+            direct: true,
+            spaceName: 'Direct',
+            roomName: 'Dana',
+            role: 'owner',
+            peer: ChatPeer(id: 'peer-1', handle: 'dana', name: 'Dana'),
+          ),
+        ),
+        size,
+      );
+      for (final k in direct.keys) {
+        expect(bridged[k], direct[k], reason: '$k differs: messenger ${bridged[k]} vs direct ${direct[k]}');
+      }
+    },
+  );
 }

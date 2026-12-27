@@ -125,7 +125,12 @@ abstract class _MessengerBase extends ChangeNotifier {
   BridgedChat? chat(String id);
   Future<void> loadChatInfo(String chatId);
   List<BridgedMessage> _withOverlays(String chatId, List<BridgedMessage> real);
-  Future<T> _optimisticChat<T>(String chatId, BridgedChat Function(BridgedChat) apply, BridgedChat Function(BridgedChat) undo, Future<T> Function() call);
+  Future<T> _optimisticChat<T>(
+    String chatId,
+    BridgedChat Function(BridgedChat) apply,
+    BridgedChat Function(BridgedChat) undo,
+    Future<T> Function() call,
+  );
   void _settleEchoes(String chatId);
   Future<void> openChat(String chatId);
   void startLive();

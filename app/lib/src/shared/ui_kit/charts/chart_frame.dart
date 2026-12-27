@@ -23,13 +23,7 @@ class LegendItem {
 }
 
 class ChartFrame extends StatelessWidget {
-  const ChartFrame({
-    super.key,
-    this.title,
-    this.subtitle,
-    this.legend = const [],
-    required this.child,
-  });
+  const ChartFrame({super.key, this.title, this.subtitle, this.legend = const [], required this.child});
 
   final String? title;
   final String? subtitle;
@@ -43,8 +37,7 @@ class ChartFrame extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (title != null && title!.isNotEmpty)
-          Text(title!, style: VizText.title(p)),
+        if (title != null && title!.isNotEmpty) Text(title!, style: VizText.title(p)),
         if (subtitle != null && subtitle!.isNotEmpty)
           Padding(
             padding: context.insets(const EdgeInsets.only(top: 2)),
@@ -55,9 +48,7 @@ class ChartFrame extends StatelessWidget {
             padding: context.insets(const EdgeInsets.only(top: 8)),
             child: Legend(items: legend),
           ),
-        if ((title ?? '').isNotEmpty ||
-            (subtitle ?? '').isNotEmpty ||
-            legend.isNotEmpty)
+        if ((title ?? '').isNotEmpty || (subtitle ?? '').isNotEmpty || legend.isNotEmpty)
           SizedBox(height: context.space(8)),
         child,
       ],
@@ -101,13 +92,10 @@ class Swatch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: line ? 14 : 10,
-        height: line ? 3 : 10,
-        decoration: ShapeDecoration(
-          color: color,
-          shape: context.style.shapeOf(BorderRadius.circular(line ? 2 : 3)),
-        ),
-      );
+    width: line ? 14 : 10,
+    height: line ? 3 : 10,
+    decoration: ShapeDecoration(color: color, shape: context.style.shapeOf(BorderRadius.circular(line ? 2 : 3))),
+  );
 }
 
 /// A tooltip card: a header, then one row per item.
@@ -126,10 +114,7 @@ class ChartTooltip extends StatelessWidget {
         decoration: ShapeDecoration(
           color: p.dark ? const Color(0xFF262624) : Colors.white,
           shape: context.style.shapeOf(context.corners(8), side: BorderSide(color: p.grid)),
-          shadows: const [
-            BoxShadow(
-                color: Color(0x22000000), blurRadius: 12, offset: Offset(0, 4))
-          ],
+          shadows: const [BoxShadow(color: Color(0x22000000), blurRadius: 12, offset: Offset(0, 4))],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -138,9 +123,7 @@ class ChartTooltip extends StatelessWidget {
             if (header != null && header!.isNotEmpty)
               Padding(
                 padding: context.insets(const EdgeInsets.only(bottom: 4)),
-                child: Text(header!,
-                    style: VizText.label(p)
-                        .copyWith(fontSize: 12, fontWeight: context.weight(600))),
+                child: Text(header!, style: VizText.label(p).copyWith(fontSize: 12, fontWeight: context.weight(600))),
               ),
             for (final item in items)
               Padding(
@@ -151,9 +134,11 @@ class ChartTooltip extends StatelessWidget {
                     Swatch(color: item.color, line: item.line),
                     SizedBox(width: context.space(6)),
                     Flexible(
-                      child: Text(item.label,
-                          overflow: TextOverflow.ellipsis,
-                          style: VizText.label(p).copyWith(fontSize: 12)),
+                      child: Text(
+                        item.label,
+                        overflow: TextOverflow.ellipsis,
+                        style: VizText.label(p).copyWith(fontSize: 12),
+                      ),
                     ),
                     SizedBox(width: context.space(12)),
                     Text(item.value ?? '', style: VizText.value(p)),
@@ -173,8 +158,7 @@ class TooltipLayout extends SingleChildLayoutDelegate {
   final Offset anchor;
 
   @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      constraints.loosen();
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) => constraints.loosen();
 
   @override
   Offset getPositionForChild(Size size, Size childSize) {
@@ -194,23 +178,30 @@ class TooltipLayout extends SingleChildLayoutDelegate {
 /// Measures [text] in [style].
 Size measureText(String text, TextStyle style) {
   final tp = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: TextDirection.ltr,
-      maxLines: 1)
-    ..layout();
+    text: TextSpan(text: text, style: style),
+    textDirection: TextDirection.ltr,
+    maxLines: 1,
+  )..layout();
   return tp.size;
 }
 
 /// Paints [text] with its top-left at [at] (or aligned by [align]: -1 left,
 /// 0 center, 1 right of [at].dx; [valign] likewise for y).
-void paintText(Canvas canvas, String text, Offset at, TextStyle style,
-    {double align = -1, double valign = -1, double? maxWidth}) {
+void paintText(
+  Canvas canvas,
+  String text,
+  Offset at,
+  TextStyle style, {
+  double align = -1,
+  double valign = -1,
+  double? maxWidth,
+}) {
   final tp = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: TextDirection.ltr,
-      maxLines: 1,
-      ellipsis: '…')
-    ..layout(maxWidth: maxWidth ?? double.infinity);
+    text: TextSpan(text: text, style: style),
+    textDirection: TextDirection.ltr,
+    maxLines: 1,
+    ellipsis: '…',
+  )..layout(maxWidth: maxWidth ?? double.infinity);
   final dx = at.dx - (align + 1) / 2 * tp.width;
   final dy = at.dy - (valign + 1) / 2 * tp.height;
   tp.paint(canvas, Offset(dx, dy));
@@ -220,8 +211,7 @@ void paintText(Canvas canvas, String text, Offset at, TextStyle style,
 /// from the baseline.
 RRect barRect(Rect r, {required bool vertical, required bool positive}) {
   const radius = Radius.circular(4);
-  final rad = Radius.circular(
-      [radius.x, r.width / 2, r.height / 2].reduce((a, b) => a < b ? a : b));
+  final rad = Radius.circular([radius.x, r.width / 2, r.height / 2].reduce((a, b) => a < b ? a : b));
   if (vertical) {
     return positive
         ? RRect.fromRectAndCorners(r, topLeft: rad, topRight: rad)
@@ -266,13 +256,9 @@ class ChartFallback extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(AppIcons.chartColumn,
-                  size: context.iconSize(16), color: p.scheme.onSurfaceVariant),
+              Icon(AppIcons.chartColumn, size: context.iconSize(16), color: p.scheme.onSurfaceVariant),
               SizedBox(width: context.space(6)),
-              Flexible(
-                child: Text("This chart couldn't be drawn",
-                    style: VizText.subtitle(p)),
-              ),
+              Flexible(child: Text("This chart couldn't be drawn", style: VizText.subtitle(p))),
             ],
           ),
         ),

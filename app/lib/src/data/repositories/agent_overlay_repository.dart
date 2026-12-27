@@ -117,7 +117,7 @@ class DecillionAgentApi implements AgentApi {
     final j = await service.actionMap('spaces', 'service_agents');
     return [
       for (final a in (j['agents'] as List? ?? const []))
-        if (a is Map) AgentChoice(id: '${a['id']}', name: '${a['name']}', kind: '${a['kind']}')
+        if (a is Map) AgentChoice(id: '${a['id']}', name: '${a['name']}', kind: '${a['kind']}'),
     ];
   }
 
@@ -131,23 +131,28 @@ class DecillionAgentApi implements AgentApi {
     bool memory = true,
     String submission = '',
   }) async {
-    final j = await service.actionMap('spaces', 'service_run', body: {
-      'agent': agent,
-      'instruction': instruction,
-      'thread_key': threadKey,
-      'context': context,
-      'computer': computer,
-      'memory': memory,
-      // A run from a chat never sends: what it writes is only ever a draft.
-      'outbound': false,
-      if (submission.isNotEmpty) 'submission': submission,
-    });
+    final j = await service.actionMap(
+      'spaces',
+      'service_run',
+      body: {
+        'agent': agent,
+        'instruction': instruction,
+        'thread_key': threadKey,
+        'context': context,
+        'computer': computer,
+        'memory': memory,
+        // A run from a chat never sends: what it writes is only ever a draft.
+        'outbound': false,
+        if (submission.isNotEmpty) 'submission': submission,
+      },
+    );
     final who = j['agent'] is Map ? '${(j['agent'] as Map)['name']}' : '';
     return (runId: '${j['run_id']}', status: '${j['status']}', agentName: who);
   }
 
   @override
-  Future<Map<String, dynamic>> run(String runId) => service.actionMap('spaces', 'service_run_get', body: {'run': runId});
+  Future<Map<String, dynamic>> run(String runId) =>
+      service.actionMap('spaces', 'service_run_get', body: {'run': runId});
 
   @override
   Future<void> cancel(String runId) async => service.actionMap('spaces', 'service_run_cancel', body: {'run': runId});
@@ -165,7 +170,8 @@ class DecillionAgentApi implements AgentApi {
     return AgentThread(
       lines: [
         for (final m in (j['messages'] as List? ?? const []))
-          if (m is Map) (role: '${m['role']}', text: '${m['text']}', at: DateTime.tryParse('${m['at']}') ?? DateTime.now())
+          if (m is Map)
+            (role: '${m['role']}', text: '${m['text']}', at: DateTime.tryParse('${m['at']}') ?? DateTime.now()),
       ],
       spaceId: '${j['space_id'] ?? ''}',
       roomId: '${j['room_id'] ?? ''}',
@@ -173,7 +179,8 @@ class DecillionAgentApi implements AgentApi {
   }
 
   @override
-  Future<void> clear(String key) async => service.actionMap('spaces', 'service_thread_delete', body: {'thread_key': key});
+  Future<void> clear(String key) async =>
+      service.actionMap('spaces', 'service_thread_delete', body: {'thread_key': key});
 
   @override
   Future<({String spaceId, String roomId})?> openRoom(String chatId) async {
@@ -186,11 +193,28 @@ class DecillionAgentApi implements AgentApi {
 
 /// What an agent is shown about a chat: who and where it is, and its latest
 /// messages (or just the selected ones). Media is named, not sent.
-Map<String, dynamic> agentContextFor(BridgedChat chat, String platformName, List<BridgedMessage> messages, {Set<String>? only, int latest = 60}) {
-  var picked = only == null ? messages : [for (final m in messages) if (only.contains(m.id)) m];
+Map<String, dynamic> agentContextFor(
+  BridgedChat chat,
+  String platformName,
+  List<BridgedMessage> messages, {
+  Set<String>? only,
+  int latest = 60,
+}) {
+  var picked = only == null
+      ? messages
+      : [
+          for (final m in messages)
+            if (only.contains(m.id)) m,
+        ];
   if (picked.length > latest) picked = picked.sublist(picked.length - latest);
   return {
-    'source': {'kind': 'messenger', 'platform': platformName, 'chat_id': chat.id, 'title': chat.title, 'chat_kind': chat.kind},
+    'source': {
+      'kind': 'messenger',
+      'platform': platformName,
+      'chat_id': chat.id,
+      'title': chat.title,
+      'chat_kind': chat.kind,
+    },
     'messages': [
       for (final m in picked)
         if (!m.redacted)
@@ -201,7 +225,7 @@ Map<String, dynamic> agentContextFor(BridgedChat chat, String platformName, List
             'kind': m.kind,
             'text': m.body,
             'at': m.at.toIso8601String(),
-          }
+          },
     ],
   };
 }
@@ -275,12 +299,32 @@ class AgentChatController extends ChangeNotifier {
   }
 
   /// Asks an agent. [about] describes what it was shown, for the card.
-  Future<AgentExchange?> ask(String instruction, Map<String, dynamic> context,
-      {String agent = 'brain', String about = '', bool computer = true}) async {
+  Future<AgentExchange?> ask(
+    String instruction,
+    Map<String, dynamic> context, {
+    String agent = 'brain',
+    String about = '',
+    bool computer = true,
+  }) async {
     error = null;
     try {
-      final r = await api.start(agent: agent, instruction: instruction, threadKey: threadKey, context: context, computer: computer);
-      final e = AgentExchange(runId: r.runId, instruction: instruction, startedAt: DateTime.now(), status: r.status, agentName: r.agentName, about: about, agentId: agent, computer: computer);
+      final r = await api.start(
+        agent: agent,
+        instruction: instruction,
+        threadKey: threadKey,
+        context: context,
+        computer: computer,
+      );
+      final e = AgentExchange(
+        runId: r.runId,
+        instruction: instruction,
+        startedAt: DateTime.now(),
+        status: r.status,
+        agentName: r.agentName,
+        about: about,
+        agentId: agent,
+        computer: computer,
+      );
       exchanges.add(e);
       _notify();
       _follow(e);

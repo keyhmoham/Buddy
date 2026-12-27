@@ -19,6 +19,7 @@ abstract class MessengerApi {
   Future<bool> available();
 
   Future<List<MessengerPlatform>> platforms();
+
   ///
   /// [local]: the network's client on this device (a plugin), not the node's bridge.
   Future<LoginStep> startLogin(String platform, String flow, {bool local = false});
@@ -28,7 +29,14 @@ abstract class MessengerApi {
   ///
   /// [browser] is a finished sign-in browser's session (see [browserStart]): the node takes
   /// what that browser found as this step's answer, so none of it passes through the app.
-  Future<LoginStep> loginStep(String process, String stepId, String type, Map<String, dynamic> data, {String paste = '', String browser = ''});
+  Future<LoginStep> loginStep(
+    String process,
+    String stepId,
+    String type,
+    Map<String, dynamic> data, {
+    String paste = '',
+    String browser = '',
+  });
 
   /// Opens a browser on the node for the cookies (or token) step a login process is on. The
   /// person signs in in a live window of it; the node reads the cookies itself. Where a web
@@ -43,11 +51,21 @@ abstract class MessengerApi {
 
   Future<List<BridgedChat>> chats();
   Future<({List<BridgedMessage> messages, String next})> history(String chatId, {String before = '', int limit = 40});
+
   /// What the chat has shared (kind: all, media, gif, audio, voice, files, docs, links), newest first, a page at a time.
   Future<LibraryPage> library(String chatId, {String kind = 'all', String before = '', int limit = 60});
-  Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', String txn = '', bool silent = false, int scheduleAt = 0});
+  Future<String> send(
+    String chatId,
+    String text, {
+    String replyTo = '',
+    String editOf = '',
+    String txn = '',
+    bool silent = false,
+    int scheduleAt = 0,
+  });
   Future<void> deleteMessage(String chatId, String eventId);
   Future<void> react(String chatId, String eventId, String key, {required bool on});
+
   /// Which emoji the chat takes as reactions right now.
   Future<ReactionChoices> reactionChoices(String chatId);
   Future<void> markRead(String chatId);
@@ -66,11 +84,31 @@ abstract class MessengerApi {
   Future<String> startDm(String platform, String login, String identifier);
 
   /// Sends a file (a photo, a clip, a voice note) as a message. Returns the event id.
-  Future<String> sendMedia(String chatId, Uint8List bytes,
-      {required String name, required String mime, String caption = '', String replyTo = '', bool voice = false, int width = 0, int height = 0, int durationMs = 0, bool silent = false, int scheduleAt = 0, bool viewOnce = false, bool videoNote = false});
+  Future<String> sendMedia(
+    String chatId,
+    Uint8List bytes, {
+    required String name,
+    required String mime,
+    String caption = '',
+    String replyTo = '',
+    bool voice = false,
+    int width = 0,
+    int height = 0,
+    int durationMs = 0,
+    bool silent = false,
+    int scheduleAt = 0,
+    bool viewOnce = false,
+    bool videoNote = false,
+  });
 
   /// Starts a poll where the room's bridge takes them. Returns the event id.
-  Future<String> startPoll(String chatId, {required String question, required List<String> answers, int maxSelections = 1, bool hidden = false});
+  Future<String> startPoll(
+    String chatId, {
+    required String question,
+    required List<String> answers,
+    int maxSelections = 1,
+    bool hidden = false,
+  });
 
   /// Sets the person's vote on a poll (no answers takes it back).
   Future<void> vote(String chatId, String pollId, List<String> answers);
@@ -90,7 +128,17 @@ abstract class MessengerApi {
   Future<void> setDisappear(String chatId, int seconds);
 
   /// Sends a location ([kind] `location`: lat, lng, name) or a contact card (`contact`: name, phone).
-  Future<String> sendRich(String chatId, String kind, {double lat = 0, double lng = 0, String name = '', String address = '', String phone = '', String replyTo = '', bool silent = false});
+  Future<String> sendRich(
+    String chatId,
+    String kind, {
+    double lat = 0,
+    double lng = 0,
+    String name = '',
+    String address = '',
+    String phone = '',
+    String replyTo = '',
+    bool silent = false,
+  });
 
   /// Presses a button of a message, or a bot's menu button (message empty, [button] `menu`).
   Future<ButtonResult> pressButton(String chatId, String messageId, String button);
@@ -155,14 +203,32 @@ abstract class MessengerApi {
 abstract interface class MessengerFinder {
   /// [login] is empty for what needs no account. [check] asks only what is left of the allowance; [payStars] is the price
   /// the person agreed to for this one search.
-  Future<FindPage> find(String platform, String login, String kind, String query, {String cursor = '', int limit = 20, String media = '', String sort = '', bool check = false, int payStars = 0});
+  Future<FindPage> find(
+    String platform,
+    String login,
+    String kind,
+    String query, {
+    String cursor = '',
+    int limit = 20,
+    String media = '',
+    String sort = '',
+    bool check = false,
+    int payStars = 0,
+  });
 
   /// Looks at a public chat without joining it. [target] is an answer's id or handle.
   Future<FoundPeek> peekFound(String platform, String login, String target);
 
   /// What the network shows of a person, a post with its answers, a feed, a list or a tag. [target] is an answer's id. [hitsOnly]
   /// asks just for another [tab], or for more of one ([cursor]).
-  Future<FoundPage> foundPage(String platform, String login, String target, {String tab = '', String cursor = '', bool hitsOnly = false});
+  Future<FoundPage> foundPage(
+    String platform,
+    String login,
+    String target, {
+    String tab = '',
+    String cursor = '',
+    bool hitsOnly = false,
+  });
 
   /// Likes, reposts or follows as the person, takes it back (not [on]), or deletes their own post. [act] is one of [FoundActs].
   Future<void> actOnFound(String platform, String login, String target, String act, {bool on = true});

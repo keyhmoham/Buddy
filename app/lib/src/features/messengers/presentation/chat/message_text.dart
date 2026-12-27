@@ -34,7 +34,10 @@ bool bodyHasMarkdownBlocks(String body) {
     } else {
       list = 0;
     }
-    if (t.startsWith('|') && t.endsWith('|') && i + 1 < lines.length && RegExp(r'^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$').hasMatch(lines[i + 1])) {
+    if (t.startsWith('|') &&
+        t.endsWith('|') &&
+        i + 1 < lines.length &&
+        RegExp(r'^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$').hasMatch(lines[i + 1])) {
       table = true;
     }
   }
@@ -52,7 +55,14 @@ bool bodyHasMarkdownBlocks(String body) {
 /// Nothing here fetches an address or draws an entity from the text: it is the app's
 /// untrusted reading of markdown (`trusted: false`), never the agent surfaces.
 class NetworkMessageText extends StatelessWidget {
-  const NetworkMessageText({super.key, required this.body, this.html = '', required this.style, this.linkColor, this.onOpenLink});
+  const NetworkMessageText({
+    super.key,
+    required this.body,
+    this.html = '',
+    required this.style,
+    this.linkColor,
+    this.onOpenLink,
+  });
   final String body;
   final String html;
   final TextStyle style;

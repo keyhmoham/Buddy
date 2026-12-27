@@ -8,22 +8,16 @@ import 'surface_box.dart';
 
 /// The colours of a floating button, for one that is drawn by hand.
 abstract final class AppFab {
-  static (Color fill, Color ink) colorsOf(
-    BuildContext context, {
-    bool danger = false,
-  }) {
+  static (Color fill, Color ink) colorsOf(BuildContext context, {bool danger = false}) {
     final scheme = Theme.of(context).colorScheme;
-    return danger
-        ? (scheme.errorContainer, scheme.onErrorContainer)
-        : context.style.fabColors;
+    return danger ? (scheme.errorContainer, scheme.onErrorContainer) : context.style.fabColors;
   }
 
   /// The outline of a floating button.
-  static OutlinedBorder shapeOf(BuildContext context, {bool mini = false}) =>
-      context.style.shape(
-        context.style(mini ? ShapeProps.fabSmall : ShapeProps.fab),
-        side: context.style.line(ShapeProps.buttonLine),
-      );
+  static OutlinedBorder shapeOf(BuildContext context, {bool mini = false}) => context.style.shape(
+    context.style(mini ? ShapeProps.fabSmall : ShapeProps.fab),
+    side: context.style.line(ShapeProps.buttonLine),
+  );
 }
 
 /// The app's floating button: an icon, or an icon and a word.
@@ -55,9 +49,7 @@ class SkyFab extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = context.style;
     final (fill, ink) = AppFab.colorsOf(context, danger: danger);
-    final shape = circle
-        ? CircleBorder(side: style.line(ShapeProps.buttonLine))
-        : AppFab.shapeOf(context, mini: mini);
+    final shape = circle ? CircleBorder(side: style.line(ShapeProps.buttonLine)) : AppFab.shapeOf(context, mini: mini);
     final content = label == null
         ? Icon(icon ?? AppIcons.plus)
         : Row(
@@ -77,10 +69,7 @@ class SkyFab extends StatelessWidget {
       onTap: onPressed,
       accent: ink,
       child: IconTheme.merge(
-        data: IconThemeData(
-          color: ink,
-          size: context.iconSize(mini ? 20 : 22),
-        ),
+        data: IconThemeData(color: ink, size: context.iconSize(mini ? 20 : 22)),
         child: DefaultTextStyle.merge(
           style: TextStyle(
             color: ink,
@@ -90,9 +79,7 @@ class SkyFab extends StatelessWidget {
           child: Padding(
             padding: label == null
                 ? context.insets(const EdgeInsets.all(10))
-                : context.insetsDirectional(
-                    EdgeInsetsDirectional.fromSTEB(12, 10, mini ? 14 : 16, 10),
-                  ),
+                : context.insetsDirectional(EdgeInsetsDirectional.fromSTEB(12, 10, mini ? 14 : 16, 10)),
             child: content,
           ),
         ),

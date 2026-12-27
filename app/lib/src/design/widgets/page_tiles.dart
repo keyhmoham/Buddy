@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../customization/app_style.dart';
@@ -12,14 +11,9 @@ import 'row_parts.dart';
 
 /// An icon on a soft square, where a row has no picture.
 class IconTile extends StatelessWidget {
-  const IconTile(
-    this.icon, {
-    super.key,
-    this.size,
-    this.iconSize = 20,
-    this.warning = false,
-  });
+  const IconTile(this.icon, {super.key, this.size, this.iconSize = 20, this.warning = false});
   final IconData icon;
+
   /// As large as the pictures of the other rows when it is not said.
   final double? size;
   final double iconSize;
@@ -35,15 +29,9 @@ class IconTile extends StatelessWidget {
       alignment: Alignment.center,
       decoration: ShapeDecoration(
         color: warning ? p.warningSoft : p.soft,
-        shape: context.style.shape(
-          (size * context.style(ShapeProps.iconTile)).roundToDouble(),
-        ),
+        shape: context.style.shape((size * context.style(ShapeProps.iconTile)).roundToDouble()),
       ),
-      child: Icon(
-        icon,
-        size: context.iconSize(iconSize),
-        color: warning ? p.onWarningSoft : p.onSoft,
-      ),
+      child: Icon(icon, size: context.iconSize(iconSize), color: warning ? p.onWarningSoft : p.onSoft),
     );
   }
 }
@@ -71,12 +59,7 @@ class VerifiedMark extends StatelessWidget {
 
 /// A place to go, as a white tile with its icon.
 class PlaceTile extends StatelessWidget {
-  const PlaceTile({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
+  const PlaceTile({super.key, required this.icon, required this.label, required this.onTap});
   final IconData icon;
   final String label;
   final VoidCallback onTap;

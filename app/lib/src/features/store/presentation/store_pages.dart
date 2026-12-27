@@ -7,13 +7,8 @@ import '../../themes/presentation/themes_store_screen.dart';
 import 'market_screen.dart';
 
 /// Agents, apps and the person's own bots, on a page of their own.
-Future<void> showMarketPage(
-  BuildContext context, {
-  MarketTab tab = MarketTab.all,
-}) => showPageOrDock(
-  context,
-  (_) => PlaceAccent(ColorProps.market, child: MarketScreen(tab: tab)),
-);
+Future<void> showMarketPage(BuildContext context, {MarketTab tab = MarketTab.all}) =>
+    showPageOrDock(context, (_) => PlaceAccent(ColorProps.market, child: MarketScreen(tab: tab)));
 
 /// Themes: the ones that ship with Decillion and the Store's, in one list.
 Future<void> showThemesPage(BuildContext context) =>

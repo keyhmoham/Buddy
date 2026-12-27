@@ -10,18 +10,11 @@ import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
 
 /// A tab of the Store by its name (a category chip can have the same one).
-Finder _tab(String name) => find.descendant(
-  of: find.byType(SegmentedTabBar),
-  matching: find.text(name),
-);
+Finder _tab(String name) => find.descendant(of: find.byType(SegmentedTabBar), matching: find.text(name));
 
 void main() {
   testWidgets('agents and apps can both be got', (tester) async {
-    await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(const MaterialApp(
-        home: Scaffold(
-          body: MarketScreen(),
-        ),
-      )));
+    await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(const MaterialApp(home: Scaffold(body: MarketScreen()))));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'a');
@@ -52,11 +45,13 @@ void main() {
     for (final size in [const Size(390, 844), const Size(1200, 900)]) {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
-      await tester.pumpWidget(deps.wrap(const MaterialApp(
-          home: Scaffold(
-            body: MarketScreen(tab: MarketTab.agents),
+      await tester.pumpWidget(
+        deps.wrap(
+          const MaterialApp(
+            home: Scaffold(body: MarketScreen(tab: MarketTab.agents)),
           ),
-        )));
+        ),
+      );
       await tester.pumpAndSettle();
       // One list of one kind of row: no banner, no charts, no refresh button.
       expect(find.byIcon(AppIcons.refreshCw), findsNothing);
@@ -64,21 +59,13 @@ void main() {
       expect(find.text('Studio 0'), findsNothing);
       expect(find.text('Get'), findsWidgets);
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(deps.wrap(const MaterialApp(
-          home: Scaffold(
-            body: ThemesStoreScreen(),
-          ),
-        )));
+      await tester.pumpWidget(deps.wrap(const MaterialApp(home: Scaffold(body: ThemesStoreScreen()))));
       await tester.pumpAndSettle();
       // One unified list: no "Included with Decillion" / "From the Store" split.
       expect(find.text('Included with Decillion'), findsNothing);
       expect(find.text('From the Store'), findsNothing);
       expect(find.text('Dusk Glass'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text('Kashi'),
-        -200,
-        scrollable: find.byType(Scrollable).first,
-      );
+      await tester.scrollUntilVisible(find.text('Kashi'), -200, scrollable: find.byType(Scrollable).first);
       expect(find.text('Kashi'), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
@@ -91,16 +78,10 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(TestApp(_CatalogService()).wrap(const MaterialApp(
-        home: Scaffold(
-          body: MarketScreen(),
-        ),
-      )));
+    await tester.pumpWidget(TestApp(_CatalogService()).wrap(const MaterialApp(home: Scaffold(body: MarketScreen()))));
     await tester.pumpAndSettle();
     await tester.drag(
-      find.byWidgetPredicate(
-        (w) => w is ListView && w.scrollDirection == Axis.vertical,
-      ),
+      find.byWidgetPredicate((w) => w is ListView && w.scrollDirection == Axis.vertical),
       const Offset(0, -900),
     );
     await tester.pumpAndSettle();
@@ -112,15 +93,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('add to lets you pick a workspace or a direct chat', (
-    tester,
-  ) async {
+  testWidgets('add to lets you pick a workspace or a direct chat', (tester) async {
     final service = _CatalogService();
-    await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(
-        home: Scaffold(
-          body: MarketScreen(),
-        ),
-      )));
+    await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(home: Scaffold(body: MarketScreen()))));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Get').first);
@@ -135,21 +110,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(service.installs, [('agent-0', FakeBuddyService.atlasId)]);
-    expect(
-      find.text('Field Agent 0 added to Atlas Collective'),
-      findsOneWidget,
-    );
+    expect(find.text('Field Agent 0 added to Atlas Collective'), findsOneWidget);
   });
 }
 
 class _CatalogService extends FakeBuddyService {
   @override
-  Future<List<MarketListing>> fetchMarket({
-    String? type,
-    String? query,
-    int limit = 50,
-    int offset = 0,
-  }) async {
+  Future<List<MarketListing>> fetchMarket({String? type, String? query, int limit = 50, int offset = 0}) async {
     final all = <MarketListing>[
       for (var i = 0; i < 12; i++)
         MarketListing(
@@ -158,8 +125,7 @@ class _CatalogService extends FakeBuddyService {
           botId: 'bot-$i',
           type: 'agent',
           name: 'Field Agent $i',
-          description:
-              'Keeps a running brief and coordinates work across the room.',
+          description: 'Keeps a running brief and coordinates work across the room.',
           category: i.isEven ? 'Productivity' : 'Research',
           installs: 40 + i * 12,
           price: i == 0 ? 0 : 80,

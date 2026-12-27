@@ -23,17 +23,26 @@ class _Node {
   int calls = 0;
 
   MockClient get client => MockClient((req) async {
-        calls++;
-        if (offline) throw http.ClientException('no route to host');
-        final parts = req.url.path.split('/'); // /v1/ns/action
-        final body = (jsonDecode(req.body) as Map).cast<String, dynamic>();
-        final route = routes['${parts[2]}.${parts[3]}'];
-        if (route == null) return http.Response('{"error":"nope"}', 404);
-        return http.Response.bytes(utf8.encode(jsonEncode(route(body))), 200, headers: {'content-type': 'application/json; charset=utf-8'});
-      });
+    calls++;
+    if (offline) throw http.ClientException('no route to host');
+    final parts = req.url.path.split('/'); // /v1/ns/action
+    final body = (jsonDecode(req.body) as Map).cast<String, dynamic>();
+    final route = routes['${parts[2]}.${parts[3]}'];
+    if (route == null) return http.Response('{"error":"nope"}', 404);
+    return http.Response.bytes(
+      utf8.encode(jsonEncode(route(body))),
+      200,
+      headers: {'content-type': 'application/json; charset=utf-8'},
+    );
+  });
 }
 
-Map<String, dynamic> _msg(String id, DateTime at, [String body = 'hi']) => {'id': id, 'created_at': at.toUtc().toIso8601String(), 'body': body, 'sender_id': 'u'};
+Map<String, dynamic> _msg(String id, DateTime at, [String body = 'hi']) => {
+  'id': id,
+  'created_at': at.toUtc().toIso8601String(),
+  'body': body,
+  'sender_id': 'u',
+};
 
 Future<void> _settle() async {
   for (var i = 0; i < 8; i++) {
@@ -57,32 +66,46 @@ void main() {
     client = BuddyApiClient(baseUrl: 'http://node', httpClient: node.client, cache: cache)..session = _session('alice');
   });
 
-  test('messenger messages are found on the device: every word, Persian and Arabic letters alike, never deleted ones', () async {
-    Map<String, dynamic> m(String id, int ts, String body, {bool gone = false, String by = 'Dana'}) => {'id': id, 'chat_id': 'c', 'ts': ts, 'body': body, 'redacted': gone, 'sender': {'name': by}};
-    node.routes['messenger.history'] = (b) => {
-          'messages': b['chat'] == 'c1' ? [m('1', 1, 'The Invoice is late'), m('2', 2, 'invoice', gone: true), m('3', 3, 'کتاب‌های علی')] : [m('4', 4, 'late invoice again')],
-          'next': '',
-        };
-    await client.call('messenger', 'history', body: {'chat': 'c1', 'limit': 40});
-    await client.call('messenger', 'history', body: {'chat': 'c2', 'limit': 40});
-    await _settle();
-    final before = node.calls;
-    Future<List<String>> found(String q) async => [for (final (chat, j) in await cache.searchMessenger('alice', q)) '$chat/${j['id']}'];
-    expect(await found('late invoice'), ['c2/4', 'c1/1']);
-    expect(await found('كتاب'), ['c1/3']);
-    expect(await found('dana again'), ['c2/4']);
-    expect(await found('nothing here'), isEmpty);
-    expect(await found('  '), isEmpty);
-    expect(await cache.searchMessenger('bob', 'invoice'), isEmpty);
-    expect(node.calls, before);
-  });
+  test(
+    'messenger messages are found on the device: every word, Persian and Arabic letters alike, never deleted ones',
+    () async {
+      Map<String, dynamic> m(String id, int ts, String body, {bool gone = false, String by = 'Dana'}) => {
+        'id': id,
+        'chat_id': 'c',
+        'ts': ts,
+        'body': body,
+        'redacted': gone,
+        'sender': {'name': by},
+      };
+      node.routes['messenger.history'] = (b) => {
+        'messages': b['chat'] == 'c1'
+            ? [m('1', 1, 'The Invoice is late'), m('2', 2, 'invoice', gone: true), m('3', 3, 'کتاب‌های علی')]
+            : [m('4', 4, 'late invoice again')],
+        'next': '',
+      };
+      await client.call('messenger', 'history', body: {'chat': 'c1', 'limit': 40});
+      await client.call('messenger', 'history', body: {'chat': 'c2', 'limit': 40});
+      await _settle();
+      final before = node.calls;
+      Future<List<String>> found(String q) async => [
+        for (final (chat, j) in await cache.searchMessenger('alice', q)) '$chat/${j['id']}',
+      ];
+      expect(await found('late invoice'), ['c2/4', 'c1/1']);
+      expect(await found('كتاب'), ['c1/3']);
+      expect(await found('dana again'), ['c2/4']);
+      expect(await found('nothing here'), isEmpty);
+      expect(await found('  '), isEmpty);
+      expect(await cache.searchMessenger('bob', 'invoice'), isEmpty);
+      expect(node.calls, before);
+    },
+  );
 
   test('a read is answered from the cache when the node cannot be reached', () async {
     node.routes['users.dm_threads'] = (_) => {
-          'threads': [
-            {'peer': 'bob'}
-          ]
-        };
+      'threads': [
+        {'peer': 'bob'},
+      ],
+    };
     final live = await client.call('users', 'dm_threads', body: {'limit': 50});
     expect(live.stale, isFalse);
     await _settle();
@@ -96,7 +119,11 @@ void main() {
   });
 
   test('peek shows the cached answer without asking the node (first paint)', () async {
-    node.routes['spaces.space_list'] = (_) => {'spaces': [{'id': 's1'}]};
+    node.routes['spaces.space_list'] = (_) => {
+      'spaces': [
+        {'id': 's1'},
+      ],
+    };
     expect(await client.peek('spaces', 'space_list'), isNull);
     await client.call('spaces', 'space_list');
     await _settle();
@@ -124,13 +151,31 @@ void main() {
       node.routes['spaces.message_list'] = (body) {
         final before = body['before'] == null ? null : DateTime.parse(body['before'] as String);
         final limit = body['limit'] as int;
-        final all = [for (final m in history) if (before == null || DateTime.parse(m['created_at'] as String).isBefore(before)) m];
+        final all = [
+          for (final m in history)
+            if (before == null || DateTime.parse(m['created_at'] as String).isBefore(before)) m,
+        ];
         final page = all.length > limit ? all.sublist(all.length - limit) : all;
-        return {'messages': page, 'has_more': all.length > limit, 'typing': ['x'], 'can_send': true};
+        return {
+          'messages': page,
+          'has_more': all.length > limit,
+          'typing': ['x'],
+          'can_send': true,
+        };
       };
     });
     Future<Map<dynamic, dynamic>> read({DateTime? before, int limit = 3}) async =>
-        (await client.call('spaces', 'message_list', body: {'space': 's', 'room': 'r', 'limit': limit, if (before != null) 'before': before.toUtc().toIso8601String()})).body as Map<dynamic, dynamic>;
+        (await client.call(
+              'spaces',
+              'message_list',
+              body: {
+                'space': 's',
+                'room': 'r',
+                'limit': limit,
+                if (before != null) 'before': before.toUtc().toIso8601String(),
+              },
+            )).body
+            as Map<dynamic, dynamic>;
     List<String> ids(Map<dynamic, dynamic> m) => [for (final x in m['messages'] as List) (x as Map)['id'] as String];
 
     test('the newest page and older pages are served offline, contiguous, with has_more', () async {
@@ -191,17 +236,29 @@ void main() {
       await read(limit: 2); // m38 m39
       await _settle();
       node.offline = true;
-      expect(ids(await read(limit: 5)), ['m38', 'm39'], reason: 'm4/m5 must not sit next to m38 as if nothing lay between');
+      expect(ids(await read(limit: 5)), [
+        'm38',
+        'm39',
+      ], reason: 'm4/m5 must not sit next to m38 as if nothing lay between');
     });
 
     test('only the newest messages of a long conversation are kept', () async {
-      final small = ReadCache(SembastBackend(factory: newDatabaseFactoryMemory(), location: (n) => n, limits: const CacheLimits(messagesPerChat: 5)));
-      final c = BuddyApiClient(baseUrl: 'http://node', httpClient: node.client, cache: small)..session = _session('alice');
+      final small = ReadCache(
+        SembastBackend(
+          factory: newDatabaseFactoryMemory(),
+          location: (n) => n,
+          limits: const CacheLimits(messagesPerChat: 5),
+        ),
+      );
+      final c = BuddyApiClient(baseUrl: 'http://node', httpClient: node.client, cache: small)
+        ..session = _session('alice');
       history = [for (var i = 0; i < 12; i++) _msg('m$i', t0.add(Duration(minutes: i)))];
       await c.call('spaces', 'message_list', body: {'space': 's', 'room': 'r', 'limit': 12});
       await _settle();
       node.offline = true;
-      final kept = (await c.call('spaces', 'message_list', body: {'space': 's', 'room': 'r', 'limit': 50})).body as Map<dynamic, dynamic>;
+      final kept =
+          (await c.call('spaces', 'message_list', body: {'space': 's', 'room': 'r', 'limit': 50})).body
+              as Map<dynamic, dynamic>;
       expect(ids(kept), ['m7', 'm8', 'm9', 'm10', 'm11']);
       expect(kept['has_more'], isTrue, reason: 'the start is no longer held');
     });
@@ -224,17 +281,17 @@ void main() {
         return {
           'messages': [
             {'id': 'e3', 'ts': 3000, 'body': 'c'},
-            {'id': 'e4', 'ts': 4000, 'body': 'd'}
+            {'id': 'e4', 'ts': 4000, 'body': 'd'},
           ],
-          'next': 'tok1'
+          'next': 'tok1',
         };
       }
       return {
         'messages': [
           {'id': 'e1', 'ts': 1000, 'body': 'a'},
-          {'id': 'e2', 'ts': 2000, 'body': 'b'}
+          {'id': 'e2', 'ts': 2000, 'body': 'b'},
         ],
-        'next': ''
+        'next': '',
       };
     };
     await client.call('messenger', 'history', body: {'chat': 'c1', 'limit': 2});
@@ -245,20 +302,30 @@ void main() {
     await cache.noteLiveMessenger('alice', 'c1', {'id': 'e5', 'ts': 5000, 'body': 'e'});
     await _settle();
     node.offline = true;
-    final newest = (await client.call('messenger', 'history', body: {'chat': 'c1', 'limit': 3})).body as Map<dynamic, dynamic>;
+    final newest =
+        (await client.call('messenger', 'history', body: {'chat': 'c1', 'limit': 3})).body as Map<dynamic, dynamic>;
     expect([for (final m in newest['messages'] as List) (m as Map)['id']], ['e3', 'e4', 'e5']);
     expect(newest['next'], 'tok1');
-    final older = (await client.call('messenger', 'history', body: {'chat': 'c1', 'limit': 2, 'before': 'tok1'})).body as Map<dynamic, dynamic>;
+    final older =
+        (await client.call('messenger', 'history', body: {'chat': 'c1', 'limit': 2, 'before': 'tok1'})).body
+            as Map<dynamic, dynamic>;
     expect([for (final m in older['messages'] as List) (m as Map)['id']], ['e1', 'e2']);
     expect(older['next'], '');
     // A live message of a chat that was never read is not turned into a one-message history.
     await cache.noteLiveMessenger('alice', 'other', {'id': 'x', 'ts': 1});
-    await expectLater(client.call('messenger', 'history', body: {'chat': 'other', 'limit': 2}), throwsA(isA<ApiException>()));
+    await expectLater(
+      client.call('messenger', 'history', body: {'chat': 'other', 'limit': 2}),
+      throwsA(isA<ApiException>()),
+    );
   });
 
   group('accounts', () {
     test('another account never sees the first one\'s cache, and the first one\'s is deleted', () async {
-      node.routes['users.dm_threads'] = (_) => {'threads': [{'peer': 'bob'}]};
+      node.routes['users.dm_threads'] = (_) => {
+        'threads': [
+          {'peer': 'bob'},
+        ],
+      };
       await client.call('users', 'dm_threads');
       await _settle();
       expect(await client.peek('users', 'dm_threads'), isNotNull);
@@ -280,7 +347,14 @@ void main() {
       final gate = Completer<void>();
       final slow = MockClient((req) async {
         await gate.future;
-        return http.Response(jsonEncode({'threads': [{'peer': 'bob'}]}), 200);
+        return http.Response(
+          jsonEncode({
+            'threads': [
+              {'peer': 'bob'},
+            ],
+          }),
+          200,
+        );
       });
       final c = BuddyApiClient(baseUrl: 'http://node', httpClient: slow, cache: cache)..session = _session('alice');
       final pending = c.call('users', 'dm_threads');
@@ -307,7 +381,11 @@ void main() {
     });
 
     test('signing in again after a sign-out starts empty', () async {
-      node.routes['users.dm_threads'] = (_) => {'threads': [{'peer': 'bob'}]};
+      node.routes['users.dm_threads'] = (_) => {
+        'threads': [
+          {'peer': 'bob'},
+        ],
+      };
       await client.call('users', 'dm_threads');
       await _settle();
       await cache.wipe('alice');
@@ -322,8 +400,15 @@ void main() {
   });
 
   test('offline start: a fresh run of the app reads what the last one kept', () async {
-    node.routes['users.dm_threads'] = (_) => {'threads': [{'peer': 'bob'}]};
-    node.routes['users.dm_list'] = (_) => {'messages': [_msg('m0', t0)], 'has_more': false};
+    node.routes['users.dm_threads'] = (_) => {
+      'threads': [
+        {'peer': 'bob'},
+      ],
+    };
+    node.routes['users.dm_list'] = (_) => {
+      'messages': [_msg('m0', t0)],
+      'has_more': false,
+    };
     await client.call('users', 'dm_threads');
     await client.call('users', 'dm_list', body: {'peer': 'bob', 'limit': 50});
     await _settle();
@@ -332,7 +417,12 @@ void main() {
     // "Restart": a new cache and client over the same storage, and no network at all.
     final cache2 = ReadCache(backend);
     node.offline = true;
-    final c2 = BuddyApiClient(baseUrl: 'http://node', httpClient: node.client, cache: cache2, session: _session('alice'));
+    final c2 = BuddyApiClient(
+      baseUrl: 'http://node',
+      httpClient: node.client,
+      cache: cache2,
+      session: _session('alice'),
+    );
     expect(((await c2.peek('users', 'dm_threads'))!.body as Map)['threads'], hasLength(1));
     final chat = (await c2.peek('users', 'dm_list', body: {'peer': 'bob', 'limit': 50}))!.body as Map;
     expect(chat['messages'], hasLength(1));
@@ -343,7 +433,11 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('buddy_cache_test');
     addTearDown(() => dir.delete(recursive: true));
     final key = base64.decode(newCacheKey());
-    SembastBackend make(List<int> k) => SembastBackend(factory: databaseFactoryIo, location: (n) => '${dir.path}/$n.db', codec: () => encryptedCacheCodec(k));
+    SembastBackend make(List<int> k) => SembastBackend(
+      factory: databaseFactoryIo,
+      location: (n) => '${dir.path}/$n.db',
+      codec: () => encryptedCacheCodec(k),
+    );
     final b = make(key);
     final db = await b.open('alice');
     await db.putDoc('k', {'secret': 'PLAINTEXT-MARKER'});
@@ -362,7 +456,11 @@ void main() {
   });
 
   test('docs are trimmed oldest first when over their budget', () async {
-    final db = await SembastBackend(factory: newDatabaseFactoryMemory(), location: (n) => n, limits: const CacheLimits(docs: 40)).open('a');
+    final db = await SembastBackend(
+      factory: newDatabaseFactoryMemory(),
+      location: (n) => n,
+      limits: const CacheLimits(docs: 40),
+    ).open('a');
     for (var i = 0; i < 80; i++) {
       await db.putDoc('k$i', {'i': i});
     }

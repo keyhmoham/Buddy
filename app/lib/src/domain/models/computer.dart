@@ -28,11 +28,7 @@ enum ComputerState {
   };
 
   /// On its way somewhere: the buttons wait for it.
-  bool get changing =>
-      this == starting ||
-      this == waking ||
-      this == sleeping ||
-      this == replacing;
+  bool get changing => this == starting || this == waking || this == sleeping || this == replacing;
 
   /// Its screen is dark.
   bool get off => this == none || this == asleep || this == failed;
@@ -81,14 +77,8 @@ class ComputerInfo {
   /// How long it stays awake with nothing using it.
   final Duration idleTimeout;
 
-  ComputerInfo withState(ComputerState s) => ComputerInfo(
-    state: s,
-    rev: rev,
-    cpu: cpu,
-    memoryMb: memoryMb,
-    diskMb: diskMb,
-    idleTimeout: idleTimeout,
-  );
+  ComputerInfo withState(ComputerState s) =>
+      ComputerInfo(state: s, rev: rev, cpu: cpu, memoryMb: memoryMb, diskMb: diskMb, idleTimeout: idleTimeout);
 
   static num? _num(Object? v) => v is num ? v : num.tryParse('${v ?? ''}');
 }
@@ -113,12 +103,7 @@ class ComputerDesktop {
       queryParameters: {
         'password': password,
         if (view) 'view': '1',
-        if (novnc) ...{
-          'autoconnect': '1',
-          'reconnect': '1',
-          'resize': 'scale',
-          if (view) 'view_only': '1',
-        },
+        if (novnc) ...{'autoconnect': '1', 'reconnect': '1', 'resize': 'scale', if (view) 'view_only': '1'},
       },
     ).query;
     return '$page#$fragment';
@@ -126,8 +111,7 @@ class ComputerDesktop {
 }
 
 /// The proxy a preview gateway path (`/v1/proxy/<id>/…`) goes through.
-String? proxyIdOf(String page) =>
-    RegExp(r'^/v1/proxy/([0-9a-fA-F]{32})/').firstMatch(page)?.group(1);
+String? proxyIdOf(String page) => RegExp(r'^/v1/proxy/([0-9a-fA-F]{32})/').firstMatch(page)?.group(1);
 
 /// A page of the space published from its computer: a port someone (or an
 /// agent) made reachable through the node's gateway.
@@ -142,9 +126,7 @@ class PublishedPreview {
   });
 
   factory PublishedPreview.fromJson(Map<String, dynamic> m) {
-    final port = m['port'] is num
-        ? (m['port'] as num).toInt()
-        : int.tryParse('${m['port']}') ?? 0;
+    final port = m['port'] is num ? (m['port'] as num).toInt() : int.tryParse('${m['port']}') ?? 0;
     final title = '${m['title'] ?? ''}';
     return PublishedPreview(
       id: '${m['id'] ?? ''}',

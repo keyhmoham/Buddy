@@ -67,21 +67,14 @@ class _AuthGateState extends ConsumerState<AuthGate> {
     if (!mounted) return;
     // Read scopes without registering an InheritedWidget dependency from
     // this async path (dependOnInheritedWidget outside build races rebuilds).
-    final settings = context
-        .getInheritedWidgetOfExactType<AppSettingsScope>()
-        ?.notifier;
-    final packs =
-        context.getInheritedWidgetOfExactType<ThemePackScope>()?.notifier;
+    final settings = context.getInheritedWidgetOfExactType<AppSettingsScope>()?.notifier;
+    final packs = context.getInheritedWidgetOfExactType<ThemePackScope>()?.notifier;
     if (settings == null || packs == null) {
       // Scopes not ready yet — allow a retry on the next session notify.
       _themeSyncedFor = null;
       return;
     }
-    final sync = SessionThemeSync(
-      service: ref.read(buddyServiceProvider),
-      settings: settings,
-      packs: packs,
-    );
+    final sync = SessionThemeSync(service: ref.read(buddyServiceProvider), settings: settings, packs: packs);
     await sync.syncFromServer();
   }
 
@@ -101,8 +94,7 @@ class AuthScreen extends ConsumerStatefulWidget {
   ConsumerState<AuthScreen> createState() => _AuthScreenState();
 }
 
-class _AuthScreenState extends ConsumerState<AuthScreen>
-    with SingleTickerProviderStateMixin {
+class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProviderStateMixin {
   late final TabController tabs;
   final handleController = TextEditingController();
   final emailController = TextEditingController();
@@ -118,8 +110,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
   bool get _creating => tabs.index == 1 && !_config.signupClosed;
 
   /// The invite code a sign-up (or a first Google / Apple sign-in) carries.
-  String get _inviteCode =>
-      _creating && _config.inviteOnly ? inviteController.text.trim() : '';
+  String get _inviteCode => _creating && _config.inviteOnly ? inviteController.text.trim() : '';
   StreamSubscription<String>? _googleTokens;
   StreamSubscription<Object>? _googleErrors;
 
@@ -131,9 +122,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
         if (!tabs.indexIsChanging && mounted) setState(() {});
       });
     _googleTokens = FederatedSignIn.instance.googleTokens.listen(_finishGoogle);
-    _googleErrors = FederatedSignIn.instance.googleErrors.listen(
-      _providerError,
-    );
+    _googleErrors = FederatedSignIn.instance.googleErrors.listen(_providerError);
     ref.listenManual(signInWaysProvider, (_, now) {
       if (now.value?.config.signupClosed ?? false) tabs.index = 0;
     });
@@ -151,10 +140,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
   }
 
   Future<void> _sso() async {
-    final email = await _textDialog(
-      title: context.l10n.continueWithSingleSignOn,
-      label: context.l10n.workEmail,
-    );
+    final email = await _textDialog(title: context.l10n.continueWithSingleSignOn, label: context.l10n.workEmail);
     if (email == null || email.trim().isEmpty || !mounted) return;
     try {
       await signInWithSso(context, email.trim());
@@ -183,10 +169,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     FocusScope.of(context).unfocus();
     final bool ok;
     if (!_creating) {
-      ok = await _session.login(
-        accountController.text.trim(),
-        passwordController.text,
-      );
+      ok = await _session.login(accountController.text.trim(), passwordController.text);
       // A node that verifies emails refuses an account that has not been:
       // send the code and take it here.
       if (!ok && mounted && _needsVerification(_failure)) {
@@ -218,8 +201,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
 
   static bool _needsVerification(String? error) {
     final e = (error ?? '').toLowerCase();
-    return e.contains('verify your email') ||
-        e.contains('email address before signing in');
+    return e.contains('verify your email') || e.contains('email address before signing in');
   }
 
   Future<void> _finishGoogle(String token) async {
@@ -256,11 +238,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     }
   }
 
-  Future<String?> _textDialog({
-    required String title,
-    required String label,
-    bool obscure = false,
-  }) async {
+  Future<String?> _textDialog({required String title, required String label, bool obscure = false}) async {
     final controller = TextEditingController();
     final value = await showAppDialog<String>(
       context: context,
@@ -273,10 +251,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
           decoration: InputDecoration(labelText: label),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(context.l10n.cancel),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
           FilledButton(
             onPressed: () => Navigator.pop(context, controller.text),
             child: Text(context.l10n.continueLabel2),
@@ -292,12 +267,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     final email = await _textDialog(title: context.l10n.resetPassword, label: context.l10n.email);
     if (email == null || email.trim().isEmpty || !mounted) return;
     try {
-      await ref.read(buddyServiceProvider).invokeAction(
-        'auth',
-        'password_forgot',
-        body: {'email': email.trim(), ...PlatformMode.authField},
-        anonymous: true,
-      );
+      await ref
+          .read(buddyServiceProvider)
+          .invokeAction(
+            'auth',
+            'password_forgot',
+            body: {'email': email.trim(), ...PlatformMode.authField},
+            anonymous: true,
+          );
       if (!mounted) return;
       final code = await _textDialog(title: context.l10n.verificationCode, label: context.l10n.code);
       if (code == null || code.trim().isEmpty || !mounted) return;
@@ -307,17 +284,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
         obscure: true,
       );
       if (password == null || password.isEmpty || !mounted) return;
-      await ref.read(buddyServiceProvider).invokeAction(
-        'auth',
-        'password_reset',
-        body: {
-          'email': email.trim(),
-          'code': code.trim(),
-          'password': password,
-          ...PlatformMode.authField,
-        },
-        anonymous: true,
-      );
+      await ref
+          .read(buddyServiceProvider)
+          .invokeAction(
+            'auth',
+            'password_reset',
+            body: {'email': email.trim(), 'code': code.trim(), 'password': password, ...PlatformMode.authField},
+            anonymous: true,
+          );
       if (mounted) {
         context.showMessage(context.l10n.passwordUpdatedYouCanSignIn);
       }
@@ -355,11 +329,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
         initialDelivery: delivery,
         resend: () => service.sendVerification(address),
         verify: (code) async {
-          signedIn = await service.verifyEmail(
-            email: address,
-            code: code,
-            password: passwordController.text,
-          );
+          signedIn = await service.verifyEmail(email: address, code: code, password: passwordController.text);
         },
       ),
     );
@@ -387,46 +357,39 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
                 child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const AppBrand(),
-                      SizedBox(height: context.space(8)),
-                      Text(
-                        PlatformMode.active
-                            ? switch (ref.watch(platformInfoProvider).value?.name) {
-                                // The slug stands in until the node answers.
-                                null || '' => PlatformMode.slug,
-                                final name => name,
-                              }
-                            : 'Buddy',
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(
-                              fontWeight: context.weight(700),
-                              letterSpacing: -0.5,
-                            ),
-                      ),
-                      SizedBox(height: context.space(4)),
-                      Text(
-                        PlatformMode.active
-                            ? context.l10n.signInOrCreateYourAccount
-                            : context.l10n.yourFederatedAgenticWorkspace,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      SizedBox(height: context.space(28)),
-                      _panel(context, busy),
-                      SizedBox(height: context.space(12)),
-                      if (!PlatformMode.active) const MarketingLinkRow(),
-                      SizedBox(height: context.space(16)),
-                      if (busy)
-                        const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                    ],
-                  ),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const AppBrand(),
+                    SizedBox(height: context.space(8)),
+                    Text(
+                      PlatformMode.active
+                          ? switch (ref.watch(platformInfoProvider).value?.name) {
+                              // The slug stands in until the node answers.
+                              null || '' => PlatformMode.slug,
+                              final name => name,
+                            }
+                          : 'Buddy',
+                      style: Theme.of(
+                        context,
+                      ).textTheme.headlineSmall?.copyWith(fontWeight: context.weight(700), letterSpacing: -0.5),
+                    ),
+                    SizedBox(height: context.space(4)),
+                    Text(
+                      PlatformMode.active
+                          ? context.l10n.signInOrCreateYourAccount
+                          : context.l10n.yourFederatedAgenticWorkspace,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    ),
+                    SizedBox(height: context.space(28)),
+                    _panel(context, busy),
+                    SizedBox(height: context.space(12)),
+                    if (!PlatformMode.active) const MarketingLinkRow(),
+                    SizedBox(height: context.space(16)),
+                    if (busy) const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+                  ],
+                ),
               ),
             ),
           ),
@@ -468,20 +431,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
             TextField(
               controller: handleController,
               textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                labelText: context.l10n.handle,
-                prefixIcon: const Icon(AppIcons.at),
-              ),
+              decoration: InputDecoration(labelText: context.l10n.handle, prefixIcon: const Icon(AppIcons.at)),
             ),
             SizedBox(height: context.space(12)),
             TextField(
               controller: emailController,
               textInputAction: TextInputAction.next,
               keyboardType: TextInputType.emailAddress,
-              decoration: InputDecoration(
-                labelText: context.l10n.email,
-                prefixIcon: const Icon(AppIcons.mail),
-              ),
+              decoration: InputDecoration(labelText: context.l10n.email, prefixIcon: const Icon(AppIcons.mail)),
             ),
             SizedBox(height: context.space(12)),
             if (_config.inviteOnly) ...[
@@ -522,18 +479,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
           if (!_creating)
             Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: TextButton(
-                onPressed: _forgotPassword,
-                child: Text(context.l10n.forgotPassword),
-              ),
+              child: TextButton(onPressed: _forgotPassword, child: Text(context.l10n.forgotPassword)),
             )
           else
             Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: TextButton(
-                onPressed: _verifyEmail,
-                child: Text(context.l10n.verifyEmail),
-              ),
+              child: TextButton(onPressed: _verifyEmail, child: Text(context.l10n.verifyEmail)),
             ),
           if (read.isLoading || google || apple || companies.isNotEmpty) ...[
             SizedBox(height: context.space(8)),
@@ -556,11 +507,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
               if (google)
                 SizedBox(
                   width: double.infinity,
-                  child: buildGoogleSignInButton(
-                    ready: ways!.googleReady,
-                    busy: busy,
-                    onPressed: _googleOAuth,
-                  ),
+                  child: buildGoogleSignInButton(ready: ways!.googleReady, busy: busy, onPressed: _googleOAuth),
                 ),
               if (google && apple) SizedBox(height: context.space(10)),
               if (apple)
@@ -596,4 +543,3 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     );
   }
 }
-

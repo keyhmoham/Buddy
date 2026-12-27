@@ -13,12 +13,7 @@ import '../../../core/l10n/l10n.dart';
 
 /// A run of text with its formatting.
 class DocRun {
-  const DocRun(
-    this.text, {
-    this.bold = false,
-    this.italic = false,
-    this.underline = false,
-  });
+  const DocRun(this.text, {this.bold = false, this.italic = false, this.underline = false});
   final String text;
   final bool bold;
   final bool italic;
@@ -29,13 +24,7 @@ enum DocBlockKind { heading, paragraph, listItem, table }
 
 /// A paragraph, heading, list item or table of a document.
 class DocBlock {
-  const DocBlock(
-    this.kind, {
-    this.runs = const [],
-    this.level = 0,
-    this.ordered = false,
-    this.rows = const [],
-  });
+  const DocBlock(this.kind, {this.runs = const [], this.level = 0, this.ordered = false, this.rows = const []});
   final DocBlockKind kind;
   final List<DocRun> runs;
 
@@ -96,9 +85,7 @@ XmlDocument _xml(Archive zip, String name) {
 
 XmlDocument? _maybeXml(Archive zip, String name) {
   final file = zip.findFile(name);
-  return file == null
-      ? null
-      : XmlDocument.parse(utf8.decode(file.content, allowMalformed: true));
+  return file == null ? null : XmlDocument.parse(utf8.decode(file.content, allowMalformed: true));
 }
 
 bool _on(XmlElement? props, String name) {
@@ -110,10 +97,7 @@ bool _on(XmlElement? props, String name) {
 
 /// The blocks of a Word document (.docx).
 List<DocBlock> readDocx(Uint8List bytes) {
-  final body = _xml(
-    _zip(bytes),
-    'word/document.xml',
-  ).findAllElements('w:body').firstOrNull;
+  final body = _xml(_zip(bytes), 'word/document.xml').findAllElements('w:body').firstOrNull;
   if (body == null) return const [];
   final blocks = <DocBlock>[];
   for (final el in body.childElements) {
@@ -128,10 +112,7 @@ List<DocBlock> readDocx(Uint8List bytes) {
             for (final tr in el.findElements('w:tr'))
               [
                 for (final tc in tr.findElements('w:tc'))
-                  tc
-                      .findAllElements('w:p')
-                      .map((p) => _docxRuns(p).map((r) => r.text).join())
-                      .join('\n'),
+                  tc.findAllElements('w:p').map((p) => _docxRuns(p).map((r) => r.text).join()).join('\n'),
               ],
           ],
         ),
@@ -162,8 +143,7 @@ List<DocRun> _docxRuns(XmlElement p) => [
 
 DocBlock? _docxParagraph(XmlElement p) {
   final props = p.getElement('w:pPr');
-  final style =
-      props?.getElement('w:pStyle')?.getAttribute('w:val')?.toLowerCase() ?? '';
+  final style = props?.getElement('w:pStyle')?.getAttribute('w:val')?.toLowerCase() ?? '';
   final runs = _docxRuns(p);
   final heading = style == 'title'
       ? 1
@@ -171,35 +151,19 @@ DocBlock? _docxParagraph(XmlElement p) {
       ? 2
       : int.tryParse(RegExp(r'^heading\s*(\d)$').firstMatch(style)?[1] ?? '');
   if (heading != null) {
-    return DocBlock(
-      DocBlockKind.heading,
-      runs: runs,
-      level: heading.clamp(1, 6),
-    );
+    return DocBlock(DocBlockKind.heading, runs: runs, level: heading.clamp(1, 6));
   }
   final numbering = props?.getElement('w:numPr');
   if (numbering != null || style.contains('list')) {
-    final depth =
-        int.tryParse(
-          numbering?.getElement('w:ilvl')?.getAttribute('w:val') ?? '',
-        ) ??
-        0;
-    return DocBlock(
-      DocBlockKind.listItem,
-      runs: runs,
-      level: depth,
-      ordered: style.contains('number'),
-    );
+    final depth = int.tryParse(numbering?.getElement('w:ilvl')?.getAttribute('w:val') ?? '') ?? 0;
+    return DocBlock(DocBlockKind.listItem, runs: runs, level: depth, ordered: style.contains('number'));
   }
   return DocBlock(DocBlockKind.paragraph, runs: runs);
 }
 
 /// The blocks of an OpenDocument text (.odt).
 List<DocBlock> readOdt(Uint8List bytes) {
-  final text = _xml(
-    _zip(bytes),
-    'content.xml',
-  ).findAllElements('office:text').firstOrNull;
+  final text = _xml(_zip(bytes), 'content.xml').findAllElements('office:text').firstOrNull;
   if (text == null) return const [];
   final blocks = <DocBlock>[];
   void walk(XmlElement el, int depth) {
@@ -210,10 +174,7 @@ List<DocBlock> readOdt(Uint8List bytes) {
             DocBlock(
               DocBlockKind.heading,
               runs: [DocRun(c.innerText)],
-              level:
-                  (int.tryParse(c.getAttribute('text:outline-level') ?? '') ??
-                          1)
-                      .clamp(1, 6),
+              level: (int.tryParse(c.getAttribute('text:outline-level') ?? '') ?? 1).clamp(1, 6),
             ),
           );
         case 'text:p':
@@ -234,10 +195,7 @@ List<DocBlock> readOdt(Uint8List bytes) {
               DocBlockKind.table,
               rows: [
                 for (final row in c.findAllElements('table:table-row'))
-                  [
-                    for (final cell in row.findElements('table:table-cell'))
-                      cell.innerText,
-                  ],
+                  [for (final cell in row.findElements('table:table-cell')) cell.innerText],
               ],
             ),
           );
@@ -253,18 +211,12 @@ List<DocBlock> readOdt(Uint8List bytes) {
 List<Sheet> readXlsx(Uint8List bytes) {
   final zip = _zip(bytes);
   final shared = [
-    for (final si
-        in _maybeXml(zip, 'xl/sharedStrings.xml')?.findAllElements('si') ??
-            const <XmlElement>[])
+    for (final si in _maybeXml(zip, 'xl/sharedStrings.xml')?.findAllElements('si') ?? const <XmlElement>[])
       si.findAllElements('t').map((t) => t.innerText).join(),
   ];
   final rels = {
     for (final r
-        in _maybeXml(
-              zip,
-              'xl/_rels/workbook.xml.rels',
-            )?.findAllElements('Relationship') ??
-            const <XmlElement>[])
+        in _maybeXml(zip, 'xl/_rels/workbook.xml.rels')?.findAllElements('Relationship') ?? const <XmlElement>[])
       r.getAttribute('Id') ?? '': r.getAttribute('Target') ?? '',
   };
   final sheets = <Sheet>[];
@@ -292,8 +244,7 @@ List<Sheet> readXlsx(Uint8List bytes) {
           _ => v,
         });
       }
-      final at =
-          (int.tryParse(row.getAttribute('r') ?? '') ?? rows.length + 1) - 1;
+      final at = (int.tryParse(row.getAttribute('r') ?? '') ?? rows.length + 1) - 1;
       while (rows.length < at) {
         rows.add(const []);
       }
@@ -317,25 +268,14 @@ int? _column(String ref) {
 
 /// The sheets of an OpenDocument spreadsheet (.ods).
 List<Sheet> readOds(Uint8List bytes) => [
-  for (final t in _xml(
-    _zip(bytes),
-    'content.xml',
-  ).findAllElements('table:table'))
+  for (final t in _xml(_zip(bytes), 'content.xml').findAllElements('table:table'))
     Sheet(t.getAttribute('table:name') ?? 'Sheet', [
       for (final row in t.findAllElements('table:table-row'))
         [
           for (final cell in row.findElements('table:table-cell'))
             for (
               var k = 0;
-              k <
-                  (int.tryParse(
-                            cell.getAttribute(
-                                  'table:number-columns-repeated',
-                                ) ??
-                                '',
-                          ) ??
-                          1)
-                      .clamp(1, 64);
+              k < (int.tryParse(cell.getAttribute('table:number-columns-repeated') ?? '') ?? 1).clamp(1, 64);
               k++
             )
               cell.innerText,
@@ -396,22 +336,16 @@ List<Slide> readPptx(Uint8List bytes) {
     for (final name in names)
       Slide([
         for (final p in _xml(zip, name).findAllElements('a:p'))
-          if (p.findAllElements('a:t').map((t) => t.innerText).join().trim()
-              case final text when text.isNotEmpty)
-            text,
+          if (p.findAllElements('a:t').map((t) => t.innerText).join().trim() case final text when text.isNotEmpty) text,
       ]),
   ];
 }
 
-int _number(String name) =>
-    int.tryParse(RegExp(r'(\d+)\.xml$').firstMatch(name)?[1] ?? '') ?? 0;
+int _number(String name) => int.tryParse(RegExp(r'(\d+)\.xml$').firstMatch(name)?[1] ?? '') ?? 0;
 
 /// The slides of an OpenDocument presentation (.odp).
 List<Slide> readOdp(Uint8List bytes) => [
-  for (final page in _xml(
-    _zip(bytes),
-    'content.xml',
-  ).findAllElements('draw:page'))
+  for (final page in _xml(_zip(bytes), 'content.xml').findAllElements('draw:page'))
     Slide([
       for (final p in page.findAllElements('text:p'))
         if (p.innerText.trim() case final text when text.isNotEmpty) text,
@@ -428,15 +362,11 @@ List<ArchiveItem> readArchive(Uint8List bytes, String name) {
     } else if (lower.endsWith('.tar')) {
       archive = TarDecoder().decodeBytes(bytes);
     } else if (lower.endsWith('.tar.gz') || lower.endsWith('.tgz')) {
-      archive = TarDecoder().decodeBytes(
-        const GZipDecoder().decodeBytes(bytes),
-      );
+      archive = TarDecoder().decodeBytes(const GZipDecoder().decodeBytes(bytes));
     } else {
       throw DocumentUnreadable(appL10n.thisArchiveCannotBeListedHere);
     }
-    return [
-      for (final f in archive.files) ArchiveItem(f.name, f.size, !f.isFile),
-    ];
+    return [for (final f in archive.files) ArchiveItem(f.name, f.size, !f.isFile)];
   } on DocumentUnreadable {
     rethrow;
   } catch (_) {

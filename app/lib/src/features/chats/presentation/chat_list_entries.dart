@@ -128,11 +128,7 @@ class SpaceEntry extends ChatEntry {
 
 /// The line under a chat's name: what goes on in it now, or its last message.
 class ChatListStatus extends StatelessWidget {
-  const ChatListStatus({super.key, 
-    required this.text,
-    required this.working,
-    required this.typing,
-  });
+  const ChatListStatus({super.key, required this.text, required this.working, required this.typing});
   final String text;
   final bool working, typing;
 
@@ -141,9 +137,7 @@ class ChatListStatus extends StatelessWidget {
     final style = AppRow.subtitleStyle(context);
     if (working || typing) {
       return Text(
-        working
-            ? inlineText(context, 'Working…', 'در حال کار…')
-            : context.l10n.typing2,
+        working ? inlineText(context, 'Working…', 'در حال کار…') : context.l10n.typing2,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: style.copyWith(color: context.palette.accentText),

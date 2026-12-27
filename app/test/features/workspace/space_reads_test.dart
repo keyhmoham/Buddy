@@ -18,8 +18,13 @@ class _Node extends FakeBuddyService {
   final offsets = <int>[];
 
   @override
-  Future<dynamic> invokeAction(String namespace, String action,
-      {Map<String, dynamic> body = const {}, Duration? timeout, bool anonymous = false}) async {
+  Future<dynamic> invokeAction(
+    String namespace,
+    String action, {
+    Map<String, dynamic> body = const {},
+    Duration? timeout,
+    bool anonymous = false,
+  }) async {
     if (action != 'sandbox_files') {
       return super.invokeAction(namespace, action, body: body, timeout: timeout, anonymous: anonymous);
     }
@@ -29,7 +34,12 @@ class _Node extends FakeBuddyService {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> fetchFiles(String spaceId, {String? roomId, int limit = 100, int offset = 0}) async {
+  Future<List<Map<String, dynamic>>> fetchFiles(
+    String spaceId, {
+    String? roomId,
+    int limit = 100,
+    int offset = 0,
+  }) async {
     offsets.add(offset);
     return files.skip(offset).take(limit).toList();
   }

@@ -9,8 +9,7 @@ typedef DeveloperRead = FutureProvider<Json>;
 typedef Json = Map<String, dynamic>;
 
 extension _Developer on Ref {
-  Future<Json> call(String action, [Json body = const {}]) =>
-      watch(buddyServiceProvider).developer(action, body);
+  Future<Json> call(String action, [Json body = const {}]) => watch(buddyServiceProvider).developer(action, body);
 }
 
 /// Something a page asks for that the person can change: a period, a filter,
@@ -25,9 +24,7 @@ class Picked<T> extends Notifier<T> {
   void pick(T value) => state = value;
 }
 
-final developerOrgsProvider = FutureProvider.autoDispose<Json>(
-  (ref) => ref.call('orgs_list'),
-);
+final developerOrgsProvider = FutureProvider.autoDispose<Json>((ref) => ref.call('orgs_list'));
 
 final developerOverviewProvider = FutureProvider.autoDispose.family<Json, String>((ref, org) async {
   final results = await Future.wait([
@@ -123,13 +120,7 @@ final developerPlatformsProvider = FutureProvider.autoDispose.family<Json, Strin
       // An older node: no platform apps.
     }
   }
-  return {
-    'platform': platform,
-    ...stats,
-    'platforms': platforms,
-    'users': users['users'],
-    'clientBuild': build,
-  };
+  return {'platform': platform, ...stats, 'platforms': platforms, 'users': users['users'], 'clientBuild': build};
 });
 
 /// Every action the node offers. The node has no list of them for

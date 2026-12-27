@@ -45,9 +45,15 @@ abstract class Gadgets with _$Gadgets {
   const Gadgets._();
 
   /// Account-scoped gadgets: universal floating gadgets.
-  List<GadgetInfo> get universal => [for (final g in listed) if (g.appWide && !g.removed) g];
+  List<GadgetInfo> get universal => [
+    for (final g in listed)
+      if (g.appWide && !g.removed) g,
+  ];
 
-  List<GadgetInfo> get _ofSpace => [for (final g in listed) if (!g.appWide && !g.removed && g.spaceId == spaceId) g];
+  List<GadgetInfo> get _ofSpace => [
+    for (final g in listed)
+      if (!g.appWide && !g.removed && g.spaceId == spaceId) g,
+  ];
 
   /// Every gadget the person can manage here: the universal ones first, then
   /// the space's.
@@ -56,7 +62,10 @@ abstract class Gadgets with _$Gadgets {
   /// The space's floating gadgets: all but those that are a page of their
   /// own. They share one layer over the left panel, the chat and the desk;
   /// [GadgetPlacement] only hints their size.
-  List<GadgetInfo> get spaceFloaters => [for (final g in _ofSpace) if (g.placement != GadgetPlacement.page) g];
+  List<GadgetInfo> get spaceFloaters => [
+    for (final g in _ofSpace)
+      if (g.placement != GadgetPlacement.page) g,
+  ];
 
   GadgetLayout layoutOf(String id) => layout[id] ?? const GadgetLayout();
   bool isOpen(String id) => layoutOf(id).mode == GadgetMode.open;
@@ -152,7 +161,10 @@ class GadgetsNotifier extends Notifier<Gadgets> {
         loading: false,
         error: null,
       );
-      _seen.addAll([for (final g in list) if (!g.removed) g.id]);
+      _seen.addAll([
+        for (final g in list)
+          if (!g.removed) g.id,
+      ]);
       _listed.addAll(['', space]);
     } catch (e) {
       if (ref.mounted && epoch == _epoch) state = state.copyWith(loading: false, error: e);

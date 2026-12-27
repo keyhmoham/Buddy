@@ -22,10 +22,7 @@ import '../../../computer/presentation/space_computer.dart';
 /// while it sleeps. Opening one wakes the computer and starts its app when
 /// needed, then shows it on the desk or in a sheet.
 class SpacePreviewsTab extends ConsumerStatefulWidget {
-  const SpacePreviewsTab({
-    super.key,
-    required this.spaceId,
-  });
+  const SpacePreviewsTab({super.key, required this.spaceId});
   final String spaceId;
   @override
   ConsumerState<SpacePreviewsTab> createState() => _SpacePreviewsTabState();
@@ -34,12 +31,7 @@ class SpacePreviewsTab extends ConsumerStatefulWidget {
 class _SpacePreviewsTabState extends ConsumerState<SpacePreviewsTab> {
   late final _previews = previewsProvider(widget.spaceId);
 
-  void _open(PublishedPreview p) => openPreview(
-    context,
-    spaceId: widget.spaceId,
-    page: p.page,
-    title: p.title,
-  );
+  void _open(PublishedPreview p) => openPreview(context, spaceId: widget.spaceId, page: p.page, title: p.title);
 
   Future<void> _publish() async {
     final published = await showAppDialog<PublishedPreview>(
@@ -55,18 +47,10 @@ class _SpacePreviewsTabState extends ConsumerState<SpacePreviewsTab> {
       builder: (dialog) => AlertDialog(
         icon: const Icon(AppIcons.unlink),
         title: Text(context.l10n.remove5(p.title)),
-        content: Text(
-          context.l10n.itsLinkStopsWorkingTheApp,
-        ),
+        content: Text(context.l10n.itsLinkStopsWorkingTheApp),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialog, true),
-            child: Text(context.l10n.remove),
-          ),
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(context.l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(context.l10n.remove)),
         ],
       ),
     );
@@ -94,10 +78,7 @@ class _SpacePreviewsTabState extends ConsumerState<SpacePreviewsTab> {
         SizedBox(height: context.space(10)),
         Expanded(
           child: listed.isLoading && !listed.hasValue
-              ? const SkeletonList(
-                  item: SkeletonCard(mediaHeight: 0),
-                  spacing: 10,
-                )
+              ? const SkeletonList(item: SkeletonCard(mediaHeight: 0), spacing: 10)
               : RefreshIndicator(
                   onRefresh: () => ref.refresh(_previews.future),
                   child: previews.isEmpty
@@ -108,16 +89,14 @@ class _SpacePreviewsTabState extends ConsumerState<SpacePreviewsTab> {
                               compact: true,
                               icon: AppIcons.appWindow,
                               title: context.l10n.noPreviewsYet,
-                              message:
-                                  context.l10n.whenAnAppRunsOnThe,
+                              message: context.l10n.whenAnAppRunsOnThe,
                             ),
                           ],
                         )
                       : ListView.separated(
                           padding: context.insets(const EdgeInsets.only(bottom: 8)),
                           itemCount: previews.length,
-                          separatorBuilder: (_, _) =>
-                              SizedBox(height: context.space(10)),
+                          separatorBuilder: (_, _) => SizedBox(height: context.space(10)),
                           itemBuilder: (context, i) => _PreviewCard(
                             preview: previews[i],
                             state: state,
@@ -133,12 +112,7 @@ class _SpacePreviewsTabState extends ConsumerState<SpacePreviewsTab> {
 }
 
 class _PreviewCard extends ConsumerWidget {
-  const _PreviewCard({
-    required this.preview,
-    required this.state,
-    required this.onOpen,
-    required this.onRemove,
-  });
+  const _PreviewCard({required this.preview, required this.state, required this.onOpen, required this.onRemove});
   final PublishedPreview preview;
   final ComputerState state;
   final VoidCallback onOpen;
@@ -160,10 +134,7 @@ class _PreviewCard extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              PreviewThumbnail(
-                preview: preview,
-                state: state,
-              ),
+              PreviewThumbnail(preview: preview, state: state),
               SizedBox(height: context.space(8)),
               Row(
                 children: [
@@ -176,17 +147,11 @@ class _PreviewCard extends ConsumerWidget {
                           preview.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: context.text.label,
-                            fontWeight: context.weight(700),
-                          ),
+                          style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(700)),
                         ),
                         Text(
                           context.l10n.port(preview.port),
-                          style: TextStyle(
-                            fontSize: context.text.small,
-                            color: scheme.onSurfaceVariant,
-                          ),
+                          style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -292,57 +257,38 @@ class _PublishDialogState extends ConsumerState<_PublishDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            context.l10n.givesWhatAnAppServesOn,
-            style: TextStyle(fontSize: context.text.label),
-          ),
+          Text(context.l10n.givesWhatAnAppServesOn, style: TextStyle(fontSize: context.text.label)),
           SizedBox(height: context.space(14)),
           TextField(
             controller: _port,
             autofocus: true,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(
-              labelText: context.l10n.port2,
-              hintText: '3000',
-            ),
+            decoration: InputDecoration(labelText: context.l10n.port2, hintText: '3000'),
             onSubmitted: (_) => _submit(),
           ),
           SizedBox(height: context.space(10)),
           TextField(
             controller: _name,
-            decoration: InputDecoration(
-              labelText: context.l10n.nameOptional,
-              hintText: context.l10n.myApp,
-            ),
+            decoration: InputDecoration(labelText: context.l10n.nameOptional, hintText: context.l10n.myApp),
             onSubmitted: (_) => _submit(),
           ),
           if (_error != null) ...[
             SizedBox(height: context.space(10)),
             Text(
               _error!,
-              style: TextStyle(
-                fontSize: context.text.small,
-                color: Theme.of(context).colorScheme.error,
-              ),
+              style: TextStyle(fontSize: context.text.small, color: Theme.of(context).colorScheme.error),
             ),
           ],
         ],
       ),
     ),
     actions: [
-      TextButton(
-        onPressed: _busy ? null : () => Navigator.pop(context),
-        child: Text(context.l10n.cancel),
-      ),
+      TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: Text(context.l10n.cancel)),
       FilledButton(
         onPressed: _busy ? null : _submit,
         child: _busy
-            ? const SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
+            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
             : Text(context.l10n.publish),
       ),
     ],

@@ -12,14 +12,10 @@ RemoteLink openRemoteLink(Uri uri) => WebSocketChannel.connect(uri);
 /// firewall's) is told apart by its title and the headers it adds.
 Future<String> askPlainly(Uri uri) async {
   final r = await http.get(uri);
-  final title = RegExp(
-    r'<title[^>]*>([^<]{0,80})',
-    caseSensitive: false,
-  ).firstMatch(r.body)?.group(1)?.trim();
+  final title = RegExp(r'<title[^>]*>([^<]{0,80})', caseSensitive: false).firstMatch(r.body)?.group(1)?.trim();
   final body = title != null
       ? 'page "$title"'
-      : (r.body.length > 120 ? r.body.substring(0, 120) : r.body)
-            .replaceAll(RegExp(r'\s+'), ' ');
+      : (r.body.length > 120 ? r.body.substring(0, 120) : r.body).replaceAll(RegExp(r'\s+'), ' ');
   final seen = [
     for (final h in const ['server', 'cf-ray', 'via', 'x-served-by'])
       if (r.headers[h] != null) '$h: ${r.headers[h]}',

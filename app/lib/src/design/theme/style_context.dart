@@ -41,8 +41,7 @@ extension StyleContext on BuildContext {
   BorderRadius corners(double radius) => BorderRadius.circular(corner(radius));
 
   /// The corner of a picture in the frame of a message, 4 from its edge.
-  double get framedPictureCorner =>
-      (style(ShapeProps.bubble) - 4).clamp(0, 44).toDouble();
+  double get framedPictureCorner => (style(ShapeProps.bubble) - 4).clamp(0, 44).toDouble();
 
   /// Text as heavy as [weight] in the design: 700 is a title, 600 a name, 500
   /// a tab.
@@ -106,5 +105,4 @@ class TextSizes {
 }
 
 /// The weight nearest to a number of a theme.
-FontWeight fontWeight(double value) =>
-    FontWeight.values[(value / 100).round().clamp(1, 9) - 1];
+FontWeight fontWeight(double value) => FontWeight.values[(value / 100).round().clamp(1, 9) - 1];

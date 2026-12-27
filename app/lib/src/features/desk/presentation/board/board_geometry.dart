@@ -53,9 +53,7 @@ class ArrowShape {
     var best = double.infinity;
     final s = samples(step: 6);
     for (var i = 0; i < s.length; i++) {
-      final d = i == 0
-          ? (s[i] - p).distance
-          : _segmentDistance(p, s[i - 1], s[i]);
+      final d = i == 0 ? (s[i] - p).distance : _segmentDistance(p, s[i - 1], s[i]);
       if (d < best) best = d;
     }
     return best;
@@ -129,17 +127,10 @@ ArrowShape? arrowShape(DeskItem arrow, BoardResolver resolve) {
       path.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, end.dx, end.dy);
       startDir = _unit(start - c1);
       endDir = _unit(end - c2);
-      mid = Offset(
-        (start.dx + 3 * c1.dx + 3 * c2.dx + end.dx) / 8,
-        (start.dy + 3 * c1.dy + 3 * c2.dy + end.dy) / 8,
-      );
+      mid = Offset((start.dx + 3 * c1.dx + 3 * c2.dx + end.dx) / 8, (start.dy + 3 * c1.dy + 3 * c2.dy + end.dy) / 8);
     case 'elbow':
-      final p1 = horizontal
-          ? Offset((start.dx + end.dx) / 2, start.dy)
-          : Offset(start.dx, (start.dy + end.dy) / 2);
-      final p2 = horizontal
-          ? Offset((start.dx + end.dx) / 2, end.dy)
-          : Offset(end.dx, (start.dy + end.dy) / 2);
+      final p1 = horizontal ? Offset((start.dx + end.dx) / 2, start.dy) : Offset(start.dx, (start.dy + end.dy) / 2);
+      final p2 = horizontal ? Offset((start.dx + end.dx) / 2, end.dy) : Offset(end.dx, (start.dy + end.dy) / 2);
       path
         ..lineTo(p1.dx, p1.dy)
         ..lineTo(p2.dx, p2.dy)
@@ -153,14 +144,7 @@ ArrowShape? arrowShape(DeskItem arrow, BoardResolver resolve) {
       endDir = _unit(end - start);
       mid = Offset((start.dx + end.dx) / 2, (start.dy + end.dy) / 2);
   }
-  return ArrowShape(
-    path: path,
-    start: start,
-    end: end,
-    startDir: startDir,
-    endDir: endDir,
-    mid: mid,
-  );
+  return ArrowShape(path: path, start: start, end: end, startDir: startDir, endDir: endDir, mid: mid);
 }
 
 /// The smallest rect holding every one of [rects] (null when there are none).

@@ -9,4 +9,3 @@ import 'godot_transport.dart';
 
 /// No web transport off the web. [resolveGodotBinding] falls back to the mock.
 GodotBinding? createWebGodotBinding() => null;
-

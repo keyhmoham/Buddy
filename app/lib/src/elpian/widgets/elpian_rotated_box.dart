@@ -7,9 +7,6 @@ class ElpianRotatedBox {
     final child = children.isNotEmpty ? children.first : Container();
     final quarterTurns = numProp(node, 'quarterTurns')?.toInt() ?? 0;
 
-    return RotatedBox(
-      quarterTurns: quarterTurns,
-      child: child,
-    );
+    return RotatedBox(quarterTurns: quarterTurns, child: child);
   }
 }

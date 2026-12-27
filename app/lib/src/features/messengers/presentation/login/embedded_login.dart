@@ -19,7 +19,12 @@ class HeaderRule {
   final String urlRegex;
   final String pattern;
 
-  Map<String, dynamic> toJson() => {'field': field, 'header': header, 'urlRegex': urlRegex, if (pattern.isNotEmpty) 'pattern': pattern};
+  Map<String, dynamic> toJson() => {
+    'field': field,
+    'header': header,
+    'urlRegex': urlRegex,
+    if (pattern.isNotEmpty) 'pattern': pattern,
+  };
 }
 
 /// How the values go to the node: as the cookies step's answer, or as a form's answers.
@@ -96,10 +101,12 @@ String _originOf(String url) {
 }
 
 bool _obtainable(CookieField f, bool hasScript) {
-  return f.sources.any((s) =>
-      s.type == 'cookie' ||
-      (s.type == 'request_header' && s.requestUrlRegex.isNotEmpty) ||
-      (hasScript && (s.type == 'special' || s.type == 'local_storage' || s.type == 'request_body')));
+  return f.sources.any(
+    (s) =>
+        s.type == 'cookie' ||
+        (s.type == 'request_header' && s.requestUrlRegex.isNotEmpty) ||
+        (hasScript && (s.type == 'special' || s.type == 'local_storage' || s.type == 'request_body')),
+  );
 }
 
 /// Reads a cookies step as a plan for a web view, or says why this one stays on the paste box.
@@ -119,7 +126,9 @@ Embeddable embedPlan(LoginCookies? cookies) {
   for (final f in cookies.fields) {
     for (final s in f.sources) {
       if (s.type == 'request_header' && s.requestUrlRegex.isNotEmpty && s.name.toLowerCase() != 'cookie') {
-        headers.add(HeaderRule(field: f.id, header: s.name.toLowerCase(), urlRegex: s.requestUrlRegex, pattern: f.pattern));
+        headers.add(
+          HeaderRule(field: f.id, header: s.name.toLowerCase(), urlRegex: s.requestUrlRegex, pattern: f.pattern),
+        );
       }
       if (s.type == 'request_header' && s.requestUrlRegex.isNotEmpty) {
         final o = originOfRegex(s.requestUrlRegex);
@@ -135,19 +144,21 @@ Embeddable embedPlan(LoginCookies? cookies) {
       }
     }
   }
-  return Embeddable.ok(EmbedPlan(
-    url: cookies.url,
-    userAgent: cookies.userAgent,
-    initialCookies: cookies.initialCookies,
-    fields: cookies.fields,
-    extractJs: script ? cookies.extractJs : '',
-    waitForUrlPattern: cookies.waitForUrlPattern,
-    hosts: domains.toList(),
-    cookieUrls: cookieUrls.toList(),
-    headers: headers,
-    hint: domains.contains('google.com') && !cookies.hidden ? googleHint : '',
-    hidden: cookies.hidden,
-  ));
+  return Embeddable.ok(
+    EmbedPlan(
+      url: cookies.url,
+      userAgent: cookies.userAgent,
+      initialCookies: cookies.initialCookies,
+      fields: cookies.fields,
+      extractJs: script ? cookies.extractJs : '',
+      waitForUrlPattern: cookies.waitForUrlPattern,
+      hosts: domains.toList(),
+      cookieUrls: cookieUrls.toList(),
+      headers: headers,
+      hint: domains.contains('google.com') && !cookies.hidden ? googleHint : '',
+      hidden: cookies.hidden,
+    ),
+  );
 }
 
 /// `^https://www\.linkedin\.com/` → `https://www.linkedin.com`: the address a request's regex is about, when it names one.
@@ -194,7 +205,9 @@ bool _domainMatches(String cookieDomain, String want) {
     var fromCookie = false;
     for (final s in f.sources) {
       if (s.type != 'cookie') continue;
-      final hit = jar.where((c) => c.name == s.name && c.value.isNotEmpty && _domainMatches(c.domain, s.cookieDomain)).toList();
+      final hit = jar
+          .where((c) => c.name == s.name && c.value.isNotEmpty && _domainMatches(c.domain, s.cookieDomain))
+          .toList();
       if (hit.isNotEmpty) {
         v = hit.last.value;
         fromCookie = true;
@@ -324,7 +337,10 @@ PageMessage? readMessage(String data, String nonce) {
   final value = o['value'];
   if (type == 'extract' && value is Map) return ExtractMessage(value.cast<String, dynamic>());
   if (type == 'headers' && value is Map) {
-    return HeadersMessage({for (final e in value.entries) if (e.value is String) '${e.key}': e.value as String});
+    return HeadersMessage({
+      for (final e in value.entries)
+        if (e.value is String) '${e.key}': e.value as String,
+    });
   }
   if (type == 'extract_error') return ExtractError('${o['message'] ?? ''}');
   return null;
@@ -338,13 +354,23 @@ const discordTokenStep = 'fi.mau.discord.login.token';
 EmbedPlan? clientPlan(LoginStep step) {
   if (step.type != 'user_input' || step.stepId != discordTokenStep) return null;
   if (!step.fields.any((f) => f.id == 'token')) return null;
-  const rule = HeaderRule(field: 'token', header: 'authorization', urlRegex: r'^https://discord\.com/api/', pattern: r'^[A-Za-z0-9_.-]{20,}$');
+  const rule = HeaderRule(
+    field: 'token',
+    header: 'authorization',
+    urlRegex: r'^https://discord\.com/api/',
+    pattern: r'^[A-Za-z0-9_.-]{20,}$',
+  );
   return EmbedPlan(
     url: 'https://discord.com/login',
     fields: [
-      const CookieField(id: 'token', required: true, pattern: r'^[A-Za-z0-9_.-]{20,}$', sources: [
-        CookieSource(type: 'request_header', name: 'Authorization', requestUrlRegex: r'^https://discord\.com/api/'),
-      ]),
+      const CookieField(
+        id: 'token',
+        required: true,
+        pattern: r'^[A-Za-z0-9_.-]{20,}$',
+        sources: [
+          CookieSource(type: 'request_header', name: 'Authorization', requestUrlRegex: r'^https://discord\.com/api/'),
+        ],
+      ),
     ],
     hosts: ['discord.com'],
     cookieUrls: [],

@@ -31,10 +31,7 @@ void main() {
     logins: [MessengerLogin(id: 'l', name: 'me', state: 'CONNECTED')],
   );
 
-  Future<TestApp> open(
-    WidgetTester tester, {
-    required bool glass,
-  }) async {
+  Future<TestApp> open(WidgetTester tester, {required bool glass}) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -42,93 +39,62 @@ void main() {
       ..platformList = [telegram()]
       ..chatList = [for (var i = 0; i < total; i++) chat(i, last: 'hello $i')];
     final deps = fakeDeps(messenger: api);
-    await tester.pumpWidget(deps.wrap(themedHost(
-        themePacks.first,
-        false,
-        const MessengerPanel(embedded: true),
-      )));
+    await tester.pumpWidget(deps.wrap(themedHost(themePacks.first, false, const MessengerPanel(embedded: true))));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
     return deps;
   }
 
-  testWidgets('thousands of chats: only the visible rows are built', (
-    tester,
-  ) async {
+  testWidgets('thousands of chats: only the visible rows are built', (tester) async {
     debugChatTileBuilds = 0;
     await open(tester, glass: false);
     expect(find.text('Person 0'), findsOneWidget);
     // A screen of rows (plus a little cache extent), not 5000.
-    expect(
-      debugChatTileBuilds,
-      lessThan(60),
-      reason: 'built $debugChatTileBuilds rows',
-    );
+    expect(debugChatTileBuilds, lessThan(60), reason: 'built $debugChatTileBuilds rows');
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets(
-    'one chat changing rebuilds one row; typing and message events rebuild none',
-    (tester) async {
-      final deps = await open(tester, glass: false);
-      final repo = deps.messengers!;
+  testWidgets('one chat changing rebuilds one row; typing and message events rebuild none', (tester) async {
+    final deps = await open(tester, glass: false);
+    final repo = deps.messengers!;
 
-      debugChatTileBuilds = 0;
-      repo.applyEvent(
-        const GatewayEvent('typing', chatId: 'c1', typing: ['@x']),
-      );
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(debugChatTileBuilds, 0, reason: 'nothing the list shows changed');
-      // A message of a chat the list shows changes that one row (its preview and badge), no other.
-      repo.applyEvent(
-        GatewayEvent('message', message: msg('mx', 'hi', chat: 'c1', ts: 2)),
-      );
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(debugChatTileBuilds, lessThanOrEqualTo(2), reason: 'rebuilt $debugChatTileBuilds rows');
-      repo.applyEvent(const GatewayEvent('typing', chatId: 'c1')); // ends the line (and its timer)
+    debugChatTileBuilds = 0;
+    repo.applyEvent(const GatewayEvent('typing', chatId: 'c1', typing: ['@x']));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(debugChatTileBuilds, 0, reason: 'nothing the list shows changed');
+    // A message of a chat the list shows changes that one row (its preview and badge), no other.
+    repo.applyEvent(GatewayEvent('message', message: msg('mx', 'hi', chat: 'c1', ts: 2)));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(debugChatTileBuilds, lessThanOrEqualTo(2), reason: 'rebuilt $debugChatTileBuilds rows');
+    repo.applyEvent(const GatewayEvent('typing', chatId: 'c1')); // ends the line (and its timer)
 
-      debugChatTileBuilds = 0;
+    debugChatTileBuilds = 0;
+    repo.applyEvent(
+      GatewayEvent(
+        'chat',
+        chat: chat(1, last: 'a brand new line', activity: 2000000000000 - 1000),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('a brand new line'), findsOneWidget);
+    expect(debugChatTileBuilds, lessThanOrEqualTo(2), reason: 'rebuilt $debugChatTileBuilds rows');
+
+    // A burst of events lands as one redraw, not one per event.
+    debugChatTileBuilds = 0;
+    for (var i = 0; i < 50; i++) {
       repo.applyEvent(
         GatewayEvent(
           'chat',
-          chat: chat(
-            1,
-            last: 'a brand new line',
-            activity: 2000000000000 - 1000,
-          ),
+          chat: chat(i, last: 'burst $i', activity: 2000000000000 - i * 1000 + 500),
         ),
       );
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.textContaining('a brand new line'), findsOneWidget);
-      expect(
-        debugChatTileBuilds,
-        lessThanOrEqualTo(2),
-        reason: 'rebuilt $debugChatTileBuilds rows',
-      );
+    }
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(debugChatTileBuilds, lessThan(60));
+    await tester.pumpWidget(const SizedBox());
+  });
 
-      // A burst of events lands as one redraw, not one per event.
-      debugChatTileBuilds = 0;
-      for (var i = 0; i < 50; i++) {
-        repo.applyEvent(
-          GatewayEvent(
-            'chat',
-            chat: chat(
-              i,
-              last: 'burst $i',
-              activity: 2000000000000 - i * 1000 + 500,
-            ),
-          ),
-        );
-      }
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(debugChatTileBuilds, lessThan(60));
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
-
-  testWidgets('searching 5000 chats narrows the list after a short pause', (
-    tester,
-  ) async {
+  testWidgets('searching 5000 chats narrows the list after a short pause', (tester) async {
     await open(tester, glass: false);
     await tester.enterText(find.byType(TextField).first, 'Person 4999');
     await tester.pump(const Duration(milliseconds: 50));

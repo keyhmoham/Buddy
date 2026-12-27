@@ -26,8 +26,8 @@ abstract class BalePayApi {
 /// `whoami` and gets a short-lived gateway session.
 class BalePayGateway implements BalePayApi {
   BalePayGateway({required this.baseUrl, required Session? Function() session, http.Client? client})
-      : _session = session,
-        _http = client ?? http.Client();
+    : _session = session,
+      _http = client ?? http.Client();
 
   static const prefix = '/_buddy/v1';
 
@@ -110,7 +110,11 @@ class BalePayGateway implements BalePayApi {
     if (resp.statusCode >= 400) {
       final e = decoded is Map ? decoded['error'] : null;
       if (e is Map) {
-        throw GatewayException('${e['code'] ?? 'error'}', '${e['message'] ?? resp.reasonPhrase ?? 'Error'}', status: resp.statusCode);
+        throw GatewayException(
+          '${e['code'] ?? 'error'}',
+          '${e['message'] ?? resp.reasonPhrase ?? 'Error'}',
+          status: resp.statusCode,
+        );
       }
       throw GatewayException('error', resp.reasonPhrase ?? appL10n.error, status: resp.statusCode);
     }
@@ -119,7 +123,12 @@ class BalePayGateway implements BalePayApi {
 
   /// A call with the session; one expired session is renewed and the call repeated.
   Future<Map<String, dynamic>> _call(String method, String path, {Object? body}) async {
-    Future<Object?> once(bool force) async => _raw(method, path, body: body, token: await _ensureToken(force: force));
+    Future<Object?> once(bool force) async => _raw(
+      method,
+      path,
+      body: body,
+      token: await _ensureToken(force: force),
+    );
     Object? out;
     try {
       out = await once(false);

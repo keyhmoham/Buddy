@@ -11,10 +11,7 @@ class _ElpianPulseWidget extends StatefulWidget {
   final ElpianNode node;
   final List<Widget> children;
 
-  const _ElpianPulseWidget({
-    required this.node,
-    required this.children,
-  });
+  const _ElpianPulseWidget({required this.node, required this.children});
 
   @override
   State<_ElpianPulseWidget> createState() => _ElpianPulseWidgetState();
@@ -29,21 +26,20 @@ class _ElpianPulseWidgetState extends State<_ElpianPulseWidget>
   void initState() {
     super.initState();
 
-    final duration = widget.node.style?.animationDuration ??
+    final duration =
+        widget.node.style?.animationDuration ??
         const Duration(milliseconds: 1000);
     final curve = widget.node.style?.transitionCurve ?? Curves.easeInOut;
 
-    _controller = AnimationController(
-      duration: duration,
-      vsync: this,
-    );
+    _controller = AnimationController(duration: duration, vsync: this);
 
     final scaleBegin = widget.node.style?.scaleBegin ?? 1.0;
     final scaleEnd = widget.node.style?.scaleEnd ?? 1.05;
 
-    _animation = Tween<double>(begin: scaleBegin, end: scaleEnd).animate(
-      CurvedAnimation(parent: _controller, curve: curve),
-    );
+    _animation = Tween<double>(
+      begin: scaleBegin,
+      end: scaleEnd,
+    ).animate(CurvedAnimation(parent: _controller, curve: curve));
 
     _controller.repeat(reverse: true);
   }
@@ -56,16 +52,14 @@ class _ElpianPulseWidgetState extends State<_ElpianPulseWidget>
 
   @override
   Widget build(BuildContext context) {
-    final child =
-        widget.children.isNotEmpty ? widget.children.first : const SizedBox();
+    final child = widget.children.isNotEmpty
+        ? widget.children.first
+        : const SizedBox();
 
     return AnimatedBuilder(
       animation: _animation,
       builder: (context, childWidget) {
-        return Transform.scale(
-          scale: _animation.value,
-          child: childWidget,
-        );
+        return Transform.scale(scale: _animation.value, child: childWidget);
       },
       child: child,
     );

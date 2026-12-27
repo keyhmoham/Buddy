@@ -41,12 +41,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
     // A tool each person connects with their own account asks for it now,
     // as it is added, rather than failing at its first use.
     if (bot.kind == 'tool' && mounted) {
-      await connectMcpToolIfNeeded(
-        context,
-        botId: bot.id,
-        spaceId: spaceId,
-        name: bot.name,
-      );
+      await connectMcpToolIfNeeded(context, botId: bot.id, spaceId: spaceId, name: bot.name);
     }
   }
 
@@ -54,10 +49,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
   Future<void> _addAppToWorkspace() async {
     final spaceId = _open.spaceId;
     if (spaceId.isEmpty) return;
-    final added = await showAddApp(
-      context,
-      spaceId: spaceId,
-    );
+    final added = await showAddApp(context, spaceId: spaceId);
     if (added && mounted) _does.helpersChanged();
   }
 
@@ -72,18 +64,10 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
 
   @override
   Future<void> _createRoom() async {
-    final room = await showAppDialog<NewRoom>(
-      context: context,
-      builder: (_) => const NewRoomDialog(),
-    );
+    final room = await showAppDialog<NewRoom>(context: context, builder: (_) => const NewRoomDialog());
     if (room == null || !mounted) return;
     try {
-      await _does.createRoom(
-        name: room.name,
-        purpose: room.purpose,
-        icon: room.icon,
-        color: room.color,
-      );
+      await _does.createRoom(name: room.name, purpose: room.purpose, icon: room.icon, color: room.color);
     } catch (e) {
       if (!mounted) return;
       context.showMessage(context.l10n.createRoomFailed(e));
@@ -100,11 +84,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
       if (_compact && _mobilePage != 0) {
         setState(() => _mobilePage = 0);
         if (mobilePages.hasClients) {
-          mobilePages.animateToPage(
-            0,
-            duration: context.motion(320),
-            curve: Curves.easeOutCubic,
-          );
+          mobilePages.animateToPage(0, duration: context.motion(320), curve: Curves.easeOutCubic);
         }
       }
       return;
@@ -113,14 +93,8 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
       MaterialPageRoute<void>(
         builder: (_) => bot.isUnifiedTool
             // A tool, through its static or generated frontend, in this space.
-            ? ToolScreen(
-                bot: bot,
-                spaceId: spaceId,
-              )
-            : AppFrontendScreen(
-                bot: bot,
-                spaceId: spaceId,
-              ),
+            ? ToolScreen(bot: bot, spaceId: spaceId)
+            : AppFrontendScreen(bot: bot, spaceId: spaceId),
       ),
     );
   }
@@ -133,11 +107,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
     if (spaceId.isEmpty) return;
     setState(() => _openFilePath = path);
     if (_compact) {
-      showWorkspaceFileSheet(
-        context,
-        spaceId: spaceId,
-        path: path,
-      );
+      showWorkspaceFileSheet(context, spaceId: spaceId, path: path);
       return;
     }
     deskController.openFile(path);
@@ -149,11 +119,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
   void _openSpaceFeed() {
     showFloatingPanel(
       context,
-      SocialFeed(
-        workspace: _open.name,
-        spaceId: _open.spaceId,
-        flat: true,
-      ),
+      SocialFeed(workspace: _open.name, spaceId: _open.spaceId, flat: true),
       maxWidth: 760,
       maxHeight: 820,
       barrierLabel: context.l10n.closeSpaceFeed,

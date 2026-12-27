@@ -26,11 +26,7 @@ import 'direct_chat.dart';
 
 /// A person of Decillion.
 class AccountProfilePage extends StatelessWidget {
-  const AccountProfilePage({
-    super.key,
-    this.accountId = '',
-    this.handle = '',
-  });
+  const AccountProfilePage({super.key, this.accountId = '', this.handle = ''});
   final String accountId;
   final String handle;
 
@@ -49,12 +45,7 @@ class AccountProfilePage extends StatelessWidget {
     final u = model.user!;
     final idle = !model.busy;
     return ProfileView(
-      avatar: AppAvatar(
-        u.name,
-        size: profileAvatarSize,
-        avatar: u.avatar,
-        identity: HaloRingCache.person(u.id),
-      ),
+      avatar: AppAvatar(u.name, size: profileAvatarSize, avatar: u.avatar, identity: HaloRingCache.person(u.id)),
       name: u.name,
       status: [
         '\u200E@${u.handle}',
@@ -63,12 +54,7 @@ class AccountProfilePage extends StatelessWidget {
       ].join(' · '),
       actions: [
         if (!model.isMe) ...[
-          ProfileCommands.message(
-            context,
-            idle
-                ? () => messageFromProfile(context, model, u.id)
-                : null,
-          ),
+          ProfileCommands.message(context, idle ? () => messageFromProfile(context, model, u.id) : null),
           ProfileCommands.join(
             context,
             label: u.amFollowing
@@ -79,16 +65,9 @@ class AccountProfilePage extends StatelessWidget {
           ),
         ],
         ...model.muteCommands(context),
-        ProfileCommands.share(
-          context,
-          context.l10n.onBuddy(u.name, u.handle),
-          about: u.bio,
-        ),
+        ProfileCommands.share(context, context.l10n.onBuddy(u.name, u.handle), about: u.bio),
       ],
-      menu: [
-        ...model.pinCommands(context),
-        ProfileCommands.copyName(context, u.handle),
-      ],
+      menu: [...model.pinCommands(context), ProfileCommands.copyName(context, u.handle)],
       modules: [
         ProfileModule(
           ProfilePlace.facts,
@@ -103,11 +82,7 @@ class AccountProfilePage extends StatelessWidget {
               label: context.l10n.following2,
               onTap: () => _accounts(context, u.id, following: true),
             ),
-            (
-              value: '${model.posts?.length ?? '–'}',
-              label: context.l10n.posts,
-              onTap: null,
-            ),
+            (value: '${model.posts?.length ?? '–'}', label: context.l10n.posts, onTap: null),
           ]),
         ),
         if (u.bio.isNotEmpty)
@@ -115,22 +90,12 @@ class AccountProfilePage extends StatelessWidget {
             ProfilePlace.about,
             ProfileSection(
               title: inlineText(context, 'About', 'درباره'),
-              children: [
-                ProfileRow(
-                  key: const ValueKey('profile-about'),
-                  label: context.l10n.bio,
-                  value: u.bio,
-                ),
-              ],
+              children: [ProfileRow(key: const ValueKey('profile-about'), label: context.l10n.bio, value: u.bio)],
             ),
           ),
         ProfileModule(
           ProfilePlace.posts,
-          AuthorPostList(
-            model: model,
-            title: context.l10n.recentPosts,
-            none: context.l10n.noPostsYet2,
-          ),
+          AuthorPostList(model: model, title: context.l10n.recentPosts, none: context.l10n.noPostsYet2),
         ),
       ],
     );
@@ -144,16 +109,8 @@ class AccountProfilePage extends StatelessWidget {
     }, failed: l10n.actionFailed);
   }
 
-  void _accounts(
-    BuildContext context,
-    String accountId, {
-    required bool following,
-  }) => unawaited(
-    showPageOrDock<void>(
-      context,
-      (_) => _AccountList(accountId: accountId, following: following),
-    ),
-  );
+  void _accounts(BuildContext context, String accountId, {required bool following}) =>
+      unawaited(showPageOrDock<void>(context, (_) => _AccountList(accountId: accountId, following: following)));
 }
 
 /// Who follows someone, or whom they follow.
@@ -166,38 +123,25 @@ class _AccountList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
     appBar: PageAppBar(title: Text(following ? context.l10n.following2 : context.l10n.followers)),
     body: ListView(
-        padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
-        children: [
-          switch (ref.watch(followsProvider((account: accountId, following: following)))) {
-            AsyncLoading() => const SkeletonList(itemCount: 4),
-            AsyncError() || AsyncData(value: []) => NothingHere(
-              icon: AppIcons.usersRound,
-              title: context.l10n.noneYet,
-            ),
-            AsyncData(value: final list) => ListCard(
-              children: [
-                for (final a in list)
-                  AppRow(
-                    leading: AppAvatar(
-                      a.handle,
-                      avatar: a.avatar,
-                      identity: HaloRingCache.person(a.id),
-                    ),
-                    title: '@${a.handle}',
-                    titleDirection: TextDirection.ltr,
-                    end: const RowArrow(),
-                    onTap: () => openProfile<void>(
-                      context,
-                      (_) => AccountProfilePage(
-                        accountId: a.id,
-                        handle: a.handle,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          },
-        ],
-      ),
+      padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
+      children: [
+        switch (ref.watch(followsProvider((account: accountId, following: following)))) {
+          AsyncLoading() => const SkeletonList(itemCount: 4),
+          AsyncError() || AsyncData(value: []) => NothingHere(icon: AppIcons.usersRound, title: context.l10n.noneYet),
+          AsyncData(value: final list) => ListCard(
+            children: [
+              for (final a in list)
+                AppRow(
+                  leading: AppAvatar(a.handle, avatar: a.avatar, identity: HaloRingCache.person(a.id)),
+                  title: '@${a.handle}',
+                  titleDirection: TextDirection.ltr,
+                  end: const RowArrow(),
+                  onTap: () => openProfile<void>(context, (_) => AccountProfilePage(accountId: a.id, handle: a.handle)),
+                ),
+            ],
+          ),
+        },
+      ],
+    ),
   );
 }

@@ -11,7 +11,16 @@ import '../../../../design/widgets/corner_clip.dart';
 /// A GIF, or an animated sticker, that a network sends as a short mp4/webm: it plays by itself, silently and in a loop, with no
 /// controls (as Telegram draws it). [fallback] is drawn when this device has no video player or the clip cannot be opened.
 class LoopingClip extends StatefulWidget {
-  const LoopingClip({super.key, required this.url, required this.width, required this.height, required this.fallback, this.fit = BoxFit.cover, this.radius = AppSpacing.sm, this.onTap});
+  const LoopingClip({
+    super.key,
+    required this.url,
+    required this.width,
+    required this.height,
+    required this.fallback,
+    this.fit = BoxFit.cover,
+    this.radius = AppSpacing.sm,
+    this.onTap,
+  });
   final String url;
   final double width;
   final double height;
@@ -39,7 +48,9 @@ class _LoopingClipState extends State<LoopingClip> {
       // A clip is small: it is kept on this device after the first time and played from there.
       final file = await localMedia(widget.url, maxBytes: 32 << 20);
       final options = VideoPlayerOptions(mixWithOthers: true);
-      final c = file != null ? VideoPlayerController.file(file, videoPlayerOptions: options) : VideoPlayerController.networkUrl(Uri.parse(widget.url), videoPlayerOptions: options);
+      final c = file != null
+          ? VideoPlayerController.file(file, videoPlayerOptions: options)
+          : VideoPlayerController.networkUrl(Uri.parse(widget.url), videoPlayerOptions: options);
       await c.initialize();
       await c.setLooping(true);
       await c.setVolume(0);
@@ -73,7 +84,11 @@ class _LoopingClipState extends State<LoopingClip> {
           height: widget.height,
           child: c == null
               ? const Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)))
-              : FittedBox(fit: widget.fit, clipBehavior: Clip.hardEdge, child: SizedBox(width: c.value.size.width, height: c.value.size.height, child: VideoPlayer(c))),
+              : FittedBox(
+                  fit: widget.fit,
+                  clipBehavior: Clip.hardEdge,
+                  child: SizedBox(width: c.value.size.width, height: c.value.size.height, child: VideoPlayer(c)),
+                ),
         ),
       ),
     );
@@ -116,8 +131,24 @@ class _LottieStickerState extends State<LottieSticker> {
           if (snap.connectionState != ConnectionState.done) return const SizedBox.shrink();
           final bytes = snap.data;
           return bytes != null
-              ? Lottie.memory(bytes, width: widget.size, height: widget.size, fit: BoxFit.contain, repeat: true, animate: animate, errorBuilder: err)
-              : Lottie.network(widget.url, width: widget.size, height: widget.size, fit: BoxFit.contain, repeat: true, animate: animate, errorBuilder: err);
+              ? Lottie.memory(
+                  bytes,
+                  width: widget.size,
+                  height: widget.size,
+                  fit: BoxFit.contain,
+                  repeat: true,
+                  animate: animate,
+                  errorBuilder: err,
+                )
+              : Lottie.network(
+                  widget.url,
+                  width: widget.size,
+                  height: widget.size,
+                  fit: BoxFit.contain,
+                  repeat: true,
+                  animate: animate,
+                  errorBuilder: err,
+                );
         },
       ),
     );

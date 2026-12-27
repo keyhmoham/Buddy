@@ -12,11 +12,7 @@ import '../../voice/live/live_voice_controller.dart';
 import '../../voice/live/live_voice_model.dart';
 
 class VoiceFab extends StatelessWidget {
-  const VoiceFab({super.key, 
-    required this.active,
-    required this.onPressed,
-    this.mini = false,
-  });
+  const VoiceFab({super.key, required this.active, required this.onPressed, this.mini = false});
 
   final bool active;
   final VoidCallback onPressed;
@@ -27,20 +23,21 @@ class VoiceFab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SkyFab(
-        // The desk keeps its copy mounted under Chat: one hero tag each.
-        heroTag: mini ? 'agent-voice-fab-desk' : 'agent-voice-fab',
-        mini: mini,
-        // In the desk's row it is round, like the switch beside it.
-        circle: mini,
-        tooltip: active ? context.l10n.endVoiceCall : context.l10n.voiceCall,
-        onPressed: onPressed,
-        danger: active,
-        icon: active ? AppIcons.phoneOff : AppIcons.audioLines,
-      );
+    // The desk keeps its copy mounted under Chat: one hero tag each.
+    heroTag: mini ? 'agent-voice-fab-desk' : 'agent-voice-fab',
+    mini: mini,
+    // In the desk's row it is round, like the switch beside it.
+    circle: mini,
+    tooltip: active ? context.l10n.endVoiceCall : context.l10n.voiceCall,
+    onPressed: onPressed,
+    danger: active,
+    icon: active ? AppIcons.phoneOff : AppIcons.audioLines,
+  );
 }
 
 class AgentVoiceSheet extends StatelessWidget {
-  const AgentVoiceSheet({super.key, 
+  const AgentVoiceSheet({
+    super.key,
     required this.title,
     required this.voice,
     this.isBuddy = false,
@@ -100,19 +97,15 @@ class AgentVoiceSheet extends StatelessWidget {
                         avatar: peerAvatar,
                       ),
                       size: 108,
-                      mood: state == LiveState.listening ? PetMood.asking : PetMood.idle),
+                      mood: state == LiveState.listening ? PetMood.asking : PetMood.idle,
+                    ),
                   SizedBox(height: context.space(14)),
                   Text(
                     title,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: context.weight(700),
-                        ),
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: context.weight(700)),
                   ),
                   SizedBox(height: context.space(4)),
-                  Text(
-                    liveCaptions[state] ?? '',
-                    style: TextStyle(color: scheme.onSurfaceVariant),
-                  ),
+                  Text(liveCaptions[state] ?? '', style: TextStyle(color: scheme.onSurfaceVariant)),
                   if (voice.notice.isNotEmpty) ...[
                     SizedBox(height: context.space(10)),
                     Text(
@@ -131,14 +124,13 @@ class AgentVoiceSheet extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           if (voice.heard.isNotEmpty)
-                            Text(appL10n.youColonText(voice.heard),
-                                style: TextStyle(fontSize: context.text.body)),
+                            Text(appL10n.youColonText(voice.heard), style: TextStyle(fontSize: context.text.body)),
                           if (voice.said.isNotEmpty) ...[
                             SizedBox(height: context.space(10)),
-                            Text('$title: ${voice.said}',
-                                style: TextStyle(
-                                    fontSize: context.text.body,
-                                    fontWeight: context.weight(600))),
+                            Text(
+                              '$title: ${voice.said}',
+                              style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(600)),
+                            ),
                           ],
                         ],
                       ),
@@ -148,20 +140,15 @@ class AgentVoiceSheet extends StatelessWidget {
                   Row(
                     children: [
                       FilledButton.tonalIcon(
-                        onPressed:
-                            state == LiveState.starting ? null : voice.tap,
+                        onPressed: state == LiveState.starting ? null : voice.tap,
                         icon: Icon(switch (state) {
                           LiveState.listening => AppIcons.check,
-                          LiveState.thinking ||
-                          LiveState.speaking =>
-                            AppIcons.squareFilled,
+                          LiveState.thinking || LiveState.speaking => AppIcons.squareFilled,
                           _ => AppIcons.audioLines,
                         }),
                         label: Text(switch (state) {
                           LiveState.listening => context.l10n.done,
-                          LiveState.thinking ||
-                          LiveState.speaking =>
-                            context.l10n.interrupt,
+                          LiveState.thinking || LiveState.speaking => context.l10n.interrupt,
                           _ => context.l10n.talk,
                         }),
                       ),
@@ -170,10 +157,7 @@ class AgentVoiceSheet extends StatelessWidget {
                         onPressed: () => Navigator.of(context).maybePop(),
                         icon: const Icon(AppIcons.phoneOff),
                         label: Text(context.l10n.end),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: scheme.error,
-                          foregroundColor: scheme.onError,
-                        ),
+                        style: FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError),
                       ),
                     ],
                   ),

@@ -28,11 +28,7 @@ Future<void> showBalePayPanel(
   required BalePayApi api,
   required BalePayInfo info,
   VoidCallback? onCredited,
-}) => showFloatingPanel(
-  context,
-  BalePayPanel(api: api, info: info, onCredited: onCredited),
-  maxWidth: 560,
-);
+}) => showFloatingPanel(context, BalePayPanel(api: api, info: info, onCredited: onCredited), maxWidth: 560);
 
 /// Opens [uri] in Bale. Only a web link is ever opened: the address comes from
 /// the server, and a wallet screen has no business launching anything else.
@@ -166,7 +162,9 @@ class _BalePayPanelState extends State<BalePayPanel> {
   void _failed() {
     _pollFailures++;
     if (_pollFailures == 3) {
-      setState(() => _error = appL10n.data('Cannot reach the server. Still trying; a payment you already made is safe.'));
+      setState(
+        () => _error = appL10n.data('Cannot reach the server. Still trying; a payment you already made is safe.'),
+      );
     }
   }
 
@@ -232,7 +230,10 @@ class _BalePayPanelState extends State<BalePayPanel> {
             QuietTile(
               icon: AppIcons.creditCard,
               label: '${appDigits(groupDigits(p.credits))} ${appL10n.data('credits')}',
-              subtitle: inLanguage('${groupDigits(p.priceToman)} toman', '${appDigits(groupDigits(p.priceToman))} تومان'),
+              subtitle: inLanguage(
+                '${groupDigits(p.priceToman)} toman',
+                '${appDigits(groupDigits(p.priceToman))} تومان',
+              ),
               trailing: _choosing?.id == p.id
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(AppIcons.chevronForward),
@@ -240,13 +241,12 @@ class _BalePayPanelState extends State<BalePayPanel> {
             ),
         ],
       ),
-      if (_error != null) ...[
-        SizedBox(height: context.space(AppSpacing.sm)),
-        _Notice(_error!, error: true),
-      ],
+      if (_error != null) ...[SizedBox(height: context.space(AppSpacing.sm)), _Notice(_error!, error: true)],
       SizedBox(height: context.space(AppSpacing.md)),
       Text(
-        context.l10n.youWillBeTakenToBaleChat(widget.info.bot.isEmpty ? context.l10n.baleBotName : '@${widget.info.bot}'),
+        context.l10n.youWillBeTakenToBaleChat(
+          widget.info.bot.isEmpty ? context.l10n.baleBotName : '@${widget.info.bot}',
+        ),
         style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant, height: 1.4),
       ),
     ];
@@ -310,7 +310,10 @@ class _BalePayPanelState extends State<BalePayPanel> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700))),
+                  Text(
+                    title,
+                    style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
+                  ),
                   SizedBox(height: context.space(2)),
                   Text(line, style: TextStyle(color: scheme.onSurfaceVariant, height: 1.35)),
                   const SizedBox(height: AppSpacing.xs + 2),
@@ -321,17 +324,15 @@ class _BalePayPanelState extends State<BalePayPanel> {
                 ],
               ),
             ),
-            if (waiting) Padding(
-              padding: context.insets(const EdgeInsets.only(top: 4)),
-              child: const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-            ),
+            if (waiting)
+              Padding(
+                padding: context.insets(const EdgeInsets.only(top: 4)),
+                child: const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+              ),
           ],
         ),
       ),
-      if (_error != null) ...[
-        SizedBox(height: context.space(AppSpacing.sm)),
-        _Notice(_error!, error: true),
-      ],
+      if (_error != null) ...[SizedBox(height: context.space(AppSpacing.sm)), _Notice(_error!, error: true)],
       if (_status == BalePayStatus.pending) ...[
         SizedBox(height: context.space(AppSpacing.md)),
         EyebrowLabel(context.l10n.yourCode),
@@ -344,7 +345,12 @@ class _BalePayPanelState extends State<BalePayPanel> {
                 child: SelectableText(
                   c.code,
                   key: const Key('bale-code'),
-                  style: TextStyle(fontSize: context.text.title, fontWeight: context.weight(700), letterSpacing: 3, fontFeatures: [const FontFeature.tabularFigures()]),
+                  style: TextStyle(
+                    fontSize: context.text.title,
+                    fontWeight: context.weight(700),
+                    letterSpacing: 3,
+                    fontFeatures: [const FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
               IconButton(
@@ -357,7 +363,10 @@ class _BalePayPanelState extends State<BalePayPanel> {
         ),
         const SizedBox(height: AppSpacing.xs + 2),
         Text(
-          context.l10n.oneTimeCodeSendOnlyTo(p.expiresAt == null ? '' : context.l10n.validUntilClock(_clock(p.expiresAt!)), c.bot.isEmpty ? context.l10n.theBot : '@${c.bot}'),
+          context.l10n.oneTimeCodeSendOnlyTo(
+            p.expiresAt == null ? '' : context.l10n.validUntilClock(_clock(p.expiresAt!)),
+            c.bot.isEmpty ? context.l10n.theBot : '@${c.bot}',
+          ),
           style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant, height: 1.4),
         ),
         SizedBox(height: context.space(AppSpacing.md)),
@@ -394,8 +403,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
   }
 }
 
-String _clock(DateTime t) =>
-    appDigits(_clockText(t));
+String _clock(DateTime t) => appDigits(_clockText(t));
 
 String _clockText(DateTime t) {
   final l = t.toLocal();

@@ -15,8 +15,7 @@ class PayoutForm extends StatefulWidget {
 }
 
 class _PayoutFormState extends State<PayoutForm> {
-  late String status =
-      '${widget.initial['status']}' == 'rejected' ? 'rejected' : 'paid';
+  late String status = '${widget.initial['status']}' == 'rejected' ? 'rejected' : 'paid';
   final reference = TextEditingController();
   final note = TextEditingController();
   String reason = 'Payment details are invalid';
@@ -44,25 +43,24 @@ class _PayoutFormState extends State<PayoutForm> {
     return AppFormFrame(
       icon: paid ? AppIcons.badgeDollarSign : AppIcons.ban,
       destructive: !paid,
-      title: '${amount == null ? 'Payout' : formatLedgerUsd(asJsonNum(amount))}'
+      title:
+          '${amount == null ? 'Payout' : formatLedgerUsd(asJsonNum(amount))}'
           '${name.isEmpty ? '' : ' to @$name'}',
-      subtitle: paid
-          ? context.l10n.payTheCreatorOutsideBuddyFirst
-          : context.l10n.theReservedAmountGoesBackTo,
+      subtitle: paid ? context.l10n.payTheCreatorOutsideBuddyFirst : context.l10n.theReservedAmountGoesBackTo,
       submit: paid ? context.l10n.markPaid : context.l10n.rejectAndReturnFunds,
       onSubmit: paid && reference.text.trim().isEmpty
           ? null
           : () => Navigator.pop(context, {
-                'payout_id': widget.initial['payout_id'],
-                'resolution_id': '$id-$status',
-                'status': status,
-                if (paid) 'provider_reference': reference.text.trim(),
-                if (!paid)
-                  'reason': [
-                    if (reason != 'Other') reason,
-                    if (note.text.trim().isNotEmpty) note.text.trim(),
-                  ].join(' — '),
-              }),
+              'payout_id': widget.initial['payout_id'],
+              'resolution_id': '$id-$status',
+              'status': status,
+              if (paid) 'provider_reference': reference.text.trim(),
+              if (!paid)
+                'reason': [
+                  if (reason != 'Other') reason,
+                  if (note.text.trim().isNotEmpty) note.text.trim(),
+                ].join(' — '),
+            }),
       children: [
         AppSegmentedField<String>(
           label: context.l10n.outcome,
@@ -78,10 +76,10 @@ class _PayoutFormState extends State<PayoutForm> {
             controller: reference,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-                labelText: context.l10n.transferReference,
-                helperText:
-                    context.l10n.theConfirmationNumberFromYourBank,
-                prefixIcon: const Icon(AppIcons.receiptText)),
+              labelText: context.l10n.transferReference,
+              helperText: context.l10n.theConfirmationNumberFromYourBank,
+              prefixIcon: const Icon(AppIcons.receiptText),
+            ),
           )
         else ...[
           AppChoiceField<String>(
@@ -96,8 +94,9 @@ class _PayoutFormState extends State<PayoutForm> {
             minLines: 2,
             maxLines: 4,
             decoration: InputDecoration(
-                labelText: reason == 'Other' ? context.l10n.reason : context.l10n.noteOptional,
-                alignLabelWithHint: true),
+              labelText: reason == 'Other' ? context.l10n.reason : context.l10n.noteOptional,
+              alignLabelWithHint: true,
+            ),
           ),
         ],
       ],

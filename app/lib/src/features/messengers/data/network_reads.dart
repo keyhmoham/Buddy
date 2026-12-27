@@ -15,8 +15,9 @@ final networkContactsProvider = FutureProvider.autoDispose
 /// audio, voice, files, docs, links; with a space between), kind after kind.
 typedef SharedAsk = ({MessengerApi api, String chat, String kinds});
 
-final chatMediaProvider = AsyncNotifierProvider.autoDispose
-    .family<ChatMedia, Paged<LibraryItem>, SharedAsk>(ChatMedia.new);
+final chatMediaProvider = AsyncNotifierProvider.autoDispose.family<ChatMedia, Paged<LibraryItem>, SharedAsk>(
+  ChatMedia.new,
+);
 
 class ChatMedia extends PagedNotifier<LibraryItem> {
   ChatMedia(this.ask);

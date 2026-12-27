@@ -42,9 +42,7 @@ class AudioWaveform extends StatelessWidget {
       for (var i = 0; i < count; i++)
         (.18 +
                 .82 *
-                    (raw[i] * .5 +
-                        raw[math.max(0, i - 1)] * .25 +
-                        raw[math.min(count - 1, i + 1)] * .25) *
+                    (raw[i] * .5 + raw[math.max(0, i - 1)] * .25 + raw[math.min(count - 1, i + 1)] * .25) *
                     (.55 + .45 * math.sin(math.pi * (i + .5) / count)))
             .clamp(.18, 1.0),
     ];
@@ -55,50 +53,46 @@ class AudioWaveform extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final active = activeColor ?? scheme.primary;
     final inactive = inactiveColor ?? active.withValues(alpha: .3);
-    return LayoutBuilder(builder: (context, box) {
-      final width = box.maxWidth.isFinite ? box.maxWidth : 180.0;
-      final count = (width / 4.5).floor().clamp(12, 72);
-      final real = bars;
-      final List<double> wave;
-      if (real != null && real.isNotEmpty) {
-        wave = [
-          for (var i = 0; i < count; i++)
-            (.18 + .82 * (real[(i * real.length) ~/ count].clamp(0, 100) / 100))
-                .clamp(.18, 1.0),
-        ];
-      } else {
-        wave = levels(seed, count);
-      }
-      void seek(Offset at) =>
-          onSeek?.call((at.dx / width).clamp(0.0, 1.0).toDouble());
-      return Semantics(
-        slider: true,
-        value: '${(progress.clamp(0.0, 1.0) * 100).round()}%',
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: onSeek == null ? null : (d) => seek(d.localPosition),
-          onHorizontalDragUpdate:
-              onSeek == null ? null : (d) => seek(d.localPosition),
-          child: CustomPaint(
-            size: Size(width, height),
-            painter: _WavePainter(
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = box.maxWidth.isFinite ? box.maxWidth : 180.0;
+        final count = (width / 4.5).floor().clamp(12, 72);
+        final real = bars;
+        final List<double> wave;
+        if (real != null && real.isNotEmpty) {
+          wave = [
+            for (var i = 0; i < count; i++)
+              (.18 + .82 * (real[(i * real.length) ~/ count].clamp(0, 100) / 100)).clamp(.18, 1.0),
+          ];
+        } else {
+          wave = levels(seed, count);
+        }
+        void seek(Offset at) => onSeek?.call((at.dx / width).clamp(0.0, 1.0).toDouble());
+        return Semantics(
+          slider: true,
+          value: '${(progress.clamp(0.0, 1.0) * 100).round()}%',
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: onSeek == null ? null : (d) => seek(d.localPosition),
+            onHorizontalDragUpdate: onSeek == null ? null : (d) => seek(d.localPosition),
+            child: CustomPaint(
+              size: Size(width, height),
+              painter: _WavePainter(
                 levels: wave,
                 progress: progress.clamp(0.0, 1.0).toDouble(),
                 active: active,
-                inactive: inactive),
+                inactive: inactive,
+              ),
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 }
 
 class _WavePainter extends CustomPainter {
-  _WavePainter(
-      {required this.levels,
-      required this.progress,
-      required this.active,
-      required this.inactive});
+  _WavePainter({required this.levels, required this.progress, required this.active, required this.inactive});
   final List<double> levels;
   final double progress;
   final Color active;
@@ -114,10 +108,9 @@ class _WavePainter extends CustomPainter {
       final x = i * slot + (slot - bar) / 2;
       paint.color = (i + .5) / levels.length <= progress ? active : inactive;
       canvas.drawRRect(
-          RRect.fromRectAndRadius(
-              Rect.fromLTWH(x, (size.height - h) / 2, bar, h),
-              Radius.circular(bar / 2)),
-          paint);
+        RRect.fromRectAndRadius(Rect.fromLTWH(x, (size.height - h) / 2, bar, h), Radius.circular(bar / 2)),
+        paint,
+      );
     }
   }
 

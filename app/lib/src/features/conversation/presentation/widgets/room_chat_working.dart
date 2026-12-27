@@ -18,7 +18,8 @@ import '../../../../shared/agui/agui.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
 
 class WorkingIndicator extends StatelessWidget {
-  const WorkingIndicator({super.key, 
+  const WorkingIndicator({
+    super.key,
     required this.agent,
     this.detail = '',
     this.draft = '',
@@ -62,16 +63,10 @@ class WorkingIndicator extends StatelessWidget {
           borderRadius: context.corners(AppShape.inner),
           onTap: onOpen,
           child: Padding(
-            padding: context.insets(
-              const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            ),
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 10)),
             child: Row(
               children: [
-                Icon(
-                  AppIcons.clock,
-                  size: context.iconSize(20),
-                  color: p.onSoft,
-                ),
+                Icon(AppIcons.clock, size: context.iconSize(20), color: p.onSoft),
                 SizedBox(width: context.space(12)),
                 Expanded(
                   child: Column(
@@ -124,15 +119,9 @@ class WorkingIndicator extends StatelessWidget {
           Text(
             shown.caption,
             key: const ValueKey('live-draft'),
-            style: TextStyle(
-              fontSize: context.text.body,
-              height: context.style(TextProps.longLine),
-            ),
+            style: TextStyle(fontSize: context.text.body, height: context.style(TextProps.longLine)),
           ),
-        if (shown.pending || shown.surface != null) ...[
-          SizedBox(height: context.space(6)),
-          const AgUiSkeleton(),
-        ],
+        if (shown.pending || shown.surface != null) ...[SizedBox(height: context.space(6)), const AgUiSkeleton()],
       ],
     );
   }
@@ -156,7 +145,8 @@ String logTitle(String body) {
 }
 
 class LogSection extends StatelessWidget {
-  const LogSection({super.key, 
+  const LogSection({
+    super.key,
     required this.title,
     required this.body,
     required this.expanded,
@@ -184,9 +174,7 @@ class LogSection extends StatelessWidget {
             onTap: onToggle,
             customBorder: context.style.shape(AppShape.controlOf(context)),
             child: Padding(
-              padding: context.insetsDirectional(
-                const EdgeInsetsDirectional.fromSTEB(8, 8, 10, 8),
-              ),
+              padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(8, 8, 10, 8)),
               child: Row(
                 children: [
                   Container(
@@ -196,11 +184,7 @@ class LogSection extends StatelessWidget {
                       color: ThemeRoles.wellFill(context),
                       shape: context.style.shapeOf(context.corners(9)),
                     ),
-                    child: Icon(
-                      AppIcons.terminal,
-                      size: context.iconSize(15),
-                      color: ThemeRoles.wellInk(context),
-                    ),
+                    child: Icon(AppIcons.terminal, size: context.iconSize(15), color: ThemeRoles.wellInk(context)),
                   ),
                   SizedBox(width: context.space(10)),
                   Expanded(
@@ -218,11 +202,7 @@ class LogSection extends StatelessWidget {
                   AnimatedRotation(
                     turns: expanded ? .5 : 0,
                     duration: context.motion(200),
-                    child: Icon(
-                      AppIcons.chevronDown,
-                      size: context.iconSize(20),
-                      color: scheme.onSurfaceVariant,
-                    ),
+                    child: Icon(AppIcons.chevronDown, size: context.iconSize(20), color: scheme.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -235,10 +215,7 @@ class LogSection extends StatelessWidget {
               child: body.trim().isEmpty
                   ? Text(
                       context.l10n.noOutput,
-                      style: TextStyle(
-                        fontSize: context.text.small,
-                        color: scheme.onSurfaceVariant,
-                      ),
+                      style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                     )
                   : RichPostContent(
                       body,
@@ -261,10 +238,7 @@ class FloatingChatPanel extends StatelessWidget {
       ? Material(color: context.surfaceColor(SurfaceRole.page), child: child)
       : Container(
           clipBehavior: Clip.antiAlias,
-          decoration: context.surfaceDecoration(
-            SurfaceRole.overlay,
-            borderRadius: context.corners(30),
-          ),
+          decoration: context.surfaceDecoration(SurfaceRole.overlay, borderRadius: context.corners(30)),
           child: Material(type: MaterialType.transparency, child: child),
         );
 }

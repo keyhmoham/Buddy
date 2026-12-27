@@ -40,8 +40,7 @@ class PostMediaGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final files =
-        media.where((f) => f.isImage || f.isVideo).toList(growable: false);
+    final files = media.where((f) => f.isImage || f.isVideo).toList(growable: false);
     if (files.isEmpty) return const SizedBox.shrink();
     final shown = files.take(_shown).toList();
     final more = files.length - shown.length;
@@ -51,8 +50,7 @@ class PostMediaGrid extends StatelessWidget {
         corners: radius,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: 420),
-          child: AspectRatio(
-              aspectRatio: 16 / 10, child: _tile(context, files, 0, 0)),
+          child: AspectRatio(aspectRatio: 16 / 10, child: _tile(context, files, 0, 0)),
         ),
       );
     }
@@ -65,10 +63,7 @@ class PostMediaGrid extends StatelessWidget {
         childAspectRatio: shown.length == 2 ? 1 : 16 / 10,
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        children: [
-          for (var i = 0; i < shown.length; i++)
-            _tile(context, files, i, i == shown.length - 1 ? more : 0),
-        ],
+        children: [for (var i = 0; i < shown.length; i++) _tile(context, files, i, i == shown.length - 1 ? more : 0)],
       ),
     );
   }
@@ -83,16 +78,20 @@ class PostMediaGrid extends StatelessWidget {
             headers: headers,
             fit: BoxFit.cover,
             errorBuilder: (_, _, _) => ColoredBox(
-                color: context.surfaceColor(SurfaceRole.inset),
-                child: Icon(AppIcons.imageOff,
-                    color: scheme.onSurfaceVariant)))
+              color: context.surfaceColor(SurfaceRole.inset),
+              child: Icon(AppIcons.imageOff, color: scheme.onSurfaceVariant),
+            ),
+          )
         : const DecoratedBox(
             decoration: BoxDecoration(
-                gradient: LinearGradient(
-                    begin: AlignmentDirectional.topStart,
-                    end: AlignmentDirectional.bottomEnd,
-                    colors: [Color(0xFF2A2340), Color(0xFF0E0C16)])),
-            child: Center(child: PlayBadge(size: 58)));
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+                colors: [Color(0xFF2A2340), Color(0xFF0E0C16)],
+              ),
+            ),
+            child: Center(child: PlayBadge(size: 58)),
+          );
     return Semantics(
       button: true,
       label: file.isVideo ? context.l10n.playVideo : context.l10n.openImage,
@@ -100,28 +99,33 @@ class PostMediaGrid extends StatelessWidget {
         // A video plays in the player (a desk window or a sheet); an
         // image opens full screen.
         onTap: () => file.isVideo
-            ? openSharedFile(context,
-                file: file, url: url, headers: headers, download: download)
-            : Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => MediaPreviewScreen(
-                    file: file,
-                    headers: headers,
-                    url: url,
-                    onDownload: download))),
-        child: Stack(fit: StackFit.expand, children: [
-          content,
-          if (file.isGif)
-            const Positioned(left: 8, bottom: 8, child: _Label('GIF')),
-          if (more > 0)
-            ColoredBox(
+            ? openSharedFile(context, file: file, url: url, headers: headers, download: download)
+            : Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => MediaPreviewScreen(file: file, headers: headers, url: url, onDownload: download),
+                ),
+              ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            content,
+            if (file.isGif) const Positioned(left: 8, bottom: 8, child: _Label('GIF')),
+            if (more > 0)
+              ColoredBox(
                 color: Colors.black54,
                 child: Center(
-                    child: Text('+$more',
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: context.text.heading,
-                            fontWeight: context.weight(700))))),
-        ]),
+                  child: Text(
+                    '+$more',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: context.text.heading,
+                      fontWeight: context.weight(700),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -133,13 +137,13 @@ class _Label extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-      decoration: ShapeDecoration(
-          color: Colors.black54, shape: context.style.shapeOf(context.corners(6))),
-      child: Padding(
-          padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
-          child: Text(text,
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: context.text.small,
-                  fontWeight: context.weight(700)))));
+    decoration: ShapeDecoration(color: Colors.black54, shape: context.style.shapeOf(context.corners(6))),
+    child: Padding(
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
+      child: Text(
+        text,
+        style: TextStyle(color: Colors.white, fontSize: context.text.small, fontWeight: context.weight(700)),
+      ),
+    ),
+  );
 }

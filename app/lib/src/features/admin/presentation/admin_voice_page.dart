@@ -27,9 +27,9 @@ Widget voicePage(AdminPageHostState host) {
             providers.isEmpty
                 ? host.context.l10n.noEnabledLlmProviderWithAn
                 : host.context.l10n.eachRoleNeedsAModelMarked,
-            style: Theme.of(host.context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(host.context).colorScheme.onSurfaceVariant,
-            ),
+            style: Theme.of(
+              host.context,
+            ).textTheme.bodyMedium?.copyWith(color: Theme.of(host.context).colorScheme.onSurfaceVariant),
           ),
         ),
         SizedBox(height: host.context.space(16)),
@@ -87,12 +87,7 @@ Widget voiceRoleCard(
   final modelId = '${r['model_id'] ?? ''}';
   final voice = '${r['voice'] ?? ''}';
   final status = '${r['status'] ?? ''}';
-  Map<String, dynamic> body({
-    bool? on,
-    String? provider,
-    String? model,
-    String? voiceName,
-  }) => {
+  Map<String, dynamic> body({bool? on, String? provider, String? model, String? voiceName}) => {
     'role': role,
     'enabled': on ?? enabled,
     'provider_id': provider ?? providerId,
@@ -100,10 +95,7 @@ Widget voiceRoleCard(
     'voice': voiceName ?? voice,
   };
   List<Map<String, dynamic>> roleModels(String id) {
-    final p = providers.cast<Map<String, dynamic>?>().firstWhere(
-      (x) => '${x?['id']}' == id,
-      orElse: () => null,
-    );
+    final p = providers.cast<Map<String, dynamic>?>().firstWhere((x) => '${x?['id']}' == id, orElse: () => null);
     final byRole = asJsonMap(p?['models']);
     return asJsonMaps(byRole[role]);
   }
@@ -128,9 +120,7 @@ Widget voiceRoleCard(
         ],
         AppSwitchCard(
           icon: icon,
-          title: enabled
-              ? (active ? 'On' : 'On, but unusable')
-              : host.context.l10n.off,
+          title: enabled ? (active ? 'On' : 'On, but unusable') : host.context.l10n.off,
           subtitle: enabled
               ? (active
                     ? 'This role uses the model below.'
@@ -141,11 +131,7 @@ Widget voiceRoleCard(
           value: enabled,
           onChanged: modelId.isEmpty && !enabled
               ? null
-              : (value) => host.widget.onDirectAction(
-                  'llm',
-                  'llm_voice_set',
-                  body(on: value),
-                ),
+              : (value) => host.widget.onDirectAction('llm', 'llm_voice_set', body(on: value)),
         ),
         SizedBox(height: host.context.space(20)),
         modelPicker(
@@ -155,11 +141,8 @@ Widget voiceRoleCard(
           providerId: providerId,
           modelId: modelId,
           modelsOf: roleModels,
-          onSelect: (provider, model) => host.widget.onDirectAction(
-            'llm',
-            'llm_voice_set',
-            body(on: true, provider: provider, model: model),
-          ),
+          onSelect: (provider, model) =>
+              host.widget.onDirectAction('llm', 'llm_voice_set', body(on: true, provider: provider, model: model)),
         ),
         if (showVoiceName) ...[
           SizedBox(height: host.context.space(18)),
@@ -173,11 +156,8 @@ Widget voiceRoleCard(
               border: const OutlineInputBorder(),
               helperText: host.context.l10n.pressEnterToSaveLeaveBlank,
             ),
-            onFieldSubmitted: (value) => host.widget.onDirectAction(
-              'llm',
-              'llm_voice_set',
-              body(voiceName: value.trim()),
-            ),
+            onFieldSubmitted: (value) =>
+                host.widget.onDirectAction('llm', 'llm_voice_set', body(voiceName: value.trim())),
           ),
         ],
       ],

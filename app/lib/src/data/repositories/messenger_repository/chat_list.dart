@@ -1,7 +1,13 @@
 part of '../messenger_repository.dart';
 
-List<BridgedChat> _sorted(List<BridgedChat> list) =>
-    [...list]..sort((a, b) => a.pinned != b.pinned ? (a.pinned ? -1 : 1) : b.activityAt != a.activityAt ? b.activityAt.compareTo(a.activityAt) : a.title.compareTo(b.title));
+List<BridgedChat> _sorted(List<BridgedChat> list) => [...list]
+  ..sort(
+    (a, b) => a.pinned != b.pinned
+        ? (a.pinned ? -1 : 1)
+        : b.activityAt != a.activityAt
+        ? b.activityAt.compareTo(a.activityAt)
+        : a.title.compareTo(b.title),
+  );
 
 /// The connected networks and the list of their chats.
 mixin _MessengerChatList on _MessengerBase {
@@ -81,7 +87,10 @@ mixin _MessengerChatList on _MessengerBase {
     return settled.future.whenComplete(timer.cancel);
   }
 
-  List<MessengerPlatform> get connectedPlatforms => [for (final p in platforms) if (p.logins.isNotEmpty) p];
+  List<MessengerPlatform> get connectedPlatforms => [
+    for (final p in platforms)
+      if (p.logins.isNotEmpty) p,
+  ];
 
   /// Whether at least one network has an account (so there is something to read).
   bool get hasAccounts => connectedPlatforms.isNotEmpty || devicePlatforms.any((p) => p.logins.isNotEmpty);
@@ -91,8 +100,14 @@ mixin _MessengerChatList on _MessengerBase {
     _platformsAt = DateTime.now();
     try {
       final all = await api.platforms();
-      platforms = [for (final p in all) if (!p.onDevice) p];
-      devicePlatforms = [for (final p in all) if (p.onDevice) p];
+      platforms = [
+        for (final p in all)
+          if (!p.onDevice) p,
+      ];
+      devicePlatforms = [
+        for (final p in all)
+          if (p.onDevice) p,
+      ];
       error = null;
     } on GatewayException catch (e) {
       error = e.message;
@@ -104,7 +119,10 @@ mixin _MessengerChatList on _MessengerBase {
     _synced.removeWhere((id) => !connected.contains(id));
     syncState.removeWhere((id, _) => !connected.contains(id));
     if (platforms.isNotEmpty && chats.any((c) => c.platform.isNotEmpty && !connectedIds.contains(c.platform))) {
-      chats = [for (final c in chats) if (c.platform.isEmpty || connectedIds.contains(c.platform)) c];
+      chats = [
+        for (final c in chats)
+          if (c.platform.isEmpty || connectedIds.contains(c.platform)) c,
+      ];
       _notify();
     }
     for (final id in connected) {
@@ -168,9 +186,10 @@ mixin _MessengerChatList on _MessengerBase {
 
   /// The ids of the networks with an account, as the last [refreshPlatforms] saw them.
   Set<String> get connectedIds => {
-        for (final p in connectedPlatforms) p.id,
-        for (final p in devicePlatforms) if (p.logins.isNotEmpty) p.id,
-      };
+    for (final p in connectedPlatforms) p.id,
+    for (final p in devicePlatforms)
+      if (p.logins.isNotEmpty) p.id,
+  };
 
   /// Chats and accounts are read separately, so the chats can name a network the account list has
   /// not caught up with (an on-device engine that started after the first read, a bridge that was
@@ -213,7 +232,12 @@ mixin _MessengerChatList on _MessengerBase {
 
   Future<void> setDisappear(String chatId, int seconds) async {
     final before = chat(chatId)?.disappearAfter ?? 0;
-    await _optimisticChat(chatId, (c) => c.copyWith(disappearAfter: seconds), (c) => c.copyWith(disappearAfter: before), () => api.setDisappear(chatId, seconds));
+    await _optimisticChat(
+      chatId,
+      (c) => c.copyWith(disappearAfter: seconds),
+      (c) => c.copyWith(disappearAfter: before),
+      () => api.setDisappear(chatId, seconds),
+    );
     unawaited(refreshChats());
   }
 
@@ -221,7 +245,10 @@ mixin _MessengerChatList on _MessengerBase {
   Future<GroupOutcome> leaveGroup(String chatId) async {
     final out = await api.leaveGroup(chatId);
     if (out.ok) {
-      chats = [for (final c in chats) if (c.id != chatId) c];
+      chats = [
+        for (final c in chats)
+          if (c.id != chatId) c,
+      ];
       _gone.add(chatId);
       _messages.remove(chatId);
       _echoes.remove(chatId);
@@ -256,7 +283,10 @@ mixin _MessengerChatList on _MessengerBase {
     _echoes.remove(chatId);
     _older.remove(chatId);
     if (r.removed) {
-      chats = [for (final c in chats) if (c.id != chatId) c];
+      chats = [
+        for (final c in chats)
+          if (c.id != chatId) c,
+      ];
       _gone.add(chatId);
     } else {
       chats = _sorted([for (final c in chats) c.id == chatId ? r.chat : c]);
@@ -307,6 +337,9 @@ mixin _MessengerChatList on _MessengerBase {
     // An older message (history arriving) changes nothing in the list.
     if (!isNew || (last != null && m.ts < last.ts)) return;
     final unread = !m.sender.me && _watching != c.id ? c.unread + 1 : c.unread;
-    chats = _sorted([for (final x in chats) x.id == c.id ? x.copyWith(last: m, activityAt: m.ts > c.activityAt ? m.ts : c.activityAt, unread: unread) : x]);
+    chats = _sorted([
+      for (final x in chats)
+        x.id == c.id ? x.copyWith(last: m, activityAt: m.ts > c.activityAt ? m.ts : c.activityAt, unread: unread) : x,
+    ]);
   }
 }

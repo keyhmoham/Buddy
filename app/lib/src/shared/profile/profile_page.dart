@@ -58,27 +58,15 @@ class _ProfilePageState<M extends ProfileModel> extends State<ProfilePage<M>> {
       final menu = view?.shownMenu ?? const [];
       return Scaffold(
         // The name under the picture is the page's title.
-        appBar: PageAppBar(
-          title: const SizedBox.shrink(),
-          actions: [if (menu.isNotEmpty) ProfileMenuButton(menu)],
-        ),
+        appBar: PageAppBar(title: const SizedBox.shrink(), actions: [if (menu.isNotEmpty) ProfileMenuButton(menu)]),
         body: SafeArea(
           child: view == null && _model.error.isNotEmpty
               ? _Failed(message: _model.error, onRetry: _model.load)
               : RefreshIndicator(
                   onRefresh: _model.load,
                   child: ListView(
-                    padding: EdgeInsets.fromLTRB(
-                      context.metrics.gutter,
-                      0,
-                      context.metrics.gutter,
-                      context.space(32),
-                    ),
-                    children: [
-                      view == null
-                          ? const ProfileSkeleton()
-                          : ProfileContent(view),
-                    ],
+                    padding: EdgeInsets.fromLTRB(context.metrics.gutter, 0, context.metrics.gutter, context.space(32)),
+                    children: [view == null ? const ProfileSkeleton() : ProfileContent(view)],
                   ),
                 ),
         ),
@@ -164,9 +152,7 @@ class ProfileSkeleton extends StatelessWidget {
           children: [
             for (var i = 0; i < 3; i++) ...[
               if (i > 0) SizedBox(width: context.space(8)),
-              const Expanded(
-                child: SkeletonBox(height: 72, radius: AppShape.inner),
-              ),
+              const Expanded(child: SkeletonBox(height: 72, radius: AppShape.inner)),
             ],
           ],
         ),
@@ -189,10 +175,7 @@ class _Failed extends StatelessWidget {
         icon: AppIcons.info,
         title: message,
         below: Center(
-          child: TextButton(
-            onPressed: onRetry,
-            child: Text(context.l10n.tryAgain),
-          ),
+          child: TextButton(onPressed: onRetry, child: Text(context.l10n.tryAgain)),
         ),
       ),
     ],
@@ -215,9 +198,7 @@ extension ProfileChanges on BuildContext {
       return true;
     } catch (e) {
       if (mounted) {
-        showMessage(
-          failed?.call(e) ?? (e is GatewayException ? e.message : '$e'),
-        );
+        showMessage(failed?.call(e) ?? (e is GatewayException ? e.message : '$e'));
       }
       return false;
     }

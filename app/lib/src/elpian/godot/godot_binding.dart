@@ -32,7 +32,8 @@ import 'protocol.dart';
 // The web transport is selected at compile time. Off the web the stub is
 // compiled instead, so `dart:js_interop` never reaches a native build.
 import 'godot_binding_stub.dart'
-    if (dart.library.js_interop) 'godot_binding_web.dart' as web_transport;
+    if (dart.library.js_interop) 'godot_binding_web.dart'
+    as web_transport;
 
 // ---------------------------------------------------------------------------
 // Native
@@ -48,16 +49,13 @@ abstract final class GodotChannels {
 
 /// Ops cross a platform channel to the embedded Godot library.
 class MethodChannelGodotBinding implements GodotBinding {
-  MethodChannelGodotBinding({
-    MethodChannel? channel,
-    EventChannel? events,
-  })  : _channel = channel ?? const MethodChannel(GodotChannels.ops),
-        _events = events ?? const EventChannel(GodotChannels.events) {
+  MethodChannelGodotBinding({MethodChannel? channel, EventChannel? events})
+    : _channel = channel ?? const MethodChannel(GodotChannels.ops),
+      _events = events ?? const EventChannel(GodotChannels.events) {
     _subscription = _events.receiveBroadcastStream().listen(
-          _dispatchEvent,
-          onError: (Object e) =>
-              debugPrint('ElpianGodot: event channel error: $e'),
-        );
+      _dispatchEvent,
+      onError: (Object e) => debugPrint('ElpianGodot: event channel error: $e'),
+    );
   }
 
   final MethodChannel _channel;
@@ -82,9 +80,9 @@ class MethodChannelGodotBinding implements GodotBinding {
     if (ops.isEmpty) return;
     // Deliberately not awaited: the engine applies these a frame later and the
     // caller already knows every handle involved.
-    _channel.invokeMethod<void>('post', encodeOps(ops)).catchError(
-          (Object e) => debugPrint('ElpianGodot: post failed: $e'),
-        );
+    _channel
+        .invokeMethod<void>('post', encodeOps(ops))
+        .catchError((Object e) => debugPrint('ElpianGodot: post failed: $e'));
   }
 
   @override
@@ -154,7 +152,8 @@ class MockGodotBinding implements GodotBinding {
     ops.add(op);
     // Echo the caller-allocated handle for object-producing ops so control flow
     // keeps working; mint one only when the caller did not supply it.
-    final producesHandle = op.containsKey(OpKey.create) ||
+    final producesHandle =
+        op.containsKey(OpKey.create) ||
         op[OpKey.self] == true ||
         op[OpKey.tree] == true ||
         op.containsKey(OpKey.singleton) ||
@@ -183,8 +182,11 @@ class MockGodotBinding implements GodotBinding {
   void clear() => ops.clear();
 
   @override
-  Future<Map<String, Object?>?> stats() async =>
-      {'pushed': ops.length, 'polls': 0, 'drained': ops.length};
+  Future<Map<String, Object?>?> stats() async => {
+    'pushed': ops.length,
+    'polls': 0,
+    'drained': ops.length,
+  };
 
   @override
   void dispose() {}
@@ -228,8 +230,7 @@ GodotBinding _createBinding() {
     // It reports `isLive` false until the page installs the drain hook and true
     // the moment it does, so a late-booting engine lights the surface up on its
     // own. Returning the mock instead would pin the placeholder forever.
-    return web_transport.createWebGodotBinding() ??
-        MockGodotBinding();
+    return web_transport.createWebGodotBinding() ?? MockGodotBinding();
   }
   switch (defaultTargetPlatform) {
     case TargetPlatform.android:

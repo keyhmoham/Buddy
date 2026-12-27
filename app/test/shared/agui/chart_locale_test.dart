@@ -17,20 +17,22 @@ final _daily = [
 ];
 
 Widget _host(Map<String, dynamic> root, Locale locale) => MaterialApp(
-      locale: locale,
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      home: Scaffold(
-        body: Align(
-          alignment: Alignment.topLeft,
-          child: SizedBox(
-            width: 330,
-            child: AgUiSurfaceView(
-                surface: AgUiSurface(root: root, title: 'Bitcoin in USD'), messageId: 'm'),
-          ),
+  locale: locale,
+  supportedLocales: AppLocalizations.supportedLocales,
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  home: Scaffold(
+    body: Align(
+      alignment: Alignment.topLeft,
+      child: SizedBox(
+        width: 330,
+        child: AgUiSurfaceView(
+          surface: AgUiSurface(root: root, title: 'Bitcoin in USD'),
+          messageId: 'm',
         ),
       ),
-    );
+    ),
+  ),
+);
 
 void main() {
   final shapes = <String, Map<String, dynamic>>{
@@ -41,14 +43,22 @@ void main() {
     'Chart in Column': {
       'c': 'Column',
       'children': [
-        {'c': 'Chart', 'p': {'type': 'line', 'data': _daily, 'x': 'x', 'y': 'y'}},
-        {'c': 'Callout', 'p': {'text': 'down 30%'}},
+        {
+          'c': 'Chart',
+          'p': {'type': 'line', 'data': _daily, 'x': 'x', 'y': 'y'},
+        },
+        {
+          'c': 'Callout',
+          'p': {'text': 'down 30%'},
+        },
       ],
     },
     'points label/value': {
       'c': 'Chart',
       'p': {
-        'points': [for (final d in _daily) {'label': d['x'], 'value': d['y']}],
+        'points': [
+          for (final d in _daily) {'label': d['x'], 'value': d['y']},
+        ],
         'type': 'line',
       },
     },
@@ -56,8 +66,7 @@ void main() {
   for (final locale in const [Locale('en'), Locale('fa')]) {
     for (final e in shapes.entries) {
       testWidgets('${e.key} draws in $locale', (tester) async {
-        AppLocales.current =
-            locale.languageCode == 'fa' ? AppLocales.persian : AppLocales.english;
+        AppLocales.current = locale.languageCode == 'fa' ? AppLocales.persian : AppLocales.english;
         addTearDown(() => AppLocales.current = AppLocales.english);
         await tester.pumpWidget(_host(e.value, locale));
         await tester.pump();

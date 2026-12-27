@@ -17,7 +17,6 @@ class RoomChatAttachOption {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-
 }
 
 class RoomChatChrome extends ChangeNotifier {
@@ -47,7 +46,8 @@ class RoomChatChrome extends ChangeNotifier {
 
   /// Records what the room has. [quiet] stays silent for a change made while the host builds.
   void setPresence({bool? work, int? workStamp, int? routines, bool quiet = false}) {
-    final changed = (work != null && work != _hasWork) ||
+    final changed =
+        (work != null && work != _hasWork) ||
         (workStamp != null && workStamp != _workStamp) ||
         (routines != null && routines != _routineCount);
     _hasWork = work ?? _hasWork;

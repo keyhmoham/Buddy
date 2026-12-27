@@ -6,9 +6,7 @@ abstract class _ChatListBase extends ConsumerState<_ChatList> {
   final _search = TextEditingController();
 
   /// A bridged chat's summary, kept as long as the chat object itself is the same one.
-  final Expando<ChatSummary> _summaries = Expando<ChatSummary>(
-    'bridged summary',
-  );
+  final Expando<ChatSummary> _summaries = Expando<ChatSummary>('bridged summary');
 
   ChatFilter _filter = ChatFilter.all;
 
@@ -66,6 +64,6 @@ abstract class _ChatListBase extends ConsumerState<_ChatList> {
 
   Future<void> _open(ChatSummary chat);
   void _toggleSpace(String spaceId);
-  Future<void> _chatMenu( ChatSummary chat, { Offset? at, BuildContext? anchor, });
+  Future<void> _chatMenu(ChatSummary chat, {Offset? at, BuildContext? anchor});
   Derived get _d;
 }

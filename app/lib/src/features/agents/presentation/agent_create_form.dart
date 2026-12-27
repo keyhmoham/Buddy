@@ -63,41 +63,38 @@ class BotFormResult {
 
   /// The same form with another avatar.
   BotFormResult withAvatar(String avatar) => BotFormResult(
-        name: name,
-        kind: kind,
-        vmType: vmType,
-        description: description,
-        instructions: instructions,
-        provider: provider,
-        model: model,
-        maxTurns: maxTurns,
-        maxTokens: maxTokens,
-        skills: skills,
-        module: module,
-        frontend: frontend,
-        widgetDsl: widgetDsl,
-        cpu: cpu,
-        memoryMb: memoryMb,
-        diskMb: diskMb,
-        avatar: avatar,
-      );
+    name: name,
+    kind: kind,
+    vmType: vmType,
+    description: description,
+    instructions: instructions,
+    provider: provider,
+    model: model,
+    maxTurns: maxTurns,
+    maxTokens: maxTokens,
+    skills: skills,
+    module: module,
+    frontend: frontend,
+    widgetDsl: widgetDsl,
+    cpu: cpu,
+    memoryMb: memoryMb,
+    diskMb: diskMb,
+    avatar: avatar,
+  );
 
   /// An agent as bots.bot_detail reports it to its owner: what its form was
   /// filled with, so it opens in the editor as it is configured today.
   factory BotFormResult.fromDetail(Map<String, dynamic> detail) {
     final agent = (detail['agent'] as Map?)?.cast<String, dynamic>() ?? {};
-    final resources =
-        (detail['resources'] as Map?)?.cast<String, dynamic>() ?? {};
+    final resources = (detail['resources'] as Map?)?.cast<String, dynamic>() ?? {};
     String text(Object? v) => v is String ? v : '';
-    int number(Object? v, int fallback) =>
-        v is num && v > 0 ? v.round() : fallback;
+    int number(Object? v, int fallback) => v is num && v > 0 ? v.round() : fallback;
     final description = text(agent['description']);
     return BotFormResult(
       name: text(detail['name']),
       kind: text(detail['kind']).isEmpty ? 'agent' : text(detail['kind']),
       vmType: text(detail['vm_type']),
-      description:
-          description.isEmpty ? text(detail['description']) : description,
+      description: description.isEmpty ? text(detail['description']) : description,
       instructions: text(agent['instructions']),
       provider: text(agent['provider']),
       model: text(agent['model']),
@@ -191,11 +188,9 @@ class _CreateBotDialogState extends ConsumerState<_CreateBotDialog> {
     });
   }
 
-  LlmProvider? get _provider =>
-      catalog.where((p) => p.id == providerId).firstOrNull;
+  LlmProvider? get _provider => catalog.where((p) => p.id == providerId).firstOrNull;
 
-  LlmModel? get _model =>
-      _provider?.models.where((m) => m.id == model).firstOrNull;
+  LlmModel? get _model => _provider?.models.where((m) => m.id == model).firstOrNull;
 
   static const _capabilityPool = [
     ('Research', AppIcons.search),
@@ -237,11 +232,7 @@ class _CreateBotDialogState extends ConsumerState<_CreateBotDialog> {
         for (final c in capabilities)
           // A capability it already had keeps what it was configured with.
           widget.initial?.skills.where((s) => s['name'] == c).firstOrNull ??
-              {
-                'name': c,
-                'description': context.l10n.agentCapability(c),
-                'tools': const <String>[],
-              },
+              {'name': c, 'description': context.l10n.agentCapability(c), 'tools': const <String>[]},
       ],
       cpu: cpu,
       memoryMb: memory,
@@ -255,103 +246,103 @@ class _CreateBotDialogState extends ConsumerState<_CreateBotDialog> {
   static List<int> _withCurrent(List<int> offered, int current) =>
       offered.contains(current) ? offered : ([...offered, current]..sort());
 
-  static String _mb(int mb) =>
-      mb >= 1024 ? '${compactDecimal(mb / 1024)} GB' : '$mb MB';
+  static String _mb(int mb) => mb >= 1024 ? '${compactDecimal(mb / 1024)} GB' : '$mb MB';
 
   @override
   Widget build(BuildContext context) => AppFormFrame(
-        icon: editing ? AppIcons.pencil : AppIcons.bot,
-        title: editing ? context.l10n.editAgent : context.l10n.createAgent,
-        subtitle: editing
-            ? context.l10n.changesApplyToItsNextConversation
-            : context.l10n.anAssistantThatWorksInYour,
-        submit: editing ? context.l10n.saveChanges : context.l10n.create,
-        onSubmit: () {
-          final result = _submit();
-          if (result == null) {
-            context.showMessage(context.l10n.pleaseCompleteTheRequiredFields);
-            return;
-          }
-          Navigator.pop(context, result);
-        },
-        children: [
-          PetCreator(
-            value: look,
-            onChanged: (next) => setState(() {
-              look = next;
-              lookChanged = true;
-            }),
-          ),
-          _field(context, context.l10n.name, name,
-              hint: context.l10n.eGNovaHelper, autofocus: true),
-          _field(context, context.l10n.description, description,
-              hint: context.l10n.whatDoesItDo, maxLines: 2),
-          ..._agentFields(context),
-          _resourcesFields(context),
-        ],
-      );
+    icon: editing ? AppIcons.pencil : AppIcons.bot,
+    title: editing ? context.l10n.editAgent : context.l10n.createAgent,
+    subtitle: editing ? context.l10n.changesApplyToItsNextConversation : context.l10n.anAssistantThatWorksInYour,
+    submit: editing ? context.l10n.saveChanges : context.l10n.create,
+    onSubmit: () {
+      final result = _submit();
+      if (result == null) {
+        context.showMessage(context.l10n.pleaseCompleteTheRequiredFields);
+        return;
+      }
+      Navigator.pop(context, result);
+    },
+    children: [
+      PetCreator(
+        value: look,
+        onChanged: (next) => setState(() {
+          look = next;
+          lookChanged = true;
+        }),
+      ),
+      _field(context, context.l10n.name, name, hint: context.l10n.eGNovaHelper, autofocus: true),
+      _field(context, context.l10n.description, description, hint: context.l10n.whatDoesItDo, maxLines: 2),
+      ..._agentFields(context),
+      _resourcesFields(context),
+    ],
+  );
 
   List<Widget> _agentFields(BuildContext context) => [
-        _field(context, context.l10n.instructions, instructions,
-            hint: context.l10n.describeTheAgentSRoleGoals,
-            maxLines: 5),
-        ..._llmFields(context),
-        AppAmountField(
-          label: context.l10n.stepsPerTask,
-          hint: context.l10n.howManyToolCallsAndReplies,
-          value: maxTurns.toDouble(),
-          min: 1,
-          max: 30,
-          step: 1,
-          decimals: 0,
-          presets: const [3, 6, 10, 20],
-          presetLabel: (v) => '${v.round()}',
-          format: (v) => '${v.round()} steps',
-          onChanged: (v) => setState(() => maxTurns = v.round()),
-        ),
-        AppChoiceField<int>(
-          label: context.l10n.replyLength,
-          hint: context.l10n.theMostTokensOneReplyMay,
-          value: maxTokens,
-          onChanged: (v) => setState(() => maxTokens = v),
-          choices: [
-            AppChoice(1000, context.l10n.short1k),
-            AppChoice(2000, context.l10n.normal2k),
-            AppChoice(4000, context.l10n.long4k),
-            AppChoice(8000, context.l10n.veryLong8k),
-            if (!const [1000, 2000, 4000, 8000].contains(maxTokens))
-              AppChoice(maxTokens, context.l10n.custom2(maxTokens)),
+    _field(
+      context,
+      context.l10n.instructions,
+      instructions,
+      hint: context.l10n.describeTheAgentSRoleGoals,
+      maxLines: 5,
+    ),
+    ..._llmFields(context),
+    AppAmountField(
+      label: context.l10n.stepsPerTask,
+      hint: context.l10n.howManyToolCallsAndReplies,
+      value: maxTurns.toDouble(),
+      min: 1,
+      max: 30,
+      step: 1,
+      decimals: 0,
+      presets: const [3, 6, 10, 20],
+      presetLabel: (v) => '${v.round()}',
+      format: (v) => '${v.round()} steps',
+      onChanged: (v) => setState(() => maxTurns = v.round()),
+    ),
+    AppChoiceField<int>(
+      label: context.l10n.replyLength,
+      hint: context.l10n.theMostTokensOneReplyMay,
+      value: maxTokens,
+      onChanged: (v) => setState(() => maxTokens = v),
+      choices: [
+        AppChoice(1000, context.l10n.short1k),
+        AppChoice(2000, context.l10n.normal2k),
+        AppChoice(4000, context.l10n.long4k),
+        AppChoice(8000, context.l10n.veryLong8k),
+        if (!const [1000, 2000, 4000, 8000].contains(maxTokens)) AppChoice(maxTokens, context.l10n.custom2(maxTokens)),
+      ],
+    ),
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppFieldLabel(context.l10n.capabilities),
+        Wrap(
+          spacing: context.space(8),
+          runSpacing: context.space(8),
+          children: [
+            for (final (label, icon) in [
+              ..._capabilityPool,
+              // Capabilities it was given elsewhere stay choosable.
+              for (final c in capabilities)
+                if (!_capabilityPool.any((p) => p.$1 == c)) (c, AppIcons.puzzle),
+            ])
+              FilterChip(
+                avatar: Icon(icon, size: context.iconSize(17)),
+                label: Text(context.l10n.data(label)),
+                selected: capabilities.contains(label),
+                onSelected: (sel) => setState(() {
+                  if (sel) {
+                    capabilities.add(label);
+                  } else {
+                    capabilities.remove(label);
+                  }
+                }),
+              ),
           ],
         ),
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          AppFieldLabel(context.l10n.capabilities),
-          Wrap(
-            spacing: context.space(8),
-            runSpacing: context.space(8),
-            children: [
-              for (final (label, icon) in [
-                ..._capabilityPool,
-                // Capabilities it was given elsewhere stay choosable.
-                for (final c in capabilities)
-                  if (!_capabilityPool.any((p) => p.$1 == c))
-                    (c, AppIcons.puzzle),
-              ])
-                FilterChip(
-                  avatar: Icon(icon, size: context.iconSize(17)),
-                  label: Text(context.l10n.data(label)),
-                  selected: capabilities.contains(label),
-                  onSelected: (sel) => setState(() {
-                    if (sel) {
-                      capabilities.add(label);
-                    } else {
-                      capabilities.remove(label);
-                    }
-                  }),
-                ),
-            ],
-          ),
-        ]),
-      ];
+      ],
+    ),
+  ];
 
   /// Provider + model pickers for the agent's LLM backbone, with the token
   /// prices the agent's users are charged.
@@ -390,64 +381,57 @@ class _CreateBotDialogState extends ConsumerState<_CreateBotDialog> {
             final models = _provider?.models ?? const <LlmModel>[];
             model = models.isEmpty ? '' : models.first.id;
           }),
-          choices: [
-            for (final p in catalog)
-              AppChoice(p.id, p.name, icon: AppIcons.hub),
-          ],
+          choices: [for (final p in catalog) AppChoice(p.id, p.name, icon: AppIcons.hub)],
         ),
       AppChoiceField<String>(
         label: context.l10n.model,
         hint: selected == null
             ? null
-            : context.l10n.inputOutputPer1mTokens(formatLedgerUsdPerMillion(selected.inputPrice), formatLedgerUsdPerMillion(selected.outputPrice)),
+            : context.l10n.inputOutputPer1mTokens(
+                formatLedgerUsdPerMillion(selected.inputPrice),
+                formatLedgerUsdPerMillion(selected.outputPrice),
+              ),
         value: model,
         onChanged: (v) => setState(() => model = v),
         choices: [
-          for (final m in provider?.models ?? const <LlmModel>[])
-            AppChoice(m.id, m.label, icon: AppIcons.brain),
+          for (final m in provider?.models ?? const <LlmModel>[]) AppChoice(m.id, m.label, icon: AppIcons.brain),
         ],
       ),
     ];
   }
 
   Widget _resourcesFields(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppChoiceField<int>(
-            label: context.l10n.computerSize,
-            hint:
-                context.l10n.whatItsMachineIsCreatedWith,
-            value: cpu,
-            onChanged: (v) => setState(() => cpu = v),
-            choices: [
-              for (final n in _withCurrent(const [1, 2, 4], cpu))
-                AppChoice(n, '$n vCPU'),
-            ],
-          ),
-          SizedBox(height: context.space(18)),
-          AppChoiceField<int>(
-            label: context.l10n.memory,
-            value: memory,
-            onChanged: (v) => setState(() => memory = v),
-            choices: [
-              for (final mb
-                  in _withCurrent(const [256, 512, 1024, 2048, 4096], memory))
-                AppChoice(mb, _mb(mb)),
-            ],
-          ),
-          SizedBox(height: context.space(18)),
-          AppChoiceField<int>(
-            label: context.l10n.disk,
-            value: disk,
-            onChanged: (v) => setState(() => disk = v),
-            choices: [
-              for (final mb
-                  in _withCurrent(const [512, 1024, 4096, 10240], disk))
-                AppChoice(mb, _mb(mb)),
-            ],
-          ),
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      AppChoiceField<int>(
+        label: context.l10n.computerSize,
+        hint: context.l10n.whatItsMachineIsCreatedWith,
+        value: cpu,
+        onChanged: (v) => setState(() => cpu = v),
+        choices: [
+          for (final n in _withCurrent(const [1, 2, 4], cpu)) AppChoice(n, '$n vCPU'),
         ],
-      );
+      ),
+      SizedBox(height: context.space(18)),
+      AppChoiceField<int>(
+        label: context.l10n.memory,
+        value: memory,
+        onChanged: (v) => setState(() => memory = v),
+        choices: [
+          for (final mb in _withCurrent(const [256, 512, 1024, 2048, 4096], memory)) AppChoice(mb, _mb(mb)),
+        ],
+      ),
+      SizedBox(height: context.space(18)),
+      AppChoiceField<int>(
+        label: context.l10n.disk,
+        value: disk,
+        onChanged: (v) => setState(() => disk = v),
+        choices: [
+          for (final mb in _withCurrent(const [512, 1024, 4096, 10240], disk)) AppChoice(mb, _mb(mb)),
+        ],
+      ),
+    ],
+  );
 
   Widget _field(
     BuildContext context,
@@ -457,19 +441,12 @@ class _CreateBotDialogState extends ConsumerState<_CreateBotDialog> {
     int maxLines = 1,
     bool autofocus = false,
     bool mono = false,
-  }) =>
-      TextField(
-        controller: controller,
-        autofocus: autofocus,
-        minLines: maxLines > 1 ? 2 : 1,
-        maxLines: maxLines,
-        style: mono
-            ? TextStyle(fontFamily: 'monospace', fontSize: context.text.label)
-            : null,
-        decoration: InputDecoration(
-          labelText: label,
-          hintText: hint,
-          alignLabelWithHint: maxLines > 1,
-        ),
-      );
+  }) => TextField(
+    controller: controller,
+    autofocus: autofocus,
+    minLines: maxLines > 1 ? 2 : 1,
+    maxLines: maxLines,
+    style: mono ? TextStyle(fontFamily: 'monospace', fontSize: context.text.label) : null,
+    decoration: InputDecoration(labelText: label, hintText: hint, alignLabelWithHint: maxLines > 1),
+  );
 }

@@ -34,8 +34,7 @@ class ElpianText {
       style: style,
       textAlign: _align(node.props['textAlign']) ?? node.style?.textAlign,
       maxLines: _maxLines(numProp(node, 'maxLines')),
-      overflow:
-          _overflow(node.props['overflow']) ?? node.style?.textOverflow,
+      overflow: _overflow(node.props['overflow']) ?? node.style?.textOverflow,
       softWrap: looseBool(node.props['softWrap']),
     );
 
@@ -100,4 +99,5 @@ TextOverflow? _overflow(Object? v) => v is TextOverflow
       };
 
 /// A line limit: a positive whole number, else none.
-int? _maxLines(double? v) => v == null || !v.isFinite || v < 1 ? null : v.round();
+int? _maxLines(double? v) =>
+    v == null || !v.isFinite || v < 1 ? null : v.round();

@@ -84,7 +84,10 @@ Future<bool> _hasPreviews(BuddyService service, String space) async {
 
 /// Whether the space has notes an agent or a person wrote, and when that was
 /// looked up.
-final _notesProvider = FutureProvider.family<({bool written, DateTime at}), ({String space, String agents})>((ref, of) async {
+final _notesProvider = FutureProvider.family<({bool written, DateTime at}), ({String space, String agents})>((
+  ref,
+  of,
+) async {
   ref.watch(accountIdProvider);
   final service = ref.watch(buddyServiceProvider);
   var written = false;

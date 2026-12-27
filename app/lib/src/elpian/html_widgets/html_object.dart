@@ -33,10 +33,7 @@ class HtmlObject {
     }
 
     final normalizedNode = node.copyWith(
-      props: {
-        ...node.props,
-        'src': withParams(node, data),
-      },
+      props: {...node.props, 'src': withParams(node, data)},
     );
 
     // HtmlEmbed applies the node's style.
@@ -47,8 +44,11 @@ class HtmlObject {
   /// (images take none).
   static String withParams(ElpianNode node, String data) {
     final params = node.children
-        .where((c) =>
-            c.type == 'param' && (c.props['name']?.toString() ?? '').isNotEmpty)
+        .where(
+          (c) =>
+              c.type == 'param' &&
+              (c.props['name']?.toString() ?? '').isNotEmpty,
+        )
         .toList();
     final type = (node.props['type'] ?? '').toString().toLowerCase();
     if (params.isEmpty ||
@@ -57,8 +57,11 @@ class HtmlObject {
       return data;
     }
     final query = params
-        .map((p) => '${Uri.encodeQueryComponent(p.props['name'].toString())}='
-            '${Uri.encodeQueryComponent(p.props['value']?.toString() ?? '')}')
+        .map(
+          (p) =>
+              '${Uri.encodeQueryComponent(p.props['name'].toString())}='
+              '${Uri.encodeQueryComponent(p.props['value']?.toString() ?? '')}',
+        )
         .join('&');
     return data + (data.contains('?') ? '&' : '?') + query;
   }

@@ -11,11 +11,7 @@ import 'floating_panel_surface.dart';
 import 'glass_surface.dart';
 
 /// Panels and dialogs appear in place. The animation arguments are unused.
-Widget desktopFloatingPanelTransition(
-  BuildContext context,
-  Animation<double> animation,
-  Widget child,
-) => child;
+Widget desktopFloatingPanelTransition(BuildContext context, Animation<double> animation, Widget child) => child;
 
 /// Opens [builder]'s widget as a desktop modal with the shared bottom-to-top
 /// motion. Prefer this over [showDialog] so every overlay matches.
@@ -50,16 +46,10 @@ Future<T?> showAppDialog<T>({
         // itself (see [_frostDialog]) so we do not Opacity-wrap a filter.
         GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: barrierDismissible
-              ? () => Navigator.of(routeContext).maybePop()
-              : null,
+          onTap: barrierDismissible ? () => Navigator.of(routeContext).maybePop() : null,
           child: ColoredBox(color: AppSurfaces.barrierOf(routeContext)),
         ),
-        desktopFloatingPanelTransition(
-          routeContext,
-          animation,
-          _frostDialog(routeContext, built),
-        ),
+        desktopFloatingPanelTransition(routeContext, animation, _frostDialog(routeContext, built)),
       ],
     );
   },
@@ -92,25 +82,16 @@ Widget _frostDialog(BuildContext context, Widget child) {
       elevation: 0,
       insetPadding: child.insetPadding,
       alignment: child.alignment,
-      child: GlassSurface(
-        overlay: true,
-        borderRadius: radius,
-        child: body,
-      ),
+      child: GlassSurface(overlay: true, borderRadius: radius, child: body),
     );
   }
   // Custom widgets (often build an AlertDialog themselves): frost the
   // backdrop behind a translucent themed dialog so blur still reads.
   return BackdropFilter(
-    filter: ImageFilter.blur(
-      sigmaX: AppSurfaces.blurSigmaOf(context),
-      sigmaY: AppSurfaces.blurSigmaOf(context),
-    ),
+    filter: ImageFilter.blur(sigmaX: AppSurfaces.blurSigmaOf(context), sigmaY: AppSurfaces.blurSigmaOf(context)),
     child: Theme(
       data: Theme.of(context).copyWith(
-        dialogTheme: Theme.of(context).dialogTheme.copyWith(
-          backgroundColor: context.surfaceColor(SurfaceRole.overlay),
-        ),
+        dialogTheme: Theme.of(context).dialogTheme.copyWith(backgroundColor: context.surfaceColor(SurfaceRole.overlay)),
       ),
       child: child,
     ),
@@ -128,36 +109,34 @@ class _AlertDialogPane extends StatelessWidget {
     final theme = Theme.of(context);
     final titleStyle = dialog.titleTextStyle ?? theme.textTheme.headlineSmall;
     final contentStyle = dialog.contentTextStyle ?? theme.textTheme.bodyMedium;
-    final iconPadding =
-        dialog.iconPadding ??
-        context.insets(const EdgeInsets.only(left: 24, top: 24, right: 24));
+    final iconPadding = dialog.iconPadding ?? context.insets(const EdgeInsets.only(left: 24, top: 24, right: 24));
     final titlePadding =
         dialog.titlePadding ??
-        context.insets(EdgeInsets.fromLTRB(
-          24,
-          dialog.icon == null ? 24 : 0,
-          24,
-          dialog.content == null && dialog.actions == null ? 20 : 0,
-        ));
+        context.insets(
+          EdgeInsets.fromLTRB(
+            24,
+            dialog.icon == null ? 24 : 0,
+            24,
+            dialog.content == null && dialog.actions == null ? 20 : 0,
+          ),
+        );
     final contentPadding =
         dialog.contentPadding ??
-        context.insets(EdgeInsets.fromLTRB(
-          24,
-          dialog.title == null && dialog.icon == null ? 20 : 16,
-          24,
-          dialog.actions == null ? 20 : 0,
-        ));
-    final actionsPadding =
-        dialog.actionsPadding ?? context.insets(const EdgeInsets.fromLTRB(24, 16, 24, 16));
+        context.insets(
+          EdgeInsets.fromLTRB(
+            24,
+            dialog.title == null && dialog.icon == null ? 20 : 16,
+            24,
+            dialog.actions == null ? 20 : 0,
+          ),
+        );
+    final actionsPadding = dialog.actionsPadding ?? context.insets(const EdgeInsets.fromLTRB(24, 16, 24, 16));
     final children = <Widget>[
       if (dialog.icon != null)
         Padding(
           padding: iconPadding,
           child: IconTheme.merge(
-            data: IconThemeData(
-              color: dialog.iconColor ?? theme.colorScheme.secondary,
-              size: 24,
-            ),
+            data: IconThemeData(color: dialog.iconColor ?? theme.colorScheme.secondary, size: 24),
             child: dialog.icon!,
           ),
         ),
@@ -174,10 +153,7 @@ class _AlertDialogPane extends StatelessWidget {
         Flexible(
           child: Padding(
             padding: contentPadding,
-            child: DefaultTextStyle(
-              style: contentStyle!,
-              child: dialog.content!,
-            ),
+            child: DefaultTextStyle(style: contentStyle!, child: dialog.content!),
           ),
         ),
       if (dialog.actions != null && dialog.actions!.isNotEmpty)
@@ -191,14 +167,8 @@ class _AlertDialogPane extends StatelessWidget {
         ),
     ];
     return ConstrainedBox(
-      constraints:
-          dialog.constraints ??
-          const BoxConstraints(minWidth: 280, maxWidth: 560),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
-      ),
+      constraints: dialog.constraints ?? const BoxConstraints(minWidth: 280, maxWidth: 560),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
     );
   }
 }

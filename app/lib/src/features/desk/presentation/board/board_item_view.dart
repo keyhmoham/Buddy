@@ -6,19 +6,13 @@ import 'board_painter.dart';
 import 'board_palette.dart';
 
 /// The type size a box item uses when it has none of its own.
-double boardFontSize(DeskItem item) =>
-    item.fontSize > 0 ? item.fontSize : (item.isText ? 18 : 15);
+double boardFontSize(DeskItem item) => item.fontSize > 0 ? item.fontSize : (item.isText ? 18 : 15);
 
 /// A note card, a shape or free text on the whiteboard, drawn at its own size
 /// (the canvas places and scales it). With [editing] its words are a text field
 /// in place; [onEditDone] hands back what was typed.
 class BoardItemView extends StatefulWidget {
-  const BoardItemView({
-    super.key,
-    required this.item,
-    this.editing = false,
-    this.onEditDone,
-  });
+  const BoardItemView({super.key, required this.item, this.editing = false, this.onEditDone});
 
   final DeskItem item;
   final bool editing;
@@ -29,9 +23,7 @@ class BoardItemView extends StatefulWidget {
 }
 
 class _BoardItemViewState extends State<BoardItemView> {
-  late final TextEditingController _text = TextEditingController(
-    text: widget.item.text,
-  );
+  late final TextEditingController _text = TextEditingController(text: widget.item.text);
   final FocusNode _focus = FocusNode();
   bool _done = false;
 
@@ -45,10 +37,7 @@ class _BoardItemViewState extends State<BoardItemView> {
   void _startEditing() {
     _done = false;
     _text.text = widget.item.text;
-    _text.selection = TextSelection(
-      baseOffset: 0,
-      extentOffset: _text.text.length,
-    );
+    _text.selection = TextSelection(baseOffset: 0, extentOffset: _text.text.length);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && widget.editing) _focus.requestFocus();
     });
@@ -96,19 +85,11 @@ class _BoardItemViewState extends State<BoardItemView> {
           textAlign: align,
           maxLines: null,
           cursorColor: style.color,
-          decoration: const InputDecoration(
-            isCollapsed: true,
-            border: InputBorder.none,
-          ),
+          decoration: const InputDecoration(isCollapsed: true, border: InputBorder.none),
         ),
       );
     }
-    return Text(
-      widget.item.text,
-      style: style,
-      textAlign: align,
-      overflow: TextOverflow.fade,
-    );
+    return Text(widget.item.text, style: style, textAlign: align, overflow: TextOverflow.fade);
   }
 
   @override
@@ -126,17 +107,10 @@ class _BoardItemViewState extends State<BoardItemView> {
             borderRadius: context.corners(6),
             border: Border(top: BorderSide(color: ink.strong, width: 4)),
             boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: .16),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
+              BoxShadow(color: Colors.black.withValues(alpha: .16), blurRadius: 8, offset: const Offset(0, 3)),
             ],
           ),
-          child: _words(
-            TextStyle(fontSize: size, height: 1.3, color: ink.text),
-            TextAlign.start,
-          ),
+          child: _words(TextStyle(fontSize: size, height: 1.3, color: ink.text), TextAlign.start),
         );
       case DeskItemKind.shape:
         final ink = BoardInk.of(scheme, item.color, fallback: 'blue');
@@ -164,7 +138,11 @@ class _BoardItemViewState extends State<BoardItemView> {
                 TextStyle(
                   fontSize: size,
                   height: 1.25,
-                  color: solid ? ink.onStrong : ink.text == const Color(0xFFF1F1F4) ? ink.text : scheme.onSurface,
+                  color: solid
+                      ? ink.onStrong
+                      : ink.text == const Color(0xFFF1F1F4)
+                      ? ink.text
+                      : scheme.onSurface,
                   fontWeight: context.weight(500),
                 ),
                 TextAlign.center,
@@ -176,22 +154,14 @@ class _BoardItemViewState extends State<BoardItemView> {
         final ink = BoardInk.of(scheme, item.color, fallback: 'black');
         return Align(
           alignment: Alignment.topLeft,
-          child: _words(
-            TextStyle(fontSize: size, height: 1.3, color: ink.strong),
-            TextAlign.start,
-          ),
+          child: _words(TextStyle(fontSize: size, height: 1.3, color: ink.strong), TextAlign.start),
         );
     }
   }
 }
 
 class _ShapePainter extends CustomPainter {
-  const _ShapePainter({
-    required this.kind,
-    required this.fill,
-    required this.stroke,
-    required this.width,
-  });
+  const _ShapePainter({required this.kind, required this.fill, required this.stroke, required this.width});
 
   final String kind;
   final Color? fill;
@@ -214,8 +184,5 @@ class _ShapePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ShapePainter old) =>
-      old.kind != kind ||
-      old.fill != fill ||
-      old.stroke != stroke ||
-      old.width != width;
+      old.kind != kind || old.fill != fill || old.stroke != stroke || old.width != width;
 }

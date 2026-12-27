@@ -14,7 +14,12 @@ class _Files extends FakeBuddyService {
   int reads = 0;
 
   @override
-  Future<List<Map<String, dynamic>>> fetchFiles(String spaceId, {String? roomId, int limit = 100, int offset = 0}) async {
+  Future<List<Map<String, dynamic>>> fetchFiles(
+    String spaceId, {
+    String? roomId,
+    int limit = 100,
+    int offset = 0,
+  }) async {
     reads++;
     final i = offset ~/ 100;
     return i < pages.length ? pages[i] : const [];
@@ -27,8 +32,13 @@ class _Notes extends FakeBuddyService {
   final reads = <String>[];
 
   @override
-  Future<dynamic> invokeAction(String namespace, String action,
-      {Map<String, dynamic> body = const {}, Duration? timeout, bool anonymous = false}) async {
+  Future<dynamic> invokeAction(
+    String namespace,
+    String action, {
+    Map<String, dynamic> body = const {},
+    Duration? timeout,
+    bool anonymous = false,
+  }) async {
     if (action == 'sandbox_files') {
       reads.add('${body['path']}');
       return {'content': files['${body['path']}'] ?? ''};
@@ -92,9 +102,12 @@ void main() {
     expect((apps.hasDesk, apps.hasBoard, apps.hasContent), (true, false, true));
     apps.dispose();
 
-    final (drawn, _) = fakeDesk(const [], items: const [
-      {'id': 'n', 'kind': 'note', 'x': 0, 'y': 0, 'w': 10, 'h': 10, 'text': 'x'},
-    ]);
+    final (drawn, _) = fakeDesk(
+      const [],
+      items: const [
+        {'id': 'n', 'kind': 'note', 'x': 0, 'y': 0, 'w': 10, 'h': 10, 'text': 'x'},
+      ],
+    );
     await Future<void>.delayed(Duration.zero);
     expect((drawn.hasDesk, drawn.hasBoard, drawn.hasContent), (false, true, true));
     drawn.dispose();

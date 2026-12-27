@@ -99,22 +99,14 @@ class FreeDesk extends StatefulWidget {
 }
 
 class _FreeDeskState extends _FreeDeskBase
-    with
-        _FreeDeskViewport,
-        _FreeDeskBoardItems,
-        _FreeDeskMaking,
-        _FreeDeskGestures,
-        _FreeDeskSelection,
-        _FreeDeskBars {
+    with _FreeDeskViewport, _FreeDeskBoardItems, _FreeDeskMaking, _FreeDeskGestures, _FreeDeskSelection, _FreeDeskBars {
   @override
   DeskController get c => widget.controller;
 
   @override
   void initState() {
     super.initState();
-    _glide = AnimationController(
-      vsync: this,
-    )..addListener(_glideStep);
+    _glide = AnimationController(vsync: this)..addListener(_glideStep);
     if (c.loaded) {
       _settled = true;
       _known = _ids();
@@ -154,9 +146,7 @@ class _FreeDeskState extends _FreeDeskBase
     return LayoutBuilder(
       builder: (context, box) {
         _viewport = box.biggest;
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => c.reportViewport(box.biggest, free: true),
-        );
+        WidgetsBinding.instance.addPostFrameCallback((_) => c.reportViewport(box.biggest, free: true));
         final items = _items;
         final windows = [
           for (final w in c.state.windows)
@@ -172,9 +162,7 @@ class _FreeDeskState extends _FreeDeskBase
         ]..sort((a, b) => a.z.compareTo(b.z));
         final empty = windows.isEmpty && items.isEmpty;
         final preview = _preview();
-        final topWindow = windows.isEmpty
-            ? 0
-            : windows.map((w) => w.z).reduce(math.max);
+        final topWindow = windows.isEmpty ? 0 : windows.map((w) => w.z).reduce(math.max);
         return Focus(
           focusNode: _keys,
           onKeyEvent: _onKey,
@@ -205,10 +193,7 @@ class _FreeDeskState extends _FreeDeskBase
                           ),
                           child: empty && widget.emptyState != null
                               ? Padding(
-                                  padding: EdgeInsets.only(
-                                    top: widget.topInset,
-                                    bottom: _bottomBand,
-                                  ),
+                                  padding: EdgeInsets.only(top: widget.topInset, bottom: _bottomBand),
                                   child: widget.emptyState,
                                 )
                               : const SizedBox.expand(),
@@ -231,10 +216,7 @@ class _FreeDeskState extends _FreeDeskBase
                     ),
                   ),
                   Positioned.fill(
-                    child: IgnorePointer(
-                      ignoring: _tool != BoardTool.select,
-                      child: _world(items, windows, topWindow),
-                    ),
+                    child: IgnorePointer(ignoring: _tool != BoardTool.select, child: _world(items, windows, topWindow)),
                   ),
                   Positioned.fill(
                     child: IgnorePointer(
@@ -257,11 +239,7 @@ class _FreeDeskState extends _FreeDeskBase
                       top: widget.topInset + 8,
                       right: 12,
                       child: Chip(
-                        avatar: Icon(
-                          AppIcons.cloudOff,
-                          size: context.iconSize(16),
-                          color: scheme.error,
-                        ),
+                        avatar: Icon(AppIcons.cloudOff, size: context.iconSize(16), color: scheme.error),
                         label: Text(context.l10n.deskUnavailable),
                       ),
                     ),
@@ -288,17 +266,9 @@ class _FreeDeskState extends _FreeDeskBase
         final from = _arrowFrom;
         if (from == null) return null;
         final start = c.endPoint(from) ?? _anchor;
-        return BoardPreview(
-          arrowFrom: start,
-          arrowTo: _cursorAt,
-          snap: _snap,
-          color: _colorFor(DeskItemKind.arrow),
-        );
+        return BoardPreview(arrowFrom: start, arrowTo: _cursorAt, snap: _snap, color: _colorFor(DeskItemKind.arrow));
       case _Mode.pen:
-        return BoardPreview(
-          penPoints: _pen,
-          color: _colorFor(DeskItemKind.stroke),
-        );
+        return BoardPreview(penPoints: _pen, color: _colorFor(DeskItemKind.stroke));
       default:
         return null;
     }
@@ -319,20 +289,12 @@ class _FreeDeskState extends _FreeDeskBase
       maxHeight: _origin * 2,
       child: Transform(
         transform: Matrix4.identity()
-          ..translateByDouble(
-            _pan.dx - _origin * _scale,
-            _pan.dy - _origin * _scale,
-            0,
-            1,
-          )
+          ..translateByDouble(_pan.dx - _origin * _scale, _pan.dy - _origin * _scale, 0, 1)
           ..scaleByDouble(_scale, _scale, 1, 1),
         child: SizedBox(
           width: _origin * 2,
           height: _origin * 2,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [for (final e in entries) e.$2],
-          ),
+          child: Stack(clipBehavior: Clip.none, children: [for (final e in entries) e.$2]),
         ),
       ),
     );
@@ -419,10 +381,7 @@ class _FreeDeskState extends _FreeDeskBase
         onClose: () => c.close(w.id),
         onPin: () => c.togglePin(w),
         onMinimize: () => c.minimize(w.id),
-        child: KeyedSubtree(
-          key: ValueKey('content-${w.id}'),
-          child: widget.windowContent(context, w),
-        ),
+        child: KeyedSubtree(key: ValueKey('content-${w.id}'), child: widget.windowContent(context, w)),
       ),
     );
   }

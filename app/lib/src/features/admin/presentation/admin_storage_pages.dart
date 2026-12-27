@@ -20,9 +20,7 @@ import 'admin_widgets.dart';
 Widget sandboxesPage(AdminPageHostState host) {
   final response = asJsonMap(host.widget.results['spaces.admin_sandboxes']);
   final rows = asJsonMaps(response['sandboxes']);
-  final mine = rows
-      .where((r) => asJsonMap(r['project']).isNotEmpty || r['space_id'] != null)
-      .toList();
+  final mine = rows.where((r) => asJsonMap(r['project']).isNotEmpty || r['space_id'] != null).toList();
   final stray = rows.where((r) => !mine.contains(r)).toList();
   Widget list(List<Map<String, dynamic>> values, String empty) => values.isEmpty
       ? Padding(
@@ -43,26 +41,19 @@ Widget sandboxesPage(AdminPageHostState host) {
                   style: TextStyle(fontWeight: host.context.weight(700)),
                 ),
                 subtitle: SelectableText(
-                  host.context.l10n.started2(
-                    "${row['id']}",
-                    adminDate(row['started_at'] ?? row['created_at']),
-                  ),
+                  host.context.l10n.started2("${row['id']}", adminDate(row['started_at'] ?? row['created_at'])),
                 ),
                 actions: [
                   const AdminStatusPill('running'),
                   if (asJsonMap(row['project']).isNotEmpty)
                     TextButton(
-                      onPressed: () =>
-                          showProject(host, asJsonMap(row['project'])),
+                      onPressed: () => showProject(host, asJsonMap(row['project'])),
                       child: AdminText(host.context.l10n.openProject),
                     )
                   else
                     TextButton.icon(
                       onPressed: () => terminateSandbox(host, row),
-                      icon: Icon(
-                        AppIcons.power,
-                        size: host.context.iconSize(18),
-                      ),
+                      icon: Icon(AppIcons.power, size: host.context.iconSize(18)),
                       label: AdminText(host.context.l10n.terminate),
                     ),
                 ],
@@ -108,9 +99,7 @@ Widget sandboxesPage(AdminPageHostState host) {
                 ? host.context.l10n.everyRunningMachineBelongsToA
                 : host.context.l10n.runningWithoutAProjectCheckThese,
             icon: AppIcons.warning,
-            tone: stray.isEmpty
-                ? AppColors.successOf(host.context)
-                : AppColors.warningOf(host.context),
+            tone: stray.isEmpty ? AppColors.successOf(host.context) : AppColors.warningOf(host.context),
           ),
         ],
       ),
@@ -135,37 +124,22 @@ Widget sandboxesPage(AdminPageHostState host) {
   );
 }
 
-Future<void> terminateSandbox(
-  AdminPageHostState host,
-  Map<String, dynamic> row,
-) async {
+Future<void> terminateSandbox(AdminPageHostState host, Map<String, dynamic> row) async {
   final ok = await showAppDialog<bool>(
     context: host.context,
     builder: (context) => AlertDialog(
       icon: const Icon(AppIcons.power),
       title: AdminText(context.l10n.terminateThisMachine),
-      content: AdminText(
-        context.l10n.runsAtTheProviderWithoutA(
-          "${row['machine'] ?? row['name'] ?? row['id']}",
-        ),
-      ),
+      content: AdminText(context.l10n.runsAtTheProviderWithoutA("${row['machine'] ?? row['name'] ?? row['id']}")),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: AdminText(context.l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: AdminText(context.l10n.terminate),
-        ),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: AdminText(context.l10n.cancel)),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: AdminText(context.l10n.terminate)),
       ],
     ),
   );
   if (ok != true) return;
   try {
-    await host.widget.onDirectAction('spaces', 'admin_terminate_sandbox', {
-      'id': row['id'],
-    });
+    await host.widget.onDirectAction('spaces', 'admin_terminate_sandbox', {'id': row['id']});
   } catch (_) {
     // The console reports the error.
   }
@@ -176,13 +150,7 @@ Widget storagePage(AdminPageHostState host) {
   final all = asJsonMaps(response['volumes']);
   final q = host.search.text.trim().toLowerCase();
   final rows = all
-      .where(
-        (v) =>
-            q.isEmpty ||
-            '${v['name']} ${v['id']} ${asJsonMap(v['project'])['name']}'
-                .toLowerCase()
-                .contains(q),
-      )
+      .where((v) => q.isEmpty || '${v['name']} ${v['id']} ${asJsonMap(v['project'])['name']}'.toLowerCase().contains(q))
       .toList();
   final used = rows.where((v) => asJsonMap(v['project']).isNotEmpty).toList();
   final unused = rows.where((v) => asJsonMap(v['project']).isEmpty).toList();
@@ -215,8 +183,7 @@ Widget storagePage(AdminPageHostState host) {
                 actions: [
                   if (asJsonMap(v['project']).isNotEmpty)
                     TextButton(
-                      onPressed: () =>
-                          showProject(host, asJsonMap(v['project'])),
+                      onPressed: () => showProject(host, asJsonMap(v['project'])),
                       child: AdminText(host.context.l10n.openProject),
                     ),
                 ],
@@ -257,9 +224,7 @@ Widget storagePage(AdminPageHostState host) {
             value: '${all.length - usedAll}',
             hint: host.context.l10n.leftFromDeletedProjectsOrNot,
             icon: AppIcons.brushCleaning,
-            tone: all.length == usedAll
-                ? AppColors.successOf(host.context)
-                : AppColors.warningOf(host.context),
+            tone: all.length == usedAll ? AppColors.successOf(host.context) : AppColors.warningOf(host.context),
           ),
         ],
       ),
@@ -317,9 +282,7 @@ Widget categoriesPage(AdminPageHostState host) {
     host.widget.onDirectAction('settings', 'update', {'categories': next});
   }
 
-  String label(String id) => id.isEmpty
-      ? id
-      : '${id[0].toUpperCase()}${id.substring(1).replaceAll('-', ' ')}';
+  String label(String id) => id.isEmpty ? id : '${id[0].toUpperCase()}${id.substring(1).replaceAll('-', ' ')}';
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -332,9 +295,7 @@ Widget categoriesPage(AdminPageHostState host) {
             value: '${enabled.length}',
             hint: host.context.l10n.tapACategoryBelowToTurn,
             icon: AppIcons.shapes,
-            progress: (builtIn.length + custom.length) == 0
-                ? 0
-                : enabled.length / (builtIn.length + custom.length),
+            progress: (builtIn.length + custom.length) == 0 ? 0 : enabled.length / (builtIn.length + custom.length),
           ),
           AdminStatCard(
             label: host.context.l10n.custom,
@@ -399,15 +360,8 @@ Widget categoriesPage(AdminPageHostState host) {
                     if (match(id))
                       InputChip(
                         label: AdminText(label(id)),
-                        avatar: Icon(
-                          AppIcons.tag,
-                          size: host.context.iconSize(18),
-                          color: scheme.primary,
-                        ),
-                        deleteIcon: Icon(
-                          AppIcons.close,
-                          size: host.context.iconSize(18),
-                        ),
+                        avatar: Icon(AppIcons.tag, size: host.context.iconSize(18), color: scheme.primary),
+                        deleteIcon: Icon(AppIcons.close, size: host.context.iconSize(18)),
                         deleteButtonTooltipMessage: host.context.l10n.remove,
                         onDeleted: () => toggle(id),
                       ),
@@ -420,11 +374,8 @@ Widget categoriesPage(AdminPageHostState host) {
 
 Future<void> addCategory(AdminPageHostState host, List<String> enabled) async {
   final controller = TextEditingController();
-  String slug(String value) => value
-      .trim()
-      .toLowerCase()
-      .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
-      .replaceAll(RegExp(r'^-+|-+$'), '');
+  String slug(String value) =>
+      value.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
   final value = await showAppDialog<String>(
     context: host.context,
     builder: (context) => StatefulBuilder(
@@ -440,10 +391,7 @@ Future<void> addCategory(AdminPageHostState host, List<String> enabled) async {
               autofocus: true,
               onChanged: (_) => setDialog(() {}),
               onSubmitted: (_) => Navigator.pop(context, controller.text),
-              decoration: InputDecoration(
-                labelText: context.l10n.name,
-                hintText: context.l10n.eGRealEstate,
-              ),
+              decoration: InputDecoration(labelText: context.l10n.name, hintText: context.l10n.eGRealEstate),
             ),
             SizedBox(height: context.space(12)),
             if (slug(controller.text).isNotEmpty)
@@ -454,14 +402,9 @@ Future<void> addCategory(AdminPageHostState host, List<String> enabled) async {
           ],
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: AdminText(context.l10n.cancel),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context), child: AdminText(context.l10n.cancel)),
           FilledButton(
-            onPressed: slug(controller.text).isEmpty
-                ? null
-                : () => Navigator.pop(context, controller.text),
+            onPressed: slug(controller.text).isEmpty ? null : () => Navigator.pop(context, controller.text),
             child: AdminText(context.l10n.add2),
           ),
         ],

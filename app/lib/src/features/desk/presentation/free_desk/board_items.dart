@@ -2,10 +2,7 @@ part of '../free_desk.dart';
 
 /// Board items.
 mixin _FreeDeskBoardItems on _FreeDeskBase {
-  Set<String> _ids() => {
-    for (final w in c.state.windows) w.id,
-    for (final i in c.state.items) i.id,
-  };
+  Set<String> _ids() => {for (final w in c.state.windows) w.id, for (final i in c.state.items) i.id};
 
   void _changed() {
     if (!mounted) return;
@@ -38,9 +35,7 @@ mixin _FreeDeskBoardItems on _FreeDeskBase {
   // --- what is on the board ---------------------------------------------------
 
   @override
-  List<DeskItem> get _items => [
-    for (final i in c.state.items) _live[i.id] ?? i,
-  ];
+  List<DeskItem> get _items => [for (final i in c.state.items) _live[i.id] ?? i];
 
   @override
   Rect _windowRect(DeskWindow w) => _liveWindows[w.id] ?? w.rect;
@@ -54,9 +49,7 @@ mixin _FreeDeskBoardItems on _FreeDeskBase {
   BoardTarget? _target(String ref) {
     final item = _live[ref] ?? c.itemById(ref);
     if (item != null) {
-      return item.isBox
-          ? BoardTarget(item.rect, shape: item.isShape ? item.shape : 'rect')
-          : null;
+      return item.isBox ? BoardTarget(item.rect, shape: item.isShape ? item.shape : 'rect') : null;
     }
     final w = c.state.windows.where((w) => w.id == ref).firstOrNull;
     return w == null ? null : BoardTarget(_windowRect(w));
@@ -89,9 +82,7 @@ mixin _FreeDeskBoardItems on _FreeDeskBase {
         if (i.isArrow || i.isStroke) i,
     ]..sort((a, b) => b.z.compareTo(a.z));
     for (final i in lines) {
-      final d = i.isArrow
-          ? _arrowOf(i)?.distanceTo(p) ?? double.infinity
-          : distanceToPolyline(p, i.points);
+      final d = i.isArrow ? _arrowOf(i)?.distanceTo(p) ?? double.infinity : distanceToPolyline(p, i.points);
       if (d <= reach + (i.width > 0 ? i.width / 2 : 1.5)) return i;
     }
     return null;

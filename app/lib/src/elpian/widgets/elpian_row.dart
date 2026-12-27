@@ -28,21 +28,23 @@ class ElpianRow {
     } else {
       final cross = CSSProperties.getCrossAxisAlignment(style?.alignItems);
       Row flex(CrossAxisAlignment crossAxisAlignment) => Row(
-            mainAxisAlignment:
-                CSSProperties.getMainAxisAlignment(style?.justifyContent),
-            crossAxisAlignment: crossAxisAlignment,
-            mainAxisSize: MainAxisSize.max,
-            children: _addGap(children, gap),
-          );
+        mainAxisAlignment: CSSProperties.getMainAxisAlignment(
+          style?.justifyContent,
+        ),
+        crossAxisAlignment: crossAxisAlignment,
+        mainAxisSize: MainAxisSize.max,
+        children: _addGap(children, gap),
+      );
       // `stretch` needs a bounded cross axis — Flutter throws on an unbounded
       // one (a row inside a scrolling column). There CSS stretch has
       // nothing to fill, so fall back to start alignment instead.
       result = cross == CrossAxisAlignment.stretch
           ? LayoutBuilder(
               builder: (context, constraints) => flex(
-                  constraints.maxHeight.isFinite
-                      ? CrossAxisAlignment.stretch
-                      : CrossAxisAlignment.start),
+                constraints.maxHeight.isFinite
+                    ? CrossAxisAlignment.stretch
+                    : CrossAxisAlignment.start,
+              ),
             )
           : flex(cross);
     }

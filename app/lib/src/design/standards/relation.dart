@@ -22,12 +22,7 @@ sealed class Relation {
 /// Values that grow from the first to the last: the sizes of text, the steps
 /// of space. A later one is raised to the one before it.
 class Ascending extends Relation {
-  const Ascending(
-    this.names, {
-    this.by = 0,
-    required super.why,
-    required super.source,
-  });
+  const Ascending(this.names, {this.by = 0, required super.why, required super.source});
 
   final List<String> names;
 
@@ -58,12 +53,7 @@ class Ascending extends Relation {
 /// A box inside another is not rounder than the one around it: its corners
 /// would stand out of the outer ones.
 class NestedCorners extends Relation {
-  const NestedCorners(
-    this.outer,
-    this.inner, {
-    required super.why,
-    required super.source,
-  });
+  const NestedCorners(this.outer, this.inner, {required super.why, required super.source});
 
   final String outer;
   final String inner;
@@ -82,12 +72,7 @@ class NestedCorners extends Relation {
 /// A relation that holds a contrast: at least [ratio], or what the value
 /// [ratioFrom] asks for when that is more.
 sealed class _ContrastRelation extends Relation {
-  const _ContrastRelation({
-    required this.ratio,
-    this.ratioFrom,
-    required super.why,
-    required super.source,
-  });
+  const _ContrastRelation({required this.ratio, this.ratioFrom, required super.why, required super.source});
 
   final double ratio;
   final String? ratioFrom;
@@ -125,12 +110,7 @@ class Ground extends _ContrastRelation {
     final ink = bestInkOn([if (other is Color) other else g]);
     final to = other is Color
         ? other
-        : Color.fromARGB(
-            255,
-            255 - (ink.r * 255).round(),
-            255 - (ink.g * 255).round(),
-            255 - (ink.b * 255).round(),
-          );
+        : Color.fromARGB(255, 255 - (ink.r * 255).round(), 255 - (ink.g * 255).round(), 255 - (ink.b * 255).round());
     final min = _least(values);
     final ok = firstShade(g, to, (c) => contrastRatio(ink, c) >= min);
     return ok == g ? const {} : {ground: ok};
@@ -167,13 +147,7 @@ class Contrast extends _ContrastRelation {
 
 /// [part] is not larger than [whole]: a control inside a bar.
 class FitsIn extends Relation {
-  const FitsIn(
-    this.part,
-    this.whole, {
-    this.margin = 0,
-    required super.why,
-    required super.source,
-  });
+  const FitsIn(this.part, this.whole, {this.margin = 0, required super.why, required super.source});
 
   final String part;
   final String whole;
@@ -231,14 +205,12 @@ class LeavesRoom extends Relation {
       least += t.least * t.times * by;
       over += math.max(0, of(name, t.least) - t.least) * t.times * by;
     }
-    final room =
-        most - least - fixed.fold<double>(0, (sum, f) => sum + of(f, 0));
+    final room = most - least - fixed.fold<double>(0, (sum, f) => sum + of(f, 0));
     if (over <= math.max(0, room) + 1e-6) return const {};
     final part = math.max(0, room) / over;
     return {
       for (final MapEntry(key: name, value: t) in takes.entries)
-        if (of(name, t.least) > t.least)
-          name: t.least + (of(name, t.least) - t.least) * part,
+        if (of(name, t.least) > t.least) name: t.least + (of(name, t.least) - t.least) * part,
     };
   }
 }

@@ -28,18 +28,13 @@ class PropEditor extends StatelessWidget {
     final changed = model.changes(prop);
     final (beside, below) = switch (prop) {
       final NumberProp n => (_Value(_number(n)), _NumberEditor(model, n)),
-      final FlagProp f => (
-        PackSwitch(value: model.style(f), onChanged: (v) => model.set(f, v)),
-        null,
-      ),
+      final FlagProp f => (PackSwitch(value: model.style(f), onChanged: (v) => model.set(f, v)), null),
       final ColorProp c => (_ColorWell(model, c), null),
       final ChoiceProp c => (null, _ChoiceEditor(model, c)),
       final OrderProp o => (null, _OrderEditor(model, o)),
     };
     return Padding(
-      padding: context.insets(
-        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      ),
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: 16, vertical: 8)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -50,19 +45,13 @@ class PropEditor extends StatelessWidget {
                 Expanded(
                   child: Text(
                     prop.label,
-                    style: AppRow.titleStyle(context).copyWith(
-                      color: changed ? p.accentText : null,
-                    ),
+                    style: AppRow.titleStyle(context).copyWith(color: changed ? p.accentText : null),
                   ),
                 ),
                 IconButton(
                   tooltip: inLanguage('What is allowed', 'چه چیزی مجاز است'),
                   onPressed: () => showStandard(context, prop),
-                  icon: Icon(
-                    AppIcons.info,
-                    size: context.iconSize(18),
-                    color: p.muted,
-                  ),
+                  icon: Icon(AppIcons.info, size: context.iconSize(18), color: p.muted),
                 ),
                 if (changed)
                   IconButton(
@@ -86,9 +75,8 @@ class PropEditor extends StatelessWidget {
 /// A number the way its unit is read.
 String numberLabel(RangeRule rule, double v) {
   if (rule.also.contains(v)) return inLanguage('Round', 'گرد');
-  String plain(double v, [int digits = 2]) => v == v.roundToDouble()
-      ? '${v.round()}'
-      : v.toStringAsFixed(digits).replaceFirst(RegExp(r'0+$'), '');
+  String plain(double v, [int digits = 2]) =>
+      v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(digits).replaceFirst(RegExp(r'0+$'), '');
   return appDigits(switch (rule.unit) {
     StandardUnit.percent => '${plain(v * 100, 0)}%',
     StandardUnit.milliseconds => '${plain(v)} ms',
@@ -107,18 +95,9 @@ String allowedBy(Prop<Object?> prop) => switch (prop.rule) {
   ),
   ColorRule(:final opaque) =>
     opaque
-        ? inLanguage(
-            'Any colour that nothing shows through',
-            'هر رنگی که چیزی از پشتش دیده نشود',
-          )
-        : inLanguage(
-            'Any colour, also one that shows what is behind',
-            'هر رنگی، حتی نیمه‌شفاف',
-          ),
-  ChoiceRule() || FlagRule() => inLanguage(
-    'Any of the choices',
-    'هر کدام از گزینه‌ها',
-  ),
+        ? inLanguage('Any colour that nothing shows through', 'هر رنگی که چیزی از پشتش دیده نشود')
+        : inLanguage('Any colour, also one that shows what is behind', 'هر رنگی، حتی نیمه‌شفاف'),
+  ChoiceRule() || FlagRule() => inLanguage('Any of the choices', 'هر کدام از گزینه‌ها'),
   OrderRule(:final min, :final max) => inLanguage(
     'Any order${max < 99 ? ', $min to $max of them' : ', at least $min'}',
     'هر ترتیبی${max < 99 ? '، بین ${appDigits('$min')} تا ${appDigits('$max')}' : '، دست‌کم ${appDigits('$min')}'}',
@@ -149,16 +128,10 @@ Future<void> showStandard(BuildContext context, Prop<Object?> prop) {
       actions: [
         if (source.url.isNotEmpty)
           TextButton(
-            onPressed: () => launchUrl(
-              Uri.parse(source.url),
-              mode: LaunchMode.externalApplication,
-            ),
+            onPressed: () => launchUrl(Uri.parse(source.url), mode: LaunchMode.externalApplication),
             child: Text(inLanguage('Read it', 'خواندن متن')),
           ),
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(context.l10n.close),
-        ),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.close)),
       ],
     ),
   );
@@ -171,13 +144,7 @@ class _Value extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: ThemeChrome.numeric(
-      context,
-      TextStyle(
-        fontSize: context.text.label,
-        color: context.palette.secondary,
-      ),
-    ),
+    style: ThemeChrome.numeric(context, TextStyle(fontSize: context.text.label, color: context.palette.secondary)),
   );
 }
 
@@ -233,11 +200,7 @@ class _ChoiceEditor<E extends Enum> extends StatelessWidget {
       runSpacing: context.space(4),
       children: [
         for (final v in prop.values)
-          ChoiceChip(
-            label: Text(prop.nameOf(v)),
-            selected: v == value,
-            onSelected: (_) => model.set<Object?>(prop, v),
-          ),
+          ChoiceChip(label: Text(prop.nameOf(v)), selected: v == value, onSelected: (_) => model.set<Object?>(prop, v)),
       ],
     );
   }
@@ -269,10 +232,7 @@ class _ColorWell extends StatelessWidget {
           child: DecoratedBox(
             decoration: ShapeDecoration(
               color: color,
-              shape: context.style.shape(
-                context.corner(8),
-                side: BorderSide(color: p.outline),
-              ),
+              shape: context.style.shape(context.corner(8), side: BorderSide(color: p.outline)),
             ),
             child: const SizedBox(width: 44, height: 32),
           ),
@@ -322,9 +282,7 @@ class _OrderEditor extends StatelessWidget {
               ],
               PackSwitch(
                 value: i < shown.length,
-                onChanged:
-                    rule.required.contains(id) ||
-                        (i < shown.length && shown.length <= rule.min)
+                onChanged: rule.required.contains(id) || (i < shown.length && shown.length <= rule.min)
                     ? null
                     : (on) => model.set(prop, [
                         for (final s in shown)

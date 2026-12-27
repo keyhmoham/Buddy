@@ -13,10 +13,7 @@ import 'package:flutter/services.dart';
 ///
 /// [apply] is called with true while a text field has focus, and false
 /// otherwise. It defaults to switching [BrowserContextMenu].
-void installNativeTextMenu({
-  FocusManager? focusManager,
-  void Function(bool allow)? apply,
-}) {
+void installNativeTextMenu({FocusManager? focusManager, void Function(bool allow)? apply}) {
   final manager = focusManager ?? FocusManager.instance;
   final set = apply ?? _setBrowserMenu;
   bool? last;

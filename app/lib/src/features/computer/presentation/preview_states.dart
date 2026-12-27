@@ -32,34 +32,22 @@ class Preparing extends StatelessWidget {
                   color: ThemeRoles.wellFill(context),
                   shape: context.style.shapeOf(context.corners(20)),
                 ),
-                child: Icon(
-                  AppIcons.rocket,
-                  color: ThemeRoles.wellInk(context),
-                ),
+                child: Icon(AppIcons.rocket, color: ThemeRoles.wellInk(context)),
               ),
               SizedBox(height: context.space(16)),
               Text(
                 step,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: context.text.body,
-                  fontWeight: context.weight(700),
-                ),
+                style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700)),
               ),
               SizedBox(height: context.space(4)),
               Text(
                 detail,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: context.text.label,
-                  color: scheme.onSurfaceVariant,
-                ),
+                style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
               ),
               SizedBox(height: context.space(18)),
-              CornerClip(
-                corners: context.corners(4),
-                child: const LinearProgressIndicator(minHeight: 4),
-              ),
+              CornerClip(corners: context.corners(4), child: const LinearProgressIndicator(minHeight: 4)),
             ],
           ),
         ),
@@ -69,7 +57,8 @@ class Preparing extends StatelessWidget {
 }
 
 class Problem extends StatelessWidget {
-  const Problem({super.key, 
+  const Problem({
+    super.key,
     required this.icon,
     required this.title,
     required this.text,
@@ -100,19 +89,13 @@ class Problem extends StatelessWidget {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: context.text.body,
-                  fontWeight: context.weight(700),
-                ),
+                style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700)),
               ),
               SizedBox(height: context.space(4)),
               Text(
                 text,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: context.text.label,
-                  color: scheme.onSurfaceVariant,
-                ),
+                style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
               ),
               if (log.isNotEmpty) ...[
                 SizedBox(height: context.space(12)),
@@ -127,10 +110,7 @@ class Problem extends StatelessWidget {
                   child: SingleChildScrollView(
                     child: SelectableText(
                       log,
-                      style: TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: context.text.small,
-                      ),
+                      style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small),
                     ),
                   ),
                 ),
@@ -141,11 +121,7 @@ class Problem extends StatelessWidget {
                 spacing: context.space(8),
                 runSpacing: context.space(8),
                 children: [
-                  if (secondary != null)
-                    OutlinedButton(
-                      onPressed: secondary!.$2,
-                      child: Text(secondary!.$1),
-                    ),
+                  if (secondary != null) OutlinedButton(onPressed: secondary!.$2, child: Text(secondary!.$1)),
                   FilledButton(onPressed: primary.$2, child: Text(primary.$1)),
                 ],
               ),
@@ -179,17 +155,9 @@ class DarkPage extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (state.changing)
-                const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
+                const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
               else
-                Icon(
-                  AppIcons.power,
-                  size: context.iconSize(20),
-                  color: const Color(0x40FFFFFF),
-                ),
+                Icon(AppIcons.power, size: context.iconSize(20), color: const Color(0x40FFFFFF)),
               SizedBox(height: context.space(6)),
               Text(
                 state.changing

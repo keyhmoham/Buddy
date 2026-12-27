@@ -15,11 +15,7 @@ import 'chat_profile_model.dart';
 /// What they may change is their power in the room and what the network's
 /// bridge takes from this app; the gateway works that out ([GroupDetails.can]).
 class GroupProfileModel extends ChatProfileModel {
-  GroupProfileModel({
-    required super.repo,
-    required super.api,
-    required super.chatId,
-  });
+  GroupProfileModel({required super.repo, required super.api, required super.chatId});
 
   GroupDetails? _group;
 
@@ -65,17 +61,9 @@ class GroupProfileModel extends ChatProfileModel {
   }
 
   /// Changes only what is given.
-  Future<GroupOutcome> edit({
-    String? name,
-    String? topic,
-    PickedAttachment? picture,
-  }) async {
-    final avatar = picture == null
-        ? ''
-        : await api.uploadAvatar(picture.bytes, picture.mime);
-    return apply(
-      () => api.editGroup(chatId, name: name, topic: topic, avatarMxc: avatar),
-    );
+  Future<GroupOutcome> edit({String? name, String? topic, PickedAttachment? picture}) async {
+    final avatar = picture == null ? '' : await api.uploadAvatar(picture.bytes, picture.mime);
+    return apply(() => api.editGroup(chatId, name: name, topic: topic, avatarMxc: avatar));
   }
 
   /// Adds [people] one by one until the network does not take one. How many it
@@ -90,11 +78,9 @@ class GroupProfileModel extends ChatProfileModel {
     return (added: added, pending: false);
   }
 
-  Future<GroupOutcome> setAdmin(GroupMember m, bool admin) =>
-      apply(() => api.setRole(chatId, m.id, admin: admin));
+  Future<GroupOutcome> setAdmin(GroupMember m, bool admin) => apply(() => api.setRole(chatId, m.id, admin: admin));
 
-  Future<GroupOutcome> remove(GroupMember m) =>
-      apply(() => api.removeMember(chatId, m.id));
+  Future<GroupOutcome> remove(GroupMember m) => apply(() => api.removeMember(chatId, m.id));
 
   Future<GroupOutcome> leave() => repo.leaveGroup(chatId);
 
@@ -151,11 +137,7 @@ class GroupProfileModel extends ChatProfileModel {
     findError = '';
     notifyListeners();
     try {
-      final page = await (api as ChatSearcher).searchMembers(
-        chatId,
-        search.text.trim(),
-        cursor: _next,
-      );
+      final page = await (api as ChatSearcher).searchMembers(chatId, search.text.trim(), cursor: _next);
       if (run != _run) return;
       _found = [..._found, ...page.members];
       _next = page.next;

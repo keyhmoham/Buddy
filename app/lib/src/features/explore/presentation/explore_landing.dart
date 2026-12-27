@@ -93,14 +93,7 @@ class _ExploreLandingState extends State<ExploreLanding> {
   void _channels() {
     final net = widget.search.network;
     if (net == null) return widget.search.setScope(ExploreScope.channels);
-    unawaited(
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) =>
-              ChannelsPage(choices: net),
-        ),
-      ),
-    );
+    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ChannelsPage(choices: net))));
   }
 
   @override
@@ -122,11 +115,7 @@ class _ExploreLandingState extends State<ExploreLanding> {
         SectionTitle(t('Discover', 'کشف کنید')),
         _Tiles(
           children: [
-            PlaceTile(
-              icon: AppIcons.megaphone,
-              label: t('Channels', 'کانال‌ها'),
-              onTap: _channels,
-            ),
+            PlaceTile(icon: AppIcons.megaphone, label: t('Channels', 'کانال‌ها'), onTap: _channels),
             PlaceTile(
               icon: AppIcons.miniApps,
               label: t('Mini apps', 'مینی‌اپ‌ها'),
@@ -145,17 +134,8 @@ class _ExploreLandingState extends State<ExploreLanding> {
           ],
         ),
         if (channels.isNotEmpty) ...[
-          SectionTitle(
-            t('Popular channels', 'کانال‌های محبوب'),
-            more: t('More', 'بیشتر'),
-            onMore: _channels,
-          ),
-          ListCard(
-            children: [
-              for (final f in channels.take(_few))
-                _popularRow(foundActions(popular!), f),
-            ],
-          ),
+          SectionTitle(t('Popular channels', 'کانال‌های محبوب'), more: t('More', 'بیشتر'), onMore: _channels),
+          ListCard(children: [for (final f in channels.take(_few)) _popularRow(foundActions(popular!), f)]),
         ],
         SectionTitle(
           t('From those you follow', 'از دنبال‌شده‌ها'),
@@ -206,18 +186,10 @@ class _ExploreLandingState extends State<ExploreLanding> {
       titleDirection: textDirectionOf(name),
       subtitle: SizedBox(
         width: double.infinity,
-        child: markedText(
-          context,
-          postLine(p.body),
-          '',
-          maxLines: 1,
-          style: AppRow.subtitleStyle(context),
-        ),
+        child: markedText(context, postLine(p.body), '', maxLines: 1, style: AppRow.subtitleStyle(context)),
       ),
       time: agoOf(context, p.createdAt),
-      onTap: () => unawaited(
-        entry.showExplorePost(context, p),
-      ),
+      onTap: () => unawaited(entry.showExplorePost(context, p)),
     );
   }
 }
@@ -253,67 +225,56 @@ class TodayCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-      final day = ref.watch(todayProvider), waiting = day.count(TodayFilter.needsYou);
-      // A node without tasks has no day to show.
-      if (!day.loaded || !day.available) {
-        return const SizedBox.shrink();
-      }
-      final n = localDigits(context, '$waiting');
-      final title = waiting > 0
-          ? inlineText(
-              context,
-              waiting == 1
-                  ? '1 task is waiting for you'
-                  : '$n tasks are waiting for you',
-              '$n کار منتظر شماست',
-            )
-          : inlineText(
-              context,
-              'Nothing is waiting for you',
-              'کاری منتظر شما نیست',
-            );
-      return Padding(
-        padding: context.insets(const EdgeInsets.only(top: 12)),
-        child: GlassSurface(
-          key: const ValueKey('home-assistant'),
-          borderRadius: context.corners(AppShape.inner),
-          onTap: () async {
-            await showTasksPanel(context);
-            if (context.mounted) await ref.read(todayProvider.notifier).load();
-          },
-          child: Padding(
-            padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 12)),
-            child: Row(
-              children: [
-                TodayRing(done: day.done, total: day.total),
-                SizedBox(width: context.metrics.rowGap),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppRow.titleStyle(context),
-                      ),
-                      SizedBox(height: context.space(1)),
-                      Text(
-                        _next(context, day),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppRow.subtitleStyle(context),
-                      ),
-                    ],
-                  ),
+    final day = ref.watch(todayProvider), waiting = day.count(TodayFilter.needsYou);
+    // A node without tasks has no day to show.
+    if (!day.loaded || !day.available) {
+      return const SizedBox.shrink();
+    }
+    final n = localDigits(context, '$waiting');
+    final title = waiting > 0
+        ? inlineText(
+            context,
+            waiting == 1 ? '1 task is waiting for you' : '$n tasks are waiting for you',
+            '$n کار منتظر شماست',
+          )
+        : inlineText(context, 'Nothing is waiting for you', 'کاری منتظر شما نیست');
+    return Padding(
+      padding: context.insets(const EdgeInsets.only(top: 12)),
+      child: GlassSurface(
+        key: const ValueKey('home-assistant'),
+        borderRadius: context.corners(AppShape.inner),
+        onTap: () async {
+          await showTasksPanel(context);
+          if (context.mounted) await ref.read(todayProvider.notifier).load();
+        },
+        child: Padding(
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 12)),
+          child: Row(
+            children: [
+              TodayRing(done: day.done, total: day.total),
+              SizedBox(width: context.metrics.rowGap),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppRow.titleStyle(context)),
+                    SizedBox(height: context.space(1)),
+                    Text(
+                      _next(context, day),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppRow.subtitleStyle(context),
+                    ),
+                  ],
                 ),
-                SizedBox(width: context.metrics.rowGap),
-                const RowArrow(),
-              ],
-            ),
+              ),
+              SizedBox(width: context.metrics.rowGap),
+              const RowArrow(),
+            ],
           ),
         ),
-      );
+      ),
+    );
   }
 
   /// The next event of the day, else what the brief leads with, else what the
@@ -325,16 +286,9 @@ class TodayCard extends ConsumerWidget {
       final at = DateTime.tryParse('${e['start']}')?.toLocal();
       if (at == null || at.isBefore(now)) continue;
       final time = clockOf(context, at);
-      return inlineText(
-        context,
-        '${e['summary']}, at $time',
-        '${isolated('${e['summary']}')}، ساعت $time',
-      );
+      return inlineText(context, '${e['summary']}, at $time', '${isolated('${e['summary']}')}، ساعت $time');
     }
-    for (final e in [
-      ...jsonList(content['needs_you']),
-      ...jsonList(content['tasks']),
-    ]) {
+    for (final e in [...jsonList(content['needs_you']), ...jsonList(content['tasks'])]) {
       final line = [
         '${e['subject'] ?? ''}',
         '${e['reason'] ?? ''}',
@@ -344,27 +298,14 @@ class TodayCard extends ConsumerWidget {
     final busy = day.count(TodayFilter.working);
     final working = localDigits(context, '$busy');
     return busy > 0
-        ? inlineText(
-            context,
-            '$working in progress',
-            '$working کار در حال انجام',
-          )
-        : inlineText(
-            context,
-            'Your day and your tasks',
-            'برنامه‌ی روز و کارهای شما',
-          );
+        ? inlineText(context, '$working in progress', '$working کار در حال انجام')
+        : inlineText(context, 'Your day and your tasks', 'برنامه‌ی روز و کارهای شما');
   }
 }
 
 /// How many of the day's tasks are done, as a ring around the count.
 class TodayRing extends StatelessWidget {
-  const TodayRing({
-    super.key,
-    required this.done,
-    required this.total,
-    this.size = 44,
-  });
+  const TodayRing({super.key, required this.done, required this.total, this.size = 44});
   final int done, total;
   final double size;
 
@@ -379,11 +320,7 @@ class TodayRing extends StatelessWidget {
       ),
       excludeSemantics: true,
       child: CustomPaint(
-        painter: _RingPainter(
-          total == 0 ? 0 : done / total,
-          p.accent,
-          p.track,
-        ),
+        painter: _RingPainter(total == 0 ? 0 : done / total, p.accent, p.track),
         child: SizedBox.square(
           dimension: size,
           child: Center(
@@ -392,11 +329,7 @@ class TodayRing extends StatelessWidget {
               child: FittedBox(
                 child: Text(
                   localDigits(context, '$done/$total'),
-                  style: TextStyle(
-                    fontSize: context.text.label,
-                    fontWeight: context.weight(700),
-                    color: p.ink,
-                  ),
+                  style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(700), color: p.ink),
                 ),
               ),
             ),
@@ -419,16 +352,9 @@ class _RingPainter extends CustomPainter {
       ..strokeWidth = 4;
     final box = (Offset.zero & size).deflate(2);
     canvas.drawArc(box, 0, math.pi * 2, false, pen..color = track);
-    canvas.drawArc(
-      box,
-      -math.pi / 2,
-      math.pi * 2 * part.clamp(0, 1),
-      false,
-      pen..color = color,
-    );
+    canvas.drawArc(box, -math.pi / 2, math.pi * 2 * part.clamp(0, 1), false, pen..color = color);
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) =>
-      old.part != part || old.color != color || old.track != track;
+  bool shouldRepaint(_RingPainter old) => old.part != part || old.color != color || old.track != track;
 }

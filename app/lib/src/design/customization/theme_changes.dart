@@ -24,12 +24,7 @@ enum WindowKind {
 /// keeps what this one does not know.
 @immutable
 class ThemeChanges {
-  const ThemeChanges({
-    this.all = const {},
-    this.light = const {},
-    this.dark = const {},
-    this.windows = const {},
-  });
+  const ThemeChanges({this.all = const {}, this.light = const {}, this.dark = const {}, this.windows = const {}});
 
   factory ThemeChanges.of(
     List<Change> all, {
@@ -71,8 +66,7 @@ class ThemeChanges {
     ...forBrightness(brightness),
   };
 
-  Map<String, Object?> forBrightness(Brightness b) =>
-      b == Brightness.dark ? dark : light;
+  Map<String, Object?> forBrightness(Brightness b) => b == Brightness.dark ? dark : light;
 
   /// [other] over this one.
   ThemeChanges merge(ThemeChanges other) => ThemeChanges(
@@ -81,15 +75,13 @@ class ThemeChanges {
     dark: {...dark, ...other.dark},
     windows: {
       for (final w in WindowKind.values)
-        if (windows[w] != null || other.windows[w] != null)
-          w: {...?windows[w], ...?other.windows[w]},
+        if (windows[w] != null || other.windows[w] != null) w: {...?windows[w], ...?other.windows[w]},
     },
   );
 
   /// The list that counts only in the light of [only] or [on] one kind of
   /// window; the one for everything without either.
-  Map<String, Object?> listOf({Brightness? only, WindowKind? on}) =>
-      only != null
+  Map<String, Object?> listOf({Brightness? only, WindowKind? on}) => only != null
       ? forBrightness(only)
       : on != null
       ? windows[on] ?? const {}
@@ -97,12 +89,7 @@ class ThemeChanges {
 
   /// This with [path] set to [value] in the list of [listOf], or taken out of
   /// it when [value] is null.
-  ThemeChanges put(
-    String path,
-    Object? value, {
-    Brightness? only,
-    WindowKind? on,
-  }) {
+  ThemeChanges put(String path, Object? value, {Brightness? only, WindowKind? on}) {
     final next = {
       for (final e in listOf(only: only, on: on).entries)
         if (e.key != path) e.key: e.value,
@@ -113,12 +100,7 @@ class ThemeChanges {
       all: here ? next : all,
       light: only == Brightness.light ? next : light,
       dark: only == Brightness.dark ? next : dark,
-      windows: only != null || on == null
-          ? windows
-          : {
-              ...windows,
-              on: next,
-            },
+      windows: only != null || on == null ? windows : {...windows, on: next},
     );
   }
 
@@ -137,11 +119,7 @@ class ThemeChanges {
   }
 
   /// How many changes there are.
-  int get length =>
-      all.length +
-      light.length +
-      dark.length +
-      windows.values.fold(0, (n, m) => n + m.length);
+  int get length => all.length + light.length + dark.length + windows.values.fold(0, (n, m) => n + m.length);
 
   Map<String, dynamic> toJson() => {
     'version': version,
@@ -152,11 +130,8 @@ class ThemeChanges {
       if (e.value.isNotEmpty) e.key.name: e.value,
   };
 
-  static Map<String, Object?> _map(List<Change> changes) => {
-    for (final c in changes) c.path: c.value,
-  };
+  static Map<String, Object?> _map(List<Change> changes) => {for (final c in changes) c.path: c.value};
 
-  static Map<String, Object?> _read(Object? raw) => raw is Map
-      ? {for (final e in raw.entries) '${e.key}': e.value as Object?}
-      : const {};
+  static Map<String, Object?> _read(Object? raw) =>
+      raw is Map ? {for (final e in raw.entries) '${e.key}': e.value as Object?} : const {};
 }

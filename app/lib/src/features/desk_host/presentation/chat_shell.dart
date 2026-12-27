@@ -86,7 +86,10 @@ class ChatShell extends ConsumerStatefulWidget {
 
 class _ChatShellState extends ConsumerState<ChatShell> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
-  late final DeskController _desk = DeskController(DeskApi.of(ref.read(buddyServiceProvider)), live: ref.read(liveProvider));
+  late final DeskController _desk = DeskController(
+    DeskApi.of(ref.read(buddyServiceProvider)),
+    live: ref.read(liveProvider),
+  );
 
   /// 0 = Desk, 1 = Chat.
   int _surface = 1;
@@ -106,12 +109,11 @@ class _ChatShellState extends ConsumerState<ChatShell> {
   @override
   void initState() {
     super.initState();
-    widget.controller
-      ?._openApp = (id, title) {
-        _desk.open(id, title: title);
-        if (_libraryOpen) setState(() => _libraryOpen = false);
-        if (!_deskBeside && _surface != 0) setState(() => _surface = 0);
-      };
+    widget.controller?._openApp = (id, title) {
+      _desk.open(id, title: title);
+      if (_libraryOpen) setState(() => _libraryOpen = false);
+      if (!_deskBeside && _surface != 0) setState(() => _surface = 0);
+    };
     _desk.addListener(_deskChanged);
     FeatureVisibility.listenable.addListener(_deskChanged);
     _bind();
@@ -120,8 +122,7 @@ class _ChatShellState extends ConsumerState<ChatShell> {
   String get _deskKey => '${widget.spaceId}/${widget.roomId}';
 
   void _deskChanged() {
-    final has = _desk.hasContent &&
-        !FeatureVisibility.hidden(FeatureVisibility.desk, _deskKey, _desk.state.version);
+    final has = _desk.hasContent && !FeatureVisibility.hidden(FeatureVisibility.desk, _deskKey, _desk.state.version);
     if (has == _hasDesk || !mounted) return;
     setState(() {
       _hasDesk = has;
@@ -196,10 +197,12 @@ class _ChatShellState extends ConsumerState<ChatShell> {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, box) {
-      _deskBeside = _showDesk && box.maxWidth >= 900 && !AppHeightClass.fromHeight(box.maxHeight).isCompact;
-      return _build(context);
-    });
+    return LayoutBuilder(
+      builder: (context, box) {
+        _deskBeside = _showDesk && box.maxWidth >= 900 && !AppHeightClass.fromHeight(box.maxHeight).isCompact;
+        return _build(context);
+      },
+    );
   }
 
   bool get _showDesk => !widget.chatOnly && _hasDesk;
@@ -213,93 +216,111 @@ class _ChatShellState extends ConsumerState<ChatShell> {
 
     Widget chatBody = widget.chat(context, topPad + chrome);
     if (widget.spaceId.isNotEmpty) {
-      chatBody = Stack(fit: StackFit.expand, children: [
-        chatBody,
-        WorkspaceGadgets(spaceId: widget.spaceId, roomId: widget.roomId, compact: true),
-      ]);
+      chatBody = Stack(
+        fit: StackFit.expand,
+        children: [
+          chatBody,
+          WorkspaceGadgets(spaceId: widget.spaceId, roomId: widget.roomId, compact: true),
+        ],
+      );
     }
     chatBody = KeyedSubtree(key: _chatKey, child: chatBody);
 
     Widget body;
     if (_deskBeside) {
-      body = Stack(children: [
-        SplitPane(
-          storageKey: 'desk.direct',
-          sideLabel: context.l10n.desk,
-          swappable: true,
-          minSideWidth: 220,
-          minMainWidth: 320,
-          defaultSideWidth: (total) => AppLayout.roomDeskPaneWidth(innerWidth: total, libraryWidth: 0),
-          main: AppPane(
-            child: Stack(children: [
-              Positioned.fill(child: Column(children: [Expanded(child: chatBody)])),
-              Positioned(top: topPad, left: 0, right: 0, child: _header(context, library: true)),
-            ]),
-          ),
-          side: AppPane(
-            child: DeferredDmDeskPanel(
-              controller: _desk,
-              spaceId: widget.spaceId,
-              roomId: widget.roomId,
-              title: widget.title,
-              board: true,
-              topInset: 0,
-              bottomInset: embedded ? bottomInset : 0,
+      body = Stack(
+        children: [
+          SplitPane(
+            storageKey: 'desk.direct',
+            sideLabel: context.l10n.desk,
+            swappable: true,
+            minSideWidth: 220,
+            minMainWidth: 320,
+            defaultSideWidth: (total) => AppLayout.roomDeskPaneWidth(innerWidth: total, libraryWidth: 0),
+            main: AppPane(
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Column(children: [Expanded(child: chatBody)]),
+                  ),
+                  Positioned(top: topPad, left: 0, right: 0, child: _header(context, library: true)),
+                ],
+              ),
             ),
-          ),
-        ),
-        SpaceLibraryFlyout(
-          open: _libraryOpen,
-          top: topPad + _headerHeight,
-          onDismiss: () => setState(() => _libraryOpen = false),
-          builder: (_) => widget.library(context, card: true),
-        ),
-      ]);
-    } else if (!_showDesk) {
-      // Nothing on the desk yet: the chat alone, with the library button in the bar.
-      body = Stack(children: [
-        Positioned.fill(child: Column(children: [Expanded(child: chatBody)])),
-        Positioned(top: topPad, left: 0, right: 0, child: _header(context, library: true)),
-      ]);
-    } else {
-      body = Stack(children: [
-        Positioned.fill(
-          child: IndexedStack(
-            index: _surface,
-            sizing: StackFit.expand,
-            children: [
-              DeferredDmDeskPanel(
+            side: AppPane(
+              child: DeferredDmDeskPanel(
                 controller: _desk,
                 spaceId: widget.spaceId,
                 roomId: widget.roomId,
                 title: widget.title,
-                topInset: topPad + chrome,
+                board: true,
+                topInset: 0,
                 bottomInset: embedded ? bottomInset : 0,
               ),
-              Column(children: [Expanded(child: chatBody)]),
-            ],
-          ),
-        ),
-        Positioned(
-          top: topPad,
-          left: 0,
-          right: 0,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            _header(context, library: true),
-            SizedBox(
-              height: _tabsBarHeight,
-              child: Center(
-                child: SegmentedTabBar(
-                  selectedIndex: _surface,
-                  onTap: _select,
-                  labels: [context.l10n.desk, context.l10n.chat],
-                  icons: const [AppIcons.layoutDashboard, AppIcons.messagesSquare],
-                ),
-              ),
             ),
-          ]),
-        ),
-      ]);
+          ),
+          SpaceLibraryFlyout(
+            open: _libraryOpen,
+            top: topPad + _headerHeight,
+            onDismiss: () => setState(() => _libraryOpen = false),
+            builder: (_) => widget.library(context, card: true),
+          ),
+        ],
+      );
+    } else if (!_showDesk) {
+      // Nothing on the desk yet: the chat alone, with the library button in the bar.
+      body = Stack(
+        children: [
+          Positioned.fill(
+            child: Column(children: [Expanded(child: chatBody)]),
+          ),
+          Positioned(top: topPad, left: 0, right: 0, child: _header(context, library: true)),
+        ],
+      );
+    } else {
+      body = Stack(
+        children: [
+          Positioned.fill(
+            child: IndexedStack(
+              index: _surface,
+              sizing: StackFit.expand,
+              children: [
+                DeferredDmDeskPanel(
+                  controller: _desk,
+                  spaceId: widget.spaceId,
+                  roomId: widget.roomId,
+                  title: widget.title,
+                  topInset: topPad + chrome,
+                  bottomInset: embedded ? bottomInset : 0,
+                ),
+                Column(children: [Expanded(child: chatBody)]),
+              ],
+            ),
+          ),
+          Positioned(
+            top: topPad,
+            left: 0,
+            right: 0,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _header(context, library: true),
+                SizedBox(
+                  height: _tabsBarHeight,
+                  child: Center(
+                    child: SegmentedTabBar(
+                      selectedIndex: _surface,
+                      onTap: _select,
+                      labels: [context.l10n.desk, context.l10n.chat],
+                      icons: const [AppIcons.layoutDashboard, AppIcons.messagesSquare],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
     }
 
     final background = embedded ? Colors.transparent : Theme.of(context).scaffoldBackgroundColor;

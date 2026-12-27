@@ -17,8 +17,9 @@ class AdminPageData {
 
 /// The answers a page shows, by the calls it makes. They last until the admin
 /// leaves the page.
-final adminAnswersProvider = NotifierProvider.autoDispose
-    .family<AdminAnswers, AdminPageData, List<AdminCall>>(AdminAnswers.new);
+final adminAnswersProvider = NotifierProvider.autoDispose.family<AdminAnswers, AdminPageData, List<AdminCall>>(
+  AdminAnswers.new,
+);
 
 class AdminAnswers extends Notifier<AdminPageData> {
   AdminAnswers(this.calls);

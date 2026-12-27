@@ -63,8 +63,7 @@ class ListingRow extends StatelessWidget {
                     listing.name,
                     text: [
                       _kind(context),
-                      if (listing.category.isNotEmpty)
-                        context.l10n.dataLoose(listing.category),
+                      if (listing.category.isNotEmpty) context.l10n.dataLoose(listing.category),
                       _priceLabel(context, listing),
                       if (listing.installs > 0) _installs(context),
                     ].join(' · '),
@@ -75,10 +74,7 @@ class ListingRow extends StatelessWidget {
             if (listing.description.isNotEmpty)
               Padding(
                 padding: context.insets(const EdgeInsets.fromLTRB(4, 12, 4, 4)),
-                child: AutoDirection(
-                  text: listing.description,
-                  child: Text(listing.description),
-                ),
+                child: AutoDirection(text: listing.description, child: Text(listing.description)),
               ),
             SizedBox(height: context.space(16)),
             WideButton(
@@ -101,16 +97,8 @@ class ListingRow extends StatelessWidget {
     leading: _ListingArt(listing: listing, radius: context.metrics.avatar / 2),
     title: listing.name,
     titleDirection: scriptDirectionOf(listing.name),
-    subtitle: Text(
-      _line(context),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: AppRow.subtitleStyle(context),
-    ),
-    end: RowButton(
-      label: inlineText(context, 'Get', 'دریافت'),
-      onPressed: onGet,
-    ),
+    subtitle: Text(_line(context), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppRow.subtitleStyle(context)),
+    end: RowButton(label: inlineText(context, 'Get', 'دریافت'), onPressed: onGet),
     onTap: () => _showAll(context),
   );
 }
@@ -136,11 +124,10 @@ class _ListingArt extends StatelessWidget {
             status: '',
             avatar: listing.avatar,
           ),
-      size: radius * 2);
+      size: radius * 2,
+    );
   }
 }
 
 String _priceLabel(BuildContext context, MarketListing listing) =>
-    listing.price == 0
-    ? context.l10n.free
-    : localDigits(context, formatLedgerCredits(listing.price));
+    listing.price == 0 ? context.l10n.free : localDigits(context, formatLedgerCredits(listing.price));

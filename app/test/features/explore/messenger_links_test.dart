@@ -36,8 +36,19 @@ void main() {
 
   test('what only the network can show is left to the browser', () {
     for (final url in [
-      'https://example.com/flutterdev', 'https://t.me/', 'https://t.me/addstickers/Cats', 'https://t.me/share/url?url=x', 'https://t.me/c/123/4', 'https://t.me/somebot?start=x',
-      'https://t.me/proxy?server=1', 'https://t.me/bot/app', 'https://wa.me/message/ABC', 'https://whatsapp.com/download', 'https://signal.me/', 'ftp://t.me/flutterdev', 'https://bsky.app/%zz',
+      'https://example.com/flutterdev',
+      'https://t.me/',
+      'https://t.me/addstickers/Cats',
+      'https://t.me/share/url?url=x',
+      'https://t.me/c/123/4',
+      'https://t.me/somebot?start=x',
+      'https://t.me/proxy?server=1',
+      'https://t.me/bot/app',
+      'https://wa.me/message/ABC',
+      'https://whatsapp.com/download',
+      'https://signal.me/',
+      'ftp://t.me/flutterdev',
+      'https://bsky.app/%zz',
     ]) {
       expect(read(url), isNull, reason: url);
     }
@@ -57,14 +68,34 @@ void main() {
         ..chatList = [chatOf(caps: const BridgedCaps(buttons: true))]
         ..platformList = [findPlatform('telegram', 'Telegram', telegramFinds)]
         ..messages['chat1'] = [
-          BridgedMessage(id: 'm', chatId: 'chat1', sender: const BridgedSender(id: 'd', name: 'Dana'), kind: 'text', body: 'look', ts: 1, buttons: [
-            [BridgedButton(id: 'b', text: 'Go', kind: 'url', url: url)],
-          ]),
+          BridgedMessage(
+            id: 'm',
+            chatId: 'chat1',
+            sender: const BridgedSender(id: 'd', name: 'Dana'),
+            kind: 'text',
+            body: 'look',
+            ts: 1,
+            buttons: [
+              [BridgedButton(id: 'b', text: 'Go', kind: 'url', url: url)],
+            ],
+          ),
         ];
       final deps = fakeDeps(messenger: api);
       await deps.messengers!.init();
       await deps.messengers!.refreshPlatforms();
-      await t.pumpWidget(deps.wrap(MaterialApp(home: BridgedRoomPage(repo: deps.messengers!, api: api, chatId: 'chat1', platformName: 'Telegram', openUrl: (u) async => browser.add(u)))));
+      await t.pumpWidget(
+        deps.wrap(
+          MaterialApp(
+            home: BridgedRoomPage(
+              repo: deps.messengers!,
+              api: api,
+              chatId: 'chat1',
+              platformName: 'Telegram',
+              openUrl: (u) async => browser.add(u),
+            ),
+          ),
+        ),
+      );
       await t.pump();
       await t.pump();
       await t.tap(find.text('Go'));
@@ -73,7 +104,12 @@ void main() {
     }
 
     testWidgets('to a channel opens it here, to be looked at', (t) async {
-      api = FakeFinderApi()..peeks['@flutterdev'] = const FoundPeek(chat: BridgedChat(id: 'ch9', platform: 'telegram', title: 'Flutter news', kind: 'channel'), canJoin: true, canRead: true);
+      api = FakeFinderApi()
+        ..peeks['@flutterdev'] = const FoundPeek(
+          chat: BridgedChat(id: 'ch9', platform: 'telegram', title: 'Flutter news', kind: 'channel'),
+          canJoin: true,
+          canRead: true,
+        );
       await tapLink(t, 'https://t.me/flutterdev');
       expect(find.text('Join channel'), findsOneWidget);
       expect(browser, isEmpty);
@@ -81,7 +117,11 @@ void main() {
     });
 
     testWidgets('to a private group says its name before joining', (t) async {
-      api = FakeFinderApi()..peeks['+AbCdEf12345'] = const FoundPeek(chat: BridgedChat(id: 'g9', platform: 'telegram', title: 'Book club', kind: 'group', members: 12), canJoin: true);
+      api = FakeFinderApi()
+        ..peeks['+AbCdEf12345'] = const FoundPeek(
+          chat: BridgedChat(id: 'g9', platform: 'telegram', title: 'Book club', kind: 'group', members: 12),
+          canJoin: true,
+        );
       await tapLink(t, 'https://t.me/+AbCdEf12345');
       expect(find.text('Book club'), findsOneWidget);
       await t.tap(find.text('Join'));

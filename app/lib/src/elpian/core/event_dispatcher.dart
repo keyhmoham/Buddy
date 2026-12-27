@@ -250,8 +250,11 @@ class EventDispatcher {
     dispatchEvent(event, elementId);
   }
 
-  void dispatchDragStart(String elementId, Offset position,
-      {Offset? localPosition}) {
+  void dispatchDragStart(
+    String elementId,
+    Offset position, {
+    Offset? localPosition,
+  }) {
     final event = ElpianPointerEvent(
       type: 'dragstart',
       eventType: ElpianEventType.dragStart,
@@ -263,8 +266,12 @@ class EventDispatcher {
     dispatchEvent(event, elementId);
   }
 
-  void dispatchDrag(String elementId, Offset position, Offset delta,
-      {Offset? localPosition}) {
+  void dispatchDrag(
+    String elementId,
+    Offset position,
+    Offset delta, {
+    Offset? localPosition,
+  }) {
     final event = ElpianPointerEvent(
       type: 'drag',
       eventType: ElpianEventType.drag,
@@ -277,8 +284,11 @@ class EventDispatcher {
     dispatchEvent(event, elementId);
   }
 
-  void dispatchDragEnd(String elementId, Offset position,
-      {Offset? localPosition}) {
+  void dispatchDragEnd(
+    String elementId,
+    Offset position, {
+    Offset? localPosition,
+  }) {
     final event = ElpianPointerEvent(
       type: 'dragend',
       eventType: ElpianEventType.dragEnd,
@@ -372,9 +382,6 @@ class EventDispatcher {
 
   /// Get statistics
   Map<String, int> getStats() {
-    return {
-      'nodes': _nodeRegistry.length,
-      'parents': _parentRegistry.length,
-    };
+    return {'nodes': _nodeRegistry.length, 'parents': _parentRegistry.length};
   }
 }

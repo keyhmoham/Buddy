@@ -7,15 +7,30 @@ import 'package:flutter_test/flutter_test.dart';
 import 'fakes.dart';
 
 /// Every network the gateway runs a bridge for.
-const _networks = ['whatsapp', 'telegram', 'signal', 'discord', 'slack', 'facebook', 'instagram', 'gmessages', 'gvoice', 'twitter', 'linkedin', 'bluesky', 'zulip', 'irc'];
+const _networks = [
+  'whatsapp',
+  'telegram',
+  'signal',
+  'discord',
+  'slack',
+  'facebook',
+  'instagram',
+  'gmessages',
+  'gvoice',
+  'twitter',
+  'linkedin',
+  'bluesky',
+  'zulip',
+  'irc',
+];
 
 MessengerPlatform platformOf(String id, {bool connected = true}) => MessengerPlatform(
-      id: id,
-      name: id,
-      state: 'up',
-      support: 'supported',
-      logins: connected ? [MessengerLogin(id: '$id-1', name: 'Me', state: 'CONNECTED', platform: id)] : const [],
-    );
+  id: id,
+  name: id,
+  state: 'up',
+  support: 'supported',
+  logins: connected ? [MessengerLogin(id: '$id-1', name: 'Me', state: 'CONNECTED', platform: id)] : const [],
+);
 
 class FakePlugins extends ChangeNotifier implements ChatSyncPlugins {
   FakePlugins([Set<String> loaded = const {}]) : loaded = {...loaded};
@@ -68,7 +83,11 @@ void main() {
       await repo.init();
       await settle();
       expect(api.syncCalls.toSet(), _networks.toSet(), reason: 'each network is asked to sync its chat list');
-      expect(repo.chats.map((c) => c.platform).toSet(), _networks.toSet(), reason: 'all of them are in the one mixed list');
+      expect(
+        repo.chats.map((c) => c.platform).toSet(),
+        _networks.toSet(),
+        reason: 'all of them are in the one mixed list',
+      );
       for (final n in _networks) {
         expect(repo.isSyncing(n), isFalse);
         expect(repo.syncState[n]?.chats, 1);
@@ -82,21 +101,24 @@ void main() {
       expect(api.syncCalls, ['whatsapp']);
     });
 
-    test('a network whose chats are still arriving is asked again until it settles, and the list grows meanwhile', () async {
-      api.platformList = [platformOf('whatsapp')];
-      api.syncScript['whatsapp'] = [
-        const PlatformSync(platform: 'whatsapp', chats: 2, syncing: true),
-        const PlatformSync(platform: 'whatsapp', chats: 5, syncing: true),
-        const PlatformSync(platform: 'whatsapp', chats: 7),
-      ];
-      api.chatList = [chatOf(id: 'a', platform: 'whatsapp')];
-      await repo.init();
-      await settle();
-      expect(api.syncCalls.where((c) => c == 'whatsapp').length, 3);
-      expect(repo.syncState['whatsapp']!.chats, 7);
-      expect(repo.isSyncing('whatsapp'), isFalse);
-      expect(repo.anySyncing, isFalse);
-    });
+    test(
+      'a network whose chats are still arriving is asked again until it settles, and the list grows meanwhile',
+      () async {
+        api.platformList = [platformOf('whatsapp')];
+        api.syncScript['whatsapp'] = [
+          const PlatformSync(platform: 'whatsapp', chats: 2, syncing: true),
+          const PlatformSync(platform: 'whatsapp', chats: 5, syncing: true),
+          const PlatformSync(platform: 'whatsapp', chats: 7),
+        ];
+        api.chatList = [chatOf(id: 'a', platform: 'whatsapp')];
+        await repo.init();
+        await settle();
+        expect(api.syncCalls.where((c) => c == 'whatsapp').length, 3);
+        expect(repo.syncState['whatsapp']!.chats, 7);
+        expect(repo.isSyncing('whatsapp'), isFalse);
+        expect(repo.anySyncing, isFalse);
+      },
+    );
 
     test('a plugin loading reads its network\'s chats again, and only its network\'s', () async {
       final plugins = FakePlugins();

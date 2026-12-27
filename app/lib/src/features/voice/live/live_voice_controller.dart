@@ -44,7 +44,8 @@ class LiveVoiceTiming {
 }
 
 /// Shown where voice cannot be used because the node has no voice models on.
-const liveVoiceSetupMessage = 'Voice is not set up on this node. Ask an admin '
+const liveVoiceSetupMessage =
+    'Voice is not set up on this node. Ask an admin '
     'to enable speech and transcription under Admin → AI → Voice.';
 
 /// Talking with Decillion: it listens, what you say goes to your Decillion
@@ -68,14 +69,12 @@ class LiveVoiceController extends ChangeNotifier {
     ClipPlayer? player,
     this.timing = const LiveVoiceTiming(),
     DateTime Function()? now,
-  })  : _openSession = openSession ?? RecordLiveSession.open,
-        _vad = Vad(timing.vad, now: now) {
+  }) : _openSession = openSession ?? RecordLiveSession.open,
+       _vad = Vad(timing.vad, now: now) {
     _speaker = LiveSpeaker(
       fetch: backend.speak,
       player: player ?? JustAudioClipPlayer(),
-      onFailure: (_) => _notify(
-        notice: appL10n.couldnTPlayTheSpokenAnswer,
-      ),
+      onFailure: (_) => _notify(notice: appL10n.couldnTPlayTheSpokenAnswer),
     );
   }
 
@@ -173,10 +172,7 @@ class LiveVoiceController extends ChangeNotifier {
     final session = _session;
     _session = null;
     _notify(state: LiveState.paused, notice: '');
-    await Future.wait([
-      _speaker.stop(),
-      if (session != null) _closeQuietly(session),
-    ]);
+    await Future.wait([_speaker.stop(), if (session != null) _closeQuietly(session)]);
   }
 
   /// Tap: cut Decillion off and talk, say you are done now instead of waiting
@@ -246,10 +242,7 @@ class LiveVoiceController extends ChangeNotifier {
   /// silence — and a silent clip is exactly what a general model tends to
   /// hallucinate text for. A turn the person ends by tapping is different:
   /// they may be mid-sentence, so [flush] sends what has been said since.
-  Future<void> _finishTurn(
-    LiveRecordingSession session, {
-    bool flush = false,
-  }) async {
+  Future<void> _finishTurn(LiveRecordingSession session, {bool flush = false}) async {
     final turn = _turn;
     _endingTurn = true;
     if (flush && _vad.pendingSpeech) {
@@ -318,9 +311,9 @@ class LiveVoiceController extends ChangeNotifier {
       case VadEvent.chunkBoundary:
         unawaited(
           session.cutChunk().then(
-                (chunk) => _queue.enqueue(_transcribe(chunk)),
-                onError: (_) {}, // nothing captured between two ticks
-              ),
+            (chunk) => _queue.enqueue(_transcribe(chunk)),
+            onError: (_) {}, // nothing captured between two ticks
+          ),
         );
       case VadEvent.turnOver:
         _session = null;
@@ -395,12 +388,7 @@ class LiveVoiceController extends ChangeNotifier {
     }
   }
 
-  void _notify({
-    LiveState? state,
-    String? heard,
-    String? said,
-    String? notice,
-  }) {
+  void _notify({LiveState? state, String? heard, String? said, String? notice}) {
     _state = state ?? _state;
     _heard = heard ?? _heard;
     _said = said ?? _said;

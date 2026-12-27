@@ -83,29 +83,37 @@ class AttachmentBubble extends StatelessWidget {
         constraints: BoxConstraints(maxWidth: maxWidth),
         padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 10)),
         decoration: ShapeDecoration(
-            color: context.surfaceColor(SurfaceRole.inset),
-            shape: context.style.shapeOf(context.corners(12))),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(AppIcons.folderSymlink, color: scheme.primary),
-          SizedBox(width: context.space(10)),
-          Flexible(
-            child: Column(
+          color: context.surfaceColor(SurfaceRole.inset),
+          shape: context.style.shapeOf(context.corners(12)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(AppIcons.folderSymlink, color: scheme.primary),
+            SizedBox(width: context.space(10)),
+            Flexible(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(file.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontWeight: context.weight(700))),
+                  Text(
+                    file.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontWeight: context.weight(700)),
+                  ),
                   if (file.detail.isNotEmpty)
-                    Text(file.detail,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: context.text.small, color: scheme.onSurfaceVariant)),
-                ]),
-          ),
-        ]),
+                    Text(
+                      file.detail,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
       );
     }
     if (file.isImage) {
@@ -123,8 +131,7 @@ class AttachmentBubble extends StatelessWidget {
           radius: radius,
         );
       }
-      return _fallbackMediaCard(
-          context, AppIcons.video, context.l10n.video2(file.humanSize));
+      return _fallbackMediaCard(context, AppIcons.video, context.l10n.video2(file.humanSize));
     }
     if (file.isPlayableAudio) {
       if (_audioSupported) {
@@ -132,9 +139,7 @@ class AttachmentBubble extends StatelessWidget {
           url: _url,
           headers: headers,
           mime: file.mime,
-          durationLabel: file.durationMs > 0
-              ? _fmtMs(file.durationMs)
-              : file.humanSize,
+          durationLabel: file.durationMs > 0 ? _fmtMs(file.durationMs) : file.humanSize,
           mine: mine,
           voice: _voiceNote,
           seed: file.id.isEmpty ? _url : file.id,
@@ -145,8 +150,7 @@ class AttachmentBubble extends StatelessWidget {
         if (_voiceNote) return player;
         return _audioCard(context, player);
       }
-      return _fallbackMediaCard(
-          context, AppIcons.audioLines, context.l10n.audio(file.humanSize));
+      return _fallbackMediaCard(context, AppIcons.audioLines, context.l10n.audio(file.humanSize));
     }
     if (_isLink) return _link(context, scheme);
     // Documents and everything else.
@@ -159,8 +163,7 @@ class AttachmentBubble extends StatelessWidget {
       file.name.toLowerCase().contains('voice') ||
       const ['ogg', 'opus', 'amr', 'webm'].contains(file.extension);
 
-  static String _fmtMs(int ms) =>
-      appDigits(_fmtMsText(ms));
+  static String _fmtMs(int ms) => appDigits(_fmtMsText(ms));
 
   static String _fmtMsText(int ms) {
     final s = (ms / 1000).round();
@@ -180,27 +183,29 @@ class AttachmentBubble extends StatelessWidget {
     return Container(
       padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(10, 10, 12, 10)),
       decoration: ShapeDecoration(
-        color: mine
-            ? scheme.onPrimaryContainer.withValues(alpha: .08)
-            : context.surfaceColor(SurfaceRole.inset),
+        color: mine ? scheme.onPrimaryContainer.withValues(alpha: .08) : context.surfaceColor(SurfaceRole.inset),
         shape: context.style.shapeOf(context.corners(16)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(AppIcons.music, size: context.iconSize(14), color: fg),
-            SizedBox(width: context.space(5)),
-            ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: maxWidth - 40),
-              child: Text(file.name,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(AppIcons.music, size: context.iconSize(14), color: fg),
+              SizedBox(width: context.space(5)),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxWidth - 40),
+                child: Text(
+                  file.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontSize: context.text.small, fontWeight: context.weight(700), color: fg)),
-            ),
-          ]),
+                  style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(700), color: fg),
+                ),
+              ),
+            ],
+          ),
           SizedBox(height: context.space(8)),
           player,
         ],
@@ -226,37 +231,38 @@ class AttachmentBubble extends StatelessWidget {
                 height: 64,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: [
-                    scheme.primary.withValues(alpha: .35),
-                    scheme.tertiary.withValues(alpha: .25),
-                  ]),
+                  gradient: LinearGradient(
+                    colors: [scheme.primary.withValues(alpha: .35), scheme.tertiary.withValues(alpha: .25)],
+                  ),
                 ),
-                child: Icon(AppIcons.globe,
-                    size: context.iconSize(30), color: scheme.onPrimaryContainer),
+                child: Icon(AppIcons.globe, size: context.iconSize(30), color: scheme.onPrimaryContainer),
               ),
               Padding(
                 padding: context.insets(const EdgeInsets.fromLTRB(12, 9, 12, 10)),
-                child: Row(children: [
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(file.name,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            file.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                fontWeight: context.weight(700), fontSize: context.text.small)),
-                        SizedBox(height: context.space(2)),
-                        Text(context.l10n.link(file.humanSize),
-                            style: TextStyle(
-                                fontSize: context.text.small, color: scheme.onSurfaceVariant)),
-                      ],
+                            style: TextStyle(fontWeight: context.weight(700), fontSize: context.text.small),
+                          ),
+                          SizedBox(height: context.space(2)),
+                          Text(
+                            context.l10n.link(file.humanSize),
+                            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  Icon(AppIcons.externalLink,
-                      size: context.iconSize(18), color: scheme.onSurfaceVariant),
-                ]),
+                    Icon(AppIcons.externalLink, size: context.iconSize(18), color: scheme.onSurfaceVariant),
+                  ],
+                ),
               ),
             ],
           ),
@@ -268,80 +274,88 @@ class AttachmentBubble extends StatelessWidget {
   Widget _image(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     if (compact) return _compactImage(context, scheme);
-    final child = Column(mainAxisSize: MainAxisSize.min, children: [
-      CornerClip(
-        corners: context.corners(12),
-        child: SizedBox(
-          width: maxWidth,
-          child: AspectRatio(
-            aspectRatio: 4 / 3,
-            child: Stack(fit: StackFit.expand, children: [
-              file.bytes != null
-                ? Image.memory(file.bytes!, fit: BoxFit.cover)
-                : NetworkContentImage(
-                    url: _url,
-                    headers: headers,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(
-                      color: context.surfaceColor(SurfaceRole.inset),
-                      alignment: Alignment.center,
-                      child: Icon(AppIcons.imageOff,
-                          color: scheme.onSurfaceVariant),
-                    ),
-                    loadingBuilder: (_, child, progress) =>
-                        progress == null ? child : const SizedBox(),
-                  ),
-              if (file.isGif)
-                PositionedDirectional(
-                  start: 8,
-                  top: 8,
-                  child: Container(
-                    padding:
-                        context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
-                    decoration: ShapeDecoration(
-                      color: Colors.black54,
-                      shape: context.style.shapeOf(context.corners(6)),
-                    ),
-                    child: Text('GIF',
-                        style: TextStyle(
+    final child = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CornerClip(
+          corners: context.corners(12),
+          child: SizedBox(
+            width: maxWidth,
+            child: AspectRatio(
+              aspectRatio: 4 / 3,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  file.bytes != null
+                      ? Image.memory(file.bytes!, fit: BoxFit.cover)
+                      : NetworkContentImage(
+                          url: _url,
+                          headers: headers,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Container(
+                            color: context.surfaceColor(SurfaceRole.inset),
+                            alignment: Alignment.center,
+                            child: Icon(AppIcons.imageOff, color: scheme.onSurfaceVariant),
+                          ),
+                          loadingBuilder: (_, child, progress) => progress == null ? child : const SizedBox(),
+                        ),
+                  if (file.isGif)
+                    PositionedDirectional(
+                      start: 8,
+                      top: 8,
+                      child: Container(
+                        padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
+                        decoration: ShapeDecoration(
+                          color: Colors.black54,
+                          shape: context.style.shapeOf(context.corners(6)),
+                        ),
+                        child: Text(
+                          'GIF',
+                          style: TextStyle(
                             color: Colors.white,
                             fontSize: context.text.small,
-                            fontWeight: context.weight(700))),
-                  ),
-                ),
-            ]),
+                            fontWeight: context.weight(700),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
-      ),
-      SizedBox(height: context.space(5)),
-      Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(file.isGif ? AppIcons.clapperboard : AppIcons.image,
-            size: context.iconSize(13), color: scheme.onSurfaceVariant),
-        SizedBox(width: context.space(4)),
-        Flexible(
-          child: Text(
-            file.isGif ? context.l10n.gif(file.humanSize) : file.name,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-          ),
+        SizedBox(height: context.space(5)),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              file.isGif ? AppIcons.clapperboard : AppIcons.image,
+              size: context.iconSize(13),
+              color: scheme.onSurfaceVariant,
+            ),
+            SizedBox(width: context.space(4)),
+            Flexible(
+              child: Text(
+                file.isGif ? context.l10n.gif(file.humanSize) : file.name,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+              ),
+            ),
+          ],
         ),
-      ]),
-    ]);
+      ],
+    );
     return GestureDetector(
       // A stored photo opens like the workspace's own: a card window on the
       // desk on wide screens, else a bottom sheet. One only in memory (not
       // sent yet) opens full screen.
       onTap: () => file.id.isEmpty && file.bytes != null
-          ? Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => MediaPreviewScreen(
-                file: file,
-                headers: headers,
-                bytes: file.bytes,
-                url: _url,
+          ? Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => MediaPreviewScreen(file: file, headers: headers, bytes: file.bytes, url: _url),
               ),
-            ))
-          : openSharedFile(context,
-              file: file, url: _url, headers: headers, download: fetchBytes),
+            )
+          : openSharedFile(context, file: file, url: _url, headers: headers, download: fetchBytes),
       child: child,
     );
   }
@@ -351,45 +365,61 @@ class AttachmentBubble extends StatelessWidget {
   Widget _compactImage(BuildContext context, ColorScheme scheme) {
     final corners = BorderRadius.circular(radius ?? context.corner(14));
     Widget picture(double aspect) => CornerClip(
-          corners: corners,
-          child: SizedBox(
-            width: maxWidth,
-            child: AspectRatio(
-              aspectRatio: aspect,
-              child: Stack(fit: StackFit.expand, children: [
-                file.bytes != null
-                    ? Image.memory(file.bytes!, fit: BoxFit.cover)
-                    : NetworkContentImage(
-                        url: _url,
-                        headers: headers,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => Container(
-                          color: context.surfaceColor(SurfaceRole.inset),
-                          alignment: Alignment.center,
-                          child: Icon(AppIcons.imageOff, color: scheme.onSurfaceVariant),
-                        ),
-                        loadingBuilder: (_, child, progress) => progress == null ? child : ColoredBox(color: context.surfaceColor(SurfaceRole.inset)),
+      corners: corners,
+      child: SizedBox(
+        width: maxWidth,
+        child: AspectRatio(
+          aspectRatio: aspect,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              file.bytes != null
+                  ? Image.memory(file.bytes!, fit: BoxFit.cover)
+                  : NetworkContentImage(
+                      url: _url,
+                      headers: headers,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        color: context.surfaceColor(SurfaceRole.inset),
+                        alignment: Alignment.center,
+                        child: Icon(AppIcons.imageOff, color: scheme.onSurfaceVariant),
                       ),
-                if (file.isGif)
-                  PositionedDirectional(
-                    start: 8,
-                    top: 8,
-                    child: Container(
-                      padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
-                      decoration: ShapeDecoration(color: Colors.black54, shape: context.style.shapeOf(context.corners(6))),
-                      child: Text('GIF', style: TextStyle(color: Colors.white, fontSize: context.text.small, fontWeight: context.weight(700))),
+                      loadingBuilder: (_, child, progress) =>
+                          progress == null ? child : ColoredBox(color: context.surfaceColor(SurfaceRole.inset)),
+                    ),
+              if (file.isGif)
+                PositionedDirectional(
+                  start: 8,
+                  top: 8,
+                  child: Container(
+                    padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
+                    decoration: ShapeDecoration(
+                      color: Colors.black54,
+                      shape: context.style.shapeOf(context.corners(6)),
+                    ),
+                    child: Text(
+                      'GIF',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: context.text.small,
+                        fontWeight: context.weight(700),
+                      ),
                     ),
                   ),
-                if (overlay != null) PositionedDirectional(end: 7, bottom: 6, child: overlay!),
-              ]),
-            ),
+                ),
+              if (overlay != null) PositionedDirectional(end: 7, bottom: 6, child: overlay!),
+            ],
           ),
-        );
+        ),
+      ),
+    );
     final key = file.id.isNotEmpty ? file.id : _url;
     final tap = file.id.isEmpty && file.bytes != null
-        ? () => Navigator.of(context).push(MaterialPageRoute<void>(
+        ? () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
               builder: (_) => MediaPreviewScreen(file: file, headers: headers, bytes: file.bytes, url: _url),
-            ))
+            ),
+          )
         : () => openSharedFile(context, file: file, url: _url, headers: headers, download: fetchBytes);
     return GestureDetector(
       onTap: tap,
@@ -413,13 +443,16 @@ class AttachmentBubble extends StatelessWidget {
         onTap: () => _openExternal(),
         child: Padding(
           padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 10)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, color: scheme.primary, size: context.iconSize(22)),
-            SizedBox(width: context.space(8)),
-            Text(label, style: TextStyle(fontSize: context.text.small)),
-            SizedBox(width: context.space(6)),
-            Icon(AppIcons.externalLink, size: context.iconSize(15)),
-          ]),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: scheme.primary, size: context.iconSize(22)),
+              SizedBox(width: context.space(8)),
+              Text(label, style: TextStyle(fontSize: context.text.small)),
+              SizedBox(width: context.space(6)),
+              Icon(AppIcons.externalLink, size: context.iconSize(15)),
+            ],
+          ),
         ),
       ),
     );
@@ -436,50 +469,59 @@ class AttachmentBubble extends StatelessWidget {
         onTap: () => _open(context),
         child: Padding(
           padding: context.insets(const EdgeInsets.all(10)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-              width: 38,
-              height: 46,
-              decoration: ShapeDecoration(
-                color: color.withValues(alpha: .16),
-                shape: context.style.shapeOf(context.corners(12), side: BorderSide(color: color.withValues(alpha: .4))),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 38,
+                height: 46,
+                decoration: ShapeDecoration(
+                  color: color.withValues(alpha: .16),
+                  shape: context.style.shapeOf(
+                    context.corners(12),
+                    side: BorderSide(color: color.withValues(alpha: .4)),
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  ext,
+                  style: TextStyle(color: color, fontWeight: context.weight(700), fontSize: context.text.small),
+                ),
               ),
-              alignment: Alignment.center,
-              child: Text(ext,
-                  style: TextStyle(
-                      color: color, fontWeight: context.weight(700), fontSize: context.text.small)),
-            ),
-            SizedBox(width: context.space(10)),
-            Flexible(
+              SizedBox(width: context.space(10)),
+              Flexible(
                 child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: maxWidth - 70),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(file.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontWeight: context.weight(700), fontSize: context.text.small)),
-                  SizedBox(height: context.space(2)),
-                  Text(context.l10n.tapToOpen(file.humanSize),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: context.text.small, color: scheme.onSurfaceVariant)),
-                ],
+                  constraints: BoxConstraints(maxWidth: maxWidth - 70),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        file.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontWeight: context.weight(700), fontSize: context.text.small),
+                      ),
+                      SizedBox(height: context.space(2)),
+                      Text(
+                        context.l10n.tapToOpen(file.humanSize),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            )),
-            SizedBox(width: context.space(4)),
-            IconButton(
-              tooltip: context.l10n.download,
-              visualDensity: VisualDensity.compact,
-              onPressed: () => _downloadAndOpen(context),
-              icon: Icon(AppIcons.download,
-                  color: scheme.onSurfaceVariant, size: context.iconSize(20)),
-            ),
-          ]),
+              SizedBox(width: context.space(4)),
+              IconButton(
+                tooltip: context.l10n.download,
+                visualDensity: VisualDensity.compact,
+                onPressed: () => _downloadAndOpen(context),
+                icon: Icon(AppIcons.download, color: scheme.onSurfaceVariant, size: context.iconSize(20)),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -494,8 +536,7 @@ class AttachmentBubble extends StatelessWidget {
       _downloadAndOpen(context);
       return;
     }
-    openSharedFile(context,
-        file: file, url: _url, headers: headers, download: fetchBytes);
+    openSharedFile(context, file: file, url: _url, headers: headers, download: fetchBytes);
   }
 
   Color _docColor(BuildContext context, UploadedFile file) {
@@ -538,13 +579,12 @@ class AttachmentBubble extends StatelessWidget {
       if (!context.mounted) return;
       final saved = await saveBytes(file.name, bytes);
       if (!context.mounted) return;
-      context.showMessage(saved.isEmpty
-              ? context.l10n.couldNotSave(file.name)
-              : context.l10n.downloaded2(file.name, saved));
+      context.showMessage(
+        saved.isEmpty ? context.l10n.couldNotSave(file.name) : context.l10n.downloaded2(file.name, saved),
+      );
       if (saved.isNotEmpty) {
         try {
-          await launchUrl(Uri.file(saved),
-              mode: LaunchMode.externalApplication);
+          await launchUrl(Uri.file(saved), mode: LaunchMode.externalApplication);
         } catch (_) {}
       }
     } catch (e) {
@@ -553,7 +593,6 @@ class AttachmentBubble extends StatelessWidget {
     }
   }
 }
-
 
 /// What proportions a picture has, learned from the picture itself and remembered, so a photo takes its own shape in the list
 /// (clamped to 4:5 .. 3:2) and the list does not jump when it loads again.
@@ -587,8 +626,8 @@ class _NaturalAspectState extends State<_NaturalAspect> {
     final provider = widget.bytes != null
         ? MemoryImage(widget.bytes!) as ImageProvider
         : widget.url == null
-            ? null
-            : NetworkImage(widget.url!, headers: _headersFor(widget.url!, widget.headers));
+        ? null
+        : NetworkImage(widget.url!, headers: _headersFor(widget.url!, widget.headers));
     if (provider == null) return;
     final stream = provider.resolve(const ImageConfiguration());
     final listener = ImageStreamListener((info, _) {

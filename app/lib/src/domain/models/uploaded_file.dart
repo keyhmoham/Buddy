@@ -69,41 +69,38 @@ class UploadedFile {
       (isPlayableAudio &&
           (name.toLowerCase().contains('voice') ||
               name.toLowerCase().contains('voice_note') ||
-              ['webm', 'ogg', 'opus', 'm4a', 'aac', 'wav', 'mp4', 'mp3', 'amr']
-                  .contains(extension)));
+              ['webm', 'ogg', 'opus', 'm4a', 'aac', 'wav', 'mp4', 'mp3', 'amr'].contains(extension)));
 
   String get extension {
     final i = name.lastIndexOf('.');
-    return i >= 0 && i + 1 < name.length
-        ? name.substring(i + 1).toLowerCase()
-        : '';
+    return i >= 0 && i + 1 < name.length ? name.substring(i + 1).toLowerCase() : '';
   }
 
   String get humanSize => sizeLabel(size);
 
   factory UploadedFile.fromJson(Map<String, dynamic> json) => UploadedFile(
-        id: json['file_id'] as String? ?? json['id'] as String? ?? '',
-        name: json['name'] as String? ?? '',
-        mime: json['mime'] as String? ?? '',
-        size: (json['size'] as num?)?.toInt() ?? 0,
-        ownerId: json['owner_id'] as String? ?? '',
-        spaceId: json['space_id'] as String? ?? '',
-        roomId: json['room_id'] as String? ?? '',
-        public: json['public'] as bool? ?? false,
-        contentUrl: json['content_url'] as String? ?? '',
-        createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
-        detail: json['kind'] == 'folder'
-            ? [
-                json['project'],
-                json['path'],
-                json['access'] == 'write' ? appL10n.readAndWrite2 : appL10n.readOnly,
-              ].where((x) => '${x ?? ''}'.isNotEmpty).join(' · ')
-            : '',
-        voice: json['voice'] == true,
-        durationMs: (json['duration_ms'] as num?)?.toInt() ?? 0,
-        waveform: _waveform(json['waveform']),
-        kept: json['kept'] == true,
-      );
+    id: json['file_id'] as String? ?? json['id'] as String? ?? '',
+    name: json['name'] as String? ?? '',
+    mime: json['mime'] as String? ?? '',
+    size: (json['size'] as num?)?.toInt() ?? 0,
+    ownerId: json['owner_id'] as String? ?? '',
+    spaceId: json['space_id'] as String? ?? '',
+    roomId: json['room_id'] as String? ?? '',
+    public: json['public'] as bool? ?? false,
+    contentUrl: json['content_url'] as String? ?? '',
+    createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
+    detail: json['kind'] == 'folder'
+        ? [
+            json['project'],
+            json['path'],
+            json['access'] == 'write' ? appL10n.readAndWrite2 : appL10n.readOnly,
+          ].where((x) => '${x ?? ''}'.isNotEmpty).join(' · ')
+        : '',
+    voice: json['voice'] == true,
+    durationMs: (json['duration_ms'] as num?)?.toInt() ?? 0,
+    waveform: _waveform(json['waveform']),
+    kept: json['kept'] == true,
+  );
 
   static List<int> _waveform(dynamic raw) {
     if (raw is! List) return const [];

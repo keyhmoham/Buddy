@@ -69,8 +69,7 @@ class _StudioDeckState extends State<StudioDeck> {
                 )
               : _partTitle(context, part),
         ),
-        if (_model.scope != StudioScope.all && (part != null || _tab != _Tab.all))
-          _scopeNote(context),
+        if (_model.scope != StudioScope.all && (part != null || _tab != _Tab.all)) _scopeNote(context),
         Expanded(
           child: ListView(
             key: PageStorageKey(part ?? _tab),
@@ -91,9 +90,7 @@ class _StudioDeckState extends State<StudioDeck> {
 
   Widget _partTitle(BuildContext context, StudioPart part) => Row(
     children: [
-      Expanded(
-        child: Text(part.label, style: Theme.of(context).textTheme.titleLarge),
-      ),
+      Expanded(child: Text(part.label, style: Theme.of(context).textTheme.titleLarge)),
       IconButton(
         key: const ValueKey('studio-part-close'),
         tooltip: inLanguage('Back to the tools', 'برگشت به ابزارها'),
@@ -110,50 +107,32 @@ class _StudioDeckState extends State<StudioDeck> {
       children: [
         Expanded(
           child: Text(
-            inLanguage(
-              'Changes count for: ${_model.scope.label}',
-              'تغییرها برای: ${_model.scope.label}',
-            ),
+            inLanguage('Changes count for: ${_model.scope.label}', 'تغییرها برای: ${_model.scope.label}'),
             style: AppRow.subtitleStyle(context),
           ),
         ),
-        TextButton(
-          onPressed: () => _model.scope = StudioScope.all,
-          child: Text(StudioScope.all.label),
-        ),
+        TextButton(onPressed: () => _model.scope = StudioScope.all, child: Text(StudioScope.all.label)),
       ],
     ),
   );
 
   Widget _editors(Iterable<Prop<Object?>> props) => ListCard(
     inset: 0,
-    children: [
-      for (final p in props)
-        PropEditor(key: ValueKey(p.path), model: _model, prop: p),
-    ],
+    children: [for (final p in props) PropEditor(key: ValueKey(p.path), model: _model, prop: p)],
   );
 
   // -- Feel -----------------------------------------------------------------
 
   List<Widget> _feel(BuildContext context) => [
     FeelPad(model: _model),
-    for (final dial in [
-      ThemeDial.depth,
-      ThemeDial.glass,
-      ThemeDial.voice,
-      ThemeDial.motion,
-    ])
+    for (final dial in [ThemeDial.depth, ThemeDial.glass, ThemeDial.voice, ThemeDial.motion])
       DialSlider(model: _model, dial: dial),
   ];
 
   // -- Colour ---------------------------------------------------------------
 
   List<Widget> _colour(BuildContext context) => [
-    AccentGrid(
-      options: Accents.all,
-      chosen: _model.accentId,
-      onChosen: _model.useAccent,
-    ),
+    AccentGrid(options: Accents.all, chosen: _model.accentId, onChosen: _model.useAccent),
     SizedBox(height: context.space(12)),
     Wrap(
       spacing: context.space(8),
@@ -163,11 +142,7 @@ class _StudioDeckState extends State<StudioDeck> {
           avatar: Icon(AppIcons.palette, size: context.iconSize(18)),
           label: Text(inLanguage('Your own colour', 'رنگ دلخواه')),
           onPressed: () async {
-            final picked = await pickColor(
-              context,
-              ColorProps.accent,
-              _model.style.palette.accent,
-            );
+            final picked = await pickColor(context, ColorProps.accent, _model.style.palette.accent);
             if (picked != null) _model.set(ColorProps.accent, picked);
           },
         ),
@@ -181,8 +156,7 @@ class _StudioDeckState extends State<StudioDeck> {
     SizedBox(height: context.space(16)),
     _editors([
       ColorProps.recipe,
-      if (_model.style(ColorProps.recipe) == PaletteRecipe.mixed)
-        ColorProps.tint,
+      if (_model.style(ColorProps.recipe) == PaletteRecipe.mixed) ColorProps.tint,
       ColorProps.page,
       ColorProps.card,
       ColorProps.ink,
@@ -209,13 +183,7 @@ class _StudioDeckState extends State<StudioDeck> {
   // -- Style ----------------------------------------------------------------
 
   List<Widget> _style(BuildContext context) => [
-    Text(
-      inLanguage(
-        'Start from a whole theme.',
-        'از یک پوسته‌ی کامل شروع کن.',
-      ),
-      style: AppRow.subtitleStyle(context),
-    ),
+    Text(inLanguage('Start from a whole theme.', 'از یک پوسته‌ی کامل شروع کن.'), style: AppRow.subtitleStyle(context)),
     SizedBox(height: context.space(8)),
     LookGrid(
       children: [
@@ -246,9 +214,7 @@ class _StudioDeckState extends State<StudioDeck> {
               meta: _model.draft.meta,
               accent: _model.draft.accent,
               palettes: _model.draft.palettes,
-              changes: _model.draft.changes
-                  .where((path) => !DesignStyles.isShape(path))
-                  .merge(DesignStyles.of(name)),
+              changes: _model.draft.changes.where((path) => !DesignStyles.isShape(path)).merge(DesignStyles.of(name)),
             ),
             brightness: _model.style.brightness,
             label: DesignStyles.labelOf(name),
@@ -281,26 +247,15 @@ class _StudioDeckState extends State<StudioDeck> {
         ),
         Row(
           children: [
-            Expanded(
-              child: Text(
-                inLanguage('Counts for', 'برای'),
-                style: AppRow.subtitleStyle(context),
-              ),
-            ),
+            Expanded(child: Text(inLanguage('Counts for', 'برای'), style: AppRow.subtitleStyle(context))),
             DropdownButton<StudioScope>(
               value: _model.scope,
               onChanged: (s) => _model.scope = s ?? StudioScope.all,
-              items: [
-                for (final s in StudioScope.values)
-                  DropdownMenuItem(value: s, child: Text(s.label)),
-              ],
+              items: [for (final s in StudioScope.values) DropdownMenuItem(value: s, child: Text(s.label))],
             ),
           ],
         ),
-        for (final (name, props) in _sections()) ...[
-          if (name.isNotEmpty) SectionTitle(name),
-          _editors(props),
-        ],
+        for (final (name, props) in _sections()) ...[if (name.isNotEmpty) SectionTitle(name), _editors(props)],
         if (_group == PropGroup.layout) ..._places(context),
       ],
     ];
@@ -313,10 +268,7 @@ class _StudioDeckState extends State<StudioDeck> {
     ];
     return [
       if (found.isEmpty)
-        NothingHere(
-          icon: AppIcons.searchX,
-          title: inLanguage('No such setting', 'چنین تنظیمی نیست'),
-        )
+        NothingHere(icon: AppIcons.searchX, title: inLanguage('No such setting', 'چنین تنظیمی نیست'))
       else
         _editors(found),
     ];
@@ -331,15 +283,11 @@ class _StudioDeckState extends State<StudioDeck> {
         '',
         [
           for (final p in props)
-            if (!ColorProps.roles.contains(p) && !ColorProps.parts.contains(p))
-              p,
+            if (!ColorProps.roles.contains(p) && !ColorProps.parts.contains(p)) p,
         ],
       ),
       (inLanguage('Each colour', 'تک‌تک رنگ‌ها'), ColorProps.roles),
-      (
-        inLanguage('Accent of one place', 'رنگ هر بخش از برنامه'),
-        ColorProps.parts,
-      ),
+      (inLanguage('Accent of one place', 'رنگ هر بخش از برنامه'), ColorProps.parts),
     ];
   }
 
@@ -350,18 +298,9 @@ class _StudioDeckState extends State<StudioDeck> {
       inset: 0,
       children: [
         for (final (slot, name) in [
-          (
-            ThemeChromeSlots.workspaceRail,
-            inLanguage('Rail of a workspace', 'ستون کناری فضای کار'),
-          ),
-          (
-            ThemeChromeSlots.workspaceHeader,
-            inLanguage('Bar over a workspace', 'نوار بالای فضای کار'),
-          ),
-          (
-            ThemeChromeSlots.feedAssistant,
-            inLanguage('Assistant on the home page', 'دستیار در صفحه‌ی خانه'),
-          ),
+          (ThemeChromeSlots.workspaceRail, inLanguage('Rail of a workspace', 'ستون کناری فضای کار')),
+          (ThemeChromeSlots.workspaceHeader, inLanguage('Bar over a workspace', 'نوار بالای فضای کار')),
+          (ThemeChromeSlots.feedAssistant, inLanguage('Assistant on the home page', 'دستیار در صفحه‌ی خانه')),
         ])
           AppRow(
             title: name,

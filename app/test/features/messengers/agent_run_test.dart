@@ -13,7 +13,8 @@ import 'fakes.dart';
 import 'themed.dart';
 
 const _noContext = <String, dynamic>{'messages': <Object>[]};
-const _card = '```agui\n{"version":"decillion.surface/v1","root":{"c":"Card","p":{"title":"Invoice 7","content":"Due Friday"}}}\n```';
+const _card =
+    '```agui\n{"version":"decillion.surface/v1","root":{"c":"Card","p":{"title":"Invoice 7","content":"Due Friday"}}}\n```';
 
 /// Never connects: a test plays the node with `live.deliver`.
 final live = LiveConnection.still();
@@ -32,18 +33,21 @@ void main() {
 
     Future<void> finish() => Future<void>.delayed(const Duration(milliseconds: 150));
 
-    test('is every agent line since the instruction, not only the last: a card and then a line keep the card', () async {
-      await ctl.load();
-      agents.runScript.add({'status': 'done', 'reply': 'It is above.'});
-      agents.history = [
-        (role: 'person', text: 'Summarise', at: at),
-        (role: 'agent', text: _card, at: at),
-        (role: 'agent', text: 'It is above.', at: at),
-      ];
-      await ctl.ask('Summarise', _noContext);
-      await finish();
-      expect(ctl.exchanges.single.reply, '$_card\n\nIt is above.');
-    });
+    test(
+      'is every agent line since the instruction, not only the last: a card and then a line keep the card',
+      () async {
+        await ctl.load();
+        agents.runScript.add({'status': 'done', 'reply': 'It is above.'});
+        agents.history = [
+          (role: 'person', text: 'Summarise', at: at),
+          (role: 'agent', text: _card, at: at),
+          (role: 'agent', text: 'It is above.', at: at),
+        ];
+        await ctl.ask('Summarise', _noContext);
+        await finish();
+        expect(ctl.exchanges.single.reply, '$_card\n\nIt is above.');
+      },
+    );
 
     test('lines of earlier runs are not mixed in', () async {
       await ctl.load();
@@ -84,7 +88,11 @@ void main() {
 
     test('the files the agent made are kept with the run', () async {
       await ctl.load();
-      agents.runScript.add({'status': 'done', 'reply': 'Done.', 'files': ['f' * 32, 'e' * 32]});
+      agents.runScript.add({
+        'status': 'done',
+        'reply': 'Done.',
+        'files': ['f' * 32, 'e' * 32],
+      });
       await ctl.ask('Make a report', _noContext);
       await Future<void>.delayed(const Duration(milliseconds: 120));
       expect(ctl.exchanges.single.files, ['f' * 32, 'e' * 32]);
@@ -100,7 +108,10 @@ void main() {
       expect(ctl.hasDesk, isFalse, reason: 'no thread yet');
       agents.threadSpace = 's' * 32;
       agents.threadRoom = 'r' * 32;
-      agents.history = [(role: 'person', text: 'Hi', at: DateTime(2026)), (role: 'agent', text: 'Hello', at: DateTime(2026))];
+      agents.history = [
+        (role: 'person', text: 'Hi', at: DateTime(2026)),
+        (role: 'agent', text: 'Hello', at: DateTime(2026)),
+      ];
       agents.runScript.add({'status': 'done', 'reply': 'Hello'});
       await ctl.ask('Hi', _noContext);
       await Future<void>.delayed(const Duration(milliseconds: 150));
@@ -120,11 +131,23 @@ void main() {
     testWidgets('an approval card or Elpian program in a reply acts on that thread', (tester) async {
       final service = FakeBuddyService();
       final e = AgentExchange(runId: 'r', instruction: 'x', startedAt: DateTime.now(), status: 'done', reply: 'Hello');
-      await tester.pumpWidget(themedHost(
-        themePacks.first,
-        false,
-        Scaffold(body: AgentExchangeCard(exchange: e, platformName: 'WhatsApp', host: AgentRichHost(service: service).inThread('s' * 32, 'r' * 32), onCancel: () {}, onAnswer: (_) {}, onUseAsDraft: (_) {}, onSendAsMe: (_) async {})),
-      ));
+      await tester.pumpWidget(
+        themedHost(
+          themePacks.first,
+          false,
+          Scaffold(
+            body: AgentExchangeCard(
+              exchange: e,
+              platformName: 'WhatsApp',
+              host: AgentRichHost(service: service).inThread('s' * 32, 'r' * 32),
+              onCancel: () {},
+              onAnswer: (_) {},
+              onUseAsDraft: (_) {},
+              onSendAsMe: (_) async {},
+            ),
+          ),
+        ),
+      );
       await tester.pump();
       final actions = tester.widget<AgUiActions>(find.byType(AgUiActions));
       expect(actions.spaceId, 's' * 32);
@@ -138,14 +161,38 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final service = FakeBuddyService();
-      final file = await service.uploadFile(FakeBuddyService.homeId, name: 'report.pdf', mime: 'application/pdf', bytes: Uint8List.fromList([1, 2, 3]));
-      final e = AgentExchange(runId: 'r', instruction: 'x', startedAt: DateTime.now(), status: 'done', reply: 'Here', files: [file.id]);
+      final file = await service.uploadFile(
+        FakeBuddyService.homeId,
+        name: 'report.pdf',
+        mime: 'application/pdf',
+        bytes: Uint8List.fromList([1, 2, 3]),
+      );
+      final e = AgentExchange(
+        runId: 'r',
+        instruction: 'x',
+        startedAt: DateTime.now(),
+        status: 'done',
+        reply: 'Here',
+        files: [file.id],
+      );
       Widget card(AgentRichHost host) => themedHost(
-            themePacks.first,
-            false,
-            Scaffold(body: SingleChildScrollView(child: AgentExchangeCard(exchange: e, platformName: 'WhatsApp', host: host, onCancel: () {}, onAnswer: (_) {}, onUseAsDraft: (_) {}, onSendAsMe: (_) async {}))),
-            service: service,
-          );
+        themePacks.first,
+        false,
+        Scaffold(
+          body: SingleChildScrollView(
+            child: AgentExchangeCard(
+              exchange: e,
+              platformName: 'WhatsApp',
+              host: host,
+              onCancel: () {},
+              onAnswer: (_) {},
+              onUseAsDraft: (_) {},
+              onSendAsMe: (_) async {},
+            ),
+          ),
+        ),
+        service: service,
+      );
       await tester.pumpWidget(card(AgentRichHost(service: service)));
       await tester.pump();
       await tester.pump();

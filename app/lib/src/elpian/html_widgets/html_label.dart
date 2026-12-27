@@ -8,8 +8,10 @@ class HtmlLabel {
   static Widget build(ElpianNode node, List<Widget> children) {
     final text = looseStr(node.props['text']) ?? '';
 
-    Widget result =
-        Text(text, style: const TextStyle(fontWeight: FontWeight.w500));
+    Widget result = Text(
+      text,
+      style: const TextStyle(fontWeight: FontWeight.w500),
+    );
 
     if (node.style != null) {
       result = CSSProperties.applyStyle(result, node.style);

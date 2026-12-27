@@ -15,30 +15,21 @@ import '../../../../shared/rich_text/rich_post_content.dart';
 import '../../data/room_reads.dart';
 
 /// Opens a sheet of the current body and every earlier wording of [message].
-Future<void> showMessageEditHistory(
-  BuildContext context, {
-  required RoomMessage message,
-}) =>
-    showAdaptivePanel<void>(
-      context,
-      _MessageEditHistorySheet(
-        message: message,
-      ),
-      breakpoint: 720,
-      maxWidth: 520,
-      maxHeight: 720,
-      heightFactor: .72,
-    );
+Future<void> showMessageEditHistory(BuildContext context, {required RoomMessage message}) => showAdaptivePanel<void>(
+  context,
+  _MessageEditHistorySheet(message: message),
+  breakpoint: 720,
+  maxWidth: 520,
+  maxHeight: 720,
+  heightFactor: .72,
+);
 
 class _MessageEditHistorySheet extends ConsumerStatefulWidget {
-  const _MessageEditHistorySheet({
-    required this.message,
-  });
+  const _MessageEditHistorySheet({required this.message});
   final RoomMessage message;
 
   @override
-  ConsumerState<_MessageEditHistorySheet> createState() =>
-      _MessageEditHistorySheetState();
+  ConsumerState<_MessageEditHistorySheet> createState() => _MessageEditHistorySheetState();
 }
 
 class _MessageEditHistorySheetState extends ConsumerState<_MessageEditHistorySheet> {
@@ -54,15 +45,19 @@ class _MessageEditHistorySheetState extends ConsumerState<_MessageEditHistoryShe
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(context.l10n.editHistory,
-                  style: TextStyle(
-                      fontSize: context.text.heading,
-                      fontWeight: context.weight(700),
-                      color: scheme.onSurface)),
+              Text(
+                context.l10n.editHistory,
+                style: TextStyle(
+                  fontSize: context.text.heading,
+                  fontWeight: context.weight(700),
+                  color: scheme.onSurface,
+                ),
+              ),
               SizedBox(height: context.space(4)),
-              Text(context.l10n.earlierWordingOfThisMessageNewest,
-                  style: TextStyle(
-                      fontSize: context.text.label, color: scheme.onSurfaceVariant)),
+              Text(
+                context.l10n.earlierWordingOfThisMessageNewest,
+                style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
+              ),
               SizedBox(height: context.space(16)),
               Expanded(child: _body(scheme)),
             ],
@@ -75,26 +70,26 @@ class _MessageEditHistorySheetState extends ConsumerState<_MessageEditHistoryShe
   Widget _body(ColorScheme scheme) {
     final read = ref.watch(messageEditsProvider(widget.message.id));
     if (read.isLoading) {
-      return const Center(
-          child: SizedBox(
-              width: 28,
-              height: 28,
-              child: CircularProgressIndicator(strokeWidth: 2.5)));
+      return const Center(child: SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2.5)));
     }
     if (!read.hasValue) {
       return Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(AppIcons.clock,
-              size: context.iconSize(36), color: scheme.onSurfaceVariant),
-          SizedBox(height: context.space(10)),
-          Text(context.l10n.couldNotLoadEditHistory,
-              style: TextStyle(
-                  fontSize: context.text.body,
-                  fontWeight: context.weight(700),
-                  color: scheme.onSurface)),
-          SizedBox(height: context.space(6)),
-          TextButton(onPressed: () => ref.invalidate(messageEditsProvider(widget.message.id)), child: Text(context.l10n.tryAgain)),
-        ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(AppIcons.clock, size: context.iconSize(36), color: scheme.onSurfaceVariant),
+            SizedBox(height: context.space(10)),
+            Text(
+              context.l10n.couldNotLoadEditHistory,
+              style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700), color: scheme.onSurface),
+            ),
+            SizedBox(height: context.space(6)),
+            TextButton(
+              onPressed: () => ref.invalidate(messageEditsProvider(widget.message.id)),
+              child: Text(context.l10n.tryAgain),
+            ),
+          ],
+        ),
       );
     }
     final history = read.requireValue;
@@ -104,11 +99,8 @@ class _MessageEditHistorySheetState extends ConsumerState<_MessageEditHistoryShe
         _versionCard(
           scheme: scheme,
           label: context.l10n.current,
-          body: history.current.body.isEmpty
-              ? widget.message.body
-              : history.current.body,
-          at: history.current.at.isAtSameMomentAs(
-                  DateTime.fromMillisecondsSinceEpoch(0))
+          body: history.current.body.isEmpty ? widget.message.body : history.current.body,
+          at: history.current.at.isAtSameMomentAs(DateTime.fromMillisecondsSinceEpoch(0))
               ? (widget.message.editedAt ?? widget.message.createdAt)
               : history.current.at,
           current: true,
@@ -150,14 +142,13 @@ class _MessageEditHistorySheetState extends ConsumerState<_MessageEditHistoryShe
       duration: context.motion(180),
       padding: context.insets(const EdgeInsets.fromLTRB(14, 12, 14, 12)),
       decoration: ShapeDecoration(
-        color: current
-            ? ThemeRoles.selectedFill(context)
-            : context.surfaceColor(SurfaceRole.inset),
-        shape: context.style.shape(AppShape.innerOf(context), side: BorderSide(
-          color: current
-              ? scheme.primary.withValues(alpha: 0.28)
-              : scheme.outlineVariant.withValues(alpha: 0.35),
-        )),
+        color: current ? ThemeRoles.selectedFill(context) : context.surfaceColor(SurfaceRole.inset),
+        shape: context.style.shape(
+          AppShape.innerOf(context),
+          side: BorderSide(
+            color: current ? scheme.primary.withValues(alpha: 0.28) : scheme.outlineVariant.withValues(alpha: 0.35),
+          ),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -165,12 +156,9 @@ class _MessageEditHistorySheetState extends ConsumerState<_MessageEditHistoryShe
           Row(
             children: [
               Container(
-                padding:
-                    context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 3)),
+                padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 3)),
                 decoration: ShapeDecoration(
-                  color: current
-                      ? scheme.primary.withValues(alpha: 0.14)
-                      : scheme.onSurface.withValues(alpha: 0.06),
+                  color: current ? scheme.primary.withValues(alpha: 0.14) : scheme.onSurface.withValues(alpha: 0.06),
                   shape: context.style.shapeOf(context.corners(999)),
                 ),
                 child: Text(
@@ -184,45 +172,43 @@ class _MessageEditHistorySheetState extends ConsumerState<_MessageEditHistoryShe
                 ),
               ),
               const Spacer(),
-              Text(_formatWhen(at),
-                  style: TextStyle(
-                      fontSize: context.text.small, color: scheme.onSurfaceVariant)),
+              Text(
+                _formatWhen(at),
+                style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+              ),
             ],
           ),
           SizedBox(height: context.space(10)),
           if (body.trim().isEmpty)
-            Text('(empty)',
-                style: TextStyle(
-                    fontSize: context.text.body,
-                    fontStyle: FontStyle.italic,
-                    color: scheme.onSurfaceVariant))
-          else
-            DefaultTextStyle.merge(
+            Text(
+              '(empty)',
               style: TextStyle(
                 fontSize: context.text.body,
-                height: 1.4,
-                color: scheme.onSurface,
+                fontStyle: FontStyle.italic,
+                color: scheme.onSurfaceVariant,
               ),
-              child: RichPostContent(body,
-                  headers: headers,
-                  resolveUrl: ref.read(buddyServiceProvider).resolveContentUrl),
+            )
+          else
+            DefaultTextStyle.merge(
+              style: TextStyle(fontSize: context.text.body, height: 1.4, color: scheme.onSurface),
+              child: RichPostContent(
+                body,
+                headers: headers,
+                resolveUrl: ref.read(buddyServiceProvider).resolveContentUrl,
+              ),
             ),
         ],
       ),
     );
   }
 
-  static String _formatWhen(DateTime at) =>
-      appDigits(_formatWhenText(at));
+  static String _formatWhen(DateTime at) => appDigits(_formatWhenText(at));
 
   static String _formatWhenText(DateTime at) {
     final local = at.toLocal();
     final now = DateTime.now();
-    final sameDay = local.year == now.year &&
-        local.month == now.month &&
-        local.day == now.day;
-    final time =
-        '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
+    final sameDay = local.year == now.year && local.month == now.month && local.day == now.day;
+    final time = '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
     if (sameDay) return time;
     return '${local.day}/${local.month}/${local.year} · $time';
   }

@@ -45,10 +45,7 @@ class StudioCanvas extends StatelessWidget {
     final only = model.scope.brightness;
     return Material(
       color: context.palette.page,
-      shape: context.style.shape(
-        context.corner(20),
-        side: BorderSide(color: context.palette.outline),
-      ),
+      shape: context.style.shape(context.corner(20), side: BorderSide(color: context.palette.outline)),
       clipBehavior: Clip.antiAlias,
       child: LayoutBuilder(
         builder: (context, box) {
@@ -56,14 +53,10 @@ class StudioCanvas extends StatelessWidget {
           return Stack(
             children: [
               ScrollConfiguration(
-                behavior: ScrollConfiguration.of(
-                  context,
-                ).copyWith(scrollbars: false),
+                behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
                 child: SingleChildScrollView(
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: box.hasBoundedHeight ? box.maxHeight : 0,
-                    ),
+                    constraints: BoxConstraints(minHeight: box.hasBoundedHeight ? box.maxHeight : 0),
                     child: only != null
                         ? picture(only)
                         : Stack(
@@ -90,11 +83,7 @@ class StudioCanvas extends StatelessWidget {
                   top: 0,
                   bottom: 0,
                   width: 44,
-                  child: _Handle(
-                    share: share,
-                    onMoved: (dx) =>
-                        onShare((share + dx / box.maxWidth).clamp(0.0, 1.0)),
-                  ),
+                  child: _Handle(share: share, onMoved: (dx) => onShare((share + dx / box.maxWidth).clamp(0.0, 1.0))),
                 ),
             ],
           );
@@ -156,16 +145,11 @@ class _Handle extends StatelessWidget {
                   child: Container(
                     width: 32,
                     height: 32,
-                    decoration: ShapeDecoration(
-                      color: p.accent,
-                      shape: const CircleBorder(),
-                    ),
+                    decoration: ShapeDecoration(color: p.accent, shape: const CircleBorder()),
                     child: Icon(
                       AppIcons.arrowLeftRight,
                       size: context.iconSize(16),
-                      color: p.accent.computeLuminance() > .4
-                          ? Colors.black
-                          : Colors.white,
+                      color: p.accent.computeLuminance() > .4 ? Colors.black : Colors.white,
                     ),
                   ),
                 ),

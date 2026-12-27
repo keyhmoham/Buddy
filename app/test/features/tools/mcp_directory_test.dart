@@ -11,18 +11,16 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
 
-Map<String, dynamic> _conn(String key,
-        {String auth = 'oauth2', int tools = 3, Map<String, dynamic>? extra}) =>
-    {
-      'key': key,
-      'name': key.split('/').last,
-      'description': 'Does $key things',
-      'glama_url': 'https://glama.ai/mcp/connectors/$key',
-      'auth': auth,
-      'mcp_url': 'https://x/mcp',
-      'tool_count': tools,
-      ...?extra,
-    };
+Map<String, dynamic> _conn(String key, {String auth = 'oauth2', int tools = 3, Map<String, dynamic>? extra}) => {
+  'key': key,
+  'name': key.split('/').last,
+  'description': 'Does $key things',
+  'glama_url': 'https://glama.ai/mcp/connectors/$key',
+  'auth': auth,
+  'mcp_url': 'https://x/mcp',
+  'tool_count': tools,
+  ...?extra,
+};
 
 void main() {
   group('the directory logic', () {
@@ -35,13 +33,11 @@ void main() {
     });
 
     test('a row\'s small print counts tools and warns of a silent server', () {
-      expect(GlamaConnector.fromJson(_conn('a/b', auth: 'none', tools: 1)).summary,
-          '1 tool · Open');
+      expect(GlamaConnector.fromJson(_conn('a/b', auth: 'none', tools: 1)).summary, '1 tool · Open');
       expect(
-          GlamaConnector.fromJson(
-                  _conn('a/b', tools: 12, extra: {'healthy': false}))
-              .summary,
-          '12 tools · Sign in · Not answering lately');
+        GlamaConnector.fromJson(_conn('a/b', tools: 12, extra: {'healthy': false})).summary,
+        '12 tools · Sign in · Not answering lately',
+      );
       expect(GlamaConnector.fromJson(_conn('a/b', tools: 0)).summary, 'Sign in');
     });
 
@@ -58,8 +54,7 @@ void main() {
         GlamaFilter(key: 'auth:none', name: 'No auth'),
         GlamaFilter(key: 'auth:new_kind', name: 'New kind'),
       ]);
-      expect(filters.map((f) => f.label),
-          ['All', 'Sign in', 'Open', 'New kind']);
+      expect(filters.map((f) => f.label), ['All', 'Sign in', 'Open', 'New kind']);
       expect(filters[1].attributes, ['auth:oauth2']);
       expect(authFilters(const []).single.id, 'all');
     });
@@ -69,10 +64,10 @@ void main() {
         GlamaPage.fromJson({
           'connectors': [_conn('a/one'), _conn('a/two')],
           'has_more': true,
-          'next': 'x'
+          'next': 'x',
         }),
         GlamaPage.fromJson({
-          'connectors': [_conn('a/two'), _conn('b/three')]
+          'connectors': [_conn('a/two'), _conn('b/three')],
         }),
       ]);
       expect(merged.map((c) => c.key), ['a/one', 'a/two', 'b/three']);
@@ -127,13 +122,22 @@ void main() {
         'space': 's',
         'reason': 'to read pages',
         'glama_url': 'https://glama.ai/mcp/connectors/a/b',
-        'credential': 'api_key'
+        'credential': 'api_key',
       })!;
-      expect([ok.name, ok.reason, ok.glamaUrl, ok.credential], ['Notion', 'to read pages', 'https://glama.ai/mcp/connectors/a/b', 'api_key']);
+      expect(
+        [ok.name, ok.reason, ok.glamaUrl, ok.credential],
+        ['Notion', 'to read pages', 'https://glama.ai/mcp/connectors/a/b', 'api_key'],
+      );
     });
 
     test('a notes card is read with the same rules; only Glama is linked', () {
-      final card = LoginCard.fromProps({'id': 'b', 'title': 'Sentry', 'space': 's', 'subtitle': 'for errors', 'link': 'https://evil.example.com/x'})!;
+      final card = LoginCard.fromProps({
+        'id': 'b',
+        'title': 'Sentry',
+        'space': 's',
+        'subtitle': 'for errors',
+        'link': 'https://evil.example.com/x',
+      })!;
       expect([card.bot, card.name, card.reason, card.glamaUrl], ['b', 'Sentry', 'for errors', '']);
       final cards = loginCardsOf([
         {'type': 'connect', 'id': 'b', 'title': 'Sentry', 'space': 's'},
@@ -146,23 +150,26 @@ void main() {
   });
 
   group('the directory in the add-app dialog', () {
-    testWidgets('searching, adding a sign-in app and signing in is one tap',
-        (tester) async {
+    testWidgets('searching, adding a sign-in app and signing in is one tap', (tester) async {
       final service = _Directory();
       final sign = _Sign(service);
       var installed = 0;
-      await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: McpDirectoryView(
-              spaceId: 'space-1',
-              installed: const {'acme/old'},
-              onInstalled: () => installed++,
-              sign: sign,
+      await tester.pumpWidget(
+        TestApp(service).wrap(
+          MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: McpDirectoryView(
+                  spaceId: 'space-1',
+                  installed: const {'acme/old'},
+                  onInstalled: () => installed++,
+                  sign: sign,
+                ),
+              ),
             ),
           ),
         ),
-      )));
+      );
       await tester.pumpAndSettle();
       // The licence: a credit on the screen and a link to each listing.
       expect(find.text('MCP data from Glama'), findsOneWidget);
@@ -173,7 +180,9 @@ void main() {
 
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
       await tester.pumpAndSettle();
-      expect(service.installed, [{'space': 'space-1', 'key': 'acme/thing'}]);
+      expect(service.installed, [
+        {'space': 'space-1', 'key': 'acme/thing'},
+      ]);
       // The sign-in is the node's: it begins for the app just added.
       expect(sign.connected, ['space-1/bot-1']);
       expect(installed, greaterThan(0));
@@ -181,24 +190,34 @@ void main() {
 
     testWidgets('a node without the directory says so', (tester) async {
       final service = _Directory()..enabled = false;
-      await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
-        home: Scaffold(
-            body: McpDirectoryView( spaceId: 's', installed: const {}, onInstalled: () {})),
-      )));
+      await tester.pumpWidget(
+        TestApp(service).wrap(
+          MaterialApp(
+            home: Scaffold(
+              body: McpDirectoryView(spaceId: 's', installed: const {}, onInstalled: () {}),
+            ),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.textContaining('not set up on this node'), findsOneWidget);
       expect(find.text('MCP data from Glama'), findsNothing);
     });
 
-    testWidgets('a server that is down is told, and nothing is signed in',
-        (tester) async {
+    testWidgets('a server that is down is told, and nothing is signed in', (tester) async {
       final service = _Directory()..installError = 'that server could not be reached from here';
       final sign = _Sign(service);
-      await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
-        home: Scaffold(
-            body: SingleChildScrollView(
-                child: McpDirectoryView( spaceId: 's', installed: const {}, onInstalled: () {}, sign: sign))),
-      )));
+      await tester.pumpWidget(
+        TestApp(service).wrap(
+          MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: McpDirectoryView(spaceId: 's', installed: const {}, onInstalled: () {}, sign: sign),
+              ),
+            ),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Add').first);
       await tester.pumpAndSettle();
@@ -211,14 +230,24 @@ void main() {
     testWidgets('an app that wants a sign-in shows a Sign in button', (tester) async {
       final service = _Directory();
       final sign = _Sign(service);
-      await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
-        home: Scaffold(
-          body: McpLoginCardView(
-            sign: sign,
-            card: const LoginCard(bot: 'bot-1', space: 'space-1', name: 'Notion', reason: 'to read your pages', glamaUrl: 'https://glama.ai/mcp/connectors/a/b'),
+      await tester.pumpWidget(
+        TestApp(service).wrap(
+          MaterialApp(
+            home: Scaffold(
+              body: McpLoginCardView(
+                sign: sign,
+                card: const LoginCard(
+                  bot: 'bot-1',
+                  space: 'space-1',
+                  name: 'Notion',
+                  reason: 'to read your pages',
+                  glamaUrl: 'https://glama.ai/mcp/connectors/a/b',
+                ),
+              ),
+            ),
           ),
         ),
-      )));
+      );
       await tester.pumpAndSettle();
       expect(find.text('Sign in to Notion'), findsOneWidget);
       expect(find.text('to read your pages'), findsOneWidget);
@@ -231,47 +260,58 @@ void main() {
       expect(find.text('Connected'), findsOneWidget);
     });
 
-    testWidgets('a person already signed in sees it, wherever the card is read',
-        (tester) async {
+    testWidgets('a person already signed in sees it, wherever the card is read', (tester) async {
       final service = _Directory()..signedIn = true;
-      await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(
-        home: Scaffold(
-          body: McpLoginCardView(
-            card: LoginCard(bot: 'bot-1', space: 'space-1', name: 'Notion'),
+      await tester.pumpWidget(
+        TestApp(service).wrap(
+          const MaterialApp(
+            home: Scaffold(
+              body: McpLoginCardView(
+                card: LoginCard(bot: 'bot-1', space: 'space-1', name: 'Notion'),
+              ),
+            ),
           ),
         ),
-      )));
+      );
       await tester.pumpAndSettle();
       expect(find.text('Signed in to Notion'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Sign in'), findsNothing);
     });
 
-    testWidgets('a Connect surface in a room draws the card; elsewhere it points to the app',
-        (tester) async {
+    testWidgets('a Connect surface in a room draws the card; elsewhere it points to the app', (tester) async {
       final surface = AgUiSurface.fromJson({
         'version': 'decillion.surface/v1',
         'title': 'Sign in',
         'root': {
           'c': 'Connect',
-          'p': {'bot': 'bot-1', 'name': 'Notion', 'space': 'space-1', 'method': 'oauth'}
-        }
+          'p': {'bot': 'bot-1', 'name': 'Notion', 'space': 'space-1', 'method': 'oauth'},
+        },
       });
       final service = _Directory();
-      await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
-        home: Scaffold(
-          body: AgUiActions(
-            invoke: (a, b, c) async => null,
-            connectBuilder: (context, props) => McpLoginCardView(
-                card: LoginCard.fromProps(props)!,
-                sign: _Sign(service)),
-            child: AgUiSurfaceView(surface: surface),
+      await tester.pumpWidget(
+        TestApp(service).wrap(
+          MaterialApp(
+            home: Scaffold(
+              body: AgUiActions(
+                invoke: (a, b, c) async => null,
+                connectBuilder: (context, props) =>
+                    McpLoginCardView(card: LoginCard.fromProps(props)!, sign: _Sign(service)),
+                child: AgUiSurfaceView(surface: surface),
+              ),
+            ),
           ),
         ),
-      )));
+      );
       await tester.pumpAndSettle();
       expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
 
-      await tester.pumpWidget(TestApp(service).wrap(MaterialApp(home: Scaffold(body: AgUiSurfaceView(surface: surface)))));
+      await tester.pumpWidget(
+        TestApp(service).wrap(
+          MaterialApp(
+            home: Scaffold(body: AgUiSurfaceView(surface: surface)),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.textContaining('Open this conversation in the app to sign in'), findsOneWidget);
     });
@@ -290,49 +330,53 @@ class _Directory extends FakeBuddyService {
 
   @override
   Future<List<GlamaFilter>> glamaAttributes() async => const [
-        GlamaFilter(key: 'auth:oauth2', name: 'OAuth 2.0'),
-        GlamaFilter(key: 'auth:none', name: 'No auth'),
-      ];
+    GlamaFilter(key: 'auth:oauth2', name: 'OAuth 2.0'),
+    GlamaFilter(key: 'auth:none', name: 'No auth'),
+  ];
 
   @override
-  Future<GlamaPage> glamaSearch(
-          {String query = '',
-          List<String> attributes = const [],
-          String after = '',
-          int first = 20}) async =>
-      GlamaPage.fromJson({
-        'connectors': [
-          _conn('acme/thing', extra: {'boosted': true}),
-          _conn('acme/old', auth: 'none'),
-        ],
-      });
+  Future<GlamaPage> glamaSearch({
+    String query = '',
+    List<String> attributes = const [],
+    String after = '',
+    int first = 20,
+  }) async => GlamaPage.fromJson({
+    'connectors': [
+      _conn('acme/thing', extra: {'boosted': true}),
+      _conn('acme/old', auth: 'none'),
+    ],
+  });
 
   @override
-  Future<GlamaConnector> glamaGet(String key) async => GlamaConnector.fromJson(_conn(key, extra: {
+  Future<GlamaConnector> glamaGet(String key) async => GlamaConnector.fromJson(
+    _conn(
+      key,
+      extra: {
         'tools': [
-          {'name': 'find', 'description': 'Finds things'}
-        ]
-      }));
+          {'name': 'find', 'description': 'Finds things'},
+        ],
+      },
+    ),
+  );
 
   @override
-  Future<McpInstalled> mcpInstall(
-      {required String spaceId,
-      String key = '',
-      String url = '',
-      String name = '',
-      Map<String, String> headers = const {}}) async {
+  Future<McpInstalled> mcpInstall({
+    required String spaceId,
+    String key = '',
+    String url = '',
+    String name = '',
+    Map<String, String> headers = const {},
+  }) async {
     if (installError.isNotEmpty) throw Exception(installError);
     installed.add({'space': spaceId, 'key': key});
-    return const McpInstalled(
-        botId: 'bot-1', name: 'thing', status: 'needs_auth', method: 'oauth', auth: 'user');
+    return const McpInstalled(botId: 'bot-1', name: 'thing', status: 'needs_auth', method: 'oauth', auth: 'user');
   }
 
   @override
   Future<Set<String>> directoryKeysIn(String spaceId, Set<String> ids) async => <String>{};
 
   @override
-  Future<({String auth, bool connected, String name})> toolConnection(
-          String botId, String spaceId) async =>
+  Future<({String auth, bool connected, String name})> toolConnection(String botId, String spaceId) async =>
       (auth: 'user', connected: signedIn, name: 'Notion');
 }
 
@@ -343,14 +387,16 @@ class _Sign extends McpSignIn {
   final connected = <String>[];
 
   @override
-  Future<McpConnectOutcome> connect(BuildContext context,
-      {required String botId,
-      required String spaceId,
-      String clientId = '',
-      String clientSecret = '',
-      bool reconnect = false,
-      OAuthOpener? open,
-      dynamic window}) async {
+  Future<McpConnectOutcome> connect(
+    BuildContext context, {
+    required String botId,
+    required String spaceId,
+    String clientId = '',
+    String clientSecret = '',
+    bool reconnect = false,
+    OAuthOpener? open,
+    dynamic window,
+  }) async {
     connected.add('$spaceId/$botId');
     directory.signedIn = true;
     return const McpConnectOutcome('connected');

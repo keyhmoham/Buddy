@@ -4,12 +4,7 @@ import '../../../../shared/profile/profile_model.dart';
 
 /// A room of a space: what it is for, and what was said there last.
 class RoomProfileModel extends ProfileModel {
-  RoomProfileModel({
-    required this.service,
-    this.roomId = '',
-    this.name = '',
-    this.spaceId = '',
-  });
+  RoomProfileModel({required this.service, this.roomId = '', this.name = '', this.spaceId = ''});
 
   final BuddyService service;
 
@@ -26,9 +21,7 @@ class RoomProfileModel extends ProfileModel {
   bool get ready => room != null;
 
   @override
-  Future<void> read() async => room = await service.fetchRoomProfile(
-    roomId.isNotEmpty ? roomId : await _find(),
-  );
+  Future<void> read() async => room = await service.fetchRoomProfile(roomId.isNotEmpty ? roomId : await _find());
 
   Future<String> _find() async {
     final spaces = [
@@ -39,8 +32,7 @@ class RoomProfileModel extends ProfileModel {
     for (final space in spaces) {
       final rooms = await service.fetchRoomsForSpace(space);
       final found =
-          rooms.where((r) => r.name == name).firstOrNull ??
-          rooms.where((r) => r.name.contains(name)).firstOrNull;
+          rooms.where((r) => r.name == name).firstOrNull ?? rooms.where((r) => r.name.contains(name)).firstOrNull;
       if (found != null) return found.id;
     }
     throw const ProfileNotFound();

@@ -21,41 +21,25 @@ import 'room_profile_model.dart';
 
 /// A room of a space.
 class RoomProfilePage extends StatelessWidget {
-  const RoomProfilePage({
-    super.key,
-    this.roomId = '',
-    this.name = '',
-    this.spaceId = '',
-  });
+  const RoomProfilePage({super.key, this.roomId = '', this.name = '', this.spaceId = ''});
   final String roomId;
   final String name;
   final String spaceId;
 
   @override
   Widget build(BuildContext context) => ProfilePage<RoomProfileModel>(
-    create: () => RoomProfileModel(
-      service: context.read(buddyServiceProvider),
-      roomId: roomId,
-      name: name,
-      spaceId: spaceId,
-    ),
+    create: () =>
+        RoomProfileModel(service: context.read(buddyServiceProvider), roomId: roomId, name: name, spaceId: spaceId),
     view: _view,
   );
 
   ProfileView _view(BuildContext context, RoomProfileModel model) {
     final r = model.room!;
     return ProfileView(
-      avatar: AppAvatar(
-        r.name,
-        size: profileAvatarSize,
-        icon: AppIcons.messagesSquare,
-      ),
+      avatar: AppAvatar(r.name, size: profileAvatarSize, icon: AppIcons.messagesSquare),
       name: r.name,
       nameKey: const ValueKey('group-title'),
-      status: [
-        memberCount(context, r.memberCount),
-        if (r.spaceName.isNotEmpty) r.spaceName,
-      ].join(' · '),
+      status: [memberCount(context, r.memberCount), if (r.spaceName.isNotEmpty) r.spaceName].join(' · '),
       actions: [
         if (!r.amMember && r.spaceId.isNotEmpty)
           ProfileCommands.join(
@@ -64,22 +48,14 @@ class RoomProfilePage extends StatelessWidget {
             done: false,
             onTap: model.busy ? null : () => _join(context, model),
           ),
-        ProfileCommands.share(
-          context,
-          context.l10n.onBuddy2(context.l10n.room2, r.name),
-          about: r.topic,
-        ),
+        ProfileCommands.share(context, context.l10n.onBuddy2(context.l10n.room2, r.name), about: r.topic),
       ],
       modules: [
         ProfileModule(
           ProfilePlace.facts,
           ProfileFacts([
             (value: '${r.agentCount}', label: context.l10n.agents, onTap: null),
-            (
-              value: '${r.messageCount}',
-              label: context.l10n.messages,
-              onTap: null,
-            ),
+            (value: '${r.messageCount}', label: context.l10n.messages, onTap: null),
             (value: '${r.fileCount}', label: context.l10n.files, onTap: null),
           ]),
         ),
@@ -90,9 +66,7 @@ class RoomProfilePage extends StatelessWidget {
               ? ProfileNote(context.l10n.noMessagesYet2)
               : ProfileSection(
                   title: context.l10n.recentRoomActivity,
-                  children: [
-                    for (final m in r.recentMessages) _message(context, m),
-                  ],
+                  children: [for (final m in r.recentMessages) _message(context, m)],
                 ),
         ),
       ],
@@ -114,12 +88,7 @@ class RoomProfilePage extends StatelessWidget {
           label: context.l10n.workspace,
           value: r.spaceName,
           onTap: () => unawaited(
-            AppRoutes.current.openEntityProfile(
-              context,
-              section: 'Spaces',
-              title: r.spaceName,
-              id: r.spaceId,
-            ),
+            AppRoutes.current.openEntityProfile(context, section: 'Spaces', title: r.spaceName, id: r.spaceId),
           ),
         ),
     ],
@@ -127,9 +96,7 @@ class RoomProfilePage extends StatelessWidget {
 
   Widget _message(BuildContext context, Map<String, dynamic> m) {
     final handle = m['sender_handle'] as String? ?? '';
-    final sender = handle.isNotEmpty
-        ? '@$handle'
-        : short(m['sender_id'] as String? ?? '?', 8);
+    final sender = handle.isNotEmpty ? '@$handle' : short(m['sender_id'] as String? ?? '?', 8);
     final body = m['body'] as String? ?? '';
     return AppRow(
       leading: AppAvatar(sender),

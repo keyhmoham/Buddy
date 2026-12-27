@@ -20,9 +20,7 @@ class LookGrid extends StatelessWidget {
       return Wrap(
         spacing: gap,
         runSpacing: gap,
-        children: [
-          for (final child in children) SizedBox(width: width, child: child),
-        ],
+        children: [for (final child in children) SizedBox(width: width, child: child)],
       );
     },
   );
@@ -65,22 +63,14 @@ class LookCard extends StatelessWidget {
           onTap: onTap,
           child: Column(
             children: [
-              SizedBox(
-                height: 84,
-                width: double.infinity,
-                child: _Sketch(ThemeResolver.resolve(pack, brightness)),
-              ),
+              SizedBox(height: 84, width: double.infinity, child: _Sketch(ThemeResolver.resolve(pack, brightness))),
               Padding(
                 padding: context.insets(const EdgeInsets.all(8)),
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: context.text.label,
-                    fontWeight: context.weight(600),
-                    color: p.ink,
-                  ),
+                  style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(600), color: p.ink),
                 ),
               ),
             ],
@@ -101,27 +91,21 @@ class _Sketch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = style.palette;
-    Widget box(
-      double width,
-      double height,
-      Color color, {
-      NumberProp? corner,
-      NumberProp? line,
-      Widget? child,
-    }) => Container(
-      width: width,
-      height: height,
-      decoration: ShapeDecoration(
-        color: color,
-        shape: style.shape(
-          corner == null ? height / 2 : style(corner) * _scale,
-          side: line == null || style(line) == 0
-              ? BorderSide.none
-              : BorderSide(color: p.outline, width: style(line) * .7),
-        ),
-      ),
-      child: child,
-    );
+    Widget box(double width, double height, Color color, {NumberProp? corner, NumberProp? line, Widget? child}) =>
+        Container(
+          width: width,
+          height: height,
+          decoration: ShapeDecoration(
+            color: color,
+            shape: style.shape(
+              corner == null ? height / 2 : style(corner) * _scale,
+              side: line == null || style(line) == 0
+                  ? BorderSide.none
+                  : BorderSide(color: p.outline, width: style(line) * .7),
+            ),
+          ),
+          child: child,
+        );
     final gap = SizedBox(height: 6 * style(SpaceProps.scale));
     return ColoredBox(
       color: p.page,
@@ -142,20 +126,14 @@ class _Sketch extends StatelessWidget {
                   Container(
                     width: 16,
                     height: 16,
-                    decoration: ShapeDecoration(
-                      color: p.accent,
-                      shape: style.shape(style(ShapeProps.avatar) * 16),
-                    ),
+                    decoration: ShapeDecoration(color: p.accent, shape: style.shape(style(ShapeProps.avatar) * 16)),
                   ),
                   SizedBox(width: context.space(6)),
                   Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 4,
-                    children: [
-                      box(28, 3.0 + style(TextProps.strongWeight) / 400, p.ink),
-                      box(18, 3, p.muted),
-                    ],
+                    children: [box(28, 3.0 + style(TextProps.strongWeight) / 400, p.ink), box(18, 3, p.muted)],
                   ),
                 ],
               ),
@@ -168,13 +146,7 @@ class _Sketch extends StatelessWidget {
             const Spacer(),
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: box(
-                38,
-                14,
-                p.unread,
-                corner: ShapeProps.button,
-                line: ShapeProps.buttonLine,
-              ),
+              child: box(38, 14, p.unread, corner: ShapeProps.button, line: ShapeProps.buttonLine),
             ),
           ],
         ),

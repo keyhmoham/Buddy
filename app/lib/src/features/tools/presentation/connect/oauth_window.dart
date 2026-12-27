@@ -4,5 +4,4 @@
 /// with the returned address pasted back elsewhere.
 library;
 
-export 'oauth_window_io.dart'
-    if (dart.library.js_interop) 'oauth_window_web.dart';
+export 'oauth_window_io.dart' if (dart.library.js_interop) 'oauth_window_web.dart';

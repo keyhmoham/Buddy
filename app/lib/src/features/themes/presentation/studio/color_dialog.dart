@@ -11,11 +11,10 @@ import '../../../../design/theme/style_context.dart';
 import '../../../../design/widgets/app_dialog.dart';
 
 /// Asks for a colour by its code or from a few to start with.
-Future<Color?> pickColor(BuildContext context, ColorProp prop, Color now) =>
-    showAppDialog<Color>(
-      context: context,
-      builder: (_) => _ColorDialog(prop: prop, now: now),
-    );
+Future<Color?> pickColor(BuildContext context, ColorProp prop, Color now) => showAppDialog<Color>(
+  context: context,
+  builder: (_) => _ColorDialog(prop: prop, now: now),
+);
 
 class _ColorDialog extends StatefulWidget {
   const _ColorDialog({required this.prop, required this.now});
@@ -45,20 +44,19 @@ class _ColorDialogState extends State<_ColorDialog> {
   Widget build(BuildContext context) {
     final color = _color.toColor();
     final clear = !(widget.prop.rule as ColorRule).opaque;
-    Widget slide(String en, String fa, double v, double max, HSVColor Function(double) to) =>
-        Row(
-          children: [
-            SizedBox(width: 80, child: Text(inLanguage(en, fa))),
-            Expanded(
-              child: Slider(
-                value: v.clamp(0, max),
-                max: max,
-                semanticFormatterCallback: (_) => colorToHex(color),
-                onChanged: (v) => _pick(to(v)),
-              ),
-            ),
-          ],
-        );
+    Widget slide(String en, String fa, double v, double max, HSVColor Function(double) to) => Row(
+      children: [
+        SizedBox(width: 80, child: Text(inLanguage(en, fa))),
+        Expanded(
+          child: Slider(
+            value: v.clamp(0, max),
+            max: max,
+            semanticFormatterCallback: (_) => colorToHex(color),
+            onChanged: (v) => _pick(to(v)),
+          ),
+        ),
+      ],
+    );
     return AlertDialog(
       title: Text(widget.prop.label),
       content: SingleChildScrollView(
@@ -85,10 +83,7 @@ class _ColorDialogState extends State<_ColorDialog> {
             TextField(
               controller: _hex,
               textDirection: TextDirection.ltr,
-              decoration: InputDecoration(
-                labelText: context.l10n.hexColour,
-                hintText: '#RRGGBB',
-              ),
+              decoration: InputDecoration(labelText: context.l10n.hexColour, hintText: '#RRGGBB'),
               onChanged: (raw) {
                 if (ColorRule.parseHex(raw) case final c?) {
                   setState(() => _color = HSVColor.fromColor(c));
@@ -99,16 +94,9 @@ class _ColorDialogState extends State<_ColorDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(context.l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, color),
-          child: Text(context.l10n.apply),
-        ),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
+        FilledButton(onPressed: () => Navigator.pop(context, color), child: Text(context.l10n.apply)),
       ],
     );
   }
 }
-

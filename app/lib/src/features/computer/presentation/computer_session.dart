@@ -16,12 +16,7 @@ import 'space_computer.dart';
 /// bottom sheet (with [onClose]) or full screen. While it is shown the
 /// computer counts as in use; asleep, it offers to wake it.
 class ComputerSession extends ConsumerStatefulWidget {
-  const ComputerSession({
-    super.key,
-    required this.spaceId,
-    this.onClose,
-    this.fullScreen = false,
-  });
+  const ComputerSession({super.key, required this.spaceId, this.onClose, this.fullScreen = false});
 
   final String spaceId;
 
@@ -69,11 +64,7 @@ class _ComputerSessionState extends ConsumerState<ComputerSession> {
       builder: (route) => Scaffold(
         backgroundColor: Screen.glass,
         body: SafeArea(
-          child: ComputerSession(
-            spaceId: widget.spaceId,
-            fullScreen: true,
-            onClose: () => Navigator.of(route).pop(),
-          ),
+          child: ComputerSession(spaceId: widget.spaceId, fullScreen: true, onClose: () => Navigator.of(route).pop()),
         ),
       ),
     ),
@@ -116,10 +107,7 @@ class _ComputerSessionState extends ConsumerState<ComputerSession> {
           Expanded(
             child: AnimatedSwitcher(
               duration: context.motion(300),
-              child: KeyedSubtree(
-                key: ValueKey(state == ComputerState.awake),
-                child: screen,
-              ),
+              child: KeyedSubtree(key: ValueKey(state == ComputerState.awake), child: screen),
             ),
           ),
         ],
@@ -131,13 +119,7 @@ class _ComputerSessionState extends ConsumerState<ComputerSession> {
 /// The session's slim bar: what the computer is doing and the view's
 /// controls. In a sheet it also names the computer and closes it.
 class _SessionBar extends StatelessWidget {
-  const _SessionBar({
-    required this.state,
-    required this.showTitle,
-    this.onReconnect,
-    this.onFullScreen,
-    this.onClose,
-  });
+  const _SessionBar({required this.state, required this.showTitle, this.onReconnect, this.onFullScreen, this.onClose});
 
   final ComputerState state;
   final bool showTitle;
@@ -167,11 +149,7 @@ class _SessionBar extends StatelessWidget {
             SizedBox(width: context.space(10)),
             Text(
               context.l10n.computer,
-              style: TextStyle(
-                color: fg,
-                fontSize: context.text.body,
-                fontWeight: context.weight(700),
-              ),
+              style: TextStyle(color: fg, fontSize: context.text.body, fontWeight: context.weight(700)),
             ),
             SizedBox(width: context.space(12)),
           ],

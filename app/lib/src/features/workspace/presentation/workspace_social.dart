@@ -39,8 +39,7 @@ class SocialFeed extends ConsumerStatefulWidget {
 class _SocialFeedState extends ConsumerState<SocialFeed> {
   bool _publishing = false;
 
-  AsyncNotifierProvider<SpaceFeed, Paged<SocialPost>> get _posts =>
-      spaceFeedProvider(widget.spaceId);
+  AsyncNotifierProvider<SpaceFeed, Paged<SocialPost>> get _posts => spaceFeedProvider(widget.spaceId);
 
   Future<void> _publish(String text) async {
     if (_publishing || widget.spaceId.isEmpty) return;
@@ -56,10 +55,7 @@ class _SocialFeedState extends ConsumerState<SocialFeed> {
   }
 
   Future<void> _openComposer() async {
-    final md = await showPostEditor(
-      context,
-      hint: context.l10n.writeTo(widget.workspace),
-    );
+    final md = await showPostEditor(context, hint: context.l10n.writeTo(widget.workspace));
     if (md == null || md.trim().isEmpty) return;
     await _publish(md);
   }
@@ -69,9 +65,7 @@ class _SocialFeedState extends ConsumerState<SocialFeed> {
     final workspace = widget.workspace;
     // Without the space's id there is nothing to ask for: the node would
     // answer with the posts of everyone the person follows.
-    final feed = widget.spaceId.isEmpty
-        ? const AsyncLoading<Paged<SocialPost>>()
-        : ref.watch(_posts);
+    final feed = widget.spaceId.isEmpty ? const AsyncLoading<Paged<SocialPost>>() : ref.watch(_posts);
     final posts = feed.value?.items ?? const <SocialPost>[];
     final header = Padding(
       padding: context.insets(const EdgeInsets.all(18)),
@@ -83,15 +77,10 @@ class _SocialFeedState extends ConsumerState<SocialFeed> {
               children: [
                 Text(
                   workspace == 'Home' ? context.l10n.universalFeed : '$workspace feed',
-                  style: TextStyle(
-                    fontSize: context.text.lead,
-                    fontWeight: context.weight(700),
-                  ),
+                  style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
                 ),
                 Text(
-                  workspace == 'Home'
-                      ? context.l10n.publicPlatformPosts
-                      : context.l10n.postsFromThisWorkspace,
+                  workspace == 'Home' ? context.l10n.publicPlatformPosts : context.l10n.postsFromThisWorkspace,
                   style: TextStyle(fontSize: context.text.small),
                 ),
               ],
@@ -110,10 +99,7 @@ class _SocialFeedState extends ConsumerState<SocialFeed> {
           child: Center(
             child: Text(
               context.l10n.noPostsInThisWorkspaceYet,
-              style: TextStyle(
-                fontSize: context.text.small,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+              style: TextStyle(fontSize: context.text.small, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ),
         ),
@@ -122,16 +108,14 @@ class _SocialFeedState extends ConsumerState<SocialFeed> {
       postWidgets.addAll(
         posts.map(
           (p) => FeedPostCard(
-                  key: ValueKey('space-post-${p.id}'),
-                  post: feedPostFromServer(p),
-                  onToggleLike: () => ref.read(_posts.notifier).toggleLike(p),
-                  onEdited: (body) => ref.read(_posts.notifier).change(
-                    p.id,
-                    (old) => old.copyWith(body: body, editedAt: DateTime.now()),
-                  ),
-                  onDeleted: () => ref.read(_posts.notifier).remove(p.id),
-                  onShared: () => ref.invalidate(_posts),
-                ),
+            key: ValueKey('space-post-${p.id}'),
+            post: feedPostFromServer(p),
+            onToggleLike: () => ref.read(_posts.notifier).toggleLike(p),
+            onEdited: (body) =>
+                ref.read(_posts.notifier).change(p.id, (old) => old.copyWith(body: body, editedAt: DateTime.now())),
+            onDeleted: () => ref.read(_posts.notifier).remove(p.id),
+            onShared: () => ref.invalidate(_posts),
+          ),
         ),
       );
     }
@@ -144,17 +128,19 @@ class _SocialFeedState extends ConsumerState<SocialFeed> {
       },
       child: widget.flat
           ? ListView(
-              padding: EdgeInsets.fromLTRB(context.space(12), widget.topContentInset, context.space(12), context.space(24)),
+              padding: EdgeInsets.fromLTRB(
+                context.space(12),
+                widget.topContentInset,
+                context.space(12),
+                context.space(24),
+              ),
               // In the app's own design the bar above already names the space.
               children: [
                 SizedBox(height: context.space(8)),
                 ...postWidgets,
               ],
             )
-          : ListView(
-              padding: context.insets(const EdgeInsets.symmetric(horizontal: 12)),
-              children: postWidgets,
-            ),
+          : ListView(padding: context.insets(const EdgeInsets.symmetric(horizontal: 12)), children: postWidgets),
     );
     if (widget.flat) return WorkspacePanel(flat: true, child: body);
     return WorkspacePanel(
@@ -170,26 +156,21 @@ class _SocialFeedState extends ConsumerState<SocialFeed> {
 
   Widget _composer(BuildContext context) {
     final p = context.palette;
-      return Padding(
-        padding: context.insets(const EdgeInsets.only(bottom: 10)),
-        child: ListCard(
-          children: [
-            AppRow(
-              onTap: _publishing ? null : _openComposer,
-              title: _publishing
-                  ? context.l10n.publishing
-                  : context.l10n.writeAPostForThisWorkspace,
-              minHeight: 56,
-              leading: Icon(AppIcons.notebookPen, size: context.iconSize(22), color: p.onSoft),
-              end: _publishing
-                  ? const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Icon(AppIcons.plus, size: context.iconSize(22), color: p.icon),
-            ),
-          ],
-        ),
-      );
+    return Padding(
+      padding: context.insets(const EdgeInsets.only(bottom: 10)),
+      child: ListCard(
+        children: [
+          AppRow(
+            onTap: _publishing ? null : _openComposer,
+            title: _publishing ? context.l10n.publishing : context.l10n.writeAPostForThisWorkspace,
+            minHeight: 56,
+            leading: Icon(AppIcons.notebookPen, size: context.iconSize(22), color: p.onSoft),
+            end: _publishing
+                ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                : Icon(AppIcons.plus, size: context.iconSize(22), color: p.icon),
+          ),
+        ],
+      ),
+    );
   }
 }

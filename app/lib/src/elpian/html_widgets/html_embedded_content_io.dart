@@ -63,11 +63,14 @@ class _HtmlEmbeddedContentState extends State<HtmlEmbeddedContent> {
       _controller = null;
       return;
     }
-    final controller = _controller ??
+    final controller =
+        _controller ??
         (WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted));
     if (_hasDocument) {
-      controller.loadHtmlString(widget.html!,
-          baseUrl: _isHttpLike(widget.url) ? widget.url : null);
+      controller.loadHtmlString(
+        widget.html!,
+        baseUrl: _isHttpLike(widget.url) ? widget.url : null,
+      );
     } else {
       controller.loadRequest(Uri.parse(widget.url));
     }

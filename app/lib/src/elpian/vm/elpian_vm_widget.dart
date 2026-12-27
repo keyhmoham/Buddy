@@ -100,7 +100,6 @@ class ElpianVmWidget extends StatefulWidget {
   /// JSON input to pass to the entry function.
   final String? entryInput;
 
-
   const ElpianVmWidget({
     super.key,
     required this.machineId,
@@ -117,8 +116,10 @@ class ElpianVmWidget extends StatefulWidget {
     this.entryFunction,
     this.entryInput,
     this.runtime = ElpianRuntime.elpian,
-  }) : assert(code != null || astJson != null || bytecode != null,
-            'Either code, astJson, or bytecode must be provided');
+  }) : assert(
+         code != null || astJson != null || bytecode != null,
+         'Either code, astJson, or bytecode must be provided',
+       );
 
   /// Create a widget from AST JSON.
   const ElpianVmWidget.fromAst({
@@ -135,8 +136,8 @@ class ElpianVmWidget extends StatefulWidget {
     this.entryFunction,
     this.entryInput,
     this.runtime = ElpianRuntime.elpian,
-  })  : code = null,
-        bytecode = null;
+  }) : code = null,
+       bytecode = null;
 
   /// Create a widget from source code.
   const ElpianVmWidget.fromCode({
@@ -153,8 +154,8 @@ class ElpianVmWidget extends StatefulWidget {
     this.entryFunction,
     this.entryInput,
     this.runtime = ElpianRuntime.elpian,
-  })  : astJson = null,
-        bytecode = null;
+  }) : astJson = null,
+       bytecode = null;
 
   /// Create a widget from precompiled Elpian bytecode.
   const ElpianVmWidget.fromBytecode({
@@ -171,8 +172,8 @@ class ElpianVmWidget extends StatefulWidget {
     this.entryFunction,
     this.entryInput,
     this.runtime = ElpianRuntime.elpian,
-  })  : code = null,
-        astJson = null;
+  }) : code = null,
+       astJson = null;
 
   @override
   State<ElpianVmWidget> createState() => _ElpianVmWidgetState();
@@ -272,7 +273,8 @@ class _ElpianVmWidgetState extends State<ElpianVmWidget>
         ? (View.maybeOf(context) ?? fallbackView)
         : fallbackView;
 
-    final double devicePixelRatio = mediaQuery?.devicePixelRatio ??
+    final double devicePixelRatio =
+        mediaQuery?.devicePixelRatio ??
         view?.devicePixelRatio ??
         fallbackView?.devicePixelRatio ??
         1.0;
@@ -280,7 +282,8 @@ class _ElpianVmWidgetState extends State<ElpianVmWidget>
     final ui.Size physicalSize =
         view?.physicalSize ?? fallbackView?.physicalSize ?? ui.Size.zero;
 
-    final ui.Size logicalSize = mediaQuery?.size ??
+    final ui.Size logicalSize =
+        mediaQuery?.size ??
         (devicePixelRatio > 0
             ? ui.Size(
                 physicalSize.width / devicePixelRatio,
@@ -288,8 +291,9 @@ class _ElpianVmWidgetState extends State<ElpianVmWidget>
               )
             : ui.Size.zero);
 
-    final orientation =
-        logicalSize.width >= logicalSize.height ? 'landscape' : 'portrait';
+    final orientation = logicalSize.width >= logicalSize.height
+        ? 'landscape'
+        : 'portrait';
     final uri = Uri.base;
 
     return <String, dynamic>{
@@ -306,10 +310,7 @@ class _ElpianVmWidgetState extends State<ElpianVmWidget>
         'physicalHeight': physicalSize.height,
       },
       'safeArea': mediaQuery == null
-          ? _edgeInsetsToMapFromViewPadding(
-              view?.padding,
-              devicePixelRatio,
-            )
+          ? _edgeInsetsToMapFromViewPadding(view?.padding, devicePixelRatio)
           : {
               'top': mediaQuery.padding.top,
               'right': mediaQuery.padding.right,
@@ -329,8 +330,8 @@ class _ElpianVmWidgetState extends State<ElpianVmWidget>
       'platform': {
         'isWeb': kIsWeb,
         'defaultTargetPlatform': defaultTargetPlatform.name,
-        'locale':
-            WidgetsBinding.instance.platformDispatcher.locale.toLanguageTag(),
+        'locale': WidgetsBinding.instance.platformDispatcher.locale
+            .toLanguageTag(),
       },
     };
   }
@@ -346,12 +347,7 @@ class _ElpianVmWidgetState extends State<ElpianVmWidget>
     double devicePixelRatio,
   ) {
     if (padding == null || devicePixelRatio <= 0) {
-      return const {
-        'top': 0.0,
-        'right': 0.0,
-        'bottom': 0.0,
-        'left': 0.0,
-      };
+      return const {'top': 0.0, 'right': 0.0, 'bottom': 0.0, 'left': 0.0};
     }
     return {
       'top': padding.top / devicePixelRatio,
@@ -491,11 +487,7 @@ class _ElpianVmWidgetState extends State<ElpianVmWidget>
 
     // The Elpian runtime expects typed JSON input for function arguments.
     // Keep this path typed so both native and wasm runtimes decode event args.
-    final payload = jsonEncode(
-      _toTypedVmValue(
-        _eventToJson(event),
-      ),
-    );
+    final payload = jsonEncode(_toTypedVmValue(_eventToJson(event)));
     try {
       await runtimeVm.callFunctionWithInput(handler, payload);
     } catch (e) {
@@ -555,9 +547,7 @@ class _ElpianVmWidgetState extends State<ElpianVmWidget>
     if (value is List) {
       return {
         'type': 'array',
-        'data': {
-          'value': value.map(_toTypedVmValue).toList(),
-        },
+        'data': {'value': value.map(_toTypedVmValue).toList()},
       };
     }
     if (value is Map) {
@@ -817,10 +807,7 @@ Map<String, dynamic> elpianEventJson(ElpianEvent event) {
       'metaKey': event.metaKey,
     });
   } else if (event is ElpianInputEvent) {
-    base.addAll({
-      'value': event.value,
-      'inputType': event.inputType,
-    });
+    base.addAll({'value': event.value, 'inputType': event.inputType});
   } else if (event is ElpianGestureEvent) {
     base.addAll({
       'velocity': {'x': event.velocity.dx, 'y': event.velocity.dy},

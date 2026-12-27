@@ -17,19 +17,13 @@ class TableEditor extends StatelessWidget {
 
   void _addRow() {
     final width = block.cells.isEmpty ? 2 : block.cells.first.length;
-    block.cells.add([
-      for (var i = 0; i < width; i++)
-        TextEditingController()..addListener(onChanged),
-    ]);
+    block.cells.add([for (var i = 0; i < width; i++) TextEditingController()..addListener(onChanged)]);
     onChanged();
   }
 
   void _addColumn() {
     for (final (i, row) in block.cells.indexed) {
-      row.add(
-        TextEditingController(text: i == 0 ? appL10n.column(row.length + 1) : '')
-          ..addListener(onChanged),
-      );
+      row.add(TextEditingController(text: i == 0 ? appL10n.column(row.length + 1) : '')..addListener(onChanged));
     }
     onChanged();
   }
@@ -62,9 +56,10 @@ class TableEditor extends StatelessWidget {
           child: Container(
             clipBehavior: Clip.antiAlias,
             decoration: ShapeDecoration(
-              shape: context.style.shapeOf(context.corners(12), side: BorderSide(
-                color: scheme.outlineVariant.withValues(alpha: .7),
-              )),
+              shape: context.style.shapeOf(
+                context.corners(12),
+                side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .7)),
+              ),
             ),
             child: Column(
               children: [
@@ -78,16 +73,8 @@ class TableEditor extends StatelessWidget {
                             width: 150,
                             decoration: BoxDecoration(
                               border: Border(
-                                right: BorderSide(
-                                  color: scheme.outlineVariant.withValues(
-                                    alpha: .5,
-                                  ),
-                                ),
-                                bottom: BorderSide(
-                                  color: scheme.outlineVariant.withValues(
-                                    alpha: .5,
-                                  ),
-                                ),
+                                right: BorderSide(color: scheme.outlineVariant.withValues(alpha: .5)),
+                                bottom: BorderSide(color: scheme.outlineVariant.withValues(alpha: .5)),
                               ),
                             ),
                             padding: context.insets(const EdgeInsets.symmetric(horizontal: 8)),
@@ -98,9 +85,7 @@ class TableEditor extends StatelessWidget {
                                     controller: cell,
                                     style: TextStyle(
                                       fontSize: context.text.label,
-                                      fontWeight: r == 0
-                                          ? context.weight(700)
-                                          : context.weight(500),
+                                      fontWeight: r == 0 ? context.weight(700) : context.weight(500),
                                     ),
                                     decoration: InputDecoration(
                                       isDense: true,
@@ -117,11 +102,7 @@ class TableEditor extends StatelessWidget {
                                     onTap: () => _removeColumn(c),
                                     child: Tooltip(
                                       message: context.l10n.removeColumn,
-                                      child: Icon(
-                                        AppIcons.close,
-                                        size: context.iconSize(14),
-                                        color: scheme.outline,
-                                      ),
+                                      child: Icon(AppIcons.close, size: context.iconSize(14), color: scheme.outline),
                                     ),
                                   ),
                               ],
@@ -136,10 +117,7 @@ class TableEditor extends StatelessWidget {
                                   visualDensity: VisualDensity.compact,
                                   iconSize: context.iconSize(16),
                                   onPressed: () => _removeRow(r),
-                                  icon: Icon(
-                                    AppIcons.circleMinus,
-                                    color: scheme.outline,
-                                  ),
+                                  icon: Icon(AppIcons.circleMinus, color: scheme.outline),
                                 ),
                         ),
                       ],
@@ -178,8 +156,7 @@ class ChartEditor extends StatelessWidget {
 
   void _add() {
     block.points.add((
-      TextEditingController(text: appL10n.item(block.points.length + 1))
-        ..addListener(onChanged),
+      TextEditingController(text: appL10n.item(block.points.length + 1))..addListener(onChanged),
       TextEditingController(text: '10')..addListener(onChanged),
     ));
     onChanged();
@@ -217,18 +194,11 @@ class ChartEditor extends StatelessWidget {
                   flex: 2,
                   child: TextField(
                     controller: value,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                      signed: true,
-                    ),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[-0-9.]')),
-                    ],
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[-0-9.]'))],
                     decoration: dense.copyWith(
                       labelText: context.l10n.value,
-                      errorText:
-                          value.text.trim().isEmpty ||
-                              num.tryParse(value.text.trim()) != null
+                      errorText: value.text.trim().isEmpty || num.tryParse(value.text.trim()) != null
                           ? null
                           : context.l10n.notANumber,
                     ),
@@ -239,10 +209,7 @@ class ChartEditor extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                   iconSize: context.iconSize(18),
                   onPressed: block.points.length <= 1 ? null : () => _remove(i),
-                  icon: Icon(
-                    AppIcons.circleMinus,
-                    color: scheme.outline,
-                  ),
+                  icon: Icon(AppIcons.circleMinus, color: scheme.outline),
                 ),
               ],
             ),
@@ -299,10 +266,7 @@ class MediaEditor extends StatelessWidget {
         else
           Text(
             context.l10n.pasteAWebAddressOnPublish,
-            style: TextStyle(
-              fontSize: context.text.small,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            style: TextStyle(fontSize: context.text.small, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
       ],
     );
@@ -311,11 +275,7 @@ class MediaEditor extends StatelessWidget {
 
 /// An info card: who or what it is about, and its look.
 class CardEditor extends StatelessWidget {
-  const CardEditor({super.key, 
-    required this.block,
-    required this.autofocus,
-    required this.onChanged,
-  });
+  const CardEditor({super.key, required this.block, required this.autofocus, required this.onChanged});
   final DesignBlock block;
   final bool autofocus;
   final VoidCallback onChanged;
@@ -352,11 +312,7 @@ class CardEditor extends StatelessWidget {
         TextField(
           controller: block.target,
           autofocus: autofocus,
-          decoration: InputDecoration(
-            isDense: true,
-            labelText: context.l10n.about2,
-            hintText: hint,
-          ),
+          decoration: InputDecoration(isDense: true, labelText: context.l10n.about2, hintText: hint),
         ),
         if (block.target.text.trim().isNotEmpty) ...[
           SizedBox(height: context.space(8)),

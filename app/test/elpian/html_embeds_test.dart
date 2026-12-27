@@ -58,19 +58,31 @@ void main() {
         props: {'data': 'https://e.com/x.pdf'},
         children: [param('a b', '1&2'), param('c', '3')],
       );
-      expect(HtmlObject.withParams(node, 'https://e.com/x.pdf'),
-          'https://e.com/x.pdf?a+b=1%262&c=3');
+      expect(
+        HtmlObject.withParams(node, 'https://e.com/x.pdf'),
+        'https://e.com/x.pdf?a+b=1%262&c=3',
+      );
       final withQuery = ElpianNode(
-          type: 'object', props: {}, children: [param('k', 'v')]);
-      expect(HtmlObject.withParams(withQuery, 'https://e.com/x?q=1'),
-          'https://e.com/x?q=1&k=v');
+        type: 'object',
+        props: {},
+        children: [param('k', 'v')],
+      );
+      expect(
+        HtmlObject.withParams(withQuery, 'https://e.com/x?q=1'),
+        'https://e.com/x?q=1&k=v',
+      );
     });
 
     test('images take no params', () {
       final node = ElpianNode(
-          type: 'object', props: {'type': 'image/png'}, children: [param('k', 'v')]);
-      expect(HtmlObject.withParams(node, 'https://e.com/x.png'),
-          'https://e.com/x.png');
+        type: 'object',
+        props: {'type': 'image/png'},
+        children: [param('k', 'v')],
+      );
+      expect(
+        HtmlObject.withParams(node, 'https://e.com/x.png'),
+        'https://e.com/x.png',
+      );
     });
   });
 }

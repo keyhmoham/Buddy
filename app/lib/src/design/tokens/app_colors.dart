@@ -18,6 +18,5 @@ abstract final class AppColors {
   static Color successOf(BuildContext context) => context.palette.success;
   static Color warningOf(BuildContext context) => context.palette.warning;
   static Color dangerOf(BuildContext context) => context.palette.danger;
-  static Color primaryOf(BuildContext context) =>
-      Theme.of(context).colorScheme.primary;
+  static Color primaryOf(BuildContext context) => Theme.of(context).colorScheme.primary;
 }

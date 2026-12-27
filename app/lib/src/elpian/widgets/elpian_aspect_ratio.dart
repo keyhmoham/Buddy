@@ -8,9 +8,6 @@ class ElpianAspectRatio {
     final ratio = sizeProp(node, 'aspectRatio');
     final aspectRatio = ratio == null || ratio == 0 ? 1.0 : ratio;
 
-    return AspectRatio(
-      aspectRatio: aspectRatio,
-      child: child,
-    );
+    return AspectRatio(aspectRatio: aspectRatio, child: child);
   }
 }

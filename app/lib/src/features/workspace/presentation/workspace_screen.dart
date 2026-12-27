@@ -100,29 +100,18 @@ class WorkspaceScreen extends ConsumerStatefulWidget {
 }
 
 class WorkspaceScreenState extends _WorkspaceScreenBase
-    with
-        _WorkspaceScreenRoomActions,
-        _WorkspaceScreenHeader,
-        _WorkspaceScreenLayouts {
+    with _WorkspaceScreenRoomActions, _WorkspaceScreenHeader, _WorkspaceScreenLayouts {
   /// Keeps the chat's state when the desk appears and the chat moves into a pane or a page.
   @override
-  GlobalKey _chatKeyFor(String kind) => _chatKeys.putIfAbsent(
-    kind,
-    () => GlobalKey(debugLabel: 'room-chat-$kind'),
-  );
+  GlobalKey _chatKeyFor(String kind) => _chatKeys.putIfAbsent(kind, () => GlobalKey(debugLabel: 'room-chat-$kind'));
 
   @override
-  String get _deskKey =>
-      '${_open.spaceId}/${_open.roomId}';
+  String get _deskKey => '${_open.spaceId}/${_open.roomId}';
 
   void _deskChanged() {
     final has =
         deskController.hasContent &&
-        !FeatureVisibility.hidden(
-          FeatureVisibility.desk,
-          _deskKey,
-          deskController.state.version,
-        );
+        !FeatureVisibility.hidden(FeatureVisibility.desk, _deskKey, deskController.state.version);
     if (has == _hasDesk || !mounted) return;
     // The phone's pages start on the desk when it comes back, so the tabs and the page agree.
     setState(() {
@@ -138,9 +127,7 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
   /// True only for the compact phone shell. A desktop shell keeps the
   /// workspace in its pane layout even when the rail leaves less than 840px.
   @override
-  bool get _compact =>
-      !widget.desktopShell &&
-      MediaQuery.sizeOf(context).width < Breakpoints.expanded;
+  bool get _compact => !widget.desktopShell && MediaQuery.sizeOf(context).width < Breakpoints.expanded;
 
   @override
   void initState() {
@@ -199,35 +186,25 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
               ? Drawer(
                   backgroundColor: Colors.transparent,
                   width: math.min(340, MediaQuery.sizeOf(context).width * .88),
-                  child: GlassDrawerSurface(
-                    child: SafeArea(child: _libraryPanel(floating: false)),
-                  ),
+                  child: GlassDrawerSurface(child: SafeArea(child: _libraryPanel(floating: false))),
                 )
               : null,
           body: Stack(
             children: [
               if (compact && ThemeChrome.paintsAtmosphere(context))
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: GlowPainter(colors.primary, colors.tertiary),
-                  ),
-                ),
+                Positioned.fill(child: CustomPaint(painter: GlowPainter(colors.primary, colors.tertiary))),
               // Content fills the safe area; desk / feed / chat reserve the
               // floating app-bar inset inside themselves so scroll passes under.
               SafeArea(
                 child: LayoutBuilder(
                   builder: (context, box) {
                     // A room on a phone has the same bar as a messenger chat.
-                    final roomPhone =
-                        room != null &&
-                        (compact || MediaQuery.sizeOf(context).width < 720);
+                    final roomPhone = room != null && (compact || MediaQuery.sizeOf(context).width < 720);
                     final appBarInset = roomPhone
                         ? _phoneBarHeight
                         : FloatingAppBarLayout.contentInsetOf(context, compact);
                     final usePanes =
-                        !compact &&
-                        box.maxWidth >= 720 &&
-                        !AppHeightClass.fromHeight(box.maxHeight).isCompact;
+                        !compact && box.maxWidth >= 720 && !AppHeightClass.fromHeight(box.maxHeight).isCompact;
                     if (!usePanes) {
                       return WorkspacePanelMotion(
                         animation: workspaceMotion,
@@ -257,11 +234,7 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
                       board: true,
                     );
                     return DeskWindowPortal(
-                      layer: DeskFloatLayer(
-                        controller: deskController,
-                        spaceId: spaceId,
-                        roomId: open.roomId,
-                      ),
+                      layer: DeskFloatLayer(controller: deskController, spaceId: spaceId, roomId: open.roomId),
                       child: Column(
                         children: [
                           _workspaceHeader(context, compact, anchored: true),
@@ -276,28 +249,18 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
                                         minSideWidth: 220,
                                         minMainWidth: 320,
                                         defaultSideWidth: (total) =>
-                                            AppLayout.roomDeskPaneWidth(
-                                              innerWidth: total,
-                                              libraryWidth: 0,
-                                            ),
+                                            AppLayout.roomDeskPaneWidth(innerWidth: total, libraryWidth: 0),
                                         main: AppPane(
-                                          child: KeyedSubtree(
-                                            key: _chatKeyFor('d'),
-                                            child: social,
-                                          ),
+                                          child: KeyedSubtree(key: _chatKeyFor('d'), child: social),
                                         ),
                                         side: AppPane(child: desk),
                                       )
                                     : AppPane(
-                                        child: KeyedSubtree(
-                                          key: _chatKeyFor('d'),
-                                          child: social,
-                                        ),
+                                        child: KeyedSubtree(key: _chatKeyFor('d'), child: social),
                                       ),
                                 SpaceLibraryFlyout(
                                   open: _libraryOpen,
-                                  onDismiss: () =>
-                                      setState(() => _libraryOpen = false),
+                                  onDismiss: () => setState(() => _libraryOpen = false),
                                   builder: (_) => _libraryPanel(floating: true),
                                 ),
                               ],
@@ -313,20 +276,12 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
               // one shared layer, not clipped to a single panel.
               if (spaceId.isNotEmpty)
                 Positioned.fill(
-                  child: WorkspaceGadgets(
-                    spaceId: spaceId,
-                    roomId: open.roomId,
-                  ),
+                  child: WorkspaceGadgets(spaceId: spaceId, roomId: open.roomId),
                 ),
               if (compact ||
                   MediaQuery.sizeOf(context).width < 720 ||
-                  AppHeightClass.fromHeight(
-                    MediaQuery.sizeOf(context).height,
-                  ).isCompact)
-                SafeArea(
-                  bottom: false,
-                  child: _workspaceHeader(context, compact),
-                ),
+                  AppHeightClass.fromHeight(MediaQuery.sizeOf(context).height).isCompact)
+                SafeArea(bottom: false, child: _workspaceHeader(context, compact)),
             ],
           ),
         ),
@@ -334,5 +289,3 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
     );
   }
 }
-
-

@@ -61,19 +61,8 @@ class _Service extends FakeBuddyService {
         'proxies': [
           {'id': 'p1', 'port': 3000, 'url': '/v1/proxy/p1/', 'kind': 'preview'},
           // The Computer tab's desktop and an installed app are not previews.
-          {
-            'id': 'p2',
-            'port': 6080,
-            'title': 'Desktop',
-            'url': '/v1/proxy/p2/',
-            'kind': 'desktop',
-          },
-          {
-            'id': 'p3',
-            'port': 23001,
-            'title': 'Tool · Weather',
-            'url': '/v1/proxy/p3/',
-          },
+          {'id': 'p2', 'port': 6080, 'title': 'Desktop', 'url': '/v1/proxy/p2/', 'kind': 'desktop'},
+          {'id': 'p3', 'port': 23001, 'title': 'Tool · Weather', 'url': '/v1/proxy/p3/'},
         ],
       };
     }
@@ -84,30 +73,18 @@ class _Service extends FakeBuddyService {
   Future<List<Bot>> fetchSpaceBots(String spaceId) async => [
     ...await super.fetchSpaceBots(spaceId),
     for (final (id, name) in [('gh', 'GitHub'), ('ln', 'Linear')])
-      Bot(
-        id: id,
-        ownerId: 'me',
-        accountId: 'acct-$id',
-        name: name,
-        kind: 'tool',
-        vmType: 'mcp',
-        status: 'running',
-      ),
+      Bot(id: id, ownerId: 'me', accountId: 'acct-$id', name: name, kind: 'tool', vmType: 'mcp', status: 'running'),
   ];
 
   @override
-  Future<Map<String, ({String auth, bool connected, String name})>>
-  toolConnections(String spaceId) async => const {
+  Future<Map<String, ({String auth, bool connected, String name})>> toolConnections(String spaceId) async => const {
     'gh': (auth: 'user', connected: false, name: 'GitHub'),
     'ln': (auth: 'user', connected: true, name: 'Linear'),
   };
 }
 
 void main() {
-  tearDown(
-    () => TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher
-        .clearAllTestValues(),
-  );
+  tearDown(() => TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher.clearAllTestValues());
 
   Future<void> pumpTab(WidgetTester tester, TestApp app, Widget tab) async {
     await tester.pumpWidget(
@@ -122,17 +99,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('the computer tab shows the computer live and its power', (
-    tester,
-  ) async {
+  testWidgets('the computer tab shows the computer live and its power', (tester) async {
     final service = _Service()..state = 'asleep';
-    await pumpTab(
-      tester,
-      TestApp(service),
-      const SpaceComputerTab(
-        spaceId: FakeBuddyService.atlasId,
-      ),
-    );
+    await pumpTab(tester, TestApp(service), const SpaceComputerTab(spaceId: FakeBuddyService.atlasId));
     // Asleep: a dark screen, and the buttons to wake, replace and open it.
     expect(find.text('Asleep'), findsWidgets);
     expect(find.text('Wake up'), findsOneWidget);
@@ -146,10 +115,7 @@ void main() {
     expect(service.operations, ['provision']);
     expect(find.text('Awake'), findsOneWidget);
     expect(find.text('Sleep'), findsOneWidget);
-    expect(
-      find.text('Sleeps after 2 min with nothing using it.'),
-      findsOneWidget,
-    );
+    expect(find.text('Sleeps after 2 min with nothing using it.'), findsOneWidget);
     expect(find.text('Live view unavailable'), findsOneWidget);
 
     await tester.tap(find.text('Sleep'));
@@ -164,13 +130,7 @@ void main() {
   testWidgets('the computer follows changes made elsewhere', (tester) async {
     final service = _Service()..state = 'asleep';
     final app = TestApp(service);
-    await pumpTab(
-      tester,
-      app,
-      const SpaceComputerTab(
-        spaceId: FakeBuddyService.atlasId,
-      ),
-    );
+    await pumpTab(tester, app, const SpaceComputerTab(spaceId: FakeBuddyService.atlasId));
     expect(find.text('Wake up'), findsOneWidget);
     // Someone else (or an agent) wakes it, and the node says so.
     service.state = 'awake';
@@ -181,30 +141,17 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('on a phone, Open shows the computer in a bottom sheet', (
-    tester,
-  ) async {
+  testWidgets('on a phone, Open shows the computer in a bottom sheet', (tester) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
     final service = _Service()..state = 'asleep';
-    await pumpTab(
-      tester,
-      TestApp(service),
-      const SpaceComputerTab(
-        spaceId: FakeBuddyService.atlasId,
-      ),
-    );
+    await pumpTab(tester, TestApp(service), const SpaceComputerTab(spaceId: FakeBuddyService.atlasId));
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.text('Its files are kept while it sleeps.'), findsWidgets);
     // The sheet wakes it from its own dark screen, then closes.
-    await tester.tap(
-      find.descendant(
-        of: find.byType(BottomSheet),
-        matching: find.text('Wake up'),
-      ),
-    );
+    await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Wake up')));
     await tester.pumpAndSettle();
     expect(service.operations, ['provision', 'keepalive']);
     await tester.tap(find.byTooltip('Close'));
@@ -213,18 +160,14 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('the memory tab edits the shared and each agent\'s notes', (
-    tester,
-  ) async {
+  testWidgets('the memory tab edits the shared and each agent\'s notes', (tester) async {
     final service = _Service();
     await pumpTab(
       tester,
       TestApp(service),
       SpaceMemoryTab(
-                spaceId: FakeBuddyService.atlasId,
-        agents: await service
-            .fetchSpaceBots(FakeBuddyService.atlasId)
-            .then((b) => b.where((x) => x.isAgent).toList()),
+        spaceId: FakeBuddyService.atlasId,
+        agents: await service.fetchSpaceBots(FakeBuddyService.atlasId).then((b) => b.where((x) => x.isAgent).toList()),
       ),
     );
     expect(find.text('# Team notes'), findsOneWidget);
@@ -246,15 +189,11 @@ void main() {
     expect(find.text('# Own notes'), findsOneWidget);
   });
 
-  testWidgets('the previews tab shows each published page as a window', (
-    tester,
-  ) async {
+  testWidgets('the previews tab shows each published page as a window', (tester) async {
     await pumpTab(
       tester,
       TestApp(_Service()..state = 'asleep'),
-      const SpacePreviewsTab(
-                spaceId: FakeBuddyService.atlasId,
-      ),
+      const SpacePreviewsTab(spaceId: FakeBuddyService.atlasId),
     );
     expect(find.text('Publish a port'), findsOneWidget);
     expect(find.text('Port 3000'), findsWidgets);
@@ -265,9 +204,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('the space\'s left panel holds its facilities and app sign-ins', (
-    tester,
-  ) async {
+  testWidgets('the space\'s left panel holds its facilities and app sign-ins', (tester) async {
     SharedPreferences.setMockInitialValues({
       'buddy.session':
           '{"account_id":"00000000000000010000000000000001","handle":"test",'
@@ -276,9 +213,7 @@ void main() {
     });
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(
-      TestApp(_Service()).app,
-    );
+    await tester.pumpWidget(TestApp(_Service()).app);
     await tester.pumpAndSettle();
     await openSpaceRoom(tester);
 

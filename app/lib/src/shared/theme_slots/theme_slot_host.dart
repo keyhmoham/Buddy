@@ -13,17 +13,13 @@ final _themeSurface = DeferredLoader(() => theme_surface.loadLibrary());
 Future<void> loadThemeSurfaces() async => _themeSurface.ensure();
 
 /// Reads the active pack's [ThemeUiSpec].
-ThemeUiSpec themeUiOf(BuildContext context) =>
-    AppStyle.maybeOf(context)?.ui ?? const ThemeUiSpec();
+ThemeUiSpec themeUiOf(BuildContext context) => AppStyle.maybeOf(context)?.ui ?? const ThemeUiSpec();
 
-bool themeSlotDisabled(BuildContext context, String slot) =>
-    themeUiOf(context).isDisabled(slot);
+bool themeSlotDisabled(BuildContext context, String slot) => themeUiOf(context).isDisabled(slot);
 
-ThemeSurfaceSpec? themeSlotSurface(BuildContext context, String slot) =>
-    themeUiOf(context).surfaceFor(slot);
+ThemeSurfaceSpec? themeSlotSurface(BuildContext context, String slot) => themeUiOf(context).surfaceFor(slot);
 
-ThemeIslandSpec? themeIslandOf(BuildContext context, String id) =>
-    themeUiOf(context).islandFor(id);
+ThemeIslandSpec? themeIslandOf(BuildContext context, String id) => themeUiOf(context).islandFor(id);
 
 /// Composes a built-in UI [child] with optional theme disable / Elpian attach.
 ///
@@ -125,30 +121,22 @@ class _DeferredThemePanelState extends State<_DeferredThemePanel> {
     return switch (surface.mode) {
       ThemeSurfaceMode.replace => panel,
       ThemeSurfaceMode.before => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [panel, widget.child],
-        ),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [panel, widget.child],
+      ),
       ThemeSurfaceMode.after => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [widget.child, panel],
-        ),
-      ThemeSurfaceMode.wrap => _WrapWithHostFallback(
-          panel: panel,
-          source: surface.elpian,
-          child: widget.child,
-        ),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [widget.child, panel],
+      ),
+      ThemeSurfaceMode.wrap => _WrapWithHostFallback(panel: panel, source: surface.elpian, child: widget.child),
     };
   }
 }
 
 class _WrapWithHostFallback extends StatelessWidget {
-  const _WrapWithHostFallback({
-    required this.panel,
-    required this.child,
-    required this.source,
-  });
+  const _WrapWithHostFallback({required this.panel, required this.child, required this.source});
 
   final Widget panel;
   final Widget child;
@@ -162,9 +150,7 @@ class _WrapWithHostFallback extends StatelessWidget {
 
   static bool _treeDeclaresHost(Map<String, dynamic> node) {
     final type = '${node['type'] ?? ''}'.toLowerCase();
-    if (type == 'themehostchild' ||
-        type == 'hostchild' ||
-        type == 'theme_host_child') {
+    if (type == 'themehostchild' || type == 'hostchild' || type == 'theme_host_child') {
       return true;
     }
     final props = node['props'];
@@ -195,13 +181,7 @@ class _WrapWithHostFallback extends StatelessWidget {
 
 /// Full-screen / section host for a theme island plugin.
 class ThemeIslandHost extends StatelessWidget {
-  const ThemeIslandHost({
-    super.key,
-    required this.island,
-    this.spaceId = '',
-    this.roomId = '',
-    this.padding,
-  });
+  const ThemeIslandHost({super.key, required this.island, this.spaceId = '', this.roomId = '', this.padding});
 
   final ThemeIslandSpec island;
   final String spaceId;
@@ -213,22 +193,12 @@ class ThemeIslandHost extends StatelessWidget {
     if (themeSlotDisabled(context, island.id)) {
       return const SizedBox.shrink();
     }
-    return _DeferredThemeIsland(
-      island: island,
-      spaceId: spaceId,
-      roomId: roomId,
-      padding: padding,
-    );
+    return _DeferredThemeIsland(island: island, spaceId: spaceId, roomId: roomId, padding: padding);
   }
 }
 
 class _DeferredThemeIsland extends StatefulWidget {
-  const _DeferredThemeIsland({
-    required this.island,
-    this.spaceId = '',
-    this.roomId = '',
-    this.padding,
-  });
+  const _DeferredThemeIsland({required this.island, this.spaceId = '', this.roomId = '', this.padding});
 
   final ThemeIslandSpec island;
   final String spaceId;
@@ -256,13 +226,7 @@ class _DeferredThemeIslandState extends State<_DeferredThemeIsland> {
   @override
   Widget build(BuildContext context) {
     if (!_ready) {
-      return const Center(
-        child: SizedBox(
-          width: 22,
-          height: 22,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
-      );
+      return const Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)));
     }
     return theme_surface.ThemeElpianSurface(
       source: widget.island.elpian,
@@ -286,11 +250,7 @@ Future<void> openThemeIslandPage(
       builder: (_) => Scaffold(
         appBar: PageAppBar(title: Text(island.title)),
         body: SafeArea(
-          child: ThemeIslandHost(
-            island: island,
-            spaceId: spaceId,
-            roomId: roomId,
-          ),
+          child: ThemeIslandHost(island: island, spaceId: spaceId, roomId: roomId),
         ),
       ),
     ),

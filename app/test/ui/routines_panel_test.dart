@@ -24,10 +24,7 @@ class _Fake extends FakeBuddyService {
   _Fake(this.mode);
   final String mode; // empty | some | error
   @override
-  Future<List<Map<String, dynamic>>> fetchRoutines(
-    String spaceId, {
-    String roomId = '',
-  }) async {
+  Future<List<Map<String, dynamic>>> fetchRoutines(String spaceId, {String roomId = ''}) async {
     if (mode == 'error') throw Exception('offline');
     if (mode == 'empty') return [];
     return [
@@ -37,18 +34,9 @@ class _Fake extends FakeBuddyService {
         'task': 'Summarise overnight activity',
         'type': 'periodic',
         'status': 'active',
-        'next_run_at': DateTime.now()
-            .add(const Duration(hours: 3))
-            .toUtc()
-            .toIso8601String(),
+        'next_run_at': DateTime.now().add(const Duration(hours: 3)).toUtc().toIso8601String(),
       },
-      {
-        'id': 'r2',
-        'name': 'Weekly cleanup',
-        'task': 'Archive old threads',
-        'type': 'periodic',
-        'status': 'paused',
-      },
+      {'id': 'r2', 'name': 'Weekly cleanup', 'task': 'Archive old threads', 'type': 'periodic', 'status': 'paused'},
     ];
   }
 }
@@ -81,44 +69,44 @@ void main() {
     t.view.physicalSize = const Size(390, 800);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    await t.pumpWidget(d.wrap(RepaintBoundary(
-        key: const ValueKey('shot'),
-        child: AppSettingsScope(
-          controller: AppSettingsController(),
-          child: MaterialApp(
-            debugShowCheckedModeBanner: false,
-            locale: fa ? AppLocales.persian : null,
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)).copyWith(
-              filledButtonTheme: FilledButtonThemeData(
-                style: FilledButton.styleFrom(
-                  textStyle: TextStyle(
-                    fontFamily: fa ? 'Vazirmatn' : null,
-                    fontWeight: FontWeight.w700,
+    await t.pumpWidget(
+      d.wrap(
+        RepaintBoundary(
+          key: const ValueKey('shot'),
+          child: AppSettingsScope(
+            controller: AppSettingsController(),
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              locale: fa ? AppLocales.persian : null,
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF))
+                  .copyWith(
+                    filledButtonTheme: FilledButtonThemeData(
+                      style: FilledButton.styleFrom(
+                        textStyle: TextStyle(fontFamily: fa ? 'Vazirmatn' : null, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    textTheme: AppTheme.fromPack(
+                      DefaultThemePacks.defaultPack,
+                      Brightness.dark,
+                      accent: const Color(0xFF8B7BFF),
+                    ).textTheme.apply(fontFamily: fa ? 'Vazirmatn' : null),
                   ),
-                ),
-              ),
-              textTheme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)).textTheme.apply(fontFamily: fa ? 'Vazirmatn' : null),
-            ),
-            home: const Scaffold(
-              body: RoutinesPanel(spaceId: FakeBuddyService.atlasId,
-                roomId: 'room-1',
-                roomName: 'General',
+              home: const Scaffold(
+                body: RoutinesPanel(spaceId: FakeBuddyService.atlasId, roomId: 'room-1', roomName: 'General'),
               ),
             ),
           ),
         ),
-      )));
+      ),
+    );
     await t.pumpAndSettle();
   }
 
   Future<void> shot(WidgetTester t, String name) async {
     if (_shots == null) return;
-    await expectLater(
-      find.byKey(const ValueKey('shot')),
-      matchesGoldenFile(Uri.file('$_shots/$name.png')),
-    );
+    await expectLater(find.byKey(const ValueKey('shot')), matchesGoldenFile(Uri.file('$_shots/$name.png')));
   }
 
   testWidgets('no routines: one centered add button, no filters', (t) async {

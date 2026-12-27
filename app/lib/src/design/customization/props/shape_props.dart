@@ -59,37 +59,16 @@ abstract final class ShapeProps {
 
 class _Corner extends NumberProp {
   const _Corner(String name, double standard, String en, String fa)
-    : super(
-        'shape.$name',
-        group: PropGroup.shape,
-        rule: Standards.corner,
-        standard: standard,
-        en: en,
-        fa: fa,
-      );
+    : super('shape.$name', group: PropGroup.shape, rule: Standards.corner, standard: standard, en: en, fa: fa);
 }
 
 /// A corner as a share of the side: .5 is a circle at every size.
 class _Share extends NumberProp {
   const _Share(String name, double standard, String en, String fa)
-    : super(
-        'shape.$name',
-        group: PropGroup.shape,
-        rule: Standards.cornerShare,
-        standard: standard,
-        en: en,
-        fa: fa,
-      );
+    : super('shape.$name', group: PropGroup.shape, rule: Standards.cornerShare, standard: standard, en: en, fa: fa);
 }
 
 class _Line extends NumberProp {
   const _Line(String name, double standard, String en, String fa)
-    : super(
-        'shape.$name',
-        group: PropGroup.shape,
-        rule: Standards.line,
-        standard: standard,
-        en: en,
-        fa: fa,
-      );
+    : super('shape.$name', group: PropGroup.shape, rule: Standards.line, standard: standard, en: en, fa: fa);
 }

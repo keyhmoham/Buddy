@@ -47,17 +47,8 @@ class ChatScrollController extends ScrollController {
   final ChatScrollHost host;
 
   @override
-  ScrollPosition createScrollPosition(
-    ScrollPhysics physics,
-    ScrollContext context,
-    ScrollPosition? oldPosition,
-  ) {
-    return _ChatScrollPosition(
-      physics: physics,
-      context: context,
-      oldPosition: oldPosition,
-      host: host,
-    );
+  ScrollPosition createScrollPosition(ScrollPhysics physics, ScrollContext context, ScrollPosition? oldPosition) {
+    return _ChatScrollPosition(physics: physics, context: context, oldPosition: oldPosition, host: host);
   }
 }
 
@@ -67,12 +58,8 @@ class ChatScrollController extends ScrollController {
 /// message once the extent is known. This corrects the offset during layout
 /// instead, so the thread is already where it belongs when it appears.
 class _ChatScrollPosition extends ScrollPositionWithSingleContext {
-  _ChatScrollPosition({
-    required super.physics,
-    required super.context,
-    required this.host,
-    super.oldPosition,
-  }) : super(initialPixels: 0);
+  _ChatScrollPosition({required super.physics, required super.context, required this.host, super.oldPosition})
+    : super(initialPixels: 0);
 
   final ChatScrollHost host;
 
@@ -80,13 +67,8 @@ class _ChatScrollPosition extends ScrollPositionWithSingleContext {
   bool applyContentDimensions(double minScrollExtent, double maxScrollExtent) {
     final oldPixels = hasPixels ? pixels : 0.0;
     final firstLayout = !hasContentDimensions;
-    final oldMax = hasContentDimensions
-        ? this.maxScrollExtent
-        : maxScrollExtent;
-    final accepted = super.applyContentDimensions(
-      minScrollExtent,
-      maxScrollExtent,
-    );
+    final oldMax = hasContentDimensions ? this.maxScrollExtent : maxScrollExtent;
+    final accepted = super.applyContentDimensions(minScrollExtent, maxScrollExtent);
     final target = host.instantOffset(
       oldPixels: oldPixels,
       oldMax: oldMax,
@@ -109,18 +91,11 @@ class _ChatScrollPosition extends ScrollPositionWithSingleContext {
 
 /// The messages, resting on the message bar while there are too few to scroll.
 class ChatList extends ListView {
-  ChatList({super.key, 
-    required this.atEnd,
-    super.controller,
-    super.cacheExtent,
-    super.padding,
-    super.children,
-  });
+  ChatList({super.key, required this.atEnd, super.controller, super.cacheExtent, super.padding, super.children});
   final bool atEnd;
 
   @override
   List<Widget> buildSlivers(BuildContext context) => [
-    for (final sliver in super.buildSlivers(context))
-      atEnd ? SliverRestAtEnd(child: sliver) : sliver,
+    for (final sliver in super.buildSlivers(context)) atEnd ? SliverRestAtEnd(child: sliver) : sliver,
   ];
 }

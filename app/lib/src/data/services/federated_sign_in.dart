@@ -39,10 +39,9 @@ class FederatedSignIn {
     await google.initialize(
       clientId: kIsWeb
           ? clientId
-          : defaultTargetPlatform == TargetPlatform.iOS ||
-                  defaultTargetPlatform == TargetPlatform.macOS
-              ? (iosClientId.isEmpty ? clientId : iosClientId)
-              : null,
+          : defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS
+          ? (iosClientId.isEmpty ? clientId : iosClientId)
+          : null,
       serverClientId: clientId,
     );
     _googleInitialized = true;
@@ -54,29 +53,22 @@ class FederatedSignIn {
       throw StateError(appL10n.googleSignInIsNotConfigured);
     }
     if (!google.supportsAuthenticate()) {
-      throw UnsupportedError(
-          appL10n.useTheGoogleProvidedSignIn);
+      throw UnsupportedError(appL10n.useTheGoogleProvidedSignIn);
     }
     await google.authenticate();
   }
 
   bool get applePlatform =>
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.iOS ||
-          defaultTargetPlatform == TargetPlatform.macOS);
+      !kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS);
 
-  Future<bool> appleAvailable() async =>
-      applePlatform && await SignInWithApple.isAvailable();
+  Future<bool> appleAvailable() async => applePlatform && await SignInWithApple.isAvailable();
 
   Future<String> authenticateApple() async {
     if (!await appleAvailable()) {
       throw UnsupportedError(appL10n.signInWithAppleIsUnavailable);
     }
     final credential = await SignInWithApple.getAppleIDCredential(
-      scopes: const [
-        AppleIDAuthorizationScopes.email,
-        AppleIDAuthorizationScopes.fullName,
-      ],
+      scopes: const [AppleIDAuthorizationScopes.email, AppleIDAuthorizationScopes.fullName],
     );
     final token = credential.identityToken;
     if (token == null || token.isEmpty) {

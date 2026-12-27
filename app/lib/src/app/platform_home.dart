@@ -30,8 +30,7 @@ class PlatformHome extends ConsumerStatefulWidget {
   ConsumerState<PlatformHome> createState() => _PlatformHomeState();
 }
 
-class _PlatformHomeState extends ConsumerState<PlatformHome>
-    with WidgetsBindingObserver {
+class _PlatformHomeState extends ConsumerState<PlatformHome> with WidgetsBindingObserver {
   PlatformInfo? get _info => ref.read(platformInfoProvider).value;
 
   /// Waking the platform's computer: under way, and whether it answered.
@@ -69,10 +68,7 @@ class _PlatformHomeState extends ConsumerState<PlatformHome>
   /// the frontend just said it is asleep). One wake at a time.
   Future<bool> _ensureAwake({bool force = false}) {
     final at = _awakeAt;
-    if (!force &&
-        _awake &&
-        at != null &&
-        DateTime.now().difference(at) < const Duration(seconds: 60)) {
+    if (!force && _awake && at != null && DateTime.now().difference(at) < const Duration(seconds: 60)) {
       return Future.value(true);
     }
     return _waking ??= _wake().whenComplete(() => _waking = null);
@@ -103,8 +99,7 @@ class _PlatformHomeState extends ConsumerState<PlatformHome>
         }
         failures = 0;
         final ms = (w['retry_after_ms'] as num?)?.toInt() ?? 2000;
-        await Future<void>.delayed(
-            Duration(milliseconds: ms.clamp(500, 10000)));
+        await Future<void>.delayed(Duration(milliseconds: ms.clamp(500, 10000)));
       } catch (e) {
         if (++failures >= 5) {
           if (mounted) setState(() => _wakeError = '$e');
@@ -125,44 +120,40 @@ class _PlatformHomeState extends ConsumerState<PlatformHome>
   void _reload() => ref.invalidate(platformInfoProvider);
 
   void _openWorkspace() {
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => const AppShell(),
-    ));
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AppShell()));
   }
 
   Future<void> _signOut() => ref.read(sessionProvider.notifier).logout();
 
   Widget _menu() => PopupMenuButton<String>(
-        key: const ValueKey('platform-menu'),
-        tooltip: context.l10n.menu,
-        icon: const Icon(AppIcons.more),
-        onSelected: (choice) {
-          switch (choice) {
-            case 'reload':
-              _reload();
-            case 'workspace':
-              _openWorkspace();
-            case 'signout':
-              _signOut();
-          }
-        },
-        itemBuilder: (_) => [
-          PopupMenuItem(
-              value: 'reload',
-              child: ListTile(
-                  leading: const Icon(AppIcons.refreshCw), title: Text(context.l10n.reload))),
-          PopupMenuItem(
-              value: 'workspace',
-              child: ListTile(
-                  leading: const Icon(AppIcons.layoutDashboard),
-                  title: Text(context.l10n.workspace))),
-          PopupMenuItem(
-              value: 'signout',
-              child: ListTile(
-                  leading: const Icon(AppIcons.logOut),
-                  title: Text(context.l10n.signOut))),
-        ],
-      );
+    key: const ValueKey('platform-menu'),
+    tooltip: context.l10n.menu,
+    icon: const Icon(AppIcons.more),
+    onSelected: (choice) {
+      switch (choice) {
+        case 'reload':
+          _reload();
+        case 'workspace':
+          _openWorkspace();
+        case 'signout':
+          _signOut();
+      }
+    },
+    itemBuilder: (_) => [
+      PopupMenuItem(
+        value: 'reload',
+        child: ListTile(leading: const Icon(AppIcons.refreshCw), title: Text(context.l10n.reload)),
+      ),
+      PopupMenuItem(
+        value: 'workspace',
+        child: ListTile(leading: const Icon(AppIcons.layoutDashboard), title: Text(context.l10n.workspace)),
+      ),
+      PopupMenuItem(
+        value: 'signout',
+        child: ListTile(leading: const Icon(AppIcons.logOut), title: Text(context.l10n.signOut)),
+      ),
+    ],
+  );
 
   /// While the platform's computer wakes (or when it could not).
   Widget _wakingScreen(PlatformInfo info) {
@@ -173,33 +164,34 @@ class _PlatformHomeState extends ConsumerState<PlatformHome>
         child: Center(
           child: Padding(
             padding: context.insets(const EdgeInsets.all(24)),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              if (failed)
-                Icon(AppIcons.powerOff,
-                    size: context.iconSize(48), color: theme.colorScheme.onSurfaceVariant)
-              else
-                const SizedBox.square(
-                    dimension: 40, child: CircularProgressIndicator()),
-              SizedBox(height: context.space(16)),
-              Text(info.name, style: theme.textTheme.titleMedium),
-              SizedBox(height: context.space(4)),
-              Text(
-                  failed
-                      ? context.l10n.couldNotWakeUp(_wakeError)
-                      : context.l10n.wakingUpThisTakesAMoment,
-                  textAlign: TextAlign.center),
-              if (failed) ...[
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (failed)
+                  Icon(AppIcons.powerOff, size: context.iconSize(48), color: theme.colorScheme.onSurfaceVariant)
+                else
+                  const SizedBox.square(dimension: 40, child: CircularProgressIndicator()),
                 SizedBox(height: context.space(16)),
-                FilledButton.icon(
+                Text(info.name, style: theme.textTheme.titleMedium),
+                SizedBox(height: context.space(4)),
+                Text(
+                  failed ? context.l10n.couldNotWakeUp(_wakeError) : context.l10n.wakingUpThisTakesAMoment,
+                  textAlign: TextAlign.center,
+                ),
+                if (failed) ...[
+                  SizedBox(height: context.space(16)),
+                  FilledButton.icon(
                     onPressed: () {
                       setState(() => _wakeError = '');
                       _ensureAwake(force: true);
                     },
                     icon: const Icon(AppIcons.refreshCw),
-                    label: Text(context.l10n.tryAgain)),
-                TextButton(onPressed: _signOut, child: Text(context.l10n.signOut)),
+                    label: Text(context.l10n.tryAgain),
+                  ),
+                  TextButton(onPressed: _signOut, child: Text(context.l10n.signOut)),
+                ],
               ],
-            ]),
+            ),
           ),
         ),
       ),
@@ -219,22 +211,27 @@ class _PlatformHomeState extends ConsumerState<PlatformHome>
           child: Center(
             child: Padding(
               padding: context.insets(const EdgeInsets.all(24)),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Icon(AppIcons.cloudOff,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    AppIcons.cloudOff,
                     size: context.iconSize(48),
-                    color: Theme.of(context).colorScheme.onSurfaceVariant),
-                SizedBox(height: context.space(12)),
-                Text(context.l10n.thisPlatformCouldNotBeReached,
-                    style: Theme.of(context).textTheme.titleMedium),
-                SizedBox(height: context.space(4)),
-                Text('${read.error}', textAlign: TextAlign.center),
-                SizedBox(height: context.space(16)),
-                FilledButton.icon(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                  SizedBox(height: context.space(12)),
+                  Text(context.l10n.thisPlatformCouldNotBeReached, style: Theme.of(context).textTheme.titleMedium),
+                  SizedBox(height: context.space(4)),
+                  Text('${read.error}', textAlign: TextAlign.center),
+                  SizedBox(height: context.space(16)),
+                  FilledButton.icon(
                     onPressed: _reload,
                     icon: const Icon(AppIcons.refreshCw),
-                    label: Text(context.l10n.tryAgain)),
-                TextButton(onPressed: _signOut, child: Text(context.l10n.signOut)),
-              ]),
+                    label: Text(context.l10n.tryAgain),
+                  ),
+                  TextButton(onPressed: _signOut, child: Text(context.l10n.signOut)),
+                ],
+              ),
             ),
           ),
         ),
@@ -248,25 +245,27 @@ class _PlatformHomeState extends ConsumerState<PlatformHome>
     if (!_awake) return _wakingScreen(info);
     return Scaffold(
       body: SafeArea(
-        child: Stack(children: [
-          Positioned.fill(
-            child: frontend.isWeb
-                ? WebPageView(
-                    key: ValueKey('platform-web-${frontend.url}'),
-                    page: frontend.url,
-                    embed: 'screen',
-                    showStrip: false,
-                  )
-                : ElpianAppView(
-                    key: ValueKey('platform-elpian-${frontend.url}'),
-                    page: frontend.url,
-                    entry: frontend.entry,
-                    title: frontend.title,
-                    onAsleep: () => _ensureAwake(force: true),
-                  ),
-          ),
-          PositionedDirectional(top: 4, end: 4, child: _menu()),
-        ]),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: frontend.isWeb
+                  ? WebPageView(
+                      key: ValueKey('platform-web-${frontend.url}'),
+                      page: frontend.url,
+                      embed: 'screen',
+                      showStrip: false,
+                    )
+                  : ElpianAppView(
+                      key: ValueKey('platform-elpian-${frontend.url}'),
+                      page: frontend.url,
+                      entry: frontend.entry,
+                      title: frontend.title,
+                      onAsleep: () => _ensureAwake(force: true),
+                    ),
+            ),
+            PositionedDirectional(top: 4, end: 4, child: _menu()),
+          ],
+        ),
       ),
     );
   }

@@ -45,13 +45,7 @@ class FakeBuddyService extends BuddyService {
       return {'id': 'me', 'handle': 'test', 'is_admin': admin};
     }
     if (namespace == 'auth' && action == 'config') {
-      return const {
-        'password': true,
-        'google': false,
-        'apple': false,
-        'password_reset': true,
-        'email_verify': true,
-      };
+      return const {'password': true, 'google': false, 'apple': false, 'password_reset': true, 'email_verify': true};
     }
     if (namespace == 'admin' && action == 'actions_list') {
       return {
@@ -59,12 +53,9 @@ class FakeBuddyService extends BuddyService {
           {
             'namespace': 'spaces',
             'actions': [
-              {
-                'name': 'message_send',
-                'summary': 'Send a message',
-              }
+              {'name': 'message_send', 'summary': 'Send a message'},
             ],
-          }
+          },
         ],
       };
     }
@@ -79,8 +70,7 @@ class FakeBuddyService extends BuddyService {
   ];
 
   @override
-  Future<Workspace> createSpace(String name, String description,
-      {String kind = 'room'}) async {
+  Future<Workspace> createSpace(String name, String description, {String kind = 'room'}) async {
     final id =
         '0000000000000001${DateTime.now().microsecondsSinceEpoch.toRadixString(16).padLeft(16, '0').substring(0, 16)}';
     final created = Workspace(id: id, ownerId: 'me', name: name, role: 'owner');
@@ -93,12 +83,7 @@ class FakeBuddyService extends BuddyService {
       _spaces.firstWhere((s) => s.id == spaceId, orElse: () => _spaces.first);
 
   @override
-  Future<void> updateSpace(
-    String spaceId, {
-    String? name,
-    String? description,
-    bool? public,
-  }) async {
+  Future<void> updateSpace(String spaceId, {String? name, String? description, bool? public}) async {
     _spaces = [
       for (final s in _spaces)
         if (s.id == spaceId)
@@ -127,45 +112,29 @@ class FakeBuddyService extends BuddyService {
   }
 
   @override
-  Future<String> inviteToSpace(
-    String spaceId,
-    String inviteeId, {
-    String role = 'member',
-  }) async => 'inv-1';
+  Future<String> inviteToSpace(String spaceId, String inviteeId, {String role = 'member'}) async => 'inv-1';
 
   @override
   Future<void> removeSpaceMember(String spaceId, String memberId) async {}
 
   @override
-  Future<void> setMemberRole(
-    String spaceId,
-    String memberId,
-    String role,
-  ) async {}
+  Future<void> setMemberRole(String spaceId, String memberId, String role) async {}
 
   @override
   Future<void> deleteRoom(String roomId) async {}
 
   @override
-  Future<String> fetchBotEntity(String botId, String key) async =>
-      _botEntities[botId]?[key] ?? '';
+  Future<String> fetchBotEntity(String botId, String key) async => _botEntities[botId]?[key] ?? '';
 
   @override
-  Future<void> patchSpaceMetadata(
-    String spaceId,
-    List<Map<String, dynamic>> patch,
-  ) async {
+  Future<void> patchSpaceMetadata(String spaceId, List<Map<String, dynamic>> patch) async {
     for (final op in patch) {
       if (op['op'] != 'set' || op['path'] is! String) continue;
-      final segments = (op['path'] as String)
-          .split('/')
-          .where((s) => s.isNotEmpty)
-          .toList();
+      final segments = (op['path'] as String).split('/').where((s) => s.isNotEmpty).toList();
       if (segments.isEmpty) continue;
       var node = _spaceMeta;
       for (var i = 0; i < segments.length - 1; i++) {
-        node =
-            (node[segments[i]] ??= <String, dynamic>{}) as Map<String, dynamic>;
+        node = (node[segments[i]] ??= <String, dynamic>{}) as Map<String, dynamic>;
       }
       node[segments.last] = op['value'];
     }
@@ -181,38 +150,25 @@ class FakeBuddyService extends BuddyService {
   }
 
   @override
-  Future<List<Workspace>> fetchSpaces({
-    int limit = 100,
-    int offset = 0,
-  }) async => List<Workspace>.of(_spaces);
+  Future<List<Workspace>> fetchSpaces({int limit = 100, int offset = 0}) async => List<Workspace>.of(_spaces);
 
   @override
-  Future<List<WorkspaceRoom>> fetchRoomsForSpace(
-    String spaceId, {
-    int limit = 100,
-    int offset = 0,
-  }) async => switch (spaceId) {
-    homeId => const [
-      WorkspaceRoom(id: 'r1', spaceId: homeId, name: 'general'),
-      WorkspaceRoom(id: 'r2', spaceId: homeId, name: 'Build Lab'),
-    ],
-    atlasId => const [
-      WorkspaceRoom(id: 'a1', spaceId: atlasId, name: 'general'),
-      WorkspaceRoom(id: 'a2', spaceId: atlasId, name: 'Ideas'),
-    ],
-    sharedId => const [
-      WorkspaceRoom(id: 's1', spaceId: sharedId, name: 'general'),
-    ],
-    _ => const [],
-  };
+  Future<List<WorkspaceRoom>> fetchRoomsForSpace(String spaceId, {int limit = 100, int offset = 0}) async =>
+      switch (spaceId) {
+        homeId => const [
+          WorkspaceRoom(id: 'r1', spaceId: homeId, name: 'general'),
+          WorkspaceRoom(id: 'r2', spaceId: homeId, name: 'Build Lab'),
+        ],
+        atlasId => const [
+          WorkspaceRoom(id: 'a1', spaceId: atlasId, name: 'general'),
+          WorkspaceRoom(id: 'a2', spaceId: atlasId, name: 'Ideas'),
+        ],
+        sharedId => const [WorkspaceRoom(id: 's1', spaceId: sharedId, name: 'general')],
+        _ => const [],
+      };
 
   @override
-  Future<List<SocialPost>> fetchFeed({
-    bool following = false,
-    String? spaceId,
-    int limit = 50,
-    int offset = 0,
-  }) async {
+  Future<List<SocialPost>> fetchFeed({bool following = false, String? spaceId, int limit = 50, int offset = 0}) async {
     if (following) return const [];
     if (spaceId != null && spaceId.isNotEmpty) {
       return spaceId == atlasId
@@ -242,10 +198,7 @@ class FakeBuddyService extends BuddyService {
   }
 
   @override
-  Future<List<SocialPost>> fetchSpacesFeed({
-    int limit = 30,
-    int offset = 0,
-  }) async => [
+  Future<List<SocialPost>> fetchSpacesFeed({int limit = 30, int offset = 0}) async => [
     SocialPost(
       id: 'ws1',
       authorId: homeId,
@@ -258,11 +211,7 @@ class FakeBuddyService extends BuddyService {
   ];
 
   @override
-  Future<List<SocialPost>> fetchUserPosts(
-    String userId, {
-    int limit = 50,
-    int offset = 0,
-  }) async => [
+  Future<List<SocialPost>> fetchUserPosts(String userId, {int limit = 50, int offset = 0}) async => [
     SocialPost(
       id: 'mine1',
       authorId: userId,
@@ -274,29 +223,24 @@ class FakeBuddyService extends BuddyService {
   ];
 
   @override
-  Future<List<Bot>> fetchBots({int limit = 100, int offset = 0}) async =>
-      const [
-        Bot(
-          id: 'global-agent',
-          ownerId: 'someone-else',
-          accountId: 'acct-global',
-          name: 'AlphaBot',
-          kind: 'agent',
-          vmType: 'langchain',
-          status: 'running',
-        ),
-      ];
+  Future<List<Bot>> fetchBots({int limit = 100, int offset = 0}) async => const [
+    Bot(
+      id: 'global-agent',
+      ownerId: 'someone-else',
+      accountId: 'acct-global',
+      name: 'AlphaBot',
+      kind: 'agent',
+      vmType: 'langchain',
+      status: 'running',
+    ),
+  ];
 
   @override
   Future<Wallet> fetchWallet() async => const Wallet(balance: 100, locked: 0);
 
   @override
-  Future<List<MarketListing>> fetchMarket({
-    String? type,
-    String? query,
-    int limit = 50,
-    int offset = 0,
-  }) async => query == null || query.isEmpty || offset > 0
+  Future<List<MarketListing>> fetchMarket({String? type, String? query, int limit = 50, int offset = 0}) async =>
+      query == null || query.isEmpty || offset > 0
       ? const []
       : [
           for (final l in const [
@@ -317,33 +261,23 @@ class FakeBuddyService extends BuddyService {
               description: 'Draws charts',
             ),
           ])
-            if ((type == null || l.type == type) &&
-                l.name.toLowerCase().contains(query.toLowerCase()))
-              l,
+            if ((type == null || l.type == type) && l.name.toLowerCase().contains(query.toLowerCase())) l,
         ];
 
   @override
-  Future<List<Packet>> fetchPendingRequests({
-    int limit = 50,
-    int offset = 0,
-  }) async => const [];
+  Future<List<Packet>> fetchPendingRequests({int limit = 50, int offset = 0}) async => const [];
 
   @override
   Future<Map<String, dynamic>> fetchMyMetadata() async {
     final decoded = jsonDecode(jsonEncode(_metadata));
-    return decoded is Map<String, dynamic>
-        ? decoded
-        : Map<String, dynamic>.from(decoded as Map);
+    return decoded is Map<String, dynamic> ? decoded : Map<String, dynamic>.from(decoded as Map);
   }
 
   @override
   Future<void> updateMetadata(List<Map<String, dynamic>> patch) async {
     for (final op in patch) {
       final name = '${op['op'] ?? ''}';
-      final segs = '${op['path'] ?? ''}'
-          .split('/')
-          .where((segment) => segment.isNotEmpty)
-          .toList();
+      final segs = '${op['path'] ?? ''}'.split('/').where((segment) => segment.isNotEmpty).toList();
       if (segs.isEmpty) continue;
       if (name == 'remove') {
         _removeMeta(_metadata, segs);
@@ -353,15 +287,7 @@ class FakeBuddyService extends BuddyService {
     }
   }
 
-  Future<
-    ({
-      List<RoomMessage> messages,
-      String working,
-      String workingDetail,
-      bool hasMore,
-    })
-  >
-  fetchRoomMessages(
+  Future<({List<RoomMessage> messages, String working, String workingDetail, bool hasMore})> fetchRoomMessages(
     String spaceId,
     String roomId, {
     int limit = 50,
@@ -370,12 +296,8 @@ class FakeBuddyService extends BuddyService {
     final all = roomMessages['$spaceId/$roomId'] ?? const <RoomMessage>[];
     final sorted = sortRoomMessages(all);
     // Newest page, or the page older than [before], matching message_list.
-    final filtered = before == null
-        ? sorted
-        : sorted.where((m) => m.createdAt.isBefore(before)).toList();
-    final page = filtered.length <= limit
-        ? filtered
-        : filtered.sublist(filtered.length - limit);
+    final filtered = before == null ? sorted : sorted.where((m) => m.createdAt.isBefore(before)).toList();
+    final page = filtered.length <= limit ? filtered : filtered.sublist(filtered.length - limit);
     return (
       messages: List.of(page.reversed),
       working: workingAgent,
@@ -399,10 +321,7 @@ class FakeBuddyService extends BuddyService {
       spaceName: 'Buddy',
       roomName: 'general',
       role: 'owner',
-      peer: const ChatPeer(
-        id: '00000000000000010000000000000001',
-        handle: 'test',
-      ),
+      peer: const ChatPeer(id: '00000000000000010000000000000001', handle: 'test'),
       lastBody: '',
       updatedAt: DateTime(2026, 3, 4, 9, 50),
     ),
@@ -413,11 +332,7 @@ class FakeBuddyService extends BuddyService {
       spaceName: 'Direct',
       roomName: 'general',
       role: 'owner',
-      peer: const ChatPeer(
-        id: '00000000000000010000000000000042',
-        handle: 'maya',
-        name: 'Maya Chen',
-      ),
+      peer: const ChatPeer(id: '00000000000000010000000000000042', handle: 'maya', name: 'Maya Chen'),
       lastBody: 'See you at the desk review tomorrow?',
       lastSenderId: '00000000000000010000000000000042',
       lastSenderName: 'Maya Chen',
@@ -460,52 +375,29 @@ class FakeBuddyService extends BuddyService {
   final List<String> seen = [];
 
   @override
-  Future<List<ChatSummary>> fetchChats({
-    String kind = '',
-    String query = '',
-    bool includeSaved = false,
-  }) async => chats
+  Future<List<ChatSummary>> fetchChats({String kind = '', String query = '', bool includeSaved = false}) async => chats
       .where((c) => includeSaved || !c.isBuddy)
       .where((c) => kind.isEmpty || (kind == 'direct') == c.direct)
-      .where(
-        (c) =>
-            query.isEmpty ||
-            c.title.toLowerCase().contains(query.toLowerCase()),
-      )
+      .where((c) => query.isEmpty || c.title.toLowerCase().contains(query.toLowerCase()))
       .toList();
 
   /// The post searches asked, with whether they searched the Following feed.
   final List<(String, bool)> postSearches = [];
 
   @override
-  Future<List<SocialPost>> searchPosts(
-    String query, {
-    bool following = false,
-    int limit = 20,
-    int offset = 0,
-  }) async {
+  Future<List<SocialPost>> searchPosts(String query, {bool following = false, int limit = 20, int offset = 0}) async {
     postSearches.add((query, following));
     if (offset > 0) return const [];
-    final all = [
-      ...await fetchFeed(following: true),
-      ...await fetchSpacesFeed(),
-    ];
-    return all
-        .where((p) => p.body.toLowerCase().contains(query.toLowerCase()))
-        .toList();
+    final all = [...await fetchFeed(following: true), ...await fetchSpacesFeed()];
+    return all.where((p) => p.body.toLowerCase().contains(query.toLowerCase())).toList();
   }
 
   @override
-  Future<List<AccountSummary>> searchUsers(
-    String query, {
-    int limit = 20,
-    int offset = 0,
-  }) async => offset > 0
+  Future<List<AccountSummary>> searchUsers(String query, {int limit = 20, int offset = 0}) async => offset > 0
       ? const []
       : [
           for (final handle in ['maya', 'alex'])
-            if (handle.contains(query.toLowerCase()))
-              AccountSummary(id: 'acc-$handle', handle: handle),
+            if (handle.contains(query.toLowerCase())) AccountSummary(id: 'acc-$handle', handle: handle),
         ];
 
   @override
@@ -530,19 +422,9 @@ class FakeBuddyService extends BuddyService {
   final List<String> chatCalls = [];
 
   @override
-  Future<RoomChatPage> fetchRoomChat(
-    String spaceId,
-    String roomId, {
-    int limit = 50,
-    DateTime? before,
-  }) async {
+  Future<RoomChatPage> fetchRoomChat(String spaceId, String roomId, {int limit = 50, DateTime? before}) async {
     final extra = chatState[spaceId] ?? const RoomChatPage();
-    final page = await fetchRoomMessages(
-      spaceId,
-      roomId,
-      limit: limit,
-      before: before,
-    );
+    final page = await fetchRoomMessages(spaceId, roomId, limit: limit, before: before);
     return RoomChatPage(
       messages: page.messages,
       working: page.working,
@@ -559,20 +441,11 @@ class FakeBuddyService extends BuddyService {
   /// Direct chats read `users.dm_list`. The fixture stores those messages on
   /// the direct space's room, the same way [fetchRoomChat] does.
   @override
-  Future<RoomChatPage> fetchDirectChat(
-    String peer, {
-    int limit = 50,
-    DateTime? before,
-  }) async {
+  Future<RoomChatPage> fetchDirectChat(String peer, {int limit = 50, DateTime? before}) async {
     for (final chat in chats) {
       if (!chat.direct) continue;
       if (chat.peer?.id == peer || chat.roomId == peer) {
-        return fetchRoomChat(
-          chat.spaceId,
-          chat.roomId,
-          limit: limit,
-          before: before,
-        );
+        return fetchRoomChat(chat.spaceId, chat.roomId, limit: limit, before: before);
       }
     }
     return const RoomChatPage();
@@ -591,14 +464,7 @@ class FakeBuddyService extends BuddyService {
       final now = DateTime.now();
       messageEdits
           .putIfAbsent(messageId, () => [])
-          .insert(
-            0,
-            MessageEditVersion(
-              body: m.body,
-              at: now,
-              id: 'e-${m.body.hashCode}',
-            ),
-          );
+          .insert(0, MessageEditVersion(body: m.body, at: now, id: 'e-${m.body.hashCode}'));
       list[i] = RoomMessage(
         id: m.id,
         spaceId: m.spaceId,
@@ -637,10 +503,7 @@ class FakeBuddyService extends BuddyService {
       messageId: messageId,
       current: MessageEditVersion(
         body: current?.body ?? '',
-        at:
-            current?.editedAt ??
-            current?.createdAt ??
-            DateTime.fromMillisecondsSinceEpoch(0),
+        at: current?.editedAt ?? current?.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0),
       ),
       previous: List.of(messageEdits[messageId] ?? const []),
     );
@@ -656,8 +519,7 @@ class FakeBuddyService extends BuddyService {
   }
 
   @override
-  Future<void> setTyping(String spaceId, String roomId, bool typing) async =>
-      chatCalls.add('typing:$spaceId');
+  Future<void> setTyping(String spaceId, String roomId, bool typing) async => chatCalls.add('typing:$spaceId');
 
   @override
   Future<void> pinChat(String peer, bool pinned) async {
@@ -665,16 +527,13 @@ class FakeBuddyService extends BuddyService {
     chats = [
       for (final c in chats)
         (c.peer?.id == peer || (c.peer == null && c.spaceId == peer))
-            ? (pinned
-                  ? c.copyWith(pinnedAt: DateTime.now())
-                  : c.copyWith(clearPin: true))
+            ? (pinned ? c.copyWith(pinnedAt: DateTime.now()) : c.copyWith(clearPin: true))
             : c,
     ];
   }
 
   @override
-  Future<void> clearChat(String spaceId) async =>
-      chatCalls.add('clear:$spaceId');
+  Future<void> clearChat(String spaceId) async => chatCalls.add('clear:$spaceId');
 
   @override
   Future<void> blockDirect(String peer, bool blocked) async {
@@ -706,9 +565,7 @@ class FakeBuddyService extends BuddyService {
     String messageId = '',
     required String reason,
     String note = '',
-  }) async => chatCalls.add(
-    'report:${messageId.isEmpty ? spaceId : messageId}:$reason',
-  );
+  }) async => chatCalls.add('report:${messageId.isEmpty ? spaceId : messageId}:$reason');
 
   @override
   Future<ChatSummary> openSaved() async => chats.firstWhere(
@@ -731,9 +588,10 @@ class FakeBuddyService extends BuddyService {
   String workingDetailAgent = '';
 
   @override
-  Future<({List<WorkRun> live, List<WorkRun> queued, List<WorkEntry> entries})>
-  roomWork(String spaceId, {int limit = 40}) async =>
-      (live: <WorkRun>[], queued: <WorkRun>[], entries: <WorkEntry>[]);
+  Future<({List<WorkRun> live, List<WorkRun> queued, List<WorkEntry> entries})> roomWork(
+    String spaceId, {
+    int limit = 40,
+  }) async => (live: <WorkRun>[], queued: <WorkRun>[], entries: <WorkEntry>[]);
 
   @override
   Future<List<AgentQuestion>> agentQuestions(String spaceId) async => const [];
@@ -861,12 +719,8 @@ class FakeBuddyService extends BuddyService {
   }
 
   @override
-  Future<List<UploadedFile>> fetchSpaceFiles(
-    String spaceId, {
-    String? roomId,
-    int limit = 100,
-    int offset = 0,
-  }) async => List<UploadedFile>.of(_files[spaceId] ?? const <UploadedFile>[]);
+  Future<List<UploadedFile>> fetchSpaceFiles(String spaceId, {String? roomId, int limit = 100, int offset = 0}) async =>
+      List<UploadedFile>.of(_files[spaceId] ?? const <UploadedFile>[]);
 
   @override
   Future<void> deleteFile(String fileId) async {
@@ -920,22 +774,13 @@ class FakeBuddyService extends BuddyService {
   }
 
   @override
-  Future<Map<String, ({String auth, bool connected, String name})>>
-  toolConnections(String spaceId) async => const {};
+  Future<Map<String, ({String auth, bool connected, String name})>> toolConnections(String spaceId) async => const {};
 
   @override
-  Future<void> addBotToSpace(
-    String spaceId,
-    String botId, {
-    String roomId = '',
-  }) async {}
+  Future<void> addBotToSpace(String spaceId, String botId, {String roomId = ''}) async {}
 
   @override
-  Future<void> removeBotFromSpace(
-    String spaceId,
-    String botId, {
-    String roomId = '',
-  }) async {}
+  Future<void> removeBotFromSpace(String spaceId, String botId, {String roomId = ''}) async {}
 
   @override
   Future<Bot> fetchBot(String botId) async => Bot(
@@ -960,16 +805,10 @@ class FakeBuddyService extends BuddyService {
   };
 
   @override
-  Future<Map<String, dynamic>> sandboxStart(String spaceId) async => {
-    'bot_id': 'sbx-1',
-    'status': 'running',
-  };
+  Future<Map<String, dynamic>> sandboxStart(String spaceId) async => {'bot_id': 'sbx-1', 'status': 'running'};
 
   @override
-  Future<Map<String, dynamic>> sandboxStop(String spaceId) async => {
-    'bot_id': 'sbx-1',
-    'status': 'stopped',
-  };
+  Future<Map<String, dynamic>> sandboxStop(String spaceId) async => {'bot_id': 'sbx-1', 'status': 'stopped'};
 
   // ── entity profiles ───────────────────────────────────────────────────────
 
@@ -1002,25 +841,12 @@ class FakeBuddyService extends BuddyService {
   }
 
   @override
-  Future<List<AccountSummary>> fetchFollowing({
-    String? accountId,
-    int limit = 50,
-    int offset = 0,
-  }) async => [
-    const AccountSummary(
-      id: 'u1',
-      handle: 'alex',
-      kind: 'user',
-      status: 'active',
-    ),
+  Future<List<AccountSummary>> fetchFollowing({String? accountId, int limit = 50, int offset = 0}) async => [
+    const AccountSummary(id: 'u1', handle: 'alex', kind: 'user', status: 'active'),
   ];
 
   @override
-  Future<List<AccountSummary>> fetchFollowers({
-    String? accountId,
-    int limit = 50,
-    int offset = 0,
-  }) async => const [];
+  Future<List<AccountSummary>> fetchFollowers({String? accountId, int limit = 50, int offset = 0}) async => const [];
 
   @override
   Future<BotProfile> fetchBotProfile(String botId) async => BotProfile(
@@ -1079,11 +905,7 @@ class FakeBuddyService extends BuddyService {
     fileCount: 2,
     amMember: true,
     recentMessages: const [
-      {
-        'sender_id': 'u1',
-        'body': 'Morning standup notes look good.',
-        'created_at': '2026-10-01T09:00:00Z',
-      },
+      {'sender_id': 'u1', 'body': 'Morning standup notes look good.', 'created_at': '2026-10-01T09:00:00Z'},
     ],
   );
 
@@ -1101,15 +923,7 @@ class FakeBuddyService extends BuddyService {
         .where((b) => b.name.toLowerCase().contains(query.toLowerCase()))
         .skip(offset)
         .take(limit)
-        .map(
-          (b) => {
-            'id': b.id,
-            'name': b.name,
-            'kind': b.kind,
-            'vm_type': b.vmType,
-            'status': b.status,
-          },
-        )
+        .map((b) => {'id': b.id, 'name': b.name, 'kind': b.kind, 'vm_type': b.vmType, 'status': b.status})
         .toList();
   }
 
@@ -1125,22 +939,12 @@ class FakeBuddyService extends BuddyService {
         {'member_id': 'me', 'handle': 'test', 'kind': 'user', 'role': 'owner'},
       ],
       sharedId => <Map<String, dynamic>>[
-        {
-          'member_id': 'u1',
-          'handle': 'member-u1',
-          'kind': 'user',
-          'role': 'owner',
-        },
+        {'member_id': 'u1', 'handle': 'member-u1', 'kind': 'user', 'role': 'owner'},
         {'member_id': 'me', 'handle': 'test', 'kind': 'user', 'role': 'member'},
       ],
       _ => <Map<String, dynamic>>[
         {'member_id': 'me', 'handle': 'test', 'kind': 'user', 'role': 'owner'},
-        {
-          'member_id': 'u1',
-          'handle': 'member-u1',
-          'kind': 'user',
-          'role': 'member',
-        },
+        {'member_id': 'u1', 'handle': 'member-u1', 'kind': 'user', 'role': 'member'},
       ],
     };
     return list.skip(offset).take(limit).toList();
@@ -1154,74 +958,30 @@ class FakeBuddyService extends BuddyService {
     int offset = 0,
   }) async {
     return [
-      {
-        'sender_id': 'u1',
-        'body': 'Morning standup notes look good.',
-        'created_at': '2026-10-01T09:00:00Z',
-      },
+      {'sender_id': 'u1', 'body': 'Morning standup notes look good.', 'created_at': '2026-10-01T09:00:00Z'},
     ];
   }
 
   @override
-  Future<Map<String, dynamic>> fetchUsageSummary(
-    String spaceId, {
-    int limit = 200,
-  }) async => {
+  Future<Map<String, dynamic>> fetchUsageSummary(String spaceId, {int limit = 200}) async => {
     'space_id': spaceId,
     'total_in': 1250,
     'total_out': 380,
     'total_cost': 12,
     'rooms': [
-      {
-        'key': 'r1',
-        'label': 'general',
-        'requests': 4,
-        'tokens_in': 800,
-        'tokens_out': 200,
-        'cost': 7,
-      },
-      {
-        'key': 'r2',
-        'label': 'Build Lab',
-        'requests': 2,
-        'tokens_in': 450,
-        'tokens_out': 180,
-        'cost': 5,
-      },
+      {'key': 'r1', 'label': 'general', 'requests': 4, 'tokens_in': 800, 'tokens_out': 200, 'cost': 7},
+      {'key': 'r2', 'label': 'Build Lab', 'requests': 2, 'tokens_in': 450, 'tokens_out': 180, 'cost': 5},
     ],
     'agents': [
-      {
-        'key': 'agent-1',
-        'label': 'AssistBot',
-        'requests': 3,
-        'tokens_in': 900,
-        'tokens_out': 280,
-        'cost': 9,
-      },
-      {
-        'key': '',
-        'label': 'buddy',
-        'requests': 2,
-        'tokens_in': 350,
-        'tokens_out': 100,
-        'cost': 3,
-      },
+      {'key': 'agent-1', 'label': 'AssistBot', 'requests': 3, 'tokens_in': 900, 'tokens_out': 280, 'cost': 9},
+      {'key': '', 'label': 'buddy', 'requests': 2, 'tokens_in': 350, 'tokens_out': 100, 'cost': 3},
     ],
   };
 
   @override
-  Future<List<Map<String, dynamic>>> searchSpaces(
-    String query, {
-    int limit = 20,
-    int offset = 0,
-  }) async {
+  Future<List<Map<String, dynamic>>> searchSpaces(String query, {int limit = 20, int offset = 0}) async {
     return [
-      {
-        'id': atlasId,
-        'name': 'Atlas Collective',
-        'description': 'Macro desk',
-        'owner_id': 'me',
-      },
+      {'id': atlasId, 'name': 'Atlas Collective', 'description': 'Macro desk', 'owner_id': 'me'},
     ];
   }
 }
@@ -1242,9 +1002,7 @@ void _setMeta(Map<String, dynamic> root, List<String> segs, Object? value) {
       cur = created;
     }
   }
-  cur[segs.last] = value is Map || value is List
-      ? jsonDecode(jsonEncode(value))
-      : value;
+  cur[segs.last] = value is Map || value is List ? jsonDecode(jsonEncode(value)) : value;
 }
 
 void _removeMeta(Map<String, dynamic> root, List<String> segs) {

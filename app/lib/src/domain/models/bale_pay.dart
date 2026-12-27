@@ -12,11 +12,8 @@ class BalePack {
   final int credits;
   final int priceToman;
 
-  factory BalePack.fromJson(Map<String, dynamic> j) => BalePack(
-        id: '${j['id'] ?? ''}',
-        credits: _int(j['credits']),
-        priceToman: _int(j['price_toman']),
-      );
+  factory BalePack.fromJson(Map<String, dynamic> j) =>
+      BalePack(id: '${j['id'] ?? ''}', credits: _int(j['credits']), priceToman: _int(j['price_toman']));
 }
 
 /// Whether this server takes Bale payments, and what it sells.
@@ -36,10 +33,13 @@ class BalePayInfo {
   bool get canBuy => enabled && packs.isNotEmpty;
 
   factory BalePayInfo.fromJson(Map<String, dynamic> j) => BalePayInfo(
-        enabled: j['enabled'] == true,
-        bot: '${j['bot'] ?? ''}',
-        packs: [for (final p in (j['packs'] as List? ?? const [])) if (p is Map) BalePack.fromJson(p.cast())],
-      );
+    enabled: j['enabled'] == true,
+    bot: '${j['bot'] ?? ''}',
+    packs: [
+      for (final p in (j['packs'] as List? ?? const []))
+        if (p is Map) BalePack.fromJson(p.cast()),
+    ],
+  );
 }
 
 /// Where a payment stands. Only [credited] and [expired] are final.
@@ -87,17 +87,23 @@ class BalePayment {
   final DateTime? expiresAt;
 
   factory BalePayment.fromJson(Map<String, dynamic> j) => BalePayment(
-        id: '${j['id'] ?? ''}',
-        status: BalePayStatus.parse(j['status']),
-        credits: _int(j['credits']),
-        priceToman: _int(j['price_toman']),
-        expiresAt: DateTime.tryParse('${j['expires_at'] ?? ''}'),
-      );
+    id: '${j['id'] ?? ''}',
+    status: BalePayStatus.parse(j['status']),
+    credits: _int(j['credits']),
+    priceToman: _int(j['price_toman']),
+    expiresAt: DateTime.tryParse('${j['expires_at'] ?? ''}'),
+  );
 }
 
 /// A started payment: what the person has to do next.
 class BaleCheckout {
-  const BaleCheckout({required this.payment, required this.code, required this.bot, required this.botUrl, required this.startUrl});
+  const BaleCheckout({
+    required this.payment,
+    required this.code,
+    required this.bot,
+    required this.botUrl,
+    required this.startUrl,
+  });
 
   final BalePayment payment;
 
@@ -112,12 +118,12 @@ class BaleCheckout {
   final String startUrl;
 
   factory BaleCheckout.fromJson(Map<String, dynamic> j) => BaleCheckout(
-        payment: BalePayment.fromJson(((j['payment'] as Map?) ?? const {}).cast()),
-        code: '${j['code'] ?? ''}',
-        bot: '${j['bot'] ?? ''}',
-        botUrl: '${j['bot_url'] ?? ''}',
-        startUrl: '${j['start_url'] ?? ''}',
-      );
+    payment: BalePayment.fromJson(((j['payment'] as Map?) ?? const {}).cast()),
+    code: '${j['code'] ?? ''}',
+    bot: '${j['bot'] ?? ''}',
+    botUrl: '${j['bot_url'] ?? ''}',
+    startUrl: '${j['start_url'] ?? ''}',
+  );
 }
 
 int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;

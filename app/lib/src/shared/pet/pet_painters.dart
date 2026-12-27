@@ -16,12 +16,7 @@ class SmilePainter extends CustomPainter {
     final path = Path()
       ..moveTo(center.dx - radius, 0)
       ..lineTo(center.dx - radius, center.dy)
-      ..arcTo(
-        Rect.fromCircle(center: center, radius: radius),
-        math.pi,
-        -math.pi,
-        false,
-      )
+      ..arcTo(Rect.fromCircle(center: center, radius: radius), math.pi, -math.pi, false)
       ..lineTo(center.dx + radius, 0);
     canvas.drawPath(
       path,
@@ -49,12 +44,7 @@ class ArchPainter extends CustomPainter {
     final path = Path()
       ..moveTo(width / 2, size.height)
       ..lineTo(width / 2, r)
-      ..arcTo(
-        Rect.fromCircle(center: Offset(r, r), radius: r - width / 2),
-        math.pi,
-        math.pi,
-        false,
-      )
+      ..arcTo(Rect.fromCircle(center: Offset(r, r), radius: r - width / 2), math.pi, math.pi, false)
       ..lineTo(size.width - width / 2, size.height);
     canvas.drawPath(
       path,

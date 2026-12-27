@@ -29,14 +29,10 @@ List<NetworkBadge> networkBadgesOf(Iterable<ChatSummary> chats, {Set<String>? co
       byNetwork[id] = (byNetwork[id] ?? 0) + 1;
     }
   }
-  final others = [
-    for (final e in byNetwork.entries) NetworkBadge(id: e.key, name: networkName(e.key), chats: e.value),
-  ]..sort((a, b) {
+  final others = [for (final e in byNetwork.entries) NetworkBadge(id: e.key, name: networkName(e.key), chats: e.value)]
+    ..sort((a, b) {
       final byCount = b.chats.compareTo(a.chats);
       return byCount != 0 ? byCount : a.name.compareTo(b.name);
     });
-  return [
-    if (own > 0) NetworkBadge(id: decillionNetwork, name: 'Decillion', chats: own),
-    ...others,
-  ];
+  return [if (own > 0) NetworkBadge(id: decillionNetwork, name: 'Decillion', chats: own), ...others];
 }

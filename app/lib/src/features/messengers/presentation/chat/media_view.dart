@@ -30,8 +30,7 @@ bool get _audioSupported {
       defaultTargetPlatform == TargetPlatform.windows;
 }
 
-String durationLabel(int ms) =>
-    appDigits(_durationLabelText(ms));
+String durationLabel(int ms) => appDigits(_durationLabelText(ms));
 
 String _durationLabelText(int ms) {
   final s = (ms / 1000).round();
@@ -41,7 +40,15 @@ String _durationLabelText(int ms) {
 /// A message's file, photo, video, voice note or sticker, as the bubble draws it. The file
 /// is fetched through the gateway with a short-lived token the gateway adds to the address.
 class MessageMediaView extends StatefulWidget {
-  const MessageMediaView({super.key, required this.message, required this.api, required this.foreground, this.hint, this.radius, this.fillWidth});
+  const MessageMediaView({
+    super.key,
+    required this.message,
+    required this.api,
+    required this.foreground,
+    this.hint,
+    this.radius,
+    this.fillWidth,
+  });
   final BridgedMessage message;
   final MessengerApi api;
   final Color foreground;
@@ -88,7 +95,9 @@ class _MessageMediaViewState extends State<MessageMediaView> {
     if (m.mime == 'application/lottie+json') return _lottie(context, m);
     final isVideo = m.mime.startsWith('video/'); // an animated sticker or GIF sent as a video plays, it is not an image
     if (isVideo && (m.gif || msg.kind == 'sticker')) return _clip(context, m, sticker: msg.kind == 'sticker');
-    final isImage = !isVideo && ((m.mime.startsWith('image/') && m.mime != 'image/svg+xml') || msg.kind == 'sticker' || msg.kind == 'image');
+    final isImage =
+        !isVideo &&
+        ((m.mime.startsWith('image/') && m.mime != 'image/svg+xml') || msg.kind == 'sticker' || msg.kind == 'image');
     if (isImage) return _image(context, m, sticker: msg.kind == 'sticker');
     if (msg.kind == 'audio' || m.mime.startsWith('audio/')) return _audio(context, m);
     if (msg.kind == 'video' || m.mime.startsWith('video/')) return _video(context, m);
@@ -97,89 +106,125 @@ class _MessageMediaViewState extends State<MessageMediaView> {
 
   Widget _image(BuildContext context, BridgedMedia m, {required bool sticker}) {
     final scheme = Theme.of(context).colorScheme;
-    final size = sticker ? Size(m.width > 0 ? m.width.toDouble().clamp(80.0, 180.0) : 160.0, m.height > 0 ? m.height.toDouble().clamp(80.0, 180.0) : 160.0) : _size(m);
+    final size = sticker
+        ? Size(
+            m.width > 0 ? m.width.toDouble().clamp(80.0, 180.0) : 160.0,
+            m.height > 0 ? m.height.toDouble().clamp(80.0, 180.0) : 160.0,
+          )
+        : _size(m);
     final spoiler = (widget.hint?.spoiler ?? false) && !_revealed;
     final url = _url;
-          Widget img = Image(
-            key: ValueKey('img-${widget.message.id}-$_retry'),
-            // Read from this device's disk after the first time: the node streams it from the network and keeps nothing.
-            // Decoded at the size it is shown (capped), not the picture's own.
-            image: cachedNetworkImage(url, cacheWidth: (size.width * MediaQuery.devicePixelRatioOf(context)).ceil().clamp(1, 1600)),
-            width: size.width,
-            height: size.height,
-            fit: sticker ? BoxFit.contain : BoxFit.cover,
-            gaplessPlayback: true,
-            loadingBuilder: (c, w, p) => p == null ? w : _placeholder(scheme, null, ''),
-            // Why it failed is shown (the node's answer), and a tap asks again.
-            errorBuilder: (c, e, s) => GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => setState(() => _retry++),
-              child: _placeholder(scheme, AppIcons.imageOff, '${context.l10n.couldNotLoad} · ${imageFailure(e)}'),
-            ),
-          );
-          if (spoiler) img = ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22), child: img);
-          final child = GestureDetector(
-            key: ValueKey('image-${widget.message.id}'),
-            onTap: spoiler ? () => setState(() => _revealed = true) : () => _open(context, url, m),
-            child: Stack(alignment: Alignment.center, children: [
-              img,
-              if (spoiler) _Pill(icon: AppIcons.eyeOff, label: context.l10n.spoilerTapToShow),
-            ]),
-          );
-        return CornerClip(
-          corners: BorderRadius.circular(sticker ? 0 : (widget.radius ?? context.corner(8))),
-          child: SizedBox(width: size.width, height: size.height, child: child),
-        );
+    Widget img = Image(
+      key: ValueKey('img-${widget.message.id}-$_retry'),
+      // Read from this device's disk after the first time: the node streams it from the network and keeps nothing.
+      // Decoded at the size it is shown (capped), not the picture's own.
+      image: cachedNetworkImage(
+        url,
+        cacheWidth: (size.width * MediaQuery.devicePixelRatioOf(context)).ceil().clamp(1, 1600),
+      ),
+      width: size.width,
+      height: size.height,
+      fit: sticker ? BoxFit.contain : BoxFit.cover,
+      gaplessPlayback: true,
+      loadingBuilder: (c, w, p) => p == null ? w : _placeholder(scheme, null, ''),
+      // Why it failed is shown (the node's answer), and a tap asks again.
+      errorBuilder: (c, e, s) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => _retry++),
+        child: _placeholder(scheme, AppIcons.imageOff, '${context.l10n.couldNotLoad} · ${imageFailure(e)}'),
+      ),
+    );
+    if (spoiler) img = ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22), child: img);
+    final child = GestureDetector(
+      key: ValueKey('image-${widget.message.id}'),
+      onTap: spoiler ? () => setState(() => _revealed = true) : () => _open(context, url, m),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          img,
+          if (spoiler) _Pill(icon: AppIcons.eyeOff, label: context.l10n.spoilerTapToShow),
+        ],
+      ),
+    );
+    return CornerClip(
+      corners: BorderRadius.circular(sticker ? 0 : (widget.radius ?? context.corner(8))),
+      child: SizedBox(width: size.width, height: size.height, child: child),
+    );
   }
 
   /// A GIF or video sticker: plays by itself in a loop, silently; a tap opens it as an ordinary video to watch with controls.
   Widget _clip(BuildContext context, BridgedMedia m, {required bool sticker}) {
     final size = sticker ? const Size(160, 160) : _size(m);
     final url = _url;
-        return LoopingClip(
-          key: ValueKey('clip-${widget.message.id}'),
-          url: url,
-          width: size.width,
-          height: size.height,
-          fit: sticker ? BoxFit.contain : BoxFit.cover,
-          radius: sticker ? 0 : (widget.radius ?? context.corner(8)),
-          fallback: _video(context, m),
-          onTap: sticker ? null : () => showVideoViewer(context, url),
-        );
+    return LoopingClip(
+      key: ValueKey('clip-${widget.message.id}'),
+      url: url,
+      width: size.width,
+      height: size.height,
+      fit: sticker ? BoxFit.contain : BoxFit.cover,
+      radius: sticker ? 0 : (widget.radius ?? context.corner(8)),
+      fallback: _video(context, m),
+      onTap: sticker ? null : () => showVideoViewer(context, url),
+    );
   }
 
   Widget _lottie(BuildContext context, BridgedMedia m) {
     final scheme = Theme.of(context).colorScheme;
-    return LottieSticker(key: ValueKey('lottie-${widget.message.id}'), url: _url, size: 160, fallback: _placeholder(scheme, AppIcons.imageOff, context.l10n.couldNotLoad));
+    return LottieSticker(
+      key: ValueKey('lottie-${widget.message.id}'),
+      url: _url,
+      size: 160,
+      fallback: _placeholder(scheme, AppIcons.imageOff, context.l10n.couldNotLoad),
+    );
   }
 
   Widget _placeholder(ColorScheme s, IconData? icon, String text) => Container(
-        color: context.surfaceColor(SurfaceRole.inset),
-        alignment: Alignment.center,
-        child: icon == null
-            ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-            : Column(mainAxisSize: MainAxisSize.min, children: [Icon(icon, color: s.onSurfaceVariant), if (text.isNotEmpty) Text(text, style: TextStyle(color: s.onSurfaceVariant, fontSize: context.text.small))]),
-      );
+    color: context.surfaceColor(SurfaceRole.inset),
+    alignment: Alignment.center,
+    child: icon == null
+        ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: s.onSurfaceVariant),
+              if (text.isNotEmpty)
+                Text(
+                  text,
+                  style: TextStyle(color: s.onSurfaceVariant, fontSize: context.text.small),
+                ),
+            ],
+          ),
+  );
 
   Widget _audio(BuildContext context, BridgedMedia m) {
     final label = m.durationMs > 0 ? durationLabel(m.durationMs) : sizeLabel(m.size);
     if (!_audioSupported) return _file(context, m, Theme.of(context).colorScheme);
-        return AudioBubble(
-          url: _url,
-          headers: const {},
-          mime: m.mime,
-          durationLabel: label,
-          mine: widget.message.sender.me,
-          voice: m.voice,
-          seed: widget.message.id,
-        );
+    return AudioBubble(
+      url: _url,
+      headers: const {},
+      mime: m.mime,
+      durationLabel: label,
+      mine: widget.message.sender.me,
+      voice: m.voice,
+      seed: widget.message.id,
+    );
   }
 
   Widget _video(BuildContext context, BridgedMedia m) {
     final round = widget.hint?.circle ?? false;
     final size = _size(m, max: round ? 200 : _maxW);
-        final player = VideoBubble(url: _url, headers: const {}, mine: widget.message.sender.me, width: size.width, radius: round ? 999 : (widget.radius ?? context.corner(8)));
-        return round ? ClipOval(child: SizedBox(width: size.width, height: size.width, child: player)) : player;
+    final player = VideoBubble(
+      url: _url,
+      headers: const {},
+      mine: widget.message.sender.me,
+      width: size.width,
+      radius: round ? 999 : (widget.radius ?? context.corner(8)),
+    );
+    return round
+        ? ClipOval(
+            child: SizedBox(width: size.width, height: size.width, child: player),
+          )
+        : player;
   }
 
   Widget _file(BuildContext context, BridgedMedia m, ColorScheme scheme) {
@@ -198,22 +243,46 @@ class _MessageMediaViewState extends State<MessageMediaView> {
         constraints: const BoxConstraints(maxWidth: 260),
         child: Padding(
           padding: context.insets(const EdgeInsets.symmetric(vertical: 2)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: ShapeDecoration(color: fg.withValues(alpha: .12), shape: context.style.shape(AppSpacing.xs + 2)),
-              alignment: Alignment.center,
-              child: ext.isEmpty || ext.length > 4 ? Icon(AppIcons.file, color: fg, size: context.iconSize(22)) : Text(ext, style: TextStyle(color: fg, fontSize: context.text.small, fontWeight: context.weight(700))),
-            ),
-            SizedBox(width: context.space(10)),
-            Flexible(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg, fontWeight: context.weight(600))),
-                if (m.size > 0) Text(sizeLabel(m.size), style: TextStyle(color: fg.withValues(alpha: .65), fontSize: context.text.small)),
-              ]),
-            ),
-          ]),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: ShapeDecoration(
+                  color: fg.withValues(alpha: .12),
+                  shape: context.style.shape(AppSpacing.xs + 2),
+                ),
+                alignment: Alignment.center,
+                child: ext.isEmpty || ext.length > 4
+                    ? Icon(AppIcons.file, color: fg, size: context.iconSize(22))
+                    : Text(
+                        ext,
+                        style: TextStyle(color: fg, fontSize: context.text.small, fontWeight: context.weight(700)),
+                      ),
+              ),
+              SizedBox(width: context.space(10)),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: fg, fontWeight: context.weight(600)),
+                    ),
+                    if (m.size > 0)
+                      Text(
+                        sizeLabel(m.size),
+                        style: TextStyle(color: fg.withValues(alpha: .65), fontSize: context.text.small),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -224,22 +293,26 @@ class _MessageMediaViewState extends State<MessageMediaView> {
 
 /// A picture full screen, over whatever is showing: the one viewer, whether it was opened from a chat or from the drawer's grid.
 void showImageViewer(BuildContext context, String url, {String title = ''}) {
-  Navigator.of(context).push(PageRouteBuilder<void>(
-    opaque: false,
-    barrierColor: Colors.black87,
-    pageBuilder: (_, _, _) => ImageViewer(url: url, title: title),
-    transitionsBuilder: (_, a, _, c) => FadeTransition(opacity: a, child: c),
-  ));
+  Navigator.of(context).push(
+    PageRouteBuilder<void>(
+      opaque: false,
+      barrierColor: Colors.black87,
+      pageBuilder: (_, _, _) => ImageViewer(url: url, title: title),
+      transitionsBuilder: (_, a, _, c) => FadeTransition(opacity: a, child: c),
+    ),
+  );
 }
 
 /// A video or GIF full screen, over whatever is showing, playing at once with its own controls: the same one step a photo has, with no card to tap first.
 void showVideoViewer(BuildContext context, String url) {
-  Navigator.of(context).push(PageRouteBuilder<void>(
-    opaque: true,
-    barrierColor: Colors.black,
-    pageBuilder: (_, _, _) => VideoViewer(url: url),
-    transitionsBuilder: (_, a, _, c) => FadeTransition(opacity: a, child: c),
-  ));
+  Navigator.of(context).push(
+    PageRouteBuilder<void>(
+      opaque: true,
+      barrierColor: Colors.black,
+      pageBuilder: (_, _, _) => VideoViewer(url: url),
+      transitionsBuilder: (_, a, _, c) => FadeTransition(opacity: a, child: c),
+    ),
+  );
 }
 
 /// The full-screen video page: the player and a close button.
@@ -249,16 +322,25 @@ class VideoViewer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Colors.black,
-        body: Stack(children: [
-          Positioned.fill(child: SafeArea(child: NetworkVideoPlayer(url: url))),
-          PositionedDirectional(
-            top: MediaQuery.paddingOf(context).top + 4,
-            start: 4,
-            child: IconButton(tooltip: context.l10n.close, color: Colors.white, icon: const Icon(AppIcons.close), onPressed: () => Navigator.of(context).pop()),
+    backgroundColor: Colors.black,
+    body: Stack(
+      children: [
+        Positioned.fill(
+          child: SafeArea(child: NetworkVideoPlayer(url: url)),
+        ),
+        PositionedDirectional(
+          top: MediaQuery.paddingOf(context).top + 4,
+          start: 4,
+          child: IconButton(
+            tooltip: context.l10n.close,
+            color: Colors.white,
+            icon: const Icon(AppIcons.close),
+            onPressed: () => Navigator.of(context).pop(),
           ),
-        ]),
-      );
+        ),
+      ],
+    ),
+  );
 }
 
 class _Pill extends StatelessWidget {
@@ -267,14 +349,20 @@ class _Pill extends StatelessWidget {
   final String label;
   @override
   Widget build(BuildContext context) => Container(
-        padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 6)),
-        decoration: ShapeDecoration(color: Colors.black54, shape: context.style.shapeOf(context.corners(999))),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: context.iconSize(14), color: Colors.white),
-          SizedBox(width: context.space(6)),
-          Text(label, style: TextStyle(color: Colors.white, fontSize: context.text.small)),
-        ]),
-      );
+    padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 6)),
+    decoration: ShapeDecoration(color: Colors.black54, shape: context.style.shapeOf(context.corners(999))),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: context.iconSize(14), color: Colors.white),
+        SizedBox(width: context.space(6)),
+        Text(
+          label,
+          style: TextStyle(color: Colors.white, fontSize: context.text.small),
+        ),
+      ],
+    ),
+  );
 }
 
 /// A photo full screen: pinch to zoom, tap or swipe away.
@@ -285,18 +373,33 @@ class ImageViewer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(toolbarHeight: kToolbarHeight, backgroundColor: Colors.transparent, foregroundColor: Colors.white, elevation: 0, title: Text(title, style: TextStyle(fontSize: context.text.body)), leading: IconButton(tooltip: context.l10n.close, icon: const Icon(AppIcons.close), onPressed: () => Navigator.of(context).pop())),
-        body: Dismissible(
-          key: const ValueKey('viewer'),
-          direction: DismissDirection.vertical,
-          onDismissed: (_) => Navigator.of(context).pop(),
-          child: Center(
-            child: InteractiveViewer(
-              maxScale: 6,
-              child: Image(image: cachedNetworkImage(url), fit: BoxFit.contain, errorBuilder: (c, e, s) => Icon(AppIcons.imageOff, color: Colors.white54, size: context.iconSize(48))),
-            ),
+    backgroundColor: Colors.transparent,
+    appBar: AppBar(
+      toolbarHeight: kToolbarHeight,
+      backgroundColor: Colors.transparent,
+      foregroundColor: Colors.white,
+      elevation: 0,
+      title: Text(title, style: TextStyle(fontSize: context.text.body)),
+      leading: IconButton(
+        tooltip: context.l10n.close,
+        icon: const Icon(AppIcons.close),
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+    ),
+    body: Dismissible(
+      key: const ValueKey('viewer'),
+      direction: DismissDirection.vertical,
+      onDismissed: (_) => Navigator.of(context).pop(),
+      child: Center(
+        child: InteractiveViewer(
+          maxScale: 6,
+          child: Image(
+            image: cachedNetworkImage(url),
+            fit: BoxFit.contain,
+            errorBuilder: (c, e, s) => Icon(AppIcons.imageOff, color: Colors.white54, size: context.iconSize(48)),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

@@ -83,12 +83,7 @@ enum ElpianEventType {
 }
 
 /// Event phase for event propagation
-enum EventPhase {
-  none,
-  capturing,
-  atTarget,
-  bubbling,
-}
+enum EventPhase { none, capturing, atTarget, bubbling }
 
 /// Base event class
 class ElpianEvent {
@@ -140,10 +135,7 @@ class ElpianEvent {
   /// Check if event can be cancelled
   bool get cancelable => true;
 
-  ElpianEvent copyWith({
-    dynamic currentTarget,
-    EventPhase? phase,
-  }) {
+  ElpianEvent copyWith({dynamic currentTarget, EventPhase? phase}) {
     return ElpianEvent(
       type: type,
       eventType: eventType,
@@ -184,10 +176,7 @@ class ElpianPointerEvent extends ElpianEvent {
   });
 
   @override
-  ElpianPointerEvent copyWith({
-    dynamic currentTarget,
-    EventPhase? phase,
-  }) {
+  ElpianPointerEvent copyWith({dynamic currentTarget, EventPhase? phase}) {
     return ElpianPointerEvent(
       type: type,
       eventType: eventType,
@@ -233,10 +222,7 @@ class ElpianKeyboardEvent extends ElpianEvent {
   });
 
   @override
-  ElpianKeyboardEvent copyWith({
-    dynamic currentTarget,
-    EventPhase? phase,
-  }) {
+  ElpianKeyboardEvent copyWith({dynamic currentTarget, EventPhase? phase}) {
     return ElpianKeyboardEvent(
       type: type,
       eventType: eventType,
@@ -275,10 +261,7 @@ class ElpianInputEvent extends ElpianEvent {
   });
 
   @override
-  ElpianInputEvent copyWith({
-    dynamic currentTarget,
-    EventPhase? phase,
-  }) {
+  ElpianInputEvent copyWith({dynamic currentTarget, EventPhase? phase}) {
     return ElpianInputEvent(
       type: type,
       eventType: eventType,
@@ -316,10 +299,7 @@ class ElpianGestureEvent extends ElpianEvent {
   });
 
   @override
-  ElpianGestureEvent copyWith({
-    dynamic currentTarget,
-    EventPhase? phase,
-  }) {
+  ElpianGestureEvent copyWith({dynamic currentTarget, EventPhase? phase}) {
     return ElpianGestureEvent(
       type: type,
       eventType: eventType,
@@ -383,8 +363,9 @@ mixin ElpianEventTarget {
   /// Remove event listener
   void removeEventListener(String type, ElpianEventListener listener) {
     if (_eventListeners.containsKey(type)) {
-      _eventListeners[type]!
-          .removeWhere((config) => config.listener == listener);
+      _eventListeners[type]!.removeWhere(
+        (config) => config.listener == listener,
+      );
       if (_eventListeners[type]!.isEmpty) {
         _eventListeners.remove(type);
       }
@@ -479,7 +460,7 @@ class EventBus with ElpianEventTarget {
 /// Event delegation manager
 class EventDelegation {
   final Map<String, Map<String, List<ElpianEventListener>>>
-      _delegatedListeners = {};
+  _delegatedListeners = {};
 
   /// Delegate event from child selector to handler
   void delegate(

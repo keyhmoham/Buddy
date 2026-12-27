@@ -5,16 +5,16 @@ void main() {
   group('value marshaling', () {
     test('vectors, colours and transforms use the bridge wire tags', () {
       expect(marshal(const Vector3(1, 2, 3)), {
-        'vec3': [1.0, 2.0, 3.0]
+        'vec3': [1.0, 2.0, 3.0],
       });
       expect(marshal(const Vector2i(4, 5)), {
-        'vec2i': [4, 5]
+        'vec2i': [4, 5],
       });
       expect(marshal(const GodotColor(1, 0, 0, 1)), {
-        'color': [1.0, 0.0, 0.0, 1.0]
+        'color': [1.0, 0.0, 0.0, 1.0],
       });
       expect(marshal(const Transform3D([1, 2, 3])), {
-        'xform3d': [1, 2, 3]
+        'xform3d': [1, 2, 3],
       });
       expect(marshal(const StringName('hp')), {'sname': 'hp'});
       expect(marshal(const NodePath('a/b')), {'npath': 'a/b'});
@@ -34,16 +34,16 @@ void main() {
     test('lists and maps recurse; a map becomes a Dictionary', () {
       expect(marshal([const Vector2(1, 2), 3]), [
         {
-          'vec2': [1.0, 2.0]
+          'vec2': [1.0, 2.0],
         },
-        3
+        3,
       ]);
       expect(marshal({'p': const Vector3(0, 1, 0)}), {
         'dict': {
           'p': {
-            'vec3': [0.0, 1.0, 0.0]
-          }
-        }
+            'vec3': [0.0, 1.0, 0.0],
+          },
+        },
       });
     });
 
@@ -64,10 +64,16 @@ void main() {
         const GRid(9),
       ]) {
         final round = unmarshal(value.toWire());
-        expect(round, isA<GodotValue>(),
-            reason: '${value.runtimeType} did not round-trip');
-        expect((round as GodotValue).toWire(), value.toWire(),
-            reason: '${value.runtimeType} round-tripped to a different wire');
+        expect(
+          round,
+          isA<GodotValue>(),
+          reason: '${value.runtimeType} did not round-trip',
+        );
+        expect(
+          (round as GodotValue).toWire(),
+          value.toWire(),
+          reason: '${value.runtimeType} round-tripped to a different wire',
+        );
       }
     });
 
@@ -97,8 +103,11 @@ void main() {
       final alloc = HandleAllocator();
       final handles = List.generate(5, (_) => alloc.allocate());
       expect(handles, isNot(contains(HandleAllocator.selfHandle)));
-      expect(handles, handles.toSet().toList(),
-          reason: 'handles must be unique');
+      expect(
+        handles,
+        handles.toSet().toList(),
+        reason: 'handles must be unique',
+      );
     });
   });
 }

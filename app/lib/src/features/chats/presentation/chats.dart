@@ -90,7 +90,12 @@ class ChatsNotifier extends Notifier<Chats> {
       if (!e.isEverything) _typing(e.id, e.data['typing'] == true);
     });
     final answers = live.listen(const LiveInterest({'answers'}), (e) {
-      if (!e.isEverything) _patchDirect((c) => e.people.contains(c.peer?.id), (c) => c.copyWith(working: (e.data['writers'] as List? ?? const []).isNotEmpty));
+      if (!e.isEverything) {
+        _patchDirect(
+          (c) => e.people.contains(c.peer?.id),
+          (c) => c.copyWith(working: (e.data['writers'] as List? ?? const []).isNotEmpty),
+        );
+      }
     });
     // Which projects are pinned is kept with the person.
     final pins = live.listen(LiveInterest(const {'metadata'}, among: {me}), (e) {
@@ -113,10 +118,12 @@ class ChatsNotifier extends Notifier<Chats> {
       ..listen(notifyPrefsProvider, (_, prefs) {
         if (prefs.value case final p?) state = state.copyWith(mutedPeers: p.mutedPeers, mutedSpaces: p.mutedSpaces);
       });
-    unawaited(Future.microtask(() {
-      unawaited(_showLastVisit());
-      unawaited(refresh());
-    }));
+    unawaited(
+      Future.microtask(() {
+        unawaited(_showLastVisit());
+        unawaited(refresh());
+      }),
+    );
     final prefs = ref.read(notifyPrefsProvider).value ?? const NotifyPrefs();
     return Chats(
       agents: _agentsOf(ref.read(myBotsProvider).value ?? const []),
@@ -149,7 +156,9 @@ class ChatsNotifier extends Notifier<Chats> {
         _service.fromCache(_service.fetchProjectChats).catchError((_) => const <ChatSummary>[]),
         _service.fromCache(() => _service.fetchBots(limit: 200)).catchError((_) => const <Bot>[]),
       ).wait;
-      if (ref.mounted && state.loading) _show(state.copyWith(direct: direct, projects: projects, agents: _agentsOf(bots)));
+      if (ref.mounted && state.loading) {
+        _show(state.copyWith(direct: direct, projects: projects, agents: _agentsOf(bots)));
+      }
     } catch (_) {
       // Nothing is kept yet.
     }
@@ -184,7 +193,10 @@ class ChatsNotifier extends Notifier<Chats> {
   /// The node does not say when someone just stops typing.
   void _typingLasts() {
     _typingEnds?.cancel();
-    _typingEnds = Timer(const Duration(seconds: 7), () => _patchDirect((c) => c.typing, (c) => c.copyWith(typing: false)));
+    _typingEnds = Timer(
+      const Duration(seconds: 7),
+      () => _patchDirect((c) => c.typing, (c) => c.copyWith(typing: false)),
+    );
   }
 
   /// Pins [chat] to the top of the list, or lets it go. The row changes at

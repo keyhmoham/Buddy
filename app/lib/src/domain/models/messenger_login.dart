@@ -38,14 +38,14 @@ class MessengerLogin {
   String get label => [name, username, phone, email, id].firstWhere((s) => s.isNotEmpty);
 
   factory MessengerLogin.fromJson(Map<String, dynamic> j, {String platform = ''}) => MessengerLogin(
-        id: messengerStr(j['id']),
-        name: messengerStr(j['name']),
-        state: messengerStr(j['state']),
-        platform: messengerStr(j['platform']).isEmpty ? platform : messengerStr(j['platform']),
-        phone: messengerStr(j['phone']),
-        email: messengerStr(j['email']),
-        username: messengerStr(j['username']),
-      );
+    id: messengerStr(j['id']),
+    name: messengerStr(j['name']),
+    state: messengerStr(j['state']),
+    platform: messengerStr(j['platform']).isEmpty ? platform : messengerStr(j['platform']),
+    phone: messengerStr(j['phone']),
+    email: messengerStr(j['email']),
+    username: messengerStr(j['username']),
+  );
 }
 
 class StartChatInfo {
@@ -57,7 +57,11 @@ class StartChatInfo {
   factory StartChatInfo.fromJson(Object? v) {
     final j = v is Map ? v.cast<String, dynamic>() : const <String, dynamic>{};
     return StartChatInfo(
-        supported: messengerBool(j['supported']), kind: messengerStr(j['kind']), hint: messengerStr(j['hint']), example: messengerStr(j['example']));
+      supported: messengerBool(j['supported']),
+      kind: messengerStr(j['kind']),
+      hint: messengerStr(j['hint']),
+      example: messengerStr(j['example']),
+    );
   }
 }
 
@@ -160,16 +164,16 @@ class LoginField {
   bool get secret => type == 'password' || type == 'token';
 
   factory LoginField.fromJson(Map<String, dynamic> j) => LoginField(
-        id: messengerStr(j['id']),
-        type: messengerStr(j['type']),
-        name: messengerStr(j['name']),
-        description: messengerStr(j['description']),
-        defaultValue: messengerStr(j['default']),
-        placeholder: messengerStr(j['placeholder']),
-        optional: messengerBool(j['optional']),
-        pattern: messengerStr(j['pattern']),
-        options: messengerList(j['options'], (o) => LoginOption(messengerStr(o['id']), messengerStr(o['name']))),
-      );
+    id: messengerStr(j['id']),
+    type: messengerStr(j['type']),
+    name: messengerStr(j['name']),
+    description: messengerStr(j['description']),
+    defaultValue: messengerStr(j['default']),
+    placeholder: messengerStr(j['placeholder']),
+    optional: messengerBool(j['optional']),
+    pattern: messengerStr(j['pattern']),
+    options: messengerList(j['options'], (o) => LoginOption(messengerStr(o['id']), messengerStr(o['name']))),
+  );
 }
 
 class LoginDisplay {
@@ -179,8 +183,11 @@ class LoginDisplay {
   final String kind;
   final String data;
   final String imageUrl;
-  factory LoginDisplay.fromJson(Map<String, dynamic> j) =>
-      LoginDisplay(kind: messengerStr(j['kind']), data: messengerStr(j['data']), imageUrl: messengerStr(j['image_url']));
+  factory LoginDisplay.fromJson(Map<String, dynamic> j) => LoginDisplay(
+    kind: messengerStr(j['kind']),
+    data: messengerStr(j['data']),
+    imageUrl: messengerStr(j['image_url']),
+  );
 }
 
 /// One way a value of a cookie step can be had (a cookie, a header, ...).
@@ -191,11 +198,11 @@ class CookieSource {
   final String cookieDomain;
   final String requestUrlRegex;
   factory CookieSource.fromJson(Map<String, dynamic> j) => CookieSource(
-        type: messengerStr(j['type']),
-        name: messengerStr(j['name']),
-        cookieDomain: messengerStr(j['cookie_domain']),
-        requestUrlRegex: messengerStr(j['request_url_regex']),
-      );
+    type: messengerStr(j['type']),
+    name: messengerStr(j['name']),
+    cookieDomain: messengerStr(j['cookie_domain']),
+    requestUrlRegex: messengerStr(j['request_url_regex']),
+  );
 }
 
 /// One value the bridge needs from the page, submitted under [id].
@@ -206,16 +213,23 @@ class CookieField {
   final List<CookieSource> sources;
   final String pattern;
   factory CookieField.fromJson(Map<String, dynamic> j) => CookieField(
-        id: messengerStr(j['id']),
-        required: messengerBool(j['required']),
-        sources: messengerList(j['sources'], CookieSource.fromJson),
-        pattern: messengerStr(j['pattern']),
-      );
+    id: messengerStr(j['id']),
+    required: messengerBool(j['required']),
+    sources: messengerList(j['sources'], CookieSource.fromJson),
+    pattern: messengerStr(j['pattern']),
+  );
 }
 
 /// A cookie to set in the web view before it loads the page.
 class InitialCookie {
-  const InitialCookie({required this.name, required this.value, required this.domain, this.path = '/', this.secure = true, this.httpOnly = false});
+  const InitialCookie({
+    required this.name,
+    required this.value,
+    required this.domain,
+    this.path = '/',
+    this.secure = true,
+    this.httpOnly = false,
+  });
   final String name;
   final String value;
   final String domain;
@@ -223,13 +237,13 @@ class InitialCookie {
   final bool secure;
   final bool httpOnly;
   factory InitialCookie.fromJson(Map<String, dynamic> j) => InitialCookie(
-        name: messengerStr(j['name']),
-        value: messengerStr(j['value']),
-        domain: messengerStr(j['domain']),
-        path: j['path'] is String && (j['path'] as String).isNotEmpty ? j['path'] as String : '/',
-        secure: j['secure'] == null ? true : messengerBool(j['secure']),
-        httpOnly: messengerBool(j['http_only']),
-      );
+    name: messengerStr(j['name']),
+    value: messengerStr(j['value']),
+    domain: messengerStr(j['domain']),
+    path: j['path'] is String && (j['path'] as String).isNotEmpty ? j['path'] as String : '/',
+    secure: j['secure'] == null ? true : messengerBool(j['secure']),
+    httpOnly: messengerBool(j['http_only']),
+  );
 }
 
 /// A step that has the person sign in on a web page and hand back what it stored.
@@ -255,20 +269,27 @@ class LoginCookies {
   final bool jsRequired;
   final List<CookieField> fields;
   factory LoginCookies.fromJson(Map<String, dynamic> j) => LoginCookies(
-        url: messengerStr(j['url']),
-        userAgent: messengerStr(j['user_agent']),
-        waitForUrlPattern: messengerStr(j['wait_for_url_pattern']),
-        extractJs: messengerStr(j['extract_js']),
-        hidden: messengerBool(j['hidden']),
-        jsRequired: messengerBool(j['js_required']),
-        fields: messengerList(j['fields'], CookieField.fromJson),
-        initialCookies: messengerList(j['initial_cookies'], InitialCookie.fromJson),
-      );
+    url: messengerStr(j['url']),
+    userAgent: messengerStr(j['user_agent']),
+    waitForUrlPattern: messengerStr(j['wait_for_url_pattern']),
+    extractJs: messengerStr(j['extract_js']),
+    hidden: messengerBool(j['hidden']),
+    jsRequired: messengerBool(j['js_required']),
+    fields: messengerList(j['fields'], CookieField.fromJson),
+    initialCookies: messengerList(j['initial_cookies'], InitialCookie.fromJson),
+  );
 }
 
 /// What the node says about its sign-in browser: where it is, its size, and why it stopped.
 class BrowserStatus {
-  const BrowserStatus({required this.state, this.host = '', this.reason = '', this.notice = '', this.width = 0, this.height = 0});
+  const BrowserStatus({
+    required this.state,
+    this.host = '',
+    this.reason = '',
+    this.notice = '',
+    this.width = 0,
+    this.height = 0,
+  });
 
   /// starting, waiting, done, failed or closed.
   final String state;
@@ -278,18 +299,24 @@ class BrowserStatus {
   final int width;
   final int height;
   factory BrowserStatus.fromJson(Map<String, dynamic> j) => BrowserStatus(
-        state: messengerStr(j['state']),
-        host: messengerStr(j['host']),
-        reason: messengerStr(j['reason']),
-        notice: messengerStr(j['notice']),
-        width: j['w'] is num ? (j['w'] as num).toInt() : 0,
-        height: j['h'] is num ? (j['h'] as num).toInt() : 0,
-      );
+    state: messengerStr(j['state']),
+    host: messengerStr(j['host']),
+    reason: messengerStr(j['reason']),
+    notice: messengerStr(j['notice']),
+    width: j['w'] is num ? (j['w'] as num).toInt() : 0,
+    height: j['h'] is num ? (j['h'] as num).toInt() : 0,
+  );
 }
 
 /// A sign-in browser the node opened: the one-time ticket for its window and what it says.
 class BrowserSession {
-  const BrowserSession({required this.session, required this.url, required this.status, this.hint = '', this.process = ''});
+  const BrowserSession({
+    required this.session,
+    required this.url,
+    required this.status,
+    this.hint = '',
+    this.process = '',
+  });
   final String session;
 
   /// The window's WebSocket address, ticket included.
@@ -300,12 +327,14 @@ class BrowserSession {
   /// Set for a local-mode handoff: the process to take the values from.
   final String process;
   factory BrowserSession.fromJson(Map<String, dynamic> j, String url) => BrowserSession(
-        session: messengerStr(j['session']),
-        url: url,
-        status: j['status'] is Map ? BrowserStatus.fromJson((j['status'] as Map).cast()) : const BrowserStatus(state: 'starting'),
-        hint: messengerStr(j['hint']),
-        process: messengerStr(j['process']),
-      );
+    session: messengerStr(j['session']),
+    url: url,
+    status: j['status'] is Map
+        ? BrowserStatus.fromJson((j['status'] as Map).cast())
+        : const BrowserStatus(state: 'starting'),
+    hint: messengerStr(j['hint']),
+    process: messengerStr(j['process']),
+  );
 }
 
 /// One step of a login. The bridge drives it: the app only draws what the
@@ -340,15 +369,15 @@ class LoginStep {
   bool get done => type == 'complete';
 
   factory LoginStep.fromJson(Map<String, dynamic> j, {String platform = ''}) => LoginStep(
-        processId: messengerStr(j['process_id']),
-        stepId: messengerStr(j['step_id']),
-        type: messengerStr(j['type']),
-        platform: platform,
-        instructions: messengerStr(j['instructions']),
-        canCancel: messengerBool(j['can_cancel']),
-        fields: messengerList(j['fields'], LoginField.fromJson),
-        display: j['display'] is Map ? LoginDisplay.fromJson((j['display'] as Map).cast()) : null,
-        cookies: j['cookies'] is Map ? LoginCookies.fromJson((j['cookies'] as Map).cast()) : null,
-        loginId: messengerStr(j['login_id']),
-      );
+    processId: messengerStr(j['process_id']),
+    stepId: messengerStr(j['step_id']),
+    type: messengerStr(j['type']),
+    platform: platform,
+    instructions: messengerStr(j['instructions']),
+    canCancel: messengerBool(j['can_cancel']),
+    fields: messengerList(j['fields'], LoginField.fromJson),
+    display: j['display'] is Map ? LoginDisplay.fromJson((j['display'] as Map).cast()) : null,
+    cookies: j['cookies'] is Map ? LoginCookies.fromJson((j['cookies'] as Map).cast()) : null,
+    loginId: messengerStr(j['login_id']),
+  );
 }

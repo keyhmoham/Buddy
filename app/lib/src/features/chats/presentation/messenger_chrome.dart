@@ -14,7 +14,8 @@ import '../../../design/widgets/soft_search_field.dart';
 /// The top of the chats: the title with its buttons, the search field, the
 /// tabs, and the questions that wait for an answer.
 class MessengerChrome extends StatelessWidget {
-  const MessengerChrome({super.key, 
+  const MessengerChrome({
+    super.key,
     required this.title,
     required this.search,
     required this.onSearchChanged,
@@ -78,12 +79,7 @@ class MessengerChrome extends StatelessWidget {
                 onPressed: () => onCompose(buttonContext),
               ),
             ),
-            if (onClose != null)
-              RoundAction(
-                icon: AppIcons.close,
-                tooltip: context.l10n.close,
-                onPressed: onClose,
-              ),
+            if (onClose != null) RoundAction(icon: AppIcons.close, tooltip: context.l10n.close, onPressed: onClose),
           ],
         ),
         if (!bare) ...[
@@ -119,13 +115,8 @@ class MessengerChrome extends StatelessWidget {
                 AppRow(
                   onTap: onRequests,
                   leading: const IconTile(AppIcons.warning, warning: true),
-                  title: requests == 1
-                      ? context.l10n.n1QuestionIsWaiting
-                      : context.l10n.questionsAreWaiting(requests),
-                  subtitle: Text(
-                    context.l10n.tapToAnswer,
-                    style: AppRow.subtitleStyle(context),
-                  ),
+                  title: requests == 1 ? context.l10n.n1QuestionIsWaiting : context.l10n.questionsAreWaiting(requests),
+                  subtitle: Text(context.l10n.tapToAnswer, style: AppRow.subtitleStyle(context)),
                   end: const RowArrow(),
                 ),
               ],

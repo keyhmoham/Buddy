@@ -44,7 +44,11 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, Messe
     }
   }
 
-  GatewayException get _nodeOnly => const GatewayException('unsupported', 'That is not available for chats that run on this device.', source: 'device');
+  GatewayException get _nodeOnly => const GatewayException(
+    'unsupported',
+    'That is not available for chats that run on this device.',
+    source: 'device',
+  );
 
   void reset() => node.reset();
 
@@ -81,7 +85,14 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, Messe
   }
 
   @override
-  Future<LoginStep> loginStep(String process, String stepId, String type, Map<String, dynamic> data, {String paste = '', String browser = ''}) {
+  Future<LoginStep> loginStep(
+    String process,
+    String stepId,
+    String type,
+    Map<String, dynamic> data, {
+    String paste = '',
+    String browser = '',
+  }) {
     if (!_isLocalProcess(process)) return node.loginStep(process, stepId, type, data, paste: paste, browser: browser);
     return _guard(() async {
       var values = data;
@@ -113,7 +124,9 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, Messe
           case LocalBadInput(:final message):
             throw GatewayException('bad_input', message, status: 400);
           case LocalPending():
-            if (DateTime.now().isAfter(deadline)) throw const GatewayException('timeout', 'This took too long. Start again.', status: 504);
+            if (DateTime.now().isAfter(deadline)) {
+              throw const GatewayException('timeout', 'This took too long. Start again.', status: 504);
+            }
             await Future<void>.delayed(const Duration(milliseconds: 300));
         }
       }
@@ -124,13 +137,20 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, Messe
     try {
       final j = jsonDecode(paste);
       if (j is Map) {
-        final out = <String, dynamic>{for (final e in j.entries) if (e.value is String && (e.value as String).isNotEmpty) '${e.key}': e.value};
+        final out = <String, dynamic>{
+          for (final e in j.entries)
+            if (e.value is String && (e.value as String).isNotEmpty) '${e.key}': e.value,
+        };
         if (out.isNotEmpty) return out;
       }
     } catch (_) {
       // not JSON
     }
-    throw const GatewayException('bad_input', 'On this device a paste must be a JSON object of the cookie values, like {"sid": "…"}. Or sign in with the button above.', status: 400);
+    throw const GatewayException(
+      'bad_input',
+      'On this device a paste must be a JSON object of the cookie values, like {"sid": "…"}. Or sign in with the button above.',
+      status: 400,
+    );
   }
 
   @override
@@ -187,7 +207,9 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, Messe
 
   @override
   Future<({List<BridgedMessage> messages, String next})> history(String chatId, {String before = '', int limit = 40}) =>
-      isLocalChat(chatId) ? _guard(() => _local.history(chatId, before: before, limit: limit)) : node.history(chatId, before: before, limit: limit);
+      isLocalChat(chatId)
+      ? _guard(() => _local.history(chatId, before: before, limit: limit))
+      : node.history(chatId, before: before, limit: limit);
 
   /// A chat on this device is read back here, a few pages for each ask, as the node does for a network without a search.
   @override
@@ -209,30 +231,46 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, Messe
   }
 
   @override
-  Future<MemberPage> searchMembers(String chatId, String query, {String cursor = ''}) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.searchMembers(chatId, query, cursor: cursor);
+  Future<MemberPage> searchMembers(String chatId, String query, {String cursor = ''}) =>
+      isLocalChat(chatId) ? Future.error(_nodeOnly) : node.searchMembers(chatId, query, cursor: cursor);
 
   @override
   Future<LibraryPage> library(String chatId, {String kind = 'all', String before = '', int limit = 60}) =>
-      isLocalChat(chatId) ? Future.value(const LibraryPage()) : node.library(chatId, kind: kind, before: before, limit: limit);
+      isLocalChat(chatId)
+      ? Future.value(const LibraryPage())
+      : node.library(chatId, kind: kind, before: before, limit: limit);
 
   @override
-  Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', String txn = '', bool silent = false, int scheduleAt = 0}) =>
-      isLocalChat(chatId) ? _guard(() => _local.send(chatId, text, replyTo: replyTo, editOf: editOf, txn: txn)) : node.send(chatId, text, replyTo: replyTo, editOf: editOf, txn: txn, silent: silent, scheduleAt: scheduleAt);
+  Future<String> send(
+    String chatId,
+    String text, {
+    String replyTo = '',
+    String editOf = '',
+    String txn = '',
+    bool silent = false,
+    int scheduleAt = 0,
+  }) => isLocalChat(chatId)
+      ? _guard(() => _local.send(chatId, text, replyTo: replyTo, editOf: editOf, txn: txn))
+      : node.send(chatId, text, replyTo: replyTo, editOf: editOf, txn: txn, silent: silent, scheduleAt: scheduleAt);
 
   @override
-  Future<void> deleteMessage(String chatId, String eventId) => isLocalChat(chatId) ? _guard(() => _local.deleteMessage(chatId, eventId)) : node.deleteMessage(chatId, eventId);
+  Future<void> deleteMessage(String chatId, String eventId) =>
+      isLocalChat(chatId) ? _guard(() => _local.deleteMessage(chatId, eventId)) : node.deleteMessage(chatId, eventId);
 
   @override
-  Future<void> react(String chatId, String eventId, String key, {required bool on}) =>
-      isLocalChat(chatId) ? _guard(() => _local.react(chatId, eventId, key, on: on)) : node.react(chatId, eventId, key, on: on);
+  Future<void> react(String chatId, String eventId, String key, {required bool on}) => isLocalChat(chatId)
+      ? _guard(() => _local.react(chatId, eventId, key, on: on))
+      : node.react(chatId, eventId, key, on: on);
 
   /// A device chat has no such question: its caps say what it takes (the caller falls back to them).
   @override
-  Future<ReactionChoices> reactionChoices(String chatId) =>
-      isLocalChat(chatId) ? Future.error(const GatewayException('unsupported', 'A device chat answers from its caps.')) : node.reactionChoices(chatId);
+  Future<ReactionChoices> reactionChoices(String chatId) => isLocalChat(chatId)
+      ? Future.error(const GatewayException('unsupported', 'A device chat answers from its caps.'))
+      : node.reactionChoices(chatId);
 
   @override
-  Future<void> markRead(String chatId) => isLocalChat(chatId) ? _guard(() => _local.markRead(chatId)) : node.markRead(chatId);
+  Future<void> markRead(String chatId) =>
+      isLocalChat(chatId) ? _guard(() => _local.markRead(chatId)) : node.markRead(chatId);
 
   /// Local plugins have no way to send typing yet, so a device chat stays quiet.
   @override
@@ -241,11 +279,39 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, Messe
   }
 
   @override
-  Future<String> sendMedia(String chatId, Uint8List bytes,
-      {required String name, required String mime, String caption = '', String replyTo = '', bool voice = false, int width = 0, int height = 0, int durationMs = 0, bool silent = false, int scheduleAt = 0, bool viewOnce = false, bool videoNote = false}) {
+  Future<String> sendMedia(
+    String chatId,
+    Uint8List bytes, {
+    required String name,
+    required String mime,
+    String caption = '',
+    String replyTo = '',
+    bool voice = false,
+    int width = 0,
+    int height = 0,
+    int durationMs = 0,
+    bool silent = false,
+    int scheduleAt = 0,
+    bool viewOnce = false,
+    bool videoNote = false,
+  }) {
     if (!isLocalChat(chatId)) {
-      return node.sendMedia(chatId, bytes,
-          name: name, mime: mime, caption: caption, replyTo: replyTo, voice: voice, width: width, height: height, durationMs: durationMs, silent: silent, scheduleAt: scheduleAt, viewOnce: viewOnce, videoNote: videoNote);
+      return node.sendMedia(
+        chatId,
+        bytes,
+        name: name,
+        mime: mime,
+        caption: caption,
+        replyTo: replyTo,
+        voice: voice,
+        width: width,
+        height: height,
+        durationMs: durationMs,
+        silent: silent,
+        scheduleAt: scheduleAt,
+        viewOnce: viewOnce,
+        videoNote: videoNote,
+      );
     }
     return _guard(() => _local.sendMedia(chatId, bytes, name: name, mime: mime, caption: caption, replyTo: replyTo));
   }
@@ -260,34 +326,65 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, Messe
 
   /// Pin, mute and clear of a chat on this device stay on it.
   @override
-  Future<ChatClearResult> clearChat(String chatId) async => isLocalChat(chatId)
-      ? ChatClearResult(chat: await setChatPrefs(chatId, clear: true))
-      : node.clearChat(chatId);
+  Future<ChatClearResult> clearChat(String chatId) async =>
+      isLocalChat(chatId) ? ChatClearResult(chat: await setChatPrefs(chatId, clear: true)) : node.clearChat(chatId);
 
   @override
   Future<BridgedChat> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false}) =>
-      isLocalChat(chatId) ? _guard(() => _local.setPrefs(chatId, pinned: pinned, muted: muted, clear: clear)) : node.setChatPrefs(chatId, pinned: pinned, muted: muted, clear: clear);
+      isLocalChat(chatId)
+      ? _guard(() => _local.setPrefs(chatId, pinned: pinned, muted: muted, clear: clear))
+      : node.setChatPrefs(chatId, pinned: pinned, muted: muted, clear: clear);
 
   // Searching is the node's: a network that runs on this device alone (login `acct_…`) has none.
   @override
-  Future<FindPage> find(String platform, String login, String kind, String query, {String cursor = '', int limit = 20, String media = '', String sort = '', bool check = false, int payStars = 0}) =>
-      node.find(platform, login, kind, query, cursor: cursor, limit: limit, media: media, sort: sort, check: check, payStars: payStars);
+  Future<FindPage> find(
+    String platform,
+    String login,
+    String kind,
+    String query, {
+    String cursor = '',
+    int limit = 20,
+    String media = '',
+    String sort = '',
+    bool check = false,
+    int payStars = 0,
+  }) => node.find(
+    platform,
+    login,
+    kind,
+    query,
+    cursor: cursor,
+    limit: limit,
+    media: media,
+    sort: sort,
+    check: check,
+    payStars: payStars,
+  );
 
   @override
   Future<FoundPeek> peekFound(String platform, String login, String target) => node.peekFound(platform, login, target);
 
   @override
-  Future<FoundPage> foundPage(String platform, String login, String target, {String tab = '', String cursor = '', bool hitsOnly = false}) =>
-      node.foundPage(platform, login, target, tab: tab, cursor: cursor, hitsOnly: hitsOnly);
+  Future<FoundPage> foundPage(
+    String platform,
+    String login,
+    String target, {
+    String tab = '',
+    String cursor = '',
+    bool hitsOnly = false,
+  }) => node.foundPage(platform, login, target, tab: tab, cursor: cursor, hitsOnly: hitsOnly);
 
   @override
-  Future<void> actOnFound(String platform, String login, String target, String act, {bool on = true}) => node.actOnFound(platform, login, target, act, on: on);
+  Future<void> actOnFound(String platform, String login, String target, String act, {bool on = true}) =>
+      node.actOnFound(platform, login, target, act, on: on);
 
   @override
-  Future<Found> replyToFound(String platform, String login, String target, String text, {bool quote = false}) => node.replyToFound(platform, login, target, text, quote: quote);
+  Future<Found> replyToFound(String platform, String login, String target, String text, {bool quote = false}) =>
+      node.replyToFound(platform, login, target, text, quote: quote);
 
   @override
-  Future<String> firstMessage(String platform, String login, String target, String text) => node.firstMessage(platform, login, target, text);
+  Future<String> firstMessage(String platform, String login, String target, String text) =>
+      node.firstMessage(platform, login, target, text);
 
   @override
   Future<String> joinFound(String platform, String login, String target) => node.joinFound(platform, login, target);
@@ -296,10 +393,12 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, Messe
   Future<String> startFound(String platform, String login, String target) => node.startFound(platform, login, target);
 
   @override
-  Future<ButtonResult> openFoundApp(String platform, String login, String target) => node.openFoundApp(platform, login, target);
+  Future<ButtonResult> openFoundApp(String platform, String login, String target) =>
+      node.openFoundApp(platform, login, target);
 
   @override
-  Future<void> sponsorEvent(String platform, String login, String ad, String event) => node.sponsorEvent(platform, login, ad, event);
+  Future<void> sponsorEvent(String platform, String login, String ad, String event) =>
+      node.sponsorEvent(platform, login, ad, event);
 
   @override
   Future<List<KeptMessage>> searchKept(String query, {int limit = 20}) => node.searchKept(query, limit: limit);
@@ -308,43 +407,77 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, Messe
   Future<void> forgetKept(String chatId) => node.forgetKept(chatId);
 
   @override
-  Future<String> startDm(String platform, String login, String identifier) => login.startsWith('acct_') ? Future.error(_nodeOnly) : node.startDm(platform, login, identifier);
+  Future<String> startDm(String platform, String login, String identifier) =>
+      login.startsWith('acct_') ? Future.error(_nodeOnly) : node.startDm(platform, login, identifier);
 
   @override
-  Future<String> startPoll(String chatId, {required String question, required List<String> answers, int maxSelections = 1, bool hidden = false}) =>
-      isLocalChat(chatId) ? Future.error(_nodeOnly) : node.startPoll(chatId, question: question, answers: answers, maxSelections: maxSelections, hidden: hidden);
+  Future<String> startPoll(
+    String chatId, {
+    required String question,
+    required List<String> answers,
+    int maxSelections = 1,
+    bool hidden = false,
+  }) => isLocalChat(chatId)
+      ? Future.error(_nodeOnly)
+      : node.startPoll(chatId, question: question, answers: answers, maxSelections: maxSelections, hidden: hidden);
 
   @override
   Future<void> forward(String chatId, List<String> messageIds, String toChatId, {bool hideAuthor = false}) =>
-      isLocalChat(chatId) ? Future.error(_nodeOnly) : node.forward(chatId, messageIds, toChatId, hideAuthor: hideAuthor);
-
-  @override
-  Future<String> startThread(String chatId, String messageId, String name) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.startThread(chatId, messageId, name);
-
-  @override
-  Future<void> pinMessage(String chatId, String messageId, {required bool on}) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.pinMessage(chatId, messageId, on: on);
-
-  @override
-  Future<void> star(String chatId, String messageId, {required bool on}) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.star(chatId, messageId, on: on);
-
-  @override
-  Future<void> setDisappear(String chatId, int seconds) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.setDisappear(chatId, seconds);
-
-  @override
-  Future<String> sendRich(String chatId, String kind,
-          {double lat = 0, double lng = 0, String name = '', String address = '', String phone = '', String replyTo = '', bool silent = false}) =>
       isLocalChat(chatId)
-          ? Future.error(_nodeOnly)
-          : node.sendRich(chatId, kind, lat: lat, lng: lng, name: name, address: address, phone: phone, replyTo: replyTo, silent: silent);
+      ? Future.error(_nodeOnly)
+      : node.forward(chatId, messageIds, toChatId, hideAuthor: hideAuthor);
+
+  @override
+  Future<String> startThread(String chatId, String messageId, String name) =>
+      isLocalChat(chatId) ? Future.error(_nodeOnly) : node.startThread(chatId, messageId, name);
+
+  @override
+  Future<void> pinMessage(String chatId, String messageId, {required bool on}) =>
+      isLocalChat(chatId) ? Future.error(_nodeOnly) : node.pinMessage(chatId, messageId, on: on);
+
+  @override
+  Future<void> star(String chatId, String messageId, {required bool on}) =>
+      isLocalChat(chatId) ? Future.error(_nodeOnly) : node.star(chatId, messageId, on: on);
+
+  @override
+  Future<void> setDisappear(String chatId, int seconds) =>
+      isLocalChat(chatId) ? Future.error(_nodeOnly) : node.setDisappear(chatId, seconds);
+
+  @override
+  Future<String> sendRich(
+    String chatId,
+    String kind, {
+    double lat = 0,
+    double lng = 0,
+    String name = '',
+    String address = '',
+    String phone = '',
+    String replyTo = '',
+    bool silent = false,
+  }) => isLocalChat(chatId)
+      ? Future.error(_nodeOnly)
+      : node.sendRich(
+          chatId,
+          kind,
+          lat: lat,
+          lng: lng,
+          name: name,
+          address: address,
+          phone: phone,
+          replyTo: replyTo,
+          silent: silent,
+        );
 
   @override
   Future<BridgedChat?> chat(String chatId) => isLocalChat(chatId) ? Future.value(null) : node.chat(chatId);
 
   @override
-  Future<ButtonResult> pressButton(String chatId, String messageId, String button) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.pressButton(chatId, messageId, button);
+  Future<ButtonResult> pressButton(String chatId, String messageId, String button) =>
+      isLocalChat(chatId) ? Future.error(_nodeOnly) : node.pressButton(chatId, messageId, button);
 
   @override
-  Future<void> vote(String chatId, String pollId, List<String> answers) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.vote(chatId, pollId, answers);
+  Future<void> vote(String chatId, String pollId, List<String> answers) =>
+      isLocalChat(chatId) ? Future.error(_nodeOnly) : node.vote(chatId, pollId, answers);
 
   // ── plugins and groups: the node's ──
   @override
@@ -355,19 +488,24 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, Messe
       isLocalChat(chatId) ? Future.error(_nodeOnly) : node.pluginAction(chatId, messageId, handler, data);
 
   @override
-  Future<Object?> composerEntries(String chatId) => isLocalChat(chatId) ? Future<Object?>.value(const <String, Object?>{'entries': <Object?>[]}) : node.composerEntries(chatId);
+  Future<Object?> composerEntries(String chatId) => isLocalChat(chatId)
+      ? Future<Object?>.value(const <String, Object?>{'entries': <Object?>[]})
+      : node.composerEntries(chatId);
 
   @override
   Future<GroupTypes> groupTypes(String platform) => node.groupTypes(platform);
 
   @override
-  Future<PersonRef> resolvePerson(String platform, String login, String identifier) => login.startsWith('acct_') ? Future.error(_nodeOnly) : node.resolvePerson(platform, login, identifier);
+  Future<PersonRef> resolvePerson(String platform, String login, String identifier) =>
+      login.startsWith('acct_') ? Future.error(_nodeOnly) : node.resolvePerson(platform, login, identifier);
 
   @override
-  Future<List<PersonRef>> contacts(String platform, String login) => login.startsWith('acct_') ? Future.error(_nodeOnly) : node.contacts(platform, login);
+  Future<List<PersonRef>> contacts(String platform, String login) =>
+      login.startsWith('acct_') ? Future.error(_nodeOnly) : node.contacts(platform, login);
 
   @override
-  Future<List<PersonRef>> searchPeople(String platform, String login, String query) => login.startsWith('acct_') ? Future.error(_nodeOnly) : node.searchPeople(platform, login, query);
+  Future<List<PersonRef>> searchPeople(String platform, String login, String query) =>
+      login.startsWith('acct_') ? Future.error(_nodeOnly) : node.searchPeople(platform, login, query);
 
   @override
   Future<String> uploadAvatar(Uint8List bytes, String mime) => node.uploadAvatar(bytes, mime);
@@ -383,32 +521,48 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, Messe
     String avatarMxc = '',
     List<String> participants = const [],
     int disappearMs = 0,
-  }) =>
-      login.startsWith('acct_')
-          ? Future.error(_nodeOnly)
-          : node.createGroup(platform: platform, login: login, type: type, name: name, topic: topic, username: username, avatarMxc: avatarMxc, participants: participants, disappearMs: disappearMs);
+  }) => login.startsWith('acct_')
+      ? Future.error(_nodeOnly)
+      : node.createGroup(
+          platform: platform,
+          login: login,
+          type: type,
+          name: name,
+          topic: topic,
+          username: username,
+          avatarMxc: avatarMxc,
+          participants: participants,
+          disappearMs: disappearMs,
+        );
 
   @override
   Future<GroupDetails> group(String chatId) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.group(chatId);
 
   @override
-  Future<BridgedProfile> profile(String chatId, {String userId = ''}) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.profile(chatId, userId: userId);
+  Future<BridgedProfile> profile(String chatId, {String userId = ''}) =>
+      isLocalChat(chatId) ? Future.error(_nodeOnly) : node.profile(chatId, userId: userId);
 
   @override
   Future<GroupOutcome> editGroup(String chatId, {String? name, String? topic, String avatarMxc = ''}) =>
-      isLocalChat(chatId) ? Future.error(_nodeOnly) : node.editGroup(chatId, name: name, topic: topic, avatarMxc: avatarMxc);
+      isLocalChat(chatId)
+      ? Future.error(_nodeOnly)
+      : node.editGroup(chatId, name: name, topic: topic, avatarMxc: avatarMxc);
 
   @override
-  Future<GroupOutcome> addMember(String chatId, String user) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.addMember(chatId, user);
+  Future<GroupOutcome> addMember(String chatId, String user) =>
+      isLocalChat(chatId) ? Future.error(_nodeOnly) : node.addMember(chatId, user);
 
   @override
-  Future<GroupOutcome> removeMember(String chatId, String user) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.removeMember(chatId, user);
+  Future<GroupOutcome> removeMember(String chatId, String user) =>
+      isLocalChat(chatId) ? Future.error(_nodeOnly) : node.removeMember(chatId, user);
 
   @override
-  Future<GroupOutcome> setRole(String chatId, String user, {required bool admin}) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.setRole(chatId, user, admin: admin);
+  Future<GroupOutcome> setRole(String chatId, String user, {required bool admin}) =>
+      isLocalChat(chatId) ? Future.error(_nodeOnly) : node.setRole(chatId, user, admin: admin);
 
   @override
-  Future<GroupOutcome> leaveGroup(String chatId) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.leaveGroup(chatId);
+  Future<GroupOutcome> leaveGroup(String chatId) =>
+      isLocalChat(chatId) ? Future.error(_nodeOnly) : node.leaveGroup(chatId);
 
   // ── media ──
   @override

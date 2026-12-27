@@ -7,10 +7,8 @@ const _repoWindow = Duration(milliseconds: 150);
 /// Loading.
 mixin _ChatListLoading on _ChatListBase {
   @override
-  ChatSummary _summaryOf(BridgedChat c) => _summaries[c] ??= summaryOfBridged(
-    c,
-    imageUrl: ref.read(messengerApiProvider)?.mediaUrl(c.avatar) ?? '',
-  );
+  ChatSummary _summaryOf(BridgedChat c) =>
+      _summaries[c] ??= summaryOfBridged(c, imageUrl: ref.read(messengerApiProvider)?.mediaUrl(c.avatar) ?? '');
 
   /// What the list reads from the messenger repository. A typing dot or a message of an open chat
   /// changes nothing here, so such events no longer rebuild the list.
@@ -23,10 +21,7 @@ mixin _ChatListLoading on _ChatListBase {
       repo.hasAccounts,
       repo.anySyncing,
       Object.hashAllUnordered(repo.connectedIds),
-      Object.hashAll([
-        for (final e in repo.syncState.entries)
-          Object.hash(e.key, e.value.chats, e.value.syncing),
-      ]),
+      Object.hashAll([for (final e in repo.syncState.entries) Object.hash(e.key, e.value.chats, e.value.syncing)]),
     );
   }
 

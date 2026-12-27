@@ -117,7 +117,8 @@ class _HtmlDialogState extends State<_HtmlDialog> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 280, maxWidth: 560),
         child: Material(
-          color: style?.backgroundColor ??
+          color:
+              style?.backgroundColor ??
               Theme.of(context).colorScheme.surfaceContainerHigh,
           elevation: 6,
           borderRadius: radius,
@@ -129,12 +130,12 @@ class _HtmlDialogState extends State<_HtmlDialog> {
   }
 
   Widget _closable(Widget child) => CallbackShortcuts(
-        bindings: {
-          const SingleActivator(LogicalKeyboardKey.escape): () =>
-              _requestClose(fromBackdrop: false),
-        },
-        child: Focus(autofocus: true, child: child),
-      );
+    bindings: {
+      const SingleActivator(LogicalKeyboardKey.escape): () =>
+          _requestClose(fromBackdrop: false),
+    },
+    child: Focus(autofocus: true, child: child),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -144,28 +145,27 @@ class _HtmlDialogState extends State<_HtmlDialog> {
 
     final barrierColor =
         CSSParser.parseColor(widget.node.props['backdropColor']) ??
-            (widget.node.props['backdropColor'] is int
-                ? Color(widget.node.props['backdropColor'] as int)
-                : Colors.black54);
+        (widget.node.props['backdropColor'] is int
+            ? Color(widget.node.props['backdropColor'] as int)
+            : Colors.black54);
 
     Widget modal(BuildContext context) => Stack(
-          children: [
-            Positioned.fill(
-              child: ModalBarrier(
-                color: barrierColor,
-                dismissible: _closedBy == 'any',
-                onDismiss: () => _requestClose(fromBackdrop: true),
-              ),
-            ),
-            Center(
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
-                child: _closable(_card(context)),
-              ),
-            ),
-          ],
-        );
+      children: [
+        Positioned.fill(
+          child: ModalBarrier(
+            color: barrierColor,
+            dismissible: _closedBy == 'any',
+            onDismiss: () => _requestClose(fromBackdrop: true),
+          ),
+        ),
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
+            child: _closable(_card(context)),
+          ),
+        ),
+      ],
+    );
 
     // No overlay to float in (e.g. rendered outside any Navigator): cover
     // the space the dialog was given instead.

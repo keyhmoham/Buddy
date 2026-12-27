@@ -32,104 +32,110 @@ class ChartWidget extends StatelessWidget {
       for (var i = 0; i < points.length; i++) {
         final p = points[i];
         if (p is Map) {
-          add('${p['label'] ?? p['x'] ?? p['name'] ?? i + 1}',
-              _chartNum(p['value'] ?? p['y']));
+          add('${p['label'] ?? p['x'] ?? p['name'] ?? i + 1}', _chartNum(p['value'] ?? p['y']));
         } else {
           add('${i + 1}', _chartNum(p));
         }
       }
     } else {
-      final rawLabels =
-          data['labels'] is List ? data['labels'] as List : const <dynamic>[];
+      final rawLabels = data['labels'] is List ? data['labels'] as List : const <dynamic>[];
       final raw = data['values'] is List ? data['values'] as List : const <dynamic>[];
       for (var i = 0; i < raw.length; i++) {
-        add(i < rawLabels.length ? '${rawLabels[i]}' : '${i + 1}',
-            _chartNum(raw[i]));
+        add(i < rawLabels.length ? '${rawLabels[i]}' : '${i + 1}', _chartNum(raw[i]));
       }
     }
     if (values.isEmpty) return const SizedBox.shrink();
     final maxV = values.fold<double>(0, (a, b) => b.abs() > a ? b.abs() : a);
     final max = maxV <= 0 ? 1.0 : maxV;
-    return LayoutBuilder(builder: (context, box) {
-      final width = box.maxWidth.isFinite ? box.maxWidth : 280.0;
-      return SizedBox(
-        width: width,
-        child: Container(
-          padding: context.insets(const EdgeInsets.all(12)),
-          decoration: context.surfaceDecoration(
-              SurfaceRole.card,
-              borderRadius: context.corners(16)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Icon(
-                  type == 'line'
-                      ? AppIcons.chartLine
-                      : AppIcons.chartColumn,
-                  size: context.iconSize(16),
-                  color: scheme.primary),
-              SizedBox(width: context.space(6)),
-              Expanded(
-                child: Text(
-                    title.isNotEmpty
-                        ? title
-                        : (type == 'line' ? appL10n.data('Line chart') : appL10n.data('Bar chart')),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontSize: context.text.label, fontWeight: context.weight(600))),
-              ),
-            ]),
-            SizedBox(height: context.space(10)),
-            if (type == 'line')
-              SizedBox(
-                height: 88,
-                width: math.max(0.0, width - 24),
-                child: CustomPaint(
-                  painter: _ChartPainter(
-                      type: type, values: values, color: scheme.primary),
-                ),
-              )
-            else
-              for (var i = 0; i < values.length; i++)
-                Padding(
-                  padding: context.insets(const EdgeInsets.only(bottom: 6)),
-                  child: Row(children: [
-                    SizedBox(
-                      width: 72,
-                      child: Text(labels[i],
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: context.text.small)),
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = box.maxWidth.isFinite ? box.maxWidth : 280.0;
+        return SizedBox(
+          width: width,
+          child: Container(
+            padding: context.insets(const EdgeInsets.all(12)),
+            decoration: context.surfaceDecoration(SurfaceRole.card, borderRadius: context.corners(16)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      type == 'line' ? AppIcons.chartLine : AppIcons.chartColumn,
+                      size: context.iconSize(16),
+                      color: scheme.primary,
                     ),
+                    SizedBox(width: context.space(6)),
                     Expanded(
-                      child: CornerClip(
-                        corners: context.corners(4),
-                        child: LinearProgressIndicator(
-                          value: (values[i].abs() / max).clamp(0.02, 1),
-                          minHeight: 8,
-                          color: scheme.primary,
-                          backgroundColor: scheme.primary.withValues(alpha: .12),
-                        ),
+                      child: Text(
+                        title.isNotEmpty
+                            ? title
+                            : (type == 'line' ? appL10n.data('Line chart') : appL10n.data('Bar chart')),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(600)),
                       ),
                     ),
-                    SizedBox(width: context.space(8)),
-                    Text(_chartLabel(values[i]),
-                        style: TextStyle(
-                            fontSize: context.text.small, fontWeight: context.weight(600))),
-                  ]),
+                  ],
                 ),
-            if (type == 'line' && labels.isNotEmpty) ...[
-              SizedBox(height: context.space(6)),
-              Text(labels.join('  ·  '),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontSize: context.text.small, color: scheme.onSurfaceVariant)),
-            ],
-          ]),
-        ),
-      );
-    });
+                SizedBox(height: context.space(10)),
+                if (type == 'line')
+                  SizedBox(
+                    height: 88,
+                    width: math.max(0.0, width - 24),
+                    child: CustomPaint(
+                      painter: _ChartPainter(type: type, values: values, color: scheme.primary),
+                    ),
+                  )
+                else
+                  for (var i = 0; i < values.length; i++)
+                    Padding(
+                      padding: context.insets(const EdgeInsets.only(bottom: 6)),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 72,
+                            child: Text(
+                              labels[i],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: context.text.small),
+                            ),
+                          ),
+                          Expanded(
+                            child: CornerClip(
+                              corners: context.corners(4),
+                              child: LinearProgressIndicator(
+                                value: (values[i].abs() / max).clamp(0.02, 1),
+                                minHeight: 8,
+                                color: scheme.primary,
+                                backgroundColor: scheme.primary.withValues(alpha: .12),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: context.space(8)),
+                          Text(
+                            _chartLabel(values[i]),
+                            style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(600)),
+                          ),
+                        ],
+                      ),
+                    ),
+                if (type == 'line' && labels.isNotEmpty) ...[
+                  SizedBox(height: context.space(6)),
+                  Text(
+                    labels.join('  ·  '),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -137,8 +143,8 @@ double? _chartNum(Object? v) {
   final d = v is num
       ? v.toDouble()
       : v is String
-          ? double.tryParse(v.trim().replaceAll(',', ''))
-          : null;
+      ? double.tryParse(v.trim().replaceAll(',', ''))
+      : null;
   // "NaN" and "Infinity" parse, but nothing can be drawn at them.
   return d != null && d.isFinite ? d : null;
 }
@@ -149,8 +155,7 @@ String _chartLabel(double v) {
 }
 
 class _ChartPainter extends CustomPainter {
-  _ChartPainter(
-      {required this.type, required this.values, required this.color});
+  _ChartPainter({required this.type, required this.values, required this.color});
   final String type;
   final List<double> values;
   final Color color;
@@ -168,8 +173,7 @@ class _ChartPainter extends CustomPainter {
     if (type == 'line') {
       final points = [
         for (var i = 0; i < values.length; i++)
-          Offset(step * i + step / 2,
-              size.height - (values[i] / max) * (size.height - 8)),
+          Offset(step * i + step / 2, size.height - (values[i] / max) * (size.height - 8)),
       ];
       final line = Path()..moveTo(points.first.dx, points.first.dy);
       for (final p in points.skip(1)) {
@@ -181,10 +185,11 @@ class _ChartPainter extends CustomPainter {
         ..close();
       canvas.drawPath(area, Paint()..color = color.withValues(alpha: .14));
       canvas.drawPath(
-          line,
-          paint
-            ..style = PaintingStyle.stroke
-            ..strokeJoin = StrokeJoin.round);
+        line,
+        paint
+          ..style = PaintingStyle.stroke
+          ..strokeJoin = StrokeJoin.round,
+      );
       for (final p in points) {
         canvas.drawCircle(p, 3, Paint()..color = color);
       }
@@ -194,14 +199,11 @@ class _ChartPainter extends CustomPainter {
     for (var i = 0; i < values.length; i++) {
       final h = (values[i] / max) * (size.height - 8);
       final x = step * i + step / 2;
-      final rect =
-          Rect.fromLTWH(x - barWidth / 2, size.height - h, barWidth, h);
-      canvas.drawRRect(
-          RRect.fromRectAndRadius(rect, const Radius.circular(3)), paint);
+      final rect = Rect.fromLTWH(x - barWidth / 2, size.height - h, barWidth, h);
+      canvas.drawRRect(RRect.fromRectAndRadius(rect, const Radius.circular(3)), paint);
     }
   }
 
   @override
-  bool shouldRepaint(covariant _ChartPainter old) =>
-      old.values != values || old.color != color || old.type != type;
+  bool shouldRepaint(covariant _ChartPainter old) => old.values != values || old.color != color || old.type != type;
 }

@@ -13,41 +13,41 @@ class _Service extends FakeBuddyService {
 
   @override
   Future<RoomMessage> sendRoomMessage(
-      String spaceId, String roomId, String body,
-      {List<String> mentions = const [],
-      List<String> attachments = const [],
-      String replyTo = ''}) {
+    String spaceId,
+    String roomId,
+    String body, {
+    List<String> mentions = const [],
+    List<String> attachments = const [],
+    String replyTo = '',
+  }) {
     sent.add((space: spaceId, room: roomId, body: body, files: attachments));
-    return super.sendRoomMessage(spaceId, roomId, body,
-        mentions: mentions, attachments: attachments, replyTo: replyTo);
+    return super.sendRoomMessage(spaceId, roomId, body, mentions: mentions, attachments: attachments, replyTo: replyTo);
   }
 
   // A chat with a person is written through the direct-message action.
   @override
-  Future<RoomMessage> sendDirectMessage(String peer, String body,
-      {List<String> attachments = const [],
-      String replyTo = '',
-      bool voice = false}) {
+  Future<RoomMessage> sendDirectMessage(
+    String peer,
+    String body, {
+    List<String> attachments = const [],
+    String replyTo = '',
+    bool voice = false,
+  }) {
     sent.add((space: FakeBuddyService.directId, room: peer, body: body, files: attachments));
-    return super.sendRoomMessage(FakeBuddyService.directId, peer, body,
-        attachments: attachments, replyTo: replyTo);
+    return super.sendRoomMessage(FakeBuddyService.directId, peer, body, attachments: attachments, replyTo: replyTo);
   }
 }
 
-RoomMessage _msg({
-  String body = 'Ship the charts',
-  List<UploadedFile> attachments = const [],
-}) =>
-    RoomMessage(
-      id: 'm1',
-      spaceId: FakeBuddyService.atlasId,
-      roomId: 'a1',
-      senderId: '00000000000000010000000000000042',
-      senderName: 'Maya Chen',
-      body: body,
-      attachments: attachments,
-      createdAt: DateTime.utc(2026, 3, 4, 9),
-    );
+RoomMessage _msg({String body = 'Ship the charts', List<UploadedFile> attachments = const []}) => RoomMessage(
+  id: 'm1',
+  spaceId: FakeBuddyService.atlasId,
+  roomId: 'a1',
+  senderId: '00000000000000010000000000000042',
+  senderName: 'Maya Chen',
+  body: body,
+  attachments: attachments,
+  createdAt: DateTime.utc(2026, 3, 4, 9),
+);
 
 void main() {
   test('forwardedMessageBody attributes the sender and keeps a note', () {
@@ -55,32 +55,31 @@ void main() {
       forwardedMessageBody(_msg(), fromName: 'Maya Chen', note: 'FYI'),
       'FYI\n\n_Forwarded from **Maya Chen**_\n\nShip the charts',
     );
-    expect(
-      forwardedMessageBody(_msg(body: ''), fromName: ''),
-      '_Forwarded message_',
-    );
+    expect(forwardedMessageBody(_msg(body: ''), fromName: ''), '_Forwarded message_');
   });
 
-  testWidgets('Forward in the menu sends the message to chosen chats',
-      (tester) async {
+  testWidgets('Forward in the menu sends the message to chosen chats', (tester) async {
     final service = _Service();
     final message = _msg(
-      attachments: const [
-        UploadedFile(id: 'f1', name: 'chart.png', mime: 'image/png', size: 12),
-      ],
+      attachments: const [UploadedFile(id: 'f1', name: 'chart.png', mime: 'image/png', size: 12)],
     );
 
-    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
-      home: Scaffold(
-        body: RoomChat(
-          room: 'general',
-          messages: [message],
-          me: '00000000000000010000000000000001', spaceId: FakeBuddyService.atlasId,
-          roomId: 'a1',
-          bare: true,
+    await tester.pumpWidget(
+      TestApp(service).wrap(
+        MaterialApp(
+          home: Scaffold(
+            body: RoomChat(
+              room: 'general',
+              messages: [message],
+              me: '00000000000000010000000000000001',
+              spaceId: FakeBuddyService.atlasId,
+              roomId: 'a1',
+              bare: true,
+            ),
+          ),
         ),
       ),
-    )));
+    );
     await tester.pumpAndSettle();
 
     await tester.longPress(find.text('Ship the charts'));
@@ -94,8 +93,7 @@ void main() {
     expect(find.text('Maya Chen'), findsWidgets);
     await tester.tap(find.text('Maya Chen').last);
     await tester.pumpAndSettle();
-    await tester.enterText(
-        find.widgetWithText(TextField, 'Add a message (optional)'), 'Look');
+    await tester.enterText(find.widgetWithText(TextField, 'Add a message (optional)'), 'Look');
     await tester.tap(find.widgetWithText(FilledButton, 'Forward'));
     await tester.pumpAndSettle();
 
@@ -110,19 +108,26 @@ void main() {
 
   testWidgets('forward sheet can target a project room', (tester) async {
     final service = _Service();
-    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
-      home: Builder(
-        builder: (context) => Scaffold(
-          body: TextButton(
-            onPressed: () => showForwardMessageSheet(context, message: _msg(),
-                fromName: 'Sam',
-                excludeSpaceId: FakeBuddyService.directId,
-                excludeRoomId: 'd1'),
-            child: const Text('Open'),
+    await tester.pumpWidget(
+      TestApp(service).wrap(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => showForwardMessageSheet(
+                  context,
+                  message: _msg(),
+                  fromName: 'Sam',
+                  excludeSpaceId: FakeBuddyService.directId,
+                  excludeRoomId: 'd1',
+                ),
+                child: const Text('Open'),
+              ),
+            ),
           ),
         ),
       ),
-    )));
+    );
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 

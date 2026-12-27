@@ -92,7 +92,6 @@ class DesignPalette {
   /// Over the page while a panel is open.
   Color get barrier => _of(ColorProps.barrier);
 
-
   /// [scheme] with these colours in the Material roles, so what is drawn by
   /// Material itself (menus, dialogs, switches) matches the pages.
   ColorScheme inScheme(ColorScheme scheme) => scheme.copyWith(

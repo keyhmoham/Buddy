@@ -27,11 +27,11 @@ const _avatarTypes = [
 ];
 
 String _mimeOf(String name) => switch (name.split('.').last.toLowerCase()) {
-      'png' => 'image/png',
-      'gif' => 'image/gif',
-      'webp' => 'image/webp',
-      _ => 'image/jpeg',
-    };
+  'png' => 'image/png',
+  'gif' => 'image/gif',
+  'webp' => 'image/webp',
+  _ => 'image/jpeg',
+};
 
 /// An avatar (of the account, a workspace, an agent or an app) that whoever
 /// may change it changes in place: tapping it offers to upload a picture, or
@@ -96,9 +96,7 @@ class _AvatarEditorState extends ConsumerState<AvatarEditor> {
           children: [
             QuietTile(
               icon: AppIcons.imagePlus,
-              label: _avatar.isEmpty
-                  ? context.l10n.uploadAPicture
-                  : context.l10n.uploadANewPicture,
+              label: _avatar.isEmpty ? context.l10n.uploadAPicture : context.l10n.uploadANewPicture,
               subtitle: context.l10n.pngJpegGifOrWebpUp,
               onTap: () => Navigator.pop(context, 'upload'),
             ),
@@ -136,14 +134,8 @@ class _AvatarEditorState extends ConsumerState<AvatarEditor> {
         say(appL10n.isLargerThan5Mb(picked.name));
         return;
       }
-      final mime = picked.mimeType?.startsWith('image/') == true
-          ? picked.mimeType!
-          : _mimeOf(picked.name);
-      final id = await service.uploadAvatar(
-        name: picked.name,
-        mime: mime,
-        bytes: bytes,
-      );
+      final mime = picked.mimeType?.startsWith('image/') == true ? picked.mimeType! : _mimeOf(picked.name);
+      final id = await service.uploadAvatar(name: picked.name, mime: mime, bytes: bytes);
       if (mounted) await _save(id);
     } catch (e) {
       say(appL10n.theCouldNotBeChanged(widget.subject, e));
@@ -158,11 +150,7 @@ class _AvatarEditorState extends ConsumerState<AvatarEditor> {
       await widget.onChanged(fileId);
       if (!mounted) return;
       setState(() => _avatar = fileId);
-      say(
-        fileId.isEmpty
-            ? context.l10n.theWasRemoved(widget.subject)
-            : context.l10n.theWasChanged(widget.subject),
-      );
+      say(fileId.isEmpty ? context.l10n.theWasRemoved(widget.subject) : context.l10n.theWasChanged(widget.subject));
     } catch (e) {
       say(context.l10n.theCouldNotBeChanged(widget.subject, e));
     } finally {
@@ -174,13 +162,7 @@ class _AvatarEditorState extends ConsumerState<AvatarEditor> {
   Widget build(BuildContext context) {
     final size = widget.size;
     final corners = context.avatarBorderRadius(size);
-    final avatar = AppAvatar(
-      widget.name,
-      size: size,
-      avatar: _avatar,
-      icon: widget.icon,
-      identity: widget.identity,
-    );
+    final avatar = AppAvatar(widget.name, size: size, avatar: _avatar, icon: widget.icon, identity: widget.identity);
     if (!widget.enabled) return avatar;
     final badge = (size * .31).clamp(16, 30).toDouble();
     final badgeCorners = context.avatarBorderRadius(badge);
@@ -206,10 +188,7 @@ class _AvatarEditorState extends ConsumerState<AvatarEditor> {
                         child: SizedBox(
                           width: 18,
                           height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                         ),
                       ),
                     ),
@@ -225,11 +204,7 @@ class _AvatarEditorState extends ConsumerState<AvatarEditor> {
                     color: context.palette.card,
                     shape: context.style.shapeOf(badgeCorners, side: BorderSide(color: context.palette.divider)),
                   ),
-                  child: Icon(
-                    AppIcons.camera,
-                    size: badge * .6,
-                    color: context.palette.ink,
-                  ),
+                  child: Icon(AppIcons.camera, size: badge * .6, color: context.palette.ink),
                 ),
               ),
             ],

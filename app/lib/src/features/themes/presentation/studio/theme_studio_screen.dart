@@ -20,13 +20,8 @@ import 'studio_scenes.dart';
 import 'studio_sheets.dart';
 import 'theme_studio_model.dart';
 
-Future<void> showThemeStudio(
-  BuildContext context,
-) => showFloatingPanel(
-  context,
-  const ThemeStudioScreen(),
-  maxWidth: 1240,
-);
+Future<void> showThemeStudio(BuildContext context) =>
+    showFloatingPanel(context, const ThemeStudioScreen(), maxWidth: 1240);
 
 /// Makes a theme by touching it. The app as the theme draws it is always in
 /// sight, in light and dark at once: tap a part to change that part, or turn
@@ -73,25 +68,20 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
     if (how == StudioEnd.tryOn) {
       await themes.apply(pack);
       if (!mounted) return;
-      context.showMessage(inLanguage(
-              '${pack.meta.name} is on now.',
-              '«${pack.meta.name}» روشن شد.',
-            ));
+      context.showMessage(inLanguage('${pack.meta.name} is on now.', '«${pack.meta.name}» روشن شد.'));
       return;
     }
     setState(() => _busy = true);
     try {
-      final created = await ref.read(buddyServiceProvider).createTheme(
-        name: pack.meta.name,
-        description: pack.meta.description,
-        packJson: pack.encode(),
-        publish: how == StudioEnd.publish,
-      );
-      await themes.apply(
-        pack,
-        listing: created.listingId,
-        botId: created.themeId,
-      );
+      final created = await ref
+          .read(buddyServiceProvider)
+          .createTheme(
+            name: pack.meta.name,
+            description: pack.meta.description,
+            packJson: pack.encode(),
+            publish: how == StudioEnd.publish,
+          );
+      await themes.apply(pack, listing: created.listingId, botId: created.themeId);
       await _model.done();
       if (mounted) Navigator.pop(context);
     } catch (e) {
@@ -115,17 +105,10 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
               _header(context),
               if (_model.error case final error?)
                 Padding(
-                  padding: context.insets(
-                    const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                  ),
-                  child: Text(
-                    error,
-                    style: TextStyle(color: context.palette.danger),
-                  ),
+                  padding: context.insets(const EdgeInsets.fromLTRB(20, 0, 20, 8)),
+                  child: Text(error, style: TextStyle(color: context.palette.danger)),
                 ),
-              Expanded(
-                child: wide ? _wide(context, box) : _narrow(context, box),
-              ),
+              Expanded(child: wide ? _wide(context, box) : _narrow(context, box)),
             ],
           );
         },
@@ -161,10 +144,7 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
           icon: const Icon(AppIcons.spark),
         ),
         SizedBox(width: context.space(4)),
-        FilledButton(
-          onPressed: _busy ? null : _finish,
-          child: Text(_busy ? context.l10n.saving : context.l10n.save),
-        ),
+        FilledButton(onPressed: _busy ? null : _finish, child: Text(_busy ? context.l10n.saving : context.l10n.save)),
       ],
     ),
   );
@@ -179,18 +159,11 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
         customBorder: context.style.shape(context.corner(12)),
         onTap: () => showStandards(context, _model),
         child: Padding(
-          padding: context.insets(
-            const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-          ),
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: 4, vertical: 4)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                _model.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppRow.titleStyle(context),
-              ),
+              Text(_model.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppRow.titleStyle(context)),
               Row(
                 spacing: context.space(4),
                 children: [
@@ -203,10 +176,7 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
                     child: Text(
                       moved == 0
                           ? inLanguage('Readable', 'خوانا')
-                          : inLanguage(
-                              '$moved adjusted',
-                              appDigits('$moved اصلاح'),
-                            ),
+                          : inLanguage('$moved adjusted', appDigits('$moved اصلاح')),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppRow.subtitleStyle(context),
@@ -223,49 +193,29 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
 
   /// What the picture shows: which page, in which light, and how it was.
   Widget _view(BuildContext context, {required bool scenes}) {
-    Widget choice({
-      required IconData icon,
-      required String label,
-      required bool on,
-      required VoidCallback onTap,
-    }) => IconButton(
-      tooltip: label,
-      isSelected: on,
-      onPressed: onTap,
-      style: IconButton.styleFrom(
-        backgroundColor: on ? context.palette.soft : null,
-        foregroundColor: on ? context.palette.onSoft : null,
-      ),
-      icon: Icon(icon),
-    );
+    Widget choice({required IconData icon, required String label, required bool on, required VoidCallback onTap}) =>
+        IconButton(
+          tooltip: label,
+          isSelected: on,
+          onPressed: onTap,
+          style: IconButton.styleFrom(
+            backgroundColor: on ? context.palette.soft : null,
+            foregroundColor: on ? context.palette.onSoft : null,
+          ),
+          icon: Icon(icon),
+        );
     return Row(
-      mainAxisAlignment: scenes
-          ? MainAxisAlignment.spaceBetween
-          : MainAxisAlignment.center,
+      mainAxisAlignment: scenes ? MainAxisAlignment.spaceBetween : MainAxisAlignment.center,
       children: [
         if (scenes)
           for (final s in StudioScene.values)
-            choice(
-              icon: s.icon,
-              label: s.label,
-              on: s == _scene,
-              onTap: () => setState(() => _scene = s),
-            ),
+            choice(icon: s.icon, label: s.label, on: s == _scene, onTap: () => setState(() => _scene = s)),
         for (final (scope, icon, label) in [
-          (
-            StudioScope.all,
-            AppIcons.arrowLeftRight,
-            inLanguage('Light and dark', 'روشن و تیره'),
-          ),
+          (StudioScope.all, AppIcons.arrowLeftRight, inLanguage('Light and dark', 'روشن و تیره')),
           (StudioScope.light, AppIcons.sun, StudioScope.light.label),
           (StudioScope.dark, AppIcons.moon, StudioScope.dark.label),
         ])
-          choice(
-            icon: icon,
-            label: label,
-            on: _model.scope == scope,
-            onTap: () => _model.scope = scope,
-          ),
+          choice(icon: icon, label: label, on: _model.scope == scope, onTap: () => _model.scope = scope),
         choice(
           icon: _before ? AppIcons.eyeOff : AppIcons.eye,
           label: inLanguage('How it was before', 'پیش از تغییر'),
@@ -293,15 +243,9 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
     children: [
       Expanded(
         flex: 12,
-        child: Padding(
-          padding: context.insets(const EdgeInsets.symmetric(horizontal: 12)),
-          child: _canvas(_scene),
-        ),
+        child: Padding(padding: context.insets(const EdgeInsets.symmetric(horizontal: 12)), child: _canvas(_scene)),
       ),
-      Padding(
-        padding: context.insets(const EdgeInsets.fromLTRB(12, 4, 12, 0)),
-        child: _view(context, scenes: true),
-      ),
+      Padding(padding: context.insets(const EdgeInsets.fromLTRB(12, 4, 12, 0)), child: _view(context, scenes: true)),
       Expanded(flex: 11, child: StudioDeck(model: _model)),
     ],
   );
@@ -320,10 +264,7 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
                   alignment: WrapAlignment.center,
                   spacing: context.space(16),
                   runSpacing: context.space(16),
-                  children: [
-                    for (final s in StudioScene.values)
-                      SizedBox(width: 372, child: _canvas(s)),
-                  ],
+                  children: [for (final s in StudioScene.values) SizedBox(width: 372, child: _canvas(s))],
                 ),
               ),
             ),

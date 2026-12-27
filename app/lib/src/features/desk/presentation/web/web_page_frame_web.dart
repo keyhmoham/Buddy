@@ -20,14 +20,7 @@ Widget webPageFrame({
   Future<void> Function(Uri url)? openExternal,
   bool interactive = true,
   bool claimGestures = false,
-}) => _WebPageIframe(
-  key: key,
-  url: url,
-  theme: theme,
-  onStatus: onStatus,
-  onReady: onReady,
-  interactive: interactive,
-);
+}) => _WebPageIframe(key: key, url: url, theme: theme, onStatus: onStatus, onReady: onReady, interactive: interactive);
 
 class _WebPageIframe extends StatefulWidget {
   const _WebPageIframe({
@@ -51,8 +44,7 @@ class _WebPageIframe extends StatefulWidget {
   State<_WebPageIframe> createState() => _WebPageIframeState();
 }
 
-class _WebPageIframeState extends State<_WebPageIframe>
-    implements WebPageHandle {
+class _WebPageIframeState extends State<_WebPageIframe> implements WebPageHandle {
   JSObject? _iframe;
   Map<String, dynamic> _theme = const {};
 
@@ -74,8 +66,7 @@ class _WebPageIframeState extends State<_WebPageIframe>
     final style = _iframe?.getProperty<JSObject?>('style'.toJS);
     style?.setProperty(
       'pointer-events'.toJS,
-      (!widget.interactive || webFramesPointerHold.value > 0 ? 'none' : '')
-          .toJS,
+      (!widget.interactive || webFramesPointerHold.value > 0 ? 'none' : '').toJS,
     );
   }
 
@@ -94,11 +85,7 @@ class _WebPageIframeState extends State<_WebPageIframe>
       'allow'.toJS,
       'clipboard-read; clipboard-write; fullscreen; geolocation'.toJS,
     );
-    iframe.callMethod<JSAny?>(
-      'setAttribute'.toJS,
-      'referrerpolicy'.toJS,
-      'same-origin'.toJS,
-    );
+    iframe.callMethod<JSAny?>('setAttribute'.toJS, 'referrerpolicy'.toJS, 'same-origin'.toJS);
     final style = iframe.getProperty<JSObject>('style'.toJS);
     style
       ..setProperty('width'.toJS, '100%'.toJS)
@@ -122,11 +109,7 @@ class _WebPageIframeState extends State<_WebPageIframe>
 
   void _post(Map<String, dynamic> theme) {
     final target = _iframe?.getProperty<JSObject?>('contentWindow'.toJS);
-    target?.callMethod<JSAny?>(
-      'postMessage'.toJS,
-      {'type': 'decillion:theme', ...theme}.jsify(),
-      '*'.toJS,
-    );
+    target?.callMethod<JSAny?>('postMessage'.toJS, {'type': 'decillion:theme', ...theme}.jsify(), '*'.toJS);
   }
 
   @override
@@ -142,8 +125,5 @@ class _WebPageIframeState extends State<_WebPageIframe>
   }
 
   @override
-  Widget build(BuildContext context) => HtmlElementView.fromTagName(
-    tagName: 'iframe',
-    onElementCreated: _created,
-  );
+  Widget build(BuildContext context) => HtmlElementView.fromTagName(tagName: 'iframe', onElementCreated: _created);
 }

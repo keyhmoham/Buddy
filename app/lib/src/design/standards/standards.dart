@@ -15,7 +15,8 @@ abstract final class Standards {
     14,
     20,
     step: .5,
-    why: 'Smaller reading text tires the eyes, larger leaves too few words '
+    why:
+        'Smaller reading text tires the eyes, larger leaves too few words '
         'on a phone line.',
     source: StandardSource.platformText,
   );
@@ -67,7 +68,8 @@ abstract final class Standards {
     2,
     step: .05,
     unit: StandardUnit.ratio,
-    why: 'Lines closer than this run into each other, and scripts with marks '
+    why:
+        'Lines closer than this run into each other, and scripts with marks '
         'above and below (Persian, Arabic) are cut.',
     source: StandardSource.wcagTextSpacing,
   );
@@ -121,7 +123,8 @@ abstract final class Standards {
 
   /// A ground text stands on.
   static const ground = ColorRule(
-    why: 'Text can only be checked against a ground that nothing shows '
+    why:
+        'Text can only be checked against a ground that nothing shows '
         'through.',
     source: StandardSource.wcagContrast,
   );
@@ -145,7 +148,8 @@ abstract final class Standards {
     12,
     step: .5,
     unit: StandardUnit.ratio,
-    why: 'Text needs 4.5 to 1 against its ground; 7 to 1 for people with '
+    why:
+        'Text needs 4.5 to 1 against its ground; 7 to 1 for people with '
         'low vision.',
     source: StandardSource.wcagContrast,
   );
@@ -166,7 +170,8 @@ abstract final class Standards {
     0,
     64,
     step: .5,
-    why: 'Space groups what belongs together; more than this and a phone '
+    why:
+        'Space groups what belongs together; more than this and a phone '
         'shows nothing else.',
     source: StandardSource.spacingGrid,
   );
@@ -184,7 +189,8 @@ abstract final class Standards {
     8,
     40,
     step: 1,
-    why: 'Content that touches the edge is cut by round corners, and wide '
+    why:
+        'Content that touches the edge is cut by round corners, and wide '
         'edges leave no room on a phone.',
     source: StandardSource.spacingGrid,
   );
@@ -195,7 +201,8 @@ abstract final class Standards {
     1.4,
     step: .05,
     unit: StandardUnit.ratio,
-    why: 'Tighter than this, targets touch each other; looser, a phone shows '
+    why:
+        'Tighter than this, targets touch each other; looser, a phone shows '
         'half as much.',
     source: StandardSource.spacingGrid,
   );
@@ -205,7 +212,8 @@ abstract final class Standards {
     1,
     step: .5,
     unit: StandardUnit.plain,
-    why: 'Two steps denser is the last that keeps controls usable with a '
+    why:
+        'Two steps denser is the last that keeps controls usable with a '
         'pointer.',
     source: StandardSource.wcagTarget,
   );
@@ -243,7 +251,8 @@ abstract final class Standards {
     .92,
     step: .002,
     unit: StandardUnit.percent,
-    why: 'Narrower messages break after every word, wider ones no longer '
+    why:
+        'Narrower messages break after every word, wider ones no longer '
         'show whose they are.',
     source: StandardSource.wcagReading,
   );
@@ -254,7 +263,8 @@ abstract final class Standards {
     1.4,
     step: .05,
     unit: StandardUnit.ratio,
-    why: 'Smaller icons lose their inside, larger ones do not fit their '
+    why:
+        'Smaller icons lose their inside, larger ones do not fit their '
         'buttons.',
     source: StandardSource.wcagShapes,
   );
@@ -263,7 +273,8 @@ abstract final class Standards {
     240,
     480,
     step: 4,
-    why: 'A list beside a page needs a name in one line and leaves the page '
+    why:
+        'A list beside a page needs a name in one line and leaves the page '
         'the larger half.',
     source: StandardSource.windowSizes,
   );
@@ -368,10 +379,7 @@ abstract final class Standards {
 
   // -- Behaviour ------------------------------------------------------------
 
-  static const flag = FlagRule(
-    why: 'On or off.',
-    source: StandardSource.rendering,
-  );
+  static const flag = FlagRule(why: 'On or off.', source: StandardSource.rendering);
 
   static const destinationsMax = 5;
 }

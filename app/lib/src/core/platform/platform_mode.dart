@@ -16,11 +16,7 @@ abstract final class PlatformMode {
 
   /// The platform's slug, or '' for main Buddy.
   static String get slug {
-    final candidates = [
-      _override,
-      _built,
-      if (kIsWeb) Uri.base.queryParameters['platform'],
-    ];
+    final candidates = [_override, _built, if (kIsWeb) Uri.base.queryParameters['platform']];
     for (final c in candidates) {
       final v = (c ?? '').trim().toLowerCase();
       if (v.isNotEmpty) return _slug.hasMatch(v) ? v : '';
@@ -32,8 +28,7 @@ abstract final class PlatformMode {
   static bool get active => slug.isNotEmpty;
 
   /// The `platform` field auth actions take ({} on main Buddy).
-  static Map<String, String> get authField =>
-      active ? {'platform': slug} : const {};
+  static Map<String, String> get authField => active ? {'platform': slug} : const {};
 
   /// Sets the platform in tests (null restores the build's).
   @visibleForTesting
@@ -43,20 +38,12 @@ abstract final class PlatformMode {
 /// A platform as its client shows it before and after sign-in.
 @immutable
 class PlatformInfo {
-  const PlatformInfo({
-    required this.id,
-    required this.slug,
-    required this.name,
-    this.frontend,
-  });
+  const PlatformInfo({required this.id, required this.slug, required this.name, this.frontend});
 
   factory PlatformInfo.fromJson(Map<String, dynamic> json) {
-    final p = json['platform'] is Map
-        ? (json['platform'] as Map).cast<String, dynamic>()
-        : const <String, dynamic>{};
+    final p = json['platform'] is Map ? (json['platform'] as Map).cast<String, dynamic>() : const <String, dynamic>{};
     final f = json['frontend'] is Map
-        ? PlatformFrontendInfo.fromJson(
-            (json['frontend'] as Map).cast<String, dynamic>())
+        ? PlatformFrontendInfo.fromJson((json['frontend'] as Map).cast<String, dynamic>())
         : null;
     return PlatformInfo(
       id: '${p['id'] ?? ''}',
@@ -77,12 +64,7 @@ class PlatformInfo {
 /// A platform's published frontend.
 @immutable
 class PlatformFrontendInfo {
-  const PlatformFrontendInfo({
-    required this.title,
-    required this.ui,
-    required this.entry,
-    required this.url,
-  });
+  const PlatformFrontendInfo({required this.title, required this.ui, required this.entry, required this.url});
 
   factory PlatformFrontendInfo.fromJson(Map<String, dynamic> json) {
     final entry = '${json['entry'] ?? ''}';

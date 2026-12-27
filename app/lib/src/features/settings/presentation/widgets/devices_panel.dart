@@ -21,32 +21,22 @@ import '../../../../design/widgets/skeleton.dart';
 import '../../../../design/widgets/soft_card.dart';
 
 /// Settings → Active sessions: every place this account is signed in.
-Future<void> showDevicesPanel(
-  BuildContext context,
-) => showFloatingPanel(
-  context,
-  const DevicesPanel(),
-  maxWidth: 560,
-);
+Future<void> showDevicesPanel(BuildContext context) => showFloatingPanel(context, const DevicesPanel(), maxWidth: 560);
 
 /// Where the person is signed in. This device says what it is first, so that
 /// the others see its name.
-final _devicesProvider =
-    FutureProvider.autoDispose<List<DeviceSession>>((ref) async {
-      final service = ref.watch(buddyServiceProvider);
-      try {
-        await service.sessionUpdate(meta: thisDeviceMeta());
-      } catch (_) {
-        // The list is there without it.
-      }
-      return (await service.sessionsList()).sessions;
-    });
+final _devicesProvider = FutureProvider.autoDispose<List<DeviceSession>>((ref) async {
+  final service = ref.watch(buddyServiceProvider);
+  try {
+    await service.sessionUpdate(meta: thisDeviceMeta());
+  } catch (_) {
+    // The list is there without it.
+  }
+  return (await service.sessionsList()).sessions;
+});
 
 class DevicesPanel extends ConsumerStatefulWidget {
-  const DevicesPanel({
-    super.key,
-    this.embedded = false,
-  });
+  const DevicesPanel({super.key, this.embedded = false});
 
   /// Draw the sessions in the settings page instead of a floating panel.
   final bool embedded;
@@ -66,9 +56,7 @@ class _DevicesPanelState extends ConsumerState<DevicesPanel> {
     final signedIn = ref.read(sessionProvider.notifier);
     setState(() => _busy = true);
     try {
-      await ref
-          .read(buddyServiceProvider)
-          .sessionRevoke(session: session?.id, others: others);
+      await ref.read(buddyServiceProvider).sessionRevoke(session: session?.id, others: others);
       if (session?.current ?? false) {
         await signedIn.logout();
         if (mounted) await Navigator.of(context).maybePop();
@@ -99,8 +87,7 @@ class _DevicesPanelState extends ConsumerState<DevicesPanel> {
       context,
       icon: AppIcons.monitorSmartphone,
       title: context.l10n.signOutEveryOtherDevice,
-      message:
-          context.l10n.thisDeviceStaysSignedInThe,
+      message: context.l10n.thisDeviceStaysSignedInThe,
       action: context.l10n.signOutOthers,
       destructive: true,
     );
@@ -118,9 +105,7 @@ class _DevicesPanelState extends ConsumerState<DevicesPanel> {
       onRefresh: _refresh,
       children: [
         SettingsGroup(
-          caption: sessions == null
-              ? context.l10n.signedIn
-              : context.l10n.signedIn2(sessions.length),
+          caption: sessions == null ? context.l10n.signedIn : context.l10n.signedIn2(sessions.length),
           footer: context.l10n.eachDeviceHasItsOwnKey,
           children: switch (sessions) {
             null => const [SettingsLoading()],
@@ -133,11 +118,7 @@ class _DevicesPanelState extends ConsumerState<DevicesPanel> {
             ],
             _ => [
               for (final s in sessions)
-                _SessionTile(
-                  session: s,
-                  busy: _busy,
-                  onSignOut: s.current ? null : () => _confirmRevoke(s),
-                ),
+                _SessionTile(session: s, busy: _busy, onSignOut: s.current ? null : () => _confirmRevoke(s)),
             ],
           },
         ),
@@ -173,9 +154,7 @@ class _DevicesPanelState extends ConsumerState<DevicesPanel> {
           children: [
             if (read.error case final error? when !read.isLoading)
               Padding(
-                padding: context.insets(
-                  const EdgeInsets.only(bottom: AppSpacing.sm),
-                ),
+                padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.sm)),
                 child: Text('$error', style: TextStyle(color: scheme.error)),
               ),
             SectionLabel(context.l10n.signedIn2(sessions.length)),
@@ -184,10 +163,7 @@ class _DevicesPanelState extends ConsumerState<DevicesPanel> {
               const SkeletonList(itemCount: 3)
             else if (sessions.isEmpty)
               SoftCard(
-                child: Text(
-                  context.l10n.signInOnAPhoneOr,
-                  style: TextStyle(color: scheme.onSurfaceVariant),
-                ),
+                child: Text(context.l10n.signInOnAPhoneOr, style: TextStyle(color: scheme.onSurfaceVariant)),
               )
             else
               SoftCard(
@@ -196,11 +172,7 @@ class _DevicesPanelState extends ConsumerState<DevicesPanel> {
                   children: [
                     for (final (i, s) in sessions.indexed) ...[
                       if (i > 0) const Divider(height: 1),
-                      _DeviceRow(
-                        session: s,
-                        busy: _busy,
-                        onSignOut: s.current ? null : () => _confirmRevoke(s),
-                      ),
+                      _DeviceRow(session: s, busy: _busy, onSignOut: s.current ? null : () => _confirmRevoke(s)),
                     ],
                   ],
                 ),
@@ -236,9 +208,7 @@ class _SessionTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final danger = AppColors.dangerOf(context);
     return QuietTile(
-      icon: session.current
-          ? AppIcons.smartphone
-          : AppIcons.monitorSmartphone,
+      icon: session.current ? AppIcons.smartphone : AppIcons.monitorSmartphone,
       label: session.title,
       subtitle: session.subtitle,
       trailing: session.current
@@ -262,18 +232,9 @@ class _DeviceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return ListTile(
-      contentPadding: context.insets(const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.xs,
-      )),
-      leading: Icon(
-        session.current ? AppIcons.smartphone : AppIcons.monitorSmartphone,
-        color: scheme.primary,
-      ),
-      title: Text(
-        session.title,
-        style: TextStyle(fontWeight: context.weight(700)),
-      ),
+      contentPadding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs)),
+      leading: Icon(session.current ? AppIcons.smartphone : AppIcons.monitorSmartphone, color: scheme.primary),
+      title: Text(session.title, style: TextStyle(fontWeight: context.weight(700))),
       subtitle: Text(session.subtitle),
       trailing: session.current
           ? Chip(

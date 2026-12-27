@@ -22,9 +22,19 @@ void main() {
   for (final w in [300.0, 20.0, 1000.0]) {
     for (final e in bodies.entries) {
       testWidgets('md ${e.key} @$w', (tester) async {
-        await tester.pumpWidget(MaterialApp(
-          home: Scaffold(body: Align(alignment: Alignment.topLeft, child: SizedBox(width: w, child: SingleChildScrollView(child: RichPostContent(e.value))))),
-        ));
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: w,
+                  child: SingleChildScrollView(child: RichPostContent(e.value)),
+                ),
+              ),
+            ),
+          ),
+        );
         await tester.pump();
         expect(tester.takeException(), isNull);
       });

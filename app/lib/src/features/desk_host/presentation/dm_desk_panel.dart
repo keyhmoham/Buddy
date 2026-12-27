@@ -54,11 +54,7 @@ class DmDeskPanel extends StatelessWidget {
   final Widget? trailing;
 
   Widget _windowContent(BuildContext context, DeskWindow w) =>
-      _DmWindowContent(
-        spaceId: spaceId,
-        roomId: roomId,
-        window: w,
-      );
+      _DmWindowContent(spaceId: spaceId, roomId: roomId, window: w);
 
   Widget _pinPreview(DeskPin p) {
     if (p.isAgui || p.isHtmlReport || p.isElpianReport) {
@@ -75,11 +71,7 @@ class DmDeskPanel extends StatelessWidget {
     }
     if (p.isComputer) {
       return CompactSummaryView(
-        summary: CompactSummary(
-          title: appL10n.computer,
-          caption: appL10n.yourPersonalSandbox,
-          icon: 'computer',
-        ),
+        summary: CompactSummary(title: appL10n.computer, caption: appL10n.yourPersonalSandbox, icon: 'computer'),
       );
     }
     if (p.isFile) {
@@ -92,11 +84,7 @@ class DmDeskPanel extends StatelessWidget {
       );
     }
     return CompactSummaryView(
-      summary: CompactSummary(
-        title: p.label.isEmpty ? p.name : p.label,
-        caption: p.argsSummary,
-        icon: 'apps',
-      ),
+      summary: CompactSummary(title: p.label.isEmpty ? p.name : p.label, caption: p.argsSummary, icon: 'apps'),
     );
   }
 
@@ -149,9 +137,7 @@ class DmDeskPanel extends StatelessWidget {
           // Only what is there is shown: a desk with just drawings is the whiteboard, one with just apps is the
           // widget grid, and the grid / whiteboard switch is offered once both exist.
           final both = controller.hasDesk && controller.hasBoard;
-          final boardNow = both || !controller.hasContent
-              ? DeskBoardMode.on
-              : controller.hasBoard;
+          final boardNow = both || !controller.hasContent ? DeskBoardMode.on : controller.hasBoard;
           final switchLayout = narrow && both;
           if (narrow && boardNow) {
             return FreeDesk(
@@ -172,18 +158,19 @@ class DmDeskPanel extends StatelessWidget {
                   windowContent: _windowContent,
                   pinPreview: _pinPreview,
                   emptyState: _empty(context),
-                  layoutSwitch: switchLayout
-                      ? const DeskLayoutSwitch(board: false)
-                      : null,
+                  layoutSwitch: switchLayout ? const DeskLayoutSwitch(board: false) : null,
                   trailing: narrow ? trailing : null,
                 )
-              : PlaceAccent(ColorProps.desk, child: FloatingDesk(
-                  controller: controller,
-                  topInset: topInset,
-                  windowContent: _windowContent,
-                  pinPreview: _pinPreview,
-                  emptyState: _empty(context),
-                ));
+              : PlaceAccent(
+                  ColorProps.desk,
+                  child: FloatingDesk(
+                    controller: controller,
+                    topInset: topInset,
+                    windowContent: _windowContent,
+                    pinPreview: _pinPreview,
+                    emptyState: _empty(context),
+                  ),
+                );
         },
       ),
     );
@@ -203,16 +190,19 @@ class DmDeskPanel extends StatelessWidget {
     return _DmWindowPortal(
       layer: ElpianMediaScope(
         resolver: ToolMedia.forSpace(context.read(buddyServiceProvider), spaceId).call,
-        child: PlaceAccent(ColorProps.desk, child: FloatingDesk(
-          controller: controller,
-          topInset: pad.top,
-          bottomInset: pad.bottom,
-          captureSurface: false,
-          onlyPresented: true,
-          showDock: false,
-          windowContent: _windowContent,
-          pinPreview: (_) => const SizedBox.shrink(),
-        )),
+        child: PlaceAccent(
+          ColorProps.desk,
+          child: FloatingDesk(
+            controller: controller,
+            topInset: pad.top,
+            bottomInset: pad.bottom,
+            captureSurface: false,
+            onlyPresented: true,
+            showDock: false,
+            windowContent: _windowContent,
+            pinPreview: (_) => const SizedBox.shrink(),
+          ),
+        ),
       ),
       child: surface,
     );
@@ -255,11 +245,7 @@ class _DmWindowPortalState extends State<_DmWindowPortal> {
 }
 
 class _DmWindowContent extends StatelessWidget {
-  const _DmWindowContent({
-    required this.spaceId,
-    required this.roomId,
-    required this.window,
-  });
+  const _DmWindowContent({required this.spaceId, required this.roomId, required this.window});
   final String spaceId;
   final String roomId;
   final DeskWindow window;
@@ -270,25 +256,14 @@ class _DmWindowContent extends StatelessWidget {
     if (w.isComputer) {
       if (FrontendPresentation.isCompact(context)) {
         return CompactSummaryView(
-          summary: CompactSummary(
-            title: context.l10n.computer,
-            caption: context.l10n.tapToOpen2,
-            icon: 'computer',
-          ),
+          summary: CompactSummary(title: context.l10n.computer, caption: context.l10n.tapToOpen2, icon: 'computer'),
         );
       }
-      return ComputerSession(
-        key: ValueKey('computer-${w.id}'),
-        spaceId: spaceId,
-      );
+      return ComputerSession(key: ValueKey('computer-${w.id}'), spaceId: spaceId);
     }
     if (w.isAgui) return DeskAgUiView(window: w);
     if (w.isHtmlReport || w.isElpianReport) {
-      return DeskReportView(
-        window: w,
-        spaceId: spaceId,
-        roomId: roomId,
-      );
+      return DeskReportView(window: w, spaceId: spaceId, roomId: roomId);
     }
     if (w.isFile) {
       if (FrontendPresentation.isCompact(context)) {
@@ -301,10 +276,7 @@ class _DmWindowContent extends StatelessWidget {
         );
       }
       if (w.fileId.isNotEmpty) {
-        return SharedFileWindow(
-          key: ValueKey('shared-${w.id}-${w.fileId}'),
-          fileId: w.fileId,
-        );
+        return SharedFileWindow(key: ValueKey('shared-${w.id}-${w.fileId}'), fileId: w.fileId);
       }
       return WorkspaceFileViewer(
         key: ValueKey('file-${w.id}-${w.filePath}'),
@@ -330,13 +302,7 @@ class _DmWindowContent extends StatelessWidget {
         page: w.page,
         content: w.elpian.isEmpty
             ? null
-            : (_) => ElpianAppView(
-                page: w.page,
-                entry: w.elpian,
-                spaceId: spaceId,
-                roomId: roomId,
-                title: w.label,
-              ),
+            : (_) => ElpianAppView(page: w.page, entry: w.elpian, spaceId: spaceId, roomId: roomId, title: w.label),
       );
     }
     if (w.isApp) {

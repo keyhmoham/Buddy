@@ -50,8 +50,11 @@ class ElpianDOM {
   }
 
   /// Create element
-  ElpianElement createElement(String tagName,
-      {String? id, List<String>? classes}) {
+  ElpianElement createElement(
+    String tagName, {
+    String? id,
+    List<String>? classes,
+  }) {
     final element = ElpianElement(
       tagName: tagName,
       id: id,
@@ -312,10 +315,7 @@ class ElpianElement {
 
   /// Create from ElpianNode
   static ElpianElement fromElpianNode(ElpianNode node, ElpianDOM dom) {
-    final element = dom.createElement(
-      node.type,
-      id: node.key,
-    );
+    final element = dom.createElement(node.type, id: node.key);
 
     element._attributes.addAll(node.props);
 

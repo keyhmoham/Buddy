@@ -37,13 +37,8 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
     appBar: PageAppBar(
       flushIn: context,
       title: Text(_titleOf(pane)),
-      leading: BackButton(
-        onPressed: onBack ?? () => setState(() => _mobilePane = null),
-      ),
-      actions: [
-        if (pane == _SettingsPane.messengers)
-          goToAddMessenger(context, _addMessenger),
-      ],
+      leading: BackButton(onPressed: onBack ?? () => setState(() => _mobilePane = null)),
+      actions: [if (pane == _SettingsPane.messengers) goToAddMessenger(context, _addMessenger)],
     ),
     // One scroll view of whole panes, so a page can go to a part of itself.
     body: RefreshIndicator(
@@ -86,37 +81,24 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
 
     switch (pane) {
       case _SettingsPane.account:
-        return [
-          const AccountPanel(area: AccountArea.account, embedded: true),
-        ];
+        return [const AccountPanel(area: AccountArea.account, embedded: true)];
 
       case _SettingsPane.appearance:
         final textScale = _chosen('textScale', 1.0);
-        final textSize = _textSizes.keys.reduce(
-          (a, b) => (a - textScale).abs() <= (b - textScale).abs() ? a : b,
-        );
+        final textSize = _textSizes.keys.reduce((a, b) => (a - textScale).abs() <= (b - textScale).abs() ? a : b);
         final packs = ThemePackScope.maybeOf(context);
         final active = packs?.pack.id ?? DefaultThemePacks.defaultPackId;
         final pack = packs?.pack ?? DefaultThemePacks.defaultPack;
-        final selected = pack.resolvePalette(
-          paletteId: settings.paletteId,
-          accent: settings.accent,
-        );
+        final selected = pack.resolvePalette(paletteId: settings.paletteId, accent: settings.accent);
         final more = inlineText(context, 'More', 'بیشتر');
         // The theme in use is always among the ones shown.
         final all = DefaultThemePacks.all;
-        final shown = [
-          ...all.where((p) => p.id == active),
-          ...all.where((p) => p.id != active),
-        ].take(3);
+        final shown = [...all.where((p) => p.id == active), ...all.where((p) => p.id != active)].take(3);
         return [
           SectionTitle(context.l10n.languageTitle),
           SegmentedChoice<Locale?>(
             key: const ValueKey('language-picker'),
-            choices: {
-              null: context.l10n.system,
-              for (final l in AppLocales.supported) l: AppLocales.autonym(l),
-            },
+            choices: {null: context.l10n.system, for (final l in AppLocales.supported) l: AppLocales.autonym(l)},
             value: settings.locale,
             onChanged: settings.setLocale,
           ),
@@ -131,11 +113,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
             value: settings.themeMode,
             onChanged: settings.setThemeMode,
           ),
-          SectionTitle(
-            inlineText(context, 'Theme', 'پوسته'),
-            more: more,
-            onMore: () => showThemesPage(context),
-          ),
+          SectionTitle(inlineText(context, 'Theme', 'پوسته'), more: more, onMore: () => showThemesPage(context)),
           Row(
             children: [
               for (final (i, p) in shown.indexed) ...[
@@ -160,11 +138,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
             borderRadius: context.corners(AppShape.inner),
             child: Padding(
               padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 12)),
-              child: AccentGrid(
-                options: pack.selectablePalettes,
-                chosen: selected.id,
-                onChosen: settings.setPalette,
-              ),
+              child: AccentGrid(options: pack.selectablePalettes, chosen: selected.id, onChosen: settings.setPalette),
             ),
           ),
           SectionTitle(context.l10n.textSize),
@@ -196,12 +170,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
         return [const MyProfile()];
 
       case _SettingsPane.wallet:
-        return [
-          const AccountPanel(
-            area: AccountArea.wallet,
-            embedded: true,
-          ),
-        ];
+        return [const AccountPanel(area: AccountArea.wallet, embedded: true)];
 
       case _SettingsPane.assistant:
         return [const SetupPanel(embedded: true)];
@@ -229,7 +198,8 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
             api: api,
             agents: ref.read(agentApiProvider),
             addKey: _addMessenger,
-            onOpenChat: (chat) => AppRoutes.current.openChat(context, summaryOfBridged(chat, imageUrl: api.mediaUrl(chat.avatar) ?? '')),
+            onOpenChat: (chat) =>
+                AppRoutes.current.openChat(context, summaryOfBridged(chat, imageUrl: api.mediaUrl(chat.avatar) ?? '')),
           ),
         ];
 
@@ -345,10 +315,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
                 value: _chosen('biometrics', true),
                 onChanged: (v) => _choose('biometrics', v),
               ),
-              LinkTile(
-                icon: AppIcons.keyRound,
-                label: context.l10n.passkeysAndTwoFactor,
-              ),
+              LinkTile(icon: AppIcons.keyRound, label: context.l10n.passkeysAndTwoFactor),
             ],
           ),
           SettingsGroup(
@@ -361,10 +328,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
                 value: _chosen('analytics', false),
                 onChanged: (v) => _choose('analytics', v),
               ),
-              LinkTile(
-                icon: AppIcons.download,
-                label: context.l10n.exportYourData,
-              ),
+              LinkTile(icon: AppIcons.download, label: context.l10n.exportYourData),
             ],
           ),
         ];
@@ -443,9 +407,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
                 icon: AppIcons.layoutDashboard,
                 label: context.l10n.openAdminConsole,
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const PlaceAccent(ColorProps.admin, child: AdminScreen()),
-                  ),
+                  MaterialPageRoute<void>(builder: (_) => const PlaceAccent(ColorProps.admin, child: AdminScreen())),
                 ),
               ),
             ],

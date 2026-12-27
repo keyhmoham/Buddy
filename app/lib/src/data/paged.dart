@@ -13,8 +13,7 @@ class Paged<T> {
   /// Why the next page is not there.
   final Object? moreError;
 
-  Paged<T> withItems(List<T> items) =>
-      Paged(items, hasMore: hasMore, loadingMore: loadingMore, moreError: moreError);
+  Paged<T> withItems(List<T> items) => Paged(items, hasMore: hasMore, loadingMore: loadingMore, moreError: moreError);
 }
 
 /// Reads such a list: the first page when it is watched, the next on [more].

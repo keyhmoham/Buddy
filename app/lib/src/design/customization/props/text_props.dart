@@ -38,48 +38,12 @@ abstract final class TextProps {
     names: _fonts,
   );
 
-  static const title = _Text(
-    'title',
-    Standards.titleText,
-    24,
-    'Title of a tab',
-    'عنوان زبانه',
-  );
-  static const heading = _Text(
-    'heading',
-    Standards.headingText,
-    20,
-    'Title of a page or sheet',
-    'عنوان صفحه',
-  );
-  static const lead = _Text(
-    'lead',
-    Standards.leadText,
-    16,
-    'Names at the top',
-    'نام بالای صفحه',
-  );
-  static const body = _Text(
-    'body',
-    Standards.readingText,
-    15,
-    'Messages and rows',
-    'پیام‌ها و سطرها',
-  );
-  static const label = _Text(
-    'label',
-    Standards.labelText,
-    13,
-    'Second lines and buttons',
-    'خط دوم و دکمه‌ها',
-  );
-  static const small = _Text(
-    'small',
-    Standards.smallText,
-    12,
-    'Times and badges',
-    'زمان و نشان‌ها',
-  );
+  static const title = _Text('title', Standards.titleText, 24, 'Title of a tab', 'عنوان زبانه');
+  static const heading = _Text('heading', Standards.headingText, 20, 'Title of a page or sheet', 'عنوان صفحه');
+  static const lead = _Text('lead', Standards.leadText, 16, 'Names at the top', 'نام بالای صفحه');
+  static const body = _Text('body', Standards.readingText, 15, 'Messages and rows', 'پیام‌ها و سطرها');
+  static const label = _Text('label', Standards.labelText, 13, 'Second lines and buttons', 'خط دوم و دکمه‌ها');
+  static const small = _Text('small', Standards.smallText, 12, 'Times and badges', 'زمان و نشان‌ها');
 
   static const readingLine = _Text(
     'line_reading',
@@ -110,13 +74,7 @@ abstract final class TextProps {
     'فاصله‌ی خط عنوان‌ها',
   );
 
-  static const titleWeight = _Text(
-    'weight_title',
-    Standards.strongWeight,
-    700,
-    'Weight of titles',
-    'ضخامت عنوان',
-  );
+  static const titleWeight = _Text('weight_title', Standards.strongWeight, 700, 'Weight of titles', 'ضخامت عنوان');
   static const strongWeight = _Text(
     'weight_strong',
     Standards.strongWeight,
@@ -166,18 +124,6 @@ abstract final class TextProps {
 }
 
 class _Text extends NumberProp {
-  const _Text(
-    String name,
-    RangeRule rule,
-    double standard,
-    String en,
-    String fa,
-  ) : super(
-        'text.$name',
-        group: PropGroup.text,
-        rule: rule,
-        standard: standard,
-        en: en,
-        fa: fa,
-      );
+  const _Text(String name, RangeRule rule, double standard, String en, String fa)
+    : super('text.$name', group: PropGroup.text, rule: rule, standard: standard, en: en, fa: fa);
 }

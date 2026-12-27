@@ -75,7 +75,10 @@ class _AskSheetState extends State<_AskSheet> {
   void _go() {
     final t = _text.text.trim();
     if (t.isEmpty) return;
-    Navigator.pop(context, AskChoice(instruction: t, agent: _agent, computer: _computer, onlySelected: widget.selectedCount != null));
+    Navigator.pop(
+      context,
+      AskChoice(instruction: t, agent: _agent, computer: _computer, onlySelected: widget.selectedCount != null),
+    );
   }
 
   @override
@@ -87,24 +90,51 @@ class _AskSheetState extends State<_AskSheet> {
       submit: context.l10n.ask,
       onSubmit: _text.text.trim().isEmpty ? null : _go,
       children: [
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (widget.selectedCount != null)
-            Padding(
-              padding: context.insets(const EdgeInsets.only(bottom: 10)),
-              child: Chip(avatar: Icon(AppIcons.check, size: context.iconSize(16)), label: Text(widget.selectedCount == 1 ? context.l10n.aboutTheMessageYouChose : context.l10n.aboutCountMessages('${widget.selectedCount}'))),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (widget.selectedCount != null)
+              Padding(
+                padding: context.insets(const EdgeInsets.only(bottom: 10)),
+                child: Chip(
+                  avatar: Icon(AppIcons.check, size: context.iconSize(16)),
+                  label: Text(
+                    widget.selectedCount == 1
+                        ? context.l10n.aboutTheMessageYouChose
+                        : context.l10n.aboutCountMessages('${widget.selectedCount}'),
+                  ),
+                ),
+              ),
+            Wrap(
+              spacing: context.space(8),
+              runSpacing: context.space(4),
+              children: [
+                for (final q in quickAsks)
+                  ActionChip(
+                    label: Text(context.l10n.data(q.$1)),
+                    onPressed: () => setState(() => _text.text = context.l10n.data(q.$2)),
+                  ),
+              ],
             ),
-          Wrap(spacing: context.space(8), runSpacing: context.space(4), children: [
-            for (final q in quickAsks) ActionChip(label: Text(context.l10n.data(q.$1)), onPressed: () => setState(() => _text.text = context.l10n.data(q.$2))),
-          ]),
-          SizedBox(height: context.space(14)),
-          AppFieldLabel(context.l10n.whatShouldItDo),
-          TextField(controller: _text, minLines: 2, maxLines: 6, autofocus: true, textInputAction: TextInputAction.newline, decoration: InputDecoration(hintText: context.l10n.askAnythingAboutThisConversation)),
-        ]),
+            SizedBox(height: context.space(14)),
+            AppFieldLabel(context.l10n.whatShouldItDo),
+            TextField(
+              controller: _text,
+              minLines: 2,
+              maxLines: 6,
+              autofocus: true,
+              textInputAction: TextInputAction.newline,
+              decoration: InputDecoration(hintText: context.l10n.askAnythingAboutThisConversation),
+            ),
+          ],
+        ),
         if (widget.agents.length > 1)
           AppChoiceField<String>(
             label: context.l10n.agent,
             value: _agent,
-            choices: [for (final a in widget.agents) AppChoice(a.id, a.kind == 'brain' ? context.l10n.decillionYours : a.name)],
+            choices: [
+              for (final a in widget.agents) AppChoice(a.id, a.kind == 'brain' ? context.l10n.decillionYours : a.name),
+            ],
             onChanged: (v) => setState(() => _agent = v),
           ),
         AppSwitchCard(
@@ -195,52 +225,92 @@ class _AgentExchangeCardState extends State<AgentExchangeCard> {
           padding: ThemeChrome.chatBubblePadding(context),
           // The pack's own bubble, in its agent tint: never mistaken for a message that was sent.
           decoration: ThemeChrome.chatBubble(context, mine: false, agent: true),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Icon(AppIcons.spark, size: context.iconSize(15), color: scheme.primary),
-              SizedBox(width: context.space(6)),
-              Expanded(child: Text(onlyYouNotice(widget.platformName), style: muted.copyWith(fontWeight: context.weight(600)))),
-              if (e.working) IconButton(tooltip: context.l10n.stop, visualDensity: VisualDensity.compact, onPressed: widget.onCancel, icon: Icon(AppIcons.circleStop, size: context.iconSize(20))),
-            ]),
-            SizedBox(height: context.space(AppSpacing.xs)),
-            Text('${e.agentName.isEmpty ? context.l10n.youAskedPlain : context.l10n.youAskedAgent(e.agentName)}${e.about.isEmpty ? '' : ' · ${e.about}'}', style: muted),
-            Text(e.instruction, style: TextStyle(fontWeight: context.weight(600))),
-            SizedBox(height: context.space(AppSpacing.xs)),
-            if (e.working) Row(children: [const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)), SizedBox(width: context.space(8)), Text(context.l10n.working, style: muted)]),
-            if (e.waitingForPerson) _question(context, e),
-            if (e.status == 'failed' || e.status == 'blocked') Text(e.error.isEmpty ? context.l10n.thisDidNotFinish : e.error, style: TextStyle(color: scheme.error)),
-            if (e.status == 'cancelled') Text(context.l10n.stopped2, style: muted),
-            if (e.reply.isNotEmpty) ...[
-              SelectionArea(child: AgentReplyView(key: ValueKey('reply-${e.runId}'), reply: e.reply, id: e.runId, host: widget.host, showReplies: widget.latest && e.finished, onFollowUp: widget.onFollowUp)),
-              // What can be copied or sent is the reply's words: never its cards of JSON.
-              if (_text(e).isNotEmpty) ...[
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(AppIcons.spark, size: context.iconSize(15), color: scheme.primary),
+                  SizedBox(width: context.space(6)),
+                  Expanded(
+                    child: Text(
+                      onlyYouNotice(widget.platformName),
+                      style: muted.copyWith(fontWeight: context.weight(600)),
+                    ),
+                  ),
+                  if (e.working)
+                    IconButton(
+                      tooltip: context.l10n.stop,
+                      visualDensity: VisualDensity.compact,
+                      onPressed: widget.onCancel,
+                      icon: Icon(AppIcons.circleStop, size: context.iconSize(20)),
+                    ),
+                ],
+              ),
+              SizedBox(height: context.space(AppSpacing.xs)),
+              Text(
+                '${e.agentName.isEmpty ? context.l10n.youAskedPlain : context.l10n.youAskedAgent(e.agentName)}${e.about.isEmpty ? '' : ' · ${e.about}'}',
+                style: muted,
+              ),
+              Text(e.instruction, style: TextStyle(fontWeight: context.weight(600))),
+              SizedBox(height: context.space(AppSpacing.xs)),
+              if (e.working)
+                Row(
+                  children: [
+                    const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                    SizedBox(width: context.space(8)),
+                    Text(context.l10n.working, style: muted),
+                  ],
+                ),
+              if (e.waitingForPerson) _question(context, e),
+              if (e.status == 'failed' || e.status == 'blocked')
+                Text(e.error.isEmpty ? context.l10n.thisDidNotFinish : e.error, style: TextStyle(color: scheme.error)),
+              if (e.status == 'cancelled') Text(context.l10n.stopped2, style: muted),
+              if (e.reply.isNotEmpty) ...[
+                SelectionArea(
+                  child: AgentReplyView(
+                    key: ValueKey('reply-${e.runId}'),
+                    reply: e.reply,
+                    id: e.runId,
+                    host: widget.host,
+                    showReplies: widget.latest && e.finished,
+                    onFollowUp: widget.onFollowUp,
+                  ),
+                ),
+                // What can be copied or sent is the reply's words: never its cards of JSON.
+                if (_text(e).isNotEmpty) ...[
+                  SizedBox(height: context.space(AppSpacing.xs)),
+                  Wrap(
+                    spacing: context.space(AppSpacing.xs),
+                    runSpacing: context.space(AppSpacing.xxs),
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: () => Clipboard.setData(ClipboardData(text: _text(e))),
+                        icon: Icon(AppIcons.copy, size: context.iconSize(16)),
+                        label: Text(context.l10n.copy),
+                      ),
+                      OutlinedButton.icon(
+                        key: const ValueKey('use-as-draft'),
+                        onPressed: () => widget.onUseAsDraft(_text(e)),
+                        icon: Icon(AppIcons.notebookPen, size: context.iconSize(18)),
+                        label: Text(context.l10n.useAsDraft),
+                      ),
+                      FilledButton.tonalIcon(
+                        key: const ValueKey('send-as-me'),
+                        onPressed: () => _confirmSend(_text(e)),
+                        icon: Icon(AppIcons.send, size: context.iconSize(16)),
+                        label: Text(context.l10n.sendAsMe),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+              if (e.files.isNotEmpty && widget.host.service != null) ...[
                 SizedBox(height: context.space(AppSpacing.xs)),
-                Wrap(spacing: context.space(AppSpacing.xs), runSpacing: context.space(AppSpacing.xxs), children: [
-                  OutlinedButton.icon(
-                    onPressed: () => Clipboard.setData(ClipboardData(text: _text(e))),
-                    icon: Icon(AppIcons.copy, size: context.iconSize(16)),
-                    label: Text(context.l10n.copy),
-                  ),
-                  OutlinedButton.icon(
-                    key: const ValueKey('use-as-draft'),
-                    onPressed: () => widget.onUseAsDraft(_text(e)),
-                    icon: Icon(AppIcons.notebookPen, size: context.iconSize(18)),
-                    label: Text(context.l10n.useAsDraft),
-                  ),
-                  FilledButton.tonalIcon(
-                    key: const ValueKey('send-as-me'),
-                    onPressed: () => _confirmSend(_text(e)),
-                    icon: Icon(AppIcons.send, size: context.iconSize(16)),
-                    label: Text(context.l10n.sendAsMe),
-                  ),
-                ]),
+                AgentFiles(ids: e.files, host: widget.host),
               ],
             ],
-            if (e.files.isNotEmpty && widget.host.service != null) ...[
-              SizedBox(height: context.space(AppSpacing.xs)),
-              AgentFiles(ids: e.files, host: widget.host),
-            ],
-          ]),
+          ),
         ),
       ),
     );
@@ -248,14 +318,25 @@ class _AgentExchangeCardState extends State<AgentExchangeCard> {
 
   static String _text(AgentExchange e) => agentReplyText(e.reply);
 
-  Widget _question(BuildContext context, AgentExchange e) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(e.question, style: TextStyle(fontWeight: context.weight(600))),
-        SizedBox(height: context.space(6)),
-        if (e.options.isNotEmpty)
-          Wrap(spacing: context.space(8), children: [for (final o in e.options) ActionChip(label: Text(o), onPressed: () => widget.onAnswer(o))])
-        else
-          Row(children: [
-            Expanded(child: TextField(controller: _answer, decoration: InputDecoration(isDense: true, hintText: context.l10n.yourAnswer))),
+  Widget _question(BuildContext context, AgentExchange e) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(e.question, style: TextStyle(fontWeight: context.weight(600))),
+      SizedBox(height: context.space(6)),
+      if (e.options.isNotEmpty)
+        Wrap(
+          spacing: context.space(8),
+          children: [for (final o in e.options) ActionChip(label: Text(o), onPressed: () => widget.onAnswer(o))],
+        )
+      else
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _answer,
+                decoration: InputDecoration(isDense: true, hintText: context.l10n.yourAnswer),
+              ),
+            ),
             IconButton(
               tooltip: context.l10n.answer3,
               onPressed: () {
@@ -264,6 +345,8 @@ class _AgentExchangeCardState extends State<AgentExchangeCard> {
               },
               icon: const Icon(AppIcons.send),
             ),
-          ]),
-      ]);
+          ],
+        ),
+    ],
+  );
 }

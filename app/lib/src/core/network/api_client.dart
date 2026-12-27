@@ -46,8 +46,8 @@ class BuddyApiClient {
     this.timeout = const Duration(seconds: 60),
     http.Client? httpClient,
     this.cache,
-  })  : _http = httpClient ?? http.Client(),
-        _session = session {
+  }) : _http = httpClient ?? http.Client(),
+       _session = session {
     NodeAddress.use(baseUrl);
     cache?.bind(session?.accountId);
   }
@@ -108,19 +108,19 @@ class BuddyApiClient {
     // is the edge talking and the same call a moment later usually succeeds.
     final attempts = cached ? readAttempts : 1;
     late http.Response resp;
-    for (var attempt = 1;; attempt++) {
+    for (var attempt = 1; ; attempt++) {
       try {
         resp = await _http
-            .post(uri, headers: await _headers(path, rawBody, anonymous: anonymous), body: rawBody)
+            .post(
+              uri,
+              headers: await _headers(path, rawBody, anonymous: anonymous),
+              body: rawBody,
+            )
             .timeout(requestTimeout ?? timeout);
       } on TimeoutException {
         final kept = cached ? await cache!.recall(account, namespace, action, body, network: true) : null;
         if (kept != null) return ApiResponse(200, kept, stale: true);
-        throw ApiException(
-          'TIMEOUT',
-          appL10n.theServerDidNotAnswerIn,
-          status: 504,
-        );
+        throw ApiException('TIMEOUT', appL10n.theServerDidNotAnswerIn, status: 504);
       } on http.ClientException catch (e) {
         // One more try for a dropped connection (a restart resets it); a device that is really offline is not made to wait.
         if (attempt < attempts && attempt < 2) {
@@ -156,7 +156,8 @@ class BuddyApiClient {
       // Only the node's own words are shown. Anything else (a proxy's HTML page, an empty body) is not for a person.
       throw ApiException(
         (errBody?['code'] as String?) ?? 'ERROR',
-        (errBody?['error'] as String?) ?? (errBody == null && _looksLikeDocument(resp.body) ? appL10n.checkYourConnectionAndTryAgain : resp.body),
+        (errBody?['error'] as String?) ??
+            (errBody == null && _looksLikeDocument(resp.body) ? appL10n.checkYourConnectionAndTryAgain : resp.body),
         status: apiResp.status,
       );
     }
@@ -197,9 +198,7 @@ class BuddyApiClient {
   /// Health probe.
   Future<bool> ping() async {
     try {
-      final resp = await _http
-          .get(Uri.parse('$baseUrl/healthz'))
-          .timeout(const Duration(seconds: 5));
+      final resp = await _http.get(Uri.parse('$baseUrl/healthz')).timeout(const Duration(seconds: 5));
       return resp.statusCode == 200;
     } catch (_) {
       return false;

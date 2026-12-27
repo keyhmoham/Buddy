@@ -106,22 +106,24 @@ class ReadCache {
     final held = _open;
     if (held != null && held.accountId == accountId) return held;
     final completer = Completer<AccountCache?>();
-    unawaited(_enqueue(() async {
-      if (_active != accountId) return completer.complete(null);
-      try {
-        final held2 = _open;
-        if (held2 != null && held2.accountId == accountId) return completer.complete(held2);
-        final opened = await backend.open(accountId);
-        if (_active != accountId) {
-          await opened.close();
-          return completer.complete(null);
+    unawaited(
+      _enqueue(() async {
+        if (_active != accountId) return completer.complete(null);
+        try {
+          final held2 = _open;
+          if (held2 != null && held2.accountId == accountId) return completer.complete(held2);
+          final opened = await backend.open(accountId);
+          if (_active != accountId) {
+            await opened.close();
+            return completer.complete(null);
+          }
+          _open = opened;
+          completer.complete(opened);
+        } catch (_) {
+          completer.complete(null);
         }
-        _open = opened;
-        completer.complete(opened);
-      } catch (_) {
-        completer.complete(null);
-      }
-    }));
+      }),
+    );
     return completer.future;
   }
 
@@ -143,9 +145,16 @@ class ReadCache {
   }
 
   /// Keeps what the node answered to a read.
-  Future<void> store(String accountId, String namespace, String action, Map<String, dynamic> body, Object? response) => _serial(() => _store(accountId, namespace, action, body, response));
+  Future<void> store(String accountId, String namespace, String action, Map<String, dynamic> body, Object? response) =>
+      _serial(() => _store(accountId, namespace, action, body, response));
 
-  Future<void> _store(String accountId, String namespace, String action, Map<String, dynamic> body, Object? response) async {
+  Future<void> _store(
+    String accountId,
+    String namespace,
+    String action,
+    Map<String, dynamic> body,
+    Object? response,
+  ) async {
     try {
       final adapter = policy.logAdapter(namespace, action);
       if (adapter == null && !policy.isDoc(namespace, action)) return;
@@ -178,7 +187,13 @@ class ReadCache {
 
   /// What the cache holds for this request, shaped like the node's answer; null when it holds none.
   /// [network]: the network failed and this is the answer the person gets instead.
-  Future<Object?> recall(String accountId, String namespace, String action, Map<String, dynamic> body, {bool network = false}) async {
+  Future<Object?> recall(
+    String accountId,
+    String namespace,
+    String action,
+    Map<String, dynamic> body, {
+    bool network = false,
+  }) async {
     try {
       final adapter = policy.logAdapter(namespace, action);
       if (adapter == null && !policy.isDoc(namespace, action)) return null;
@@ -204,7 +219,8 @@ class ReadCache {
   }
 
   /// A write that changes what the cache holds in a way the next read would only find later.
-  Future<void> noteWrite(String accountId, String namespace, String action, Map<String, dynamic> body) => _serial(() => _noteWrite(accountId, namespace, action, body));
+  Future<void> noteWrite(String accountId, String namespace, String action, Map<String, dynamic> body) =>
+      _serial(() => _noteWrite(accountId, namespace, action, body));
 
   Future<void> _noteWrite(String accountId, String namespace, String action, Map<String, dynamic> body) async {
     try {
@@ -232,10 +248,18 @@ class ReadCache {
     } catch (_) {}
   }
 
-  static const _writes = {'spaces.message_delete', 'users.dm_unsend', 'users.dm_delete', 'spaces.room_delete', 'spaces.space_delete', 'spaces.leave'};
+  static const _writes = {
+    'spaces.message_delete',
+    'users.dm_unsend',
+    'users.dm_delete',
+    'spaces.room_delete',
+    'spaces.space_delete',
+    'spaces.leave',
+  };
 
   /// A live message of a bridged chat (from the node's update stream).
-  Future<void> noteLiveMessenger(String accountId, String chatId, Object? message) => _serial(() => _noteLive(accountId, chatId, message));
+  Future<void> noteLiveMessenger(String accountId, String chatId, Object? message) =>
+      _serial(() => _noteLive(accountId, chatId, message));
 
   Future<void> _noteLive(String accountId, String chatId, Object? message) async {
     try {
@@ -256,7 +280,10 @@ class ReadCache {
       final found = await cache.searchLogs(MessengerLogAdapter.keyOf(''), (m) {
         if (m['redacted'] == true || m['view_once'] == true) return false;
         final media = m['media'], sender = m['sender'];
-        return holdsWords('${m['body'] ?? ''} ${media is Map ? media['name'] ?? '' : ''} ${sender is Map ? sender['name'] ?? '' : ''}', query);
+        return holdsWords(
+          '${m['body'] ?? ''} ${media is Map ? media['name'] ?? '' : ''} ${sender is Map ? sender['name'] ?? '' : ''}',
+          query,
+        );
       }, limit: limit);
       return [for (final (chat, e) in found) (chat, e.json)];
     } catch (_) {

@@ -27,12 +27,7 @@ enum AgUiOptionState { idle, picked, off }
 /// One option an agent offers: a tap sends it. After the answer the others
 /// fall back and the chosen one stays marked.
 class AgUiOption extends StatelessWidget {
-  const AgUiOption({
-    super.key,
-    required this.label,
-    this.state = AgUiOptionState.idle,
-    this.onTap,
-  });
+  const AgUiOption({super.key, required this.label, this.state = AgUiOptionState.idle, this.onTap});
 
   final String label;
   final AgUiOptionState state;
@@ -44,9 +39,7 @@ class AgUiOption extends StatelessWidget {
     final picked = state == AgUiOptionState.picked;
     final off = state == AgUiOptionState.off;
     final active = state == AgUiOptionState.idle && onTap != null;
-    final shape = StadiumBorder(
-      side: BorderSide(color: picked ? scheme.primary : scheme.outlineVariant),
-    );
+    final shape = StadiumBorder(side: BorderSide(color: picked ? scheme.primary : scheme.outlineVariant));
     return Semantics(
       button: true,
       selected: picked,
@@ -64,19 +57,12 @@ class AgUiOption extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 40),
               child: Padding(
-                padding: context.insets(const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
-                )),
+                padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 8)),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (picked) ...[
-                      Icon(
-                        AppIcons.check,
-                        size: context.iconSize(16),
-                        color: scheme.onPrimary,
-                      ),
+                      Icon(AppIcons.check, size: context.iconSize(16), color: scheme.onPrimary),
                       SizedBox(width: context.space(6)),
                     ],
                     Flexible(
@@ -102,13 +88,7 @@ class AgUiOption extends StatelessWidget {
 
 /// Single-select options.
 class AgUiChoices extends StatelessWidget {
-  const AgUiChoices({
-    super.key,
-    required this.options,
-    this.selected,
-    this.enabled = true,
-    this.onSelect,
-  });
+  const AgUiChoices({super.key, required this.options, this.selected, this.enabled = true, this.onSelect});
 
   final List<String> options;
   final String? selected;
@@ -139,11 +119,7 @@ class AgUiChoices extends StatelessWidget {
 /// The replies an agent offers under its latest message: a tap sends one;
 /// then they stay, the chosen one marked.
 class AgUiReplyChips extends StatefulWidget {
-  const AgUiReplyChips({
-    super.key,
-    required this.replies,
-    required this.onPick,
-  });
+  const AgUiReplyChips({super.key, required this.replies, required this.onPick});
   final List<String> replies;
   final void Function(String reply) onPick;
 
@@ -171,12 +147,7 @@ class _AgUiReplyChipsState extends State<AgUiReplyChips> {
   }
 }
 
-InputDecoration _fieldLook(
-  BuildContext context, {
-  String hint = '',
-  String? label,
-  Widget? suffix,
-}) {
+InputDecoration _fieldLook(BuildContext context, {String hint = '', String? label, Widget? suffix}) {
   final scheme = Theme.of(context).colorScheme;
   final radius = context.corners(12);
   OutlineInputBorder border(Color color) => OutlineInputBorder(
@@ -270,9 +241,7 @@ class _AgUiQuestionState extends State<AgUiQuestion> {
                   textInputAction: TextInputAction.send,
                   decoration: _fieldLook(
                     context,
-                    hint: widget.options.isEmpty
-                        ? context.l10n.yourAnswer
-                        : context.l10n.orWriteAnAnswer,
+                    hint: widget.options.isEmpty ? context.l10n.yourAnswer : context.l10n.orWriteAnAnswer,
                   ),
                   onSubmitted: _send,
                 ),
@@ -282,16 +251,13 @@ class _AgUiQuestionState extends State<AgUiQuestion> {
                 valueListenable: _ctrl,
                 builder: (_, value, _) => IconButton.filled(
                   tooltip: context.l10n.sendAnswer,
-                  onPressed: value.text.trim().isEmpty
-                      ? null
-                      : () => _send(_ctrl.text),
+                  onPressed: value.text.trim().isEmpty ? null : () => _send(_ctrl.text),
                   icon: Icon(AppIcons.send, size: context.iconSize(18)),
                 ),
               ),
             ],
           ),
-        if (widget.onReply == null && !answered)
-          AgUiNote(context.l10n.onlyPeopleWhoCanWriteHere),
+        if (widget.onReply == null && !answered) AgUiNote(context.l10n.onlyPeopleWhoCanWriteHere),
         if (answered) AgUiAnswered(text: _answer!),
       ],
     );
@@ -300,13 +266,7 @@ class _AgUiQuestionState extends State<AgUiQuestion> {
 
 /// A set of options as a card of its own (the `Choices` part).
 class AgUiChoicesCard extends StatefulWidget {
-  const AgUiChoicesCard({
-    super.key,
-    required this.label,
-    required this.options,
-    this.onReply,
-    this.stateKey = '',
-  });
+  const AgUiChoicesCard({super.key, required this.label, required this.options, this.onReply, this.stateKey = ''});
 
   final String label;
   final List<String> options;
@@ -403,15 +363,11 @@ class _AgUiConfirmState extends State<AgUiConfirm> {
             runSpacing: context.space(8),
             children: [
               FilledButton(
-                onPressed: widget.onReply == null
-                    ? null
-                    : () => _say(widget.confirmLabel, true),
+                onPressed: widget.onReply == null ? null : () => _say(widget.confirmLabel, true),
                 child: Text(context.l10n.data(widget.confirmLabel)),
               ),
               OutlinedButton(
-                onPressed: widget.onReply == null
-                    ? null
-                    : () => _say(widget.cancelLabel, false),
+                onPressed: widget.onReply == null ? null : () => _say(widget.cancelLabel, false),
                 child: Text(widget.cancelLabel),
               ),
             ],
@@ -464,11 +420,7 @@ List<AgUiField> agUiFormFields(dynamic raw) {
       f['name'],
       f['key'],
     ].map(text).firstWhere((s) => s.isNotEmpty, orElse: () => 'Field ${i + 1}');
-    var key = [
-      f['name'],
-      f['key'],
-      f['label'],
-    ].map(text).firstWhere((s) => s.isNotEmpty, orElse: () => 'field$i');
+    var key = [f['name'], f['key'], f['label']].map(text).firstWhere((s) => s.isNotEmpty, orElse: () => 'field$i');
     while (!seen.add(key)) {
       key = '${key}_$i';
     }
@@ -479,13 +431,7 @@ List<AgUiField> agUiFormFields(dynamic raw) {
     final kind = text(f['type']).toLowerCase();
     final type = options.isNotEmpty
         ? 'select'
-        : const <String>[
-            'password',
-            'textarea',
-            'number',
-            'email',
-            'checkbox',
-          ].contains(kind)
+        : const <String>['password', 'textarea', 'number', 'email', 'checkbox'].contains(kind)
         ? kind
         : 'text';
     out.add(
@@ -506,15 +452,12 @@ List<AgUiField> agUiFormFields(dynamic raw) {
 /// The answer a form sends: one `Label: value` line per field with a value.
 String agUiFormReply(List<AgUiField> fields, Map<String, String> values) => [
   for (final f in fields)
-    if ((values[f.key] ?? '').trim().isNotEmpty)
-      '${f.label}: ${values[f.key]!.trim()}',
+    if ((values[f.key] ?? '').trim().isNotEmpty) '${f.label}: ${values[f.key]!.trim()}',
 ].join('\n');
 
 /// Whether every required field has a value, and something is filled in.
 bool agUiFormReady(List<AgUiField> fields, Map<String, String> values) =>
-    fields.every(
-      (f) => !f.required || (values[f.key] ?? '').trim().isNotEmpty,
-    ) &&
+    fields.every((f) => !f.required || (values[f.key] ?? '').trim().isNotEmpty) &&
     fields.any((f) => (values[f.key] ?? '').trim().isNotEmpty);
 
 /// Field group + submit (HITL form).
@@ -625,9 +568,7 @@ class _AgUiFormState extends State<AgUiForm> {
                             : _sent != null
                             ? AgUiOptionState.off
                             : AgUiOptionState.idle,
-                        onTap: locked
-                            ? null
-                            : () => setState(() => _picked[f.key] = o),
+                        onTap: locked ? null : () => setState(() => _picked[f.key] = o),
                       ),
                   ],
                 )
@@ -638,11 +579,7 @@ class _AgUiFormState extends State<AgUiForm> {
                   controlAffinity: ListTileControlAffinity.leading,
                   value: _picked[f.key] == 'Yes',
                   title: Text(f.placeholder.isEmpty ? f.label : f.placeholder),
-                  onChanged: locked
-                      ? null
-                      : (v) => setState(
-                          () => _picked[f.key] = v == true ? 'Yes' : '',
-                        ),
+                  onChanged: locked ? null : (v) => setState(() => _picked[f.key] = v == true ? 'Yes' : ''),
                 )
               else
                 TextField(
@@ -670,9 +607,7 @@ class _AgUiFormState extends State<AgUiForm> {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: FilledButton(
-              onPressed: locked || !agUiFormReady(_fields, _values)
-                  ? null
-                  : _submit,
+              onPressed: locked || !agUiFormReady(_fields, _values) ? null : _submit,
               child: Text(context.l10n.data(widget.submitLabel)),
             ),
           ),
@@ -680,4 +615,3 @@ class _AgUiFormState extends State<AgUiForm> {
     );
   }
 }
-

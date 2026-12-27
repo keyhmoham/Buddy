@@ -23,29 +23,14 @@ abstract final class DefaultThemePacks {
   static const defaultPackId = skyId;
   static ThemePack get defaultPack => sky;
 
-  static List<ThemePack> get all => [
-    sky,
-    paper,
-    kashi,
-    contrast,
-    compact,
-    fluent,
-    cupertino,
-    neoBrutal,
-  ];
+  static List<ThemePack> get all => [sky, paper, kashi, contrast, compact, fluent, cupertino, neoBrutal];
 
-  static ThemePack byId(String id) => all.firstWhere(
-    (pack) => pack.id == id,
-    orElse: () => defaultPack,
-  );
+  static ThemePack byId(String id) => all.firstWhere((pack) => pack.id == id, orElse: () => defaultPack);
 
   static ThemePack get sky => _pack(
     skyId,
     appL10n.sky,
-    inLanguage(
-      'The design of the app, as it is.',
-      'طراحی خود برنامه، همان‌طور که هست.',
-    ),
+    inLanguage('The design of the app, as it is.', 'طراحی خود برنامه، همان‌طور که هست.'),
     preview: const [Color(0xFF0D9488), Color(0xFFD5EBE8), Color(0xFFF3F3F5)],
   );
 
@@ -208,11 +193,7 @@ abstract final class DefaultThemePacks {
       SizeProps.field.to(44),
       SizeProps.tabs.to(32),
       SizeProps.navigation.to(56),
-      LayoutProps.homeTabs.to(const [
-        FeatureSlots.homeExplore,
-        FeatureSlots.homeChats,
-        FeatureSlots.homeYou,
-      ]),
+      LayoutProps.homeTabs.to(const [FeatureSlots.homeExplore, FeatureSlots.homeChats, FeatureSlots.homeYou]),
     ]),
     accent: 'indigo',
   );
@@ -246,14 +227,8 @@ abstract final class DefaultThemePacks {
         MotionProps.curve.to(MotionCurve.crisp),
         MotionProps.scale.to(.8),
       ],
-      light: [
-        ColorProps.page.to(const Color(0xFFF3F2F1)),
-        ColorProps.card.to(const Color(0xFFFFFFFF)),
-      ],
-      dark: [
-        ColorProps.page.to(const Color(0xFF1F1F1F)),
-        ColorProps.card.to(const Color(0xFF292929)),
-      ],
+      light: [ColorProps.page.to(const Color(0xFFF3F2F1)), ColorProps.card.to(const Color(0xFFFFFFFF))],
+      dark: [ColorProps.page.to(const Color(0xFF1F1F1F)), ColorProps.card.to(const Color(0xFF292929))],
     ),
     accent: 'blue',
   );

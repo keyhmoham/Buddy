@@ -17,22 +17,21 @@ String _text(Object? v) => v == null ? '' : '$v'.trim();
 /// What a server expects of the person: nothing, a key, a login, or a
 /// sign-in at its own provider.
 String authLabel(String auth) => switch (auth) {
-      'oauth2' => appL10n.signIn,
-      'api_key' => appL10n.apiKey,
-      'basic' => appL10n.login,
-      'none' => appL10n.open,
-      _ => '',
-    };
+  'oauth2' => appL10n.signIn,
+  'api_key' => appL10n.apiKey,
+  'basic' => appL10n.login,
+  'none' => appL10n.open,
+  _ => '',
+};
 
 /// The same, as a sentence for a server's detail.
 String authSentence(String auth) => switch (auth) {
-      'oauth2' => appL10n.youSignInWithYourOwn,
-      'api_key' => appL10n.itNeedsAnApiKeyFrom,
-      'basic' =>
-        appL10n.itNeedsAUsernameAndPassword,
-      'none' => appL10n.noSignInItWorksAs,
-      _ => '',
-    };
+  'oauth2' => appL10n.youSignInWithYourOwn,
+  'api_key' => appL10n.itNeedsAnApiKeyFrom,
+  'basic' => appL10n.itNeedsAUsernameAndPassword,
+  'none' => appL10n.noSignInItWorksAs,
+  _ => '',
+};
 
 /// A server of the directory.
 class GlamaConnector {
@@ -82,24 +81,24 @@ class GlamaConnector {
   final List<GlamaTool> tools;
 
   factory GlamaConnector.fromJson(Map<String, dynamic> j) => GlamaConnector(
-        key: _text(j['key']),
-        name: _text(j['name']).isEmpty ? _text(j['key']) : _text(j['name']),
-        description: _text(j['description']),
-        glamaUrl: _text(j['glama_url']),
-        thumbnail: _text(j['thumbnail']),
-        auth: _text(j['auth']),
-        mcpUrl: _text(j['mcp_url']),
-        toolCount: (j['tool_count'] as num?)?.toInt() ?? 0,
-        quality: (j['quality'] as num?)?.toDouble(),
-        healthy: j['healthy'] is bool ? j['healthy'] as bool : null,
-        boosted: j['boosted'] == true,
-        repository: _text(j['repository']),
-        docs: _text(j['docs']),
-        tools: [
-          for (final t in (j['tools'] as List?) ?? const <dynamic>[])
-            if (t is Map) GlamaTool.fromJson(t.cast<String, dynamic>()),
-        ],
-      );
+    key: _text(j['key']),
+    name: _text(j['name']).isEmpty ? _text(j['key']) : _text(j['name']),
+    description: _text(j['description']),
+    glamaUrl: _text(j['glama_url']),
+    thumbnail: _text(j['thumbnail']),
+    auth: _text(j['auth']),
+    mcpUrl: _text(j['mcp_url']),
+    toolCount: (j['tool_count'] as num?)?.toInt() ?? 0,
+    quality: (j['quality'] as num?)?.toDouble(),
+    healthy: j['healthy'] is bool ? j['healthy'] as bool : null,
+    boosted: j['boosted'] == true,
+    repository: _text(j['repository']),
+    docs: _text(j['docs']),
+    tools: [
+      for (final t in (j['tools'] as List?) ?? const <dynamic>[])
+        if (t is Map) GlamaTool.fromJson(t.cast<String, dynamic>()),
+    ],
+  );
 
   /// A row's small print: how many tools, and what it asks.
   String get summary {
@@ -125,30 +124,27 @@ class GlamaTool {
   final String title;
   final String description;
 
-  factory GlamaTool.fromJson(Map<String, dynamic> j) => GlamaTool(
-      name: _text(j['name']),
-      title: _text(j['title']),
-      description: _text(j['description']));
+  factory GlamaTool.fromJson(Map<String, dynamic> j) =>
+      GlamaTool(name: _text(j['name']), title: _text(j['title']), description: _text(j['description']));
 
   String get label => title.isNotEmpty ? title : name;
 }
 
 /// One page of a directory search.
 class GlamaPage {
-  const GlamaPage(
-      {required this.connectors, this.next = '', this.hasMore = false});
+  const GlamaPage({required this.connectors, this.next = '', this.hasMore = false});
   final List<GlamaConnector> connectors;
   final String next;
   final bool hasMore;
 
   factory GlamaPage.fromJson(Map<String, dynamic> j) => GlamaPage(
-        connectors: [
-          for (final c in (j['connectors'] as List?) ?? const <dynamic>[])
-            if (c is Map) GlamaConnector.fromJson(c.cast<String, dynamic>()),
-        ],
-        next: _text(j['next']),
-        hasMore: j['has_more'] == true && _text(j['next']).isNotEmpty,
-      );
+    connectors: [
+      for (final c in (j['connectors'] as List?) ?? const <dynamic>[])
+        if (c is Map) GlamaConnector.fromJson(c.cast<String, dynamic>()),
+    ],
+    next: _text(j['next']),
+    hasMore: j['has_more'] == true && _text(j['next']).isNotEmpty,
+  );
 }
 
 /// A way the directory can be narrowed.
@@ -160,8 +156,7 @@ class GlamaFilter {
 
 /// The filters to offer: "All", then each way the directory sorts servers by
 /// sign-in (read from it, never assumed).
-List<({String id, String label, List<String> attributes})> authFilters(
-    List<GlamaFilter> attributes) {
+List<({String id, String label, List<String> attributes})> authFilters(List<GlamaFilter> attributes) {
   String short(GlamaFilter a) {
     final key = a.key.substring('auth:'.length);
     return switch (key) {
@@ -176,8 +171,7 @@ List<({String id, String label, List<String> attributes})> authFilters(
   return [
     (id: 'all', label: appL10n.all, attributes: const <String>[]),
     for (final a in attributes)
-      if (a.key.startsWith('auth:'))
-        (id: a.key, label: short(a), attributes: [a.key]),
+      if (a.key.startsWith('auth:')) (id: a.key, label: short(a), attributes: [a.key]),
   ];
 }
 
@@ -192,8 +186,7 @@ List<GlamaConnector> mergePages(Iterable<GlamaPage> pages) {
 }
 
 /// The first few tools of a server, and how many more there are.
-({List<GlamaTool> shown, int more}) toolPreview(List<GlamaTool> tools,
-    {int limit = 8}) {
+({List<GlamaTool> shown, int more}) toolPreview(List<GlamaTool> tools, {int limit = 8}) {
   final shown = tools.take(limit).toList();
   return (shown: shown, more: tools.length > limit ? tools.length - limit : 0);
 }
@@ -229,15 +222,15 @@ class McpInstalled {
   final String glamaUrl;
 
   factory McpInstalled.fromJson(Map<String, dynamic> j) => McpInstalled(
-        botId: _text(j['bot_id']),
-        name: _text(j['name']),
-        status: _text(j['status']),
-        method: _text(j['method']),
-        credential: _text(j['credential']),
-        auth: _text(j['auth']),
-        tools: (j['tools'] as num?)?.toInt() ?? 0,
-        glamaUrl: _text(j['glama_url']),
-      );
+    botId: _text(j['bot_id']),
+    name: _text(j['name']),
+    status: _text(j['status']),
+    method: _text(j['method']),
+    credential: _text(j['credential']),
+    auth: _text(j['auth']),
+    tools: (j['tools'] as num?)?.toInt() ?? 0,
+    glamaUrl: _text(j['glama_url']),
+  );
 
   /// What is left to do for the person.
   McpNextStep get next {
@@ -249,12 +242,8 @@ class McpInstalled {
 
 /// What to do next with a server just added.
 class McpNextStep {
-  const McpNextStep.done()
-      : kind = 'done',
-        credential = '';
-  const McpNextStep.oauth()
-      : kind = 'oauth',
-        credential = '';
+  const McpNextStep.done() : kind = 'done', credential = '';
+  const McpNextStep.oauth() : kind = 'oauth', credential = '';
   const McpNextStep.token(this.credential) : kind = 'token';
   final String kind;
   final String credential;
@@ -262,39 +251,29 @@ class McpNextStep {
 
 /// What the field for a key is called, for what the directory says the
 /// server's key is.
-({String title, String label, String hint, bool username, bool header})
-    credentialFields(String credential) => switch (credential) {
-          'basic' => (
-              title: 'Log in',
-              label: 'Password',
-              hint: 'Its password',
-              username: true,
-              header: false
-            ),
-          'api_key' => (
-              title: 'Paste its API key',
-              label: 'API key',
-              hint: 'From the app’s settings',
-              username: false,
-              header: true
-            ),
-          _ => (
-              title: 'Paste a token',
-              label: 'Token',
-              hint: 'A token from the app',
-              username: false,
-              header: false
-            ),
-        };
+({String title, String label, String hint, bool username, bool header}) credentialFields(String credential) =>
+    switch (credential) {
+      'basic' => (title: 'Log in', label: 'Password', hint: 'Its password', username: true, header: false),
+      'api_key' => (
+        title: 'Paste its API key',
+        label: 'API key',
+        hint: 'From the app’s settings',
+        username: false,
+        header: true,
+      ),
+      _ => (title: 'Paste a token', label: 'Token', hint: 'A token from the app', username: false, header: false),
+    };
 
 /// What the node answered to "connect this person to the server".
 class ConnectStart {
-  const ConnectStart(this.status,
-      {this.authorizationUrl = '',
-      this.state = '',
-      this.redirectUri = '',
-      this.error = '',
-      this.credential = ''});
+  const ConnectStart(
+    this.status, {
+    this.authorizationUrl = '',
+    this.state = '',
+    this.redirectUri = '',
+    this.error = '',
+    this.credential = '',
+  });
 
   /// ready, connected, authorize, needs_client or needs_token.
   final String status;
@@ -305,13 +284,13 @@ class ConnectStart {
   final String credential;
 
   factory ConnectStart.fromJson(Map<String, dynamic> j) => ConnectStart(
-        _text(j['status']),
-        authorizationUrl: _text(j['authorization_url']),
-        state: _text(j['state']),
-        redirectUri: _text(j['redirect_uri']),
-        error: _text(j['error']),
-        credential: _text(j['credential']),
-      );
+    _text(j['status']),
+    authorizationUrl: _text(j['authorization_url']),
+    state: _text(j['state']),
+    redirectUri: _text(j['redirect_uri']),
+    error: _text(j['error']),
+    credential: _text(j['credential']),
+  );
 }
 
 // ── the login card ──────────────────────────────────────────────────────────
@@ -320,11 +299,7 @@ class ConnectStart {
 /// signed in and says so, whenever and wherever it is read.
 enum LoginCardState { loading, needs, connected, open, unknown }
 
-LoginCardState loginCardState(
-    {required bool loading,
-    required bool failed,
-    String? auth,
-    bool? connected}) {
+LoginCardState loginCardState({required bool loading, required bool failed, String? auth, bool? connected}) {
   if (loading) return LoginCardState.loading;
   // The node could not say (the app is gone, or the call failed): the person
   // may still try to sign in.

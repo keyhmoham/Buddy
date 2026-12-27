@@ -13,9 +13,7 @@ import '../features/messengers/themed.dart';
 /// cards, buttons, switches and sheets are plain fills.
 void main() {
   for (final dark in [false, true]) {
-    testWidgets('${dark ? 'dark' : 'light'}: cards, buttons and sheets blur nothing', (
-      tester,
-    ) async {
+    testWidgets('${dark ? 'dark' : 'light'}: cards, buttons and sheets blur nothing', (tester) async {
       await tester.pumpWidget(
         themedHost(
           DefaultThemePacks.sky,
@@ -32,19 +30,12 @@ void main() {
                   ),
                   const GlassSurface(child: Text('Surface')),
                   FilledButton(
-                    onPressed: () => showAppSheet<void>(
-                      context,
-                      const SizedBox(height: 200, child: Text('In the sheet')),
-                    ),
+                    onPressed: () =>
+                        showAppSheet<void>(context, const SizedBox(height: 200, child: Text('In the sheet'))),
                     child: const Text('Open'),
                   ),
                   OutlinedButton(onPressed: () {}, child: const Text('Out')),
-                  RoundAction(
-                    icon: AppIcons.plus,
-                    tooltip: 'Add',
-                    primary: true,
-                    onPressed: () {},
-                  ),
+                  RoundAction(icon: AppIcons.plus, tooltip: 'Add', primary: true, onPressed: () {}),
                 ],
               ),
             ),

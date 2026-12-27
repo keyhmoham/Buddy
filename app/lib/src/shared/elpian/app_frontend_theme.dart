@@ -19,9 +19,7 @@ class AppFrontendTheme {
   /// none is given). Keep the keys stable so guest bundles reference them
   /// by name.
   static Map<String, String> _tokens(ThemeData? theme) {
-    final style =
-        theme?.extension<AppStyle>() ??
-        AppStyle.standard(theme?.brightness ?? Brightness.dark);
+    final style = theme?.extension<AppStyle>() ?? AppStyle.standard(theme?.brightness ?? Brightness.dark);
     final p = style.palette;
     final scheme = theme?.colorScheme;
     final base = <String, String>{
@@ -42,8 +40,7 @@ class AppFrontendTheme {
       'radiusControl': style(ShapeProps.control).toStringAsFixed(0),
       'radiusCard': style(ShapeProps.inner).toStringAsFixed(0),
       // Part accents: guests can target .part-nav, .part-feed, …
-      for (final part in ColorProps.parts)
-        'part-${part.partName}': _hex(style.accentOf(part)),
+      for (final part in ColorProps.parts) 'part-${part.partName}': _hex(style.accentOf(part)),
     };
     for (final e in style.bridges.elpian.entries) {
       if (e.value.startsWith('#')) base[e.key] = e.value;
@@ -72,12 +69,7 @@ class AppFrontendTheme {
               entry.key.startsWith('part-'))
             {
               'selector': '.${entry.key}',
-              'styles': {
-                if (entry.key.startsWith('part-'))
-                  'color': entry.value
-                else
-                  'backgroundColor': entry.value,
-              },
+              'styles': {if (entry.key.startsWith('part-')) 'color': entry.value else 'backgroundColor': entry.value},
             }
           else if (!entry.key.startsWith('radius'))
             {
@@ -86,17 +78,11 @@ class AppFrontendTheme {
             },
         {
           'selector': '.panel-card',
-          'styles': {
-            'backgroundColor': t['card'] ?? '',
-            'borderRadius': cardR,
-          },
+          'styles': {'backgroundColor': t['card'] ?? '', 'borderRadius': cardR},
         },
         {
           'selector': '.chip',
-          'styles': {
-            'backgroundColor': t['panel'] ?? '',
-            'borderRadius': controlR,
-          },
+          'styles': {'backgroundColor': t['panel'] ?? '', 'borderRadius': controlR},
         },
         {
           'selector': '.btn-primary',
@@ -108,11 +94,7 @@ class AppFrontendTheme {
         },
         {
           'selector': '.btn-ghost',
-          'styles': {
-            'backgroundColor': t['panel'] ?? '',
-            'color': t['fg'] ?? '',
-            'borderRadius': controlR,
-          },
+          'styles': {'backgroundColor': t['panel'] ?? '', 'color': t['fg'] ?? '', 'borderRadius': controlR},
         },
         {
           'selector': '.divider',
@@ -122,10 +104,7 @@ class AppFrontendTheme {
         for (final part in ColorProps.parts)
           {
             'selector': '.fill-${part.partName}',
-            'styles': {
-              'backgroundColor': t['part-${part.partName}'] ?? t['primary']!,
-              'borderRadius': controlR,
-            },
+            'styles': {'backgroundColor': t['part-${part.partName}'] ?? t['primary']!, 'borderRadius': controlR},
           },
       ],
     };

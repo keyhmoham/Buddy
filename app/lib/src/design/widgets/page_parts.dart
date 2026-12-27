@@ -30,17 +30,13 @@ class PageTop extends StatelessWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontSize: context.text.title,
-                  color: context.palette.ink,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.headlineSmall?.copyWith(fontSize: context.text.title, color: context.palette.ink),
               ),
             ),
           ),
-          for (final (i, a) in actions.indexed) ...[
-            if (i > 0) SizedBox(width: context.space(4)),
-            a,
-          ],
+          for (final (i, a) in actions.indexed) ...[if (i > 0) SizedBox(width: context.space(4)), a],
         ],
       ),
     ),
@@ -85,9 +81,7 @@ class RoundAction extends StatelessWidget {
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         shape: context.style.shape(context.style(ShapeProps.button)),
         backgroundColor: primary ? p.soft : null,
-        foregroundColor: primary
-            ? p.onSoft
-            : context.style(ColorProps.topBar) ?? p.ink,
+        foregroundColor: primary ? p.onSoft : context.style(ColorProps.topBar) ?? p.ink,
       ),
       icon: Badge(
         isLabelVisible: count > 0,
@@ -105,10 +99,7 @@ class RoundAction extends StatelessWidget {
                 child: Container(
                   width: 8,
                   height: 8,
-                  decoration: BoxDecoration(
-                    color: p.accent,
-                    shape: BoxShape.circle,
-                  ),
+                  decoration: BoxDecoration(color: p.accent, shape: BoxShape.circle),
                 ),
               ),
           ],
@@ -140,10 +131,7 @@ class SectionTitle extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(text, style: styleOf(context)),
-            ),
+            child: Semantics(header: true, child: Text(text, style: styleOf(context))),
           ),
           if (onMore != null)
             Semantics(
@@ -154,10 +142,7 @@ class SectionTitle extends StatelessWidget {
                 // The words stand on the title's line; the tap reaches past it.
                 child: Padding(
                   padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 24)),
-                  child: Text(
-                    more ?? '',
-                    style: styleOf(context, color: context.palette.accentText),
-                  ),
+                  child: Text(more ?? '', style: styleOf(context, color: context.palette.accentText)),
                 ),
               ),
             ),
@@ -170,11 +155,7 @@ class SectionTitle extends StatelessWidget {
 /// Rows that belong together: in one card with a line between them, set in past
 /// the picture, or as the theme holds a list together.
 class ListCard extends StatelessWidget {
-  const ListCard({
-    super.key,
-    required this.children,
-    this.inset,
-  });
+  const ListCard({super.key, required this.children, this.inset});
   final List<Widget> children;
 
   /// How far past a row's start the line begins; past the picture when null.
@@ -204,10 +185,7 @@ class ListCard extends StatelessWidget {
     return switch (look) {
       ListLook.joined => GlassSurface(child: rows),
       ListLook.apart => rows,
-      ListLook.plain => Material(
-        type: MaterialType.transparency,
-        child: rows,
-      ),
+      ListLook.plain => Material(type: MaterialType.transparency, child: rows),
     };
   }
 }
@@ -215,11 +193,7 @@ class ListCard extends StatelessWidget {
 /// [ListCard] for a list with no end in sight: only the rows in view are
 /// built. A sliver.
 class SliverListCard extends StatelessWidget {
-  const SliverListCard({
-    super.key,
-    required this.itemCount,
-    required this.itemBuilder,
-  });
+  const SliverListCard({super.key, required this.itemCount, required this.itemBuilder});
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
 
@@ -230,19 +204,14 @@ class SliverListCard extends StatelessWidget {
     if (look == ListLook.apart) {
       return SliverList.separated(
         itemCount: itemCount,
-        itemBuilder: (context, i) =>
-            GlassSurface(child: itemBuilder(context, i)),
-        separatorBuilder: (context, _) =>
-            SizedBox(height: math.max(gap, context.space(8))),
+        itemBuilder: (context, i) => GlassSurface(child: itemBuilder(context, i)),
+        separatorBuilder: (context, _) => SizedBox(height: math.max(gap, context.space(8))),
       );
     }
     final rows = SliverList.separated(
       itemCount: itemCount,
       // Its own ink, or the card would cover the hover.
-      itemBuilder: (context, i) => Material(
-        type: MaterialType.transparency,
-        child: itemBuilder(context, i),
-      ),
+      itemBuilder: (context, i) => Material(type: MaterialType.transparency, child: itemBuilder(context, i)),
       separatorBuilder: (_, _) => gap > 0
           ? Padding(
               padding: EdgeInsets.only(top: gap),
@@ -252,21 +221,13 @@ class SliverListCard extends StatelessWidget {
     );
     return look == ListLook.plain
         ? rows
-        : DecoratedSliver(
-            decoration: ThemeChrome.cardDecoration(context),
-            sliver: rows,
-          );
+        : DecoratedSliver(decoration: ThemeChrome.cardDecoration(context), sliver: rows);
   }
 }
 
 /// Small choices inside a tab, in one line that scrolls.
 class ChoiceChips extends StatelessWidget {
-  const ChoiceChips({
-    super.key,
-    required this.labels,
-    required this.selected,
-    required this.onSelected,
-  });
+  const ChoiceChips({super.key, required this.labels, required this.selected, required this.onSelected});
   final List<String> labels;
   final int selected;
   final ValueChanged<int> onSelected;
@@ -300,10 +261,7 @@ class ChoiceChips extends StatelessWidget {
                         : p.ask,
                     shape: context.style.shape(
                       context.style(ShapeProps.chip),
-                      side: context.style.line(
-                        ShapeProps.chipLine,
-                        color: on ? p.soft : p.outline,
-                      ),
+                      side: context.style.line(ShapeProps.chipLine, color: on ? p.soft : p.outline),
                     ),
                   ),
                   child: Center(
@@ -338,14 +296,8 @@ class SheetTitle extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(
-          header: true,
-          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
-        ),
-        if (text.isNotEmpty) ...[
-          SizedBox(height: context.space(4)),
-          Text(text, style: AppRow.subtitleStyle(context)),
-        ],
+        Semantics(header: true, child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
+        if (text.isNotEmpty) ...[SizedBox(height: context.space(4)), Text(text, style: AppRow.subtitleStyle(context))],
       ],
     ),
   );
@@ -353,13 +305,7 @@ class SheetTitle extends StatelessWidget {
 
 /// The button at the end of a sheet or a page, as wide as it.
 class WideButton extends StatelessWidget {
-  const WideButton({
-    super.key,
-    required this.label,
-    required this.onPressed,
-    this.icon,
-    this.quiet = false,
-  });
+  const WideButton({super.key, required this.label, required this.onPressed, this.icon, this.quiet = false});
   final String label;
   final IconData? icon;
   final VoidCallback? onPressed;
@@ -371,18 +317,11 @@ class WideButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final style = TextButton.styleFrom(
-      minimumSize: Size.fromHeight(
-        math.max(48, context.style(SizeProps.button)),
-      ),
+      minimumSize: Size.fromHeight(math.max(48, context.style(SizeProps.button))),
       backgroundColor: quiet ? null : p.soft,
       foregroundColor: quiet ? p.ink : p.onSoft,
-      shape: context.style.shape(
-        context.style(ShapeProps.button),
-        side: context.style.line(ShapeProps.buttonLine),
-      ),
-      textStyle: Theme.of(
-        context,
-      ).textTheme.labelLarge?.copyWith(fontSize: context.text.body),
+      shape: context.style.shape(context.style(ShapeProps.button), side: context.style.line(ShapeProps.buttonLine)),
+      textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: context.text.body),
     );
     return icon == null
         ? TextButton(onPressed: onPressed, style: style, child: Text(label))
@@ -397,13 +336,7 @@ class WideButton extends StatelessWidget {
 
 /// The app's empty state: what is missing, why, and where to go from here.
 class NothingHere extends StatelessWidget {
-  const NothingHere({
-    super.key,
-    required this.icon,
-    required this.title,
-    this.text = '',
-    this.below,
-  });
+  const NothingHere({super.key, required this.icon, required this.title, this.text = '', this.below});
   final IconData icon;
   final String title, text;
   final Widget? below;
@@ -429,12 +362,7 @@ class NothingHere extends StatelessWidget {
                   color: p.ink,
                 ),
               ),
-              if (text.isNotEmpty)
-                Text(
-                  text,
-                  textAlign: TextAlign.center,
-                  style: AppRow.subtitleStyle(context),
-                ),
+              if (text.isNotEmpty) Text(text, textAlign: TextAlign.center, style: AppRow.subtitleStyle(context)),
             ],
           ),
         ),

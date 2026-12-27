@@ -7,11 +7,7 @@ void main() {
       'Want me to draft it?\n<replies>Yes | Not now | Change the tone of it, please and thank you</replies>\n',
     );
     expect(r.text, 'Want me to draft it?');
-    expect(r.replies, [
-      'Yes',
-      'Not now',
-      'Change the tone of it, please and thank',
-    ]);
+    expect(r.replies, ['Yes', 'Not now', 'Change the tone of it, please and thank']);
   });
 
   test('at most three, and only on the last line', () {

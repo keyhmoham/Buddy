@@ -26,33 +26,10 @@ enum StudioPart {
   String get label => inLanguage(_en, _fa);
 
   List<Prop<Object?>> get props => switch (this) {
-    page => [
-      ColorProps.page,
-      SurfaceProps.backdrop,
-      SpaceProps.page,
-      LayoutProps.titles,
-    ],
-    title => [
-      TextProps.font,
-      TextProps.title,
-      TextProps.titleWeight,
-      TextProps.titleSpacing,
-      ColorProps.ink,
-    ],
-    field => [
-      ControlProps.field,
-      ColorProps.field,
-      ShapeProps.field,
-      ShapeProps.fieldLine,
-      SizeProps.field,
-    ],
-    tabs => [
-      ControlProps.tabs,
-      ShapeProps.tabs,
-      SizeProps.tabs,
-      TextProps.mediumWeight,
-      ColorProps.tabInk,
-    ],
+    page => [ColorProps.page, SurfaceProps.backdrop, SpaceProps.page, LayoutProps.titles],
+    title => [TextProps.font, TextProps.title, TextProps.titleWeight, TextProps.titleSpacing, ColorProps.ink],
+    field => [ControlProps.field, ColorProps.field, ShapeProps.field, ShapeProps.fieldLine, SizeProps.field],
+    tabs => [ControlProps.tabs, ShapeProps.tabs, SizeProps.tabs, TextProps.mediumWeight, ColorProps.tabInk],
     card => [
       ColorProps.card,
       ShapeProps.inner,
@@ -72,12 +49,7 @@ enum StudioPart {
       ColorProps.secondary,
       ColorProps.unread,
     ],
-    avatar => [
-      SurfaceProps.avatarFill,
-      ShapeProps.avatar,
-      SizeProps.avatar,
-      SurfaceProps.avatarRing,
-    ],
+    avatar => [SurfaceProps.avatarFill, ShapeProps.avatar, SizeProps.avatar, SurfaceProps.avatarRing],
     button => [
       ControlProps.button,
       ShapeProps.button,
@@ -86,20 +58,9 @@ enum StudioPart {
       SurfaceProps.buttonShadow,
       ColorProps.unread,
     ],
-    quietButton => [
-      ControlProps.quietButton,
-      ShapeProps.buttonLine,
-      ColorProps.soft,
-      ColorProps.onSoft,
-    ],
+    quietButton => [ControlProps.quietButton, ShapeProps.buttonLine, ColorProps.soft, ColorProps.onSoft],
     toggle => [ColorProps.accent, ColorProps.switchOff, ControlProps.disabled],
-    fab => [
-      ControlProps.fab,
-      ShapeProps.fabSmall,
-      ShapeProps.fab,
-      SurfaceProps.floatShadow,
-      LayoutProps.fab,
-    ],
+    fab => [ControlProps.fab, ShapeProps.fabSmall, ShapeProps.fab, SurfaceProps.floatShadow, LayoutProps.fab],
     navigation => [
       LayoutProps.navigation,
       LayoutProps.navigationNames,
@@ -107,19 +68,8 @@ enum StudioPart {
       SizeProps.navigation,
       ColorProps.navigation,
     ],
-    chatBar => [
-      ChatProps.bar,
-      ShapeProps.bar,
-      SurfaceProps.barOpacity,
-      SurfaceProps.blur,
-      SurfaceProps.barShadow,
-    ],
-    wall => [
-      ChatProps.wall,
-      ColorProps.wall,
-      ColorProps.wallNear,
-      ColorProps.wallFar,
-    ],
+    chatBar => [ChatProps.bar, ShapeProps.bar, SurfaceProps.barOpacity, SurfaceProps.blur, SurfaceProps.barShadow],
+    wall => [ChatProps.wall, ColorProps.wall, ColorProps.wallNear, ColorProps.wallFar],
     theirs => [ColorProps.bubbleIn, ColorProps.onBubbleIn, ..._message],
     mine => [ColorProps.bubbleOut, ColorProps.onBubbleOut, ..._message],
   };

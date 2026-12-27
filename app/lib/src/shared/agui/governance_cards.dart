@@ -9,12 +9,7 @@ import '../../design/tokens/theme_surface.dart';
 import 'card_frame.dart';
 
 /// Calls a node action for a card (a secret, a task).
-typedef AgUiInvoke =
-    Future<dynamic> Function(
-      String namespace,
-      String action,
-      Map<String, dynamic> body,
-    );
+typedef AgUiInvoke = Future<dynamic> Function(String namespace, String action, Map<String, dynamic> body);
 
 /// What governance cards need from the conversation around them: a way to
 /// call the node and the project the message belongs to. Rooms provide it;
@@ -43,19 +38,15 @@ class AgUiActions extends InheritedWidget {
 
   /// Draws a login card (an app asks the person to sign in): the rooms give
   /// it the node, since signing in is the tools feature's to run.
-  final Widget Function(BuildContext context, Map<String, dynamic> props)?
-  connectBuilder;
+  final Widget Function(BuildContext context, Map<String, dynamic> props)? connectBuilder;
 
-  static AgUiActions? of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<AgUiActions>();
+  static AgUiActions? of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<AgUiActions>();
 
   @override
-  bool updateShouldNotify(AgUiActions old) =>
-      old.invoke != invoke || old.spaceId != spaceId || old.roomId != roomId;
+  bool updateShouldNotify(AgUiActions old) => old.invoke != invoke || old.spaceId != spaceId || old.roomId != roomId;
 }
 
-Map<String, dynamic> _map(dynamic v) =>
-    v is Map ? Map<String, dynamic>.from(v) : <String, dynamic>{};
+Map<String, dynamic> _map(dynamic v) => v is Map ? Map<String, dynamic>.from(v) : <String, dynamic>{};
 
 String _error(Object e) {
   final text = '$e';
@@ -63,8 +54,7 @@ String _error(Object e) {
   return i > 0 && i < 40 ? text.substring(i + 1).trim() : text;
 }
 
-Widget _note(BuildContext context, String text, {bool error = false}) =>
-    AgUiNote(text, error: error);
+Widget _note(BuildContext context, String text, {bool error = false}) => AgUiNote(text, error: error);
 
 /// A masked box for a credential an agent needs. The value goes to the
 /// node's vault and never into the conversation; the agent uses it by name.
@@ -99,11 +89,10 @@ class _AgUiSecretState extends State<AgUiSecret> {
     });
     try {
       final request = '${widget.props['request'] ?? widget.props['id'] ?? ''}';
-      await actions.invoke(
-        'governance',
-        decline ? 'secret_decline' : 'secret_submit',
-        {'request': request, if (!decline) 'value': value.text},
-      );
+      await actions.invoke('governance', decline ? 'secret_decline' : 'secret_submit', {
+        'request': request,
+        if (!decline) 'value': value.text,
+      });
       value.clear();
       if (mounted) {
         setState(() => done = decline ? appL10n.data('Declined') : appL10n.data('Saved to the vault'));
@@ -127,10 +116,7 @@ class _AgUiSecretState extends State<AgUiSecret> {
       statusTone: done == appL10n.data('Declined') ? AgUiTone.neutral : AgUiTone.success,
       children: [
         if ('${p['reason'] ?? ''}'.isNotEmpty)
-          Text(
-            '${p['reason']}',
-            style: TextStyle(fontSize: context.text.label, height: 1.35),
-          ),
+          Text('${p['reason']}', style: TextStyle(fontSize: context.text.label, height: 1.35)),
         if (done.isNotEmpty)
           const SizedBox.shrink()
         else if (AgUiActions.of(context) == null)
@@ -146,9 +132,7 @@ class _AgUiSecretState extends State<AgUiSecret> {
               isDense: true,
               filled: true,
               fillColor: context.surfaceColor(SurfaceRole.inset),
-              border: OutlineInputBorder(
-                borderRadius: context.corners(12),
-              ),
+              border: OutlineInputBorder(borderRadius: context.corners(12)),
               labelText: '${p['name'] ?? 'Secret'}',
               suffixIcon: IconButton(
                 tooltip: hidden ? context.l10n.showLabel : context.l10n.hideLabel,
@@ -157,21 +141,12 @@ class _AgUiSecretState extends State<AgUiSecret> {
               ),
             ),
           ),
-          _note(
-            context,
-            context.l10n.theAgentNeverSeesItIt,
-          ),
+          _note(context, context.l10n.theAgentNeverSeesItIt),
           Wrap(
             spacing: context.space(8),
             children: [
-              FilledButton(
-                onPressed: busy ? null : _send,
-                child: Text(context.l10n.save),
-              ),
-              TextButton(
-                onPressed: busy ? null : () => _send(decline: true),
-                child: Text(context.l10n.decline),
-              ),
+              FilledButton(onPressed: busy ? null : _send, child: Text(context.l10n.save)),
+              TextButton(onPressed: busy ? null : () => _send(decline: true), child: Text(context.l10n.decline)),
             ],
           ),
         ],
@@ -214,16 +189,10 @@ class _AgUiHandoverState extends State<AgUiHandover> {
     final a = AgUiActions.of(context);
     if (a == null || a.spaceId.isEmpty) return;
     try {
-      final out = _map(
-        await a.invoke('governance', 'control_state', {'space': a.spaceId}),
-      );
+      final out = _map(await a.invoke('governance', 'control_state', {'space': a.spaceId}));
       final h = _map(out['handover']);
       if (!mounted) return;
-      setState(
-        () => status = h['id'] == widget.props['handover'] || h.isEmpty
-            ? '${out['status'] ?? ''}'
-            : 'other',
-      );
+      setState(() => status = h['id'] == widget.props['handover'] || h.isEmpty ? '${out['status'] ?? ''}' : 'other');
     } catch (_) {}
   }
 
@@ -236,10 +205,7 @@ class _AgUiHandoverState extends State<AgUiHandover> {
     });
     try {
       final out = _map(
-        await a.invoke('governance', action, {
-          'space': a.spaceId,
-          if (action == 'control_release') 'note': note.text,
-        }),
+        await a.invoke('governance', action, {'space': a.spaceId, if (action == 'control_release') 'note': note.text}),
       );
       if (!mounted) return;
       setState(() => status = '${_map(out['handover'])['status'] ?? ''}');
@@ -268,10 +234,7 @@ class _AgUiHandoverState extends State<AgUiHandover> {
       statusTone: held ? AgUiTone.success : AgUiTone.neutral,
       children: [
         if ('${p['reason'] ?? ''}'.isNotEmpty)
-          Text(
-            '${p['reason']}',
-            style: TextStyle(fontSize: context.text.label, height: 1.35),
-          ),
+          Text('${p['reason']}', style: TextStyle(fontSize: context.text.label, height: 1.35)),
         if ('${p['url'] ?? ''}'.isNotEmpty) _note(context, '${p['url']}'),
         if (a == null || a.spaceId.isEmpty)
           _note(context, context.l10n.openThisProjectInTheApp)
@@ -282,9 +245,7 @@ class _AgUiHandoverState extends State<AgUiHandover> {
               isDense: true,
               filled: true,
               fillColor: context.surfaceColor(SurfaceRole.inset),
-              border: OutlineInputBorder(
-                borderRadius: context.corners(12),
-              ),
+              border: OutlineInputBorder(borderRadius: context.corners(12)),
               hintText: context.l10n.whatYouDidOptional,
             ),
           ),
@@ -298,10 +259,7 @@ class _AgUiHandoverState extends State<AgUiHandover> {
                 label: Text(context.l10n.handBackToTheAgents),
               ),
               if (a.onOpenComputer != null)
-                TextButton(
-                  onPressed: a.onOpenComputer,
-                  child: Text(context.l10n.openComputer),
-                ),
+                TextButton(onPressed: a.onOpenComputer, child: Text(context.l10n.openComputer)),
             ],
           ),
         ] else if (status == 'released')
@@ -343,9 +301,7 @@ class _AgUiSuggestionState extends State<AgUiSuggestion> {
       error = '';
     });
     try {
-      await a.invoke('proactive', action, {
-        'id': '${widget.props['task'] ?? widget.props['id'] ?? ''}',
-      });
+      await a.invoke('proactive', action, {'id': '${widget.props['task'] ?? widget.props['id'] ?? ''}'});
       if (mounted) {
         setState(() => done = action == 'task_start' ? appL10n.data('Started') : appL10n.data('Hidden'));
       }
@@ -367,32 +323,20 @@ class _AgUiSuggestionState extends State<AgUiSuggestion> {
       statusTone: done == appL10n.data('Started') ? AgUiTone.success : AgUiTone.neutral,
       children: [
         if ('${p['detail'] ?? ''}'.isNotEmpty)
-          Text(
-            '${p['detail']}',
-            style: TextStyle(fontSize: context.text.label, height: 1.35),
-          ),
+          Text('${p['detail']}', style: TextStyle(fontSize: context.text.label, height: 1.35)),
         if (done.isNotEmpty)
           (a?.onOpenTasks != null && done == appL10n.data('Started'))
               ? Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(
-                    onPressed: a!.onOpenTasks,
-                    child: Text(context.l10n.seeItInTasks),
-                  ),
+                  child: TextButton(onPressed: a!.onOpenTasks, child: Text(context.l10n.seeItInTasks)),
                 )
               : const SizedBox.shrink()
         else if (a != null)
           Wrap(
             spacing: context.space(8),
             children: [
-              FilledButton(
-                onPressed: busy ? null : () => _run('task_start'),
-                child: Text(context.l10n.start),
-              ),
-              TextButton(
-                onPressed: busy ? null : () => _run('task_hide'),
-                child: Text(context.l10n.hideLabel),
-              ),
+              FilledButton(onPressed: busy ? null : () => _run('task_start'), child: Text(context.l10n.start)),
+              TextButton(onPressed: busy ? null : () => _run('task_hide'), child: Text(context.l10n.hideLabel)),
             ],
           ),
         if (error.isNotEmpty) _note(context, error, error: true),
@@ -414,9 +358,7 @@ class AgUiConnect extends StatelessWidget {
     return AgUiCard(
       icon: AppIcons.logIn,
       title: context.l10n.signInToApp('${props['name'] ?? context.l10n.anApp}'),
-      children: [
-        _note(context, context.l10n.openThisConversationInTheApp2),
-      ],
+      children: [_note(context, context.l10n.openThisConversationInTheApp2)],
     );
   }
 }

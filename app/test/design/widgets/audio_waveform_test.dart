@@ -12,12 +12,16 @@ void main() {
 
   testWidgets('tapping the waveform seeks to that fraction', (tester) async {
     double? seeked;
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         home: Center(
-            child: SizedBox(
-                width: 200,
-                child: AudioWaveform(
-                    seed: 'clip', progress: .2, onSeek: (f) => seeked = f)))));
+          child: SizedBox(
+            width: 200,
+            child: AudioWaveform(seed: 'clip', progress: .2, onSeek: (f) => seeked = f),
+          ),
+        ),
+      ),
+    );
     final box = tester.getRect(find.byType(AudioWaveform));
     await tester.tapAt(Offset(box.left + 150, box.center.dy));
     expect(seeked, closeTo(.75, .01));

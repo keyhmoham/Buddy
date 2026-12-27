@@ -10,7 +10,10 @@ import 'buddy_service.dart';
 /// The signed HTTP client. Reads are kept per account in an encrypted offline
 /// cache (core/cache): chats, rooms, spaces, histories, files.
 final apiClientProvider = Provider<BuddyApiClient>((ref) {
-  final client = BuddyApiClient(baseUrl: resolveApiBaseUrl(), cache: ReadCache(LazyCacheBackend(createPlatformBackend)));
+  final client = BuddyApiClient(
+    baseUrl: resolveApiBaseUrl(),
+    cache: ReadCache(LazyCacheBackend(createPlatformBackend)),
+  );
   ref.onDispose(client.dispose);
   return client;
 });

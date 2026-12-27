@@ -65,9 +65,18 @@ mixin _MessengerLive on _MessengerBase {
         chats = _sorted(_reconcile(e.snapshot ?? const []));
       case 'chat':
         final c = e.chat;
-        if (c != null) chats = _sorted([for (final x in chats) if (x.id != c.id) x, c]);
+        if (c != null) {
+          chats = _sorted([
+            for (final x in chats)
+              if (x.id != c.id) x,
+            c,
+          ]);
+        }
       case 'chat_remove':
-        chats = [for (final c in chats) if (c.id != e.chatId) c];
+        chats = [
+          for (final c in chats)
+            if (c.id != e.chatId) c,
+        ];
         _gone.add(e.chatId);
         _messages.remove(e.chatId);
         _echoes.remove(e.chatId);

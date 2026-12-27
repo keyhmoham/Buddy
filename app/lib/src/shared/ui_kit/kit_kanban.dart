@@ -49,33 +49,60 @@ class _KitKanbanState extends State<KitKanban> {
       final body = Container(
         width: colW - 24,
         padding: context.insets(const EdgeInsets.all(12)),
-        decoration: sideLineBox(fill: s.surface, corners: context.corners(16), line: color, width: 4, shadow: feedback ? const [BoxShadow(color: Color(0x33000000), blurRadius: 16, offset: Offset(0, 6))] : null),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(asText(m['title'] ?? m['label']), style: theme.textTheme.titleSmall),
-          if (m['subtitle'] != null || m['description'] != null)
-            Padding(
-              padding: context.insets(const EdgeInsets.only(top: 4)),
-              child: Text(asText(m['subtitle'] ?? m['description']), maxLines: 3, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
-            ),
-          if (tags.isNotEmpty) ...[
-            SizedBox(height: context.space(8)),
-            Wrap(spacing: context.space(6), runSpacing: context.space(6), children: [
-              for (final t in tags) Pill(text: asText(t['text'] ?? t['label']), color: p.parse(t['color'] ?? t['status']) ?? p.accent, dot: t['status'] != null),
-            ]),
+        decoration: sideLineBox(
+          fill: s.surface,
+          corners: context.corners(16),
+          line: color,
+          width: 4,
+          shadow: feedback ? const [BoxShadow(color: Color(0x33000000), blurRadius: 16, offset: Offset(0, 6))] : null,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(asText(m['title'] ?? m['label']), style: theme.textTheme.titleSmall),
+            if (m['subtitle'] != null || m['description'] != null)
+              Padding(
+                padding: context.insets(const EdgeInsets.only(top: 4)),
+                child: Text(
+                  asText(m['subtitle'] ?? m['description']),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant),
+                ),
+              ),
+            if (tags.isNotEmpty) ...[
+              SizedBox(height: context.space(8)),
+              Wrap(
+                spacing: context.space(6),
+                runSpacing: context.space(6),
+                children: [
+                  for (final t in tags)
+                    Pill(
+                      text: asText(t['text'] ?? t['label']),
+                      color: p.parse(t['color'] ?? t['status']) ?? p.accent,
+                      dot: t['status'] != null,
+                    ),
+                ],
+              ),
+            ],
+            if (m['assignee'] != null || m['due'] != null) ...[
+              SizedBox(height: context.space(8)),
+              Row(
+                children: [
+                  if (m['due'] != null) ...[
+                    Icon(AppIcons.clock, size: context.iconSize(14), color: s.onSurfaceVariant),
+                    SizedBox(width: context.space(4)),
+                    Text(asText(m['due']), style: theme.textTheme.labelSmall?.copyWith(color: s.onSurfaceVariant)),
+                  ],
+                  const Spacer(),
+                  if (m['assignee'] != null)
+                    KitAvatar(name: asText(m['assignee']), url: looseStr(m['avatar']), size: 24),
+                ],
+              ),
+            ],
           ],
-          if (m['assignee'] != null || m['due'] != null) ...[
-            SizedBox(height: context.space(8)),
-            Row(children: [
-              if (m['due'] != null) ...[
-                Icon(AppIcons.clock, size: context.iconSize(14), color: s.onSurfaceVariant),
-                SizedBox(width: context.space(4)),
-                Text(asText(m['due']), style: theme.textTheme.labelSmall?.copyWith(color: s.onSurfaceVariant)),
-              ],
-              const Spacer(),
-              if (m['assignee'] != null) KitAvatar(name: asText(m['assignee']), url: looseStr(m['avatar']), size: 24),
-            ]),
-          ],
-        ]),
+        ),
       );
       if (feedback) return Material(type: MaterialType.transparency, child: body);
       final tappable = Material(
@@ -83,7 +110,12 @@ class _KitKanbanState extends State<KitKanban> {
         shape: context.style.shapeOf(context.corners(16)),
         child: InkWell(
           customBorder: context.style.shapeOf(context.corners(16)),
-          onTap: () => fire(widget.on, 'select', {'column': c, 'index': i, 'card': m, 'columnId': columns[c]['id'] ?? columns[c]['title']}),
+          onTap: () => fire(widget.on, 'select', {
+            'column': c,
+            'index': i,
+            'card': m,
+            'columnId': columns[c]['id'] ?? columns[c]['title'],
+          }),
           child: body,
         ),
       );
@@ -108,25 +140,49 @@ class _KitKanbanState extends State<KitKanban> {
           color: _over == c ? ThemeRoles.selectedFill(context) : context.surfaceColor(SurfaceRole.inset),
           shape: context.style.shapeOf(context.corners(AppShape.inner)),
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Row(children: [
-            Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-            SizedBox(width: context.space(8)),
-            Expanded(child: Text(asText(col['title'] ?? col['label']), style: theme.textTheme.titleSmall?.copyWith(fontWeight: context.weight(700)))),
-            Container(
-              padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 2)),
-              decoration: ShapeDecoration(color: context.surfaceColor(SurfaceRole.inset), shape: context.style.shapeOf(context.corners(12))),
-              child: Text('${cards.length}', style: theme.textTheme.labelMedium),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                ),
+                SizedBox(width: context.space(8)),
+                Expanded(
+                  child: Text(
+                    asText(col['title'] ?? col['label']),
+                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: context.weight(700)),
+                  ),
+                ),
+                Container(
+                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 2)),
+                  decoration: ShapeDecoration(
+                    color: context.surfaceColor(SurfaceRole.inset),
+                    shape: context.style.shapeOf(context.corners(12)),
+                  ),
+                  child: Text('${cards.length}', style: theme.textTheme.labelMedium),
+                ),
+              ],
             ),
-          ]),
-          SizedBox(height: context.space(10)),
-          for (var i = 0; i < cards.length; i++) Padding(padding: context.insets(const EdgeInsets.only(bottom: 8)), child: card(c, i, cards[i])),
-          if (cards.isEmpty)
-            Padding(
-              padding: context.insets(const EdgeInsets.symmetric(vertical: 16)),
-              child: Center(child: Text(asText(widget.props['emptyText'] ?? 'No cards'), style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant))),
-            ),
-        ]),
+            SizedBox(height: context.space(10)),
+            for (var i = 0; i < cards.length; i++)
+              Padding(padding: context.insets(const EdgeInsets.only(bottom: 8)), child: card(c, i, cards[i])),
+            if (cards.isEmpty)
+              Padding(
+                padding: context.insets(const EdgeInsets.symmetric(vertical: 16)),
+                child: Center(
+                  child: Text(
+                    asText(widget.props['emptyText'] ?? 'No cards'),
+                    style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant),
+                  ),
+                ),
+              ),
+          ],
+        ),
       );
       if (!canMove) return content;
       return DragTarget<_CardRef>(
@@ -150,10 +206,15 @@ class _KitKanbanState extends State<KitKanban> {
       );
     }
 
-    final row = Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      for (var c = 0; c < columns.length; c++) ...[if (c > 0) SizedBox(width: context.space(12)), column(c)],
-    ]);
+    final row = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var c = 0; c < columns.length; c++) ...[if (c > 0) SizedBox(width: context.space(12)), column(c)],
+      ],
+    );
     return LayoutBuilder(
-        builder: (context, box) => box.maxWidth.isFinite ? SingleChildScrollView(scrollDirection: Axis.horizontal, child: row) : row);
+      builder: (context, box) =>
+          box.maxWidth.isFinite ? SingleChildScrollView(scrollDirection: Axis.horizontal, child: row) : row,
+    );
   }
 }

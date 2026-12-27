@@ -57,8 +57,7 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
       controllers.putIfAbsent('$provider.$field', TextEditingController.new);
 
   @override
-  FutureProvider<Map<String, dynamic>> get read =>
-      adminReadProvider((namespace: 'channels', action: 'admin_get'));
+  FutureProvider<Map<String, dynamic>> get read => adminReadProvider((namespace: 'channels', action: 'admin_get'));
 
   @override
   void fill(Map<String, dynamic> data) {
@@ -112,9 +111,7 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
           AdminSectionCard(
             title: p.value.$1,
             icon: p.value.$2,
-            trailing: (enabled[p.key] ?? false)
-                ? const AdminStatusPill('live')
-                : const AdminStatusPill('disabled'),
+            trailing: (enabled[p.key] ?? false) ? const AdminStatusPill('live') : const AdminStatusPill('disabled'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -133,41 +130,24 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
                     _c(p.key, f.$1),
                     f.$2,
                     secret: f.$3,
-                    help: f.$3 &&
-                            (asJsonMap(d[p.key])[f.$1 == 'secret'
-                                    ? 'has_secret'
-                                    : 'has_token'] ==
-                                true)
+                    help: f.$3 && (asJsonMap(d[p.key])[f.$1 == 'secret' ? 'has_secret' : 'has_token'] == true)
                         ? context.l10n.savedLeaveEmptyToKeepIt
                         : f.$4,
                   ),
                 if (p.key == 'slack') ...[
-                  copyable(
-                    context,
-                    context.l10n.eventSubscriptionsUrl,
-                    '$base${endpoints['slack'] ?? ''}',
-                  ),
-                  copyable(
-                    context,
-                    context.l10n.interactivityUrl,
-                    '$base${endpoints['slack_actions'] ?? ''}',
-                  ),
+                  copyable(context, context.l10n.eventSubscriptionsUrl, '$base${endpoints['slack'] ?? ''}'),
+                  copyable(context, context.l10n.interactivityUrl, '$base${endpoints['slack_actions'] ?? ''}'),
                 ] else
                   copyable(
                     context,
-                    p.key == 'teams'
-                        ? context.l10n.messagingEndpoint
-                        : context.l10n.incomingMessageWebhook,
+                    p.key == 'teams' ? context.l10n.messagingEndpoint : context.l10n.incomingMessageWebhook,
                     '$base${endpoints[p.key] ?? ''}',
                   ),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: FilledButton.icon(
                     onPressed: () {
-                      final body = <String, dynamic>{
-                        'provider': p.key,
-                        'enabled': enabled[p.key] ?? false,
-                      };
+                      final body = <String, dynamic>{'provider': p.key, 'enabled': enabled[p.key] ?? false};
                       for (final f in p.value.$3) {
                         final v = _c(p.key, f.$1).text.trim();
                         if (!f.$3 || v.isNotEmpty) body[f.$1] = v;

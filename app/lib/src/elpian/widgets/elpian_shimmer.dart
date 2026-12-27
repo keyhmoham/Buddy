@@ -11,10 +11,7 @@ class _ElpianShimmerWidget extends StatefulWidget {
   final ElpianNode node;
   final List<Widget> children;
 
-  const _ElpianShimmerWidget({
-    required this.node,
-    required this.children,
-  });
+  const _ElpianShimmerWidget({required this.node, required this.children});
 
   @override
   State<_ElpianShimmerWidget> createState() => _ElpianShimmerWidgetState();
@@ -29,17 +26,16 @@ class _ElpianShimmerWidgetState extends State<_ElpianShimmerWidget>
   void initState() {
     super.initState();
 
-    final duration = widget.node.style?.animationDuration ??
+    final duration =
+        widget.node.style?.animationDuration ??
         const Duration(milliseconds: 1500);
 
-    _controller = AnimationController(
-      duration: duration,
-      vsync: this,
-    );
+    _controller = AnimationController(duration: duration, vsync: this);
 
-    _animation = Tween<double>(begin: -1.0, end: 2.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.linear),
-    );
+    _animation = Tween<double>(
+      begin: -1.0,
+      end: 2.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.linear));
 
     _controller.repeat();
   }
@@ -63,12 +59,12 @@ class _ElpianShimmerWidgetState extends State<_ElpianShimmerWidget>
     // the shimmer would paint nothing at all.
     final child = widget.children.isNotEmpty
         ? (widget.children.length == 1
-            ? widget.children.first
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: widget.children,
-              ))
+              ? widget.children.first
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: widget.children,
+                ))
         : Container(
             width: style?.width ?? 200,
             height: style?.height ?? 20,

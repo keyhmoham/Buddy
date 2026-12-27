@@ -66,26 +66,17 @@ class ElpianAppHost {
   bool _disposed = false;
 
   /// The page API ops a program may call.
-  static const ops = {
-    'context',
-    'tools',
-    'microtools',
-    'call',
-    'agents',
-    'ask',
-    'frontend',
-    'show',
-  };
+  static const ops = {'context', 'tools', 'microtools', 'call', 'agents', 'ask', 'frontend', 'show'};
 
   Map<String, HostCallHandler> handlers() => {
-        'decillion.env': (_, _) => HostValues.reply('object', {...env(), 'appUrl': appUrl}),
-        'decillion.request': _request,
-        'decillion.compact': _compact,
-        'decillion.expand': (_, _) {
-          onExpand?.call();
-          return HostValues.reply('bool', onExpand != null);
-        },
-      };
+    'decillion.env': (_, _) => HostValues.reply('object', {...env(), 'appUrl': appUrl}),
+    'decillion.request': _request,
+    'decillion.compact': _compact,
+    'decillion.expand': (_, _) {
+      onExpand?.call();
+      return HostValues.reply('bool', onExpand != null);
+    },
+  };
 
   /// Stops answering: the program is gone.
   void dispose() {
@@ -105,10 +96,12 @@ class ElpianAppHost {
     } on FormatException catch (e) {
       return HostValues.reply('object', {'error': e.message, 'status': 400});
     }
-    unawaited(perform(req, url).then((result) async {
-      if (_disposed) return;
-      await settle({'id': id, ...result});
-    }));
+    unawaited(
+      perform(req, url).then((result) async {
+        if (_disposed) return;
+        await settle({'id': id, ...result});
+      }),
+    );
     return HostValues.reply('object', {'accepted': true});
   }
 
@@ -166,12 +159,13 @@ class ElpianAppHost {
     final url = Uri.parse(root + rest);
     final query = req['query'];
     if (query is Map && query.isNotEmpty) {
-      return url.replace(queryParameters: {
-        ...url.queryParameters,
-        for (final e in query.entries)
-          if (e.value != null)
-            '${e.key}': e.value is String ? e.value as String : jsonEncode(e.value),
-      });
+      return url.replace(
+        queryParameters: {
+          ...url.queryParameters,
+          for (final e in query.entries)
+            if (e.value != null) '${e.key}': e.value is String ? e.value as String : jsonEncode(e.value),
+        },
+      );
     }
     return url;
   }
@@ -180,19 +174,14 @@ class ElpianAppHost {
   Future<Map<String, dynamic>> perform(Map<String, dynamic> req, Uri url) async {
     final ms = (req['timeoutMs'] as num?)?.toInt() ?? 120000;
     try {
-      final res = await _send(
-        req,
-        url,
-        Duration(milliseconds: ms.clamp(1000, 600000).toInt()),
-      );
+      final res = await _send(req, url, Duration(milliseconds: ms.clamp(1000, 600000).toInt()));
       if (req['target'] == 'app') {
         // The app's server answered: the program decides what a status means.
         return {'ok': true, 'status': res.status, 'data': res.toData()};
       }
       if (res.ok) return {'ok': true, 'status': res.status, 'data': res.json};
       final message = switch (res.json) {
-        final Map<dynamic, dynamic> m =>
-          '${m['error'] ?? m['message'] ?? 'request failed'}',
+        final Map<dynamic, dynamic> m => '${m['error'] ?? m['message'] ?? 'request failed'}',
         _ => 'request failed (HTTP ${res.status})',
       };
       return {'ok': false, 'status': res.status, 'error': message};
@@ -213,33 +202,23 @@ class ElpianAppHost {
       const Duration(minutes: 2),
     );
     if (res.status != 200) {
-      throw StateError(
-        'The app did not serve its program ($path): HTTP ${res.status}',
-      );
+      throw StateError('The app did not serve its program ($path): HTTP ${res.status}');
     }
     return res.text;
   }
 
   /// Sends it as the signed-in person, once more after waking an app that
   /// sleeps.
-  Future<ProgramAnswer> _send(
-    Map<String, dynamic> req,
-    Uri url,
-    Duration timeout,
-  ) async {
+  Future<ProgramAnswer> _send(Map<String, dynamic> req, Uri url, Duration timeout) async {
     Future<ProgramAnswer> send() => _requests.send(
       req,
       url,
-      own: {
-        ...headers(),
-        if (req.containsKey('body')) 'Content-Type': 'application/json',
-      },
+      own: {...headers(), if (req.containsKey('body')) 'Content-Type': 'application/json'},
       timeout: timeout,
     );
     final res = await send();
     final wake = onAsleep;
-    final again =
-        res.status == 503 && wake != null && !_disposed && await wake();
+    final again = res.status == 503 && wake != null && !_disposed && await wake();
     return again ? send() : res;
   }
 }

@@ -20,7 +20,10 @@ import 'node_props.dart';
 class ElpianDraggable {
   static Widget build(ElpianNode node, List<Widget> children) {
     return _ElpianDraggable(
-        node: node, events: NodeEvents(node), children: children);
+      node: node,
+      events: NodeEvents(node),
+      children: children,
+    );
   }
 }
 
@@ -61,9 +64,11 @@ class _ElpianDraggableState extends State<_ElpianDraggable> {
     Widget? feedbackSlot;
     Widget? whileDraggingSlot;
     final content = <Widget>[];
-    for (var i = 0;
-        i < node.children.length && i < widget.children.length;
-        i++) {
+    for (
+      var i = 0;
+      i < node.children.length && i < widget.children.length;
+      i++
+    ) {
       switch (node.children[i].props['slot']) {
         case 'feedback':
           feedbackSlot = widget.children[i];
@@ -78,13 +83,14 @@ class _ElpianDraggableState extends State<_ElpianDraggable> {
     final child = content.isEmpty
         ? Container()
         : content.length == 1
-            ? content.first
-            : Column(mainAxisSize: MainAxisSize.min, children: content);
+        ? content.first
+        : Column(mainAxisSize: MainAxisSize.min, children: content);
 
     final opacity = numProp(node, 'feedbackOpacity')?.toDouble() ?? 0.85;
     final feedback = Material(
       type: MaterialType.transparency,
-      child: feedbackSlot ??
+      child:
+          feedbackSlot ??
           ValueListenableBuilder<Size?>(
             valueListenable: _size,
             builder: (_, size, __) => Opacity(
@@ -95,7 +101,8 @@ class _ElpianDraggableState extends State<_ElpianDraggable> {
             ),
           ),
     );
-    final childWhenDragging = whileDraggingSlot ??
+    final childWhenDragging =
+        whileDraggingSlot ??
         (node.props['fadeWhileDragging'] == true
             ? Opacity(opacity: 0.3, child: child)
             : null);
@@ -106,9 +113,13 @@ class _ElpianDraggableState extends State<_ElpianDraggable> {
       _ => null,
     };
     final drags = numProp(node, 'maxSimultaneousDrags');
-    final maxDrags = drags == null || !drags.isFinite || drags < 0 ? null : drags.round();
-    Map<String, dynamic> payload([Map<String, dynamic> extra = const {}]) =>
-        {'data': data, ...extra};
+    final maxDrags = drags == null || !drags.isFinite || drags < 0
+        ? null
+        : drags.round();
+    Map<String, dynamic> payload([Map<String, dynamic> extra = const {}]) => {
+      'data': data,
+      ...extra,
+    };
 
     void onStarted() {
       _size.value = _contentKey.currentContext?.size;
@@ -117,20 +128,24 @@ class _ElpianDraggableState extends State<_ElpianDraggable> {
 
     void onUpdate(DragUpdateDetails d) {
       if (!e.has('drag')) return;
-      e.pointer('drag',
-          position: d.globalPosition,
-          localPosition: d.localPosition,
-          delta: d.delta,
-          data: payload());
+      e.pointer(
+        'drag',
+        position: d.globalPosition,
+        localPosition: d.localPosition,
+        delta: d.delta,
+        data: payload(),
+      );
     }
 
     void onEnd(DraggableDetails d) {
-      e.emit('dragend',
-          data: payload({
-            'accepted': d.wasAccepted,
-            'velocity': NodeEvents.offsetJson(d.velocity.pixelsPerSecond),
-            'offset': NodeEvents.offsetJson(d.offset),
-          }));
+      e.emit(
+        'dragend',
+        data: payload({
+          'accepted': d.wasAccepted,
+          'velocity': NodeEvents.offsetJson(d.velocity.pixelsPerSecond),
+          'offset': NodeEvents.offsetJson(d.offset),
+        }),
+      );
     }
 
     void onCompleted() {
@@ -139,8 +154,10 @@ class _ElpianDraggableState extends State<_ElpianDraggable> {
 
     void onCanceled(Velocity v, Offset o) {
       if (e.has('dragcancel')) {
-        e.emit('dragcancel',
-            data: payload({'offset': NodeEvents.offsetJson(o)}));
+        e.emit(
+          'dragcancel',
+          data: payload({'offset': NodeEvents.offsetJson(o)}),
+        );
       }
     }
 

@@ -15,18 +15,10 @@ final _workspace = DeferredLoader(() => workspace.loadLibrary());
 Future<void> loadWorkspace() async => _workspace.ensure();
 
 /// Explore from the feed: a search across Buddy with no space scope.
-Future<void> showExplore(
-  BuildContext context, {
-  String query = '',
-  ValueChanged<String>? onOpenSpace,
-}) async {
+Future<void> showExplore(BuildContext context, {String query = '', ValueChanged<String>? onOpenSpace}) async {
   await _workspace.ensure();
   if (!context.mounted) return;
-  return workspace.showExplore(
-    context,
-    query: query,
-    onOpenSpace: onOpenSpace,
-  );
+  return workspace.showExplore(context, query: query, onOpenSpace: onOpenSpace);
 }
 
 /// Opens a profile (person, agent, app, space) found by an inline search.
@@ -38,37 +30,21 @@ Future<void> showExploreEntity(
 }) async {
   await _workspace.ensure();
   if (!context.mounted) return;
-  return workspace.showExploreEntity(
-    context,
-    section: section,
-    title: title,
-    id: id,
-  );
+  return workspace.showExploreEntity(context, section: section, title: title, id: id);
 }
 
 /// Opens a post found by an inline search.
-Future<void> showExplorePost(
-  BuildContext context,
-  SocialPost post,
-) async {
+Future<void> showExplorePost(BuildContext context, SocialPost post) async {
   await _workspace.ensure();
   if (!context.mounted) return;
   return workspace.showExplorePost(context, post);
 }
 
 /// A person's profile, wherever a post names them.
-Future<void> showAccountProfile(
-  BuildContext context, {
-  required String accountId,
-  String handle = '',
-}) async {
+Future<void> showAccountProfile(BuildContext context, {required String accountId, String handle = ''}) async {
   await _workspace.ensure();
   if (!context.mounted) return;
-  await workspace.showAccountProfile(
-    context,
-    accountId: accountId,
-    handle: handle,
-  );
+  await workspace.showAccountProfile(context, accountId: accountId, handle: handle);
 }
 
 /// The workspace desk for [initialWorkspace]. Call [loadWorkspace] first.

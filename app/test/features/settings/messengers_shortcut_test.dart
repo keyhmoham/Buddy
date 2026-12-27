@@ -13,28 +13,45 @@ import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
 
 void main() {
-  testWidgets('the Messengers shortcut opens that page alone, with a Back that leaves it, on a wide screen too', (tester) async {
+  testWidgets('the Messengers shortcut opens that page alone, with a Back that leaves it, on a wide screen too', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(1600, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final d = TestApp(FakeBuddyService());
-    d.signIn(const Session(accountId: '00000000000000010000000000000001', handle: 'test', token: 'x', privateKey: '', publicKey: '', homeSpaceId: FakeBuddyService.homeId));
-    await tester.pumpWidget(d.wrap(AppSettingsScope(
-        controller: AppSettingsController(),
-        child: MaterialApp(
-          theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: const Color(0xFF8B7BFF)),
-          home: Builder(
-            builder: (context) => Scaffold(
-              body: TextButton(
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen(openMessengers: true))),
-                child: const Text('open'),
+    d.signIn(
+      const Session(
+        accountId: '00000000000000010000000000000001',
+        handle: 'test',
+        token: 'x',
+        privateKey: '',
+        publicKey: '',
+        homeSpaceId: FakeBuddyService.homeId,
+      ),
+    );
+    await tester.pumpWidget(
+      d.wrap(
+        AppSettingsScope(
+          controller: AppSettingsController(),
+          child: MaterialApp(
+            theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: const Color(0xFF8B7BFF)),
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: TextButton(
+                  onPressed: () => Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen(openMessengers: true))),
+                  child: const Text('open'),
+                ),
               ),
             ),
           ),
         ),
-      )));
+      ),
+    );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsOneWidget);
@@ -47,26 +64,39 @@ void main() {
     expect(find.text('open'), findsOneWidget);
   });
 
-  testWidgets('on a wide screen the Messengers shortcut slides in as a panel, not into the narrow chats column', (tester) async {
+  testWidgets('on a wide screen the Messengers shortcut slides in as a panel, not into the narrow chats column', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(1600, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final d = TestApp(FakeBuddyService());
-    d.signIn(const Session(accountId: '00000000000000010000000000000001', handle: 'test', token: 'x', privateKey: '', publicKey: '', homeSpaceId: FakeBuddyService.homeId));
+    d.signIn(
+      const Session(
+        accountId: '00000000000000010000000000000001',
+        handle: 'test',
+        token: 'x',
+        privateKey: '',
+        publicKey: '',
+        homeSpaceId: FakeBuddyService.homeId,
+      ),
+    );
     await tester.pumpWidget(
-      d.wrap(AppSettingsScope(
-        controller: AppSettingsController(),
-        child: MaterialApp(
-          theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: const Color(0xFF8B7BFF)),
-          home: Builder(
-            builder: (context) => Scaffold(
-              body: TextButton(onPressed: () => openMessengerSettings(context), child: const Text('open')),
+      d.wrap(
+        AppSettingsScope(
+          controller: AppSettingsController(),
+          child: MaterialApp(
+            theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: const Color(0xFF8B7BFF)),
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: TextButton(onPressed: () => openMessengerSettings(context), child: const Text('open')),
+              ),
             ),
           ),
         ),
-      )),
+      ),
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();

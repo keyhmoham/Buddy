@@ -55,30 +55,20 @@ class SurfaceBox extends StatelessWidget {
               onTap: onTap,
               customBorder: shape,
               splashFactory: ThemeChrome.splashFactory(context),
-              highlightColor: ThemeChrome.pressHighlight(
-                context,
-                accent: accent,
-              ),
+              highlightColor: ThemeChrome.pressHighlight(context, accent: accent),
               splashColor: ThemeChrome.pressSplash(context, accent: accent),
               child: child,
             ),
     );
     if (sheen > 0) {
       box = CustomPaint(
-        foregroundPainter: _Sheen(
-          shape,
-          Directionality.maybeOf(context),
-          sheen * (style.dark ? .5 : 1),
-        ),
+        foregroundPainter: _Sheen(shape, Directionality.maybeOf(context), sheen * (style.dark ? .5 : 1)),
         child: box,
       );
     }
     if (sigma > 0) {
       box = ClipPath(
-        clipper: ShapeBorderClipper(
-          shape: shape,
-          textDirection: Directionality.maybeOf(context),
-        ),
+        clipper: ShapeBorderClipper(shape: shape, textDirection: Directionality.maybeOf(context)),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
           child: RepaintBoundary(child: box),
@@ -127,10 +117,7 @@ class _Sheen extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Sheen old) =>
-      old.shape != shape ||
-      old.direction != direction ||
-      old.strength != strength;
+  bool shouldRepaint(_Sheen old) => old.shape != shape || old.direction != direction || old.strength != strength;
 }
 
 /// A box with a line down its leading side: a quote, a note, a card's mark.
@@ -143,10 +130,13 @@ BoxDecoration sideLineBox({
   double width = 3,
   BorderRadius? corners,
   List<BoxShadow>? shadow,
-}) =>
-    BoxDecoration(
-      color: fill,
-      borderRadius: corners == BorderRadius.zero ? null : corners,
-      border: line == null ? null : BorderDirectional(start: BorderSide(color: line, width: width)),
-      boxShadow: shadow,
-    );
+}) => BoxDecoration(
+  color: fill,
+  borderRadius: corners == BorderRadius.zero ? null : corners,
+  border: line == null
+      ? null
+      : BorderDirectional(
+          start: BorderSide(color: line, width: width),
+        ),
+  boxShadow: shadow,
+);

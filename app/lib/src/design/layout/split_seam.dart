@@ -15,7 +15,8 @@ class Seam extends StatefulWidget {
   /// How far an arrow key moves it.
   static const double keyStep = 16;
 
-  const Seam({super.key, 
+  const Seam({
+    super.key,
     required this.quiet,
     required this.onNear,
     required this.onTap,
@@ -60,8 +61,7 @@ class _SeamState extends State<Seam> {
   bool get _active => _hover || _dragging || _focused;
 
   /// +1 when the text direction runs left to right, -1 otherwise.
-  double _sign(BuildContext context) =>
-      Directionality.of(context) == TextDirection.rtl ? -1 : 1;
+  double _sign(BuildContext context) => Directionality.of(context) == TextDirection.rtl ? -1 : 1;
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
@@ -116,8 +116,7 @@ class _SeamState extends State<Seam> {
               setState(() => _dragging = true);
               widget.onDragStart();
             },
-            onHorizontalDragUpdate: (details) =>
-                widget.onDrag(details.delta.dx * sign),
+            onHorizontalDragUpdate: (details) => widget.onDrag(details.delta.dx * sign),
             onHorizontalDragEnd: (_) {
               setState(() => _dragging = false);
               widget.onDragEnd();
@@ -136,27 +135,20 @@ class _SeamState extends State<Seam> {
                 AnimatedContainer(
                   duration: context.motion(120),
                   width: _active ? 3 : 1,
-                  color: _active
-                      ? scheme.primary.withValues(alpha: _dragging ? .9 : .6)
-                      : context.palette.paneLine,
+                  color: _active ? scheme.primary.withValues(alpha: _dragging ? .9 : .6) : context.palette.paneLine,
                 ),
                 // The grip, dead center on the line.
                 if (!widget.quiet || _active)
                   AnimatedContainer(
-                  duration: context.motion(120),
-                  width: 5,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    borderRadius: context.corners(3),
-                    color: _active
-                        ? scheme.primary
-                        : scheme.onSurfaceVariant.withValues(alpha: .38),
-                    border: Border.all(
-                      color: scheme.surface.withValues(alpha: .9),
-                      width: 1,
+                    duration: context.motion(120),
+                    width: 5,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      borderRadius: context.corners(3),
+                      color: _active ? scheme.primary : scheme.onSurfaceVariant.withValues(alpha: .38),
+                      border: Border.all(color: scheme.surface.withValues(alpha: .9), width: 1),
                     ),
                   ),
-                ),
               ],
             ),
           ),
@@ -170,12 +162,7 @@ class _SeamState extends State<Seam> {
 class SeamButton extends StatelessWidget {
   static const double size = 24;
 
-  const SeamButton({
-    super.key,
-    required this.tooltip,
-    required this.icon,
-    required this.onPressed,
-  });
+  const SeamButton({super.key, required this.tooltip, required this.icon, required this.onPressed});
 
   final String tooltip;
   final IconData icon;
@@ -206,12 +193,7 @@ class SeamButton extends StatelessWidget {
 /// The hide and swap buttons, stacked above and below the grip so the grip
 /// itself stays centered on the line.
 class SeamActions extends StatelessWidget {
-  const SeamActions({super.key, 
-    required this.sideLeading,
-    required this.label,
-    this.onHide,
-    this.onSwap,
-  });
+  const SeamActions({super.key, required this.sideLeading, required this.label, this.onHide, this.onSwap});
 
   final bool sideLeading;
   final String label;
@@ -239,9 +221,7 @@ class SeamActions extends StatelessWidget {
                 key: const ValueKey('split-hide'),
                 tooltip: context.l10n.hideLabel2(label),
                 // Points the way the pane goes: toward its own edge.
-                icon: sideLeading == !rtl
-                    ? AppIcons.chevronBack
-                    : AppIcons.chevronForward,
+                icon: sideLeading == !rtl ? AppIcons.chevronBack : AppIcons.chevronForward,
                 onPressed: hide,
               ),
             ),
@@ -264,12 +244,7 @@ class SeamActions extends StatelessWidget {
 /// What stays at the edge when the side pane is hidden: a small tab,
 /// centered vertically where the handle was, that brings the pane back.
 class RevealTab extends StatelessWidget {
-  const RevealTab({
-    super.key,
-    required this.leading,
-    required this.label,
-    required this.onPressed,
-  });
+  const RevealTab({super.key, required this.leading, required this.label, required this.onPressed});
 
   final bool leading;
   final String label;
@@ -310,9 +285,7 @@ class RevealTab extends StatelessWidget {
                 height: 56,
                 child: Icon(
                   // Points the way the pane will come back from.
-                  leading == !rtl
-                      ? AppIcons.chevronForward
-                      : AppIcons.chevronBack,
+                  leading == !rtl ? AppIcons.chevronForward : AppIcons.chevronBack,
                   size: context.iconSize(18),
                   color: scheme.onSurfaceVariant,
                 ),

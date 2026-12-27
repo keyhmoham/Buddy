@@ -115,8 +115,9 @@ class QuickJsVm implements VmRuntimeClient {
     if (request is Map) {
       final apiName = request['apiName']?.toString() ?? '';
       final payloadRaw = request['payload'];
-      final payload =
-          payloadRaw is String ? payloadRaw : jsonEncode(payloadRaw);
+      final payload = payloadRaw is String
+          ? payloadRaw
+          : jsonEncode(payloadRaw);
       return {'apiName': apiName, 'payload': payload};
     }
 
@@ -170,8 +171,8 @@ class QuickJsVm implements VmRuntimeClient {
   /// globalThis, so it is still found instead of being a syntax error.
   static String callee(String funcName) =>
       RegExp(r'^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$').hasMatch(funcName)
-          ? funcName
-          : 'globalThis[${jsonEncode(funcName)}]';
+      ? funcName
+      : 'globalThis[${jsonEncode(funcName)}]';
 
   @override
   Future<String> callFunction(String funcName) async {
@@ -181,10 +182,13 @@ class QuickJsVm implements VmRuntimeClient {
 
   @override
   Future<String> callFunctionWithInput(
-      String funcName, String inputJson) async {
+    String funcName,
+    String inputJson,
+  ) async {
     final escaped = jsonEncode(inputJson);
-    final result =
-        _runtime.evaluate('${callee(funcName)}(JSON.parse($escaped));');
+    final result = _runtime.evaluate(
+      '${callee(funcName)}(JSON.parse($escaped));',
+    );
     return result.stringResult;
   }
 

@@ -8,26 +8,63 @@ import 'package:buddy/src/shared/ui_kit/qr_encoder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final cases = (jsonDecode(File('test/elpian/fixtures/qr_reference.json').readAsStringSync())['cases'] as List).cast<Map<String, dynamic>>();
+  final cases =
+      (jsonDecode(
+                File(
+                  'test/elpian/fixtures/qr_reference.json',
+                ).readAsStringSync(),
+              )['cases']
+              as List)
+          .cast<Map<String, dynamic>>();
 
   for (final c in cases) {
-    test('v${c['version']} ${c['ecc']} mask ${c['mask']} (${(c['text'] as String).length} chars)', () {
-      final qr = QrCode.encode(c['text'] as String, ecc: QrEcc.parse(c['ecc']), mask: c['mask'] as int);
-      expect(qr.version, c['version']);
-      final rows = [for (var y = 0; y < qr.size; y++) [for (var x = 0; x < qr.size; x++) qr.dark(x, y) ? '1' : '0'].join()];
-      expect(rows, c['rows']);
-    });
+    test(
+      'v${c['version']} ${c['ecc']} mask ${c['mask']} (${(c['text'] as String).length} chars)',
+      () {
+        final qr = QrCode.encode(
+          c['text'] as String,
+          ecc: QrEcc.parse(c['ecc']),
+          mask: c['mask'] as int,
+        );
+        expect(qr.version, c['version']);
+        final rows = [
+          for (var y = 0; y < qr.size; y++)
+            [
+              for (var x = 0; x < qr.size; x++) qr.dark(x, y) ? '1' : '0',
+            ].join(),
+        ];
+        expect(rows, c['rows']);
+      },
+    );
   }
 
   // Without a forced mask, the encoder picks the mask with the lowest
   // penalty, as the reference (Project Nayuki's qrcodegen) does.
-  final auto = (jsonDecode(File('test/elpian/fixtures/qr_auto_mask.json').readAsStringSync())['cases'] as List).cast<Map<String, dynamic>>();
+  final auto =
+      (jsonDecode(
+                File(
+                  'test/elpian/fixtures/qr_auto_mask.json',
+                ).readAsStringSync(),
+              )['cases']
+              as List)
+          .cast<Map<String, dynamic>>();
   for (final c in auto) {
-    test('auto mask: v${c['version']} ${c['ecc']} picks mask ${c['mask']} (${(c['text'] as String).length} chars)', () {
-      final qr = QrCode.encode(c['text'] as String, ecc: QrEcc.parse(c['ecc']));
-      final rows = [for (var y = 0; y < qr.size; y++) [for (var x = 0; x < qr.size; x++) qr.dark(x, y) ? '1' : '0'].join()];
-      expect(rows, c['rows']);
-    });
+    test(
+      'auto mask: v${c['version']} ${c['ecc']} picks mask ${c['mask']} (${(c['text'] as String).length} chars)',
+      () {
+        final qr = QrCode.encode(
+          c['text'] as String,
+          ecc: QrEcc.parse(c['ecc']),
+        );
+        final rows = [
+          for (var y = 0; y < qr.size; y++)
+            [
+              for (var x = 0; x < qr.size; x++) qr.dark(x, y) ? '1' : '0',
+            ].join(),
+        ];
+        expect(rows, c['rows']);
+      },
+    );
   }
 
   test('the code is square', () {
@@ -36,6 +73,9 @@ void main() {
   });
 
   test('too much data is an error', () {
-    expect(() => QrCode.encode('x' * 3000, ecc: QrEcc.high), throwsArgumentError);
+    expect(
+      () => QrCode.encode('x' * 3000, ecc: QrEcc.high),
+      throwsArgumentError,
+    );
   });
 }

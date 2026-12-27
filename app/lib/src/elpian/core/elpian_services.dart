@@ -60,13 +60,13 @@ class ElpianServices {
     EventBus? eventBus,
     GlobalStylesheetManager? stylesheets,
     CanvasContextStore? canvasContexts,
-  })  : appId = appId ?? 'default',
-        registry = registry ?? WidgetRegistry(),
-        events = events ?? EventDispatcher(),
-        eventBus = eventBus ?? EventBus(),
-        stylesheets = stylesheets ?? GlobalStylesheetManager(),
-        canvasContexts = canvasContexts ?? CanvasContextStore(),
-        document = DocumentIndex();
+  }) : appId = appId ?? 'default',
+       registry = registry ?? WidgetRegistry(),
+       events = events ?? EventDispatcher(),
+       eventBus = eventBus ?? EventBus(),
+       stylesheets = stylesheets ?? GlobalStylesheetManager(),
+       canvasContexts = canvasContexts ?? CanvasContextStore(),
+       document = DocumentIndex();
 
   /// Which mini app these services belong to. Used to namespace host-side
   /// resources so an id collision cannot cross an app boundary.

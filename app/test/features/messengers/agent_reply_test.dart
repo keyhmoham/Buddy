@@ -12,9 +12,11 @@ import '../../fake_buddy_service.dart';
 import 'fakes.dart';
 import 'themed.dart';
 
-const _card = '{"version":"decillion.surface/v1","title":"Invoice","root":{"c":"Card","p":{"title":"Invoice 7","content":"Due on Friday"}}}';
+const _card =
+    '{"version":"decillion.surface/v1","title":"Invoice","root":{"c":"Card","p":{"title":"Invoice 7","content":"Due on Friday"}}}';
 
-const _rich = 'Here is what I found.\n\n'
+const _rich =
+    'Here is what I found.\n\n'
     '## Open items\n\n'
     '- pay the invoice\n- call Dana\n\n'
     '| item | due |\n|---|---|\n| invoice | Friday |\n\n'
@@ -22,7 +24,14 @@ const _rich = 'Here is what I found.\n\n'
     '```agui\n$_card\n```\n'
     '<replies>Draft a reply | Remind me tomorrow</replies>';
 
-AgentExchange _done(String reply, {String id = 'r1'}) => AgentExchange(runId: id, instruction: 'Summarise', startedAt: DateTime.now(), status: 'done', reply: reply, agentName: 'Decillion');
+AgentExchange _done(String reply, {String id = 'r1'}) => AgentExchange(
+  runId: id,
+  instruction: 'Summarise',
+  startedAt: DateTime.now(),
+  status: 'done',
+  reply: reply,
+  agentName: 'Decillion',
+);
 
 Future<void> _show(WidgetTester tester, Widget card) async {
   tester.view.physicalSize = const Size(420, 1600);
@@ -34,7 +43,9 @@ Future<void> _show(WidgetTester tester, Widget card) async {
 
 void main() {
   group('an agent\'s reply in a messenger chat', () {
-    testWidgets('is drawn with the rich renderer, its AG-UI card is a card, and no raw card of JSON is shown', (tester) async {
+    testWidgets('is drawn with the rich renderer, its AG-UI card is a card, and no raw card of JSON is shown', (
+      tester,
+    ) async {
       final said = <String>[];
       await _show(
         tester,
@@ -70,9 +81,19 @@ void main() {
     testWidgets('offers its answers only on the latest exchange, and not while it is still working', (tester) async {
       await _show(
         tester,
-        Column(children: [
-          AgentExchangeCard(exchange: _done(_rich, id: 'old'), platformName: 'WhatsApp', onFollowUp: (_) {}, onCancel: () {}, onAnswer: (_) {}, onUseAsDraft: (_) {}, onSendAsMe: (_) async {}),
-        ]),
+        Column(
+          children: [
+            AgentExchangeCard(
+              exchange: _done(_rich, id: 'old'),
+              platformName: 'WhatsApp',
+              onFollowUp: (_) {},
+              onCancel: () {},
+              onAnswer: (_) {},
+              onUseAsDraft: (_) {},
+              onSendAsMe: (_) async {},
+            ),
+          ],
+        ),
       );
       expect(find.text('Draft a reply'), findsNothing, reason: 'not the latest');
     });
@@ -81,7 +102,13 @@ void main() {
       await _show(
         tester,
         AgentExchangeCard(
-          exchange: AgentExchange(runId: 'w', instruction: 'x', startedAt: DateTime.now(), status: 'running', reply: 'Working\n\n```agui\n{"root":{"c":"Ca'),
+          exchange: AgentExchange(
+            runId: 'w',
+            instruction: 'x',
+            startedAt: DateTime.now(),
+            status: 'running',
+            reply: 'Working\n\n```agui\n{"root":{"c":"Ca',
+          ),
           platformName: 'WhatsApp',
           onCancel: () {},
           onAnswer: (_) {},
@@ -121,7 +148,14 @@ void main() {
     testWidgets('a reply that is only a card has no words to copy or send', (tester) async {
       await _show(
         tester,
-        AgentExchangeCard(exchange: _done('```agui\n$_card\n```'), platformName: 'WhatsApp', onCancel: () {}, onAnswer: (_) {}, onUseAsDraft: (_) {}, onSendAsMe: (_) async {}),
+        AgentExchangeCard(
+          exchange: _done('```agui\n$_card\n```'),
+          platformName: 'WhatsApp',
+          onCancel: () {},
+          onAnswer: (_) {},
+          onUseAsDraft: (_) {},
+          onSendAsMe: (_) async {},
+        ),
       );
       expect(find.text('Invoice 7'), findsOneWidget);
       expect(find.byKey(const ValueKey('send-as-me')), findsNothing);
@@ -131,7 +165,14 @@ void main() {
     testWidgets('a web page it wrote is shown as code first and runs only when the person taps Run', (tester) async {
       await _show(
         tester,
-        AgentExchangeCard(exchange: _done('A page:\n```html\n<h1>Hello</h1>\n```'), platformName: 'WhatsApp', onCancel: () {}, onAnswer: (_) {}, onUseAsDraft: (_) {}, onSendAsMe: (_) async {}),
+        AgentExchangeCard(
+          exchange: _done('A page:\n```html\n<h1>Hello</h1>\n```'),
+          platformName: 'WhatsApp',
+          onCancel: () {},
+          onAnswer: (_) {},
+          onUseAsDraft: (_) {},
+          onSendAsMe: (_) async {},
+        ),
       );
       expect(find.text('Web page'), findsOneWidget);
       expect(find.textContaining('<h1>Hello</h1>'), findsOneWidget);
@@ -144,7 +185,14 @@ void main() {
     testWidgets('an Elpian program is shown as code when there is no node behind the chat', (tester) async {
       await _show(
         tester,
-        AgentExchangeCard(exchange: _done('```elpian\nreturn {type:"Text"};\n```'), platformName: 'WhatsApp', onCancel: () {}, onAnswer: (_) {}, onUseAsDraft: (_) {}, onSendAsMe: (_) async {}),
+        AgentExchangeCard(
+          exchange: _done('```elpian\nreturn {type:"Text"};\n```'),
+          platformName: 'WhatsApp',
+          onCancel: () {},
+          onAnswer: (_) {},
+          onUseAsDraft: (_) {},
+          onSendAsMe: (_) async {},
+        ),
       );
       expect(tester.takeException(), isNull);
       expect(find.textContaining('return {type:"Text"};'), findsOneWidget);
@@ -202,12 +250,20 @@ void main() {
       agents = FakeAgentApi()..runScript.add({'status': 'done', 'reply': _rich});
       repo = MessengerRepository(api);
       await repo.init();
-      await tester.pumpWidget(fakeDeps(messenger: api).wrap(MaterialApp(home: BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', agents: agents, platformName: 'Telegram'))));
+      await tester.pumpWidget(
+        fakeDeps(messenger: api).wrap(
+          MaterialApp(
+            home: BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', agents: agents, platformName: 'Telegram'),
+          ),
+        ),
+      );
       await tester.pump();
       await tester.pump();
     }
 
-    testWidgets('a tapped answer asks the same agent again in the same thread, and sends nothing to the network', (tester) async {
+    testWidgets('a tapped answer asks the same agent again in the same thread, and sends nothing to the network', (
+      tester,
+    ) async {
       await open(tester);
       await tester.tap(find.byTooltip('Chat options'));
       await tester.pumpAndSettle();

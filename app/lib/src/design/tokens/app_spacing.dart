@@ -14,10 +14,6 @@ abstract final class AppSpacing {
   static const xxl = 36.0;
 
   /// Outer inset for floating panels / sheets (compact vs wide).
-  static EdgeInsets panelPadding(bool compact) => EdgeInsets.fromLTRB(
-        compact ? md : lg + 4,
-        compact ? md : lg,
-        compact ? md : lg + 4,
-        0,
-      );
+  static EdgeInsets panelPadding(bool compact) =>
+      EdgeInsets.fromLTRB(compact ? md : lg + 4, compact ? md : lg, compact ? md : lg + 4, 0);
 }

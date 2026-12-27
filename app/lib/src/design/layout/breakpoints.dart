@@ -21,11 +21,7 @@ enum AppWindowClass {
   large(minWidth: 1200, columns: 12, margin: 24),
   extraLarge(minWidth: 1600, columns: 12, margin: 24);
 
-  const AppWindowClass({
-    required this.minWidth,
-    required this.columns,
-    required this.margin,
-  });
+  const AppWindowClass({required this.minWidth, required this.columns, required this.margin});
 
   /// The inclusive lower bound of the class, in logical pixels.
   final double minWidth;
@@ -37,6 +33,7 @@ enum AppWindowClass {
   final double margin;
 
   bool get isCompact => this == AppWindowClass.compact;
+
   /// Medium and wider: a tablet has room for a docked navigation rail.
   bool get hasNavigationRail => index >= AppWindowClass.medium.index;
 
@@ -51,8 +48,7 @@ enum AppWindowClass {
     return AppWindowClass.extraLarge;
   }
 
-  static AppWindowClass of(BuildContext context) =>
-      fromWidth(MediaQuery.sizeOf(context).width);
+  static AppWindowClass of(BuildContext context) => fromWidth(MediaQuery.sizeOf(context).width);
 }
 
 /// Named Material 3 breakpoints, kept for call sites that still need a
@@ -91,22 +87,15 @@ enum AppHeightClass {
 /// The window's size classes, published above any content-box [MediaQuery]
 /// override so panes follow the window, not the area left after the rail.
 class AppWindowScope extends InheritedWidget {
-  const AppWindowScope({
-    super.key,
-    required this.widthClass,
-    required this.heightClass,
-    required super.child,
-  });
+  const AppWindowScope({super.key, required this.widthClass, required this.heightClass, required super.child});
 
   final AppWindowClass widthClass;
   final AppHeightClass heightClass;
 
   /// Large and wider, and tall enough for a second pane.
-  bool get showSupportingPane =>
-      widthClass.hasSupportingPane && !heightClass.isCompact;
+  bool get showSupportingPane => widthClass.hasSupportingPane && !heightClass.isCompact;
 
-  static AppWindowScope? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<AppWindowScope>();
+  static AppWindowScope? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<AppWindowScope>();
 
   /// Supporting pane from the scope, or from the raw media size when a
   /// screen is shown outside the desktop shell.
@@ -114,12 +103,10 @@ class AppWindowScope extends InheritedWidget {
     final scope = maybeOf(context);
     if (scope != null) return scope.showSupportingPane;
     final size = MediaQuery.sizeOf(context);
-    return AppWindowClass.fromWidth(size.width).hasSupportingPane &&
-        !AppHeightClass.fromHeight(size.height).isCompact;
+    return AppWindowClass.fromWidth(size.width).hasSupportingPane && !AppHeightClass.fromHeight(size.height).isCompact;
   }
 
   @override
   bool updateShouldNotify(AppWindowScope oldWidget) =>
-      widthClass != oldWidget.widthClass ||
-      heightClass != oldWidget.heightClass;
+      widthClass != oldWidget.widthClass || heightClass != oldWidget.heightClass;
 }

@@ -29,12 +29,7 @@ class _AuthClient extends BuddyApiClient {
     if (namespace == 'developer' && action == 'platform_frontend') {
       return const ApiResponse(200, {
         'platform': {'id': 'pf1', 'slug': 'acme', 'name': 'Acme'},
-        'frontend': {
-          'title': 'Store',
-          'ui': 'elpian',
-          'entry': '',
-          'url': '/v1/platforms/acme/app/',
-        },
+        'frontend': {'title': 'Store', 'ui': 'elpian', 'entry': '', 'url': '/v1/platforms/acme/app/'},
       });
     }
     return const ApiResponse(200, {
@@ -62,8 +57,7 @@ class _PlatformService extends FakeBuddyService {
   int woken = 0;
 
   @override
-  Future<Map<String, dynamic>> platformWake(String slug,
-      {Duration wait = const Duration(seconds: 15)}) async {
+  Future<Map<String, dynamic>> platformWake(String slug, {Duration wait = const Duration(seconds: 15)}) async {
     final w = wakes[woken < wakes.length ? woken : wakes.length - 1];
     woken++;
     return w;
@@ -118,10 +112,8 @@ void main() {
 
   test('the frontend address is a gateway path, signed in', () {
     final service = BuddyService(BuddyApiClient(baseUrl: 'https://node.test'))
-      ..client.session = const Session(
-          accountId: 'u7', handle: 'shopper', token: 'tok', privateKey: '', publicKey: '');
-    expect(service.proxyUrl('/v1/platforms/acme/app/'),
-        'https://node.test/v1/platforms/acme/app/?token=tok');
+      ..client.session = const Session(accountId: 'u7', handle: 'shopper', token: 'tok', privateKey: '', publicKey: '');
+    expect(service.proxyUrl('/v1/platforms/acme/app/'), 'https://node.test/v1/platforms/acme/app/?token=tok');
     expect(() => service.proxyUrl('/v1/platforms/acme/other/'), throwsFormatException);
     expect(() => service.proxyUrl('/v1/platforms/acme/app/../x'), throwsFormatException);
   });
@@ -129,8 +121,7 @@ void main() {
   group('platform home', () {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
-    Future<_PlatformService> pump(WidgetTester tester, PlatformInfo? info,
-        {List<Map<String, dynamic>>? wakes}) async {
+    Future<_PlatformService> pump(WidgetTester tester, PlatformInfo? info, {List<Map<String, dynamic>>? wakes}) async {
       final service = _PlatformService(info);
       if (wakes != null) service.wakes = wakes;
       await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(home: PlatformHome())));
@@ -147,20 +138,21 @@ void main() {
       expect(service.asked, 2);
     });
 
-    testWidgets('a published Elpian frontend is home, with the menu',
-        (tester) async {
+    testWidgets('a published Elpian frontend is home, with the menu', (tester) async {
       await pump(
-          tester,
-          const PlatformInfo(
-            id: 'pf1',
-            slug: 'acme',
-            name: 'Acme',
-            frontend: PlatformFrontendInfo(
-                title: 'Store',
-                ui: 'elpian',
-                entry: 'elpian/app.js',
-                url: '/v1/platforms/acme/app/'),
-          ));
+        tester,
+        const PlatformInfo(
+          id: 'pf1',
+          slug: 'acme',
+          name: 'Acme',
+          frontend: PlatformFrontendInfo(
+            title: 'Store',
+            ui: 'elpian',
+            entry: 'elpian/app.js',
+            url: '/v1/platforms/acme/app/',
+          ),
+        ),
+      );
       await tester.pump();
       final view = tester.widget<ElpianAppView>(find.byType(ElpianAppView));
       expect(view.page, '/v1/platforms/acme/app/');
@@ -177,20 +169,23 @@ void main() {
       slug: 'acme',
       name: 'Acme',
       frontend: PlatformFrontendInfo(
-          title: 'Store',
-          ui: 'elpian',
-          entry: 'elpian/app.js',
-          url: '/v1/platforms/acme/app/'),
+        title: 'Store',
+        ui: 'elpian',
+        entry: 'elpian/app.js',
+        url: '/v1/platforms/acme/app/',
+      ),
     );
 
-    testWidgets('opening the platform wakes its computer first',
-        (tester) async {
-      final service = await pump(tester, store, wakes: [
-        {'state': 'waking', 'retry_after_ms': 500},
-        {'state': 'ready', 'ready': true},
-      ]);
-      expect(find.text('Waking up… this takes a moment the first time.'),
-          findsOneWidget);
+    testWidgets('opening the platform wakes its computer first', (tester) async {
+      final service = await pump(
+        tester,
+        store,
+        wakes: [
+          {'state': 'waking', 'retry_after_ms': 500},
+          {'state': 'ready', 'ready': true},
+        ],
+      );
+      expect(find.text('Waking up… this takes a moment the first time.'), findsOneWidget);
       expect(find.byType(ElpianAppView), findsNothing);
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pump();
@@ -198,14 +193,16 @@ void main() {
       expect(find.byType(ElpianAppView), findsOneWidget);
     });
 
-    testWidgets('a computer that could not wake says why and retries',
-        (tester) async {
-      final service = await pump(tester, store, wakes: [
-        {'state': 'failed', 'error': 'the publisher is out of funds'},
-      ]);
+    testWidgets('a computer that could not wake says why and retries', (tester) async {
+      final service = await pump(
+        tester,
+        store,
+        wakes: [
+          {'state': 'failed', 'error': 'the publisher is out of funds'},
+        ],
+      );
       await tester.pump();
-      expect(find.text('Could not wake up: the publisher is out of funds'),
-          findsOneWidget);
+      expect(find.text('Could not wake up: the publisher is out of funds'), findsOneWidget);
       service.wakes = [
         {'state': 'ready', 'ready': true},
       ];

@@ -26,16 +26,14 @@ class AppNotification {
   final bool read;
   final DateTime createdAt;
 
-  factory AppNotification.fromJson(Map<String, dynamic> json) =>
-      AppNotification(
-        id: '${json['id'] ?? ''}',
-        title: '${json['title'] ?? ''}',
-        body: '${json['body'] ?? ''}',
-        kind: '${json['kind'] ?? ''}',
-        space: '${json['space'] ?? ''}',
-        room: '${json['room'] ?? ''}',
-        read: json['read'] == true,
-        createdAt: DateTime.tryParse('${json['created_at'] ?? ''}')?.toLocal() ??
-            DateTime.now(),
-      );
+  factory AppNotification.fromJson(Map<String, dynamic> json) => AppNotification(
+    id: '${json['id'] ?? ''}',
+    title: '${json['title'] ?? ''}',
+    body: '${json['body'] ?? ''}',
+    kind: '${json['kind'] ?? ''}',
+    space: '${json['space'] ?? ''}',
+    room: '${json['room'] ?? ''}',
+    read: json['read'] == true,
+    createdAt: DateTime.tryParse('${json['created_at'] ?? ''}')?.toLocal() ?? DateTime.now(),
+  );
 }

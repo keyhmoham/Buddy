@@ -3,20 +3,20 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_colors.dart';
 
 Color statusColor(BuildContext context, String status) => switch (status) {
-      'running' => AppColors.successOf(context),
-      'paused' => AppColors.warningOf(context),
-      'failed' => AppColors.dangerOf(context),
-      _ => Theme.of(context).colorScheme.onSurfaceVariant,
-    };
+  'running' => AppColors.successOf(context),
+  'paused' => AppColors.warningOf(context),
+  'failed' => AppColors.dangerOf(context),
+  _ => Theme.of(context).colorScheme.onSurfaceVariant,
+};
 
 String statusLabel(String status) => switch (status) {
-      'running' => appL10n.running,
-      'paused' => appL10n.paused,
-      'stopped' => appL10n.stopped,
-      'pending' => appL10n.pending,
-      'failed' => appL10n.failed,
-      _ => status,
-    };
+  'running' => appL10n.running,
+  'paused' => appL10n.paused,
+  'stopped' => appL10n.stopped,
+  'pending' => appL10n.pending,
+  'failed' => appL10n.failed,
+  _ => status,
+};
 
 /// Soft glowing indicator for live / running state.
 ///
@@ -33,10 +33,7 @@ class LiveDot extends StatefulWidget {
 }
 
 class _LiveDotState extends State<LiveDot> with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  );
+  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
 
   @override
   void initState() {
@@ -61,24 +58,24 @@ class _LiveDotState extends State<LiveDot> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _pulse,
-        builder: (context, _) {
-          final t = Curves.easeInOut.transform(_pulse.value);
-          return Container(
-            width: widget.size,
-            height: widget.size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: widget.color,
-              boxShadow: [
-                BoxShadow(
-                  color: widget.color.withValues(alpha: .3 + .4 * t),
-                  blurRadius: 3 + 5 * t,
-                  spreadRadius: .4 + .8 * t,
-                ),
-              ],
+    animation: _pulse,
+    builder: (context, _) {
+      final t = Curves.easeInOut.transform(_pulse.value);
+      return Container(
+        width: widget.size,
+        height: widget.size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: widget.color,
+          boxShadow: [
+            BoxShadow(
+              color: widget.color.withValues(alpha: .3 + .4 * t),
+              blurRadius: 3 + 5 * t,
+              spreadRadius: .4 + .8 * t,
             ),
-          );
-        },
+          ],
+        ),
       );
+    },
+  );
 }

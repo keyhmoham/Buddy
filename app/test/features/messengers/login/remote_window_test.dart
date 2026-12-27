@@ -51,7 +51,10 @@ class _Sink implements WebSocketSink {
 
 void main() {
   test('wire helpers', () {
-    expect(windowUrl('https://node.example/', '/v1/messenger/browser/s1', 'a b'), 'wss://node.example/v1/messenger/browser/s1?ticket=a+b');
+    expect(
+      windowUrl('https://node.example/', '/v1/messenger/browser/s1', 'a b'),
+      'wss://node.example/v1/messenger/browser/s1?ticket=a+b',
+    );
     expect(windowUrl('http://localhost:8080', '/p', 't'), 'ws://localhost:8080/p?ticket=t');
     expect(windowSize(100), (w: 320, h: 400));
     expect(windowSize(900), (w: 900, h: 648));
@@ -69,32 +72,40 @@ void main() {
     expect(jsonDecode(textMessage('a' * 3000))['text'].length, 2000);
   });
 
-  testWidgets('the window draws frames, sends input, and hands over the session when the node says done', (tester) async {
+  testWidgets('the window draws frames, sends input, and hands over the session when the node says done', (
+    tester,
+  ) async {
     final socket = _FakeSocket();
     BrowserSession? done;
     var asked = 0;
     tester.view.physicalSize = const Size(400, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: RemoteWindow(
-            networkName: 'Google',
-            open: (w, h) async {
-              asked++;
-              return const BrowserSession(session: 's1', url: 'wss://node.test/b?ticket=t', status: BrowserStatus(state: 'waiting', width: 400, height: 600, host: 'accounts.google.com'));
-            },
-            connect: (uri) {
-              expect(uri.toString(), 'wss://node.test/b?ticket=t');
-              return socket;
-            },
-            onDone: (s) => done = s,
-            onCancel: () {},
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: RemoteWindow(
+              networkName: 'Google',
+              open: (w, h) async {
+                asked++;
+                return const BrowserSession(
+                  session: 's1',
+                  url: 'wss://node.test/b?ticket=t',
+                  status: BrowserStatus(state: 'waiting', width: 400, height: 600, host: 'accounts.google.com'),
+                );
+              },
+              connect: (uri) {
+                expect(uri.toString(), 'wss://node.test/b?ticket=t');
+                return socket;
+              },
+              onDone: (s) => done = s,
+              onCancel: () {},
+            ),
           ),
         ),
       ),
-    ));
+    );
     await tester.pump();
     await tester.pump();
     expect(asked, 1);
@@ -129,19 +140,24 @@ void main() {
     tester.view.physicalSize = const Size(400, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: RemoteWindow(
-            networkName: 'Google',
-            open: (w, h) async => throw const GatewayException('unavailable', 'This node has no browser to sign in with. Paste the cookies instead.'),
-            onDone: (_) {},
-            onCancel: () {},
-            onPaste: () => pasted = true,
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: RemoteWindow(
+              networkName: 'Google',
+              open: (w, h) async => throw const GatewayException(
+                'unavailable',
+                'This node has no browser to sign in with. Paste the cookies instead.',
+              ),
+              onDone: (_) {},
+              onCancel: () {},
+              onPaste: () => pasted = true,
+            ),
           ),
         ),
       ),
-    ));
+    );
     await tester.pump();
     await tester.pump();
     expect(find.textContaining('no browser to sign in with'), findsOneWidget);
@@ -154,20 +170,26 @@ void main() {
     tester.view.physicalSize = const Size(400, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: RemoteWindow(
-            networkName: 'Facebook',
-            open: (w, h) async => const BrowserSession(session: 's1', url: 'wss://node.test/b?ticket=t', status: BrowserStatus(state: 'starting', width: 400, height: 600)),
-            connect: (_) => socket,
-            probe: probe,
-            onDone: (_) {},
-            onCancel: () {},
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: RemoteWindow(
+              networkName: 'Facebook',
+              open: (w, h) async => const BrowserSession(
+                session: 's1',
+                url: 'wss://node.test/b?ticket=t',
+                status: BrowserStatus(state: 'starting', width: 400, height: 600),
+              ),
+              connect: (_) => socket,
+              probe: probe,
+              onDone: (_) {},
+              onCancel: () {},
+            ),
           ),
         ),
       ),
-    ));
+    );
     await tester.pump();
     await tester.pump();
   }
@@ -175,10 +197,14 @@ void main() {
   testWidgets('a socket the proxy or node refuses says so instead of a spinner', (tester) async {
     final socket = _FakeSocket()..readyError = Exception('WebSocket connection failed');
     Uri? probed;
-    await pumpWindow(tester, socket, probe: (u) async {
-      probed = u;
-      return '403 {"error":"this sign-in window is not open for you","code":"permission"}';
-    });
+    await pumpWindow(
+      tester,
+      socket,
+      probe: (u) async {
+        probed = u;
+        return '403 {"error":"this sign-in window is not open for you","code":"permission"}';
+      },
+    );
     await tester.pump();
     await tester.pump();
     expect(probed.toString(), 'https://node.test/b?ticket=probe');

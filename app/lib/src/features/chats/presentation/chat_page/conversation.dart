@@ -2,12 +2,7 @@ part of '../chat_page.dart';
 
 /// What the person does with the chat, and how it went.
 mixin _ChatPageConversation on _ChatPageBase {
-  Future<void> _send(
-    String body,
-    List<String> mentions,
-    List<String> attachments, {
-    String replyTo = '',
-  }) async {
+  Future<void> _send(String body, List<String> mentions, List<String> attachments, {String replyTo = ''}) async {
     try {
       await _does.send(body, mentions, attachments, replyTo: replyTo);
     } catch (e) {
@@ -45,19 +40,11 @@ mixin _ChatPageConversation on _ChatPageBase {
         icon: const Icon(AppIcons.trash2),
         title: Text(context.l10n.deleteThisChat),
         content: Text(
-          chat.saved
-              ? context.l10n.yourNotesWithTheDecillionAssistant
-              : context.l10n.itIsDeletedForYouOnly(chat.title),
+          chat.saved ? context.l10n.yourNotesWithTheDecillionAssistant : context.l10n.itIsDeletedForYouOnly(chat.title),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(context.l10n.delete2),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(context.l10n.delete2)),
         ],
       ),
     );
@@ -83,14 +70,8 @@ mixin _ChatPageConversation on _ChatPageBase {
           title: Text(context.l10n.block(chat.title)),
           content: Text(context.l10n.neitherOfYouCanWriteIn),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(context.l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(context.l10n.block2),
-            ),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(context.l10n.block2)),
           ],
         ),
       );

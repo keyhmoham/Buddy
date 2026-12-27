@@ -10,30 +10,27 @@ class _FollowingFake extends FakeBuddyService {
   final DateTime now = DateTime.now();
 
   @override
-  Future<List<SocialPost>> fetchFeed(
-          {bool following = false,
-          String? spaceId,
-          int limit = 50,
-          int offset = 0}) async =>
+  Future<List<SocialPost>> fetchFeed({bool following = false, String? spaceId, int limit = 50, int offset = 0}) async =>
       following && offset == 0
-          ? [
-              SocialPost(
-                  id: 'f1',
-                  authorId: FakeBuddyService.atlasId,
-                  body: 'Newest from someone I follow.',
-                  createdAt: now.subtract(const Duration(minutes: 1))),
-              SocialPost(
-                  id: 'f2',
-                  authorId: FakeBuddyService.atlasId,
-                  body: 'Older from someone I follow.',
-                  createdAt: now.subtract(const Duration(minutes: 9))),
-            ]
-          : const [];
+      ? [
+          SocialPost(
+            id: 'f1',
+            authorId: FakeBuddyService.atlasId,
+            body: 'Newest from someone I follow.',
+            createdAt: now.subtract(const Duration(minutes: 1)),
+          ),
+          SocialPost(
+            id: 'f2',
+            authorId: FakeBuddyService.atlasId,
+            body: 'Older from someone I follow.',
+            createdAt: now.subtract(const Duration(minutes: 9)),
+          ),
+        ]
+      : const [];
 }
 
 void main() {
-  test('the Following feed mixes followed and space posts, newest first',
-      () async {
+  test('the Following feed mixes followed and space posts, newest first', () async {
     final app = TestApp(_FollowingFake());
     app.container.listen(followingFeedProvider, (_, _) {});
     await app.read(followingFeedProvider.notifier).load();

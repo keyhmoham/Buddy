@@ -23,16 +23,9 @@ abstract class BuddyApi {
     bool anonymous = false,
   }) async {
     if (!BackendCapabilities.contains(namespace, action)) {
-      throw ArgumentError.value('$namespace.$action', 'action',
-          'Action is not part of the Buddy client contract');
+      throw ArgumentError.value('$namespace.$action', 'action', 'Action is not part of the Buddy client contract');
     }
-    final response = await client.call(
-      namespace,
-      action,
-      body: body,
-      requestTimeout: timeout,
-      anonymous: anonymous,
-    );
+    final response = await client.call(namespace, action, body: body, requestTimeout: timeout, anonymous: anonymous);
     return response.body;
   }
 
@@ -43,19 +36,12 @@ abstract class BuddyApi {
     Duration? timeout,
     bool anonymous = false,
   }) async {
-    final value = await invokeAction(
-      namespace,
-      action,
-      body: body,
-      timeout: timeout,
-      anonymous: anonymous,
-    );
+    final value = await invokeAction(namespace, action, body: body, timeout: timeout, anonymous: anonymous);
     return value is Map ? value.cast<String, dynamic>() : <String, dynamic>{};
   }
 
   /// A read: from the node, or (inside [fromCache]) from the offline cache alone.
-  Future<ApiResponse> readBody(String namespace, String action,
-      {Map<String, dynamic> body = const {}}) async {
+  Future<ApiResponse> readBody(String namespace, String action, {Map<String, dynamic> body = const {}}) async {
     if (Zone.current[_cacheOnlyKey] != true) {
       return client.call(namespace, action, body: body);
     }
@@ -72,6 +58,5 @@ abstract class BuddyApi {
   /// completes with what the last visit kept, or throws an [ApiException] `CACHE_MISS` when nothing is kept,
   /// and never touches the network. Screens call it first so a list or a conversation shows at once, then
   /// make the live read that replaces it.
-  Future<T> fromCache<T>(Future<T> Function() read) =>
-      runZoned(read, zoneValues: {_cacheOnlyKey: true});
+  Future<T> fromCache<T>(Future<T> Function() read) => runZoned(read, zoneValues: {_cacheOnlyKey: true});
 }

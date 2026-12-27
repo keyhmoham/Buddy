@@ -51,7 +51,13 @@ mixin _BridgedRoomPageBots on _BridgedRoomPageBase {
     }
     if (r.text.isEmpty || !mounted) return;
     if (r.alert) {
-      await showDialog<void>(context: context, builder: (c) => AlertDialog(content: Text(r.text), actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(context.l10n.close))]));
+      await showDialog<void>(
+        context: context,
+        builder: (c) => AlertDialog(
+          content: Text(r.text),
+          actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(context.l10n.close))],
+        ),
+      );
     } else {
       say(r.text);
     }

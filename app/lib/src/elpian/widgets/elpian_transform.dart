@@ -12,8 +12,11 @@ class ElpianTransform {
     }
 
     if (node.style?.scale != null) {
-      transform =
-          Matrix4.diagonal3Values(node.style!.scale!, node.style!.scale!, 1.0);
+      transform = Matrix4.diagonal3Values(
+        node.style!.scale!,
+        node.style!.scale!,
+        1.0,
+      );
     }
 
     return Transform(

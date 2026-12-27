@@ -18,8 +18,7 @@ import '../support/test_app.dart';
 
 const fileId = '00000000000000010000000000000001';
 
-BuddyService _service() =>
-    BuddyService(BuddyApiClient(baseUrl: 'https://node.example'));
+BuddyService _service() => BuddyService(BuddyApiClient(baseUrl: 'https://node.example'));
 
 void main() {
   test('an avatar reference resolves onto its stored picture', () {
@@ -28,10 +27,7 @@ void main() {
       final image = service.avatarImage(ref) as NetworkImage;
       expect(image.url, 'https://node.example/v1/files/$fileId/content');
     }
-    expect(
-      (service.avatarImage('https://cdn.example/a.png') as NetworkImage).url,
-      'https://cdn.example/a.png',
-    );
+    expect((service.avatarImage('https://cdn.example/a.png') as NetworkImage).url, 'https://cdn.example/a.png');
     expect(service.avatarImage(''), isNull);
     expect(service.avatarImage('not a file'), isNull);
   });
@@ -46,13 +42,7 @@ void main() {
     );
     expect(Workspace.fromJson({'id': 's', 'avatar': fileId}).avatar, fileId);
     expect(Workspace.fromJson({'id': 's'}).avatar, '');
-    expect(
-      Workspace.fromJson({
-        'id': 's',
-        'role': 'admin',
-      }).withAvatar(fileId).canManage,
-      isTrue,
-    );
+    expect(Workspace.fromJson({'id': 's', 'role': 'admin'}).withAvatar(fileId).canManage, isTrue);
     final bot = Bot.fromJson({'id': 'b', 'avatar': fileId});
     expect(bot.avatar, fileId);
     expect(bot.withAvatar('').avatar, '');
@@ -69,18 +59,22 @@ void main() {
 
   testWidgets('removing an avatar saves it cleared', (tester) async {
     final saved = <String>[];
-    await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(
-      MaterialApp(
-        home: Scaffold(
-          body: Center(
-            child: AvatarEditor(
-              avatar: fileId,
-              name: 'Ada',
-              subject: 'agent picture',
-              onChanged: (id) async => saved.add(id)),
+    await tester.pumpWidget(
+      TestApp(FakeBuddyService()).wrap(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: AvatarEditor(
+                avatar: fileId,
+                name: 'Ada',
+                subject: 'agent picture',
+                onChanged: (id) async => saved.add(id),
+              ),
+            ),
           ),
         ),
-      )));
+      ),
+    );
     expect(find.byIcon(AppIcons.camera), findsOneWidget);
     await tester.tap(find.text('A'));
     await tester.pumpAndSettle();
@@ -97,19 +91,21 @@ void main() {
     expect(find.text('Remove the agent picture'), findsNothing);
   });
 
-  testWidgets('an avatar its viewer may not change offers nothing', (
-    tester,
-  ) async {
-    await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(
-      MaterialApp(
-        home: Scaffold(
-          body: AvatarEditor(
-            avatar: '',
-            name: 'W',
-            enabled: false,
-            onChanged: (_) async => fail('nothing may be saved')),
+  testWidgets('an avatar its viewer may not change offers nothing', (tester) async {
+    await tester.pumpWidget(
+      TestApp(FakeBuddyService()).wrap(
+        MaterialApp(
+          home: Scaffold(
+            body: AvatarEditor(
+              avatar: '',
+              name: 'W',
+              enabled: false,
+              onChanged: (_) async => fail('nothing may be saved'),
+            ),
+          ),
         ),
-      )));
+      ),
+    );
     expect(find.byIcon(AppIcons.camera), findsNothing);
     await tester.tap(find.text('W'));
     await tester.pumpAndSettle();
@@ -126,41 +122,44 @@ void main() {
       'author_id': 'a',
       'author': {'display_name': 'Ada', 'handle': 'ada', 'avatar': fileId},
     });
-    expect([post.authorName, post.authorHandle, post.authorAvatar],
-        ['Ada', 'ada', fileId]);
+    expect([post.authorName, post.authorHandle, post.authorAvatar], ['Ada', 'ada', fileId]);
     expect(post.withLike(likes: 1, likedByMe: true).authorAvatar, fileId);
+    expect(ChatSummary.fromJson({'space_id': 's', 'space_avatar': fileId}).copyWith(blocked: true).spaceAvatar, fileId);
     expect(
-        ChatSummary.fromJson({'space_id': 's', 'space_avatar': fileId})
-            .copyWith(blocked: true)
-            .spaceAvatar,
-        fileId);
-    expect(
-        RoomMessage.fromJson({
-          'id': 'm',
-          'sender': {'avatar': fileId},
-        }).senderAvatar,
-        fileId);
-    expect(MarketListing.fromJson({'id': 'l', 'avatar': fileId}).avatar,
-        fileId);
-    expect(AccountSummary.fromJson({'id': 'u', 'avatar': fileId}).avatar,
-        fileId);
+      RoomMessage.fromJson({
+        'id': 'm',
+        'sender': {'avatar': fileId},
+      }).senderAvatar,
+      fileId,
+    );
+    expect(MarketListing.fromJson({'id': 'l', 'avatar': fileId}).avatar, fileId);
+    expect(AccountSummary.fromJson({'id': 'u', 'avatar': fileId}).avatar, fileId);
   });
 
   testWidgets('an avatar shows its picture over its fallback', (tester) async {
     final service = _service();
-    await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(
-        home: Column(children: [
-      AppAvatar('Fay', avatar: fileId),
-      AppAvatar('Gus'),
-      AppAvatar('Ada', avatar: fileId),
-    ]))));
+    await tester.pumpWidget(
+      TestApp(service).wrap(
+        const MaterialApp(
+          home: Column(
+            children: [
+              AppAvatar('Fay', avatar: fileId),
+              AppAvatar('Gus'),
+              AppAvatar('Ada', avatar: fileId),
+            ],
+          ),
+        ),
+      ),
+    );
     // The fallback stays under the picture (which cannot load in tests).
     expect(find.text('F'), findsOneWidget);
     expect(find.text('G'), findsOneWidget);
     // A picture for each avatar that has one ,
     // none for G.
     expect(find.byType(Image), findsNWidgets(2));
-    final face = tester.widget<AvatarFace>(find.descendant(of: find.widgetWithText(AppAvatar, 'A'), matching: find.byType(AvatarFace)));
+    final face = tester.widget<AvatarFace>(
+      find.descendant(of: find.widgetWithText(AppAvatar, 'A'), matching: find.byType(AvatarFace)),
+    );
     // Decoded at the size it is drawn, so the network image sits inside a resize wrapper.
     expect(face.foregroundImage, isA<ResizeImage>());
     expect(

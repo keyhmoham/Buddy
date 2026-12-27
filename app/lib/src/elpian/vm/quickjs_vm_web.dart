@@ -25,7 +25,7 @@ class QuickJsVm implements VmRuntimeClient {
   /// last-created VM's `host.render`/`host.fetch`/`host.submit` calls were
   /// honoured and every other VM's calls were silently dropped.)
   static final Map<String, String Function(String apiName, String payload)>
-      _hostCallRegistry = {};
+  _hostCallRegistry = {};
   static bool _globalBridgeInstalled = false;
 
   QuickJsVm({required this.machineId});
@@ -85,10 +85,7 @@ class QuickJsVm implements VmRuntimeClient {
   }
 
   Future<void> _initMachine() async {
-    await _callAsync(
-      method: 'initMachine',
-      args: [machineId.toJS],
-    );
+    await _callAsync(method: 'initMachine', args: [machineId.toJS]);
   }
 
   String _syncHostCall(String apiName, String payload) {
@@ -129,13 +126,15 @@ class QuickJsVm implements VmRuntimeClient {
             globalThis.getElpianHostEnv = function() { return globalThis.__ELPIAN_HOST_ENV__; };
           })();
         '''
-            .toJS
+            .toJS,
       ],
     );
   }
 
-  Future<String> _callAsync(
-      {required String method, required List<JSAny?> args}) async {
+  Future<String> _callAsync({
+    required String method,
+    required List<JSAny?> args,
+  }) async {
     final quickJs = globalContext['elpianQuickJs'];
     if (quickJs == null) {
       throw StateError(
@@ -165,10 +164,7 @@ class QuickJsVm implements VmRuntimeClient {
   }
 
   Future<String> runCode(String code) {
-    return _callAsync(
-      method: 'evalCode',
-      args: [machineId.toJS, code.toJS],
-    );
+    return _callAsync(method: 'evalCode', args: [machineId.toJS, code.toJS]);
   }
 
   @override
@@ -241,10 +237,7 @@ class QuickJsVm implements VmRuntimeClient {
   Future<void> dispose() async {
     _hostCallRegistry.remove(machineId);
     try {
-      await _callAsync(
-        method: 'disposeMachine',
-        args: [machineId.toJS],
-      );
+      await _callAsync(method: 'disposeMachine', args: [machineId.toJS]);
     } catch (_) {
       // no-op for teardown safety.
     }

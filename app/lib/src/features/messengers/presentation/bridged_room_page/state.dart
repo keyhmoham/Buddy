@@ -7,7 +7,14 @@ abstract class _BridgedRoomPageBase extends ConsumerState<BridgedRoomPage> {
 
   final _chrome = RoomChatChrome();
 
-  late final BridgedChatActions _actions = BridgedChatActions(repo: widget.repo, api: widget.api, chatId: widget.chatId, onError: (e) => say(_errorText(e)), onForwarded: (t) => say(context.l10n.forwardedTo(t)), onThreadStarted: _openThread);
+  late final BridgedChatActions _actions = BridgedChatActions(
+    repo: widget.repo,
+    api: widget.api,
+    chatId: widget.chatId,
+    onError: (e) => say(_errorText(e)),
+    onForwarded: (t) => say(context.l10n.forwardedTo(t)),
+    onThreadStarted: _openThread,
+  );
 
   // How the next send goes (set from the Send button's long-press menu, used once).
   bool _silentNext = false, _viewOnceNext = false, _videoNoteNext = false;

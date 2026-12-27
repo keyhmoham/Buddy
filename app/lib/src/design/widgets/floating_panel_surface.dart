@@ -6,12 +6,7 @@ import 'glass_surface.dart';
 
 /// What a panel that floats over the page sits on, with its shadow.
 class FloatingPanelSurface extends StatelessWidget {
-  const FloatingPanelSurface({
-    super.key,
-    required this.child,
-    this.elevation = 0,
-    this.menu = false,
-  });
+  const FloatingPanelSurface({super.key, required this.child, this.elevation = 0, this.menu = false});
 
   final Widget child;
   final double elevation;
@@ -22,9 +17,7 @@ class FloatingPanelSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = context.style;
-    final corners = BorderRadius.circular(
-      style(menu ? ShapeProps.menu : ShapeProps.inner),
-    );
+    final corners = BorderRadius.circular(style(menu ? ShapeProps.menu : ShapeProps.inner));
     return DecoratedBox(
       decoration: ShapeDecoration(
         shape: style.shapeOf(corners),

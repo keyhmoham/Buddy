@@ -25,8 +25,7 @@ class SpaceLibraryFlyout extends StatefulWidget {
   State<SpaceLibraryFlyout> createState() => _SpaceLibraryFlyoutState();
 }
 
-class _SpaceLibraryFlyoutState extends State<SpaceLibraryFlyout>
-    with SingleTickerProviderStateMixin {
+class _SpaceLibraryFlyoutState extends State<SpaceLibraryFlyout> with SingleTickerProviderStateMixin {
   late final AnimationController _motion;
   late final Animation<double> _fade;
   late final Animation<double> _scale;
@@ -36,11 +35,7 @@ class _SpaceLibraryFlyoutState extends State<SpaceLibraryFlyout>
   void initState() {
     super.initState();
     _motion = AnimationController(vsync: this);
-    final curve = CurvedAnimation(
-      parent: _motion,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
-    );
+    final curve = CurvedAnimation(parent: _motion, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
     _fade = curve;
     _scale = Tween<double>(begin: 0.94, end: 1).animate(curve);
     if (widget.open) {
@@ -81,10 +76,7 @@ class _SpaceLibraryFlyoutState extends State<SpaceLibraryFlyout>
       padding: EdgeInsets.only(top: widget.top),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final width = math.min(
-            context.style(LayoutProps.listWidth),
-            math.max(280.0, constraints.maxWidth - 24),
-          );
+          final width = math.min(context.style(LayoutProps.listWidth), math.max(280.0, constraints.maxWidth - 24));
           return Stack(
             children: [
               Positioned.fill(
@@ -105,14 +97,9 @@ class _SpaceLibraryFlyoutState extends State<SpaceLibraryFlyout>
                 child: FadeTransition(
                   opacity: _fade,
                   child: ScaleTransition(
-                    alignment: AlignmentDirectional.topStart.resolve(
-                      Directionality.of(context),
-                    ),
+                    alignment: AlignmentDirectional.topStart.resolve(Directionality.of(context)),
                     scale: _scale,
-                    child: GestureDetector(
-                      onTap: () {},
-                      child: widget.builder(context),
-                    ),
+                    child: GestureDetector(onTap: () {}, child: widget.builder(context)),
                   ),
                 ),
               ),

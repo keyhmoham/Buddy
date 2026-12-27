@@ -29,22 +29,13 @@ const exploreKey = ValueKey('explore');
 /// Opens Explore from the feed: a search across Buddy with no space scope,
 /// so it has no "in this space" tab. [onOpenSpace] opens a space the user is
 /// a member of by name.
-Future<void> showExplore(
-  BuildContext context, {
-  String query = '',
-  ValueChanged<String>? onOpenSpace,
-}) => showFloatingPanel(
-  context,
-  SearchPanel(
-    key: exploreKey,
-    workspace: '',
-    feed: true,
-    initialQuery: query,
-    onOpenSpace: onOpenSpace,
-  ),
-  maxWidth: 920,
-  barrierLabel: context.l10n.closeExplore,
-);
+Future<void> showExplore(BuildContext context, {String query = '', ValueChanged<String>? onOpenSpace}) =>
+    showFloatingPanel(
+      context,
+      SearchPanel(key: exploreKey, workspace: '', feed: true, initialQuery: query, onOpenSpace: onOpenSpace),
+      maxWidth: 920,
+      barrierLabel: context.l10n.closeExplore,
+    );
 
 class SearchPanel extends StatefulWidget {
   const SearchPanel({
@@ -67,36 +58,19 @@ class SearchPanel extends StatefulWidget {
   State<SearchPanel> createState() => _SearchPanelState();
 }
 
-class _SearchPanelState extends State<SearchPanel>
-    with SingleTickerProviderStateMixin {
+class _SearchPanelState extends State<SearchPanel> with SingleTickerProviderStateMixin {
   late final TabController tabs;
   int localSection = 0;
   int globalSection = 0;
   late String query = widget.initialQuery;
   late final searchField = TextEditingController(text: widget.initialQuery);
-  static const local = [
-    'Users',
-    'Agents',
-    'Apps',
-    'Media',
-    'Documents',
-    'Links',
-    'GIFs',
-    'Messages',
-  ];
+  static const local = ['Users', 'Agents', 'Apps', 'Media', 'Documents', 'Links', 'GIFs', 'Messages'];
   static const global = ['Users', 'Agents', 'Apps', 'Posts', 'Workspaces'];
 
   /// What the feed's search covers: people, the user's and public spaces,
   /// the posts of their Following feed, their direct chats and the market's
   /// agents and apps.
-  static const feedSections = [
-    'Users',
-    'Spaces',
-    'Posts',
-    'Chats',
-    'Agents',
-    'Apps',
-  ];
+  static const feedSections = ['Users', 'Spaces', 'Posts', 'Chats', 'Agents', 'Apps'];
   @override
   void initState() {
     super.initState();
@@ -126,12 +100,7 @@ class _SearchPanelState extends State<SearchPanel>
         : global;
     final selected = _local ? localSection : globalSection;
     return Padding(
-      padding: context.insets(EdgeInsets.fromLTRB(
-        compact ? 14 : 24,
-        18,
-        compact ? 14 : 24,
-        12,
-      )),
+      padding: context.insets(EdgeInsets.fromLTRB(compact ? 14 : 24, 18, compact ? 14 : 24, 12)),
       child: Column(
         children: [
           Row(
@@ -145,16 +114,10 @@ class _SearchPanelState extends State<SearchPanel>
                       : compact
                       ? context.l10n.discover
                       : context.l10n.searchDiscover,
-                  style: TextStyle(
-                    fontSize: context.text.title,
-                    fontWeight: context.weight(700),
-                  ),
+                  style: TextStyle(fontSize: context.text.title, fontWeight: context.weight(700)),
                 ),
               ),
-              IconButton(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(AppIcons.close),
-              ),
+              IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(AppIcons.close)),
             ],
           ),
           SizedBox(height: context.space(18)),
@@ -164,9 +127,7 @@ class _SearchPanelState extends State<SearchPanel>
             onChanged: (value) => setState(() => query = value),
             decoration: InputDecoration(
               prefixIcon: const Icon(AppIcons.search),
-              hintText: _local
-                  ? context.l10n.search3(widget.workspace)
-                  : context.l10n.searchAllOfBuddy,
+              hintText: _local ? context.l10n.search3(widget.workspace) : context.l10n.searchAllOfBuddy,
             ),
           ),
           SizedBox(height: context.space(9)),
@@ -213,11 +174,7 @@ class _SearchPanelState extends State<SearchPanel>
 }
 
 class _SearchSectionNav extends StatelessWidget {
-  const _SearchSectionNav({
-    required this.sections,
-    required this.selected,
-    required this.onSelect,
-  });
+  const _SearchSectionNav({required this.sections, required this.selected, required this.onSelect});
   final List<String> sections;
   final int selected;
   final ValueChanged<int> onSelect;
@@ -260,13 +217,8 @@ class _SearchResults extends ConsumerStatefulWidget {
 /// current space (members, installed agents/tools, space files/messages) while
 /// the Explore tab searches the whole platform, loading more on scroll.
 class _SearchResultsState extends ConsumerState<_SearchResults> {
-  SearchAsk get _ask => (
-    section: widget.section,
-    global: widget.global,
-    feed: widget.feed,
-    spaceId: widget.spaceId,
-    query: widget.query,
-  );
+  SearchAsk get _ask =>
+      (section: widget.section, global: widget.global, feed: widget.feed, spaceId: widget.spaceId, query: widget.query);
 
   /// Opens a result: a chat, a post, a space the user is in, or a profile.
   VoidCallback? _opener(SearchHit hit) {
@@ -283,30 +235,15 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
         barrierLabel: context.l10n.closePost,
       );
     }
-    if (widget.section == 'Spaces' &&
-        payload is Map &&
-        payload['member'] != false &&
-        widget.onOpenSpace != null) {
+    if (widget.section == 'Spaces' && payload is Map && payload['member'] != false && widget.onOpenSpace != null) {
       return () {
         Navigator.of(context).pop();
         widget.onOpenSpace!(hit.title);
       };
     }
-    if (const [
-      'Users',
-      'Agents',
-      'Apps',
-      'Workspaces',
-      'Spaces',
-      'Rooms',
-    ].contains(widget.section)) {
-      return () => openEntityProfile(
-        context,
-        section: widget.section,
-        title: hit.title,
-        id: hit.id,
-        spaceId: widget.spaceId,
-      );
+    if (const ['Users', 'Agents', 'Apps', 'Workspaces', 'Spaces', 'Rooms'].contains(widget.section)) {
+      return () =>
+          openEntityProfile(context, section: widget.section, title: hit.title, id: hit.id, spaceId: widget.spaceId);
     }
     return null;
   }
@@ -325,9 +262,7 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
     final section = widget.section, items = found.items;
     final count = found.loading ? null : items.length;
     // The results that are rows (not posts or files) share one card.
-    final rows = items
-        .where((h) => h.payload is! SocialPost && h.payload is! UploadedFile)
-        .toList();
+    final rows = items.where((h) => h.payload is! SocialPost && h.payload is! UploadedFile).toList();
     return Column(
       children: [
         Padding(
@@ -350,10 +285,7 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
                   children: [
                     Text(
                       context.l10n.data(section),
-                      style: TextStyle(
-                        fontSize: context.text.heading,
-                        fontWeight: context.weight(700),
-                      ),
+                      style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
                     ),
                     Text(
                       widget.feed
@@ -369,10 +301,7 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
               if (count != null)
                 Chip(
                   avatar: Icon(AppIcons.spark, size: context.iconSize(13)),
-                  label: Text(
-                    context.l10n.countFound(count),
-                    style: TextStyle(fontSize: context.text.small),
-                  ),
+                  label: Text(context.l10n.countFound(count), style: TextStyle(fontSize: context.text.small)),
                 ),
             ],
           ),
@@ -391,63 +320,52 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
               return NearEnd(
                 onNear: () => unawaited(ref.read(workspaceSearchProvider(_ask).notifier).loadMore()),
                 child: ListView.builder(
-                padding: context.insets(const EdgeInsets.only(bottom: 12)),
-                itemCount: items.length + (found.more ? 1 : 0),
-                itemBuilder: (context, index) {
-                  if (index >= items.length) {
-                    return const SkeletonListTile();
-                  }
-                  final hit = items[index];
-                  final payload = hit.payload;
-                  // A post shows in full, as the feed shows it.
-                  if (payload is SocialPost) {
-                    return SearchPostCard(
-                      key: ValueKey('post-${payload.id}'),
-                      post: payload,
-                    );
-                  }
-                  // A file shows as its own card: a player, a picture, a link
-                  // or a document.
-                  if (payload is UploadedFile) {
-                    return Padding(
-                      padding: context.insets(const EdgeInsets.only(bottom: 10)),
-                      child: SearchMediaCard(
-                        file: payload,
+                  padding: context.insets(const EdgeInsets.only(bottom: 12)),
+                  itemCount: items.length + (found.more ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    if (index >= items.length) {
+                      return const SkeletonListTile();
+                    }
+                    final hit = items[index];
+                    final payload = hit.payload;
+                    // A post shows in full, as the feed shows it.
+                    if (payload is SocialPost) {
+                      return SearchPostCard(key: ValueKey('post-${payload.id}'), post: payload);
+                    }
+                    // A file shows as its own card: a player, a picture, a link
+                    // or a document.
+                    if (payload is UploadedFile) {
+                      return Padding(
+                        padding: context.insets(const EdgeInsets.only(bottom: 10)),
+                        child: SearchMediaCard(file: payload),
+                      );
+                    }
+                    // People, agents, apps, spaces and messages sit together on
+                    // one card, a row each.
+                    final first = identical(rows.first, hit);
+                    final last = identical(rows.last, hit);
+                    final r = Radius.circular(AppShape.innerOf(context) - 2);
+                    return Container(
+                      margin: context.insets(EdgeInsets.only(bottom: last ? 10 : 0)),
+                      padding: context.insets(EdgeInsets.fromLTRB(8, first ? 8 : 0, 8, last ? 8 : 0)),
+                      decoration: ShapeDecoration(
+                        color: context.surfaceColor(SurfaceRole.card),
+                        shape: context.style.shapeOf(
+                          BorderRadius.vertical(top: first ? r : Radius.zero, bottom: last ? r : Radius.zero),
+                        ),
+                      ),
+                      child: SearchResultCard(
+                        section: section,
+                        title: hit.title,
+                        avatar: hit.avatar,
+                        subtitle: hit.subtitle,
+                        feed: widget.feed,
+                        spaceId: widget.spaceId,
+                        index: index,
+                        onOpen: widget.feed ? _opener(hit) : null,
                       ),
                     );
-                  }
-                  // People, agents, apps, spaces and messages sit together on
-                  // one card, a row each.
-                  final first = identical(rows.first, hit);
-                  final last = identical(rows.last, hit);
-                  final r = Radius.circular(AppShape.innerOf(context) - 2);
-                  return Container(
-                    margin: context.insets(EdgeInsets.only(bottom: last ? 10 : 0)),
-                    padding: context.insets(EdgeInsets.fromLTRB(
-                      8,
-                      first ? 8 : 0,
-                      8,
-                      last ? 8 : 0,
-                    )),
-                    decoration: ShapeDecoration(
-                      color: context.surfaceColor(SurfaceRole.card),
-                      shape: context.style.shapeOf(BorderRadius.vertical(
-                        top: first ? r : Radius.zero,
-                        bottom: last ? r : Radius.zero,
-                      )),
-                    ),
-                    child: SearchResultCard(
-                      section: section,
-                      title: hit.title,
-                      avatar: hit.avatar,
-                      subtitle: hit.subtitle,
-                      feed: widget.feed,
-                      spaceId: widget.spaceId,
-                      index: index,
-                      onOpen: widget.feed ? _opener(hit) : null,
-                    ),
-                  );
-                },
+                  },
                 ),
               );
             },
@@ -465,18 +383,10 @@ Future<void> showExploreEntity(
   required String section,
   required String title,
   String id = '',
-}) => openEntityProfile(
-  context,
-  section: section,
-  title: title,
-  id: id,
-);
+}) => openEntityProfile(context, section: section, title: title, id: id);
 
 /// Opens a post found by an inline Explore search.
-Future<void> showExplorePost(
-  BuildContext context,
-  SocialPost post,
-) => showFloatingPanel(
+Future<void> showExplorePost(BuildContext context, SocialPost post) => showFloatingPanel(
   context,
   PostPreview(post: post),
   maxWidth: 640,

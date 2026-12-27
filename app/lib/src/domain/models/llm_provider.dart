@@ -26,37 +26,28 @@ class LlmModel {
   /// Whether the admin turned the model off for new agents.
   bool get disabled => extra['disabled'] == true;
 
-  static const _fields = {
-    'id',
-    'name',
-    'input_price',
-    'output_price',
-    'capabilities'
-  };
+  static const _fields = {'id', 'name', 'input_price', 'output_price', 'capabilities'};
 
   factory LlmModel.fromJson(Map<String, dynamic> j) => LlmModel(
-        id: j['id'] as String? ?? '',
-        name: j['name'] as String? ?? '',
-        inputPrice: (j['input_price'] as num?)?.toDouble() ?? 0,
-        outputPrice: (j['output_price'] as num?)?.toDouble() ?? 0,
-        capabilities: [
-          for (final value in (j['capabilities'] as List? ?? const []))
-            '$value',
-        ],
-        extra: {
-          for (final e in j.entries)
-            if (!_fields.contains(e.key)) e.key: e.value,
-        },
-      );
+    id: j['id'] as String? ?? '',
+    name: j['name'] as String? ?? '',
+    inputPrice: (j['input_price'] as num?)?.toDouble() ?? 0,
+    outputPrice: (j['output_price'] as num?)?.toDouble() ?? 0,
+    capabilities: [for (final value in (j['capabilities'] as List? ?? const [])) '$value'],
+    extra: {
+      for (final e in j.entries)
+        if (!_fields.contains(e.key)) e.key: e.value,
+    },
+  );
 
   Map<String, dynamic> toJson() => {
-        ...extra,
-        'id': id,
-        if (name.isNotEmpty) 'name': name,
-        'input_price': inputPrice,
-        'output_price': outputPrice,
-        if (capabilities.isNotEmpty) 'capabilities': capabilities,
-      };
+    ...extra,
+    'id': id,
+    if (name.isNotEmpty) 'name': name,
+    'input_price': inputPrice,
+    'output_price': outputPrice,
+    if (capabilities.isNotEmpty) 'capabilities': capabilities,
+  };
 }
 
 /// An LLM provider configured by the node admin. In the agent catalog the
@@ -91,23 +82,22 @@ class LlmProvider {
   final bool hasImages;
 
   factory LlmProvider.fromJson(Map<String, dynamic> j) => LlmProvider(
-        id: j['id'] as String? ?? '',
-        name: j['name'] as String? ?? '',
-        kind: j['kind'] as String? ?? '',
-        baseUrl: j['base_url'] as String? ?? '',
-        enabled: j['enabled'] as bool? ?? true,
-        isDefault: j['is_default'] as bool? ?? false,
-        models: [
-          for (final m in (j['models'] as List? ?? const []))
-            if (m is Map) LlmModel.fromJson(m.cast<String, dynamic>()),
-        ],
-        imageModel: j['image_model'] as String? ?? '',
-        imagePrice: (j['image_price'] as num?)?.toDouble() ?? 0,
-        hasKey: j['has_key'] as bool? ?? false,
-        keyPreview: j['key_preview'] as String? ?? '',
-        hasImages: j['has_images'] as bool? ??
-            ((j['image_model'] as String? ?? '').isNotEmpty),
-      );
+    id: j['id'] as String? ?? '',
+    name: j['name'] as String? ?? '',
+    kind: j['kind'] as String? ?? '',
+    baseUrl: j['base_url'] as String? ?? '',
+    enabled: j['enabled'] as bool? ?? true,
+    isDefault: j['is_default'] as bool? ?? false,
+    models: [
+      for (final m in (j['models'] as List? ?? const []))
+        if (m is Map) LlmModel.fromJson(m.cast<String, dynamic>()),
+    ],
+    imageModel: j['image_model'] as String? ?? '',
+    imagePrice: (j['image_price'] as num?)?.toDouble() ?? 0,
+    hasKey: j['has_key'] as bool? ?? false,
+    keyPreview: j['key_preview'] as String? ?? '',
+    hasImages: j['has_images'] as bool? ?? ((j['image_model'] as String? ?? '').isNotEmpty),
+  );
 }
 
 /// A supported provider kind and its default OpenAI-compatible endpoint.
@@ -118,10 +108,10 @@ class LlmKind {
   final String baseUrl;
 
   factory LlmKind.fromJson(Map<String, dynamic> j) => LlmKind(
-        kind: j['kind'] as String? ?? '',
-        name: j['name'] as String? ?? '',
-        baseUrl: j['base_url'] as String? ?? '',
-      );
+    kind: j['kind'] as String? ?? '',
+    name: j['name'] as String? ?? '',
+    baseUrl: j['base_url'] as String? ?? '',
+  );
 }
 
 /// Formats a credit price compactly (e.g. 1000, 2.5).

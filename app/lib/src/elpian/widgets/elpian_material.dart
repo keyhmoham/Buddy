@@ -303,9 +303,7 @@ class ElpianListTile {
             selected: boolProp(node, 'selected') ?? false,
             selectedTileColor: scheme.secondaryContainer,
             selectedColor: scheme.onSecondaryContainer,
-            shape: RoundedRectangleBorder(
-              borderRadius: context.corners(16),
-            ),
+            shape: RoundedRectangleBorder(borderRadius: context.corners(16)),
             titleTextStyle: theme.textTheme.bodyLarge?.copyWith(
               fontWeight: FontWeight.w500,
             ),
@@ -669,5 +667,10 @@ class _MorphPainter extends CustomPainter {
 /// [url] when it is one an image can load from (http(s) or data), else null.
 String? _imageUrl(String? url) {
   final uri = url == null ? null : Uri.tryParse(url);
-  return uri != null && (uri.isScheme('http') || uri.isScheme('https') || uri.isScheme('data')) ? url : null;
+  return uri != null &&
+          (uri.isScheme('http') ||
+              uri.isScheme('https') ||
+              uri.isScheme('data'))
+      ? url
+      : null;
 }

@@ -22,8 +22,7 @@ import 'admin_tone.dart';
 import 'admin_widgets.dart';
 
 Widget modelsPage(AdminPageHostState host) {
-  final response =
-      asJsonMap(host.widget.results['llm.llm_providers_list']).isNotEmpty
+  final response = asJsonMap(host.widget.results['llm.llm_providers_list']).isNotEmpty
       ? asJsonMap(host.widget.results['llm.llm_providers_list'])
       : asJsonMap(host.widget.results['llm.llm_models']);
   final providers = asJsonMaps(response['providers']);
@@ -40,21 +39,12 @@ Widget modelsPage(AdminPageHostState host) {
       'all' => true,
       'unpriced' => m['unpriced'] == true,
       'disabled' => m['disabled'] == true,
-      _ =>
-        '${provider['id']}' == host.filter ||
-            modelPurpose(m).toLowerCase() == host.filter,
+      _ => '${provider['id']}' == host.filter || modelPurpose(m).toLowerCase() == host.filter,
     };
-    return matches &&
-        (q.isEmpty ||
-            '${provider['name']} ${m['id']} ${m['name']}'
-                .toLowerCase()
-                .contains(q));
+    return matches && (q.isEmpty || '${provider['name']} ${m['id']} ${m['name']}'.toLowerCase().contains(q));
   }).toList();
   final palette = adminPalette(host.context);
-  final purposeColor = {
-    for (var i = 0; i < modelKinds.length; i++)
-      modelKinds[i].$2: palette[i % palette.length],
-  };
+  final purposeColor = {for (var i = 0; i < modelKinds.length; i++) modelKinds[i].$2: palette[i % palette.length]};
   final present = [
     for (final k in modelKinds)
       if (models.any((m) => modelPurpose(m) == k.$2)) k.$2,
@@ -80,10 +70,7 @@ Widget modelsPage(AdminPageHostState host) {
                 for (final purpose in present)
                   AdminChartSlice(
                     purpose,
-                    models
-                        .where((m) => modelPurpose(m) == purpose)
-                        .length
-                        .toDouble(),
+                    models.where((m) => modelPurpose(m) == purpose).length.toDouble(),
                     purposeColor[purpose]!,
                   ),
               ],
@@ -123,9 +110,7 @@ Widget modelsPage(AdminPageHostState host) {
               label: AdminText(host.context.l10n.importFromVercel),
             ),
           FilledButton.icon(
-            onPressed: providers.isEmpty
-                ? null
-                : () => showModel(host, providers),
+            onPressed: providers.isEmpty ? null : () => showModel(host, providers),
             icon: Icon(AppIcons.plus, size: host.context.iconSize(18)),
             label: AdminText(host.context.l10n.addModel),
           ),
@@ -143,41 +128,20 @@ Widget modelsPage(AdminPageHostState host) {
               purpose,
               count: models.where((m) => modelPurpose(m) == purpose).length,
             ),
-          if (unpriced > 0)
-            AdminFilterOption(
-              'unpriced',
-              host.context.l10n.needsAPrice,
-              count: unpriced,
-            ),
-          if (disabled > 0)
-            AdminFilterOption(
-              'disabled',
-              host.context.l10n.disabled,
-              count: disabled,
-            ),
-          for (final p in providers)
-            AdminFilterOption('${p['id']}', '${p['name']}', icon: AppIcons.hub),
+          if (unpriced > 0) AdminFilterOption('unpriced', host.context.l10n.needsAPrice, count: unpriced),
+          if (disabled > 0) AdminFilterOption('disabled', host.context.l10n.disabled, count: disabled),
+          for (final p in providers) AdminFilterOption('${p['id']}', '${p['name']}', icon: AppIcons.hub),
         ],
       ),
       SizedBox(height: host.context.space(14)),
       AdminDataTable(
-        empty: providers.isEmpty
-            ? host.context.l10n.addAProviderFirstThenAdd
-            : host.context.l10n.noModelsMatch,
+        empty: providers.isEmpty ? host.context.l10n.addAProviderFirstThenAdd : host.context.l10n.noModelsMatch,
         columns: [
           AdminTableColumn(host.context.l10n.provider, width: 180),
           AdminTableColumn(host.context.l10n.model, width: 260),
           AdminTableColumn(host.context.l10n.purpose, width: 130),
-          AdminTableColumn(
-            host.context.l10n.price,
-            width: 260,
-            align: TextAlign.end,
-          ),
-          AdminTableColumn(
-            host.context.l10n.actions,
-            width: 170,
-            align: TextAlign.end,
-          ),
+          AdminTableColumn(host.context.l10n.price, width: 260, align: TextAlign.end),
+          AdminTableColumn(host.context.l10n.actions, width: 170, align: TextAlign.end),
         ],
         rows: [
           for (final m in shown)
@@ -185,9 +149,7 @@ Widget modelsPage(AdminPageHostState host) {
               Row(
                 children: [
                   Icon(
-                    asJsonMap(m['_provider'])['enabled'] == false
-                        ? AppIcons.cloudOff
-                        : AppIcons.cloudCheck,
+                    asJsonMap(m['_provider'])['enabled'] == false ? AppIcons.cloudOff : AppIcons.cloudCheck,
                     size: host.context.iconSize(18),
                     color: asJsonMap(m['_provider'])['enabled'] == false
                         ? Theme.of(host.context).colorScheme.onSurfaceVariant
@@ -197,9 +159,7 @@ Widget modelsPage(AdminPageHostState host) {
                   Expanded(
                     child: primaryCell(
                       '${asJsonMap(m['_provider'])['name']}',
-                      asJsonMap(m['_provider'])['enabled'] == false
-                          ? 'disabled'
-                          : 'enabled',
+                      asJsonMap(m['_provider'])['enabled'] == false ? 'disabled' : 'enabled',
                     ),
                   ),
                 ],
@@ -217,54 +177,31 @@ Widget modelsPage(AdminPageHostState host) {
                         : 'from ${m['source']}, priced by hand',
                 ].join(' · '),
               ),
-              AdminPageContentTag(
-                modelPurpose(m),
-                color: purposeColor[modelPurpose(m)],
-              ),
+              AdminPageContentTag(modelPurpose(m), color: purposeColor[modelPurpose(m)]),
               AdminText(
                 modelPriceText(m),
                 textAlign: TextAlign.end,
                 style: m['unpriced'] == true
-                    ? TextStyle(
-                        color: AppColors.warningOf(host.context),
-                        fontWeight: host.context.weight(700),
-                      )
+                    ? TextStyle(color: AppColors.warningOf(host.context), fontWeight: host.context.weight(700))
                     : null,
               ),
               Wrap(
                 alignment: WrapAlignment.end,
                 children: [
                   IconButton(
-                    tooltip: m['disabled'] == true
-                        ? host.context.l10n.enableModel
-                        : host.context.l10n.disableModel,
-                    onPressed: () =>
-                        setModelDisabled(host, m, m['disabled'] != true),
-                    icon: Icon(
-                      m['disabled'] == true ? AppIcons.eyeOff : AppIcons.eye,
-                      size: host.context.iconSize(18),
-                    ),
+                    tooltip: m['disabled'] == true ? host.context.l10n.enableModel : host.context.l10n.disableModel,
+                    onPressed: () => setModelDisabled(host, m, m['disabled'] != true),
+                    icon: Icon(m['disabled'] == true ? AppIcons.eyeOff : AppIcons.eye, size: host.context.iconSize(18)),
                   ),
                   IconButton(
                     tooltip: host.context.l10n.editModel,
-                    onPressed: () => showModel(
-                      host,
-                      providers,
-                      provider: asJsonMap(m['_provider']),
-                      model: m,
-                    ),
-                    icon: Icon(
-                      AppIcons.pencil,
-                      size: host.context.iconSize(18),
-                    ),
+                    onPressed: () => showModel(host, providers, provider: asJsonMap(m['_provider']), model: m),
+                    icon: Icon(AppIcons.pencil, size: host.context.iconSize(18)),
                   ),
                   IconButton(
                     tooltip: host.context.l10n.removeModel,
                     onPressed: () => removeModel(host, m),
-                    icon: Icon(
-                      AppIcons.trash2,
-                      size: host.context.iconSize(18),
-                    ),
+                    icon: Icon(AppIcons.trash2, size: host.context.iconSize(18)),
                   ),
                 ],
               ),
@@ -275,11 +212,7 @@ Widget modelsPage(AdminPageHostState host) {
   );
 }
 
-Future<void> setModelDisabled(
-  AdminPageHostState host,
-  Map<String, dynamic> model,
-  bool disabled,
-) {
+Future<void> setModelDisabled(AdminPageHostState host, Map<String, dynamic> model, bool disabled) {
   final provider = asJsonMap(model['_provider']);
   return host.widget.onDirectAction('llm', 'llm_provider_set', {
     ...provider,
@@ -293,10 +226,7 @@ Future<void> setModelDisabled(
   });
 }
 
-Future<void> importVercel(
-  AdminPageHostState host,
-  List<Map<String, dynamic>> vercel,
-) async {
+Future<void> importVercel(AdminPageHostState host, List<Map<String, dynamic>> vercel) async {
   final last = [
     for (final p in vercel)
       for (final m in asJsonMaps(p['models']))
@@ -304,10 +234,7 @@ Future<void> importVercel(
   ];
   final picked = await showAppDialog<(String, double)>(
     context: host.context,
-    builder: (_) => ImportVercelDialog(
-      providers: vercel,
-      markup: last.isEmpty ? null : last.first.toDouble(),
-    ),
+    builder: (_) => ImportVercelDialog(providers: vercel, markup: last.isEmpty ? null : last.first.toDouble()),
   );
   if (picked == null || !host.mounted) return;
   dynamic result;
@@ -346,9 +273,7 @@ Future<void> importVercel(
             if (skipped.isNotEmpty) ...[
               SizedBox(height: context.space(8)),
               AdminText(
-                host.context.l10n.skippedList(
-                  skipped.entries.map((e) => '${e.value} ${e.key}').join(', '),
-                ),
+                host.context.l10n.skippedList(skipped.entries.map((e) => '${e.value} ${e.key}').join(', ')),
                 style: host.muted(),
               ),
             ],
@@ -377,12 +302,7 @@ Future<void> importVercel(
           ],
         ),
       ),
-      actions: [
-        FilledButton(
-          onPressed: () => Navigator.pop(context),
-          child: AdminText(context.l10n.done),
-        ),
-      ],
+      actions: [FilledButton(onPressed: () => Navigator.pop(context), child: AdminText(context.l10n.done))],
     ),
   );
 }
@@ -393,55 +313,36 @@ Future<void> showModel(
   Map<String, dynamic>? provider,
   Map<String, dynamic>? model,
 }) async {
-  final selected =
-      provider ??
-      providers.firstWhere(
-        (p) => '${p['id']}' == host.filter,
-        orElse: () => providers.first,
-      );
+  final selected = provider ?? providers.firstWhere((p) => '${p['id']}' == host.filter, orElse: () => providers.first);
   await showAppDialog<void>(
     context: host.context,
     builder: (_) => ModelEditorDialog(
       providers: providers,
       provider: selected,
       model: model,
-      onSave: (nextProvider) =>
-          host.widget.onDirectAction('llm', 'llm_provider_set', nextProvider),
+      onSave: (nextProvider) => host.widget.onDirectAction('llm', 'llm_provider_set', nextProvider),
     ),
   );
 }
 
-Future<void> removeModel(
-  AdminPageHostState host,
-  Map<String, dynamic> model,
-) async {
+Future<void> removeModel(AdminPageHostState host, Map<String, dynamic> model) async {
   final provider = asJsonMap(model['_provider']);
   final confirmed = await showAppDialog<bool>(
     context: host.context,
     builder: (context) => AlertDialog(
       icon: const Icon(AppIcons.trash2),
       title: AdminText(context.l10n.remove2("${model['name'] ?? model['id']}")),
-      content: AdminText(
-        context.l10n.agentsUsingItWillFallBack("${provider['name']}"),
-      ),
+      content: AdminText(context.l10n.agentsUsingItWillFallBack("${provider['name']}")),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: AdminText(context.l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: AdminText(context.l10n.remove),
-        ),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: AdminText(context.l10n.cancel)),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: AdminText(context.l10n.remove)),
       ],
     ),
   );
   if (confirmed != true) return;
   await host.widget.onDirectAction('llm', 'llm_provider_set', {
     ...provider,
-    'models': asJsonMaps(
-      provider['models'],
-    ).where((item) => '${item['id']}' != '${model['id']}').toList(),
+    'models': asJsonMaps(provider['models']).where((item) => '${item['id']}' != '${model['id']}').toList(),
   });
 }
 
@@ -467,9 +368,7 @@ Widget decisionPage(AdminPageHostState host) {
             children: [
               AppSwitchCard(
                 icon: AppIcons.split,
-                title: enabled
-                    ? host.context.l10n.onLabel
-                    : host.context.l10n.off,
+                title: enabled ? host.context.l10n.onLabel : host.context.l10n.off,
                 subtitle: enabled
                     ? host.context.l10n.decisionsUseTheFastModelBelow
                     : modelId.isEmpty
@@ -518,10 +417,7 @@ Widget imageModelPage(AdminPageHostState host) {
     'model_id': model ?? modelId,
   };
   List<Map<String, dynamic>> imageModels(String id) => asJsonMaps(
-    providers.cast<Map<String, dynamic>?>().firstWhere(
-      (p) => '${p?['id']}' == id,
-      orElse: () => null,
-    )?['image_models'],
+    providers.cast<Map<String, dynamic>?>().firstWhere((p) => '${p?['id']}' == id, orElse: () => null)?['image_models'],
   );
   return ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 760),
@@ -539,9 +435,7 @@ Widget imageModelPage(AdminPageHostState host) {
             children: [
               AppSwitchCard(
                 icon: AppIcons.image,
-                title: enabled
-                    ? host.context.l10n.onLabel
-                    : host.context.l10n.off,
+                title: enabled ? host.context.l10n.onLabel : host.context.l10n.off,
                 subtitle: enabled
                     ? host.context.l10n.imagesAreMadeWithTheModel
                     : modelId.isEmpty
@@ -550,11 +444,7 @@ Widget imageModelPage(AdminPageHostState host) {
                 value: enabled,
                 onChanged: modelId.isEmpty && !enabled
                     ? null
-                    : (value) => host.widget.onDirectAction(
-                        'llm',
-                        'llm_image_set',
-                        body(on: value),
-                      ),
+                    : (value) => host.widget.onDirectAction('llm', 'llm_image_set', body(on: value)),
               ),
               SizedBox(height: host.context.space(20)),
               modelPicker(
@@ -564,11 +454,8 @@ Widget imageModelPage(AdminPageHostState host) {
                 providerId: providerId,
                 modelId: modelId,
                 modelsOf: imageModels,
-                onSelect: (provider, model) => host.widget.onDirectAction(
-                  'llm',
-                  'llm_image_set',
-                  body(provider: provider, model: model),
-                ),
+                onSelect: (provider, model) =>
+                    host.widget.onDirectAction('llm', 'llm_image_set', body(provider: provider, model: model)),
               ),
             ],
           ),
@@ -592,13 +479,8 @@ Widget modelPicker(
   final shownProvider = picked ?? providerId;
   final models = modelsOf(shownProvider);
   final shownModel = picked != null ? '' : modelId;
-  List<AppChoice<String>> choices(
-    List<Map<String, dynamic>> options,
-    String value,
-    IconData icon,
-  ) => [
-    for (final o in options)
-      AppChoice('${o['id']}', '${o['name'] ?? o['id']}', icon: icon),
+  List<AppChoice<String>> choices(List<Map<String, dynamic>> options, String value, IconData icon) => [
+    for (final o in options) AppChoice('${o['id']}', '${o['name'] ?? o['id']}', icon: icon),
     if (value.isNotEmpty && !options.any((o) => '${o['id']}' == value))
       AppChoice(value, '$value (unavailable)', icon: AppIcons.warning),
   ];
@@ -619,12 +501,7 @@ Widget modelPicker(
           }
         },
         choices: [
-          if (allowNone)
-            AppChoice(
-              '',
-              host.context.l10n.noneNotUsed,
-              icon: AppIcons.circleMinus,
-            ),
+          if (allowNone) AppChoice('', host.context.l10n.noneNotUsed, icon: AppIcons.circleMinus),
           ...choices(providers, shownProvider, AppIcons.hub),
         ],
       ),
@@ -632,9 +509,7 @@ Widget modelPicker(
         SizedBox(height: host.context.space(18)),
         AppChoiceField<String>(
           label: host.context.l10n.model,
-          hint: models.isEmpty
-              ? host.context.l10n.thisProviderOffersNoModelFor
-              : null,
+          hint: models.isEmpty ? host.context.l10n.thisProviderOffersNoModelFor : null,
           value: shownModel,
           onChanged: (v) {
             if (v == shownModel) return;
@@ -685,10 +560,7 @@ Widget memoryModelsPage(AdminPageHostState host) {
           confirm: true,
         ),
         SizedBox(height: host.context.space(14)),
-        AdminText(
-          host.context.l10n.projectsPayForMemoryTokenUse,
-          style: host.muted(),
-        ),
+        AdminText(host.context.l10n.projectsPayForMemoryTokenUse, style: host.muted()),
       ],
     ),
   );
@@ -709,10 +581,7 @@ Widget memorySlot(
 }) {
   final providerId = '${setting[providerKey] ?? ''}';
   List<Map<String, dynamic>> modelsOf(String id) {
-    final provider = providers.cast<Map<String, dynamic>?>().firstWhere(
-      (p) => '${p?['id']}' == id,
-      orElse: () => null,
-    );
+    final provider = providers.cast<Map<String, dynamic>?>().firstWhere((p) => '${p?['id']}' == id, orElse: () => null);
     return asJsonMaps(provider?[listKey] ?? provider?['models']);
   }
 
@@ -732,9 +601,7 @@ Widget memorySlot(
     title: title,
     icon: icon,
     subtitle: hint,
-    trailing: active == null
-        ? null
-        : AdminStatusPill(active == true ? 'active' : 'off'),
+    trailing: active == null ? null : AdminStatusPill(active == true ? 'active' : 'off'),
     child: modelPicker(
       host,
       slot: providerKey,
@@ -743,11 +610,7 @@ Widget memorySlot(
       providerId: providerId,
       modelId: '${setting[modelKey] ?? ''}',
       modelsOf: modelsOf,
-      onSelect: (provider, model) => save({
-        ...memoryBody(host, setting),
-        providerKey: provider,
-        modelKey: model,
-      }),
+      onSelect: (provider, model) => save({...memoryBody(host, setting), providerKey: provider, modelKey: model}),
     ),
   );
 }
@@ -755,9 +618,7 @@ Widget memorySlot(
 Widget settingStatus(AdminPageHostState host, Map<String, dynamic> setting) {
   final scheme = Theme.of(host.context).colorScheme;
   final active = setting['active'] == true;
-  final partly =
-      !active &&
-      (setting['chat_active'] == true || setting['embedding_active'] == true);
+  final partly = !active && (setting['chat_active'] == true || setting['embedding_active'] == true);
   final color = active
       ? AppColors.successOf(host.context)
       : partly
@@ -792,16 +653,10 @@ Widget settingStatus(AdminPageHostState host, Map<String, dynamic> setting) {
                     : partly
                     ? host.context.l10n.partlyInEffect
                     : host.context.l10n.notInEffect,
-                style: TextStyle(
-                  fontSize: host.context.text.lead,
-                  fontWeight: host.context.weight(700),
-                ),
+                style: TextStyle(fontSize: host.context.text.lead, fontWeight: host.context.weight(700)),
               ),
               SizedBox(height: host.context.space(2)),
-              AdminText(
-                '${setting['status'] ?? 'No status from the node.'}',
-                style: host.muted(),
-              ),
+              AdminText('${setting['status'] ?? 'No status from the node.'}', style: host.muted()),
             ],
           ),
         ),
@@ -822,10 +677,7 @@ Map<String, dynamic> decisionBody(
   'model_id': model ?? setting['model_id'] ?? '',
 };
 
-Map<String, dynamic> memoryBody(
-  AdminPageHostState host,
-  Map<String, dynamic> setting,
-) => {
+Map<String, dynamic> memoryBody(AdminPageHostState host, Map<String, dynamic> setting) => {
   'chat_provider_id': setting['chat_provider_id'] ?? '',
   'chat_model_id': setting['chat_model_id'] ?? '',
   'embedding_provider_id': setting['embedding_provider_id'] ?? '',

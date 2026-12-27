@@ -61,8 +61,8 @@ class _HtmlDetailsState extends State<_HtmlDetails> {
   Widget build(BuildContext context) {
     final node = widget.node;
     final summaryIndex = node.children.indexWhere((c) => c.type == 'summary');
-    final Widget summary = summaryIndex >= 0 &&
-            summaryIndex < widget.children.length
+    final Widget summary =
+        summaryIndex >= 0 && summaryIndex < widget.children.length
         ? widget.children[summaryIndex]
         : const Text('Details', style: TextStyle(fontWeight: FontWeight.bold));
     final body = <Widget>[
@@ -75,11 +75,7 @@ class _HtmlDetailsState extends State<_HtmlDetails> {
     final marker = AnimatedRotation(
       turns: _open ? 0.25 : 0,
       duration: const Duration(milliseconds: 150),
-      child: Icon(
-        Icons.arrow_right,
-        size: 20,
-        color: node.style?.color,
-      ),
+      child: Icon(Icons.arrow_right, size: 20, color: node.style?.color),
     );
 
     final header = Semantics(

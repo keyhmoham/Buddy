@@ -7,12 +7,7 @@ import 'listed_chat.dart';
 /// An account of Decillion: who they are, what they wrote, and whether the
 /// reader ([me]) follows them.
 class AccountProfileModel extends ProfileModel with AuthorPosts, ListedChat {
-  AccountProfileModel({
-    required this.service,
-    required this.me,
-    required this.accountId,
-    this.handle = '',
-  });
+  AccountProfileModel({required this.service, required this.me, required this.accountId, this.handle = ''});
 
   @override
   final BuddyService service;
@@ -33,17 +28,17 @@ class AccountProfileModel extends ProfileModel with AuthorPosts, ListedChat {
     var id = accountId;
     if (id.isEmpty) {
       final found = await service.searchUsers(handle, limit: 10);
-      id = (found.where((u) => u.handle == handle).firstOrNull ??
-              found.where((u) => u.handle.contains(handle)).firstOrNull ??
-              (throw const ProfileNotFound()))
-          .id;
+      id =
+          (found.where((u) => u.handle == handle).firstOrNull ??
+                  found.where((u) => u.handle.contains(handle)).firstOrNull ??
+                  (throw const ProfileNotFound()))
+              .id;
     }
     user = await service.fetchUserProfile(id);
     notifyListeners();
     await Future.wait([
       readAlso(() => readPosts(id)),
-      if (id != me)
-        readListed(service.fetchChats, (c) => c.direct && c.peer?.id == id),
+      if (id != me) readListed(service.fetchChats, (c) => c.direct && c.peer?.id == id),
     ]);
   }
 

@@ -34,7 +34,7 @@ class ElpianEngine {
   String? _currentParentId;
 
   ElpianEngine({ElpianServices? services})
-      : services = services ?? ElpianServices.shared {
+    : services = services ?? ElpianServices.shared {
     _registerDefaultWidgets();
   }
 
@@ -60,7 +60,8 @@ class ElpianEngine {
     // In this engine's scope: the parser files media queries under
     // ElpianServices.current.
     final stylesheet = services.runScoped(
-        () => JsonStylesheetParser.parseJsonStylesheet(stylesheetJson));
+      () => JsonStylesheetParser.parseJsonStylesheet(stylesheetJson),
+    );
 
     // Copy all rules to global stylesheet
     for (final rule in stylesheet.rules) {
@@ -110,7 +111,9 @@ class ElpianEngine {
     _registry.register('AppBar', ElpianAppBar.build);
     _registry.register('Drawer', ElpianDrawer.build);
     _registry.register(
-        'FloatingActionButton', ElpianFloatingActionButton.build);
+      'FloatingActionButton',
+      ElpianFloatingActionButton.build,
+    );
     _registry.register('FAB', ElpianFloatingActionButton.build);
 
     // Material 3 Expressive components
@@ -139,7 +142,9 @@ class ElpianEngine {
     _registry.register('ConstrainedBox', ElpianConstrainedBox.build);
     _registry.register('AspectRatio', ElpianAspectRatio.build);
     _registry.register(
-        'FractionallySizedBox', ElpianFractionallySizedBox.build);
+      'FractionallySizedBox',
+      ElpianFractionallySizedBox.build,
+    );
     _registry.register('FittedBox', ElpianFittedBox.build);
     _registry.register('LimitedBox', ElpianLimitedBox.build);
     _registry.register('OverflowBox', ElpianOverflowBox.build);
@@ -148,9 +153,13 @@ class ElpianEngine {
     _registry.register('Divider', ElpianDivider.build);
     _registry.register('VerticalDivider', ElpianVerticalDivider.build);
     _registry.register(
-        'CircularProgressIndicator', ElpianCircularProgressIndicator.build);
+      'CircularProgressIndicator',
+      ElpianCircularProgressIndicator.build,
+    );
     _registry.register(
-        'LinearProgressIndicator', ElpianLinearProgressIndicator.build);
+      'LinearProgressIndicator',
+      ElpianLinearProgressIndicator.build,
+    );
     _registry.register('Tooltip', ElpianTooltip.build);
     _registry.register('Badge', ElpianBadge.build);
     _registry.register('Chip', ElpianChip.build);
@@ -177,7 +186,9 @@ class ElpianEngine {
     _registry.register('AnimatedSlide', ElpianAnimatedSlide.build);
     _registry.register('AnimatedSize', ElpianAnimatedSize.build);
     _registry.register(
-        'AnimatedDefaultTextStyle', ElpianAnimatedDefaultTextStyle.build);
+      'AnimatedDefaultTextStyle',
+      ElpianAnimatedDefaultTextStyle.build,
+    );
 
     // Animation widgets - Explicit
     _registry.register('FadeTransition', ElpianFadeTransition.build);
@@ -188,7 +199,9 @@ class ElpianEngine {
 
     // Animation widgets - Custom
     _registry.register(
-        'TweenAnimationBuilder', ElpianTweenAnimationBuilder.build);
+      'TweenAnimationBuilder',
+      ElpianTweenAnimationBuilder.build,
+    );
     _registry.register('StaggeredAnimation', ElpianStaggeredAnimation.build);
     _registry.register('Shimmer', ElpianShimmer.build);
     _registry.register('Pulse', ElpianPulse.build);
@@ -284,12 +297,12 @@ class ElpianEngine {
   }
 
   Widget render(ElpianNode node, {String? parentId}) => services.runScoped(() {
-        // Resolve cross-element references (`<input list>` → `<datalist>`,
-        // `<img usemap>` → `<map>`) before any builder runs, so they work
-        // whatever the document order.
-        services.document.index(node);
-        return _render(node, parentId: parentId);
-      });
+    // Resolve cross-element references (`<input list>` → `<datalist>`,
+    // `<img usemap>` → `<map>`) before any builder runs, so they work
+    // whatever the document order.
+    services.document.index(node);
+    return _render(node, parentId: parentId);
+  });
 
   /// Widgets whose builders recognise every gesture of theirs and dispatch
   /// the node's events themselves (`GestureDetector`, drag and drop,
@@ -428,10 +441,7 @@ class ElpianEngine {
         child: result,
       );
     } else if (key != null && key.isNotEmpty) {
-      result = KeyedSubtree(
-        key: ValueKey<String>(key),
-        child: result,
-      );
+      result = KeyedSubtree(key: ValueKey<String>(key), child: result);
     }
 
     return result;
@@ -469,8 +479,9 @@ class ElpianEngine {
     if (root == null || _isViewportLockedRoot(root)) return rendered;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final minHeight =
-            constraints.maxHeight.isFinite ? constraints.maxHeight : 0.0;
+        final minHeight = constraints.maxHeight.isFinite
+            ? constraints.maxHeight
+            : 0.0;
         return SingleChildScrollView(
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: minHeight),
@@ -525,14 +536,17 @@ class ElpianEngine {
     return false;
   }
 
-  void registerWidget(String type,
-      Widget Function(ElpianNode node, List<Widget> children) builder) {
+  void registerWidget(
+    String type,
+    Widget Function(ElpianNode node, List<Widget> children) builder,
+  ) {
     _registry.register(type, builder);
   }
 
   void registerWidgets(
-      Map<String, Widget Function(ElpianNode node, List<Widget> children)>
-          builders) {
+    Map<String, Widget Function(ElpianNode node, List<Widget> children)>
+    builders,
+  ) {
     _registry.registerAll(builders);
   }
 }
@@ -550,15 +564,29 @@ class NodeErrorBox extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 2),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(color: s.errorContainer, borderRadius: BorderRadius.circular(10)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.error_outline_rounded, size: 16, color: s.onErrorContainer),
-        const SizedBox(width: 6),
-        Flexible(
-          child: Text('$type: $error',
-              maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: s.onErrorContainer)),
-        ),
-      ]),
+      decoration: BoxDecoration(
+        color: s.errorContainer,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.error_outline_rounded,
+            size: 16,
+            color: s.onErrorContainer,
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              '$type: $error',
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, color: s.onErrorContainer),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

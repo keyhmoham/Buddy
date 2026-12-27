@@ -21,6 +21,7 @@ class AppSettingsController extends ChangeNotifier {
 
   ThemeMode themeMode = ThemeMode.system;
   Color accent = defaultAccent;
+
   /// Empty until the user picks a pack palette (or restore finds one).
   String paletteId = '';
 
@@ -134,16 +135,11 @@ class AppSettingsController extends ChangeNotifier {
   /// theme somebody made: its colour is part of it.
   void syncPaletteToPack(ThemePack pack) {
     final own = pack.defaultPalette, last = _fitted;
-    final another =
-        last != null && (last.$1 != pack.id || last.$2.accent != own.accent);
-    final picked = paletteId.isEmpty
-        ? accent != defaultAccent
-        : last == null || paletteId != last.$2.id;
+    final another = last != null && (last.$1 != pack.id || last.$2.accent != own.accent);
+    final picked = paletteId.isEmpty ? accent != defaultAccent : last == null || paletteId != last.$2.id;
     _fitted = (pack.id, own);
     setPalette(
-      picked && (pack.meta.builtin || !another)
-          ? pack.resolvePalette(paletteId: paletteId, accent: accent)
-          : own,
+      picked && (pack.meta.builtin || !another) ? pack.resolvePalette(paletteId: paletteId, accent: accent) : own,
     );
   }
 
@@ -203,23 +199,17 @@ class AppSettingsController extends ChangeNotifier {
 }
 
 class AppSettingsScope extends InheritedNotifier<AppSettingsController> {
-  const AppSettingsScope({
-    super.key,
-    required AppSettingsController controller,
-    required super.child,
-  }) : super(notifier: controller);
+  const AppSettingsScope({super.key, required AppSettingsController controller, required super.child})
+    : super(notifier: controller);
 
   static AppSettingsController of(BuildContext context) {
-    final scope = context
-        .dependOnInheritedWidgetOfExactType<AppSettingsScope>();
+    final scope = context.dependOnInheritedWidgetOfExactType<AppSettingsScope>();
     assert(scope != null, 'No AppSettingsScope found');
     return scope!.notifier!;
   }
 
   /// Null when the tree has no settings (tests, isolated previews).
   static AppSettingsController? maybeOf(BuildContext context) {
-    return context
-        .dependOnInheritedWidgetOfExactType<AppSettingsScope>()
-        ?.notifier;
+    return context.dependOnInheritedWidgetOfExactType<AppSettingsScope>()?.notifier;
   }
 }

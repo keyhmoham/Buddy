@@ -48,10 +48,41 @@ void main() {
   });
 
   test('the node\'s message flags and the chat\'s new capabilities are read', () {
-    final m = BridgedMessage.fromJson({'id': '1', 'sender': <String, dynamic>{}, 'forwarded': true, 'view_once': true, 'pinned': true, 'starred': true, 'expires_at': 99});
+    final m = BridgedMessage.fromJson({
+      'id': '1',
+      'sender': <String, dynamic>{},
+      'forwarded': true,
+      'view_once': true,
+      'pinned': true,
+      'starred': true,
+      'expires_at': 99,
+    });
     expect((m.forwarded, m.viewOnce, m.pinned, m.starred, m.expiresAt), (true, true, true, true, 99));
-    final c = BridgedCaps.fromJson({'forward': true, 'pin_message': true, 'silent': true, 'schedule': true, 'view_once': true, 'set_disappear': true, 'star': true, 'contact': true, 'video_note': true});
-    expect([c.forward, c.pinMessage, c.silent, c.schedule, c.viewOnce, c.setDisappear, c.star, c.contact, c.videoNote].every((b) => b), isTrue);
+    final c = BridgedCaps.fromJson({
+      'forward': true,
+      'pin_message': true,
+      'silent': true,
+      'schedule': true,
+      'view_once': true,
+      'set_disappear': true,
+      'star': true,
+      'contact': true,
+      'video_note': true,
+    });
+    expect(
+      [
+        c.forward,
+        c.pinMessage,
+        c.silent,
+        c.schedule,
+        c.viewOnce,
+        c.setDisappear,
+        c.star,
+        c.contact,
+        c.videoNote,
+      ].every((b) => b),
+      isTrue,
+    );
     expect(BridgedCaps.fromJson({}).forward, isFalse);
     expect(BridgedCaps.fromJson({'thread_start': true}).threadStart, isTrue);
     expect(BridgedCaps.fromJson({}).threadStart, isFalse);
@@ -61,8 +92,24 @@ void main() {
     final api = FakeMessengerApi()..chatList = [chatOf(caps: rich)];
     final now = DateTime.now().millisecondsSinceEpoch;
     api.messages['chat1'] = [
-      BridgedMessage(id: '1', chatId: 'chat1', sender: const BridgedSender(id: 'a', name: 'Ann'), kind: 'text', body: 'gone', ts: 1, expiresAt: now - 1000),
-      BridgedMessage(id: '2', chatId: 'chat1', sender: const BridgedSender(id: 'a', name: 'Ann'), kind: 'text', body: 'still here', ts: 2, expiresAt: now + 600000),
+      BridgedMessage(
+        id: '1',
+        chatId: 'chat1',
+        sender: const BridgedSender(id: 'a', name: 'Ann'),
+        kind: 'text',
+        body: 'gone',
+        ts: 1,
+        expiresAt: now - 1000,
+      ),
+      BridgedMessage(
+        id: '2',
+        chatId: 'chat1',
+        sender: const BridgedSender(id: 'a', name: 'Ann'),
+        kind: 'text',
+        body: 'still here',
+        ts: 2,
+        expiresAt: now + 600000,
+      ),
     ];
     final repo = MessengerRepository(api);
     addTearDown(repo.dispose);
@@ -80,17 +127,47 @@ void main() {
       api = FakeMessengerApi()
         ..chatList = [
           chatOf(caps: caps),
-          BridgedChat(id: 'chat2', platform: 'telegram', title: 'Project team', kind: 'group', caps: caps, activityAt: 5),
+          BridgedChat(
+            id: 'chat2',
+            platform: 'telegram',
+            title: 'Project team',
+            kind: 'group',
+            caps: caps,
+            activityAt: 5,
+          ),
         ]
         ..messages['chat1'] = [
           msg(r'$1', 'Send me the invoice today', ts: 1),
-          const BridgedMessage(id: r'$2', chatId: 'chat1', sender: BridgedSender(id: '@dana', name: 'Dana'), kind: 'text', body: 'See the report', ts: 2, forwarded: true, pinned: true),
-          const BridgedMessage(id: r'$3', chatId: 'chat1', sender: BridgedSender(id: '@dana', name: 'Dana'), kind: 'location', body: '', ts: 3, location: 'geo:35.700000,51.400000'),
+          const BridgedMessage(
+            id: r'$2',
+            chatId: 'chat1',
+            sender: BridgedSender(id: '@dana', name: 'Dana'),
+            kind: 'text',
+            body: 'See the report',
+            ts: 2,
+            forwarded: true,
+            pinned: true,
+          ),
+          const BridgedMessage(
+            id: r'$3',
+            chatId: 'chat1',
+            sender: BridgedSender(id: '@dana', name: 'Dana'),
+            kind: 'location',
+            body: '',
+            ts: 3,
+            location: 'geo:35.700000,51.400000',
+          ),
         ];
       final deps = fakeDeps(messenger: api);
       final repo = deps.messengers!;
       await repo.init();
-      await tester.pumpWidget(deps.wrap(MaterialApp(home: BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram'))));
+      await tester.pumpWidget(
+        deps.wrap(
+          MaterialApp(
+            home: BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram'),
+          ),
+        ),
+      );
       await tester.pump();
       await tester.pump();
       await tester.pump();
@@ -136,14 +213,20 @@ void main() {
       repo.dispose();
     });
 
-    testWidgets('a thread is started from the message menu, named after the message, only where the chat can', (tester) async {
+    testWidgets('a thread is started from the message menu, named after the message, only where the chat can', (
+      tester,
+    ) async {
       final repo = await open(tester, caps: const BridgedCaps(reply: true, threadStart: true));
       await tester.longPress(find.textContaining('Send me the invoice today'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Start a thread'));
       await tester.pumpAndSettle();
       expect(find.text('Name the thread'), findsOneWidget);
-      expect(find.widgetWithText(TextField, 'Send me the invoice today'), findsOneWidget, reason: 'the message is the suggested name');
+      expect(
+        find.widgetWithText(TextField, 'Send me the invoice today'),
+        findsOneWidget,
+        reason: 'the message is the suggested name',
+      );
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       expect(api.ops, [r'thread $1 Send me the invoice today']);
@@ -194,7 +277,10 @@ void main() {
         debugGeocoder = null;
       });
       final repo = await open(tester);
-      api.contactList = const [PersonRef(id: '1', name: 'Ann Lee', identifiers: ['+98 912 345 6789']), PersonRef(id: '2', name: 'No Number', identifiers: ['@nonumber'])];
+      api.contactList = const [
+        PersonRef(id: '1', name: 'Ann Lee', identifiers: ['+98 912 345 6789']),
+        PersonRef(id: '2', name: 'No Number', identifiers: ['@nonumber']),
+      ];
       await tester.tap(find.byTooltip('Attach file'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Location'));
@@ -240,11 +326,16 @@ class _NoTiles extends TileProvider {
   ImageProvider getImage(TileCoordinates coordinates, TileLayer options) => MemoryImage(Uint8List.fromList(_blank));
 }
 
-final _blank = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
+final _blank = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+);
 
 class _Geo implements Geocoder {
   @override
-  Future<MapPlace?> reverse(double lat, double lng, {String language = 'en'}) async => const MapPlace(lat: 35.7, lng: 51.4, name: 'Azadi Tower', address: 'Tehran');
+  Future<MapPlace?> reverse(double lat, double lng, {String language = 'en'}) async =>
+      const MapPlace(lat: 35.7, lng: 51.4, name: 'Azadi Tower', address: 'Tehran');
   @override
-  Future<List<MapPlace>> search(String query, {String language = 'en'}) async => const [MapPlace(lat: 48.85, lng: 2.35, name: 'Paris', address: 'France')];
+  Future<List<MapPlace>> search(String query, {String language = 'en'}) async => const [
+    MapPlace(lat: 48.85, lng: 2.35, name: 'Paris', address: 'France'),
+  ];
 }

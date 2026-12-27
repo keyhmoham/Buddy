@@ -12,12 +12,13 @@ import 'mcp_app/mcp_app_frame.dart';
 import 'mcp_app/mcp_app_host.dart';
 
 /// Builds the frame an app runs in (the platform's; tests pass their own).
-typedef McpAppFrameBuilder = Widget Function({
-  Key? key,
-  required String html,
-  required void Function(Object? message) onMessage,
-  required void Function(void Function(Map<String, dynamic>) send) onReady,
-});
+typedef McpAppFrameBuilder =
+    Widget Function({
+      Key? key,
+      required String html,
+      required void Function(Object? message) onMessage,
+      required void Function(void Function(Map<String, dynamic>) send) onReady,
+    });
 
 /// A tool's result shown with the tool's own app (MCP Apps): the ui://
 /// HTML app its microtool declares, run sandboxed on this device, given the
@@ -75,10 +76,8 @@ class _McpAppViewState extends State<McpAppView> {
     super.dispose();
   }
 
-  Future<Map<String, dynamic>> _rpc(
-          String method, Map<String, dynamic> params) =>
-      widget.api.appRpc(widget.botId, method,
-          spaceId: widget.spaceId, roomId: widget.roomId, params: params);
+  Future<Map<String, dynamic>> _rpc(String method, Map<String, dynamic> params) =>
+      widget.api.appRpc(widget.botId, method, spaceId: widget.spaceId, roomId: widget.roomId, params: params);
 
   /// The app's HTML from a resources/read result.
   static String? htmlOf(Map<String, dynamic> resource) {
@@ -107,9 +106,7 @@ class _McpAppViewState extends State<McpAppView> {
     });
     try {
       final app = await _rpc('app', {'microtool': widget.microtool});
-      final resource = app['resource'] is Map
-          ? (app['resource'] as Map).cast<String, dynamic>()
-          : <String, dynamic>{};
+      final resource = app['resource'] is Map ? (app['resource'] as Map).cast<String, dynamic>() : <String, dynamic>{};
       final html = htmlOf(resource);
       if (html == null) throw StateError(appL10n.theAppSentNothingToShow);
       if (!mounted) return;
@@ -129,13 +126,9 @@ class _McpAppViewState extends State<McpAppView> {
       rpc: _rpc,
       arguments: widget.args,
       // The result the app shows is the call's, made again for this window.
-      result: _rpc(
-          'tools/call', {'name': widget.microtool, 'arguments': widget.args}),
+      result: _rpc('tools/call', {'name': widget.microtool, 'arguments': widget.args}),
       theme: theme.brightness == Brightness.dark ? 'dark' : 'light',
-      platform: theme.platform == TargetPlatform.android ||
-              theme.platform == TargetPlatform.iOS
-          ? 'mobile'
-          : 'web',
+      platform: theme.platform == TargetPlatform.android || theme.platform == TargetPlatform.iOS ? 'mobile' : 'web',
       locale: Localizations.maybeLocaleOf(context)?.toLanguageTag() ?? 'en',
       openLink: (url) => launchUrl(url, mode: LaunchMode.externalApplication),
     );
@@ -148,20 +141,24 @@ class _McpAppViewState extends State<McpAppView> {
       return Center(
         child: Padding(
           padding: context.insets(const EdgeInsets.all(20)),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(AppIcons.circleAlert, color: scheme.error),
-            SizedBox(height: context.space(8)),
-            Text(context.l10n.theAppCouldNotOpen,
-                style: TextStyle(fontWeight: context.weight(700))),
-            SizedBox(height: context.space(4)),
-            Text('$_error',
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(AppIcons.circleAlert, color: scheme.error),
+              SizedBox(height: context.space(8)),
+              Text(context.l10n.theAppCouldNotOpen, style: TextStyle(fontWeight: context.weight(700))),
+              SizedBox(height: context.space(4)),
+              Text(
+                '$_error',
                 textAlign: TextAlign.center,
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
-            SizedBox(height: context.space(12)),
-            FilledButton.tonal(onPressed: _load, child: Text(context.l10n.retry)),
-          ]),
+                style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+              ),
+              SizedBox(height: context.space(12)),
+              FilledButton.tonal(onPressed: _load, child: Text(context.l10n.retry)),
+            ],
+          ),
         ),
       );
     }
@@ -173,12 +170,7 @@ class _McpAppViewState extends State<McpAppView> {
     // Apps draw on a light page of their own unless told otherwise.
     return ColoredBox(
       color: Colors.white,
-      child: build(
-        key: ValueKey(_attempt),
-        html: html,
-        onMessage: (m) => _host?.receive(m),
-        onReady: _ready,
-      ),
+      child: build(key: ValueKey(_attempt), html: html, onMessage: (m) => _host?.receive(m), onReady: _ready),
     );
   }
 }

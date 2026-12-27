@@ -63,27 +63,17 @@ class ProfileHero extends StatelessWidget {
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(color: p.ink, height: 1.55),
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(color: p.ink, height: 1.55),
                 ),
               ),
             ),
             if (verified) ...[
               SizedBox(width: context.space(5)),
-              VerifiedMark(
-                key: const ValueKey('profile-verified'),
-                label: inlineText(context, 'Verified', 'تأییدشده'),
-              ),
+              VerifiedMark(key: const ValueKey('profile-verified'), label: inlineText(context, 'Verified', 'تأییدشده')),
             ],
             if (bot) ...[
               SizedBox(width: context.space(5)),
-              Icon(
-                AppIcons.bot,
-                key: const ValueKey('profile-bot'),
-                size: context.iconSize(20),
-                color: p.secondary,
-              ),
+              Icon(AppIcons.bot, key: const ValueKey('profile-bot'), size: context.iconSize(20), color: p.secondary),
             ],
           ],
         ),
@@ -92,18 +82,12 @@ class ProfileHero extends StatelessWidget {
             status,
             key: const ValueKey('profile-status'),
             textAlign: TextAlign.center,
-            style: AppRow.subtitleStyle(
-              context,
-            ).copyWith(color: online ? p.accentText : null),
+            style: AppRow.subtitleStyle(context).copyWith(color: online ? p.accentText : null),
           ),
         if (warning.isNotEmpty)
           Padding(
             padding: context.insets(const EdgeInsets.only(top: 8)),
-            child: SoftMetaChip(
-              key: const ValueKey('profile-warning'),
-              label: warning,
-              accent: p.danger,
-            ),
+            child: SoftMetaChip(key: const ValueKey('profile-warning'), label: warning, accent: p.danger),
           ),
       ],
     );
@@ -206,9 +190,7 @@ class ProfileFacts extends StatelessWidget {
                 child: InkWell(
                   onTap: fact.onTap,
                   child: Padding(
-                    padding: context.insets(
-                      const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-                    ),
+                    padding: context.insets(const EdgeInsets.symmetric(vertical: 12, horizontal: 4)),
                     child: Column(
                       children: [
                         Text(
@@ -247,10 +229,7 @@ class ProfileSection extends StatelessWidget {
       : Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (title.isEmpty)
-              SizedBox(height: context.space(12))
-            else
-              SectionTitle(title),
+            if (title.isEmpty) SizedBox(height: context.space(12)) else SectionTitle(title),
             ListCard(children: children),
           ],
         );

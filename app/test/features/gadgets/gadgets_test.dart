@@ -17,8 +17,7 @@ class _Node {
 }
 
 void main() {
-  test('a gadget reads its scope, placement and App UI preview from the node',
-      () {
+  test('a gadget reads its scope, placement and App UI preview from the node', () {
     final p = GadgetInfo.fromJson({
       'id': 'p2',
       'name': 'Board',
@@ -50,17 +49,17 @@ void main() {
   test('listing asks for the space when wanted', () async {
     final node = _Node()
       ..replies['tools.gadget_list'] = (_) => {
-            'gadgets': [
-              {
-                'id': 'p1',
-                'name': 'Budget',
-                'scope': 'account',
-                'preview': '/v1/proxy/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/',
-                'entry': 'elpian/app.js',
-              },
-              'junk',
-            ]
-          };
+        'gadgets': [
+          {
+            'id': 'p1',
+            'name': 'Budget',
+            'scope': 'account',
+            'preview': '/v1/proxy/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/',
+            'entry': 'elpian/app.js',
+          },
+          'junk',
+        ],
+      };
     final gadgets = await node.api.list();
     expect(gadgets.single.name, 'Budget');
     expect(gadgets.single.isApp, isTrue);

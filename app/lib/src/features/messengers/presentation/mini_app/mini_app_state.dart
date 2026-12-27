@@ -6,7 +6,15 @@ import 'package:flutter/services.dart';
 /// A button a mini app draws at the bottom (`web_app_setup_main_button` / `…secondary_button`).
 @immutable
 class MiniAppButton {
-  const MiniAppButton({this.visible = false, this.active = true, this.text = '', this.color, this.textColor, this.progress = false, this.position = 'left'});
+  const MiniAppButton({
+    this.visible = false,
+    this.active = true,
+    this.text = '',
+    this.color,
+    this.textColor,
+    this.progress = false,
+    this.position = 'left',
+  });
   final bool visible, active, progress;
   final String text;
   final Color? color, textColor;
@@ -69,7 +77,8 @@ abstract interface class MiniAppHost {
 /// waiting): invoices, QR scanner, contact/phone/write access, location, sensors, biometrics,
 /// storage and the other things that need the network's own account.
 class MiniAppState extends ChangeNotifier {
-  MiniAppState({required this.host, required this.send, required Map<String, String> Function() theme}) : _theme = theme;
+  MiniAppState({required this.host, required this.send, required Map<String, String> Function() theme})
+    : _theme = theme;
 
   final MiniAppHost host;
   final void Function(String type, Object? data) send;
@@ -94,7 +103,11 @@ class MiniAppState extends ChangeNotifier {
     switch (type) {
       case 'web_app_ready':
         ready = true;
-      case 'web_app_expand' || 'web_app_hide_keyboard' || 'web_app_setup_swipe_behavior' || 'iframe_ready' || 'iframe_will_reload':
+      case 'web_app_expand' ||
+          'web_app_hide_keyboard' ||
+          'web_app_setup_swipe_behavior' ||
+          'iframe_ready' ||
+          'iframe_will_reload':
         break;
       case 'web_app_close':
         host.close();
@@ -187,7 +200,10 @@ class MiniAppState extends ChangeNotifier {
       case 'web_app_device_storage_save_key' || 'web_app_device_storage_get_key' || 'web_app_device_storage_clear':
         send('device_storage_failed', {'req_id': d['req_id'], 'error': 'UNSUPPORTED'});
         return;
-      case 'web_app_secure_storage_save_key' || 'web_app_secure_storage_get_key' || 'web_app_secure_storage_restore_key' || 'web_app_secure_storage_clear':
+      case 'web_app_secure_storage_save_key' ||
+          'web_app_secure_storage_get_key' ||
+          'web_app_secure_storage_restore_key' ||
+          'web_app_secure_storage_clear':
         send('secure_storage_failed', {'req_id': d['req_id'], 'error': 'UNSUPPORTED'});
         return;
       case 'web_app_start_accelerometer':
@@ -257,13 +273,16 @@ class MiniAppState extends ChangeNotifier {
     final buttons = [
       if (raw is List)
         for (final b in raw)
-          if (b is Map) MiniAppPopupButton(id: '${b['id'] ?? ''}', type: '${b['type'] ?? 'default'}', text: '${b['text'] ?? ''}'),
+          if (b is Map)
+            MiniAppPopupButton(id: '${b['id'] ?? ''}', type: '${b['type'] ?? 'default'}', text: '${b['text'] ?? ''}'),
     ];
-    final id = await host.showPopup(MiniAppPopup(
-      title: '${d['title'] ?? ''}',
-      message: '${d['message'] ?? ''}',
-      buttons: buttons.isEmpty ? const [MiniAppPopupButton(id: '', type: 'close')] : buttons,
-    ));
+    final id = await host.showPopup(
+      MiniAppPopup(
+        title: '${d['title'] ?? ''}',
+        message: '${d['message'] ?? ''}',
+        buttons: buttons.isEmpty ? const [MiniAppPopupButton(id: '', type: 'close')] : buttons,
+      ),
+    );
     send('popup_closed', id == null ? const {} : {'button_id': id});
   }
 

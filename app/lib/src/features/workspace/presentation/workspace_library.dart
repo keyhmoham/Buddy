@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
@@ -28,11 +27,7 @@ import 'workspace_library_files.dart';
 import 'workspace_wallpaper.dart';
 
 class MobileTabs extends StatelessWidget {
-  const MobileTabs({super.key, 
-    required this.selected,
-    required this.room,
-    required this.onSelect,
-  });
+  const MobileTabs({super.key, required this.selected, required this.room, required this.onSelect});
   final int selected;
   final String? room;
   final ValueChanged<int> onSelect;
@@ -41,15 +36,13 @@ class MobileTabs extends StatelessWidget {
     selectedIndex: selected,
     onTap: onSelect,
     labels: [context.l10n.desk, room == null ? context.l10n.feed : context.l10n.chat],
-    icons: [
-      AppIcons.layoutDashboard,
-      room == null ? AppIcons.feed : AppIcons.messagesSquare,
-    ],
+    icons: [AppIcons.layoutDashboard, room == null ? AppIcons.feed : AppIcons.messagesSquare],
   );
 }
 
 class LibraryPanel extends ConsumerWidget {
-  const LibraryPanel({super.key, 
+  const LibraryPanel({
+    super.key,
     required this.room,
     required this.workspace,
     required this.rooms,
@@ -108,8 +101,7 @@ class LibraryPanel extends ConsumerWidget {
 
   /// Each app's sign-in state here, by bot id: an app each person connects
   /// with their own account offers Connect, or Reconnect once connected.
-  final Map<String, ({String auth, bool connected, String name})>
-  appConnections;
+  final Map<String, ({String auth, bool connected, String name})> appConnections;
   final void Function(Bot bot, bool reconnect)? onConnectApp;
 
   /// Opens the space's settings, from the button under the tabs.
@@ -164,7 +156,10 @@ class LibraryPanel extends ConsumerWidget {
     final all = direct ? directTabs : [for (var i = 0; i < icons.length; i++) i];
     final has = present;
     if (has == null) return all;
-    return [for (final i in all) if (!gatedLibraryTabs.contains(i) || has.contains(i)) i];
+    return [
+      for (final i in all)
+        if (!gatedLibraryTabs.contains(i) || has.contains(i)) i,
+    ];
   }
 
   int get _active {
@@ -178,179 +173,166 @@ class LibraryPanel extends ConsumerWidget {
     final active = _active;
     final shown = _shown;
     return WorkspacePanel(
-    flat: flat,
-    child: Row(
-      children: [
-        Container(
-          width: 58,
-          margin: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(8, 10, 6, 10)),
-          padding: context.insets(const EdgeInsets.symmetric(vertical: 7)),
-          decoration: ShapeDecoration(
-            color: context.surfaceColor(SurfaceRole.inset),
-            shape: context.style.shapeOf(ThemeChrome.cardCorners(context)),
-          ),
-          // The library tabs, then (past a divider) the space's
-          // facilities; the rail scrolls when the panel is short. The
-          // space's settings stay pinned under them.
-          child: Column(
-            children: [
-              Expanded(
-                child: Center(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (final i in shown) ...[
-                          // Rooms, the library, then the space's facilities.
-                          // A direct chat splits agents and apps from media.
-                          if (direct ? i == 3 : (i == 1 || i == facilitiesTab))
-                            Container(
-                              width: 26,
-                              height: 1,
-                              margin: context.insets(const EdgeInsets.symmetric(vertical: 5)),
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.outlineVariant,
-                            ),
-                          Padding(
-                            padding: context.insets(const EdgeInsets.symmetric(vertical: 2)),
-                            child: Tooltip(
-                              message: context.l10n.data(labels[i]),
-                              child: Material(
-                                color: Colors.transparent,
-                                child: InkWell(
-                                  onTap: () => onTab(i),
-                                  customBorder: context.style.shapeOf(context.corners(16)),
-                                  child: AnimatedContainer(
-                                    duration: context.motion(240),
-                                    curve: context.motionCurve,
-                                    width: 42,
-                                    height: 42,
-                                    decoration: ShapeDecoration(
-                                      color: i == active
-                                          ? ThemeRoles.selectedFill(context)
-                                          : Colors.transparent,
-                                      shape: context.style.shapeOf(context.corners(16)),
-                                    ),
-                                    child: Icon(
-                                      icons[i],
-                                      size: context.iconSize(20),
-                                      color: i == active
-                                          ? ThemeRoles.selectedInk(context)
-                                          : Theme.of(
-                                              context,
-                                            ).colorScheme.onSurfaceVariant,
+      flat: flat,
+      child: Row(
+        children: [
+          Container(
+            width: 58,
+            margin: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(8, 10, 6, 10)),
+            padding: context.insets(const EdgeInsets.symmetric(vertical: 7)),
+            decoration: ShapeDecoration(
+              color: context.surfaceColor(SurfaceRole.inset),
+              shape: context.style.shapeOf(ThemeChrome.cardCorners(context)),
+            ),
+            // The library tabs, then (past a divider) the space's
+            // facilities; the rail scrolls when the panel is short. The
+            // space's settings stay pinned under them.
+            child: Column(
+              children: [
+                Expanded(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final i in shown) ...[
+                            // Rooms, the library, then the space's facilities.
+                            // A direct chat splits agents and apps from media.
+                            if (direct ? i == 3 : (i == 1 || i == facilitiesTab))
+                              Container(
+                                width: 26,
+                                height: 1,
+                                margin: context.insets(const EdgeInsets.symmetric(vertical: 5)),
+                                color: Theme.of(context).colorScheme.outlineVariant,
+                              ),
+                            Padding(
+                              padding: context.insets(const EdgeInsets.symmetric(vertical: 2)),
+                              child: Tooltip(
+                                message: context.l10n.data(labels[i]),
+                                child: Material(
+                                  color: Colors.transparent,
+                                  child: InkWell(
+                                    onTap: () => onTab(i),
+                                    customBorder: context.style.shapeOf(context.corners(16)),
+                                    child: AnimatedContainer(
+                                      duration: context.motion(240),
+                                      curve: context.motionCurve,
+                                      width: 42,
+                                      height: 42,
+                                      decoration: ShapeDecoration(
+                                        color: i == active ? ThemeRoles.selectedFill(context) : Colors.transparent,
+                                        shape: context.style.shapeOf(context.corners(16)),
+                                      ),
+                                      child: Icon(
+                                        icons[i],
+                                        size: context.iconSize(20),
+                                        color: i == active
+                                            ? ThemeRoles.selectedInk(context)
+                                            : Theme.of(context).colorScheme.onSurfaceVariant,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              if (onOpenSettings != null) ...[
-                Container(
-                  width: 26,
-                  height: 1,
-                  margin: context.insets(const EdgeInsets.symmetric(vertical: 5)),
-                  color: Theme.of(context).colorScheme.outlineVariant,
-                ),
-                IconButton(
-                  tooltip: context.l10n.workspaceSettings,
-                  onPressed: onOpenSettings,
-                  icon: Icon(
-                    AppIcons.settings,
-                    size: context.iconSize(20),
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-        Expanded(
-          child: Padding(
-            padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(8, 16, 14, 14)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            context.l10n.data(labels[active]),
-                            style: TextStyle(
-                              fontSize: context.text.lead,
-                              fontWeight: context.weight(700),
-                            ),
-                          ),
-                          SizedBox(height: context.space(2)),
-                          Text(
-                            room ?? workspace,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: context.text.small,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
-                            ),
-                          ),
+                          ],
                         ],
                       ),
                     ),
-                    // A facility tab carries its own actions.
-                    if (active < facilitiesTab) ...[
-                      IconButton.filledTonal(
-                        visualDensity: VisualDensity.compact,
-                        tooltip: context.l10n.find2(context.l10n.data(labels[active]).toLowerCase()),
-                        onPressed: onSearch,
-                        icon: Icon(AppIcons.search, size: context.iconSize(18)),
-                      ),
-                      SizedBox(width: context.space(3)),
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        tooltip: active == 0 ? context.l10n.newRoom : context.l10n.add2,
-                        onPressed: active == 0 ? onCreateRoom : null,
-                        icon: Icon(AppIcons.plus, size: context.iconSize(19)),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
-                if (spaceBots.isNotEmpty) ...[
-                  SizedBox(height: context.space(8)),
-                  OrbitStrip(
-                    agents: spaceBots.where((b) => b.isAgent).toList(),
-                    tools: spaceBots
-                        .where((b) => b.isTool && !b.isSandbox)
-                        .toList(),
-                    userId: context.read(accountIdProvider),
+                if (onOpenSettings != null) ...[
+                  Container(
+                    width: 26,
+                    height: 1,
+                    margin: context.insets(const EdgeInsets.symmetric(vertical: 5)),
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                  ),
+                  IconButton(
+                    tooltip: context.l10n.workspaceSettings,
+                    onPressed: onOpenSettings,
+                    icon: Icon(
+                      AppIcons.settings,
+                      size: context.iconSize(20),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
-                SizedBox(height: context.space(12)),
-                Expanded(
-                  child: AnimatedSwitcher(
-                    duration: context.motion(220),
-                    child: KeyedSubtree(
-                      key: ValueKey('$workspace-$room-$active'),
-                      child: _libraryContent(context, ref, active),
-                    ),
-                  ),
-                ),
               ],
             ),
           ),
-        ),
-      ],
-    ),
-  );
+          Expanded(
+            child: Padding(
+              padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(8, 16, 14, 14)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              context.l10n.data(labels[active]),
+                              style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
+                            ),
+                            SizedBox(height: context.space(2)),
+                            Text(
+                              room ?? workspace,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: context.text.small,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // A facility tab carries its own actions.
+                      if (active < facilitiesTab) ...[
+                        IconButton.filledTonal(
+                          visualDensity: VisualDensity.compact,
+                          tooltip: context.l10n.find2(context.l10n.data(labels[active]).toLowerCase()),
+                          onPressed: onSearch,
+                          icon: Icon(AppIcons.search, size: context.iconSize(18)),
+                        ),
+                        SizedBox(width: context.space(3)),
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          tooltip: active == 0 ? context.l10n.newRoom : context.l10n.add2,
+                          onPressed: active == 0 ? onCreateRoom : null,
+                          icon: Icon(AppIcons.plus, size: context.iconSize(19)),
+                        ),
+                      ],
+                    ],
+                  ),
+                  if (spaceBots.isNotEmpty) ...[
+                    SizedBox(height: context.space(8)),
+                    OrbitStrip(
+                      agents: spaceBots.where((b) => b.isAgent).toList(),
+                      tools: spaceBots.where((b) => b.isTool && !b.isSandbox).toList(),
+                      userId: context.read(accountIdProvider),
+                    ),
+                  ],
+                  SizedBox(height: context.space(12)),
+                  Expanded(
+                    child: AnimatedSwitcher(
+                      duration: context.motion(220),
+                      child: KeyedSubtree(
+                        key: ValueKey('$workspace-$room-$active'),
+                        child: _libraryContent(context, ref, active),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _libraryContent(BuildContext context, WidgetRef ref, int tab) {
@@ -373,26 +355,16 @@ class LibraryPanel extends ConsumerWidget {
     }
     if (tab >= facilitiesTab) {
       if (spaceId.isEmpty) {
-        return LibraryEmpty(
-          icon: AppIcons.cloudOff,
-          message: context.l10n.openAWorkspaceToManageIts,
-        );
+        return LibraryEmpty(icon: AppIcons.cloudOff, message: context.l10n.openAWorkspaceToManageIts);
       }
       if (tab == facilitiesTab) {
-        return WorkspaceFileTree(
-          spaceId: spaceId,
-          selected: openFilePath,
-          onOpen: (e) => onOpenFile?.call(e.path),
-        );
+        return WorkspaceFileTree(spaceId: spaceId, selected: openFilePath, onOpen: (e) => onOpenFile?.call(e.path));
       }
       if (tab == facilitiesTab + 1) {
         return SpaceComputerTab(spaceId: spaceId);
       }
       if (tab == facilitiesTab + 2) {
-        return SpaceMemoryTab(
-          spaceId: spaceId,
-          agents: spaceBots.where((b) => b.isAgent).toList(),
-        );
+        return SpaceMemoryTab(spaceId: spaceId, agents: spaceBots.where((b) => b.isAgent).toList());
       }
       return SpacePreviewsTab(spaceId: spaceId);
     }
@@ -400,18 +372,12 @@ class LibraryPanel extends ConsumerWidget {
     if (tab >= 3) {
       // Docs / Links / GIFs / Media / Audio are backed by the space's file
       // library (spaces.file_list), filtered by mime type.
-      return LibraryFilesList(
-        spaceId: spaceId,
-        roomId: roomId,
-        kind: tab,
-      );
+      return LibraryFilesList(spaceId: spaceId, roomId: roomId, kind: tab);
     }
     if (tab == 1) {
       // Only agents explicitly added to this workspace are shown.
       final agents = spaceBots.where((b) => b.isAgent).toList();
-      final candidates = mine
-          .where((b) => b.isAgent && !spaceBots.any((s) => s.id == b.id))
-          .toList();
+      final candidates = mine.where((b) => b.isAgent && !spaceBots.any((s) => s.id == b.id)).toList();
       return ListView.separated(
         padding: EdgeInsets.zero,
         itemCount: agents.length + 1,
@@ -443,26 +409,13 @@ class LibraryPanel extends ConsumerWidget {
       // only for when it is not available.
       final candidates = addApp != null
           ? const <Bot>[]
-          : mine
-                .where(
-                  (b) =>
-                      b.isTool &&
-                      !b.isSandbox &&
-                      !spaceBots.any((s) => s.id == b.id),
-                )
-                .toList();
+          : mine.where((b) => b.isTool && !b.isSandbox && !spaceBots.any((s) => s.id == b.id)).toList();
       if (tools.isEmpty && candidates.isEmpty && addApp == null) {
-        return LibraryEmpty(
-          icon: AppIcons.miniApps,
-          message: context.l10n.noAppsInThisWorkspaceYet,
-        );
+        return LibraryEmpty(icon: AppIcons.miniApps, message: context.l10n.noAppsInThisWorkspaceYet);
       }
       return ListView.separated(
         padding: EdgeInsets.zero,
-        itemCount:
-            tools.length +
-            (candidates.isEmpty ? 0 : 1) +
-            (addApp == null ? 0 : 1),
+        itemCount: tools.length + (candidates.isEmpty ? 0 : 1) + (addApp == null ? 0 : 1),
         separatorBuilder: (_, _) => SizedBox(height: context.space(7)),
         itemBuilder: (context, index) {
           if (addApp != null && index == tools.length) {
@@ -481,8 +434,7 @@ class LibraryPanel extends ConsumerWidget {
           final connect = onConnectApp;
           return LibraryAppCard(
             bot: bot,
-            subtitle:
-                personalApp(connection?.auth ?? '') && !connection!.connected
+            subtitle: personalApp(connection?.auth ?? '') && !connection!.connected
                 ? context.l10n.needsYourSignIn
                 : '${bot.toolModeLabel} · ${bot.status}',
             connected: connection?.connected ?? true,
@@ -495,10 +447,7 @@ class LibraryPanel extends ConsumerWidget {
         },
       );
     }
-    return LibraryEmpty(
-      icon: AppIcons.folder,
-      message: context.l10n.nothingHereYetUploadFilesTo,
-    );
+    return LibraryEmpty(icon: AppIcons.folder, message: context.l10n.nothingHereYetUploadFilesTo);
   }
 }
 
@@ -541,8 +490,7 @@ class DirectChatLibrary extends StatelessWidget {
   final ValueChanged<Bot>? onRemoveBot;
   final VoidCallback? onAddApp;
   final ValueChanged<Bot>? onOpenApp;
-  final Map<String, ({String auth, bool connected, String name})>
-  appConnections;
+  final Map<String, ({String auth, bool connected, String name})> appConnections;
   final void Function(Bot bot, bool reconnect)? onConnectApp;
 
   /// Glass card, for the desktop flyout. The drawer stays flat.
@@ -556,26 +504,26 @@ class DirectChatLibrary extends StatelessWidget {
         slot: ThemeChromeSlots.workspaceRail,
         child: _withPresence(
           (present) => LibraryPanel(
-          present: present,
-          direct: true,
-          mediaBuilder: mediaBuilder,
-          room: title,
-          workspace: title,
-          rooms: const [],
-          spaceBots: [...agents, ...apps],
-          tab: tab,
-          flat: !card,
-          spaceId: spaceId,
-          roomId: roomId,
+            present: present,
+            direct: true,
+            mediaBuilder: mediaBuilder,
+            room: title,
+            workspace: title,
+            rooms: const [],
+            spaceBots: [...agents, ...apps],
+            tab: tab,
+            flat: !card,
+            spaceId: spaceId,
+            roomId: roomId,
             onTab: onTab,
-          onAddBot: onAddBot,
-          onRemoveBot: onRemoveBot,
-          onAddApp: onAddApp,
-          onOpenApp: onOpenApp,
-          appConnections: appConnections,
-          onConnectApp: onConnectApp,
-          openRoom: (_) {},
-        ),
+            onAddBot: onAddBot,
+            onRemoveBot: onRemoveBot,
+            onAddApp: onAddApp,
+            onOpenApp: onOpenApp,
+            appConnections: appConnections,
+            onConnectApp: onConnectApp,
+            openRoom: (_) {},
+          ),
         ),
       ),
     );

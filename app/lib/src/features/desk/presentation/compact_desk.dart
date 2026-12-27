@@ -10,8 +10,7 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../elpian/core/media.dart';
-import '../../../shared/elpian/frontend_presentation.dart'
-    show CompactHint, FrontendDisplay, FrontendPresentation;
+import '../../../shared/elpian/frontend_presentation.dart' show CompactHint, FrontendDisplay, FrontendPresentation;
 import '../domain/desk_models.dart';
 import 'compact_board.dart';
 import 'compact_widget_tile.dart';
@@ -134,9 +133,7 @@ class CompactDeskState extends State<CompactDesk> {
       final arrived = ids.difference(_seen);
       if (_seen.isNotEmpty && arrived.isNotEmpty) {
         _fresh.addAll(arrived);
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => _reveal(arrived.last),
-        );
+        WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(arrived.last));
         _timers.add(
           Timer(const Duration(milliseconds: 1600), () {
             if (mounted) setState(() => _fresh.removeAll(arrived));
@@ -152,12 +149,7 @@ class CompactDeskState extends State<CompactDesk> {
   /// hint, else a medium card.
   (String shape, String size) _look(DeskWindow w) {
     final hint = _hints[w.id];
-    String pick(
-      String? chosen,
-      String? hinted,
-      List<String> allowed,
-      String fallback,
-    ) => allowed.contains(chosen)
+    String pick(String? chosen, String? hinted, List<String> allowed, String fallback) => allowed.contains(chosen)
         ? chosen!
         : allowed.contains(hinted)
         ? hinted!
@@ -168,18 +160,12 @@ class CompactDeskState extends State<CompactDesk> {
     );
   }
 
-  int _columns(double width) =>
-      math.max(2, ((width - 2 * _side + _gap) / (168 + _gap)).floor());
+  int _columns(double width) => math.max(2, ((width - 2 * _side + _gap) / (168 + _gap)).floor());
 
-  ({Map<String, Rect> rects, double height}) _layout(
-    List<DeskWindow> windows,
-    double width,
-  ) {
+  ({Map<String, Rect> rects, double height}) _layout(List<DeskWindow> windows, double width) {
     final columns = _columns(width);
     final cell = (width - 2 * _side - _gap * (columns - 1)) / columns;
-    final slots = packBoard([
-      for (final w in windows) boardSpan(_look(w).$2, _look(w).$1, columns),
-    ], columns);
+    final slots = packBoard([for (final w in windows) boardSpan(_look(w).$2, _look(w).$1, columns)], columns);
     final rects = <String, Rect>{};
     var rows = 0;
     for (var i = 0; i < windows.length; i++) {
@@ -192,10 +178,7 @@ class CompactDeskState extends State<CompactDesk> {
         s.span.rows * cell + (s.span.rows - 1) * _gap,
       );
     }
-    return (
-      rects: rects,
-      height: rows == 0 ? 0 : rows * cell + (rows - 1) * _gap,
-    );
+    return (rects: rects, height: rows == 0 ? 0 : rows * cell + (rows - 1) * _gap);
   }
 
   List<DeskWindow> _windows() {
@@ -222,8 +205,7 @@ class CompactDeskState extends State<CompactDesk> {
     if (rect == null) return;
     final view = _scroll.position.viewportDimension;
     final top = rect.top + widget.topInset;
-    if (top >= _scroll.offset &&
-        top + rect.height <= _scroll.offset + view - 160) {
+    if (top >= _scroll.offset && top + rect.height <= _scroll.offset + view - 160) {
       return;
     }
     _scroll.animateTo(
@@ -268,20 +250,14 @@ class CompactDeskState extends State<CompactDesk> {
     // Near the edges the board scrolls along.
     if (_scroll.hasClients) {
       final view = _scroll.position.viewportDimension;
-      final y =
-          d.globalPosition.dy -
-          (context.findRenderObject()! as RenderBox)
-              .localToGlobal(Offset.zero)
-              .dy;
+      final y = d.globalPosition.dy - (context.findRenderObject()! as RenderBox).localToGlobal(Offset.zero).dy;
       final step = y < widget.topInset + 72
           ? -12.0
           : y > view - 180
           ? 12.0
           : 0.0;
       if (step != 0) {
-        _scroll.jumpTo(
-          (_scroll.offset + step).clamp(0.0, _scroll.position.maxScrollExtent),
-        );
+        _scroll.jumpTo((_scroll.offset + step).clamp(0.0, _scroll.position.maxScrollExtent));
       }
     }
     setState(() => _dragOrder = order);
@@ -324,9 +300,7 @@ class CompactDeskState extends State<CompactDesk> {
         display: FrontendDisplay.sheet,
         child: KeyedSubtree(
           key: ValueKey('sheet-${window.id}'),
-          child: Builder(
-            builder: (context) => widget.windowContent(context, window),
-          ),
+          child: Builder(builder: (context) => widget.windowContent(context, window)),
         ),
       ),
     );
@@ -358,10 +332,7 @@ class CompactDeskState extends State<CompactDesk> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final windows = _windows();
-    final ends = [
-      if (widget.layoutSwitch != null) widget.layoutSwitch!,
-      if (widget.trailing != null) widget.trailing!,
-    ];
+    final ends = [if (widget.layoutSwitch != null) widget.layoutSwitch!, if (widget.trailing != null) widget.trailing!];
     return Stack(
       children: [
         Positioned.fill(
@@ -371,22 +342,15 @@ class CompactDeskState extends State<CompactDesk> {
               final layout = _layout(windows, width);
               // Minimized windows stay in the dock; only a truly empty desk
               // shows the empty state.
-              if (windows.isEmpty &&
-                  c.state.windows.isEmpty &&
-                  widget.emptyState != null) {
+              if (windows.isEmpty && c.state.windows.isEmpty && widget.emptyState != null) {
                 return Padding(
-                  padding: EdgeInsets.only(
-                    top: widget.topInset,
-                    bottom: DeskGeometry.bottomReserve,
-                  ),
+                  padding: EdgeInsets.only(top: widget.topInset, bottom: DeskGeometry.bottomReserve),
                   child: widget.emptyState,
                 );
               }
               return SingleChildScrollView(
                 controller: _scroll,
-                physics: _dragId == null
-                    ? const AlwaysScrollableScrollPhysics()
-                    : const NeverScrollableScrollPhysics(),
+                physics: _dragId == null ? const AlwaysScrollableScrollPhysics() : const NeverScrollableScrollPhysics(),
                 padding: EdgeInsets.only(
                   top: widget.topInset + context.space(12),
                   bottom: DeskGeometry.bottomReserve - context.space(40),
@@ -399,12 +363,10 @@ class CompactDeskState extends State<CompactDesk> {
                     clipBehavior: Clip.none,
                     children: [
                       for (final w in windows)
-                        if (w.id != _dragId)
-                          _tile(w, layout.rects[w.id]!, width),
+                        if (w.id != _dragId) _tile(w, layout.rects[w.id]!, width),
                       // The dragged widget follows the finger, above the others.
                       for (final w in windows)
-                        if (w.id == _dragId)
-                          _tile(w, layout.rects[w.id]!, width),
+                        if (w.id == _dragId) _tile(w, layout.rects[w.id]!, width),
                     ],
                   ),
                 ),
@@ -461,11 +423,7 @@ class CompactDeskState extends State<CompactDesk> {
             top: widget.topInset + 8,
             right: 12,
             child: Chip(
-              avatar: Icon(
-                AppIcons.cloudOff,
-                size: context.iconSize(16),
-                color: scheme.error,
-              ),
+              avatar: Icon(AppIcons.cloudOff, size: context.iconSize(16), color: scheme.error),
               label: Text(context.l10n.deskUnavailable),
             ),
           ),
@@ -517,9 +475,7 @@ class CompactDeskState extends State<CompactDesk> {
               onExpand: () => _openFull(w),
               child: KeyedSubtree(
                 key: ValueKey('compact-${w.id}'),
-                child: Builder(
-                  builder: (context) => widget.windowContent(context, w),
-                ),
+                child: Builder(builder: (context) => widget.windowContent(context, w)),
               ),
             ),
           ),
@@ -528,4 +484,3 @@ class CompactDeskState extends State<CompactDesk> {
     );
   }
 }
-

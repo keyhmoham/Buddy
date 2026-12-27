@@ -7,9 +7,6 @@ class ElpianExpanded {
     final child = children.isNotEmpty ? children.first : Container();
     final flex = flexProp(node);
 
-    return Expanded(
-      flex: flex,
-      child: child,
-    );
+    return Expanded(flex: flex, child: child);
   }
 }

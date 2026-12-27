@@ -119,9 +119,7 @@ abstract final class HaloRingCache {
       if (!_loaded) await restore();
       while (_dirty) {
         _dirty = false;
-        final snapshot = <String, List<int>>{
-          for (final e in _argb.entries) e.key: List<int>.from(e.value),
-        };
+        final snapshot = <String, List<int>>{for (final e in _argb.entries) e.key: List<int>.from(e.value)};
         try {
           final prefs = await SharedPreferences.getInstance();
           await prefs.setString(storageKey, jsonEncode(snapshot));
@@ -137,77 +135,17 @@ abstract final class HaloRingCache {
 
   /// Curated closed-loop sweeps (last stop matches first).
   static const List<List<Color>> _bank = [
-    [
-      Color(0xFF8B7BFF),
-      Color(0xFF58D7FF),
-      Color(0xFF43D39E),
-      Color(0xFF8B7BFF),
-    ],
-    [
-      Color(0xFFFF6B79),
-      Color(0xFFFFB648),
-      Color(0xFF8B7BFF),
-      Color(0xFFFF6B79),
-    ],
-    [
-      Color(0xFF2A78D6),
-      Color(0xFF58D7FF),
-      Color(0xFF1BAF7A),
-      Color(0xFF2A78D6),
-    ],
-    [
-      Color(0xFFEB6834),
-      Color(0xFFFFB648),
-      Color(0xFFD55181),
-      Color(0xFFEB6834),
-    ],
-    [
-      Color(0xFF6250D6),
-      Color(0xFF58D7FF),
-      Color(0xFFB8860B),
-      Color(0xFF6250D6),
-    ],
-    [
-      Color(0xFF00838F),
-      Color(0xFF43D39E),
-      Color(0xFF8B7BFF),
-      Color(0xFF00838F),
-    ],
-    [
-      Color(0xFFD55181),
-      Color(0xFF8B7BFF),
-      Color(0xFFFF6B79),
-      Color(0xFFD55181),
-    ],
-    [
-      Color(0xFF2E7D32),
-      Color(0xFF58D7FF),
-      Color(0xFFFFB648),
-      Color(0xFF2E7D32),
-    ],
-    [
-      Color(0xFFE34948),
-      Color(0xFFEB6834),
-      Color(0xFF6250D6),
-      Color(0xFFE34948),
-    ],
-    [
-      Color(0xFF1BAF7A),
-      Color(0xFF8B7BFF),
-      Color(0xFF58D7FF),
-      Color(0xFF1BAF7A),
-    ],
-    [
-      Color(0xFFB8860B),
-      Color(0xFFFF6B79),
-      Color(0xFF2A78D6),
-      Color(0xFFB8860B),
-    ],
-    [
-      Color(0xFF58D7FF),
-      Color(0xFFD55181),
-      Color(0xFF43D39E),
-      Color(0xFF58D7FF),
-    ],
+    [Color(0xFF8B7BFF), Color(0xFF58D7FF), Color(0xFF43D39E), Color(0xFF8B7BFF)],
+    [Color(0xFFFF6B79), Color(0xFFFFB648), Color(0xFF8B7BFF), Color(0xFFFF6B79)],
+    [Color(0xFF2A78D6), Color(0xFF58D7FF), Color(0xFF1BAF7A), Color(0xFF2A78D6)],
+    [Color(0xFFEB6834), Color(0xFFFFB648), Color(0xFFD55181), Color(0xFFEB6834)],
+    [Color(0xFF6250D6), Color(0xFF58D7FF), Color(0xFFB8860B), Color(0xFF6250D6)],
+    [Color(0xFF00838F), Color(0xFF43D39E), Color(0xFF8B7BFF), Color(0xFF00838F)],
+    [Color(0xFFD55181), Color(0xFF8B7BFF), Color(0xFFFF6B79), Color(0xFFD55181)],
+    [Color(0xFF2E7D32), Color(0xFF58D7FF), Color(0xFFFFB648), Color(0xFF2E7D32)],
+    [Color(0xFFE34948), Color(0xFFEB6834), Color(0xFF6250D6), Color(0xFFE34948)],
+    [Color(0xFF1BAF7A), Color(0xFF8B7BFF), Color(0xFF58D7FF), Color(0xFF1BAF7A)],
+    [Color(0xFFB8860B), Color(0xFFFF6B79), Color(0xFF2A78D6), Color(0xFFB8860B)],
+    [Color(0xFF58D7FF), Color(0xFFD55181), Color(0xFF43D39E), Color(0xFF58D7FF)],
   ];
 }

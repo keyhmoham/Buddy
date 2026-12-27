@@ -20,47 +20,27 @@ extension ChatProfileParts on ChatProfileModel {
   /// Searches the chat's messages.
   ProfileCommand searchCommand(BuildContext context) => ProfileCommands.search(
     context,
-    () => unawaited(
-      showPageOrDock<void>(
-        context,
-        (_) => ChatSearchScreen(repo: repo, api: api, chatId: chatId),
-      ),
-    ),
+    () => unawaited(showPageOrDock<void>(context, (_) => ChatSearchScreen(repo: repo, api: api, chatId: chatId))),
   );
 
   ProfileCommand muteCommand(BuildContext context) {
     final muted = chat?.muted ?? false;
-    return ProfileCommands.mute(
-      context,
-      muted: muted,
-      onTap: () => context.change(this, () => mute(!muted)),
-    );
+    return ProfileCommands.mute(context, muted: muted, onTap: () => context.change(this, () => mute(!muted)));
   }
 
   ProfileCommand pinCommand(BuildContext context) {
     final pinned = chat?.pinned ?? false;
-    return ProfileCommands.pin(
-      context,
-      pinned: pinned,
-      onTap: () => context.change(this, () => pin(!pinned)),
-    );
+    return ProfileCommands.pin(context, pinned: pinned, onTap: () => context.change(this, () => pin(!pinned)));
   }
 
   /// What the network told, or nothing where it told nothing.
   List<ProfileModule> about(BuildContext context) {
-    final rows = profileInfoRows(
-      context,
-      profile!,
-      openUrl: (url) => unawaited(openProfileUrl(context, url)),
-    );
+    final rows = profileInfoRows(context, profile!, openUrl: (url) => unawaited(openProfileUrl(context, url)));
     return [
       if (rows.isNotEmpty)
         ProfileModule(
           ProfilePlace.about,
-          ProfileSection(
-            title: inlineText(context, 'About', 'درباره'),
-            children: rows,
-          ),
+          ProfileSection(title: inlineText(context, 'About', 'درباره'), children: rows),
         ),
     ];
   }

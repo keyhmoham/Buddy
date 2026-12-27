@@ -13,7 +13,13 @@ class HttpDeviceNet implements DeviceNet {
   final http.Client _client;
 
   @override
-  Future<FetchResult> fetch(String url, {required String method, required Map<String, String> headers, Uint8List? body, required Duration timeout}) async {
+  Future<FetchResult> fetch(
+    String url, {
+    required String method,
+    required Map<String, String> headers,
+    Uint8List? body,
+    required Duration timeout,
+  }) async {
     final req = http.Request(method, Uri.parse(url))..headers.addAll(headers);
     if (body != null) req.bodyBytes = body;
     final streamed = await _client.send(req).timeout(timeout);
@@ -22,7 +28,8 @@ class HttpDeviceNet implements DeviceNet {
   }
 
   @override
-  DeviceSocket openSocket(String url, List<String>? protocols) => _ChannelSocket(WebSocketChannel.connect(Uri.parse(url), protocols: protocols));
+  DeviceSocket openSocket(String url, List<String>? protocols) =>
+      _ChannelSocket(WebSocketChannel.connect(Uri.parse(url), protocols: protocols));
 }
 
 class _ChannelSocket implements DeviceSocket {
@@ -40,11 +47,19 @@ class _ChannelSocket implements DeviceSocket {
   }
 
   @override
-  void listen({required void Function() onOpen, required void Function(Object data) onMessage, required void Function(int? code) onClose, required void Function() onError}) {
-    _ch.ready.then((_) => onOpen(), onError: (Object _) {
-      onError();
-      onClose(1006);
-    });
+  void listen({
+    required void Function() onOpen,
+    required void Function(Object data) onMessage,
+    required void Function(int? code) onClose,
+    required void Function() onError,
+  }) {
+    _ch.ready.then(
+      (_) => onOpen(),
+      onError: (Object _) {
+        onError();
+        onClose(1006);
+      },
+    );
     _sub = _ch.stream.listen(
       (d) {
         if (d is String) {

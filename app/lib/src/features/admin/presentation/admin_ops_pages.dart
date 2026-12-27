@@ -22,13 +22,8 @@ import 'admin_widgets.dart';
 Widget liveChip(AdminPageHostState host, String period) => FilterChip(
   selected: host.live,
   showCheckmark: false,
-  avatar: Icon(
-    host.live ? AppIcons.radio : AppIcons.pause,
-    size: host.context.iconSize(18),
-  ),
-  label: AdminText(
-    host.live ? host.context.l10n.live(period) : host.context.l10n.paused,
-  ),
+  avatar: Icon(host.live ? AppIcons.radio : AppIcons.pause, size: host.context.iconSize(18)),
+  label: AdminText(host.live ? host.context.l10n.live(period) : host.context.l10n.paused),
   onSelected: (value) => host.update(() => host.live = value),
 );
 
@@ -54,10 +49,7 @@ Widget nodePage(AdminPageHostState host) {
               '${node['id'] ?? 'This node'}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: host.context.text.lead,
-                fontWeight: host.context.weight(700),
-              ),
+              style: TextStyle(fontSize: host.context.text.lead, fontWeight: host.context.weight(700)),
             ),
           ),
           liveChip(host, '5s'),
@@ -76,14 +68,8 @@ Widget nodePage(AdminPageHostState host) {
               label: host.context.l10n.cpuLoad,
               value: (load.isEmpty ? 0 : load.first) / (cores == 0 ? 1 : cores),
             ),
-            AdminGauge(
-              label: host.context.l10n.memory,
-              value: memoryPercent / 100,
-            ),
-            AdminGauge(
-              label: host.context.l10n.disk,
-              value: asJsonNum(r['disk_used_percent']) / 100,
-            ),
+            AdminGauge(label: host.context.l10n.memory, value: memoryPercent / 100),
+            AdminGauge(label: host.context.l10n.disk, value: asJsonNum(r['disk_used_percent']) / 100),
           ],
         ),
       ),
@@ -106,8 +92,7 @@ Widget nodePage(AdminPageHostState host) {
           AdminStatCard(
             label: host.context.l10n.disk,
             value: '${asJsonNum(r['disk_used_percent']).round()}%',
-            hint:
-                '${bytes(r['disk_used_bytes'])} of ${bytes(r['disk_total_bytes'])}',
+            hint: '${bytes(r['disk_used_bytes'])} of ${bytes(r['disk_total_bytes'])}',
             icon: AppIcons.database,
             progress: asJsonNum(r['disk_used_percent']) / 100,
             tone: AppColors.warningOf(host.context),
@@ -130,8 +115,7 @@ Widget nodePage(AdminPageHostState host) {
               label: context.l10n.cpuLoad,
               samples: host.cpu,
               value: '${(host.cpu.isEmpty ? 0 : host.cpu.last).round()}%',
-              subtitle:
-                  '${appL10n.data('load')} ${load.map((v) => v.toStringAsFixed(2)).join(' / ')}',
+              subtitle: '${appL10n.data('load')} ${load.map((v) => v.toStringAsFixed(2)).join(' / ')}',
               color: AppColors.cyanOf(context),
             ),
             AdminLiveChart(
@@ -173,31 +157,19 @@ Widget nodePage(AdminPageHostState host) {
         child: plugins.isEmpty
             ? Padding(
                 padding: host.context.insets(const EdgeInsets.all(12)),
-                child: AdminText(
-                  host.context.l10n.noTelemetryYet,
-                  style: host.muted(),
-                ),
+                child: AdminText(host.context.l10n.noTelemetryYet, style: host.muted()),
               )
             : Column(
                 children: [
                   for (final p in plugins)
                     ListTile(
                       leading: Icon(
-                        adminToneIcon(
-                          p['ok'] == true ? AdminTone.ok : AdminTone.bad,
-                        ),
-                        color: p['ok'] == true
-                            ? AppColors.successOf(host.context)
-                            : AppColors.dangerOf(host.context),
+                        adminToneIcon(p['ok'] == true ? AdminTone.ok : AdminTone.bad),
+                        color: p['ok'] == true ? AppColors.successOf(host.context) : AppColors.dangerOf(host.context),
                       ),
-                      title: AdminText(
-                        '${p['name']}',
-                        style: TextStyle(fontWeight: host.context.weight(700)),
-                      ),
+                      title: AdminText('${p['name']}', style: TextStyle(fontWeight: host.context.weight(700))),
                       subtitle: AdminText('${p['message'] ?? ''}'),
-                      trailing: AdminStatusPill(
-                        p['ok'] == true ? 'healthy' : 'error',
-                      ),
+                      trailing: AdminStatusPill(p['ok'] == true ? 'healthy' : 'error'),
                     ),
                 ],
               ),
@@ -210,10 +182,7 @@ Widget nodePage(AdminPageHostState host) {
         child: nodes.isEmpty
             ? Padding(
                 padding: host.context.insets(const EdgeInsets.all(12)),
-                child: AdminText(
-                  host.context.l10n.thisNodeIsNotFederatedWith,
-                  style: host.muted(),
-                ),
+                child: AdminText(host.context.l10n.thisNodeIsNotFederatedWith, style: host.muted()),
               )
             : Column(
                 children: [
@@ -222,20 +191,13 @@ Widget nodePage(AdminPageHostState host) {
                       leading: AppAvatar(
                         '${n['id']}',
                         size: 36,
-                        icon: n['is_central'] == true
-                            ? AppIcons.hub
-                            : AppIcons.server,
+                        icon: n['is_central'] == true ? AppIcons.hub : AppIcons.server,
                       ),
                       title: AdminText(
                         '${n['id']}${n['id'] == mesh['local_node'] ? ' (s node)' : ''}${n['is_central'] == true ? ' · central' : ''}',
                         style: TextStyle(fontWeight: host.context.weight(700)),
                       ),
-                      subtitle: AdminText(
-                        host.context.l10n.lastSeen(
-                          "${n['url'] ?? ''}",
-                          adminDate(n['last_seen']),
-                        ),
-                      ),
+                      subtitle: AdminText(host.context.l10n.lastSeen("${n['url'] ?? ''}", adminDate(n['last_seen']))),
                       trailing: AdminStatusPill('${n['status'] ?? 'unknown'}'),
                     ),
                 ],
@@ -246,24 +208,14 @@ Widget nodePage(AdminPageHostState host) {
 }
 
 Widget nodePluginsPage(AdminPageHostState host) {
-  final plugins = asJsonMaps(
-    asJsonMap(host.widget.results['admin.plugins_list'])['plugins'],
-  );
-  final active = asJsonMap(
-    asJsonMap(host.widget.results['admin.wiring'])['active'],
-  );
-  bool loaded(Map<String, dynamic> p) =>
-      const {'loaded', 'initialized', 'started'}.contains('${p['state']}');
+  final plugins = asJsonMaps(asJsonMap(host.widget.results['admin.plugins_list'])['plugins']);
+  final active = asJsonMap(asJsonMap(host.widget.results['admin.wiring'])['active']);
+  bool loaded(Map<String, dynamic> p) => const {'loaded', 'initialized', 'started'}.contains('${p['state']}');
   final q = host.search.text.trim().toLowerCase();
   final shown = plugins.where((p) {
     final kind = '${p['type']}' == 'adapter' ? 'adapter' : 'namespace';
-    return (host.filter == 'all' ||
-            host.filter == kind ||
-            (host.filter == 'error' && p['last_error'] != null)) &&
-        (q.isEmpty ||
-            '${p['name']} ${p['type']} ${p['category']} ${p['provides']}'
-                .toLowerCase()
-                .contains(q));
+    return (host.filter == 'all' || host.filter == kind || (host.filter == 'error' && p['last_error'] != null)) &&
+        (q.isEmpty || '${p['name']} ${p['type']} ${p['category']} ${p['provides']}'.toLowerCase().contains(q));
   }).toList();
   final groups = <String, List<Map<String, dynamic>>>{};
   for (final p in shown) {
@@ -298,9 +250,7 @@ Widget nodePluginsPage(AdminPageHostState host) {
             label: host.context.l10n.errors,
             value: '$errors',
             icon: AppIcons.circleAlert,
-            tone: errors > 0
-                ? AppColors.dangerOf(host.context)
-                : AppColors.successOf(host.context),
+            tone: errors > 0 ? AppColors.dangerOf(host.context) : AppColors.successOf(host.context),
           ),
         ],
       ),
@@ -315,11 +265,7 @@ Widget nodePluginsPage(AdminPageHostState host) {
         selected: host.filter,
         onSelected: (v) => host.update(() => host.filter = v),
         options: [
-          AdminFilterOption(
-            'all',
-            host.context.l10n.all,
-            count: plugins.length,
-          ),
+          AdminFilterOption('all', host.context.l10n.all, count: plugins.length),
           AdminFilterOption(
             'namespace',
             host.context.l10n.namespaces,
@@ -333,12 +279,7 @@ Widget nodePluginsPage(AdminPageHostState host) {
             count: plugins.where((p) => '${p['type']}' == 'adapter').length,
           ),
           if (errors > 0)
-            AdminFilterOption(
-              'error',
-              host.context.l10n.withErrors,
-              icon: AppIcons.circleAlert,
-              count: errors,
-            ),
+            AdminFilterOption('error', host.context.l10n.withErrors, icon: AppIcons.circleAlert, count: errors),
         ],
       ),
       SizedBox(height: host.context.space(16)),
@@ -353,9 +294,7 @@ Widget nodePluginsPage(AdminPageHostState host) {
                   leading: AppAvatar(
                     '${p['name']}',
                     size: 36,
-                    icon: '${p['type']}' == 'adapter'
-                        ? AppIcons.cable
-                        : AppIcons.code,
+                    icon: '${p['type']}' == 'adapter' ? AppIcons.cable : AppIcons.code,
                   ),
                   title: AdminText(
                     '${p['name']}${p['version'] == null ? '' : '  v${p['version']}'}',
@@ -364,33 +303,24 @@ Widget nodePluginsPage(AdminPageHostState host) {
                   subtitle: AdminText(
                     [
                       stringList(p['provides']).join(', '),
-                      p['state_changed'] == null
-                          ? ''
-                          : 'since ${adminDate(p['state_changed'])}',
+                      p['state_changed'] == null ? '' : 'since ${adminDate(p['state_changed'])}',
                       '${p['last_error'] ?? ''}',
                     ].where((x) => x.isNotEmpty).join(' · '),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   actions: [
-                    if (p['category'] != null &&
-                        active['${p['category']}'] == p['name'])
-                      AdminPageContentTag(
-                        host.context.l10n.active,
-                        icon: AppIcons.circleDot,
-                      )
+                    if (p['category'] != null && active['${p['category']}'] == p['name'])
+                      AdminPageContentTag(host.context.l10n.active, icon: AppIcons.circleDot)
                     else if (p['category'] != null)
                       TextButton(
-                        onPressed: () => host.widget.onDirectAction(
-                          'admin',
-                          'plugins_set_active',
-                          {'category': p['category'], 'plugin': p['name']},
-                        ),
+                        onPressed: () => host.widget.onDirectAction('admin', 'plugins_set_active', {
+                          'category': p['category'],
+                          'plugin': p['name'],
+                        }),
                         child: AdminText(host.context.l10n.makeActive),
                       ),
-                    AdminStatusPill(
-                      '${p['last_error'] == null ? p['state'] : 'error'}',
-                    ),
+                    AdminStatusPill('${p['last_error'] == null ? p['state'] : 'error'}'),
                     PackSwitch(
                       value: loaded(p),
                       onChanged: (on) async {
@@ -402,11 +332,9 @@ Widget nodePluginsPage(AdminPageHostState host) {
                             )) {
                           return;
                         }
-                        await host.widget.onDirectAction(
-                          'admin',
-                          on ? 'plugins_load' : 'plugins_unload',
-                          {'name': p['name']},
-                        );
+                        await host.widget.onDirectAction('admin', on ? 'plugins_load' : 'plugins_unload', {
+                          'name': p['name'],
+                        });
                       },
                     ),
                   ],
@@ -429,26 +357,18 @@ Widget nodePluginsPage(AdminPageHostState host) {
 Widget logsPage(AdminPageHostState host) {
   final all = asJsonMaps(asJsonMap(host.widget.results['admin.logs'])['logs']);
   final q = host.search.text.trim().toLowerCase();
-  final rows =
-      all.where((line) {
-          final level = logLevel('${line['level'] ?? 'log'}');
-          return (host.filter == 'all' || host.filter == level) &&
-              (q.isEmpty ||
-                  '${line['logger']} ${line['host.context']} ${line['message']}'
-                      .toLowerCase()
-                      .contains(q));
-        }).toList()
-        ..sort((a, b) => '${a['time'] ?? ''}'.compareTo('${b['time'] ?? ''}'));
+  final rows = all.where((line) {
+    final level = logLevel('${line['level'] ?? 'log'}');
+    return (host.filter == 'all' || host.filter == level) &&
+        (q.isEmpty || '${line['logger']} ${line['host.context']} ${line['message']}'.toLowerCase().contains(q));
+  }).toList()..sort((a, b) => '${a['time'] ?? ''}'.compareTo('${b['time'] ?? ''}'));
   final dump = rows
       .map((line) {
-        final level = logLevel(
-          '${line['level'] ?? 'log'}',
-        ).toUpperCase().padRight(5);
+        final level = logLevel('${line['level'] ?? 'log'}').toUpperCase().padRight(5);
         return '${adminDate(line['time'])} $level ${line['logger'] == null ? '' : '[${line['logger']}] '}${line['message'] ?? ''}';
       })
       .join('\n');
-  int count(String level) =>
-      all.where((l) => logLevel('${l['level'] ?? 'log'}') == level).length;
+  int count(String level) => all.where((l) => logLevel('${l['level'] ?? 'log'}') == level).length;
   final scheme = Theme.of(host.context).colorScheme;
   // Events per minute over the window on screen, split by level.
   final buckets = <String, Map<String, int>>{};
@@ -461,9 +381,7 @@ Widget logsPage(AdminPageHostState host) {
     bucket[level] = (bucket[level] ?? 0) + 1;
   }
   final minutes = buckets.keys.toList()..sort();
-  final recent = minutes.length > 30
-      ? minutes.sublist(minutes.length - 30)
-      : minutes;
+  final recent = minutes.length > 30 ? minutes.sublist(minutes.length - 30) : minutes;
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -473,24 +391,9 @@ Widget logsPage(AdminPageHostState host) {
           onSelected: (v) => host.update(() => host.filter = v),
           options: [
             AdminFilterOption('all', host.context.l10n.all, count: all.length),
-            AdminFilterOption(
-              'log',
-              host.context.l10n.info,
-              count: count('log'),
-              icon: AppIcons.info,
-            ),
-            AdminFilterOption(
-              'warn',
-              host.context.l10n.warnings,
-              count: count('warn'),
-              icon: AppIcons.warning,
-            ),
-            AdminFilterOption(
-              'error',
-              host.context.l10n.errors,
-              count: count('error'),
-              icon: AppIcons.circleAlert,
-            ),
+            AdminFilterOption('log', host.context.l10n.info, count: count('log'), icon: AppIcons.info),
+            AdminFilterOption('warn', host.context.l10n.warnings, count: count('warn'), icon: AppIcons.warning),
+            AdminFilterOption('error', host.context.l10n.errors, count: count('error'), icon: AppIcons.circleAlert),
           ],
         ),
         [
@@ -517,20 +420,11 @@ Widget logsPage(AdminPageHostState host) {
                 AdminColumn(m, [
                   AdminChartSlice(
                     'info',
-                    ((buckets[m]!['log'] ?? 0) + (buckets[m]!['debug'] ?? 0))
-                        .toDouble(),
+                    ((buckets[m]!['log'] ?? 0) + (buckets[m]!['debug'] ?? 0)).toDouble(),
                     scheme.primary.withValues(alpha: .55),
                   ),
-                  AdminChartSlice(
-                    'warn',
-                    (buckets[m]!['warn'] ?? 0).toDouble(),
-                    AppColors.warningOf(host.context),
-                  ),
-                  AdminChartSlice(
-                    'error',
-                    (buckets[m]!['error'] ?? 0).toDouble(),
-                    AppColors.dangerOf(host.context),
-                  ),
+                  AdminChartSlice('warn', (buckets[m]!['warn'] ?? 0).toDouble(), AppColors.warningOf(host.context)),
+                  AdminChartSlice('error', (buckets[m]!['error'] ?? 0).toDouble(), AppColors.dangerOf(host.context)),
                 ]),
             ],
           ),
@@ -551,9 +445,7 @@ Widget logsPage(AdminPageHostState host) {
           child: Column(
             children: [
               Container(
-                padding: host.context.insets(
-                  const EdgeInsets.fromLTRB(16, 10, 16, 10),
-                ),
+                padding: host.context.insets(const EdgeInsets.fromLTRB(16, 10, 16, 10)),
                 color: const Color(0xFF0D1A2B),
                 child: Row(
                   children: [
@@ -565,10 +457,7 @@ Widget logsPage(AdminPageHostState host) {
                       Container(
                         width: 10,
                         height: 10,
-                        decoration: BoxDecoration(
-                          color: c,
-                          shape: BoxShape.circle,
-                        ),
+                        decoration: BoxDecoration(color: c, shape: BoxShape.circle),
                       ),
                       SizedBox(width: host.context.space(6)),
                     ],
@@ -577,9 +466,7 @@ Widget logsPage(AdminPageHostState host) {
                       child: AdminText(
                         '${rows.length} lines${all.length >= 500 ? ' · showing latest' : ''}',
                         style: TextStyle(
-                          color: Theme.of(
-                            host.context,
-                          ).colorScheme.onSurfaceVariant,
+                          color: Theme.of(host.context).colorScheme.onSurfaceVariant,
                           fontSize: host.context.text.small,
                           fontFamily: 'monospace',
                         ),
@@ -593,11 +480,7 @@ Widget logsPage(AdminPageHostState host) {
                     ? Center(
                         child: AdminText(
                           host.context.l10n.noLinesYetForThisFilter,
-                          style: TextStyle(
-                            color: Theme.of(
-                              host.context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
+                          style: TextStyle(color: Theme.of(host.context).colorScheme.onSurfaceVariant),
                         ),
                       )
                     : ListView.builder(
@@ -611,9 +494,7 @@ Widget logsPage(AdminPageHostState host) {
                               : level == 'warn'
                               ? AppColors.warningOf(host.context)
                               : level == 'debug'
-                              ? Theme.of(
-                                  host.context,
-                                ).colorScheme.onSurfaceVariant
+                              ? Theme.of(host.context).colorScheme.onSurfaceVariant
                               : Theme.of(host.context).colorScheme.onSurface;
                           return SelectableText(
                             '${adminTime(line['time'])} ${level.toUpperCase().padRight(5)} ${line['logger'] == null ? '' : '[${line['logger']}] '}${line['message'] ?? ''}',
@@ -634,12 +515,8 @@ Widget logsPage(AdminPageHostState host) {
       SizedBox(height: host.context.space(8)),
       AdminText(
         host.live
-            ? host.context.l10n.updatedAtLive(
-                TimeOfDay.now().format(host.context),
-              )
-            : host.context.l10n.updatedAtPaused(
-                TimeOfDay.now().format(host.context),
-              ),
+            ? host.context.l10n.updatedAtLive(TimeOfDay.now().format(host.context))
+            : host.context.l10n.updatedAtPaused(TimeOfDay.now().format(host.context)),
         style: host.muted(),
       ),
     ],

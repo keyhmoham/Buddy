@@ -10,12 +10,10 @@ void main() {
     for (final (from, to) in AvatarColors.all) {
       for (final t in [.25, .5, .75]) {
         final behind = Color.lerp(from, to, t)!;
-        expect(contrastRatio(const Color(0xFFFFFFFF), behind),
-            greaterThanOrEqualTo(3), reason: '$from to $to at $t');
+        expect(contrastRatio(const Color(0xFFFFFFFF), behind), greaterThanOrEqualTo(3), reason: '$from to $to at $t');
       }
       // A flat theme uses the first colour alone.
-      expect(contrastRatio(const Color(0xFFFFFFFF), from),
-          greaterThanOrEqualTo(3), reason: '$from');
+      expect(contrastRatio(const Color(0xFFFFFFFF), from), greaterThanOrEqualTo(3), reason: '$from');
     }
   });
 
@@ -27,8 +25,20 @@ void main() {
 
   test('a list of people is not one colour', () {
     final names = [
-      'Sara', 'Ali', 'Dana', 'Reza', 'Mina', 'Omid', 'Neda', 'Kian',
-      'Project team', 'Decillion', 'سارا', 'علی', 'مینا', 'امید',
+      'Sara',
+      'Ali',
+      'Dana',
+      'Reza',
+      'Mina',
+      'Omid',
+      'Neda',
+      'Kian',
+      'Project team',
+      'Decillion',
+      'سارا',
+      'علی',
+      'مینا',
+      'امید',
     ];
     expect({for (final n in names) AvatarColors.of(n)}.length, greaterThan(6));
   });

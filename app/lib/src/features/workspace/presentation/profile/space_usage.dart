@@ -18,12 +18,9 @@ class SpaceUsage extends StatelessWidget {
   /// Null for someone who may not set how much the space can spend.
   final VoidCallback? onSetBudget;
 
-  int _n(Map<dynamic, dynamic> of, String key) =>
-      (of[key] as num?)?.toInt() ?? 0;
+  int _n(Map<dynamic, dynamic> of, String key) => (of[key] as num?)?.toInt() ?? 0;
 
-  List<Map<dynamic, dynamic>> _rows(String key) => [
-    ...?(usage[key] as List?)?.whereType<Map<dynamic, dynamic>>(),
-  ];
+  List<Map<dynamic, dynamic>> _rows(String key) => [...?(usage[key] as List?)?.whereType<Map<dynamic, dynamic>>()];
 
   String _total(BuildContext context) {
     final l10n = context.l10n;
@@ -31,11 +28,7 @@ class SpaceUsage extends StatelessWidget {
     final cost = _n(usage, 'total_cost');
     if (read == 0 && written == 0) return l10n.noTokenUsageYet;
     return cost > 0
-        ? l10n.tokensInOutCost(
-            '$read',
-            '$written',
-            formatLedgerCredits(cost, exact: true),
-          )
+        ? l10n.tokensInOutCost('$read', '$written', formatLedgerCredits(cost, exact: true))
         : l10n.tokensInOut('$read', '$written');
   }
 
@@ -47,9 +40,7 @@ class SpaceUsage extends StatelessWidget {
         leading: const IconTile(AppIcons.zap),
         title: localDigits(context, _total(context)),
         titleLines: 2,
-        end: onSetBudget == null
-            ? null
-            : RowButton(label: context.l10n.setBudget, onPressed: onSetBudget),
+        end: onSetBudget == null ? null : RowButton(label: context.l10n.setBudget, onPressed: onSetBudget),
       ),
       for (final (title, rows) in [
         (context.l10n.perRoomChat, _rows('rooms')),
@@ -59,11 +50,7 @@ class SpaceUsage extends StatelessWidget {
     ],
   );
 
-  Widget _breakdown(
-    BuildContext context,
-    String title,
-    List<Map<dynamic, dynamic>> rows,
-  ) => Padding(
+  Widget _breakdown(BuildContext context, String title, List<Map<dynamic, dynamic>> rows) => Padding(
     padding: context.insets(const EdgeInsets.all(12)),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -74,13 +61,7 @@ class SpaceUsage extends StatelessWidget {
             padding: context.insets(const EdgeInsets.only(top: 6)),
             child: Row(
               children: [
-                Expanded(
-                  child: Text(
-                    _label(context, row),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
+                Expanded(child: Text(_label(context, row), maxLines: 1, overflow: TextOverflow.ellipsis)),
                 Text(
                   localDigits(
                     context,

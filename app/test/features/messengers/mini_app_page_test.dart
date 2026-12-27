@@ -28,10 +28,10 @@ Widget _frame({
 }
 
 Widget _app(Widget home) => MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: home,
-    );
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  home: home,
+);
 
 void main() {
   setUp(() {
@@ -45,10 +45,16 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     late BuildContext ctx;
-    await tester.pumpWidget(_app(Builder(builder: (c) {
-      ctx = c;
-      return const Scaffold(body: Text('home'));
-    })));
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (c) {
+            ctx = c;
+            return const Scaffold(body: Text('home'));
+          },
+        ),
+      ),
+    );
     // The sheet, with the stand-in frame.
     final done = showAdaptiveSheet<void>(
       ctx,
@@ -56,7 +62,13 @@ void main() {
       dragFromContent: false,
       isDismissible: false,
       surface: (c, r, content) => Material(child: content),
-      body: MiniAppPage(title: 'Bot', signedUrl: 'https://a.b/#tgWebAppData=x', openExternal: (_) async {}, inSheet: true, frameBuilder: _frame),
+      body: MiniAppPage(
+        title: 'Bot',
+        signedUrl: 'https://a.b/#tgWebAppData=x',
+        openExternal: (_) async {},
+        inSheet: true,
+        frameBuilder: _frame,
+      ),
     );
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('frame')), findsOneWidget);
@@ -75,11 +87,24 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     late BuildContext ctx;
-    await tester.pumpWidget(_app(Builder(builder: (c) {
-      ctx = c;
-      return const Scaffold(body: Text('home'));
-    })));
-    unawaited2(Navigator.of(ctx).push(MaterialPageRoute<void>(builder: (_) => MiniAppPage(title: 'Bot', signedUrl: 'https://a.b/', openExternal: (_) async {}, frameBuilder: _frame))));
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (c) {
+            ctx = c;
+            return const Scaffold(body: Text('home'));
+          },
+        ),
+      ),
+    );
+    unawaited2(
+      Navigator.of(ctx).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              MiniAppPage(title: 'Bot', signedUrl: 'https://a.b/', openExternal: (_) async {}, frameBuilder: _frame),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     _emit!('web_app_setup_closing_behavior', {'need_confirmation': true});
     await tester.pump();

@@ -12,11 +12,7 @@ import 'assistant_common.dart';
 /// workspace, then attach. Agents always get read and write access, so there
 /// is nothing else to choose.
 class ProjectFolderPicker extends ConsumerStatefulWidget {
-  const ProjectFolderPicker({
-    super.key,
-    required this.space,
-    this.onManage,
-  });
+  const ProjectFolderPicker({super.key, required this.space, this.onManage});
 
   /// Opens the page of everything that is shared; not offered from that page.
   final void Function(BuildContext context)? onManage;
@@ -54,12 +50,7 @@ class _ProjectFolderPickerState extends ConsumerState<ProjectFolderPicker> {
               padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 8, 8, 0)),
               child: Row(
                 children: [
-                  Expanded(
-                    child: Text(
-                      l10n.attachAProjectFolder,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
+                  Expanded(child: Text(l10n.attachAProjectFolder, style: Theme.of(context).textTheme.titleLarge)),
                   IconButton(
                     tooltip: l10n.cancel,
                     icon: const Icon(AppIcons.close),
@@ -77,25 +68,16 @@ class _ProjectFolderPickerState extends ConsumerState<ProjectFolderPicker> {
                   _crumb(l10n.workspaceFolder, parts.isEmpty, () => _open('')),
                   for (var i = 0; i < parts.length; i++) ...[
                     Icon(
-                      Directionality.of(context) == TextDirection.rtl
-                          ? AppIcons.chevronBack
-                          : AppIcons.chevronForward,
+                      Directionality.of(context) == TextDirection.rtl ? AppIcons.chevronBack : AppIcons.chevronForward,
                       size: context.iconSize(18),
                       color: scheme.onSurfaceVariant,
                     ),
-                    _crumb(
-                      parts[i],
-                      i == parts.length - 1,
-                      () => _open(parts.sublist(0, i + 1).join('/')),
-                    ),
+                    _crumb(parts[i], i == parts.length - 1, () => _open(parts.sublist(0, i + 1).join('/'))),
                   ],
                 ],
               ),
             ),
-            SizedBox(
-              height: 2,
-              child: loading ? const LinearProgressIndicator() : null,
-            ),
+            SizedBox(height: 2, child: loading ? const LinearProgressIndicator() : null),
             Expanded(child: _folders(folders, () => ref.invalidate(here))),
             const Divider(height: 1),
             Padding(
@@ -107,16 +89,10 @@ class _ProjectFolderPickerState extends ConsumerState<ProjectFolderPicker> {
                   FilledButton.icon(
                     onPressed: loading
                         ? null
-                        : () => Navigator.pop(context, {
-                            'space': widget.space,
-                            'path': path,
-                            'access': 'write',
-                          }),
+                        : () => Navigator.pop(context, {'space': widget.space, 'path': path, 'access': 'write'}),
                     icon: const Icon(AppIcons.paperclip),
                     label: Text(
-                      path.isEmpty
-                          ? l10n.attachTheWholeWorkspace
-                          : l10n.attachFolderNamed(parts.last),
+                      path.isEmpty ? l10n.attachTheWholeWorkspace : l10n.attachFolderNamed(parts.last),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -180,11 +156,7 @@ class _ProjectFolderPickerState extends ConsumerState<ProjectFolderPicker> {
                 textAlign: TextAlign.center,
                 style: TextStyle(color: scheme.onSurfaceVariant),
               ),
-              if (failed)
-                TextButton(
-                  onPressed: again,
-                  child: Text(context.l10n.retry),
-                ),
+              if (failed) TextButton(onPressed: again, child: Text(context.l10n.retry)),
             ],
           ),
         ),
@@ -198,9 +170,7 @@ class _ProjectFolderPickerState extends ConsumerState<ProjectFolderPicker> {
             leading: Icon(AppIcons.folder, color: scheme.primary),
             title: Text(d, maxLines: 1, overflow: TextOverflow.ellipsis),
             trailing: Icon(
-              Directionality.of(context) == TextDirection.rtl
-                  ? AppIcons.chevronBack
-                  : AppIcons.chevronForward,
+              Directionality.of(context) == TextDirection.rtl ? AppIcons.chevronBack : AppIcons.chevronForward,
             ),
             shape: context.style.shape(context.corner(12)),
             onTap: () => _open(path.isEmpty ? d : '$path/$d'),
@@ -209,4 +179,3 @@ class _ProjectFolderPickerState extends ConsumerState<ProjectFolderPicker> {
     );
   }
 }
-

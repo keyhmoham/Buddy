@@ -73,10 +73,7 @@ const adminSections = <AdminSection>[
       'Workspaces, machines and spend',
       AppIcons.folder,
       AppIcons.folder,
-      calls: [
-        AdminCall('spaces', 'space_list_all'),
-        AdminCall('admin', 'admins_list'),
-      ],
+      calls: [AdminCall('spaces', 'space_list_all'), AdminCall('admin', 'admins_list')],
       actions: [
         AdminCall('spaces', 'space_detail', {'admin': true}),
         AdminCall('spaces', 'admin_work_log'),
@@ -169,10 +166,7 @@ const adminSections = <AdminSection>[
       'Jobs people post and partner keys',
       AppIcons.briefcase,
       AppIcons.briefcase,
-      calls: [
-        AdminCall('talent', 'admin_requests'),
-        AdminCall('talent', 'partner_keys'),
-      ],
+      calls: [AdminCall('talent', 'admin_requests'), AdminCall('talent', 'partner_keys')],
       actions: [
         AdminCall('talent', 'admin_request_status'),
         AdminCall('talent', 'partner_key_create'),
@@ -219,30 +213,18 @@ const adminSections = <AdminSection>[
         AdminCall('developer', 'admin_logs', {'limit': 100}),
         AdminCall('developer', 'admin_platforms'),
       ],
-      actions: [
-        AdminCall('developer', 'admin_org'),
-        AdminCall('developer', 'admin_platform_access'),
-      ],
+      actions: [AdminCall('developer', 'admin_org'), AdminCall('developer', 'admin_platform_access')],
     ),
   ]),
   AdminSection('AI', [
-    AdminPage(
-      'Providers',
-      'Endpoints and API keys',
-      AppIcons.keyRound,
-      AppIcons.keyRound,
-      providers: true,
-    ),
+    AdminPage('Providers', 'Endpoints and API keys', AppIcons.keyRound, AppIcons.keyRound, providers: true),
     AdminPage(
       'Models',
       'Model list and token prices',
       AppIcons.brain,
       AppIcons.brain,
       calls: [AdminCall('llm', 'llm_providers_list')],
-      actions: [
-        AdminCall('llm', 'llm_provider_set'),
-        AdminCall('llm', 'llm_import_vercel'),
-      ],
+      actions: [AdminCall('llm', 'llm_provider_set'), AdminCall('llm', 'llm_import_vercel')],
     ),
     AdminPage(
       'Decision model',
@@ -350,11 +332,7 @@ const adminSections = <AdminSection>[
       'Runtime modules and active adapters',
       AppIcons.puzzle,
       AppIcons.puzzle,
-      calls: [
-        AdminCall('admin', 'plugins_list'),
-        AdminCall('admin', 'plugins_health'),
-        AdminCall('admin', 'wiring'),
-      ],
+      calls: [AdminCall('admin', 'plugins_list'), AdminCall('admin', 'plugins_health'), AdminCall('admin', 'wiring')],
       actions: [
         AdminCall('admin', 'plugins_load'),
         AdminCall('admin', 'plugins_unload'),

@@ -29,14 +29,14 @@ mixin _RoomChatComposer on _RoomChatBase {
     return Container(
       margin: context.insets(const EdgeInsets.fromLTRB(4, 2, 4, 6)),
       padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(10, 6, 4, 6)),
-      decoration: sideLineBox(fill: context.surfaceColor(SurfaceRole.inset), corners: BorderRadius.circular(AppShape.innerOf(context)), line: scheme.primary),
+      decoration: sideLineBox(
+        fill: context.surfaceColor(SurfaceRole.inset),
+        corners: BorderRadius.circular(AppShape.innerOf(context)),
+        line: scheme.primary,
+      ),
       child: Row(
         children: [
-          Icon(
-            editing != null ? AppIcons.pencil : AppIcons.reply,
-            size: context.iconSize(18),
-            color: scheme.primary,
-          ),
+          Icon(editing != null ? AppIcons.pencil : AppIcons.reply, size: context.iconSize(18), color: scheme.primary),
           SizedBox(width: context.space(8)),
           Expanded(
             child: Column(
@@ -54,10 +54,7 @@ mixin _RoomChatComposer on _RoomChatBase {
                   _quoteText(target),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: context.text.small,
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                 ),
               ],
             ),
@@ -77,10 +74,7 @@ mixin _RoomChatComposer on _RoomChatBase {
     );
   }
 
-  ButtonStyle _composerIconStyle({
-    Color? backgroundColor,
-    Color? foregroundColor,
-  }) => IconButton.styleFrom(
+  ButtonStyle _composerIconStyle({Color? backgroundColor, Color? foregroundColor}) => IconButton.styleFrom(
     backgroundColor: backgroundColor,
     foregroundColor: foregroundColor,
     minimumSize: const Size(_composerIconSize, _composerIconSize),
@@ -90,13 +84,8 @@ mixin _RoomChatComposer on _RoomChatBase {
     visualDensity: VisualDensity.compact,
   );
 
-  ButtonStyle _composerSendStyle({
-    Color? backgroundColor,
-    Color? foregroundColor,
-  }) => _composerIconStyle(
-    backgroundColor: backgroundColor,
-    foregroundColor: foregroundColor,
-  );
+  ButtonStyle _composerSendStyle({Color? backgroundColor, Color? foregroundColor}) =>
+      _composerIconStyle(backgroundColor: backgroundColor, foregroundColor: foregroundColor);
 
   Widget _composer() {
     final scheme = Theme.of(context).colorScheme;
@@ -104,14 +93,11 @@ mixin _RoomChatComposer on _RoomChatBase {
     if (notice != null) {
       if (widget.composerBar case final Widget bar) return bar;
       return Container(
-        constraints: BoxConstraints(
-          minHeight: ThemeChrome.composerHeight(context),
-        ),
+        constraints: BoxConstraints(minHeight: ThemeChrome.composerHeight(context)),
         padding: context.insets(const EdgeInsets.symmetric(horizontal: 16, vertical: 14)),
         decoration: ShapeDecoration(
           color: context.palette.card,
-          shape: context.style.shape(
-            math.min(AppShape.card, context.style(ShapeProps.bar))),
+          shape: context.style.shape(math.min(AppShape.card, context.style(ShapeProps.bar))),
         ),
         child: Row(
           children: [
@@ -134,18 +120,13 @@ mixin _RoomChatComposer on _RoomChatBase {
         _editing != null ||
         _replyTo != null ||
         (widget.keyboardPanel != null && _kbOpen) ||
-        (_editing == null &&
-            _voicePhase == null &&
-            PromptCommandSuggestions.matches(input.text)) ||
+        (_editing == null && _voicePhase == null && PromptCommandSuggestions.matches(input.text)) ||
         _voicePhase != null;
     final inputRow = _composerInputRow(scheme);
     Widget shelled(Widget child) => ChatIsland(solid: true, child: child);
     final box = shelled(
       Padding(
-        padding: context.insets(EdgeInsets.symmetric(
-          horizontal: 8,
-          vertical: hasChrome ? 6 : 0,
-        )),
+        padding: context.insets(EdgeInsets.symmetric(horizontal: 8, vertical: hasChrome ? 6 : 0)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -174,14 +155,8 @@ mixin _RoomChatComposer on _RoomChatBase {
                         InputChip(
                           visualDensity: VisualDensity.compact,
                           shape: const StadiumBorder(),
-                          avatar: Icon(
-                            AppIcons.bot,
-                            size: context.iconSize(16),
-                          ),
-                          label: Text(
-                            '@${_mentionNames[id] ?? id}',
-                            style: TextStyle(fontSize: context.text.small),
-                          ),
+                          avatar: Icon(AppIcons.bot, size: context.iconSize(16)),
+                          label: Text('@${_mentionNames[id] ?? id}', style: TextStyle(fontSize: context.text.small)),
                           onDeleted: () => _removeMention(id),
                         ),
                     ],
@@ -189,9 +164,7 @@ mixin _RoomChatComposer on _RoomChatBase {
                 ),
               ),
             if (_editing != null || _replyTo != null) _composerBanner(),
-            if (_editing == null &&
-                _voicePhase == null &&
-                PromptCommandSuggestions.matches(input.text))
+            if (_editing == null && _voicePhase == null && PromptCommandSuggestions.matches(input.text))
               PromptCommandSuggestions(
                 typed: input.text,
                 onPick: _pickCommand,
@@ -211,9 +184,7 @@ mixin _RoomChatComposer on _RoomChatBase {
               )
             else
               ConstrainedBox(
-                constraints: BoxConstraints(
-          minHeight: ThemeChrome.composerHeight(context),
-        ),
+                constraints: BoxConstraints(minHeight: ThemeChrome.composerHeight(context)),
                 child: inputRow,
               ),
             if (widget.keyboardPanel != null && _kbOpen && _voicePhase == null)
@@ -232,9 +203,7 @@ mixin _RoomChatComposer on _RoomChatBase {
     final banner = widget.suggestions
         ? Padding(
             padding: context.insets(const EdgeInsets.only(bottom: 6)),
-            child: SuggestionBanner(
-              onOpenTasks: () => showTasksPanel(context),
-            ),
+            child: SuggestionBanner(onOpenTasks: () => showTasksPanel(context)),
           )
         : null;
     if (place == null && banner == null) return box;
@@ -242,8 +211,7 @@ mixin _RoomChatComposer on _RoomChatBase {
       mainAxisSize: MainAxisSize.min,
       children: [
         ?banner,
-        if (place != null)
-          RoomWorkNeeds(place: place, onAnswer: _answer, onRunAgain: _runAgain),
+        if (place != null) RoomWorkNeeds(place: place, onAnswer: _answer, onRunAgain: _runAgain),
         box,
       ],
     );
@@ -280,21 +248,13 @@ mixin _RoomChatComposer on _RoomChatBase {
         hintText: (_work?.questions.isNotEmpty ?? false)
             ? context.l10n.answer2(_work!.questions.first.agent)
             : widget.hint.isEmpty
-            ? inlineText(
-                context,
-                'Message ${widget.room}',
-                'پیام به ${widget.room}',
-              )
+            ? inlineText(context, 'Message ${widget.room}', 'پیام به ${widget.room}')
             : context.l10n.data(widget.hint),
         hintMaxLines: 1,
         filled: false,
         isDense: true,
         contentPadding: context.insets(const EdgeInsets.symmetric(horizontal: 4, vertical: 8)),
-        hintStyle: TextStyle(
-          fontSize: context.text.body,
-          fontWeight: FontWeight.w400,
-          color: muted,
-        ),
+        hintStyle: TextStyle(fontSize: context.text.body, fontWeight: FontWeight.w400, color: muted),
         border: InputBorder.none,
         enabledBorder: InputBorder.none,
         focusedBorder: InputBorder.none,
@@ -302,12 +262,7 @@ mixin _RoomChatComposer on _RoomChatBase {
       ),
     );
     // While agents work, an empty composer's button stops them.
-    final stop =
-        _busy &&
-        !_sending &&
-        _editing == null &&
-        input.text.trim().isEmpty &&
-        _drafts.isEmpty;
+    final stop = _busy && !_sending && _editing == null && input.text.trim().isEmpty && _drafts.isEmpty;
     // The mic records a voice message while nothing is written, and takes down
     // what is said into a message that has begun.
     final recordVoice = !stop && _canRecordVoice;
@@ -315,10 +270,7 @@ mixin _RoomChatComposer on _RoomChatBase {
     if (stop) {
       send = IconButton.filled(
         tooltip: context.l10n.stopTheWorkInProgress,
-        style: _composerSendStyle(
-          backgroundColor: scheme.error,
-          foregroundColor: scheme.onError,
-        ),
+        style: _composerSendStyle(backgroundColor: scheme.error, foregroundColor: scheme.onError),
         onPressed: (_work?.stopping ?? false) ? null : _stopWork,
         icon: Icon(AppIcons.squareFilled, size: context.iconSize(18), color: scheme.onError),
       );
@@ -328,11 +280,7 @@ mixin _RoomChatComposer on _RoomChatBase {
         style: _composerSendStyle(),
         onPressed: _sending ? null : () => _submit(input.text),
         icon: _sending
-            ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
+            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
             : Icon(AppIcons.send, size: context.iconSize(20)),
       );
       if (widget.sendMenu.isNotEmpty && _editing == null) {
@@ -341,7 +289,11 @@ mixin _RoomChatComposer on _RoomChatBase {
           key: const ValueKey('send-options'),
           onLongPress: _sending || (input.text.trim().isEmpty && _drafts.isEmpty) ? null : _sendOptions,
           onSecondaryTap: _sending || (input.text.trim().isEmpty && _drafts.isEmpty) ? null : _sendOptions,
-          child: Tooltip(message: context.l10n.send, triggerMode: TooltipTriggerMode.manual, child: ExcludeSemantics(child: send)),
+          child: Tooltip(
+            message: context.l10n.send,
+            triggerMode: TooltipTriggerMode.manual,
+            child: ExcludeSemantics(child: send),
+          ),
         );
       }
     }
@@ -378,11 +330,7 @@ mixin _RoomChatComposer on _RoomChatBase {
     );
   }
 
-  Widget _composerAction(
-    IconData icon,
-    String tooltip,
-    void Function(BuildContext)? onTap,
-  ) => Builder(
+  Widget _composerAction(IconData icon, String tooltip, void Function(BuildContext)? onTap) => Builder(
     builder: (ctx) => IconButton(
       tooltip: tooltip,
       style: _composerIconStyle(foregroundColor: ctx.palette.muted),

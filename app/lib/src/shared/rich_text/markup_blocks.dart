@@ -53,12 +53,13 @@ class BlockCard extends StatelessWidget {
           duration: context.motion(160),
           decoration: ShapeDecoration(
             color: context.surfaceColor(SurfaceRole.insetSoft),
-            shape: context.style.shapeOf(context.corners(16), side: BorderSide(
-              color: active
-                  ? scheme.primary.withValues(alpha: .7)
-                  : scheme.outlineVariant.withValues(alpha: .45),
-              width: active ? 1.5 : 1,
-            )),
+            shape: context.style.shapeOf(
+              context.corners(16),
+              side: BorderSide(
+                color: active ? scheme.primary.withValues(alpha: .7) : scheme.outlineVariant.withValues(alpha: .45),
+                width: active ? 1.5 : 1,
+              ),
+            ),
           ),
           padding: context.insets(const EdgeInsets.fromLTRB(6, 4, 6, 10)),
           child: Column(
@@ -72,11 +73,7 @@ class BlockCard extends StatelessWidget {
                       cursor: SystemMouseCursors.grab,
                       child: Padding(
                         padding: context.insets(const EdgeInsets.all(6)),
-                        child: Icon(
-                          AppIcons.gripVertical,
-                          size: context.iconSize(18),
-                          color: scheme.outline,
-                        ),
+                        child: Icon(AppIcons.gripVertical, size: context.iconSize(18), color: scheme.outline),
                       ),
                     ),
                   ),
@@ -103,10 +100,7 @@ class BlockCard extends StatelessWidget {
                   ),
                 ],
               ),
-              Padding(
-                padding: context.insets(const EdgeInsets.fromLTRB(8, 2, 8, 0)),
-                child: _editor(context, scheme),
-              ),
+              Padding(padding: context.insets(const EdgeInsets.fromLTRB(8, 2, 8, 0)), child: _editor(context, scheme)),
             ],
           ),
         ),
@@ -117,11 +111,7 @@ class BlockCard extends StatelessWidget {
   /// Controls that belong in the block's header: a heading's level, a
   /// list's kind, a chart's type, a code block's language.
   Widget _headerControls(BuildContext context, ColorScheme scheme) {
-    Widget chips<T>(
-      List<(T, String)> options,
-      T selected,
-      ValueChanged<T> on,
-    ) => Align(
+    Widget chips<T>(List<(T, String)> options, T selected, ValueChanged<T> on) => Align(
       alignment: AlignmentDirectional.centerStart,
       child: Wrap(
         spacing: context.space(4),
@@ -141,24 +131,13 @@ class BlockCard extends StatelessWidget {
     );
     switch (block.kind) {
       case DesignKind.heading:
-        return chips(
-          [(1, 'H1'), (2, 'H2'), (3, 'H3')],
-          block.level.clamp(1, 3),
-          (v) {
-            block.level = v;
-            onChanged();
-          },
-        );
+        return chips([(1, 'H1'), (2, 'H2'), (3, 'H3')], block.level.clamp(1, 3), (v) {
+          block.level = v;
+          onChanged();
+        });
       case DesignKind.bullets:
       case DesignKind.numbers:
-        return chips(
-          [
-            (DesignKind.bullets, '• Bullets'),
-            (DesignKind.numbers, '1. Numbers'),
-          ],
-          block.kind,
-          onConvert,
-        );
+        return chips([(DesignKind.bullets, '• Bullets'), (DesignKind.numbers, '1. Numbers')], block.kind, onConvert);
       case DesignKind.chart:
         return chips([('bar', appL10n.data('Bars')), ('line', appL10n.data('Line'))], block.chartType, (v) {
           block.chartType = v;
@@ -168,19 +147,14 @@ class BlockCard extends StatelessWidget {
         return Align(
           alignment: AlignmentDirectional.centerStart,
           child: DropdownButton<String>(
-            value: designCodeLanguages.contains(block.language)
-                ? block.language
-                : '',
+            value: designCodeLanguages.contains(block.language) ? block.language : '',
             isDense: true,
             underline: const SizedBox.shrink(),
             borderRadius: context.corners(12),
             style: TextStyle(fontSize: context.text.small, color: scheme.onSurface),
             items: [
               for (final l in designCodeLanguages)
-                DropdownMenuItem(
-                  value: l,
-                  child: Text(l.isEmpty ? context.l10n.plainText : l),
-                ),
+                DropdownMenuItem(value: l, child: Text(l.isEmpty ? context.l10n.plainText : l)),
             ],
             onChanged: (v) {
               block.language = v ?? '';
@@ -229,11 +203,7 @@ class BlockCard extends StatelessWidget {
     );
     switch (block.kind) {
       case DesignKind.paragraph:
-        return text(
-          block.text,
-          hint: hint ?? context.l10n.writeSomething,
-          autofocus: autofocus,
-        );
+        return text(block.text, hint: hint ?? context.l10n.writeSomething, autofocus: autofocus);
       case DesignKind.heading:
         return text(
           block.text,
@@ -294,15 +264,9 @@ class BlockCard extends StatelessWidget {
               autofocus: autofocus,
               minLines: 3,
               maxLines: 14,
-              style: TextStyle(
-                fontFamily: 'monospace',
-                fontSize: context.text.label,
-                height: 1.45,
-              ),
+              style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label, height: 1.45),
               decoration: plain(
-                block.kind == DesignKind.code
-                    ? appL10n.data('// Paste or write code')
-                    : context.l10n.markup,
+                block.kind == DesignKind.code ? appL10n.data('// Paste or write code') : context.l10n.markup,
               ),
             ),
           ),
@@ -316,18 +280,11 @@ class BlockCard extends StatelessWidget {
       case DesignKind.audio:
         return MediaEditor(block: block, autofocus: autofocus);
       case DesignKind.card:
-        return CardEditor(
-          block: block,
-          autofocus: autofocus,
-          onChanged: onChanged,
-        );
+        return CardEditor(block: block, autofocus: autofocus, onChanged: onChanged);
       case DesignKind.divider:
         return Padding(
           padding: context.insets(const EdgeInsets.symmetric(vertical: 8)),
-          child: Divider(
-            height: 1,
-            color: scheme.outlineVariant.withValues(alpha: .8),
-          ),
+          child: Divider(height: 1, color: scheme.outlineVariant.withValues(alpha: .8)),
         );
     }
   }
@@ -394,35 +351,15 @@ class _BlockMenu extends StatelessWidget {
           icon: Icon(AppIcons.more, size: context.iconSize(18), color: scheme.outline),
           onSelected: (on) => on(),
           itemBuilder: (_) => [
-            item(
-              AppIcons.arrowUp,
-              context.l10n.moveUp,
-              () => onMove(-1),
-              enabled: !first,
-            ),
-            item(
-              AppIcons.arrowDown,
-              context.l10n.moveDown,
-              () => onMove(1),
-              enabled: !last,
-            ),
+            item(AppIcons.arrowUp, context.l10n.moveUp, () => onMove(-1), enabled: !first),
+            item(AppIcons.arrowDown, context.l10n.moveDown, () => onMove(1), enabled: !last),
             item(AppIcons.copy, context.l10n.duplicate, onDuplicate),
             if (turnInto.isNotEmpty) ...[
               const PopupMenuDivider(),
-              for (final k in turnInto)
-                item(
-                  k.icon,
-                  context.l10n.turnInto(k.label.toLowerCase()),
-                  () => onConvert(k),
-                ),
+              for (final k in turnInto) item(k.icon, context.l10n.turnInto(k.label.toLowerCase()), () => onConvert(k)),
             ],
             const PopupMenuDivider(),
-            item(
-              AppIcons.trash2,
-              context.l10n.remove,
-              onRemove,
-              color: scheme.error,
-            ),
+            item(AppIcons.trash2, context.l10n.remove, onRemove, color: scheme.error),
           ],
         ),
       ],
@@ -474,9 +411,7 @@ class _ListEditorState extends State<_ListEditor> {
     c.addListener(widget.onChanged);
     setState(() => widget.block.items.insert(i + 1, c));
     widget.onChanged();
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _node(c).requestFocus(),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _node(c).requestFocus());
   }
 
   void _remove(int i) {
@@ -491,9 +426,7 @@ class _ListEditorState extends State<_ListEditor> {
     widget.onChanged();
     c.dispose();
     final next = items[(i - 1).clamp(0, items.length - 1)];
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _node(next).requestFocus(),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _node(next).requestFocus());
   }
 
   @override
@@ -511,11 +444,7 @@ class _ListEditorState extends State<_ListEditor> {
                 child: Text(
                   numbered ? '${i + 1}.' : '•',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: context.text.body,
-                    fontWeight: context.weight(700),
-                    color: scheme.primary,
-                  ),
+                  style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700), color: scheme.primary),
                 ),
               ),
               Expanded(
@@ -529,14 +458,10 @@ class _ListEditorState extends State<_ListEditor> {
                         final c = items[i];
                         final sel = c.selection;
                         if (sel.isValid) {
-                          final start = sel.isCollapsed
-                              ? sel.start - 1
-                              : sel.start;
+                          final start = sel.isCollapsed ? sel.start - 1 : sel.start;
                           if (start >= 0) {
                             c.value = TextEditingValue(
-                              text:
-                                  c.text.substring(0, start) +
-                                  c.text.substring(sel.end),
+                              text: c.text.substring(0, start) + c.text.substring(sel.end),
                               selection: TextSelection.collapsed(offset: start),
                             );
                           }

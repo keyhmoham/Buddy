@@ -36,13 +36,7 @@ const leftSpace = 'left';
 /// A space: the same page for whoever looks at it, with what they may change.
 /// It is also the space's settings.
 class SpaceProfilePage extends StatelessWidget {
-  const SpaceProfilePage({
-    super.key,
-    this.spaceId = '',
-    this.name = '',
-    this.onSearch,
-    this.onChanged,
-  });
+  const SpaceProfilePage({super.key, this.spaceId = '', this.name = '', this.onSearch, this.onChanged});
   final String spaceId;
   final String name;
 
@@ -94,24 +88,11 @@ class SpaceProfilePage extends StatelessWidget {
             done: false,
             onTap: idle ? () => _join(context, model) : null,
           ),
-        if (model.isMember && onSearch != null)
-          ProfileCommands.search(context, onSearch),
+        if (model.isMember && onSearch != null) ProfileCommands.search(context, onSearch),
         ...model.muteCommands(context),
-        if (model.canManage)
-          ProfileCommands.edit(
-            context,
-            idle ? () => _edit(context, model, s) : null,
-          ),
-        if (model.isMember)
-          ProfileCommands.addPeople(
-            context,
-            idle ? () => _invite(context, model) : null,
-          ),
-        ProfileCommands.share(
-          context,
-          context.l10n.onBuddy2(context.l10n.workspace, s.name),
-          about: s.description,
-        ),
+        if (model.canManage) ProfileCommands.edit(context, idle ? () => _edit(context, model, s) : null),
+        if (model.isMember) ProfileCommands.addPeople(context, idle ? () => _invite(context, model) : null),
+        ProfileCommands.share(context, context.l10n.onBuddy2(context.l10n.workspace, s.name), about: s.description),
       ],
       menu: model.pinCommands(context),
       modules: [
@@ -131,36 +112,23 @@ class SpaceProfilePage extends StatelessWidget {
             // Someone who is not in it gets their names only.
             rooms: model.isMember
                 ? model.rooms
-                : [
-                    for (final r in s.rooms)
-                      WorkspaceRoom(id: '', spaceId: s.id, name: r),
-                  ],
+                : [for (final r in s.rooms) WorkspaceRoom(id: '', spaceId: s.id, name: r)],
             onOpen: model.isMember ? (r) => _openRoom(context, r) : null,
-            onCreate: model.canManage && idle
-                ? () => _addRoom(context, model)
-                : null,
-            onDelete: model.canManage && idle
-                ? (r) => _deleteRoom(context, model, r)
-                : null,
+            onCreate: model.canManage && idle ? () => _addRoom(context, model) : null,
+            onDelete: model.canManage && idle ? (r) => _deleteRoom(context, model, r) : null,
           ),
         ),
         if (model.members.isNotEmpty)
-          ProfileModule(
-            ProfilePlace.members,
-            ProfileMembers(members: _members(context, model)),
-          ),
+          ProfileModule(ProfilePlace.members, ProfileMembers(members: _members(context, model))),
         if (model.usage.isNotEmpty)
           ProfileModule(
             ProfilePlace.details,
             SpaceUsage(
               usage: model.usage,
-              onSetBudget: model.canManage && idle
-                  ? () => _setBudget(context, model)
-                  : null,
+              onSetBudget: model.canManage && idle ? () => _setBudget(context, model) : null,
             ),
           ),
-        if (model.isMember)
-          ProfileModule(ProfilePlace.leave, _leave(context, model, s)),
+        if (model.isMember) ProfileModule(ProfilePlace.leave, _leave(context, model, s)),
       ],
     );
   }
@@ -179,9 +147,7 @@ class SpaceProfilePage extends StatelessWidget {
           icon: AppIcons.person,
           label: context.l10n.owner,
           value: '\u200E@${s.ownerHandle}',
-          onTap: s.ownerId.isEmpty
-              ? null
-              : () => _openAccount(context, s.ownerId, s.ownerHandle),
+          onTap: s.ownerId.isEmpty ? null : () => _openAccount(context, s.ownerId, s.ownerHandle),
         ),
     ],
   );
@@ -195,11 +161,7 @@ class SpaceProfilePage extends StatelessWidget {
           ProfileMember(
             id: m.id,
             name: '@${m.handle}',
-            avatar: AppAvatar(
-              m.handle,
-              avatar: m.avatar,
-              identity: HaloRingCache.person(m.id),
-            ),
+            avatar: AppAvatar(m.handle, avatar: m.avatar, identity: HaloRingCache.person(m.id)),
             me: m.id == model.me,
             role: switch (m.role) {
               'owner' => l10n.owner,
@@ -207,12 +169,8 @@ class SpaceProfilePage extends StatelessWidget {
               'guest' => l10n.dataLoose('guest'),
               _ => '',
             },
-            onTap: m.id == model.me
-                ? null
-                : () => _openAccount(context, m.id, m.handle),
-            commands: model.canManage && !m.isOwner && m.id != model.me
-                ? _memberCommands(context, model, m)
-                : const [],
+            onTap: m.id == model.me ? null : () => _openAccount(context, m.id, m.handle),
+            commands: model.canManage && !m.isOwner && m.id != model.me ? _memberCommands(context, model, m) : const [],
           ),
       for (final b in model.agents)
         ProfileMember(
@@ -220,23 +178,13 @@ class SpaceProfilePage extends StatelessWidget {
           name: b.name,
           avatar: BotAvatar(bot: b, size: 44),
           role: l10n.agent,
-          onTap: () => unawaited(
-            AppRoutes.current.openEntityProfile(
-              context,
-              section: 'Agents',
-              title: b.name,
-              id: b.id,
-            ),
-          ),
+          onTap: () =>
+              unawaited(AppRoutes.current.openEntityProfile(context, section: 'Agents', title: b.name, id: b.id)),
         ),
     ];
   }
 
-  List<ProfileCommand> _memberCommands(
-    BuildContext context,
-    SpaceProfileModel model,
-    SpaceMember m,
-  ) {
+  List<ProfileCommand> _memberCommands(BuildContext context, SpaceProfileModel model, SpaceMember m) {
     final l10n = context.l10n;
     final idle = !model.busy;
     return [
@@ -271,9 +219,7 @@ class SpaceProfilePage extends StatelessWidget {
     final l10n = context.l10n;
     final owner = model.isOwner;
     return SettingsGroup(
-      footer: owner
-          ? l10n.deleteThisWorkspaceForeverAllRooms
-          : l10n.leaveThisWorkspaceYouWillLose,
+      footer: owner ? l10n.deleteThisWorkspaceForeverAllRooms : l10n.leaveThisWorkspaceYouWillLose,
       children: [
         QuietTile(
           key: const ValueKey('leave-group'),
@@ -313,22 +259,10 @@ class SpaceProfilePage extends StatelessWidget {
   void _tell(SpaceProfileModel model) => onChanged?.call(model.space!);
 
   void _openAccount(BuildContext context, String id, String handle) =>
-      unawaited(
-        AppRoutes.current.openAccountProfile(
-          context,
-          accountId: id,
-          handle: handle,
-        ),
-      );
+      unawaited(AppRoutes.current.openAccountProfile(context, accountId: id, handle: handle));
 
-  void _openRoom(BuildContext context, WorkspaceRoom room) => unawaited(
-    AppRoutes.current.openEntityProfile(
-      context,
-      section: 'Rooms',
-      title: room.name,
-      id: room.id,
-    ),
-  );
+  void _openRoom(BuildContext context, WorkspaceRoom room) =>
+      unawaited(AppRoutes.current.openEntityProfile(context, section: 'Rooms', title: room.name, id: room.id));
 
   Future<void> _join(BuildContext context, SpaceProfileModel model) {
     final l10n = context.l10n;
@@ -339,33 +273,19 @@ class SpaceProfilePage extends StatelessWidget {
     }, failed: l10n.actionFailed);
   }
 
-  Future<void> _edit(
-    BuildContext context,
-    SpaceProfileModel model,
-    SpaceProfile s,
-  ) async {
-    final edit = await showAppForm<SpaceEdit>(
-      context,
-      SpaceEditForm(space: s, isOwner: model.isOwner),
-    );
+  Future<void> _edit(BuildContext context, SpaceProfileModel model, SpaceProfile s) async {
+    final edit = await showAppForm<SpaceEdit>(context, SpaceEditForm(space: s, isOwner: model.isOwner));
     if (edit == null || !context.mounted) return;
     final l10n = context.l10n;
     await context.change(model, () async {
-      await model.edit(
-        name: edit.name,
-        description: edit.description,
-        public: edit.public,
-      );
+      await model.edit(name: edit.name, description: edit.description, public: edit.public);
       _tell(model);
       return l10n.saved;
     }, failed: l10n.saveFailed);
   }
 
   Future<void> _invite(BuildContext context, SpaceProfileModel model) async {
-    final who = await showAppForm<SpaceInvite>(
-      context,
-      const SpaceInviteForm(),
-    );
+    final who = await showAppForm<SpaceInvite>(context, const SpaceInviteForm());
     if (who == null || !context.mounted) return;
     final l10n = context.l10n;
     await context.change(model, () async {
@@ -375,10 +295,7 @@ class SpaceProfilePage extends StatelessWidget {
   }
 
   Future<void> _addRoom(BuildContext context, SpaceProfileModel model) async {
-    final room = await showAppDialog<NewRoom>(
-      context: context,
-      builder: (_) => const NewRoomDialog(),
-    );
+    final room = await showAppDialog<NewRoom>(context: context, builder: (_) => const NewRoomDialog());
     if (room == null || !context.mounted) return;
     await context.change(model, () async {
       await model.addRoom(room);
@@ -387,11 +304,7 @@ class SpaceProfilePage extends StatelessWidget {
     }, failed: context.l10n.createRoomFailed);
   }
 
-  Future<void> _deleteRoom(
-    BuildContext context,
-    SpaceProfileModel model,
-    WorkspaceRoom room,
-  ) async {
+  Future<void> _deleteRoom(BuildContext context, SpaceProfileModel model, WorkspaceRoom room) async {
     final l10n = context.l10n;
     final sure = await confirmAppAction(
       context,
@@ -409,11 +322,7 @@ class SpaceProfilePage extends StatelessWidget {
     }, failed: l10n.deleteFailed);
   }
 
-  Future<void> _removeMember(
-    BuildContext context,
-    SpaceProfileModel model,
-    SpaceMember m,
-  ) async {
+  Future<void> _removeMember(BuildContext context, SpaceProfileModel model, SpaceMember m) async {
     final l10n = context.l10n;
     final sure = await confirmAppAction(
       context,

@@ -9,9 +9,7 @@ extension ContextFeedback on BuildContext {
   /// widget is gone.
   void Function(String message) get messenger {
     final shows = ScaffoldMessenger.maybeOf(this);
-    return (message) => shows?.showSnackBar(
-      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-    );
+    return (message) => shows?.showSnackBar(SnackBar(content: Text(message), behavior: SnackBarBehavior.floating));
   }
 }
 

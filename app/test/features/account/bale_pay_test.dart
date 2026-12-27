@@ -15,7 +15,8 @@ import 'package:http/testing.dart';
 import '../messengers/fakes.dart';
 import '../messengers/themed.dart';
 
-http.Response json(int status, Object body) => http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
+http.Response json(int status, Object body) =>
+    http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
 
 const packs = [
   BalePack(id: 'p500', credits: 500, priceToman: 50000),
@@ -24,13 +25,22 @@ const packs = [
 const onSale = BalePayInfo(enabled: true, bot: 'buddybot', packs: packs);
 
 BalePayGateway gateway(Future<http.Response> Function(http.Request) handler) {
-  final session = Session(accountId: '0000000000000001abcdefabcdefabcd', handle: 'ada', token: 'bearer', privateKey: '00' * 64, publicKey: '00' * 32);
+  final session = Session(
+    accountId: '0000000000000001abcdefabcdefabcd',
+    handle: 'ada',
+    token: 'bearer',
+    privateKey: '00' * 64,
+    publicKey: '00' * 32,
+  );
   return BalePayGateway(
     baseUrl: 'http://x',
     session: () => session,
     client: MockClient((req) async {
       if (req.url.path.endsWith('/session')) {
-        return json(200, {'token': 'gw', 'expires_at': DateTime.now().add(const Duration(hours: 1)).toUtc().toIso8601String()});
+        return json(200, {
+          'token': 'gw',
+          'expires_at': DateTime.now().add(const Duration(hours: 1)).toUtc().toIso8601String(),
+        });
       }
       return handler(req);
     }),
@@ -61,8 +71,12 @@ void main() {
     test('a server without Bale payments (or without a gateway) offers nothing and does not throw', () async {
       for (final answer in [
         json(200, {'enabled': false, 'packs': <Object>[]}),
-        json(404, {'error': {'code': 'not_found', 'message': 'nope'}}),
-        json(503, {'error': {'code': 'payments_disabled', 'message': 'off'}}),
+        json(404, {
+          'error': {'code': 'not_found', 'message': 'nope'},
+        }),
+        json(503, {
+          'error': {'code': 'payments_disabled', 'message': 'off'},
+        }),
       ]) {
         final gw = await _signedIn((_) async => answer);
         expect((await gw.balePayInfo()).canBuy, isFalse);
@@ -76,7 +90,13 @@ void main() {
         expect(req.url.path, '/_buddy/v1/payments/bale/checkout');
         body = (jsonDecode(req.body) as Map).cast();
         return json(201, {
-          'payment': {'id': 'pay1', 'status': 'pending', 'credits': 500, 'price_toman': 50000, 'expires_at': '2030-01-01T00:00:00Z'},
+          'payment': {
+            'id': 'pay1',
+            'status': 'pending',
+            'credits': 500,
+            'price_toman': 50000,
+            'expires_at': '2030-01-01T00:00:00Z',
+          },
           'code': 'ABCD-2345',
           'bot': 'buddybot',
           'bot_url': 'https://ble.ir/buddybot',
@@ -117,14 +137,27 @@ void main() {
   });
 
   group('the checkout panel', () {
-    Future<void> host(WidgetTester t, FakeBalePayApi api, {VoidCallback? onCredited, Future<bool> Function(Uri)? launch}) async {
+    Future<void> host(
+      WidgetTester t,
+      FakeBalePayApi api, {
+      VoidCallback? onCredited,
+      Future<bool> Function(Uri)? launch,
+    }) async {
       await t.binding.setSurfaceSize(const Size(420, 900));
       addTearDown(() => t.binding.setSurfaceSize(null));
-      await t.pumpWidget(themedHost(
-        themePacks.first,
-        false,
-        BalePayPanel(api: api, info: api.baleInfo, onCredited: onCredited, launch: launch ?? (_) async => true, pollEvery: const Duration(milliseconds: 50)),
-      ));
+      await t.pumpWidget(
+        themedHost(
+          themePacks.first,
+          false,
+          BalePayPanel(
+            api: api,
+            info: api.baleInfo,
+            onCredited: onCredited,
+            launch: launch ?? (_) async => true,
+            pollEvery: const Duration(milliseconds: 50),
+          ),
+        ),
+      );
       await t.pump();
     }
 
@@ -137,16 +170,28 @@ void main() {
       expect(find.text('95,000 toman'), findsOneWidget);
     });
 
-    testWidgets('a pack starts a payment, opens Bale with the code, and the wallet is told once it is credited', (t) async {
+    testWidgets('a pack starts a payment, opens Bale with the code, and the wallet is told once it is credited', (
+      t,
+    ) async {
       final api = FakeBalePayApi()
         ..baleInfo = onSale
-        ..baleStatuses.addAll([BalePayStatus.pending, BalePayStatus.invoiced, BalePayStatus.paid, BalePayStatus.credited]);
+        ..baleStatuses.addAll([
+          BalePayStatus.pending,
+          BalePayStatus.invoiced,
+          BalePayStatus.paid,
+          BalePayStatus.credited,
+        ]);
       var credited = 0;
       final opened = <Uri>[];
-      await host(t, api, onCredited: () => credited++, launch: (u) async {
-        opened.add(u);
-        return true;
-      });
+      await host(
+        t,
+        api,
+        onCredited: () => credited++,
+        launch: (u) async {
+          opened.add(u);
+          return true;
+        },
+      );
 
       await t.tap(find.text('500 credits'));
       await t.pump();
@@ -160,7 +205,11 @@ void main() {
       await t.pump(const Duration(milliseconds: 60));
       await t.pump(const Duration(milliseconds: 60));
       expect(find.text('Pay the invoice in Bale'), findsOneWidget);
-      expect(find.byKey(const Key('bale-code')), findsNothing, reason: 'the code is not needed once the bot has the person');
+      expect(
+        find.byKey(const Key('bale-code')),
+        findsNothing,
+        reason: 'the code is not needed once the bot has the person',
+      );
 
       await t.pump(const Duration(milliseconds: 60));
       expect(find.text('Payment received'), findsOneWidget);
@@ -226,7 +275,8 @@ void main() {
         child: AccountHubContent(
           area: AccountArea.wallet,
           shrinkWrap: true,
-          results: results ??
+          results:
+              results ??
               {
                 // 3,048.0041 credits, in ledger units.
                 'finance.wallet_get': {'balance': 30480041, 'locked': 0},
@@ -274,10 +324,16 @@ void main() {
     testWidgets('fits a narrow phone with both buttons and a long balance', (t) async {
       await t.binding.setSurfaceSize(const Size(300, 800));
       addTearDown(() => t.binding.setSurfaceSize(null));
-      await t.pumpWidget(hub(onSale, onBale: () {}, results: {
-        'finance.wallet_get': {'balance': 987654321012345, 'locked': 1},
-        'finance.account': {'bought': 1, 'spent': 2, 'transactions': <Object>[]},
-      }));
+      await t.pumpWidget(
+        hub(
+          onSale,
+          onBale: () {},
+          results: {
+            'finance.wallet_get': {'balance': 987654321012345, 'locked': 1},
+            'finance.account': {'bought': 1, 'spent': 2, 'transactions': <Object>[]},
+          },
+        ),
+      );
       expect(t.takeException(), isNull);
       expect(find.byKey(const Key('wallet-bale-pay')), findsOneWidget);
       expect(find.byKey(const Key('wallet-add-credits')), findsOneWidget);

@@ -38,12 +38,7 @@ void main() {
   });
 
   test('markup the designer has no controls for is kept as it is', () {
-    final shared = forwardedPostMarkup(
-      id: 'p1',
-      authorId: 'a1',
-      name: 'Alice',
-      body: 'gm',
-    );
+    final shared = forwardedPostMarkup(id: 'p1', authorId: 'a1', name: 'Alice', body: 'gm');
     final blocks = markupToDesign('hello\n\n$shared');
     expect(blocks.last.kind, DesignKind.raw);
     expect(designToMarkup(blocks), 'hello\n\n$shared');
@@ -84,27 +79,17 @@ void main() {
     expect(MarkupTextController.wordSpan('Docs lag', 0, 3), (0, 4));
     expect(MarkupTextController.wordSpan('a b', 1, 2), (1, 2)); // a space only
     expect(MarkupTextController.wordSpan('naïve café', 1, 9), (0, 10));
-    final c = MarkupTextController(text: 'one two')
-      ..selection = const TextSelection(baseOffset: 0, extentOffset: 3);
+    final c = MarkupTextController(text: 'one two')..selection = const TextSelection(baseOffset: 0, extentOffset: 3);
     c.toggleWrap('_', '_');
     expect(c.text, '_one_ two');
   });
 
   test('a forwarded post renders as a card naming its author', () {
-    final md = forwardedPostMarkup(
-      id: 'p1',
-      authorId: 'a1',
-      name: 'Alice',
-      handle: 'alice',
-      body: '**Ready** notes',
-    );
+    final md = forwardedPostMarkup(id: 'p1', authorId: 'a1', name: 'Alice', handle: 'alice', body: '**Ready** notes');
     final block = parseRichMarkdown('Look\n\n$md').last;
     expect(block.kind, BlockKind.forward);
     expect(block.data?['author_id'], 'a1');
     expect(block.data?['body'], '**Ready** notes');
-    expect(
-      markupPreview('Look\n\n$md'),
-      'Look Forwarded post from Alice: Ready notes',
-    );
+    expect(markupPreview('Look\n\n$md'), 'Look Forwarded post from Alice: Ready notes');
   });
 }

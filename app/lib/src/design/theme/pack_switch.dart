@@ -9,12 +9,7 @@ import 'style_context.dart';
 
 /// The switch of the app, in the corners of the theme's buttons.
 class PackSwitch extends StatelessWidget {
-  const PackSwitch({
-    super.key,
-    required this.value,
-    required this.onChanged,
-    this.showIcons = false,
-  });
+  const PackSwitch({super.key, required this.value, required this.onChanged, this.showIcons = false});
 
   final bool value;
   final ValueChanged<bool>? onChanged;
@@ -54,24 +49,17 @@ class PackSwitch extends StatelessWidget {
                   curve: context.motionCurve,
                   height: _height,
                   padding: EdgeInsets.all((_height - knob) / 2),
-                  alignment: value
-                      ? AlignmentDirectional.centerEnd
-                      : AlignmentDirectional.centerStart,
+                  alignment: value ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
                   decoration: ShapeDecoration(
                     color: fill,
-                    shape: style.shape(
-                      math.min(radius, _height / 2),
-                      side: line,
-                    ),
+                    shape: style.shape(math.min(radius, _height / 2), side: line),
                   ),
                   child: SizedBox.square(
                     dimension: knob,
                     child: DecoratedBox(
                       decoration: ShapeDecoration(
                         color: Colors.white,
-                        shape: style.shape(
-                          math.max(0, math.min(radius, _height / 2) - _inset),
-                        ),
+                        shape: style.shape(math.max(0, math.min(radius, _height / 2) - _inset)),
                       ),
                       child: showIcons
                           ? Icon(

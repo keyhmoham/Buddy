@@ -32,20 +32,13 @@ void main() {
         expect(again.id, pack.id);
         expect(again.accent, pack.accent);
         expect(again.changes.toJson(), pack.changes.toJson());
-        expect(
-          [for (final p in again.palettes) p.toJson()],
-          [for (final p in pack.palettes) p.toJson()],
-        );
+        expect([for (final p in again.palettes) p.toJson()], [for (final p in pack.palettes) p.toJson()]);
       });
 
       test('keeps the standards by itself, in every accent', () {
         for (final b in Brightness.values) {
           for (final w in WindowKind.values) {
-            expect(
-              ThemeResolver.resolve(pack, b, window: w).findings,
-              isEmpty,
-              reason: '$b $w',
-            );
+            expect(ThemeResolver.resolve(pack, b, window: w).findings, isEmpty, reason: '$b $w');
           }
           for (final o in pack.selectablePalettes) {
             final style = ThemeResolver.resolve(pack, b, palette: o);
@@ -70,11 +63,7 @@ void main() {
               ('accent', s.primary, s.surface, shape),
               ('error on page', s.error, s.surface, shape),
             ]) {
-              expect(
-                contrastRatio(ink, ground),
-                greaterThanOrEqualTo(least),
-                reason: '$name, ${o.id} $b',
-              );
+              expect(contrastRatio(ink, ground), greaterThanOrEqualTo(least), reason: '$name, ${o.id} $b');
             }
           }
         }
@@ -82,10 +71,7 @@ void main() {
 
       test('offers the shared accents, and starts with one of them', () {
         expect(pack.palettes, isEmpty);
-        expect(
-          [for (final o in pack.selectablePalettes) o.id],
-          [for (final o in Accents.all) o.id],
-        );
+        expect([for (final o in pack.selectablePalettes) o.id], [for (final o in Accents.all) o.id]);
         expect(Accents.byId(pack.accent), isNotNull);
         expect(pack.defaultPalette.id, pack.accent);
       });
@@ -136,29 +122,20 @@ void main() {
 
   test('a theme with accents of its own offers them first', () {
     final pack = DefaultThemePacks.sky.copyWith(
-      palettes: const [
-        ThemePaletteOption(id: 'mine', label: 'Mine', accent: Color(0xFF123456)),
-      ],
+      palettes: const [ThemePaletteOption(id: 'mine', label: 'Mine', accent: Color(0xFF123456))],
     );
     expect(pack.defaultPalette.id, 'mine');
     expect(pack.selectablePalettes, hasLength(Accents.all.length + 1));
   });
 
   test('the looks are told apart by what they change', () {
-    T of<T>(ThemePack pack, Prop<T> prop) =>
-        ThemeResolver.resolve(pack, Brightness.light)(prop);
+    T of<T>(ThemePack pack, Prop<T> prop) => ThemeResolver.resolve(pack, Brightness.light)(prop);
     expect(of(DefaultThemePacks.neoBrutal, ShapeProps.card), 0);
     expect(of(DefaultThemePacks.neoBrutal, SurfaceProps.shadowBlur), 0);
     expect(of(DefaultThemePacks.fluent, ControlProps.tabs), TabsLook.underline);
-    expect(
-      of(DefaultThemePacks.cupertino, ShapeProps.corners),
-      CornerStyle.smooth,
-    );
+    expect(of(DefaultThemePacks.cupertino, ShapeProps.corners), CornerStyle.smooth);
     expect(of(DefaultThemePacks.cupertino, LayoutProps.titles), TitlePlace.center);
-    expect(
-      of(DefaultThemePacks.compact, LayoutProps.homeTabs).first,
-      FeatureSlots.homeExplore,
-    );
+    expect(of(DefaultThemePacks.compact, LayoutProps.homeTabs).first, FeatureSlots.homeExplore);
     expect(of(DefaultThemePacks.contrast, ColorProps.textContrast), 7);
   });
 

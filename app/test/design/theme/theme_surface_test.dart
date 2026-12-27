@@ -10,12 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../glass_pack.dart';
 
-Future<T> _read<T>(
-  WidgetTester tester,
-  ThemePack pack,
-  Brightness b,
-  T Function(BuildContext) read,
-) async {
+Future<T> _read<T>(WidgetTester tester, ThemePack pack, Brightness b, T Function(BuildContext) read) async {
   late T out;
   await tester.pumpWidget(
     Theme(
@@ -33,19 +28,14 @@ Future<T> _read<T>(
 
 void main() {
   for (final b in Brightness.values) {
-    testWidgets('a page and a pane are the ground of the theme ($b)', (
-      tester,
-    ) async {
+    testWidgets('a page and a pane are the ground of the theme ($b)', (tester) async {
       for (final pack in DefaultThemePacks.all) {
         final (page, pane, ground) = await _read(
           tester,
           pack,
           b,
-          (c) => (
-            c.surfaceColor(SurfaceRole.page),
-            c.surfaceColor(SurfaceRole.pane),
-            Theme.of(c).scaffoldBackgroundColor,
-          ),
+          (c) =>
+              (c.surfaceColor(SurfaceRole.page), c.surfaceColor(SurfaceRole.pane), Theme.of(c).scaffoldBackgroundColor),
         );
         expect((page, pane), (ground, ground), reason: pack.id);
       }
@@ -53,33 +43,20 @@ void main() {
 
     testWidgets('cards and overlays are solid, or as thin as the theme says '
         '($b)', (tester) async {
-      Future<(double, double)> solid(ThemePack pack) => _read(
-        tester,
-        pack,
-        b,
-        (c) => (
-          c.surfaceColor(SurfaceRole.card).a,
-          c.surfaceColor(SurfaceRole.overlay).a,
-        ),
-      );
+      Future<(double, double)> solid(ThemePack pack) =>
+          _read(tester, pack, b, (c) => (c.surfaceColor(SurfaceRole.card).a, c.surfaceColor(SurfaceRole.overlay).a));
       expect(await solid(DefaultThemePacks.sky), (1.0, 1.0));
       final (card, overlay) = await solid(glassPack);
       expect(card, closeTo(.7, .01));
       expect(overlay, closeTo(.8, .01));
     });
 
-    testWidgets('a well is a thin wash, quieter still where it is soft ($b)', (
-      tester,
-    ) async {
+    testWidgets('a well is a thin wash, quieter still where it is soft ($b)', (tester) async {
       final (inset, soft, well) = await _read(
         tester,
         DefaultThemePacks.sky,
         b,
-        (c) => (
-          c.surfaceColor(SurfaceRole.inset),
-          c.surfaceColor(SurfaceRole.insetSoft),
-          ThemeRoles.wellFill(c),
-        ),
+        (c) => (c.surfaceColor(SurfaceRole.inset), c.surfaceColor(SurfaceRole.insetSoft), ThemeRoles.wellFill(c)),
       );
       expect(inset.a, inInclusiveRange(.01, .2));
       expect(soft.a, lessThan(inset.a));
@@ -89,12 +66,8 @@ void main() {
 
   testWidgets('a card has an edge and a shadow only where the theme draws '
       'them', (tester) async {
-    Future<ShapeDecoration> card(ThemePack pack) => _read(
-      tester,
-      pack,
-      Brightness.light,
-      (c) => c.surfaceDecoration(SurfaceRole.card),
-    );
+    Future<ShapeDecoration> card(ThemePack pack) =>
+        _read(tester, pack, Brightness.light, (c) => c.surfaceDecoration(SurfaceRole.card));
     final sky = await card(DefaultThemePacks.sky);
     OutlinedBorder shape(ShapeDecoration box) => box.shape as OutlinedBorder;
     expect(sky.shape, RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)));
@@ -125,9 +98,14 @@ void main() {
       expect(c.insets(const EdgeInsets.all(10)), const EdgeInsets.all(8));
       expect(c.iconSize(20), 25);
       expect(c.motion(200), const Duration(milliseconds: 100));
-      expect([for (final r in [0.0, 6.0, 12.0, 16.0, 20.0, 28.0]) c.corner(r)], [
-        0, 3, 6, 8, 10, 14, //
-      ]);
+      expect(
+        [
+          for (final r in [0.0, 6.0, 12.0, 16.0, 20.0, 28.0]) c.corner(r),
+        ],
+        [
+          0, 3, 6, 8, 10, 14, //
+        ],
+      );
       expect(c.weight(700), FontWeight.w600);
       expect(c.weight(400), FontWeight.w400);
       return null;
@@ -156,15 +134,9 @@ void main() {
     );
   });
 
-  testWidgets('portraits keep the share of their size that the theme cuts', (
-    tester,
-  ) async {
-    Future<double> corner(ThemePack p, double size) => _read(
-      tester,
-      p,
-      Brightness.light,
-      (c) => c.avatarBorderRadius(size).topLeft.x,
-    );
+  testWidgets('portraits keep the share of their size that the theme cuts', (tester) async {
+    Future<double> corner(ThemePack p, double size) =>
+        _read(tester, p, Brightness.light, (c) => c.avatarBorderRadius(size).topLeft.x);
     expect(await corner(DefaultThemePacks.sky, 50), 16);
     expect(await corner(DefaultThemePacks.sky, 100), 32);
     expect(await corner(DefaultThemePacks.cupertino, 50), 25);

@@ -24,9 +24,6 @@ class NearEnd extends StatelessWidget {
   @override
   Widget build(BuildContext context) => NotificationListener<ScrollMetricsNotification>(
     onNotification: (n) => fill && _look(n.metrics),
-    child: NotificationListener<ScrollUpdateNotification>(
-      onNotification: (n) => _look(n.metrics),
-      child: child,
-    ),
+    child: NotificationListener<ScrollUpdateNotification>(onNotification: (n) => _look(n.metrics), child: child),
   );
 }

@@ -11,52 +11,31 @@ mixin _RoomChatMessageActions on _RoomChatBase {
   }
 
   @override
-  Future<void> _messageMenu(
-    RoomMessage m, {
-    Offset? at,
-    BuildContext? anchor,
-  }) async {
+  Future<void> _messageMenu(RoomMessage m, {Offset? at, BuildContext? anchor}) async {
     if (m.id.isEmpty || m.kind == 'log') return;
     final mine = _isMine(m);
     final canWrite = widget.onSend != null && widget.composerNotice == null;
     final actionsApi = _actions;
     final canSocial = actionsApi != null && m.id.isNotEmpty;
     final actions = <(IconData, String, String)>[
-      if (canWrite && (actionsApi?.canReplyTo(m) ?? true))
-        (AppIcons.reply, appL10n.data('Reply'), 'reply'),
-      if (canSocial && actionsApi.canReact)
-        (AppIcons.smilePlus, appL10n.data('React'), 'react'),
-      if ((actionsApi?.canForwardMessage(m) ?? true) &&
-          (m.body.trim().isNotEmpty || m.attachments.isNotEmpty))
+      if (canWrite && (actionsApi?.canReplyTo(m) ?? true)) (AppIcons.reply, appL10n.data('Reply'), 'reply'),
+      if (canSocial && actionsApi.canReact) (AppIcons.smilePlus, appL10n.data('React'), 'react'),
+      if ((actionsApi?.canForwardMessage(m) ?? true) && (m.body.trim().isNotEmpty || m.attachments.isNotEmpty))
         (AppIcons.forwardTo, appL10n.data('Forward'), 'forward'),
       if (m.body.trim().isNotEmpty) (AppIcons.copy, appL10n.data('Copy text'), 'copy'),
-      if (mine &&
-          widget.onEdit != null &&
-          canWrite &&
-          (actionsApi?.canEdit(m) ?? true) &&
-          m.body.trim().isNotEmpty)
+      if (mine && widget.onEdit != null && canWrite && (actionsApi?.canEdit(m) ?? true) && m.body.trim().isNotEmpty)
         (AppIcons.pencil, appL10n.data('Edit'), 'edit'),
-      if (m.edited &&
-          (actionsApi?.canViewEditHistory ?? true))
+      if (m.edited && (actionsApi?.canViewEditHistory ?? true))
         (AppIcons.history, appL10n.data('Edit history'), 'history'),
-      if (canSocial &&
-          actionsApi.canKeep &&
-          !mine &&
-          m.attachments.isNotEmpty)
+      if (canSocial && actionsApi.canKeep && !mine && m.attachments.isNotEmpty)
         (AppIcons.bookmarkPlus, appL10n.data('Keep files'), 'keep'),
-      if (canSocial && actionsApi.canHide)
-        (AppIcons.eyeOff, appL10n.data('Hide for me'), 'hide'),
+      if (canSocial && actionsApi.canHide) (AppIcons.eyeOff, appL10n.data('Hide for me'), 'hide'),
       if (widget.onDelete != null &&
-          (actionsApi?.canDelete(
-                m,
-                mine: mine,
-                moderator: widget.canModerate,
-              ) ??
-              (mine || widget.canModerate)))
+          (actionsApi?.canDelete(m, mine: mine, moderator: widget.canModerate) ?? (mine || widget.canModerate)))
         (AppIcons.trash2, appL10n.data('Delete for everyone'), 'delete'),
-      if (!mine && widget.onReport != null)
-        (AppIcons.flag, appL10n.data('Report'), 'report'),
-      if (actionsApi != null) for (final e in actionsApi.extraMessageActions(m)) (e.$1, e.$2, 'x:${e.$3}'),
+      if (!mine && widget.onReport != null) (AppIcons.flag, appL10n.data('Report'), 'report'),
+      if (actionsApi != null)
+        for (final e in actionsApi.extraMessageActions(m)) (e.$1, e.$2, 'x:${e.$3}'),
     ];
     if (actions.isEmpty) return;
     final picked = await showAppPicker<String>(
@@ -71,9 +50,7 @@ mixin _RoomChatMessageActions on _RoomChatBase {
               ListTile(
                 leading: Icon(
                   icon,
-                  color: value == 'delete' || value == 'report'
-                      ? Theme.of(context).colorScheme.error
-                      : null,
+                  color: value == 'delete' || value == 'report' ? Theme.of(context).colorScheme.error : null,
                 ),
                 title: Text(label),
                 onTap: () => Navigator.pop(context, value),
@@ -134,14 +111,8 @@ mixin _RoomChatMessageActions on _RoomChatBase {
             title: Text(context.l10n.deleteThisMessage),
             content: Text(context.l10n.itIsRemovedForEveryoneIn),
             actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(context.l10n.cancel),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(context.l10n.delete2),
-              ),
+              TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
+              FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(context.l10n.delete2)),
             ],
           ),
         );
@@ -163,12 +134,13 @@ mixin _RoomChatMessageActions on _RoomChatBase {
       builder: (context) => SafeArea(
         child: Padding(
           // Above the keyboard while searching.
-          padding: EdgeInsets.fromLTRB(context.space(12), context.space(12), context.space(12), context.space(20) + MediaQuery.viewInsetsOf(context).bottom),
-          child: ReactionPicker(
-            choices: choices,
-            mine: mine,
-            onPick: (e) => Navigator.pop(context, e),
+          padding: EdgeInsets.fromLTRB(
+            context.space(12),
+            context.space(12),
+            context.space(12),
+            context.space(20) + MediaQuery.viewInsetsOf(context).bottom,
           ),
+          child: ReactionPicker(choices: choices, mine: mine, onPick: (e) => Navigator.pop(context, e)),
         ),
       ),
     );
@@ -208,9 +180,8 @@ mixin _RoomChatMessageActions on _RoomChatBase {
     }
   }
 
-  List<RoomMessage> get _visibleMessages => widget.messages
-      .where((m) => !_hiddenHere.contains(m.id))
-      .toList(growable: false);
+  List<RoomMessage> get _visibleMessages =>
+      widget.messages.where((m) => !_hiddenHere.contains(m.id)).toList(growable: false);
 
   Future<void> _keepFiles(RoomMessage m) async {
     final api = _actions;
@@ -233,9 +204,7 @@ mixin _RoomChatMessageActions on _RoomChatBase {
     for (final r in m.reactions) {
       counts[r.emoji] = (counts[r.emoji] ?? 0) + 1;
     }
-    final mine = (_actions?.optimisticReactions ?? true)
-        ? _myReaction[m.id]
-        : null;
+    final mine = (_actions?.optimisticReactions ?? true) ? _myReaction[m.id] : null;
     if (mine != null && mine.isNotEmpty) {
       counts[mine] = (counts[mine] ?? 0) + 1;
     }

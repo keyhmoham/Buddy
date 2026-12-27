@@ -74,28 +74,53 @@ class _KitCountdownState extends State<KitCountdown> {
       (left.inMinutes % 60, 'min'),
       if (widget.props['showSeconds'] != false) (left.inSeconds % 60, 'sec'),
     ];
-    final numStyle = (hero ? theme.textTheme.displayMedium : (compact ? theme.textTheme.titleLarge : theme.textTheme.headlineMedium))!
-        .copyWith(fontWeight: context.weight(700), fontFeatures: const [FontFeature.tabularFigures()], color: ThemeRoles.wellInk(context));
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-      if (widget.props['label'] != null) ...[
-        Text(asText(widget.props['label']), style: theme.textTheme.labelLarge?.copyWith(color: s.onSurfaceVariant)),
-        SizedBox(height: context.space(6)),
-      ],
-      Row(mainAxisSize: MainAxisSize.min, children: [
-        for (final (i, part) in parts.indexed) ...[
-          if (i > 0) SizedBox(width: compact ? context.space(6) : context.space(8)),
-          Container(
-            constraints: BoxConstraints(minWidth: hero ? 96 : (compact ? 48 : 68)),
-            padding: context.insets(EdgeInsets.symmetric(horizontal: compact ? 8 : 12, vertical: compact ? 6 : 10)),
-            decoration: ShapeDecoration(color: ThemeRoles.wellFill(context), shape: context.style.shapeOf(BorderRadius.circular(compact ? 12 : 20))),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(part.$1.toString().padLeft(2, '0'), style: numStyle),
-              Text(part.$2, style: theme.textTheme.labelSmall?.copyWith(color: ThemeRoles.wellInk(context).withValues(alpha: .8))),
-            ]),
-          ),
+    final numStyle =
+        (hero
+                ? theme.textTheme.displayMedium
+                : (compact ? theme.textTheme.titleLarge : theme.textTheme.headlineMedium))!
+            .copyWith(
+              fontWeight: context.weight(700),
+              fontFeatures: const [FontFeature.tabularFigures()],
+              color: ThemeRoles.wellInk(context),
+            );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (widget.props['label'] != null) ...[
+          Text(asText(widget.props['label']), style: theme.textTheme.labelLarge?.copyWith(color: s.onSurfaceVariant)),
+          SizedBox(height: context.space(6)),
         ],
-      ]),
-    ]);
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (i, part) in parts.indexed) ...[
+              if (i > 0) SizedBox(width: compact ? context.space(6) : context.space(8)),
+              Container(
+                constraints: BoxConstraints(minWidth: hero ? 96 : (compact ? 48 : 68)),
+                padding: context.insets(EdgeInsets.symmetric(horizontal: compact ? 8 : 12, vertical: compact ? 6 : 10)),
+                decoration: ShapeDecoration(
+                  color: ThemeRoles.wellFill(context),
+                  shape: context.style.shapeOf(BorderRadius.circular(compact ? 12 : 20)),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(part.$1.toString().padLeft(2, '0'), style: numStyle),
+                    Text(
+                      part.$2,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: ThemeRoles.wellInk(context).withValues(alpha: .8),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
   }
 }
 
@@ -138,24 +163,61 @@ class _KitClockState extends State<KitClock> {
     if (widget.props['mode'] == 'digital') {
       final h24 = asBool(widget.props['hour24'], true);
       final h = h24 ? now.hour : (now.hour % 12 == 0 ? 12 : now.hour % 12);
-      return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Text.rich(TextSpan(children: [
-          TextSpan(text: '${two(h)}:${two(now.minute)}', style: theme.textTheme.displayMedium?.copyWith(fontWeight: context.weight(700), fontFeatures: const [FontFeature.tabularFigures()])),
-          if (seconds) TextSpan(text: ':${two(now.second)}', style: theme.textTheme.headlineSmall?.copyWith(color: s.onSurfaceVariant, fontFeatures: const [FontFeature.tabularFigures()])),
-          if (!h24) TextSpan(text: now.hour < 12 ? ' AM' : ' PM', style: theme.textTheme.titleMedium?.copyWith(color: s.onSurfaceVariant)),
-        ])),
-        Text([?label, formatValue(now.toIso8601String(), 'date')].join(' · '), style: theme.textTheme.bodyMedium?.copyWith(color: s.onSurfaceVariant)),
-      ]);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: '${two(h)}:${two(now.minute)}',
+                  style: theme.textTheme.displayMedium?.copyWith(
+                    fontWeight: context.weight(700),
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                if (seconds)
+                  TextSpan(
+                    text: ':${two(now.second)}',
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: s.onSurfaceVariant,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                if (!h24)
+                  TextSpan(
+                    text: now.hour < 12 ? ' AM' : ' PM',
+                    style: theme.textTheme.titleMedium?.copyWith(color: s.onSurfaceVariant),
+                  ),
+              ],
+            ),
+          ),
+          Text(
+            [?label, formatValue(now.toIso8601String(), 'date')].join(' · '),
+            style: theme.textTheme.bodyMedium?.copyWith(color: s.onSurfaceVariant),
+          ),
+        ],
+      );
     }
     final size = asDouble(widget.props['size'], 160).clamp(64, 480).toDouble();
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      SizedBox.square(dimension: size, child: CustomPaint(painter: _ClockPainter(now, s, seconds))),
-      if (label != null) ...[
-        SizedBox(height: context.space(8)),
-        Text(label, style: theme.textTheme.titleSmall),
-        Text('${two(now.hour)}:${two(now.minute)}', style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox.square(
+          dimension: size,
+          child: CustomPaint(painter: _ClockPainter(now, s, seconds)),
+        ),
+        if (label != null) ...[
+          SizedBox(height: context.space(8)),
+          Text(label, style: theme.textTheme.titleSmall),
+          Text(
+            '${two(now.hour)}:${two(now.minute)}',
+            style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant),
+          ),
+        ],
       ],
-    ]);
+    );
   }
 }
 
@@ -173,13 +235,25 @@ class _ClockPainter extends CustomPainter {
     for (var i = 0; i < 12; i++) {
       final a = i / 12 * 2 * math.pi;
       final dir = Offset(math.sin(a), -math.cos(a));
-      canvas.drawLine(c + dir * r * (i % 3 == 0 ? .74 : .8), c + dir * r * .86,
-          Paint()..color = i % 3 == 0 ? s.onSurface : s.outline..strokeWidth = i % 3 == 0 ? 3 : 1.5..strokeCap = StrokeCap.round);
+      canvas.drawLine(
+        c + dir * r * (i % 3 == 0 ? .74 : .8),
+        c + dir * r * .86,
+        Paint()
+          ..color = i % 3 == 0 ? s.onSurface : s.outline
+          ..strokeWidth = i % 3 == 0 ? 3 : 1.5
+          ..strokeCap = StrokeCap.round,
+      );
     }
     void hand(double turns, double len, double w, Color color) {
       final a = turns * 2 * math.pi;
-      canvas.drawLine(c - Offset(math.sin(a), -math.cos(a)) * r * .1, c + Offset(math.sin(a), -math.cos(a)) * r * len,
-          Paint()..color = color..strokeWidth = w..strokeCap = StrokeCap.round);
+      canvas.drawLine(
+        c - Offset(math.sin(a), -math.cos(a)) * r * .1,
+        c + Offset(math.sin(a), -math.cos(a)) * r * len,
+        Paint()
+          ..color = color
+          ..strokeWidth = w
+          ..strokeCap = StrokeCap.round,
+      );
     }
 
     final sec = now.second + now.millisecond / 1000;

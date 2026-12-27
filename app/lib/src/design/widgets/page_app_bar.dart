@@ -24,9 +24,7 @@ class PageAppBar extends AppBar {
     /// title, which brings the space under the bar itself.
     BuildContext? flushIn,
   }) : super(
-         toolbarHeight: flushIn == null
-             ? null
-             : flushIn.metrics.barTop + flushIn.metrics.bar,
+         toolbarHeight: flushIn == null ? null : flushIn.metrics.barTop + flushIn.metrics.bar,
          // The arrow itself stands on the page's edge line, its tap area
          // reaches past it.
          leadingWidth: 56,
@@ -38,9 +36,7 @@ class PageAppBar extends AppBar {
              child:
                  leading ??
                  Builder(
-                   builder: (context) => Navigator.of(context).canPop()
-                       ? const BackButton()
-                       : const SizedBox.shrink(),
+                   builder: (context) => Navigator.of(context).canPop() ? const BackButton() : const SizedBox.shrink(),
                  ),
            ),
          ),
@@ -83,12 +79,7 @@ class PageAppBar extends AppBar {
 /// A part of the bar. Its middle is lower than the middle of the bar: there is
 /// more space above it than below.
 class _Dropped extends StatelessWidget {
-  const _Dropped({
-    required this.flush,
-    required this.start,
-    this.last = false,
-    required this.child,
-  });
+  const _Dropped({required this.flush, required this.start, this.last = false, required this.child});
   final bool flush;
   final double start;
 

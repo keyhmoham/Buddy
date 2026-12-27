@@ -23,10 +23,7 @@ import '../../../computer/presentation/space_computer.dart';
 /// node as the computer changes (whoever changed it), so it never needs
 /// refreshing; its buttons wake or sleep it, replace it and open it.
 class SpaceComputerTab extends ConsumerStatefulWidget {
-  const SpaceComputerTab({
-    super.key,
-    required this.spaceId,
-  });
+  const SpaceComputerTab({super.key, required this.spaceId});
   final String spaceId;
   @override
   ConsumerState<SpaceComputerTab> createState() => _SpaceComputerTabState();
@@ -49,18 +46,10 @@ class _SpaceComputerTabState extends ConsumerState<SpaceComputerTab> {
       builder: (dialog) => AlertDialog(
         icon: const Icon(AppIcons.rotateCcw),
         title: Text(context.l10n.replaceTheComputer),
-        content: Text(
-          context.l10n.itIsRebuiltFromTheLatest,
-        ),
+        content: Text(context.l10n.itIsRebuiltFromTheLatest),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialog, true),
-            child: Text(context.l10n.replace),
-          ),
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(context.l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(context.l10n.replace)),
         ],
       ),
     );
@@ -95,10 +84,7 @@ class _SpaceComputerTabState extends ConsumerState<SpaceComputerTab> {
             Expanded(
               child: Text(
                 loaded ? state.label : context.l10n.connecting,
-                style: TextStyle(
-                  fontSize: context.text.label,
-                  fontWeight: context.weight(700),
-                ),
+                style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(700)),
               ),
             ),
           ],
@@ -147,21 +133,14 @@ class _SpaceComputerTabState extends ConsumerState<SpaceComputerTab> {
                     : () => awake
                           ? _do(_does.sleep, appL10n.data('Sleep failed'))
                           : _do(_does.wake, appL10n.data('Wake failed')),
-                icon: Icon(
-                  awake
-                      ? AppIcons.moon
-                      : AppIcons.power,
-                  size: context.iconSize(17),
-                ),
+                icon: Icon(awake ? AppIcons.moon : AppIcons.power, size: context.iconSize(17)),
                 label: Text(awake ? context.l10n.sleep : context.l10n.wakeUp),
               ),
             ),
             SizedBox(width: context.space(8)),
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: busy || state == ComputerState.none
-                    ? null
-                    : _replace,
+                onPressed: busy || state == ComputerState.none ? null : _replace,
                 icon: Icon(AppIcons.rotateCcw, size: context.iconSize(17)),
                 label: Text(context.l10n.replace),
               ),
@@ -182,8 +161,6 @@ class _SpaceComputerTabState extends ConsumerState<SpaceComputerTab> {
 }
 
 String _trim(num v) => v == v.roundToDouble() ? '${v.round()}' : '$v';
-String _minutes(Duration d) =>
-    d.inMinutes >= 1 ? '${d.inMinutes} min' : '${d.inSeconds} s';
+String _minutes(Duration d) => d.inMinutes >= 1 ? '${d.inMinutes} min' : '${d.inSeconds} s';
 
-String _gigabytes(dynamic mb) =>
-    mb == null ? '—' : '${(asJsonNum(mb) / 1024).toStringAsFixed(1)} GB';
+String _gigabytes(dynamic mb) => mb == null ? '—' : '${(asJsonNum(mb) / 1024).toStringAsFixed(1)} GB';

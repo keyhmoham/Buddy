@@ -13,12 +13,7 @@ import '../tokens/app_shape.dart';
 /// [SkeletonList], [SkeletonPage], …) wrap themselves, and a [Skeleton]
 /// inside another reuses the outer shimmer, so they nest freely.
 class Skeleton extends StatefulWidget {
-  const Skeleton({
-    super.key,
-    required this.child,
-    this.baseColor,
-    this.highlightColor,
-  });
+  const Skeleton({super.key, required this.child, this.baseColor, this.highlightColor});
 
   final Widget child;
 
@@ -32,10 +27,11 @@ class Skeleton extends StatefulWidget {
   State<Skeleton> createState() => _SkeletonState();
 }
 
-class _SkeletonState extends State<Skeleton>
-    with SingleTickerProviderStateMixin {
+class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 1500));
+    vsync: this,
+    duration: const Duration(milliseconds: 1500),
+  );
 
   /// Off when the platform asks for reduced motion.
   bool get _animate => !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
@@ -62,9 +58,8 @@ class _SkeletonState extends State<Skeleton>
     if (_SkeletonScope.maybeOf(context) != null) return widget.child;
     final scheme = Theme.of(context).colorScheme;
     final base = widget.baseColor ?? scheme.surfaceContainerHighest;
-    final highlight = widget.highlightColor ??
-        Color.lerp(base, Colors.white,
-            scheme.brightness == Brightness.dark ? .1 : .6)!;
+    final highlight =
+        widget.highlightColor ?? Color.lerp(base, Colors.white, scheme.brightness == Brightness.dark ? .1 : .6)!;
     final scoped = _SkeletonScope(base: base, child: widget.child);
     if (!_animate) return Semantics(label: context.l10n.loading, child: scoped);
     return Semantics(
@@ -102,25 +97,21 @@ class _SkeletonScope extends InheritedWidget {
   const _SkeletonScope({required this.base, required super.child});
   final Color base;
 
-  static _SkeletonScope? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_SkeletonScope>();
+  static _SkeletonScope? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_SkeletonScope>();
 
   @override
   bool updateShouldNotify(_SkeletonScope old) => base != old.base;
 }
 
 Color _blockColor(BuildContext context) =>
-    _SkeletonScope.maybeOf(context)?.base ??
-    Theme.of(context).colorScheme.surfaceContainerHighest;
+    _SkeletonScope.maybeOf(context)?.base ?? Theme.of(context).colorScheme.surfaceContainerHighest;
 
 /// A rounded placeholder block, e.g. for an image, a button or a field.
 class SkeletonBox extends StatelessWidget {
   const SkeletonBox({super.key, this.width, this.height, this.radius = 12});
 
   /// Fills the space it is given (none, where that space is unbounded).
-  const SkeletonBox.expand({super.key, this.radius = 0})
-      : width = null,
-        height = null;
+  const SkeletonBox.expand({super.key, this.radius = 0}) : width = null, height = null;
 
   final double? width;
   final double? height;
@@ -128,15 +119,12 @@ class SkeletonBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Skeleton(
-        child: Container(
-          width: width,
-          height: height,
-          decoration: ShapeDecoration(
-            color: _blockColor(context),
-            shape: context.style.shapeOf(context.corners(radius)),
-          ),
-        ),
-      );
+    child: Container(
+      width: width,
+      height: height,
+      decoration: ShapeDecoration(color: _blockColor(context), shape: context.style.shapeOf(context.corners(radius))),
+    ),
+  );
 }
 
 /// A placeholder for a form field or a full-width button.
@@ -145,18 +133,12 @@ class SkeletonField extends StatelessWidget {
   final double height;
 
   @override
-  Widget build(BuildContext context) => SkeletonBox(
-      width: double.infinity, height: height, radius: AppShape.control);
+  Widget build(BuildContext context) => SkeletonBox(width: double.infinity, height: height, radius: AppShape.control);
 }
 
 /// A placeholder for one line of text.
 class SkeletonLine extends StatelessWidget {
-  const SkeletonLine({
-    super.key,
-    this.widthFactor = 1,
-    this.width,
-    this.height = 12,
-  });
+  const SkeletonLine({super.key, this.widthFactor = 1, this.width, this.height = 12});
 
   /// Its share of the available width, when [width] is not set.
   final double widthFactor;
@@ -169,10 +151,7 @@ class SkeletonLine extends StatelessWidget {
     if (width != null) {
       return Align(alignment: Alignment.centerLeft, child: line);
     }
-    return FractionallySizedBox(
-        alignment: Alignment.centerLeft,
-        widthFactor: widthFactor,
-        child: line);
+    return FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: widthFactor, child: line);
   }
 }
 
@@ -183,13 +162,12 @@ class SkeletonCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Skeleton(
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-              color: _blockColor(context), shape: BoxShape.circle),
-        ),
-      );
+    child: Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: _blockColor(context), shape: BoxShape.circle),
+    ),
+  );
 }
 
 /// A few lines of text, the last one shorter.
@@ -200,19 +178,17 @@ class SkeletonParagraph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Skeleton(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = 0; i < lines; i++) ...[
-              if (i > 0) SizedBox(height: lineHeight * .75),
-              SkeletonLine(
-                  height: lineHeight,
-                  widthFactor: i == lines - 1 && lines > 1 ? .6 : 1),
-            ],
-          ],
-        ),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < lines; i++) ...[
+          if (i > 0) SizedBox(height: lineHeight * .75),
+          SkeletonLine(height: lineHeight, widthFactor: i == lines - 1 && lines > 1 ? .6 : 1),
+        ],
+      ],
+    ),
+  );
 }
 
 /// A list row: an optional leading avatar and a title over [lines] - 1
@@ -233,29 +209,28 @@ class SkeletonListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Skeleton(
-        child: Padding(
-          padding: padding,
-          child: Row(children: [
-            if (leading) ...[
-              SkeletonCircle(size: leadingSize),
-              SizedBox(width: leadingSize * .35),
-            ],
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SkeletonLine(widthFactor: .55, height: 13),
-                  for (var i = 1; i < lines; i++) ...[
-                    SizedBox(height: context.space(8)),
-                    SkeletonLine(widthFactor: i.isOdd ? .85 : .4, height: 10),
-                  ],
+    child: Padding(
+      padding: padding,
+      child: Row(
+        children: [
+          if (leading) ...[SkeletonCircle(size: leadingSize), SizedBox(width: leadingSize * .35)],
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SkeletonLine(widthFactor: .55, height: 13),
+                for (var i = 1; i < lines; i++) ...[
+                  SizedBox(height: context.space(8)),
+                  SkeletonLine(widthFactor: i.isOdd ? .85 : .4, height: 10),
                 ],
-              ),
+              ],
             ),
-          ]),
-        ),
-      );
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// A card: a media block over a title and a couple of lines.
@@ -274,7 +249,10 @@ class SkeletonCard extends StatelessWidget {
         height: height,
         padding: context.insets(const EdgeInsets.all(14)),
         decoration: ShapeDecoration(
-          shape: context.style.shape(AppShape.innerOf(context), side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .4))),
+          shape: context.style.shape(
+            AppShape.innerOf(context),
+            side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .4)),
+          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -301,24 +279,23 @@ class SkeletonPost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Skeleton(
-        child: Padding(
-          padding: context.insets(const EdgeInsets.symmetric(vertical: 12)),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SkeletonListTile(padding: EdgeInsets.zero),
-              SizedBox(height: context.space(14)),
-              const SkeletonParagraph(lines: 3),
-              if (media) ...[
-                SizedBox(height: context.space(14)),
-                const SkeletonBox(
-                    height: 160, width: double.infinity, radius: AppShape.inner),
-              ],
-            ],
-          ),
-        ),
-      );
+    child: Padding(
+      padding: context.insets(const EdgeInsets.symmetric(vertical: 12)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SkeletonListTile(padding: EdgeInsets.zero),
+          SizedBox(height: context.space(14)),
+          const SkeletonParagraph(lines: 3),
+          if (media) ...[
+            SizedBox(height: context.space(14)),
+            const SkeletonBox(height: 160, width: double.infinity, radius: AppShape.inner),
+          ],
+        ],
+      ),
+    ),
+  );
 }
 
 /// [itemCount] copies of [item], stacked: the stand-in for a list that is
@@ -340,31 +317,23 @@ class SkeletonList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Skeleton(
-        child: SingleChildScrollView(
-          physics: const NeverScrollableScrollPhysics(),
-          padding: padding,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < itemCount; i++) ...[
-                if (i > 0) SizedBox(height: spacing),
-                item,
-              ],
-            ],
-          ),
-        ),
-      );
+    child: SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: padding,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < itemCount; i++) ...[if (i > 0) SizedBox(height: spacing), item],
+        ],
+      ),
+    ),
+  );
 }
 
 /// One chat bubble placeholder: left for theirs, right for yours.
 class SkeletonMessage extends StatelessWidget {
-  const SkeletonMessage({
-    super.key,
-    this.mine = false,
-    this.widthFactor = .55,
-    this.lines = 2,
-  });
+  const SkeletonMessage({super.key, this.mine = false, this.widthFactor = .55, this.lines = 2});
 
   final bool mine;
   final double widthFactor;
@@ -372,44 +341,31 @@ class SkeletonMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Skeleton(
-        child: Padding(
-          padding: context.insets(const EdgeInsets.only(top: 10)),
-          child: Row(
-            mainAxisAlignment:
-                mine ? MainAxisAlignment.end : MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (mine) const SizedBox(width: 48),
-              if (!mine) ...[
-                const SkeletonCircle(size: 30),
-                SizedBox(width: context.space(8)),
-              ],
-              Flexible(
-                child: FractionallySizedBox(
-                  widthFactor: widthFactor.clamp(.35, .85),
-                  alignment:
-                      mine ? Alignment.centerRight : Alignment.centerLeft,
-                  child: SkeletonBox(
-                    height: 18.0 + lines * 14,
-                    radius: 16,
-                  ),
-                ),
-              ),
-              if (!mine) const SizedBox(width: 48),
-            ],
+    child: Padding(
+      padding: context.insets(const EdgeInsets.only(top: 10)),
+      child: Row(
+        mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (mine) const SizedBox(width: 48),
+          if (!mine) ...[const SkeletonCircle(size: 30), SizedBox(width: context.space(8))],
+          Flexible(
+            child: FractionallySizedBox(
+              widthFactor: widthFactor.clamp(.35, .85),
+              alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+              child: SkeletonBox(height: 18.0 + lines * 14, radius: 16),
+            ),
           ),
-        ),
-      );
+          if (!mine) const SizedBox(width: 48),
+        ],
+      ),
+    ),
+  );
 }
 
 /// A short stack of chat bubbles, the stand-in while a conversation loads.
 class SkeletonMessages extends StatelessWidget {
-  const SkeletonMessages({
-    super.key,
-    this.count = 6,
-    this.padding = const EdgeInsets.all(12),
-    this.scrollable = true,
-  });
+  const SkeletonMessages({super.key, this.count = 6, this.padding = const EdgeInsets.all(12), this.scrollable = true});
 
   final int count;
   final EdgeInsetsGeometry padding;
@@ -420,42 +376,29 @@ class SkeletonMessages extends StatelessWidget {
   static const _widths = [.62, .48, .7, .4, .55, .68];
 
   List<Widget> get _bubbles => [
-        for (var i = 0; i < count; i++)
-          SkeletonMessage(
-            mine: i.isOdd,
-            widthFactor: _widths[i % _widths.length],
-            lines: i.isEven ? 2 : 1,
-          ),
-      ];
+    for (var i = 0; i < count; i++)
+      SkeletonMessage(mine: i.isOdd, widthFactor: _widths[i % _widths.length], lines: i.isEven ? 2 : 1),
+  ];
 
   @override
   Widget build(BuildContext context) => Skeleton(
-        child: scrollable
-            ? ListView(
-                physics: const NeverScrollableScrollPhysics(),
-                padding: padding,
-                children: _bubbles,
-              )
-            : Padding(
-                padding: padding,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: _bubbles,
-                ),
-              ),
-      );
+    child: scrollable
+        ? ListView(physics: const NeverScrollableScrollPhysics(), padding: padding, children: _bubbles)
+        : Padding(
+            padding: padding,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: _bubbles,
+            ),
+          ),
+  );
 }
 
 /// A whole page or panel that is loading: a heading, a row of stat
 /// blocks and a list.
 class SkeletonPage extends StatelessWidget {
-  const SkeletonPage({
-    super.key,
-    this.padding = const EdgeInsets.all(20),
-    this.stats = true,
-    this.rows = 5,
-  });
+  const SkeletonPage({super.key, this.padding = const EdgeInsets.all(20), this.stats = true, this.rows = 5});
 
   final EdgeInsetsGeometry padding;
   final bool stats;
@@ -463,33 +406,35 @@ class SkeletonPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Skeleton(
-        child: SingleChildScrollView(
-          physics: const NeverScrollableScrollPhysics(),
-          padding: padding,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SkeletonLine(width: 180, height: 18),
-              SizedBox(height: context.space(10)),
-              const SkeletonLine(widthFactor: .7, height: 11),
-              if (stats) ...[
-                SizedBox(height: context.space(22)),
-                Row(children: [
-                  const Expanded(child: SkeletonBox(height: 78, radius: AppShape.inner)),
-                  SizedBox(width: context.space(12)),
-                  const Expanded(child: SkeletonBox(height: 78, radius: AppShape.inner)),
-                  SizedBox(width: context.space(12)),
-                  const Expanded(child: SkeletonBox(height: 78, radius: AppShape.inner)),
-                ]),
+    child: SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: padding,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SkeletonLine(width: 180, height: 18),
+          SizedBox(height: context.space(10)),
+          const SkeletonLine(widthFactor: .7, height: 11),
+          if (stats) ...[
+            SizedBox(height: context.space(22)),
+            Row(
+              children: [
+                const Expanded(child: SkeletonBox(height: 78, radius: AppShape.inner)),
+                SizedBox(width: context.space(12)),
+                const Expanded(child: SkeletonBox(height: 78, radius: AppShape.inner)),
+                SizedBox(width: context.space(12)),
+                const Expanded(child: SkeletonBox(height: 78, radius: AppShape.inner)),
               ],
-              SizedBox(height: context.space(22)),
-              for (var i = 0; i < rows; i++) ...[
-                if (i > 0) SizedBox(height: context.space(4)),
-                SkeletonListTile(padding: context.insets(const EdgeInsets.symmetric(vertical: 10))),
-              ],
-            ],
-          ),
-        ),
-      );
+            ),
+          ],
+          SizedBox(height: context.space(22)),
+          for (var i = 0; i < rows; i++) ...[
+            if (i > 0) SizedBox(height: context.space(4)),
+            SkeletonListTile(padding: context.insets(const EdgeInsets.symmetric(vertical: 10))),
+          ],
+        ],
+      ),
+    ),
+  );
 }

@@ -18,11 +18,7 @@ import 'developer_run_status.dart';
 
 /// One run: its steps, outputs and log, followed while it is going.
 class RunDialog extends ConsumerStatefulWidget {
-  const RunDialog({super.key, 
-    required this.org,
-    required this.run,
-    required this.onResume,
-  });
+  const RunDialog({super.key, required this.org, required this.run, required this.onResume});
   final String org;
   final Json run;
   final void Function(String id) onResume;
@@ -57,7 +53,10 @@ class _RunDialogState extends ConsumerState<RunDialog> {
   Future<void> _read() async {
     if (!mounted || !active(_run['status'])) return;
     try {
-      final r = await ref.read(buddyServiceProvider).developer('workflow_run_get', {'org': widget.org, 'id': _run['id']});
+      final r = await ref.read(buddyServiceProvider).developer('workflow_run_get', {
+        'org': widget.org,
+        'id': _run['id'],
+      });
       if (mounted) setState(() => _run = r);
     } catch (_) {
       // The next change reads it again.
@@ -111,14 +110,10 @@ class _RunDialogState extends ConsumerState<RunDialog> {
                       children: [
                         TextSpan(
                           text: '${s['path']}',
-                          style: TextStyle(
-                            fontFamily: 'monospace',
-                            fontWeight: context.weight(600),
-                          ),
+                          style: TextStyle(fontFamily: 'monospace', fontWeight: context.weight(600)),
                         ),
                         TextSpan(
-                          text:
-                              '  ${s['action'] ?? s['kind'] ?? ''}${op.isEmpty ? '' : ' · $op'}',
+                          text: '  ${s['action'] ?? s['kind'] ?? ''}${op.isEmpty ? '' : ' · $op'}',
                           style: TextStyle(color: scheme.onSurfaceVariant),
                         ),
                       ],
@@ -128,10 +123,7 @@ class _RunDialogState extends ConsumerState<RunDialog> {
                   if ('${s['reason'] ?? ''}'.isNotEmpty)
                     Text(
                       '${s['reason']}',
-                      style: TextStyle(
-                        fontSize: context.text.small,
-                        color: scheme.onSurfaceVariant,
-                      ),
+                      style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                     ),
                   if (err.isNotEmpty)
                     SelectableText(
@@ -157,12 +149,7 @@ class _RunDialogState extends ConsumerState<RunDialog> {
           Icon(statusIcon(status), color: statusColor(context, status)),
           SizedBox(width: context.space(AppSpacing.sm)),
           Expanded(child: Text('${_run['name']} · $status')),
-          if (active(status))
-            const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
+          if (active(status)) const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
         ],
       ),
       content: SizedBox(
@@ -181,15 +168,11 @@ class _RunDialogState extends ConsumerState<RunDialog> {
             ],
             SizedBox(height: context.space(AppSpacing.sm)),
             Text('Steps', style: Theme.of(context).textTheme.titleSmall),
-            if (steps.isEmpty)
-              empty(context, active(status) ? 'Starting…' : 'No steps ran.'),
+            if (steps.isEmpty) empty(context, active(status) ? 'Starting…' : 'No steps ran.'),
             for (final s in steps) stepTile(s),
             if (rollback.isNotEmpty) ...[
               SizedBox(height: context.space(AppSpacing.sm)),
-              Text(
-                'Rolled back',
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
+              Text('Rolled back', style: Theme.of(context).textTheme.titleSmall),
               for (final s in rollback) stepTile(s),
             ],
             if (outputs.isNotEmpty) ...[
@@ -204,10 +187,7 @@ class _RunDialogState extends ConsumerState<RunDialog> {
             if (events.isNotEmpty)
               ExpansionTile(
                 tilePadding: EdgeInsets.zero,
-                title: Text(
-                  'Log (${events.length})',
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
+                title: Text('Log (${events.length})', style: Theme.of(context).textTheme.titleSmall),
                 children: [
                   for (final e in events)
                     Align(
@@ -217,9 +197,7 @@ class _RunDialogState extends ConsumerState<RunDialog> {
                         style: TextStyle(
                           fontFamily: 'monospace',
                           fontSize: context.text.small,
-                          color: e['level'] == 'error'
-                              ? scheme.error
-                              : scheme.onSurface,
+                          color: e['level'] == 'error' ? scheme.error : scheme.onSurface,
                         ),
                       ),
                     ),
@@ -230,25 +208,10 @@ class _RunDialogState extends ConsumerState<RunDialog> {
       ),
       actions: [
         if (active(status))
-          TextButton(
-            onPressed: _cancelling ? null : _cancel,
-            child: Text(_cancelling ? 'Cancelling…' : 'Cancel run'),
-          ),
-        if (_run['mode'] == 'run' &&
-            const {
-              'failed',
-              'cancelled',
-              'rolled_back',
-              'interrupted',
-            }.contains(status))
-          TextButton(
-            onPressed: () => widget.onResume('${_run['id']}'),
-            child: const Text('Resume'),
-          ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Close'),
-        ),
+          TextButton(onPressed: _cancelling ? null : _cancel, child: Text(_cancelling ? 'Cancelling…' : 'Cancel run')),
+        if (_run['mode'] == 'run' && const {'failed', 'cancelled', 'rolled_back', 'interrupted'}.contains(status))
+          TextButton(onPressed: () => widget.onResume('${_run['id']}'), child: const Text('Resume')),
+        FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
       ],
     );
   }

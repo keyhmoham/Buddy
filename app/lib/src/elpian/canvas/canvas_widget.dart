@@ -79,26 +79,33 @@ class _ElpianCanvasState extends State<ElpianCanvas> {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      final size = c.constrain(Size(
-        widget.width ??
-            (c.hasBoundedWidth ? c.maxWidth : ElpianCanvas.fallbackSize),
-        widget.height ??
-            (c.hasBoundedHeight ? c.maxHeight : ElpianCanvas.fallbackSize),
-      ));
-      _report(size);
-      return SizedBox.fromSize(
-        size: size,
-        child: ClipRect(
-          child: ColoredBox(
-            color: widget.backgroundColor ?? const Color(0x00000000),
-            child: RepaintBoundary(
-              child: CustomPaint(painter: CanvasPainter(executor), size: size),
+    return LayoutBuilder(
+      builder: (context, c) {
+        final size = c.constrain(
+          Size(
+            widget.width ??
+                (c.hasBoundedWidth ? c.maxWidth : ElpianCanvas.fallbackSize),
+            widget.height ??
+                (c.hasBoundedHeight ? c.maxHeight : ElpianCanvas.fallbackSize),
+          ),
+        );
+        _report(size);
+        return SizedBox.fromSize(
+          size: size,
+          child: ClipRect(
+            child: ColoredBox(
+              color: widget.backgroundColor ?? const Color(0x00000000),
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: CanvasPainter(executor),
+                  size: size,
+                ),
+              ),
             ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 }
 
@@ -134,7 +141,7 @@ class CanvasBuilder {
   CanvasBuilder moveTo(double x, double y) {
     _commands.add({
       'type': 'moveTo',
-      'params': {'x': x, 'y': y}
+      'params': {'x': x, 'y': y},
     });
     return this;
   }
@@ -143,7 +150,7 @@ class CanvasBuilder {
   CanvasBuilder lineTo(double x, double y) {
     _commands.add({
       'type': 'lineTo',
-      'params': {'x': x, 'y': y}
+      'params': {'x': x, 'y': y},
     });
     return this;
   }
@@ -152,7 +159,7 @@ class CanvasBuilder {
   CanvasBuilder quadraticCurveTo(double cpx, double cpy, double x, double y) {
     _commands.add({
       'type': 'quadraticCurveTo',
-      'params': {'cpx': cpx, 'cpy': cpy, 'x': x, 'y': y}
+      'params': {'cpx': cpx, 'cpy': cpy, 'x': x, 'y': y},
     });
     return this;
   }
@@ -175,15 +182,20 @@ class CanvasBuilder {
         'cp2y': cp2y,
         'x': x,
         'y': y,
-      }
+      },
     });
     return this;
   }
 
   /// Arc
   CanvasBuilder arc(
-      double x, double y, double radius, double startAngle, double endAngle,
-      {bool counterclockwise = false}) {
+    double x,
+    double y,
+    double radius,
+    double startAngle,
+    double endAngle, {
+    bool counterclockwise = false,
+  }) {
     _commands.add({
       'type': 'arc',
       'params': {
@@ -193,7 +205,7 @@ class CanvasBuilder {
         'startAngle': startAngle,
         'endAngle': endAngle,
         'counterclockwise': counterclockwise,
-      }
+      },
     });
     return this;
   }
@@ -202,7 +214,7 @@ class CanvasBuilder {
   CanvasBuilder rect(double x, double y, double width, double height) {
     _commands.add({
       'type': 'rect',
-      'params': {'x': x, 'y': y, 'width': width, 'height': height}
+      'params': {'x': x, 'y': y, 'width': width, 'height': height},
     });
     return this;
   }
@@ -223,7 +235,7 @@ class CanvasBuilder {
         'width': width,
         'height': height,
         'radius': radius,
-      }
+      },
     });
     return this;
   }
@@ -232,7 +244,7 @@ class CanvasBuilder {
   CanvasBuilder circle(double x, double y, double radius) {
     _commands.add({
       'type': 'circle',
-      'params': {'x': x, 'y': y, 'radius': radius}
+      'params': {'x': x, 'y': y, 'radius': radius},
     });
     return this;
   }
@@ -241,7 +253,7 @@ class CanvasBuilder {
   CanvasBuilder ellipse(double x, double y, double radiusX, double radiusY) {
     _commands.add({
       'type': 'ellipse',
-      'params': {'x': x, 'y': y, 'radiusX': radiusX, 'radiusY': radiusY}
+      'params': {'x': x, 'y': y, 'radiusX': radiusX, 'radiusY': radiusY},
     });
     return this;
   }
@@ -268,7 +280,7 @@ class CanvasBuilder {
   CanvasBuilder fillRect(double x, double y, double width, double height) {
     _commands.add({
       'type': 'fillRect',
-      'params': {'x': x, 'y': y, 'width': width, 'height': height}
+      'params': {'x': x, 'y': y, 'width': width, 'height': height},
     });
     return this;
   }
@@ -277,7 +289,7 @@ class CanvasBuilder {
   CanvasBuilder strokeRect(double x, double y, double width, double height) {
     _commands.add({
       'type': 'strokeRect',
-      'params': {'x': x, 'y': y, 'width': width, 'height': height}
+      'params': {'x': x, 'y': y, 'width': width, 'height': height},
     });
     return this;
   }
@@ -286,7 +298,7 @@ class CanvasBuilder {
   CanvasBuilder clearRect(double x, double y, double width, double height) {
     _commands.add({
       'type': 'clearRect',
-      'params': {'x': x, 'y': y, 'width': width, 'height': height}
+      'params': {'x': x, 'y': y, 'width': width, 'height': height},
     });
     return this;
   }
@@ -295,7 +307,7 @@ class CanvasBuilder {
   CanvasBuilder fillCircle(double x, double y, double radius) {
     _commands.add({
       'type': 'fillCircle',
-      'params': {'x': x, 'y': y, 'radius': radius}
+      'params': {'x': x, 'y': y, 'radius': radius},
     });
     return this;
   }
@@ -304,7 +316,7 @@ class CanvasBuilder {
   CanvasBuilder strokeCircle(double x, double y, double radius) {
     _commands.add({
       'type': 'strokeCircle',
-      'params': {'x': x, 'y': y, 'radius': radius}
+      'params': {'x': x, 'y': y, 'radius': radius},
     });
     return this;
   }
@@ -313,7 +325,7 @@ class CanvasBuilder {
   CanvasBuilder fillText(String text, double x, double y) {
     _commands.add({
       'type': 'fillText',
-      'params': {'text': text, 'x': x, 'y': y}
+      'params': {'text': text, 'x': x, 'y': y},
     });
     return this;
   }
@@ -322,7 +334,7 @@ class CanvasBuilder {
   CanvasBuilder strokeText(String text, double x, double y) {
     _commands.add({
       'type': 'strokeText',
-      'params': {'text': text, 'x': x, 'y': y}
+      'params': {'text': text, 'x': x, 'y': y},
     });
     return this;
   }
@@ -343,7 +355,7 @@ class CanvasBuilder {
   CanvasBuilder translate(double x, double y) {
     _commands.add({
       'type': 'translate',
-      'params': {'x': x, 'y': y}
+      'params': {'x': x, 'y': y},
     });
     return this;
   }
@@ -352,7 +364,7 @@ class CanvasBuilder {
   CanvasBuilder rotate(double angle) {
     _commands.add({
       'type': 'rotate',
-      'params': {'angle': angle}
+      'params': {'angle': angle},
     });
     return this;
   }
@@ -361,7 +373,7 @@ class CanvasBuilder {
   CanvasBuilder scale(double x, [double? y]) {
     _commands.add({
       'type': 'scale',
-      'params': {'x': x, 'y': y ?? x}
+      'params': {'x': x, 'y': y ?? x},
     });
     return this;
   }
@@ -370,7 +382,7 @@ class CanvasBuilder {
   CanvasBuilder fillStyle(String color) {
     _commands.add({
       'type': 'setFillStyle',
-      'params': {'color': color}
+      'params': {'color': color},
     });
     return this;
   }
@@ -379,7 +391,7 @@ class CanvasBuilder {
   CanvasBuilder strokeStyle(String color) {
     _commands.add({
       'type': 'setStrokeStyle',
-      'params': {'color': color}
+      'params': {'color': color},
     });
     return this;
   }
@@ -388,7 +400,7 @@ class CanvasBuilder {
   CanvasBuilder lineWidth(double width) {
     _commands.add({
       'type': 'setLineWidth',
-      'params': {'width': width}
+      'params': {'width': width},
     });
     return this;
   }
@@ -397,7 +409,7 @@ class CanvasBuilder {
   CanvasBuilder lineCap(String cap) {
     _commands.add({
       'type': 'setLineCap',
-      'params': {'cap': cap}
+      'params': {'cap': cap},
     });
     return this;
   }
@@ -406,7 +418,7 @@ class CanvasBuilder {
   CanvasBuilder lineJoin(String join) {
     _commands.add({
       'type': 'setLineJoin',
-      'params': {'join': join}
+      'params': {'join': join},
     });
     return this;
   }
@@ -415,7 +427,7 @@ class CanvasBuilder {
   CanvasBuilder globalAlpha(double alpha) {
     _commands.add({
       'type': 'setGlobalAlpha',
-      'params': {'alpha': alpha}
+      'params': {'alpha': alpha},
     });
     return this;
   }
@@ -424,15 +436,21 @@ class CanvasBuilder {
   CanvasBuilder font(String font) {
     _commands.add({
       'type': 'setFont',
-      'params': {'font': font}
+      'params': {'font': font},
     });
     return this;
   }
 
   /// Create linear gradient
-  CanvasBuilder createLinearGradient(String id, double x0, double y0, double x1,
-      double y1, List<String> colors,
-      [List<double>? stops]) {
+  CanvasBuilder createLinearGradient(
+    String id,
+    double x0,
+    double y0,
+    double x1,
+    double y1,
+    List<String> colors, [
+    List<double>? stops,
+  ]) {
     _commands.add({
       'type': 'createLinearGradient',
       'params': {
@@ -443,15 +461,20 @@ class CanvasBuilder {
         'y1': y1,
         'colors': colors,
         if (stops != null) 'stops': stops,
-      }
+      },
     });
     return this;
   }
 
   /// Create radial gradient
   CanvasBuilder createRadialGradient(
-      String id, double x, double y, double r, List<String> colors,
-      [List<double>? stops]) {
+    String id,
+    double x,
+    double y,
+    double r,
+    List<String> colors, [
+    List<double>? stops,
+  ]) {
     _commands.add({
       'type': 'createRadialGradient',
       'params': {
@@ -461,7 +484,7 @@ class CanvasBuilder {
         'r': r,
         'colors': colors,
         if (stops != null) 'stops': stops,
-      }
+      },
     });
     return this;
   }
@@ -470,7 +493,7 @@ class CanvasBuilder {
   CanvasBuilder fillGradient(String gradientId) {
     _commands.add({
       'type': 'setFillStyle',
-      'params': {'gradientId': gradientId}
+      'params': {'gradientId': gradientId},
     });
     return this;
   }
@@ -479,7 +502,7 @@ class CanvasBuilder {
   CanvasBuilder strokeGradient(String gradientId) {
     _commands.add({
       'type': 'setStrokeStyle',
-      'params': {'gradientId': gradientId}
+      'params': {'gradientId': gradientId},
     });
     return this;
   }
@@ -505,11 +528,15 @@ class CanvasBuilder {
 /// Canvas presets for common shapes
 class CanvasPresets {
   /// Draw a star
-  static List<Map<String, dynamic>> star(double x, double y, double radius,
-      {int points = 5,
-      double innerRadius = 0.5,
-      String? fillColor,
-      String? strokeColor}) {
+  static List<Map<String, dynamic>> star(
+    double x,
+    double y,
+    double radius, {
+    int points = 5,
+    double innerRadius = 0.5,
+    String? fillColor,
+    String? strokeColor,
+  }) {
     final builder = CanvasBuilder();
 
     if (fillColor != null) builder.fillStyle(fillColor);
@@ -538,8 +565,14 @@ class CanvasPresets {
   }
 
   /// Draw a polygon
-  static List<Map<String, dynamic>> polygon(double x, double y, double radius,
-      {int sides = 6, String? fillColor, String? strokeColor}) {
+  static List<Map<String, dynamic>> polygon(
+    double x,
+    double y,
+    double radius, {
+    int sides = 6,
+    String? fillColor,
+    String? strokeColor,
+  }) {
     final builder = CanvasBuilder();
 
     if (fillColor != null) builder.fillStyle(fillColor);
@@ -567,8 +600,14 @@ class CanvasPresets {
 
   /// Draw an arrow
   static List<Map<String, dynamic>> arrow(
-      double x1, double y1, double x2, double y2,
-      {double headLength = 10, double headWidth = 10, String? color}) {
+    double x1,
+    double y1,
+    double x2,
+    double y2, {
+    double headLength = 10,
+    double headWidth = 10,
+    String? color,
+  }) {
     final builder = CanvasBuilder();
 
     if (color != null) builder.strokeStyle(color);

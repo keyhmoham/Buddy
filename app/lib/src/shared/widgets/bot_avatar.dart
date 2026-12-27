@@ -9,13 +9,7 @@ import 'avatar.dart';
 
 /// The avatar of an agent or an app.
 class BotAvatar extends StatelessWidget {
-  const BotAvatar({
-    super.key,
-    required this.bot,
-    this.size = 40,
-    this.mood = PetMood.idle,
-    this.animated,
-  });
+  const BotAvatar({super.key, required this.bot, this.size = 40, this.mood = PetMood.idle, this.animated});
 
   final Bot bot;
   final double size;
@@ -37,17 +31,9 @@ class BotAvatar extends StatelessWidget {
     double size = 40,
   }) => BotAvatar(
     key: key,
-    bot: Bot(
-      id: id,
-      ownerId: '',
-      accountId: accountId,
-      name: name,
-      kind: kind,
-      vmType: '',
-      status: '',
-      avatar: avatar,
-    ),
-    size: size);
+    bot: Bot(id: id, ownerId: '', accountId: accountId, name: name, kind: kind, vmType: '', status: '', avatar: avatar),
+    size: size,
+  );
 
   @override
   Widget build(BuildContext context) => AppAvatar(

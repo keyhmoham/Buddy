@@ -38,15 +38,12 @@ mixin FilesApi on BuddyApi, SpacesApi, AccountsApi {
     ref = ref.trim();
     if (ref.isEmpty) return ref;
     final lower = ref.toLowerCase();
-    if (lower.startsWith('http://') ||
-        lower.startsWith('https://') ||
-        lower.startsWith('data:')) {
+    if (lower.startsWith('http://') || lower.startsWith('https://') || lower.startsWith('data:')) {
       return ref;
     }
     final fileId = RegExp(
-            r'^(?:(?:attachment|file):/?/?|/v1/files/)?([0-9a-fA-F]{32})(?:/content)?(?:\?.*)?$')
-        .firstMatch(ref)
-        ?.group(1);
+      r'^(?:(?:attachment|file):/?/?|/v1/files/)?([0-9a-fA-F]{32})(?:/content)?(?:\?.*)?$',
+    ).firstMatch(ref)?.group(1);
     if (fileId != null && !RegExp(r'^0+$').hasMatch(fileId)) {
       return fileContentUrl(fileId);
     }
@@ -66,45 +63,40 @@ mixin FilesApi on BuddyApi, SpacesApi, AccountsApi {
     final path = Uri.parse(p);
     if (path.hasScheme ||
         path.hasAuthority ||
-        !RegExp(r'^/v1/(proxy/[0-9a-fA-F]{32}|platforms/[a-z][a-z0-9-]{1,47}/app)/')
-            .hasMatch(path.path) ||
+        !RegExp(r'^/v1/(proxy/[0-9a-fA-F]{32}|platforms/[a-z][a-z0-9-]{1,47}/app)/').hasMatch(path.path) ||
         path.pathSegments.any((segment) => segment == '..' || segment == '.')) {
       throw FormatException(appL10n.invalidGatewayPreviewPath);
     }
-    final base =
-        Uri.parse('${client.baseUrl.replaceFirst(RegExp(r'/$'), '')}$p');
+    final base = Uri.parse('${client.baseUrl.replaceFirst(RegExp(r'/$'), '')}$p');
     final token = session?.token ?? '';
-    return base.replace(queryParameters: {
-      for (final entry in base.queryParameters.entries)
-        if (entry.key != 'token') entry.key: entry.value,
-      if (token.isNotEmpty) 'token': token,
-    }).toString();
+    return base
+        .replace(
+          queryParameters: {
+            for (final entry in base.queryParameters.entries)
+              if (entry.key != 'token') entry.key: entry.value,
+            if (token.isNotEmpty) 'token': token,
+          },
+        )
+        .toString();
   }
 
   /// Headers needed to fetch a raw content URL with the signed-in identity.
   Map<String, String> authHeaders() => {
-        if (session?.token != null && session!.token.isNotEmpty)
-          'Authorization': 'Bearer ${session!.token}',
-      };
+    if (session?.token != null && session!.token.isNotEmpty) 'Authorization': 'Bearer ${session!.token}',
+  };
 
   /// Stores a picture chosen as an avatar and returns its file id. It is
   /// stored public (`users.file_upload`): an avatar is shown to everyone who
   /// can see the account, workspace, agent or app it stands for.
-  Future<String> uploadAvatar({
-    required String name,
-    required String mime,
-    required Uint8List bytes,
-  }) async {
-    final resp = await client.call('users', 'file_upload', body: {
-      'name': name,
-      'mime': mime,
-      'data': base64Encode(bytes),
-      'public': true,
-    });
+  Future<String> uploadAvatar({required String name, required String mime, required Uint8List bytes}) async {
+    final resp = await client.call(
+      'users',
+      'file_upload',
+      body: {'name': name, 'mime': mime, 'data': base64Encode(bytes), 'public': true},
+    );
     final id = '${(resp.body as Map?)?['file_id'] ?? ''}';
     if (id.isEmpty) {
-      throw ApiException(
-          'UPLOAD_FAILED', appL10n.thePictureCouldNotBeStored);
+      throw ApiException('UPLOAD_FAILED', appL10n.thePictureCouldNotBeStored);
     }
     return id;
   }
@@ -112,9 +104,13 @@ mixin FilesApi on BuddyApi, SpacesApi, AccountsApi {
   /// Sets (a stored picture's id) or clears ("") the signed-in account's
   /// avatar (`auth.profile_update`).
   Future<void> setMyAvatar(String fileId) async {
-    await client.call('auth', 'profile_update', body: {
-      'profile': {'avatar': fileId},
-    });
+    await client.call(
+      'auth',
+      'profile_update',
+      body: {
+        'profile': {'avatar': fileId},
+      },
+    );
   }
 
   /// Sets or clears a workspace's avatar; its owner and admins may
@@ -128,10 +124,14 @@ mixin FilesApi on BuddyApi, SpacesApi, AccountsApi {
   /// Sets or clears an agent's or an app's avatar; its owner may
   /// (`bots.bot_edit` via `descriptor_patch.avatar`).
   Future<void> setBotAvatar(String botId, String fileId) async {
-    await client.call('bots', 'bot_edit', body: {
-      'bot': botId,
-      'descriptor_patch': {'avatar': fileId},
-    });
+    await client.call(
+      'bots',
+      'bot_edit',
+      body: {
+        'bot': botId,
+        'descriptor_patch': {'avatar': fileId},
+      },
+    );
   }
 
   /// The signed-in account's avatar (a file id), "" when it has none.
@@ -148,9 +148,7 @@ mixin FilesApi on BuddyApi, SpacesApi, AccountsApi {
     if (ref.startsWith('http://') || ref.startsWith('https://')) {
       return NetworkImage(ref);
     }
-    final id = RegExp(r'^(?:/v1/files/)?([0-9a-fA-F]{32})(?:/content)?$')
-        .firstMatch(ref)
-        ?.group(1);
+    final id = RegExp(r'^(?:/v1/files/)?([0-9a-fA-F]{32})(?:/content)?$').firstMatch(ref)?.group(1);
     // A zero id is how the node writes "none".
     if (id == null || RegExp(r'^0+$').hasMatch(id)) return null;
     return NetworkImage(fileContentUrl(id), headers: authHeaders());
@@ -168,25 +166,29 @@ mixin FilesApi on BuddyApi, SpacesApi, AccountsApi {
     int durationMs = 0,
     List<int> waveform = const [],
   }) async {
-    final resp = await client.call('spaces', 'file_upload', body: {
-      'space': spaceId,
-      if (roomId.isNotEmpty) 'room': roomId,
-      'name': name,
-      'mime': mime,
-      'data': base64Encode(bytes),
-      // A recorded voice message keeps its length and wave, as in a direct chat.
-      if (voice) 'voice': true,
-      if (voice && durationMs > 0) 'duration_ms': durationMs,
-      if (voice && waveform.isNotEmpty) 'waveform': waveform,
-    }, requestTimeout: const Duration(minutes: 3));
+    final resp = await client.call(
+      'spaces',
+      'file_upload',
+      body: {
+        'space': spaceId,
+        if (roomId.isNotEmpty) 'room': roomId,
+        'name': name,
+        'mime': mime,
+        'data': base64Encode(bytes),
+        // A recorded voice message keeps its length and wave, as in a direct chat.
+        if (voice) 'voice': true,
+        if (voice && durationMs > 0) 'duration_ms': durationMs,
+        if (voice && waveform.isNotEmpty) 'waveform': waveform,
+      },
+      requestTimeout: const Duration(minutes: 3),
+    );
     final m = resp.body as Map<String, dynamic>;
     return fileFrom(m);
   }
 
   /// Fetch a single file's metadata (`spaces.file_get`: {file} only).
   Future<UploadedFile> fetchFile(String fileId, {bool withData = false}) async {
-    final resp =
-        await client.call('spaces', 'file_get', body: {'file': fileId});
+    final resp = await client.call('spaces', 'file_get', body: {'file': fileId});
     final m = resp.body as Map<String, dynamic>;
     return fileFrom(m);
   }
@@ -196,13 +198,9 @@ mixin FilesApi on BuddyApi, SpacesApi, AccountsApi {
     // A file of this account that was opened before is read from this device (see BlobCache).
     final kept = await BlobCache.get(fileId);
     if (kept != null) return kept;
-    final resp = await http.get(
-      Uri.parse(fileContentUrl(fileId)),
-      headers: authHeaders(),
-    );
+    final resp = await http.get(Uri.parse(fileContentUrl(fileId)), headers: authHeaders());
     if (resp.statusCode != 200) {
-      throw ApiException(
-          'DOWNLOAD_FAILED', appL10n.downloadFailed2(resp.statusCode));
+      throw ApiException('DOWNLOAD_FAILED', appL10n.downloadFailed2(resp.statusCode));
     }
     unawaited(BlobCache.put(fileId, resp.bodyBytes));
     return resp.bodyBytes;
@@ -214,14 +212,17 @@ mixin FilesApi on BuddyApi, SpacesApi, AccountsApi {
   }
 
   /// List the files uploaded to a space/room (metadata only).
-  Future<List<UploadedFile>> fetchSpaceFiles(String spaceId,
-      {String? roomId, int limit = 100, int offset = 0}) async {
-    final resp = await client.call('spaces', 'file_list', body: {
-      'space': spaceId,
-      if (roomId != null && roomId.isNotEmpty) 'room': roomId,
-      'limit': limit,
-      if (offset > 0) 'offset': offset,
-    });
+  Future<List<UploadedFile>> fetchSpaceFiles(String spaceId, {String? roomId, int limit = 100, int offset = 0}) async {
+    final resp = await client.call(
+      'spaces',
+      'file_list',
+      body: {
+        'space': spaceId,
+        if (roomId != null && roomId.isNotEmpty) 'room': roomId,
+        'limit': limit,
+        if (offset > 0) 'offset': offset,
+      },
+    );
     final list = (resp.body as Map?)?['files'] as List? ?? [];
     return list.whereType<Map<String, dynamic>>().map(fileFrom).toList();
   }
@@ -274,14 +275,16 @@ mixin FilesApi on BuddyApi, SpacesApi, AccountsApi {
     for (final id in ids) {
       if (id.startsWith('folder:')) {
         final f = folders[id] ?? const {};
-        out.add(UploadedFile.fromJson({
-          'id': id,
-          'kind': 'folder',
-          'mime': 'inode/directory',
-          'name': f['name'] ?? appL10n.folder,
-          'path': f['path'] == null ? null : '/workspace/${f['path']}',
-          'access': f['access'],
-        }));
+        out.add(
+          UploadedFile.fromJson({
+            'id': id,
+            'kind': 'folder',
+            'mime': 'inode/directory',
+            'name': f['name'] ?? appL10n.folder,
+            'path': f['path'] == null ? null : '/workspace/${f['path']}',
+            'access': f['access'],
+          }),
+        );
         continue;
       }
       try {

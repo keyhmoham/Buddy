@@ -18,8 +18,7 @@ import '../../../domain/models/tool_templates.dart';
 /// Opens the tool form and returns what was filled in, or null when
 /// cancelled. One form for every kind of tool: a backend (external,
 /// managed or installed) and a frontend (none or static).
-Future<ToolDraft?> showCreateToolForm(BuildContext context) =>
-    showAppForm<ToolDraft>(context, const _ToolForm());
+Future<ToolDraft?> showCreateToolForm(BuildContext context) => showAppForm<ToolDraft>(context, const _ToolForm());
 
 /// Opens the tool form on an existing tool (as tools.tool_get reports it to
 /// its owner) and returns what was changed, or null when cancelled or
@@ -104,8 +103,7 @@ class _ToolFormState extends State<_ToolForm> {
 
   void _setRuntime(ToolRuntime value) {
     setState(() {
-      final template =
-          backendSource.text == ToolTemplates.backend(runtime.wire, language);
+      final template = backendSource.text == ToolTemplates.backend(runtime.wire, language);
       runtime = value;
       if (value == ToolRuntime.quickjs) language = 'js';
       if (value == ToolRuntime.elpian && language == 'js') language = 'dart';
@@ -118,8 +116,7 @@ class _ToolFormState extends State<_ToolForm> {
 
   void _setLanguage(String value) {
     setState(() {
-      final template =
-          backendSource.text == ToolTemplates.backend(runtime.wire, language);
+      final template = backendSource.text == ToolTemplates.backend(runtime.wire, language);
       language = value;
       if (template) {
         backendSource.text = ToolTemplates.backend(runtime.wire, language);
@@ -127,20 +124,21 @@ class _ToolFormState extends State<_ToolForm> {
     });
   }
 
-  Future<void> _upload(
-      TextEditingController into, List<String> extensions) async {
-    final file = await openFile(acceptedTypeGroups: [
-      XTypeGroup(label: context.l10n.program, extensions: extensions),
-    ]);
+  Future<void> _upload(TextEditingController into, List<String> extensions) async {
+    final file = await openFile(
+      acceptedTypeGroups: [XTypeGroup(label: context.l10n.program, extensions: extensions)],
+    );
     if (file == null) return;
     final text = await file.readAsString();
     setState(() => into.text = text);
   }
 
   Future<void> _uploadBytecode() async {
-    final file = await openFile(acceptedTypeGroups: [
-      XTypeGroup(label: context.l10n.elpianBytecode, extensions: ['bc']),
-    ]);
+    final file = await openFile(
+      acceptedTypeGroups: [
+        XTypeGroup(label: context.l10n.elpianBytecode, extensions: ['bc']),
+      ],
+    );
     if (file == null) return;
     final bytes = await file.readAsBytes();
     setState(() {
@@ -186,12 +184,8 @@ class _ToolFormState extends State<_ToolForm> {
       case FrontendMode.static:
         // An Elpian frontend uploaded only as bytecode keeps it when it is
         // left as it is.
-        final kept = initial != null &&
-            !_frontendChanged(initial) &&
-            initial.frontendMode == FrontendMode.static;
-        if (frontendSource.text.trim().isEmpty &&
-            frontendBytecode == null &&
-            !kept) {
+        final kept = initial != null && !_frontendChanged(initial) && initial.frontendMode == FrontendMode.static;
+        if (frontendSource.text.trim().isEmpty && frontendBytecode == null && !kept) {
           return context.l10n.uploadOrWriteTheFrontendProgram;
         }
       case FrontendMode.none:
@@ -205,8 +199,7 @@ class _ToolFormState extends State<_ToolForm> {
       case FrontendMode.none:
         return false;
       case FrontendMode.static:
-        final language =
-            frontendRuntime == ToolRuntime.quickjs ? 'js' : frontendLanguage;
+        final language = frontendRuntime == ToolRuntime.quickjs ? 'js' : frontendLanguage;
         return frontendRuntime != t.frontendRuntime ||
             (t.frontendLanguage.isNotEmpty && language != t.frontendLanguage) ||
             frontendSource.text != t.frontendSource ||
@@ -227,107 +220,115 @@ class _ToolFormState extends State<_ToolForm> {
       url: external ? changed(url.text.trim(), t.url) : null,
       auth: external ? changed(perPerson ? 'user' : '', t.auth) : null,
       // A token is never shown back: a new one replaces it, blank keeps it.
-      token: external && !perPerson && token.text.trim().isNotEmpty
-          ? token.text.trim()
-          : null,
+      token: external && !perPerson && token.text.trim().isNotEmpty ? token.text.trim() : null,
     );
   }
 
   ToolDraft _draft() => ToolDraft(
-        name: name.text.trim(),
-        description: description.text.trim(),
-        backend: BackendDraft(
-          mode: mode,
-          url: url.text.trim(),
-          auth: perPerson ? 'user' : '',
-          token: token.text.trim(),
-          runtime: runtime,
-          language: language,
-          source: backendSource.text,
-          image: image.text.trim(),
-          port: int.tryParse(port.text.trim()) ?? 8080,
-          path: path.text.trim(),
-          cpu: cpu,
-          memoryMb: memory,
-        ),
-        frontend: FrontendDraft(
-          mode: frontendMode,
-          runtime: frontendRuntime,
-          language: frontendLanguage,
-          source: frontendSource.text,
-          bytecode: frontendBytecode,
-        ),
-      );
+    name: name.text.trim(),
+    description: description.text.trim(),
+    backend: BackendDraft(
+      mode: mode,
+      url: url.text.trim(),
+      auth: perPerson ? 'user' : '',
+      token: token.text.trim(),
+      runtime: runtime,
+      language: language,
+      source: backendSource.text,
+      image: image.text.trim(),
+      port: int.tryParse(port.text.trim()) ?? 8080,
+      path: path.text.trim(),
+      cpu: cpu,
+      memoryMb: memory,
+    ),
+    frontend: FrontendDraft(
+      mode: frontendMode,
+      runtime: frontendRuntime,
+      language: frontendLanguage,
+      source: frontendSource.text,
+      bytecode: frontendBytecode,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => AppFormFrame(
-        icon: editing ? AppIcons.pencil : AppIcons.miniApps,
-        title: editing ? context.l10n.editApp : context.l10n.createApp,
-        subtitle: editing
-            ? context.l10n.changeItsNameDescriptionBackendProgram
-            : context.l10n.aBackendWhoseMicrotoolsAgentsAnd,
-        submit: editing ? context.l10n.saveChanges : context.l10n.create,
-        onSubmit: () {
-          final problem = _problem();
-          if (problem != null) {
-            context.showMessage(problem);
-            return;
-          }
-          final initial = widget.initial;
-          if (initial == null) {
-            Navigator.pop(context, _draft());
-            return;
-          }
-          final edit = _edit(initial);
-          Navigator.pop(context, edit.isEmpty ? null : edit);
-        },
-        children: [
-          _field(context.l10n.name, name, hint: context.l10n.eGWeatherDesk, autofocus: true),
-          _field(context.l10n.description, description,
-              hint: context.l10n.whatItDoesAgentsReadThis, maxLines: 2),
-          _Section(context.l10n.backend),
-          if (editing)
-            ..._editedBackendFields(context)
-          else ...[
-            AppSegmentedField<BackendMode>(
-              label: context.l10n.whereItRuns,
-              value: mode,
-              onChanged: (v) => setState(() => mode = v),
-              choices: [
-                AppChoice(BackendMode.external, context.l10n.externalLabel,
-                    icon: AppIcons.globe,
-                    hint:
-                        context.l10n.anMcpServerYouAlreadyRun),
-                AppChoice(BackendMode.managed, context.l10n.managed,
-                    icon: AppIcons.cloud,
-                    hint:
-                        context.l10n.runsOnThisNodeAsA),
-                AppChoice(BackendMode.installed, context.l10n.installed,
-                    icon: AppIcons.package,
-                    hint:
-                        context.l10n.installedIntoTheSandboxOfEach),
-              ],
+    icon: editing ? AppIcons.pencil : AppIcons.miniApps,
+    title: editing ? context.l10n.editApp : context.l10n.createApp,
+    subtitle: editing
+        ? context.l10n.changeItsNameDescriptionBackendProgram
+        : context.l10n.aBackendWhoseMicrotoolsAgentsAnd,
+    submit: editing ? context.l10n.saveChanges : context.l10n.create,
+    onSubmit: () {
+      final problem = _problem();
+      if (problem != null) {
+        context.showMessage(problem);
+        return;
+      }
+      final initial = widget.initial;
+      if (initial == null) {
+        Navigator.pop(context, _draft());
+        return;
+      }
+      final edit = _edit(initial);
+      Navigator.pop(context, edit.isEmpty ? null : edit);
+    },
+    children: [
+      _field(context.l10n.name, name, hint: context.l10n.eGWeatherDesk, autofocus: true),
+      _field(context.l10n.description, description, hint: context.l10n.whatItDoesAgentsReadThis, maxLines: 2),
+      _Section(context.l10n.backend),
+      if (editing)
+        ..._editedBackendFields(context)
+      else ...[
+        AppSegmentedField<BackendMode>(
+          label: context.l10n.whereItRuns,
+          value: mode,
+          onChanged: (v) => setState(() => mode = v),
+          choices: [
+            AppChoice(
+              BackendMode.external,
+              context.l10n.externalLabel,
+              icon: AppIcons.globe,
+              hint: context.l10n.anMcpServerYouAlreadyRun,
             ),
-            ..._backendFields(context),
+            AppChoice(
+              BackendMode.managed,
+              context.l10n.managed,
+              icon: AppIcons.cloud,
+              hint: context.l10n.runsOnThisNodeAsA,
+            ),
+            AppChoice(
+              BackendMode.installed,
+              context.l10n.installed,
+              icon: AppIcons.package,
+              hint: context.l10n.installedIntoTheSandboxOfEach,
+            ),
           ],
-          _Section(context.l10n.frontend),
-          AppSegmentedField<FrontendMode>(
-            label: context.l10n.whatPeopleSee,
-            value: frontendMode,
-            onChanged: (v) => setState(() => frontendMode = v),
-            choices: [
-              AppChoice(FrontendMode.none, context.l10n.none,
-                  icon: AppIcons.blocked,
-                  hint: context.l10n.onlyAgentsUseItThroughIts),
-              AppChoice(FrontendMode.static, context.l10n.staticLabel,
-                  icon: AppIcons.smartphone,
-                  hint:
-                      context.l10n.yourProgramOnTheElpianVm),
-            ],
+        ),
+        ..._backendFields(context),
+      ],
+      _Section(context.l10n.frontend),
+      AppSegmentedField<FrontendMode>(
+        label: context.l10n.whatPeopleSee,
+        value: frontendMode,
+        onChanged: (v) => setState(() => frontendMode = v),
+        choices: [
+          AppChoice(
+            FrontendMode.none,
+            context.l10n.none,
+            icon: AppIcons.blocked,
+            hint: context.l10n.onlyAgentsUseItThroughIts,
           ),
-          ..._frontendFields(context),
+          AppChoice(
+            FrontendMode.static,
+            context.l10n.staticLabel,
+            icon: AppIcons.smartphone,
+            hint: context.l10n.yourProgramOnTheElpianVm,
+          ),
         ],
-      );
+      ),
+      ..._frontendFields(context),
+    ],
+  );
 
   List<Widget> _backendFields(BuildContext context) {
     if (mode == BackendMode.external) {
@@ -349,12 +350,9 @@ class _ToolFormState extends State<_ToolForm> {
         value: runtime,
         onChanged: _setRuntime,
         choices: [
-          AppChoice(ToolRuntime.elpian, context.l10n.elpianVm,
-              hint:
-                  context.l10n.dartOrTheElpianJsSubset),
+          AppChoice(ToolRuntime.elpian, context.l10n.elpianVm, hint: context.l10n.dartOrTheElpianJsSubset),
           AppChoice(ToolRuntime.quickjs, 'QuickJS', hint: context.l10n.plainJavascript),
-          AppChoice(ToolRuntime.docker, context.l10n.docker,
-              hint: context.l10n.yourImageServingMcpOnIts),
+          AppChoice(ToolRuntime.docker, context.l10n.docker, hint: context.l10n.yourImageServingMcpOnIts),
         ],
       ),
       if (runtime == ToolRuntime.elpian)
@@ -362,25 +360,24 @@ class _ToolFormState extends State<_ToolForm> {
           label: context.l10n.language,
           value: language,
           onChanged: _setLanguage,
-          choices: [
-            AppChoice('dart', context.l10n.dart),
-            const AppChoice('js', 'JavaScript'),
-          ],
+          choices: [AppChoice('dart', context.l10n.dart), const AppChoice('js', 'JavaScript')],
         ),
       if (runtime == ToolRuntime.docker) ...[
         _field(context.l10n.image, image, hint: 'registry/image:tag'),
-        Row(children: [
-          Expanded(child: _field(context.l10n.port2, port)),
-          SizedBox(width: context.space(12)),
-          Expanded(flex: 2, child: _field(context.l10n.mcpPath, path)),
-        ]),
+        Row(
+          children: [
+            Expanded(child: _field(context.l10n.port2, port)),
+            SizedBox(width: context.space(12)),
+            Expanded(flex: 2, child: _field(context.l10n.mcpPath, path)),
+          ],
+        ),
       ] else
-        _program(context.l10n.backendProgram, backendSource,
-            onUpload: () => _upload(
-                backendSource,
-                runtime == ToolRuntime.elpian && language == 'dart'
-                    ? ['dart']
-                    : ['js', 'mjs'])),
+        _program(
+          context.l10n.backendProgram,
+          backendSource,
+          onUpload: () =>
+              _upload(backendSource, runtime == ToolRuntime.elpian && language == 'dart' ? ['dart'] : ['js', 'mjs']),
+        ),
       if (mode == BackendMode.managed)
         AppChoiceField<int>(
           label: context.l10n.machine,
@@ -418,18 +415,20 @@ class _ToolFormState extends State<_ToolForm> {
           color: context.surfaceColor(SurfaceRole.inset),
           shape: context.style.shapeOf(context.corners(12)),
         ),
-        child: Row(children: [
-          Icon(AppIcons.server, size: context.iconSize(18), color: scheme.onSurfaceVariant),
-          SizedBox(width: context.space(10)),
-          Expanded(
-            child: Text(
-              docker
-                  ? context.l10n.toRunItElsewhereOrFrom(where, t.image, t.port, t.path)
-                  : context.l10n.toRunItElsewhereCreateA(where),
-              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
+        child: Row(
+          children: [
+            Icon(AppIcons.server, size: context.iconSize(18), color: scheme.onSurfaceVariant),
+            SizedBox(width: context.space(10)),
+            Expanded(
+              child: Text(
+                docker
+                    ? context.l10n.toRunItElsewhereOrFrom(where, t.image, t.port, t.path)
+                    : context.l10n.toRunItElsewhereCreateA(where),
+                style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
+              ),
             ),
-          ),
-        ]),
+          ],
+        ),
       ),
       if (t.mode == BackendMode.external) ...[
         _field(context.l10n.mcpServerUrl, url, hint: 'https://mcp.example.com/mcp'),
@@ -441,15 +440,19 @@ class _ToolFormState extends State<_ToolForm> {
           onChanged: (v) => setState(() => perPerson = v),
         ),
         if (!perPerson)
-          _field(context.l10n.newAccessTokenOptional, token,
-              hint: context.l10n.leaveBlankToKeepTheCurrent, obscure: true),
+          _field(
+            context.l10n.newAccessTokenOptional,
+            token,
+            hint: context.l10n.leaveBlankToKeepTheCurrent,
+            obscure: true,
+          ),
       ] else if (!docker)
-        _program(context.l10n.backendProgram, backendSource,
-            onUpload: () => _upload(
-                backendSource,
-                runtime == ToolRuntime.elpian && language == 'dart'
-                    ? ['dart']
-                    : ['js', 'mjs'])),
+        _program(
+          context.l10n.backendProgram,
+          backendSource,
+          onUpload: () =>
+              _upload(backendSource, runtime == ToolRuntime.elpian && language == 'dart' ? ['dart'] : ['js', 'mjs']),
+        ),
     ];
   }
 
@@ -464,15 +467,11 @@ class _ToolFormState extends State<_ToolForm> {
             value: frontendRuntime,
             onChanged: (v) => setState(() {
               frontendRuntime = v;
-              frontendLanguage =
-                  v == ToolRuntime.quickjs ? 'js' : frontendLanguage;
+              frontendLanguage = v == ToolRuntime.quickjs ? 'js' : frontendLanguage;
             }),
             choices: [
-              AppChoice(ToolRuntime.elpian, context.l10n.elpianVm,
-                  hint:
-                      context.l10n.compiledToBytecodeByTheNode),
-              AppChoice(ToolRuntime.quickjs, 'QuickJS',
-                  hint: context.l10n.plainJavascript),
+              AppChoice(ToolRuntime.elpian, context.l10n.elpianVm, hint: context.l10n.compiledToBytecodeByTheNode),
+              AppChoice(ToolRuntime.quickjs, 'QuickJS', hint: context.l10n.plainJavascript),
             ],
           ),
           if (frontendRuntime == ToolRuntime.elpian) ...[
@@ -480,68 +479,80 @@ class _ToolFormState extends State<_ToolForm> {
               label: context.l10n.language,
               value: frontendLanguage,
               onChanged: (v) => setState(() => frontendLanguage = v),
-              choices: [
-                AppChoice('dart', context.l10n.dart),
-                const AppChoice('js', 'JavaScript'),
-              ],
+              choices: [AppChoice('dart', context.l10n.dart), const AppChoice('js', 'JavaScript')],
             ),
             OutlinedButton.icon(
               onPressed: _uploadBytecode,
               icon: Icon(AppIcons.brain, size: context.iconSize(18)),
-              label: Text(bytecodeName.isEmpty
-                  ? context.l10n.uploadCompiledBytecodeBcOptional
-                  : 'Bytecode: $bytecodeName'),
+              label: Text(
+                bytecodeName.isEmpty ? context.l10n.uploadCompiledBytecodeBcOptional : 'Bytecode: $bytecodeName',
+              ),
             ),
           ],
-          _program(context.l10n.frontendProgram, frontendSource,
-              onUpload: () => _upload(frontendSource,
-                  frontendLanguage == 'dart' ? ['dart'] : ['js', 'mjs']),
-              example: frontendLanguage == 'js'
-                  ? IconButton(
-                      tooltip: context.l10n.useTheDashboardExampleChartsA,
-                      onPressed: () => setState(() => frontendSource.text =
-                          ToolTemplates.jsDashboardFrontend),
-                      icon: Icon(AppIcons.chartNoAxesCombined, size: context.iconSize(20)),
-                    )
-                  : null),
+          _program(
+            context.l10n.frontendProgram,
+            frontendSource,
+            onUpload: () => _upload(frontendSource, frontendLanguage == 'dart' ? ['dart'] : ['js', 'mjs']),
+            example: frontendLanguage == 'js'
+                ? IconButton(
+                    tooltip: context.l10n.useTheDashboardExampleChartsA,
+                    onPressed: () => setState(() => frontendSource.text = ToolTemplates.jsDashboardFrontend),
+                    icon: Icon(AppIcons.chartNoAxesCombined, size: context.iconSize(20)),
+                  )
+                : null,
+          ),
         ];
     }
   }
 
-  Widget _program(String label, TextEditingController controller,
-          {String? hint, required VoidCallback onUpload, Widget? example}) =>
-      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        AppFieldLabel(label,
-            hint: hint,
-            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-              ?example,
-              TextButton.icon(
-                onPressed: onUpload,
-                icon: Icon(AppIcons.fileUp, size: context.iconSize(18)),
-                label: Text(context.l10n.upload),
-              ),
-            ])),
-        TextField(
-          controller: controller,
-          minLines: 6,
-          maxLines: 14,
-          style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label),
+  Widget _program(
+    String label,
+    TextEditingController controller, {
+    String? hint,
+    required VoidCallback onUpload,
+    Widget? example,
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      AppFieldLabel(
+        label,
+        hint: hint,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ?example,
+            TextButton.icon(
+              onPressed: onUpload,
+              icon: Icon(AppIcons.fileUp, size: context.iconSize(18)),
+              label: Text(context.l10n.upload),
+            ),
+          ],
         ),
-      ]);
-
-  Widget _field(String label, TextEditingController controller,
-          {String? hint,
-          int maxLines = 1,
-          bool autofocus = false,
-          bool obscure = false}) =>
+      ),
       TextField(
         controller: controller,
-        autofocus: autofocus,
-        obscureText: obscure,
-        minLines: maxLines > 1 ? 2 : 1,
-        maxLines: obscure ? 1 : maxLines,
-        decoration: InputDecoration(labelText: label, hintText: hint),
-      );
+        minLines: 6,
+        maxLines: 14,
+        style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label),
+      ),
+    ],
+  );
+
+  Widget _field(
+    String label,
+    TextEditingController controller, {
+    String? hint,
+    int maxLines = 1,
+    bool autofocus = false,
+    bool obscure = false,
+  }) => TextField(
+    controller: controller,
+    autofocus: autofocus,
+    obscureText: obscure,
+    minLines: maxLines > 1 ? 2 : 1,
+    maxLines: obscure ? 1 : maxLines,
+    decoration: InputDecoration(labelText: label, hintText: hint),
+  );
 }
 
 class _Section extends StatelessWidget {
@@ -550,11 +561,13 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: context.insets(const EdgeInsets.only(top: 6)),
-        child: Row(children: [
-          Text(title, style: SectionTitle.styleOf(context)),
-          SizedBox(width: context.space(10)),
-          const Expanded(child: Divider()),
-        ]),
-      );
+    padding: context.insets(const EdgeInsets.only(top: 6)),
+    child: Row(
+      children: [
+        Text(title, style: SectionTitle.styleOf(context)),
+        SizedBox(width: context.space(10)),
+        const Expanded(child: Divider()),
+      ],
+    ),
+  );
 }

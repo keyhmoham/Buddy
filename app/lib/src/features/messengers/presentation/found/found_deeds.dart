@@ -22,7 +22,11 @@ class FoundDeeds extends ChangeNotifier {
 
   /// The network's count, with what the person did after it was counted.
   int count(FoundAt f, String act) {
-    final told = switch (act) { FoundActs.like => f.hit.likes, FoundActs.repost => f.hit.reposts, _ => f.hit.replies + (_replies[_id(f)] ?? 0) };
+    final told = switch (act) {
+      FoundActs.like => f.hit.likes,
+      FoundActs.repost => f.hit.reposts,
+      _ => f.hit.replies + (_replies[_id(f)] ?? 0),
+    };
     final n = told + (did(f, act) ? 1 : 0) - (f.hit.did.contains(act) ? 1 : 0);
     return n < 0 ? 0 : n;
   }

@@ -19,13 +19,8 @@ import 'web/web_page_frame.dart';
 /// color-scheme roles, and where the page is shown. Passed on the preview URL
 /// (`decillion_theme`, `decillion_accent`, `decillion_scheme`) and live via
 /// `decillion:theme` / `__decillionSetTheme` when Settings change.
-Map<String, dynamic> webPageTheme(
-  ThemeData theme, {
-  String embed = 'desk',
-  Color? accent,
-}) {
-  String hex(Color c) =>
-      '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+Map<String, dynamic> webPageTheme(ThemeData theme, {String embed = 'desk', Color? accent}) {
+  String hex(Color c) => '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
   final s = theme.colorScheme;
   return {
     'mode': theme.brightness == Brightness.dark ? 'dark' : 'light',
@@ -68,15 +63,9 @@ Map<String, dynamic> webPageTheme(
 
 /// The address of [page] (a preview gateway path) as the frame loads it:
 /// signed in, with the app's theme for the kit to start in.
-String webPageUrl(
-  BuddyService service,
-  String page,
-  Map<String, dynamic> theme,
-) {
+String webPageUrl(BuddyService service, String page, Map<String, dynamic> theme) {
   final base = Uri.parse(service.proxyUrl(page));
-  final scheme = base64Url
-      .encode(utf8.encode(jsonEncode(theme['scheme'])))
-      .replaceAll('=', '');
+  final scheme = base64Url.encode(utf8.encode(jsonEncode(theme['scheme']))).replaceAll('=', '');
   return base
       .replace(
         queryParameters: {
@@ -189,10 +178,7 @@ class _WebPageViewState extends ConsumerState<WebPageView> {
 
   /// The page's path inside its preview, for the strip.
   String get _where {
-    final rest = widget.page.replaceFirst(
-      RegExp(r'^/v1/proxy/[0-9a-fA-F]+'),
-      '',
-    );
+    final rest = widget.page.replaceFirst(RegExp(r'^/v1/proxy/[0-9a-fA-F]+'), '');
     return rest.isEmpty ? '/' : rest;
   }
 
@@ -205,9 +191,7 @@ class _WebPageViewState extends ConsumerState<WebPageView> {
       body = _Notice(
         icon: AppIcons.globe,
         title: url == null ? context.l10n.pageUnavailable : context.l10n.opensInYourBrowser,
-        text:
-            _error ??
-            context.l10n.webPagesShowInTheApp,
+        text: _error ?? context.l10n.webPagesShowInTheApp,
         action: url == null ? null : (appL10n.data('Open page'), () => _openExternal()),
       );
     } else {
@@ -225,13 +209,7 @@ class _WebPageViewState extends ConsumerState<WebPageView> {
               claimGestures: widget.claimGestures,
             ),
           ),
-          if (_loading)
-            const Positioned(
-              left: 0,
-              right: 0,
-              top: 0,
-              child: LinearProgressIndicator(minHeight: 2.5),
-            ),
+          if (_loading) const Positioned(left: 0, right: 0, top: 0, child: LinearProgressIndicator(minHeight: 2.5)),
           if (_error != null)
             Positioned(
               left: 12,
@@ -245,10 +223,7 @@ class _WebPageViewState extends ConsumerState<WebPageView> {
                     children: [
                       Text(_error!, textAlign: TextAlign.center),
                       SizedBox(height: context.space(8)),
-                      FilledButton.tonal(
-                        onPressed: _reload,
-                        child: Text(context.l10n.tryAgain),
-                      ),
+                      FilledButton.tonal(onPressed: _reload, child: Text(context.l10n.tryAgain)),
                     ],
                   ),
                 ),
@@ -267,11 +242,7 @@ class _WebPageViewState extends ConsumerState<WebPageView> {
           color: context.surfaceColor(SurfaceRole.inset),
           child: Row(
             children: [
-              Icon(
-                AppIcons.lock,
-                size: context.iconSize(14),
-                color: scheme.onSurfaceVariant,
-              ),
+              Icon(AppIcons.lock, size: context.iconSize(14), color: scheme.onSurfaceVariant),
               SizedBox(width: context.space(6)),
               Expanded(
                 child: Text(
@@ -309,12 +280,7 @@ class _WebPageViewState extends ConsumerState<WebPageView> {
 }
 
 class _Notice extends StatelessWidget {
-  const _Notice({
-    required this.icon,
-    required this.title,
-    required this.text,
-    this.action,
-  });
+  const _Notice({required this.icon, required this.title, required this.text, this.action});
   final IconData icon;
   final String title;
   final String text;

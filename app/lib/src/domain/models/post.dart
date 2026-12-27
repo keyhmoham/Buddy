@@ -1,5 +1,6 @@
 /// A social feed post as returned by the posts namespace.
 library;
+
 import 'dart:convert';
 
 import 'uploaded_file.dart';
@@ -72,9 +73,7 @@ class SocialPost {
 
   factory SocialPost.fromJson(Map<String, dynamic> json) {
     final likedBy = _strings(json['liked_by']);
-    final author = json['author'] is Map
-        ? (json['author'] as Map).cast<String, dynamic>()
-        : const <String, dynamic>{};
+    final author = json['author'] is Map ? (json['author'] as Map).cast<String, dynamic>() : const <String, dynamic>{};
     final forwardAuthor = json['forward_author'] is Map
         ? (json['forward_author'] as Map).cast<String, dynamic>()
         : const <String, dynamic>{};
@@ -84,8 +83,7 @@ class SocialPost {
       spaceId: json['space_id'] as String? ?? '',
       parentId: json['parent_id'] as String? ?? '',
       body: json['body'] as String? ?? '',
-      createdAt: DateTime.tryParse(json['created_at'] as String? ?? '') ??
-          DateTime.now(),
+      createdAt: DateTime.tryParse(json['created_at'] as String? ?? '') ?? DateTime.now(),
       tags: _strings(json['tags']),
       likes: (json['likes'] as num?)?.toInt() ?? likedBy.length,
       likedByMe: json['liked'] == true,
@@ -108,41 +106,40 @@ class SocialPost {
   }
 
   /// This post with another like state.
-  SocialPost withLike({required int likes, required bool likedByMe}) =>
-      copyWith(likes: likes, likedByMe: likedByMe);
+  SocialPost withLike({required int likes, required bool likedByMe}) => copyWith(likes: likes, likedByMe: likedByMe);
 
   /// This post with some of its fields changed.
-  SocialPost copyWith(
-          {int? likes,
-          bool? likedByMe,
-          String? body,
-          DateTime? editedAt,
-          String? authorName,
-          String? authorHandle,
-          String? authorAvatar}) =>
-      SocialPost(
-        id: id,
-        authorId: authorId,
-        body: body ?? this.body,
-        createdAt: createdAt,
-        spaceId: spaceId,
-        parentId: parentId,
-        tags: tags,
-        likes: likes ?? this.likes,
-        likedByMe: likedByMe ?? this.likedByMe,
-        attachments: attachments,
-        source: source,
-        authorName: authorName ?? this.authorName,
-        authorHandle: authorHandle ?? this.authorHandle,
-        authorAvatar: authorAvatar ?? this.authorAvatar,
-        comments: comments,
-        editedAt: editedAt ?? this.editedAt,
-        forwardOf: forwardOf,
-        forwardAuthorId: forwardAuthorId,
-        forwardAuthorName: forwardAuthorName,
-        forwardAuthorHandle: forwardAuthorHandle,
-        forwardAuthorAvatar: forwardAuthorAvatar,
-      );
+  SocialPost copyWith({
+    int? likes,
+    bool? likedByMe,
+    String? body,
+    DateTime? editedAt,
+    String? authorName,
+    String? authorHandle,
+    String? authorAvatar,
+  }) => SocialPost(
+    id: id,
+    authorId: authorId,
+    body: body ?? this.body,
+    createdAt: createdAt,
+    spaceId: spaceId,
+    parentId: parentId,
+    tags: tags,
+    likes: likes ?? this.likes,
+    likedByMe: likedByMe ?? this.likedByMe,
+    attachments: attachments,
+    source: source,
+    authorName: authorName ?? this.authorName,
+    authorHandle: authorHandle ?? this.authorHandle,
+    authorAvatar: authorAvatar ?? this.authorAvatar,
+    comments: comments,
+    editedAt: editedAt ?? this.editedAt,
+    forwardOf: forwardOf,
+    forwardAuthorId: forwardAuthorId,
+    forwardAuthorName: forwardAuthorName,
+    forwardAuthorHandle: forwardAuthorHandle,
+    forwardAuthorAvatar: forwardAuthorAvatar,
+  );
 
   static List<String> _strings(dynamic raw) {
     if (raw is List) {

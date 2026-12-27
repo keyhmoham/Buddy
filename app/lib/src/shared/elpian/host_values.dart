@@ -27,12 +27,12 @@ abstract final class HostValues {
 
   /// The typed envelope a program unwraps (`JSON.parse(raw).data.value`).
   static String reply(String type, dynamic value) => jsonEncode({
-        'type': type,
-        'data': {'value': value}
-      });
+    'type': type,
+    'data': {'value': value},
+  });
 
   /// A failure the program can read: `{error: {code, message}}`.
   static String error(String code, Object message) => reply('object', {
-        'error': {'code': code, 'message': message.toString()},
-      });
+    'error': {'code': code, 'message': message.toString()},
+  });
 }

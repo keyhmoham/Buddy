@@ -8,24 +8,14 @@ import '../../design/widgets/panel_header.dart';
 import '../../design/widgets/panel_scaffold.dart';
 
 /// Short public marketing blurbs (Pricing / How it works).
-Future<void> showMarketingPage(
-  BuildContext context, {
-  required String title,
-  required String body,
-}) =>
+Future<void> showMarketingPage(BuildContext context, {required String title, required String body}) =>
     showFloatingPanel(
       context,
       PanelScaffold(
-        header: PanelHeader(
-          title: title,
-          subtitle: context.l10n.aboutBuddy,
-          icon: AppIcons.info,
-        ),
+        header: PanelHeader(title: title, subtitle: context.l10n.aboutBuddy, icon: AppIcons.info),
         body: ListView(
           padding: context.insets(const EdgeInsets.fromLTRB(20, 8, 20, 28)),
-          children: [
-            Text(body, style: TextStyle(height: 1.45, fontSize: context.text.body)),
-          ],
+          children: [Text(body, style: TextStyle(height: 1.45, fontSize: context.text.body))],
         ),
       ),
       maxWidth: 480,
@@ -52,13 +42,13 @@ class MarketingLinkRow extends StatelessWidget {
       spacing: context.space(16),
       children: [
         TextButton(
-          onPressed: () => showMarketingPage(context,
-              title: context.l10n.pricing, body: context.l10n.data(pricingBlurb)),
+          onPressed: () =>
+              showMarketingPage(context, title: context.l10n.pricing, body: context.l10n.data(pricingBlurb)),
           child: Text(context.l10n.pricing),
         ),
         TextButton(
-          onPressed: () => showMarketingPage(context,
-              title: context.l10n.howItWorks, body: context.l10n.data(howItWorksBlurb)),
+          onPressed: () =>
+              showMarketingPage(context, title: context.l10n.howItWorks, body: context.l10n.data(howItWorksBlurb)),
           child: Text(context.l10n.howItWorks),
         ),
       ],

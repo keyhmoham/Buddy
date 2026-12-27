@@ -67,9 +67,7 @@ mixin _RoomChatAgentWork on _RoomChatBase {
   Future<void> _runAgain(WorkEntry failed) async {
     _workDoes?.dismiss(failed.runId);
     try {
-      await widget.onSend?.call(failed.prompt, [
-        failed.botId,
-      ], const <String>[]);
+      await widget.onSend?.call(failed.prompt, [failed.botId], const <String>[]);
     } catch (_) {
       // The parent reports the error.
     }
@@ -94,13 +92,7 @@ mixin _RoomChatAgentWork on _RoomChatBase {
             ),
           );
     if (draft != null) {
-      return WorkingIndicator(
-        task: task,
-        onOpen: open,
-        agent: draft.agent,
-        draft: draft.draft,
-        waiting: waiting,
-      );
+      return WorkingIndicator(task: task, onOpen: open, agent: draft.agent, draft: draft.draft, waiting: waiting);
     }
     final activity = work?.activity ?? const <LiveActivity>[];
     if (activity.isNotEmpty) {
@@ -132,12 +124,7 @@ mixin _RoomChatAgentWork on _RoomChatBase {
       );
     }
     if (widget.working.isNotEmpty) {
-      return WorkingIndicator(
-        task: task,
-        onOpen: open,
-        agent: widget.working,
-        detail: widget.workingDetail,
-      );
+      return WorkingIndicator(task: task, onOpen: open, agent: widget.working, detail: widget.workingDetail);
     }
     return null;
   }
@@ -148,9 +135,7 @@ mixin _RoomChatAgentWork on _RoomChatBase {
   @override
   bool _roomToolsFit(double width) {
     const avatar = 42 + 12, title = 110, tool = 44.0, action = 40.0;
-    final threads =
-        widget.threadRoomId.isNotEmpty &&
-        widget.onThread != null;
+    final threads = widget.threadRoomId.isNotEmpty && widget.onThread != null;
     final needed =
         avatar +
         title +
@@ -165,12 +150,8 @@ mixin _RoomChatAgentWork on _RoomChatBase {
   /// title keeps its room and nothing runs past the edge.
   @override
   List<Widget> _roomTools({required bool compact}) {
-    final threads =
-        widget.threadRoomId.isNotEmpty &&
-        widget.onThread != null;
-    final threadsLabel = widget.threadTitle.isEmpty
-        ? context.l10n.threads
-        : context.l10n.threadsIn(widget.threadTitle);
+    final threads = widget.threadRoomId.isNotEmpty && widget.onThread != null;
+    final threadsLabel = widget.threadTitle.isEmpty ? context.l10n.threads : context.l10n.threadsIn(widget.threadTitle);
     Future<void> openThreads() async {
       final picked = await showRoomThreads(
         context,
@@ -184,14 +165,8 @@ mixin _RoomChatAgentWork on _RoomChatBase {
     final place = _workPlace;
     final openWork = place == null
         ? null
-        : () => showRoomWork(
-            context,
-            place,
-            onRunAgain: widget.onSend == null ? null : _runAgain,
-          );
-    void openRoutines() => unawaited(
-      showRoutinesSheet(context, widget.spaceId, widget.roomId, widget.room),
-    );
+        : () => showRoomWork(context, place, onRunAgain: widget.onSend == null ? null : _runAgain);
+    void openRoutines() => unawaited(showRoutinesSheet(context, widget.spaceId, widget.roomId, widget.room));
 
     if (compact) {
       return [

@@ -26,8 +26,10 @@ class ElpianCanvasWidget {
       height: height ?? node.style?.height,
       backgroundColor: backgroundColor ?? node.style?.backgroundColor,
       onResize: e.has('resize')
-          ? (size) => e.emit('resize',
-              data: {'width': size.width, 'height': size.height})
+          ? (size) => e.emit(
+              'resize',
+              data: {'width': size.width, 'height': size.height},
+            )
           : null,
     );
   }
@@ -49,7 +51,9 @@ class ElpianCanvasWidget {
 
   /// A size: a finite, non-negative number, else null.
   static double? _toDouble(dynamic value) {
-    final v = value is num ? value.toDouble() : (value is String ? double.tryParse(value) : null);
+    final v = value is num
+        ? value.toDouble()
+        : (value is String ? double.tryParse(value) : null);
     return v == null || v < 0 || !v.isFinite ? null : v;
   }
 }

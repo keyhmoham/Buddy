@@ -110,11 +110,7 @@ class AdminPageHostState extends State<AdminPageHost> {
     }
     // Seed the charts with the first reading; afterwards they advance once
     // per live tick so partial updates of other panels do not add samples.
-    if (cpu.isEmpty &&
-        !identical(
-          oldWidget.results['admin.node_stats'],
-          widget.results['admin.node_stats'],
-        )) {
+    if (cpu.isEmpty && !identical(oldWidget.results['admin.node_stats'], widget.results['admin.node_stats'])) {
       _sampleNode();
     }
   }
@@ -122,37 +118,27 @@ class AdminPageHostState extends State<AdminPageHost> {
   void _configureTimer() {
     timer?.cancel();
     if (widget.name == 'Node · Host' || widget.name == 'Node · Logs') {
-      timer = Timer.periodic(
-        Duration(seconds: widget.name == 'Node · Logs' ? 3 : 5),
-        (_) async {
-          if (!mounted || !live || widget.loading || ticking) return;
-          ticking = true;
-          final page = widget.name;
-          try {
-            await (widget.onLiveRefresh ?? widget.onRefresh)();
-          } finally {
-            ticking = false;
-          }
-          if (mounted && page == widget.name) setState(_sampleNode);
-        },
-      );
+      timer = Timer.periodic(Duration(seconds: widget.name == 'Node · Logs' ? 3 : 5), (_) async {
+        if (!mounted || !live || widget.loading || ticking) return;
+        ticking = true;
+        final page = widget.name;
+        try {
+          await (widget.onLiveRefresh ?? widget.onRefresh)();
+        } finally {
+          ticking = false;
+        }
+        if (mounted && page == widget.name) setState(_sampleNode);
+      });
     }
   }
 
   void _sampleNode() {
     if (widget.name != 'Node · Host') return;
-    final resources = asJsonMap(
-      asJsonMap(widget.results['admin.node_stats'])['resources'],
-    );
+    final resources = asJsonMap(asJsonMap(widget.results['admin.node_stats'])['resources']);
     if (resources.isEmpty) return;
     final cores = asJsonNum(resources['cpu_cores'], fallback: 1);
     final load = doubleList(resources['load_avg']);
-    cpu.add(
-      ((load.isEmpty ? 0 : load.first) / (cores == 0 ? 1 : cores) * 100).clamp(
-        0,
-        100,
-      ),
-    );
+    cpu.add(((load.isEmpty ? 0 : load.first) / (cores == 0 ? 1 : cores) * 100).clamp(0, 100));
     memory.add(asJsonNum(resources['mem_used_percent']).clamp(0, 100));
     if (cpu.length > 60) cpu.removeAt(0);
     if (memory.length > 60) memory.removeAt(0);
@@ -170,22 +156,13 @@ class AdminPageHostState extends State<AdminPageHost> {
     if (widget.loading && widget.results.isEmpty) {
       return const SkeletonPage();
     }
-    final errors = widget.results.entries
-        .where((entry) => asJsonMap(entry.value).containsKey('error'))
-        .toList();
-    final gutter = context.space(
-      MediaQuery.sizeOf(context).width < 600 ? 16 : 28,
-    );
+    final errors = widget.results.entries.where((entry) => asJsonMap(entry.value).containsKey('error')).toList();
+    final gutter = context.space(MediaQuery.sizeOf(context).width < 600 ? 16 : 28);
     return RefreshIndicator(
       onRefresh: widget.onRefresh,
       child: ListView(
         key: PageStorageKey(widget.name),
-        padding: EdgeInsets.fromLTRB(
-          gutter,
-          context.space(8),
-          gutter,
-          context.space(48),
-        ),
+        padding: EdgeInsets.fromLTRB(gutter, context.space(8), gutter, context.space(48)),
         children: [
           if (errors.isNotEmpty)
             Container(
@@ -198,18 +175,11 @@ class AdminPageHostState extends State<AdminPageHost> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    AppIcons.cloudOff,
-                    color: Theme.of(context).colorScheme.onErrorContainer,
-                  ),
+                  Icon(AppIcons.cloudOff, color: Theme.of(context).colorScheme.onErrorContainer),
                   SizedBox(width: context.space(12)),
                   Expanded(
                     child: AdminText(
-                      errors
-                          .map(
-                            (e) => '${e.key}: ${asJsonMap(e.value)['error']}',
-                          )
-                          .join('\n'),
+                      errors.map((e) => '${e.key}: ${asJsonMap(e.value)['error']}').join('\n'),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onErrorContainer,
                         fontSize: context.text.label,
@@ -233,14 +203,8 @@ class AdminPageHostState extends State<AdminPageHost> {
           title: AdminText(title),
           content: AdminText(message),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: AdminText(context.l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: AdminText(action),
-            ),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: AdminText(context.l10n.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: AdminText(action)),
           ],
         ),
       ) ==
@@ -250,20 +214,11 @@ class AdminPageHostState extends State<AdminPageHost> {
     padding: context.insets(const EdgeInsets.fromLTRB(4, 0, 4, 12)),
     child: AdminText(
       text,
-      style: TextStyle(
-        fontSize: context.text.heading,
-        letterSpacing: -.2,
-        fontWeight: context.weight(700),
-      ),
+      style: TextStyle(fontSize: context.text.heading, letterSpacing: -.2, fontWeight: context.weight(700)),
     ),
   );
 
-  Widget personCell(
-    String name,
-    String secondary, {
-    IconData? icon,
-    String avatar = '',
-  }) => Row(
+  Widget personCell(String name, String secondary, {IconData? icon, String avatar = ''}) => Row(
     children: [
       AppAvatar(name, size: 34, icon: icon, avatar: avatar),
       SizedBox(width: context.space(10)),
@@ -279,10 +234,7 @@ class AdminPageHostState extends State<AdminPageHost> {
         return Row(
           children: [
             Expanded(child: main),
-            for (final action in actions) ...[
-              SizedBox(width: context.space(8)),
-              action,
-            ],
+            for (final action in actions) ...[SizedBox(width: context.space(8)), action],
           ],
         );
       }
@@ -340,9 +292,6 @@ class AdminPageHostState extends State<AdminPageHost> {
     },
   );
 
-  TextStyle muted() => TextStyle(
-    color: Theme.of(context).colorScheme.onSurfaceVariant,
-    fontSize: context.text.small,
-    height: 1.35,
-  );
+  TextStyle muted() =>
+      TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: context.text.small, height: 1.35);
 }

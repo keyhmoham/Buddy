@@ -50,11 +50,7 @@ void main() {
       TestApp(service).wrap(
         const MaterialApp(
           home: Scaffold(
-            body: LivePreview(
-              spaceId: FakeBuddyService.atlasId,
-              page: _page,
-              title: 'Shop',
-            ),
+            body: LivePreview(spaceId: FakeBuddyService.atlasId, page: _page, title: 'Shop'),
           ),
         ),
       ),
@@ -63,9 +59,7 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('a sleeping computer is woken, then the page is shown', (
-    tester,
-  ) async {
+  testWidgets('a sleeping computer is woken, then the page is shown', (tester) async {
     final service = _Service();
     await pump(tester, service);
     expect(service.opened, ['0123456789abcdef0123456789abcdef']);
@@ -80,17 +74,11 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
-  testWidgets('an app that did not start says why and can be retried', (
-    tester,
-  ) async {
+  testWidgets('an app that did not start says why and can be retried', (tester) async {
     final service = _Service()..state = 'awake';
     await pump(tester, service);
     expect(find.text('Starting Shop…'), findsOneWidget);
-    service.opening!.complete({
-      'ready': false,
-      'can_start': true,
-      'log': 'Error: port in use',
-    });
+    service.opening!.complete({'ready': false, 'can_start': true, 'log': 'Error: port in use'});
     await tester.pump();
     expect(find.text('Not available right now'), findsOneWidget);
     expect(find.text('Shop did not start on the computer.'), findsOneWidget);
@@ -113,10 +101,7 @@ void main() {
     expect(p({'port': 3000}).kind, 'preview');
     expect(p({'port': 6080, 'title': 'Desktop'}).kind, 'desktop');
     expect(p({'port': 1, 'title': 'Tool · X'}).kind, 'tool');
-    expect(
-      p({'port': 1, 'kind': 'preview', 'title': 'Desktop'}).kind,
-      'preview',
-    );
+    expect(p({'port': 1, 'kind': 'preview', 'title': 'Desktop'}).kind, 'preview');
     expect(proxyIdOf(_page), '0123456789abcdef0123456789abcdef');
     expect(proxyIdOf('https://example.com/'), isNull);
   });

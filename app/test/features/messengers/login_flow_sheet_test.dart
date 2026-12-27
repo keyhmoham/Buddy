@@ -8,15 +8,38 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 
-LoginStep step(String type, {String id = 's1', String process = 'p1', List<LoginField> fields = const [], LoginDisplay? display, String instructions = '', LoginCookies? cookies}) =>
-    LoginStep(processId: process, stepId: id, type: type, fields: fields, display: display, instructions: instructions, cookies: cookies);
+LoginStep step(
+  String type, {
+  String id = 's1',
+  String process = 'p1',
+  List<LoginField> fields = const [],
+  LoginDisplay? display,
+  String instructions = '',
+  LoginCookies? cookies,
+}) => LoginStep(
+  processId: process,
+  stepId: id,
+  type: type,
+  fields: fields,
+  display: display,
+  instructions: instructions,
+  cookies: cookies,
+);
 
 // What the real mautrix-gmessages bridge asks for (see the gateway's golden files).
 const googleCookies = LoginCookies(
   url: 'https://accounts.google.com/AccountChooser?continue=https://messages.google.com/web/config',
   fields: [
-    CookieField(id: 'SID', required: true, sources: [CookieSource(type: 'cookie', name: 'SID', cookieDomain: '.google.com')]),
-    CookieField(id: 'HSID', required: true, sources: [CookieSource(type: 'cookie', name: 'HSID', cookieDomain: '.google.com')]),
+    CookieField(
+      id: 'SID',
+      required: true,
+      sources: [CookieSource(type: 'cookie', name: 'SID', cookieDomain: '.google.com')],
+    ),
+    CookieField(
+      id: 'HSID',
+      required: true,
+      sources: [CookieSource(type: 'cookie', name: 'HSID', cookieDomain: '.google.com')],
+    ),
   ],
 );
 
@@ -24,30 +47,42 @@ const phone = LoginField(id: 'phone', type: 'phone_number', name: 'Phone number'
 const code = LoginField(id: 'code', type: '2fa_code', name: 'Code');
 const pw = LoginField(id: 'password', type: 'password', name: 'Password');
 
-MessengerPlatform platform(String id, {List<LoginFlow>? flows}) =>
-    MessengerPlatform(id: id, name: id[0].toUpperCase() + id.substring(1), state: 'up', support: 'supported', flows: flows ?? const [LoginFlow(id: 'default', name: 'Default')]);
+MessengerPlatform platform(String id, {List<LoginFlow>? flows}) => MessengerPlatform(
+  id: id,
+  name: id[0].toUpperCase() + id.substring(1),
+  state: 'up',
+  support: 'supported',
+  flows: flows ?? const [LoginFlow(id: 'default', name: 'Default')],
+);
 
 void main() {
   late FakeMessengerApi api;
   bool? result;
 
-  Future<void> show(WidgetTester tester, MessengerPlatform p, {LoginSignIn signIn = LoginSignIn.auto, bool settle = true}) async {
+  Future<void> show(
+    WidgetTester tester,
+    MessengerPlatform p, {
+    LoginSignIn signIn = LoginSignIn.auto,
+    bool settle = true,
+  }) async {
     tester.view.physicalSize = const Size(900, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     result = null;
-    await tester.pumpWidget(MaterialApp(
-      home: Builder(
-        builder: (context) => Scaffold(
-          body: Center(
-            child: TextButton(
-              onPressed: () async => result = await showLoginFlow(context, api, p, signIn: signIn),
-              child: const Text('open'),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () async => result = await showLoginFlow(context, api, p, signIn: signIn),
+                child: const Text('open'),
+              ),
             ),
           ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.text('open'));
     if (settle) {
       await tester.pumpAndSettle();
@@ -60,7 +95,11 @@ void main() {
   setUp(() => api = FakeMessengerApi());
 
   testWidgets('a phone-and-code login: each step is sent as typed and the sheet closes connected', (tester) async {
-    api.steps.addAll([step('user_input', fields: const [phone]), step('user_input', id: 's2', fields: const [code]), step('complete')]);
+    api.steps.addAll([
+      step('user_input', fields: const [phone]),
+      step('user_input', id: 's2', fields: const [code]),
+      step('complete'),
+    ]);
     await show(tester, platform('telegram'));
     expect(api.loginCalls, ['start:telegram:default']);
 
@@ -78,8 +117,13 @@ void main() {
     expect(api.cancelled, isEmpty, reason: 'a finished login is not cancelled');
   });
 
-  testWidgets('a phone field has a country menu defaulting to Iran, and the code is added when sending', (tester) async {
-    api.steps.addAll([step('user_input', fields: const [phone]), step('user_input', id: 's2', fields: const [code])]);
+  testWidgets('a phone field has a country menu defaulting to Iran, and the code is added when sending', (
+    tester,
+  ) async {
+    api.steps.addAll([
+      step('user_input', fields: const [phone]),
+      step('user_input', id: 's2', fields: const [code]),
+    ]);
     await show(tester, platform('telegram'));
     expect(find.text('🇮🇷'), findsOneWidget);
     expect(find.text('+98'), findsOneWidget);
@@ -113,7 +157,9 @@ void main() {
   testWidgets('password fields are hidden as they are typed', (tester) async {
     api.steps.add(step('user_input', fields: const [pw]));
     await show(tester, platform('bluesky'));
-    final field = tester.widget<TextField>(find.descendant(of: find.byType(TextFormField), matching: find.byType(TextField)));
+    final field = tester.widget<TextField>(
+      find.descendant(of: find.byType(TextFormField), matching: find.byType(TextField)),
+    );
     expect(field.obscureText, isTrue);
     await tester.tap(find.byTooltip('Cancel'));
     await tester.pumpAndSettle();
@@ -121,24 +167,47 @@ void main() {
 
   testWidgets('a QR step shows the code, then asks the bridge to wait, and ends connected', (tester) async {
     api.steps.addAll([
-      step('display_and_wait', display: const LoginDisplay(kind: 'qr', data: '2@abcdefg,hijklmn,opqrstu')),
+      step(
+        'display_and_wait',
+        display: const LoginDisplay(kind: 'qr', data: '2@abcdefg,hijklmn,opqrstu'),
+      ),
       step('complete'),
     ]);
-    await show(tester, platform('whatsapp', flows: const [LoginFlow(id: 'qr', name: 'QR')]));
+    await show(
+      tester,
+      platform(
+        'whatsapp',
+        flows: const [LoginFlow(id: 'qr', name: 'QR')],
+      ),
+    );
     expect(api.loginCalls, ['start:whatsapp:qr', 'step:s1:display_and_wait:']);
     expect(result, isTrue);
   });
 
   testWidgets('while a QR code is on screen it is drawn, and Cancel tells the bridge to stop', (tester) async {
     // The second call never answers in this test: the person is looking at the QR code.
-    api.steps.add(step('display_and_wait', display: const LoginDisplay(kind: 'qr', data: '2@abc')));
+    api.steps.add(
+      step(
+        'display_and_wait',
+        display: const LoginDisplay(kind: 'qr', data: '2@abc'),
+      ),
+    );
     await tester.runAsync(() async {});
     tester.view.physicalSize = const Size(900, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      home: Builder(builder: (context) => Scaffold(body: TextButton(onPressed: () async => result = await showLoginFlow(context, api, platform('whatsapp')), child: const Text('open')))),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () async => result = await showLoginFlow(context, api, platform('whatsapp')),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
     await tester.tap(find.text('open'));
     await tester.pump(); // the spinner of "waiting" never settles, so settle by hand
     await tester.pump(const Duration(milliseconds: 400));
@@ -169,7 +238,16 @@ void main() {
 
   testWidgets('a platform with several ways to connect lets the person choose', (tester) async {
     api.steps.add(step('user_input', fields: const [code]));
-    await show(tester, platform('gmessages', flows: const [LoginFlow(id: 'qr', name: 'Scan a QR code'), LoginFlow(id: 'google', name: 'Sign in with Google')]));
+    await show(
+      tester,
+      platform(
+        'gmessages',
+        flows: const [
+          LoginFlow(id: 'qr', name: 'Scan a QR code'),
+          LoginFlow(id: 'google', name: 'Sign in with Google'),
+        ],
+      ),
+    );
     expect(api.loginCalls, isEmpty, reason: 'nothing starts until a way is chosen');
     await tester.tap(find.text('Sign in with Google'));
     await tester.pumpAndSettle();
@@ -178,19 +256,35 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('a web-page sign-in step (Google Messages) is a working step: instructions, the page, a place to paste', (tester) async {
+  testWidgets('a web-page sign-in step (Google Messages) is a working step: instructions, the page, a place to paste', (
+    tester,
+  ) async {
     api.steps.addAll([
       step('cookies', id: 'fi.mau.gmessages.google_account', cookies: googleCookies),
-      step('display_and_wait', id: 'fi.mau.gmessages.emoji', display: const LoginDisplay(kind: 'emoji', data: '😀')),
+      step(
+        'display_and_wait',
+        id: 'fi.mau.gmessages.emoji',
+        display: const LoginDisplay(kind: 'emoji', data: '😀'),
+      ),
       step('complete', id: 'fi.mau.gmessages.complete'),
     ]);
-    await show(tester, platform('gmessages', flows: const [LoginFlow(id: 'google', name: 'Google Account')]), signIn: LoginSignIn.pasteOnly);
+    await show(
+      tester,
+      platform(
+        'gmessages',
+        flows: const [LoginFlow(id: 'google', name: 'Google Account')],
+      ),
+      signIn: LoginSignIn.pasteOnly,
+    );
     expect(find.textContaining('signs in on its own web page'), findsOneWidget);
     expect(find.byKey(const ValueKey('open-signin-page')), findsOneWidget);
     expect(find.textContaining('SID, HSID'), findsOneWidget, reason: 'the values it needs are named');
     expect(find.textContaining('not supported'), findsNothing);
 
-    await tester.enterText(find.byKey(const ValueKey('cookie-paste')), "curl 'https://messages.google.com/web/config' -H 'cookie: SID=a; HSID=b'");
+    await tester.enterText(
+      find.byKey(const ValueKey('cookie-paste')),
+      "curl 'https://messages.google.com/web/config' -H 'cookie: SID=a; HSID=b'",
+    );
     await tester.tap(find.byKey(const ValueKey('cookie-submit')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
@@ -201,13 +295,22 @@ void main() {
     expect(result, isTrue);
   });
 
-  testWidgets('what was pasted is wrong: the reason is shown in place, and the person tries again on the same step', (tester) async {
+  testWidgets('what was pasted is wrong: the reason is shown in place, and the person tries again on the same step', (
+    tester,
+  ) async {
     api.steps.addAll([
       step('cookies', id: 'fi.mau.gmessages.google_account', cookies: googleCookies),
       const GatewayException('bad_input', 'Some values are missing: HSID, SID.', status: 400),
       step('complete', id: 'fi.mau.gmessages.complete'),
     ]);
-    await show(tester, platform('gmessages', flows: const [LoginFlow(id: 'google', name: 'Google Account')]), signIn: LoginSignIn.pasteOnly);
+    await show(
+      tester,
+      platform(
+        'gmessages',
+        flows: const [LoginFlow(id: 'google', name: 'Google Account')],
+      ),
+      signIn: LoginSignIn.pasteOnly,
+    );
     await tester.enterText(find.byKey(const ValueKey('cookie-paste')), '{"nope": 1}');
     await tester.tap(find.byKey(const ValueKey('cookie-submit')));
     await tester.pump();
@@ -223,19 +326,29 @@ void main() {
     expect(result, isTrue);
   });
 
-  testWidgets('a cookies step where the app has no web view opens the node’s browser, and “Paste instead” is one tap away', (tester) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
-    api.steps.add(step('cookies', id: 'fi.mau.gmessages.google_account', cookies: googleCookies));
-    await show(tester, platform('gmessages', flows: const [LoginFlow(id: 'google', name: 'Google Account')]), settle: false);
-    expect(find.byKey(const ValueKey('remote-window')), findsOneWidget);
-    expect(find.byKey(const ValueKey('cookie-paste')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('remote-paste')));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byKey(const ValueKey('cookie-paste')), findsOneWidget, reason: 'the guided paste is the fallback');
-    await tester.tap(find.byTooltip('Cancel'));
-    await tester.pumpAndSettle();
-    debugDefaultTargetPlatformOverride = null;
-  });
+  testWidgets(
+    'a cookies step where the app has no web view opens the node’s browser, and “Paste instead” is one tap away',
+    (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      api.steps.add(step('cookies', id: 'fi.mau.gmessages.google_account', cookies: googleCookies));
+      await show(
+        tester,
+        platform(
+          'gmessages',
+          flows: const [LoginFlow(id: 'google', name: 'Google Account')],
+        ),
+        settle: false,
+      );
+      expect(find.byKey(const ValueKey('remote-window')), findsOneWidget);
+      expect(find.byKey(const ValueKey('cookie-paste')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('remote-paste')));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(const ValueKey('cookie-paste')), findsOneWidget, reason: 'the guided paste is the fallback');
+      await tester.tap(find.byTooltip('Cancel'));
+      await tester.pumpAndSettle();
+      debugDefaultTargetPlatformOverride = null;
+    },
+  );
 
   testWidgets('a step kind the app cannot draw says so instead of failing', (tester) async {
     api.steps.add(step('webauthn', id: 's9', process: 'p2'));

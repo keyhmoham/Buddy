@@ -88,26 +88,16 @@ class ProfileMembers extends StatelessWidget {
             onSubmitted: (_) => onSubmit?.call(),
           ),
         ),
-      if (members.isNotEmpty)
-        ListCard(children: [for (final m in members) _Row(m)]),
+      if (members.isNotEmpty) ListCard(children: [for (final m in members) _Row(m)]),
       if (searching)
         Padding(
           padding: context.insets(const EdgeInsets.all(16)),
-          child: const Center(
-            child: SizedBox.square(
-              dimension: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-          ),
+          child: const Center(child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))),
         ),
       if (note.isNotEmpty) ProfileNote(note, key: const ValueKey('members-note')),
       if (onMore != null)
         Center(
-          child: TextButton(
-            key: const ValueKey('members-more'),
-            onPressed: onMore,
-            child: Text(more),
-          ),
+          child: TextButton(key: const ValueKey('members-more'), onPressed: onMore, child: Text(more)),
         ),
     ],
   );
@@ -136,12 +126,8 @@ class _Row extends StatelessWidget {
     final menu = m.commands.isEmpty ? null : () => _menu(context);
     return AppRow(
       leading: m.avatar,
-      title: m.me
-          ? inlineText(context, '${m.name} (you)', '${m.name} (شما)')
-          : m.name,
-      subtitle: m.pending
-          ? Text(context.l10n.invited, style: AppRow.subtitleStyle(context))
-          : null,
+      title: m.me ? inlineText(context, '${m.name} (you)', '${m.name} (شما)') : m.name,
+      subtitle: m.pending ? Text(context.l10n.invited, style: AppRow.subtitleStyle(context)) : null,
       mark: m.role.isEmpty ? null : SoftMetaChip(label: m.role),
       end: menu == null
           ? null
@@ -166,19 +152,11 @@ class ProfileNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: context.insets(
-      const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
-    ),
-    child: Text(
-      localDigits(context, text),
-      textAlign: TextAlign.center,
-      style: AppRow.subtitleStyle(context),
-    ),
+    padding: context.insets(const EdgeInsets.symmetric(horizontal: 4, vertical: 12)),
+    child: Text(localDigits(context, text), textAlign: TextAlign.center, style: AppRow.subtitleStyle(context)),
   );
 }
 
 /// "3 members", in the page's language.
-String memberCount(BuildContext context, int count) => localDigits(
-  context,
-  inlineText(context, '$count ${count == 1 ? 'member' : 'members'}', '$count عضو'),
-);
+String memberCount(BuildContext context, int count) =>
+    localDigits(context, inlineText(context, '$count ${count == 1 ? 'member' : 'members'}', '$count عضو'));

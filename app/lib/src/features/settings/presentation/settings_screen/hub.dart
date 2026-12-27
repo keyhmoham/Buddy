@@ -3,20 +3,11 @@ part of '../settings_screen.dart';
 /// The first page of the settings.
 mixin _SettingsScreenHub on _SettingsScreenBase {
   /// The hub with its page's title over it.
-  Widget _hubPane(
-    BuildContext context,
-    double pad,
-    bool isAdmin,
-    Widget top, {
-    bool split = false,
-  }) => SafeArea(
+  Widget _hubPane(BuildContext context, double pad, bool isAdmin, Widget top, {bool split = false}) => SafeArea(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: EdgeInsets.fromLTRB(pad, context.metrics.barTop, pad, 0),
-          child: top,
-        ),
+        Padding(padding: EdgeInsets.fromLTRB(pad, context.metrics.barTop, pad, 0), child: top),
         Expanded(child: _buildHub(context, pad, isAdmin, split: split)),
       ],
     ),
@@ -39,16 +30,11 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
           transitionBuilder: (child, animation) => FadeTransition(
             opacity: animation,
             child: SlideTransition(
-              position: Tween(
-                begin: const Offset(0, .02),
-                end: Offset.zero,
-              ).animate(animation),
+              position: Tween(begin: const Offset(0, .02), end: Offset.zero).animate(animation),
               child: child,
             ),
           ),
-          child: pane == null
-              ? _buildHub(context, side, isAdmin)
-              : _buildDetail(context, side, pane),
+          child: pane == null ? _buildHub(context, side, isAdmin) : _buildDetail(context, side, pane),
         ),
       ),
     );
@@ -59,10 +45,7 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
     final hours = RegExp(r'(\d+):00').allMatches(_chosen('quietHours', '23:00–07:00')).toList();
     if (hours.length != 2) return context.l10n.quietHoursOff;
     final from = int.parse(hours[0][1]!), to = int.parse(hours[1][1]!);
-    return localDigits(
-      context,
-      inlineText(context, 'Quiet from $from to $to', 'آرام از $from تا $to'),
-    );
+    return localDigits(context, inlineText(context, 'Quiet from $from to $to', 'آرام از $from تا $to'));
   }
 
   String _messengersText(BuildContext context) {
@@ -70,36 +53,23 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
     final n = repo == null
         ? 0
         : [
-            for (final p in {...repo.platforms, ...repo.devicePlatforms})
-              ...p.logins,
+            for (final p in {...repo.platforms, ...repo.devicePlatforms}) ...p.logins,
           ].length;
     if (n == 0) return context.l10n.whatsappTelegramSignalAndMore;
     return localDigits(
       context,
-      inlineText(
-        context,
-        n == 1 ? '1 account connected' : '$n accounts connected',
-        '$n حساب متصل',
-      ),
+      inlineText(context, n == 1 ? '1 account connected' : '$n accounts connected', '$n حساب متصل'),
     );
   }
 
   /// [split] keeps the rows' pages beside the hub and marks the open one.
-  Widget _buildHub(
-    BuildContext context,
-    double side,
-    bool isAdmin, {
-    bool split = false,
-  }) {
+  Widget _buildHub(BuildContext context, double side, bool isAdmin, {bool split = false}) {
     final packs = ThemePackScope.maybeOf(context);
     final settings = AppSettingsScope.maybeOf(context);
     final pack = packs?.pack ?? DefaultThemePacks.defaultPack;
     // The pack in use may have been made before the language was known, and a
     // built-in one is named in the language of its making.
-    final packName = DefaultThemePacks.all
-        .firstWhere((p) => p.id == pack.id, orElse: () => pack)
-        .meta
-        .name;
+    final packName = DefaultThemePacks.all.firstWhere((p) => p.id == pack.id, orElse: () => pack).meta.name;
     final mode = switch (settings?.themeMode ?? ThemeMode.system) {
       ThemeMode.system => context.l10n.system,
       ThemeMode.light => context.l10n.light,
@@ -112,12 +82,7 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
         ? unawaited(_openPage(pane))
         : setState(() => _mobilePane = pane);
 
-    Widget row(
-      _SettingsPane pane,
-      String label,
-      IconData icon,
-      String subtitle,
-    ) => QuietTile(
+    Widget row(_SettingsPane pane, String label, IconData icon, String subtitle) => QuietTile(
       icon: icon,
       label: label,
       subtitle: subtitle,
@@ -129,45 +94,21 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
       FeatureSlots.settingsAccount => SettingsGroup(
         caption: context.l10n.account,
         children: [
-          row(
-            _SettingsPane.account,
-            context.l10n.accountSignIn,
-            AppIcons.lock,
-            context.l10n.emailPasswordAndIdentity,
-          ),
-          row(
-              _SettingsPane.wallet,
-              context.l10n.wallet,
-              AppIcons.wallet,
-              context.l10n.balanceAndPayments,
-            ),
+          row(_SettingsPane.account, context.l10n.accountSignIn, AppIcons.lock, context.l10n.emailPasswordAndIdentity),
+          row(_SettingsPane.wallet, context.l10n.wallet, AppIcons.wallet, context.l10n.balanceAndPayments),
           if (ref.read(messengersProvider) case final messengers?)
             RepoRow(
               repo: messengers,
-              builder: (context) => row(
-                _SettingsPane.messengers,
-                context.l10n.messengers,
-                AppIcons.hub,
-                _messengersText(context),
-              ),
+              builder: (context) =>
+                  row(_SettingsPane.messengers, context.l10n.messengers, AppIcons.hub, _messengersText(context)),
             ),
         ],
       ),
       FeatureSlots.settingsPersonal => SettingsGroup(
         caption: context.l10n.personalise,
         children: [
-          row(
-            _SettingsPane.appearance,
-            context.l10n.appearance,
-            AppIcons.palette,
-            '$packName · $mode',
-          ),
-          row(
-            _SettingsPane.notifications,
-            context.l10n.notifications,
-            AppIcons.bell,
-            _quietText(context),
-          ),
+          row(_SettingsPane.appearance, context.l10n.appearance, AppIcons.palette, '$packName · $mode'),
+          row(_SettingsPane.notifications, context.l10n.notifications, AppIcons.bell, _quietText(context)),
         ],
       ),
       FeatureSlots.settingsAgents => SettingsGroup(
@@ -177,35 +118,17 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
             _SettingsPane.agents,
             context.l10n.agentsActions,
             AppIcons.bot,
-            inlineText(
-              context,
-              'Confirmations and limits',
-              'تأییدها و محدودیت‌ها',
-            ),
+            inlineText(context, 'Confirmations and limits', 'تأییدها و محدودیت‌ها'),
           ),
           if (embedded && widget.onOpenDeveloper != null)
             QuietTile(
               icon: AppIcons.code,
               label: context.l10n.developerApi,
-              subtitle: inlineText(
-                context,
-                'Keys and usage',
-                'کلیدها و مصرف',
-              ),
+              subtitle: inlineText(context, 'Keys and usage', 'کلیدها و مصرف'),
               onTap: widget.onOpenDeveloper,
             ),
-          row(
-              _SettingsPane.connections,
-              context.l10n.connections,
-              AppIcons.link,
-              context.l10n.servicesAppsAndWallets,
-            ),
-          row(
-              _SettingsPane.assistant,
-              context.l10n.setup,
-              AppIcons.listChecks,
-              context.l10n.finishGettingStarted,
-            ),
+          row(_SettingsPane.connections, context.l10n.connections, AppIcons.link, context.l10n.servicesAppsAndWallets),
+          row(_SettingsPane.assistant, context.l10n.setup, AppIcons.listChecks, context.l10n.finishGettingStarted),
         ],
       ),
       FeatureSlots.settingsPrivacy => SettingsGroup(
@@ -218,21 +141,18 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
             context.l10n.visibilityBiometricsAnalytics,
           ),
           row(
-              _SettingsPane.devices,
-              context.l10n.devices,
-              AppIcons.monitorSmartphone,
-              context.l10n.whereYouAreSignedIn,
-            ),
+            _SettingsPane.devices,
+            context.l10n.devices,
+            AppIcons.monitorSmartphone,
+            context.l10n.whereYouAreSignedIn,
+          ),
           row(
             _SettingsPane.storage,
             context.l10n.storageData,
             AppIcons.database,
             localDigits(
               context,
-              context.l10n.cacheMedia(
-                _cacheSize,
-                context.l10n.data(_chosen('mediaQuality', 'Automatic')),
-              ),
+              context.l10n.cacheMedia(_cacheSize, context.l10n.data(_chosen('mediaQuality', 'Automatic'))),
             ),
           ),
         ],
@@ -240,12 +160,7 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
       FeatureSlots.settingsAbout => SettingsGroup(
         caption: 'Buddy',
         children: [
-          row(
-            _SettingsPane.about,
-            context.l10n.aboutBuddy,
-            AppIcons.info,
-            context.l10n.pricingAndHowItWorks,
-          ),
+          row(_SettingsPane.about, context.l10n.aboutBuddy, AppIcons.info, context.l10n.pricingAndHowItWorks),
           if (isAdmin)
             row(
               _SettingsPane.admin,
@@ -259,11 +174,7 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
       _ => switch (themeIslandOf(context, id)) {
         final island? => SettingsGroup(
           children: [
-            QuietTile(
-              icon: island.iconData,
-              label: island.title,
-              onTap: () => openThemeIslandPage(context, island),
-            ),
+            QuietTile(icon: island.iconData, label: island.title, onTap: () => openThemeIslandPage(context, island)),
           ],
         ),
         null => null,
@@ -279,20 +190,12 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
         embedded ? widget.bottomInset : context.space(AppSpacing.xxl),
       ),
       children: [
-        AccountCard(
-          name: ref.watch(myPreferencesProvider).value?.name ?? '',
-          onTap: () => open(_SettingsPane.profile),
-        ),
+        AccountCard(name: ref.watch(myPreferencesProvider).value?.name ?? '', onTap: () => open(_SettingsPane.profile)),
         for (final id in settingsSectionsOf(context)) ?group(id),
         if (embedded && widget.onLogOut != null)
           SettingsGroup(
             children: [
-              QuietTile(
-                icon: AppIcons.logOut,
-                label: context.l10n.logOut,
-                danger: true,
-                onTap: widget.onLogOut,
-              ),
+              QuietTile(icon: AppIcons.logOut, label: context.l10n.logOut, danger: true, onTap: widget.onLogOut),
             ],
           ),
       ],

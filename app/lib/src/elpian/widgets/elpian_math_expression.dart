@@ -82,12 +82,13 @@ class ElpianMathExpression {
   };
 
   static Widget build(ElpianNode node, List<Widget> children) {
-    final rawExpression = (node.props['expression'] ??
-            node.props['latex'] ??
-            node.props['text'] ??
-            node.props['data'] ??
-            '')
-        .toString();
+    final rawExpression =
+        (node.props['expression'] ??
+                node.props['latex'] ??
+                node.props['text'] ??
+                node.props['data'] ??
+                '')
+            .toString();
 
     final sanitizeResult = _sanitizeExpression(rawExpression);
     final rendered = _renderMathToUnicode(sanitizeResult.value);

@@ -59,7 +59,8 @@ RoomMessage roomMessageOf(BridgedMessage m) {
         ? const []
         : [
             for (final r in m.reactions)
-              for (var i = 0; i < (r.count < 1 ? 1 : r.count); i++) MessageReaction(userId: r.mine && i == 0 ? bridgedMe : 'other-${r.key}-$i', emoji: r.key),
+              for (var i = 0; i < (r.count < 1 ? 1 : r.count); i++)
+                MessageReaction(userId: r.mine && i == 0 ? bridgedMe : 'other-${r.key}-$i', emoji: r.key),
           ],
     kind: m.kind == 'notice' && m.sender.id.isEmpty ? 'message' : 'message',
   );
@@ -88,22 +89,33 @@ Widget bridgedBody(
   final scheme = Theme.of(context).colorScheme;
   final style = Theme.of(context).textTheme.bodyMedium!.copyWith(color: fg, height: context.style(TextProps.rowLine));
   if (m.redacted) {
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(AppIcons.blocked, size: context.iconSize(14), color: fg.withValues(alpha: .6)),
-      SizedBox(width: context.space(6)),
-      Flexible(child: Text(context.l10n.thisMessageWasDeleted, style: style.copyWith(fontStyle: FontStyle.italic, color: fg.withValues(alpha: .6)))),
-    ]);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(AppIcons.blocked, size: context.iconSize(14), color: fg.withValues(alpha: .6)),
+        SizedBox(width: context.space(6)),
+        Flexible(
+          child: Text(
+            context.l10n.thisMessageWasDeleted,
+            style: style.copyWith(fontStyle: FontStyle.italic, color: fg.withValues(alpha: .6)),
+          ),
+        ),
+      ],
+    );
   }
   Widget node(Map<String, dynamic> n) => Padding(
-        padding: context.insets(const EdgeInsets.symmetric(vertical: 2)),
-        child: PluginNodeView(
-          key: ValueKey('${m.id}|${n.hashCode}'),
-          node: n,
-          onEvent: (h, d) => onPluginEvent?.call(h, d),
-          imageUrl: (r) => api.mediaUrl(r),
-        ),
-      );
-  final caption = m.contact == null && (m.body.trim().isNotEmpty || m.html.trim().isNotEmpty) && !(m.media != null && m.body == m.media!.name);
+    padding: context.insets(const EdgeInsets.symmetric(vertical: 2)),
+    child: PluginNodeView(
+      key: ValueKey('${m.id}|${n.hashCode}'),
+      node: n,
+      onEvent: (h, d) => onPluginEvent?.call(h, d),
+      imageUrl: (r) => api.mediaUrl(r),
+    ),
+  );
+  final caption =
+      m.contact == null &&
+      (m.body.trim().isNotEmpty || m.html.trim().isNotEmpty) &&
+      !(m.media != null && m.body == m.media!.name);
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
@@ -111,16 +123,27 @@ Widget bridgedBody(
       if (m.forwarded || m.viewOnce || m.pinned)
         Padding(
           padding: context.insets(const EdgeInsets.only(bottom: 3)),
-          child: Wrap(spacing: context.space(8), children: [
-            if (m.forwarded) _flag(context, AppIcons.forwardTo, context.l10n.forwardedLabel, fg),
-            if (m.viewOnce) _flag(context, AppIcons.filter, context.l10n.viewOnceLabel, fg),
-            if (m.pinned) _flag(context, AppIcons.pinFilled, context.l10n.pinnedLabel, fg),
-          ]),
+          child: Wrap(
+            spacing: context.space(8),
+            children: [
+              if (m.forwarded) _flag(context, AppIcons.forwardTo, context.l10n.forwardedLabel, fg),
+              if (m.viewOnce) _flag(context, AppIcons.filter, context.l10n.viewOnceLabel, fg),
+              if (m.pinned) _flag(context, AppIcons.pinFilled, context.l10n.pinnedLabel, fg),
+            ],
+          ),
         ),
       for (final n in slots?.above ?? const <Map<String, dynamic>>[]) node(n),
       if (m.media != null)
         Padding(
-          padding: context.insets(EdgeInsets.only(bottom: framing == BodyFraming.mediaTop ? 0 : caption || slots?.body != null ? 4 : 0)),
+          padding: context.insets(
+            EdgeInsets.only(
+              bottom: framing == BodyFraming.mediaTop
+                  ? 0
+                  : caption || slots?.body != null
+                  ? 4
+                  : 0,
+            ),
+          ),
           child: MessageMediaView(
             message: m,
             api: api,
@@ -129,7 +152,9 @@ Widget bridgedBody(
             radius: framing == BodyFraming.mediaOnly || framing == BodyFraming.mediaTop
                 ? context.framedPictureCorner
                 : null,
-            fillWidth: framing == BodyFraming.mediaOnly || framing == BodyFraming.mediaTop ? _framedMediaWidth(context, m, framing) : null,
+            fillWidth: framing == BodyFraming.mediaOnly || framing == BodyFraming.mediaTop
+                ? _framedMediaWidth(context, m, framing)
+                : null,
           ),
         ),
       if (slots?.body != null)
@@ -140,16 +165,25 @@ Widget bridgedBody(
               ? EdgeInsets.zero
               : context.insets(const EdgeInsets.fromLTRB(8, 6, 8, 0)),
           child: AutoDirection(
-          text: m.body,
-          child: m.kind == 'emote'
-              ? Text('* ${m.sender.name} ${m.body}', style: style.copyWith(fontStyle: FontStyle.italic))
-              : NetworkMessageText(body: m.body, html: m.html, style: style, linkColor: m.sender.me ? fg : scheme.primary, onOpenLink: onOpenLink),
+            text: m.body,
+            child: m.kind == 'emote'
+                ? Text('* ${m.sender.name} ${m.body}', style: style.copyWith(fontStyle: FontStyle.italic))
+                : NetworkMessageText(
+                    body: m.body,
+                    html: m.html,
+                    style: style,
+                    linkColor: m.sender.me ? fg : scheme.primary,
+                    onOpenLink: onOpenLink,
+                  ),
           ),
         ),
       if (m.location.isNotEmpty && slots?.body == null)
         Padding(
           padding: context.insets(const EdgeInsets.only(top: 2)),
-          child: PlaceBubble(geo: m.location, onOpen: mapLink(m.location) == null || onOpenLink == null ? null : () => onOpenLink(mapLink(m.location)!)),
+          child: PlaceBubble(
+            geo: m.location,
+            onOpen: mapLink(m.location) == null || onOpenLink == null ? null : () => onOpenLink(mapLink(m.location)!),
+          ),
         ),
       if (m.contact != null && slots?.body == null) ContactBubble(contact: m.contact!, fg: fg, mine: m.sender.me),
       for (final n in slots?.below ?? const <Map<String, dynamic>>[]) node(n),
@@ -158,16 +192,29 @@ Widget bridgedBody(
   );
 }
 
-Widget _flag(BuildContext context, IconData icon, String text, Color fg) => Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, size: context.iconSize(12), color: fg.withValues(alpha: .7)),
-      SizedBox(width: context.space(3)),
-      Text(text, style: TextStyle(fontSize: context.text.small, fontStyle: FontStyle.italic, color: fg.withValues(alpha: .7))),
-    ]);
+Widget _flag(BuildContext context, IconData icon, String text, Color fg) => Row(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    Icon(icon, size: context.iconSize(12), color: fg.withValues(alpha: .7)),
+    SizedBox(width: context.space(3)),
+    Text(
+      text,
+      style: TextStyle(fontSize: context.text.small, fontStyle: FontStyle.italic, color: fg.withValues(alpha: .7)),
+    ),
+  ],
+);
 
 /// The Decillion chat screen's actions, answered by a connected network: what the network cannot
 /// do is switched off from the chat's own capabilities, so the screen does not offer it.
 class BridgedChatActions extends RoomChatActions {
-  BridgedChatActions({required this.repo, required this.api, required this.chatId, this.onError, this.onForwarded, this.onThreadStarted});
+  BridgedChatActions({
+    required this.repo,
+    required this.api,
+    required this.chatId,
+    this.onError,
+    this.onForwarded,
+    this.onThreadStarted,
+  });
 
   /// Told when a thread was started under a message, with the thread's chat id (the page opens it).
   final void Function(String chatId)? onThreadStarted;
@@ -251,8 +298,12 @@ class BridgedChatActions extends RoomChatActions {
     return [
       if (c.forward) (AppIcons.forwardTo, appL10n.forwardToChat, 'forward'),
       if (c.threadStart) (AppIcons.messagesSquare, appL10n.startThread, 'thread'),
-      if (c.pinMessage) b.pinned ? (AppIcons.pin, appL10n.unpinMessage, 'unpin') : (AppIcons.pinFilled, appL10n.pinMessage, 'pin'),
-      if (c.star) b.starred ? (AppIcons.star, appL10n.unstarMessage, 'unstar') : (AppIcons.starFilled, appL10n.starMessage, 'star'),
+      if (c.pinMessage)
+        b.pinned ? (AppIcons.pin, appL10n.unpinMessage, 'unpin') : (AppIcons.pinFilled, appL10n.pinMessage, 'pin'),
+      if (c.star)
+        b.starred
+            ? (AppIcons.star, appL10n.unstarMessage, 'unstar')
+            : (AppIcons.starFilled, appL10n.starMessage, 'star'),
     ];
   }
 
@@ -294,7 +345,10 @@ class BridgedChatActions extends RoomChatActions {
   Future<void> react(RoomMessage m, String emoji) async {
     final b = _msg(m.id);
     if (b == null || !_caps.reaction) return;
-    final mine = [for (final r in b.reactions) if (r.mine) r.key];
+    final mine = [
+      for (final r in b.reactions)
+        if (r.mine) r.key,
+    ];
     final same = mine.where((k) => ReactionChoices.bare(k) == ReactionChoices.bare(emoji)).firstOrNull;
     if (same != null) {
       await repo.react(chatId, b.id, same, on: false);
@@ -302,7 +356,15 @@ class BridgedChatActions extends RoomChatActions {
     }
     // A network that allows one reaction per message (WhatsApp) replaces it.
     final limit = _caps.reactionLimit;
-    await repo.setReaction(chatId, b.id, emoji, remove: [if (limit > 0) for (var i = 0; i <= mine.length - limit; i++) mine[i]]);
+    await repo.setReaction(
+      chatId,
+      b.id,
+      emoji,
+      remove: [
+        if (limit > 0)
+          for (var i = 0; i <= mine.length - limit; i++) mine[i],
+      ],
+    );
   }
 
   @override
@@ -324,7 +386,16 @@ class BridgedChatActions extends RoomChatActions {
     if (max > 0 && bytes.length > max) {
       throw StateError('That file is larger than this network takes (${sizeLabel(max)}).');
     }
-    final f = UploadedFile(id: 'pending-${++_n}', name: name, mime: mime, size: bytes.length, bytes: bytes, voice: voice, durationMs: durationMs, waveform: waveform);
+    final f = UploadedFile(
+      id: 'pending-${++_n}',
+      name: name,
+      mime: mime,
+      size: bytes.length,
+      bytes: bytes,
+      voice: voice,
+      durationMs: durationMs,
+      waveform: waveform,
+    );
     pending[f.id] = f;
     return f;
   }
@@ -355,7 +426,15 @@ class BridgedChatActions extends RoomChatActions {
 /// How a network message sits in its bubble: text alone shares its last line with the time, a picture or video alone has
 /// no bubble, one with words fills the bubble's top edge.
 BodyFraming framingOf(BridgedMessage m, {PluginSlots? slots}) {
-  if (m.redacted || m.poll != null || m.buttons.isNotEmpty || m.location.isNotEmpty || m.contact != null || m.kind == 'emote' || slots?.body != null) return BodyFraming.none;
+  if (m.redacted ||
+      m.poll != null ||
+      m.buttons.isNotEmpty ||
+      m.location.isNotEmpty ||
+      m.contact != null ||
+      m.kind == 'emote' ||
+      slots?.body != null) {
+    return BodyFraming.none;
+  }
   final media = m.media;
   final caption = (m.body.trim().isNotEmpty || m.html.trim().isNotEmpty) && !(media != null && m.body == media.name);
   if (media == null) return caption && !bodyHasMarkdownBlocks(m.body) ? BodyFraming.plain : BodyFraming.none;
@@ -388,5 +467,8 @@ String bridgedStatusLine(BuildContext context, BridgedChat chat, String network,
 }
 
 /// A chat's face in its own header, with the badge of its network.
-Widget bridgedFace(BridgedChat chat, ChatSummary summary, double size) =>
-    WithNetwork(network: chat.platform, size: size, child: ChatAvatar(chat: summary, size: size));
+Widget bridgedFace(BridgedChat chat, ChatSummary summary, double size) => WithNetwork(
+  network: chat.platform,
+  size: size,
+  child: ChatAvatar(chat: summary, size: size),
+);

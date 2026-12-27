@@ -67,11 +67,7 @@ class FileType {
   };
 
   static const folder = Color(0xFFF2B84B);
-  static const _plain = FileType(
-    FileKind.text,
-    AppIcons.fileText,
-    Color(0xFF9AA4B2),
-  );
+  static const _plain = FileType(FileKind.text, AppIcons.fileText, Color(0xFF9AA4B2));
 
   // Well-known files without an extension.
   static const _named = {
@@ -89,11 +85,8 @@ class FileType {
     'readme': 'md',
   };
 
-  static FileType _code(
-    String language,
-    Color color, [
-    IconData icon = AppIcons.code,
-  ]) => FileType(FileKind.code, icon, color, language: language);
+  static FileType _code(String language, Color color, [IconData icon = AppIcons.code]) =>
+      FileType(FileKind.code, icon, color, language: language);
 
   static final Map<String, FileType> _byExtension = {
     // Languages.
@@ -102,21 +95,9 @@ class FileType {
     'py': _code('python', const Color(0xFF3776AB)),
     'pyw': _code('python', const Color(0xFF3776AB)),
     'ipynb': _code('json', const Color(0xFFF37626), AppIcons.flaskConical),
-    'js': _code(
-      'javascript',
-      const Color(0xFFF7DF1E),
-      AppIcons.braces,
-    ),
-    'mjs': _code(
-      'javascript',
-      const Color(0xFFF7DF1E),
-      AppIcons.braces,
-    ),
-    'cjs': _code(
-      'javascript',
-      const Color(0xFFF7DF1E),
-      AppIcons.braces,
-    ),
+    'js': _code('javascript', const Color(0xFFF7DF1E), AppIcons.braces),
+    'mjs': _code('javascript', const Color(0xFFF7DF1E), AppIcons.braces),
+    'cjs': _code('javascript', const Color(0xFFF7DF1E), AppIcons.braces),
     'jsx': _code('javascript', const Color(0xFF61DAFB)),
     'ts': _code('typescript', const Color(0xFF3178C6)),
     'tsx': _code('typescript', const Color(0xFF61DAFB)),
@@ -172,39 +153,16 @@ class FileType {
     'ps1': _code('powershell', const Color(0xFF5391FE), AppIcons.terminal),
     'bat': _code('dos', const Color(0xFFC1F12E), AppIcons.terminal),
     'cmd': _code('dos', const Color(0xFFC1F12E), AppIcons.terminal),
-    'dockerfile': _code(
-      'dockerfile',
-      const Color(0xFF2496ED),
-      AppIcons.ship,
-    ),
-    'makefile': _code(
-      'makefile',
-      const Color(0xFF6D8086),
-      AppIcons.wrench,
-    ),
+    'dockerfile': _code('dockerfile', const Color(0xFF2496ED), AppIcons.ship),
+    'makefile': _code('makefile', const Color(0xFF6D8086), AppIcons.wrench),
     'mk': _code('makefile', const Color(0xFF6D8086), AppIcons.wrench),
     'cmake': _code('cmake', const Color(0xFF064F8C), AppIcons.wrench),
     'nix': _code('nix', const Color(0xFF7EBAE4)),
     'tf': _code('ini', const Color(0xFF7B42BC)),
     // Web.
-    'html': const FileType(
-      FileKind.html,
-      AppIcons.code,
-      Color(0xFFE34F26),
-      language: 'xml',
-    ),
-    'htm': const FileType(
-      FileKind.html,
-      AppIcons.code,
-      Color(0xFFE34F26),
-      language: 'xml',
-    ),
-    'xhtml': const FileType(
-      FileKind.html,
-      AppIcons.code,
-      Color(0xFFE34F26),
-      language: 'xml',
-    ),
+    'html': const FileType(FileKind.html, AppIcons.code, Color(0xFFE34F26), language: 'xml'),
+    'htm': const FileType(FileKind.html, AppIcons.code, Color(0xFFE34F26), language: 'xml'),
+    'xhtml': const FileType(FileKind.html, AppIcons.code, Color(0xFFE34F26), language: 'xml'),
     'css': _code('css', const Color(0xFF1572B6), AppIcons.palette),
     'scss': _code('scss', const Color(0xFFCC6699), AppIcons.palette),
     'sass': _code('scss', const Color(0xFFCC6699), AppIcons.palette),
@@ -215,22 +173,14 @@ class FileType {
     // Data and config.
     'json': _code('json', const Color(0xFFF5C518), AppIcons.braces),
     'jsonc': _code('json', const Color(0xFFF5C518), AppIcons.braces),
-    'geojson': _code(
-      'json',
-      const Color(0xFFF5C518),
-      AppIcons.braces,
-    ),
+    'geojson': _code('json', const Color(0xFFF5C518), AppIcons.braces),
     'yaml': _code('yaml', const Color(0xFFCB171E), AppIcons.settings),
     'yml': _code('yaml', const Color(0xFFCB171E), AppIcons.settings),
     'toml': _code('ini', const Color(0xFF9C4121), AppIcons.settings),
     'ini': _code('ini', const Color(0xFF6D8086), AppIcons.settings),
     'cfg': _code('ini', const Color(0xFF6D8086), AppIcons.settings),
     'conf': _code('ini', const Color(0xFF6D8086), AppIcons.settings),
-    'properties': _code(
-      'properties',
-      const Color(0xFF6D8086),
-      AppIcons.settings,
-    ),
+    'properties': _code('properties', const Color(0xFF6D8086), AppIcons.settings),
     'env': _code('properties', const Color(0xFFECD53F), AppIcons.keyRound),
     'xml': _code('xml', const Color(0xFF0060AC), AppIcons.code),
     'plist': _code('xml', const Color(0xFF0060AC)),
@@ -240,282 +190,69 @@ class FileType {
     'nginx': _code('nginx', const Color(0xFF009639), AppIcons.settings),
     'http': _code('http', const Color(0xFF2E7D32)),
     // Prose.
-    'md': const FileType(
-      FileKind.markdown,
-      AppIcons.newspaper,
-      Color(0xFF6CA6FF),
-    ),
-    'markdown': const FileType(
-      FileKind.markdown,
-      AppIcons.newspaper,
-      Color(0xFF6CA6FF),
-    ),
-    'mdx': const FileType(
-      FileKind.markdown,
-      AppIcons.newspaper,
-      Color(0xFF6CA6FF),
-    ),
+    'md': const FileType(FileKind.markdown, AppIcons.newspaper, Color(0xFF6CA6FF)),
+    'markdown': const FileType(FileKind.markdown, AppIcons.newspaper, Color(0xFF6CA6FF)),
+    'mdx': const FileType(FileKind.markdown, AppIcons.newspaper, Color(0xFF6CA6FF)),
     'txt': _plain,
     'text': _plain,
-    'log': const FileType(
-      FileKind.text,
-      AppIcons.receiptText,
-      Color(0xFF8D99AE),
-    ),
+    'log': const FileType(FileKind.text, AppIcons.receiptText, Color(0xFF8D99AE)),
     'rst': _plain,
     'adoc': _code('asciidoc', const Color(0xFFE40046), AppIcons.newspaper),
     // Pictures.
-    'png': const FileType(
-      FileKind.image,
-      AppIcons.image,
-      Color(0xFF26A69A),
-    ),
-    'jpg': const FileType(
-      FileKind.image,
-      AppIcons.image,
-      Color(0xFF26A69A),
-    ),
-    'jpeg': const FileType(
-      FileKind.image,
-      AppIcons.image,
-      Color(0xFF26A69A),
-    ),
-    'gif': const FileType(
-      FileKind.image,
-      AppIcons.clapperboard,
-      Color(0xFFAB47BC),
-    ),
-    'webp': const FileType(
-      FileKind.image,
-      AppIcons.image,
-      Color(0xFF26A69A),
-    ),
-    'bmp': const FileType(
-      FileKind.image,
-      AppIcons.image,
-      Color(0xFF26A69A),
-    ),
-    'ico': const FileType(
-      FileKind.image,
-      AppIcons.image,
-      Color(0xFF26A69A),
-    ),
+    'png': const FileType(FileKind.image, AppIcons.image, Color(0xFF26A69A)),
+    'jpg': const FileType(FileKind.image, AppIcons.image, Color(0xFF26A69A)),
+    'jpeg': const FileType(FileKind.image, AppIcons.image, Color(0xFF26A69A)),
+    'gif': const FileType(FileKind.image, AppIcons.clapperboard, Color(0xFFAB47BC)),
+    'webp': const FileType(FileKind.image, AppIcons.image, Color(0xFF26A69A)),
+    'bmp': const FileType(FileKind.image, AppIcons.image, Color(0xFF26A69A)),
+    'ico': const FileType(FileKind.image, AppIcons.image, Color(0xFF26A69A)),
     'svg': const FileType(FileKind.svg, AppIcons.pencilLine, Color(0xFFFFB13B)),
     // Media.
-    'mp4': const FileType(
-      FileKind.video,
-      AppIcons.clapperboard,
-      Color(0xFFEF5350),
-    ),
-    'm4v': const FileType(
-      FileKind.video,
-      AppIcons.clapperboard,
-      Color(0xFFEF5350),
-    ),
-    'webm': const FileType(
-      FileKind.video,
-      AppIcons.clapperboard,
-      Color(0xFFEF5350),
-    ),
-    'mov': const FileType(
-      FileKind.video,
-      AppIcons.clapperboard,
-      Color(0xFFEF5350),
-    ),
-    'mkv': const FileType(
-      FileKind.video,
-      AppIcons.clapperboard,
-      Color(0xFFEF5350),
-    ),
-    'mp3': const FileType(
-      FileKind.audio,
-      AppIcons.music,
-      Color(0xFFEC407A),
-    ),
-    'wav': const FileType(
-      FileKind.audio,
-      AppIcons.audioLines,
-      Color(0xFFEC407A),
-    ),
-    'ogg': const FileType(
-      FileKind.audio,
-      AppIcons.music,
-      Color(0xFFEC407A),
-    ),
-    'oga': const FileType(
-      FileKind.audio,
-      AppIcons.music,
-      Color(0xFFEC407A),
-    ),
-    'm4a': const FileType(
-      FileKind.audio,
-      AppIcons.music,
-      Color(0xFFEC407A),
-    ),
-    'aac': const FileType(
-      FileKind.audio,
-      AppIcons.music,
-      Color(0xFFEC407A),
-    ),
-    'flac': const FileType(
-      FileKind.audio,
-      AppIcons.audioLines,
-      Color(0xFFEC407A),
-    ),
-    'opus': const FileType(
-      FileKind.audio,
-      AppIcons.music,
-      Color(0xFFEC407A),
-    ),
+    'mp4': const FileType(FileKind.video, AppIcons.clapperboard, Color(0xFFEF5350)),
+    'm4v': const FileType(FileKind.video, AppIcons.clapperboard, Color(0xFFEF5350)),
+    'webm': const FileType(FileKind.video, AppIcons.clapperboard, Color(0xFFEF5350)),
+    'mov': const FileType(FileKind.video, AppIcons.clapperboard, Color(0xFFEF5350)),
+    'mkv': const FileType(FileKind.video, AppIcons.clapperboard, Color(0xFFEF5350)),
+    'mp3': const FileType(FileKind.audio, AppIcons.music, Color(0xFFEC407A)),
+    'wav': const FileType(FileKind.audio, AppIcons.audioLines, Color(0xFFEC407A)),
+    'ogg': const FileType(FileKind.audio, AppIcons.music, Color(0xFFEC407A)),
+    'oga': const FileType(FileKind.audio, AppIcons.music, Color(0xFFEC407A)),
+    'm4a': const FileType(FileKind.audio, AppIcons.music, Color(0xFFEC407A)),
+    'aac': const FileType(FileKind.audio, AppIcons.music, Color(0xFFEC407A)),
+    'flac': const FileType(FileKind.audio, AppIcons.audioLines, Color(0xFFEC407A)),
+    'opus': const FileType(FileKind.audio, AppIcons.music, Color(0xFFEC407A)),
     // Documents.
-    'pdf': const FileType(
-      FileKind.pdf,
-      AppIcons.fileText,
-      Color(0xFFE53935),
-    ),
-    'docx': const FileType(
-      FileKind.document,
-      AppIcons.newspaper,
-      Color(0xFF2B579A),
-    ),
-    'odt': const FileType(
-      FileKind.document,
-      AppIcons.newspaper,
-      Color(0xFF2B579A),
-    ),
-    'xlsx': const FileType(
-      FileKind.spreadsheet,
-      AppIcons.table2,
-      Color(0xFF217346),
-    ),
-    'ods': const FileType(
-      FileKind.spreadsheet,
-      AppIcons.table2,
-      Color(0xFF217346),
-    ),
-    'csv': const FileType(
-      FileKind.spreadsheet,
-      AppIcons.grid3x3,
-      Color(0xFF43A047),
-    ),
-    'tsv': const FileType(
-      FileKind.spreadsheet,
-      AppIcons.grid3x3,
-      Color(0xFF43A047),
-    ),
-    'pptx': const FileType(
-      FileKind.presentation,
-      AppIcons.presentation,
-      Color(0xFFD24726),
-    ),
-    'odp': const FileType(
-      FileKind.presentation,
-      AppIcons.presentation,
-      Color(0xFFD24726),
-    ),
+    'pdf': const FileType(FileKind.pdf, AppIcons.fileText, Color(0xFFE53935)),
+    'docx': const FileType(FileKind.document, AppIcons.newspaper, Color(0xFF2B579A)),
+    'odt': const FileType(FileKind.document, AppIcons.newspaper, Color(0xFF2B579A)),
+    'xlsx': const FileType(FileKind.spreadsheet, AppIcons.table2, Color(0xFF217346)),
+    'ods': const FileType(FileKind.spreadsheet, AppIcons.table2, Color(0xFF217346)),
+    'csv': const FileType(FileKind.spreadsheet, AppIcons.grid3x3, Color(0xFF43A047)),
+    'tsv': const FileType(FileKind.spreadsheet, AppIcons.grid3x3, Color(0xFF43A047)),
+    'pptx': const FileType(FileKind.presentation, AppIcons.presentation, Color(0xFFD24726)),
+    'odp': const FileType(FileKind.presentation, AppIcons.presentation, Color(0xFFD24726)),
     // Others.
-    'zip': const FileType(
-      FileKind.archive,
-      AppIcons.folderArchive,
-      Color(0xFFFFA000),
-    ),
-    'tar': const FileType(
-      FileKind.archive,
-      AppIcons.folderArchive,
-      Color(0xFFFFA000),
-    ),
-    'gz': const FileType(
-      FileKind.archive,
-      AppIcons.folderArchive,
-      Color(0xFFFFA000),
-    ),
-    'tgz': const FileType(
-      FileKind.archive,
-      AppIcons.folderArchive,
-      Color(0xFFFFA000),
-    ),
-    'bz2': const FileType(
-      FileKind.archive,
-      AppIcons.folderArchive,
-      Color(0xFFFFA000),
-    ),
-    'xz': const FileType(
-      FileKind.archive,
-      AppIcons.folderArchive,
-      Color(0xFFFFA000),
-    ),
-    '7z': const FileType(
-      FileKind.archive,
-      AppIcons.folderArchive,
-      Color(0xFFFFA000),
-    ),
-    'ttf': const FileType(
-      FileKind.font,
-      AppIcons.type,
-      Color(0xFF8E24AA),
-    ),
-    'otf': const FileType(
-      FileKind.font,
-      AppIcons.type,
-      Color(0xFF8E24AA),
-    ),
-    'woff': const FileType(
-      FileKind.font,
-      AppIcons.type,
-      Color(0xFF8E24AA),
-    ),
-    'woff2': const FileType(
-      FileKind.font,
-      AppIcons.type,
-      Color(0xFF8E24AA),
-    ),
-    'exe': const FileType(
-      FileKind.binary,
-      AppIcons.brain,
-      Color(0xFF78909C),
-    ),
-    'bin': const FileType(
-      FileKind.binary,
-      AppIcons.brain,
-      Color(0xFF78909C),
-    ),
-    'so': const FileType(
-      FileKind.binary,
-      AppIcons.brain,
-      Color(0xFF78909C),
-    ),
-    'wasm': const FileType(
-      FileKind.binary,
-      AppIcons.brain,
-      Color(0xFF654FF0),
-    ),
-    'db': const FileType(
-      FileKind.binary,
-      AppIcons.database,
-      Color(0xFF78909C),
-    ),
-    'sqlite': const FileType(
-      FileKind.binary,
-      AppIcons.database,
-      Color(0xFF78909C),
-    ),
+    'zip': const FileType(FileKind.archive, AppIcons.folderArchive, Color(0xFFFFA000)),
+    'tar': const FileType(FileKind.archive, AppIcons.folderArchive, Color(0xFFFFA000)),
+    'gz': const FileType(FileKind.archive, AppIcons.folderArchive, Color(0xFFFFA000)),
+    'tgz': const FileType(FileKind.archive, AppIcons.folderArchive, Color(0xFFFFA000)),
+    'bz2': const FileType(FileKind.archive, AppIcons.folderArchive, Color(0xFFFFA000)),
+    'xz': const FileType(FileKind.archive, AppIcons.folderArchive, Color(0xFFFFA000)),
+    '7z': const FileType(FileKind.archive, AppIcons.folderArchive, Color(0xFFFFA000)),
+    'ttf': const FileType(FileKind.font, AppIcons.type, Color(0xFF8E24AA)),
+    'otf': const FileType(FileKind.font, AppIcons.type, Color(0xFF8E24AA)),
+    'woff': const FileType(FileKind.font, AppIcons.type, Color(0xFF8E24AA)),
+    'woff2': const FileType(FileKind.font, AppIcons.type, Color(0xFF8E24AA)),
+    'exe': const FileType(FileKind.binary, AppIcons.brain, Color(0xFF78909C)),
+    'bin': const FileType(FileKind.binary, AppIcons.brain, Color(0xFF78909C)),
+    'so': const FileType(FileKind.binary, AppIcons.brain, Color(0xFF78909C)),
+    'wasm': const FileType(FileKind.binary, AppIcons.brain, Color(0xFF654FF0)),
+    'db': const FileType(FileKind.binary, AppIcons.database, Color(0xFF78909C)),
+    'sqlite': const FileType(FileKind.binary, AppIcons.database, Color(0xFF78909C)),
     for (final e in _named.entries)
-      if (!const [
-        'dockerfile',
-        'makefile',
-        'license',
-        'readme',
-      ].contains(e.key))
+      if (!const ['dockerfile', 'makefile', 'license', 'readme'].contains(e.key))
         e.key: _code(e.value, const Color(0xFF6D8086), AppIcons.settings),
-    'license': const FileType(
-      FileKind.text,
-      AppIcons.gavel,
-      Color(0xFFD4AF37),
-    ),
-    'readme': const FileType(
-      FileKind.markdown,
-      AppIcons.bookOpen,
-      Color(0xFF6CA6FF),
-    ),
+    'license': const FileType(FileKind.text, AppIcons.gavel, Color(0xFFD4AF37)),
+    'readme': const FileType(FileKind.markdown, AppIcons.bookOpen, Color(0xFF6CA6FF)),
   };
 }

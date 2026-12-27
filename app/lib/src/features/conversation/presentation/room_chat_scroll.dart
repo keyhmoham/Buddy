@@ -31,11 +31,7 @@ class RoomChatScrollStore {
 /// the list's extent at save time (so restore can scale when content height
 /// changed).
 class RoomChatScroll {
-  const RoomChatScroll({
-    required this.offset,
-    required this.nearBottom,
-    this.maxExtent = 0,
-  });
+  const RoomChatScroll({required this.offset, required this.nearBottom, this.maxExtent = 0});
 
   final double offset;
   final bool nearBottom;

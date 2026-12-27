@@ -35,12 +35,12 @@ void main() {
 
     test('a chat of a network the account list has not caught up with reads the accounts again', () async {
       MessengerPlatform slack(bool on) => MessengerPlatform(
-            id: 'slack',
-            name: 'Slack',
-            state: 'up',
-            support: 'supported',
-            logins: [if (on) const MessengerLogin(id: 'l1', name: 'work', state: 'CONNECTED')],
-          );
+        id: 'slack',
+        name: 'Slack',
+        state: 'up',
+        support: 'supported',
+        logins: [if (on) const MessengerLogin(id: 'l1', name: 'work', state: 'CONNECTED')],
+      );
       api.platformList = [slack(false)];
       api.chatList = [chatOf(platform: 'slack')];
       await repo.init();
@@ -56,7 +56,13 @@ void main() {
 
     test('a short or empty read during a sync does not make a connected network\'s chats vanish', () async {
       api.platformList = [
-        const MessengerPlatform(id: 'slack', name: 'Slack', state: 'up', support: 'supported', logins: [MessengerLogin(id: 'l1', name: 'work', state: 'CONNECTED')]),
+        const MessengerPlatform(
+          id: 'slack',
+          name: 'Slack',
+          state: 'up',
+          support: 'supported',
+          logins: [MessengerLogin(id: 'l1', name: 'work', state: 'CONNECTED')],
+        ),
       ];
       api.chatList = [chatOf(id: 'a', platform: 'slack'), chatOf(id: 'b', platform: 'slack')];
       await repo.init();
@@ -92,7 +98,12 @@ void main() {
     test('messages of one second keep the order they were written in, whatever their (random) ids are', () async {
       api.chatList = [chatOf()];
       // WhatsApp times to the second and its ids are random: by id these would read "a", "m", "z".
-      api.messages['chat1'] = [msg('3EB0Z', 'one', ts: 5000), msg('3EB0A', 'two', ts: 5001), msg('3EB0M', 'three', ts: 5002), msg('3EB0B', 'same second, later', ts: 5002)];
+      api.messages['chat1'] = [
+        msg('3EB0Z', 'one', ts: 5000),
+        msg('3EB0A', 'two', ts: 5001),
+        msg('3EB0M', 'three', ts: 5002),
+        msg('3EB0B', 'same second, later', ts: 5002),
+      ];
       await repo.init();
       await repo.openChat('chat1');
       expect(repo.messagesOf('chat1').map((m) => m.body), ['one', 'two', 'three', 'same second, later']);
@@ -107,26 +118,42 @@ void main() {
       api.messages['a'] = [msg(r'$1', 'hi', chat: 'a')];
       await repo.init();
       await repo.openChat('a');
-      api.clearAnswer = ChatClearResult(chat: chatOf(id: 'a', activity: 0), scope: 'network');
+      api.clearAnswer = ChatClearResult(
+        chat: chatOf(id: 'a', activity: 0),
+        scope: 'network',
+      );
       final r = await repo.clearChat('a');
       expect(r.onNetwork, isTrue);
       expect(repo.messagesOf('a'), isEmpty);
       expect(repo.chats.map((c) => c.id), ['b', 'a']);
     });
 
-    test('clearing a chat the network deleted takes it out of the list, and it comes back when someone writes', () async {
-      api.chatList = [chatOf(id: 'a'), chatOf(id: 'b', activity: 5)];
-      await repo.init();
-      api.clearAnswer = ChatClearResult(chat: chatOf(id: 'a'), scope: 'network', removed: true);
-      await repo.clearChat('a');
-      expect(repo.chats.map((c) => c.id), ['b']);
-      await repo.refreshChats();
-      api.chatList = [chatOf(id: 'b', activity: 5)];
-      await repo.refreshChats();
-      expect(repo.chats.map((c) => c.id), ['b']);
-      repo.applyEvent(GatewayEvent('chat', chatId: 'a', chat: chatOf(id: 'a', activity: 50)));
-      expect(repo.chats.map((c) => c.id), ['a', 'b']);
-    });
+    test(
+      'clearing a chat the network deleted takes it out of the list, and it comes back when someone writes',
+      () async {
+        api.chatList = [chatOf(id: 'a'), chatOf(id: 'b', activity: 5)];
+        await repo.init();
+        api.clearAnswer = ChatClearResult(
+          chat: chatOf(id: 'a'),
+          scope: 'network',
+          removed: true,
+        );
+        await repo.clearChat('a');
+        expect(repo.chats.map((c) => c.id), ['b']);
+        await repo.refreshChats();
+        api.chatList = [chatOf(id: 'b', activity: 5)];
+        await repo.refreshChats();
+        expect(repo.chats.map((c) => c.id), ['b']);
+        repo.applyEvent(
+          GatewayEvent(
+            'chat',
+            chatId: 'a',
+            chat: chatOf(id: 'a', activity: 50),
+          ),
+        );
+        expect(repo.chats.map((c) => c.id), ['a', 'b']);
+      },
+    );
 
     test('stream events update chats, messages and typing; a message for an unopened chat is ignored', () async {
       api.chatList = [chatOf(id: 'a', activity: 1)];
@@ -134,10 +161,22 @@ void main() {
       await repo.init();
       await repo.openChat('a');
 
-      repo.applyEvent(GatewayEvent('message', chatId: 'a', message: msg(r'$2', 'new', ts: 5, chat: 'a')));
+      repo.applyEvent(
+        GatewayEvent(
+          'message',
+          chatId: 'a',
+          message: msg(r'$2', 'new', ts: 5, chat: 'a'),
+        ),
+      );
       expect(repo.messagesOf('a').map((m) => m.body), ['hi', 'new']);
 
-      repo.applyEvent(GatewayEvent('message', chatId: 'zzz', message: msg(r'$9', 'stray', chat: 'zzz')));
+      repo.applyEvent(
+        GatewayEvent(
+          'message',
+          chatId: 'zzz',
+          message: msg(r'$9', 'stray', chat: 'zzz'),
+        ),
+      );
       expect(repo.messagesOf('zzz'), isEmpty);
 
       repo.applyEvent(const GatewayEvent('typing', chatId: 'a', typing: ['Dana']));
@@ -170,24 +209,27 @@ void main() {
       expect(api.sent.single.replyTo, r'$1');
     });
 
-    test('a sent message is on screen at once, before the network answers, and is replaced (not doubled) by the real one', () async {
-      api.chatList = [chatOf()];
-      await repo.init();
-      await repo.openChat('chat1');
-      final gate = Completer<void>();
-      api.sendGate = gate.future;
-      final sending = repo.send('chat1', 'hello there');
-      await Future<void>.delayed(Duration.zero);
-      expect(repo.messagesOf('chat1').map((m) => m.body), ['hello there']);
-      expect(repo.messagesOf('chat1').single.sender.me, isTrue);
-      expect(repo.isUnconfirmed(repo.messagesOf('chat1').single.id), isTrue);
-      gate.complete();
-      await sending;
-      await Future<void>.delayed(Duration.zero);
-      final shown = repo.messagesOf('chat1');
-      expect(shown.map((m) => m.body), ['hello there']);
-      expect(repo.isUnconfirmed(shown.single.id), isFalse);
-    });
+    test(
+      'a sent message is on screen at once, before the network answers, and is replaced (not doubled) by the real one',
+      () async {
+        api.chatList = [chatOf()];
+        await repo.init();
+        await repo.openChat('chat1');
+        final gate = Completer<void>();
+        api.sendGate = gate.future;
+        final sending = repo.send('chat1', 'hello there');
+        await Future<void>.delayed(Duration.zero);
+        expect(repo.messagesOf('chat1').map((m) => m.body), ['hello there']);
+        expect(repo.messagesOf('chat1').single.sender.me, isTrue);
+        expect(repo.isUnconfirmed(repo.messagesOf('chat1').single.id), isTrue);
+        gate.complete();
+        await sending;
+        await Future<void>.delayed(Duration.zero);
+        final shown = repo.messagesOf('chat1');
+        expect(shown.map((m) => m.body), ['hello there']);
+        expect(repo.isUnconfirmed(shown.single.id), isFalse);
+      },
+    );
 
     test('a send answered by the live feed before the call returns is not shown twice', () async {
       api.chatList = [chatOf()];
@@ -225,7 +267,10 @@ void main() {
       api.chatList = [chatOf()];
       api.failSend = true;
       await repo.init();
-      await expectLater(repo.send('chat1', 'x'), throwsA(isA<GatewayException>().having((e) => e.message, 'message', contains('longer'))));
+      await expectLater(
+        repo.send('chat1', 'x'),
+        throwsA(isA<GatewayException>().having((e) => e.message, 'message', contains('longer'))),
+      );
     });
 
     test('agent access is stored on the chat, both ways', () async {
@@ -249,7 +294,9 @@ void main() {
   group('agentContextFor', () {
     test('carries the chat and its newest messages, oldest first, and nothing about credentials', () {
       final chat = chatOf(title: 'Dana');
-      final ctx = agentContextFor(chat, 'Telegram', [for (var i = 1; i <= 100; i++) msg('\$$i', 'm$i', ts: i)], latest: 5);
+      final ctx = agentContextFor(chat, 'Telegram', [
+        for (var i = 1; i <= 100; i++) msg('\$$i', 'm$i', ts: i),
+      ], latest: 5);
       final list = ctx['messages'] as List;
       expect(list, hasLength(5));
       expect((list.first as Map)['text'], 'm96');
@@ -259,12 +306,20 @@ void main() {
 
     test('only the chosen messages when the person picked some', () {
       final chat = chatOf();
-      final ctx = agentContextFor(chat, 'Telegram', [msg(r'$1', 'a'), msg(r'$2', 'b', ts: 2), msg(r'$3', 'c', ts: 3)], only: {r'$2'});
+      final ctx = agentContextFor(
+        chat,
+        'Telegram',
+        [msg(r'$1', 'a'), msg(r'$2', 'b', ts: 2), msg(r'$3', 'c', ts: 3)],
+        only: {r'$2'},
+      );
       expect([for (final m in ctx['messages'] as List) (m as Map)['text']], ['b']);
     });
 
     test('redacted messages are not shown to an agent', () {
-      final ctx = agentContextFor(chatOf(), 'Telegram', [msg(r'$1', 'secret', redacted: true), msg(r'$2', 'ok', ts: 2)]);
+      final ctx = agentContextFor(chatOf(), 'Telegram', [
+        msg(r'$1', 'secret', redacted: true),
+        msg(r'$2', 'ok', ts: 2),
+      ]);
       expect(ctx.toString(), isNot(contains('secret')));
     });
   });
@@ -309,7 +364,11 @@ void main() {
       for (var i = 0; i < 50; i++) {
         agents.runScript.add({
           'status': 'waiting',
-          'question': {'id': 'q1', 'question': 'Which invoice?', 'options': ['March', 'April']},
+          'question': {
+            'id': 'q1',
+            'question': 'Which invoice?',
+            'options': ['March', 'April'],
+          },
         });
       }
       await ctl.load();
@@ -350,6 +409,5 @@ class _FailingAgents extends FakeAgentApi {
     bool computer = true,
     bool memory = true,
     String submission = '',
-  }) async =>
-      throw Exception('Not enough credits');
+  }) async => throw Exception('Not enough credits');
 }

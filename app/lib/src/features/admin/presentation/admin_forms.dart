@@ -26,63 +26,56 @@ Future<Map<String, dynamic>?> showAdminActionForm(
     'users.account_update' => UserForm(initial: body),
     'users.account_password' => PasswordForm(initial: body),
     'users.account_delete' => ConfirmForm(
-        initial: body,
-        icon: AppIcons.userRoundMinus,
-        title: context.l10n.deleteNameQuestion(name.isEmpty ? context.l10n.thisUser : name),
-        message:
-            context.l10n.theAccountItsSignInAnd,
-        submit: context.l10n.deleteUser,
-        destructive: true),
+      initial: body,
+      icon: AppIcons.userRoundMinus,
+      title: context.l10n.deleteNameQuestion(name.isEmpty ? context.l10n.thisUser : name),
+      message: context.l10n.theAccountItsSignInAnd,
+      submit: context.l10n.deleteUser,
+      destructive: true,
+    ),
     'spaces.space_delete' => ConfirmForm(
-        initial: body,
-        icon: AppIcons.folderX,
-        title: context.l10n.deleteNameQuestion(name.isEmpty ? context.l10n.thisProject : name),
-        message:
-            context.l10n.itsRoomsFilesMachineAndVolume,
-        submit: context.l10n.deleteProject,
-        destructive: true),
+      initial: body,
+      icon: AppIcons.folderX,
+      title: context.l10n.deleteNameQuestion(name.isEmpty ? context.l10n.thisProject : name),
+      message: context.l10n.itsRoomsFilesMachineAndVolume,
+      submit: context.l10n.deleteProject,
+      destructive: true,
+    ),
     'bots.bot_delete' => ConfirmForm(
-        initial: body,
-        icon: AppIcons.trash2,
-        title: context.l10n.deleteNameQuestion(name.isEmpty ? context.l10n.thisAgent : name),
-        message:
-            context.l10n.projectsUsingItLoseItAnd,
-        submit: context.l10n.deleteAgent,
-        destructive: true),
+      initial: body,
+      icon: AppIcons.trash2,
+      title: context.l10n.deleteNameQuestion(name.isEmpty ? context.l10n.thisAgent : name),
+      message: context.l10n.projectsUsingItLoseItAnd,
+      submit: context.l10n.deleteAgent,
+      destructive: true,
+    ),
     'tools.mcp_delete' => ConfirmForm(
-        initial: body,
-        icon: AppIcons.trash2,
-        title: context.l10n.deleteNameQuestion(name.isEmpty ? context.l10n.thisAppLower : name),
-        message:
-            context.l10n.projectsThatAddedItCanNo,
-        submit: context.l10n.delete2,
-        destructive: true),
+      initial: body,
+      icon: AppIcons.trash2,
+      title: context.l10n.deleteNameQuestion(name.isEmpty ? context.l10n.thisAppLower : name),
+      message: context.l10n.projectsThatAddedItCanNo,
+      submit: context.l10n.delete2,
+      destructive: true,
+    ),
     'bots.agent_import_samples' => ConfirmForm(
-        initial: body,
-        icon: AppIcons.download,
-        title: context.l10n.importAgencyAgents,
-        message:
-            context.l10n.addsTheAgencyAgentsCatalogueHundreds,
-        submit: context.l10n.importLabel),
+      initial: body,
+      icon: AppIcons.download,
+      title: context.l10n.importAgencyAgents,
+      message: context.l10n.addsTheAgencyAgentsCatalogueHundreds,
+      submit: context.l10n.importLabel,
+    ),
     'spaces.computer' => _computerForm(body),
     'finance.wallet_mint' => GrantForm(initial: body),
     'finance.budget_set' => BudgetForm(initial: body),
     'finance.payout_resolve' => PayoutForm(initial: body),
-    'bots.bot_create' ||
-    'bots.bot_edit' =>
-      AgentForm(initial: body, editing: action == 'bot_edit'),
+    'bots.bot_create' || 'bots.bot_edit' => AgentForm(initial: body, editing: action == 'bot_edit'),
     'market.publish' => PublishForm(initial: body),
     'market.deny' => DenyForm(initial: body),
-    'tools.mcp_register' ||
-    'tools.mcp_update' =>
-      McpForm(initial: body, editing: action == 'mcp_update'),
+    'tools.mcp_register' || 'tools.mcp_update' => McpForm(initial: body, editing: action == 'mcp_update'),
     _ => null,
   };
   if (form == null) {
-    return showBackendActionForm(context,
-        namespace: namespace,
-        action: action,
-        initialBody: clean(body));
+    return showBackendActionForm(context, namespace: namespace, action: action, initialBody: clean(body));
   }
   return showAppForm<Map<String, dynamic>>(context, form);
 }
@@ -133,49 +126,44 @@ Widget _computerForm(Map<String, dynamic> body) {
   final op = '${body['operation'] ?? 'status'}';
   final (icon, title, message, destructive) = switch (op) {
     'provision' => (
-        AppIcons.power,
-        'Start the computer?',
-        'Creates or wakes the project computer. It is billed while awake.',
-        false
-      ),
+      AppIcons.power,
+      'Start the computer?',
+      'Creates or wakes the project computer. It is billed while awake.',
+      false,
+    ),
     'keepalive' => (
-        AppIcons.coffee,
-        'Keep the computer awake?',
-        'Resets its idle timer so it does not fall asleep soon.',
-        false
-      ),
+      AppIcons.coffee,
+      'Keep the computer awake?',
+      'Resets its idle timer so it does not fall asleep soon.',
+      false,
+    ),
     'sleep' => (
-        AppIcons.moon,
-        'Put the computer to sleep?',
-        'Running work in the project stops; files stay on its volume.',
-        true
-      ),
+      AppIcons.moon,
+      'Put the computer to sleep?',
+      'Running work in the project stops; files stay on its volume.',
+      true,
+    ),
     'replace' => (
-        AppIcons.refreshCw,
-        'Replace the computer?',
-        'A fresh machine is created from the base image. Anything outside the project volume is lost.',
-        true
-      ),
+      AppIcons.refreshCw,
+      'Replace the computer?',
+      'A fresh machine is created from the base image. Anything outside the project volume is lost.',
+      true,
+    ),
     'forget_logins' => (
-        AppIcons.userRoundX,
-        'Forget the browser\'s logins?',
-        'The desktop browser keeps the sites it is signed in to across sleeps and replacements. This signs it out of all of them; nothing else is touched.',
-        true
-      ),
-    _ => (
-        AppIcons.info,
-        'Check the computer?',
-        'Asks the provider for the machine’s current state.',
-        false
-      ),
+      AppIcons.userRoundX,
+      'Forget the browser\'s logins?',
+      'The desktop browser keeps the sites it is signed in to across sleeps and replacements. This signs it out of all of them; nothing else is touched.',
+      true,
+    ),
+    _ => (AppIcons.info, 'Check the computer?', 'Asks the provider for the machine’s current state.', false),
   };
   return ConfirmForm(
-      initial: body,
-      icon: icon,
-      title: title,
-      message: message,
-      submit: op == 'status' ? appL10n.check : appL10n.continueLabel2,
-      destructive: destructive,
-      needsCheck: false);
+    initial: body,
+    icon: icon,
+    title: title,
+    message: message,
+    submit: op == 'status' ? appL10n.check : appL10n.continueLabel2,
+    destructive: destructive,
+    needsCheck: false,
+  );
 }
-

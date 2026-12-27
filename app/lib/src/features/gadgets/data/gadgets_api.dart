@@ -19,12 +19,12 @@ enum GadgetPlacement {
   desk;
 
   static GadgetPlacement parse(Object? v) => switch ('$v') {
-        'page' => GadgetPlacement.page,
-        'desk' => GadgetPlacement.desk,
-        'rail' => GadgetPlacement.rail,
-        'chat' => GadgetPlacement.chat,
-        _ => GadgetPlacement.chat,
-      };
+    'page' => GadgetPlacement.page,
+    'desk' => GadgetPlacement.desk,
+    'rail' => GadgetPlacement.rail,
+    'chat' => GadgetPlacement.chat,
+    _ => GadgetPlacement.chat,
+  };
 
   String get wire => name;
 }
@@ -49,19 +49,19 @@ class GadgetInfo {
   });
 
   factory GadgetInfo.fromJson(Map<String, dynamic> j) => GadgetInfo(
-        id: '${j['id'] ?? ''}',
-        name: '${j['name'] ?? ''}',
-        description: '${j['description'] ?? ''}',
-        appWide: j['scope'] == 'account',
-        spaceId: '${j['space_id'] ?? ''}',
-        ownerId: '${j['owner'] ?? ''}',
-        placement: GadgetPlacement.parse(j['placement']),
-        removed: j['status'] == 'removed',
-        web: j['ui'] == 'web',
-        preview: '${j['preview'] ?? ''}',
-        entry: '${j['entry'] ?? ''}',
-        appId: '${j['app_id'] ?? ''}',
-      );
+    id: '${j['id'] ?? ''}',
+    name: '${j['name'] ?? ''}',
+    description: '${j['description'] ?? ''}',
+    appWide: j['scope'] == 'account',
+    spaceId: '${j['space_id'] ?? ''}',
+    ownerId: '${j['owner'] ?? ''}',
+    placement: GadgetPlacement.parse(j['placement']),
+    removed: j['status'] == 'removed',
+    web: j['ui'] == 'web',
+    preview: '${j['preview'] ?? ''}',
+    entry: '${j['entry'] ?? ''}',
+    appId: '${j['app_id'] ?? ''}',
+  );
 
   final String id;
   final String name;
@@ -93,26 +93,22 @@ class GadgetsApi {
   GadgetsApi(this._call);
 
   factory GadgetsApi.of(BuddyService service) => GadgetsApi(
-      (namespace, action, body, {timeout}) async => (await service.client
-              .call(namespace, action, body: body, requestTimeout: timeout))
-          .body);
+    (namespace, action, body, {timeout}) async =>
+        (await service.client.call(namespace, action, body: body, requestTimeout: timeout)).body,
+  );
 
   final ActionCall _call;
 
-  Map<String, dynamic> _map(dynamic body) =>
-      body is Map ? body.cast<String, dynamic>() : <String, dynamic>{};
+  Map<String, dynamic> _map(dynamic body) => body is Map ? body.cast<String, dynamic>() : <String, dynamic>{};
 
   /// The person's app-wide gadgets and, with [spaceId], that space's.
   Future<List<GadgetInfo>> list({String spaceId = ''}) async {
-    final body = _map(await _call('tools', 'gadget_list', {
-      if (spaceId.isNotEmpty) 'space': spaceId,
-    }));
+    final body = _map(await _call('tools', 'gadget_list', {if (spaceId.isNotEmpty) 'space': spaceId}));
     return [
       for (final p in (body['gadgets'] as List?) ?? const [])
         if (p is Map) GadgetInfo.fromJson(p.cast<String, dynamic>()),
     ];
   }
 
-  Future<void> remove(String gadget) =>
-      _call('tools', 'gadget_remove', {'gadget': gadget});
+  Future<void> remove(String gadget) => _call('tools', 'gadget_remove', {'gadget': gadget});
 }

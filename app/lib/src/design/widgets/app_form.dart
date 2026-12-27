@@ -16,8 +16,7 @@ Future<T?> showAppForm<T>(BuildContext context, Widget form) {
     return showAppSheet<T>(
       context,
       Padding(
-        padding:
-            EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
         child: form,
       ),
       isScrollControlled: true,
@@ -32,10 +31,7 @@ Future<T?> showAppForm<T>(BuildContext context, Widget form) {
       child: GlassSurface(
         overlay: true,
         borderRadius: BorderRadius.circular(context.style(ShapeProps.dialog)),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 580, maxHeight: 780),
-          child: form,
-        ),
+        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 580, maxHeight: 780), child: form),
       ),
     ),
   );
@@ -44,7 +40,8 @@ Future<T?> showAppForm<T>(BuildContext context, Widget form) {
 /// The frame every form in the app shares: its name, the scrolling fields, and
 /// the buttons pinned to the bottom.
 class AppFormFrame extends StatelessWidget {
-  const AppFormFrame({super.key, 
+  const AppFormFrame({
+    super.key,
     required this.icon,
     required this.title,
     required this.children,
@@ -69,49 +66,51 @@ class AppFormFrame extends StatelessWidget {
     final compact = MediaQuery.sizeOf(context).width < 600;
     return Form(
       key: formKey,
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Flexible(
-          child: SingleChildScrollView(
-            padding: context.insets(EdgeInsets.fromLTRB(16, compact ? 0 : 16, 16, 8)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SheetTitle(title, text: subtitle ?? ''),
-                for (var i = 0; i < children.length; i++) ...[
-                  if (i > 0) SizedBox(height: context.space(16)),
-                  children[i],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: SingleChildScrollView(
+              padding: context.insets(EdgeInsets.fromLTRB(16, compact ? 0 : 16, 16, 8)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SheetTitle(title, text: subtitle ?? ''),
+                  for (var i = 0; i < children.length; i++) ...[
+                    if (i > 0) SizedBox(height: context.space(16)),
+                    children[i],
+                  ],
                 ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 16, 16)),
+            child: Row(
+              children: [
+                TextButton(
+                  style: TextButton.styleFrom(minimumSize: const Size(72, 48)),
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(context.l10n.cancel),
+                ),
+                SizedBox(width: context.space(8)),
+                Expanded(
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                      textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: context.text.body),
+                      backgroundColor: destructive ? scheme.error : null,
+                      foregroundColor: destructive ? scheme.onError : null,
+                    ),
+                    onPressed: onSubmit,
+                    child: Text(submit, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
+                ),
               ],
             ),
           ),
-        ),
-        Padding(
-          padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 16, 16)),
-          child: Row(children: [
-            TextButton(
-              style: TextButton.styleFrom(minimumSize: const Size(72, 48)),
-              onPressed: () => Navigator.pop(context),
-              child: Text(context.l10n.cancel),
-            ),
-            SizedBox(width: context.space(8)),
-            Expanded(
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                  textStyle: Theme.of(
-                    context,
-                  ).textTheme.labelLarge?.copyWith(fontSize: context.text.body),
-                  backgroundColor: destructive ? scheme.error : null,
-                  foregroundColor: destructive ? scheme.onError : null,
-                ),
-                onPressed: onSubmit,
-                child:
-                    Text(submit, maxLines: 1, overflow: TextOverflow.ellipsis),
-              ),
-            ),
-          ]),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -127,22 +126,19 @@ Future<bool> confirmAppAction(
   bool destructive = false,
 }) async =>
     await showAppForm<bool>(
-        context,
-        _Confirm(
-            icon: icon,
-            title: title,
-            message: message,
-            action: action,
-            destructive: destructive)) ==
+      context,
+      _Confirm(icon: icon, title: title, message: message, action: action, destructive: destructive),
+    ) ==
     true;
 
 class _Confirm extends StatefulWidget {
-  const _Confirm(
-      {required this.icon,
-      required this.title,
-      required this.message,
-      required this.action,
-      required this.destructive});
+  const _Confirm({
+    required this.icon,
+    required this.title,
+    required this.message,
+    required this.action,
+    required this.destructive,
+  });
   final IconData icon;
   final String title;
   final String message;
@@ -156,20 +152,19 @@ class _ConfirmState extends State<_Confirm> {
   bool understood = false;
   @override
   Widget build(BuildContext context) => AppFormFrame(
-        icon: widget.icon,
-        title: widget.title,
-        subtitle: widget.message,
-        destructive: widget.destructive,
-        submit: widget.action,
-        onSubmit: widget.destructive && !understood
-            ? null
-            : () => Navigator.pop(context, true),
-        children: [
-          if (widget.destructive)
-            AppConfirmCheck(
-                value: understood,
-                onChanged: (v) => setState(() => understood = v),
-                label: context.l10n.iUnderstandThisCannotBeUndone),
-        ],
-      );
+    icon: widget.icon,
+    title: widget.title,
+    subtitle: widget.message,
+    destructive: widget.destructive,
+    submit: widget.action,
+    onSubmit: widget.destructive && !understood ? null : () => Navigator.pop(context, true),
+    children: [
+      if (widget.destructive)
+        AppConfirmCheck(
+          value: understood,
+          onChanged: (v) => setState(() => understood = v),
+          label: context.l10n.iUnderstandThisCannotBeUndone,
+        ),
+    ],
+  );
 }

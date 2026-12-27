@@ -1,7 +1,6 @@
 /// A workspace (space) as returned by the Buddy spaces namespace.
 library;
 
-
 class Workspace {
   const Workspace({
     required this.id,
@@ -67,9 +66,7 @@ class Workspace {
     final last = activity['last_message'] is Map
         ? (activity['last_message'] as Map).cast<String, dynamic>()
         : const <String, dynamic>{};
-    final sender = last['sender'] is Map
-        ? (last['sender'] as Map).cast<String, dynamic>()
-        : const <String, dynamic>{};
+    final sender = last['sender'] is Map ? (last['sender'] as Map).cast<String, dynamic>() : const <String, dynamic>{};
     final senderName = '${sender['display_name'] ?? ''}'.trim().isNotEmpty
         ? '${sender['display_name']}'.trim()
         : '${sender['handle'] ?? ''}'.trim();
@@ -146,7 +143,6 @@ class WorkspaceRoom {
     color: json['color'] as String? ?? '',
   );
 }
-
 
 /// Someone in a space: a person, or the account of an agent.
 class SpaceMember {

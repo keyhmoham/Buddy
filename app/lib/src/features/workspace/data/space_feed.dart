@@ -18,11 +18,9 @@ class SpaceFeed extends PagedNotifier<SocialPost> {
 
   @override
   Future<({List<SocialPost> items, bool more})> read(List<SocialPost> before) async {
-    final page = await ref.read(buddyServiceProvider).fetchFeed(
-      spaceId: space,
-      limit: _pageSize,
-      offset: before.length,
-    );
+    final page = await ref
+        .read(buddyServiceProvider)
+        .fetchFeed(spaceId: space, limit: _pageSize, offset: before.length);
     return (items: page, more: page.length >= _pageSize);
   }
 
@@ -46,7 +44,12 @@ class SpaceFeed extends PagedNotifier<SocialPost> {
   void change(String id, SocialPost Function(SocialPost) change) =>
       _with((posts) => [for (final p in posts) p.id == id ? change(p) : p]);
 
-  void remove(String id) => _with((posts) => [for (final p in posts) if (p.id != id) p]);
+  void remove(String id) => _with(
+    (posts) => [
+      for (final p in posts)
+        if (p.id != id) p,
+    ],
+  );
 
   void _with(List<SocialPost> Function(List<SocialPost>) change) {
     if (state.value case final now?) state = AsyncData(now.withItems(change(now.items)));

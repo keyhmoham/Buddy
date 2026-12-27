@@ -78,22 +78,46 @@ class ChatTagView extends StatelessWidget {
     };
     return Padding(
       padding: context.insets(const EdgeInsets.only(bottom: 4)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon.isNotEmpty) ...[Icon(chatKitIcon(icon), size: context.iconSize(14), color: color), SizedBox(width: context.space(5))],
-        Flexible(child: Text(text, style: TextStyle(fontSize: context.text.small, height: 1.25, fontWeight: context.weight(600), color: color))),
-      ]),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon.isNotEmpty) ...[
+            Icon(chatKitIcon(icon), size: context.iconSize(14), color: color),
+            SizedBox(width: context.space(5)),
+          ],
+          Flexible(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: context.text.small,
+                height: 1.25,
+                fontWeight: context.weight(600),
+                color: color,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
 /// The inner surface the kit's cards sit on inside a bubble.
-Widget _inner(BuildContext context, Widget child, {VoidCallback? onTap, EdgeInsets padding = const EdgeInsets.all(12)}) {
+Widget _inner(
+  BuildContext context,
+  Widget child, {
+  VoidCallback? onTap,
+  EdgeInsets padding = const EdgeInsets.all(12),
+}) {
   final radius = BorderRadius.circular(AppShape.innerOf(context));
   return Material(
     color: ThemeRoles.wellFill(context).withValues(alpha: .55),
     shape: context.style.shapeOf(radius),
     clipBehavior: Clip.antiAlias,
-    child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(padding: padding, child: child),
+    ),
   );
 }
 
@@ -128,13 +152,21 @@ class ChatPollView extends StatefulWidget {
 class _ChatPollViewState extends State<ChatPollView> {
   late Set<String> _picked = _mine;
 
-  Set<String> get _mine => {for (final a in widget.answers) if (a.mine) a.id};
+  Set<String> get _mine => {
+    for (final a in widget.answers)
+      if (a.mine) a.id,
+  };
 
   @override
   void didUpdateWidget(ChatPollView old) {
     super.didUpdateWidget(old);
     // A vote that arrived (or was taken back) elsewhere replaces what was being picked.
-    if (!setEquals(_mine, {for (final a in old.answers) if (a.mine) a.id})) _picked = _mine;
+    if (!setEquals(_mine, {
+      for (final a in old.answers)
+        if (a.mine) a.id,
+    })) {
+      _picked = _mine;
+    }
   }
 
   bool get _single => widget.maxSelections <= 1;
@@ -166,38 +198,59 @@ class _ChatPollViewState extends State<ChatPollView> {
     final status = widget.ended
         ? context.l10n.finalResults
         : !widget.disclosed
-            ? context.l10n.resultsAreHiddenUntilThePoll
-            : _single
-                ? context.l10n.selectOne
-                : context.l10n.selectUpTo(widget.maxSelections);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(AppIcons.chartBar, size: context.iconSize(18), color: scheme.primary),
-        SizedBox(width: context.space(8)),
-        Expanded(child: Text(widget.question, style: TextStyle(fontSize: context.text.body, height: 1.3, fontWeight: context.weight(700)))),
-      ]),
-      SizedBox(height: context.space(2)),
-      Padding(padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 26)), child: Text(status, style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant))),
-      SizedBox(height: context.space(8)),
-      for (final a in widget.answers) _option(context, a, total, showCounts),
-      if (!_single && _open)
-        Padding(
-          padding: context.insets(const EdgeInsets.only(top: 4)),
-          child: Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: FilledButton.tonal(
-              key: const ValueKey('poll-vote'),
-              onPressed: _changed ? () => widget.onVote!(_picked.toList()) : null,
-              child: Text(context.l10n.vote),
+        ? context.l10n.resultsAreHiddenUntilThePoll
+        : _single
+        ? context.l10n.selectOne
+        : context.l10n.selectUpTo(widget.maxSelections);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(AppIcons.chartBar, size: context.iconSize(18), color: scheme.primary),
+            SizedBox(width: context.space(8)),
+            Expanded(
+              child: Text(
+                widget.question,
+                style: TextStyle(fontSize: context.text.body, height: 1.3, fontWeight: context.weight(700)),
+              ),
             ),
+          ],
+        ),
+        SizedBox(height: context.space(2)),
+        Padding(
+          padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 26)),
+          child: Text(
+            status,
+            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
           ),
         ),
-      if (showCounts)
-        Padding(
-          padding: context.insets(const EdgeInsets.only(top: 4)),
-          child: Text(widget.voters == 1 ? context.l10n.n1PersonVoted : context.l10n.peopleVoted(widget.voters), style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
-        ),
-    ]);
+        SizedBox(height: context.space(8)),
+        for (final a in widget.answers) _option(context, a, total, showCounts),
+        if (!_single && _open)
+          Padding(
+            padding: context.insets(const EdgeInsets.only(top: 4)),
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: FilledButton.tonal(
+                key: const ValueKey('poll-vote'),
+                onPressed: _changed ? () => widget.onVote!(_picked.toList()) : null,
+                child: Text(context.l10n.vote),
+              ),
+            ),
+          ),
+        if (showCounts)
+          Padding(
+            padding: context.insets(const EdgeInsets.only(top: 4)),
+            child: Text(
+              widget.voters == 1 ? context.l10n.n1PersonVoted : context.l10n.peopleVoted(widget.voters),
+              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+            ),
+          ),
+      ],
+    );
   }
 
   Widget _option(BuildContext context, PollAnswer a, int total, bool showCounts) {
@@ -219,31 +272,57 @@ class _ChatPollViewState extends State<ChatPollView> {
             key: ValueKey('poll-option-${a.id}'),
             customBorder: context.style.shapeOf(radius),
             onTap: _open ? () => _tap(a) : null,
-            child: Stack(children: [
-              Positioned.fill(
-                child: CornerClip(
-                  corners: radius,
-                  child: Stack(children: [
-                    Container(color: scheme.onSurface.withValues(alpha: .06)),
-                    FractionallySizedBox(widthFactor: fraction.clamp(0, 1), child: Container(color: scheme.primary.withValues(alpha: .18))),
-                  ]),
-                ),
-              ),
-              Container(
-                decoration: ShapeDecoration(shape: context.style.shapeOf(radius, side: BorderSide(color: picked ? scheme.primary : Colors.transparent, width: 1.5)), ),
-                padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 9)),
-                child: Row(children: [
-                  Icon(
-                    _single ? (picked ? AppIcons.circleDot : AppIcons.circle) : (picked ? AppIcons.squareCheck : AppIcons.square),
-                    size: context.iconSize(19),
-                    color: picked ? scheme.primary : scheme.onSurfaceVariant,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: CornerClip(
+                    corners: radius,
+                    child: Stack(
+                      children: [
+                        Container(color: scheme.onSurface.withValues(alpha: .06)),
+                        FractionallySizedBox(
+                          widthFactor: fraction.clamp(0, 1),
+                          child: Container(color: scheme.primary.withValues(alpha: .18)),
+                        ),
+                      ],
+                    ),
                   ),
-                  SizedBox(width: context.space(9)),
-                  Expanded(child: Text(a.text, style: TextStyle(fontSize: context.text.body, height: 1.25))),
-                  if (showCounts) Text('${a.votes}', style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(700), color: scheme.onSurfaceVariant)),
-                ]),
-              ),
-            ]),
+                ),
+                Container(
+                  decoration: ShapeDecoration(
+                    shape: context.style.shapeOf(
+                      radius,
+                      side: BorderSide(color: picked ? scheme.primary : Colors.transparent, width: 1.5),
+                    ),
+                  ),
+                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 9)),
+                  child: Row(
+                    children: [
+                      Icon(
+                        _single
+                            ? (picked ? AppIcons.circleDot : AppIcons.circle)
+                            : (picked ? AppIcons.squareCheck : AppIcons.square),
+                        size: context.iconSize(19),
+                        color: picked ? scheme.primary : scheme.onSurfaceVariant,
+                      ),
+                      SizedBox(width: context.space(9)),
+                      Expanded(
+                        child: Text(a.text, style: TextStyle(fontSize: context.text.body, height: 1.25)),
+                      ),
+                      if (showCounts)
+                        Text(
+                          '${a.votes}',
+                          style: TextStyle(
+                            fontSize: context.text.label,
+                            fontWeight: context.weight(700),
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -253,7 +332,15 @@ class _ChatPollViewState extends State<ChatPollView> {
 
 /// A card: an icon, a title, lines, and buttons (a contact, an invitation).
 class ChatCardView extends StatelessWidget {
-  const ChatCardView({super.key, required this.title, this.subtitle = '', this.icon = '', this.lines = const [], this.actions = const [], this.onAction});
+  const ChatCardView({
+    super.key,
+    required this.title,
+    this.subtitle = '',
+    this.icon = '',
+    this.lines = const [],
+    this.actions = const [],
+    this.onAction,
+  });
   final String title;
   final String subtitle;
   final String icon;
@@ -266,31 +353,63 @@ class ChatCardView extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return _inner(
       context,
-      Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Row(children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(color: ThemeRoles.wellFill(context), shape: BoxShape.circle),
-            child: Icon(chatKitIcon(icon), size: context.iconSize(19), color: ThemeRoles.wellInk(context)),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(color: ThemeRoles.wellFill(context), shape: BoxShape.circle),
+                child: Icon(chatKitIcon(icon), size: context.iconSize(19), color: ThemeRoles.wellInk(context)),
+              ),
+              SizedBox(width: context.space(10)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700)),
+                    ),
+                    if (subtitle.isNotEmpty)
+                      Text(
+                        subtitle,
+                        style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          SizedBox(width: context.space(10)),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700))),
-              if (subtitle.isNotEmpty) Text(subtitle, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant)),
-            ]),
-          ),
-        ]),
-        for (final l in lines) Padding(padding: context.insets(const EdgeInsets.only(top: 6)), child: Text(l, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant))),
-        if (actions.isNotEmpty)
-          Padding(
-            padding: context.insets(const EdgeInsets.only(top: 10)),
-            child: Wrap(spacing: context.space(8), runSpacing: context.space(6), children: [
-              for (final a in actions) OutlinedButton(key: ValueKey('card-action-${a.id}'), onPressed: onAction == null ? null : () => onAction!(a.id), child: Text(a.label)),
-            ]),
-          ),
-      ]),
+          for (final l in lines)
+            Padding(
+              padding: context.insets(const EdgeInsets.only(top: 6)),
+              child: Text(
+                l,
+                style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
+              ),
+            ),
+          if (actions.isNotEmpty)
+            Padding(
+              padding: context.insets(const EdgeInsets.only(top: 10)),
+              child: Wrap(
+                spacing: context.space(8),
+                runSpacing: context.space(6),
+                children: [
+                  for (final a in actions)
+                    OutlinedButton(
+                      key: ValueKey('card-action-${a.id}'),
+                      onPressed: onAction == null ? null : () => onAction!(a.id),
+                      child: Text(a.label),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -311,17 +430,28 @@ class ChatLocationView extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return _inner(
       context,
-      Row(children: [
-        Icon(AppIcons.mapPin, color: AppColors.dangerOf(context), size: context.iconSize(30)),
-        SizedBox(width: context.space(10)),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(context.l10n.data(title), style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700))),
-            Text('${_coord(lat, 'N', 'S')}, ${_coord(lon, 'E', 'W')}', style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant)),
-          ]),
-        ),
-        Icon(AppIcons.externalLink, size: context.iconSize(18), color: scheme.onSurfaceVariant),
-      ]),
+      Row(
+        children: [
+          Icon(AppIcons.mapPin, color: AppColors.dangerOf(context), size: context.iconSize(30)),
+          SizedBox(width: context.space(10)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l10n.data(title),
+                  style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700)),
+                ),
+                Text(
+                  '${_coord(lat, 'N', 'S')}, ${_coord(lon, 'E', 'W')}',
+                  style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+          Icon(AppIcons.externalLink, size: context.iconSize(18), color: scheme.onSurfaceVariant),
+        ],
+      ),
       onTap: onOpen,
     );
   }
@@ -329,7 +459,14 @@ class ChatLocationView extends StatelessWidget {
 
 /// A link's preview: its picture (served by the gateway), title and description.
 class ChatLinkPreviewView extends StatelessWidget {
-  const ChatLinkPreviewView({super.key, required this.url, this.title = '', this.description = '', this.imageUrl, this.onOpen});
+  const ChatLinkPreviewView({
+    super.key,
+    required this.url,
+    this.title = '',
+    this.description = '',
+    this.imageUrl,
+    this.onOpen,
+  });
   final String url;
   final String title;
   final String description;
@@ -344,19 +481,44 @@ class ChatLinkPreviewView extends StatelessWidget {
       padding: context.insets(const EdgeInsets.only(top: 6)),
       child: _inner(
         context,
-        Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          if (imageUrl != null)
-            Padding(
-              padding: context.insets(const EdgeInsets.only(bottom: 8)),
-              child: CornerClip(
-                corners: BorderRadius.circular(AppShape.controlOf(context)),
-                child: Image.network(imageUrl!, height: 140, width: double.infinity, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (imageUrl != null)
+              Padding(
+                padding: context.insets(const EdgeInsets.only(bottom: 8)),
+                child: CornerClip(
+                  corners: BorderRadius.circular(AppShape.controlOf(context)),
+                  child: Image.network(
+                    imageUrl!,
+                    height: 140,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                ),
               ),
+            Text(
+              host,
+              style: TextStyle(fontSize: context.text.small, color: scheme.primary, fontWeight: context.weight(600)),
             ),
-          Text(host, style: TextStyle(fontSize: context.text.small, color: scheme.primary, fontWeight: context.weight(600))),
-          if (title.isNotEmpty) Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700), height: 1.25)),
-          if (description.isNotEmpty) Text(description, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.label, height: 1.3, color: scheme.onSurfaceVariant)),
-        ]),
+            if (title.isNotEmpty)
+              Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700), height: 1.25),
+              ),
+            if (description.isNotEmpty)
+              Text(
+                description,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: context.text.label, height: 1.3, color: scheme.onSurfaceVariant),
+              ),
+          ],
+        ),
         onTap: onOpen,
         padding: context.insets(const EdgeInsets.all(10)),
       ),
@@ -371,10 +533,17 @@ class ChatBigView extends StatelessWidget {
   final String caption;
 
   @override
-  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(text, style: const TextStyle(fontSize: 56, height: 1.1)),
-        if (caption.isNotEmpty) Text(caption, style: TextStyle(fontSize: context.text.label, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-      ]);
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(text, style: const TextStyle(fontSize: 56, height: 1.1)),
+      if (caption.isNotEmpty)
+        Text(
+          caption,
+          style: TextStyle(fontSize: context.text.label, color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
+    ],
+  );
 }
 
 // ── the engine that draws a plugin's tree ───────────────────────────────────
@@ -403,12 +572,25 @@ ElpianEngine chatKitEngine({required PluginEventSink onEvent, String? Function(S
   String s(Object? v) => v is String ? v : (v == null ? '' : '$v');
   double d(Object? v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
 
-  engine.registerWidget('ChatTag', (n, _) => ChatTagView(text: s(n.props['text']), icon: s(n.props['icon']), tone: s(n.props['tone']).isEmpty ? 'info' : s(n.props['tone'])));
+  engine.registerWidget(
+    'ChatTag',
+    (n, _) => ChatTagView(
+      text: s(n.props['text']),
+      icon: s(n.props['icon']),
+      tone: s(n.props['tone']).isEmpty ? 'info' : s(n.props['tone']),
+    ),
+  );
   engine.registerWidget('ChatBig', (n, _) => ChatBigView(text: s(n.props['text']), caption: s(n.props['caption'])));
   engine.registerWidget('ChatPoll', (n, _) {
     final answers = [
       for (final a in (n.props['answers'] as List? ?? const []))
-        if (a is Map) PollAnswer(id: s(a['id']), text: s(a['text']), votes: (a['votes'] as num?)?.toInt() ?? 0, mine: a['mine'] == true),
+        if (a is Map)
+          PollAnswer(
+            id: s(a['id']),
+            text: s(a['text']),
+            votes: (a['votes'] as num?)?.toInt() ?? 0,
+            mine: a['mine'] == true,
+          ),
     ];
     return ChatPollView(
       question: s(n.props['question']),
@@ -421,20 +603,29 @@ ElpianEngine chatKitEngine({required PluginEventSink onEvent, String? Function(S
       onVote: handler(n, 'vote') == null ? null : (ids) => emit(n, 'vote', {'answers': ids}),
     );
   });
-  engine.registerWidget('ChatCard', (n, _) => ChatCardView(
-        title: s(n.props['title']),
-        subtitle: s(n.props['subtitle']),
-        icon: s(n.props['icon']),
-        lines: [for (final l in (n.props['lines'] as List? ?? const [])) s(l)],
-        actions: [for (final a in (n.props['actions'] as List? ?? const [])) if (a is Map) (id: s(a['id']), label: s(a['label']))],
-        onAction: handler(n, 'action') == null ? null : (id) => emit(n, 'action', {'id': id}),
-      ));
-  engine.registerWidget('ChatLocation', (n, _) => ChatLocationView(
-        lat: d(n.props['lat']),
-        lon: d(n.props['lon']),
-        title: s(n.props['title']).isEmpty ? appL10n.location : s(n.props['title']),
-        onOpen: handler(n, 'open') == null ? null : () => emit(n, 'open'),
-      ));
+  engine.registerWidget(
+    'ChatCard',
+    (n, _) => ChatCardView(
+      title: s(n.props['title']),
+      subtitle: s(n.props['subtitle']),
+      icon: s(n.props['icon']),
+      lines: [for (final l in (n.props['lines'] as List? ?? const [])) s(l)],
+      actions: [
+        for (final a in (n.props['actions'] as List? ?? const []))
+          if (a is Map) (id: s(a['id']), label: s(a['label'])),
+      ],
+      onAction: handler(n, 'action') == null ? null : (id) => emit(n, 'action', {'id': id}),
+    ),
+  );
+  engine.registerWidget(
+    'ChatLocation',
+    (n, _) => ChatLocationView(
+      lat: d(n.props['lat']),
+      lon: d(n.props['lon']),
+      title: s(n.props['title']).isEmpty ? appL10n.location : s(n.props['title']),
+      onOpen: handler(n, 'open') == null ? null : () => emit(n, 'open'),
+    ),
+  );
   engine.registerWidget('ChatLinkPreview', (n, _) {
     final image = s(n.props['image']);
     return ChatLinkPreviewView(
@@ -461,9 +652,11 @@ class PluginNodeView extends StatefulWidget {
 }
 
 class _PluginNodeViewState extends State<PluginNodeView> {
-  late final ElpianEngine _engine = chatKitEngine(onEvent: (h, d) => widget.onEvent(h, d), imageUrl: (r) => widget.imageUrl?.call(r));
+  late final ElpianEngine _engine = chatKitEngine(
+    onEvent: (h, d) => widget.onEvent(h, d),
+    imageUrl: (r) => widget.imageUrl?.call(r),
+  );
 
   @override
   Widget build(BuildContext context) => _engine.renderFromJson(widget.node);
 }
-

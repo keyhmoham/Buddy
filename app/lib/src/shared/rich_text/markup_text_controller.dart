@@ -20,21 +20,13 @@ class MarkupTextController extends TextEditingController {
   ); // mention
 
   @override
-  TextSpan buildTextSpan({
-    required BuildContext context,
-    TextStyle? style,
-    required bool withComposing,
-  }) {
+  TextSpan buildTextSpan({required BuildContext context, TextStyle? style, required bool withComposing}) {
     final scheme = Theme.of(context).colorScheme;
     final base = style ?? const TextStyle();
     final mark = base.copyWith(color: scheme.outline);
     final source = text;
     if (withComposing && value.isComposingRangeValid) {
-      return super.buildTextSpan(
-        context: context,
-        style: style,
-        withComposing: withComposing,
-      );
+      return super.buildTextSpan(context: context, style: style, withComposing: withComposing);
     }
     final spans = <InlineSpan>[];
     var at = 0;
@@ -46,10 +38,7 @@ class MarkupTextController extends TextEditingController {
         spans.add(
           TextSpan(
             text: m.group(19),
-            style: base.copyWith(
-              color: scheme.primary,
-              fontWeight: context.weight(700),
-            ),
+            style: base.copyWith(color: scheme.primary, fontWeight: context.weight(700)),
           ),
         );
       } else {
@@ -102,42 +91,25 @@ class MarkupTextController extends TextEditingController {
         t.substring(start - left.length, start) == left &&
         t.substring(end, end + right.length) == right) {
       value = TextEditingValue(
-        text:
-            t.substring(0, start - left.length) +
-            t.substring(start, end) +
-            t.substring(end + right.length),
-        selection: TextSelection(
-          baseOffset: start - left.length,
-          extentOffset: end - left.length,
-        ),
+        text: t.substring(0, start - left.length) + t.substring(start, end) + t.substring(end + right.length),
+        selection: TextSelection(baseOffset: start - left.length, extentOffset: end - left.length),
       );
       return;
     }
     // …or inside it.
     final selected = t.substring(start, end);
-    if (selected.length >= left.length + right.length &&
-        selected.startsWith(left) &&
-        selected.endsWith(right)) {
-      final inner = selected.substring(
-        left.length,
-        selected.length - right.length,
-      );
+    if (selected.length >= left.length + right.length && selected.startsWith(left) && selected.endsWith(right)) {
+      final inner = selected.substring(left.length, selected.length - right.length);
       value = TextEditingValue(
         text: t.substring(0, start) + inner + t.substring(end),
-        selection: TextSelection(
-          baseOffset: start,
-          extentOffset: start + inner.length,
-        ),
+        selection: TextSelection(baseOffset: start, extentOffset: start + inner.length),
       );
       return;
     }
     final inner = selected.isEmpty ? placeholder : selected;
     value = TextEditingValue(
       text: t.substring(0, start) + left + inner + right + t.substring(end),
-      selection: TextSelection(
-        baseOffset: start + left.length,
-        extentOffset: start + left.length + inner.length,
-      ),
+      selection: TextSelection(baseOffset: start + left.length, extentOffset: start + left.length + inner.length),
     );
   }
 
@@ -156,14 +128,10 @@ class MarkupTextController extends TextEditingController {
       e--;
     }
     if (s == e) return (start, end);
-    while (s > 0 &&
-        _wordChar.hasMatch(text[s - 1]) &&
-        _wordChar.hasMatch(text[s])) {
+    while (s > 0 && _wordChar.hasMatch(text[s - 1]) && _wordChar.hasMatch(text[s])) {
       s--;
     }
-    while (e < text.length &&
-        _wordChar.hasMatch(text[e]) &&
-        _wordChar.hasMatch(text[e - 1])) {
+    while (e < text.length && _wordChar.hasMatch(text[e]) && _wordChar.hasMatch(text[e - 1])) {
       e++;
     }
     return (s, e);

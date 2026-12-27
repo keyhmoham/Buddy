@@ -32,8 +32,17 @@ import 'platform_traits.dart';
 /// network's login is like; it knows the few kinds of step there are (a form,
 /// something to scan and wait on, a web page, done). Returns true once an
 /// account was connected.
-Future<bool> showLoginFlow(BuildContext context, MessengerApi api, MessengerPlatform platform, {LoginSignIn signIn = LoginSignIn.auto, bool local = false}) async {
-  final done = await showAppForm<bool>(context, LoginFlowSheet(api: api, platform: platform, signIn: signIn, local: local));
+Future<bool> showLoginFlow(
+  BuildContext context,
+  MessengerApi api,
+  MessengerPlatform platform, {
+  LoginSignIn signIn = LoginSignIn.auto,
+  bool local = false,
+}) async {
+  final done = await showAppForm<bool>(
+    context,
+    LoginFlowSheet(api: api, platform: platform, signIn: signIn, local: local),
+  );
   return done ?? false;
 }
 
@@ -42,7 +51,13 @@ Future<bool> showLoginFlow(BuildContext context, MessengerApi api, MessengerPlat
 enum LoginSignIn { auto, pasteOnly }
 
 class LoginFlowSheet extends StatefulWidget {
-  const LoginFlowSheet({super.key, required this.api, required this.platform, this.signIn = LoginSignIn.auto, this.local = false});
+  const LoginFlowSheet({
+    super.key,
+    required this.api,
+    required this.platform,
+    this.signIn = LoginSignIn.auto,
+    this.local = false,
+  });
 
   /// Connect the network's client on this device (a plugin), not through the node's bridge.
   final bool local;
@@ -196,30 +211,59 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(children: [
-                  PlatformBadge(platform: widget.platform.id, size: 48),
-                  SizedBox(width: context.space(14)),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      EyebrowLabel(context.l10n.connect),
-                      Text(widget.platform.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.title, height: 1.15, letterSpacing: -.4, fontWeight: context.weight(700))),
-                    ]),
-                  ),
-                  IconButton(tooltip: context.l10n.cancel, onPressed: _cancel, icon: const Icon(AppIcons.close)),
-                ]),
+                Row(
+                  children: [
+                    PlatformBadge(platform: widget.platform.id, size: 48),
+                    SizedBox(width: context.space(14)),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          EyebrowLabel(context.l10n.connect),
+                          Text(
+                            widget.platform.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: context.text.title,
+                              height: 1.15,
+                              letterSpacing: -.4,
+                              fontWeight: context.weight(700),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(tooltip: context.l10n.cancel, onPressed: _cancel, icon: const Icon(AppIcons.close)),
+                  ],
+                ),
                 if (lead.isNotEmpty && _error == null && step?.type != 'cookies') ...[
                   SizedBox(height: context.space(12)),
-                  Text(lead, style: TextStyle(fontSize: context.text.body, height: 1.4, color: scheme.onSurfaceVariant)),
+                  Text(
+                    lead,
+                    style: TextStyle(fontSize: context.text.body, height: 1.4, color: scheme.onSurfaceVariant),
+                  ),
                 ],
                 SizedBox(height: context.space(20)),
                 if (_error != null) _errorCard(context),
                 if (_step == null && _error == null && widget.platform.flows.length > 1) _flowPicker(context),
-                if (_step == null && _busy) Padding(padding: context.insets(const EdgeInsets.all(24)), child: const Center(child: CircularProgressIndicator())),
+                if (_step == null && _busy)
+                  Padding(
+                    padding: context.insets(const EdgeInsets.all(24)),
+                    child: const Center(child: CircularProgressIndicator()),
+                  ),
                 if (_step != null) ...[
                   // The paste screen of a cookies step has its own, longer guide (`CookiePaste`).
                   if (!(_step!.type == 'cookies' && (_pasteInstead || widget.signIn == LoginSignIn.pasteOnly)))
                     if (tutorialFor(widget.platform.id, widget.platform.name, _step!.stepId, _step!.type) case final t?)
-                    Padding(padding: context.insets(const EdgeInsets.only(bottom: 16)), child: TutorialCard(key: ValueKey('tutorial-${_step!.stepId}'), tutorial: t, open: _step!.type != 'cookies')),
+                      Padding(
+                        padding: context.insets(const EdgeInsets.only(bottom: 16)),
+                        child: TutorialCard(
+                          key: ValueKey('tutorial-${_step!.stepId}'),
+                          tutorial: t,
+                          open: _step!.type != 'cookies',
+                        ),
+                      ),
                   ..._stepBody(context, _step!, traits),
                 ],
               ],
@@ -235,14 +279,19 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
     if (id.contains('qr')) return AppIcons.scanQrCode;
     if (id.contains('phone') || id.contains('sms')) return AppIcons.smartphone;
     if (id.contains('password') || id.contains('credential')) return AppIcons.rectangleEllipsis;
-    if (id.contains('token') || id.contains('app') || id.contains('bot') || id.contains('api')) return AppIcons.keyRound;
+    if (id.contains('token') || id.contains('app') || id.contains('bot') || id.contains('api')) {
+      return AppIcons.keyRound;
+    }
     if (id.contains('email')) return AppIcons.at;
     return AppIcons.globe;
   }
 
-  Widget _flowPicker(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        AppFieldLabel(context.l10n.howDoYouWantToConnect),
-        QuietList(children: [
+  Widget _flowPicker(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      AppFieldLabel(context.l10n.howDoYouWantToConnect),
+      QuietList(
+        children: [
           for (final f in widget.platform.flows)
             QuietTile(
               key: ValueKey('flow-${f.id}'),
@@ -251,8 +300,10 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
               subtitle: f.description.isEmpty ? null : f.description,
               onTap: _busy ? null : () => _start(f),
             ),
-        ]),
-      ]);
+        ],
+      ),
+    ],
+  );
 
   Widget _errorCard(BuildContext context) {
     final e = _error!;
@@ -262,26 +313,43 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
       padding: context.insets(const EdgeInsets.only(bottom: 16)),
       child: SoftCard(
         accent: danger,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(AppIcons.circleAlert, color: danger, size: context.iconSize(20)),
-            SizedBox(width: context.space(10)),
-            Expanded(child: Text(e.message, style: TextStyle(fontSize: context.text.body, height: 1.35, fontWeight: context.weight(600)))),
-          ]),
-          if (e.source == 'bridge' && e.code.isNotEmpty)
-            Padding(padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 30, top: 4)), child: Text(e.code, style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant))),
-          SizedBox(height: context.space(12)),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: FilledButton.tonal(
-              onPressed: () => setState(() {
-                _error = null;
-                if (widget.platform.flows.length == 1) _start(widget.platform.flows.first);
-              }),
-              child: Text(context.l10n.tryAgain),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(AppIcons.circleAlert, color: danger, size: context.iconSize(20)),
+                SizedBox(width: context.space(10)),
+                Expanded(
+                  child: Text(
+                    e.message,
+                    style: TextStyle(fontSize: context.text.body, height: 1.35, fontWeight: context.weight(600)),
+                  ),
+                ),
+              ],
             ),
-          ),
-        ]),
+            if (e.source == 'bridge' && e.code.isNotEmpty)
+              Padding(
+                padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 30, top: 4)),
+                child: Text(
+                  e.code,
+                  style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+                ),
+              ),
+            SizedBox(height: context.space(12)),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: FilledButton.tonal(
+                onPressed: () => setState(() {
+                  _error = null;
+                  if (widget.platform.flows.length == 1) _start(widget.platform.flows.first);
+                }),
+                child: Text(context.l10n.tryAgain),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -296,15 +364,29 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
           if (clientPlan(step) != null && _pasteInstead)
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: TextButton(key: const ValueKey('login-use-page'), onPressed: () => setState(() => _pasteInstead = false), child: Text(context.l10n.signInOnThePageInstead)),
+              child: TextButton(
+                key: const ValueKey('login-use-page'),
+                onPressed: () => setState(() => _pasteInstead = false),
+                child: Text(context.l10n.signInOnThePageInstead),
+              ),
             ),
           Form(
             key: _form,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              for (final f in step.fields) Padding(padding: context.insets(const EdgeInsets.only(bottom: 18)), child: _field(f)),
-            ]),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final f in step.fields)
+                  Padding(padding: context.insets(const EdgeInsets.only(bottom: 18)), child: _field(f)),
+              ],
+            ),
           ),
-          SizedBox(width: double.infinity, child: FilledButton(onPressed: _busy ? null : _submitForm, child: _busy ? const Spinner() : Text(context.l10n.continueLabel2))),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: _busy ? null : _submitForm,
+              child: _busy ? const Spinner() : Text(context.l10n.continueLabel2),
+            ),
+          ),
         ];
       case 'display_and_wait':
         final d = step.display;
@@ -313,32 +395,58 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
             Center(
               child: DecoratedBox(
                 decoration: ShapeDecoration(color: Colors.white, shape: context.style.shape(AppShape.innerOf(context))),
-                child: Padding(padding: context.insets(const EdgeInsets.all(6)), child: QrView(data: d.data)),
+                child: Padding(
+                  padding: context.insets(const EdgeInsets.all(6)),
+                  child: QrView(data: d.data),
+                ),
               ),
             ),
           if (d != null && d.kind == 'emoji')
-            SoftCard(child: Center(child: Text(d.data, style: const TextStyle(fontSize: 56)))),
+            SoftCard(
+              child: Center(child: Text(d.data, style: const TextStyle(fontSize: 56))),
+            ),
           if (d != null && d.kind == 'code')
             SoftCard(
-              child: Row(children: [
-                Expanded(child: SelectableText(d.data, textAlign: TextAlign.center, style: text.headlineMedium?.copyWith(fontFamily: 'monospace', letterSpacing: 4, fontWeight: context.weight(700)))),
-                IconButton(
-                  tooltip: context.l10n.copyTheCode,
-                  onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: d.data));
-                    if (context.mounted) context.showMessage(context.l10n.codeCopied);
-                  },
-                  icon: const Icon(AppIcons.copy),
-                ),
-              ]),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: SelectableText(
+                      d.data,
+                      textAlign: TextAlign.center,
+                      style: text.headlineMedium?.copyWith(
+                        fontFamily: 'monospace',
+                        letterSpacing: 4,
+                        fontWeight: context.weight(700),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: context.l10n.copyTheCode,
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: d.data));
+                      if (context.mounted) context.showMessage(context.l10n.codeCopied);
+                    },
+                    icon: const Icon(AppIcons.copy),
+                  ),
+                ],
+              ),
             ),
           SizedBox(height: context.space(20)),
           const Center(child: Waiting()),
         ];
       case 'complete':
-        return [Center(child: Padding(padding: context.insets(const EdgeInsets.all(16)), child: Icon(AppIcons.circleCheck, size: context.iconSize(48), color: AppColors.successOf(context))))];
+        return [
+          Center(
+            child: Padding(
+              padding: context.insets(const EdgeInsets.all(16)),
+              child: Icon(AppIcons.circleCheck, size: context.iconSize(48), color: AppColors.successOf(context)),
+            ),
+          ),
+        ];
       case 'cookies':
-        final plan = _pasteInstead || widget.signIn == LoginSignIn.pasteOnly ? const Embeddable.no('chosen') : embedPlan(step.cookies);
+        final plan = _pasteInstead || widget.signIn == LoginSignIn.pasteOnly
+            ? const Embeddable.no('chosen')
+            : embedPlan(step.cookies);
         if (plan.ok) return [_signInOnPage(step, plan.plan!, 'cookies')];
         return [
           CookiesStep(
@@ -347,7 +455,8 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
             cookies: step.cookies,
             problem: _inputProblem,
             busy: _busy,
-            onSubmit: (pasted) => _run(() => widget.api.loginStep(step.processId, step.stepId, 'cookies', const {}, paste: pasted)),
+            onSubmit: (pasted) =>
+                _run(() => widget.api.loginStep(step.processId, step.stepId, 'cookies', const {}, paste: pasted)),
           ),
         ];
       default:
@@ -367,24 +476,34 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
         plan: plan,
         networkName: name,
         height: (h * 0.6).clamp(360, 720).toDouble(),
-        onResult: (values) => _run(() => type == 'cookies'
-            ? widget.api.loginStep(step.processId, step.stepId, 'cookies', const {}, paste: jsonEncode(values))
-            : widget.api.loginStep(step.processId, step.stepId, 'user_input', values)),
+        onResult: (values) => _run(
+          () => type == 'cookies'
+              ? widget.api.loginStep(step.processId, step.stepId, 'cookies', const {}, paste: jsonEncode(values))
+              : widget.api.loginStep(step.processId, step.stepId, 'user_input', values),
+        ),
         onCancel: _cancel,
         onPaste: onPaste,
       );
     }
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (plan.hint.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(bottom: 8)), child: Text(plan.hint, style: TextStyle(fontSize: context.text.small))),
-      RemoteWindow(
-        key: ValueKey('remote-${step.stepId}'),
-        networkName: name,
-        open: (w, h) => widget.api.browserStart(step.processId, width: w, height: h),
-        onDone: (session) => _run(() => widget.api.loginStep(step.processId, step.stepId, type, const {}, browser: session.session)),
-        onCancel: _cancel,
-        onPaste: onPaste,
-      ),
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (plan.hint.isNotEmpty)
+          Padding(
+            padding: context.insets(const EdgeInsets.only(bottom: 8)),
+            child: Text(plan.hint, style: TextStyle(fontSize: context.text.small)),
+          ),
+        RemoteWindow(
+          key: ValueKey('remote-${step.stepId}'),
+          networkName: name,
+          open: (w, h) => widget.api.browserStart(step.processId, width: w, height: h),
+          onDone: (session) =>
+              _run(() => widget.api.loginStep(step.processId, step.stepId, type, const {}, browser: session.session)),
+          onCancel: _cancel,
+          onPaste: onPaste,
+        ),
+      ],
+    );
   }
 
   Widget _field(LoginField f) {
@@ -409,52 +528,57 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
       _ => TextInputType.text,
     };
     if (_country.containsKey(f.id)) {
-      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppFieldLabel(label, hint: hint),
+          PhoneNumberField(
+            controller: _text[f.id]!,
+            country: _country[f.id]!,
+            onCountry: (c) => setState(() => _country[f.id] = c),
+            placeholder: f.placeholder.startsWith('+') || f.placeholder.isEmpty ? null : f.placeholder,
+            validator: (v) {
+              final phone = composePhone(_country[f.id]!, v ?? '');
+              if (phone == null) {
+                if ((v ?? '').trim().isNotEmpty) return context.l10n.notInTheExpectedFormat;
+                return f.optional ? null : context.l10n.requiredLabel;
+              }
+              if (f.pattern.isNotEmpty) {
+                try {
+                  if (!RegExp(f.pattern).hasMatch(phone)) return context.l10n.notInTheExpectedFormat;
+                } catch (_) {}
+              }
+              return null;
+            },
+          ),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
         AppFieldLabel(label, hint: hint),
-        PhoneNumberField(
-          controller: _text[f.id]!,
-          country: _country[f.id]!,
-          onCountry: (c) => setState(() => _country[f.id] = c),
-          placeholder: f.placeholder.startsWith('+') || f.placeholder.isEmpty ? null : f.placeholder,
+        TextFormField(
+          controller: _text[f.id],
+          keyboardType: keyboard,
+          obscureText: f.secret,
+          autocorrect: false,
+          enableSuggestions: false,
+          decoration: InputDecoration(hintText: f.placeholder.isEmpty ? null : f.placeholder),
           validator: (v) {
-            final phone = composePhone(_country[f.id]!, v ?? '');
-            if (phone == null) {
-              if ((v ?? '').trim().isNotEmpty) return context.l10n.notInTheExpectedFormat;
-              return f.optional ? null : context.l10n.requiredLabel;
-            }
+            final value = (v ?? '').trim();
+            if (value.isEmpty) return f.optional ? null : context.l10n.requiredLabel;
             if (f.pattern.isNotEmpty) {
               try {
-                if (!RegExp(f.pattern).hasMatch(phone)) return context.l10n.notInTheExpectedFormat;
-              } catch (_) {}
+                if (!RegExp(f.pattern).hasMatch(value)) return context.l10n.notInTheExpectedFormat;
+              } catch (_) {
+                // A pattern Dart cannot read is the bridge's to enforce.
+              }
             }
             return null;
           },
         ),
-      ]);
-    }
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      AppFieldLabel(label, hint: hint),
-      TextFormField(
-        controller: _text[f.id],
-        keyboardType: keyboard,
-        obscureText: f.secret,
-        autocorrect: false,
-        enableSuggestions: false,
-        decoration: InputDecoration(hintText: f.placeholder.isEmpty ? null : f.placeholder),
-        validator: (v) {
-          final value = (v ?? '').trim();
-          if (value.isEmpty) return f.optional ? null : context.l10n.requiredLabel;
-          if (f.pattern.isNotEmpty) {
-            try {
-              if (!RegExp(f.pattern).hasMatch(value)) return context.l10n.notInTheExpectedFormat;
-            } catch (_) {
-              // A pattern Dart cannot read is the bridge's to enforce.
-            }
-          }
-          return null;
-        },
-      ),
-    ]);
+      ],
+    );
   }
 }
-

@@ -5,14 +5,18 @@ class ReactionChoices {
   const ReactionChoices({this.enabled = true, this.any = true, this.allowed = const []});
 
   /// What a chat's caps say, when nothing finer was asked: a listed set restricts, no list means any.
-  factory ReactionChoices.fromCaps(BridgedCaps c) => ReactionChoices(enabled: c.reaction, any: c.allowedReactions.isEmpty, allowed: c.allowedReactions);
+  factory ReactionChoices.fromCaps(BridgedCaps c) =>
+      ReactionChoices(enabled: c.reaction, any: c.allowedReactions.isEmpty, allowed: c.allowedReactions);
 
   /// The answer of `messenger.reactions`.
   factory ReactionChoices.fromJson(Map<String, dynamic> j) => ReactionChoices(
-        enabled: j['reaction'] == true,
-        any: j['any_emoji'] == true,
-        allowed: [if (j['allowed_reactions'] case final List<Object?> list) for (final e in list) '$e'],
-      );
+    enabled: j['reaction'] == true,
+    any: j['any_emoji'] == true,
+    allowed: [
+      if (j['allowed_reactions'] case final List<Object?> list)
+        for (final e in list) '$e',
+    ],
+  );
 
   final bool enabled;
   final bool any;

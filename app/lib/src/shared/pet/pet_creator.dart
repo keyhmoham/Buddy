@@ -24,12 +24,7 @@ void _selectionHaptic() {
 /// Expo client's `PetCreator.tsx`; the result is a [PetLook] the caller keeps
 /// as the avatar string.
 class PetCreator extends StatefulWidget {
-  const PetCreator({
-    super.key,
-    required this.value,
-    required this.onChanged,
-    this.seasonal = false,
-  });
+  const PetCreator({super.key, required this.value, required this.onChanged, this.seasonal = false});
 
   final PetLook value;
   final ValueChanged<PetLook> onChanged;
@@ -63,11 +58,7 @@ class _PetCreatorState extends State<PetCreator> {
       padding: context.insets(const EdgeInsets.only(top: AppSpacing.xxs)),
       child: Text(
         text,
-        style: TextStyle(
-          fontSize: context.text.label,
-          fontWeight: context.weight(500),
-          color: scheme.onSurfaceVariant,
-        ),
+        style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(500), color: scheme.onSurfaceVariant),
       ),
     );
 
@@ -94,16 +85,13 @@ class _PetCreatorState extends State<PetCreator> {
             children: [
               Container(
                 constraints: const BoxConstraints(minWidth: 72),
-                padding: context.insets(const EdgeInsets.symmetric(
-                  vertical: 8,
-                  horizontal: 10,
-                )),
+                padding: context.insets(const EdgeInsets.symmetric(vertical: 8, horizontal: 10)),
                 decoration: ShapeDecoration(
                   color: on ? hex.withValues(alpha: .08) : null,
-                  shape: context.style.shapeOf(context.corners(14), side: BorderSide(
-                    color: on ? hex : scheme.outlineVariant,
-                    style: BorderStyle.solid,
-                  )),
+                  shape: context.style.shapeOf(
+                    context.corners(14),
+                    side: BorderSide(color: on ? hex : scheme.outlineVariant, style: BorderStyle.solid),
+                  ),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -126,10 +114,7 @@ class _PetCreatorState extends State<PetCreator> {
                   top: -8,
                   end: -6,
                   child: Container(
-                    padding: context.insets(const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    )),
+                    padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
                     decoration: ShapeDecoration(
                       color: AppColors.warningOf(context),
                       shape: context.style.shapeOf(context.corners(999)),
@@ -151,35 +136,22 @@ class _PetCreatorState extends State<PetCreator> {
       );
     }
 
-    Widget row(List<Widget> children) =>
-        Wrap(spacing: gap, runSpacing: gap, children: children);
+    Widget row(List<Widget> children) => Wrap(spacing: gap, runSpacing: gap, children: children);
 
-    final accessories = [
-      ...petAccessories,
-      if (widget.seasonal) ...petSeasonal,
-    ];
+    final accessories = [...petAccessories, if (widget.seasonal) ...petSeasonal];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          padding: context.insets(const EdgeInsets.only(
-            top: AppSpacing.lg,
-            bottom: AppSpacing.sm,
-          )),
+          padding: context.insets(const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.sm)),
           decoration: ShapeDecoration(
             color: hex.withValues(alpha: .12),
             shape: context.style.shapeOf(context.corners(20), side: BorderSide(color: hex.withValues(alpha: .25))),
           ),
           child: Column(
             children: [
-              Pet(
-                size: 116,
-                look: value,
-                mood: _mood,
-                interactive: true,
-                semanticLabel: l.petYourCreature,
-              ),
+              Pet(size: 116, look: value, mood: _mood, interactive: true, semanticLabel: l.petYourCreature),
               const SizedBox(height: gap),
               Text(
                 l.petGiveTap,
@@ -197,21 +169,17 @@ class _PetCreatorState extends State<PetCreator> {
                   button: true,
                   label: l.petSurprise,
                   child: Container(
-                    padding: context.insets(const EdgeInsets.symmetric(
-                      vertical: 8,
-                      horizontal: AppSpacing.md,
-                    )),
+                    padding: context.insets(const EdgeInsets.symmetric(vertical: 8, horizontal: AppSpacing.md)),
                     decoration: ShapeDecoration(
                       color: context.surfaceColor(SurfaceRole.card),
-                      shape: context.style.shapeOf(context.corners(999), side: BorderSide(color: hex.withValues(alpha: .33))),
+                      shape: context.style.shapeOf(
+                        context.corners(999),
+                        side: BorderSide(color: hex.withValues(alpha: .33)),
+                      ),
                     ),
                     child: Text(
                       l.petSurprise,
-                      style: TextStyle(
-                        fontSize: context.text.label,
-                        fontWeight: context.weight(700),
-                        color: hex,
-                      ),
+                      style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(700), color: hex),
                     ),
                   ),
                 ),
@@ -235,15 +203,13 @@ class _PetCreatorState extends State<PetCreator> {
                     setState(() => _mood = id);
                   },
                   child: Container(
-                    padding: context.insets(const EdgeInsets.symmetric(
-                      vertical: 5,
-                      horizontal: 12,
-                    )),
+                    padding: context.insets(const EdgeInsets.symmetric(vertical: 5, horizontal: 12)),
                     decoration: ShapeDecoration(
                       color: _mood == id ? hex.withValues(alpha: .13) : null,
-                      shape: context.style.shapeOf(context.corners(999), side: BorderSide(
-                        color: _mood == id ? hex : scheme.outlineVariant,
-                      )),
+                      shape: context.style.shapeOf(
+                        context.corners(999),
+                        side: BorderSide(color: _mood == id ? hex : scheme.outlineVariant),
+                      ),
                     ),
                     child: Text(
                       text,
@@ -279,20 +245,12 @@ class _PetCreatorState extends State<PetCreator> {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: value.color == c.id
-                            ? c.color
-                            : Colors.transparent,
-                        width: 2,
-                      ),
+                      border: Border.all(color: value.color == c.id ? c.color : Colors.transparent, width: 2),
                     ),
                     child: Container(
                       width: 28,
                       height: 28,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: c.color,
-                      ),
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: c.color),
                     ),
                   ),
                 ),

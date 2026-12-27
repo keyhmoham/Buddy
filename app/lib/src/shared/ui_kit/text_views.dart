@@ -35,28 +35,70 @@ final RegExp _inline = RegExp(
 /// Spans of [text] with **bold**, *italic*, ~~strike~~, `code` and links;
 /// [onLink] receives a tapped link (recognizers are added to [recognizers]
 /// so the owner can dispose them).
-List<InlineSpan> inlineSpans(String text, TextStyle base, VizPalette p,
-    {void Function(String href)? onLink, List<GestureRecognizer>? recognizers}) {
+List<InlineSpan> inlineSpans(
+  String text,
+  TextStyle base,
+  VizPalette p, {
+  void Function(String href)? onLink,
+  List<GestureRecognizer>? recognizers,
+}) {
   final out = <InlineSpan>[];
   var last = 0;
   for (final m in _inline.allMatches(text)) {
     if (m.start > last) out.add(TextSpan(text: text.substring(last, m.start), style: base));
     if (m.group(2) != null) {
-      out.addAll(inlineSpans(m.group(2)!, base.copyWith(fontWeight: FontWeight.w700), p, onLink: onLink, recognizers: recognizers));
+      out.addAll(
+        inlineSpans(
+          m.group(2)!,
+          base.copyWith(fontWeight: FontWeight.w700),
+          p,
+          onLink: onLink,
+          recognizers: recognizers,
+        ),
+      );
     } else if (m.group(3) != null) {
-      out.addAll(inlineSpans(m.group(3)!, base.copyWith(decoration: TextDecoration.lineThrough), p, onLink: onLink, recognizers: recognizers));
+      out.addAll(
+        inlineSpans(
+          m.group(3)!,
+          base.copyWith(decoration: TextDecoration.lineThrough),
+          p,
+          onLink: onLink,
+          recognizers: recognizers,
+        ),
+      );
     } else if (m.group(4) != null || m.group(5) != null) {
-      out.addAll(inlineSpans(m.group(4) ?? m.group(5)!, base.copyWith(fontStyle: FontStyle.italic), p, onLink: onLink, recognizers: recognizers));
+      out.addAll(
+        inlineSpans(
+          m.group(4) ?? m.group(5)!,
+          base.copyWith(fontStyle: FontStyle.italic),
+          p,
+          onLink: onLink,
+          recognizers: recognizers,
+        ),
+      );
     } else if (m.group(6) != null) {
-      out.add(TextSpan(
+      out.add(
+        TextSpan(
           text: ' ${m.group(6)} ',
-          style: base.copyWith(fontFamily: 'monospace', fontSize: (base.fontSize ?? 14) * 0.92, backgroundColor: p.scheme.surfaceContainerHighest)));
+          style: base.copyWith(
+            fontFamily: 'monospace',
+            fontSize: (base.fontSize ?? 14) * 0.92,
+            backgroundColor: p.scheme.surfaceContainerHighest,
+          ),
+        ),
+      );
     } else {
       final label = m.group(7) ?? m.group(9)!;
       final href = m.group(8) ?? m.group(9)!;
       final rec = onLink == null ? null : (TapGestureRecognizer()..onTap = () => onLink(href));
       if (rec != null) recognizers?.add(rec);
-      out.add(TextSpan(text: label, style: base.copyWith(color: p.link, decoration: TextDecoration.underline, decorationColor: p.scheme.primary), recognizer: rec));
+      out.add(
+        TextSpan(
+          text: label,
+          style: base.copyWith(color: p.link, decoration: TextDecoration.underline, decorationColor: p.scheme.primary),
+          recognizer: rec,
+        ),
+      );
     }
     last = m.end;
   }
@@ -110,10 +152,16 @@ class _KitMarkdownState extends State<KitMarkdown> {
     final p = VizPalette.of(context);
     final body = (theme.textTheme.bodyMedium ?? const TextStyle()).copyWith(height: 1.55, color: s.onSurface);
     final dense = widget.props['size'] == 'compact';
-    final lines = asText(widget.props['text'] ?? widget.props['content'] ?? widget.props['markdown']).replaceAll('\r\n', '\n').split('\n');
+    final lines = asText(
+      widget.props['text'] ?? widget.props['content'] ?? widget.props['markdown'],
+    ).replaceAll('\r\n', '\n').split('\n');
     final blocks = <Widget>[];
-    Widget rich(String t, TextStyle style, {TextAlign? align}) =>
-        Text.rich(TextSpan(children: inlineSpans(t, style, p, onLink: _link, recognizers: _recognizers)), textAlign: align);
+    Widget rich(String t, TextStyle style, {TextAlign? align}) => Text.rich(
+      TextSpan(
+        children: inlineSpans(t, style, p, onLink: _link, recognizers: _recognizers),
+      ),
+      textAlign: align,
+    );
     final para = <String>[];
     void flush() {
       if (para.isEmpty) return;
@@ -139,21 +187,32 @@ class _KitMarkdownState extends State<KitMarkdown> {
         for (i++; i < lines.length && !RegExp(r'^\s*```\s*$').hasMatch(lines[i]); i++) {
           code.add(lines[i]);
         }
-        blocks.add(CodeBlock(props: {'code': code.join('\n'), 'language': fence.group(1)!.isEmpty ? null : fence.group(1)}));
+        blocks.add(
+          CodeBlock(props: {'code': code.join('\n'), 'language': fence.group(1)!.isEmpty ? null : fence.group(1)}),
+        );
         continue;
       }
       final h = RegExp(r'^(#{1,6})\s+(.*?)\s*#*\s*$').firstMatch(line);
       if (h != null) {
         flush();
         final level = h.group(1)!.length;
-        final style = (switch (level) {
-          1 => theme.textTheme.headlineSmall,
-          2 => theme.textTheme.titleLarge,
-          3 => theme.textTheme.titleMedium,
-          _ => theme.textTheme.titleSmall,
-        })!
-            .copyWith(fontWeight: level <= 2 ? context.weight(700) : context.weight(700), color: s.onSurface, height: 1.3);
-        blocks.add(Padding(padding: EdgeInsets.only(top: blocks.isEmpty ? 0 : (level <= 2 ? context.space(10) : context.space(4))), child: rich(h.group(2)!, style)));
+        final style =
+            (switch (level) {
+              1 => theme.textTheme.headlineSmall,
+              2 => theme.textTheme.titleLarge,
+              3 => theme.textTheme.titleMedium,
+              _ => theme.textTheme.titleSmall,
+            })!.copyWith(
+              fontWeight: level <= 2 ? context.weight(700) : context.weight(700),
+              color: s.onSurface,
+              height: 1.3,
+            );
+        blocks.add(
+          Padding(
+            padding: EdgeInsets.only(top: blocks.isEmpty ? 0 : (level <= 2 ? context.space(10) : context.space(4))),
+            child: rich(h.group(2)!, style),
+          ),
+        );
         continue;
       }
       if (RegExp(r'^\s*([-*_])(\s*\1){2,}\s*$').hasMatch(line)) {
@@ -164,10 +223,17 @@ class _KitMarkdownState extends State<KitMarkdown> {
       final img = RegExp(r'^\s*!\[([^\]]*)\]\(([^)\s]+)\)\s*$').firstMatch(line);
       if (img != null) {
         flush();
-        blocks.add(CornerClip(
-          corners: context.corners(16),
-          child: Image.network(img.group(2)!, fit: BoxFit.cover, semanticLabel: img.group(1), errorBuilder: (_, _, _) => Text(img.group(1)!, style: body.copyWith(color: s.onSurfaceVariant))),
-        ));
+        blocks.add(
+          CornerClip(
+            corners: context.corners(16),
+            child: Image.network(
+              img.group(2)!,
+              fit: BoxFit.cover,
+              semanticLabel: img.group(1),
+              errorBuilder: (_, _, _) => Text(img.group(1)!, style: body.copyWith(color: s.onSurfaceVariant)),
+            ),
+          ),
+        );
         continue;
       }
       if (line.trimLeft().startsWith('>')) {
@@ -177,11 +243,17 @@ class _KitMarkdownState extends State<KitMarkdown> {
           quote.add(lines[i].trimLeft().replaceFirst(RegExp(r'^>\s?'), ''));
         }
         i--;
-        blocks.add(Container(
-          padding: context.insets(const EdgeInsets.fromLTRB(14, 10, 14, 10)),
-          decoration: sideLineBox(fill: context.surfaceColor(SurfaceRole.inset), corners: context.corners(16), line: s.primary),
-          child: rich(quote.join(' '), body.copyWith(color: s.onSurfaceVariant, fontStyle: FontStyle.italic)),
-        ));
+        blocks.add(
+          Container(
+            padding: context.insets(const EdgeInsets.fromLTRB(14, 10, 14, 10)),
+            decoration: sideLineBox(
+              fill: context.surfaceColor(SurfaceRole.inset),
+              corners: context.corners(16),
+              line: s.primary,
+            ),
+            child: rich(quote.join(' '), body.copyWith(color: s.onSurfaceVariant, fontStyle: FontStyle.italic)),
+          ),
+        );
         continue;
       }
       if (line.contains('|') && i + 1 < lines.length && tableSep.hasMatch(lines[i + 1])) {
@@ -192,25 +264,42 @@ class _KitMarkdownState extends State<KitMarkdown> {
           rows.add(cellsOf(lines[i]));
         }
         i--;
-        blocks.add(CornerClip(
-          corners: context.corners(16),
-          child: Container(
-            decoration: ShapeDecoration( shape: context.style.shapeOf(context.corners(16), side: BorderSide(color: s.outlineVariant))),
-            child: Table(
-              defaultColumnWidth: const FlexColumnWidth(),
-              border: TableBorder(horizontalInside: BorderSide(color: s.outlineVariant.withValues(alpha: .6))),
-              children: [
-                TableRow(decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset)), children: [
-                  for (final c in head) Padding(padding: context.insets(const EdgeInsets.all(10)), child: rich(c, body.copyWith(fontWeight: context.weight(700)))),
-                ]),
-                for (final r in rows)
-                  TableRow(children: [
-                    for (var k = 0; k < head.length; k++) Padding(padding: context.insets(const EdgeInsets.all(10)), child: rich(k < r.length ? r[k] : '', body)),
-                  ]),
-              ],
+        blocks.add(
+          CornerClip(
+            corners: context.corners(16),
+            child: Container(
+              decoration: ShapeDecoration(
+                shape: context.style.shapeOf(context.corners(16), side: BorderSide(color: s.outlineVariant)),
+              ),
+              child: Table(
+                defaultColumnWidth: const FlexColumnWidth(),
+                border: TableBorder(horizontalInside: BorderSide(color: s.outlineVariant.withValues(alpha: .6))),
+                children: [
+                  TableRow(
+                    decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset)),
+                    children: [
+                      for (final c in head)
+                        Padding(
+                          padding: context.insets(const EdgeInsets.all(10)),
+                          child: rich(c, body.copyWith(fontWeight: context.weight(700))),
+                        ),
+                    ],
+                  ),
+                  for (final r in rows)
+                    TableRow(
+                      children: [
+                        for (var k = 0; k < head.length; k++)
+                          Padding(
+                            padding: context.insets(const EdgeInsets.all(10)),
+                            child: rich(k < r.length ? r[k] : '', body),
+                          ),
+                      ],
+                    ),
+                ],
+              ),
             ),
           ),
-        ));
+        );
         continue;
       }
       final li = listRe.firstMatch(line);
@@ -229,20 +318,50 @@ class _KitMarkdownState extends State<KitMarkdown> {
           final task = m.group(3);
           final done = task != null && task.toLowerCase().contains('x');
           final bullet = task != null
-              ? Icon(done ? AppIcons.squareCheck : AppIcons.square, size: context.iconSize(18), color: done ? s.primary : s.onSurfaceVariant)
+              ? Icon(
+                  done ? AppIcons.squareCheck : AppIcons.square,
+                  size: context.iconSize(18),
+                  color: done ? s.primary : s.onSurfaceVariant,
+                )
               : (RegExp(r'^\d').hasMatch(marker)
-                  ? Text('${marker.replaceAll(')', '.')} ', style: body.copyWith(color: s.onSurfaceVariant, fontFeatures: const [FontFeature.tabularFigures()]))
-                  : Padding(
-                      padding: context.insetsDirectional(const EdgeInsetsDirectional.only(top: 9, end: 2)),
-                      child: Container(width: 6, height: 6, decoration: BoxDecoration(color: depth == 0 ? s.primary : s.onSurfaceVariant, shape: depth == 0 ? BoxShape.circle : BoxShape.rectangle)),
-                    ));
-          items.add(Padding(
-            padding: EdgeInsetsDirectional.only(start: 18.0 * depth, top: context.space(2), bottom: context.space(2)),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(width: 22, child: Align(alignment: AlignmentDirectional.topStart, child: bullet)),
-              Expanded(child: rich(m.group(4)!, done ? body.copyWith(decoration: TextDecoration.lineThrough, color: s.onSurfaceVariant) : body)),
-            ]),
-          ));
+                    ? Text(
+                        '${marker.replaceAll(')', '.')} ',
+                        style: body.copyWith(
+                          color: s.onSurfaceVariant,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      )
+                    : Padding(
+                        padding: context.insetsDirectional(const EdgeInsetsDirectional.only(top: 9, end: 2)),
+                        child: Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: depth == 0 ? s.primary : s.onSurfaceVariant,
+                            shape: depth == 0 ? BoxShape.circle : BoxShape.rectangle,
+                          ),
+                        ),
+                      ));
+          items.add(
+            Padding(
+              padding: EdgeInsetsDirectional.only(start: 18.0 * depth, top: context.space(2), bottom: context.space(2)),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 22,
+                    child: Align(alignment: AlignmentDirectional.topStart, child: bullet),
+                  ),
+                  Expanded(
+                    child: rich(
+                      m.group(4)!,
+                      done ? body.copyWith(decoration: TextDecoration.lineThrough, color: s.onSurfaceVariant) : body,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
         }
         i--;
         blocks.add(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: items));
@@ -256,18 +375,31 @@ class _KitMarkdownState extends State<KitMarkdown> {
       if (line.endsWith('  ')) flush();
     }
     flush();
-    return LayoutBuilder(builder: (context, box) {
-      final col = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        for (var k = 0; k < blocks.length; k++) Padding(padding: EdgeInsets.only(top: k == 0 ? 0 : (dense ? context.space(6) : context.space(10))), child: blocks[k]),
-      ]);
-      return box.maxWidth.isFinite ? col : SizedBox(width: 480, child: col);
-    });
+    return LayoutBuilder(
+      builder: (context, box) {
+        final col = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var k = 0; k < blocks.length; k++)
+              Padding(
+                padding: EdgeInsets.only(top: k == 0 ? 0 : (dense ? context.space(6) : context.space(10))),
+                child: blocks[k],
+              ),
+          ],
+        );
+        return box.maxWidth.isFinite ? col : SizedBox(width: 480, child: col);
+      },
+    );
   }
 }
 
 // ── LogView ─────────────────────────────────────────────────────────────────
 
-final RegExp _levelRe = RegExp(r'^\s*(?:(\S+T\S+|\d{1,2}:\d{2}(?::\d{2})?(?:\.\d+)?)\s+)?\[?(TRACE|DEBUG|INFO|NOTICE|WARN|WARNING|ERROR|ERR|FATAL|CRITICAL|SUCCESS|OK)\]?:?\s+(.*)$', caseSensitive: false);
+final RegExp _levelRe = RegExp(
+  r'^\s*(?:(\S+T\S+|\d{1,2}:\d{2}(?::\d{2})?(?:\.\d+)?)\s+)?\[?(TRACE|DEBUG|INFO|NOTICE|WARN|WARNING|ERROR|ERR|FATAL|CRITICAL|SUCCESS|OK)\]?:?\s+(.*)$',
+  caseSensitive: false,
+);
 
 /// Log lines (strings, or `{time, level, message, source}`) in a monospace
 /// panel, each level colored, following the end as lines arrive.
@@ -297,7 +429,12 @@ class _KitLogViewState extends State<KitLogView> {
     for (final l in asList(widget.props['lines'] ?? widget.props['data'])) {
       if (l is Map) {
         final m = asMap(l);
-        lines.add((m['time'] == null ? null : asText(m['time']), m['level'] == null ? null : asText(m['level']), asText(m['message'] ?? m['text'] ?? m['msg']), m['source'] == null ? null : asText(m['source'])));
+        lines.add((
+          m['time'] == null ? null : asText(m['time']),
+          m['level'] == null ? null : asText(m['level']),
+          asText(m['message'] ?? m['text'] ?? m['msg']),
+          m['source'] == null ? null : asText(m['source']),
+        ));
       } else {
         final t = asText(l);
         final m = _levelRe.firstMatch(t);
@@ -305,16 +442,23 @@ class _KitLogViewState extends State<KitLogView> {
       }
     }
     final filter = widget.props['filter'] == null ? null : asText(widget.props['filter']).toLowerCase();
-    final shown = filter == null ? lines : lines.where((l) => '${l.$2} ${l.$3} ${l.$4}'.toLowerCase().contains(filter)).toList();
+    final shown = filter == null
+        ? lines
+        : lines.where((l) => '${l.$2} ${l.$3} ${l.$4}'.toLowerCase().contains(filter)).toList();
     Color levelColor(String? lv) => switch (lv?.toLowerCase()) {
-          'error' || 'err' || 'fatal' || 'critical' => VizPalette.critical,
-          'warn' || 'warning' => VizPalette.warning,
-          'success' || 'ok' => VizPalette.good,
-          'debug' || 'trace' => p.textMuted,
-          null => p.textMuted,
-          _ => p.accent,
-        };
-    final mono = TextStyle(fontFamily: 'monospace', fontSize: asDouble(widget.props['fontSize'], 12.5), height: 1.45, color: s.onSurface);
+      'error' || 'err' || 'fatal' || 'critical' => VizPalette.critical,
+      'warn' || 'warning' => VizPalette.warning,
+      'success' || 'ok' => VizPalette.good,
+      'debug' || 'trace' => p.textMuted,
+      null => p.textMuted,
+      _ => p.accent,
+    };
+    final mono = TextStyle(
+      fontFamily: 'monospace',
+      fontSize: asDouble(widget.props['fontSize'], 12.5),
+      height: 1.45,
+      color: s.onSurface,
+    );
     final wrap = asBool(widget.props['wrap'], true);
     final showTime = asBool(widget.props['showTime'], true);
     final numbers = asBool(widget.props['lineNumbers']);
@@ -323,50 +467,87 @@ class _KitLogViewState extends State<KitLogView> {
         if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
       });
     }
-    final content = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-      for (final (i, l) in shown.indexed)
-        Container(
-          color: ['error', 'err', 'fatal', 'critical'].contains(l.$2?.toLowerCase()) ? VizPalette.critical.withValues(alpha: .08) : null,
-          padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 1)),
-          child: Text.rich(
-            TextSpan(children: [
-              if (numbers) TextSpan(text: '${(i + 1).toString().padLeft(4)}  ', style: mono.copyWith(color: p.textMuted)),
-              if (showTime && l.$1 != null) TextSpan(text: '${l.$1}  ', style: mono.copyWith(color: p.textMuted)),
-              if (l.$2 != null) TextSpan(text: '${l.$2!.toUpperCase().padRight(5)} ', style: mono.copyWith(color: levelColor(l.$2), fontWeight: context.weight(700))),
-              if (l.$4 != null) TextSpan(text: '${l.$4}: ', style: mono.copyWith(color: s.tertiary)),
-              TextSpan(text: l.$3),
-            ]),
-            style: mono,
-            softWrap: wrap,
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, l) in shown.indexed)
+          Container(
+            color: ['error', 'err', 'fatal', 'critical'].contains(l.$2?.toLowerCase())
+                ? VizPalette.critical.withValues(alpha: .08)
+                : null,
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 1)),
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  if (numbers)
+                    TextSpan(
+                      text: '${(i + 1).toString().padLeft(4)}  ',
+                      style: mono.copyWith(color: p.textMuted),
+                    ),
+                  if (showTime && l.$1 != null)
+                    TextSpan(
+                      text: '${l.$1}  ',
+                      style: mono.copyWith(color: p.textMuted),
+                    ),
+                  if (l.$2 != null)
+                    TextSpan(
+                      text: '${l.$2!.toUpperCase().padRight(5)} ',
+                      style: mono.copyWith(color: levelColor(l.$2), fontWeight: context.weight(700)),
+                    ),
+                  if (l.$4 != null)
+                    TextSpan(
+                      text: '${l.$4}: ',
+                      style: mono.copyWith(color: s.tertiary),
+                    ),
+                  TextSpan(text: l.$3),
+                ],
+              ),
+              style: mono,
+              softWrap: wrap,
+            ),
           ),
-        ),
-      if (shown.isEmpty) Padding(padding: context.insets(const EdgeInsets.all(12)), child: Text(asText(widget.props['emptyText'] ?? 'No log lines'), style: mono.copyWith(color: p.textMuted))),
-    ]);
+        if (shown.isEmpty)
+          Padding(
+            padding: context.insets(const EdgeInsets.all(12)),
+            child: Text(asText(widget.props['emptyText'] ?? 'No log lines'), style: mono.copyWith(color: p.textMuted)),
+          ),
+      ],
+    );
     final maxH = asSize(widget.props['maxHeight'], 320);
     return Container(
-      decoration: ShapeDecoration(color: context.surfaceColor(SurfaceRole.inset), shape: context.style.shapeOf(context.corners(16))),
+      decoration: ShapeDecoration(
+        color: context.surfaceColor(SurfaceRole.inset),
+        shape: context.style.shapeOf(context.corners(16)),
+      ),
       clipBehavior: Clip.antiAlias,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        if (widget.props['title'] != null)
-          Container(
-            padding: context.insets(const EdgeInsets.fromLTRB(12, 8, 12, 8)),
-            color: context.surfaceColor(SurfaceRole.inset),
-            child: Row(children: [
-              Icon(AppIcons.terminal, size: context.iconSize(16), color: s.onSurfaceVariant),
-              SizedBox(width: context.space(8)),
-              Expanded(child: Text(asText(widget.props['title']), style: theme.textTheme.labelLarge)),
-              Text('${shown.length} lines', style: theme.textTheme.labelSmall?.copyWith(color: s.onSurfaceVariant)),
-            ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.props['title'] != null)
+            Container(
+              padding: context.insets(const EdgeInsets.fromLTRB(12, 8, 12, 8)),
+              color: context.surfaceColor(SurfaceRole.inset),
+              child: Row(
+                children: [
+                  Icon(AppIcons.terminal, size: context.iconSize(16), color: s.onSurfaceVariant),
+                  SizedBox(width: context.space(8)),
+                  Expanded(child: Text(asText(widget.props['title']), style: theme.textTheme.labelLarge)),
+                  Text('${shown.length} lines', style: theme.textTheme.labelSmall?.copyWith(color: s.onSurfaceVariant)),
+                ],
+              ),
+            ),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxH),
+            child: SingleChildScrollView(
+              controller: _scroll,
+              padding: context.insets(const EdgeInsets.symmetric(vertical: 8)),
+              child: wrap ? content : SingleChildScrollView(scrollDirection: Axis.horizontal, child: content),
+            ),
           ),
-        ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxH),
-          child: SingleChildScrollView(
-            controller: _scroll,
-            padding: context.insets(const EdgeInsets.symmetric(vertical: 8)),
-            child: wrap ? content : SingleChildScrollView(scrollDirection: Axis.horizontal, child: content),
-          ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -458,7 +639,10 @@ class _KitDiffViewState extends State<KitDiffView> {
       }
       return out;
     }
-    return _diff(asText(widget.props['before'] ?? widget.props['old']).split('\n'), asText(widget.props['after'] ?? widget.props['new']).split('\n'));
+    return _diff(
+      asText(widget.props['before'] ?? widget.props['old']).split('\n'),
+      asText(widget.props['after'] ?? widget.props['new']).split('\n'),
+    );
   }
 
   @override
@@ -491,58 +675,102 @@ class _KitDiffViewState extends State<KitDiffView> {
       i = j;
     }
     final mono = TextStyle(fontFamily: 'monospace', fontSize: context.text.label, height: 1.5, color: s.onSurface);
-    final addBg = VizPalette.good.withValues(alpha: p.dark ? .18 : .12), delBg = VizPalette.critical.withValues(alpha: p.dark ? .18 : .1);
+    final addBg = VizPalette.good.withValues(alpha: p.dark ? .18 : .12),
+        delBg = VizPalette.critical.withValues(alpha: p.dark ? .18 : .1);
     String no(int? n) => (n == null ? '' : '$n').padLeft(4);
-    final body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      for (final r in rows)
-        if (r is _DLine)
-          Container(
-            color: r.kind == '+' ? addBg : (r.kind == '-' ? delBg : null),
-            child: Text.rich(
-              TextSpan(children: [
-                TextSpan(text: '${no(r.oldNo)} ${no(r.newNo)} ', style: mono.copyWith(color: p.textMuted)),
-                TextSpan(text: r.kind == ' ' ? '  ' : '${r.kind} ', style: mono.copyWith(color: r.kind == '+' ? VizPalette.good : (r.kind == '-' ? VizPalette.critical : null), fontWeight: context.weight(700))),
-                TextSpan(text: r.text),
-              ]),
-              style: mono,
-              softWrap: true,
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final r in rows)
+          if (r is _DLine)
+            Container(
+              color: r.kind == '+' ? addBg : (r.kind == '-' ? delBg : null),
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: '${no(r.oldNo)} ${no(r.newNo)} ',
+                      style: mono.copyWith(color: p.textMuted),
+                    ),
+                    TextSpan(
+                      text: r.kind == ' ' ? '  ' : '${r.kind} ',
+                      style: mono.copyWith(
+                        color: r.kind == '+' ? VizPalette.good : (r.kind == '-' ? VizPalette.critical : null),
+                        fontWeight: context.weight(700),
+                      ),
+                    ),
+                    TextSpan(text: r.text),
+                  ],
+                ),
+                style: mono,
+                softWrap: true,
+              ),
+            )
+          else if (r case (int _, int count, int start))
+            InkWell(
+              onTap: () => setState(() => _open.add(start)),
+              child: Container(
+                color: context.surfaceColor(SurfaceRole.inset),
+                padding: context.insets(const EdgeInsets.symmetric(vertical: 4, horizontal: 12)),
+                child: Row(
+                  children: [
+                    Icon(AppIcons.chevronsUpDown, size: context.iconSize(16), color: s.primary),
+                    SizedBox(width: context.space(8)),
+                    Text(
+                      context.l10n.unchangedLines(count),
+                      style: theme.textTheme.labelMedium?.copyWith(color: s.primary),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          )
-        else if (r case (int _, int count, int start))
-          InkWell(
-            onTap: () => setState(() => _open.add(start)),
-            child: Container(
-              color: context.surfaceColor(SurfaceRole.inset),
-              padding: context.insets(const EdgeInsets.symmetric(vertical: 4, horizontal: 12)),
-              child: Row(children: [
-                Icon(AppIcons.chevronsUpDown, size: context.iconSize(16), color: s.primary),
+      ],
+    );
+    return Container(
+      decoration: ShapeDecoration(
+        shape: context.style.shapeOf(context.corners(16), side: BorderSide(color: s.outlineVariant)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: context.insets(const EdgeInsets.fromLTRB(12, 8, 12, 8)),
+            color: context.surfaceColor(SurfaceRole.inset),
+            child: Row(
+              children: [
+                Icon(AppIcons.fileDiff, size: context.iconSize(16), color: s.onSurfaceVariant),
                 SizedBox(width: context.space(8)),
-                Text(context.l10n.unchangedLines(count), style: theme.textTheme.labelMedium?.copyWith(color: s.primary)),
-              ]),
+                Expanded(
+                  child: Text(
+                    asText(widget.props['title'] ?? widget.props['file'] ?? 'Changes'),
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelLarge?.copyWith(fontFamily: 'monospace'),
+                  ),
+                ),
+                Text(
+                  '+$adds',
+                  style: theme.textTheme.labelLarge?.copyWith(color: VizPalette.good, fontWeight: context.weight(700)),
+                ),
+                SizedBox(width: context.space(8)),
+                Text(
+                  '−$dels',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: VizPalette.critical,
+                    fontWeight: context.weight(700),
+                  ),
+                ),
+              ],
             ),
           ),
-    ]);
-    return Container(
-      decoration: ShapeDecoration( shape: context.style.shapeOf(context.corners(16), side: BorderSide(color: s.outlineVariant))),
-      clipBehavior: Clip.antiAlias,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        Container(
-          padding: context.insets(const EdgeInsets.fromLTRB(12, 8, 12, 8)),
-          color: context.surfaceColor(SurfaceRole.inset),
-          child: Row(children: [
-            Icon(AppIcons.fileDiff, size: context.iconSize(16), color: s.onSurfaceVariant),
-            SizedBox(width: context.space(8)),
-            Expanded(child: Text(asText(widget.props['title'] ?? widget.props['file'] ?? 'Changes'), overflow: TextOverflow.ellipsis, style: theme.textTheme.labelLarge?.copyWith(fontFamily: 'monospace'))),
-            Text('+$adds', style: theme.textTheme.labelLarge?.copyWith(color: VizPalette.good, fontWeight: context.weight(700))),
-            SizedBox(width: context.space(8)),
-            Text('−$dels', style: theme.textTheme.labelLarge?.copyWith(color: VizPalette.critical, fontWeight: context.weight(700))),
-          ]),
-        ),
-        ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: asSize(widget.props['maxHeight'], 480)),
-          child: SingleChildScrollView(padding: context.insets(const EdgeInsets.symmetric(vertical: 4)), child: body),
-        ),
-      ]),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: asSize(widget.props['maxHeight'], 480)),
+            child: SingleChildScrollView(padding: context.insets(const EdgeInsets.symmetric(vertical: 4)), child: body),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -573,21 +801,33 @@ class KitQrCode extends StatelessWidget {
       width: size,
       height: size,
       padding: EdgeInsets.all(size * 0.06),
-      decoration: ShapeDecoration(color: p.parse(props['background']) ?? Colors.white, shape: context.style.shape(size * 0.1)),
+      decoration: ShapeDecoration(
+        color: p.parse(props['background']) ?? Colors.white,
+        shape: context.style.shape(size * 0.1),
+      ),
       child: qr == null
-          ? Center(child: Text(error ?? context.l10n.noData, textAlign: TextAlign.center, style: theme.textTheme.bodySmall?.copyWith(color: Colors.black54)))
+          ? Center(
+              child: Text(
+                error ?? context.l10n.noData,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(color: Colors.black54),
+              ),
+            )
           : CustomPaint(painter: _QrPainter(qr, ink, asBool(props['rounded'], true))),
     );
     return Semantics(
       label: context.l10n.qrCode(data),
       image: true,
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        tile,
-        if (props['label'] != null) ...[
-          SizedBox(height: context.space(8)),
-          Text(asText(props['label']), style: theme.textTheme.labelLarge),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          tile,
+          if (props['label'] != null) ...[
+            SizedBox(height: context.space(8)),
+            Text(asText(props['label']), style: theme.textTheme.labelLarge),
+          ],
         ],
-      ]),
+      ),
     );
   }
 }
@@ -601,7 +841,9 @@ class _QrPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final cell = size.shortestSide / qr.size;
-    final paint = Paint()..color = ink..isAntiAlias = true;
+    final paint = Paint()
+      ..color = ink
+      ..isAntiAlias = true;
     bool finder(int x, int y) => (x < 7 && y < 7) || (x >= qr.size - 7 && y < 7) || (x < 7 && y >= qr.size - 7);
     for (var y = 0; y < qr.size; y++) {
       for (var x = 0; x < qr.size; x++) {
@@ -619,8 +861,14 @@ class _QrPainter extends CustomPainter {
     for (final (fx, fy) in [(0, 0), (qr.size - 7, 0), (0, qr.size - 7)]) {
       final o = Offset(fx * cell, fy * cell);
       canvas.drawRRect(RRect.fromRectAndRadius(o & Size(7 * cell, 7 * cell), Radius.circular(cell * 2)), paint);
-      canvas.drawRRect(RRect.fromRectAndRadius((o + Offset(cell, cell)) & Size(5 * cell, 5 * cell), Radius.circular(cell * 1.4)), Paint()..color = Colors.white);
-      canvas.drawRRect(RRect.fromRectAndRadius((o + Offset(2 * cell, 2 * cell)) & Size(3 * cell, 3 * cell), Radius.circular(cell)), paint);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius((o + Offset(cell, cell)) & Size(5 * cell, 5 * cell), Radius.circular(cell * 1.4)),
+        Paint()..color = Colors.white,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius((o + Offset(2 * cell, 2 * cell)) & Size(3 * cell, 3 * cell), Radius.circular(cell)),
+        paint,
+      );
     }
   }
 

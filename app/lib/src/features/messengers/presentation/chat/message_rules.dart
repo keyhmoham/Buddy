@@ -2,8 +2,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../domain/models/messenger.dart';
 import '../../../../domain/models/messenger_message.dart';
 
-String clock(DateTime t) =>
-    appDigits(_clockText(t));
+String clock(DateTime t) => appDigits(_clockText(t));
 
 String _clockText(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
@@ -18,7 +17,9 @@ String previewOf(BridgedMessage m) {
     case 'video':
       return body.isEmpty || body == m.media?.name ? appL10n.video3 : '🎬 $body';
     case 'audio':
-      return (m.media?.voice ?? false) ? appL10n.voiceMessage : '🎵 ${m.media?.name.isNotEmpty == true ? m.media!.name : 'Audio'}';
+      return (m.media?.voice ?? false)
+          ? appL10n.voiceMessage
+          : '🎵 ${m.media?.name.isNotEmpty == true ? m.media!.name : 'Audio'}';
     case 'file':
       return '📎 ${m.media?.name.isNotEmpty == true ? m.media!.name : 'File'}';
     case 'sticker':
@@ -50,4 +51,3 @@ bool canDeleteNow(BridgedMessage m, BridgedCaps caps, {DateTime? now}) {
   }
   return true;
 }
-

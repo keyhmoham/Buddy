@@ -16,9 +16,8 @@ export 'style_context.dart';
 /// Ready made pieces of the design for widgets that draw themselves.
 extension BuddyThemeX on BuildContext {
   /// The corners of a portrait of [size]: the same shape at every size.
-  BorderRadius avatarBorderRadius(double size) => BorderRadius.circular(
-    math.max(0, (size * style(ShapeProps.avatar)).roundToDouble()),
-  );
+  BorderRadius avatarBorderRadius(double size) =>
+      BorderRadius.circular(math.max(0, (size * style(ShapeProps.avatar)).roundToDouble()));
 
   /// The buttons in a bar that is lower than a touch target; the bar around
   /// them takes the touch.
@@ -63,53 +62,31 @@ abstract final class ThemeChrome {
   static Color pressHighlight(BuildContext context, {Color? accent}) =>
       context.style(ControlProps.press) == PressLook.none
       ? Colors.transparent
-      : (accent ?? Theme.of(context).colorScheme.primary).withValues(
-          alpha: context.style(ControlProps.hover),
-        );
+      : (accent ?? Theme.of(context).colorScheme.primary).withValues(alpha: context.style(ControlProps.hover));
 
   static Color pressSplash(BuildContext context, {Color? accent}) =>
       context.style(ControlProps.press) != PressLook.ripple
       ? Colors.transparent
-      : (accent ?? Theme.of(context).colorScheme.primary).withValues(
-          alpha: .12,
-        );
+      : (accent ?? Theme.of(context).colorScheme.primary).withValues(alpha: .12);
 
   // -- Pages and cards ------------------------------------------------------
 
   /// Whether a page has the glow of the accent behind it.
-  static bool paintsAtmosphere(BuildContext context) =>
-      context.style(SurfaceProps.backdrop) == Backdrop.glow;
+  static bool paintsAtmosphere(BuildContext context) => context.style(SurfaceProps.backdrop) == Backdrop.glow;
 
   /// The corners of a card, whatever is in it.
-  static BorderRadius cardCorners(BuildContext context) =>
-      BorderRadius.circular(AppShape.innerOf(context));
+  static BorderRadius cardCorners(BuildContext context) => BorderRadius.circular(AppShape.innerOf(context));
 
-  static Color cardFillColor(
-    BuildContext context, {
-    Color? accent,
-    bool selected = false,
-    bool wash = false,
-  }) => ThemeSurface.color(
-    context,
-    SurfaceRole.card,
-    accent: accent,
-    selected: selected,
-    wash: wash,
-  );
+  static Color cardFillColor(BuildContext context, {Color? accent, bool selected = false, bool wash = false}) =>
+      ThemeSurface.color(context, SurfaceRole.card, accent: accent, selected: selected, wash: wash);
 
-  static OutlinedBorder cardShape(
-    BuildContext context, {
-    Color? accent,
-    bool selected = false,
-  }) => context.style.shapeOf(
-    cardCorners(context),
-    side: selected
-        ? BorderSide(
-            color: (accent ?? context.palette.accent).withValues(alpha: .55),
-            width: 1.5,
-          )
-        : context.style.line(ShapeProps.cardLine),
-  );
+  static OutlinedBorder cardShape(BuildContext context, {Color? accent, bool selected = false}) =>
+      context.style.shapeOf(
+        cardCorners(context),
+        side: selected
+            ? BorderSide(color: (accent ?? context.palette.accent).withValues(alpha: .55), width: 1.5)
+            : context.style.line(ShapeProps.cardLine),
+      );
 
   static ShapeDecoration cardDecoration(
     BuildContext context, {
@@ -129,20 +106,11 @@ abstract final class ThemeChrome {
   );
 
   /// The corners and the shadow of a window that floats over the page.
-  static BoxDecoration floatingShell(
-    BuildContext context, {
-    double lift = 0,
-    double? radius,
-    bool front = false,
-  }) => BoxDecoration(
-    borderRadius: radius == null
-        ? cardCorners(context)
-        : BorderRadius.circular(radius),
-    boxShadow: context.style.shadow(
-      SurfaceProps.floatShadow,
-      lift: front ? math.max(lift, 8) : lift,
-    ),
-  );
+  static BoxDecoration floatingShell(BuildContext context, {double lift = 0, double? radius, bool front = false}) =>
+      BoxDecoration(
+        borderRadius: radius == null ? cardCorners(context) : BorderRadius.circular(radius),
+        boxShadow: context.style.shadow(SurfaceProps.floatShadow, lift: front ? math.max(lift, 8) : lift),
+      );
 
   // -- Text -----------------------------------------------------------------
 
@@ -183,22 +151,18 @@ abstract final class ThemeChrome {
       fillColor: theme.fillColor,
       isDense: true,
       constraints: BoxConstraints(minHeight: height, maxHeight: height),
-      contentPadding: EdgeInsetsDirectional.fromSTEB(
-        0,
-        above,
-        suffixIcon == null ? style(SpaceProps.field) : 0,
-        above,
-      ),
+      contentPadding: EdgeInsetsDirectional.fromSTEB(0, above, suffixIcon == null ? style(SpaceProps.field) : 0, above),
     );
   }
 
   /// One line of the field a message is written in, with what is round it.
-  static double composerHeight(BuildContext context) =>
-      context.style(SizeProps.field) + 8;
+  static double composerHeight(BuildContext context) => context.style(SizeProps.field) + 8;
 
   /// The box round the field a message is written in.
-  static ({Color color, double elevation, BorderRadius radius, EdgeInsets padding})
-  inputShell(BuildContext context, {bool elevated = false}) => (
+  static ({Color color, double elevation, BorderRadius radius, EdgeInsets padding}) inputShell(
+    BuildContext context, {
+    bool elevated = false,
+  }) => (
     color: context.surfaceColor(SurfaceRole.overlay),
     elevation: elevated ? 3 : 0,
     radius: BorderRadius.circular(context.style(ShapeProps.field)),
@@ -259,6 +223,5 @@ abstract final class ThemeChrome {
     );
   }
 
-  static EdgeInsets chatBubblePadding(BuildContext context) =>
-      context.insets(const EdgeInsets.fromLTRB(14, 10, 14, 8));
+  static EdgeInsets chatBubblePadding(BuildContext context) => context.insets(const EdgeInsets.fromLTRB(14, 10, 14, 8));
 }

@@ -38,13 +38,16 @@ class _Node extends BuddyApiClient {
     return ApiResponse(200, switch (action) {
       'voice_config' => {'speech': true, 'transcription': true, 'live': true},
       'voice_transcribe_chunk' => {'text': '  hello there '},
-      'voice_speak' => {'audio': base64Encode([1, 2, 3]), 'mime': 'audio/mpeg'},
+      'voice_speak' => {
+        'audio': base64Encode([1, 2, 3]),
+        'mime': 'audio/mpeg',
+      },
       'dm_send' => {'id': 'note-1', 'peer': 'peer', 'ok': true},
       'dm_list' => {
-          'messages': [
-            if (answered) {'id': 'a1', 'from_id': 'agent', 'reply_to': 'note-1', 'body': 'Hi.'},
-          ],
-        },
+        'messages': [
+          if (answered) {'id': 'a1', 'from_id': 'agent', 'reply_to': 'note-1', 'body': 'Hi.'},
+        ],
+      },
       _ => {'ok': true},
     });
   }
@@ -62,11 +65,7 @@ void main() {
   });
 
   test('every voice action the live chat calls is in the client contract', () {
-    for (final action in [
-      'voice_config',
-      'voice_transcribe_chunk',
-      'voice_speak',
-    ]) {
+    for (final action in ['voice_config', 'voice_transcribe_chunk', 'voice_speak']) {
       expect(BackendCapabilities.contains('users', action), isTrue, reason: action);
     }
   });
@@ -119,9 +118,15 @@ void main() {
     expect(got.single.answer, isNull);
 
     for (final text in ['Hi', 'Hi the']) {
-      live.deliver(LiveEvent('answers', people: const ['', 'peer'], data: {
-        'writers': [LiveWriter(key: 'note-1', text: text)],
-      }));
+      live.deliver(
+        LiveEvent(
+          'answers',
+          people: const ['', 'peer'],
+          data: {
+            'writers': [LiveWriter(key: 'note-1', text: text)],
+          },
+        ),
+      );
     }
     await pumpEventQueue();
     expect(got.last.answer?.text, 'Hi the');

@@ -28,28 +28,14 @@ class DocumentPageView extends StatelessWidget {
             child: Center(
               child: Container(
                 constraints: const BoxConstraints(maxWidth: 780),
-                padding: context.insets(EdgeInsets.symmetric(
-                  horizontal: narrow ? 20 : 64,
-                  vertical: narrow ? 24 : 56,
-                )),
+                padding: context.insets(EdgeInsets.symmetric(horizontal: narrow ? 20 : 64, vertical: narrow ? 24 : 56)),
                 decoration: ShapeDecoration(
                   color: Colors.white,
                   shape: context.style.shapeOf(context.corners(4)),
-                  shadows: const [
-                    BoxShadow(
-                      color: Color(0x33000000),
-                      blurRadius: 18,
-                      offset: Offset(0, 6),
-                    ),
-                  ],
+                  shadows: const [BoxShadow(color: Color(0x33000000), blurRadius: 18, offset: Offset(0, 6))],
                 ),
                 child: DefaultTextStyle(
-                  style: TextStyle(
-                    fontFamily: 'serif',
-                    fontSize: context.text.body,
-                    height: 1.6,
-                    color: _ink,
-                  ),
+                  style: TextStyle(fontFamily: 'serif', fontSize: context.text.body, height: 1.6, color: _ink),
                   child: blocks.isEmpty
                       ? Text(context.l10n.thisDocumentIsEmpty)
                       : Column(
@@ -85,25 +71,17 @@ class DocumentPageView extends StatelessWidget {
       case DocBlockKind.paragraph:
         return Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: b.text.trim().isEmpty
-              ? const SizedBox(height: 8)
-              : Text.rich(_runs(b.runs)),
+          child: b.text.trim().isEmpty ? const SizedBox(height: 8) : Text.rich(_runs(b.runs)),
         );
       case DocBlockKind.listItem:
         return Padding(
-          padding: EdgeInsetsDirectional.only(
-            start: 18.0 + b.level * 22,
-            bottom: 4,
-          ),
+          padding: EdgeInsetsDirectional.only(start: 18.0 + b.level * 22, bottom: 4),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
                 width: 18,
-                child: Text(
-                  b.level.isEven ? '•' : '◦',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
+                child: Text(b.level.isEven ? '•' : '◦', style: const TextStyle(fontWeight: FontWeight.w700)),
               ),
               Expanded(child: Text.rich(_runs(b.runs))),
             ],
@@ -120,24 +98,16 @@ class DocumentPageView extends StatelessWidget {
               children: [
                 for (final (i, row) in _even(b.rows).indexed)
                   TableRow(
-                    decoration: BoxDecoration(
-                      color: i == 0 ? const Color(0xFFF6F8FA) : null,
-                    ),
+                    decoration: BoxDecoration(color: i == 0 ? const Color(0xFFF6F8FA) : null),
                     children: [
                       for (final cell in row)
                         Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 280),
                             child: Text(
                               cell,
-                              style: TextStyle(
-                                fontSize: AppText.label,
-                                fontWeight: i == 0 ? FontWeight.w700 : null,
-                              ),
+                              style: TextStyle(fontSize: AppText.label, fontWeight: i == 0 ? FontWeight.w700 : null),
                             ),
                           ),
                         ),
@@ -207,8 +177,7 @@ class _SpreadsheetViewState extends State<SpreadsheetView> {
     }
     final sheet = widget.sheets[_sheet.clamp(0, widget.sheets.length - 1)];
     final rows = _even([
-      for (final r in sheet.rows.take(_maxRows))
-        r.length > _maxColumns ? r.sublist(0, _maxColumns) : r,
+      for (final r in sheet.rows.take(_maxRows)) r.length > _maxColumns ? r.sublist(0, _maxColumns) : r,
     ]);
     final columns = rows.isEmpty ? 0 : rows.first.length;
     final header = TextStyle(
@@ -241,31 +210,22 @@ class _SpreadsheetViewState extends State<SpreadsheetView> {
                       border: TableBorder.all(color: scheme.outlineVariant),
                       children: [
                         TableRow(
-                          decoration: BoxDecoration(
-                            color: context.surfaceColor(SurfaceRole.inset),
-                          ),
+                          decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset)),
                           children: [
                             cell('', style: header),
-                            for (var c = 0; c < columns; c++)
-                              cell(_columnName(c), style: header),
+                            for (var c = 0; c < columns; c++) cell(_columnName(c), style: header),
                           ],
                         ),
                         for (final (i, row) in rows.indexed)
                           TableRow(
                             children: [
-                              cell(
-                                '${i + 1}',
-                                style: header,
-                                fill: context.surfaceColor(SurfaceRole.inset),
-                              ),
+                              cell('${i + 1}', style: header, fill: context.surfaceColor(SurfaceRole.inset)),
                               for (final v in row)
                                 cell(
                                   v,
                                   style: TextStyle(
                                     fontSize: context.text.small,
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
+                                    fontFeatures: const [FontFeature.tabularFigures()],
                                     fontWeight: i == 0 ? context.weight(700) : null,
                                   ),
                                 ),
@@ -297,10 +257,7 @@ class _SpreadsheetViewState extends State<SpreadsheetView> {
                     padding: context.insets(const EdgeInsets.symmetric(horizontal: 4)),
                     child: Text(
                       context.l10n.firstOfRows(_maxRows, sheet.rows.length),
-                      style: TextStyle(
-                        fontSize: context.text.small,
-                        color: scheme.onSurfaceVariant,
-                      ),
+                      style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                     ),
                   ),
               ],
@@ -346,13 +303,7 @@ class SlidesView extends StatelessWidget {
                   decoration: ShapeDecoration(
                     color: Colors.white,
                     shape: context.style.shapeOf(context.corners(12)),
-                    shadows: const [
-                      BoxShadow(
-                        color: Color(0x33000000),
-                        blurRadius: 14,
-                        offset: Offset(0, 5),
-                      ),
-                    ],
+                    shadows: const [BoxShadow(color: Color(0x33000000), blurRadius: 14, offset: Offset(0, 5))],
                   ),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -425,12 +376,7 @@ class ArchiveListView extends StatelessWidget {
         final it = items[i - 1];
         return ListTile(
           dense: true,
-          leading: Icon(
-            it.isDirectory
-                ? AppIcons.folder
-                : AppIcons.file,
-            size: context.iconSize(18),
-          ),
+          leading: Icon(it.isDirectory ? AppIcons.folder : AppIcons.file, size: context.iconSize(18)),
           title: Text(
             it.name,
             style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small),
@@ -439,10 +385,7 @@ class ArchiveListView extends StatelessWidget {
               ? null
               : Text(
                   size(it.size),
-                  style: TextStyle(
-                    fontSize: context.text.small,
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                 ),
         );
       },

@@ -34,9 +34,7 @@ class SpaceEditForm extends StatefulWidget {
 
 class _SpaceEditFormState extends State<SpaceEditForm> {
   late final _name = TextEditingController(text: widget.space.name);
-  late final _description = TextEditingController(
-    text: widget.space.description,
-  );
+  late final _description = TextEditingController(text: widget.space.description);
   late bool _public = widget.space.public;
 
   @override
@@ -90,13 +88,9 @@ class _SpaceEditFormState extends State<SpaceEditForm> {
             QuietSwitchTile(
               icon: AppIcons.globe,
               label: l10n.publicWorkspace,
-              subtitle: widget.isOwner
-                  ? l10n.anyoneCanDiscoverAndJoinPrivate
-                  : l10n.onlyTheWorkspaceOwnerCanChange,
+              subtitle: widget.isOwner ? l10n.anyoneCanDiscoverAndJoinPrivate : l10n.onlyTheWorkspaceOwnerCanChange,
               value: _public,
-              onChanged: widget.isOwner
-                  ? (on) => setState(() => _public = on)
-                  : null,
+              onChanged: widget.isOwner ? (on) => setState(() => _public = on) : null,
             ),
           ],
         ),
@@ -110,7 +104,7 @@ typedef SpaceInvite = ({AccountSummary account, String role});
 
 /// Finds an account by its name and invites it.
 class SpaceInviteForm extends ConsumerStatefulWidget {
-  const SpaceInviteForm({super.key,});
+  const SpaceInviteForm({super.key});
 
   @override
   ConsumerState<SpaceInviteForm> createState() => _SpaceInviteFormState();
@@ -168,42 +162,21 @@ class _SpaceInviteFormState extends ConsumerState<SpaceInviteForm> {
       submit: l10n.sendInvite,
       onSubmit: picked == null
           ? null
-          : () => Navigator.pop<SpaceInvite>(context, (
-              account: picked,
-              role: _roles[_role],
-            )),
+          : () => Navigator.pop<SpaceInvite>(context, (account: picked, role: _roles[_role])),
       children: [
-        SoftSearchField(
-          controller: _query,
-          autofocus: true,
-          hintText: l10n.searchByHandle,
-          onChanged: _changed,
-        ),
+        SoftSearchField(controller: _query, autofocus: true, hintText: l10n.searchByHandle, onChanged: _changed),
         if (_searching) const SkeletonList(itemCount: 2),
         if (found != null)
           found.isEmpty
-              ? Text(
-                  l10n.notFound,
-                  textAlign: TextAlign.center,
-                  style: AppRow.subtitleStyle(context),
-                )
+              ? Text(l10n.notFound, textAlign: TextAlign.center, style: AppRow.subtitleStyle(context))
               : ListCard(
                   children: [
                     for (final a in found)
                       AppRow(
-                        leading: AppAvatar(
-                          a.handle,
-                          avatar: a.avatar,
-                          identity: HaloRingCache.person(a.id),
-                        ),
+                        leading: AppAvatar(a.handle, avatar: a.avatar, identity: HaloRingCache.person(a.id)),
                         title: '@${a.handle}',
                         titleDirection: TextDirection.ltr,
-                        end: a.id == picked?.id
-                            ? Icon(
-                                AppIcons.check,
-                                color: context.palette.accentText,
-                              )
-                            : null,
+                        end: a.id == picked?.id ? Icon(AppIcons.check, color: context.palette.accentText) : null,
                         onTap: () => setState(() => _picked = a),
                       ),
                   ],

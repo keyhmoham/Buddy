@@ -30,15 +30,12 @@ abstract final class LayoutProps {
       // theme.
       required: [FeatureSlots.homeYou],
       open: true,
-      why: 'A phone has room for two to five places, and the settings must '
+      why:
+          'A phone has room for two to five places, and the settings must '
           'stay within reach.',
       source: StandardSource.touchTarget,
     ),
-    standard: [
-      FeatureSlots.homeChats,
-      FeatureSlots.homeExplore,
-      FeatureSlots.homeYou,
-    ],
+    standard: [FeatureSlots.homeChats, FeatureSlots.homeExplore, FeatureSlots.homeYou],
     en: 'Places at the bottom of a phone',
     fa: 'بخش‌های پایین گوشی',
   );
@@ -48,7 +45,8 @@ abstract final class LayoutProps {
       FeatureSlots.settings,
       required: FeatureSlots.settings,
       open: true,
-      why: 'A person must always find their account, their privacy and the way '
+      why:
+          'A person must always find their account, their privacy and the way '
           'to another theme: a theme may move them, not hide them.',
       source: StandardSource.rendering,
     ),
@@ -62,7 +60,8 @@ abstract final class LayoutProps {
       FeatureSlots.profile,
       required: [FeatureSlots.profileSettings, FeatureSlots.profileDevices],
       open: true,
-      why: 'The settings, and the way to sign out another device, must stay '
+      why:
+          'The settings, and the way to sign out another device, must stay '
           'within reach.',
       source: StandardSource.rendering,
     ),
@@ -108,19 +107,9 @@ abstract final class LayoutProps {
     TitlePlace.start,
     'Titles of pages',
     'عنوان صفحه‌ها',
-    const {
-      TitlePlace.start: ('At the start', 'در ابتدا'),
-      TitlePlace.center: ('In the middle', 'در وسط'),
-    },
+    const {TitlePlace.start: ('At the start', 'در ابتدا'), TitlePlace.center: ('In the middle', 'در وسط')},
   );
-  static final fab = _choice(
-    'fab',
-    Side.values,
-    Side.end,
-    'Floating buttons',
-    'دکمه‌های شناور',
-    _sides,
-  );
+  static final fab = _choice('fab', Side.values, Side.end, 'Floating buttons', 'دکمه‌های شناور', _sides);
   static final rail = _choice(
     'rail',
     Side.values,
@@ -129,18 +118,11 @@ abstract final class LayoutProps {
     'ناوبری پنجره‌ی پهن',
     _sides,
   );
-  static final list = _choice(
-    'list',
-    ListLook.values,
-    ListLook.joined,
-    'Rows of a list',
-    'سطرهای فهرست',
-    const {
-      ListLook.joined: ('In one card', 'در یک کارت'),
-      ListLook.apart: ('Each in its card', 'هر کدام در یک کارت'),
-      ListLook.plain: ('On the page', 'روی صفحه'),
-    },
-  );
+  static final list = _choice('list', ListLook.values, ListLook.joined, 'Rows of a list', 'سطرهای فهرست', const {
+    ListLook.joined: ('In one card', 'در یک کارت'),
+    ListLook.apart: ('Each in its card', 'هر کدام در یک کارت'),
+    ListLook.plain: ('On the page', 'روی صفحه'),
+  });
   static const dividers = FlagProp(
     'layout.dividers',
     group: PropGroup.layout,
@@ -172,10 +154,7 @@ abstract final class LayoutProps {
     readingWidth, listWidth,
   ];
 
-  static const _sides = {
-    Side.start: ('At the start', 'در ابتدا'),
-    Side.end: ('At the end', 'در انتها'),
-  };
+  static const _sides = {Side.start: ('At the start', 'در ابتدا'), Side.end: ('At the end', 'در انتها')};
 
   static ChoiceProp<E> _choice<E extends Enum>(
     String name,

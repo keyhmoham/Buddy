@@ -8,41 +8,41 @@ import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
 
 RoomMessage _msg(String id, String body, {DateTime? editedAt}) => RoomMessage(
-      id: id,
-      spaceId: FakeBuddyService.atlasId,
-      roomId: 'a1',
-      senderId: '00000000000000010000000000000001',
-      body: body,
-      createdAt: DateTime.utc(2026, 3, 4, 9),
-      editedAt: editedAt,
-    );
+  id: id,
+  spaceId: FakeBuddyService.atlasId,
+  roomId: 'a1',
+  senderId: '00000000000000010000000000000001',
+  body: body,
+  createdAt: DateTime.utc(2026, 3, 4, 9),
+  editedAt: editedAt,
+);
 
 void main() {
-  testWidgets('edited label opens the history of earlier wording',
-      (tester) async {
+  testWidgets('edited label opens the history of earlier wording', (tester) async {
     final service = FakeBuddyService();
     final key = '${FakeBuddyService.atlasId}/a1';
-    service.roomMessages[key] = [
-      _msg('m1', 'Final text', editedAt: DateTime.utc(2026, 3, 4, 9, 5)),
-    ];
+    service.roomMessages[key] = [_msg('m1', 'Final text', editedAt: DateTime.utc(2026, 3, 4, 9, 5))];
     service.messageEdits['m1'] = [
-      MessageEditVersion(
-          body: 'Second draft', at: DateTime.utc(2026, 3, 4, 9, 4)),
-      MessageEditVersion(
-          body: 'First draft', at: DateTime.utc(2026, 3, 4, 9, 2)),
+      MessageEditVersion(body: 'Second draft', at: DateTime.utc(2026, 3, 4, 9, 4)),
+      MessageEditVersion(body: 'First draft', at: DateTime.utc(2026, 3, 4, 9, 2)),
     ];
 
-    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
-      home: Scaffold(
-        body: RoomChat(
-          room: 'general',
-          messages: service.roomMessages[key]!,
-          me: '00000000000000010000000000000001', spaceId: FakeBuddyService.atlasId,
-          roomId: 'a1',
-          bare: true,
+    await tester.pumpWidget(
+      TestApp(service).wrap(
+        MaterialApp(
+          home: Scaffold(
+            body: RoomChat(
+              room: 'general',
+              messages: service.roomMessages[key]!,
+              me: '00000000000000010000000000000001',
+              spaceId: FakeBuddyService.atlasId,
+              roomId: 'a1',
+              bare: true,
+            ),
+          ),
         ),
       ),
-    )));
+    );
     await tester.pumpAndSettle();
 
     expect(find.textContaining('edited'), findsOneWidget);
@@ -57,26 +57,26 @@ void main() {
     expect(find.text('Original'), findsOneWidget);
   });
 
-  testWidgets('showMessageEditHistory loads versions from the service',
-      (tester) async {
+  testWidgets('showMessageEditHistory loads versions from the service', (tester) async {
     final service = FakeBuddyService();
-    final message =
-        _msg('m2', 'Now', editedAt: DateTime.utc(2026, 3, 4, 10));
+    final message = _msg('m2', 'Now', editedAt: DateTime.utc(2026, 3, 4, 10));
     service.roomMessages['${FakeBuddyService.atlasId}/a1'] = [message];
-    service.messageEdits['m2'] = [
-      MessageEditVersion(body: 'Before', at: DateTime.utc(2026, 3, 4, 9)),
-    ];
+    service.messageEdits['m2'] = [MessageEditVersion(body: 'Before', at: DateTime.utc(2026, 3, 4, 9))];
 
-    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
-      home: Builder(
-        builder: (context) => Scaffold(
-          body: TextButton(
-            onPressed: () => showMessageEditHistory(context, message: message),
-            child: const Text('Open'),
+    await tester.pumpWidget(
+      TestApp(service).wrap(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => showMessageEditHistory(context, message: message),
+                child: const Text('Open'),
+              ),
+            ),
           ),
         ),
       ),
-    )));
+    );
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
     expect(find.text('Before'), findsOneWidget);

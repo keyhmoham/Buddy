@@ -13,11 +13,7 @@ import 'gadgets.dart';
 /// page of the shell. Tapping it opens the [GadgetManager] — a bottom sheet
 /// on phones, a floating panel beside the handle on desktop.
 class GadgetsEdgeHandle extends ConsumerWidget {
-  const GadgetsEdgeHandle({
-    super.key,
-    required this.navigatorKey,
-    required this.hostContext,
-  });
+  const GadgetsEdgeHandle({super.key, required this.navigatorKey, required this.hostContext});
   final GlobalKey<NavigatorState> navigatorKey;
 
   /// A context under the shell's navigator, kept alive while the manager is
@@ -36,48 +32,46 @@ class GadgetsEdgeHandle extends ConsumerWidget {
         child: Align(
           alignment: AlignmentDirectional.centerEnd,
           child: Tooltip(
-              message: context.l10n.gadgets,
-              child: Semantics(
-                button: true,
-                label: context.l10n.manageGadgets,
-                child: Builder(
-                  builder: (anchor) => GestureDetector(
-                    onTap: () => showGadgetManager(
-                      anchor,
-                      navigatorKey: navigatorKey,
-                      hostContext:
-                          navigatorKey.currentContext ?? hostContext,
+            message: context.l10n.gadgets,
+            child: Semantics(
+              button: true,
+              label: context.l10n.manageGadgets,
+              child: Builder(
+                builder: (anchor) => GestureDetector(
+                  onTap: () => showGadgetManager(
+                    anchor,
+                    navigatorKey: navigatorKey,
+                    hostContext: navigatorKey.currentContext ?? hostContext,
+                  ),
+                  behavior: HitTestBehavior.opaque,
+                  child: CustomPaint(
+                    painter: EdgeBumpPainter(
+                      fill: ThemeRoles.selectedFill(context),
+                      shadow: scheme.shadow,
+                      mirror: Directionality.of(context) == TextDirection.rtl,
                     ),
-                    behavior: HitTestBehavior.opaque,
-                    child: CustomPaint(
-                            painter: EdgeBumpPainter(
-                              fill: ThemeRoles.selectedFill(context),
-                              shadow: scheme.shadow,
-                              mirror: Directionality.of(context) == TextDirection.rtl,
-                            ),
-                            child: SizedBox(
-                              width: _width,
-                              height: _height,
-                              child: Align(
-                                alignment: const AlignmentDirectional(.35, 0),
-                                child: Badge(
-                                  isLabelVisible: onScreen > 0,
-                                  smallSize: 7,
-                                  backgroundColor:
-                                      ThemeRoles.selectedInk(context),
-                                  child: Icon(
-                                    AppIcons.puzzle,
-                                    size: context.iconSize(16),
-                                    color: ThemeRoles.selectedInk(context),
-                                  ),
-                                ),
-                              ),
-                            ),
+                    child: SizedBox(
+                      width: _width,
+                      height: _height,
+                      child: Align(
+                        alignment: const AlignmentDirectional(.35, 0),
+                        child: Badge(
+                          isLabelVisible: onScreen > 0,
+                          smallSize: 7,
+                          backgroundColor: ThemeRoles.selectedInk(context),
+                          child: Icon(
+                            AppIcons.puzzle,
+                            size: context.iconSize(16),
+                            color: ThemeRoles.selectedInk(context),
                           ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
+          ),
         ),
       ),
     );

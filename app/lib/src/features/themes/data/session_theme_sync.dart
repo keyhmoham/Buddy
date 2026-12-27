@@ -22,11 +22,7 @@ import '../../../design/theme/app_settings.dart';
 /// session. When the tree already has theming (same session resumed) we
 /// hydrate from it.
 class SessionThemeSync {
-  SessionThemeSync({
-    required this.service,
-    required this.settings,
-    required this.packs,
-  });
+  SessionThemeSync({required this.service, required this.settings, required this.packs});
 
   final BuddyService service;
   final AppSettingsController settings;
@@ -75,8 +71,7 @@ class SessionThemeSync {
       final palette = theming['palette_id'];
       final accent = theming['accent'];
       if (palette is String && palette.isNotEmpty) {
-        final color =
-            _color(accent is String ? accent : null) ?? settings.accent;
+        final color = _color(accent is String ? accent : null) ?? settings.accent;
         settings.hydratePalette(paletteId: palette, accent: color);
       } else {
         final color = _color(accent is String ? accent : null);
@@ -118,10 +113,7 @@ class SessionThemeSync {
         'active': true,
         'appearance': settings.themeMode.name,
         'palette_id': settings.paletteId,
-        'accent': settings.accent
-            .toARGB32()
-            .toRadixString(16)
-            .padLeft(8, '0'),
+        'accent': settings.accent.toARGB32().toRadixString(16).padLeft(8, '0'),
         'pack_json': packJson,
         'pack': ?packObj,
         'theme': ?packObj,

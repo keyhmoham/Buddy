@@ -52,7 +52,8 @@ class Comments extends AsyncNotifier<List<SocialPost>> {
     if (!ref.mounted) return;
     final unnamed = {
       for (final c in _all)
-        if ((c.authorName.isEmpty && c.authorHandle.isEmpty) || (c.authorAvatar.isEmpty && c.authorId == _me)) c.authorId,
+        if ((c.authorName.isEmpty && c.authorHandle.isEmpty) || (c.authorAvatar.isEmpty && c.authorId == _me))
+          c.authorId,
     }..remove('');
     if (unnamed.isEmpty) return;
     // Held until all are read, so that none is asked for twice.
@@ -79,14 +80,7 @@ class Comments extends AsyncNotifier<List<SocialPost>> {
     final handle = ref.read(sessionProvider).session?.handle ?? '';
     _put([
       ..._all,
-      SocialPost(
-        id: id,
-        authorId: _me,
-        parentId: _post,
-        authorHandle: handle,
-        body: body,
-        createdAt: DateTime.now(),
-      ),
+      SocialPost(id: id, authorId: _me, parentId: _post, authorHandle: handle, body: body, createdAt: DateTime.now()),
     ]);
     await _nameAuthors();
   }
@@ -95,7 +89,10 @@ class Comments extends AsyncNotifier<List<SocialPost>> {
   Future<void> toggleLike(SocialPost comment) async {
     if (!_liking.add(comment.id)) return;
     final like = !comment.likedByMe;
-    _replace(comment.id, (c) => c.withLike(likes: like ? c.likes + 1 : (c.likes > 0 ? c.likes - 1 : 0), likedByMe: like));
+    _replace(
+      comment.id,
+      (c) => c.withLike(likes: like ? c.likes + 1 : (c.likes > 0 ? c.likes - 1 : 0), likedByMe: like),
+    );
     try {
       await (like ? _service.likePost(comment.id) : _service.unlikePost(comment.id));
     } catch (_) {
@@ -107,7 +104,12 @@ class Comments extends AsyncNotifier<List<SocialPost>> {
 
   Future<void> delete(SocialPost comment) async {
     await _service.deletePost(comment.id);
-    if (ref.mounted) _put([for (final c in _all) if (c.id != comment.id) c]);
+    if (ref.mounted) {
+      _put([
+        for (final c in _all)
+          if (c.id != comment.id) c,
+      ]);
+    }
   }
 
   Future<void> report(SocialPost comment, {required String reason, required String note}) =>

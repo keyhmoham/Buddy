@@ -48,8 +48,7 @@ sealed class Prop<T> {
   final T standard;
   final T? _dark;
 
-  T standardIn(Brightness brightness) =>
-      brightness == Brightness.dark ? _dark ?? standard : standard;
+  T standardIn(Brightness brightness) => brightness == Brightness.dark ? _dark ?? standard : standard;
 
   final String en;
   final String fa;
@@ -90,8 +89,7 @@ class NumberProp extends Prop<double> {
   double read(Object settled) => settled as double;
 
   @override
-  Object write(double value) =>
-      value == value.roundToDouble() ? value.round() : value;
+  Object write(double value) => value == value.roundToDouble() ? value.round() : value;
 }
 
 class FlagProp extends Prop<bool> {
@@ -144,11 +142,7 @@ class ChoiceProp<E extends Enum> extends Prop<E> {
     required super.fa,
     required this.names,
   }) : super(
-         rule: ChoiceRule(
-           [for (final v in values) v.name],
-           why: why,
-           source: source,
-         ),
+         rule: ChoiceRule([for (final v in values) v.name], why: why, source: source),
        );
 
   final List<E> values;

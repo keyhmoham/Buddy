@@ -163,13 +163,7 @@ class RoomChat extends ConsumerStatefulWidget {
   /// Shows the latest suggested task above the composer (the home chat).
   final bool suggestions;
   final List<Bot> mentionable;
-  final Future<void> Function(
-    String body,
-    List<String> mentions,
-    List<String> attachments, {
-    String replyTo,
-  })?
-  onSend;
+  final Future<void> Function(String body, List<String> mentions, List<String> attachments, {String replyTo})? onSend;
   final bool flat;
   final double topContentInset;
 
@@ -196,6 +190,7 @@ class RoomChat extends ConsumerStatefulWidget {
 
   /// Replaces the message count under the title.
   final String? subtitle;
+
   /// What the empty message field says; who it is written to when empty.
   final String hint;
 
@@ -284,8 +279,7 @@ class RoomChat extends ConsumerStatefulWidget {
   /// Draws a message's content (files and text) in place of the screen's own, for a host whose
   /// messages carry more than text and files (a network's polls, previews and plugin cards).
   /// Return null to let the screen draw the message as usual.
-  final Widget? Function(BuildContext context, RoomMessage message, Color foreground)?
-  bodyBuilder;
+  final Widget? Function(BuildContext context, RoomMessage message, Color foreground)? bodyBuilder;
 
   /// How [bodyBuilder]'s content sits in its bubble: text sharing its last line with the time, a lone picture without a
   /// bubble, a picture with words filling the bubble's top edge. Null: padded inside the bubble, as given.
@@ -368,8 +362,7 @@ class RoomChatState extends _RoomChatBase
       _kbOpen = true;
       _inputFocus.unfocus();
     }
-    if (oldWidget.spaceId != widget.spaceId ||
-        oldWidget.roomId != widget.roomId) {
+    if (oldWidget.spaceId != widget.spaceId || oldWidget.roomId != widget.roomId) {
       _persistScroll(oldWidget.spaceId, oldWidget.roomId);
       // A chat that went to a message stays there when its room becomes known.
       _restore = _revealed.isEmpty ? RoomChatScrollStore.read(widget.spaceId, widget.roomId) : null;
@@ -377,8 +370,7 @@ class RoomChatState extends _RoomChatBase
       _shiftForPrepend = false;
       _pinToBottom = _restore?.nearBottom ?? _revealed.isEmpty;
     }
-    if (oldWidget.spaceId != widget.spaceId ||
-        oldWidget.roomId != widget.roomId) {
+    if (oldWidget.spaceId != widget.spaceId || oldWidget.roomId != widget.roomId) {
       _followWork();
     }
     final oldOldest = _oldestId(oldWidget.messages);
@@ -421,15 +413,9 @@ class RoomChatState extends _RoomChatBase
               onRunAgain: widget.onSend == null ? null : _runAgain,
               onHide: chrome.hideWork,
             );
-      chrome.openRoutines = () => showRoutinesSheet(
-              context,
-              widget.spaceId,
-              widget.roomId,
-              widget.room,
-              onHide: chrome.hideRoutines,
-            );
-      final hasThreads = widget.threadRoomId.isNotEmpty &&
-          widget.onThread != null;
+      chrome.openRoutines = () =>
+          showRoutinesSheet(context, widget.spaceId, widget.roomId, widget.room, onHide: chrome.hideRoutines);
+      final hasThreads = widget.threadRoomId.isNotEmpty && widget.onThread != null;
       chrome.threadsLabel = widget.threadTitle.isEmpty
           ? context.l10n.threads
           : context.l10n.threadsIn(widget.threadTitle);
@@ -463,9 +449,9 @@ class RoomChatState extends _RoomChatBase
     final working = _workingIndicator();
     if (widget.flat) {
       // The list ends above the composer however tall it is (a bot's keyboard makes it taller).
-      final bottomPad = (_composerH > 0
-              ? _composerH + ChatMetrics.composerBottom + ChatMetrics.side
-              : 84) + widget.bottomContentInset;
+      final bottomPad =
+          (_composerH > 0 ? _composerH + ChatMetrics.composerBottom + ChatMetrics.side : 84) +
+          widget.bottomContentInset;
       WidgetsBinding.instance.addPostFrameCallback((_) => _measureComposer());
       return FloatingChatPanel(
         flat: true,
@@ -474,7 +460,8 @@ class RoomChatState extends _RoomChatBase
             Positioned.fill(
               child: CustomPaint(
                 painter: _wall(context),
-                child: messages.isEmpty &&
+                child:
+                    messages.isEmpty &&
                         working == null &&
                         widget.typing.isEmpty &&
                         !widget.loading &&
@@ -499,12 +486,7 @@ class RoomChatState extends _RoomChatBase
                           context.space(12),
                           bottomPad,
                         ),
-                        children: _messageChildren(
-                          context,
-                          messages,
-                          working,
-                          withHeader: widget.showListHeader,
-                        ),
+                        children: _messageChildren(context, messages, working, withHeader: widget.showListHeader),
                       ),
               ),
             ),
@@ -547,10 +529,7 @@ class RoomChatState extends _RoomChatBase
                     ),
             ),
           ),
-          Padding(
-            padding: context.insets(const EdgeInsets.fromLTRB(12, 0, 12, 16)),
-            child: _composer(),
-          ),
+          Padding(padding: context.insets(const EdgeInsets.fromLTRB(12, 0, 12, 16)), child: _composer()),
         ],
       ),
     );

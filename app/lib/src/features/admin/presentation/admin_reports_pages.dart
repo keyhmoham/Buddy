@@ -40,10 +40,7 @@ Widget chatReportsPage(AdminPageHostState host) {
 
   Future<void> resolve(Map<String, dynamic> r, String to) async {
     try {
-      await host.widget.onDirectAction('users', 'admin_chat_report_resolve', {
-        'id': r['id'],
-        'status': to,
-      });
+      await host.widget.onDirectAction('users', 'admin_chat_report_resolve', {'id': r['id'], 'status': to});
     } catch (_) {
       // The console reports the error.
     }
@@ -62,16 +59,12 @@ Widget chatReportsPage(AdminPageHostState host) {
                 ? host.context.l10n.nothingWaitsForADecision
                 : host.context.l10n.readTheCopiedMessagesThenResolve,
             icon: AppIcons.flag,
-            tone: open == 0
-                ? AppColors.successOf(host.context)
-                : AppColors.warningOf(host.context),
+            tone: open == 0 ? AppColors.successOf(host.context) : AppColors.warningOf(host.context),
           ),
           AdminStatCard(
             label: host.context.l10n.shown,
             value: '${reports.length}',
-            hint: status == 'all'
-                ? host.context.l10n.everyReport
-                : host.context.l10n.reports(status),
+            hint: status == 'all' ? host.context.l10n.everyReport : host.context.l10n.reports(status),
             icon: AppIcons.inbox,
           ),
         ],
@@ -87,9 +80,7 @@ Widget chatReportsPage(AdminPageHostState host) {
               selected: s == status,
               onSelected: (_) {
                 host.update(() => host.reportStatus = s);
-                host.widget.onQuery?.call('users.admin_chat_reports', {
-                  'status': s,
-                });
+                host.widget.onQuery?.call('users.admin_chat_reports', {'status': s});
               },
             ),
         ],
@@ -110,12 +101,8 @@ Widget chatReportsPage(AdminPageHostState host) {
                 children: [
                   for (final r in reports)
                     ExpansionTile(
-                      shape: host.context.style.shape(
-                        AppShape.controlOf(host.context),
-                      ),
-                      collapsedShape: host.context.style.shape(
-                        AppShape.controlOf(host.context),
-                      ),
+                      shape: host.context.style.shape(AppShape.controlOf(host.context)),
+                      collapsedShape: host.context.style.shape(AppShape.controlOf(host.context)),
                       leading: AppAvatar(
                         person(r['reported']),
                         icon: AppIcons.flag,
@@ -134,18 +121,13 @@ Widget chatReportsPage(AdminPageHostState host) {
                         ),
                       ),
                       trailing: AdminStatusPill('${r['status'] ?? 'open'}'),
-                      childrenPadding: host.context.insets(
-                        const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                      ),
+                      childrenPadding: host.context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 14)),
                       children: [
                         AdminKeyValue(
                           host.context.l10n.where,
-                          r['direct'] == true || r['room_id'] == null
-                              ? 'Direct chat'
-                              : '${r['space_name'] ?? 'Room'}',
+                          r['direct'] == true || r['room_id'] == null ? 'Direct chat' : '${r['space_name'] ?? 'Room'}',
                         ),
-                        if ('${r['note'] ?? ''}'.isNotEmpty)
-                          AdminKeyValue(host.context.l10n.note, '${r['note']}'),
+                        if ('${r['note'] ?? ''}'.isNotEmpty) AdminKeyValue(host.context.l10n.note, '${r['note']}'),
                         if (r['resolved_by'] != null)
                           AdminKeyValue(
                             host.context.l10n.decidedBy,
@@ -154,30 +136,19 @@ Widget chatReportsPage(AdminPageHostState host) {
                         SizedBox(height: host.context.space(8)),
                         Align(
                           alignment: AlignmentDirectional.centerStart,
-                          child: AdminText(
-                            'Messages',
-                            style: SectionTitle.styleOf(host.context),
-                          ),
+                          child: AdminText('Messages', style: SectionTitle.styleOf(host.context)),
                         ),
                         SizedBox(height: host.context.space(6)),
                         for (final m in asJsonMaps(r['evidence']))
                           Container(
                             width: double.infinity,
-                            margin: host.context.insets(
-                              const EdgeInsets.only(bottom: 6),
-                            ),
-                            padding: host.context.insets(
-                              const EdgeInsets.all(10),
-                            ),
+                            margin: host.context.insets(const EdgeInsets.only(bottom: 6)),
+                            padding: host.context.insets(const EdgeInsets.all(10)),
                             decoration: ShapeDecoration(
                               color: '${m['id']}' == '${r['message_id']}'
                                   ? scheme.errorContainer
-                                  : host.context.surfaceColor(
-                                      SurfaceRole.inset,
-                                    ),
-                              shape: host.context.style.shape(
-                                AppShape.innerOf(host.context),
-                              ),
+                                  : host.context.surfaceColor(SurfaceRole.inset),
+                              shape: host.context.style.shape(AppShape.innerOf(host.context)),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -192,18 +163,12 @@ Widget chatReportsPage(AdminPageHostState host) {
                                 ),
                                 SizedBox(height: host.context.space(2)),
                                 KeyedSubtree(
-                                  key: PageStorageKey<String>(
-                                    'evidence:${r['id']}:${m['id']}',
-                                  ),
+                                  key: PageStorageKey<String>('evidence:${r['id']}:${m['id']}'),
                                   child: SelectableText(
                                     '${m['body'] ?? ''}'.isEmpty
-                                        ? host.context.l10n.attachmentS(
-                                            "${m['attachments'] ?? 0}",
-                                          )
+                                        ? host.context.l10n.attachmentS("${m['attachments'] ?? 0}")
                                         : '${m['body']}',
-                                    style: TextStyle(
-                                      fontSize: host.context.text.label,
-                                    ),
+                                    style: TextStyle(fontSize: host.context.text.label),
                                   ),
                                 ),
                               ],
@@ -218,29 +183,18 @@ Widget chatReportsPage(AdminPageHostState host) {
                             if ('${r['status']}' == 'open') ...[
                               OutlinedButton.icon(
                                 onPressed: () => resolve(r, 'dismissed'),
-                                icon: Icon(
-                                  AppIcons.circleMinus,
-                                  size: host.context.iconSize(18),
-                                ),
+                                icon: Icon(AppIcons.circleMinus, size: host.context.iconSize(18)),
                                 label: AdminText(host.context.l10n.dismiss),
                               ),
                               FilledButton.icon(
                                 onPressed: () => resolve(r, 'resolved'),
-                                icon: Icon(
-                                  AppIcons.check,
-                                  size: host.context.iconSize(18),
-                                ),
-                                label: AdminText(
-                                  host.context.l10n.markResolved,
-                                ),
+                                icon: Icon(AppIcons.check, size: host.context.iconSize(18)),
+                                label: AdminText(host.context.l10n.markResolved),
                               ),
                             ] else
                               OutlinedButton.icon(
                                 onPressed: () => resolve(r, 'open'),
-                                icon: Icon(
-                                  AppIcons.undo2,
-                                  size: host.context.iconSize(18),
-                                ),
+                                icon: Icon(AppIcons.undo2, size: host.context.iconSize(18)),
                                 label: AdminText(host.context.l10n.reopen),
                               ),
                           ],
@@ -275,11 +229,7 @@ Widget postReportsPage(AdminPageHostState host) {
         : host.context.l10n.unknown;
   }
 
-  Future<void> resolve(
-    Map<String, dynamic> r,
-    String to, {
-    bool remove = false,
-  }) async {
+  Future<void> resolve(Map<String, dynamic> r, String to, {bool remove = false}) async {
     try {
       await host.widget.onDirectAction('posts', 'admin_post_report_resolve', {
         'id': r['id'],
@@ -304,16 +254,12 @@ Widget postReportsPage(AdminPageHostState host) {
                 ? host.context.l10n.nothingWaitsForADecision
                 : host.context.l10n.readTheReportedPostThenRemove,
             icon: AppIcons.circleAlert,
-            tone: open == 0
-                ? AppColors.successOf(host.context)
-                : AppColors.warningOf(host.context),
+            tone: open == 0 ? AppColors.successOf(host.context) : AppColors.warningOf(host.context),
           ),
           AdminStatCard(
             label: host.context.l10n.shown,
             value: '${reports.length}',
-            hint: status == 'all'
-                ? host.context.l10n.everyReport
-                : host.context.l10n.reports(status),
+            hint: status == 'all' ? host.context.l10n.everyReport : host.context.l10n.reports(status),
             icon: AppIcons.inbox,
           ),
         ],
@@ -329,9 +275,7 @@ Widget postReportsPage(AdminPageHostState host) {
               selected: s == status,
               onSelected: (_) {
                 host.update(() => host.postReportStatus = s);
-                host.widget.onQuery?.call('posts.admin_post_reports', {
-                  'status': s,
-                });
+                host.widget.onQuery?.call('posts.admin_post_reports', {'status': s});
               },
             ),
         ],
@@ -352,12 +296,8 @@ Widget postReportsPage(AdminPageHostState host) {
                 children: [
                   for (final r in reports)
                     ExpansionTile(
-                      shape: host.context.style.shape(
-                        AppShape.controlOf(host.context),
-                      ),
-                      collapsedShape: host.context.style.shape(
-                        AppShape.controlOf(host.context),
-                      ),
+                      shape: host.context.style.shape(AppShape.controlOf(host.context)),
+                      collapsedShape: host.context.style.shape(AppShape.controlOf(host.context)),
                       leading: AppAvatar(
                         person(r['accused']),
                         icon: AppIcons.circleAlert,
@@ -366,12 +306,8 @@ Widget postReportsPage(AdminPageHostState host) {
                       ),
                       title: AdminText(
                         r['deleted'] == true
-                            ? host.context.l10n.reasonOnAPostRemoved(
-                                humanKey('${r['reason'] ?? 'other'}'),
-                              )
-                            : host.context.l10n.reasonOnAPost(
-                                humanKey('${r['reason'] ?? 'other'}'),
-                              ),
+                            ? host.context.l10n.reasonOnAPostRemoved(humanKey('${r['reason'] ?? 'other'}'))
+                            : host.context.l10n.reasonOnAPost(humanKey('${r['reason'] ?? 'other'}')),
                         style: TextStyle(fontWeight: host.context.weight(700)),
                       ),
                       subtitle: AdminText(
@@ -382,12 +318,9 @@ Widget postReportsPage(AdminPageHostState host) {
                         ),
                       ),
                       trailing: AdminStatusPill('${r['status'] ?? 'open'}'),
-                      childrenPadding: host.context.insets(
-                        const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                      ),
+                      childrenPadding: host.context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 14)),
                       children: [
-                        if ('${r['note'] ?? ''}'.isNotEmpty)
-                          AdminKeyValue(host.context.l10n.note, '${r['note']}'),
+                        if ('${r['note'] ?? ''}'.isNotEmpty) AdminKeyValue(host.context.l10n.note, '${r['note']}'),
                         if (r['resolved_by'] != null)
                           AdminKeyValue(
                             host.context.l10n.decidedBy,
@@ -396,42 +329,27 @@ Widget postReportsPage(AdminPageHostState host) {
                         SizedBox(height: host.context.space(8)),
                         Align(
                           alignment: AlignmentDirectional.centerStart,
-                          child: AdminText(
-                            host.context.l10n.reportedPost,
-                            style: SectionTitle.styleOf(host.context),
-                          ),
+                          child: AdminText(host.context.l10n.reportedPost, style: SectionTitle.styleOf(host.context)),
                         ),
                         SizedBox(height: host.context.space(6)),
                         Container(
                           width: double.infinity,
-                          padding: host.context.insets(
-                            const EdgeInsets.all(10),
-                          ),
+                          padding: host.context.insets(const EdgeInsets.all(10)),
                           decoration: ShapeDecoration(
                             color: scheme.errorContainer,
-                            shape: host.context.style.shape(
-                              AppShape.innerOf(host.context),
-                            ),
+                            shape: host.context.style.shape(AppShape.innerOf(host.context)),
                           ),
                           child: KeyedSubtree(
-                            key: PageStorageKey<String>(
-                              'post-report:${r['id']}',
-                            ),
+                            key: PageStorageKey<String>('post-report:${r['id']}'),
                             child: SelectableText(
                               '${r['body'] ?? ''}',
-                              style: TextStyle(
-                                fontSize: host.context.text.label,
-                              ),
+                              style: TextStyle(fontSize: host.context.text.label),
                             ),
                           ),
                         ),
-                        if (r['current_body'] != null &&
-                            '${r['current_body']}' != '${r['body']}') ...[
+                        if (r['current_body'] != null && '${r['current_body']}' != '${r['body']}') ...[
                           SizedBox(height: host.context.space(6)),
-                          AdminKeyValue(
-                            host.context.l10n.editedSince,
-                            '${r['current_body']}',
-                          ),
+                          AdminKeyValue(host.context.l10n.editedSince, '${r['current_body']}'),
                         ],
                         SizedBox(height: host.context.space(8)),
                         Wrap(
@@ -442,41 +360,24 @@ Widget postReportsPage(AdminPageHostState host) {
                             if ('${r['status']}' == 'open') ...[
                               OutlinedButton.icon(
                                 onPressed: () => resolve(r, 'dismissed'),
-                                icon: Icon(
-                                  AppIcons.circleMinus,
-                                  size: host.context.iconSize(18),
-                                ),
+                                icon: Icon(AppIcons.circleMinus, size: host.context.iconSize(18)),
                                 label: AdminText(host.context.l10n.dismiss),
                               ),
                               if (r['deleted'] != true)
                                 OutlinedButton.icon(
-                                  onPressed: () =>
-                                      resolve(r, 'resolved', remove: true),
-                                  icon: Icon(
-                                    AppIcons.trash2,
-                                    size: host.context.iconSize(18),
-                                  ),
-                                  label: AdminText(
-                                    host.context.l10n.removePost,
-                                  ),
+                                  onPressed: () => resolve(r, 'resolved', remove: true),
+                                  icon: Icon(AppIcons.trash2, size: host.context.iconSize(18)),
+                                  label: AdminText(host.context.l10n.removePost),
                                 ),
                               FilledButton.icon(
                                 onPressed: () => resolve(r, 'resolved'),
-                                icon: Icon(
-                                  AppIcons.check,
-                                  size: host.context.iconSize(18),
-                                ),
-                                label: AdminText(
-                                  host.context.l10n.markResolved,
-                                ),
+                                icon: Icon(AppIcons.check, size: host.context.iconSize(18)),
+                                label: AdminText(host.context.l10n.markResolved),
                               ),
                             ] else
                               OutlinedButton.icon(
                                 onPressed: () => resolve(r, 'open'),
-                                icon: Icon(
-                                  AppIcons.undo2,
-                                  size: host.context.iconSize(18),
-                                ),
+                                icon: Icon(AppIcons.undo2, size: host.context.iconSize(18)),
                                 label: AdminText(host.context.l10n.reopen),
                               ),
                           ],

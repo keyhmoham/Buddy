@@ -10,13 +10,7 @@ import 'page_parts.dart';
 /// Composes a fixed [header], an optional [toolbar] (search / tabs / filters),
 /// and an expanded [body] with consistent outer padding and section gaps.
 class PanelScaffold extends StatelessWidget {
-  const PanelScaffold({
-    super.key,
-    required this.header,
-    required this.body,
-    this.toolbar,
-    this.compact,
-  });
+  const PanelScaffold({super.key, required this.header, required this.body, this.toolbar, this.compact});
 
   final Widget header;
 
@@ -29,8 +23,7 @@ class PanelScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isCompact =
-        compact ?? MediaQuery.sizeOf(context).width < Breakpoints.compact;
+    final isCompact = compact ?? MediaQuery.sizeOf(context).width < Breakpoints.compact;
     return Padding(
       padding: AppSpacing.panelPadding(isCompact),
       child: Column(

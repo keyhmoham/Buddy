@@ -18,7 +18,14 @@ typedef OpenDirect = Future<void> Function(String chatId);
 
 /// A person of a messenger. Everything shown is something the network answered; the page never fills a gap.
 class PersonProfilePage extends StatelessWidget {
-  const PersonProfilePage({super.key, required this.repo, required this.api, required this.chatId, this.userId = '', this.onMessage});
+  const PersonProfilePage({
+    super.key,
+    required this.repo,
+    required this.api,
+    required this.chatId,
+    this.userId = '',
+    this.onMessage,
+  });
   final MessengerRepository repo;
   final MessengerApi api;
   final String chatId;
@@ -68,7 +75,11 @@ class PersonProfilePage extends StatelessWidget {
           ProfileModule(
             ProfilePlace.note,
             ProfileNote(
-              inlineText(context, '$network shares only a name here. Nothing more is known about this person.', '$network فقط نام را می‌دهد. اطلاعات بیشتری در دسترس نیست.'),
+              inlineText(
+                context,
+                '$network shares only a name here. Nothing more is known about this person.',
+                '$network فقط نام را می‌دهد. اطلاعات بیشتری در دسترس نیست.',
+              ),
               key: const ValueKey('profile-thin'),
             ),
           ),

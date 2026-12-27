@@ -19,10 +19,7 @@ final setupCheckProvider = FutureProvider.autoDispose<Map<String, dynamic>>(
 final connectionsProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
   Future<Map<String, dynamic>> safe(String namespace, String action) =>
       ref.ask(namespace, action).catchError((_) => <String, dynamic>{'missing': true});
-  final (channels, proactive) = await (
-    safe('channels', 'status'),
-    safe('proactive', 'settings_get'),
-  ).wait;
+  final (channels, proactive) = await (safe('channels', 'status'), safe('proactive', 'settings_get')).wait;
   return {'channels': channels, 'proactive': proactive};
 });
 
@@ -41,19 +38,17 @@ final sharedFoldersProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
 });
 
 /// The folders inside folder `path` of a project's computer, by name.
-final projectFoldersProvider = FutureProvider.autoDispose
-    .family<List<String>, ({String space, String path})>((ref, at) async {
-      final out = await ref.ask('spaces', 'sandbox_files', {
-        'space': at.space,
-        'operation': 'list',
-        'path': at.path,
-      });
-      if (out['ok'] == false) throw Exception('${out['error'] ?? ''}');
-      return [
-        for (final i in asJsonMaps(out['items']))
-          if (i['type'] == 'dir') '${i['name']}',
-      ]..sort();
-    });
+final projectFoldersProvider = FutureProvider.autoDispose.family<List<String>, ({String space, String path})>((
+  ref,
+  at,
+) async {
+  final out = await ref.ask('spaces', 'sandbox_files', {'space': at.space, 'operation': 'list', 'path': at.path});
+  if (out['ok'] == false) throw Exception('${out['error'] ?? ''}');
+  return [
+    for (final i in asJsonMaps(out['items']))
+      if (i['type'] == 'dir') '${i['name']}',
+  ]..sort();
+});
 
 /// What the assistant offers to do next; empty when it has nothing, and on a
 /// node without such offers.

@@ -9,10 +9,22 @@ import 'protocol.dart';
 class RelayDeviceNet implements DeviceNet {
   RelayDeviceNet(this._direct, this._relay);
   final DeviceNet _direct;
-  final Future<({int status, Map<String, String> headers, Uint8List body})> Function(String url, String method, Map<String, String> headers, Uint8List? body) _relay;
+  final Future<({int status, Map<String, String> headers, Uint8List body})> Function(
+    String url,
+    String method,
+    Map<String, String> headers,
+    Uint8List? body,
+  )
+  _relay;
 
   @override
-  Future<FetchResult> fetch(String url, {required String method, required Map<String, String> headers, Uint8List? body, required Duration timeout}) async {
+  Future<FetchResult> fetch(
+    String url, {
+    required String method,
+    required Map<String, String> headers,
+    Uint8List? body,
+    required Duration timeout,
+  }) async {
     final r = await _relay(url, method, headers, body).timeout(timeout);
     return FetchResult(r.status, '', r.headers, r.body);
   }

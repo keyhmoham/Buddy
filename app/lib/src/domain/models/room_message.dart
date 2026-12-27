@@ -7,13 +7,7 @@ import 'uploaded_file.dart';
 /// history and its own context for the room's agents. The room itself is its
 /// main thread ([isMain]); threads are addressed like rooms by their [id].
 class RoomThread {
-  const RoomThread({
-    required this.id,
-    required this.title,
-    this.roomId = '',
-    this.isMain = false,
-    this.lastBody = '',
-  });
+  const RoomThread({required this.id, required this.title, this.roomId = '', this.isMain = false, this.lastBody = ''});
 
   final String id;
   final String title;
@@ -25,13 +19,8 @@ class RoomThread {
   /// The newest message, for the thread list.
   final String lastBody;
 
-  factory RoomThread.fromJson(
-    Map<String, dynamic> json, {
-    bool isMain = false,
-  }) {
-    final last = json['last'] is Map
-        ? (json['last'] as Map).cast<String, dynamic>()
-        : const <String, dynamic>{};
+  factory RoomThread.fromJson(Map<String, dynamic> json, {bool isMain = false}) {
+    final last = json['last'] is Map ? (json['last'] as Map).cast<String, dynamic>() : const <String, dynamic>{};
     return RoomThread(
       id: json['id'] as String? ?? '',
       title: json['title'] as String? ?? (isMain ? 'Main' : 'Thread'),
@@ -129,27 +118,15 @@ class RoomMessage {
       editedAt == other.editedAt &&
       directId == other.directId &&
       _sameList(mentions, other.mentions, (a, b) => a == b) &&
-      _sameList(
-        reactions,
-        other.reactions,
-        (a, b) => a.userId == b.userId && a.emoji == b.emoji,
-      ) &&
+      _sameList(reactions, other.reactions, (a, b) => a.userId == b.userId && a.emoji == b.emoji) &&
       _sameList(
         attachments,
         other.attachments,
         (a, b) =>
-            a.id == b.id &&
-            a.name == b.name &&
-            a.mime == b.mime &&
-            a.size == b.size &&
-            a.contentUrl == b.contentUrl,
+            a.id == b.id && a.name == b.name && a.mime == b.mime && a.size == b.size && a.contentUrl == b.contentUrl,
       );
 
-  static bool _sameList<T>(
-    List<T> left,
-    List<T> right,
-    bool Function(T, T) equal,
-  ) {
+  static bool _sameList<T>(List<T> left, List<T> right, bool Function(T, T) equal) {
     if (left.length != right.length) return false;
     for (var i = 0; i < left.length; i++) {
       if (!equal(left[i], right[i])) return false;
@@ -165,38 +142,24 @@ class RoomMessage {
     senderId: json['sender_id'] as String? ?? json['from_id'] as String? ?? '',
     body: json['deleted'] == true ? '' : (json['body'] as String? ?? ''),
     kind: json['kind'] as String? ?? 'message',
-    createdAt:
-        DateTime.tryParse(
-          json['created_at'] as String? ?? json['sent_at'] as String? ?? '',
-        ) ??
-        DateTime.now(),
+    createdAt: DateTime.tryParse(json['created_at'] as String? ?? json['sent_at'] as String? ?? '') ?? DateTime.now(),
     mentions: _strings(json['mentions']),
     attachments: _attachments(json['attachments']),
     senderName: _senderName(json['sender']),
-    senderIsAgent:
-        (json['sender'] is Map && json['sender']['kind'] == 'bot') ||
-        '${json['agent_id'] ?? ''}'.isNotEmpty,
+    senderIsAgent: (json['sender'] is Map && json['sender']['kind'] == 'bot') || '${json['agent_id'] ?? ''}'.isNotEmpty,
     agentId: '${json['agent_id'] ?? ''}',
-    senderAvatar: json['sender'] is Map
-        ? '${json['sender']['avatar'] ?? ''}'
-        : '',
+    senderAvatar: json['sender'] is Map ? '${json['sender']['avatar'] ?? ''}' : '',
     replyTo: json['reply_to'] as String? ?? '',
     editedAt: DateTime.tryParse(json['edited_at'] as String? ?? ''),
     reactions: _reactions(json['reactions']),
-    directId:
-        json['direct_id'] as String? ??
-        (json['users_direct_id'] as String? ?? ''),
+    directId: json['direct_id'] as String? ?? (json['users_direct_id'] as String? ?? ''),
   );
 
   static List<MessageReaction> _reactions(dynamic raw) {
     if (raw is! List) return const [];
     return [
       for (final r in raw)
-        if (r is Map)
-          MessageReaction(
-            userId: '${r['user_id'] ?? ''}',
-            emoji: '${r['emoji'] ?? ''}',
-          ),
+        if (r is Map) MessageReaction(userId: '${r['user_id'] ?? ''}', emoji: '${r['emoji'] ?? ''}'),
     ].where((r) => r.emoji.isNotEmpty).toList();
   }
 
@@ -275,11 +238,7 @@ class Packet {
 
 /// One superseded wording of a room message (`spaces.message_edits`).
 class MessageEditVersion {
-  const MessageEditVersion({
-    required this.body,
-    required this.at,
-    this.id = '',
-  });
+  const MessageEditVersion({required this.body, required this.at, this.id = ''});
 
   final String id;
   final String body;
@@ -288,26 +247,18 @@ class MessageEditVersion {
   /// body was last set (edited_at / created_at).
   final DateTime at;
 
-  factory MessageEditVersion.fromJson(
-    Map<String, dynamic> json,
-  ) => MessageEditVersion(
+  factory MessageEditVersion.fromJson(Map<String, dynamic> json) => MessageEditVersion(
     id: '${json['id'] ?? ''}',
     body: json['body'] as String? ?? '',
     at:
-        DateTime.tryParse(
-          '${json['replaced_at'] ?? json['edited_at'] ?? json['created_at'] ?? ''}',
-        ) ??
+        DateTime.tryParse('${json['replaced_at'] ?? json['edited_at'] ?? json['created_at'] ?? ''}') ??
         DateTime.fromMillisecondsSinceEpoch(0),
   );
 }
 
 /// Current body plus earlier wording of an edited room message.
 class MessageEditHistory {
-  const MessageEditHistory({
-    required this.messageId,
-    required this.current,
-    this.previous = const [],
-  });
+  const MessageEditHistory({required this.messageId, required this.current, this.previous = const []});
 
   final String messageId;
   final MessageEditVersion current;
@@ -317,16 +268,13 @@ class MessageEditHistory {
 
   factory MessageEditHistory.fromJson(Map<String, dynamic> json) {
     final currentRaw = json['current'];
-    final currentMap = currentRaw is Map
-        ? Map<String, dynamic>.from(currentRaw)
-        : <String, dynamic>{};
+    final currentMap = currentRaw is Map ? Map<String, dynamic>.from(currentRaw) : <String, dynamic>{};
     return MessageEditHistory(
       messageId: json['message_id'] as String? ?? '',
       current: MessageEditVersion.fromJson(currentMap),
       previous: [
         for (final row in json['previous'] as List? ?? const [])
-          if (row is Map)
-            MessageEditVersion.fromJson(Map<String, dynamic>.from(row)),
+          if (row is Map) MessageEditVersion.fromJson(Map<String, dynamic>.from(row)),
       ],
     );
   }
@@ -411,10 +359,7 @@ class RoomChatPage {
     messages: _messages(json['messages']),
     working:
         json['working'] as String? ??
-        ((json['agents_working'] is List &&
-                (json['agents_working'] as List).isNotEmpty)
-            ? 'working'
-            : ''),
+        ((json['agents_working'] is List && (json['agents_working'] as List).isNotEmpty) ? 'working' : ''),
     workingDetail: json['working_detail'] as String? ?? '',
     typing: [
       for (final t in json['typing'] as List? ?? const [])
@@ -422,9 +367,7 @@ class RoomChatPage {
       // Expo DirectConversation: peer_typing bool, not a typing list.
       if (json['peer_typing'] == true) '…',
     ],
-    peerSeenAt: DateTime.tryParse(
-      '${json['peer_seen_at'] ?? json['peer_read_at'] ?? ''}',
-    ),
+    peerSeenAt: DateTime.tryParse('${json['peer_seen_at'] ?? json['peer_read_at'] ?? ''}'),
     blocked: json['blocked'] == true,
     canSend: json['can_send'] != false,
     saved: json['saved'] == true,
@@ -470,10 +413,7 @@ List<RoomMessage> sortRoomMessages(List<RoomMessage> messages) {
 /// Merges a newest [page] from `message_list` into [existing], keeping any
 /// older messages already loaded and replacing the overlapping window so
 /// edits and deletes in that window apply.
-List<RoomMessage> mergeNewestRoomMessages(
-  List<RoomMessage> existing,
-  List<RoomMessage> page,
-) {
+List<RoomMessage> mergeNewestRoomMessages(List<RoomMessage> existing, List<RoomMessage> page) {
   if (page.isEmpty) return existing;
   if (existing.isEmpty) return sortRoomMessages(page);
   var oldestInPage = page.first.createdAt;
@@ -490,10 +430,7 @@ List<RoomMessage> mergeNewestRoomMessages(
 }
 
 /// Prepends an older [page] (messages before what the client already holds).
-List<RoomMessage> mergeOlderRoomMessages(
-  List<RoomMessage> existing,
-  List<RoomMessage> page,
-) {
+List<RoomMessage> mergeOlderRoomMessages(List<RoomMessage> existing, List<RoomMessage> page) {
   if (page.isEmpty) return existing;
   final ids = {for (final m in existing) m.id};
   return sortRoomMessages([

@@ -17,12 +17,7 @@ import 'tool_avatar.dart';
 /// Each shows a live preview of its frontend; opening one puts it back on the
 /// floating desk.
 class PinnedDesk extends StatelessWidget {
-  const PinnedDesk({
-    super.key,
-    required this.controller,
-    required this.preview,
-    this.bottomInset = 0,
-  });
+  const PinnedDesk({super.key, required this.controller, required this.preview, this.bottomInset = 0});
 
   final DeskController controller;
 
@@ -42,7 +37,11 @@ class PinnedDesk extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: maxWidth),
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-              context.space(AppSpacing.sm), context.space(AppSpacing.sm), context.space(AppSpacing.sm), bottomInset),
+            context.space(AppSpacing.sm),
+            context.space(AppSpacing.sm),
+            context.space(AppSpacing.sm),
+            bottomInset,
+          ),
           child: SoftCard(
             elevated: true,
             wash: true,
@@ -51,8 +50,14 @@ class PinnedDesk extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(AppSpacing.lg,
-                      AppSpacing.md + 2, AppSpacing.sm, AppSpacing.xs)),
+                  padding: context.insetsDirectional(
+                    const EdgeInsetsDirectional.fromSTEB(
+                      AppSpacing.lg,
+                      AppSpacing.md + 2,
+                      AppSpacing.sm,
+                      AppSpacing.xs,
+                    ),
+                  ),
                   child: SkySectionHeader(
                     icon: AppIcons.layoutDashboard,
                     title: context.l10n.pinnedDesk,
@@ -66,17 +71,18 @@ class PinnedDesk extends StatelessWidget {
                       ? PanelEmpty(
                           icon: AppIcons.pin,
                           title: context.l10n.nothingPinnedYet,
-                          message:
-                              context.l10n.pinAWindowFromItsTitle,
+                          message: context.l10n.pinAWindowFromItsTitle,
                         )
                       : GridView.builder(
-                          padding: context.insets(const EdgeInsets.fromLTRB(
+                          padding: context.insets(
+                            const EdgeInsets.fromLTRB(
                               AppSpacing.md + 4,
                               AppSpacing.xs,
                               AppSpacing.md + 4,
-                              AppSpacing.md + 4)),
-                          gridDelegate:
-                              const SliverGridDelegateWithMaxCrossAxisExtent(
+                              AppSpacing.md + 4,
+                            ),
+                          ),
+                          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                             maxCrossAxisExtent: 240,
                             mainAxisSpacing: 14,
                             crossAxisSpacing: 14,
@@ -105,13 +111,7 @@ class PinnedDesk extends StatelessWidget {
 }
 
 class _PinTile extends StatefulWidget {
-  const _PinTile({
-    super.key,
-    required this.pin,
-    required this.preview,
-    required this.onOpen,
-    required this.onUnpin,
-  });
+  const _PinTile({super.key, required this.pin, required this.preview, required this.onOpen, required this.onUnpin});
 
   final DeskPin pin;
   final Widget preview;
@@ -144,41 +144,42 @@ class _PinTileState extends State<_PinTile> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(
-                    AppSpacing.sm, AppSpacing.sm - 2, 4, AppSpacing.xs - 2)),
-                child: Row(children: [
-                  ToolAvatar(tool: pin.tool, name: pin.name, size: 30),
-                  const SizedBox(width: AppSpacing.sm - 2),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(pin.label,
+                padding: context.insetsDirectional(
+                  const EdgeInsetsDirectional.fromSTEB(AppSpacing.sm, AppSpacing.sm - 2, 4, AppSpacing.xs - 2),
+                ),
+                child: Row(
+                  children: [
+                    ToolAvatar(tool: pin.tool, name: pin.name, size: 30),
+                    const SizedBox(width: AppSpacing.sm - 2),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            pin.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleSmall
-                                ?.copyWith(fontWeight: context.weight(700))),
-                        if (pin.argsSummary.isNotEmpty)
-                          Text(pin.argsSummary,
+                            style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: context.weight(700)),
+                          ),
+                          if (pin.argsSummary.isNotEmpty)
+                            Text(
+                              pin.argsSummary,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
-                                  ?.copyWith(color: scheme.onSurfaceVariant)),
-                      ],
+                              style: Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                  IconButton(
-                    tooltip: context.l10n.unpin,
-                    visualDensity: VisualDensity.compact,
-                    iconSize: context.iconSize(18),
-                    onPressed: widget.onUnpin,
-                    icon: Icon(AppIcons.pinFilled, color: accent),
-                  ),
-                ]),
+                    IconButton(
+                      tooltip: context.l10n.unpin,
+                      visualDensity: VisualDensity.compact,
+                      iconSize: context.iconSize(18),
+                      onPressed: widget.onUnpin,
+                      icon: Icon(AppIcons.pinFilled, color: accent),
+                    ),
+                  ],
+                ),
               ),
               // A live preview of the window, scaled to the tile.
               Expanded(
@@ -192,11 +193,7 @@ class _PinTileState extends State<_PinTile> {
                       child: FittedBox(
                         fit: BoxFit.cover,
                         alignment: Alignment.topCenter,
-                        child: SizedBox(
-                          width: pin.size.width,
-                          height: pin.size.height,
-                          child: widget.preview,
-                        ),
+                        child: SizedBox(width: pin.size.width, height: pin.size.height, child: widget.preview),
                       ),
                     ),
                   ),

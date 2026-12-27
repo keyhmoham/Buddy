@@ -64,38 +64,20 @@ class RequestSigner {
 
   /// Sign a request and return the headers to attach. [body] must be the exact
   /// request body bytes sent to the server.
-  Future<Map<String, String>> signRequest({
-    required String method,
-    required String path,
-    required String body,
-  }) async {
+  Future<Map<String, String>> signRequest({required String method, required String path, required String body}) async {
     if (!hasKey) return const {};
     final keyPair = await (_keyPair ??= _derive());
     final nonce = _randomNonce();
     final timestamp = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    final payload = canonicalPayload(
-      method: method,
-      path: path,
-      nonce: nonce,
-      timestamp: '$timestamp',
-      body: body,
-    );
-    final signature = await _ed25519.sign(
-      utf8.encode(payload),
-      keyPair: keyPair,
-    );
-    return {
-      _nonceHeader: nonce,
-      _timestampHeader: '$timestamp',
-      _signatureHeader: _hex(signature.bytes),
-    };
+    final payload = canonicalPayload(method: method, path: path, nonce: nonce, timestamp: '$timestamp', body: body);
+    final signature = await _ed25519.sign(utf8.encode(payload), keyPair: keyPair);
+    return {_nonceHeader: nonce, _timestampHeader: '$timestamp', _signatureHeader: _hex(signature.bytes)};
   }
 
   /// The signing seed is the first 32 bytes of the 64-byte private key.
   List<int> _seedBytes() {
     final raw = _privateKeyHex.trim();
-    final decoded =
-        raw.length == 128 ? _fromHex(raw).sublist(0, 32) : _fromHex(raw);
+    final decoded = raw.length == 128 ? _fromHex(raw).sublist(0, 32) : _fromHex(raw);
     return decoded;
   }
 
@@ -104,8 +86,7 @@ class RequestSigner {
     return _hex(bytes);
   }
 
-  static String _hex(List<int> bytes) =>
-      bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+  static String _hex(List<int> bytes) => bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 
   static List<int> _fromHex(String hex) {
     final out = <int>[];

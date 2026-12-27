@@ -16,11 +16,18 @@ void main() {
 
     test('nested tags combine and close in order', () {
       final r = parseHtml('<b>a<i>b</i>c</b>d');
-      expect(r.map((e) => (e.text, e.bold, e.italic)).toList(), [('a', true, false), ('b', true, true), ('c', true, false), ('d', false, false)]);
+      expect(r.map((e) => (e.text, e.bold, e.italic)).toList(), [
+        ('a', true, false),
+        ('b', true, true),
+        ('c', true, false),
+        ('d', false, false),
+      ]);
     });
 
     test('scripts, styles, iframes and reply fallbacks are dropped WITH their content', () {
-      final r = parseHtml('hi<script>alert(1)</script><style>p{}</style><iframe src="x">frame</iframe><mx-reply>quoted</mx-reply> there');
+      final r = parseHtml(
+        'hi<script>alert(1)</script><style>p{}</style><iframe src="x">frame</iframe><mx-reply>quoted</mx-reply> there',
+      );
       expect(plain(r), 'hi there');
     });
 
@@ -29,7 +36,9 @@ void main() {
     });
 
     test('links: http(s) and mailto are kept; javascript:, data:, file: and tel: are plain text', () {
-      final r = parseHtml('<a href="https://a.test/x?y=1&amp;z=2">ok</a> <a href="javascript:alert(1)">bad</a> <a href="data:text/html,x">d</a> <a href="mailto:a@b.test">m</a> <a href="tel:+1">t</a>');
+      final r = parseHtml(
+        '<a href="https://a.test/x?y=1&amp;z=2">ok</a> <a href="javascript:alert(1)">bad</a> <a href="data:text/html,x">d</a> <a href="mailto:a@b.test">m</a> <a href="tel:+1">t</a>',
+      );
       expect(r.firstWhere((e) => e.text == 'ok').link.toString(), 'https://a.test/x?y=1&z=2');
       for (final t in ['bad', 'd', 't']) {
         expect(r.firstWhere((e) => e.text == t).link, isNull, reason: t);

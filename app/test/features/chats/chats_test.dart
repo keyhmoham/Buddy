@@ -14,7 +14,9 @@ class _Service extends FakeBuddyService {
   Map<String, dynamic> prefs = const {};
 
   static const dana = ChatPeer(id: 'dana', name: 'Dana');
-  List<ChatSummary> direct = [const ChatSummary(spaceId: 'dm', roomId: 'dana', direct: true, peer: dana, lastBody: 'hi')];
+  List<ChatSummary> direct = [
+    const ChatSummary(spaceId: 'dm', roomId: 'dana', direct: true, peer: dana, lastBody: 'hi'),
+  ];
 
   @override
   Future<List<ChatSummary>> fetchChats({String kind = '', String query = '', bool includeSaved = false}) async {
@@ -86,7 +88,15 @@ void main() {
     app.live.deliver(const LiveEvent('direct_typing', id: 'dana', people: ['me'], data: {'typing': false}));
     expect(chats().direct.single.typing, isFalse);
 
-    app.live.deliver(const LiveEvent('answers', people: ['me', 'dana'], data: {'writers': ['x']}));
+    app.live.deliver(
+      const LiveEvent(
+        'answers',
+        people: ['me', 'dana'],
+        data: {
+          'writers': ['x'],
+        },
+      ),
+    );
     expect(chats().direct.single.working, isTrue);
     app.live.deliver(const LiveEvent('answers', people: ['me', 'dana'], data: {'writers': <Object>[]}));
     expect(chats().direct.single.working, isFalse);

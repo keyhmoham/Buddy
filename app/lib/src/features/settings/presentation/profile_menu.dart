@@ -35,12 +35,9 @@ import '../../account/data/account_reads.dart';
 import '../../account/domain/account_area.dart';
 import '../../account/presentation/account_panel.dart';
 import '../../admin/presentation/admin_screen.dart' deferred as admin;
-import '../../developer/presentation/developer_console.dart'
-    deferred as developer;
-import 'settings_screen.dart'
-    deferred as settings_ui;
-import 'widgets/devices_panel.dart'
-    deferred as devices_ui;
+import '../../developer/presentation/developer_console.dart' deferred as developer;
+import 'settings_screen.dart' deferred as settings_ui;
+import 'widgets/devices_panel.dart' deferred as devices_ui;
 
 // The menu's screens load on first use, each once (DeferredLoader).
 final _developerConsole = DeferredLoader(() => developer.loadLibrary());
@@ -48,19 +45,14 @@ final _adminConsole = DeferredLoader(() => admin.loadLibrary());
 final _settingsScreen = DeferredLoader(() => settings_ui.loadLibrary());
 
 /// Opens Settings on its Messengers page, where accounts are connected.
-Future<void> openMessengerSettings(
-  BuildContext context,
-) async {
+Future<void> openMessengerSettings(BuildContext context) async {
   await _settingsScreen.ensure();
   if (!context.mounted) return;
   // A phone pushes the page; a wide screen slides it in as a panel, like the app's other panels. Pushed on the chats pane's own
   // navigator it was squeezed into that narrow column.
   await showPageOrDock<void>(
     context,
-    (_) => PlaceAccent(
-      ColorProps.settings,
-      child: settings_ui.SettingsScreen(openMessengers: true),
-    ),
+    (_) => PlaceAccent(ColorProps.settings, child: settings_ui.SettingsScreen(openMessengers: true)),
     barrierLabel: appL10n.data('Close messengers'),
   );
 }
@@ -71,12 +63,7 @@ final _devicesPanel = DeferredLoader(() => devices_ui.loadLibrary());
 /// console, settings, devices).
 Future<void> loadProfileScreens() async {
   await Future.wait([
-    for (final loader in [
-      _developerConsole,
-      _adminConsole,
-      _settingsScreen,
-      _devicesPanel,
-    ])
+    for (final loader in [_developerConsole, _adminConsole, _settingsScreen, _devicesPanel])
       loader.ensure() ?? Future<void>.value(),
   ]);
 }
@@ -130,42 +117,34 @@ class _YouSettingsTabState extends State<YouSettingsTab> {
       return Padding(
         padding: EdgeInsets.only(top: widget.topInset),
         child: Center(
-          child: _error == null
-              ? const CircularProgressIndicator()
-              : Text(context.l10n.couldnTOpen(_error!)),
+          child: _error == null ? const CircularProgressIndicator() : Text(context.l10n.couldnTOpen(_error!)),
         ),
       );
     }
-    return PlaceAccent(ColorProps.settings, child: settings_ui.SettingsScreen(
-      paneTop: widget.paneTop,
-      embedded: true,
-      topInset: widget.topInset,
-      bottomInset: widget.bottomInset,
-      onOpenDeveloper: () => unawaited(
-        dispatchProfileAction(context, AccountAction.developer),
-      ),
-      onLogOut: () =>
-          unawaited(dispatchProfileAction(context, AccountAction.logout)),
-      profileItems: [
-        if (widget.onOpenWidgets != null)
-          QuietTile(
-            icon: AppIcons.miniApps,
-            label: context.l10n.widgetsWindows,
-            onTap: widget.onOpenWidgets,
-          ),
-        for (final island in themeUiOf(
-          context,
-        ).islandsFor(ThemeIslandPlacement.profile))
-          ThemeSlotHost(
-            slot: island.id,
-            child: QuietTile(
-              icon: island.iconData,
-              label: island.title,
-              onTap: () => openThemeIslandPage(context, island),
+    return PlaceAccent(
+      ColorProps.settings,
+      child: settings_ui.SettingsScreen(
+        paneTop: widget.paneTop,
+        embedded: true,
+        topInset: widget.topInset,
+        bottomInset: widget.bottomInset,
+        onOpenDeveloper: () => unawaited(dispatchProfileAction(context, AccountAction.developer)),
+        onLogOut: () => unawaited(dispatchProfileAction(context, AccountAction.logout)),
+        profileItems: [
+          if (widget.onOpenWidgets != null)
+            QuietTile(icon: AppIcons.miniApps, label: context.l10n.widgetsWindows, onTap: widget.onOpenWidgets),
+          for (final island in themeUiOf(context).islandsFor(ThemeIslandPlacement.profile))
+            ThemeSlotHost(
+              slot: island.id,
+              child: QuietTile(
+                icon: island.iconData,
+                label: island.title,
+                onTap: () => openThemeIslandPage(context, island),
+              ),
             ),
-          ),
-      ],
-    ));
+        ],
+      ),
+    );
   }
 }
 
@@ -177,10 +156,7 @@ enum AccountAction { wallet, devices, developer, admin, settings, logout }
 /// it is a bottom sheet. Home's phone shell shows the same body as the third
 /// tab ("You") instead. Chats stay on the home Chats tab — the menu has no
 /// Messages shortcut.
-Future<void> showProfileMenu(
-  BuildContext context, {
-  BuildContext? anchor,
-}) async {
+Future<void> showProfileMenu(BuildContext context, {BuildContext? anchor}) async {
   final compact = MediaQuery.sizeOf(context).width < Breakpoints.expanded;
   final AccountAction? action;
   if (!compact) {
@@ -202,9 +178,7 @@ Future<void> showProfileMenu(
   action = await showAppSheet<AccountAction>(
     context,
     ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * .92,
-      ),
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .92),
       child: SingleChildScrollView(
         child: Builder(
           builder: (sheetContext) {
@@ -234,34 +208,16 @@ class _DesktopAccountMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <({AccountAction action, IconData icon, String label})>[
-      (
-        action: AccountAction.wallet,
-        icon: AppIcons.wallet,
-        label: appL10n.data('Wallet'),
-      ),
-      (
-        action: AccountAction.developer,
-        icon: AppIcons.code,
-        label: appL10n.data('Developer API'),
-      ),
-      if (showAdmin)
-        (
-          action: AccountAction.admin,
-          icon: AppIcons.shieldUser,
-          label: appL10n.data('Admin API'),
-        ),
+      (action: AccountAction.wallet, icon: AppIcons.wallet, label: appL10n.data('Wallet')),
+      (action: AccountAction.developer, icon: AppIcons.code, label: appL10n.data('Developer API')),
+      if (showAdmin) (action: AccountAction.admin, icon: AppIcons.shieldUser, label: appL10n.data('Admin API')),
     ];
     return Padding(
       padding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final item in items)
-            QuietTile(
-              icon: item.icon,
-              label: item.label,
-              onTap: () => onSelect(item.action),
-            ),
+          for (final item in items) QuietTile(icon: item.icon, label: item.label, onTap: () => onSelect(item.action)),
         ],
       ),
     );
@@ -269,19 +225,14 @@ class _DesktopAccountMenu extends StatelessWidget {
 }
 
 /// Opens one of the account's places, or signs out.
-Future<void> dispatchProfileAction(
-  BuildContext context,
-  AccountAction action,
-) async {
+Future<void> dispatchProfileAction(BuildContext context, AccountAction action) async {
   // The menu it was picked in can be gone once that part of the app is loaded.
   final at = appNavigatorKey.currentContext ?? context;
   final session = at.read(sessionProvider.notifier);
   Future<void> open(DeferredLoader part, Widget Function() page) async {
     await part.ensure();
     if (!at.mounted) return;
-    await Navigator.of(
-      at,
-    ).push(MaterialPageRoute<void>(builder: (_) => page()));
+    await Navigator.of(at).push(MaterialPageRoute<void>(builder: (_) => page()));
   }
 
   try {
@@ -294,18 +245,9 @@ Future<void> dispatchProfileAction(
       case AccountAction.developer:
         await open(_developerConsole, () => developer.DeveloperConsole());
       case AccountAction.admin:
-        await open(
-          _adminConsole,
-          () => PlaceAccent(ColorProps.admin, child: admin.AdminScreen()),
-        );
+        await open(_adminConsole, () => PlaceAccent(ColorProps.admin, child: admin.AdminScreen()));
       case AccountAction.settings:
-        await open(
-          _settingsScreen,
-          () => PlaceAccent(
-            ColorProps.settings,
-            child: settings_ui.SettingsScreen(),
-          ),
-        );
+        await open(_settingsScreen, () => PlaceAccent(ColorProps.settings, child: settings_ui.SettingsScreen()));
       case AccountAction.logout:
         await session.logout();
     }
@@ -316,11 +258,7 @@ Future<void> dispatchProfileAction(
 
 /// The menu's body on a phone: the account, then its places, then log out.
 class ProfileMenuBody extends StatelessWidget {
-  const ProfileMenuBody({
-    super.key,
-    required this.showAdmin,
-    required this.onSelect,
-  });
+  const ProfileMenuBody({super.key, required this.showAdmin, required this.onSelect});
   final bool showAdmin;
   final ValueChanged<AccountAction> onSelect;
 
@@ -380,16 +318,13 @@ class ProfileMenuBody extends StatelessWidget {
                   subject: context.l10n.profilePicture,
                   enabled: session?.isLoggedIn ?? false,
                   identity: HaloRingCache.person(session?.accountId ?? ''),
-                  onChanged: context.read(sessionProvider.notifier).setAvatar),
+                  onChanged: context.read(sessionProvider.notifier).setAvatar,
+                ),
                 title: '@$handle',
                 titleDirection: TextDirection.ltr,
-                mark: showAdmin
-                    ? SoftMetaChip(label: context.l10n.admin)
-                    : null,
+                mark: showAdmin ? SoftMetaChip(label: context.l10n.admin) : null,
                 subtitle: Text(
-                  session == null
-                      ? context.l10n.signedOut
-                      : shortAccountId(session.accountId),
+                  session == null ? context.l10n.signedOut : shortAccountId(session.accountId),
                   style: AppRow.subtitleStyle(context),
                 ),
               ),
@@ -402,9 +337,7 @@ class ProfileMenuBody extends StatelessWidget {
                 if (entry(id) case final tile?)
                   // The settings are the way back from a theme: it does not
                   // draw over them.
-                  id == FeatureSlots.profileSettings
-                      ? tile
-                      : ThemeSlotHost(slot: id, child: tile),
+                  id == FeatureSlots.profileSettings ? tile : ThemeSlotHost(slot: id, child: tile),
             ],
           ),
           SizedBox(height: context.space(12)),
@@ -433,9 +366,6 @@ class _WalletBalance extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final w = ref.watch(walletProvider).value;
     if (w == null) return const SizedBox.shrink();
-    return Text(
-      context.l10n.creditsAvailable(w.available),
-      style: AppRow.subtitleStyle(context),
-    );
+    return Text(context.l10n.creditsAvailable(w.available), style: AppRow.subtitleStyle(context));
   }
 }

@@ -69,18 +69,15 @@ class CallOverlay extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(ringing.peerName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                    fontWeight: context.weight(700), fontSize: context.text.body)),
                             Text(
-                              video
-                                  ? context.l10n.incomingVideoCall
-                                  : context.l10n.incomingVoiceCall,
-                              style: TextStyle(
-                                  fontSize: context.text.small,
-                                  color: scheme.onSurfaceVariant),
+                              ringing.peerName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontWeight: context.weight(700), fontSize: context.text.body),
+                            ),
+                            Text(
+                              video ? context.l10n.incomingVideoCall : context.l10n.incomingVoiceCall,
+                              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                             ),
                           ],
                         ),
@@ -102,9 +99,7 @@ class CallOverlay extends ConsumerWidget {
                           backgroundColor: AppColors.successOf(context),
                           foregroundColor: scheme.onPrimary,
                         ),
-                        icon: Icon(video
-                            ? AppIcons.video
-                            : AppIcons.phone),
+                        icon: Icon(video ? AppIcons.video : AppIcons.phone),
                       ),
                     ],
                   ),

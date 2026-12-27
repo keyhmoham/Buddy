@@ -20,12 +20,12 @@ class HtmlSpan {
     final overflow = node.style?.textOverflow;
     final maxLines = node.style?.whiteSpace == 'nowrap' ? 1 : null;
     Text textWidget(String value) => Text(
-          value,
-          style: textStyle,
-          overflow: overflow,
-          maxLines: maxLines,
-          softWrap: maxLines == 1 ? false : null,
-        );
+      value,
+      style: textStyle,
+      overflow: overflow,
+      maxLines: maxLines,
+      softWrap: maxLines == 1 ? false : null,
+    );
 
     Widget result;
     if (children.isNotEmpty) {

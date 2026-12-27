@@ -10,17 +10,12 @@ import 'buddy_api.dart';
 mixin SpacesApi on BuddyApi, AuthApi {
   /// The latest notifications of the signed-in user, newest first, and how
   /// many of them are unread.
-  Future<({List<AppNotification> items, int unread})> fetchNotifications(
-      {int limit = 30}) async {
-    final resp = await client.call('users', 'notifications_list',
-        body: {'limit': limit});
+  Future<({List<AppNotification> items, int unread})> fetchNotifications({int limit = 30}) async {
+    final resp = await client.call('users', 'notifications_list', body: {'limit': limit});
     final body = (resp.body as Map?) ?? const {};
     final list = body['notifications'] as List? ?? const [];
     return (
-      items: list
-          .whereType<Map<String, dynamic>>()
-          .map(AppNotification.fromJson)
-          .toList(),
+      items: list.whereType<Map<String, dynamic>>().map(AppNotification.fromJson).toList(),
       unread: (body['unread'] as num?)?.toInt() ?? 0,
     );
   }
@@ -36,10 +31,7 @@ mixin SpacesApi on BuddyApi, AuthApi {
   /// Do not send `kind: workspace`: on Decillion that means multi-room only
   /// and drops single-room projects. Empty kind = every project (Expo default).
   Future<List<Workspace>> fetchSpaces({int limit = 100, int offset = 0}) async {
-    final resp = await readBody('spaces', 'space_list', body: {
-      'limit': limit,
-      if (offset > 0) 'offset': offset,
-    });
+    final resp = await readBody('spaces', 'space_list', body: {'limit': limit, if (offset > 0) 'offset': offset});
     final list = (resp.body as Map?)?['spaces'] as List? ?? [];
     return list
         .whereType<Map<dynamic, dynamic>>()
@@ -49,13 +41,12 @@ mixin SpacesApi on BuddyApi, AuthApi {
 
   /// Create a project. Expo compose default is `kind: "room"` (one conversation
   /// + threads); workspaces are multi-room.
-  Future<Workspace> createSpace(String name, String description,
-      {String kind = 'room'}) async {
-    final resp = await client.call('spaces', 'space_create', body: {
-      'name': name,
-      'description': description,
-      if (kind.isNotEmpty) 'kind': kind,
-    });
+  Future<Workspace> createSpace(String name, String description, {String kind = 'room'}) async {
+    final resp = await client.call(
+      'spaces',
+      'space_create',
+      body: {'name': name, 'description': description, if (kind.isNotEmpty) 'kind': kind},
+    );
     final m = resp.body as Map<String, dynamic>;
     return Workspace(
       id: m['space_id'] as String? ?? '',
@@ -67,8 +58,7 @@ mixin SpacesApi on BuddyApi, AuthApi {
 
   /// Fetch a single space by id (`spaces.space_get`).
   Future<Workspace> fetchSpace(String spaceId) async {
-    final resp =
-        await client.call('spaces', 'space_get', body: {'space': spaceId});
+    final resp = await client.call('spaces', 'space_get', body: {'space': spaceId});
     final m = resp.body as Map<String, dynamic>;
     return Workspace(
       id: m['id'] as String? ?? spaceId,
@@ -81,15 +71,17 @@ mixin SpacesApi on BuddyApi, AuthApi {
   }
 
   /// Update a space's name / description / visibility (`spaces.space_update`).
-  Future<void> updateSpace(String spaceId,
-      {String? name, String? description, bool? public}) async {
-    await client.call('spaces', 'space_update', body: {
-      'space': spaceId,
-      if (name != null && name.isNotEmpty) 'name': name,
-      if (description != null && description.isNotEmpty)
-        'description': description,
-      'public': ?public,
-    });
+  Future<void> updateSpace(String spaceId, {String? name, String? description, bool? public}) async {
+    await client.call(
+      'spaces',
+      'space_update',
+      body: {
+        'space': spaceId,
+        if (name != null && name.isNotEmpty) 'name': name,
+        if (description != null && description.isNotEmpty) 'description': description,
+        'public': ?public,
+      },
+    );
   }
 
   /// Delete a workspace forever (owner only, `spaces.space_delete`).
@@ -115,56 +107,49 @@ mixin SpacesApi on BuddyApi, AuthApi {
       actionMap('spaces', accept ? 'invitation_accept' : 'invitation_decline', body: {'invitation': id});
 
   /// Invite an account to a space (`spaces.invite`); returns the invitation id.
-  Future<String> inviteToSpace(String spaceId, String inviteeId,
-      {String role = 'member'}) async {
-    final resp = await client.call('spaces', 'invite', body: {
-      'space': spaceId,
-      'invitee': inviteeId,
-      if (role.isNotEmpty) 'role': role,
-    });
+  Future<String> inviteToSpace(String spaceId, String inviteeId, {String role = 'member'}) async {
+    final resp = await client.call(
+      'spaces',
+      'invite',
+      body: {'space': spaceId, 'invitee': inviteeId, if (role.isNotEmpty) 'role': role},
+    );
     return ((resp.body as Map?)?['invitation_id'] as String?) ?? '';
   }
 
   /// Remove a member from a space (`spaces.member_remove`).
   Future<void> removeSpaceMember(String spaceId, String memberId) async {
-    await client.call('spaces', 'member_remove', body: {
-      'space': spaceId,
-      'member': memberId,
-    });
+    await client.call('spaces', 'member_remove', body: {'space': spaceId, 'member': memberId});
   }
 
   /// Set a member's role in a space (`spaces.member_role`).
-  Future<void> setMemberRole(
-      String spaceId, String memberId, String role) async {
-    await client.call('spaces', 'member_role', body: {
-      'space': spaceId,
-      'member': memberId,
-      'role': role,
-    });
+  Future<void> setMemberRole(String spaceId, String memberId, String role) async {
+    await client.call('spaces', 'member_role', body: {'space': spaceId, 'member': memberId, 'role': role});
   }
 
-  Future<List<WorkspaceRoom>> fetchRoomsForSpace(String spaceId,
-      {int limit = 100, int offset = 0}) async {
-    final resp = await client.call('spaces', 'room_list', body: {
-      'space': spaceId,
-      'limit': limit,
-      if (offset > 0) 'offset': offset,
-    });
+  Future<List<WorkspaceRoom>> fetchRoomsForSpace(String spaceId, {int limit = 100, int offset = 0}) async {
+    final resp = await client.call(
+      'spaces',
+      'room_list',
+      body: {'space': spaceId, 'limit': limit, if (offset > 0) 'offset': offset},
+    );
     final list = (resp.body as Map?)?['rooms'] as List? ?? [];
-    return list
-        .whereType<Map<String, dynamic>>()
-        .map(WorkspaceRoom.fromJson)
-        .toList();
+    return list.whereType<Map<String, dynamic>>().map(WorkspaceRoom.fromJson).toList();
   }
 
   /// Create a room (`spaces.room_create`: space, name, topic only — Expo SOT).
-  Future<WorkspaceRoom> createRoom(String spaceId, String name, String topic,
-      {String purpose = '', String icon = '', String color = ''}) async {
-    final resp = await client.call('spaces', 'room_create', body: {
-      'space': spaceId,
-      'name': name,
-      if (topic.isNotEmpty) 'topic': topic,
-    });
+  Future<WorkspaceRoom> createRoom(
+    String spaceId,
+    String name,
+    String topic, {
+    String purpose = '',
+    String icon = '',
+    String color = '',
+  }) async {
+    final resp = await client.call(
+      'spaces',
+      'room_create',
+      body: {'space': spaceId, 'name': name, if (topic.isNotEmpty) 'topic': topic},
+    );
     final m = resp.body as Map<String, dynamic>;
     return WorkspaceRoom(
       id: m['room_id'] as String? ?? '',
@@ -183,9 +168,7 @@ mixin SpacesApi on BuddyApi, AuthApi {
   }
 
   /// Apply a JSON patch to a space's metadata tree.
-  Future<void> patchSpaceMetadata(
-      String spaceId, List<Map<String, dynamic>> patch) async {
-    await client.call('spaces', 'metadata_patch',
-        body: {'space': spaceId, 'patch': patch});
+  Future<void> patchSpaceMetadata(String spaceId, List<Map<String, dynamic>> patch) async {
+    await client.call('spaces', 'metadata_patch', body: {'space': spaceId, 'patch': patch});
   }
 }

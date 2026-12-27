@@ -39,8 +39,7 @@ void main() {
   setUp(() => PaneLayout.instance.reset());
   tearDown(() {
     PaneLayout.instance.reset();
-    TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher
-        .clearAllTestValues();
+    TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher.clearAllTestValues();
   });
 
   Future<void> openDesktop(WidgetTester tester) async {
@@ -55,36 +54,31 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       TestApp(
-          FakeBuddyService(
-            client: BuddyApiClient(
-              baseUrl: 'http://node',
-              // The assistant's desk has an app pinned on it, so its pane is there beside the chat.
-              httpClient: MockClient((r) async {
-                final desk = {
-                  'version': 2,
-                  'windows': <Object>[],
-                  'pins': [
-                    {'id': 'p1', 'tool': 't1', 'name': 't1', 'title': 'App'},
-                  ],
-                  'items': <Object>[],
-                };
-                final body = r.url.path.contains('desktop_') ? {'desktop': desk} : <String, dynamic>{};
-                return http.Response(jsonEncode(body), 200, headers: {'content-type': 'application/json'});
-              }),
-            ),
+        FakeBuddyService(
+          client: BuddyApiClient(
+            baseUrl: 'http://node',
+            // The assistant's desk has an app pinned on it, so its pane is there beside the chat.
+            httpClient: MockClient((r) async {
+              final desk = {
+                'version': 2,
+                'windows': <Object>[],
+                'pins': [
+                  {'id': 'p1', 'tool': 't1', 'name': 't1', 'title': 'App'},
+                ],
+                'items': <Object>[],
+              };
+              final body = r.url.path.contains('desktop_') ? {'desktop': desk} : <String, dynamic>{};
+              return http.Response(jsonEncode(body), 200, headers: {'content-type': 'application/json'});
+            }),
           ),
-        ).app,
+        ),
+      ).app,
     );
     await tester.pumpAndSettle();
   }
 
   Future<void> openChats(WidgetTester tester) async {
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AppRail),
-        matching: find.text('Chats'),
-      ),
-    );
+    await tester.tap(find.descendant(of: find.byType(AppRail), matching: find.text('Chats')));
     await tester.pumpAndSettle();
   }
 
@@ -101,8 +95,7 @@ void main() {
     }
   });
 
-  testWidgets('Home: dragging the feed handle resizes the feed pane',
-      (tester) async {
+  testWidgets('Home: dragging the feed handle resizes the feed pane', (tester) async {
     await openDesktop(tester);
     final before = tester.getRect(outerHandle).center.dx;
     await tester.drag(outerHandle, const Offset(60, 0));
@@ -131,8 +124,7 @@ void main() {
     expect(shows, findsNothing);
   });
 
-  testWidgets('Home: the assistant\'s chat and desk can trade places',
-      (tester) async {
+  testWidgets('Home: the assistant\'s chat and desk can trade places', (tester) async {
     await openDesktop(tester);
     final deskOnRight = tester.getRect(innerHandle).center.dx;
     await press(tester, innerHandle, swaps);
@@ -166,8 +158,7 @@ void main() {
     expect(handles, findsOneWidget);
   });
 
-  testWidgets('Chats: a room\'s chat and desk can trade places',
-      (tester) async {
+  testWidgets('Chats: a room\'s chat and desk can trade places', (tester) async {
     await openDesktop(tester);
     await openChats(tester);
     await tester.tap(find.text('Atlas Collective').first);
@@ -183,8 +174,7 @@ void main() {
     expect(tester.getRect(innerHandle).center.dx, lessThan(line));
   });
 
-  testWidgets('Home: a desk widened past a small tablet becomes the free whiteboard',
-      (tester) async {
+  testWidgets('Home: a desk widened past a small tablet becomes the free whiteboard', (tester) async {
     await openDesktop(tester);
     // At its default width the assistant's desk is the widget grid.
     expect(find.byType(FreeDesk), findsNothing);

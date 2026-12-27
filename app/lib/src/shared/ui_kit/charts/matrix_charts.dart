@@ -37,12 +37,8 @@ class _HeatmapState extends State<Heatmap> {
     final format = looseStr(props['format']);
     // Either a matrix (rows × columns labels + values[r][c]) or long rows of
     // {x, y, value}.
-    var rowLabels = [
-      for (final r in asList(props['rows'])) formatValue(r, null)
-    ];
-    var colLabels = [
-      for (final c in asList(props['columns'])) formatValue(c, null)
-    ];
+    var rowLabels = [for (final r in asList(props['rows'])) formatValue(r, null)];
+    var colLabels = [for (final c in asList(props['columns'])) formatValue(c, null)];
     final cells = <(int, int), double>{};
     if (props['values'] is List) {
       final m = props['values'] as List;
@@ -55,16 +51,10 @@ class _HeatmapState extends State<Heatmap> {
       }
       final cols = m.fold<int>(0, (w, r) => math.max(w, asList(r).length));
       if (rowLabels.length < m.length) {
-        rowLabels = [
-          for (var i = 0; i < m.length; i++)
-            i < rowLabels.length ? rowLabels[i] : '${i + 1}'
-        ];
+        rowLabels = [for (var i = 0; i < m.length; i++) i < rowLabels.length ? rowLabels[i] : '${i + 1}'];
       }
       if (colLabels.length < cols) {
-        colLabels = [
-          for (var i = 0; i < cols; i++)
-            i < colLabels.length ? colLabels[i] : '${i + 1}'
-        ];
+        colLabels = [for (var i = 0; i < cols; i++) i < colLabels.length ? colLabels[i] : '${i + 1}'];
       }
     } else {
       final xf = '${props['x'] ?? 'x'}', yf = '${props['y'] ?? 'y'}';
@@ -82,24 +72,17 @@ class _HeatmapState extends State<Heatmap> {
       colLabels = xs;
     }
     if (cells.isEmpty) {
-      return ChartFrame(
-          title: looseStr(props['title']), child: const NoData());
+      return ChartFrame(title: looseStr(props['title']), child: const NoData());
     }
-    final lo = cells.values.reduce(math.min),
-        hi = cells.values.reduce(math.max);
+    final lo = cells.values.reduce(math.min), hi = cells.values.reduce(math.max);
     final diverging = asBool(props['diverging'], lo < 0 && hi > 0);
     final maxAbs = math.max(lo.abs(), hi.abs());
-    Color colorOf(double v) => diverging
-        ? p.diverging(maxAbs == 0 ? 0 : v / maxAbs)
-        : p.sequential(hi == lo ? 0.6 : (v - lo) / (hi - lo));
+    Color colorOf(double v) =>
+        diverging ? p.diverging(maxAbs == 0 ? 0 : v / maxAbs) : p.sequential(hi == lo ? 0.6 : (v - lo) / (hi - lo));
     final showValues = asBool(props['showValues']);
     final cellH = asDouble(props['cellHeight'], 28).clamp(12, 80).toDouble();
     final label = VizText.label(p);
-    final rowW = math.min(
-        120.0,
-        rowLabels.fold<double>(
-                0, (w, l) => math.max(w, measureText(l, label).width)) +
-            8);
+    final rowW = math.min(120.0, rowLabels.fold<double>(0, (w, l) => math.max(w, measureText(l, label).width)) + 8);
     final height = rowLabels.length * cellH + 22;
 
     return ChartFrame(
@@ -111,88 +94,78 @@ class _HeatmapState extends State<Heatmap> {
         children: [
           SizedBox(
             height: height,
-            child: LayoutBuilder(builder: (context, box) {
-              final cellW =
-                  (box.maxWidth - rowW) / math.max(1, colLabels.length);
-              (int, int)? hit(Offset o) {
-                final c = ((o.dx - rowW) / cellW).floor();
-                final r = (o.dy / cellH).floor();
-                if (c < 0 ||
-                    r < 0 ||
-                    c >= colLabels.length ||
-                    r >= rowLabels.length) {
-                  return null;
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final cellW = (box.maxWidth - rowW) / math.max(1, colLabels.length);
+                (int, int)? hit(Offset o) {
+                  final c = ((o.dx - rowW) / cellW).floor();
+                  final r = (o.dy / cellH).floor();
+                  if (c < 0 || r < 0 || c >= colLabels.length || r >= rowLabels.length) {
+                    return null;
+                  }
+                  return cells.containsKey((r, c)) ? (r, c) : null;
                 }
-                return cells.containsKey((r, c)) ? (r, c) : null;
-              }
 
-              void move(Offset o) => setState(() {
-                    _pointer = o;
-                    _hover = hit(o);
-                  });
-              final hover = _hover;
-              return MouseRegion(
-                onHover: (e) => move(e.localPosition),
-                onExit: (_) => setState(() => _hover = null),
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTapDown: (d) {
-                    move(d.localPosition);
-                    final h = hit(d.localPosition);
-                    if (h != null) {
-                      widget.onSelect?.call({
-                        'row': rowLabels[h.$1],
-                        'column': colLabels[h.$2],
-                        'value': cells[h],
-                      });
-                    }
-                  },
-                  child: Stack(children: [
-                    Positioned.fill(
-                      child: CustomPaint(
-                        painter: _HeatPainter(
-                          rows: rowLabels,
-                          cols: colLabels,
-                          cells: cells,
-                          colorOf: colorOf,
-                          rowW: rowW,
-                          cellW: cellW,
-                          cellH: cellH,
-                          hover: hover,
-                          p: p,
-                          values:
-                              showValues ? (v) => formatValue(v, format) : null,
-                        ),
-                      ),
-                    ),
-                    if (hover != null && _pointer != null)
-                      Positioned.fill(
-                        child: CustomSingleChildLayout(
-                          delegate: TooltipLayout(_pointer!),
-                          child: ChartTooltip(
-                            header:
-                                '${rowLabels[hover.$1]} · ${colLabels[hover.$2]}',
-                            items: [
-                              LegendItem(
-                                  looseStr(props['valueLabel']) ?? context.l10n.value,
-                                  colorOf(cells[hover]!),
-                                  value: formatValue(cells[hover], format)),
-                            ],
+                void move(Offset o) => setState(() {
+                  _pointer = o;
+                  _hover = hit(o);
+                });
+                final hover = _hover;
+                return MouseRegion(
+                  onHover: (e) => move(e.localPosition),
+                  onExit: (_) => setState(() => _hover = null),
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapDown: (d) {
+                      move(d.localPosition);
+                      final h = hit(d.localPosition);
+                      if (h != null) {
+                        widget.onSelect?.call({'row': rowLabels[h.$1], 'column': colLabels[h.$2], 'value': cells[h]});
+                      }
+                    },
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: CustomPaint(
+                            painter: _HeatPainter(
+                              rows: rowLabels,
+                              cols: colLabels,
+                              cells: cells,
+                              colorOf: colorOf,
+                              rowW: rowW,
+                              cellW: cellW,
+                              cellH: cellH,
+                              hover: hover,
+                              p: p,
+                              values: showValues ? (v) => formatValue(v, format) : null,
+                            ),
                           ),
                         ),
-                      ),
-                  ]),
-                ),
-              );
-            }),
+                        if (hover != null && _pointer != null)
+                          Positioned.fill(
+                            child: CustomSingleChildLayout(
+                              delegate: TooltipLayout(_pointer!),
+                              child: ChartTooltip(
+                                header: '${rowLabels[hover.$1]} · ${colLabels[hover.$2]}',
+                                items: [
+                                  LegendItem(
+                                    looseStr(props['valueLabel']) ?? context.l10n.value,
+                                    colorOf(cells[hover]!),
+                                    value: formatValue(cells[hover], format),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
           SizedBox(height: context.space(8)),
-          _ScaleLegend(
-            from: diverging ? -maxAbs : lo,
-            to: diverging ? maxAbs : hi,
-            colorOf: colorOf,
-            format: format,
-          ),
+          _ScaleLegend(from: diverging ? -maxAbs : lo, to: diverging ? maxAbs : hi, colorOf: colorOf, format: format),
         ],
       ),
     );
@@ -225,36 +198,37 @@ class _HeatPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final label = VizText.label(p);
     for (var r = 0; r < rows.length; r++) {
-      paintText(canvas, rows[r], Offset(rowW - 8, (r + 0.5) * cellH), label,
-          align: 1, valign: 0, maxWidth: rowW - 8);
+      paintText(canvas, rows[r], Offset(rowW - 8, (r + 0.5) * cellH), label, align: 1, valign: 0, maxWidth: rowW - 8);
     }
-    final widest = cols.fold<double>(
-        0, (w, c) => math.max(w, measureText(c, label).width));
+    final widest = cols.fold<double>(0, (w, c) => math.max(w, measureText(c, label).width));
     final every = math.max(1, ((widest + 8) / math.max(1, cellW)).ceil());
     for (var c = 0; c < cols.length; c += every) {
-      paintText(canvas, cols[c],
-          Offset(rowW + (c + 0.5) * cellW, rows.length * cellH + 4), label,
-          align: 0, maxWidth: cellW * every);
+      paintText(
+        canvas,
+        cols[c],
+        Offset(rowW + (c + 0.5) * cellW, rows.length * cellH + 4),
+        label,
+        align: 0,
+        maxWidth: cellW * every,
+      );
     }
     for (final e in cells.entries) {
       final (r, c) = e.key;
-      final rect = Rect.fromLTWH(rowW + c * cellW + 1, r * cellH + 1,
-          math.max(1, cellW - 2), math.max(1, cellH - 2));
+      final rect = Rect.fromLTWH(rowW + c * cellW + 1, r * cellH + 1, math.max(1, cellW - 2), math.max(1, cellH - 2));
       final color = colorOf(e.value);
-      canvas.drawRRect(RRect.fromRectAndRadius(rect, const Radius.circular(2)),
-          Paint()..color = color);
+      canvas.drawRRect(RRect.fromRectAndRadius(rect, const Radius.circular(2)), Paint()..color = color);
       if (hover == e.key) {
         canvas.drawRRect(
-            RRect.fromRectAndRadius(rect.inflate(1), const Radius.circular(3)),
-            Paint()
-              ..color = p.textPrimary
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 1.5);
+          RRect.fromRectAndRadius(rect.inflate(1), const Radius.circular(3)),
+          Paint()
+            ..color = p.textPrimary
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5,
+        );
       }
       if (values != null) {
         final text = values!(e.value);
-        final style = VizText.value(p)
-            .copyWith(fontSize: 10, color: VizPalette.onFill(color));
+        final style = VizText.value(p).copyWith(fontSize: 10, color: VizPalette.onFill(color));
         if (measureText(text, style).width <= rect.width - 4) {
           paintText(canvas, text, rect.center, style, align: 0, valign: 0);
         }
@@ -267,11 +241,7 @@ class _HeatPainter extends CustomPainter {
 }
 
 class _ScaleLegend extends StatelessWidget {
-  const _ScaleLegend(
-      {required this.from,
-      required this.to,
-      required this.colorOf,
-      this.format});
+  const _ScaleLegend({required this.from, required this.to, required this.colorOf, this.format});
   final double from, to;
   final Color Function(double) colorOf;
   final String? format;
@@ -289,9 +259,7 @@ class _ScaleLegend extends StatelessWidget {
           height: 8,
           decoration: ShapeDecoration(
             shape: context.style.shapeOf(context.corners(4)),
-            gradient: LinearGradient(colors: [
-              for (var i = 0; i <= 8; i++) colorOf(from + (to - from) * i / 8)
-            ]),
+            gradient: LinearGradient(colors: [for (var i = 0; i <= 8; i++) colorOf(from + (to - from) * i / 8)]),
           ),
         ),
         SizedBox(width: context.space(6)),
@@ -331,8 +299,7 @@ class _TreemapState extends State<Treemap> {
     final p = VizPalette.of(context);
     final props = widget.props;
     final rows = asRows(props['data']);
-    final lf = '${props['label'] ?? 'label'}',
-        vf = '${props['value'] ?? 'value'}';
+    final lf = '${props['label'] ?? 'label'}', vf = '${props['value'] ?? 'value'}';
     final gf = looseStr(props['group']);
     final cf = looseStr(props['colorBy']);
     final format = looseStr(props['format']);
@@ -365,7 +332,9 @@ class _TreemapState extends State<Treemap> {
     }
     if (tiles.isEmpty) {
       return ChartFrame(
-          title: looseStr(props['title']), child: NoData(height: height));
+        title: looseStr(props['title']),
+        child: NoData(height: height),
+      );
     }
     tiles.sort((a, b) => b.value.compareTo(a.value));
 
@@ -373,81 +342,86 @@ class _TreemapState extends State<Treemap> {
       title: looseStr(props['title']),
       subtitle: looseStr(props['subtitle']),
       legend: groups.length > 1
-          ? [
-              for (var i = 0; i < groups.length; i++)
-                LegendItem(groups[i], p.series(i))
-            ]
+          ? [for (var i = 0; i < groups.length; i++) LegendItem(groups[i], p.series(i))]
           : const [],
       child: SizedBox(
         height: height,
-        child: LayoutBuilder(builder: (context, box) {
-          _squarify(tiles, Offset.zero & Size(box.maxWidth, height));
-          int? hit(Offset o) {
-            for (var i = 0; i < tiles.length; i++) {
-              if (tiles[i].rect.contains(o)) return i;
+        child: LayoutBuilder(
+          builder: (context, box) {
+            _squarify(tiles, Offset.zero & Size(box.maxWidth, height));
+            int? hit(Offset o) {
+              for (var i = 0; i < tiles.length; i++) {
+                if (tiles[i].rect.contains(o)) return i;
+              }
+              return null;
             }
-            return null;
-          }
 
-          void move(Offset o) => setState(() {
-                _pointer = o;
-                _hover = hit(o);
-              });
-          final hover =
-              _hover != null && _hover! < tiles.length ? _hover : null;
-          return MouseRegion(
-            onHover: (e) => move(e.localPosition),
-            onExit: (_) => setState(() => _hover = null),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapDown: (d) {
-                move(d.localPosition);
-                final i = hit(d.localPosition);
-                if (i != null) {
-                  widget.onSelect?.call({
-                    'index': tiles[i].index,
-                    'row': rows[tiles[i].index],
-                    'label': tiles[i].label,
-                    'value': tiles[i].value,
-                  });
-                }
-              },
-              child: Stack(children: [
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: _TreePainter(tiles, hover, p, (t) {
-                      final row = rows[t.index];
-                      return cf != null
-                          ? formatValue(field(row, cf), colorFormat)
-                          : formatValue(t.value, format);
-                    }),
-                  ),
-                ),
-                if (hover != null && _pointer != null)
-                  Positioned.fill(
-                    child: CustomSingleChildLayout(
-                      delegate: TooltipLayout(_pointer!),
-                      child: ChartTooltip(header: tiles[hover].label, items: [
-                        LegendItem(looseStr(props['valueLabel']) ?? context.l10n.value,
-                            tiles[hover].color,
-                            value: formatValue(tiles[hover].value, format)),
-                        if (cf != null)
-                          LegendItem(looseStr(props['colorLabel']) ?? cf,
-                              tiles[hover].color,
-                              value: formatValue(
-                                  field(rows[tiles[hover].index], cf),
-                                  colorFormat)),
-                        if (gf != null)
-                          LegendItem(gf, tiles[hover].color,
-                              value: formatValue(
-                                  field(rows[tiles[hover].index], gf), null)),
-                      ]),
+            void move(Offset o) => setState(() {
+              _pointer = o;
+              _hover = hit(o);
+            });
+            final hover = _hover != null && _hover! < tiles.length ? _hover : null;
+            return MouseRegion(
+              onHover: (e) => move(e.localPosition),
+              onExit: (_) => setState(() => _hover = null),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (d) {
+                  move(d.localPosition);
+                  final i = hit(d.localPosition);
+                  if (i != null) {
+                    widget.onSelect?.call({
+                      'index': tiles[i].index,
+                      'row': rows[tiles[i].index],
+                      'label': tiles[i].label,
+                      'value': tiles[i].value,
+                    });
+                  }
+                },
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: _TreePainter(tiles, hover, p, (t) {
+                          final row = rows[t.index];
+                          return cf != null ? formatValue(field(row, cf), colorFormat) : formatValue(t.value, format);
+                        }),
+                      ),
                     ),
-                  ),
-              ]),
-            ),
-          );
-        }),
+                    if (hover != null && _pointer != null)
+                      Positioned.fill(
+                        child: CustomSingleChildLayout(
+                          delegate: TooltipLayout(_pointer!),
+                          child: ChartTooltip(
+                            header: tiles[hover].label,
+                            items: [
+                              LegendItem(
+                                looseStr(props['valueLabel']) ?? context.l10n.value,
+                                tiles[hover].color,
+                                value: formatValue(tiles[hover].value, format),
+                              ),
+                              if (cf != null)
+                                LegendItem(
+                                  looseStr(props['colorLabel']) ?? cf,
+                                  tiles[hover].color,
+                                  value: formatValue(field(rows[tiles[hover].index], cf), colorFormat),
+                                ),
+                              if (gf != null)
+                                LegendItem(
+                                  gf,
+                                  tiles[hover].color,
+                                  value: formatValue(field(rows[tiles[hover].index], gf), null),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -466,8 +440,7 @@ class _TreemapState extends State<Treemap> {
         final s = r.fold<double>(0, (a, t) => a + t.value * scale);
         final mx = r.map((t) => t.value * scale).reduce(math.max);
         final mn = r.map((t) => t.value * scale).reduce(math.min);
-        return math.max(
-            short * short * mx / (s * s), s * s / (short * short * mn));
+        return math.max(short * short * mx / (s * s), s * s / (short * short * mn));
       }
 
       var j = i + 1;
@@ -487,10 +460,8 @@ class _TreemapState extends State<Treemap> {
         offset += len;
       }
       rect = horizontalStrip
-          ? Rect.fromLTRB(
-              rect.left + thickness, rect.top, rect.right, rect.bottom)
-          : Rect.fromLTRB(
-              rect.left, rect.top + thickness, rect.right, rect.bottom);
+          ? Rect.fromLTRB(rect.left + thickness, rect.top, rect.right, rect.bottom)
+          : Rect.fromLTRB(rect.left, rect.top + thickness, rect.right, rect.bottom);
       i = j;
     }
   }
@@ -510,26 +481,20 @@ class _TreePainter extends CustomPainter {
       final r = t.rect.deflate(1);
       if (r.width <= 0 || r.height <= 0) continue;
       canvas.drawRRect(
-          RRect.fromRectAndRadius(r, const Radius.circular(3)),
-          Paint()
-            ..color = hover == null || hover == i
-                ? t.color
-                : t.color.withValues(alpha: 0.7));
+        RRect.fromRectAndRadius(r, const Radius.circular(3)),
+        Paint()..color = hover == null || hover == i ? t.color : t.color.withValues(alpha: 0.7),
+      );
       final ink = VizPalette.onFill(t.color);
-      final title = p.font(
-          TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ink));
-      final sub = p.font(TextStyle(
-          fontSize: 11,
-          color: ink.withValues(alpha: 0.85),
-          fontFeatures: const [FontFeature.tabularFigures()]));
+      final title = p.font(TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ink));
+      final sub = p.font(
+        TextStyle(fontSize: 11, color: ink.withValues(alpha: 0.85), fontFeatures: const [FontFeature.tabularFigures()]),
+      );
       final ts = measureText(t.label, title);
       if (r.width >= math.min(ts.width, 40) + 10 && r.height >= ts.height + 8) {
-        paintText(canvas, t.label, r.topLeft + const Offset(6, 5), title,
-            maxWidth: r.width - 10);
+        paintText(canvas, t.label, r.topLeft + const Offset(6, 5), title, maxWidth: r.width - 10);
         final c = caption(t);
         if (r.height >= ts.height * 2 + 12) {
-          paintText(canvas, c, r.topLeft + Offset(6, 7 + ts.height), sub,
-              maxWidth: r.width - 10);
+          paintText(canvas, c, r.topLeft + Offset(6, 7 + ts.height), sub, maxWidth: r.width - 10);
         }
       }
     }

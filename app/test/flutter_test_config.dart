@@ -22,8 +22,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   setUp(() {
     // Plain test()s have no binding (and no channels to mock); asking for it would also install one.
     if (!_bindingExists()) return;
-    TestWidgetsFlutterBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
+    TestWidgetsFlutterBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('com.llfbandit.record/messages'),
       (_) async => null,
     );

@@ -21,24 +21,12 @@ Widget developerPage(AdminPageHostState host) {
   final overview = asJsonMap(host.widget.results['developer.admin_orgs']);
   final totals = asJsonMap(overview['totals']);
   final orgs = asJsonMaps(overview['orgs']);
-  final logs = asJsonMaps(
-    asJsonMap(host.widget.results['developer.admin_logs'])['logs'],
-  );
+  final logs = asJsonMaps(asJsonMap(host.widget.results['developer.admin_logs'])['logs']);
   final window = integer(totals['windowDays']);
   final q = host.search.text.toLowerCase().trim();
   final shown =
-      orgs
-          .where(
-            (o) =>
-                q.isEmpty ||
-                '${o['name']} ${o['owner']} ${o['id']}'.toLowerCase().contains(
-                  q,
-                ),
-          )
-          .toList()
-        ..sort(
-          (a, b) => asJsonNum(b['spend']).compareTo(asJsonNum(a['spend'])),
-        );
+      orgs.where((o) => q.isEmpty || '${o['name']} ${o['owner']} ${o['id']}'.toLowerCase().contains(q)).toList()
+        ..sort((a, b) => asJsonNum(b['spend']).compareTo(asJsonNum(a['spend'])));
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -48,10 +36,7 @@ Widget developerPage(AdminPageHostState host) {
           AdminStatCard(
             label: host.context.l10n.organizations,
             value: '${integer(totals['orgs'])}',
-            hint: host.context.l10n.activeInDays(
-              integer(totals['active']),
-              window == 0 ? 30 : window,
-            ),
+            hint: host.context.l10n.activeInDays(integer(totals['active']), window == 0 ? 30 : window),
             icon: AppIcons.building2,
           ),
           AdminStatCard(
@@ -66,9 +51,7 @@ Widget developerPage(AdminPageHostState host) {
             value: compact(totals['errors']),
             hint: host.context.l10n.failedRequests,
             icon: AppIcons.circleAlert,
-            tone: integer(totals['errors']) == 0
-                ? null
-                : AppColors.warningOf(host.context),
+            tone: integer(totals['errors']) == 0 ? null : AppColors.warningOf(host.context),
           ),
           AdminStatCard(
             label: host.context.l10n.heldInBalances,
@@ -96,51 +79,26 @@ Widget developerPage(AdminPageHostState host) {
         empty: host.context.l10n.noOrganizationUsesTheDeveloperApi,
         columns: [
           AdminTableColumn(host.context.l10n.organization, width: 240),
-          AdminTableColumn(
-            host.context.l10n.balance,
-            width: 110,
-            align: TextAlign.end,
-          ),
-          AdminTableColumn(
-            host.context.l10n.spend,
-            width: 110,
-            align: TextAlign.end,
-          ),
-          AdminTableColumn(
-            host.context.l10n.requests,
-            width: 110,
-            align: TextAlign.end,
-          ),
-          AdminTableColumn(
-            host.context.l10n.keysPeople,
-            width: 130,
-            align: TextAlign.end,
-          ),
+          AdminTableColumn(host.context.l10n.balance, width: 110, align: TextAlign.end),
+          AdminTableColumn(host.context.l10n.spend, width: 110, align: TextAlign.end),
+          AdminTableColumn(host.context.l10n.requests, width: 110, align: TextAlign.end),
+          AdminTableColumn(host.context.l10n.keysPeople, width: 130, align: TextAlign.end),
           AdminTableColumn(host.context.l10n.lastRequest, width: 150),
           const AdminTableColumn('', width: 90, align: TextAlign.end),
         ],
         rows: [
           for (final o in shown)
             [
-              primaryCell(
-                '${o['name']}',
-                '${o['kind'] == 'personal' ? 'personal' : 'team'} · @${o['owner'] ?? '—'}',
-              ),
+              primaryCell('${o['name']}', '${o['kind'] == 'personal' ? 'personal' : 'team'} · @${o['owner'] ?? '—'}'),
               AdminText(money(o['balance']), textAlign: TextAlign.end),
               AdminText(money(o['spend']), textAlign: TextAlign.end),
               AdminText(
                 '${compact(o['requests'])}${integer(o['errors']) > 0 ? ' (${integer(o['errors'])} failed)' : ''}',
                 textAlign: TextAlign.end,
               ),
-              AdminText(
-                '${integer(o['keys'])} · ${integer(o['members'])}',
-                textAlign: TextAlign.end,
-              ),
+              AdminText('${integer(o['keys'])} · ${integer(o['members'])}', textAlign: TextAlign.end),
               AdminText(adminDate(o['lastAt'])),
-              TextButton(
-                onPressed: () => showDeveloperOrg(host, o),
-                child: AdminText(host.context.l10n.open),
-              ),
+              TextButton(onPressed: () => showDeveloperOrg(host, o), child: AdminText(host.context.l10n.open)),
             ],
         ],
       ),
@@ -158,18 +116,14 @@ Widget developerPage(AdminPageHostState host) {
 }
 
 Widget developerPlatformsPage(AdminPageHostState host) {
-  final platforms = asJsonMaps(
-    asJsonMap(host.widget.results['developer.admin_platforms'])['platforms'],
-  );
+  final platforms = asJsonMaps(asJsonMap(host.widget.results['developer.admin_platforms'])['platforms']);
   return AdminSectionCard(
     title: host.context.l10n.platforms,
     icon: AppIcons.layers,
     subtitle: host.context.l10n.isolatedByDefaultBridgingLetsThat,
     child: platforms.isEmpty
         ? Padding(
-            padding: host.context.insets(
-              const EdgeInsets.symmetric(vertical: 8),
-            ),
+            padding: host.context.insets(const EdgeInsets.symmetric(vertical: 8)),
             child: AdminText(host.context.l10n.noPlatformsYet),
           )
         : AdminDataTable(
@@ -184,31 +138,18 @@ Widget developerPlatformsPage(AdminPageHostState host) {
               for (final p in platforms)
                 [
                   AdminText('${p['name']}'),
-                  AdminText(
-                    '${p['slug']}',
-                    style: const TextStyle(fontFamily: 'monospace'),
-                  ),
-                  AdminText(
-                    p['mainAccess'] == true
-                        ? host.context.l10n.bridged
-                        : host.context.l10n.isolated,
-                  ),
+                  AdminText('${p['slug']}', style: const TextStyle(fontFamily: 'monospace')),
+                  AdminText(p['mainAccess'] == true ? host.context.l10n.bridged : host.context.l10n.isolated),
                   TextButton(
                     onPressed: () async {
-                      await host.widget.onDirectAction(
-                        'developer',
-                        'admin_platform_access',
-                        {
-                          'platform': p['id'],
-                          'access': p['mainAccess'] != true,
-                        },
-                      );
+                      await host.widget.onDirectAction('developer', 'admin_platform_access', {
+                        'platform': p['id'],
+                        'access': p['mainAccess'] != true,
+                      });
                       await host.widget.onRefresh();
                     },
                     child: AdminText(
-                      p['mainAccess'] == true
-                          ? host.context.l10n.isolate
-                          : host.context.l10n.bridgeToBuddy,
+                      p['mainAccess'] == true ? host.context.l10n.isolate : host.context.l10n.bridgeToBuddy,
                     ),
                   ),
                 ],
@@ -229,11 +170,7 @@ Widget developerLogs(
     AdminTableColumn(host.context.l10n.request, width: 260),
     AdminTableColumn(host.context.l10n.model, width: 200),
     AdminTableColumn(host.context.l10n.status, width: 90),
-    AdminTableColumn(
-      host.context.l10n.tokens,
-      width: 120,
-      align: TextAlign.end,
-    ),
+    AdminTableColumn(host.context.l10n.tokens, width: 120, align: TextAlign.end),
     AdminTableColumn(host.context.l10n.cost, width: 90, align: TextAlign.end),
   ],
   rows: [
@@ -241,37 +178,22 @@ Widget developerLogs(
       [
         AdminText(adminDate(l['at'])),
         if (withOrg) AdminText('${l['orgName'] ?? l['org'] ?? '—'}'),
-        primaryCell(
-          '${l['method'] ?? ''} ${l['path'] ?? ''}',
-          '${l['keyName'] ?? ''} · ${integer(l['latencyMs'])} ms',
-        ),
+        primaryCell('${l['method'] ?? ''} ${l['path'] ?? ''}', '${l['keyName'] ?? ''} · ${integer(l['latencyMs'])} ms'),
         primaryCell(
           '${l['model'] ?? '—'}',
           '${l['provider'] ?? ''}${'${l['error'] ?? ''}'.isEmpty ? '' : ' · ${l['error']}'}',
         ),
-        AdminStatusPill(
-          integer(l['status']) >= 400
-              ? 'failed ${integer(l['status'])}'
-              : 'ok ${integer(l['status'])}',
-        ),
-        AdminText(
-          '${compact(l['tokensIn'])} / ${compact(l['tokensOut'])}',
-          textAlign: TextAlign.end,
-        ),
+        AdminStatusPill(integer(l['status']) >= 400 ? 'failed ${integer(l['status'])}' : 'ok ${integer(l['status'])}'),
+        AdminText('${compact(l['tokensIn'])} / ${compact(l['tokensOut'])}', textAlign: TextAlign.end),
         AdminText(money(l['cost']), textAlign: TextAlign.end),
       ],
   ],
 );
 
-Future<void> showDeveloperOrg(
-  AdminPageHostState host,
-  Map<String, dynamic> org,
-) async {
+Future<void> showDeveloperOrg(AdminPageHostState host, Map<String, dynamic> org) async {
   dynamic value;
   try {
-    value = await host.widget.onDirectAction('developer', 'admin_org', {
-      'org': org['id'],
-    });
+    value = await host.widget.onDirectAction('developer', 'admin_org', {'org': org['id']});
   } catch (_) {
     return; // The console reports the error.
   }
@@ -292,12 +214,7 @@ Future<void> showDeveloperOrg(
               children: [
                 AppAvatar('${org['name']}', size: 44, icon: AppIcons.building2),
                 SizedBox(width: context.space(12)),
-                Expanded(
-                  child: primaryCell(
-                    '${org['name']}',
-                    '${org['id']} · @${org['owner']}',
-                  ),
-                ),
+                Expanded(child: primaryCell('${org['name']}', '${org['id']} · @${org['owner']}')),
                 IconButton(
                   tooltip: context.l10n.close,
                   onPressed: () => Navigator.pop(context),
@@ -318,10 +235,7 @@ Future<void> showDeveloperOrg(
                 AdminStatCard(
                   label: context.l10n.spend,
                   value: money(total['spend']),
-                  hint: context.l10n.requestsFailed(
-                    compact(total['requests']),
-                    compact(total['errors']),
-                  ),
+                  hint: context.l10n.requestsFailed(compact(total['requests']), compact(total['errors'])),
                   icon: AppIcons.banknote,
                 ),
                 AdminStatCard(
@@ -335,10 +249,7 @@ Future<void> showDeveloperOrg(
                 AdminStatCard(
                   label: context.l10n.storage,
                   value: bytes(storage['usedBytes']),
-                  hint: context.l10n.filesAMonth(
-                    integer(storage['files']),
-                    money(storage['perMonth']),
-                  ),
+                  hint: context.l10n.filesAMonth(integer(storage['files']), money(storage['perMonth'])),
                   icon: AppIcons.cloud,
                 ),
               ],
@@ -349,16 +260,8 @@ Future<void> showDeveloperOrg(
               columns: [
                 AdminTableColumn(context.l10n.key, width: 240),
                 AdminTableColumn(context.l10n.status, width: 100),
-                AdminTableColumn(
-                  context.l10n.thisMonth2,
-                  width: 120,
-                  align: TextAlign.end,
-                ),
-                AdminTableColumn(
-                  context.l10n.requests,
-                  width: 100,
-                  align: TextAlign.end,
-                ),
+                AdminTableColumn(context.l10n.thisMonth2, width: 120, align: TextAlign.end),
+                AdminTableColumn(context.l10n.requests, width: 100, align: TextAlign.end),
                 AdminTableColumn(context.l10n.lastUsed, width: 150),
               ],
               rows: [
@@ -383,10 +286,7 @@ Future<void> showDeveloperOrg(
               rows: [
                 for (final m in asJsonMaps(d['members']))
                   [
-                    primaryCell(
-                      '${m['name'] ?? m['handle']}',
-                      '@${m['handle']}',
-                    ),
+                    primaryCell('${m['name'] ?? m['handle']}', '@${m['handle']}'),
                     AdminText('${m['role']}'),
                     AdminStatusPill('${m['status']}'),
                   ],
@@ -400,11 +300,7 @@ Future<void> showDeveloperOrg(
                   AdminTableColumn(context.l10n.computer, width: 240),
                   AdminTableColumn(context.l10n.status, width: 120),
                   AdminTableColumn(context.l10n.size, width: 160),
-                  AdminTableColumn(
-                    context.l10n.minutes,
-                    width: 100,
-                    align: TextAlign.end,
-                  ),
+                  AdminTableColumn(context.l10n.minutes, width: 100, align: TextAlign.end),
                 ],
                 rows: [
                   for (final c in asJsonMaps(d['computerList']))
@@ -413,20 +309,11 @@ Future<void> showDeveloperOrg(
                       AdminStatusPill('${c['status']}'),
                       AdminText(
                         host.context.l10n.vcpuAndMemory(
-                          compactDecimal(
-                            asJsonNum(asJsonMap(c['spec'])['host.cpu']),
-                          ),
-                          bytes(
-                            asJsonNum(asJsonMap(c['spec'])['memoryMb']) *
-                                1024 *
-                                1024,
-                          ),
+                          compactDecimal(asJsonNum(asJsonMap(c['spec'])['host.cpu'])),
+                          bytes(asJsonNum(asJsonMap(c['spec'])['memoryMb']) * 1024 * 1024),
                         ),
                       ),
-                      AdminText(
-                        compactDecimal(asJsonNum(c['minutes']), decimals: 1),
-                        textAlign: TextAlign.end,
-                      ),
+                      AdminText(compactDecimal(asJsonNum(c['minutes']), decimals: 1), textAlign: TextAlign.end),
                     ],
                 ],
               ),

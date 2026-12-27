@@ -27,12 +27,7 @@ part 'account_hub_content/overview.dart';
 part 'account_hub_content/state.dart';
 part 'account_hub_content/wallet.dart';
 
-typedef AccountAction =
-    Future<void> Function(
-      String namespace,
-      String action,
-      Map<String, dynamic> initialBody,
-    );
+typedef AccountAction = Future<void> Function(String namespace, String action, Map<String, dynamic> initialBody);
 
 class AccountHubContent extends StatefulWidget {
   const AccountHubContent({
@@ -63,10 +58,7 @@ class AccountHubContent extends StatefulWidget {
   State<AccountHubContent> createState() => _AccountHubContentState();
 }
 
-class _AccountHubContentState extends _AccountHubContentBase
-    with
-        _AccountHubContentOverview,
-        _AccountHubContentWallet {
+class _AccountHubContentState extends _AccountHubContentBase with _AccountHubContentOverview, _AccountHubContentWallet {
   @override
   Widget build(BuildContext context) {
     if (widget.shrinkWrap) {
@@ -86,8 +78,7 @@ class _AccountHubContentState extends _AccountHubContentBase
     }
     // A phone-width panel gets the same groups as settings, not the wide
     // tables (which clip and scroll sideways).
-    if (MediaQuery.sizeOf(context).width < Breakpoints.compact &&
-        widget.area != AccountArea.invitations) {
+    if (MediaQuery.sizeOf(context).width < Breakpoints.compact && widget.area != AccountArea.invitations) {
       return ListView(
         key: PageStorageKey('${widget.area.name}-compact'),
         padding: context.insets(const EdgeInsets.only(top: 4, bottom: 28)),
@@ -118,4 +109,3 @@ class _AccountHubContentState extends _AccountHubContentBase
     ],
   );
 }
-

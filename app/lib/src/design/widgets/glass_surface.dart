@@ -53,11 +53,7 @@ class GlassSurface extends StatelessWidget {
       color: embedded ? Colors.transparent : color ?? fill,
       shape: style.shapeOf(
         _corners(context),
-        side: !border || embedded
-            ? BorderSide.none
-            : style.line(
-                overlay ? ShapeProps.floatLine : ShapeProps.cardLine,
-              ),
+        side: !border || embedded ? BorderSide.none : style.line(overlay ? ShapeProps.floatLine : ShapeProps.cardLine),
       ),
       shadows: overlay || embedded || borderRadius == BorderRadius.zero
           ? const []
@@ -72,10 +68,7 @@ class GlassSurface extends StatelessWidget {
     final asked = borderRadius;
     if (asked == null) return ThemeChrome.cardCorners(context);
     final r = asked.topLeft.x;
-    final even =
-        r == asked.topRight.x &&
-        r == asked.bottomLeft.x &&
-        r == asked.bottomRight.x;
+    final even = r == asked.topRight.x && r == asked.bottomLeft.x && r == asked.bottomRight.x;
     if (!even || r == 0 || overlay) return asked;
     // A pill or a circle has the ends of the theme's bars.
     return r > AppShape.card
@@ -86,13 +79,7 @@ class GlassSurface extends StatelessWidget {
 
 /// A [Card] in the look of the app's surfaces.
 class AppCard extends StatelessWidget {
-  const AppCard({
-    super.key,
-    required this.child,
-    this.margin = EdgeInsets.zero,
-    this.color,
-    this.embedded = false,
-  });
+  const AppCard({super.key, required this.child, this.margin = EdgeInsets.zero, this.color, this.embedded = false});
 
   final Widget child;
   final EdgeInsetsGeometry margin;
@@ -120,9 +107,7 @@ class GlassDrawerSurface extends StatelessWidget {
     final r = Radius.circular(AppShape.innerOf(context));
     return GlassSurface(
       overlay: true,
-      borderRadius: BorderRadiusDirectional.horizontal(
-        end: r,
-      ).resolve(Directionality.of(context)),
+      borderRadius: BorderRadiusDirectional.horizontal(end: r).resolve(Directionality.of(context)),
       border: false,
       child: child,
     );

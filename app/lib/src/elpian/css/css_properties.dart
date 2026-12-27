@@ -49,10 +49,7 @@ class CSSProperties {
 
     // Apply opacity
     if (style.opacity != null && style.opacity! < 1.0) {
-      result = Opacity(
-        opacity: style.opacity!,
-        child: result,
-      );
+      result = Opacity(opacity: style.opacity!, child: result);
     }
 
     // Apply transform
@@ -78,18 +75,12 @@ class CSSProperties {
 
     // Apply visibility
     if (style.visible == false) {
-      result = Visibility(
-        visible: false,
-        child: result,
-      );
+      result = Visibility(visible: false, child: result);
     }
 
     // Apply alignment
     if (style.alignment != null) {
-      result = Align(
-        alignment: style.alignment!,
-        child: result,
-      );
+      result = Align(alignment: style.alignment!, child: result);
     }
 
     // Apply overflow (clip / scroll). Kept *inside* the size constraints below
@@ -154,11 +145,7 @@ class CSSProperties {
           minHeight: style.minHeight ?? 0.0,
           maxHeight: style.maxHeight ?? double.infinity,
         ),
-        child: SizedBox(
-          width: fixedWidth,
-          height: fixedHeight,
-          child: result,
-        ),
+        child: SizedBox(width: fixedWidth, height: fixedHeight, child: result),
       );
     }
 
@@ -169,7 +156,8 @@ class CSSProperties {
         decoration: BoxDecoration(
           color: style.backgroundColor,
           gradient: style.gradient,
-          border: style.border ??
+          border:
+              style.border ??
               (style.borderColor != null && style.borderWidth != null
                   ? Border.all(
                       color: style.borderColor!,
@@ -185,10 +173,7 @@ class CSSProperties {
 
     // Apply margin
     if (style.margin != null) {
-      result = Padding(
-        padding: style.margin!,
-        child: result,
-      );
+      result = Padding(padding: style.margin!, child: result);
     }
 
     // Apply percentage width/height relative to the PARENT (CSS semantics).
@@ -220,8 +205,8 @@ class CSSProperties {
             child: (!useW && wf != null)
                 ? SizedBox(width: style.width, child: inner)
                 : (!useH && hf != null)
-                    ? SizedBox(height: style.height, child: inner)
-                    : inner,
+                ? SizedBox(height: style.height, child: inner)
+                : inner,
           );
         },
       );
@@ -251,11 +236,7 @@ class CSSProperties {
     // panes actually claim their space instead of collapsing to content width.
     final flexGrow = style.flex ?? style.flexGrow;
     if (applyFlex && flexGrow != null) {
-      result = Flexible(
-        flex: flexGrow,
-        fit: FlexFit.tight,
-        child: result,
-      );
+      result = Flexible(flex: flexGrow, fit: FlexFit.tight, child: result);
     }
 
     return result;
@@ -325,8 +306,10 @@ class CSSProperties {
   static String? resolveFontFamily(String? family) {
     if (family == null) return null;
     for (final raw in family.split(',')) {
-      final name =
-          raw.trim().replaceAll(RegExp("^['\"]|['\"]\$"), '').toLowerCase();
+      final name = raw
+          .trim()
+          .replaceAll(RegExp("^['\"]|['\"]\$"), '')
+          .toLowerCase();
       if (name.isEmpty) continue;
       if (_serifFamilies.contains(name) ||
           name.contains('serif') && !name.contains('sans')) {
@@ -426,7 +409,8 @@ class CSSProperties {
   /// edge, and `stretch`/unset behave as the start edge here (we can't stretch
   /// one [Align] child), so only `center` and the end keywords move it.
   static Alignment _flexSingleChildAlignment(CSSStyle style) {
-    final isColumn = style.flexDirection == 'column' ||
+    final isColumn =
+        style.flexDirection == 'column' ||
         style.flexDirection == 'column-reverse';
     final mainFactor = _axisFactor(style.justifyContent);
     final crossFactor = _axisFactor(style.alignItems);

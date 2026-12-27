@@ -22,7 +22,6 @@ class ChatPeer {
   final String botId;
   final String avatar;
 
-
   bool get isAgent => kind == 'bot';
   String get displayName => name.isNotEmpty
       ? name
@@ -43,8 +42,7 @@ class ChatPeer {
 /// Whether [name] is what the node calls a person's own space. Accounts made
 /// before the app was renamed from Aseman to Buddy keep "Aseman" on the node,
 /// and still older ones "Saved Messages", so all three are recognised.
-bool isPersonalSpaceName(String name) =>
-    name == 'Buddy' || name == 'Aseman' || name == 'Saved Messages';
+bool isPersonalSpaceName(String name) => name == 'Buddy' || name == 'Aseman' || name == 'Saved Messages';
 
 /// One conversation of the messenger (`users.dm_threads` for directs, or a
 /// project room): a direct chat with a peer, or a room of one of the caller's
@@ -130,10 +128,36 @@ class ChatSummary {
   /// Changes whenever something a chat row shows changes: lets a list keep the screen as it is when the answer is the same
   /// as the last one, instead of rebuilding a list of hundreds of rows for nothing.
   int get signature => Object.hashAll([
-        spaceId, roomId, direct, spaceName, spaceAvatar, roomName, peer?.id, peer?.name, peer?.avatar, peer?.handle, peer?.kind,
-        peer?.botId, lastBody, lastSenderId, lastSenderName, lastAttachments, updatedAt, unread, working, role, pinnedAt, saved,
-        home, blocked, canSend, typing, network, imageUrl, muted,
-      ]);
+    spaceId,
+    roomId,
+    direct,
+    spaceName,
+    spaceAvatar,
+    roomName,
+    peer?.id,
+    peer?.name,
+    peer?.avatar,
+    peer?.handle,
+    peer?.kind,
+    peer?.botId,
+    lastBody,
+    lastSenderId,
+    lastSenderName,
+    lastAttachments,
+    updatedAt,
+    unread,
+    working,
+    role,
+    pinnedAt,
+    saved,
+    home,
+    blocked,
+    canSend,
+    typing,
+    network,
+    imageUrl,
+    muted,
+  ]);
   bool get pinned => pinnedAt != null;
   bool get canManage => role == 'owner' || role == 'admin';
 
@@ -144,8 +168,7 @@ class ChatSummary {
 
   /// Personal Buddy = home: flagged [saved]/[home], or a Direct whose space
   /// is still named Buddy / legacy "Saved Messages".
-  bool get isBuddy =>
-      saved || home || (direct && isPersonalSpaceName(spaceName));
+  bool get isBuddy => saved || home || (direct && isPersonalSpaceName(spaceName));
 
   String get title => isBuddy
       ? appL10n.decillionAssistant
@@ -189,15 +212,9 @@ class ChatSummary {
   );
 
   factory ChatSummary.fromJson(Map<String, dynamic> json) {
-    final last = json['last'] is Map
-        ? (json['last'] as Map).cast<String, dynamic>()
-        : const <String, dynamic>{};
-    final sender = last['sender'] is Map
-        ? (last['sender'] as Map).cast<String, dynamic>()
-        : const <String, dynamic>{};
-    final peer = json['peer'] is Map
-        ? ChatPeer.fromJson((json['peer'] as Map).cast<String, dynamic>())
-        : null;
+    final last = json['last'] is Map ? (json['last'] as Map).cast<String, dynamic>() : const <String, dynamic>{};
+    final sender = last['sender'] is Map ? (last['sender'] as Map).cast<String, dynamic>() : const <String, dynamic>{};
+    final peer = json['peer'] is Map ? ChatPeer.fromJson((json['peer'] as Map).cast<String, dynamic>()) : null;
     // Decillion Expo `users.dm_threads` rows are DirectThread: peer + last
     // (from_id/to_id, no space_id/room_id). Treat those as directs.
     final isDirectThread =
@@ -215,9 +232,7 @@ class ChatSummary {
       final String s => int.tryParse(s.trim()) ?? 0,
       _ => 0,
     };
-    final lastAt = DateTime.tryParse(
-      '${last['created_at'] ?? last['sent_at'] ?? json['updated_at'] ?? ''}',
-    )?.toLocal();
+    final lastAt = DateTime.tryParse('${last['created_at'] ?? last['sent_at'] ?? json['updated_at'] ?? ''}')?.toLocal();
     return ChatSummary(
       // Expo DMs have no space/room: key the chat by peer id.
       spaceId: '${json['space_id'] ?? ''}',
@@ -229,18 +244,14 @@ class ChatSummary {
       peer: peer,
       lastBody: '${last['body'] ?? ''}',
       lastSenderId: '${sender['id'] ?? last['from_id'] ?? ''}',
-      lastSenderName: sender.isNotEmpty
-          ? ChatPeer.fromJson(sender).displayName
-          : '',
+      lastSenderName: sender.isNotEmpty ? ChatPeer.fromJson(sender).displayName : '',
       lastAttachments: lastAttachments,
       updatedAt: lastAt,
       unread: (json['unread'] as num?)?.toInt() ?? 0,
       working: json['working'] == true,
       role: '${json['role'] ?? ''}',
       pinnedAt: DateTime.tryParse('${json['pinned_at'] ?? ''}')?.toLocal(),
-      saved:
-          json['saved'] == true ||
-          (direct && isPersonalSpaceName('${json['space_name'] ?? ''}')),
+      saved: json['saved'] == true || (direct && isPersonalSpaceName('${json['space_name'] ?? ''}')),
       home: json['home'] == true,
       blocked: json['blocked'] == true,
       canSend: json['can_send'] != false,

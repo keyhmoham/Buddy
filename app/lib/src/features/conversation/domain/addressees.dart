@@ -44,8 +44,7 @@ class Addressees {
   }
 
   static bool _names(String body, String handle) =>
-      handle.isNotEmpty &&
-      RegExp('(^|[^a-z0-9-])@${RegExp.escape(handle)}\\b', caseSensitive: false).hasMatch(body);
+      handle.isNotEmpty && RegExp('(^|[^a-z0-9-])@${RegExp.escape(handle)}\\b', caseSensitive: false).hasMatch(body);
 
   static String _handleOf(Bot b) => b.name.trim().toLowerCase().replaceFirst('@', '');
 
@@ -65,11 +64,17 @@ class Addressees {
   /// with nor the assistant.
   List<String> othersNamed(String body, List<String> mentions) {
     final peers = _peerIds;
-    final named = {for (final id in mentions) if (id.isNotEmpty && !peers.contains(id)) id};
+    final named = {
+      for (final id in mentions)
+        if (id.isNotEmpty && !peers.contains(id)) id,
+    };
     return [
       for (final b in agents)
         if (!b.isBuiltin && !peers.contains(b.id) && !peers.contains(b.accountId))
-          if (named.contains(b.id) || named.contains(b.accountId) || named.contains(b.name) || _names(body, _handleOf(b)))
+          if (named.contains(b.id) ||
+              named.contains(b.accountId) ||
+              named.contains(b.name) ||
+              _names(body, _handleOf(b)))
             b.id,
     ];
   }

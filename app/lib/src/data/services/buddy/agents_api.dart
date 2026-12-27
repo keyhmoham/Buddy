@@ -10,15 +10,16 @@ import 'files_api.dart';
 mixin AgentsApi on BuddyApi, FilesApi {
   /// The project's agent work (newest first): runs live and queued now, and
   /// each run's history. Every room's; callers keep their own.
-  Future<({List<WorkRun> live, List<WorkRun> queued, List<WorkEntry> entries})>
-      roomWork(String spaceId, {int limit = 40}) async {
-    final resp = await client
-        .call('spaces', 'turn_log', body: {'space': spaceId, 'limit': limit});
+  Future<({List<WorkRun> live, List<WorkRun> queued, List<WorkEntry> entries})> roomWork(
+    String spaceId, {
+    int limit = 40,
+  }) async {
+    final resp = await client.call('spaces', 'turn_log', body: {'space': spaceId, 'limit': limit});
     final body = (resp.body as Map?) ?? const {};
     List<Map<String, dynamic>> rows(String key) => [
-          for (final r in (body[key] as List? ?? const []))
-            if (r is Map) Map<String, dynamic>.from(r)
-        ];
+      for (final r in (body[key] as List? ?? const []))
+        if (r is Map) Map<String, dynamic>.from(r),
+    ];
     return (
       live: rows('live').map(WorkRun.fromJson).toList(),
       queued: rows('queued').map(WorkRun.fromJson).toList(),
@@ -33,62 +34,72 @@ mixin AgentsApi on BuddyApi, FilesApi {
 
   /// Runs an interrupted turn again, as it was.
   Future<void> resumeTurn(String turnId) async {
-    await client.call('spaces', 'turn_resume',
-        body: {'turn': turnId, 'verdict': 'not_executed'});
+    await client.call('spaces', 'turn_resume', body: {'turn': turnId, 'verdict': 'not_executed'});
   }
 
   /// The questions the project's agents are waiting on people for.
   Future<List<AgentQuestion>> agentQuestions(String spaceId) async {
-    final resp = await client
-        .call('spaces', 'agent_questions', body: {'space': spaceId});
+    final resp = await client.call('spaces', 'agent_questions', body: {'space': spaceId});
     return [
       for (final q in ((resp.body as Map?)?['questions'] as List? ?? const []))
-        if (q is Map) AgentQuestion.fromJson(Map<String, dynamic>.from(q))
+        if (q is Map) AgentQuestion.fromJson(Map<String, dynamic>.from(q)),
     ];
   }
 
   /// Answers an agent's question; the agent carries on with it.
-  Future<void> answerAgent(
-      String spaceId, AgentQuestion question, String answer) async {
-    await client.call('spaces', 'agent_answer',
-        body: {
-          'space': spaceId,
-          'room': question.roomId,
-          'bot': question.botId,
-          'question_id': question.id,
-          'answer': answer,
-        },
-        requestTimeout: const Duration(minutes: 10));
+  Future<void> answerAgent(String spaceId, AgentQuestion question, String answer) async {
+    await client.call(
+      'spaces',
+      'agent_answer',
+      body: {
+        'space': spaceId,
+        'room': question.roomId,
+        'bot': question.botId,
+        'question_id': question.id,
+        'answer': answer,
+      },
+      requestTimeout: const Duration(minutes: 10),
+    );
   }
 
   Future<RoomMessage> sendRoomMessage(
-      String spaceId, String roomId, String body,
-      {List<String> mentions = const [],
-      List<String> attachments = const [],
-      String replyTo = ''}) async {
+    String spaceId,
+    String roomId,
+    String body, {
+    List<String> mentions = const [],
+    List<String> attachments = const [],
+    String replyTo = '',
+  }) async {
     // Expo: mentions go through turn_submit (no reply_to); plain sends use
     // message_send (reply_to allowed). Do not host-rewrite the body first —
     // Expo posts/messages send the body as written.
     final resp = mentions.isNotEmpty
-        ? await client.call('spaces', 'turn_submit', body: {
-            'space': spaceId,
-            'room': roomId,
-            'submission_id':
-                '${session?.accountId ?? 'client'}:${DateTime.now().microsecondsSinceEpoch}',
-            'body': body,
-            'prompt': body,
-            'seeds': mentions,
-            if (attachments.isNotEmpty) 'attachments': attachments,
-          })
-        : await client.call('spaces', 'message_send', body: {
-            'space': spaceId,
-            'room': roomId,
-            'body': body,
-            // Mentions travel even when empty is intentional: Direct rooms
-            // apply spaces.directMentions (founding peer agent) server-side.
-            if (attachments.isNotEmpty) 'attachments': attachments,
-            if (replyTo.isNotEmpty) 'reply_to': replyTo,
-          });
+        ? await client.call(
+            'spaces',
+            'turn_submit',
+            body: {
+              'space': spaceId,
+              'room': roomId,
+              'submission_id': '${session?.accountId ?? 'client'}:${DateTime.now().microsecondsSinceEpoch}',
+              'body': body,
+              'prompt': body,
+              'seeds': mentions,
+              if (attachments.isNotEmpty) 'attachments': attachments,
+            },
+          )
+        : await client.call(
+            'spaces',
+            'message_send',
+            body: {
+              'space': spaceId,
+              'room': roomId,
+              'body': body,
+              // Mentions travel even when empty is intentional: Direct rooms
+              // apply spaces.directMentions (founding peer agent) server-side.
+              if (attachments.isNotEmpty) 'attachments': attachments,
+              if (replyTo.isNotEmpty) 'reply_to': replyTo,
+            },
+          );
     final m = resp.body as Map<String, dynamic>;
     return RoomMessage(
       id: m['message_id'] as String? ?? m['id'] as String? ?? '',
@@ -114,13 +125,17 @@ mixin AgentsApi on BuddyApi, FilesApi {
     String replyTo = '',
     bool voice = false,
   }) async {
-    final resp = await client.call('users', 'dm_send', body: {
-      'to': peer,
-      'body': body,
-      if (replyTo.isNotEmpty) 'reply_to': replyTo,
-      if (attachments.isNotEmpty) 'attachments': attachments,
-      if (voice) 'voice': true,
-    });
+    final resp = await client.call(
+      'users',
+      'dm_send',
+      body: {
+        'to': peer,
+        'body': body,
+        if (replyTo.isNotEmpty) 'reply_to': replyTo,
+        if (attachments.isNotEmpty) 'attachments': attachments,
+        if (voice) 'voice': true,
+      },
+    );
     final m = resp.body as Map<String, dynamic>;
     return RoomMessage(
       id: m['id'] as String? ?? '',
@@ -135,62 +150,54 @@ mixin AgentsApi on BuddyApi, FilesApi {
   }
 
   Future<List<Bot>> fetchBots({int limit = 100, int offset = 0}) async {
-    final resp = await readBody('bots', 'bot_list', body: {
-      'limit': limit,
-      if (offset > 0) 'offset': offset,
-    });
+    final resp = await readBody('bots', 'bot_list', body: {'limit': limit, if (offset > 0) 'offset': offset});
     final list = (resp.body as Map?)?['bots'] as List? ?? [];
     // Sandboxes are computers, not apps — never surface them in bot lists.
-    return list
-        .whereType<Map<String, dynamic>>()
-        .map(Bot.fromJson)
-        .where((b) => !b.isSandbox)
-        .toList();
+    return list.whereType<Map<String, dynamic>>().map(Bot.fromJson).where((b) => !b.isSandbox).toList();
   }
 
   /// List the bots (agents and apps) installed in a space. Bots are only
   /// present here when explicitly added through [addBotToSpace]. The space
   /// sandbox is omitted: it is a computer, not an app.
   Future<List<Bot>> fetchSpaceBots(String spaceId) async {
-    final resp =
-        await client.call('spaces', 'bots_list', body: {'space': spaceId});
+    final resp = await client.call('spaces', 'bots_list', body: {'space': spaceId});
     final list = (resp.body as Map?)?['bots'] as List? ?? [];
     return list
         .whereType<Map<String, dynamic>>()
-        .map((j) => Bot.fromJson({
-              'id': j['id'],
-              'owner_id': j['owner_id'] ?? '',
-              'account_id': j['account_id'],
-              'name': j['name'],
-              'kind': j['kind'],
-              'vm_type': j['vm_type'],
-              'status': j['status'],
-              'image_ref': j['image_ref'] ?? '',
-              'has_frontend': j['has_frontend'] ?? false,
-              'avatar': j['avatar'] ?? '',
-            }))
+        .map(
+          (j) => Bot.fromJson({
+            'id': j['id'],
+            'owner_id': j['owner_id'] ?? '',
+            'account_id': j['account_id'],
+            'name': j['name'],
+            'kind': j['kind'],
+            'vm_type': j['vm_type'],
+            'status': j['status'],
+            'image_ref': j['image_ref'] ?? '',
+            'has_frontend': j['has_frontend'] ?? false,
+            'avatar': j['avatar'] ?? '',
+          }),
+        )
         .where((b) => !b.isSandbox)
         .toList();
   }
 
   /// Add a bot (agent or app) to a space so it becomes available there.
-  Future<void> addBotToSpace(String spaceId, String botId,
-      {String roomId = ''}) async {
-    await client.call('spaces', 'bot_add', body: {
-      'space': spaceId,
-      if (roomId.isNotEmpty) 'room': roomId,
-      'bot': botId,
-    });
+  Future<void> addBotToSpace(String spaceId, String botId, {String roomId = ''}) async {
+    await client.call(
+      'spaces',
+      'bot_add',
+      body: {'space': spaceId, if (roomId.isNotEmpty) 'room': roomId, 'bot': botId},
+    );
   }
 
   /// Remove a bot from a space.
-  Future<void> removeBotFromSpace(String spaceId, String botId,
-      {String roomId = ''}) async {
-    await client.call('spaces', 'bot_remove', body: {
-      'space': spaceId,
-      if (roomId.isNotEmpty) 'room': roomId,
-      'bot': botId,
-    });
+  Future<void> removeBotFromSpace(String spaceId, String botId, {String roomId = ''}) async {
+    await client.call(
+      'spaces',
+      'bot_remove',
+      body: {'space': spaceId, if (roomId.isNotEmpty) 'room': roomId, 'bot': botId},
+    );
   }
 
   Future<Bot> createBot({
@@ -214,32 +221,29 @@ mixin AgentsApi on BuddyApi, FilesApi {
     int? diskMb,
     Map<String, String>? entities,
   }) async {
-    final resp = await client.call('bots', 'bot_create', body: {
-      'name': name,
-      'kind': kind,
-      'vm_type': vmType,
-      if (description != null && description.isNotEmpty)
-        'description': description,
-      if (imageRef != null && imageRef.isNotEmpty) 'image_ref': imageRef,
-      if (specYml != null && specYml.isNotEmpty) 'spec_yml': specYml,
-      if (frontend != null && frontend.isNotEmpty) 'frontend': frontend,
-      if (module != null && module.isNotEmpty) 'module': module,
-      if (instructions != null && instructions.isNotEmpty)
-        'instructions': instructions,
-      if (provider != null && provider.isNotEmpty) 'provider': provider,
-      if (model != null && model.isNotEmpty) 'model': model,
-      if (maxTurns != null && maxTurns > 0) 'max_turns': maxTurns,
-      if (maxTokens != null && maxTokens > 0) 'max_tokens': maxTokens,
-      if (skills != null && skills.isNotEmpty) 'skills': skills,
-      if (widgetDsl != null && widgetDsl.isNotEmpty) 'widget_dsl': widgetDsl,
-      if (cpu != null && cpu > 0)
-        'resources': {
-          'cpu': cpu,
-          'memory': memoryMb ?? 512,
-          'disk': diskMb ?? 512,
-        },
-      if (entities != null && entities.isNotEmpty) 'entities': entities,
-    });
+    final resp = await client.call(
+      'bots',
+      'bot_create',
+      body: {
+        'name': name,
+        'kind': kind,
+        'vm_type': vmType,
+        if (description != null && description.isNotEmpty) 'description': description,
+        if (imageRef != null && imageRef.isNotEmpty) 'image_ref': imageRef,
+        if (specYml != null && specYml.isNotEmpty) 'spec_yml': specYml,
+        if (frontend != null && frontend.isNotEmpty) 'frontend': frontend,
+        if (module != null && module.isNotEmpty) 'module': module,
+        if (instructions != null && instructions.isNotEmpty) 'instructions': instructions,
+        if (provider != null && provider.isNotEmpty) 'provider': provider,
+        if (model != null && model.isNotEmpty) 'model': model,
+        if (maxTurns != null && maxTurns > 0) 'max_turns': maxTurns,
+        if (maxTokens != null && maxTokens > 0) 'max_tokens': maxTokens,
+        if (skills != null && skills.isNotEmpty) 'skills': skills,
+        if (widgetDsl != null && widgetDsl.isNotEmpty) 'widget_dsl': widgetDsl,
+        if (cpu != null && cpu > 0) 'resources': {'cpu': cpu, 'memory': memoryMb ?? 512, 'disk': diskMb ?? 512},
+        if (entities != null && entities.isNotEmpty) 'entities': entities,
+      },
+    );
     final m = resp.body as Map<String, dynamic>;
     return Bot(
       id: m['bot_id'] as String? ?? '',
@@ -293,21 +297,24 @@ mixin AgentsApi on BuddyApi, FilesApi {
       if (provider != null && provider.isNotEmpty) 'provider': provider,
       if (model != null && model.isNotEmpty) 'model': model,
     };
-    await client.call('bots', 'bot_edit', body: {
-      'bot': botId,
-      'name': ?name,
-      'instructions': ?instructions,
-      if (provider != null && provider.isNotEmpty) 'provider': provider,
-      if (model != null && model.isNotEmpty) 'model': model,
-      if (descriptorPatch.isNotEmpty) 'descriptor_patch': descriptorPatch,
-    });
-    if (cpu != null && cpu > 0) {
-      await client.call('bots', 'bot_resize', body: {
+    await client.call(
+      'bots',
+      'bot_edit',
+      body: {
         'bot': botId,
-        'cpu': cpu,
-        'memory_mb': memoryMb ?? 512,
-        'disk_mb': diskMb ?? 512,
-      });
+        'name': ?name,
+        'instructions': ?instructions,
+        if (provider != null && provider.isNotEmpty) 'provider': provider,
+        if (model != null && model.isNotEmpty) 'model': model,
+        if (descriptorPatch.isNotEmpty) 'descriptor_patch': descriptorPatch,
+      },
+    );
+    if (cpu != null && cpu > 0) {
+      await client.call(
+        'bots',
+        'bot_resize',
+        body: {'bot': botId, 'cpu': cpu, 'memory_mb': memoryMb ?? 512, 'disk_mb': diskMb ?? 512},
+      );
     }
   }
 
@@ -317,12 +324,13 @@ mixin AgentsApi on BuddyApi, FilesApi {
   }
 
   /// Chat with an agent or ask an app backend (`message.ask`: to, body, …).
-  Future<String> askBot(String botId, String message,
-      {List<Map<String, String>> history = const []}) async {
-    final resp = await client.call('message', 'ask', body: {
-      'to': botId,
-      'body': message,
-    }, requestTimeout: const Duration(minutes: 5));
+  Future<String> askBot(String botId, String message, {List<Map<String, String>> history = const []}) async {
+    final resp = await client.call(
+      'message',
+      'ask',
+      body: {'to': botId, 'body': message},
+      requestTimeout: const Duration(minutes: 5),
+    );
     final m = resp.body as Map<String, dynamic>;
     if (m['status'] == 'answered' && m['response'] != null) {
       return (m['response'] as String?) ?? '';
@@ -330,114 +338,132 @@ mixin AgentsApi on BuddyApi, FilesApi {
     final correlation = m['correlation_id'] as String? ?? '';
     if (correlation.isEmpty) return '';
     // Poll once for the answer.
-    final got =
-        await client.call('message', 'get', body: {'message': correlation});
+    final got = await client.call('message', 'get', body: {'message': correlation});
     final g = got.body as Map<String, dynamic>;
     return (g['response'] as String?) ?? '';
   }
 
   /// Run a shell command in a space's shared sandbox.
   Future<String> sandboxExec(String spaceId, String command) async {
-    final resp = await client.call('spaces', 'sandbox_exec', body: {
-      'space': spaceId,
-      'command': command,
-    });
+    final resp = await client.call('spaces', 'sandbox_exec', body: {'space': spaceId, 'command': command});
     return ((resp.body as Map?)?['output'] as String?) ?? '';
   }
 
   /// Workspace computer status (`spaces.computer` operation `status`).
   Future<Map<String, dynamic>> sandboxStatus(String spaceId) async {
-    final resp = await client.call('spaces', 'computer', body: {
-      'space': spaceId,
-      'operation': 'status',
-    }, requestTimeout: const Duration(minutes: 3));
+    final resp = await client.call(
+      'spaces',
+      'computer',
+      body: {'space': spaceId, 'operation': 'status'},
+      requestTimeout: const Duration(minutes: 3),
+    );
     return (resp.body as Map?)?.cast<String, dynamic>() ?? const {};
   }
 
   /// Provision / wake the workspace computer (`spaces.computer` `provision`).
   Future<Map<String, dynamic>> sandboxStart(String spaceId) async {
-    final resp = await client.call('spaces', 'computer', body: {
-      'space': spaceId,
-      'operation': 'provision',
-    }, requestTimeout: const Duration(minutes: 3));
+    final resp = await client.call(
+      'spaces',
+      'computer',
+      body: {'space': spaceId, 'operation': 'provision'},
+      requestTimeout: const Duration(minutes: 3),
+    );
     return (resp.body as Map?)?.cast<String, dynamic>() ?? const {};
   }
 
   /// Sleep the workspace computer (`spaces.computer` `sleep`).
   Future<Map<String, dynamic>> sandboxStop(String spaceId) async {
-    final resp = await client.call('spaces', 'computer', body: {
-      'space': spaceId,
-      'operation': 'sleep',
-    }, requestTimeout: const Duration(minutes: 3));
+    final resp = await client.call(
+      'spaces',
+      'computer',
+      body: {'space': spaceId, 'operation': 'sleep'},
+      requestTimeout: const Duration(minutes: 3),
+    );
     return (resp.body as Map?)?.cast<String, dynamic>() ?? const {};
   }
 
   /// Search public workspaces across the platform (paged).
-  Future<List<Map<String, dynamic>>> searchSpaces(String query,
-      {int limit = 20, int offset = 0}) async {
-    final resp = await client.call('spaces', 'space_search', body: {
-      if (query.isNotEmpty) 'query': query,
-      'limit': limit,
-      if (offset > 0) 'offset': offset,
-    });
+  Future<List<Map<String, dynamic>>> searchSpaces(String query, {int limit = 20, int offset = 0}) async {
+    final resp = await client.call(
+      'spaces',
+      'space_search',
+      body: {if (query.isNotEmpty) 'query': query, 'limit': limit, if (offset > 0) 'offset': offset},
+    );
     final list = (resp.body as Map?)?['spaces'] as List? ?? [];
     return list.whereType<Map<String, dynamic>>().toList();
   }
 
   /// Search agents and apps across the whole platform (paged). Sandbox
   /// instances are never returned as apps.
-  Future<List<Map<String, dynamic>>> searchBots(String query,
-      {String kind = '', int limit = 20, int offset = 0}) async {
-    final resp = await client.call('bots', 'bot_search', body: {
-      if (query.isNotEmpty) 'query': query,
-      if (kind.isNotEmpty) 'kind': kind,
-      'limit': limit,
-      if (offset > 0) 'offset': offset,
-    });
+  Future<List<Map<String, dynamic>>> searchBots(
+    String query, {
+    String kind = '',
+    int limit = 20,
+    int offset = 0,
+  }) async {
+    final resp = await client.call(
+      'bots',
+      'bot_search',
+      body: {
+        if (query.isNotEmpty) 'query': query,
+        if (kind.isNotEmpty) 'kind': kind,
+        'limit': limit,
+        if (offset > 0) 'offset': offset,
+      },
+    );
     final list = (resp.body as Map?)?['bots'] as List? ?? [];
     return list
         .whereType<Map<String, dynamic>>()
-        .where((b) => !Bot.fromJson({
-              'id': b['id'],
-              'owner_id': b['owner_id'] ?? '',
-              'account_id': b['account_id'] ?? '',
-              'name': b['name'],
-              'kind': b['kind'],
-              'vm_type': b['vm_type'],
-              'status': b['status'] ?? '',
-            }).isSandbox)
+        .where(
+          (b) => !Bot.fromJson({
+            'id': b['id'],
+            'owner_id': b['owner_id'] ?? '',
+            'account_id': b['account_id'] ?? '',
+            'name': b['name'],
+            'kind': b['kind'],
+            'vm_type': b['vm_type'],
+            'status': b['status'] ?? '',
+          }).isSandbox,
+        )
         .toList();
   }
 
   /// Members of a space (`spaces.members_list`: space, limit, offset). [kind]
   /// is filtered client-side (Expo does not send it).
-  Future<List<Map<String, dynamic>>> fetchSpaceMembers(String spaceId,
-      {String kind = '', int limit = 50, int offset = 0}) async {
-    final resp = await client.call('spaces', 'members_list', body: {
-      'space': spaceId,
-      'limit': limit,
-      if (offset > 0) 'offset': offset,
-    });
+  Future<List<Map<String, dynamic>>> fetchSpaceMembers(
+    String spaceId, {
+    String kind = '',
+    int limit = 50,
+    int offset = 0,
+  }) async {
+    final resp = await client.call(
+      'spaces',
+      'members_list',
+      body: {'space': spaceId, 'limit': limit, if (offset > 0) 'offset': offset},
+    );
     var list = (resp.body as Map?)?['members'] as List? ?? [];
     var members = list.whereType<Map<String, dynamic>>().toList();
     if (kind.isNotEmpty) {
       members = [
         for (final m in members)
-          if ('${m['kind'] ?? ''}' == kind) m
+          if ('${m['kind'] ?? ''}' == kind) m,
       ];
     }
     return members;
   }
 
   /// Search room messages across a whole space, newest first (paged).
-  Future<List<Map<String, dynamic>>> searchSpaceMessages(String spaceId,
-      {String query = '', int limit = 50, int offset = 0}) async {
-    final resp = await client.call('spaces', 'message_search', body: {
-      'space': spaceId,
-      if (query.isNotEmpty) 'query': query,
-      'limit': limit,
-      if (offset > 0) 'offset': offset,
-    });
+  Future<List<Map<String, dynamic>>> searchSpaceMessages(
+    String spaceId, {
+    String query = '',
+    int limit = 50,
+    int offset = 0,
+  }) async {
+    final resp = await client.call(
+      'spaces',
+      'message_search',
+      body: {'space': spaceId, if (query.isNotEmpty) 'query': query, 'limit': limit, if (offset > 0) 'offset': offset},
+    );
     final list = (resp.body as Map?)?['messages'] as List? ?? [];
     return list.whereType<Map<String, dynamic>>().toList();
   }
@@ -450,12 +476,8 @@ mixin AgentsApi on BuddyApi, FilesApi {
   }
 
   /// Read a runtime entity with its metadata (value, mime, size, encoding).
-  Future<Map<String, dynamic>> fetchBotEntityInfo(
-      String botId, String key) async {
-    final resp = await client.call('bots', 'entity_get', body: {
-      'bot': botId,
-      'key': key,
-    });
+  Future<Map<String, dynamic>> fetchBotEntityInfo(String botId, String key) async {
+    final resp = await client.call('bots', 'entity_get', body: {'bot': botId, 'key': key});
     final m = (resp.body as Map?)?.cast<String, dynamic>() ?? const {};
     return {
       'value': m['value'] as String? ?? '',

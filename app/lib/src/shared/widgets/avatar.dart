@@ -18,7 +18,8 @@ import '../pet/pet_look.dart';
 final pictureProvider = Provider<ImageProvider? Function(String? avatar)>((ref) {
   final service = ref.watch(buddyServiceProvider);
   // A creature's look is text, not a picture (see shared/pet/pet_look.dart).
-  return (avatar) => avatar == null || avatar.trim().isEmpty || isPetAvatar(avatar.trim()) ? null : service.avatarImage(avatar);
+  return (avatar) =>
+      avatar == null || avatar.trim().isEmpty || isPetAvatar(avatar.trim()) ? null : service.avatarImage(avatar);
 });
 
 /// The picture of a person, an agent, a chat, a group or a space, wherever it
@@ -88,11 +89,7 @@ class AppAvatar extends ConsumerWidget {
           : AvatarFace(
               size: size,
               borderRadius: corners,
-              foregroundImage: decodedAt(
-                context,
-                image ?? ref.watch(pictureProvider)(avatar),
-                size,
-              ),
+              foregroundImage: decodedAt(context, image ?? ref.watch(pictureProvider)(avatar), size),
               child: LetterTile(name, size: size, letters: letters, icon: icon),
             ),
     );

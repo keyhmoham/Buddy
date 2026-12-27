@@ -28,10 +28,7 @@ import 'explore_result_rows.dart';
 /// The channels and groups of the person's messengers: what is popular, the
 /// feeds, and those they are in.
 class ChannelsPage extends StatefulWidget {
-  const ChannelsPage({
-    super.key,
-    required this.choices,
-  });
+  const ChannelsPage({super.key, required this.choices});
 
   /// The search of Explore, whose choice of networks this page follows.
   final NetworkSearch choices;
@@ -42,20 +39,12 @@ class ChannelsPage extends StatefulWidget {
 
 class _ChannelsPageState extends State<ChannelsPage> {
   static const _feeds = {FindKinds.feeds, FindKinds.packs};
-  static const _rooms = {
-    FindKinds.channels,
-    FindKinds.groups,
-    FindKinds.servers,
-  };
+  static const _rooms = {FindKinds.channels, FindKinds.groups, FindKinds.servers};
   static const _kinds = {..._rooms, ..._feeds, FindKinds.joined};
   static const _few = 5;
 
   final _query = TextEditingController();
-  late final _search = NetworkSearch(
-    widget.choices.repo,
-    widget.choices.finder,
-    choices: widget.choices,
-  );
+  late final _search = NetworkSearch(widget.choices.repo, widget.choices.finder, choices: widget.choices);
   late final _actions = foundActions(_search);
   final _open = <String>{};
   String? _opening;
@@ -100,14 +89,7 @@ class _ChannelsPageState extends State<ChannelsPage> {
               icon: AppIcons.filter,
               tooltip: t('Where to search', 'کجا جستجو شود'),
               dot: widget.choices.chosen,
-              onPressed: () => unawaited(
-                showAppSheet<void>(
-                  context,
-                  SourcesSheet(
-                    search: widget.choices,
-                  ),
-                ),
-              ),
+              onPressed: () => unawaited(showAppSheet<void>(context, SourcesSheet(search: widget.choices))),
             ),
           ),
         ],
@@ -115,15 +97,10 @@ class _ChannelsPageState extends State<ChannelsPage> {
       body: Column(
         children: [
           Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: context.metrics.gutter,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
             child: SoftSearchField(
               controller: _query,
-              hintText: t(
-                'Search channels and groups',
-                'جستجوی کانال‌ها و گروه‌ها',
-              ),
+              hintText: t('Search channels and groups', 'جستجوی کانال‌ها و گروه‌ها'),
               textInputAction: TextInputAction.search,
               onChanged: (v) {
                 _open.clear();
@@ -134,13 +111,9 @@ class _ChannelsPageState extends State<ChannelsPage> {
           ),
           Expanded(
             child: ListenableBuilder(
-              listenable: Listenable.merge([
-                _search,
-                widget.choices.repo,
-              ]),
+              listenable: Listenable.merge([_search, widget.choices.repo]),
               builder: (context, _) => ListView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: EdgeInsets.fromLTRB(
                   context.metrics.gutter,
                   0,
@@ -169,10 +142,7 @@ class _ChannelsPageState extends State<ChannelsPage> {
     final known = {for (final f in joined) f.hit.chatId};
     final mine = [
       for (final c in widget.choices.repo.chats)
-        if (c.kind == 'channel' &&
-            !known.contains(c.id) &&
-            c.title.toLowerCase().contains(q.toLowerCase()))
-          c,
+        if (c.kind == 'channel' && !known.contains(c.id) && c.title.toLowerCase().contains(q.toLowerCase())) c,
     ];
     final inThem = <Object>[...mine, ...joined];
     final slots = _search.slotsOf(_kinds);
@@ -191,22 +161,15 @@ class _ChannelsPageState extends State<ChannelsPage> {
       if (waiting)
         Padding(
           padding: context.insets(const EdgeInsets.only(top: 12)),
-          child: SearchNetworksRow(
-            query: q,
-            search: _search,
-          ),
+          child: SearchNetworksRow(query: q, search: _search),
         ),
       ..._section(
-        q.isEmpty
-            ? t('Popular', 'محبوب')
-            : t('Channels and groups', 'کانال‌ها و گروه‌ها'),
+        q.isEmpty ? t('Popular', 'محبوب') : t('Channels and groups', 'کانال‌ها و گروه‌ها'),
         rooms,
         slots.where((s) => _rooms.contains(s.offer.kind)),
       ),
       ..._section(
-        networks.length == 1
-            ? t('${networks.single} feeds', 'فیدهای ${networks.single}')
-            : t('Feeds', 'فیدها'),
+        networks.length == 1 ? t('${networks.single} feeds', 'فیدهای ${networks.single}') : t('Feeds', 'فیدها'),
         feeds,
         slots.where((s) => _feeds.contains(s.offer.kind)),
       ),
@@ -226,19 +189,11 @@ class _ChannelsPageState extends State<ChannelsPage> {
                 )
               : '',
         ),
-      if (failed.isNotEmpty)
-        FindFailures(
-          failed: failed.values.toList(),
-          onRetry: (l) => l.forEach(_search.retry),
-        ),
+      if (failed.isNotEmpty) FindFailures(failed: failed.values.toList(), onRetry: (l) => l.forEach(_search.retry)),
     ];
   }
 
-  List<Widget> _section(
-    String title,
-    List<Object> all,
-    Iterable<FindSlot> slots,
-  ) {
+  List<Widget> _section(String title, List<Object> all, Iterable<FindSlot> slots) {
     if (all.isEmpty) return const [];
     final open = _open.contains(title);
     final later = [
@@ -247,9 +202,7 @@ class _ChannelsPageState extends State<ChannelsPage> {
     ];
     return [
       SectionTitle(title),
-      ListCard(
-        children: [for (final a in open ? all : all.take(_few)) _row(a)],
-      ),
+      ListCard(children: [for (final a in open ? all : all.take(_few)) _row(a)]),
       if (open ? later.isNotEmpty : all.length > _few || later.isNotEmpty)
         ShowMore(
           busy: later.any((s) => s.loadingMore),
@@ -263,10 +216,7 @@ class _ChannelsPageState extends State<ChannelsPage> {
 
   Widget _row(Object a) {
     if (a is BridgedChat) {
-      final chat = summaryOfBridged(
-        a,
-        imageUrl: widget.choices.repo.api.mediaUrl(a.avatar) ?? '',
-      );
+      final chat = summaryOfBridged(a, imageUrl: widget.choices.repo.api.mediaUrl(a.avatar) ?? '');
       return AppRow(
         key: ValueKey('in-${a.id}'),
         leading: WithNetwork(
@@ -276,12 +226,7 @@ class _ChannelsPageState extends State<ChannelsPage> {
         title: a.title,
         subtitle: Text(
           a.members > 0
-              ? membersLine(
-                  context,
-                  FindKinds.channels,
-                  a.members,
-                  platform: a.platform,
-                )
+              ? membersLine(context, FindKinds.channels, a.members, platform: a.platform)
               : networkName(a.platform),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,

@@ -47,39 +47,57 @@ class _Slow extends FakeMessengerApi {
   Future<void> markRead(String chatId) => _wait();
 
   @override
-  Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', String txn = '', bool silent = false, int scheduleAt = 0}) async {
+  Future<String> send(
+    String chatId,
+    String text, {
+    String replyTo = '',
+    String editOf = '',
+    String txn = '',
+    bool silent = false,
+    int scheduleAt = 0,
+  }) async {
     await _wait();
     return super.send(chatId, text, replyTo: replyTo, editOf: editOf, txn: txn, silent: silent, scheduleAt: scheduleAt);
   }
 
   @override
-  Future<String> sendMedia(String chatId, Uint8List bytes,
-      {required String name,
-      required String mime,
-      String caption = '',
-      String replyTo = '',
-      bool voice = false,
-      int width = 0,
-      int height = 0,
-      int durationMs = 0,
-      bool silent = false,
-      int scheduleAt = 0,
-      bool viewOnce = false,
-      bool videoNote = false}) async {
+  Future<String> sendMedia(
+    String chatId,
+    Uint8List bytes, {
+    required String name,
+    required String mime,
+    String caption = '',
+    String replyTo = '',
+    bool voice = false,
+    int width = 0,
+    int height = 0,
+    int durationMs = 0,
+    bool silent = false,
+    int scheduleAt = 0,
+    bool viewOnce = false,
+    bool videoNote = false,
+  }) async {
     await _wait();
     return super.sendMedia(chatId, bytes, name: name, mime: mime, caption: caption);
   }
 }
 
 BridgedMessage _poll(String id) => BridgedMessage(
-      id: id,
-      chatId: 'chat1',
-      sender: const BridgedSender(id: '@dana', name: 'Dana'),
-      kind: 'text',
-      body: 'Lunch?',
-      ts: 1,
-      poll: const BridgedPoll(question: 'Lunch?', answers: [PollAnswer(id: 'a', text: 'Pizza', votes: 1, mine: true), PollAnswer(id: 'b', text: 'Sushi')], voters: 1),
-    );
+  id: id,
+  chatId: 'chat1',
+  sender: const BridgedSender(id: '@dana', name: 'Dana'),
+  kind: 'text',
+  body: 'Lunch?',
+  ts: 1,
+  poll: const BridgedPoll(
+    question: 'Lunch?',
+    answers: [
+      PollAnswer(id: 'a', text: 'Pizza', votes: 1, mine: true),
+      PollAnswer(id: 'b', text: 'Sushi'),
+    ],
+    voters: 1,
+  ),
+);
 
 void main() {
   late _Slow api;
@@ -114,7 +132,15 @@ void main() {
   test('replacing a reaction swaps it at once and keeps it once the network agrees', () async {
     final m = msg(r'$1', 'hi');
     await open([
-      BridgedMessage(id: m.id, chatId: m.chatId, sender: m.sender, kind: 'text', body: 'hi', ts: 1, reactions: const [BridgedReaction(key: '👍', count: 1, mine: true)]),
+      BridgedMessage(
+        id: m.id,
+        chatId: m.chatId,
+        sender: m.sender,
+        kind: 'text',
+        body: 'hi',
+        ts: 1,
+        reactions: const [BridgedReaction(key: '👍', count: 1, mine: true)],
+      ),
     ]);
     final done = repo.setReaction('chat1', r'$1', '❤️', remove: ['👍']);
     await Future<void>.delayed(Duration.zero);
@@ -210,13 +236,31 @@ void main() {
   test('a new message from the live feed updates the chat list: preview, place and badge', () async {
     api.chatList = [chatOf(id: 'a', activity: 1), chatOf(id: 'b', activity: 5)];
     await repo.init();
-    repo.applyEvent(GatewayEvent('message', chatId: 'a', message: msg(r'$9', 'news', ts: 9, chat: 'a')));
+    repo.applyEvent(
+      GatewayEvent(
+        'message',
+        chatId: 'a',
+        message: msg(r'$9', 'news', ts: 9, chat: 'a'),
+      ),
+    );
     expect(repo.chats.first.id, 'a');
     expect(repo.chats.first.last!.body, 'news');
     expect(repo.chats.first.unread, 1);
     // The person's own message does not count as unread; an old one (history arriving) changes nothing.
-    repo.applyEvent(GatewayEvent('message', chatId: 'a', message: msg(r'$10', 'mine', ts: 10, me: true, chat: 'a')));
-    repo.applyEvent(GatewayEvent('message', chatId: 'a', message: msg(r'$3', 'older', ts: 3, chat: 'a')));
+    repo.applyEvent(
+      GatewayEvent(
+        'message',
+        chatId: 'a',
+        message: msg(r'$10', 'mine', ts: 10, me: true, chat: 'a'),
+      ),
+    );
+    repo.applyEvent(
+      GatewayEvent(
+        'message',
+        chatId: 'a',
+        message: msg(r'$3', 'older', ts: 3, chat: 'a'),
+      ),
+    );
     expect(repo.chats.first.unread, 1);
     expect(repo.chats.first.last!.body, 'mine');
   });
@@ -225,7 +269,13 @@ void main() {
     api.chatList = [chatOf(id: 'a')];
     await repo.init();
     api.chatList = [chatOf(id: 'a'), chatOf(id: 'z', activity: 50)];
-    repo.applyEvent(GatewayEvent('message', chatId: 'z', message: msg(r'$1', 'hello', chat: 'z')));
+    repo.applyEvent(
+      GatewayEvent(
+        'message',
+        chatId: 'z',
+        message: msg(r'$1', 'hello', chat: 'z'),
+      ),
+    );
     await Future<void>.delayed(const Duration(milliseconds: 30));
     expect(repo.chats.map((c) => c.id), contains('z'));
   });

@@ -32,8 +32,7 @@ Future<void> openPreview(
   required String title,
 }) async {
   final desk = DeskScope.maybeOf(context);
-  if (desk != null &&
-      MediaQuery.sizeOf(context).width >= computerSheetBreakpoint) {
+  if (desk != null && MediaQuery.sizeOf(context).width >= computerSheetBreakpoint) {
     await desk.openPage(page, title: title);
     return;
   }
@@ -142,7 +141,9 @@ class _LivePreviewState extends ConsumerState<LivePreview> {
   @override
   void initState() {
     super.initState();
-    if (widget.spaceId.isNotEmpty) ref.listenManual(_provider, fireImmediately: true, (_, computer) => _follow(computer));
+    if (widget.spaceId.isNotEmpty) {
+      ref.listenManual(_provider, fireImmediately: true, (_, computer) => _follow(computer));
+    }
     unawaited(_prepare());
   }
 
@@ -225,8 +226,7 @@ class _LivePreviewState extends ConsumerState<LivePreview> {
 
   Future<void> _openInBrowser() async {
     final url = _browserUrl;
-    if (url == null ||
-        !await launchUrl(url, mode: LaunchMode.externalApplication)) {
+    if (url == null || !await launchUrl(url, mode: LaunchMode.externalApplication)) {
       if (mounted) context.showMessage(context.l10n.couldNotOpenTheBrowser);
     }
   }
@@ -238,20 +238,8 @@ class _LivePreviewState extends ConsumerState<LivePreview> {
       final scheme = Theme.of(context).colorScheme;
       return Center(
         child: _phase == _Phase.preparing
-            ? SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: scheme.primary,
-                ),
-              )
-            : Icon(
-                _phase == _Phase.asleep
-                    ? AppIcons.moon
-                    : AppIcons.cloudOff,
-                color: scheme.onSurfaceVariant,
-              ),
+            ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: scheme.primary))
+            : Icon(_phase == _Phase.asleep ? AppIcons.moon : AppIcons.cloudOff, color: scheme.onSurfaceVariant),
       );
     }
     final body = switch (_phase) {
@@ -268,9 +256,7 @@ class _LivePreviewState extends ConsumerState<LivePreview> {
         claimGestures: widget.onClose != null,
       ),
       _Phase.preparing => Preparing(
-        step: computer?.awake ?? true
-            ? context.l10n.starting2(_name)
-            : context.l10n.wakingTheComputer,
+        step: computer?.awake ?? true ? context.l10n.starting2(_name) : context.l10n.wakingTheComputer,
         detail: computer?.awake ?? true
             ? context.l10n.makingSureItIsRunningAnd
             : context.l10n.itSleptWhileNothingUsedIt,
@@ -302,9 +288,7 @@ class _LivePreviewState extends ConsumerState<LivePreview> {
             padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 16, end: 4)),
             decoration: BoxDecoration(
               color: context.surfaceColor(SurfaceRole.pane),
-              border: Border(
-                bottom: BorderSide(color: scheme.outlineVariant, width: .5),
-              ),
+              border: Border(bottom: BorderSide(color: scheme.outlineVariant, width: .5)),
             ),
             child: Row(
               children: [
@@ -319,10 +303,7 @@ class _LivePreviewState extends ConsumerState<LivePreview> {
                         widget.title.isEmpty ? context.l10n.preview : widget.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: context.text.body,
-                          fontWeight: context.weight(700),
-                        ),
+                        style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700)),
                       ),
                       if (computer != null)
                         Row(
@@ -331,10 +312,7 @@ class _LivePreviewState extends ConsumerState<LivePreview> {
                             SizedBox(width: context.space(5)),
                             Text(
                               context.l10n.computer2(computer.state.label.toLowerCase()),
-                              style: TextStyle(
-                                fontSize: context.text.small,
-                                color: scheme.onSurfaceVariant,
-                              ),
+                              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                             ),
                           ],
                         ),
@@ -378,8 +356,6 @@ Future<void> copyPreviewLink(BuildContext context, String page) async {
         if (e.key != 'token') e.key: e.value,
     },
   );
-  await Clipboard.setData(
-    ClipboardData(text: bare.toString().replaceFirst(RegExp(r'\?$'), '')),
-  );
+  await Clipboard.setData(ClipboardData(text: bare.toString().replaceFirst(RegExp(r'\?$'), '')));
   if (context.mounted) context.showMessage(context.l10n.linkCopied);
 }

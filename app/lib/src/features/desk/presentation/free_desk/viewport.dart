@@ -11,8 +11,7 @@ mixin _FreeDeskViewport on _FreeDeskBase {
   Offset _toScreen(Offset world) => world * _scale + _pan;
 
   @override
-  Rect _toScreenRect(Rect r) =>
-      Rect.fromPoints(_toScreen(r.topLeft), _toScreen(r.bottomRight));
+  Rect _toScreenRect(Rect r) => Rect.fromPoints(_toScreen(r.topLeft), _toScreen(r.bottomRight));
 
   @override
   bool get _narrow => _viewport != Size.zero && _viewport.width < _narrowBoard;
@@ -21,10 +20,8 @@ mixin _FreeDeskViewport on _FreeDeskBase {
   double get _bottomBand => _narrow ? _bottomBandNarrow : _bottomBandWide;
 
   @override
-  Rect _visibleWorld() => Rect.fromPoints(
-    _toWorld(Offset.zero),
-    _toWorld(Offset(_viewport.width, _viewport.height - _bottomBand)),
-  );
+  Rect _visibleWorld() =>
+      Rect.fromPoints(_toWorld(Offset.zero), _toWorld(Offset(_viewport.width, _viewport.height - _bottomBand)));
 
   void _glideStep() {
     final p = _panTween, s = _scaleTween;
@@ -55,10 +52,7 @@ mixin _FreeDeskViewport on _FreeDeskBase {
   }
 
   @override
-  void _zoomBy(double factor) => _zoomAt(
-    factor,
-    Offset(_viewport.width / 2, (_viewport.height - _bottomBand) / 2),
-  );
+  void _zoomBy(double factor) => _zoomAt(factor, Offset(_viewport.width / 2, (_viewport.height - _bottomBand) / 2));
 
   /// Shows everything: the cards, the notes and the rest.
   @override
@@ -85,8 +79,7 @@ mixin _FreeDeskViewport on _FreeDeskBase {
         .toDouble();
     final pan = Offset(
       _viewport.width / 2 - all.center.dx * scale,
-      widget.topInset + (_viewport.height - widget.topInset - _bottomBand) / 2 -
-          all.center.dy * scale,
+      widget.topInset + (_viewport.height - widget.topInset - _bottomBand) / 2 - all.center.dy * scale,
     );
     _glideTo(pan, scale);
   }
@@ -95,9 +88,7 @@ mixin _FreeDeskViewport on _FreeDeskBase {
   void _reveal(Rect r) {
     final pan = Offset(
       _viewport.width / 2 - r.center.dx * _scale,
-      widget.topInset +
-          (_viewport.height - widget.topInset - _bottomBand) / 2 -
-          r.center.dy * _scale,
+      widget.topInset + (_viewport.height - widget.topInset - _bottomBand) / 2 - r.center.dy * _scale,
     );
     _glideTo(pan, _scale);
   }

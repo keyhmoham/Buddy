@@ -45,8 +45,7 @@ class HomeTabBar extends StatelessWidget {
         MediaQuery.viewPaddingOf(context).bottom;
   }
 
-  static bool _attached(BuildContext context) =>
-      context.style(LayoutProps.navigation) == NavigationLook.attached;
+  static bool _attached(BuildContext context) => context.style(LayoutProps.navigation) == NavigationLook.attached;
 
   final String selectedSlot;
   final ValueChanged<String> onSelect;
@@ -84,16 +83,10 @@ class HomeTabBar extends StatelessWidget {
     if (attached) {
       final line = style.line(ShapeProps.floatLine);
       return DecoratedBox(
-        decoration: BoxDecoration(
-          boxShadow: style.shadow(SurfaceProps.floatShadow),
-        ),
+        decoration: BoxDecoration(boxShadow: style.shadow(SurfaceProps.floatShadow)),
         child: Material(
           color: context.palette.card,
-          shape: Border(
-            top: line == BorderSide.none
-                ? BorderSide(color: context.palette.paneLine)
-                : line,
-          ),
+          shape: Border(top: line == BorderSide.none ? BorderSide(color: context.palette.paneLine) : line),
           child: Padding(
             padding: EdgeInsets.only(bottom: below),
             child: SizedBox(
@@ -131,11 +124,7 @@ class HomeTabBar extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: context.space(10),
-            children: [
-              if (first) ?assistant,
-              pill,
-              if (!first) ?assistant,
-            ],
+            children: [if (first) ?assistant, pill, if (!first) ?assistant],
           ),
         ),
       ),
@@ -145,12 +134,7 @@ class HomeTabBar extends StatelessWidget {
 
 /// The places in a row, and the mark that slides to the chosen one.
 class _Places extends StatelessWidget {
-  const _Places({
-    required this.tabs,
-    required this.selectedSlot,
-    required this.onSelect,
-    required this.spread,
-  });
+  const _Places({required this.tabs, required this.selectedSlot, required this.onSelect, required this.spread});
 
   final List<ShellTabMeta> tabs;
   final String selectedSlot;
@@ -167,9 +151,7 @@ class _Places extends StatelessWidget {
       padding: context.insets(const EdgeInsets.all(5)),
       child: LayoutBuilder(
         builder: (context, box) {
-          final width = spread
-              ? box.maxWidth / tabs.length
-              : style(SizeProps.navigationTab);
+          final width = spread ? box.maxWidth / tabs.length : style(SizeProps.navigationTab);
           return SizedBox(
             width: width * tabs.length,
             child: Stack(
@@ -234,9 +216,7 @@ class _AssistantFab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = context.style;
-    final corners = BorderRadius.circular(
-      math.min(size / 2, style(ShapeProps.bar)),
-    );
+    final corners = BorderRadius.circular(math.min(size / 2, style(ShapeProps.bar)));
     final chat = this.chat;
     final avatarRadius = (size - 14) / 2;
     final unread = chat?.unread ?? 0;
@@ -263,16 +243,9 @@ class _AssistantFab extends StatelessWidget {
               clipBehavior: Clip.none,
               children: [
                 // Decillion's own creature, busy while the assistant works.
-                DecillionPet(
-                  size: avatarRadius * 2,
-                  mood: working ? PetMood.working : PetMood.idle,
-                ),
+                DecillionPet(size: avatarRadius * 2, mood: working ? PetMood.working : PetMood.idle),
                 if (unread > 0)
-                  PositionedDirectional(
-                    top: 2,
-                    end: 0,
-                    child: UnreadCount(unread),
-                  )
+                  PositionedDirectional(top: 2, end: 0, child: UnreadCount(unread))
                 else if (working)
                   PositionedDirectional(
                     top: 8,
@@ -280,10 +253,7 @@ class _AssistantFab extends StatelessWidget {
                     child: Container(
                       width: 9,
                       height: 9,
-                      decoration: BoxDecoration(
-                        color: AppColors.successOf(context),
-                        shape: BoxShape.circle,
-                      ),
+                      decoration: BoxDecoration(color: AppColors.successOf(context), shape: BoxShape.circle),
                     ),
                   ),
               ],
@@ -296,11 +266,7 @@ class _AssistantFab extends StatelessWidget {
 }
 
 class _HomeTabButton extends StatelessWidget {
-  const _HomeTabButton({
-    required this.tab,
-    required this.selected,
-    required this.onTap,
-  });
+  const _HomeTabButton({required this.tab, required this.selected, required this.onTap});
 
   final ShellTabMeta tab;
   final bool selected;
@@ -309,9 +275,7 @@ class _HomeTabButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = context.style, p = style.palette;
-    final color = selected
-        ? style(ColorProps.navigation) ?? p.onSoft
-        : p.ink;
+    final color = selected ? style(ColorProps.navigation) ?? p.onSoft : p.ink;
     final name = appL10n.data(tab.label);
     final named = switch (style(LayoutProps.navigationNames)) {
       NavigationNames.always => true,
@@ -343,9 +307,7 @@ class _HomeTabButton extends StatelessWidget {
                   style: TextStyle(
                     fontSize: context.text.small,
                     height: 1.4,
-                    fontWeight: selected
-                        ? fontWeight(style(TextProps.titleWeight))
-                        : context.weight(500),
+                    fontWeight: selected ? fontWeight(style(TextProps.titleWeight)) : context.weight(500),
                     color: color,
                   ),
                 ),

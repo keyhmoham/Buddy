@@ -24,15 +24,15 @@ import 'models.dart';
 typedef _Str1C = ffi.Pointer<Utf8> Function(ffi.Pointer<Utf8>);
 typedef _Str1Dart = ffi.Pointer<Utf8> Function(ffi.Pointer<Utf8>);
 
-typedef _Str2C = ffi.Pointer<Utf8> Function(
-    ffi.Pointer<Utf8>, ffi.Pointer<Utf8>);
-typedef _Str2Dart = ffi.Pointer<Utf8> Function(
-    ffi.Pointer<Utf8>, ffi.Pointer<Utf8>);
+typedef _Str2C =
+    ffi.Pointer<Utf8> Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>);
+typedef _Str2Dart =
+    ffi.Pointer<Utf8> Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>);
 
-typedef _Str2IntC = ffi.Pointer<Utf8> Function(
-    ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, ffi.Int32);
-typedef _Str2IntDart = ffi.Pointer<Utf8> Function(
-    ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, int);
+typedef _Str2IntC =
+    ffi.Pointer<Utf8> Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, ffi.Int32);
+typedef _Str2IntDart =
+    ffi.Pointer<Utf8> Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>, int);
 
 typedef _StrI64C = ffi.Pointer<Utf8> Function(ffi.Pointer<Utf8>, ffi.Int64);
 typedef _StrI64Dart = ffi.Pointer<Utf8> Function(ffi.Pointer<Utf8>, int);
@@ -67,46 +67,46 @@ class GovernanceBindings {
       ElpianVmApi.library != null && _resolve1('elpian_usage') != null;
 
   _Str1Dart? _resolve1(String symbol) => _str1.putIfAbsent(symbol, () {
-        try {
-          return ElpianVmApi.library?.lookupFunction<_Str1C, _Str1Dart>(symbol);
-        } catch (_) {
-          return null;
-        }
-      });
+    try {
+      return ElpianVmApi.library?.lookupFunction<_Str1C, _Str1Dart>(symbol);
+    } catch (_) {
+      return null;
+    }
+  });
 
   _Str2Dart? _resolve2(String symbol) => _str2.putIfAbsent(symbol, () {
-        try {
-          return ElpianVmApi.library?.lookupFunction<_Str2C, _Str2Dart>(symbol);
-        } catch (_) {
-          return null;
-        }
-      });
+    try {
+      return ElpianVmApi.library?.lookupFunction<_Str2C, _Str2Dart>(symbol);
+    } catch (_) {
+      return null;
+    }
+  });
 
   _Str2IntDart? _resolve2Int(String symbol) => _str2Int.putIfAbsent(symbol, () {
-        try {
-          return ElpianVmApi.library
-              ?.lookupFunction<_Str2IntC, _Str2IntDart>(symbol);
-        } catch (_) {
-          return null;
-        }
-      });
+    try {
+      return ElpianVmApi.library?.lookupFunction<_Str2IntC, _Str2IntDart>(
+        symbol,
+      );
+    } catch (_) {
+      return null;
+    }
+  });
 
   _StrI64Dart? _resolveI64(String symbol) => _strI64.putIfAbsent(symbol, () {
-        try {
-          return ElpianVmApi.library
-              ?.lookupFunction<_StrI64C, _StrI64Dart>(symbol);
-        } catch (_) {
-          return null;
-        }
-      });
+    try {
+      return ElpianVmApi.library?.lookupFunction<_StrI64C, _StrI64Dart>(symbol);
+    } catch (_) {
+      return null;
+    }
+  });
 
   _Str0Dart? _resolve0(String symbol) => _str0.putIfAbsent(symbol, () {
-        try {
-          return ElpianVmApi.library?.lookupFunction<_Str0C, _Str0Dart>(symbol);
-        } catch (_) {
-          return null;
-        }
-      });
+    try {
+      return ElpianVmApi.library?.lookupFunction<_Str0C, _Str0Dart>(symbol);
+    } catch (_) {
+      return null;
+    }
+  });
 
   /// Consume a native reply: decode it, free it, and raise on the in-band
   /// error shape.
@@ -132,8 +132,10 @@ class GovernanceBindings {
     try {
       decoded = jsonDecode(raw);
     } on FormatException catch (e) {
-      throw ElpianGovernanceException('malformed reply: ${e.message}',
-          call: call);
+      throw ElpianGovernanceException(
+        'malformed reply: ${e.message}',
+        call: call,
+      );
     }
     if (decoded is List) return decoded;
     if (decoded is Map && decoded['error'] is String) {
@@ -143,10 +145,10 @@ class GovernanceBindings {
   }
 
   ElpianGovernanceException _missing(String call) => ElpianGovernanceException(
-        'the loaded native library does not export $call — rebuild it '
-        '(cd rust && cargo build --release)',
-        call: call,
-      );
+    'the loaded native library does not export $call — rebuild it '
+    '(cd rust && cargo build --release)',
+    call: call,
+  );
 
   /// `(machineId) -> json`
   Map<String, dynamic> call1(String symbol, String machineId) {
@@ -188,7 +190,11 @@ class GovernanceBindings {
 
   /// `(machineId, arg, flag) -> json`
   Map<String, dynamic> call2Int(
-      String symbol, String machineId, String arg, int flag) {
+    String symbol,
+    String machineId,
+    String arg,
+    int flag,
+  ) {
     final fn = _resolve2Int(symbol);
     if (fn == null) throw _missing(symbol);
     final id = machineId.toNativeUtf8();

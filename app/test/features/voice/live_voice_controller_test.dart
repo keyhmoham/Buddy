@@ -45,16 +45,14 @@ class _Backend implements LiveVoiceBackend {
   final heardNext = <String>[]; // what each transcribed chunk comes back as
   final notes = <String>[];
   final spoken = <String>[];
-  LiveSnapshot Function(String note, int look) answer =
-      (note, look) => const LiveSnapshot();
+  LiveSnapshot Function(String note, int look) answer = (note, look) => const LiveSnapshot();
   int looks = 0;
 
   @override
   Future<LiveVoiceConfig> config() async => voice;
 
   @override
-  Future<String> transcribeChunk(Uint8List wav) async =>
-      heardNext.isEmpty ? '' : heardNext.removeAt(0);
+  Future<String> transcribeChunk(Uint8List wav) async => heardNext.isEmpty ? '' : heardNext.removeAt(0);
 
   @override
   Future<SpeechClip> speak(String text) async {
@@ -74,10 +72,7 @@ class _Backend implements LiveVoiceBackend {
 }
 
 const _fast = LiveVoiceTiming(
-  vad: VadConfig(
-    chunkSilence: Duration(milliseconds: 30),
-    turnSilence: Duration(milliseconds: 80),
-  ),
+  vad: VadConfig(chunkSilence: Duration(milliseconds: 30), turnSilence: Duration(milliseconds: 80)),
   listenTick: Duration(milliseconds: 5),
   drainPoll: Duration(milliseconds: 2),
   giveUp: Duration(milliseconds: 300),
@@ -107,12 +102,7 @@ void main() {
     backend = _Backend();
     player = _Player();
     mics = [];
-    voice = LiveVoiceController(
-      backend: backend,
-      player: player,
-      timing: _fast,
-      openSession: openMic,
-    );
+    voice = LiveVoiceController(backend: backend, player: player, timing: _fast, openSession: openMic);
   });
 
   tearDown(() async {
@@ -128,13 +118,11 @@ void main() {
     mic.loudness = 0;
   }
 
-  test('listens, sends what was said as a note, speaks the answer, listens again',
-      () async {
+  test('listens, sends what was said as a note, speaks the answer, listens again', () async {
     backend.answer = (note, look) => switch (look) {
-          1 => const LiveSnapshot(answer: LiveAnswer('Sure, I ', done: false)),
-          _ => const LiveSnapshot(
-              answer: LiveAnswer('Sure, I can do that. Anything else?', done: true)),
-        };
+      1 => const LiveSnapshot(answer: LiveAnswer('Sure, I ', done: false)),
+      _ => const LiveSnapshot(answer: LiveAnswer('Sure, I can do that. Anything else?', done: true)),
+    };
 
     await voice.start();
     expect(voice.state, LiveState.listening);
@@ -155,8 +143,7 @@ void main() {
     expect(voice.state, LiveState.listening);
   });
 
-  test('a chunk is sent for transcription as soon as its silence passes, and the turn joins them',
-      () async {
+  test('a chunk is sent for transcription as soon as its silence passes, and the turn joins them', () async {
     await voice.start();
     await _until(() => mics.length == 1);
     final mic = mics.first;
@@ -177,8 +164,7 @@ void main() {
     expect(backend.notes, ['first half second half']);
   });
 
-  test('tapping while you are mid-sentence sends what you have said so far',
-      () async {
+  test('tapping while you are mid-sentence sends what you have said so far', () async {
     await voice.start();
     await _until(() => mics.length == 1);
     backend.heardNext.add('still talking');
@@ -191,8 +177,7 @@ void main() {
     expect(backend.notes, ['still talking']);
   });
 
-  test('a turn with nothing recognized listens again instead of sending',
-      () async {
+  test('a turn with nothing recognized listens again instead of sending', () async {
     await voice.start();
     await _until(() => mics.length == 1);
     await say(''); // heard something, but it was not words
@@ -205,10 +190,7 @@ void main() {
       backend: backend,
       player: player,
       timing: const LiveVoiceTiming(
-        vad: VadConfig(
-          chunkSilence: Duration(milliseconds: 30),
-          turnSilence: Duration(milliseconds: 80),
-        ),
+        vad: VadConfig(chunkSilence: Duration(milliseconds: 30), turnSilence: Duration(milliseconds: 80)),
         listenTick: Duration(milliseconds: 5),
         drainPoll: Duration(milliseconds: 2),
         silentRestarts: 1,
@@ -227,8 +209,7 @@ void main() {
   });
 
   test('tapping while it speaks cuts it off and listens', () async {
-    backend.answer = (note, look) => const LiveSnapshot(
-        answer: LiveAnswer('One. Two. Three.', done: false));
+    backend.answer = (note, look) => const LiveSnapshot(answer: LiveAnswer('One. Two. Three.', done: false));
     await voice.start();
     await _until(() => mics.length == 1);
     await say('tell me a story');
@@ -253,8 +234,7 @@ void main() {
     expect(mics, hasLength(1), reason: 'it does not listen again');
   });
 
-  test('without the node\'s voice models it says so and does not listen',
-      () async {
+  test('without the node\'s voice models it says so and does not listen', () async {
     backend.voice = const LiveVoiceConfig(speech: true);
 
     await voice.start();
@@ -270,8 +250,7 @@ void main() {
       backend: backend,
       player: player,
       timing: _fast,
-      openSession: () async =>
-          throw const LiveVoiceException('Allow microphone access to talk.'),
+      openSession: () async => throw const LiveVoiceException('Allow microphone access to talk.'),
     );
     addTearDown(denied.dispose);
 

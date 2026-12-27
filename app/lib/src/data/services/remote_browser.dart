@@ -24,7 +24,14 @@ String windowUrl(String base, String path, String ticket) {
 
 /// A pointer position on the shown picture → the position on the remote page (the picture is
 /// scaled to fit the window).
-({double x, double y}) toRemote(double dx, double dy, {required double width, required double height, required int remoteW, required int remoteH}) {
+({double x, double y}) toRemote(
+  double dx,
+  double dy, {
+  required double width,
+  required double height,
+  required int remoteW,
+  required int remoteH,
+}) {
   if (width <= 0 || height <= 0) return (x: 0, y: 0);
   final x = dx / width * remoteW;
   final y = dy / height * remoteH;
@@ -41,16 +48,34 @@ String mouseMessage(String type, ({double x, double y}) at, {String button = 'le
 String wheelMessage(({double x, double y}) at, double dx, double dy, {int mods = 0}) =>
     jsonEncode({'t': 'mouse', 'type': 'wheel', 'x': at.x, 'y': at.y, 'dx': dx, 'dy': dy, 'mods': mods});
 
-String textMessage(String text) => jsonEncode({'t': 'text', 'text': text.length > 2000 ? text.substring(0, 2000) : text});
+String textMessage(String text) =>
+    jsonEncode({'t': 'text', 'text': text.length > 2000 ? text.substring(0, 2000) : text});
 
 const forceMessage = '{"t":"force"}';
 
 /// A key that is not text (Enter, Backspace, Tab, Escape, arrows): the node presses it.
-String keyMessage(String type, String key, {String? code, int vk = 0, int mods = 0}) =>
-    jsonEncode({'t': 'key', 'type': type, 'key': key, 'code': code ?? key, if (key == 'Enter' && type == 'down') 'text': '\r', 'vk': vk, 'mods': mods});
+String keyMessage(String type, String key, {String? code, int vk = 0, int mods = 0}) => jsonEncode({
+  't': 'key',
+  'type': type,
+  'key': key,
+  'code': code ?? key,
+  if (key == 'Enter' && type == 'down') 'text': '\r',
+  'vk': vk,
+  'mods': mods,
+});
 
 /// Windows virtual-key codes for the keys the window sends as keys.
-const keyCodes = {'Enter': 13, 'Backspace': 8, 'Tab': 9, 'Escape': 27, 'ArrowLeft': 37, 'ArrowUp': 38, 'ArrowRight': 39, 'ArrowDown': 40, 'Delete': 46};
+const keyCodes = {
+  'Enter': 13,
+  'Backspace': 8,
+  'Tab': 9,
+  'Escape': 27,
+  'ArrowLeft': 37,
+  'ArrowUp': 38,
+  'ArrowRight': 39,
+  'ArrowDown': 40,
+  'Delete': 46,
+};
 
 /// What the node says as text: a status. Anything else is ignored (a frame is binary).
 BrowserStatus? readStatus(String text) {

@@ -8,8 +8,7 @@ mixin _RoomChatPeople on _RoomChatBase {
   String _avatarOf(RoomMessage m) {
     if (m.senderAvatar.isNotEmpty) return m.senderAvatar;
     for (final b in widget.mentionable) {
-      if ((m.agentId.isNotEmpty &&
-              (b.id == m.agentId || b.accountId == m.agentId)) ||
+      if ((m.agentId.isNotEmpty && (b.id == m.agentId || b.accountId == m.agentId)) ||
           b.id == m.senderId ||
           b.accountId == m.senderId) {
         return b.avatar;
@@ -22,8 +21,7 @@ mixin _RoomChatPeople on _RoomChatBase {
   @override
   String _agentPrefsId(RoomMessage m) {
     for (final b in widget.mentionable) {
-      if ((m.agentId.isNotEmpty &&
-              (b.id == m.agentId || b.accountId == m.agentId)) ||
+      if ((m.agentId.isNotEmpty && (b.id == m.agentId || b.accountId == m.agentId)) ||
           b.id == m.senderId ||
           b.accountId == m.senderId) {
         return b.id.isNotEmpty ? b.id : b.accountId;
@@ -38,9 +36,11 @@ mixin _RoomChatPeople on _RoomChatBase {
     if (widget.onAvatarTap != null || widget.actions != null) return widget.onAvatarTap;
     return (m) {
       final agent = _agentBotOf(m);
-      unawaited(agent != null
-          ? AppRoutes.current.openEntityProfile(context, section: 'Agents', title: agent.name, id: agent.id)
-          : AppRoutes.current.openAccountProfile(context, accountId: m.senderId, handle: _senderOf(m).name));
+      unawaited(
+        agent != null
+            ? AppRoutes.current.openEntityProfile(context, section: 'Agents', title: agent.name, id: agent.id)
+            : AppRoutes.current.openAccountProfile(context, accountId: m.senderId, handle: _senderOf(m).name),
+      );
     };
   }
 
@@ -61,8 +61,7 @@ mixin _RoomChatPeople on _RoomChatBase {
   @override
   Bot? _agentBotOf(RoomMessage m) {
     for (final b in widget.mentionable) {
-      if ((m.agentId.isNotEmpty &&
-              (b.id == m.agentId || b.accountId == m.agentId)) ||
+      if ((m.agentId.isNotEmpty && (b.id == m.agentId || b.accountId == m.agentId)) ||
           b.id == m.senderId ||
           b.accountId == m.senderId) {
         return b;
@@ -89,18 +88,14 @@ mixin _RoomChatPeople on _RoomChatBase {
         }
       }
       return (
-        name: m.senderName.isNotEmpty && m.senderId != widget.me
-            ? m.senderName
-            : appL10n.data('Decillion assistant'),
+        name: m.senderName.isNotEmpty && m.senderId != widget.me ? m.senderName : appL10n.data('Decillion assistant'),
         agent: true,
       );
     }
     var sender = _sender(m.senderId);
     if (m.senderName.isNotEmpty &&
         !widget.memberNames.containsKey(m.senderId) &&
-        !widget.mentionable.any(
-          (b) => b.id == m.senderId || b.accountId == m.senderId,
-        )) {
+        !widget.mentionable.any((b) => b.id == m.senderId || b.accountId == m.senderId)) {
       sender = (name: m.senderName, agent: m.senderIsAgent);
     }
     return sender;
@@ -117,9 +112,6 @@ mixin _RoomChatPeople on _RoomChatBase {
     final known = widget.memberNames[id];
     if (known != null && known.isNotEmpty) return (name: known, agent: false);
     if (id.isEmpty) return (name: appL10n.data('Unknown'), agent: false);
-    return (
-      name: id.length > 8 ? 'Member ${id.substring(id.length - 4)}' : id,
-      agent: false,
-    );
+    return (name: id.length > 8 ? 'Member ${id.substring(id.length - 4)}' : id, agent: false);
   }
 }

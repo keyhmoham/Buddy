@@ -54,14 +54,28 @@ final Map<String, Map<String, dynamic>> samples = {
   },
   'BoxPlot': {
     'data': [
-      {'label': 'A', 'values': [3, 4, 5, 5, 6, 7, 8, 22]},
+      {
+        'label': 'A',
+        'values': [3, 4, 5, 5, 6, 7, 8, 22],
+      },
       {'label': 'B', 'min': 1, 'q1': 3, 'median': 4, 'q3': 6, 'max': 9},
     ],
   },
   'BulletChart': {
     'items': [
-      {'label': 'Revenue', 'value': 270, 'target': 250, 'ranges': [150, 225, 300], 'format': 'currency:USD:0'},
-      {'label': 'NPS', 'value': 42, 'target': 50, 'ranges': [20, 40, 60]},
+      {
+        'label': 'Revenue',
+        'value': 270,
+        'target': 250,
+        'ranges': [150, 225, 300],
+        'format': 'currency:USD:0',
+      },
+      {
+        'label': 'NPS',
+        'value': 42,
+        'target': 50,
+        'ranges': [20, 40, 60],
+      },
     ],
   },
   'SegmentedBar': {
@@ -88,7 +102,7 @@ final Map<String, Map<String, dynamic>> samples = {
         'children': [
           {'label': 'Web', 'value': 5},
           {'label': 'Apps', 'value': 3},
-        ]
+        ],
       },
       {'label': 'Sales', 'value': 4},
     ],
@@ -97,12 +111,23 @@ final Map<String, Map<String, dynamic>> samples = {
     'end': '2026-10-26',
     'weeks': 20,
     'data': [
-      for (var i = 0; i < 90; i++) {'date': DateTime(2026, 10, 26).subtract(Duration(days: i)).toIso8601String(), 'value': i % 7},
+      for (var i = 0; i < 90; i++)
+        {'date': DateTime(2026, 10, 26).subtract(Duration(days: i)).toIso8601String(), 'value': i % 7},
     ],
   },
   'WordCloud': {
     'data': [
-      for (final (i, w) in ['flutter', 'elpian', 'buddy', 'charts', 'material', 'expressive', 'agents', 'widgets'].indexed) {'text': w, 'value': 10 - i},
+      for (final (i, w) in [
+        'flutter',
+        'elpian',
+        'buddy',
+        'charts',
+        'material',
+        'expressive',
+        'agents',
+        'widgets',
+      ].indexed)
+        {'text': w, 'value': 10 - i},
     ],
   },
   'PivotTable': {
@@ -146,14 +171,19 @@ final Map<String, Map<String, dynamic>> samples = {
       {
         'title': 'To do',
         'cards': [
-          {'title': 'Write docs', 'tags': ['docs'], 'assignee': 'Ann', 'due': 'Fri'},
-        ]
+          {
+            'title': 'Write docs',
+            'tags': ['docs'],
+            'assignee': 'Ann',
+            'due': 'Fri',
+          },
+        ],
       },
       {
         'title': 'Doing',
         'cards': [
-          {'title': 'Ship charts', 'priority': 'warning'}
-        ]
+          {'title': 'Ship charts', 'priority': 'warning'},
+        ],
       },
       {'title': 'Done', 'cards': <Map<String, dynamic>>[]},
     ],
@@ -179,31 +209,51 @@ final Map<String, Map<String, dynamic>> samples = {
     'messages': [
       {'role': 'system', 'text': 'Today'},
       {'role': 'user', 'text': 'Can you **summarize** the report?', 'time': '9:41'},
-      {'role': 'assistant', 'name': 'Research', 'text': 'Sure — revenue is up `12%`. See [the report](https://example.com).'},
+      {
+        'role': 'assistant',
+        'name': 'Research',
+        'text': 'Sure — revenue is up `12%`. See [the report](https://example.com).',
+      },
       {'role': 'assistant', 'text': 'Anything else?'},
     ],
   },
   'Countdown': {'seconds': 3725, 'label': 'Sale ends in'},
   'Clock': {'label': 'Tehran', 'utcOffset': 3.5},
-  'EmptyState': {'icon': 'inbox', 'title': 'No orders yet', 'text': 'New orders show up here.', 'action': 'Create order'},
-  'AvatarGroup': {'names': ['Ann Lee', 'Bo Chen', 'Cy Diaz', 'Di Evans', 'Ed Fox', 'Flo Gray']},
+  'EmptyState': {
+    'icon': 'inbox',
+    'title': 'No orders yet',
+    'text': 'New orders show up here.',
+    'action': 'Create order',
+  },
+  'AvatarGroup': {
+    'names': ['Ann Lee', 'Bo Chen', 'Cy Diaz', 'Di Evans', 'Ed Fox', 'Flo Gray'],
+  },
   'Pagination': {'page': 5, 'pages': 12},
   'Breadcrumbs': {
     'items': [
       {'label': 'Home', 'icon': 'home'},
       'Projects',
       'Buddy',
-    ]
+    ],
   },
   'Markdown': {
-    'text': '# Release notes\n\nThis is **bold**, *italic*, `code` and a [link](https://buddy.app).\n\n'
+    'text':
+        '# Release notes\n\nThis is **bold**, *italic*, `code` and a [link](https://buddy.app).\n\n'
         '- one\n  - nested\n- [x] done task\n1. first\n\n> A quote\n\n```dart\nvoid main() {}\n```\n\n| Name | Value |\n|---|---|\n| a | 1 |\n\n---\n',
   },
   'LogView': {
     'title': 'build.log',
-    'lines': ['10:01:02 INFO starting build', '10:01:05 WARN slow step', {'time': '10:01:09', 'level': 'error', 'message': 'failed', 'source': 'cc'}],
+    'lines': [
+      '10:01:02 INFO starting build',
+      '10:01:05 WARN slow step',
+      {'time': '10:01:09', 'level': 'error', 'message': 'failed', 'source': 'cc'},
+    ],
   },
-  'DiffView': {'title': 'main.dart', 'before': 'a\nb\nc\nd\ne\nf\ng\nh\ni\nj', 'after': 'a\nB\nc\nd\ne\nf\ng\nh\ni\nj\nk'},
+  'DiffView': {
+    'title': 'main.dart',
+    'before': 'a\nb\nc\nd\ne\nf\ng\nh\ni\nj',
+    'after': 'a\nB\nc\nd\ne\nf\ng\nh\ni\nj\nk',
+  },
   'QRCode': {'data': 'https://buddy.app', 'label': 'Scan to open'},
 };
 
@@ -212,30 +262,48 @@ Future<void> pump(WidgetTester tester, Map<String, dynamic> tree, {ThemeData? th
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final engine = kitEngine();
-  await tester.pumpWidget(MaterialApp(
-    theme: theme ?? AppTheme.light,
-    home: Scaffold(body: SingleChildScrollView(padding: const EdgeInsets.all(16), child: Builder(builder: (_) => engine.renderFromJson(tree)))),
-  ));
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: theme ?? AppTheme.light,
+      home: Scaffold(
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Builder(builder: (_) => engine.renderFromJson(tree)),
+        ),
+      ),
+    ),
+  );
   await tester.pump(const Duration(milliseconds: 900));
 }
 
 Map<String, dynamic> node(String type, [Map<String, dynamic>? events]) => {
-      'type': type,
-      'key': type,
-      'props': samples[type],
-      if (type == 'Tabs' || type == 'Carousel')
-        'children': [
-          for (final t in ['Panel one', 'Panel two', 'Panel three'])
-            {'type': 'Text', 'props': {'text': t}}
-        ],
-      'events': ?events,
-    };
+  'type': type,
+  'key': type,
+  'props': samples[type],
+  if (type == 'Tabs' || type == 'Carousel')
+    'children': [
+      for (final t in ['Panel one', 'Panel two', 'Panel three'])
+        {
+          'type': 'Text',
+          'props': {'text': t},
+        },
+    ],
+  'events': ?events,
+};
 
 void main() {
   for (final type in samples.keys) {
     for (final (dark, width) in [(false, 420.0), (true, 1100.0)]) {
       testWidgets('$type renders (${dark ? 'dark, desk' : 'light, phone'})', (tester) async {
-        await pump(tester, {'type': 'Column', 'children': [node(type)]}, theme: dark ? AppTheme.dark : AppTheme.light, width: width);
+        await pump(
+          tester,
+          {
+            'type': 'Column',
+            'children': [node(type)],
+          },
+          theme: dark ? AppTheme.dark : AppTheme.light,
+          width: width,
+        );
         expect(tester.takeException(), isNull);
       });
     }
@@ -248,13 +316,33 @@ void main() {
     await pump(tester, {
       'type': 'Column',
       'children': [
-        for (final t in ['funnel', 'waterfall', 'sankey', 'gantt', 'boxplot', 'sunburst', 'segmented', 'calendar', 'wordcloud'])
+        for (final t in [
+          'funnel',
+          'waterfall',
+          'sankey',
+          'gantt',
+          'boxplot',
+          'sunburst',
+          'segmented',
+          'calendar',
+          'wordcloud',
+        ])
           {
             'type': 'Chart',
             'props': {
               'type': t,
-              ...samples[{'funnel': 'Funnel', 'waterfall': 'Waterfall', 'sankey': 'Sankey', 'gantt': 'Gantt', 'boxplot': 'BoxPlot', 'sunburst': 'Sunburst', 'segmented': 'SegmentedBar', 'calendar': 'CalendarHeatmap', 'wordcloud': 'WordCloud'}[t]]!,
-            }
+              ...samples[{
+                'funnel': 'Funnel',
+                'waterfall': 'Waterfall',
+                'sankey': 'Sankey',
+                'gantt': 'Gantt',
+                'boxplot': 'BoxPlot',
+                'sunburst': 'Sunburst',
+                'segmented': 'SegmentedBar',
+                'calendar': 'CalendarHeatmap',
+                'wordcloud': 'WordCloud',
+              }[t]]!,
+            },
           },
       ],
     });
@@ -265,7 +353,8 @@ void main() {
 
   testWidgets('the widgets send their events', (tester) async {
     final got = <String, List<Map<String, dynamic>>>{};
-    void Function(ElpianEvent) rec(String k) => (e) => (got[k] ??= []).add(e.data);
+    void Function(ElpianEvent) rec(String k) =>
+        (e) => (got[k] ??= []).add(e.data);
     await pump(tester, {
       'type': 'Column',
       'children': [
@@ -318,7 +407,9 @@ void main() {
     expect(got['card']?.last['card']['title'], 'Write docs');
 
     // A link is a span inside the paragraph: run its recognizer.
-    final para = tester.widgetList<RichText>(find.byType(RichText)).firstWhere((r) => r.text.toPlainText().contains('This is bold'));
+    final para = tester
+        .widgetList<RichText>(find.byType(RichText))
+        .firstWhere((r) => r.text.toPlainText().contains('This is bold'));
     TapGestureRecognizer? link;
     para.text.visitChildren((span) {
       if (span is TextSpan && span.text == 'link') link = span.recognizer as TapGestureRecognizer?;

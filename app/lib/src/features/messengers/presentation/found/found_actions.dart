@@ -39,7 +39,16 @@ class FoundActions {
   Future<void> open(BuildContext context, FoundAt f) async {
     search.adTapped(f);
     if (f.hit.message != null && f.hit.open != 'page') {
-      await showAppSheet<void>(context, FoundPostSheet(found: f, api: _repo.api, onOpenChat: canGoTo(f.hit) ? (c) => unawaited(go(c, f)) : null, onLink: (c, u) => unawaited(link(c, u)), onLeave: (c, u) => unawaited(leave(c, u))));
+      await showAppSheet<void>(
+        context,
+        FoundPostSheet(
+          found: f,
+          api: _repo.api,
+          onOpenChat: canGoTo(f.hit) ? (c) => unawaited(go(c, f)) : null,
+          onLink: (c, u) => unawaited(link(c, u)),
+          onLeave: (c, u) => unawaited(leave(c, u)),
+        ),
+      );
       return;
     }
     await go(context, f);
@@ -91,7 +100,16 @@ class FoundActions {
       }
       search.deeds.joined(f);
       if (context.mounted) {
-        say(context, id.isEmpty ? inlineText(context, 'Joined. It opens in the network’s own app.', 'عضو شدید. در برنامه‌ی خود شبکه باز می‌شود.') : inlineText(context, 'Joined. It is in your chats now.', 'عضو شدید. حالا در گفتگوهای شماست.'));
+        say(
+          context,
+          id.isEmpty
+              ? inlineText(
+                  context,
+                  'Joined. It opens in the network’s own app.',
+                  'عضو شدید. در برنامه‌ی خود شبکه باز می‌شود.',
+                )
+              : inlineText(context, 'Joined. It is in your chats now.', 'عضو شدید. حالا در گفتگوهای شماست.'),
+        );
       }
       await _repo.refreshChats();
     } on GatewayException catch (e) {
@@ -100,9 +118,11 @@ class FoundActions {
   }
 
   /// Whether [join] can join it: a public chat of a network the person has an account on.
-  static bool canJoin(FoundAt f) => f.hit.open == 'peek' && !f.hit.joined && f.source.login.isNotEmpty && f.hit.message == null;
+  static bool canJoin(FoundAt f) =>
+      f.hit.open == 'peek' && !f.hit.joined && f.source.login.isNotEmpty && f.hit.message == null;
 
-  Future<void> _openPage(BuildContext context, FoundAt f) => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => page(f, this)));
+  Future<void> _openPage(BuildContext context, FoundAt f) =>
+      Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => page(f, this)));
 
   /// A link in something found. One to a page Buddy can draw opens here.
   Future<void> link(BuildContext context, String url) async {
@@ -116,19 +136,29 @@ class FoundActions {
   Future<bool> openLink(BuildContext context, Uri u, {String login = ''}) async {
     final l = messengerLinkOf(u);
     if (l == null) return false;
-    final all = [for (final s in search.sources) if (s.platform == l.platform && (l.how == LinkOpens.page || s.login.isNotEmpty)) s];
+    final all = [
+      for (final s in search.sources)
+        if (s.platform == l.platform && (l.how == LinkOpens.page || s.login.isNotEmpty)) s,
+    ];
     final source = all.where((s) => s.login == login).firstOrNull ?? all.firstOrNull;
     if (source == null) return false;
     try {
       switch (l.how) {
         case LinkOpens.page:
-          await _openPage(context, FoundAt(source, Found(kind: _kindOf(l.target), id: l.target, title: '', open: 'page', url: '$u')));
+          await _openPage(
+            context,
+            FoundAt(source, Found(kind: _kindOf(l.target), id: l.target, title: '', open: 'page', url: '$u')),
+          );
         case LinkOpens.start:
           final id = await _finder.startFound(l.platform, source.login, l.target);
           if (id.isEmpty) return false;
           if (context.mounted) await _openChat(context, id);
         case LinkOpens.look:
-          await _look(context, FoundAt(source, Found(kind: FindKinds.channels, id: l.target, title: '', open: 'peek', url: '$u')), message: l.message);
+          await _look(
+            context,
+            FoundAt(source, Found(kind: FindKinds.channels, id: l.target, title: '', open: 'peek', url: '$u')),
+            message: l.message,
+          );
       }
       return true;
     } on GatewayException {
@@ -137,13 +167,13 @@ class FoundActions {
   }
 
   static String _kindOf(String target) => switch (target) {
-        _ when target.startsWith('#') => FindKinds.tag,
-        _ when target.contains('/app.bsky.feed.post/') => FindKinds.posts,
-        _ when target.contains('/app.bsky.feed.generator/') => FindKinds.feeds,
-        _ when target.contains('/app.bsky.graph.starterpack/') => FindKinds.packs,
-        _ when target.contains('/app.bsky.graph.list/') => FindKinds.lists,
-        _ => FindKinds.people,
-      };
+    _ when target.startsWith('#') => FindKinds.tag,
+    _ when target.contains('/app.bsky.feed.post/') => FindKinds.posts,
+    _ when target.contains('/app.bsky.feed.generator/') => FindKinds.feeds,
+    _ when target.contains('/app.bsky.graph.starterpack/') => FindKinds.packs,
+    _ when target.contains('/app.bsky.graph.list/') => FindKinds.lists,
+    _ => FindKinds.people,
+  };
 
   /// Likes, reposts or follows, or takes it back; deleting asks first.
   Future<void> act(BuildContext context, FoundAt f, String act) async {
@@ -153,7 +183,11 @@ class FoundActions {
         context,
         icon: AppIcons.trash2,
         title: inlineText(context, 'Delete this post?', 'این پست حذف شود؟'),
-        message: inlineText(context, 'It is deleted on ${networkName(f.source.platform)} too, and cannot be brought back.', 'از ${networkName(f.source.platform)} هم حذف می‌شود و برنمی‌گردد.'),
+        message: inlineText(
+          context,
+          'It is deleted on ${networkName(f.source.platform)} too, and cannot be brought back.',
+          'از ${networkName(f.source.platform)} هم حذف می‌شود و برنمی‌گردد.',
+        ),
         action: inlineText(context, 'Delete', 'حذف'),
         destructive: true,
       );
@@ -166,10 +200,23 @@ class FoundActions {
   /// Writes an answer to a post, or a post of the person's own that quotes it. Null when they left it.
   Future<Found?> reply(BuildContext context, FoundAt f, {bool quote = false}) async {
     if (!_canAct(context, f)) return null;
-    final mine = await showAppSheet<Found>(context, FoundReplySheet(found: f, api: _repo.api, quote: quote, onSend: (t) => _finder.replyToFound(f.source.platform, f.source.login, f.hit.id, t, quote: quote)));
+    final mine = await showAppSheet<Found>(
+      context,
+      FoundReplySheet(
+        found: f,
+        api: _repo.api,
+        quote: quote,
+        onSend: (t) => _finder.replyToFound(f.source.platform, f.source.login, f.hit.id, t, quote: quote),
+      ),
+    );
     if (mine == null) return null;
     if (!quote) search.deeds.replied(f);
-    if (context.mounted) say(context, quote ? inlineText(context, 'Posted.', 'منتشر شد.') : inlineText(context, 'Reply posted.', 'پاسخ منتشر شد.'));
+    if (context.mounted) {
+      say(
+        context,
+        quote ? inlineText(context, 'Posted.', 'منتشر شد.') : inlineText(context, 'Reply posted.', 'پاسخ منتشر شد.'),
+      );
+    }
     return mine;
   }
 
@@ -177,10 +224,17 @@ class FoundActions {
   bool _canAct(BuildContext context, FoundAt f) {
     if (f.source.login.isNotEmpty) return true;
     final net = networkName(f.source.platform);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(inlineText(context, 'Connect your $net account to do that.', 'برای این کار حساب $net خود را وصل کنید.')),
-      action: SnackBarAction(label: inlineText(context, 'Connect', 'اتصال'), onPressed: () => context.mounted ? unawaited(AppRoutes.current.openMessengerSettings(context)) : null),
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          inlineText(context, 'Connect your $net account to do that.', 'برای این کار حساب $net خود را وصل کنید.'),
+        ),
+        action: SnackBarAction(
+          label: inlineText(context, 'Connect', 'اتصال'),
+          onPressed: () => context.mounted ? unawaited(AppRoutes.current.openMessengerSettings(context)) : null,
+        ),
+      ),
+    );
     return false;
   }
 
@@ -207,7 +261,12 @@ class FoundActions {
     try {
       if (context.mounted) await _openChat(context, id);
     } on GatewayException {
-      if (context.mounted) say(context, inlineText(context, 'Sent. The chat shows in a moment.', 'فرستاده شد. گفتگو کمی بعد نشان داده می‌شود.'));
+      if (context.mounted) {
+        say(
+          context,
+          inlineText(context, 'Sent. The chat shows in a moment.', 'فرستاده شد. گفتگو کمی بعد نشان داده می‌شود.'),
+        );
+      }
     }
     return true;
   }
@@ -215,7 +274,10 @@ class FoundActions {
   /// Leaves Buddy for a web page.
   Future<void> leave(BuildContext context, String url) async {
     final u = Uri.tryParse(url);
-    final ok = u != null && (u.scheme == 'https' || u.scheme == 'http') && await launchUrl(u, mode: LaunchMode.externalApplication).catchError((Object _) => false);
+    final ok =
+        u != null &&
+        (u.scheme == 'https' || u.scheme == 'http') &&
+        await launchUrl(u, mode: LaunchMode.externalApplication).catchError((Object _) => false);
     if (!ok && context.mounted) say(context, inlineText(context, 'Could not open that link.', 'این پیوند باز نشد.'));
   }
 
@@ -230,7 +292,16 @@ class FoundActions {
     if (chat == null) {
       chat = await _repo.api.chat(id);
       if (chat == null) {
-        if (context.mounted) say(context, inlineText(context, 'That chat is not here yet. Try again in a moment.', 'این گفتگو هنوز نرسیده است. کمی بعد دوباره امتحان کنید.'));
+        if (context.mounted) {
+          say(
+            context,
+            inlineText(
+              context,
+              'That chat is not here yet. Try again in a moment.',
+              'این گفتگو هنوز نرسیده است. کمی بعد دوباره امتحان کنید.',
+            ),
+          );
+        }
         return;
       }
       _repo.visit(Visit(chat));
@@ -240,7 +311,8 @@ class FoundActions {
     await _show(context, chat);
   }
 
-  Future<void> _show(BuildContext context, BridgedChat chat) => AppRoutes.current.openChat(context, summaryOfBridged(chat, imageUrl: _repo.api.mediaUrl(chat.avatar) ?? ''));
+  Future<void> _show(BuildContext context, BridgedChat chat) =>
+      AppRoutes.current.openChat(context, summaryOfBridged(chat, imageUrl: _repo.api.mediaUrl(chat.avatar) ?? ''));
 
   /// Shows a public chat with a Join button where the composer goes.
   Future<void> _look(BuildContext context, FoundAt f, {String message = ''}) async {
@@ -260,9 +332,28 @@ class FoundActions {
     final chat = peek.chat;
     if (h.title.isEmpty) {
       // From a link: what it is called is known only now.
-      h = Found(kind: chat.kind == 'channel' ? FindKinds.channels : FindKinds.groups, id: h.id, title: chat.title, avatar: chat.avatar, members: chat.members, open: h.open, url: h.url);
+      h = Found(
+        kind: chat.kind == 'channel' ? FindKinds.channels : FindKinds.groups,
+        id: h.id,
+        title: chat.title,
+        avatar: chat.avatar,
+        members: chat.members,
+        open: h.open,
+        url: h.url,
+      );
     }
-    final at = h.message ?? (message.isEmpty ? null : BridgedMessage(id: message, chatId: chat.id, sender: const BridgedSender(id: '', name: ''), kind: 'text', body: '', ts: 0));
+    final at =
+        h.message ??
+        (message.isEmpty
+            ? null
+            : BridgedMessage(
+                id: message,
+                chatId: chat.id,
+                sender: const BridgedSender(id: '', name: ''),
+                kind: 'text',
+                body: '',
+                ts: 0,
+              ));
     Future<String> join() async {
       final id = await _finder.joinFound(platform, login, target);
       for (var i = 0; id.isNotEmpty && i < 6 && !_repo.chats.any((c) => c.id == id); i++) {
@@ -274,7 +365,10 @@ class FoundActions {
 
     if (peek.joined) return _openChat(context, chat.id, at: at);
     if (!peek.canRead) {
-      final joined = await showAppSheet<String>(context, FoundInfoSheet(found: FoundAt(f.source, h), peek: peek, api: _repo.api, onJoin: peek.canJoin ? join : null));
+      final joined = await showAppSheet<String>(
+        context,
+        FoundInfoSheet(found: FoundAt(f.source, h), peek: peek, api: _repo.api, onJoin: peek.canJoin ? join : null),
+      );
       if (joined != null && joined.isNotEmpty && context.mounted) await _openChat(context, joined);
       return;
     }
@@ -294,11 +388,24 @@ class FoundActions {
         context: context,
         builder: (c) => AlertDialog(
           icon: const Icon(AppIcons.shieldAlert),
-          title: Text(h.warning == 'fake' ? inlineText(c, 'Marked as fake', 'با برچسب جعلی') : inlineText(c, 'Marked as a scam', 'با برچسب کلاهبرداری')),
-          content: Text(inlineText(c, 'The network warns people about “${h.title}”. Do not send it money or codes.', 'این شبکه درباره‌ی «${h.title}» هشدار داده است. برای آن پول یا کد نفرستید.')),
+          title: Text(
+            h.warning == 'fake'
+                ? inlineText(c, 'Marked as fake', 'با برچسب جعلی')
+                : inlineText(c, 'Marked as a scam', 'با برچسب کلاهبرداری'),
+          ),
+          content: Text(
+            inlineText(
+              c,
+              'The network warns people about “${h.title}”. Do not send it money or codes.',
+              'این شبکه درباره‌ی «${h.title}» هشدار داده است. برای آن پول یا کد نفرستید.',
+            ),
+          ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: Text(inlineText(c, 'Go back', 'بازگشت'))),
-            TextButton(onPressed: () => Navigator.pop(c, true), child: Text(inlineText(c, 'Open anyway', 'با این حال باز شود'))),
+            TextButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: Text(inlineText(c, 'Open anyway', 'با این حال باز شود')),
+            ),
           ],
         ),
       ) ??
@@ -317,10 +424,19 @@ Future<bool> confirmStars(BuildContext context, FindSlot slot) async =>
         return AlertDialog(
           icon: const Icon(AppIcons.starFilled),
           title: Text(inlineText(c, 'Pay $n Stars for this search?', 'برای این جستجو $n استار پرداخت شود؟')),
-          content: Text(inlineText(c, 'Your free searches for today are used up. $net takes $n Stars from your own balance there, for “${slot.query}” only.', 'جستجوهای رایگان امروز تمام شده است. $net برای «${slot.query}» یک بار $n استار از موجودی خودتان کم می‌کند.')),
+          content: Text(
+            inlineText(
+              c,
+              'Your free searches for today are used up. $net takes $n Stars from your own balance there, for “${slot.query}” only.',
+              'جستجوهای رایگان امروز تمام شده است. $net برای «${slot.query}» یک بار $n استار از موجودی خودتان کم می‌کند.',
+            ),
+          ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: Text(inlineText(c, 'Cancel', 'انصراف'))),
-            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(inlineText(c, 'Pay $n Stars', 'پرداخت $n استار'))),
+            FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: Text(inlineText(c, 'Pay $n Stars', 'پرداخت $n استار')),
+            ),
           ],
         );
       },

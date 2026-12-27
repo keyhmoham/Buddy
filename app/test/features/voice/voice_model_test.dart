@@ -16,9 +16,7 @@ void main() {
 
   test('levelsToWaveBars folds levels into 0..100 bars', () {
     expect(levelsToWaveBars(const []), isEmpty);
-    final bars = levelsToWaveBars(
-      List<double>.generate(200, (i) => i < 100 ? 0.1 : 0.5),
-    );
+    final bars = levelsToWaveBars(List<double>.generate(200, (i) => i < 100 ? 0.1 : 0.5));
     expect(bars, hasLength(waveBars));
     expect(bars.every((b) => b >= 6 && b <= 100), isTrue);
     expect(bars.last, greaterThan(bars.first));

@@ -20,7 +20,9 @@ final chatHelpersProvider = FutureProvider.autoDispose.family<ChatHelpers, Helpe
   final (assistant, bots, connections) = await (
     of.invited ? quietly(ref.watch(assistantProvider.future)) : Future<Bot?>.value(),
     of.space.isEmpty ? Future.value(const <Bot>[]) : ref.watch(spaceBotsProvider(of.space).future),
-    of.space.isEmpty ? Future<SpaceConnections?>.value() : quietly(ref.watch(spaceConnectionsProvider(of.space).future)),
+    of.space.isEmpty
+        ? Future<SpaceConnections?>.value()
+        : quietly(ref.watch(spaceConnectionsProvider(of.space).future)),
   ).wait;
   final agents = <Bot>[];
   void add(Bot? bot) {

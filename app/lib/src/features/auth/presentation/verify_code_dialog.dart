@@ -5,7 +5,8 @@ import '../../../core/l10n/l10n.dart';
 /// Takes the emailed code: stays open on a wrong code (the reason shown under
 /// the field) and can ask for a new one after a short wait.
 class VerifyCodeDialog extends StatefulWidget {
-  const VerifyCodeDialog({super.key, 
+  const VerifyCodeDialog({
+    super.key,
     required this.email,
     required this.initialDelivery,
     required this.resend,
@@ -115,19 +116,11 @@ class _VerifyCodeDialogState extends State<VerifyCodeDialog> {
         TextButton(
           onPressed: _busy || _wait > 0 ? null : _resend,
           child: Text(
-            _wait > 0
-                ? (fa ? 'ارسال دوباره (${_wait}s)' : 'Resend (${_wait}s)')
-                : (fa ? 'ارسال دوباره' : 'Resend'),
+            _wait > 0 ? (fa ? 'ارسال دوباره (${_wait}s)' : 'Resend (${_wait}s)') : (fa ? 'ارسال دوباره' : 'Resend'),
           ),
         ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: Text(context.l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: _busy ? null : _submit,
-          child: Text(context.l10n.continueLabel2),
-        ),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
+        FilledButton(onPressed: _busy ? null : _submit, child: Text(context.l10n.continueLabel2)),
       ],
     );
   }

@@ -18,7 +18,8 @@ import 'chat_list_entries.dart';
 /// One project in the chat list. Tap, long-press, or right-click spreads its
 /// rooms underneath, the way a Telegram forum shows its topics in the list.
 class SpaceChatTile extends StatelessWidget {
-  const SpaceChatTile({super.key, 
+  const SpaceChatTile({
+    super.key,
     required this.space,
     required this.me,
     required this.expanded,
@@ -48,10 +49,7 @@ class SpaceChatTile extends StatelessWidget {
       child: AppRow(
         onTap: onToggle,
         title: space.name,
-        leading: ChatAvatar(
-          chat: space.latest,
-          size: context.metrics.avatar,
-          asSpace: true),
+        leading: ChatAvatar(chat: space.latest, size: context.metrics.avatar, asSpace: true),
         mark: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -60,20 +58,12 @@ class SpaceChatTile extends StatelessWidget {
               child: AnimatedRotation(
                 duration: context.motion(220),
                 turns: expanded ? .5 : 0,
-                child: Icon(
-                  AppIcons.chevronDown,
-                  size: context.iconSize(16),
-                  color: context.palette.muted,
-                ),
+                child: Icon(AppIcons.chevronDown, size: context.iconSize(16), color: context.palette.muted),
               ),
             ),
           ],
         ),
-        subtitle: ChatListStatus(
-          text: _preview,
-          working: space.working,
-          typing: space.typing,
-        ),
+        subtitle: ChatListStatus(text: _preview, working: space.working, typing: space.typing),
         end: RowEnd(
           time: whenOf(context, space.updatedAt),
           count: space.unread,
@@ -101,8 +91,7 @@ class _RowMarks extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (muted)
-          mark(AppIcons.bellOff, inlineText(context, 'Muted', 'بی‌صدا')),
+        if (muted) mark(AppIcons.bellOff, inlineText(context, 'Muted', 'بی‌صدا')),
         if (pinned) mark(AppIcons.pin, context.l10n.pinned),
       ],
     );
@@ -111,7 +100,8 @@ class _RowMarks extends StatelessWidget {
 
 /// The rooms of an expanded space, drawn under it like forum topics.
 class SpaceRooms extends StatelessWidget {
-  const SpaceRooms({super.key, 
+  const SpaceRooms({
+    super.key,
     required this.rooms,
     required this.me,
     required this.dense,
@@ -133,9 +123,7 @@ class SpaceRooms extends StatelessWidget {
       padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 34, bottom: 4)),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          border: BorderDirectional(
-            start: BorderSide(color: context.palette.outline),
-          ),
+          border: BorderDirectional(start: BorderSide(color: context.palette.outline)),
         ),
         child: Padding(
           padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 4)),
@@ -165,7 +153,8 @@ class SpaceRooms extends StatelessWidget {
 int debugChatTileBuilds = 0;
 
 class ChatTile extends StatelessWidget {
-  const ChatTile({super.key, 
+  const ChatTile({
+    super.key,
     required this.chat,
     required this.me,
     required this.onTap,
@@ -213,18 +202,10 @@ class ChatTile extends StatelessWidget {
         mark: chat.blocked
             ? Semantics(
                 label: context.l10n.blocked,
-                child: Icon(
-                  AppIcons.blocked,
-                  size: context.iconSize(14),
-                  color: context.palette.muted,
-                ),
+                child: Icon(AppIcons.blocked, size: context.iconSize(14), color: context.palette.muted),
               )
             : null,
-        subtitle: ChatListStatus(
-          text: _chatPreview(chat, me),
-          working: chat.working,
-          typing: chat.typing,
-        ),
+        subtitle: ChatListStatus(text: _chatPreview(chat, me), working: chat.working, typing: chat.typing),
         end: RowEnd(
           time: whenOf(context, chat.updatedAt),
           count: chat.unread,

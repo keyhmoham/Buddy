@@ -21,8 +21,7 @@ enum BackendMode {
   final String _label;
   String get label => appL10n.data(_label);
 
-  static BackendMode parse(String? v) =>
-      values.firstWhere((m) => m.wire == v, orElse: () => BackendMode.external);
+  static BackendMode parse(String? v) => values.firstWhere((m) => m.wire == v, orElse: () => BackendMode.external);
 }
 
 /// What a managed or installed backend, or a static frontend, runs on.
@@ -66,8 +65,7 @@ enum FrontendMode {
   String get label => appL10n.data(_label);
 
   static FrontendMode parse(String? v) {
-    return values
-        .firstWhere((m) => m.wire == (v ?? ''), orElse: () => FrontendMode.none);
+    return values.firstWhere((m) => m.wire == (v ?? ''), orElse: () => FrontendMode.none);
   }
 }
 
@@ -108,25 +106,24 @@ class BackendDraft {
   final int diskMb;
 
   Map<String, dynamic> toJson() => {
-        'mode': mode.wire,
-        if (mode == BackendMode.external) ...{
-          'url': url,
-          if (auth.isNotEmpty) 'auth': auth,
-          if (token.isNotEmpty) 'token': token,
-        } else ...{
-          'runtime': runtime.wire,
-          if (runtime == ToolRuntime.docker) ...{
-            'image': image,
-            'port': port,
-            'path': path,
-          } else ...{
-            'language': runtime == ToolRuntime.quickjs ? 'js' : language,
-            'source': source,
-          },
-          if (mode == BackendMode.managed)
-            'resources': {'cpu': cpu, 'memory': memoryMb, 'disk': diskMb},
-        },
-      };
+    'mode': mode.wire,
+    if (mode == BackendMode.external) ...{
+      'url': url,
+      if (auth.isNotEmpty) 'auth': auth,
+      if (token.isNotEmpty) 'token': token,
+    } else ...{
+      'runtime': runtime.wire,
+      if (runtime == ToolRuntime.docker) ...{
+        'image': image,
+        'port': port,
+        'path': path,
+      } else ...{
+        'language': runtime == ToolRuntime.quickjs ? 'js' : language,
+        'source': source,
+      },
+      if (mode == BackendMode.managed) 'resources': {'cpu': cpu, 'memory': memoryMb, 'disk': diskMb},
+    },
+  };
 }
 
 /// The frontend half of the tool form.
@@ -149,14 +146,14 @@ class FrontendDraft {
   final Uint8List? bytecode;
 
   Map<String, dynamic> toJson() => {
-        'mode': mode.wire,
-        if (mode == FrontendMode.static) ...{
-          'runtime': runtime.wire,
-          'language': runtime == ToolRuntime.quickjs ? 'js' : language,
-          if (source.isNotEmpty) 'source': source,
-          if (bytecode != null) 'bytecode': base64Encode(bytecode!),
-        },
-      };
+    'mode': mode.wire,
+    if (mode == FrontendMode.static) ...{
+      'runtime': runtime.wire,
+      'language': runtime == ToolRuntime.quickjs ? 'js' : language,
+      if (source.isNotEmpty) 'source': source,
+      if (bytecode != null) 'bytecode': base64Encode(bytecode!),
+    },
+  };
 }
 
 /// The whole tool form.
@@ -178,25 +175,17 @@ class ToolDraft {
   final int perCall;
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        if (description.isNotEmpty) 'description': description,
-        'backend': backend.toJson(),
-        'frontend': frontend.toJson(),
-        if (perCall > 0) 'per_call': perCall,
-      };
+    'name': name,
+    if (description.isNotEmpty) 'description': description,
+    'backend': backend.toJson(),
+    'frontend': frontend.toJson(),
+    if (perCall > 0) 'per_call': perCall,
+  };
 }
 
 /// What the tool form changed of an existing tool; only what is set changes.
 class ToolEdit {
-  const ToolEdit({
-    this.name,
-    this.description,
-    this.source,
-    this.frontend,
-    this.url,
-    this.auth,
-    this.token,
-  });
+  const ToolEdit({this.name, this.description, this.source, this.frontend, this.url, this.auth, this.token});
 
   final String? name;
   final String? description;
@@ -221,30 +210,29 @@ class ToolEdit {
       token == null;
 
   Map<String, dynamic> toJson() => {
-        if (name != null) 'name': name,
-        if (description != null) 'description': description,
-        if (source != null) 'source': source,
-        if (frontend != null) 'frontend': frontend!.toJson(),
-        if (url != null) 'url': url,
-        if (auth != null) 'auth': auth,
-        if (token != null) 'token': token,
-      };
+    if (name != null) 'name': name,
+    if (description != null) 'description': description,
+    if (source != null) 'source': source,
+    if (frontend != null) 'frontend': frontend!.toJson(),
+    if (url != null) 'url': url,
+    if (auth != null) 'auth': auth,
+    if (token != null) 'token': token,
+  };
 }
 
 /// One function a tool's backend offers.
 class Microtool {
-  const Microtool(
-      {required this.name, this.description = '', this.schema = const {}});
+  const Microtool({required this.name, this.description = '', this.schema = const {}});
 
   final String name;
   final String description;
   final Map<String, dynamic> schema;
 
   factory Microtool.fromJson(Map<String, dynamic> j) => Microtool(
-        name: j['name'] as String? ?? '',
-        description: j['description'] as String? ?? '',
-        schema: (j['schema'] as Map?)?.cast<String, dynamic>() ?? const {},
-      );
+    name: j['name'] as String? ?? '',
+    description: j['description'] as String? ?? '',
+    schema: (j['schema'] as Map?)?.cast<String, dynamic>() ?? const {},
+  );
 }
 
 /// A tool as tools.tool_get reports it. Its owner also gets what it was made
@@ -357,8 +345,7 @@ class ToolFrontendPayload {
       mode: FrontendMode.parse(j['mode'] as String?),
       runtime: ToolRuntime.parse(j['runtime'] as String?),
       source: j['source'] as String? ?? '',
-      bytecode:
-          bytecode == null || bytecode.isEmpty ? null : base64Decode(bytecode),
+      bytecode: bytecode == null || bytecode.isEmpty ? null : base64Decode(bytecode),
       title: j['title'] as String? ?? '',
       version: j['version'] as String? ?? '',
     );
@@ -369,8 +356,7 @@ class ToolFrontendPayload {
 /// content, else its text (as JSON when it is JSON).
 dynamic microtoolValue(dynamic result) {
   if (result is! Map) return result;
-  if (!result.containsKey('content') &&
-      !result.containsKey('structuredContent')) {
+  if (!result.containsKey('content') && !result.containsKey('structuredContent')) {
     return result;
   }
   final texts = <String>[
@@ -379,8 +365,7 @@ dynamic microtoolValue(dynamic result) {
   ];
   final text = texts.join('\n');
   if (result['isError'] == true) {
-    throw MicrotoolException(
-        text.isEmpty ? appL10n.theToolReportedAnError : text);
+    throw MicrotoolException(text.isEmpty ? appL10n.theToolReportedAnError : text);
   }
   if (result['structuredContent'] != null) return result['structuredContent'];
   try {
@@ -405,11 +390,8 @@ class ShownResult {
 
   /// Read from a `ToolFrontend` component's props (null when it has none).
   static ShownResult? fromProps(Map<String, dynamic> props) {
-    final microtool =
-        props['microtool'] is String ? props['microtool'] as String : '';
-    final args = props['args'] is Map
-        ? (props['args'] as Map).cast<String, dynamic>()
-        : const <String, dynamic>{};
+    final microtool = props['microtool'] is String ? props['microtool'] as String : '';
+    final args = props['args'] is Map ? (props['args'] as Map).cast<String, dynamic>() : const <String, dynamic>{};
     if (microtool.isEmpty && args.isEmpty) return null;
     return ShownResult(microtool: microtool, args: args);
   }
@@ -418,7 +400,7 @@ class ShownResult {
   final Map<String, dynamic> args;
 
   Map<String, dynamic> toJson() => {
-        if (microtool.isNotEmpty) 'microtool': microtool,
-        if (args.isNotEmpty) 'args': args,
-      };
+    if (microtool.isNotEmpty) 'microtool': microtool,
+    if (args.isNotEmpty) 'args': args,
+  };
 }

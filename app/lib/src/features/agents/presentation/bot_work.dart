@@ -53,23 +53,14 @@ class BotWork {
   }
 
   /// How [bot] is configured today, as its form.
-  Future<BotFormResult> formOf(Bot bot) async => BotFormResult.fromDetail(
-    await _service.fetchBotDetail(bot.id),
-  ).withAvatar(bot.avatar);
+  Future<BotFormResult> formOf(Bot bot) async =>
+      BotFormResult.fromDetail(await _service.fetchBotDetail(bot.id)).withAvatar(bot.avatar);
 
   /// Saves what differs between the two forms; false when nothing does.
-  Future<bool> saveAgent(
-    Bot bot,
-    BotFormResult before,
-    BotFormResult after,
-  ) async {
+  Future<bool> saveAgent(Bot bot, BotFormResult before, BotFormResult after) async {
     T? changed<T>(T now, T was) => now == was ? null : now;
-    final resized =
-        after.cpu != before.cpu ||
-        after.memoryMb != before.memoryMb ||
-        after.diskMb != before.diskMb;
-    final backbone =
-        after.provider != before.provider || after.model != before.model;
+    final resized = after.cpu != before.cpu || after.memoryMb != before.memoryMb || after.diskMb != before.diskMb;
+    final backbone = after.provider != before.provider || after.model != before.model;
     final reskilled = !listEquals(
       [for (final s in after.skills) s['name']],
       [for (final s in before.skills) s['name']],
@@ -113,8 +104,7 @@ class BotWork {
     return saved;
   }
 
-  Future<String> descriptionOf(Bot bot) async =>
-      '${(await _service.fetchBotDetail(bot.id))['description'] ?? ''}';
+  Future<String> descriptionOf(Bot bot) async => '${(await _service.fetchBotDetail(bot.id))['description'] ?? ''}';
 
   /// Null leaves a value as it is.
   Future<void> saveProfile(Bot bot, {String? name, String? description}) async {

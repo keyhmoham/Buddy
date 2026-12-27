@@ -16,38 +16,33 @@ import 'prop_editor.dart';
 import 'theme_studio_model.dart';
 
 /// What the standards moved, what it became and why.
-Future<void> showStandards(BuildContext context, ThemeStudioModel model) =>
-    showAppSheet<void>(
-      context,
-      ListView(
-        shrinkWrap: true,
-        padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 24)),
-        children: [
-          SheetTitle(
-            inLanguage('Design standards', 'استانداردهای طراحی'),
-            text: model.findings.isEmpty
-                ? inLanguage(
-                    'Every value of this theme is within them: text can be '
-                        'read, controls can be hit, and it holds in light and '
-                        'dark.',
-                    'همه‌ی مقدارهای این پوسته در چارچوب آن‌هاست: نوشته‌ها خوانا، '
-                        'دکمه‌ها راحت و هر دو حالت روشن و تیره درست است.',
-                  )
-                : inLanguage(
-                    'These were moved to the closest value that is allowed.',
-                    'این‌ها به نزدیک‌ترین مقدار مجاز رفتند.',
-                  ),
-          ),
-          if (model.findings.isNotEmpty)
-            ListCard(
-              inset: 0,
-              children: [for (final f in model.findings) _FindingRow(f)],
-            ),
-        ],
+Future<void> showStandards(BuildContext context, ThemeStudioModel model) => showAppSheet<void>(
+  context,
+  ListView(
+    shrinkWrap: true,
+    padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 24)),
+    children: [
+      SheetTitle(
+        inLanguage('Design standards', 'استانداردهای طراحی'),
+        text: model.findings.isEmpty
+            ? inLanguage(
+                'Every value of this theme is within them: text can be '
+                    'read, controls can be hit, and it holds in light and '
+                    'dark.',
+                'همه‌ی مقدارهای این پوسته در چارچوب آن‌هاست: نوشته‌ها خوانا، '
+                    'دکمه‌ها راحت و هر دو حالت روشن و تیره درست است.',
+              )
+            : inLanguage(
+                'These were moved to the closest value that is allowed.',
+                'این‌ها به نزدیک‌ترین مقدار مجاز رفتند.',
+              ),
       ),
-      isScrollControlled: true,
-      fullScreen: false,
-    );
+      if (model.findings.isNotEmpty) ListCard(inset: 0, children: [for (final f in model.findings) _FindingRow(f)]),
+    ],
+  ),
+  isScrollControlled: true,
+  fullScreen: false,
+);
 
 /// What the theme asked for, what it got, and why.
 class _FindingRow extends StatelessWidget {
@@ -60,11 +55,7 @@ class _FindingRow extends StatelessWidget {
     return AppRow(
       title: prop?.label ?? finding.name,
       titleLines: 2,
-      subtitle: Text(
-        finding.why,
-        textDirection: TextDirection.ltr,
-        style: AppRow.subtitleStyle(context),
-      ),
+      subtitle: Text(finding.why, textDirection: TextDirection.ltr, style: AppRow.subtitleStyle(context)),
       end: prop == null ? null : const Icon(AppIcons.info),
       onTap: prop == null ? null : () => showStandard(context, prop),
     );
@@ -121,14 +112,8 @@ class _FinishState extends State<_Finish> {
         children: [
           AppRow(
             title: context.l10n.publishToStore,
-            subtitle: Text(
-              context.l10n.submitForMarketplaceReview,
-              style: AppRow.subtitleStyle(context),
-            ),
-            end: PackSwitch(
-              value: _publish,
-              onChanged: (v) => setState(() => _publish = v),
-            ),
+            subtitle: Text(context.l10n.submitForMarketplaceReview, style: AppRow.subtitleStyle(context)),
+            end: PackSwitch(value: _publish, onChanged: (v) => setState(() => _publish = v)),
             onTap: () => setState(() => _publish = !_publish),
           ),
           AppRow(
@@ -190,11 +175,7 @@ class _ThemeFileState extends State<_ThemeFile> {
           controller: _file,
           maxLines: 14,
           textDirection: TextDirection.ltr,
-          style: TextStyle(
-            fontFamily: 'monospace',
-            fontSize: context.text.small,
-            height: 1.35,
-          ),
+          style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small, height: 1.35),
         ),
         if (widget.model.error case final error?)
           Padding(

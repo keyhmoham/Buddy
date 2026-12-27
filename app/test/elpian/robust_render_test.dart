@@ -10,69 +10,126 @@ import 'package:flutter_test/flutter_test.dart';
 
 Future<void> pump(WidgetTester tester, Map<String, dynamic> tree) async {
   final engine = kitEngine();
-  await tester.pumpWidget(MaterialApp(theme: AppTheme.dark, home: Scaffold(body: Builder(builder: (_) => engine.renderFromJson(tree)))));
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.dark,
+      home: Scaffold(
+        body: Builder(builder: (_) => engine.renderFromJson(tree)),
+      ),
+    ),
+  );
   await tester.pump();
 }
 
 void main() {
-  testWidgets('a null child (the calculator crash) is skipped, the rest draws', (tester) async {
-    // Before: "TypeError: null: type 'Null' is not a subtype of type
-    // 'Map<String, dynamic>'" replaced the whole app.
-    await pump(tester, {
-      'type': 'Column',
-      'children': [
-        {'type': 'Text', 'props': {'text': '12 ÷ 0'}},
-        null,
-        {'type': 'Text', 'props': {'text': 'keys'}},
-      ],
-    });
-    expect(tester.takeException(), isNull);
-    expect(find.text('12 ÷ 0'), findsOneWidget);
-    expect(find.text('keys'), findsOneWidget);
-  });
-
-  testWidgets('false, nested arrays, scalars, odd props, keys and styles do not throw', (tester) async {
-    await pump(tester, {
-      'type': 'Column',
-      'children': [
-        false,
-        true,
-        [
-          {'type': 'Text', 'props': {'text': 'nested'}}
+  testWidgets(
+    'a null child (the calculator crash) is skipped, the rest draws',
+    (tester) async {
+      // Before: "TypeError: null: type 'Null' is not a subtype of type
+      // 'Map<String, dynamic>'" replaced the whole app.
+      await pump(tester, {
+        'type': 'Column',
+        'children': [
+          {
+            'type': 'Text',
+            'props': {'text': '12 ÷ 0'},
+          },
+          null,
+          {
+            'type': 'Text',
+            'props': {'text': 'keys'},
+          },
         ],
-        'plain',
-        42,
-        {'type': 'Text', 'props': [1, 2], 'events': 'tap', 'key': 7},
-        {'type': 'Text', 'props': {'text': 'styled', 'style': 'padding: 4px', 'className': 3}},
-        {'props': {'text': 'no type'}},
-        {'type': 'Card', 'children': {'type': 'Text', 'props': {'text': 'single child object'}}},
-      ],
-    });
-    expect(tester.takeException(), isNull);
-    for (final t in ['nested', 'plain', '42', 'styled', 'single child object']) {
-      expect(find.text(t), findsOneWidget, reason: t);
-    }
-    expect(find.textContaining('Unknown widget'), findsOneWidget);
-  });
+      });
+      expect(tester.takeException(), isNull);
+      expect(find.text('12 ÷ 0'), findsOneWidget);
+      expect(find.text('keys'), findsOneWidget);
+    },
+  );
 
-  testWidgets('a node that fails to build shows its error; siblings still draw', (tester) async {
-    final engine = kitEngine()..registerWidget('Boom', (node, children) => throw StateError('boom'));
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: engine.renderFromJson({
-          'type': 'Column',
-          'children': [
-            {'type': 'Boom'},
-            {'type': 'Text', 'props': {'text': 'still here'}},
+  testWidgets(
+    'false, nested arrays, scalars, odd props, keys and styles do not throw',
+    (tester) async {
+      await pump(tester, {
+        'type': 'Column',
+        'children': [
+          false,
+          true,
+          [
+            {
+              'type': 'Text',
+              'props': {'text': 'nested'},
+            },
           ],
-        }),
-      ),
-    ));
-    expect(tester.takeException(), isNull);
-    expect(find.byType(NodeErrorBox), findsOneWidget);
-    expect(find.textContaining('Boom:'), findsOneWidget);
-    expect(find.text('still here'), findsOneWidget);
-  });
+          'plain',
+          42,
+          {
+            'type': 'Text',
+            'props': [1, 2],
+            'events': 'tap',
+            'key': 7,
+          },
+          {
+            'type': 'Text',
+            'props': {
+              'text': 'styled',
+              'style': 'padding: 4px',
+              'className': 3,
+            },
+          },
+          {
+            'props': {'text': 'no type'},
+          },
+          {
+            'type': 'Card',
+            'children': {
+              'type': 'Text',
+              'props': {'text': 'single child object'},
+            },
+          },
+        ],
+      });
+      expect(tester.takeException(), isNull);
+      for (final t in [
+        'nested',
+        'plain',
+        '42',
+        'styled',
+        'single child object',
+      ]) {
+        expect(find.text(t), findsOneWidget, reason: t);
+      }
+      expect(find.textContaining('Unknown widget'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'a node that fails to build shows its error; siblings still draw',
+    (tester) async {
+      final engine = kitEngine()
+        ..registerWidget('Boom', (node, children) => throw StateError('boom'));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: engine.renderFromJson({
+              'type': 'Column',
+              'children': [
+                {'type': 'Boom'},
+                {
+                  'type': 'Text',
+                  'props': {'text': 'still here'},
+                },
+              ],
+            }),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.byType(NodeErrorBox), findsOneWidget);
+      expect(find.textContaining('Boom:'), findsOneWidget);
+      expect(find.text('still here'), findsOneWidget);
+    },
+  );
 
   test('children are read leniently', () {
     final kids = ElpianNode.childrenOf([
@@ -81,8 +138,8 @@ void main() {
       [
         {'type': 'Text'},
         [
-          {'type': 'Icon'}
-        ]
+          {'type': 'Icon'},
+        ],
       ],
       'x',
       <dynamic, dynamic>{'type': 'Row', 1: 'numeric key'},

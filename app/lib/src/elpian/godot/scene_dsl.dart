@@ -65,7 +65,7 @@ class GodotScene {
 /// Builds a scene from its JSON description.
 class SceneDsl {
   SceneDsl(this.controller, {SceneAssets? assets})
-      : assets = assets ?? SceneAssets(controller);
+    : assets = assets ?? SceneAssets(controller);
 
   final GodotController controller;
 
@@ -141,11 +141,11 @@ class SceneDsl {
       );
 
   GodotObject _camera(Map<String, Object?> spec) => controller.g3.camera(
-        fov: looseNum(spec['fov']),
-        current: spec['current'] != false,
-        position: spec['position'],
-        rotation: spec['rotation'],
-      );
+    fov: looseNum(spec['fov']),
+    current: spec['current'] != false,
+    position: spec['position'],
+    rotation: spec['rotation'],
+  );
 
   GodotObject _light(Map<String, Object?> spec) {
     final g3 = controller.g3;

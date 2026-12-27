@@ -5,14 +5,16 @@ import '../l10n/l10n.dart';
 /// (`auth.session_update`).
 Map<String, dynamic> thisDeviceMeta() {
   final platform = defaultTargetPlatform;
-  final label = kIsWeb ? appL10n.webBrowser : switch (platform) {
-    TargetPlatform.iOS => 'iPhone',
-    TargetPlatform.android => appL10n.android,
-    TargetPlatform.macOS => appL10n.mac,
-    TargetPlatform.windows => appL10n.windows,
-    TargetPlatform.linux => appL10n.linux,
-    _ => appL10n.thisDevice,
-  };
+  final label = kIsWeb
+      ? appL10n.webBrowser
+      : switch (platform) {
+          TargetPlatform.iOS => 'iPhone',
+          TargetPlatform.android => appL10n.android,
+          TargetPlatform.macOS => appL10n.mac,
+          TargetPlatform.windows => appL10n.windows,
+          TargetPlatform.linux => appL10n.linux,
+          _ => appL10n.thisDevice,
+        };
   return {
     'label': label,
     'platform': kIsWeb

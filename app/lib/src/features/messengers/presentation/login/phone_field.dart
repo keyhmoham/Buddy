@@ -27,48 +27,57 @@ class PhoneNumberField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Builder(
-        builder: (anchor) => InkWell(
-          key: const ValueKey('phone-country'),
-          customBorder: context.style.shapeOf(context.corners(12)),
-          onTap: () async {
-            final picked = await showAppPicker<PhoneCountry>(
-              context: context,
-              anchor: anchor,
-              isScrollControlled: true,
-              maxHeight: 460,
-              builder: (_) => _CountryList(selected: country),
-            );
-            if (picked != null) onCountry(picked);
-          },
-          child: Container(
-            height: 52,
-            padding: context.insets(const EdgeInsets.symmetric(horizontal: 10)),
-            decoration: ShapeDecoration(
-              shape: context.style.shapeOf(context.corners(12), side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Builder(
+          builder: (anchor) => InkWell(
+            key: const ValueKey('phone-country'),
+            customBorder: context.style.shapeOf(context.corners(12)),
+            onTap: () async {
+              final picked = await showAppPicker<PhoneCountry>(
+                context: context,
+                anchor: anchor,
+                isScrollControlled: true,
+                maxHeight: 460,
+                builder: (_) => _CountryList(selected: country),
+              );
+              if (picked != null) onCountry(picked);
+            },
+            child: Container(
+              height: 52,
+              padding: context.insets(const EdgeInsets.symmetric(horizontal: 10)),
+              decoration: ShapeDecoration(
+                shape: context.style.shapeOf(
+                  context.corners(12),
+                  side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(country.flag, style: TextStyle(fontSize: context.text.heading)),
+                  SizedBox(width: context.space(6)),
+                  Text(country.dialLabel, style: TextStyle(fontSize: context.text.body)),
+                  const Icon(AppIcons.chevronDown),
+                ],
+              ),
             ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(country.flag, style: TextStyle(fontSize: context.text.heading)),
-              SizedBox(width: context.space(6)),
-              Text(country.dialLabel, style: TextStyle(fontSize: context.text.body)),
-              const Icon(AppIcons.chevronDown),
-            ]),
           ),
         ),
-      ),
-      SizedBox(width: context.space(8)),
-      Expanded(
-        child: TextFormField(
-          controller: controller,
-          keyboardType: TextInputType.phone,
-          autocorrect: false,
-          enableSuggestions: false,
-          decoration: InputDecoration(hintText: placeholder),
-          validator: validator,
+        SizedBox(width: context.space(8)),
+        Expanded(
+          child: TextFormField(
+            controller: controller,
+            keyboardType: TextInputType.phone,
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: InputDecoration(hintText: placeholder),
+            validator: validator,
+          ),
         ),
-      ),
-    ]);
+      ],
+    );
   }
 }
 
@@ -91,33 +100,35 @@ class _CountryListState extends State<_CountryList> {
     ];
     return SizedBox(
       height: 420,
-      child: Column(children: [
-        Padding(
-          padding: context.insets(const EdgeInsets.fromLTRB(12, 8, 12, 4)),
-          child: TextField(
-            autofocus: false,
-            decoration: InputDecoration(prefixIcon: const Icon(AppIcons.search), hintText: appL10n.data('Search')),
-            onChanged: (v) => setState(() => _q = v),
+      child: Column(
+        children: [
+          Padding(
+            padding: context.insets(const EdgeInsets.fromLTRB(12, 8, 12, 4)),
+            child: TextField(
+              autofocus: false,
+              decoration: InputDecoration(prefixIcon: const Icon(AppIcons.search), hintText: appL10n.data('Search')),
+              onChanged: (v) => setState(() => _q = v),
+            ),
           ),
-        ),
-        Expanded(
-          child: ListView.builder(
-            itemCount: shown.length,
-            itemBuilder: (_, i) {
-              final c = shown[i];
-              return ListTile(
-                key: ValueKey('country-${c.iso}'),
-                dense: true,
-                leading: Text(c.flag, style: TextStyle(fontSize: context.text.title)),
-                title: Text(c.name),
-                trailing: Text(c.dialLabel),
-                selected: c == widget.selected,
-                onTap: () => Navigator.of(context).pop(c),
-              );
-            },
+          Expanded(
+            child: ListView.builder(
+              itemCount: shown.length,
+              itemBuilder: (_, i) {
+                final c = shown[i];
+                return ListTile(
+                  key: ValueKey('country-${c.iso}'),
+                  dense: true,
+                  leading: Text(c.flag, style: TextStyle(fontSize: context.text.title)),
+                  title: Text(c.name),
+                  trailing: Text(c.dialLabel),
+                  selected: c == widget.selected,
+                  onTap: () => Navigator.of(context).pop(c),
+                );
+              },
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }

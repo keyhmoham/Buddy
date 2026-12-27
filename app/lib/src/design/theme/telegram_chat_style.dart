@@ -86,9 +86,7 @@ class TelegramChat {
 
   /// The colour of the name above a message.
   Color sender(BuildContext context, String key) =>
-      context.style(ChatProps.nameColours)
-      ? senderColor(key, dark: dark)
-      : nameIn;
+      context.style(ChatProps.nameColours) ? senderColor(key, dark: dark) : nameIn;
 
   /// The colour of a stranger's name above their message, one of seven by who they are.
   static Color senderColor(String key, {bool dark = false}) {
@@ -237,15 +235,7 @@ class TelegramBubbleBorder extends ShapeBorder {
       other.side == side;
 
   @override
-  int get hashCode => Object.hash(
-    tailAtRight,
-    joinedAbove,
-    joinedBelow,
-    tight,
-    radius,
-    near,
-    side,
-  );
+  int get hashCode => Object.hash(tailAtRight, joinedAbove, joinedBelow, tight, radius, near, side);
 }
 
 /// A date or a note of the chat between messages.
@@ -260,9 +250,7 @@ class TelegramServicePill extends StatelessWidget {
     return Center(
       child: Container(
         margin: context.insets(const EdgeInsets.symmetric(vertical: 6)),
-        padding: context.insets(
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
-        ),
+        padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 3)),
         decoration: ShapeDecoration(
           color: style.dark ? p.card : p.card.withValues(alpha: .72),
           shape: style.shape(style(ShapeProps.small)),
@@ -270,11 +258,7 @@ class TelegramServicePill extends StatelessWidget {
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: TextStyle(
-            color: p.secondary,
-            fontSize: context.text.small,
-            height: 1.55,
-          ),
+          style: TextStyle(color: p.secondary, fontSize: context.text.small, height: 1.55),
         ),
       ),
     );

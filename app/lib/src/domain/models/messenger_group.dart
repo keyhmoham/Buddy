@@ -2,7 +2,15 @@ import 'messenger_json.dart';
 
 /// Which changes to a group a network's bridge takes from this app.
 class GroupSupport {
-  const GroupSupport({this.rename = false, this.topic = false, this.avatar = false, this.invite = false, this.kick = false, this.leave = false, this.roles = false});
+  const GroupSupport({
+    this.rename = false,
+    this.topic = false,
+    this.avatar = false,
+    this.invite = false,
+    this.kick = false,
+    this.leave = false,
+    this.roles = false,
+  });
   final bool rename, topic, avatar, invite, kick, leave, roles;
 
   bool get any => rename || topic || avatar || invite || kick || leave || roles;
@@ -23,7 +31,13 @@ class GroupSupport {
 
 /// How a bridge limits one field of a new group.
 class GroupFieldRule {
-  const GroupFieldRule({this.allowed = false, this.required = false, this.minLength = 0, this.maxLength = 0, this.timers = const []});
+  const GroupFieldRule({
+    this.allowed = false,
+    this.required = false,
+    this.minLength = 0,
+    this.maxLength = 0,
+    this.timers = const [],
+  });
   final bool allowed;
   final bool required;
   final int minLength;
@@ -62,15 +76,15 @@ class GroupType {
   final GroupFieldRule name, username, avatar, topic, disappear, participants;
 
   factory GroupType.fromJson(Map<String, dynamic> j) => GroupType(
-        id: messengerStr(j['id']),
-        description: messengerStr(j['description']),
-        name: GroupFieldRule.fromJson(j['name']),
-        username: GroupFieldRule.fromJson(j['username']),
-        avatar: GroupFieldRule.fromJson(j['avatar']),
-        topic: GroupFieldRule.fromJson(j['topic']),
-        disappear: GroupFieldRule.fromJson(j['disappear']),
-        participants: GroupFieldRule.fromJson(j['participants']),
-      );
+    id: messengerStr(j['id']),
+    description: messengerStr(j['description']),
+    name: GroupFieldRule.fromJson(j['name']),
+    username: GroupFieldRule.fromJson(j['username']),
+    avatar: GroupFieldRule.fromJson(j['avatar']),
+    topic: GroupFieldRule.fromJson(j['topic']),
+    disappear: GroupFieldRule.fromJson(j['disappear']),
+    participants: GroupFieldRule.fromJson(j['participants']),
+  );
 }
 
 /// What groups a network can create, and what it lets be changed afterwards.
@@ -98,17 +112,26 @@ class PersonRef {
   String get label => name.isNotEmpty ? name : (identifiers.isNotEmpty ? identifiers.first : id);
 
   factory PersonRef.fromJson(Map<String, dynamic> j) => PersonRef(
-        id: messengerStr(j['id']),
-        name: messengerStr(j['name']),
-        avatar: messengerStr(j['avatar']),
-        mxid: messengerStr(j['mxid']),
-        identifiers: [for (final i in (j['identifiers'] as List? ?? const [])) '$i'],
-      );
+    id: messengerStr(j['id']),
+    name: messengerStr(j['name']),
+    avatar: messengerStr(j['avatar']),
+    mxid: messengerStr(j['mxid']),
+    identifiers: [for (final i in (j['identifiers'] as List? ?? const [])) '$i'],
+  );
 }
 
 /// One member of a group.
 class GroupMember {
-  const GroupMember({required this.id, required this.name, this.avatar = '', this.me = false, this.admin = false, this.pending = false, this.canRemove = false, this.canSetRole = false});
+  const GroupMember({
+    required this.id,
+    required this.name,
+    this.avatar = '',
+    this.me = false,
+    this.admin = false,
+    this.pending = false,
+    this.canRemove = false,
+    this.canSetRole = false,
+  });
   final String id;
   final String name;
   final String avatar;
@@ -121,21 +144,29 @@ class GroupMember {
   final bool canSetRole;
 
   factory GroupMember.fromJson(Map<String, dynamic> j) => GroupMember(
-        id: messengerStr(j['id']),
-        name: messengerStr(j['name']),
-        avatar: messengerStr(j['avatar']),
-        me: messengerBool(j['me']),
-        admin: messengerStr(j['role']) == 'admin',
-        pending: messengerBool(j['pending']),
-        canRemove: messengerBool(j['can_remove']),
-        canSetRole: messengerBool(j['can_set_role']),
-      );
+    id: messengerStr(j['id']),
+    name: messengerStr(j['name']),
+    avatar: messengerStr(j['avatar']),
+    me: messengerBool(j['me']),
+    admin: messengerStr(j['role']) == 'admin',
+    pending: messengerBool(j['pending']),
+    canRemove: messengerBool(j['can_remove']),
+    canSetRole: messengerBool(j['can_set_role']),
+  );
 }
 
 /// What the person may do to a group right now: their power in the room, narrowed by what the
 /// network's bridge takes.
 class GroupCan {
-  const GroupCan({this.rename = false, this.topic = false, this.avatar = false, this.invite = false, this.kick = false, this.roles = false, this.leave = false});
+  const GroupCan({
+    this.rename = false,
+    this.topic = false,
+    this.avatar = false,
+    this.invite = false,
+    this.kick = false,
+    this.roles = false,
+    this.leave = false,
+  });
   final bool rename, topic, avatar, invite, kick, roles, leave;
 
   bool get edit => rename || topic || avatar;
@@ -165,7 +196,11 @@ class BridgedPresence {
   bool get known => online || lastSeen != null || approx.isNotEmpty;
   factory BridgedPresence.fromJson(Map<String, dynamic> j) {
     final ms = messengerInt(j['last_seen']);
-    return BridgedPresence(online: messengerBool(j['online']), lastSeen: ms > 0 ? DateTime.fromMillisecondsSinceEpoch(ms) : null, approx: messengerStr(j['approx']));
+    return BridgedPresence(
+      online: messengerBool(j['online']),
+      lastSeen: ms > 0 ? DateTime.fromMillisecondsSinceEpoch(ms) : null,
+      approx: messengerStr(j['approx']),
+    );
   }
 }
 
@@ -301,8 +336,15 @@ class BridgedProfile {
       slowmodeSeconds: messengerInt(p['slowmode_s']),
       disappearingSeconds: messengerInt(p['disappearing_s']),
       linkedChat: messengerStr(p['linked_chat']),
-      links: messengerList(p['links'], (m) => ProfileLink(label: messengerStr(m['label']), url: messengerStr(m['url']))),
-      fields: messengerList(p['fields'], (m) => ProfileField(key: messengerStr(m['key']), label: messengerStr(m['label']), value: messengerStr(m['value']))),
+      links: messengerList(
+        p['links'],
+        (m) => ProfileLink(label: messengerStr(m['label']), url: messengerStr(m['url'])),
+      ),
+      fields: messengerList(
+        p['fields'],
+        (m) =>
+            ProfileField(key: messengerStr(m['key']), label: messengerStr(m['label']), value: messengerStr(m['value'])),
+      ),
       rich: messengerBool(p['rich']),
     );
   }
@@ -310,7 +352,15 @@ class BridgedProfile {
 
 /// A group's page: details, members and what the person may do.
 class GroupDetails {
-  const GroupDetails({required this.chatId, required this.name, this.topic = '', this.avatar = '', this.members = const [], this.partial = false, this.can = const GroupCan()});
+  const GroupDetails({
+    required this.chatId,
+    required this.name,
+    this.topic = '',
+    this.avatar = '',
+    this.members = const [],
+    this.partial = false,
+    this.can = const GroupCan(),
+  });
   final String chatId;
   final String name;
   final String topic;
@@ -344,7 +394,11 @@ class GroupOutcome {
 
   /// Done on this server; the network's own answer cannot be seen (leaving a group).
   final bool unconfirmed;
-  factory GroupOutcome.fromJson(Map<String, dynamic> j) => GroupOutcome(ok: messengerBool(j['ok']), pending: messengerBool(j['pending']), unconfirmed: messengerBool(j['unconfirmed']));
+  factory GroupOutcome.fromJson(Map<String, dynamic> j) => GroupOutcome(
+    ok: messengerBool(j['ok']),
+    pending: messengerBool(j['pending']),
+    unconfirmed: messengerBool(j['unconfirmed']),
+  );
 }
 
 /// A group that was created. [failed] says who the network would not add, with why.
@@ -359,7 +413,10 @@ class NewGroup {
     return NewGroup(
       chatId: messengerStr(j['chat_id']),
       pending: messengerBool(j['pending']),
-      failed: {for (final e in f.entries) e.key: e.value is Map ? messengerStr((e.value as Map)['reason']) : messengerStr(e.value)},
+      failed: {
+        for (final e in f.entries)
+          e.key: e.value is Map ? messengerStr((e.value as Map)['reason']) : messengerStr(e.value),
+      },
     );
   }
 }

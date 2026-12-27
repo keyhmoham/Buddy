@@ -53,10 +53,8 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     });
   }
 
-  static String _errorText(Object error) => '$error'.replaceFirst(
-    RegExp(r'^(Exception|BuddyException|ApiException):\s*'),
-    '',
-  );
+  static String _errorText(Object error) =>
+      '$error'.replaceFirst(RegExp(r'^(Exception|BuddyException|ApiException):\s*'), '');
 
   static int _importCount(Object? value, String key) {
     final v = value is Map ? value[key] : null;
@@ -72,12 +70,9 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     );
     if (body == null || !mounted) return;
     try {
-      var value = await ref.read(buddyServiceProvider).invokeAction(
-        call.namespace,
-        call.action,
-        body: body,
-        timeout: const Duration(minutes: 10),
-      );
+      var value = await ref
+          .read(buddyServiceProvider)
+          .invokeAction(call.namespace, call.action, body: body, timeout: const Duration(minutes: 10));
       String? summary;
       if (call.namespace == 'bots' && call.action == 'agent_import_samples') {
         // One call imports for a bounded time; carry on until nothing is left.
@@ -86,18 +81,16 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
         var remaining = _importCount(value, 'remaining');
         for (var round = 0; round < 40 && remaining > 0 && mounted; round++) {
           final before = added;
-          value = await ref.read(buddyServiceProvider).invokeAction(
-            call.namespace,
-            call.action,
-            body: body,
-            timeout: const Duration(minutes: 10),
-          );
+          value = await ref
+              .read(buddyServiceProvider)
+              .invokeAction(call.namespace, call.action, body: body, timeout: const Duration(minutes: 10));
           added += _importCount(value, 'added');
           failed += _importCount(value, 'failed');
           remaining = _importCount(value, 'remaining');
           if (added == before) break;
         }
-        summary = 'Added $added agent${added == 1 ? '' : 's'}'
+        summary =
+            'Added $added agent${added == 1 ? '' : 's'}'
             '${failed > 0 ? ', $failed failed' : ''}'
             '${remaining > 0 ? ', $remaining left (run import again)' : ''}';
       }
@@ -110,18 +103,11 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     }
   }
 
-  Future<dynamic> runDirectAction(
-    String namespace,
-    String action,
-    Map<String, dynamic> body,
-  ) async {
+  Future<dynamic> runDirectAction(String namespace, String action, Map<String, dynamic> body) async {
     try {
-      final value = await ref.read(buddyServiceProvider).invokeAction(
-        namespace,
-        action,
-        body: body,
-        timeout: const Duration(minutes: 10),
-      );
+      final value = await ref
+          .read(buddyServiceProvider)
+          .invokeAction(namespace, action, body: body, timeout: const Duration(minutes: 10));
       if (!mounted) return value;
       const mutations = {
         'account_update',
@@ -178,13 +164,9 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   Future<void> openSearch() async {
     final entries = <(int, int, AdminPage)>[
       for (var s = 0; s < adminSections.length; s++)
-        for (var p = 0; p < adminSections[s].pages.length; p++)
-          (s, p, adminSections[s].pages[p]),
+        for (var p = 0; p < adminSections[s].pages.length; p++) (s, p, adminSections[s].pages[p]),
     ];
-    final picked = await showSearch<(int, int)?>(
-      context: context,
-      delegate: AdminSearch(entries),
-    );
+    final picked = await showSearch<(int, int)?>(context: context, delegate: AdminSearch(entries));
     if (picked != null) select(picked.$1, picked.$2);
   }
 
@@ -198,11 +180,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
       final width = MediaQuery.sizeOf(context).width;
       final compact = width < Breakpoints.expanded;
       final actions = [
-        IconButton(
-          tooltip: context.l10n.search2,
-          onPressed: openSearch,
-          icon: const Icon(AppIcons.search),
-        ),
+        IconButton(tooltip: context.l10n.search2, onPressed: openSearch, icon: const Icon(AppIcons.search)),
         IconButton(
           tooltip: context.l10n.refresh,
           onPressed: current.standalone ? null : refresh,
@@ -254,10 +232,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                           context.l10n.data(current.hint),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: context.text.label,
-                            color: scheme.onSurfaceVariant,
-                          ),
+                          style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -281,10 +256,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
               transitionBuilder: (child, animation) => FadeTransition(
                 opacity: animation,
                 child: SlideTransition(
-                  position: Tween(
-                    begin: const Offset(0, .02),
-                    end: Offset.zero,
-                  ).animate(animation),
+                  position: Tween(begin: const Offset(0, .02), end: Offset.zero).animate(animation),
                   child: child,
                 ),
               ),
@@ -294,9 +266,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                     ? current.custom!()
                     : current.providers
                     ? Padding(
-                        padding: context.insets(EdgeInsets.symmetric(
-                          horizontal: width < 600 ? 16 : 28,
-                        )),
+                        padding: context.insets(EdgeInsets.symmetric(horizontal: width < 600 ? 16 : 28)),
                         child: const LlmProvidersTab(),
                       )
                     : AdminPageContent(
@@ -306,14 +276,11 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                         loading: data.loading,
                         onRefresh: refresh,
                         onLiveRefresh: () => refresh(background: true),
-                        onAction: (namespace, action, body) =>
-                            runAction(AdminCall(namespace, action, body)),
+                        onAction: (namespace, action, body) => runAction(AdminCall(namespace, action, body)),
                         onDirectAction: runDirectAction,
                         onNavigate: navigateToLabel,
                         onQuery: ref.read(_answers!.notifier).ask,
-                        oauthRedirectUri: McpSignIn(
-                          ref.read(buddyServiceProvider),
-                        ).redirectUri,
+                        oauthRedirectUri: McpSignIn(ref.read(buddyServiceProvider)).redirectUri,
                       ),
               ),
             ),
@@ -344,20 +311,13 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                   context.l10n.data(current.label),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: context.text.heading,
-                    fontWeight: context.weight(700),
-                    letterSpacing: -.3,
-                  ),
+                  style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700), letterSpacing: -.3),
                 ),
                 AdminText(
                   context.l10n.data(current.hint),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: context.text.small,
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                 ),
               ],
             ),
@@ -380,12 +340,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
             children: [
               SizedBox(
                 width: 288,
-                child: Navigation(
-                  permanent: true,
-                  selectedSection: section,
-                  selectedPage: page,
-                  onSelect: select,
-                ),
+                child: Navigation(permanent: true, selectedSection: section, selectedPage: page, onSelect: select),
               ),
               Expanded(
                 child: Padding(
@@ -393,7 +348,10 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                   child: Material(
                     color: context.surfaceColor(SurfaceRole.card),
                     clipBehavior: Clip.antiAlias,
-                    shape: context.style.shape(AppShape.innerOf(context)+ 4, side: context.surfaceEdge(SurfaceRole.card)),
+                    shape: context.style.shape(
+                      AppShape.innerOf(context) + 4,
+                      side: context.surfaceEdge(SurfaceRole.card),
+                    ),
                     child: content,
                   ),
                 ),
@@ -405,4 +363,3 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     },
   );
 }
-

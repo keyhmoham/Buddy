@@ -11,18 +11,12 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
   List<MenuAction> _roomMenu(BuildContext context) => [
     MenuAction(
       icon: const Icon(AppIcons.messagesSquare),
-      label: _chrome.threadsLabel.isEmpty
-          ? context.l10n.threads
-          : _chrome.threadsLabel,
+      label: _chrome.threadsLabel.isEmpty ? context.l10n.threads : _chrome.threadsLabel,
       onTap: () => _chrome.openThreads?.call(),
     ),
     // Work and Routines are there only while the room has some; an agent asked in the chat fills them.
     if (_chrome.showWork)
-      MenuAction(
-        icon: const Icon(AppIcons.history),
-        label: context.l10n.work,
-        onTap: () => _chrome.openWork?.call(),
-      ),
+      MenuAction(icon: const Icon(AppIcons.history), label: context.l10n.work, onTap: () => _chrome.openWork?.call()),
     if (_chrome.showRoutines)
       MenuAction(
         icon: const Icon(AppIcons.clock),
@@ -34,11 +28,7 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
         icon: const Icon(AppIcons.eyeOff),
         label: context.l10n.hideDesk,
         onTap: () {
-          FeatureVisibility.hide(
-            FeatureVisibility.desk,
-            _deskKey,
-            deskController.state.version,
-          );
+          FeatureVisibility.hide(FeatureVisibility.desk, _deskKey, deskController.state.version);
           context.showMessage(context.l10n.hiddenUntilSomethingNew);
         },
       ),
@@ -69,9 +59,7 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
     final roomName = _open.room ?? '';
     final subtitle = thread.isEmpty
         ? (roomName == name ? '' : roomName)
-        : (roomName.isEmpty || roomName == name
-              ? thread
-              : '$roomName · $thread');
+        : (roomName.isEmpty || roomName == name ? thread : '$roomName · $thread');
     final image = ref.read(buddyServiceProvider).avatarImage(space?.avatar ?? '');
     final members = _memberCount(space?.id ?? '');
     return FloatingChatHeader(
@@ -97,19 +85,13 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
       avatarBuilder: (size) => AppAvatar(name.isEmpty ? 'S' : name, size: size, image: image),
       actions: [
         if (talk != null)
-        for (final a in _roomMenu(context))
-          IconButton(tooltip: a.label, icon: a.icon, onPressed: a.onTap),
+          for (final a in _roomMenu(context)) IconButton(tooltip: a.label, icon: a.icon, onPressed: a.onTap),
       ],
     );
   }
 
-  Widget _workspaceHeader(
-    BuildContext context,
-    bool compact, {
-    bool anchored = false,
-  }) {
-    if (!anchored &&
-        (compact || MediaQuery.sizeOf(context).width < 720)) {
+  Widget _workspaceHeader(BuildContext context, bool compact, {bool anchored = false}) {
+    if (!anchored && (compact || MediaQuery.sizeOf(context).width < 720)) {
       return _roomPhoneHeader(context, compact);
     }
     final account = ref.watch(sessionProvider);
@@ -118,41 +100,28 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
       child: ThemeSlotHost(
         slot: FeatureSlots.workspaceHeader,
         child: WorkspaceHeader(
-            room: _open.room,
-            compact: compact,
-            anchored: anchored,
-            handle: account.session?.handle ?? '',
-            accountId: account.accountId,
-            avatar: ref.read(buddyServiceProvider).avatarImage(account.avatar),
-            onBackToFeed: widget.onBackToFeed == null ? null : _leaveToFeed,
-            onGoHome: _does.goHome,
-            menuActions: _open.room == null ? const [] : _roomMenu(context),
-            onOpenLibrary: compact
-                ? () => scaffoldKey.currentState?.openDrawer()
-                : () => setState(() => _libraryOpen = !_libraryOpen),
-            onOpenSpaceFeed: !compact && MediaQuery.sizeOf(context).width < 720
-                ? _openSpaceFeed
-                : null,
-            onOpenProfile: compact
-                ? null
-                : (anchor) => AppRoutes.current.openProfileMenu(
-                    context,
-                    anchor: anchor,
-                  ),
-          ),
+          room: _open.room,
+          compact: compact,
+          anchored: anchored,
+          handle: account.session?.handle ?? '',
+          accountId: account.accountId,
+          avatar: ref.read(buddyServiceProvider).avatarImage(account.avatar),
+          onBackToFeed: widget.onBackToFeed == null ? null : _leaveToFeed,
+          onGoHome: _does.goHome,
+          menuActions: _open.room == null ? const [] : _roomMenu(context),
+          onOpenLibrary: compact
+              ? () => scaffoldKey.currentState?.openDrawer()
+              : () => setState(() => _libraryOpen = !_libraryOpen),
+          onOpenSpaceFeed: !compact && MediaQuery.sizeOf(context).width < 720 ? _openSpaceFeed : null,
+          onOpenProfile: compact ? null : (anchor) => AppRoutes.current.openProfileMenu(context, anchor: anchor),
         ),
-      );
+      ),
+    );
   }
 
   @override
-  void _search(BuildContext context) => _sheet(
-    context,
-    SearchPanel(
-      workspace: _open.name,
-      spaceId: _open.spaceId,
-    ),
-    maxWidth: 920,
-  );
+  void _search(BuildContext context) =>
+      _sheet(context, SearchPanel(workspace: _open.name, spaceId: _open.spaceId), maxWidth: 920);
 
   void _sheet(BuildContext context, Widget child, {double maxWidth = 1180}) =>
       showFloatingPanel(context, child, maxWidth: maxWidth);

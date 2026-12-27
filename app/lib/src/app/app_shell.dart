@@ -96,13 +96,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     // A post's author (or a shared post's original author) opens their
     // profile wherever the post shows.
     PostLinks.openAccount = (context, accountId, handle) {
-      unawaited(
-        workspace_entry.showAccountProfile(
-          context,
-          accountId: accountId,
-          handle: handle,
-        ),
-      );
+      unawaited(workspace_entry.showAccountProfile(context, accountId: accountId, handle: handle));
     };
     // On a desktop where the person let agents use this computer, keep
     // answering them.
@@ -114,10 +108,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   /// asks what they work on; the setup checklist then shows what is left.
   Future<void> _firstDay() async {
     try {
-      final out = await ref.read(buddyServiceProvider).invokeAction(
-        'proactive',
-        'first_day',
-      );
+      final out = await ref.read(buddyServiceProvider).invokeAction('proactive', 'first_day');
       if (!mounted || out is! Map || out['started'] != true) return;
       await openPanel(context, const SetupPanel());
     } catch (_) {
@@ -165,12 +156,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 
   /// Opens [name] with the room from the home chats list already selected.
-  void _openWorkspaceRoom(
-    String spaceId,
-    String spaceName,
-    String roomName,
-    String roomId,
-  ) {
+  void _openWorkspaceRoom(String spaceId, String spaceName, String roomName, String roomId) {
     if (!_desktop) {
       _workspace = spaceName;
       _initialSpaceId = spaceId.isEmpty ? null : spaceId;
@@ -182,12 +168,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     unawaited(_openDesktopRoom(spaceId, spaceName, roomName, roomId));
   }
 
-  Future<void> _openDesktopRoom(
-    String spaceId,
-    String spaceName,
-    String roomName,
-    String roomId,
-  ) async {
+  Future<void> _openDesktopRoom(String spaceId, String spaceName, String roomName, String roomId) async {
     await workspace_entry.loadWorkspace();
     if (!mounted) return;
     setState(() {
@@ -275,12 +256,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   void _setWorkspace(String name) => setState(() => _workspace = name);
 
   void _openSearch() {
-    unawaited(
-      workspace_entry.showExplore(
-        context,
-        onOpenSpace: (name) => unawaited(_openWorkspaceWithId(name)),
-      ),
-    );
+    unawaited(workspace_entry.showExplore(context, onOpenSpace: (name) => unawaited(_openWorkspaceWithId(name))));
   }
 
   @override
@@ -341,29 +317,23 @@ class _AppShellState extends ConsumerState<AppShell> {
         );
       case _ShellDestination.you:
         return ColoredBox(
-            color: context.surfaceColor(SurfaceRole.page),
-            child: ThemeSlotHost(
-              slot: FeatureSlots.homeYou,
-              child: PlaceAccent(ColorProps.settings, child: YouSettingsTab(
+          color: context.surfaceColor(SurfaceRole.page),
+          child: ThemeSlotHost(
+            slot: FeatureSlots.homeYou,
+            child: PlaceAccent(
+              ColorProps.settings,
+              child: YouSettingsTab(
                 topInset: 0,
                 bottomInset: 32,
                 paneTop: PageTop(
                   title: context.l10n.you,
-                  actions: [
-                    NotificationsBell(
-                      onOpenSpace: _openWorkspace,
-                    ),
-                  ],
+                  actions: [NotificationsBell(onOpenSpace: _openWorkspace)],
                 ),
-                onOpenWidgets: () => unawaited(
-                  showWidgetsLibrary(
-                    context,
-                    onOpenSpace: _openWorkspace,
-                  ),
-                ),
-              )),
+                onOpenWidgets: () => unawaited(showWidgetsLibrary(context, onOpenSpace: _openWorkspace)),
+              ),
             ),
-          );
+          ),
+        );
     }
   }
 }
@@ -413,10 +383,8 @@ class _DesktopShell extends StatelessWidget {
         3 => LogicalKeyboardKey.digit4,
         _ => LogicalKeyboardKey.digit5,
       };
-      bindings[SingleActivator(key, meta: true)] = () =>
-          onDestinationSelected(index);
-      bindings[SingleActivator(key, control: true)] = () =>
-          onDestinationSelected(index);
+      bindings[SingleActivator(key, meta: true)] = () => onDestinationSelected(index);
+      bindings[SingleActivator(key, control: true)] = () => onDestinationSelected(index);
     }
     return bindings;
   }
@@ -499,20 +467,13 @@ class AppRail extends StatelessWidget {
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
                         onTap: onAssistant,
-                        child: const SizedBox.square(
-                          dimension: 52,
-                          child: Center(child: DecillionPet(size: 38)),
-                        ),
+                        child: const SizedBox.square(dimension: 52, child: Center(child: DecillionPet(size: 38))),
                       ),
                     ),
                   ),
                 ),
                 for (final (i, d) in destinations.indexed)
-                  _RailItem(
-                    destination: d,
-                    selected: i == selectedIndex,
-                    onTap: () => onSelect(i),
-                  ),
+                  _RailItem(destination: d, selected: i == selectedIndex, onTap: () => onSelect(i)),
               ],
             ),
           ),
@@ -523,11 +484,7 @@ class AppRail extends StatelessWidget {
 }
 
 class _RailItem extends StatelessWidget {
-  const _RailItem({
-    required this.destination,
-    required this.selected,
-    required this.onTap,
-  });
+  const _RailItem({required this.destination, required this.selected, required this.onTap});
 
   final AppDestination destination;
   final bool selected;
@@ -536,9 +493,7 @@ class _RailItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final ink = selected
-        ? context.style(ColorProps.navigation) ?? p.onSoft
-        : p.ink;
+    final ink = selected ? context.style(ColorProps.navigation) ?? p.onSoft : p.ink;
     return Semantics(
       button: true,
       selected: selected,
@@ -558,9 +513,7 @@ class _RailItem extends StatelessWidget {
                 height: 32,
                 decoration: ShapeDecoration(
                   color: selected ? p.soft : p.soft.withValues(alpha: 0),
-                  shape: context.style.shape(
-                    math.min(16, context.style(ShapeProps.tabs)),
-                  ),
+                  shape: context.style.shape(math.min(16, context.style(ShapeProps.tabs))),
                 ),
                 child: Icon(destination.icon, size: context.iconSize(22), color: ink),
               ),

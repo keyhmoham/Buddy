@@ -24,7 +24,13 @@ void main() {
       ..messages['chat1'] = [for (var i = 1; i <= messages; i++) msg('\$$i', 'message number $i', ts: i, me: i.isEven)];
     repo = MessengerRepository(api);
     await repo.init();
-    await tester.pumpWidget(fakeDeps(messenger: api).wrap(MaterialApp(home: BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram'))));
+    await tester.pumpWidget(
+      fakeDeps(messenger: api).wrap(
+        MaterialApp(
+          home: BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram'),
+        ),
+      ),
+    );
     await tester.pump();
     await tester.pump();
   }
@@ -42,7 +48,9 @@ void main() {
     expect(find.byType(AppBar), findsNothing);
     final pill = tester.getRect(find.byType(FloatingChatPill));
     expect(pill.left, 0, reason: 'the pill frame spans the width and insets its glass itself');
-    final glass = tester.getRect(find.descendant(of: find.byType(FloatingChatPill), matching: find.byType(ChatIsland)).first);
+    final glass = tester.getRect(
+      find.descendant(of: find.byType(FloatingChatPill), matching: find.byType(ChatIsland)).first,
+    );
     expect(glass.left, greaterThanOrEqualTo(8), reason: 'the glass floats off the edge');
     expect(glass.right, lessThanOrEqualTo(900 - 8));
     expect(find.text('Dana'), findsWidgets);

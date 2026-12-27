@@ -6,9 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('a nested vertical scrollbar inside a mobile sheet scrolls', (
-    tester,
-  ) async {
+  testWidgets('a nested vertical scrollbar inside a mobile sheet scrolls', (tester) async {
     final inner = ScrollController();
     final outer = ScrollController();
     addTearDown(inner.dispose);
@@ -38,16 +36,11 @@ void main() {
                                 child: ListView(
                                   controller: inner,
                                   children: [
-                                    for (var i = 0; i < 40; i++)
-                                      SizedBox(
-                                        height: 36,
-                                        child: Text('Inner $i'),
-                                      ),
+                                    for (var i = 0; i < 40; i++) SizedBox(height: 36, child: Text('Inner $i')),
                                   ],
                                 ),
                               ),
-                              for (var i = 0; i < 30; i++)
-                                SizedBox(height: 48, child: Text('Outer $i')),
+                              for (var i = 0; i < 30; i++) SizedBox(height: 48, child: Text('Outer $i')),
                             ],
                           ),
                         ),
@@ -106,10 +99,7 @@ void main() {
             body: Center(
               child: FilledButton(
                 onPressed: () {
-                  showAppSheet<void>(
-                    context,
-                    const SizedBox(height: 48, child: Text('Only row')),
-                  );
+                  showAppSheet<void>(context, const SizedBox(height: 48, child: Text('Only row')));
                 },
                 child: const Text('Open'),
               ),
@@ -126,9 +116,7 @@ void main() {
     expect(sheet.height, lessThan(200));
   });
 
-  testWidgets('a sheet taller than the screen scrolls its body', (
-    tester,
-  ) async {
+  testWidgets('a sheet taller than the screen scrolls its body', (tester) async {
     tester.view.physicalSize = const Size(400, 600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -147,10 +135,7 @@ void main() {
                         for (var i = 0; i < 40; i++)
                           SizedBox(
                             height: 48,
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text('Row $i'),
-                            ),
+                            child: Align(alignment: Alignment.centerLeft, child: Text('Row $i')),
                           ),
                       ],
                     ),

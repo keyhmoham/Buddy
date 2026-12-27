@@ -26,21 +26,14 @@ import 'file_views.dart';
 import 'html_preview/html_preview.dart';
 
 /// Opens a workspace file in a bottom sheet (phones).
-Future<void> showWorkspaceFileSheet(
-  BuildContext context, {
-  required String spaceId,
-  required String path,
-}) => showAppSheet<void>(
-  context,
-  Builder(
-    builder: (sheet) => WorkspaceFileViewer(
-      spaceId: spaceId,
-      path: path,
-      onClose: () => Navigator.of(sheet).pop(),
-    ),
-  ),
-  heightFactor: .94,
-);
+Future<void> showWorkspaceFileSheet(BuildContext context, {required String spaceId, required String path}) =>
+    showAppSheet<void>(
+      context,
+      Builder(
+        builder: (sheet) => WorkspaceFileViewer(spaceId: spaceId, path: path, onClose: () => Navigator.of(sheet).pop()),
+      ),
+      heightFactor: .94,
+    );
 
 /// A file of the space's workspace, shown as what it is: highlighted code,
 /// rendered Markdown, an image, a video or audio player, a PDF, a document,
@@ -86,8 +79,7 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
   TextEditingController? _editor;
   bool _saving = false;
 
-  bool get _dirty =>
-      _editor != null && _bytes != null && _editor!.text != _text(_bytes!);
+  bool get _dirty => _editor != null && _bytes != null && _editor!.text != _text(_bytes!);
 
   @override
   void dispose() {
@@ -96,8 +88,7 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
   }
 
   void _edit(Uint8List bytes) => setState(() {
-    _editor = TextEditingController(text: _text(bytes))
-      ..addListener(() => setState(() {}));
+    _editor = TextEditingController(text: _text(bytes))..addListener(() => setState(() {}));
   });
 
   Future<void> _stopEditing() async {
@@ -108,14 +99,8 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
           title: Text(context.l10n.discardYourChanges),
           content: Text(context.l10n.hasChangesThatAreNotSaved(_name)),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialog, false),
-              child: Text(context.l10n.keepEditing),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialog, true),
-              child: Text(context.l10n.discard),
-            ),
+            TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(context.l10n.keepEditing)),
+            FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(context.l10n.discard)),
           ],
         ),
       );
@@ -172,10 +157,7 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
       final read = widget.read;
       final bytes = read != null
           ? await read()
-          : await WorkspaceFiles(
-              ref.read(buddyServiceProvider),
-              widget.spaceId,
-            ).read(widget.path);
+          : await WorkspaceFiles(ref.read(buddyServiceProvider), widget.spaceId).read(widget.path);
       if (mounted) setState(() => _bytes = bytes);
     } catch (e) {
       if (mounted) setState(() => _error = e);
@@ -190,10 +172,7 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
 
   FileKind _kindOf(Uint8List bytes) {
     final kind = _type.kind;
-    if ((kind == FileKind.code ||
-            kind == FileKind.html ||
-            kind == FileKind.text ||
-            kind == FileKind.markdown) &&
+    if ((kind == FileKind.code || kind == FileKind.html || kind == FileKind.text || kind == FileKind.markdown) &&
         _looksBinary(bytes)) {
       return FileKind.binary;
     }
@@ -202,18 +181,8 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
 
   /// Kinds shown rendered, with their source a toggle away (HTML where a
   /// page can be rendered in the app; elsewhere its source).
-  static Set<FileKind> get _renderable => {
-    FileKind.markdown,
-    FileKind.svg,
-    if (htmlPreviewSupported) FileKind.html,
-  };
-  static const _textual = {
-    FileKind.code,
-    FileKind.html,
-    FileKind.text,
-    FileKind.markdown,
-    FileKind.svg,
-  };
+  static Set<FileKind> get _renderable => {FileKind.markdown, FileKind.svg, if (htmlPreviewSupported) FileKind.html};
+  static const _textual = {FileKind.code, FileKind.html, FileKind.text, FileKind.markdown, FileKind.svg};
 
   @override
   Widget build(BuildContext context) {
@@ -224,10 +193,7 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
       child: Column(
         children: [
           _header(context, bytes, kind),
-          Divider(
-            height: 1,
-            color: Theme.of(context).colorScheme.outlineVariant,
-          ),
+          Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
           Expanded(
             child: _error != null
                 ? FileMessage(
@@ -237,21 +203,12 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
                     onRetry: _load,
                   )
                 : bytes == null
-                ? Padding(
-                    padding: context.insets(const EdgeInsets.all(24)),
-                    child: const SkeletonParagraph(lines: 10),
-                  )
+                ? Padding(padding: context.insets(const EdgeInsets.all(24)), child: const SkeletonParagraph(lines: 10))
                 : _editor != null
                 ? CallbackShortcuts(
                     bindings: {
-                      const SingleActivator(
-                        LogicalKeyboardKey.keyS,
-                        control: true,
-                      ): _save,
-                      const SingleActivator(
-                        LogicalKeyboardKey.keyS,
-                        meta: true,
-                      ): _save,
+                      const SingleActivator(LogicalKeyboardKey.keyS, control: true): _save,
+                      const SingleActivator(LogicalKeyboardKey.keyS, meta: true): _save,
                     },
                     child: TextField(
                       controller: _editor,
@@ -259,11 +216,7 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
                       expands: true,
                       maxLines: null,
                       textAlignVertical: TextAlignVertical.top,
-                      style: TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: context.text.label,
-                        height: 1.45,
-                      ),
+                      style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label, height: 1.45),
                       decoration: InputDecoration(
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
@@ -284,12 +237,9 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
     final scheme = Theme.of(context).colorScheme;
     final type = _type;
     return Padding(
-      padding: context.insetsDirectional(EdgeInsetsDirectional.fromSTEB(
-        widget.showHeader ? 14 : 10,
-        widget.showHeader ? 10 : 4,
-        6,
-        4,
-      )),
+      padding: context.insetsDirectional(
+        EdgeInsetsDirectional.fromSTEB(widget.showHeader ? 14 : 10, widget.showHeader ? 10 : 4, 6, 4),
+      ),
       child: Row(
         children: [
           if (widget.showHeader) ...[
@@ -313,10 +263,7 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
                     _name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: context.text.body,
-                      fontWeight: context.weight(700),
-                    ),
+                    style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700)),
                   ),
                 Text(
                   [
@@ -326,10 +273,7 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
                   ].join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: context.text.small,
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                 ),
               ],
             ),
@@ -341,17 +285,12 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
                   : _dirty
                   ? context.l10n.unsaved
                   : context.l10n.saved,
-              style: TextStyle(
-                fontSize: context.text.small,
-                color: _dirty ? scheme.primary : scheme.onSurfaceVariant,
-              ),
+              style: TextStyle(fontSize: context.text.small, color: _dirty ? scheme.primary : scheme.onSurfaceVariant),
             ),
             SizedBox(width: context.space(8)),
             FilledButton.tonal(
               onPressed: _dirty && !_saving ? _save : null,
-              style: FilledButton.styleFrom(
-                visualDensity: VisualDensity.compact,
-              ),
+              style: FilledButton.styleFrom(visualDensity: VisualDensity.compact),
               child: Text(context.l10n.save),
             ),
             IconButton(
@@ -361,10 +300,7 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
               icon: Icon(AppIcons.check, size: context.iconSize(19)),
             ),
           ] else ...[
-            if (bytes != null &&
-                widget.read == null &&
-                _textual.contains(kind) &&
-                kind != FileKind.svg)
+            if (bytes != null && widget.read == null && _textual.contains(kind) && kind != FileKind.svg)
               IconButton(
                 tooltip: context.l10n.edit,
                 visualDensity: VisualDensity.compact,
@@ -422,94 +358,60 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
     );
   }
 
-  static String _text(Uint8List bytes) =>
-      utf8.decode(bytes, allowMalformed: true);
+  static String _text(Uint8List bytes) => utf8.decode(bytes, allowMalformed: true);
 
   Widget _body(BuildContext context, Uint8List bytes, FileKind kind) {
     try {
       return switch (kind) {
-        FileKind.code => CodeView(
-          source: _text(bytes),
-          language: _type.language,
-        ),
+        FileKind.code => CodeView(source: _text(bytes), language: _type.language),
         FileKind.text => CodeView(source: _text(bytes)),
         FileKind.html =>
           _source || !htmlPreviewSupported
               ? CodeView(source: _text(bytes), language: 'xml')
-              : htmlPreview(
-                  key: ValueKey('html-${widget.path}-${bytes.length}'),
-                  html: _text(bytes),
-                ),
+              : htmlPreview(key: ValueKey('html-${widget.path}-${bytes.length}'), html: _text(bytes)),
         FileKind.markdown =>
-          _source
-              ? CodeView(source: _text(bytes), language: 'markdown')
-              : MarkdownPage(_text(bytes)),
+          _source ? CodeView(source: _text(bytes), language: 'markdown') : MarkdownPage(_text(bytes)),
         FileKind.svg =>
           _source
               ? CodeView(source: _text(bytes), language: 'xml')
               : Zoomable(
                   child: SvgPicture.memory(
                     bytes,
-                    errorBuilder: (_, _, _) =>
-                        Text(context.l10n.thisPictureCouldNotBeDrawn),
+                    errorBuilder: (_, _, _) => Text(context.l10n.thisPictureCouldNotBeDrawn),
                   ),
                 ),
         FileKind.image => Zoomable(
           child: Image.memory(
             bytes,
             gaplessPlayback: true,
-            errorBuilder: (_, _, _) => FileMessage(
-              icon: AppIcons.imageOff,
-              title: context.l10n.thisPictureCouldNotBeShown,
-            ),
+            errorBuilder: (_, _, _) =>
+                FileMessage(icon: AppIcons.imageOff, title: context.l10n.thisPictureCouldNotBeShown),
           ),
         ),
-        FileKind.video => FileVideoPlayer(
-          bytes: bytes,
-          mime: FileType.mimeOf(_name),
-        ),
-        FileKind.audio => FileAudioPlayer(
-          bytes: bytes,
-          mime: FileType.mimeOf(_name),
-          name: _name,
-          color: _type.color,
-        ),
+        FileKind.video => FileVideoPlayer(bytes: bytes, mime: FileType.mimeOf(_name)),
+        FileKind.audio => FileAudioPlayer(bytes: bytes, mime: FileType.mimeOf(_name), name: _name, color: _type.color),
         FileKind.pdf => PdfView(bytes: bytes, name: widget.path),
         FileKind.document => DocumentPageView(
-          blocks: FileType.extensionOf(_name) == 'odt'
-              ? readOdt(bytes)
-              : readDocx(bytes),
+          blocks: FileType.extensionOf(_name) == 'odt' ? readOdt(bytes) : readDocx(bytes),
         ),
         FileKind.spreadsheet => SpreadsheetView(
           sheets: switch (FileType.extensionOf(_name)) {
             'xlsx' => readXlsx(bytes),
             'ods' => readOds(bytes),
-            final ext => [
-              Sheet(_name, readDelimited(_text(bytes), tabs: ext == 'tsv')),
-            ],
+            final ext => [Sheet(_name, readDelimited(_text(bytes), tabs: ext == 'tsv'))],
           },
         ),
         FileKind.presentation => SlidesView(
-          slides: FileType.extensionOf(_name) == 'odp'
-              ? readOdp(bytes)
-              : readPptx(bytes),
+          slides: FileType.extensionOf(_name) == 'odp' ? readOdp(bytes) : readPptx(bytes),
         ),
-        FileKind.archive => ArchiveListView(
-          items: readArchive(bytes, _name),
-          size: formatBytes,
-        ),
+        FileKind.archive => ArchiveListView(items: readArchive(bytes, _name), size: formatBytes),
         FileKind.font => FontPreview(bytes: bytes, name: _name),
         FileKind.binary => HexView(bytes),
       };
     } on DocumentUnreadable catch (e) {
-      return FileMessage(
-        icon: _type.icon,
-        title: context.l10n.cannotShow(_name),
-        detail: e.message,
-      );
+      return FileMessage(icon: _type.icon, title: context.l10n.cannotShow(_name), detail: e.message);
     } catch (_) {
       return HexView(bytes);
     }
   }
 }
-

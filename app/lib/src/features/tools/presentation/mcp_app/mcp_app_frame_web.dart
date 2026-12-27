@@ -10,8 +10,7 @@ Widget mcpAppFrame({
   required String html,
   required void Function(Object? message) onMessage,
   required void Function(void Function(Map<String, dynamic>) send) onReady,
-}) =>
-    _McpAppIframe(key: key, html: html, onMessage: onMessage, onReady: onReady);
+}) => _McpAppIframe(key: key, html: html, onMessage: onMessage, onReady: onReady);
 
 /// Whether apps can run here.
 bool get mcpAppFrameSupported => true;
@@ -20,11 +19,7 @@ bool get mcpAppFrameSupported => true;
 external JSObject get _window;
 
 class _McpAppIframe extends StatefulWidget {
-  const _McpAppIframe(
-      {super.key,
-      required this.html,
-      required this.onMessage,
-      required this.onReady});
+  const _McpAppIframe({super.key, required this.html, required this.onMessage, required this.onReady});
 
   final String html;
   final void Function(Object? message) onMessage;
@@ -42,8 +37,7 @@ class _McpAppIframeState extends State<_McpAppIframe> {
   void dispose() {
     final listener = _listener;
     if (listener != null) {
-      _window.callMethod<JSAny?>(
-          'removeEventListener'.toJS, 'message'.toJS, listener);
+      _window.callMethod<JSAny?>('removeEventListener'.toJS, 'message'.toJS, listener);
     }
     super.dispose();
   }
@@ -54,12 +48,11 @@ class _McpAppIframeState extends State<_McpAppIframe> {
     // An opaque origin: the app cannot reach this page, its storage or its
     // credentials; it talks to the host only by messages.
     iframe.callMethod<JSAny?>(
-        'setAttribute'.toJS,
-        'sandbox'.toJS,
-        'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals'
-            .toJS);
-    iframe.callMethod<JSAny?>(
-        'setAttribute'.toJS, 'allow'.toJS, 'clipboard-write'.toJS);
+      'setAttribute'.toJS,
+      'sandbox'.toJS,
+      'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals'.toJS,
+    );
+    iframe.callMethod<JSAny?>('setAttribute'.toJS, 'allow'.toJS, 'clipboard-write'.toJS);
     final style = iframe.getProperty<JSObject>('style'.toJS);
     style
       ..setProperty('width'.toJS, '100%'.toJS)
@@ -76,8 +69,7 @@ class _McpAppIframeState extends State<_McpAppIframe> {
       widget.onMessage(event.getProperty<JSAny?>('data'.toJS).dartify());
     }).toJS;
     _listener = listener;
-    _window.callMethod<JSAny?>(
-        'addEventListener'.toJS, 'message'.toJS, listener);
+    _window.callMethod<JSAny?>('addEventListener'.toJS, 'message'.toJS, listener);
     iframe.setProperty('srcdoc'.toJS, widget.html.toJS);
     widget.onReady((message) {
       final target = _iframe?.getProperty<JSObject?>('contentWindow'.toJS);
@@ -86,6 +78,5 @@ class _McpAppIframeState extends State<_McpAppIframe> {
   }
 
   @override
-  Widget build(BuildContext context) => HtmlElementView.fromTagName(
-      tagName: 'iframe', onElementCreated: _created);
+  Widget build(BuildContext context) => HtmlElementView.fromTagName(tagName: 'iframe', onElementCreated: _created);
 }

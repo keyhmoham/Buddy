@@ -16,12 +16,7 @@ import 'explore_search.dart';
 /// What stays at the top of Explore: the field, and while something is being
 /// searched the filter, Cancel, and the tabs under them.
 class ExploreSearchHeader extends StatefulWidget {
-  const ExploreSearchHeader({
-    super.key,
-    required this.controller,
-    this.focusNode,
-    this.title,
-  });
+  const ExploreSearchHeader({super.key, required this.controller, this.focusNode, this.title});
 
   final ExploreSearchController controller;
   final FocusNode? focusNode;
@@ -76,8 +71,7 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
 
   @override
   Widget build(BuildContext context) {
-    widget.controller.persian =
-        Localizations.localeOf(context).languageCode == 'fa';
+    widget.controller.persian = Localizations.localeOf(context).languageCode == 'fa';
     final c = widget.controller;
     final net = c.network;
     final field = KeyedSubtree(key: _pillKey, child: _pill(context));
@@ -103,20 +97,9 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
             if (net != null && net.sources.isNotEmpty) ...[
               RoundAction(
                 icon: AppIcons.filter,
-                tooltip: inlineText(
-                  context,
-                  'Where to search',
-                  'کجا جستجو شود',
-                ),
+                tooltip: inlineText(context, 'Where to search', 'کجا جستجو شود'),
                 dot: net.chosen,
-                onPressed: () => unawaited(
-                  showAppSheet<void>(
-                    context,
-                    SourcesSheet(
-                      search: net,
-                    ),
-                  ),
-                ),
+                onPressed: () => unawaited(showAppSheet<void>(context, SourcesSheet(search: net))),
               ),
               SizedBox(width: context.space(2)),
             ],
@@ -127,10 +110,9 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
                 padding: context.insets(const EdgeInsets.symmetric(horizontal: 6)),
                 minimumSize: const Size(44, 44),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  fontSize: context.text.body,
-                  fontWeight: context.weight(600),
-                ),
+                textStyle: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(fontSize: context.text.body, fontWeight: context.weight(600)),
               ),
               child: Text(inlineText(context, 'Cancel', 'انصراف')),
             ),
@@ -139,9 +121,7 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
         SizedBox(height: context.space(4)),
         SegmentedTabBar(
           key: const ValueKey('explore-scopes'),
-          labels: [
-            for (final s in ExploreScope.values) exploreScopeLabel(context, s),
-          ],
+          labels: [for (final s in ExploreScope.values) exploreScopeLabel(context, s)],
           selectedIndex: c.scope.index,
           onTap: (i) => c.setScope(ExploreScope.values[i]),
           width: double.infinity,
@@ -152,10 +132,7 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
           child: Padding(
             padding: context.insets(const EdgeInsets.fromLTRB(18, 1, 18, 1)),
             child: c.loading || (net?.busy ?? false)
-                ? const LinearProgressIndicator(
-                    key: ValueKey('explore-progress'),
-                    minHeight: 2,
-                  )
+                ? const LinearProgressIndicator(key: ValueKey('explore-progress'), minHeight: 2)
                 : null,
           ),
         ),
@@ -173,11 +150,7 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
       textInputAction: TextInputAction.search,
       onChanged: c.setQuery,
       onSubmitted: (_) => c.submit(),
-      hintText: inlineText(
-        context,
-        'Search or ask Buddy',
-        'جستجو یا پرسش از بادی',
-      ),
+      hintText: inlineText(context, 'Search or ask Buddy', 'جستجو یا پرسش از بادی'),
       trailing: c.query.isNotEmpty
           ? RoundAction(
               icon: AppIcons.close,

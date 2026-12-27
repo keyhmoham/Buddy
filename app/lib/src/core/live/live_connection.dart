@@ -10,7 +10,8 @@ import 'live_writers.dart';
 
 /// Opens a signed request whose answer is read while it is written
 /// (`BuddyApiClient.open`).
-typedef LiveOpen = Future<http.StreamedResponse> Function(String path, Map<String, dynamic> body, {required Future<void> abort});
+typedef LiveOpen =
+    Future<http.StreamedResponse> Function(String path, Map<String, dynamic> body, {required Future<void> abort});
 
 /// How the app hears of changes right now.
 enum LiveMode {
@@ -68,7 +69,8 @@ class LiveTiming {
 /// It connects again by itself, waiting longer each time, and goes on where it
 /// stopped. It never throws: without a connection the app shows what it has.
 class LiveConnection {
-  LiveConnection(this._open, {this.timing = const LiveTiming(), math.Random? random}) : _random = random ?? math.Random();
+  LiveConnection(this._open, {this.timing = const LiveTiming(), math.Random? random})
+    : _random = random ?? math.Random();
 
   /// A connection that never connects, for tests and previews; [deliver]
   /// plays the node.
@@ -233,16 +235,21 @@ class LiveConnection {
     final abort = _newAbort();
     final done = Completer<void>();
     final timer = Timer(d, done.complete);
-    unawaited(abort.future.then((_) {
-      timer.cancel();
-      if (!done.isCompleted) done.complete();
-    }));
+    unawaited(
+      abort.future.then((_) {
+        timer.cancel();
+        if (!done.isCompleted) done.complete();
+      }),
+    );
     return done.future;
   }
 
   Completer<void> _newAbort() => _abort = Completer<void>();
 
-  Map<String, dynamic> get _where => {'cursor': _cursor, 'rooms': [..._rooms.keys]};
+  Map<String, dynamic> get _where => {
+    'cursor': _cursor,
+    'rooms': [..._rooms.keys],
+  };
 
   /// One stream, from opening it to its end.
   Future<_End> _listen(int turn) async {
@@ -297,7 +304,10 @@ class LiveConnection {
     });
     final rooms = [..._rooms.keys];
     try {
-      final answer = await _open('/v1/live/poll', {..._where, 'wait_ms': _cursor.isEmpty ? 0 : timing.hold.inMilliseconds}, abort: abort.future);
+      final answer = await _open('/v1/live/poll', {
+        ..._where,
+        'wait_ms': _cursor.isEmpty ? 0 : timing.hold.inMilliseconds,
+      }, abort: abort.future);
       final end = _refusal(answer.statusCode);
       if (end != null) return end;
       final frame = _decode(await answer.stream.bytesToString());
@@ -315,10 +325,10 @@ class LiveConnection {
   }
 
   static _End? _refusal(int status) => switch (status) {
-        200 => null,
-        404 || 405 => _End.old,
-        _ => _End.failed,
-      };
+    200 => null,
+    404 || 405 => _End.old,
+    _ => _End.failed,
+  };
 
   static Map<String, dynamic>? _decode(String raw) {
     try {
@@ -342,9 +352,16 @@ class LiveConnection {
         continue;
       }
       final writers = _writers.read(event);
-      deliver(writers != null
-          ? event.withData({'writers': writers})
-          : LiveEvent(event.topic == 'answers' ? 'direct' : 'room', space: event.space, room: event.room, people: event.people));
+      deliver(
+        writers != null
+            ? event.withData({'writers': writers})
+            : LiveEvent(
+                event.topic == 'answers' ? 'direct' : 'room',
+                space: event.space,
+                room: event.room,
+                people: event.people,
+              ),
+      );
     }
   }
 
@@ -363,7 +380,10 @@ class LiveConnection {
       _telling = false;
       if (_stream != stream) return;
       try {
-        final answer = await _open('/v1/live/watch', {'stream': stream, 'rooms': [..._rooms.keys]}, abort: Completer<void>().future);
+        final answer = await _open('/v1/live/watch', {
+          'stream': stream,
+          'rooms': [..._rooms.keys],
+        }, abort: Completer<void>().future);
         await answer.stream.drain<void>();
         if (answer.statusCode == 404 && _stream == stream) _connect();
       } catch (_) {
@@ -391,7 +411,9 @@ class LiveSubscription {
     _timer?.cancel();
     _timer = null;
     final every = _unheard;
-    if (mode == LiveMode.unheard && every != null) _timer = Timer.periodic(every, (_) => _onEvent(LiveEvent.everything));
+    if (mode == LiveMode.unheard && every != null) {
+      _timer = Timer.periodic(every, (_) => _onEvent(LiveEvent.everything));
+    }
   }
 
   void cancel() {

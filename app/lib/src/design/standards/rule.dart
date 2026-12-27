@@ -2,34 +2,13 @@ import 'dart:ui';
 
 /// Where a rule comes from, so that a designer can read the original.
 enum StandardSource {
-  wcagContrast(
-    'WCAG 2.2, 1.4.3 Contrast (Minimum)',
-    'https://www.w3.org/TR/WCAG22/#contrast-minimum',
-  ),
-  wcagShapes(
-    'WCAG 2.2, 1.4.11 Non-text Contrast',
-    'https://www.w3.org/TR/WCAG22/#non-text-contrast',
-  ),
-  wcagReflow(
-    'WCAG 2.2, 1.4.10 Reflow',
-    'https://www.w3.org/TR/WCAG22/#reflow',
-  ),
-  wcagTextSpacing(
-    'WCAG 2.2, 1.4.12 Text Spacing',
-    'https://www.w3.org/TR/WCAG22/#text-spacing',
-  ),
-  wcagReading(
-    'WCAG 2.2, 1.4.8 Visual Presentation',
-    'https://www.w3.org/TR/WCAG22/#visual-presentation',
-  ),
-  wcagTarget(
-    'WCAG 2.2, 2.5.8 Target Size (Minimum)',
-    'https://www.w3.org/TR/WCAG22/#target-size-minimum',
-  ),
-  wcagFocus(
-    'WCAG 2.2, 2.4.13 Focus Appearance',
-    'https://www.w3.org/TR/WCAG22/#focus-appearance',
-  ),
+  wcagContrast('WCAG 2.2, 1.4.3 Contrast (Minimum)', 'https://www.w3.org/TR/WCAG22/#contrast-minimum'),
+  wcagShapes('WCAG 2.2, 1.4.11 Non-text Contrast', 'https://www.w3.org/TR/WCAG22/#non-text-contrast'),
+  wcagReflow('WCAG 2.2, 1.4.10 Reflow', 'https://www.w3.org/TR/WCAG22/#reflow'),
+  wcagTextSpacing('WCAG 2.2, 1.4.12 Text Spacing', 'https://www.w3.org/TR/WCAG22/#text-spacing'),
+  wcagReading('WCAG 2.2, 1.4.8 Visual Presentation', 'https://www.w3.org/TR/WCAG22/#visual-presentation'),
+  wcagTarget('WCAG 2.2, 2.5.8 Target Size (Minimum)', 'https://www.w3.org/TR/WCAG22/#target-size-minimum'),
+  wcagFocus('WCAG 2.2, 2.4.13 Focus Appearance', 'https://www.w3.org/TR/WCAG22/#focus-appearance'),
   touchTarget(
     'Android accessibility, touch targets of 48 dp',
     'https://support.google.com/accessibility/android/answer/7101858',
@@ -38,10 +17,7 @@ enum StandardSource {
     'Apple Human Interface Guidelines, Typography',
     'https://developer.apple.com/design/human-interface-guidelines/typography',
   ),
-  spacingGrid(
-    'Material Design 3, Spacing',
-    'https://m3.material.io/foundations/layout/understanding-layout/spacing',
-  ),
+  spacingGrid('Material Design 3, Spacing', 'https://m3.material.io/foundations/layout/understanding-layout/spacing'),
   motionLength(
     'Material Design 3, Easing and duration',
     'https://m3.material.io/styles/motion/easing-and-duration/tokens-specs',
@@ -120,8 +96,7 @@ class RangeRule extends Rule {
   }
 
   @override
-  bool same(Object? a, Object? b) =>
-      a is num && b is num ? (a - b).abs() < 1e-6 : a == b;
+  bool same(Object? a, Object? b) => a is num && b is num ? (a - b).abs() < 1e-6 : a == b;
 }
 
 /// One of a few named choices.
@@ -140,8 +115,7 @@ class ChoiceRule extends Rule {
     return null;
   }
 
-  static String _plain(String s) =>
-      s.trim().toLowerCase().replaceAll(RegExp('[-_ ]'), '');
+  static String _plain(String s) => s.trim().toLowerCase().replaceAll(RegExp('[-_ ]'), '');
 }
 
 class FlagRule extends Rule {
@@ -159,11 +133,7 @@ class FlagRule extends Rule {
 /// A colour. With [opaque] what shows through is refused: text cannot be
 /// judged against a ground nobody knows.
 class ColorRule extends Rule {
-  const ColorRule({
-    this.opaque = true,
-    required super.why,
-    required super.source,
-  });
+  const ColorRule({this.opaque = true, required super.why, required super.source});
 
   final bool opaque;
 
@@ -240,6 +210,5 @@ class OrderRule extends Rule {
   }
 
   @override
-  bool same(Object? a, Object? b) =>
-      a is List && b is List && a.length == b.length && a.join('|') == b.join('|');
+  bool same(Object? a, Object? b) => a is List && b is List && a.length == b.length && a.join('|') == b.join('|');
 }

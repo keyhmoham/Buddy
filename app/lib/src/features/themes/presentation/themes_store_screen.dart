@@ -26,9 +26,7 @@ import 'studio/theme_studio_screen.dart';
 
 /// Discover / apply installable theme packs (builtins + marketplace).
 class ThemesStoreScreen extends ConsumerStatefulWidget {
-  const ThemesStoreScreen({
-    super.key,
-  });
+  const ThemesStoreScreen({super.key});
 
   @override
   ConsumerState<ThemesStoreScreen> createState() => _ThemesStoreScreenState();
@@ -68,12 +66,7 @@ class _ThemesStoreScreenState extends ConsumerState<ThemesStoreScreen> {
       appBar: PageAppBar(
         title: Text(context.l10n.themes),
         actions: [
-          RoundAction(
-            icon: AppIcons.plus,
-            tooltip: context.l10n.create,
-            primary: true,
-            onPressed: _openStudio,
-          ),
+          RoundAction(icon: AppIcons.plus, tooltip: context.l10n.create, primary: true, onPressed: _openStudio),
         ],
       ),
       body: RefreshIndicator(
@@ -98,39 +91,27 @@ class _ThemesStoreScreenState extends ConsumerState<ThemesStoreScreen> {
                     onApply: () => _applyBuiltin(pack),
                   ),
                 for (final listing in published.value ?? const <MarketListing>[])
-                    _ThemePoster(
-                      name: listing.name,
-                      description: listing.description,
-                      colors: const [],
-                      price: listing.price <= 0
-                          ? null
-                          : localDigits(
-                              context,
-                              formatLedgerCredits(listing.price),
-                            ),
-                      active:
-                          activeId != null && scope?.listingId == listing.id,
-                      onApply: () => _installListing(listing),
-                    ),
+                  _ThemePoster(
+                    name: listing.name,
+                    description: listing.description,
+                    colors: const [],
+                    price: listing.price <= 0 ? null : localDigits(context, formatLedgerCredits(listing.price)),
+                    active: activeId != null && scope?.listingId == listing.id,
+                    onApply: () => _installListing(listing),
+                  ),
               ],
             ),
             if (published.hasValue)
               const SizedBox.shrink()
             else if (published.isLoading)
-              Padding(
-                padding: context.insets(const EdgeInsets.only(top: 12)),
-                child: const SkeletonListTile(),
-              )
+              Padding(padding: context.insets(const EdgeInsets.only(top: 12)), child: const SkeletonListTile())
             else
               NothingHere(
                 icon: AppIcons.warning,
                 title: context.l10n.couldNotLoadThemes,
                 text: '${published.error}',
                 below: Center(
-                  child: RowButton(
-                    label: context.l10n.tryAgain,
-                    onPressed: _load,
-                  ),
+                  child: RowButton(label: context.l10n.tryAgain, onPressed: _load),
                 ),
               ),
           ],
@@ -162,11 +143,7 @@ class _PosterGrid extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var k = i; k < i + columns; k++)
-                    Expanded(
-                      child: k < posters.length
-                          ? posters[k]
-                          : const SizedBox.shrink(),
-                    ),
+                    Expanded(child: k < posters.length ? posters[k] : const SizedBox.shrink()),
                 ],
               ),
             ),
@@ -197,10 +174,7 @@ class _ThemePoster extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final shown = colors.isEmpty ? [p.accent, p.soft] : colors.take(3).toList();
-    final label = TextStyle(
-      fontSize: context.text.label,
-      fontWeight: context.weight(700),
-    );
+    final label = TextStyle(fontSize: context.text.label, fontWeight: context.weight(700));
     return GlassSurface(
       borderRadius: context.corners(AppShape.inner),
       child: Padding(
@@ -215,21 +189,14 @@ class _ThemePoster extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: AlignmentDirectional.topStart,
                   end: AlignmentDirectional.bottomEnd,
-                  colors: shown.length == 1
-                      ? [shown.first, shown.first]
-                      : shown,
+                  colors: shown.length == 1 ? [shown.first, shown.first] : shown,
                 ),
               ),
             ),
             SizedBox(height: context.space(8)),
             Padding(
               padding: context.insets(const EdgeInsets.symmetric(horizontal: 4)),
-              child: Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppRow.titleStyle(context),
-              ),
+              child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppRow.titleStyle(context)),
             ),
             if (description.isNotEmpty)
               Padding(
@@ -249,17 +216,11 @@ class _ThemePoster extends StatelessWidget {
                 child: active
                     ? Align(
                         alignment: AlignmentDirectional.centerStart,
-                        child: Text(
-                          context.l10n.active,
-                          style: label.copyWith(color: p.accentText),
-                        ),
+                        child: Text(context.l10n.active, style: label.copyWith(color: p.accentText)),
                       )
                     : Row(
                         children: [
-                          RowButton(
-                            label: context.l10n.apply,
-                            onPressed: onApply,
-                          ),
+                          RowButton(label: context.l10n.apply, onPressed: onApply),
                           if (price != null) ...[
                             SizedBox(width: context.space(8)),
                             Expanded(
@@ -283,10 +244,7 @@ class _ThemePoster extends StatelessWidget {
 }
 
 /// Applies one of the themes that ship with Decillion.
-Future<void> applyBuiltinThemePack(
-  BuildContext context,
-  ThemePack pack,
-) async {
+Future<void> applyBuiltinThemePack(BuildContext context, ThemePack pack) async {
   final packs = ThemePackScope.of(context);
   final messenger = context.messenger;
   final l10n = context.l10n;
@@ -300,10 +258,7 @@ Future<void> applyBuiltinThemePack(
 }
 
 /// Installs a theme from the Store and switches to it.
-Future<void> installThemeListingAndApply(
-  BuildContext context,
-  MarketListing listing,
-) async {
+Future<void> installThemeListingAndApply(BuildContext context, MarketListing listing) async {
   final messenger = context.messenger;
   final l10n = context.l10n;
   final packs = ThemePackScope.of(context);

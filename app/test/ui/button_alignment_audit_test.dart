@@ -10,19 +10,11 @@ void main() {
   final buttons = <String, Widget Function(Widget icon, String label)>{
     'IconButton': (i, l) => IconButton(onPressed: () {}, icon: i),
     'IconButton.filled': (i, l) => IconButton.filled(onPressed: () {}, icon: i),
-    'IconButton.filledTonal': (i, l) =>
-        IconButton.filledTonal(onPressed: () {}, icon: i),
-    'IconButton.outlined': (i, l) =>
-        IconButton.outlined(onPressed: () {}, icon: i),
-    'IconButton compact': (i, l) => IconButton(
-      onPressed: () {},
-      icon: i,
-      visualDensity: VisualDensity.compact,
-    ),
-    'FloatingActionButton': (i, l) =>
-        FloatingActionButton(onPressed: () {}, child: i),
-    'FloatingActionButton.small': (i, l) =>
-        FloatingActionButton.small(onPressed: () {}, child: i),
+    'IconButton.filledTonal': (i, l) => IconButton.filledTonal(onPressed: () {}, icon: i),
+    'IconButton.outlined': (i, l) => IconButton.outlined(onPressed: () {}, icon: i),
+    'IconButton compact': (i, l) => IconButton(onPressed: () {}, icon: i, visualDensity: VisualDensity.compact),
+    'FloatingActionButton': (i, l) => FloatingActionButton(onPressed: () {}, child: i),
+    'FloatingActionButton.small': (i, l) => FloatingActionButton.small(onPressed: () {}, child: i),
   };
 
   // Buttons with a label (and an icon): content must be centred vertically,
@@ -34,36 +26,46 @@ void main() {
             icon: const Icon(AppIcons.search, key: ValueKey('i')),
             label: const Text('Label', key: ValueKey('t')),
           )
-        : FilledButton(onPressed: () {}, child: const Text('Label', key: ValueKey('t'))),
+        : FilledButton(
+            onPressed: () {},
+            child: const Text('Label', key: ValueKey('t')),
+          ),
     'FilledButton.tonal': (w) => w
         ? FilledButton.tonalIcon(
             onPressed: () {},
             icon: const Icon(AppIcons.search, key: ValueKey('i')),
             label: const Text('Label', key: ValueKey('t')),
           )
-        : FilledButton.tonal(onPressed: () {}, child: const Text('Label', key: ValueKey('t'))),
+        : FilledButton.tonal(
+            onPressed: () {},
+            child: const Text('Label', key: ValueKey('t')),
+          ),
     'OutlinedButton': (w) => w
         ? OutlinedButton.icon(
             onPressed: () {},
             icon: const Icon(AppIcons.search, key: ValueKey('i')),
             label: const Text('Label', key: ValueKey('t')),
           )
-        : OutlinedButton(onPressed: () {}, child: const Text('Label', key: ValueKey('t'))),
+        : OutlinedButton(
+            onPressed: () {},
+            child: const Text('Label', key: ValueKey('t')),
+          ),
     'TextButton': (w) => w
         ? TextButton.icon(
             onPressed: () {},
             icon: const Icon(AppIcons.search, key: ValueKey('i')),
             label: const Text('Label', key: ValueKey('t')),
           )
-        : TextButton(onPressed: () {}, child: const Text('Label', key: ValueKey('t'))),
+        : TextButton(
+            onPressed: () {},
+            child: const Text('Label', key: ValueKey('t')),
+          ),
   };
 
   for (final pack in DefaultThemePacks.all) {
     for (final dark in [false, true]) {
       for (final rtl in [false, true]) {
-        testWidgets('${pack.id} ${dark ? 'dark' : 'light'} ${rtl ? 'rtl' : 'ltr'}', (
-          tester,
-        ) async {
+        testWidgets('${pack.id} ${dark ? 'dark' : 'light'} ${rtl ? 'rtl' : 'ltr'}', (tester) async {
           final theme = dark
               ? AppTheme.fromPack(pack, Brightness.dark, accent: const Color(0xFF14B8A6))
               : AppTheme.fromPack(pack, Brightness.light, accent: const Color(0xFF14B8A6));
@@ -79,18 +81,11 @@ void main() {
                       runSpacing: 20,
                       children: [
                         for (final e in labelled.entries)
-                          for (final w in [false, true])
-                            KeyedSubtree(
-                              key: ValueKey('${e.key} $w'),
-                              child: e.value(w),
-                            ),
+                          for (final w in [false, true]) KeyedSubtree(key: ValueKey('${e.key} $w'), child: e.value(w)),
                         for (final e in buttons.entries)
                           KeyedSubtree(
                             key: ValueKey(e.key),
-                            child: e.value(
-                              const Icon(AppIcons.search, key: ValueKey('i')),
-                              'Label',
-                            ),
+                            child: e.value(const Icon(AppIcons.search, key: ValueKey('i')), 'Label'),
                           ),
                       ],
                     ),
@@ -103,9 +98,7 @@ void main() {
           for (final name in buttons.keys) {
             final root = find.byKey(ValueKey(name));
             final box = tester.getRect(root);
-            final icon = tester.getRect(
-              find.descendant(of: root, matching: find.byKey(const ValueKey('i'))),
-            );
+            final icon = tester.getRect(find.descendant(of: root, matching: find.byKey(const ValueKey('i'))));
             final dx = (icon.center.dx - box.center.dx).abs();
             final dy = (icon.center.dy - box.center.dy).abs();
             if (dx > .6 || dy > .6) {
@@ -116,15 +109,11 @@ void main() {
             for (final w in [false, true]) {
               final root = find.byKey(ValueKey('${e.key} $w'));
               final box = tester.getRect(root);
-              final text = tester.getRect(
-                find.descendant(of: root, matching: find.byKey(const ValueKey('t'))),
-              );
+              final text = tester.getRect(find.descendant(of: root, matching: find.byKey(const ValueKey('t'))));
               var content = text;
               if (w) {
                 content = text.expandToInclude(
-                  tester.getRect(
-                    find.descendant(of: root, matching: find.byKey(const ValueKey('i'))),
-                  ),
+                  tester.getRect(find.descendant(of: root, matching: find.byKey(const ValueKey('i')))),
                 );
               }
               final dx = (content.center.dx - box.center.dx).abs();

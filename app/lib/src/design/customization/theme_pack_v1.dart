@@ -28,25 +28,25 @@ ThemeChanges changesOfV1(Map<String, dynamic> json) {
     ThemeChanges.of(
       [
         // Only a theme with grounds of its own needs its colours mixed.
-        if ([...light, ...dark].any(
-          (c) =>
-              c.path == ColorProps.page.path || c.path == ColorProps.card.path,
-        ))
+        if ([...light, ...dark].any((c) => c.path == ColorProps.page.path || c.path == ColorProps.card.path))
           ColorProps.recipe.to(PaletteRecipe.mixed),
         ...both,
         if (graphics['card_borders'] == true) ShapeProps.cardLine.to(1),
-        if (const {'sky', 'mist'}.contains(graphics['atmosphere']))
-          SurfaceProps.backdrop.to(Backdrop.glow),
-        if (graphics['halo_style'] == 'ring')
-          SurfaceProps.avatarRing.to(AvatarRing.colours),
-        if (graphics['halo_style'] == 'solid')
-          SurfaceProps.avatarRing.to(AvatarRing.line),
+        if (const {'sky', 'mist'}.contains(graphics['atmosphere'])) SurfaceProps.backdrop.to(Backdrop.glow),
+        if (graphics['halo_style'] == 'ring') SurfaceProps.avatarRing.to(AvatarRing.colours),
+        if (graphics['halo_style'] == 'solid') SurfaceProps.avatarRing.to(AvatarRing.line),
         ..._components(_map(json['components'])),
         ..._shell(_map(json['shell'])),
         ..._parts(_map(json['parts'])),
       ],
-      light: [for (final c in light) if (!shared(c)) c],
-      dark: [for (final c in dark) if (!shared(c)) c],
+      light: [
+        for (final c in light)
+          if (!shared(c)) c,
+      ],
+      dark: [
+        for (final c in dark)
+          if (!shared(c)) c,
+      ],
     ),
   );
 }
@@ -112,8 +112,7 @@ List<Change> _components(Map<String, dynamic> components) => [
       if (c['radius'] case final num r) corner.to(r.toDouble()),
       if (c['shape'] == 'sharp') corner.to(0),
       if (c['shape'] == 'stadium') corner.to(999),
-      if ((line, c['border_width']) case (final l?, final num w))
-        l.to(w.toDouble()),
+      if ((line, c['border_width']) case (final l?, final num w)) l.to(w.toDouble()),
     ],
 ];
 
@@ -136,11 +135,7 @@ List<String>? _profileOfV1(Map<String, dynamic> shell) {
   final raw = _map(shell['profile'])['entries'];
   if (raw is! List || raw.isEmpty) return null;
   final asked = {for (final e in raw) '$e'};
-  const fixed = {
-    FeatureSlots.profileSettings,
-    FeatureSlots.profileDevices,
-    FeatureSlots.profileDeveloper,
-  };
+  const fixed = {FeatureSlots.profileSettings, FeatureSlots.profileDevices, FeatureSlots.profileDeveloper};
   return [
     for (final id in FeatureSlots.profile)
       if (asked.contains(id) || fixed.contains(id)) id,
@@ -162,5 +157,4 @@ List<Change> _parts(Map<String, dynamic> parts) {
 
 Color? _color(Object? raw) => raw is String ? ColorRule.parseHex(raw) : null;
 
-Map<String, dynamic> _map(Object? raw) =>
-    raw is Map ? Map<String, dynamic>.from(raw) : const {};
+Map<String, dynamic> _map(Object? raw) => raw is Map ? Map<String, dynamic>.from(raw) : const {};

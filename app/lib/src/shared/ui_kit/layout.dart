@@ -27,16 +27,14 @@ class ResponsiveGrid extends StatelessWidget {
     this.runGap,
   });
 
-  factory ResponsiveGrid.fromProps(
-          Map<String, dynamic> props, List<Widget> children) =>
-      ResponsiveGrid(
-        columns: asNum(props['columns'])?.toInt(),
-        minColumnWidth: asDouble(props['minColumnWidth'], 220),
-        maxColumns: asInt(props['maxColumns'], 6),
-        gap: asSize(props['gap'], 12),
-        runGap: asNum(props['runGap'])?.toDouble(),
-        children: children,
-      );
+  factory ResponsiveGrid.fromProps(Map<String, dynamic> props, List<Widget> children) => ResponsiveGrid(
+    columns: asNum(props['columns'])?.toInt(),
+    minColumnWidth: asDouble(props['minColumnWidth'], 220),
+    maxColumns: asInt(props['maxColumns'], 6),
+    gap: asSize(props['gap'], 12),
+    runGap: asNum(props['runGap'])?.toDouble(),
+    children: children,
+  );
 
   final List<Widget> children;
   final int? columns;
@@ -47,22 +45,20 @@ class ResponsiveGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, box) {
-      final width = box.maxWidth.isFinite ? box.maxWidth : 800.0;
-      final fit = math.max(1, ((width + gap) / (minColumnWidth + gap)).floor());
-      // Never more columns than children: two tiles share the row.
-      final cols = (columns ??
-              math.min(math.min(fit, maxColumns), math.max(1, children.length)))
-          .clamp(1, 12);
-      final w = (width - gap * (cols - 1)) / cols;
-      return Wrap(
-        spacing: gap,
-        runSpacing: runGap ?? gap,
-        children: [
-          for (final c in children) SizedBox(width: math.max(0, w), child: c),
-        ],
-      );
-    });
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = box.maxWidth.isFinite ? box.maxWidth : 800.0;
+        final fit = math.max(1, ((width + gap) / (minColumnWidth + gap)).floor());
+        // Never more columns than children: two tiles share the row.
+        final cols = (columns ?? math.min(math.min(fit, maxColumns), math.max(1, children.length))).clamp(1, 12);
+        final w = (width - gap * (cols - 1)) / cols;
+        return Wrap(
+          spacing: gap,
+          runSpacing: runGap ?? gap,
+          children: [for (final c in children) SizedBox(width: math.max(0, w), child: c)],
+        );
+      },
+    );
   }
 }
 
@@ -84,46 +80,52 @@ class KitSection extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (hasTitle || icon != null)
-          Row(children: [
-            if (icon != null) ...[
-              Container(
-                width: 36,
-                height: 36,
-                decoration: ShapeDecoration(
-                  color: ThemeRoles.wellFill(context),
-                  shape: context.style.shapeOf(context.corners(12)),
+          Row(
+            children: [
+              if (icon != null) ...[
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: ShapeDecoration(
+                    color: ThemeRoles.wellFill(context),
+                    shape: context.style.shapeOf(context.corners(12)),
+                  ),
+                  child: Icon(icon, size: context.iconSize(20), color: ThemeRoles.wellInk(context)),
                 ),
-                child: Icon(icon,
-                    size: context.iconSize(20), color: ThemeRoles.wellInk(context)),
-              ),
-              SizedBox(width: context.space(12)),
-            ],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(asText(props['title']),
-                      style: p.font(TextStyle(
+                SizedBox(width: context.space(12)),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      asText(props['title']),
+                      style: p.font(
+                        TextStyle(
                           fontSize: context.text.heading,
                           height: 1.25,
                           letterSpacing: -0.1,
                           fontWeight: context.weight(700),
-                          color: p.textPrimary))),
-                  if (props['subtitle'] != null)
-                    Padding(
-                      padding: context.insets(const EdgeInsets.only(top: 2)),
-                      child: Text(asText(props['subtitle']),
-                          style: VizText.subtitle(p).copyWith(fontSize: context.text.label)),
+                          color: p.textPrimary,
+                        ),
+                      ),
                     ),
-                ],
+                    if (props['subtitle'] != null)
+                      Padding(
+                        padding: context.insets(const EdgeInsets.only(top: 2)),
+                        child: Text(
+                          asText(props['subtitle']),
+                          style: VizText.subtitle(p).copyWith(fontSize: context.text.label),
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-            if (props['trailing'] != null)
-              Text(asText(props['trailing']),
-                  style: VizText.subtitle(p)
-                      .copyWith(fontWeight: context.weight(600))),
-          ]),
+              if (props['trailing'] != null)
+                Text(asText(props['trailing']), style: VizText.subtitle(p).copyWith(fontWeight: context.weight(600))),
+            ],
+          ),
         SizedBox(height: asSize(props['gap'], 12)),
         ...children,
       ],
@@ -154,9 +156,7 @@ class _ExpandableState extends State<Expandable> {
       duration: context.motion(300),
       curve: Curves.easeInOutCubicEmphasized,
       decoration: ShapeDecoration(
-        color: _open
-            ? context.surfaceColor(SurfaceRole.inset)
-            : context.surfaceColor(SurfaceRole.insetSoft),
+        color: _open ? context.surfaceColor(SurfaceRole.inset) : context.surfaceColor(SurfaceRole.insetSoft),
         shape: context.style.shapeOf(radius),
       ),
       clipBehavior: Clip.antiAlias,
@@ -168,45 +168,48 @@ class _ExpandableState extends State<Expandable> {
             onTap: () => setState(() => _open = !_open),
             child: Padding(
               padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 14)),
-              child: Row(children: [
-                if (icon != null) ...[
-                  Icon(icon, size: context.iconSize(20), color: p.scheme.primary),
-                  SizedBox(width: context.space(12)),
-                ],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(asText(widget.props['title']),
-                          style: p.font(TextStyle(
+              child: Row(
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: context.iconSize(20), color: p.scheme.primary),
+                    SizedBox(width: context.space(12)),
+                  ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          asText(widget.props['title']),
+                          style: p.font(
+                            TextStyle(
                               fontSize: context.text.body,
                               fontWeight: context.weight(600),
-                              color: p.textPrimary))),
-                      if (widget.props['subtitle'] != null)
-                        Text(asText(widget.props['subtitle']),
-                            style: VizText.subtitle(p)),
-                    ],
-                  ),
-                ),
-                AnimatedRotation(
-                  turns: _open ? 0.5 : 0,
-                  duration: context.motion(300),
-                  curve: Curves.easeInOutCubicEmphasized,
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: _open
-                          ? ThemeRoles.selectedFill(context)
-                          : Colors.transparent,
-                      shape: BoxShape.circle,
+                              color: p.textPrimary,
+                            ),
+                          ),
+                        ),
+                        if (widget.props['subtitle'] != null)
+                          Text(asText(widget.props['subtitle']), style: VizText.subtitle(p)),
+                      ],
                     ),
-                    child: Icon(AppIcons.chevronDown,
-                        color: p.textSecondary),
                   ),
-                ),
-              ]),
+                  AnimatedRotation(
+                    turns: _open ? 0.5 : 0,
+                    duration: context.motion(300),
+                    curve: Curves.easeInOutCubicEmphasized,
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: _open ? ThemeRoles.selectedFill(context) : Colors.transparent,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(AppIcons.chevronDown, color: p.textSecondary),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           AnimatedSize(

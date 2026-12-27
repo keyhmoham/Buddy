@@ -25,35 +25,38 @@ external JSObject _createElement(JSString tag);
 void _register() {
   if (_registered) return;
   _registered = true;
-  ui_web.platformViewRegistry.registerViewFactory(
-    elpianIframeViewType,
-    (int viewId, {Object? params}) {
-      final p = params is Map ? params : const <Object?, Object?>{};
-      final iframe = _createElement('iframe'.toJS);
-      final style = iframe.getProperty<JSObject>('style'.toJS);
-      style
-        ..setProperty('width'.toJS, '100%'.toJS)
-        ..setProperty('height'.toJS, '100%'.toJS)
-        ..setProperty('border'.toJS, 'none'.toJS)
-        ..setProperty('display'.toJS, 'block'.toJS);
-      final attributes = p['attributes'];
-      if (attributes is Map) {
-        attributes.forEach((name, value) {
-          iframe.callMethod<JSAny?>(
-              'setAttribute'.toJS, '$name'.toJS, '$value'.toJS);
-        });
-      }
-      final html = p['html'];
-      if (html is String && html.isNotEmpty) {
-        iframe.setProperty('srcdoc'.toJS, html.toJS);
-      }
-      final src = p['src'];
-      if (src is String && src.isNotEmpty) {
-        iframe.setProperty('src'.toJS, src.toJS);
-      }
-      return iframe;
-    },
-  );
+  ui_web.platformViewRegistry.registerViewFactory(elpianIframeViewType, (
+    int viewId, {
+    Object? params,
+  }) {
+    final p = params is Map ? params : const <Object?, Object?>{};
+    final iframe = _createElement('iframe'.toJS);
+    final style = iframe.getProperty<JSObject>('style'.toJS);
+    style
+      ..setProperty('width'.toJS, '100%'.toJS)
+      ..setProperty('height'.toJS, '100%'.toJS)
+      ..setProperty('border'.toJS, 'none'.toJS)
+      ..setProperty('display'.toJS, 'block'.toJS);
+    final attributes = p['attributes'];
+    if (attributes is Map) {
+      attributes.forEach((name, value) {
+        iframe.callMethod<JSAny?>(
+          'setAttribute'.toJS,
+          '$name'.toJS,
+          '$value'.toJS,
+        );
+      });
+    }
+    final html = p['html'];
+    if (html is String && html.isNotEmpty) {
+      iframe.setProperty('srcdoc'.toJS, html.toJS);
+    }
+    final src = p['src'];
+    if (src is String && src.isNotEmpty) {
+      iframe.setProperty('src'.toJS, src.toJS);
+    }
+    return iframe;
+  });
 }
 
 class HtmlEmbeddedContent extends StatelessWidget {

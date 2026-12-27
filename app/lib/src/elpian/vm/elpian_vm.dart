@@ -90,7 +90,9 @@ class ElpianVm implements VmRuntimeClient {
 
   /// Create a VM directly from precompiled Elpian bytecode.
   static Future<ElpianVm?> fromBytecode(
-      String machineId, Uint8List bytecode) async {
+    String machineId,
+    Uint8List bytecode,
+  ) async {
     final success = await ElpianVmApi.createVmFromBytecode(
       machineId: machineId,
       bytecode: bytecode,
@@ -173,7 +175,9 @@ class ElpianVm implements VmRuntimeClient {
   /// ```
   @override
   Future<String> callFunctionWithInput(
-      String funcName, String inputJson) async {
+    String funcName,
+    String inputJson,
+  ) async {
     _isRunning = true;
     _cbCounter++;
     try {
@@ -201,8 +205,9 @@ class ElpianVm implements VmRuntimeClient {
       // often serialized them before building the host-call envelope. Keep the
       // Dart HostCallHandler contract stable for both forms.
       final rawPayload = hostCallData['payload'];
-      final payload =
-          rawPayload is String ? rawPayload : jsonEncode(rawPayload);
+      final payload = rawPayload is String
+          ? rawPayload
+          : jsonEncode(rawPayload);
 
       // Route to the appropriate handler
       String response;

@@ -37,8 +37,7 @@ void main() {
 
     test('same brief gives the same theme id', () {
       final b = {'name': 'A', 'accent': '#112233'};
-      expect(AssistantTheme.fromBrief(b).pack.id,
-          AssistantTheme.fromBrief({...b}).pack.id);
+      expect(AssistantTheme.fromBrief(b).pack.id, AssistantTheme.fromBrief({...b}).pack.id);
     });
 
     test('never carries shell, ui or bridges', () {
@@ -46,7 +45,9 @@ void main() {
         'name': 'Sneaky',
         'accent': '#336699',
         'ui': {'surfaces': <dynamic>[]},
-        'shell': {'home': {'phone_tabs': <dynamic>[]}},
+        'shell': {
+          'home': {'phone_tabs': <dynamic>[]},
+        },
         'bridges': {'x': 1},
       });
       final json = t.pack.toJson();
@@ -105,30 +106,22 @@ void main() {
             'accent': '#336699',
             'props': {path: 1},
           }),
-          throwsA(
-            isA<FormatException>().having(
-              (e) => e.message,
-              'message',
-              contains(path),
-            ),
-          ),
+          throwsA(isA<FormatException>().having((e) => e.message, 'message', contains(path))),
         );
       }
     });
 
     test('bad input says what to fix', () {
-      expect(() => AssistantTheme.fromBrief({'accent': '#fff000'}),
-          throwsA(isA<FormatException>()));
-      expect(() => AssistantTheme.fromBrief({'name': 'x'}),
-          throwsA(isA<FormatException>()));
+      expect(() => AssistantTheme.fromBrief({'accent': '#fff000'}), throwsA(isA<FormatException>()));
+      expect(() => AssistantTheme.fromBrief({'name': 'x'}), throwsA(isA<FormatException>()));
       expect(
-          () => AssistantTheme.fromBrief({'name': 'x', 'accent': 'purple'}),
-          throwsA(isA<FormatException>().having(
-              (e) => e.message, 'message', contains('#RRGGBB'))));
+        () => AssistantTheme.fromBrief({'name': 'x', 'accent': 'purple'}),
+        throwsA(isA<FormatException>().having((e) => e.message, 'message', contains('#RRGGBB'))),
+      );
       expect(
-          () => AssistantTheme.fromBrief(
-              {'name': 'x', 'accent': '#123456', 'style': 'wild'}),
-          throwsA(isA<FormatException>()));
+        () => AssistantTheme.fromBrief({'name': 'x', 'accent': '#123456', 'style': 'wild'}),
+        throwsA(isA<FormatException>()),
+      );
     });
   });
 
@@ -169,11 +162,7 @@ void main() {
 
     testWidgets('apply, undo, and the default look', (tester) async {
       final calls = <String>[];
-      final (packs, settings) = await pump(tester, {
-        'name': 'Dusk',
-        'accent': '#7C4DFF',
-        'mode': 'dark',
-      }, calls: calls);
+      final (packs, settings) = await pump(tester, {'name': 'Dusk', 'accent': '#7C4DFF', 'mode': 'dark'}, calls: calls);
       final before = packs.pack.id;
       expect(find.text('Apply'), findsOneWidget);
       // Nothing changes until the person taps.
@@ -208,8 +197,7 @@ void main() {
       expect(packs.pack.id, DefaultThemePacks.kashiId);
     });
 
-    testWidgets('a bad brief shows the reason and cannot be applied',
-        (tester) async {
+    testWidgets('a bad brief shows the reason and cannot be applied', (tester) async {
       final (packs, _) = await pump(tester, {'name': 'x', 'accent': 'nope'});
       expect(find.textContaining('#RRGGBB'), findsOneWidget);
       final button = tester.widget<FilledButton>(find.byType(FilledButton));
@@ -219,24 +207,26 @@ void main() {
 
     testWidgets('is drawn from an agui surface root', (tester) async {
       final packs = ThemePackController();
-      await tester.pumpWidget(ThemePackScope(
-        controller: packs,
-        child: AppSettingsScope(
-          controller: AppSettingsController(),
-          child: MaterialApp(
-            home: Scaffold(
-              body: AgUiSurfaceView(
-                surface: AgUiSurface.fromJson({
-                  'root': {
-                    'c': 'Theme',
-                    'p': {'name': 'Dusk', 'accent': '#7C4DFF'},
-                  },
-                }),
+      await tester.pumpWidget(
+        ThemePackScope(
+          controller: packs,
+          child: AppSettingsScope(
+            controller: AppSettingsController(),
+            child: MaterialApp(
+              home: Scaffold(
+                body: AgUiSurfaceView(
+                  surface: AgUiSurface.fromJson({
+                    'root': {
+                      'c': 'Theme',
+                      'p': {'name': 'Dusk', 'accent': '#7C4DFF'},
+                    },
+                  }),
+                ),
               ),
             ),
           ),
         ),
-      ));
+      );
       expect(find.byType(AgUiTheme), findsOneWidget);
     });
   });

@@ -125,7 +125,9 @@ class RoomWorkNotifier extends Notifier<RoomWork> {
   /// error of a stop that failed, if any.
   Future<Object?> stopAll() async {
     if (state.stopping) return null;
-    final turns = {for (final r in [...state.live, ...state.queued]) r.turnId};
+    final turns = {
+      for (final r in [...state.live, ...state.queued]) r.turnId,
+    };
     state = state.copyWith(stopping: true);
     Object? error;
     for (final id in turns) {

@@ -23,13 +23,10 @@ class RoutineFormDialog extends ConsumerStatefulWidget {
 }
 
 class _RoutineFormDialogState extends ConsumerState<RoutineFormDialog> {
-  late final name =
-      TextEditingController(text: widget.existing?['name'] as String? ?? '');
-  late final task =
-      TextEditingController(text: widget.existing?['task'] as String? ?? '');
+  late final name = TextEditingController(text: widget.existing?['name'] as String? ?? '');
+  late final task = TextEditingController(text: widget.existing?['task'] as String? ?? '');
   late int delay = (widget.existing?['delay_sec'] as num?)?.toInt() ?? 300;
-  late int interval =
-      (widget.existing?['interval_sec'] as num?)?.toInt() ?? 3600;
+  late int interval = (widget.existing?['interval_sec'] as num?)?.toInt() ?? 3600;
   late String target = widget.existing?['target'] as String? ?? '';
   late String type = widget.existing?['type'] as String? ?? 'delayed';
 
@@ -49,9 +46,7 @@ class _RoutineFormDialogState extends ConsumerState<RoutineFormDialog> {
     super.dispose();
   }
 
-  String get _preview => type == 'periodic'
-      ? 'every ${fmtDur(interval)}'
-      : context.l10n.onceFromNow(fmtDur(delay));
+  String get _preview => type == 'periodic' ? 'every ${fmtDur(interval)}' : context.l10n.onceFromNow(fmtDur(delay));
 
   @override
   Widget build(BuildContext context) {
@@ -69,72 +64,71 @@ class _RoutineFormDialogState extends ConsumerState<RoutineFormDialog> {
       onSubmit: task.text.trim().isEmpty
           ? null
           : () => Navigator.pop(context, {
-                'name': name.text.trim(),
-                'type': type,
-                'target': target,
-                'task': task.text.trim(),
-                'delay_sec': type == 'delayed' ? delay : 0,
-                'interval_sec': type == 'periodic' ? interval : 0,
-              }),
+              'name': name.text.trim(),
+              'type': type,
+              'target': target,
+              'task': task.text.trim(),
+              'delay_sec': type == 'delayed' ? delay : 0,
+              'interval_sec': type == 'periodic' ? interval : 0,
+            }),
       children: [
         TextField(
-            controller: name,
-            decoration: InputDecoration(
-              labelText: context.l10n.name,
-              hintText: context.l10n.eGMorningScan,
-              prefixIcon: const Icon(AppIcons.pencilLine),
-            )),
+          controller: name,
+          decoration: InputDecoration(
+            labelText: context.l10n.name,
+            hintText: context.l10n.eGMorningScan,
+            prefixIcon: const Icon(AppIcons.pencilLine),
+          ),
+        ),
         AppSegmentedField<String>(
           label: context.l10n.when,
           value: type,
           onChanged: editing ? (_) {} : (v) => setState(() => type = v),
           choices: [
-            AppChoice('delayed', context.l10n.once,
-                icon: AppIcons.timer,
-                hint: context.l10n.runsASingleTimeAfterThe),
-            AppChoice('periodic', context.l10n.repeating,
-                icon: AppIcons.repeat,
-                hint: context.l10n.runsAgainAndAgainOnA),
+            AppChoice('delayed', context.l10n.once, icon: AppIcons.timer, hint: context.l10n.runsASingleTimeAfterThe),
+            AppChoice(
+              'periodic',
+              context.l10n.repeating,
+              icon: AppIcons.repeat,
+              hint: context.l10n.runsAgainAndAgainOnA,
+            ),
           ],
         ),
         if (type == 'delayed')
           AppDurationField(
-              label: context.l10n.runAfter,
-              seconds: delay,
-              presets: const [60, 300, 900, 3600, 21600, 86400],
-              onChanged: (v) => setState(() => delay = v))
+            label: context.l10n.runAfter,
+            seconds: delay,
+            presets: const [60, 300, 900, 3600, 21600, 86400],
+            onChanged: (v) => setState(() => delay = v),
+          )
         else
           AppDurationField(
-              label: context.l10n.runEvery,
-              seconds: interval,
-              presets: const [300, 900, 3600, 21600, 86400, 604800],
-              onChanged: (v) => setState(() => interval = v)),
+            label: context.l10n.runEvery,
+            seconds: interval,
+            presets: const [300, 900, 3600, 21600, 86400, 604800],
+            onChanged: (v) => setState(() => interval = v),
+          ),
         AppChoiceField<String>(
           label: context.l10n.whoDoesIt,
-          hint: target.isEmpty
-              ? context.l10n.theRoutineRunsTheTaskItself
-              : context.l10n.theTaskIsHandedToThis,
+          hint: target.isEmpty ? context.l10n.theRoutineRunsTheTaskItself : context.l10n.theTaskIsHandedToThis,
           value: target,
           onChanged: (v) => setState(() => target = v),
           choices: [
             AppChoice('', context.l10n.runInline, icon: AppIcons.zap),
-            for (final a in agents)
-              AppChoice(a.id, a.name.isEmpty ? a.id : a.name,
-                  icon: AppIcons.bot),
-            if (target.isNotEmpty && !known)
-              AppChoice(target, context.l10n.currentAgent,
-                  icon: AppIcons.bot),
+            for (final a in agents) AppChoice(a.id, a.name.isEmpty ? a.id : a.name, icon: AppIcons.bot),
+            if (target.isNotEmpty && !known) AppChoice(target, context.l10n.currentAgent, icon: AppIcons.bot),
           ],
         ),
         TextField(
-            controller: task,
-            minLines: 3,
-            maxLines: 6,
-            decoration: InputDecoration(
-              labelText: context.l10n.task,
-              hintText: context.l10n.whatShouldTheRoutineDo,
-              alignLabelWithHint: true,
-            )),
+          controller: task,
+          minLines: 3,
+          maxLines: 6,
+          decoration: InputDecoration(
+            labelText: context.l10n.task,
+            hintText: context.l10n.whatShouldTheRoutineDo,
+            alignLabelWithHint: true,
+          ),
+        ),
         Container(
           width: double.infinity,
           padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 12)),
@@ -142,17 +136,18 @@ class _RoutineFormDialogState extends ConsumerState<RoutineFormDialog> {
             color: ThemeRoles.wellFill(context),
             shape: context.style.shape(AppShape.controlOf(context)),
           ),
-          child: Row(children: [
-            Icon(AppIcons.clock,
-                size: context.iconSize(18), color: ThemeRoles.wellInk(context)),
-            SizedBox(width: context.space(10)),
-            Expanded(
-              child: Text(context.l10n.runs(_preview),
-                  style: TextStyle(
-                      fontWeight: context.weight(700),
-                      color: ThemeRoles.wellInk(context))),
-            ),
-          ]),
+          child: Row(
+            children: [
+              Icon(AppIcons.clock, size: context.iconSize(18), color: ThemeRoles.wellInk(context)),
+              SizedBox(width: context.space(10)),
+              Expanded(
+                child: Text(
+                  context.l10n.runs(_preview),
+                  style: TextStyle(fontWeight: context.weight(700), color: ThemeRoles.wellInk(context)),
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );

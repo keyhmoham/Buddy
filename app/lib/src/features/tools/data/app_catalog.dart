@@ -46,8 +46,9 @@ final directoryFiltersProvider = FutureProvider.autoDispose<List<GlamaFilter>?>(
 /// Words to look for in the directory, and a filter of it ('all' for none).
 typedef DirectoryAsk = ({String words, String filter});
 
-final directoryProvider = AsyncNotifierProvider.autoDispose
-    .family<Directory, Paged<GlamaPage>, DirectoryAsk>(Directory.new);
+final directoryProvider = AsyncNotifierProvider.autoDispose.family<Directory, Paged<GlamaPage>, DirectoryAsk>(
+  Directory.new,
+);
 
 class Directory extends PagedNotifier<GlamaPage> {
   Directory(this.ask);
@@ -55,11 +56,13 @@ class Directory extends PagedNotifier<GlamaPage> {
 
   @override
   Future<({List<GlamaPage> items, bool more})> read(List<GlamaPage> before) async {
-    final page = await ref.read(buddyServiceProvider).glamaSearch(
-      query: ask.words,
-      attributes: [if (ask.filter != 'all') ask.filter],
-      after: before.lastOrNull?.next ?? '',
-    );
+    final page = await ref
+        .read(buddyServiceProvider)
+        .glamaSearch(
+          query: ask.words,
+          attributes: [if (ask.filter != 'all') ask.filter],
+          after: before.lastOrNull?.next ?? '',
+        );
     return (items: [page], more: page.hasMore);
   }
 }

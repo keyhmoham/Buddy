@@ -8,13 +8,7 @@ import 'network_mark.dart';
 /// The picture at the start of a row, with the badge of its messenger at the
 /// corner. Without a picture it is the first letter of [name].
 class RowAvatar extends StatelessWidget {
-  const RowAvatar({
-    super.key,
-    required this.name,
-    this.url,
-    this.network = '',
-    this.size,
-  });
+  const RowAvatar({super.key, required this.name, this.url, this.network = '', this.size});
   final String name;
   final String? url;
   final String network;
@@ -31,9 +25,7 @@ class RowAvatar extends StatelessWidget {
       child: AppAvatar(
         name,
         size: size,
-        image: url == null
-            ? null
-            : cachedNetworkImage(url!, cacheWidth: (size * 3).round()),
+        image: url == null ? null : cachedNetworkImage(url!, cacheWidth: (size * 3).round()),
       ),
     );
   }
@@ -41,12 +33,7 @@ class RowAvatar extends StatelessWidget {
 
 /// [child], a picture [size] wide, with the badge of [network] over its corner.
 class WithNetwork extends StatelessWidget {
-  const WithNetwork({
-    super.key,
-    required this.network,
-    required this.child,
-    this.size,
-  });
+  const WithNetwork({super.key, required this.network, required this.child, this.size});
   final String network;
   final Widget child;
 
@@ -67,10 +54,7 @@ class WithNetwork extends StatelessWidget {
                 PositionedDirectional(
                   end: -4,
                   bottom: -4,
-                  child: NetworkMark(
-                    network: network,
-                    size: (size * .34).roundToDouble().clamp(15, 26),
-                  ),
+                  child: NetworkMark(network: network, size: (size * .34).roundToDouble().clamp(15, 26)),
                 ),
               ],
             ),

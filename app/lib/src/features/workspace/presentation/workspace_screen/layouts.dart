@@ -110,18 +110,11 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
         chrome: _chrome,
         showListHeader: false,
         mentionable: [...open.spaceBots.where((b) => b.isAgent)],
-        onSend: (body, mentions, attachments, {replyTo = ''}) => _tell(
-          () => does.send(body, mentions, attachments, replyTo: replyTo),
-          context.l10n.sendFailed,
-        ),
+        onSend: (body, mentions, attachments, {replyTo = ''}) =>
+            _tell(() => does.send(body, mentions, attachments, replyTo: replyTo), context.l10n.sendFailed),
         onEdit: (m, body) => _tell(() => does.edit(m, body), context.l10n.couldNotChangeIt),
         onDelete: (m) => _tell(() => does.delete(m), context.l10n.couldNotChangeIt),
-        onReport: (m) => reportToAdmins(
-          context,
-          spaceId: m.spaceId,
-          roomId: m.roomId,
-          messageId: m.id,
-        ),
+        onReport: (m) => reportToAdmins(context, spaceId: m.spaceId, roomId: m.roomId, messageId: m.id),
         canModerate: open.space?.canManage ?? false,
         hasMore: talk.page.hasMore,
         loadingOlder: talk.loadingOlder,
@@ -141,9 +134,7 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
       key: _chatKeyFor('m'),
       child: room == null
           ? SocialFeed(
-              key: ValueKey(
-                'space-feed-m-${spaceId.isEmpty ? workspace : spaceId}',
-              ),
+              key: ValueKey('space-feed-m-${spaceId.isEmpty ? workspace : spaceId}'),
               workspace: workspace,
               flat: true,
               topContentInset: contentInset,
@@ -164,10 +155,7 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
                 // The whiteboard takes one-finger drags (to select, draw, move),
                 // so on its page a sideways drag does not turn the page; the
                 // Desk / Chat tabs still do.
-                physics:
-                    _mobilePage == 0 &&
-                        DeskBoardMode.on &&
-                        DeskBoardMode.narrow(MediaQuery.sizeOf(context).width)
+                physics: _mobilePage == 0 && DeskBoardMode.on && DeskBoardMode.narrow(MediaQuery.sizeOf(context).width)
                     ? const NeverScrollableScrollPhysics()
                     : null,
                 children: [
@@ -196,11 +184,7 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
                 room: room,
                 onSelect: (value) {
                   setState(() => _mobilePage = value);
-                  mobilePages.animateToPage(
-                    value,
-                    duration: context.motion(320),
-                    curve: Curves.easeOutCubic,
-                  );
+                  mobilePages.animateToPage(value, duration: context.motion(320), curve: Curves.easeOutCubic);
                 },
               ),
             ),

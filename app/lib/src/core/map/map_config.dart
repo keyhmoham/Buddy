@@ -7,10 +7,16 @@
 ///   --dart-define=MAP_TILE_URL=https://tiles.example.com/{z}/{x}/{y}.png
 ///   --dart-define=GEOCODER_URL=https://nominatim.example.com
 ///   --dart-define=MAP_ATTRIBUTION="© OpenStreetMap contributors"
-const String kMapTileUrl = String.fromEnvironment('MAP_TILE_URL', defaultValue: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png');
+const String kMapTileUrl = String.fromEnvironment(
+  'MAP_TILE_URL',
+  defaultValue: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+);
 const String kGeocoderUrl = String.fromEnvironment('GEOCODER_URL', defaultValue: 'https://nominatim.openstreetmap.org');
 const String kMapAttribution = String.fromEnvironment('MAP_ATTRIBUTION', defaultValue: '© OpenStreetMap contributors');
-const String kMapCopyrightUrl = String.fromEnvironment('MAP_COPYRIGHT_URL', defaultValue: 'https://www.openstreetmap.org/copyright');
+const String kMapCopyrightUrl = String.fromEnvironment(
+  'MAP_COPYRIGHT_URL',
+  defaultValue: 'https://www.openstreetmap.org/copyright',
+);
 
 /// Names the app to the tile server (a browser sends its own Referer; the policy asks for one that identifies the app).
 const String kMapUserAgent = 'BuddyMessenger/1.0';

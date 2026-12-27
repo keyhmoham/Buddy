@@ -78,7 +78,8 @@ class GovernanceSupport {
   bool get canSandboxUntrustedCode => capabilities && instructionBudget;
 
   @override
-  String toString() => 'GovernanceSupport(capabilities: $capabilities, '
+  String toString() =>
+      'GovernanceSupport(capabilities: $capabilities, '
       'instructions: $instructionBudget, memory: $memoryBudget, '
       'storage: $storageBudget, lifecycle: $lifecycle, hierarchy: $hierarchy)';
 }

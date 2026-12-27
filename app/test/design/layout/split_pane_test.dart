@@ -26,8 +26,7 @@ class _ProbeState extends State<_Probe> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      SizedBox.expand(key: ValueKey('probe-${widget.name}'));
+  Widget build(BuildContext context) => SizedBox.expand(key: ValueKey('probe-${widget.name}'));
 }
 
 Widget _host(
@@ -65,8 +64,7 @@ Widget _host(
   ),
 );
 
-Rect _rect(WidgetTester tester, String name) =>
-    tester.getRect(find.byKey(ValueKey('probe-$name')));
+Rect _rect(WidgetTester tester, String name) => tester.getRect(find.byKey(ValueKey('probe-$name')));
 
 Finder get _handle => find.byKey(const ValueKey('split-handle'));
 
@@ -88,8 +86,7 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('the side pane starts at its default width, on the trailing edge',
-      (tester) async {
+  testWidgets('the side pane starts at its default width, on the trailing edge', (tester) async {
     await desktop(tester);
     await tester.pumpWidget(_host(PaneLayout.memory()));
     expect(_rect(tester, 'side').width, 360);
@@ -97,8 +94,7 @@ void main() {
     expect(_rect(tester, 'main').right, lessThan(_rect(tester, 'side').left));
   });
 
-  testWidgets('the handle sits centered vertically on the joining line',
-      (tester) async {
+  testWidgets('the handle sits centered vertically on the joining line', (tester) async {
     await desktop(tester);
     await tester.pumpWidget(_host(PaneLayout.memory()));
     final handle = tester.getRect(_handle);
@@ -107,8 +103,7 @@ void main() {
     expect(handle.center.dx, closeTo(line, 0.01));
   });
 
-  testWidgets('dragging the handle resizes the side pane and is remembered',
-      (tester) async {
+  testWidgets('dragging the handle resizes the side pane and is remembered', (tester) async {
     await desktop(tester);
     final layout = PaneLayout.memory();
     await tester.pumpWidget(_host(layout));
@@ -122,8 +117,7 @@ void main() {
     expect(_rect(tester, 'side').width, 400);
   });
 
-  testWidgets('a leading side pane widens when the handle moves right',
-      (tester) async {
+  testWidgets('a leading side pane widens when the handle moves right', (tester) async {
     await desktop(tester);
     await tester.pumpWidget(_host(PaneLayout.memory(), sideLeading: true));
     expect(_rect(tester, 'side').left, 0);
@@ -144,8 +138,7 @@ void main() {
     expect(_rect(tester, 'side').width, 200);
   });
 
-  testWidgets('a stored width wider than the window is clamped to fit',
-      (tester) async {
+  testWidgets('a stored width wider than the window is clamped to fit', (tester) async {
     await desktop(tester);
     final layout = PaneLayout.memory()..setWidth('test.width', 900);
     await tester.pumpWidget(_host(layout, width: 800));
@@ -183,8 +176,7 @@ void main() {
     expect(_rect(tester, 'side').width, 344);
   });
 
-  testWidgets('swapping trades the panes\' places without rebuilding them',
-      (tester) async {
+  testWidgets('swapping trades the panes\' places without rebuilding them', (tester) async {
     await desktop(tester);
     final layout = PaneLayout.memory();
     await tester.pumpWidget(_host(layout));
@@ -208,21 +200,17 @@ void main() {
     expect(_Probe.created, {'main': 1, 'side': 1});
   });
 
-  testWidgets('there is no swap button unless the pair can swap',
-      (tester) async {
+  testWidgets('there is no swap button unless the pair can swap', (tester) async {
     await desktop(tester);
     await tester.pumpWidget(_host(PaneLayout.memory(), swappable: false));
     expect(find.byKey(const ValueKey('split-swap')), findsNothing);
     expect(find.byKey(const ValueKey('split-hide')), findsNothing);
   });
 
-  testWidgets('hiding the side pane gives its space to the other pane',
-      (tester) async {
+  testWidgets('hiding the side pane gives its space to the other pane', (tester) async {
     await desktop(tester);
     final layout = PaneLayout.memory();
-    await tester.pumpWidget(
-      _host(layout, swappable: false, collapsible: true, sideLeading: true),
-    );
+    await tester.pumpWidget(_host(layout, swappable: false, collapsible: true, sideLeading: true));
     expect(_rect(tester, 'main').left, 361);
     await _press(tester, 'split-hide');
     await tester.pump();
@@ -241,24 +229,18 @@ void main() {
     expect(_Probe.created, {'main': 1, 'side': 1});
   });
 
-  testWidgets('the show tab is centered vertically on the pane\'s edge',
-      (tester) async {
+  testWidgets('the show tab is centered vertically on the pane\'s edge', (tester) async {
     await desktop(tester);
     final layout = PaneLayout.memory()..setFlag('test.hidden', true);
-    await tester.pumpWidget(
-      _host(layout, swappable: false, collapsible: true, sideLeading: true),
-    );
+    await tester.pumpWidget(_host(layout, swappable: false, collapsible: true, sideLeading: true));
     final tab = tester.getRect(find.byKey(const ValueKey('split-show')));
     expect(tab.left, 0);
     expect(tab.center.dy, 300);
   });
 
-  testWidgets('right-to-left: the side starts on the left and drags mirrored',
-      (tester) async {
+  testWidgets('right-to-left: the side starts on the left and drags mirrored', (tester) async {
     await desktop(tester);
-    await tester.pumpWidget(
-      _host(PaneLayout.memory(), direction: TextDirection.rtl),
-    );
+    await tester.pumpWidget(_host(PaneLayout.memory(), direction: TextDirection.rtl));
     // A trailing pane in RTL is on the left.
     expect(_rect(tester, 'side').left, 0);
     await tester.drag(_handle, const Offset(100, 0));
@@ -266,8 +248,7 @@ void main() {
     expect(_rect(tester, 'side').width, 460);
   });
 
-  testWidgets('a keyboard-free tap on the grip does not change anything',
-      (tester) async {
+  testWidgets('a keyboard-free tap on the grip does not change anything', (tester) async {
     await desktop(tester);
     final layout = PaneLayout.memory();
     await tester.pumpWidget(_host(layout));
@@ -283,10 +264,7 @@ void main() {
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: tester.getCenter(_handle));
     await tester.pump();
-    expect(
-      RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1),
-      SystemMouseCursors.resizeColumn,
-    );
+    expect(RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1), SystemMouseCursors.resizeColumn);
   });
 
   group('PaneLayout', () {
@@ -306,9 +284,7 @@ void main() {
       expect(raw, contains('"desk.room.width":412'));
 
       // A fresh start reads the same arrangement.
-      SharedPreferences.setMockInitialValues({
-        PaneLayout.storageKey: raw!,
-      });
+      SharedPreferences.setMockInitialValues({PaneLayout.storageKey: raw!});
       final next = PaneLayout.memory();
       expect(next.width('desk.room.width'), isNull);
       // memory() never reads the device, so check the stored shape instead.

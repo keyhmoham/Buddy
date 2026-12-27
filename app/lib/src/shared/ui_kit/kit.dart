@@ -69,26 +69,27 @@ export 'values.dart';
 /// Builds the kit widget of a node: [props] as the node carries them,
 /// [children] its rendered children, [emit] dispatches one of its events
 /// (null when the node declares no handler for it).
-typedef KitBuilder = Widget Function(
-    Map<String, dynamic> props,
-    List<Widget> children,
-    void Function(String event, Map<String, dynamic> data)? Function(
-            String event)
-        handler);
+typedef KitBuilder =
+    Widget Function(
+      Map<String, dynamic> props,
+      List<Widget> children,
+      void Function(String event, Map<String, dynamic> data)? Function(String event) handler,
+    );
 
 Widget _chart(Map<String, dynamic> props, ChartSelect? onSelect) {
-  return Builder(builder: (context) {
-    // A payload that cannot be read draws a note, never a crashed widget.
-    try {
-      return _chartBody(context, props, onSelect);
-    } catch (_) {
-      return ChartFallback(title: looseStr(props['title']));
-    }
-  });
+  return Builder(
+    builder: (context) {
+      // A payload that cannot be read draws a note, never a crashed widget.
+      try {
+        return _chartBody(context, props, onSelect);
+      } catch (_) {
+        return ChartFallback(title: looseStr(props['title']));
+      }
+    },
+  );
 }
 
-Widget _chartBody(
-    BuildContext context, Map<String, dynamic> props, ChartSelect? onSelect) {
+Widget _chartBody(BuildContext context, Map<String, dynamic> props, ChartSelect? onSelect) {
   {
     final p = VizPalette.of(context);
     final type = '${props['type'] ?? 'line'}'.toLowerCase();
@@ -128,8 +129,7 @@ Widget _chartBody(
       case 'wordcloud':
         return WordCloud(props: props, onSelect: onSelect);
       default:
-        return CartesianChart(
-            spec: ChartSpec.fromProps(props, p), onSelect: onSelect);
+        return CartesianChart(spec: ChartSpec.fromProps(props, p), onSelect: onSelect);
     }
   }
 }
@@ -137,8 +137,7 @@ Widget _chartBody(
 /// Every kit node type and its builder.
 final Map<String, KitBuilder> kitBuilders = {
   'Chart': (props, _, on) => _chart(props, _select(on)),
-  'Sparkline': (props, _, _) =>
-      Builder(builder: (c) => Sparkline.fromProps(props, VizPalette.of(c))),
+  'Sparkline': (props, _, _) => Builder(builder: (c) => Sparkline.fromProps(props, VizPalette.of(c))),
   'Gauge': (props, _, _) => Gauge(props: props),
   'Heatmap': (props, _, on) => Heatmap(props: props, onSelect: _select(on)),
   'Treemap': (props, _, on) => Treemap(props: props, onSelect: _select(on)),
@@ -146,32 +145,21 @@ final Map<String, KitBuilder> kitBuilders = {
   'DataGrid': (props, _, on) => DataGrid(props: props, onSelect: _select(on)),
   'Stat': (props, _, _) => StatTile(props: props),
   'KeyValue': (props, _, _) => KeyValueList(props: props),
-  'Timeline': (props, _, on) =>
-      TimelineView(props: props, onSelect: _select(on)),
+  'Timeline': (props, _, on) => TimelineView(props: props, onSelect: _select(on)),
   'TreeView': (props, _, on) => TreeView(props: props, onSelect: _select(on)),
-  'JsonView': (props, _, _) => JsonView(
-      value: props['value'] ?? props['data'],
-      expanded: asInt(props['expanded'], 2)),
+  'JsonView': (props, _, _) => JsonView(value: props['value'] ?? props['data'], expanded: asInt(props['expanded'], 2)),
   'CodeBlock': (props, _, _) => CodeBlock(props: props),
   'Progress': (props, _, _) => ProgressView(props: props),
-  'Tag': (props, _, _) =>
-      Builder(builder: (c) => Pill.fromProps(props, VizPalette.of(c))),
+  'Tag': (props, _, _) => Builder(builder: (c) => Pill.fromProps(props, VizPalette.of(c))),
   'Rating': (props, _, on) {
     final change = on('change');
-    return RatingView(
-        props: props,
-        onChange:
-            change == null ? null : (v) => change('change', {'value': v}));
+    return RatingView(props: props, onChange: change == null ? null : (v) => change('change', {'value': v}));
   },
   'Callout': (props, children, _) => Callout(props: props, children: children),
-  'Avatar': (props, _, _) =>
-      Builder(builder: (c) => KitAvatar.fromProps(props, VizPalette.of(c))),
-  'ResponsiveGrid': (props, children, _) =>
-      ResponsiveGrid.fromProps(props, children),
-  'Section': (props, children, _) =>
-      KitSection(props: props, children: children),
-  'Expandable': (props, children, _) =>
-      Expandable(props: props, children: children),
+  'Avatar': (props, _, _) => Builder(builder: (c) => KitAvatar.fromProps(props, VizPalette.of(c))),
+  'ResponsiveGrid': (props, children, _) => ResponsiveGrid.fromProps(props, children),
+  'Section': (props, children, _) => KitSection(props: props, children: children),
+  'Expandable': (props, children, _) => Expandable(props: props, children: children),
   // Charts of flows, distributions and calendars.
   'Funnel': (props, _, on) => FunnelChart(props: props, onSelect: _select(on)),
   'Waterfall': (props, _, on) => WaterfallChart(props: props, onSelect: _select(on)),
@@ -210,48 +198,49 @@ final Map<String, KitBuilder> kitBuilders = {
     final child = children.length == 1
         ? children.first
         : horizontal
-            ? Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: children)
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: children);
+        ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: children)
+        : Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: children);
     final maxHeight = asSizeOrNull(props['maxHeight']);
-    Widget out = SingleChildScrollView(
-        scrollDirection: horizontal ? Axis.horizontal : Axis.vertical,
-        child: child);
+    Widget out = SingleChildScrollView(scrollDirection: horizontal ? Axis.horizontal : Axis.vertical, child: child);
     if (maxHeight != null && !horizontal) {
       out = ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxHeight), child: out);
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: out,
+      );
     }
     return out;
   },
 };
 
-ChartSelect? _select(
-    void Function(String, Map<String, dynamic>)? Function(String) on) {
+ChartSelect? _select(void Function(String, Map<String, dynamic>)? Function(String) on) {
   final emit = on('select');
   return emit == null ? null : (detail) => emit('select', _plain(detail));
 }
 
 /// Event data in plain JSON (it crosses into the VM).
 Map<String, dynamic> _plain(Map<String, dynamic> m) => {
-      for (final e in m.entries)
-        if (e.value == null ||
-            e.value is num ||
-            e.value is String ||
-            e.value is bool ||
-            e.value is Map ||
-            e.value is List)
-          e.key: e.value,
-    };
+  for (final e in m.entries)
+    if (e.value == null || e.value is num || e.value is String || e.value is bool || e.value is Map || e.value is List)
+      e.key: e.value,
+};
 
 /// The width a kit node takes where the layout gives none (default 360).
 const Map<String, double> fallbackWidths = {
-  'Sparkline': 120, 'Progress': 160, 'Gauge': 180, 'Stat': 200, 'Callout': 320,
-  'Gantt': 520, 'PivotTable': 520, 'Kanban': 880, 'Markdown': 480, 'DiffView': 520, 'LogView': 520,
-  'CalendarHeatmap': 440, 'Calendar': 340, 'Chat': 360, 'Tabs': 360,
+  'Sparkline': 120,
+  'Progress': 160,
+  'Gauge': 180,
+  'Stat': 200,
+  'Callout': 320,
+  'Gantt': 520,
+  'PivotTable': 520,
+  'Kanban': 880,
+  'Markdown': 480,
+  'DiffView': 520,
+  'LogView': 520,
+  'CalendarHeatmap': 440,
+  'Calendar': 340,
+  'Chat': 360,
+  'Tabs': 360,
 };
 
 const Set<String> _compact = {'Tag', 'Avatar', 'Rating', 'AvatarGroup', 'QRCode', 'Clock', 'Countdown', 'Pagination'};
@@ -270,16 +259,12 @@ void registerUiKit(ElpianEngine engine) {
       Widget out = build(
         Map<String, dynamic>.of(node.props),
         children,
-        (event) => events.has(event)
-            ? (String type, Map<String, dynamic> data) =>
-                events.emit(type, data: data)
-            : null,
+        (event) => events.has(event) ? (String type, Map<String, dynamic> data) => events.emit(type, data: data) : null,
       );
       // Compact views keep their own width inside stretching columns; the
       // rest take a natural width where the layout gives none (in a Row).
       if (_compact.contains(type)) {
-        out =
-            Align(alignment: AlignmentDirectional.centerStart, widthFactor: 1, child: out);
+        out = Align(alignment: AlignmentDirectional.centerStart, widthFactor: 1, child: out);
       } else {
         out = WidthFallback(width: fallbackWidths[type] ?? 360, child: out);
       }
@@ -299,8 +284,7 @@ int _kitEngines = 0;
 /// the same program with the same handler names and keys, and on a shared
 /// dispatcher a tap reached whichever app started last.
 ElpianEngine kitEngine() {
-  final engine =
-      ElpianEngine(services: ElpianServices(appId: 'kit-${_kitEngines++}'));
+  final engine = ElpianEngine(services: ElpianServices(appId: 'kit-${_kitEngines++}'));
   registerUiKit(engine);
   return engine;
 }

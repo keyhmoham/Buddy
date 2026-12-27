@@ -31,14 +31,14 @@ class ElpianDismissible {
   }
 
   static DismissDirection parseDirection(Object? value) => switch (value) {
-        'vertical' => DismissDirection.vertical,
-        'endToStart' || 'left' => DismissDirection.endToStart,
-        'startToEnd' || 'right' => DismissDirection.startToEnd,
-        'up' => DismissDirection.up,
-        'down' => DismissDirection.down,
-        'none' => DismissDirection.none,
-        _ => DismissDirection.horizontal,
-      };
+    'vertical' => DismissDirection.vertical,
+    'endToStart' || 'left' => DismissDirection.endToStart,
+    'startToEnd' || 'right' => DismissDirection.startToEnd,
+    'up' => DismissDirection.up,
+    'down' => DismissDirection.down,
+    'none' => DismissDirection.none,
+    _ => DismissDirection.horizontal,
+  };
 }
 
 class _ElpianDismissible extends StatefulWidget {
@@ -71,9 +71,11 @@ class _ElpianDismissibleState extends State<_ElpianDismissible> {
     Widget? background;
     Widget? secondaryBackground;
     final content = <Widget>[];
-    for (var i = 0;
-        i < node.children.length && i < widget.children.length;
-        i++) {
+    for (
+      var i = 0;
+      i < node.children.length && i < widget.children.length;
+      i++
+    ) {
       switch (node.children[i].props['slot']) {
         case 'background':
           background = widget.children[i];
@@ -103,19 +105,24 @@ class _ElpianDismissibleState extends State<_ElpianDismissible> {
       dismissThresholds: threshold is num
           ? {
               for (final d in DismissDirection.values)
-                d: threshold.toDouble().clamp(0.0, 1.0)
+                d: threshold.toDouble().clamp(0.0, 1.0),
             }
           : const <DismissDirection, double>{},
-      resizeDuration: _ms(node.props['resizeDuration']) ??
+      resizeDuration:
+          _ms(node.props['resizeDuration']) ??
           const Duration(milliseconds: 300),
-      movementDuration: _ms(node.props['movementDuration']) ??
+      movementDuration:
+          _ms(node.props['movementDuration']) ??
           const Duration(milliseconds: 200),
       onUpdate: e.has('dismissupdate')
-          ? (d) => e.emit('dismissupdate', data: {
+          ? (d) => e.emit(
+              'dismissupdate',
+              data: {
                 'direction': d.direction.name,
                 'progress': d.progress,
                 'reached': d.reached,
-              })
+              },
+            )
           : null,
       onResize: e.has('resize') ? () => e.emit('resize') : null,
       onDismissed: (direction) {
@@ -127,12 +134,12 @@ class _ElpianDismissibleState extends State<_ElpianDismissible> {
       child: content.isEmpty
           ? Container()
           : content.length == 1
-              ? content.first
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: content,
-                ),
+          ? content.first
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: content,
+            ),
     );
   }
 }

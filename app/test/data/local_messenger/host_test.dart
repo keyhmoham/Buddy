@@ -31,7 +31,12 @@ class FakeSocket implements DeviceSocket {
   @override
   void close() => closed = true;
   @override
-  void listen({required void Function() onOpen, required void Function(Object data) onMessage, required void Function(int? code) onClose, required void Function() onError}) {
+  void listen({
+    required void Function() onOpen,
+    required void Function(Object data) onMessage,
+    required void Function(int? code) onClose,
+    required void Function() onError,
+  }) {
     open = onOpen;
     message = onMessage;
   }
@@ -41,7 +46,13 @@ class FakeNet implements DeviceNet {
   final fetched = <String>[];
   final sockets = <FakeSocket>[];
   @override
-  Future<FetchResult> fetch(String url, {required String method, required Map<String, String> headers, Uint8List? body, required Duration timeout}) async {
+  Future<FetchResult> fetch(
+    String url, {
+    required String method,
+    required Map<String, String> headers,
+    Uint8List? body,
+    required Duration timeout,
+  }) async {
     fetched.add('$method $url');
     return FetchResult(200, 'OK', {'Content-Type': 'text/plain'}, Uint8List.fromList(utf8.encode('hi')));
   }
@@ -54,9 +65,20 @@ extension<T> on T {
   void also(void Function(T) f) => f(this);
 }
 
-PluginManifest manifest({List<String> net = const ['bsky.social', '*.bsky.network'], bool dynamic = false, Map<String, dynamic>? wasm}) => PluginManifest.fromJson({
-      'id': 'p', 'network': 'p', 'name': 'P', 'version': '1', 'net': net, 'dynamicHosts': dynamic, 'web': 'yes', 'wasm': ?wasm,
-    });
+PluginManifest manifest({
+  List<String> net = const ['bsky.social', '*.bsky.network'],
+  bool dynamic = false,
+  Map<String, dynamic>? wasm,
+}) => PluginManifest.fromJson({
+  'id': 'p',
+  'network': 'p',
+  'name': 'P',
+  'version': '1',
+  'net': net,
+  'dynamicHosts': dynamic,
+  'web': 'yes',
+  'wasm': ?wasm,
+});
 
 class Loop implements Transport {
   Loop(this.out);
@@ -80,7 +102,16 @@ void main() {
     expect(hostMatches('bsky.network', ['*.bsky.network']), isFalse, reason: 'never the bare domain');
     expect(hostMatches('evilbsky.social', ['bsky.social']), isFalse);
     expect(isPublicHost('chat.example.org'), isTrue);
-    for (final h in ['localhost', '10.0.0.1', '127.0.0.1', 'printer.local', 'intranet', '[::1]', 'a.example', 'host:80']) {
+    for (final h in [
+      'localhost',
+      '10.0.0.1',
+      '127.0.0.1',
+      'printer.local',
+      'intranet',
+      '[::1]',
+      'a.example',
+      'host:80',
+    ]) {
       expect(isPublicHost(h), isFalse, reason: h);
     }
     expect(parseUrl('https://user@evil.com/'), isNull);
@@ -106,13 +137,22 @@ void main() {
     final good = PluginBundle(manifest: m, source: src, sha256: sha256Hex(src));
     expect(await verifyBundle(good, []), isNull);
     expect(await verifyBundle(PluginBundle(manifest: m, source: 'x', sha256: sha256Hex(src)), []), TrustFailure.hash);
-    expect(await verifyBundle(PluginBundle(manifest: m, source: src, sha256: sha256Hex(src), bundled: false), []), TrustFailure.signatureMissing);
+    expect(
+      await verifyBundle(PluginBundle(manifest: m, source: src, sha256: sha256Hex(src), bundled: false), []),
+      TrustFailure.signatureMissing,
+    );
     final algo = Ed25519();
     final pair = await algo.newKeyPair();
     final pub = (await pair.extractPublicKey()).bytes;
     String hex(List<int> b) => b.map((x) => x.toRadixString(16).padLeft(2, '0')).join();
     final sig = await algo.sign(bundleDigest(m.raw, sha256Hex(src)), keyPair: pair);
-    final remote = PluginBundle(manifest: m, source: src, sha256: sha256Hex(src), signature: hex(sig.bytes), bundled: false);
+    final remote = PluginBundle(
+      manifest: m,
+      source: src,
+      sha256: sha256Hex(src),
+      signature: hex(sig.bytes),
+      bundled: false,
+    );
     expect(await verifyBundle(remote, [hex(pub)]), isNull);
     expect(await verifyBundle(remote, [hex(List.filled(32, 1))]), TrustFailure.signature);
   });
@@ -171,16 +211,29 @@ void main() {
       expect(kv.map['lm.acct1.session'], 's');
       expect(await b.handle('store.get', {'key': 'session'}), 's');
       await expectLater(b.handle('store.get', {'key': '../x'}), throwsA(isA<StateError>()));
-      await expectLater(b.handle('store.set', {'key': 'a', 'value': 'x' * (maxStoreValue + 1)}), throwsA(isA<StateError>()));
+      await expectLater(
+        b.handle('store.set', {'key': 'a', 'value': 'x' * (maxStoreValue + 1)}),
+        throwsA(isA<StateError>()),
+      );
       await b.wipe();
       expect(kv.map, isEmpty);
     });
 
     test('assets: only the file the manifest names, in chunks', () async {
       final bytes = Uint8List.fromList(List.generate(assetChunk + 10, (i) => i % 251));
-      final w = Broker(manifest: manifest(), account: 'a', net: net, kv: kv, asset: AssetSource('core.wasm', () async => bytes), pushSocket: pushed.add);
+      final w = Broker(
+        manifest: manifest(),
+        account: 'a',
+        net: net,
+        kv: kv,
+        asset: AssetSource('core.wasm', () async => bytes),
+        pushSocket: pushed.add,
+      );
       expect(await w.handle('asset.meta', {'name': 'core.wasm'}), {'size': bytes.length, 'chunks': 2});
-      expect(base64Decode(await w.handle('asset.chunk', {'name': 'core.wasm', 'index': 1}) as String), bytes.sublist(assetChunk));
+      expect(
+        base64Decode(await w.handle('asset.chunk', {'name': 'core.wasm', 'index': 1}) as String),
+        bytes.sublist(assetChunk),
+      );
       await expectLater(w.handle('asset.meta', {'name': 'other'}), throwsA(isA<StateError>()));
       await expectLater(w.handle('asset.chunk', {'name': 'core.wasm', 'index': 2}), throwsA(isA<StateError>()));
       await expectLater(b.handle('asset.meta', {'name': 'core.wasm'}), throwsA(isA<StateError>()));
@@ -196,12 +249,23 @@ void main() {
     late final Loop hostSide;
     final events = <String>[];
     hostSide = Loop(toHost.add);
-    final host = RpcPeer(hostSide, (m, p) async => m == 'boom' ? throw StateError('no') : {'echo': p}, (n, d) => events.add('$n:$d'));
+    final host = RpcPeer(
+      hostSide,
+      (m, p) async => m == 'boom' ? throw StateError('no') : {'echo': p},
+      (n, d) => events.add('$n:$d'),
+    );
     // The plugin side answers the host's request by writing the response back.
     final f = host.request<Map<dynamic, dynamic>>('connect', {'a': 1});
     final req = jsonDecode(toHost.single) as Map;
     expect(req['m'], 'connect');
-    hostSide.receive(jsonEncode({'k': 'res', 'id': req['id'], 'ok': true, 'v': {'x': 1}}));
+    hostSide.receive(
+      jsonEncode({
+        'k': 'res',
+        'id': req['id'],
+        'ok': true,
+        'v': {'x': 1},
+      }),
+    );
     expect(await f, {'x': 1});
     // A request from the plugin is answered through the handler; a throwing one answers an error.
     toHost.clear();

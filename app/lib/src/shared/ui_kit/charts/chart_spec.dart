@@ -78,40 +78,39 @@ class ChartSpec {
     var type = '${props['type'] ?? props['kind'] ?? 'line'}'.toLowerCase();
     if (type == 'hbar') type = 'bar';
     var rows = asRows(props['data'] ?? props['rows'] ?? props['values']);
-    final scalars =
-        asList(props['data'] ?? props['values']).every((v) => v is! Map);
+    final scalars = asList(props['data'] ?? props['values']).every((v) => v is! Map);
     String? x = props['x'] is String ? props['x'] as String : null;
 
     if (type == 'histogram') {
       final f = '${props['field'] ?? props['y'] ?? 'value'}';
       final values = [
         for (final r in rows)
-          if (asNum(field(r, f)) != null) asNum(field(r, f))!.toDouble()
+          if (asNum(field(r, f)) != null) asNum(field(r, f))!.toDouble(),
       ];
-      rows =
-          _bins(values, asInt(props['bins'], 0), looseStr(props['xFormat']));
+      rows = _bins(values, asInt(props['bins'], 0), looseStr(props['xFormat']));
       x = 'label';
       props = {
         ...props,
         'series': [
-          {'field': 'count', 'label': props['label'] ?? appL10n.count}
-        ]
+          {'field': 'count', 'label': props['label'] ?? appL10n.count},
+        ],
       };
     }
 
     if (scalars && type != 'histogram') {
       rows = [
-        for (var i = 0; i < rows.length; i++)
-          {'label': '${i + 1}', 'value': rows[i]['value']}
+        for (var i = 0; i < rows.length; i++) {'label': '${i + 1}', 'value': rows[i]['value']},
       ];
       x ??= 'label';
     }
     final first = rows.isEmpty ? const <String, dynamic>{} : rows.first;
-    x ??= const ['x', 'label', 'name', 'date', 'time', 'category', 'period']
-        .firstWhere(first.containsKey,
-            orElse: () => first.keys.firstWhere(
-                (k) => asNum(first[k]) == null || first[k] is String,
-                orElse: () => first.keys.isEmpty ? 'x' : first.keys.first));
+    x ??= const ['x', 'label', 'name', 'date', 'time', 'category', 'period'].firstWhere(
+      first.containsKey,
+      orElse: () => first.keys.firstWhere(
+        (k) => asNum(first[k]) == null || first[k] is String,
+        orElse: () => first.keys.isEmpty ? 'x' : first.keys.first,
+      ),
+    );
 
     final ohlc = [
       '${props['open'] ?? 'open'}',
@@ -127,8 +126,7 @@ class ChartSpec {
       final f = '${m['field'] ?? m['key'] ?? m['y'] ?? m['value'] ?? ''}';
       if (f.isEmpty) return;
       final label = '${m['label'] ?? m['name'] ?? humanize(f)}';
-      final color =
-          p.parse(m['color'], index: series.length) ?? p.series(series.length);
+      final color = p.parse(m['color'], index: series.length) ?? p.series(series.length);
       series.add(SeriesSpec(f, label, color));
     }
 
@@ -140,8 +138,7 @@ class ChartSpec {
     } else if (type != 'candlestick' && type != 'ohlc') {
       for (final k in first.keys) {
         if (k == x || k == sizeField || first[k] is bool) continue;
-        if (first[k] is num ||
-            (first[k] is String && asNum(first[k]) != null && k != 'label')) {
+        if (first[k] is num || (first[k] is String && asNum(first[k]) != null && k != 'label')) {
           add(k);
         }
       }
@@ -149,8 +146,7 @@ class ChartSpec {
     if (type == 'candlestick' || type == 'ohlc') {
       series
         ..clear()
-        ..add(SeriesSpec(
-            ohlc[3], '${props['label'] ?? 'Price'}', VizPalette.good));
+        ..add(SeriesSpec(ohlc[3], '${props['label'] ?? 'Price'}', VizPalette.good));
     }
 
     return ChartSpec(
@@ -164,8 +160,7 @@ class ChartSpec {
       horizontal: asBool(props['horizontal']) || props['type'] == 'hbar',
       smooth: asBool(props['smooth']),
       points: asBool(props['points']),
-      zero: asBool(
-          props['zero'], type == 'bar' || type == 'area' || type == 'column'),
+      zero: asBool(props['zero'], type == 'bar' || type == 'area' || type == 'column'),
       valueLabels: asBool(props['valueLabels']),
       legend: props['legend'] is bool ? props['legend'] as bool : null,
       xFormat: looseStr(props['xFormat']),
@@ -180,13 +175,10 @@ class ChartSpec {
     );
   }
 
-  static List<Map<String, dynamic>> _bins(
-      List<double> values, int bins, String? format) {
+  static List<Map<String, dynamic>> _bins(List<double> values, int bins, String? format) {
     if (values.isEmpty) return [];
     final lo = values.reduce(math.min), hi = values.reduce(math.max);
-    final n = bins > 0
-        ? bins
-        : math.max(1, math.min(30, math.sqrt(values.length).ceil()));
+    final n = bins > 0 ? bins : math.max(1, math.min(30, math.sqrt(values.length).ceil()));
     final width = hi == lo ? 1.0 : (hi - lo) / n;
     final counts = List<int>.filled(n, 0);
     for (final v in values) {
@@ -195,10 +187,9 @@ class ChartSpec {
     return [
       for (var i = 0; i < n; i++)
         {
-          'label':
-              '${formatValue(lo + i * width, format)}–${formatValue(lo + (i + 1) * width, format)}',
+          'label': '${formatValue(lo + i * width, format)}–${formatValue(lo + (i + 1) * width, format)}',
           'count': counts[i],
-        }
+        },
     ];
   }
 

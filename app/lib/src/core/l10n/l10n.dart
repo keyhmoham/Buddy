@@ -58,9 +58,7 @@ final AppLocalizations _englishFallback = AppLocalizationsEn();
 extension BuddyL10n on BuildContext {
   /// The translated strings for the current locale. Outside a localized app
   /// (an isolated widget test, a preview) English is used rather than failing.
-  AppLocalizations get l10n =>
-      Localizations.of<AppLocalizations>(this, AppLocalizations) ??
-      _englishFallback;
+  AppLocalizations get l10n => Localizations.of<AppLocalizations>(this, AppLocalizations) ?? _englishFallback;
 }
 
 /// Looser lookup for display text that mixes data with a translatable phrase,
@@ -94,15 +92,11 @@ extension LooseLabels on AppLocalizations {
 
 /// A text that carries something of its own, in both languages. The fixed ones
 /// go through [StaticLabels.data] or the .arb files.
-String inLanguage(String en, String fa) =>
-    appL10n.localeName.startsWith('fa') ? fa : en;
+String inLanguage(String en, String fa) => appL10n.localeName.startsWith('fa') ? fa : en;
 
 /// [text] with the digits of the app's language.
 String appDigits(String text) => appL10n.localeName.startsWith('fa')
-    ? text.replaceAllMapped(
-        RegExp('[0-9]'),
-        (m) => String.fromCharCode(0x06F0 + int.parse(m[0]!)),
-      )
+    ? text.replaceAllMapped(RegExp('[0-9]'), (m) => String.fromCharCode(0x06F0 + int.parse(m[0]!)))
     : text;
 
 /// The reading direction of a piece of text, from its first strong character
@@ -112,9 +106,7 @@ String appDigits(String text) => appL10n.localeName.startsWith('fa')
 /// Null when there is no letter at all.
 TextDirection? scriptDirectionOf(String text) {
   for (final r in text.runes) {
-    if ((r >= 0x0590 && r <= 0x08FF) ||
-        (r >= 0xFB1D && r <= 0xFDFF) ||
-        (r >= 0xFE70 && r <= 0xFEFF)) {
+    if ((r >= 0x0590 && r <= 0x08FF) || (r >= 0xFB1D && r <= 0xFDFF) || (r >= 0xFE70 && r <= 0xFEFF)) {
       return TextDirection.rtl;
     }
     // Latin, Greek, Cyrillic and the other left-to-right letters.

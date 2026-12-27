@@ -18,7 +18,8 @@ import 'admin_tone.dart';
 import 'admin_widgets.dart';
 
 class ModelEditorDialog extends StatefulWidget {
-  const ModelEditorDialog({super.key, 
+  const ModelEditorDialog({
+    super.key,
     required this.providers,
     required this.provider,
     required this.onSave,
@@ -57,12 +58,8 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
     previousId = '${model['id'] ?? ''}';
     id = TextEditingController(text: previousId);
     name = TextEditingController(text: '${model['name'] ?? ''}');
-    input = TextEditingController(
-      text: ledgerUsdField(asJsonNum(model['input_price'])),
-    );
-    output = TextEditingController(
-      text: ledgerUsdField(asJsonNum(model['output_price'])),
-    );
+    input = TextEditingController(text: ledgerUsdField(asJsonNum(model['input_price'])));
+    output = TextEditingController(text: ledgerUsdField(asJsonNum(model['output_price'])));
     final label = modelPurpose(model);
     purpose = modelKinds.firstWhere((k) => k.$2 == label).$1;
     disabled = model['disabled'] == true;
@@ -70,11 +67,7 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
     for (final fields in unitFields.values) {
       for (final (key, quoted, scale) in fields) {
         final v = asJsonNum(stored[key]) * scale;
-        units[quoted] = TextEditingController(
-          text: v > 0
-              ? compactDecimal(v / ledgerUnitsPerUsd, decimals: 10)
-              : '',
-        );
+        units[quoted] = TextEditingController(text: v > 0 ? compactDecimal(v / ledgerUnitsPerUsd, decimals: 10) : '');
       }
     }
   }
@@ -94,23 +87,16 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
   Future<void> save() async {
     final modelId = id.text.trim();
     final tokens = tokenPriced.contains(purpose);
-    final inputUnits = tokens
-        ? parseUsdToLedger(input.text.isEmpty ? '0' : input.text)
-        : 0;
-    final outputUnits = tokens
-        ? parseUsdToLedger(output.text.isEmpty ? '0' : output.text)
-        : 0;
+    final inputUnits = tokens ? parseUsdToLedger(input.text.isEmpty ? '0' : input.text) : 0;
+    final outputUnits = tokens ? parseUsdToLedger(output.text.isEmpty ? '0' : output.text) : 0;
     if (modelId.isEmpty || inputUnits == null || outputUnits == null) {
-      tell(
-        context.l10n.enterTheProviderModelIdAnd,
-      );
+      tell(context.l10n.enterTheProviderModelIdAnd);
       return;
     }
     // Prices other than tokens: dollars per quoted unit in, ledger units per
     // stored unit out.
     Map<String, dynamic>? nextUnits;
-    for (final (key, quoted, scale)
-        in unitFields[purpose] ?? const <(String, String, double)>[]) {
+    for (final (key, quoted, scale) in unitFields[purpose] ?? const <(String, String, double)>[]) {
       final raw = units[quoted]!.text.trim().replaceFirst(RegExp(r'^\$'), '');
       if (raw.isEmpty) continue;
       final usd = double.tryParse(raw.replaceAll(',', ''));
@@ -131,14 +117,9 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
         asJsonNum(nextUnits?['second']) == asJsonNum(before['second'])) {
       nextUnits = {...?nextUnits, 'second_by': before['second_by']};
     }
-    final provider = widget.providers.firstWhere(
-      (p) => '${p['id']}' == providerId,
-      orElse: () => widget.provider,
-    );
+    final provider = widget.providers.firstWhere((p) => '${p['id']}' == providerId, orElse: () => widget.provider);
     final models = asJsonMaps(provider['models']);
-    if (models.any(
-      (m) => '${m['id']}' == modelId && '${m['id']}' != previousId,
-    )) {
+    if (models.any((m) => '${m['id']}' == modelId && '${m['id']}' != previousId)) {
       tell(context.l10n.isAlreadyListed(modelId));
       return;
     }
@@ -151,12 +132,10 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
       ..remove('units')
       ..remove('unpriced')
       ..remove('disabled');
-    bool sameUnits(Map<String, dynamic> a, Map<String, dynamic> b) =>
-        {...a.keys, ...b.keys}.every(
-          (k) => k == 'second_by'
-              ? jsonEncode(a[k]) == jsonEncode(b[k])
-              : asJsonNum(a[k]) == asJsonNum(b[k]),
-        );
+    bool sameUnits(Map<String, dynamic> a, Map<String, dynamic> b) => {
+      ...a.keys,
+      ...b.keys,
+    }.every((k) => k == 'second_by' ? jsonEncode(a[k]) == jsonEncode(b[k]) : asJsonNum(a[k]) == asJsonNum(b[k]));
     final repriced =
         editing &&
         (asJsonNum(previous['input_price']) != inputUnits ||
@@ -202,31 +181,21 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
     'chat': 'Agents can use this as their main reasoning model.',
     'decision':
         'Used for app selection, routing, progress, and completion checks. Agents cannot use it as their main model.',
-    'embedding':
-        'Turns memories into vectors for semantic recall. Agents cannot use it as their main model.',
-    'image':
-        'Makes images: the node\'s image model and the developer API. Priced per image, by its tokens, or both.',
+    'embedding': 'Turns memories into vectors for semantic recall. Agents cannot use it as their main model.',
+    'image': 'Makes images: the node\'s image model and the developer API. Priced per image, by its tokens, or both.',
     'video': 'Makes videos for the developer API, priced per second.',
-    'speech':
-        'Turns text into speech for Talk (Admin → AI → Voice) and the developer API, priced per character.',
-    'transcription':
-        'Turns audio into text for Talk (Admin → AI → Voice) and the developer API, priced per minute.',
+    'speech': 'Turns text into speech for Talk (Admin → AI → Voice) and the developer API, priced per character.',
+    'transcription': 'Turns audio into text for Talk (Admin → AI → Voice) and the developer API, priced per minute.',
     'live':
         'Optional realtime speech-to-speech model for Talk. Prefer separate Speech + Transcription for the local sidecar.',
-    'rerank':
-        'Reranks search results for the developer API, priced per search.',
+    'rerank': 'Reranks search results for the developer API, priced per search.',
   };
 
-  Widget _priceField(TextEditingController c, String label, String hint) =>
-      TextField(
-        controller: c,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: InputDecoration(
-          labelText: label,
-          hintText: hint,
-          border: const OutlineInputBorder(),
-        ),
-      );
+  Widget _priceField(TextEditingController c, String label, String hint) => TextField(
+    controller: c,
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    decoration: InputDecoration(labelText: label, hintText: hint, border: const OutlineInputBorder()),
+  );
 
   @override
   Widget build(BuildContext context) => Dialog(
@@ -242,10 +211,7 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
                 Expanded(
                   child: AdminText(
                     editing ? context.l10n.editModel : context.l10n.addModel,
-                    style: TextStyle(
-                      fontSize: context.text.title,
-                      fontWeight: context.weight(700),
-                    ),
+                    style: TextStyle(fontSize: context.text.title, fontWeight: context.weight(700)),
                   ),
                 ),
                 IconButton(
@@ -259,35 +225,27 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
               SizedBox(height: context.space(4)),
               AdminText(
                 previous['markup'] is num
-                    ? context.l10n.importedFromAtItsPriceTyping("${previous['source']}", compactDecimal(asJsonNum(previous['markup'])))
+                    ? context.l10n.importedFromAtItsPriceTyping(
+                        "${previous['source']}",
+                        compactDecimal(asJsonNum(previous['markup'])),
+                      )
                     : context.l10n.importedFrom("${previous['source']}"),
-                style: TextStyle(
-                  fontSize: context.text.small,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+                style: TextStyle(fontSize: context.text.small, color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ],
             SizedBox(height: context.space(18)),
             DropdownButtonFormField<String>(
               initialValue: providerId,
               isExpanded: true,
-              decoration: InputDecoration(
-                labelText: context.l10n.provider,
-                border: const OutlineInputBorder(),
-              ),
+              decoration: InputDecoration(labelText: context.l10n.provider, border: const OutlineInputBorder()),
               items: [
                 for (final p in widget.providers)
                   DropdownMenuItem(
                     value: '${p['id']}',
-                    child: AdminText(
-                      '${p['name']} · ${p['kind']}',
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    child: AdminText('${p['name']} · ${p['kind']}', overflow: TextOverflow.ellipsis),
                   ),
               ],
-              onChanged: editing
-                  ? null
-                  : (value) => setState(() => providerId = value!),
+              onChanged: editing ? null : (value) => setState(() => providerId = value!),
             ),
             SizedBox(height: context.space(14)),
             TextField(
@@ -315,29 +273,19 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
               onChanged: (value) => setState(() => purpose = value),
               choices: [
                 for (final (value, label) in modelKinds)
-                  AppChoice(
-                    value,
-                    value == 'chat' ? context.l10n.agentModel : label,
-                    hint: _purposeHints[value],
-                  ),
+                  AppChoice(value, value == 'chat' ? context.l10n.agentModel : label, hint: _purposeHints[value]),
               ],
             ),
             SizedBox(height: context.space(18)),
             if (tokenPriced.contains(purpose))
               Row(
                 children: [
-                  Expanded(
-                    child: _priceField(input, context.l10n.input1mTokens, '2.50'),
-                  ),
+                  Expanded(child: _priceField(input, context.l10n.input1mTokens, '2.50')),
                   SizedBox(width: context.space(12)),
-                  Expanded(
-                    child: _priceField(output, context.l10n.output1mTokens, '10.00'),
-                  ),
+                  Expanded(child: _priceField(output, context.l10n.output1mTokens, '10.00')),
                 ],
               ),
-            for (final (_, quoted, _)
-                in unitFields[purpose] ??
-                    const <(String, String, double)>[]) ...[
+            for (final (_, quoted, _) in unitFields[purpose] ?? const <(String, String, double)>[]) ...[
               SizedBox(height: context.space(12)),
               _priceField(units[quoted]!, quoted, '0.04'),
             ],
@@ -363,11 +311,7 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
                 FilledButton.icon(
                   onPressed: saving ? null : save,
                   icon: saving
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                       : Icon(AppIcons.save, size: context.iconSize(18)),
                   label: AdminText(saving ? context.l10n.saving : context.l10n.save),
                 ),
@@ -394,9 +338,7 @@ class ImportVercelDialog extends StatefulWidget {
 
 class _ImportVercelDialogState extends State<ImportVercelDialog> {
   late String providerId = '${widget.providers.first['id']}';
-  late final markup = TextEditingController(
-    text: widget.markup == null ? '' : compactDecimal(widget.markup!),
-  );
+  late final markup = TextEditingController(text: widget.markup == null ? '' : compactDecimal(widget.markup!));
   String? error;
 
   @override
@@ -408,9 +350,7 @@ class _ImportVercelDialogState extends State<ImportVercelDialog> {
   void submit() {
     final v = double.tryParse(markup.text.trim().replaceFirst('%', ''));
     if (v == null || v < 0 || v > 1000) {
-      setState(
-        () => error = context.l10n.enterAMarkupBetween0And,
-      );
+      setState(() => error = context.l10n.enterAMarkupBetween0And);
       return;
     }
     Navigator.pop(context, (providerId, v));
@@ -426,23 +366,14 @@ class _ImportVercelDialogState extends State<ImportVercelDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AdminText(
-            context.l10n.bringsVercelAiGatewaySModels,
-          ),
+          AdminText(context.l10n.bringsVercelAiGatewaySModels),
           SizedBox(height: context.space(16)),
           if (widget.providers.length > 1) ...[
             AppChoiceField<String>(
               label: context.l10n.into,
               value: providerId,
               onChanged: (v) => setState(() => providerId = v),
-              choices: [
-                for (final p in widget.providers)
-                  AppChoice(
-                    '${p['id']}',
-                    '${p['name']}',
-                    icon: AppIcons.hub,
-                  ),
-              ],
+              choices: [for (final p in widget.providers) AppChoice('${p['id']}', '${p['name']}', icon: AppIcons.hub)],
             ),
             SizedBox(height: context.space(16)),
           ],
@@ -463,10 +394,7 @@ class _ImportVercelDialogState extends State<ImportVercelDialog> {
       ),
     ),
     actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: AdminText(context.l10n.cancel),
-      ),
+      TextButton(onPressed: () => Navigator.pop(context), child: AdminText(context.l10n.cancel)),
       FilledButton(onPressed: submit, child: AdminText(context.l10n.importLabel)),
     ],
   );
@@ -474,7 +402,8 @@ class _ImportVercelDialogState extends State<ImportVercelDialog> {
 
 /// A Save bar that appears once something changed.
 class SaveBar extends StatelessWidget {
-  const SaveBar({super.key, 
+  const SaveBar({
+    super.key,
     required this.dirty,
     required this.busy,
     required this.onSave,
@@ -509,28 +438,19 @@ class SaveBar extends StatelessWidget {
                   Expanded(
                     child: AdminText(
                       message,
-                      style: TextStyle(
-                        color: scheme.onInverseSurface,
-                        fontWeight: context.weight(600),
-                      ),
+                      style: TextStyle(color: scheme.onInverseSurface, fontWeight: context.weight(600)),
                     ),
                   ),
                   TextButton(
                     onPressed: busy ? null : onReset,
-                    style: TextButton.styleFrom(
-                      foregroundColor: scheme.inversePrimary,
-                    ),
+                    style: TextButton.styleFrom(foregroundColor: scheme.inversePrimary),
                     child: AdminText(context.l10n.reset),
                   ),
                   SizedBox(width: context.space(4)),
                   FilledButton.icon(
                     onPressed: busy ? null : onSave,
                     icon: busy
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
+                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                         : Icon(AppIcons.save, size: context.iconSize(18)),
                     label: AdminText(busy ? context.l10n.saving : context.l10n.save),
                   ),
@@ -542,12 +462,7 @@ class SaveBar extends StatelessWidget {
 }
 
 class PricingEditor extends StatefulWidget {
-  const PricingEditor({
-    super.key,
-    required this.settings,
-    required this.onSave,
-    required this.onModels,
-  });
+  const PricingEditor({super.key, required this.settings, required this.onSave, required this.onModels});
   final Map<String, dynamic> settings;
   final Future<dynamic> Function(Map<String, dynamic>) onSave;
   final VoidCallback onModels;
@@ -579,9 +494,7 @@ class _PricingEditorState extends State<PricingEditor> {
       'tool.memory_per_gb_min': credits(tool['memory_per_gb_min']),
       'tool.disk_per_gb_min': credits(tool['disk_per_gb_min']),
       // Dollars per GB-month; a node that never set it charges the default.
-      'storage_gb_month': p.containsKey('storage_gb_month')
-          ? usd(p['storage_gb_month'])
-          : .05,
+      'storage_gb_month': p.containsKey('storage_gb_month') ? usd(p['storage_gb_month']) : .05,
     };
   }
 
@@ -624,20 +537,19 @@ class _PricingEditorState extends State<PricingEditor> {
     }
   }
 
-  Widget rate(String key, String label, String hint, IconData icon) =>
-      AppAmountField(
-        label: label,
-        hint: context.l10n.anHour(hint, (values[key]! * 60).toStringAsFixed(2)),
-        value: values[key]!,
-        max: 1,
-        step: .01,
-        decimals: 4,
-        unit: context.l10n.min,
-        presets: const [.01, .02, .05, .1, .25],
-        presetLabel: usd,
-        format: (v) => '${usd(v)} / min',
-        onChanged: (v) => setState(() => values[key] = v),
-      );
+  Widget rate(String key, String label, String hint, IconData icon) => AppAmountField(
+    label: label,
+    hint: context.l10n.anHour(hint, (values[key]! * 60).toStringAsFixed(2)),
+    value: values[key]!,
+    max: 1,
+    step: .01,
+    decimals: 4,
+    unit: context.l10n.min,
+    presets: const [.01, .02, .05, .1, .25],
+    presetLabel: usd,
+    format: (v) => '${usd(v)} / min',
+    onChanged: (v) => setState(() => values[key] = v),
+  );
 
   Widget resource(String key, String label, String unit) => AppAmountField(
     label: label,
@@ -680,27 +592,17 @@ class _PricingEditorState extends State<PricingEditor> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SaveBar(
-            dirty: dirty,
-            busy: busy,
-            onSave: save,
-            onReset: () => setState(() => values = _initial()),
-          ),
+          SaveBar(dirty: dirty, busy: busy, onSave: save, onReset: () => setState(() => values = _initial())),
           AdminSectionCard(
             title: context.l10n.anHourOfBusyWorkCosts,
             icon: AppIcons.clock,
-            subtitle:
-                context.l10n.agentTimeItsProjectComputerAnd,
+            subtitle: context.l10n.agentTimeItsProjectComputerAnd,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AdminText(
                   '\$${hourly.fold<double>(0, (sum, s) => sum + s.value).toStringAsFixed(2)}',
-                  style: TextStyle(
-                    fontSize: 34,
-                    letterSpacing: -.8,
-                    fontWeight: context.weight(700),
-                  ),
+                  style: TextStyle(fontSize: 34, letterSpacing: -.8, fontWeight: context.weight(700)),
                 ),
                 SizedBox(height: context.space(12)),
                 AdminStackedBar(slices: hourly, height: 18),
@@ -714,12 +616,7 @@ class _PricingEditorState extends State<PricingEditor> {
             subtitle: context.l10n.whatUsersPayPerMinute,
             child: Column(
               children: [
-                rate(
-                  'agent_per_minute',
-                  context.l10n.agentTime,
-                  context.l10n.whileAnAgentWorks,
-                  AppIcons.bot,
-                ),
+                rate('agent_per_minute', context.l10n.agentTime, context.l10n.whileAnAgentWorks, AppIcons.bot),
                 SizedBox(height: context.space(22)),
                 rate(
                   'sandbox.per_minute',
@@ -728,12 +625,7 @@ class _PricingEditorState extends State<PricingEditor> {
                   AppIcons.monitor,
                 ),
                 SizedBox(height: context.space(22)),
-                rate(
-                  'tool.per_minute',
-                  context.l10n.apps,
-                  context.l10n.whileOneRuns,
-                  AppIcons.wrench,
-                ),
+                rate('tool.per_minute', context.l10n.apps, context.l10n.whileOneRuns, AppIcons.wrench),
               ],
             ),
           ),
@@ -741,8 +633,7 @@ class _PricingEditorState extends State<PricingEditor> {
           AdminSectionCard(
             title: context.l10n.developerStorage,
             icon: AppIcons.cloud,
-            subtitle:
-                context.l10n.whatADeveloperApiOrganizationPays,
+            subtitle: context.l10n.whatADeveloperApiOrganizationPays,
             child: AppAmountField(
               label: context.l10n.storage,
               value: values['storage_gb_month']!,
@@ -774,8 +665,7 @@ class _PricingEditorState extends State<PricingEditor> {
           AppSwitchCard(
             icon: AppIcons.filter,
             title: context.l10n.perResourceRates,
-            subtitle:
-                context.l10n.chargeExtraForEachVcpuGb,
+            subtitle: context.l10n.chargeExtraForEachVcpuGb,
             value: advanced,
             onChanged: (v) => setState(() => advanced = v),
           ),

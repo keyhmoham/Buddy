@@ -27,12 +27,7 @@ const _uploadLimit = 48 << 20;
 /// made, uploaded, renamed and deleted from its menus, while the computer
 /// sleeps too: it is not woken for its files.
 class WorkspaceFileTree extends ConsumerStatefulWidget {
-  const WorkspaceFileTree({
-    super.key,
-    required this.spaceId,
-    required this.onOpen,
-    this.selected = '',
-  });
+  const WorkspaceFileTree({super.key, required this.spaceId, required this.onOpen, this.selected = ''});
   final String spaceId;
   final ValueChanged<WorkspaceEntry> onOpen;
 
@@ -74,10 +69,7 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
 
   /// Reads the root and every open folder again.
   Future<void> _refresh() async {
-    await Future.wait([
-      _read(WorkspaceFiles.root),
-      for (final f in _expanded) _read(f),
-    ]);
+    await Future.wait([_read(WorkspaceFiles.root), for (final f in _expanded) _read(f)]);
   }
 
   Future<void> _read(String folder) async {
@@ -102,8 +94,7 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
     return i <= 0 ? WorkspaceFiles.root : path.substring(0, i);
   }
 
-  bool _taken(String folder, String name) =>
-      _children[folder]?.any((e) => e.name == name) ?? false;
+  bool _taken(String folder, String name) => _children[folder]?.any((e) => e.name == name) ?? false;
 
   /// Reads [folder] again after a change, and opens it.
   Future<void> _changed(String folder) async {
@@ -112,43 +103,27 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
   }
 
   Future<void> _newFile(String folder) async {
-    final name = await askFileName(
-      context,
-      title: context.l10n.newFile,
-      action: context.l10n.create,
-      hint: 'notes.md',
-    );
+    final name = await askFileName(context, title: context.l10n.newFile, action: context.l10n.create, hint: 'notes.md');
     if (name == null || !mounted) return;
     if (_taken(folder, name)) {
       context.showMessage(context.l10n.isAlreadyThere(name));
       return;
     }
     final path = '$folder/$name';
-    final made = await runWorkspaceChange(
-      context,
-      ({required wake}) => _files.write(path, Uint8List(0), wake: wake),
-    );
+    final made = await runWorkspaceChange(context, ({required wake}) => _files.write(path, Uint8List(0), wake: wake));
     if (!made || !mounted) return;
     await _changed(folder);
     widget.onOpen(WorkspaceEntry(name: name, path: path, isDirectory: false));
   }
 
   Future<void> _newFolder(String folder) async {
-    final name = await askFileName(
-      context,
-      title: context.l10n.newFolder,
-      action: context.l10n.create,
-      hint: 'docs',
-    );
+    final name = await askFileName(context, title: context.l10n.newFolder, action: context.l10n.create, hint: 'docs');
     if (name == null || !mounted) return;
     if (_taken(folder, name)) {
       context.showMessage(context.l10n.isAlreadyThere(name));
       return;
     }
-    final made = await runWorkspaceChange(
-      context,
-      ({required wake}) => _files.mkdir('$folder/$name', wake: wake),
-    );
+    final made = await runWorkspaceChange(context, ({required wake}) => _files.mkdir('$folder/$name', wake: wake));
     if (made && mounted) await _changed(folder);
   }
 
@@ -166,10 +141,7 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
       final bytes = await file.readAsBytes();
       if (!mounted) return;
       final path = '$folder/${file.name}';
-      if (await runWorkspaceChange(
-        context,
-        ({required wake}) => _files.write(path, bytes, wake: wake),
-      )) {
+      if (await runWorkspaceChange(context, ({required wake}) => _files.write(path, bytes, wake: wake))) {
         count++;
       }
       if (!mounted) return;
@@ -181,12 +153,7 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
   }
 
   Future<void> _rename(WorkspaceEntry e) async {
-    final name = await askFileName(
-      context,
-      title: context.l10n.rename,
-      action: context.l10n.rename,
-      initial: e.name,
-    );
+    final name = await askFileName(context, title: context.l10n.rename, action: context.l10n.rename, initial: e.name);
     if (name == null || name == e.name || !mounted) return;
     final folder = _parentOf(e.path);
     if (_taken(folder, name)) {
@@ -194,10 +161,7 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
       return;
     }
     final to = '$folder/$name';
-    final moved = await runWorkspaceChange(
-      context,
-      ({required wake}) => _files.move(e.path, to, wake: wake),
-    );
+    final moved = await runWorkspaceChange(context, ({required wake}) => _files.move(e.path, to, wake: wake));
     if (!moved || !mounted) return;
     setState(() {
       if (_expanded.remove(e.path)) _expanded.add(to);
@@ -216,9 +180,7 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
     if (!deleted || !mounted) return;
     setState(() {
       _expanded.removeWhere((p) => p == e.path || p.startsWith('${e.path}/'));
-      _children.removeWhere(
-        (p, _) => p == e.path || p.startsWith('${e.path}/'),
-      );
+      _children.removeWhere((p, _) => p == e.path || p.startsWith('${e.path}/'));
     });
     await _changed(_parentOf(e.path));
   }
@@ -227,27 +189,15 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
   List<PopupMenuEntry<VoidCallback>> _folderItems(String folder) => [
     PopupMenuItem(
       value: () => _newFile(folder),
-      child: ListTile(
-        dense: true,
-        leading: const Icon(AppIcons.filePlus),
-        title: Text(context.l10n.newFile),
-      ),
+      child: ListTile(dense: true, leading: const Icon(AppIcons.filePlus), title: Text(context.l10n.newFile)),
     ),
     PopupMenuItem(
       value: () => _newFolder(folder),
-      child: ListTile(
-        dense: true,
-        leading: const Icon(AppIcons.folderPlus),
-        title: Text(context.l10n.newFolder),
-      ),
+      child: ListTile(dense: true, leading: const Icon(AppIcons.folderPlus), title: Text(context.l10n.newFolder)),
     ),
     PopupMenuItem(
       value: () => _upload(folder),
-      child: ListTile(
-        dense: true,
-        leading: const Icon(AppIcons.fileUp),
-        title: Text(context.l10n.uploadFiles),
-      ),
+      child: ListTile(dense: true, leading: const Icon(AppIcons.fileUp), title: Text(context.l10n.uploadFiles)),
     ),
   ];
 
@@ -256,10 +206,7 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
     final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
     final chosen = await showMenu<VoidCallback>(
       context: context,
-      position: RelativeRect.fromRect(
-        at & const Size(1, 1),
-        Offset.zero & overlay.size,
-      ),
+      position: RelativeRect.fromRect(at & const Size(1, 1), Offset.zero & overlay.size),
       items: [
         if (e.isDirectory) ...[
           ..._folderItems(e.path),
@@ -267,27 +214,15 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
         ] else
           PopupMenuItem(
             value: () => widget.onOpen(e),
-            child: ListTile(
-              dense: true,
-              leading: const Icon(AppIcons.externalLink),
-              title: Text(context.l10n.open),
-            ),
+            child: ListTile(dense: true, leading: const Icon(AppIcons.externalLink), title: Text(context.l10n.open)),
           ),
         PopupMenuItem(
           value: () => _rename(e),
-          child: ListTile(
-            dense: true,
-            leading: const Icon(AppIcons.pencilLine),
-            title: Text(context.l10n.rename),
-          ),
+          child: ListTile(dense: true, leading: const Icon(AppIcons.pencilLine), title: Text(context.l10n.rename)),
         ),
         PopupMenuItem(
           value: () => _delete(e),
-          child: ListTile(
-            dense: true,
-            leading: const Icon(AppIcons.trash2),
-            title: Text(context.l10n.delete2),
-          ),
+          child: ListTile(dense: true, leading: const Icon(AppIcons.trash2), title: Text(context.l10n.delete2)),
         ),
       ],
     );
@@ -298,8 +233,7 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
     setState(() {
       if (!_expanded.remove(folder.path)) _expanded.add(folder.path);
     });
-    if (_expanded.contains(folder.path) &&
-        !_children.containsKey(folder.path)) {
+    if (_expanded.contains(folder.path) && !_children.containsKey(folder.path)) {
       _read(folder.path);
     }
   }
@@ -308,8 +242,7 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
   List<_Row> _rows() {
     final rows = <_Row>[];
     void add(String folder, int depth) {
-      if (_errors[folder] case final error?
-          when folder != WorkspaceFiles.root) {
+      if (_errors[folder] case final error? when folder != WorkspaceFiles.root) {
         rows.add(_Row.message(depth, error));
         return;
       }
@@ -351,11 +284,7 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
             Expanded(
               child: Text(
                 '/workspace',
-                style: TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: context.text.small,
-                  color: scheme.onSurfaceVariant,
-                ),
+                style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small, color: scheme.onSurfaceVariant),
               ),
             ),
             AppPopupMenuButton<VoidCallback>(
@@ -368,9 +297,7 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
             IconButton(
               tooltip: context.l10n.collapseFolders,
               visualDensity: VisualDensity.compact,
-              onPressed: _expanded.isEmpty
-                  ? null
-                  : () => setState(() => _expanded.clear()),
+              onPressed: _expanded.isEmpty ? null : () => setState(() => _expanded.clear()),
               icon: Icon(AppIcons.chevronsDownUp, size: context.iconSize(17)),
             ),
             IconButton(
@@ -394,16 +321,11 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
                   ),
                 )
               : rootError != null && rootEntries == null
-              ? _Note(
-                  icon: AppIcons.cloudOff,
-                  text: rootError,
-                  onRetry: _refresh,
-                )
+              ? _Note(icon: AppIcons.cloudOff, text: rootError, onRetry: _refresh)
               : rows.isEmpty
               ? _Note(
                   icon: AppIcons.folderOpen,
-                  text:
-                      context.l10n.noFilesYetFilesAgentsAnd,
+                  text: context.l10n.noFilesYetFilesAgentsAnd,
                   action: (appL10n.data('New file'), () => _newFile(WorkspaceFiles.root)),
                 )
               : RefreshIndicator(
@@ -425,12 +347,14 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
     final e = row.entry;
     if (e == null) {
       return Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(indent + context.space(22), context.space(6), context.space(8), context.space(6)),
+        padding: EdgeInsetsDirectional.fromSTEB(
+          indent + context.space(22),
+          context.space(6),
+          context.space(8),
+          context.space(6),
+        ),
         child: row.loading
-            ? const Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: SkeletonLine(width: 120, height: 10),
-              )
+            ? const Align(alignment: AlignmentDirectional.centerStart, child: SkeletonLine(width: 120, height: 10))
             : Text(
                 row.message,
                 style: TextStyle(
@@ -449,7 +373,12 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
       onTap: () => e.isDirectory ? _toggle(e) : widget.onOpen(e),
       onMenu: (at) => _menu(e, at),
       builder: (hovered, menuButton) => Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(indent, context.space(5), hovered ? context.space(2) : context.space(8), context.space(5)),
+        padding: EdgeInsetsDirectional.fromSTEB(
+          indent,
+          context.space(5),
+          hovered ? context.space(2) : context.space(8),
+          context.space(5),
+        ),
         child: Row(
           children: [
             SizedBox(
@@ -458,19 +387,13 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
                   ? AnimatedRotation(
                       turns: open ? .25 : 0,
                       duration: context.motion(160),
-                      child: Icon(
-                        AppIcons.chevronForward,
-                        size: context.iconSize(17),
-                        color: scheme.onSurfaceVariant,
-                      ),
+                      child: Icon(AppIcons.chevronForward, size: context.iconSize(17), color: scheme.onSurfaceVariant),
                     )
                   : null,
             ),
             SizedBox(width: context.space(2)),
             Icon(
-              e.isDirectory
-                  ? (open ? AppIcons.folderOpen : AppIcons.folder)
-                  : type.icon,
+              e.isDirectory ? (open ? AppIcons.folderOpen : AppIcons.folder) : type.icon,
               size: context.iconSize(17),
               color: e.isDirectory ? FileType.folder : type.color,
             ),
@@ -504,12 +427,7 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
 /// A row of the tree: tapped to open, its menu on a right click, a long
 /// press, or the button shown while the pointer is over it.
 class _HoverRow extends StatefulWidget {
-  const _HoverRow({
-    required this.selected,
-    required this.onTap,
-    required this.onMenu,
-    required this.builder,
-  });
+  const _HoverRow({required this.selected, required this.onTap, required this.onMenu, required this.builder});
   final bool selected;
   final VoidCallback onTap;
   final ValueChanged<Offset> onMenu;
@@ -561,9 +479,7 @@ class _HoverRowState extends State<_HoverRow> {
 }
 
 class _Row {
-  const _Row.entry(this.depth, WorkspaceEntry this.entry)
-    : loading = false,
-      message = '';
+  const _Row.entry(this.depth, WorkspaceEntry this.entry) : loading = false, message = '';
   const _Row.loading(this.depth) : entry = null, loading = true, message = '';
   const _Row.message(this.depth, this.message) : entry = null, loading = false;
   final int depth;
@@ -573,12 +489,7 @@ class _Row {
 }
 
 class _Note extends StatelessWidget {
-  const _Note({
-    required this.icon,
-    required this.text,
-    this.onRetry,
-    this.action,
-  });
+  const _Note({required this.icon, required this.text, this.onRetry, this.action});
   final IconData icon;
   final String text;
   final VoidCallback? onRetry;
@@ -599,8 +510,7 @@ class _Note extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
             ),
-            if (onRetry != null)
-              TextButton(onPressed: onRetry, child: Text(context.l10n.tryAgain)),
+            if (onRetry != null) TextButton(onPressed: onRetry, child: Text(context.l10n.tryAgain)),
             if (action != null) ...[
               SizedBox(height: context.space(8)),
               FilledButton.tonalIcon(

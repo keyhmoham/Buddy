@@ -7,19 +7,24 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // A 1x1 PNG.
-final _png = base64.decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
+final _png = base64.decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+);
 
 Future<ImageInfo> _resolve(ImageProvider p) {
   final c = Completer<ImageInfo>();
   final s = p.resolve(ImageConfiguration.empty);
   late ImageStreamListener l;
-  l = ImageStreamListener((i, _) {
-    c.complete(i);
-    s.removeListener(l);
-  }, onError: (e, st) {
-    c.completeError(e, st);
-    s.removeListener(l);
-  });
+  l = ImageStreamListener(
+    (i, _) {
+      c.complete(i);
+      s.removeListener(l);
+    },
+    onError: (e, st) {
+      c.completeError(e, st);
+      s.removeListener(l);
+    },
+  );
   s.addListener(l);
   return c.future;
 }

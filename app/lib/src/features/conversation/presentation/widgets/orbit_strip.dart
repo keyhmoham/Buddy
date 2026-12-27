@@ -30,17 +30,9 @@ class OrbitStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final items = <_OrbitItem>[
-      for (final a in agents)
-        _OrbitItem.bot(a, kind: _Kind.agent),
-      for (final p in people)
-        _OrbitItem(
-          keyId: 'p:${p.id}',
-          label: p.name,
-          avatar: p.avatar,
-          kind: _Kind.person,
-        ),
-      for (final t in tools)
-        _OrbitItem.bot(t, kind: _Kind.tool),
+      for (final a in agents) _OrbitItem.bot(a, kind: _Kind.agent),
+      for (final p in people) _OrbitItem(keyId: 'p:${p.id}', label: p.name, avatar: p.avatar, kind: _Kind.person),
+      for (final t in tools) _OrbitItem.bot(t, kind: _Kind.tool),
     ];
     if (items.isEmpty) return const SizedBox.shrink();
     final shown = items.take(maxVisible).toList();
@@ -54,22 +46,20 @@ class OrbitStrip extends StatelessWidget {
               offset: Offset(i == 0 ? 0 : -size * .28 * i, 0),
               child: Tooltip(
                 message: shown[i].label,
-                child: _OrbitAvatar(
-                  item: shown[i],
-                  size: size,
-                  scheme: scheme,
-                  userId: userId,
-                ),
+                child: _OrbitAvatar(item: shown[i], size: size, scheme: scheme, userId: userId),
               ),
             ),
           if (extra > 0)
             Padding(
               padding: context.insetsDirectional(EdgeInsetsDirectional.only(start: shown.isEmpty ? 0 : 4)),
-              child: Text('+$extra',
-                  style: TextStyle(
-                      fontSize: context.text.small,
-                      fontWeight: context.weight(700),
-                      color: scheme.onSurfaceVariant)),
+              child: Text(
+                '+$extra',
+                style: TextStyle(
+                  fontSize: context.text.small,
+                  fontWeight: context.weight(700),
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
             ),
         ],
       ),
@@ -80,21 +70,10 @@ class OrbitStrip extends StatelessWidget {
 enum _Kind { agent, person, tool }
 
 class _OrbitItem {
-  const _OrbitItem({
-    required this.keyId,
-    required this.label,
-    required this.avatar,
-    required this.kind,
-    this.bot,
-  });
+  const _OrbitItem({required this.keyId, required this.label, required this.avatar, required this.kind, this.bot});
 
-  factory _OrbitItem.bot(Bot bot, {required _Kind kind}) => _OrbitItem(
-        keyId: '${kind.name}:${bot.id}',
-        label: bot.name,
-        avatar: bot.avatar,
-        kind: kind,
-        bot: bot,
-      );
+  factory _OrbitItem.bot(Bot bot, {required _Kind kind}) =>
+      _OrbitItem(keyId: '${kind.name}:${bot.id}', label: bot.name, avatar: bot.avatar, kind: kind, bot: bot);
 
   final String keyId;
   final String label;
@@ -104,12 +83,7 @@ class _OrbitItem {
 }
 
 class _OrbitAvatar extends StatelessWidget {
-  const _OrbitAvatar({
-    required this.item,
-    required this.size,
-    required this.scheme,
-    this.userId = '',
-  });
+  const _OrbitAvatar({required this.item, required this.size, required this.scheme, this.userId = ''});
   final _OrbitItem item;
   final double size;
   final ColorScheme scheme;

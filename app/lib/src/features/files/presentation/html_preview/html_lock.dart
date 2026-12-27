@@ -4,7 +4,8 @@
 /// from `data:` images, and nothing else: no request, no frame, no form, no base.
 library;
 
-const _policy = "default-src 'none'; img-src data: blob:; media-src data: blob:; "
+const _policy =
+    "default-src 'none'; img-src data: blob:; media-src data: blob:; "
     "font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
     "form-action 'none'; base-uri 'none'";
 

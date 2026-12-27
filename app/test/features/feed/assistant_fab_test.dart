@@ -6,25 +6,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('the assistant is a round button beside the tab pill', (
-    tester,
-  ) async {
+  testWidgets('the assistant is a round button beside the tab pill', (tester) async {
     var opened = 0;
     String? selected;
     await tester.pumpWidget(
-      ProviderScope(retry: (_, _) => null, child: MaterialApp(
-        theme: AppTheme.light,
-        home: Scaffold(
-          body: Align(
-            alignment: Alignment.bottomCenter,
-            child: HomeTabBar(
-              selectedSlot: FeatureSlots.homeChats,
-              onSelect: (slot) => selected = slot,
-              onOpenAssistant: () => opened++,
+      ProviderScope(
+        retry: (_, _) => null,
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.bottomCenter,
+              child: HomeTabBar(
+                selectedSlot: FeatureSlots.homeChats,
+                onSelect: (slot) => selected = slot,
+                onOpenAssistant: () => opened++,
+              ),
             ),
           ),
         ),
-      )),
+      ),
     );
     final fab = find.byKey(const ValueKey('assistant-fab'));
     expect(fab, findsOneWidget);

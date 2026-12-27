@@ -53,11 +53,7 @@ class VoiceMessageRecorder {
     _levels.clear();
     level = 0;
     final stream = await _recorder.startStream(
-      const RecordConfig(
-        encoder: AudioEncoder.pcm16bits,
-        sampleRate: sampleRate,
-        numChannels: 1,
-      ),
+      const RecordConfig(encoder: AudioEncoder.pcm16bits, sampleRate: sampleRate, numChannels: 1),
     );
     _startedAt = DateTime.now();
     _active = true;
@@ -88,18 +84,12 @@ class VoiceMessageRecorder {
     _stream = null;
     final pcm = _pcm.takeBytes();
     final elapsed = DateTime.now().difference(started).inMilliseconds;
-    final fromSamples =
-        pcm.length < 2 ? 0 : (pcm.length ~/ 2) * 1000 ~/ sampleRate;
-    final durationMs =
-        (fromSamples > 0 ? fromSamples : elapsed).clamp(0, maxVoiceMs);
+    final fromSamples = pcm.length < 2 ? 0 : (pcm.length ~/ 2) * 1000 ~/ sampleRate;
+    final durationMs = (fromSamples > 0 ? fromSamples : elapsed).clamp(0, maxVoiceMs);
     if (pcm.isEmpty) {
       throw StateError(appL10n.nothingWasRecorded);
     }
-    final stamp = started
-        .toUtc()
-        .toIso8601String()
-        .replaceAll(':', '-')
-        .replaceAll('.', '-');
+    final stamp = started.toUtc().toIso8601String().replaceAll(':', '-').replaceAll('.', '-');
     return VoiceNote(
       bytes: _wav(pcm, sampleRate),
       name: 'voice-$stamp.wav',

@@ -7,7 +7,15 @@ import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
 
 class _Node extends FakeBuddyService {
-  static const mine = Bot(id: 'own', ownerId: 'me', accountId: 'acct-own', name: 'Mine', kind: 'agent', status: 'running', vmType: '');
+  static const mine = Bot(
+    id: 'own',
+    ownerId: 'me',
+    accountId: 'acct-own',
+    name: 'Mine',
+    kind: 'agent',
+    status: 'running',
+    vmType: '',
+  );
   bool assistantFails = false;
   int spaceReads = 0;
 
@@ -19,7 +27,15 @@ class _Node extends FakeBuddyService {
     spaceReads++;
     return const [
       mine,
-      Bot(id: 'agent', ownerId: 'x', accountId: 'acct-agent', name: 'Agent', kind: 'agent', status: 'running', vmType: ''),
+      Bot(
+        id: 'agent',
+        ownerId: 'x',
+        accountId: 'acct-agent',
+        name: 'Agent',
+        kind: 'agent',
+        status: 'running',
+        vmType: '',
+      ),
       Bot(id: 'app', ownerId: 'x', accountId: 'acct-app', name: 'App', kind: 'tool', status: 'running', vmType: ''),
     ];
   }

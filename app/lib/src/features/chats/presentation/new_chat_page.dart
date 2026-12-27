@@ -69,9 +69,7 @@ class _NewChatPageState extends ConsumerState<NewChatPage> {
         // returns people, and apps are not chat partners.
         final service = ref.read(buddyServiceProvider);
         final found = await service.searchUsers(q, limit: 12);
-        final bots = await service
-            .searchBots(q, kind: 'agent', limit: 12)
-            .catchError((_) => <Map<String, dynamic>>[]);
+        final bots = await service.searchBots(q, kind: 'agent', limit: 12).catchError((_) => <Map<String, dynamic>>[]);
         if (!mounted) return;
         final me = ref.read(sessionProvider).session?.accountId;
         final mine = {for (final b in _agentsOf(ref.read(myBotsProvider))) b.id};
@@ -80,10 +78,7 @@ class _NewChatPageState extends ConsumerState<NewChatPage> {
           setState(() {
             _network = onNetworks;
             _results = found.where((a) => a.id != me).toList();
-            _foundAgents = bots
-                .map(Bot.fromJson)
-                .where((b) => !b.isBuiltin && !mine.contains(b.id))
-                .toList();
+            _foundAgents = bots.map(Bot.fromJson).where((b) => !b.isBuiltin && !mine.contains(b.id)).toList();
           });
         }
       } catch (_) {
@@ -101,15 +96,11 @@ class _NewChatPageState extends ConsumerState<NewChatPage> {
 
   /// The networks the person can start a chat on.
   List<MessengerPlatform> get _networks => [
-    for (final p
-        in ref.read(messengersProvider)?.platforms ??
-            const <MessengerPlatform>[])
+    for (final p in ref.read(messengersProvider)?.platforms ?? const <MessengerPlatform>[])
       if (p.startChat.supported && p.logins.isNotEmpty) p,
   ];
 
-  Future<List<({MessengerPlatform platform, PersonRef who})>> _searchNetworks(
-    String q,
-  ) async {
+  Future<List<({MessengerPlatform platform, PersonRef who})>> _searchNetworks(String q) async {
     final api = ref.read(messengerApiProvider);
     if (api == null || q.length < 2) return const [];
     final all = await Future.wait([
@@ -117,9 +108,7 @@ class _NewChatPageState extends ConsumerState<NewChatPage> {
         api
             .searchPeople(p.id, p.logins.first.id, q)
             .then((r) => [for (final w in r.take(5)) (platform: p, who: w)])
-            .catchError(
-              (_) => <({MessengerPlatform platform, PersonRef who})>[],
-            ),
+            .catchError((_) => <({MessengerPlatform platform, PersonRef who})>[]),
     ]);
     return [for (final l in all) ...l];
   }
@@ -130,8 +119,7 @@ class _NewChatPageState extends ConsumerState<NewChatPage> {
   ];
 
   /// The account a chat with an agent is opened with.
-  static String _accountOf(Bot b) =>
-      b.accountId.isNotEmpty ? b.accountId : b.id;
+  static String _accountOf(Bot b) => b.accountId.isNotEmpty ? b.accountId : b.id;
 
   @override
   Widget build(BuildContext context) {
@@ -140,11 +128,7 @@ class _NewChatPageState extends ConsumerState<NewChatPage> {
     final raw = _query.text.trim();
     final pastedId = RegExp(r'^[0-9a-fA-F]{32}$').hasMatch(raw);
     final mine = _agentsOf(ref.watch(myBotsProvider));
-    final agents = raw.isEmpty
-        ? mine
-        : mine
-              .where((b) => b.name.toLowerCase().contains(raw.toLowerCase()))
-              .toList();
+    final agents = raw.isEmpty ? mine : mine.where((b) => b.name.toLowerCase().contains(raw.toLowerCase())).toList();
     final people = [
       if (pastedId)
         _PickRow(
@@ -169,9 +153,7 @@ class _NewChatPageState extends ConsumerState<NewChatPage> {
           ),
           title: n.who.label,
           subtitle: n.platform.name,
-          onTap: () => pick(
-            NewChatPick(n.platform, n.platform.logins.first.id, n.who.id),
-          ),
+          onTap: () => pick(NewChatPick(n.platform, n.platform.logins.first.id, n.who.id)),
         ),
     ];
     // What was typed can be a number or a name the network knows, though it is
@@ -182,10 +164,7 @@ class _NewChatPageState extends ConsumerState<NewChatPage> {
           _PickRow(
             leading: NetworkMark(network: p.id, size: context.metrics.avatar),
             title: raw,
-            subtitle: t(
-              'Open on ${context.l10n.data(p.name)}',
-              'باز کردن در ${context.l10n.data(p.name)}',
-            ),
+            subtitle: t('Open on ${context.l10n.data(p.name)}', 'باز کردن در ${context.l10n.data(p.name)}'),
             onTap: () => pick(NewChatPick(p, p.logins.first.id, raw)),
           ),
     ];
@@ -196,12 +175,7 @@ class _NewChatPageState extends ConsumerState<NewChatPage> {
       onTap: () => pick(_accountOf(b)),
     );
     final nothing =
-        raw.isNotEmpty &&
-        !_searching &&
-        people.isEmpty &&
-        byName.isEmpty &&
-        _foundAgents.isEmpty &&
-        agents.isEmpty;
+        raw.isNotEmpty && !_searching && people.isEmpty && byName.isEmpty && _foundAgents.isEmpty && agents.isEmpty;
     return Scaffold(
       appBar: PageAppBar(
         title: Text(context.l10n.newChat),
@@ -220,10 +194,7 @@ class _NewChatPageState extends ConsumerState<NewChatPage> {
                 _search(v);
               },
               trailing: _searching
-                  ? const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
+                  ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : null,
             ),
           ),
@@ -236,14 +207,9 @@ class _NewChatPageState extends ConsumerState<NewChatPage> {
                 context.space(24) + MediaQuery.paddingOf(context).bottom,
               ),
               children: [
-                if (people.isNotEmpty) ...[
-                  SectionTitle(t('People', 'افراد')),
-                  ListCard(children: people),
-                ],
+                if (people.isNotEmpty) ...[SectionTitle(t('People', 'افراد')), ListCard(children: people)],
                 if (byName.isNotEmpty) ...[
-                  SectionTitle(
-                    t('By this name or number', 'با همین نام یا شماره'),
-                  ),
+                  SectionTitle(t('By this name or number', 'با همین نام یا شماره')),
                   ListCard(children: byName),
                 ],
                 if (_foundAgents.isNotEmpty) ...[
@@ -254,11 +220,7 @@ class _NewChatPageState extends ConsumerState<NewChatPage> {
                   SectionTitle(context.l10n.yourAgents),
                   ListCard(children: [...agents.map(agent)]),
                 ],
-                if (nothing)
-                  NothingHere(
-                    icon: AppIcons.userRoundSearch,
-                    title: context.l10n.nobodyFoundFor(raw),
-                  ),
+                if (nothing) NothingHere(icon: AppIcons.userRoundSearch, title: context.l10n.nobodyFoundFor(raw)),
               ],
             ),
           ),
@@ -269,12 +231,7 @@ class _NewChatPageState extends ConsumerState<NewChatPage> {
 }
 
 class _PickRow extends StatelessWidget {
-  const _PickRow({
-    required this.leading,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
+  const _PickRow({required this.leading, required this.title, required this.subtitle, required this.onTap});
   final Widget leading;
   final String title, subtitle;
   final VoidCallback onTap;
@@ -283,12 +240,7 @@ class _PickRow extends StatelessWidget {
   Widget build(BuildContext context) => AppRow(
     leading: leading,
     title: title,
-    subtitle: Text(
-      subtitle,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: AppRow.subtitleStyle(context),
-    ),
+    subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppRow.subtitleStyle(context)),
     onTap: onTap,
   );
 }

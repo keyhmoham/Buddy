@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-typedef VmTimerInvoke = Future<void> Function(
-    String funcName, String? inputJson);
+typedef VmTimerInvoke =
+    Future<void> Function(String funcName, String? inputJson);
 
 class VmTimerHostApi {
   final VmTimerInvoke _invoke;
@@ -15,8 +15,8 @@ class VmTimerHostApi {
   VmTimerHostApi({
     required VmTimerInvoke invoke,
     void Function(String message)? onError,
-  })  : _invoke = invoke,
-        _onError = onError;
+  }) : _invoke = invoke,
+       _onError = onError;
 
   String handle(String apiName, String payload) {
     try {

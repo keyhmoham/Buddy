@@ -105,8 +105,9 @@ class SpaceComputerNotifier extends Notifier<SpaceComputer> {
   Future<void> keepAwake() => _service.keepComputerAwake(space).then((_) {}, onError: (_) {});
 }
 
-final spaceComputerProvider =
-    NotifierProvider.autoDispose.family<SpaceComputerNotifier, SpaceComputer, String>(SpaceComputerNotifier.new);
+final spaceComputerProvider = NotifierProvider.autoDispose.family<SpaceComputerNotifier, SpaceComputer, String>(
+  SpaceComputerNotifier.new,
+);
 
 /// The desktop of an awake computer, started when it is first shown and kept
 /// until the computer sleeps. Invalidate it to connect again.
@@ -117,7 +118,9 @@ final computerDesktopProvider = FutureProvider.family<ComputerDesktop, String>(
 
 /// The pages published from a space's computer, read again when it changes:
 /// an agent may have published one as it worked.
-final previewsProvider = AsyncNotifierProvider.autoDispose.family<Previews, List<PublishedPreview>, String>(Previews.new);
+final previewsProvider = AsyncNotifierProvider.autoDispose.family<Previews, List<PublishedPreview>, String>(
+  Previews.new,
+);
 
 class Previews extends AsyncNotifier<List<PublishedPreview>> {
   Previews(this.space);

@@ -21,10 +21,7 @@ String? proxyTitle(String body) {
 }
 
 class ProxyOpenButton extends ConsumerWidget {
-  const ProxyOpenButton({super.key, 
-    required this.title,
-    required this.page,
-  });
+  const ProxyOpenButton({super.key, required this.title, required this.page});
 
   final String title;
   final String page;

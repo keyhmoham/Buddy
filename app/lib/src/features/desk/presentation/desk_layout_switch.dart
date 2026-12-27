@@ -55,16 +55,10 @@ class DeskLayoutSwitch extends StatelessWidget {
         onPressed: () => (onChanged ?? DeskBoardMode.set)(!board),
         visualDensity: VisualDensity.compact,
         iconSize: context.iconSize(20),
-        style: IconButton.styleFrom(
-          foregroundColor: scheme.onSurfaceVariant,
-          minimumSize: const Size(40, 40),
-        ),
+        style: IconButton.styleFrom(foregroundColor: scheme.onSurfaceVariant, minimumSize: const Size(40, 40)),
         icon: AnimatedSwitcher(
           duration: context.motion(180),
-          child: Icon(
-            board ? AppIcons.layoutGrid : AppIcons.signature,
-            key: ValueKey(board),
-          ),
+          child: Icon(board ? AppIcons.layoutGrid : AppIcons.signature, key: ValueKey(board)),
         ),
       ),
     );

@@ -16,19 +16,9 @@ class WorkspacePanel extends StatelessWidget {
     return DecoratedBox(
       decoration: ShapeDecoration(
         shape: context.style.shapeOf(radius),
-        shadows: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: .12),
-            blurRadius: 30,
-            offset: const Offset(0, 12),
-          ),
-        ],
+        shadows: [BoxShadow(color: Colors.black.withValues(alpha: .12), blurRadius: 30, offset: const Offset(0, 12))],
       ),
-      child: GlassSurface(
-        overlay: true,
-        borderRadius: radius,
-        child: child,
-      ),
+      child: GlassSurface(overlay: true, borderRadius: radius, child: child),
     );
   }
 }
@@ -47,20 +37,14 @@ class WorkspacePatternPainter extends CustomPainter {
       const Color(0xFF4997FF),
     ][workspace.length % 4];
     for (var i = 0; i < 4; i++) {
-      final center = Offset(
-        size.width * random.nextDouble(),
-        size.height * random.nextDouble(),
-      );
+      final center = Offset(size.width * random.nextDouble(), size.height * random.nextDouble());
       final radius = size.shortestSide * (.22 + random.nextDouble() * .28);
       canvas.drawCircle(
         center,
         radius,
         Paint()
           ..shader = RadialGradient(
-            colors: [
-              primary.withValues(alpha: .065),
-              primary.withValues(alpha: 0),
-            ],
+            colors: [primary.withValues(alpha: .065), primary.withValues(alpha: 0)],
           ).createShader(Rect.fromCircle(center: center, radius: radius)),
       );
     }
@@ -84,23 +68,11 @@ class WorkspacePatternPainter extends CustomPainter {
       );
     }
     final nodes = <Offset>[];
-    for (
-      var i = 0;
-      i < math.max(18, (size.width * size.height / 36000).round());
-      i++
-    ) {
-      final point = Offset(
-        size.width * random.nextDouble(),
-        size.height * random.nextDouble(),
-      );
+    for (var i = 0; i < math.max(18, (size.width * size.height / 36000).round()); i++) {
+      final point = Offset(size.width * random.nextDouble(), size.height * random.nextDouble());
       nodes.add(point);
       final radius = 2 + random.nextDouble() * 5;
-      canvas.drawCircle(
-        point,
-        radius,
-        Paint()
-          ..color = primary.withValues(alpha: .035 + random.nextDouble() * .07),
-      );
+      canvas.drawCircle(point, radius, Paint()..color = primary.withValues(alpha: .035 + random.nextDouble() * .07));
       if (i > 0 && random.nextDouble() > .38) {
         canvas.drawLine(
           nodes[random.nextInt(i)],
@@ -112,18 +84,14 @@ class WorkspacePatternPainter extends CustomPainter {
       }
     }
     for (var i = 0; i < 10; i++) {
-      final center = Offset(
-        size.width * random.nextDouble(),
-        size.height * random.nextDouble(),
-      );
+      final center = Offset(size.width * random.nextDouble(), size.height * random.nextDouble());
       final radius = 16 + random.nextDouble() * 52;
       final sides = 3 + random.nextInt(4);
       final rotation = random.nextDouble() * math.pi;
       final path = Path();
       for (var side = 0; side < sides; side++) {
         final angle = rotation + math.pi * 2 * side / sides;
-        final point =
-            center + Offset(math.cos(angle), math.sin(angle)) * radius;
+        final point = center + Offset(math.cos(angle), math.sin(angle)) * radius;
         if (side == 0) {
           path.moveTo(point.dx, point.dy);
         } else {
@@ -148,6 +116,5 @@ class WorkspacePatternPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant WorkspacePatternPainter old) =>
-      old.workspace != workspace;
+  bool shouldRepaint(covariant WorkspacePatternPainter old) => old.workspace != workspace;
 }

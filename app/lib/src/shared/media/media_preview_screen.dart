@@ -52,10 +52,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
 
   Future<void> _initVideo() async {
     try {
-      final c = VideoPlayerController.networkUrl(
-        Uri.parse(_url),
-        httpHeaders: widget.headers,
-      );
+      final c = VideoPlayerController.networkUrl(Uri.parse(_url), httpHeaders: widget.headers);
       await c.initialize();
       if (!mounted) {
         await c.dispose();
@@ -93,9 +90,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
             ),
         ],
       ),
-      body: Center(
-        child: _body(file, scheme),
-      ),
+      body: Center(child: _body(file, scheme)),
     );
   }
 
@@ -111,8 +106,8 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
                   url: _url,
                   headers: widget.headers,
                   fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) => Icon(AppIcons.imageOff,
-                      color: Colors.white54, size: context.iconSize(64))),
+                  errorBuilder: (_, _, _) => Icon(AppIcons.imageOff, color: Colors.white54, size: context.iconSize(64)),
+                ),
         ),
       );
     }
@@ -122,31 +117,23 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(AppIcons.video,
-                color: Colors.white54, size: context.iconSize(64)),
+            Icon(AppIcons.video, color: Colors.white54, size: context.iconSize(64)),
             SizedBox(height: context.space(12)),
-            Text('${file.name} · ${file.humanSize}',
-                style: const TextStyle(color: Colors.white70)),
+            Text('${file.name} · ${file.humanSize}', style: const TextStyle(color: Colors.white70)),
           ],
         );
       }
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AspectRatio(
-            aspectRatio:
-                v.value.aspectRatio <= 0 ? 16 / 9 : v.value.aspectRatio,
-            child: VideoPlayer(v),
-          ),
+          AspectRatio(aspectRatio: v.value.aspectRatio <= 0 ? 16 / 9 : v.value.aspectRatio, child: VideoPlayer(v)),
           SizedBox(height: context.space(12)),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
                 icon: Icon(
-                  v.value.isPlaying
-                      ? AppIcons.circlePause
-                      : AppIcons.circlePlay,
+                  v.value.isPlaying ? AppIcons.circlePause : AppIcons.circlePlay,
                   color: Colors.white,
                   size: context.iconSize(52),
                 ),
@@ -162,8 +149,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
               ),
               SizedBox(width: context.space(12)),
               IconButton(
-                icon: Icon(AppIcons.rotateCcw,
-                    color: Colors.white, size: context.iconSize(34)),
+                icon: Icon(AppIcons.rotateCcw, color: Colors.white, size: context.iconSize(34)),
                 onPressed: () => v.seekTo(Duration.zero),
               ),
             ],
@@ -175,63 +161,67 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
       return Container(
         margin: context.insets(const EdgeInsets.all(24)),
         padding: context.insets(const EdgeInsets.all(20)),
-        decoration: context.surfaceDecoration(
-          SurfaceRole.card,
-          borderRadius: context.corners(16),
+        decoration: context.surfaceDecoration(SurfaceRole.card, borderRadius: context.corners(16)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              file.isVoice ? AppIcons.mic : AppIcons.music,
+              color: AppColors.primaryOf(context),
+              size: context.iconSize(40),
+            ),
+            SizedBox(height: context.space(8)),
+            Text(file.name, style: TextStyle(fontWeight: context.weight(700))),
+            SizedBox(height: context.space(12)),
+            AudioBubble(url: _url, headers: widget.headers, mime: file.mime, durationLabel: file.humanSize),
+          ],
         ),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(file.isVoice ? AppIcons.mic : AppIcons.music,
-              color: AppColors.primaryOf(context), size: context.iconSize(40)),
-          SizedBox(height: context.space(8)),
-          Text(file.name, style: TextStyle(fontWeight: context.weight(700))),
-          SizedBox(height: context.space(12)),
-          AudioBubble(
-            url: _url,
-            headers: widget.headers,
-            mime: file.mime,
-            durationLabel: file.humanSize,
-          ),
-        ]),
       );
     }
     // Documents and other binary files: show a card + download.
     return Container(
       margin: context.insets(const EdgeInsets.all(24)),
       padding: context.insets(const EdgeInsets.all(20)),
-      decoration: context.surfaceDecoration(
-        SurfaceRole.card,
-        borderRadius: context.corners(16),
-      ),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(AppIcons.file,
-            color: AppColors.primaryOf(context), size: context.iconSize(40)),
-        SizedBox(height: context.space(8)),
-        Text(file.name,
+      decoration: context.surfaceDecoration(SurfaceRole.card, borderRadius: context.corners(16)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(AppIcons.file, color: AppColors.primaryOf(context), size: context.iconSize(40)),
+          SizedBox(height: context.space(8)),
+          Text(
+            file.name,
             textAlign: TextAlign.center,
-            style: TextStyle(fontWeight: context.weight(700))),
-        SizedBox(height: context.space(4)),
-        Text('${file.mime} · ${file.humanSize}',
-            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: context.text.small)),
-        SizedBox(height: context.space(16)),
-        FilledButton.icon(
-          onPressed: () => _download(context),
-          icon: const Icon(AppIcons.download),
-          label: Text(context.l10n.download),
-        ),
-      ]),
+            style: TextStyle(fontWeight: context.weight(700)),
+          ),
+          SizedBox(height: context.space(4)),
+          Text(
+            '${file.mime} · ${file.humanSize}',
+            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: context.text.small),
+          ),
+          SizedBox(height: context.space(16)),
+          FilledButton.icon(
+            onPressed: () => _download(context),
+            icon: const Icon(AppIcons.download),
+            label: Text(context.l10n.download),
+          ),
+        ],
+      ),
     );
   }
 
   Future<void> _download(BuildContext context) async {
-    final bytes = await (widget.onDownload ??
-        (_) async {
-          return widget.bytes ?? Uint8List(0);
-        })(widget.file);
+    final bytes =
+        await (widget.onDownload ??
+            (_) async {
+              return widget.bytes ?? Uint8List(0);
+            })(widget.file);
     if (!context.mounted) return;
     final saved = await saveBytes(widget.file.name, bytes);
     if (!context.mounted) return;
-    context.showMessage(saved.isEmpty
-            ? context.l10n.downloadedBrowser(widget.file.name)
-            : context.l10n.downloaded2(widget.file.name, saved));
+    context.showMessage(
+      saved.isEmpty
+          ? context.l10n.downloadedBrowser(widget.file.name)
+          : context.l10n.downloaded2(widget.file.name, saved),
+    );
   }
 }

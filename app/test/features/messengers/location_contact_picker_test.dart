@@ -34,14 +34,36 @@ void main() {
     testWidgets('lists contacts with a number A to Z, searches, and confirms before sending', (tester) async {
       final api = FakeMessengerApi()..contactList = [ann, bob, ali, slackOnly];
       ContactShare? result;
-      await tester.pumpWidget(themedHost(themePacks.first, false, Builder(builder: (context) {
-        return Scaffold(body: TextButton(onPressed: () async => result = await pickContact(context, api: api, platformId: 'telegram', platformName: 'Telegram', login: 'l1', how: 'vcard'), child: const Text('open')));
-      })));
+      await tester.pumpWidget(
+        themedHost(
+          themePacks.first,
+          false,
+          Builder(
+            builder: (context) {
+              return Scaffold(
+                body: TextButton(
+                  onPressed: () async => result = await pickContact(
+                    context,
+                    api: api,
+                    platformId: 'telegram',
+                    platformName: 'Telegram',
+                    login: 'l1',
+                    how: 'vcard',
+                  ),
+                  child: const Text('open'),
+                ),
+              );
+            },
+          ),
+        ),
+      );
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       expect(find.text('Slack Person'), findsNothing);
       // Ali, Ann Lee, Bob: A-Z, under their letters.
-      final ys = [for (final t in ['Ali', 'Ann Lee', 'Bob']) tester.getTopLeft(find.text(t)).dy];
+      final ys = [
+        for (final t in ['Ali', 'Ann Lee', 'Bob']) tester.getTopLeft(find.text(t)).dy,
+      ];
       expect(ys, [...ys]..sort());
       await tester.enterText(find.byKey(const ValueKey('contact-search')), '555');
       await tester.pump();
@@ -63,9 +85,28 @@ void main() {
     testWidgets('a number can be typed in, and an empty network says so', (tester) async {
       final api = FakeMessengerApi()..contactList = [slackOnly];
       ContactShare? result;
-      await tester.pumpWidget(themedHost(themePacks.first, false, Builder(builder: (context) {
-        return Scaffold(body: TextButton(onPressed: () async => result = await pickContact(context, api: api, platformId: 'slack', platformName: 'Slack', login: 'l1'), child: const Text('open')));
-      })));
+      await tester.pumpWidget(
+        themedHost(
+          themePacks.first,
+          false,
+          Builder(
+            builder: (context) {
+              return Scaffold(
+                body: TextButton(
+                  onPressed: () async => result = await pickContact(
+                    context,
+                    api: api,
+                    platformId: 'slack',
+                    platformName: 'Slack',
+                    login: 'l1',
+                  ),
+                  child: const Text('open'),
+                ),
+              );
+            },
+          ),
+        ),
+      );
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       expect(find.text('None of your contacts on Slack has a phone number to share.'), findsOneWidget);
@@ -74,7 +115,11 @@ void main() {
       await tester.enterText(find.byKey(const ValueKey('contact-name')), 'Zed');
       await tester.enterText(find.byKey(const ValueKey('contact-phone')), '12');
       await tester.pump();
-      expect(tester.widget<FilledButton>(find.byKey(const ValueKey('contact-send'))).onPressed, isNull, reason: 'a too short number');
+      expect(
+        tester.widget<FilledButton>(find.byKey(const ValueKey('contact-send'))).onPressed,
+        isNull,
+        reason: 'a too short number',
+      );
       await tester.enterText(find.byKey(const ValueKey('contact-phone')), '+44 20 7946 0958');
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('contact-send')));
@@ -86,17 +131,42 @@ void main() {
   });
 
   group('the location picker', () {
-    Future<MapPlace?> open(WidgetTester tester, {required Geo geo, Future<Fix> Function()? locate, bool asLink = false, void Function(MapPlace?)? done}) async {
+    Future<MapPlace?> open(
+      WidgetTester tester, {
+      required Geo geo,
+      Future<Fix> Function()? locate,
+      bool asLink = false,
+      void Function(MapPlace?)? done,
+    }) async {
       tester.view.physicalSize = const Size(900, 1600);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       MapPlace? result;
-      await tester.pumpWidget(themedHost(themePacks.first, false, Builder(builder: (context) {
-        return Scaffold(body: TextButton(onPressed: () async {
-          result = await pickLocation(context, asLink: asLink, geocoder: geo, locate: locate ?? () async => (lat: 35.7, lng: 51.4, accuracy: 8.4), tiles: NoTiles());
-          done?.call(result);
-        }, child: const Text('open')));
-      })));
+      await tester.pumpWidget(
+        themedHost(
+          themePacks.first,
+          false,
+          Builder(
+            builder: (context) {
+              return Scaffold(
+                body: TextButton(
+                  onPressed: () async {
+                    result = await pickLocation(
+                      context,
+                      asLink: asLink,
+                      geocoder: geo,
+                      locate: locate ?? () async => (lat: 35.7, lng: 51.4, accuracy: 8.4),
+                      tiles: NoTiles(),
+                    );
+                    done?.call(result);
+                  },
+                  child: const Text('open'),
+                ),
+              );
+            },
+          ),
+        ),
+      );
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       return result;
@@ -185,21 +255,51 @@ class NoTiles extends TileProvider {
   ImageProvider getImage(TileCoordinates coordinates, TileLayer options) => MemoryImage(_png);
 }
 
-final _png = Uint8List.fromList(base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='));
+final _png = Uint8List.fromList(
+  base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='),
+);
 
 void bubbleTests() {
   group('shared places and contacts in the chat', () {
     testWidgets('a place is a map with a pin and the credit; a contact is a card with name and number', (tester) async {
       debugTiles = NoTiles();
       addTearDown(() => debugTiles = null);
-      final place = const BridgedMessage(id: '1', chatId: 'c', sender: BridgedSender(id: 'a', name: 'Ann'), kind: 'location', body: '', ts: 1, location: 'geo:35.700000,51.400000');
-      final card = const BridgedMessage(id: '2', chatId: 'c', sender: BridgedSender(id: 'a', name: 'Ann'), kind: 'contact', body: 'Dee +1555', ts: 2, contact: BridgedContact(name: 'Dee Lee', phone: '+1 555 123'));
-      await tester.pumpWidget(themedHost(themePacks.first, false, Builder(builder: (context) {
-        return Scaffold(body: Column(children: [
-          bridgedBody(context, place, Colors.black, api: FakeMessengerApi(), onOpenLink: (_) {}),
-          bridgedBody(context, card, Colors.black, api: FakeMessengerApi()),
-        ]));
-      })));
+      final place = const BridgedMessage(
+        id: '1',
+        chatId: 'c',
+        sender: BridgedSender(id: 'a', name: 'Ann'),
+        kind: 'location',
+        body: '',
+        ts: 1,
+        location: 'geo:35.700000,51.400000',
+      );
+      final card = const BridgedMessage(
+        id: '2',
+        chatId: 'c',
+        sender: BridgedSender(id: 'a', name: 'Ann'),
+        kind: 'contact',
+        body: 'Dee +1555',
+        ts: 2,
+        contact: BridgedContact(name: 'Dee Lee', phone: '+1 555 123'),
+      );
+      await tester.pumpWidget(
+        themedHost(
+          themePacks.first,
+          false,
+          Builder(
+            builder: (context) {
+              return Scaffold(
+                body: Column(
+                  children: [
+                    bridgedBody(context, place, Colors.black, api: FakeMessengerApi(), onOpenLink: (_) {}),
+                    bridgedBody(context, card, Colors.black, api: FakeMessengerApi()),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      );
       await tester.pump();
       expect(find.byKey(const ValueKey('place-map')), findsOneWidget);
       expect(find.text('© OpenStreetMap contributors'), findsOneWidget);

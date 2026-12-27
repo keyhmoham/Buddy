@@ -91,14 +91,21 @@ class _HtmlVideoPlayerState extends State<_HtmlVideoPlayer> {
       if (media == null) throw StateError('nothing to play');
       final VideoPlayerController controller;
       if (media.bytes != null) {
-        controller = await videoControllerForBytes(media.bytes!,
-            media.mime.isEmpty ? ElpianMedia.sniff(media.bytes!) : media.mime);
+        controller = await videoControllerForBytes(
+          media.bytes!,
+          media.mime.isEmpty ? ElpianMedia.sniff(media.bytes!) : media.mime,
+        );
       } else if (media.asset) {
-        controller =
-            VideoPlayerController.asset(media.url, closedCaptionFile: captions);
+        controller = VideoPlayerController.asset(
+          media.url,
+          closedCaptionFile: captions,
+        );
       } else {
-        controller = VideoPlayerController.networkUrl(Uri.parse(media.url),
-            httpHeaders: media.headers, closedCaptionFile: captions);
+        controller = VideoPlayerController.networkUrl(
+          Uri.parse(media.url),
+          httpHeaders: media.headers,
+          closedCaptionFile: captions,
+        );
       }
       if (!mounted || generation != _generation) {
         controller.dispose();
@@ -187,89 +194,97 @@ class _HtmlVideoPlayerState extends State<_HtmlVideoPlayer> {
           );
         }
 
-        return LayoutBuilder(builder: (context, constraints) {
-          // The picture keeps its aspect ratio within the room it has (the
-          // controls below it included); in an unbounded column, within a
-          // sensible height.
-          final maxPicture = constraints.hasBoundedHeight
-              ? (constraints.maxHeight - 96).clamp(48.0, double.infinity)
-              : 420.0;
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: maxPicture),
-                child: Center(
-                  child: GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        controller.value.isPlaying
-                            ? controller.pause()
-                            : controller.play();
-                      });
-                    },
-                    child: AspectRatio(
-                      aspectRatio: controller.value.aspectRatio == 0
-                          ? (16 / 9)
-                          : controller.value.aspectRatio,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          VideoPlayer(controller),
-                          if (_track != null && _showCaptions)
-                            ValueListenableBuilder<VideoPlayerValue>(
-                              valueListenable: controller,
-                              builder: (_, value, __) =>
-                                  ClosedCaption(text: value.caption.text),
-                            ),
-                        ],
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            // The picture keeps its aspect ratio within the room it has (the
+            // controls below it included); in an unbounded column, within a
+            // sensible height.
+            final maxPicture = constraints.hasBoundedHeight
+                ? (constraints.maxHeight - 96).clamp(48.0, double.infinity)
+                : 420.0;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: maxPicture),
+                  child: Center(
+                    child: GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          controller.value.isPlaying
+                              ? controller.pause()
+                              : controller.play();
+                        });
+                      },
+                      child: AspectRatio(
+                        aspectRatio: controller.value.aspectRatio == 0
+                            ? (16 / 9)
+                            : controller.value.aspectRatio,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            VideoPlayer(controller),
+                            if (_track != null && _showCaptions)
+                              ValueListenableBuilder<VideoPlayerValue>(
+                                valueListenable: controller,
+                                builder: (_, value, __) =>
+                                    ClosedCaption(text: value.caption.text),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              VideoProgressIndicator(
-                controller,
-                allowScrubbing: true,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              ),
-              Row(
-                children: [
-                  IconButton(
-                    icon: Icon(
-                      controller.value.isPlaying
-                          ? Icons.pause
-                          : Icons.play_arrow,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        controller.value.isPlaying
-                            ? controller.pause()
-                            : controller.play();
-                      });
-                    },
+                VideoProgressIndicator(
+                  controller,
+                  allowScrubbing: true,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
                   ),
-                  if (_track != null)
+                ),
+                Row(
+                  children: [
                     IconButton(
-                      tooltip: _track!.props['label']?.toString() ?? 'Captions',
-                      icon: Icon(_showCaptions
-                          ? Icons.closed_caption
-                          : Icons.closed_caption_off),
-                      onPressed: () =>
-                          setState(() => _showCaptions = !_showCaptions),
+                      icon: Icon(
+                        controller.value.isPlaying
+                            ? Icons.pause
+                            : Icons.play_arrow,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          controller.value.isPlaying
+                              ? controller.pause()
+                              : controller.play();
+                        });
+                      },
                     ),
-                  Expanded(
-                    child: Text(
-                      _label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    if (_track != null)
+                      IconButton(
+                        tooltip:
+                            _track!.props['label']?.toString() ?? 'Captions',
+                        icon: Icon(
+                          _showCaptions
+                              ? Icons.closed_caption
+                              : Icons.closed_caption_off,
+                        ),
+                        onPressed: () =>
+                            setState(() => _showCaptions = !_showCaptions),
+                      ),
+                    Expanded(
+                      child: Text(
+                        _label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
-          );
-        });
+                  ],
+                ),
+              ],
+            );
+          },
+        );
       },
     );
   }

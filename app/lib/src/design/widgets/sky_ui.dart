@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
@@ -32,19 +31,13 @@ class EyebrowLabel extends StatelessWidget {
 
 /// Tonal icon well for section headers — rounded square, no glow wash.
 class SkyIconBadge extends StatelessWidget {
-  const SkyIconBadge({
-    super.key,
-    required this.icon,
-    this.size = 46,
-    this.iconSize,
-    this.accent,
-    this.secondary,
-  });
+  const SkyIconBadge({super.key, required this.icon, this.size = 46, this.iconSize, this.accent, this.secondary});
 
   final IconData icon;
   final double size;
   final double? iconSize;
   final Color? accent;
+
   /// Kept for call-site compatibility; unused (no dual-tone wash).
   final Color? secondary;
 
@@ -56,11 +49,7 @@ class SkyIconBadge extends StatelessWidget {
       width: size,
       height: size,
       decoration: context.iconWellDecoration(accent: a, size: size),
-      child: Icon(
-        icon,
-        size: iconSize ?? context.iconSize(22),
-        color: a,
-      ),
+      child: Icon(icon, size: iconSize ?? context.iconSize(22), color: a),
     );
   }
 }
@@ -102,29 +91,18 @@ class SkySectionHeader extends StatelessWidget {
                   title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(color: context.palette.ink),
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(color: context.palette.ink),
                 ),
               ),
               if (text.isNotEmpty)
-                Text(
-                  text,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppRow.subtitleStyle(context),
-                ),
+                Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppRow.subtitleStyle(context)),
             ],
           ),
         ),
         for (final a in actions) ...[SizedBox(width: context.space(4)), a],
         if (onClose != null) ...[
           SizedBox(width: context.space(4)),
-          RoundAction(
-            icon: AppIcons.close,
-            tooltip: context.l10n.close,
-            onPressed: onClose,
-          ),
+          RoundAction(icon: AppIcons.close, tooltip: context.l10n.close, onPressed: onClose),
         ],
       ],
     );
@@ -134,12 +112,7 @@ class SkySectionHeader extends StatelessWidget {
 /// Compact meta chip — tonal fill, no border glow.
 /// A small tag: a state, a kind, a count.
 class SoftMetaChip extends StatelessWidget {
-  const SoftMetaChip({
-    super.key,
-    required this.label,
-    this.icon,
-    this.accent,
-  });
+  const SoftMetaChip({super.key, required this.label, this.icon, this.accent});
 
   final String label;
   final IconData? icon;
@@ -148,33 +121,21 @@ class SoftMetaChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final fill = accent == null
-        ? p.soft
-        : Color.alphaBlend(accent!.withValues(alpha: .14), p.card);
-    final ink = accent == null
-        ? p.onSoft
-        : readableOn(fill, accent!, 4.5);
+    final fill = accent == null ? p.soft : Color.alphaBlend(accent!.withValues(alpha: .14), p.card);
+    final ink = accent == null ? p.onSoft : readableOn(fill, accent!, 4.5);
     return Container(
       padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 1)),
       decoration: ShapeDecoration(color: fill, shape: const StadiumBorder()),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[
-            Icon(icon, size: context.iconSize(12), color: ink),
-            SizedBox(width: context.space(4)),
-          ],
+          if (icon != null) ...[Icon(icon, size: context.iconSize(12), color: ink), SizedBox(width: context.space(4))],
           Flexible(
             child: Text(
               context.l10n.dataLoose(label),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: context.text.small,
-                height: 1.5,
-                fontWeight: context.weight(600),
-                color: ink,
-              ),
+              style: TextStyle(fontSize: context.text.small, height: 1.5, fontWeight: context.weight(600), color: ink),
             ),
           ),
         ],

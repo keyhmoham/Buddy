@@ -130,11 +130,7 @@ abstract final class PaletteRecipes {
 
   /// The design's own palette, set out for its teal and turned to the hue of
   /// any other accent.
-  static Map<ColorProp, Color> _drawn(
-    Color accent,
-    Brightness brightness,
-    double text,
-  ) {
+  static Map<ColorProp, Color> _drawn(Color accent, Brightness brightness, double text) {
     final dark = brightness == Brightness.dark;
     final base = dark ? _dark : _light;
     final teal = DesignPalette.standardAccent;
@@ -144,17 +140,12 @@ abstract final class PaletteRecipes {
     final keep = (to.saturation / from.saturation).clamp(0.0, 1.0);
     Color turn(Color c) {
       final hsl = HSLColor.fromColor(c);
-      return hsl
-          .withHue((hsl.hue + to.hue - from.hue) % 360)
-          .withSaturation(hsl.saturation * keep)
-          .toColor();
+      return hsl.withHue((hsl.hue + to.hue - from.hue) % 360).withSaturation(hsl.saturation * keep).toColor();
     }
 
     final out = {
       for (final MapEntry(key: role, value: c) in base.entries)
-        role: _fixed.contains(role) || (role == ColorProps.page && !dark)
-            ? c
-            : turn(c),
+        role: _fixed.contains(role) || (role == ColorProps.page && !dark) ? c : turn(c),
     };
     out[ColorProps.accent] = accent;
     for (final MapEntry(key: ink, value: ground) in _grounds.entries) {
@@ -174,22 +165,14 @@ abstract final class PaletteRecipes {
   ) {
     final dark = brightness == Brightness.dark;
     final base = dark ? _dark : _light;
-    Color start(ColorProp role, Color other) =>
-        switch (given[role.path]) { final Color c => c, _ => other };
-    final page = start(
-      ColorProps.page,
-      dark ? const Color(0xFF111113) : const Color(0xFFF4F4F5),
-    );
-    final card = start(
-      ColorProps.card,
-      dark ? const Color(0xFF1C1C1F) : const Color(0xFFFFFFFF),
-    );
-    final ink = start(
-      ColorProps.ink,
-      dark ? const Color(0xFFECECEE) : const Color(0xFF18181B),
-    );
-    Color over(Color top, double a, Color ground) =>
-        Color.alphaBlend(top.withValues(alpha: a), ground);
+    Color start(ColorProp role, Color other) => switch (given[role.path]) {
+      final Color c => c,
+      _ => other,
+    };
+    final page = start(ColorProps.page, dark ? const Color(0xFF111113) : const Color(0xFFF4F4F5));
+    final card = start(ColorProps.card, dark ? const Color(0xFF1C1C1F) : const Color(0xFFFFFFFF));
+    final ink = start(ColorProps.ink, dark ? const Color(0xFFECECEE) : const Color(0xFF18181B));
+    Color over(Color top, double a, Color ground) => Color.alphaBlend(top.withValues(alpha: a), ground);
     final soft = start(ColorProps.soft, over(accent, tint * (dark ? 1.5 : 1), card));
     final accentText = readableOn(card, accent, text);
     final onSoft = readableOn(soft, dark ? accent : over(accent, .75, ink), text);
@@ -218,11 +201,7 @@ abstract final class PaletteRecipes {
       ColorProps.avatar: soft,
       ColorProps.onAvatar: onSoft,
       ColorProps.unread: accentText,
-      ColorProps.onUnread: readableOn(
-        accentText,
-        dark ? page : Colors.white,
-        text,
-      ),
+      ColorProps.onUnread: readableOn(accentText, dark ? page : Colors.white, text),
       ColorProps.track: over(ink, .1, card),
       ColorProps.switchOff: over(ink, .22, card),
       ColorProps.success: base[ColorProps.success]!,
@@ -244,19 +223,13 @@ abstract final class PaletteRecipes {
 
   /// Tones of one colour, as Material 3 makes them. [muted] keeps only its
   /// hue: the shades read as warm or cool greys.
-  static Map<ColorProp, Color> _tonal(
-    Color accent,
-    Brightness brightness,
-    bool muted,
-  ) {
+  static Map<ColorProp, Color> _tonal(Color accent, Brightness brightness, bool muted) {
     final dark = brightness == Brightness.dark;
     final base = dark ? _dark : _light;
     final s = ColorScheme.fromSeed(
       seedColor: accent,
       brightness: brightness,
-      dynamicSchemeVariant: muted
-          ? DynamicSchemeVariant.neutral
-          : DynamicSchemeVariant.tonalSpot,
+      dynamicSchemeVariant: muted ? DynamicSchemeVariant.neutral : DynamicSchemeVariant.tonalSpot,
     );
     // The neutral scheme's accents still carry a tint; this takes a further
     // share of it. The lightness stays, and with it every contrast.

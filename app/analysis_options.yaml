@@ -15,6 +15,10 @@ analyzer:
     - packages/**
   errors:
     deprecated_member_use: ignore
+# `dart format lib test e2e` before a commit.
+formatter:
+  page_width: 120
+
 linter:
   rules:
     avoid_print: true

@@ -43,28 +43,29 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final accent = const Color(0xFF8B7BFF);
-    await tester.pumpWidget(deps().wrap(AppSettingsScope(
-        controller: AppSettingsController(),
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: dark ? AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: accent) : AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: accent),
-          home: const SettingsScreen(),
+    await tester.pumpWidget(
+      deps().wrap(
+        AppSettingsScope(
+          controller: AppSettingsController(),
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: dark
+                ? AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: accent)
+                : AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: accent),
+            home: const SettingsScreen(),
+          ),
         ),
-      )));
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
   Future<void> shot(WidgetTester tester, String name) async {
     if (_shots == null) return;
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile(Uri.file('$_shots/$name.png')),
-    );
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile(Uri.file('$_shots/$name.png')));
   }
 
-  testWidgets('phone shows a grouped hub, not every section at once', (
-    tester,
-  ) async {
+  testWidgets('phone shows a grouped hub, not every section at once', (tester) async {
     await pumpPhone(tester);
     expect(find.text('Settings'), findsOneWidget);
     expect(find.text('Appearance'), findsOneWidget);
@@ -75,9 +76,7 @@ void main() {
     await shot(tester, 'settings_hub_dark');
   });
 
-  testWidgets('a row opens its page and back returns to the hub', (
-    tester,
-  ) async {
+  testWidgets('a row opens its page and back returns to the hub', (tester) async {
     await pumpPhone(tester);
     await tester.tap(find.text('Appearance'));
     await tester.pumpAndSettle();
@@ -91,9 +90,7 @@ void main() {
     expect(find.text('Notifications'), findsOneWidget);
   });
 
-  testWidgets('the system back gesture leaves a page before Settings', (
-    tester,
-  ) async {
+  testWidgets('the system back gesture leaves a page before Settings', (tester) async {
     await pumpPhone(tester);
     await tester.tap(find.text('Notifications'));
     await tester.pumpAndSettle();
@@ -104,24 +101,21 @@ void main() {
     expect(find.text('Appearance'), findsOneWidget);
   });
 
-  testWidgets(
-    'a picker row lists its options in a sheet and saves the choice',
-    (tester) async {
-      await pumpPhone(tester);
-      await tester.tap(find.text('Notifications'));
-      await tester.pumpAndSettle();
-      expect(find.text('22:00 – 08:00'), findsNothing);
-      await tester.tap(find.text('Quiet hours'));
-      await tester.pumpAndSettle();
-      expect(find.text('22:00 – 08:00'), findsOneWidget);
-      await shot(tester, 'settings_picker_sheet');
-      await tester.tap(find.text('22:00 – 08:00'));
-      await tester.pumpAndSettle();
-      // The sheet closes and the row now shows the choice.
-      expect(find.text('00:00 – 06:00'), findsNothing);
-      expect(find.text('22:00 – 08:00'), findsOneWidget);
-    },
-  );
+  testWidgets('a picker row lists its options in a sheet and saves the choice', (tester) async {
+    await pumpPhone(tester);
+    await tester.tap(find.text('Notifications'));
+    await tester.pumpAndSettle();
+    expect(find.text('22:00 – 08:00'), findsNothing);
+    await tester.tap(find.text('Quiet hours'));
+    await tester.pumpAndSettle();
+    expect(find.text('22:00 – 08:00'), findsOneWidget);
+    await shot(tester, 'settings_picker_sheet');
+    await tester.tap(find.text('22:00 – 08:00'));
+    await tester.pumpAndSettle();
+    // The sheet closes and the row now shows the choice.
+    expect(find.text('00:00 – 06:00'), findsNothing);
+    expect(find.text('22:00 – 08:00'), findsOneWidget);
+  });
 
   testWidgets('every row opens without layout errors', (tester) async {
     await pumpPhone(tester, dark: false);
@@ -142,11 +136,7 @@ void main() {
       'About Buddy',
     ]) {
       final row = find.text(label);
-      await tester.scrollUntilVisible(
-        row,
-        120,
-        scrollable: find.byType(Scrollable).first,
-      );
+      await tester.scrollUntilVisible(row, 120, scrollable: find.byType(Scrollable).first);
       await tester.ensureVisible(row);
       await tester.pumpAndSettle();
       await tester.tap(row);

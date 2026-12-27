@@ -10,11 +10,12 @@ final _head = RegExp(r'^\u0000chunks:(\d+)$');
 
 class KeychainKv implements SecureKV {
   KeychainKv([FlutterSecureStorage? s])
-      : _s = s ??
-            const FlutterSecureStorage(
-              iOptions: IOSOptions(accessibility: KeychainAccessibility.unlocked_this_device),
-              mOptions: MacOsOptions(accessibility: KeychainAccessibility.unlocked_this_device),
-            );
+    : _s =
+          s ??
+          const FlutterSecureStorage(
+            iOptions: IOSOptions(accessibility: KeychainAccessibility.unlocked_this_device),
+            mOptions: MacOsOptions(accessibility: KeychainAccessibility.unlocked_this_device),
+          );
   final FlutterSecureStorage _s;
 
   @override

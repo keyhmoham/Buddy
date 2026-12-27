@@ -33,7 +33,7 @@ import 'developer_workflows.dart';
 /// storage and a playground. It talks to the `developer` namespace signed in
 /// as the person; the API itself is called with the keys made here.
 class DeveloperConsole extends ConsumerStatefulWidget {
-  const DeveloperConsole({super.key,});
+  const DeveloperConsole({super.key});
 
   @override
   ConsumerState<DeveloperConsole> createState() => _DeveloperConsoleState();
@@ -56,47 +56,26 @@ class _DevSection {
 class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
   static const _sections = [
     _DevSection('Workspace', [
-      _DevPage('Overview', 'Balance, caps and how to call the API',
-          AppIcons.layoutDashboard, AppIcons.layoutDashboard),
-      _DevPage('API keys', 'Secrets that call the developer host',
-          AppIcons.keyRound, AppIcons.keyRound),
-      _DevPage('Team', 'People in this organization', AppIcons.people,
-          AppIcons.people),
+      _DevPage('Overview', 'Balance, caps and how to call the API', AppIcons.layoutDashboard, AppIcons.layoutDashboard),
+      _DevPage('API keys', 'Secrets that call the developer host', AppIcons.keyRound, AppIcons.keyRound),
+      _DevPage('Team', 'People in this organization', AppIcons.people, AppIcons.people),
     ]),
     _DevSection('Metering', [
-      _DevPage('Usage', 'Spend and volume over time',
-          AppIcons.chartLine, AppIcons.chartLine),
-      _DevPage('Logs', 'Recent requests for this organization',
-          AppIcons.receiptText, AppIcons.receiptText),
+      _DevPage('Usage', 'Spend and volume over time', AppIcons.chartLine, AppIcons.chartLine),
+      _DevPage('Logs', 'Recent requests for this organization', AppIcons.receiptText, AppIcons.receiptText),
     ]),
     _DevSection('Models', [
-      _DevPage('Catalog', 'Models this node offers', AppIcons.brain,
-          AppIcons.brain),
-      _DevPage('Playground', 'Try a model against this organization',
-          AppIcons.flaskConical, AppIcons.flaskConical),
+      _DevPage('Catalog', 'Models this node offers', AppIcons.brain, AppIcons.brain),
+      _DevPage('Playground', 'Try a model against this organization', AppIcons.flaskConical, AppIcons.flaskConical),
     ]),
     _DevSection('Compute', [
-      _DevPage('Computers', 'Linux machines driven through the API',
-          AppIcons.monitor, AppIcons.monitor),
-      _DevPage('Storage', 'Files uploaded through the API',
-          AppIcons.cloud, AppIcons.cloud),
+      _DevPage('Computers', 'Linux machines driven through the API', AppIcons.monitor, AppIcons.monitor),
+      _DevPage('Storage', 'Files uploaded through the API', AppIcons.cloud, AppIcons.cloud),
     ]),
     _DevSection('Build', [
-      _DevPage(
-          'Platforms',
-          'Your isolated product environments and their users',
-          AppIcons.layers,
-          AppIcons.layers),
-      _DevPage(
-          'Platform API',
-          'Every non-admin action for a full Buddy client',
-          AppIcons.hub,
-          AppIcons.hub),
-      _DevPage(
-          'Workflows',
-          'Install a whole product from one JSON document',
-          AppIcons.network,
-          AppIcons.network),
+      _DevPage('Platforms', 'Your isolated product environments and their users', AppIcons.layers, AppIcons.layers),
+      _DevPage('Platform API', 'Every non-admin action for a full Buddy client', AppIcons.hub, AppIcons.hub),
+      _DevPage('Workflows', 'Install a whole product from one JSON document', AppIcons.network, AppIcons.network),
     ]),
   ];
 
@@ -122,16 +101,19 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
 
   void _readOrgs() => ref.invalidate(developerOrgsProvider);
 
-  Json get _current =>
-      _orgs.firstWhere((o) => '${o['id']}' == _org, orElse: () => const {});
+  Json get _current => _orgs.firstWhere((o) => '${o['id']}' == _org, orElse: () => const {});
 
   Future<void> _createOrg() async {
-    final name = await ask(context, context.l10n.newOrganization, context.l10n.name,
-        hint: context.l10n.acmeLabs, action: context.l10n.create);
+    final name = await ask(
+      context,
+      context.l10n.newOrganization,
+      context.l10n.name,
+      hint: context.l10n.acmeLabs,
+      action: context.l10n.create,
+    );
     if (name == null || name.trim().isEmpty || !mounted) return;
     try {
-      final r = await ref.read(buddyServiceProvider)
-          .developer('org_create', {'name': name.trim()});
+      final r = await ref.read(buddyServiceProvider).developer('org_create', {'name': name.trim()});
       if (!mounted) return;
       setState(() => _picked = '${asJsonMap(r['org'])['id']}');
       _readOrgs();
@@ -142,8 +124,7 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
 
   Future<void> _respond(Json invite, bool accept) async {
     try {
-      await ref.read(buddyServiceProvider).developer(
-          'invite_respond', {'org': invite['org'], 'accept': accept});
+      await ref.read(buddyServiceProvider).developer('invite_respond', {'org': invite['org'], 'accept': accept});
       if (mounted) _readOrgs();
     } catch (e) {
       say('$e');
@@ -154,34 +135,23 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
     final role = '${_current['role'] ?? 'owner'}';
     return switch (('$_section', '$_page')) {
       ('0', '0') => DeveloperOverview(
-          key: ValueKey('overview$org'),
-          org: org,
-          personal: personal,
-          role: role,
-          onOrgsChanged: _readOrgs),
-      ('0', '1') =>
-        Keys(key: ValueKey('keys$org'), org: org),
-      ('0', '2') => Team(
-          key: ValueKey('team$org'),
-          org: org,
-          personal: personal),
-      ('1', '0') =>
-        Usage(key: ValueKey('usage$org'), org: org),
-      ('1', '1') =>
-        Logs(key: ValueKey('logs$org'), org: org),
+        key: ValueKey('overview$org'),
+        org: org,
+        personal: personal,
+        role: role,
+        onOrgsChanged: _readOrgs,
+      ),
+      ('0', '1') => Keys(key: ValueKey('keys$org'), org: org),
+      ('0', '2') => Team(key: ValueKey('team$org'), org: org, personal: personal),
+      ('1', '0') => Usage(key: ValueKey('usage$org'), org: org),
+      ('1', '1') => Logs(key: ValueKey('logs$org'), org: org),
       ('2', '0') => const Models(),
-      ('2', '1') => Playground(
-          key: ValueKey('play$org'), org: org),
-      ('3', '0') => Computers(
-          key: ValueKey('computers$org'), org: org),
-      ('3', '1') => Storage(
-          key: ValueKey('storage$org'), org: org),
-      ('4', '0') => Platforms(
-          key: ValueKey('platforms$org'),
-          org: org),
+      ('2', '1') => Playground(key: ValueKey('play$org'), org: org),
+      ('3', '0') => Computers(key: ValueKey('computers$org'), org: org),
+      ('3', '1') => Storage(key: ValueKey('storage$org'), org: org),
+      ('4', '0') => Platforms(key: ValueKey('platforms$org'), org: org),
       ('4', '1') => const Platform(),
-      ('4', '2') => Workflows(
-          key: ValueKey('workflows$org'), org: org),
+      ('4', '2') => Workflows(key: ValueKey('workflows$org'), org: org),
       _ => const SizedBox.shrink(),
     };
   }
@@ -200,10 +170,8 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
           }
         },
         items: [
-          for (final o in _orgs)
-            DropdownMenuItem(value: '${o['id']}', child: Text('${o['name']}')),
-          DropdownMenuItem(
-              value: '+', child: Text(context.l10n.newOrganization2)),
+          for (final o in _orgs) DropdownMenuItem(value: '${o['id']}', child: Text('${o['name']}')),
+          DropdownMenuItem(value: '+', child: Text(context.l10n.newOrganization2)),
         ],
       ),
     );
@@ -212,8 +180,7 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
   Widget _invitesBanner(ColorScheme scheme) {
     if (_invites.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: context.insets(const EdgeInsets.fromLTRB(
-          AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0)),
+      padding: context.insets(const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0)),
       child: Column(
         children: [
           for (final invite in _invites)
@@ -226,17 +193,12 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
                     Expanded(
                       child: Text(
                         context.l10n.invitedYouToAs("${invite['invitedBy']}", "${invite['name']}", "${invite['role']}"),
-                        style: TextStyle(
-                            fontSize: context.text.label, color: scheme.onSurface),
+                        style: TextStyle(fontSize: context.text.label, color: scheme.onSurface),
                       ),
                     ),
-                    TextButton(
-                        onPressed: () => _respond(invite, false),
-                        child: Text(context.l10n.decline)),
+                    TextButton(onPressed: () => _respond(invite, false), child: Text(context.l10n.decline)),
                     SizedBox(width: context.space(AppSpacing.xs)),
-                    FilledButton(
-                        onPressed: () => _respond(invite, true),
-                        child: Text(context.l10n.join)),
+                    FilledButton(onPressed: () => _respond(invite, true), child: Text(context.l10n.join)),
                   ],
                 ),
               ),
@@ -259,26 +221,28 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
     final body = loading
         ? const SkeletonPage()
         : failed
-            ? Center(
-                child: Padding(
-                    padding: context.insets(const EdgeInsets.all(AppSpacing.xl)),
-                    child: Text(context.l10n.couldNotLoad3('${orgs.error}'),
-                        textAlign: TextAlign.center)))
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _invitesBanner(scheme),
-                  Expanded(child: _pageBody(org, personal)),
-                ],
-              );
+        ? Center(
+            child: Padding(
+              padding: context.insets(const EdgeInsets.all(AppSpacing.xl)),
+              child: Text(context.l10n.couldNotLoad3('${orgs.error}'), textAlign: TextAlign.center),
+            ),
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _invitesBanner(scheme),
+              Expanded(child: _pageBody(org, personal)),
+            ],
+          );
 
     Widget contentChrome(Widget child) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: context.insets(const EdgeInsets.fromLTRB(
-                AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.sm)),
+            padding: context.insets(
+              const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.sm),
+            ),
             child: SkySectionHeader(
               icon: page.selectedIcon,
               title: context.l10n.data(page.label),
@@ -305,17 +269,14 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
         for (var s = 0; s < _sections.length; s++)
           for (var p = 0; p < _sections[s].pages.length; p++) (s, p),
       ];
-      final selected = flat
-          .indexWhere((e) => e.$1 == _section && e.$2 == _page)
-          .clamp(0, flat.length - 1);
+      final selected = flat.indexWhere((e) => e.$1 == _section && e.$2 == _page).clamp(0, flat.length - 1);
       return Scaffold(
         backgroundColor: context.surfaceColor(SurfaceRole.page),
         body: SafeArea(
           child: Column(
             children: [
               Padding(
-                padding: context.insets(const EdgeInsets.fromLTRB(
-                    AppSpacing.sm, AppSpacing.sm, AppSpacing.sm, 0)),
+                padding: context.insets(const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.sm, AppSpacing.sm, 0)),
                 child: Row(
                   children: [
                     if (Navigator.of(context).canPop())
@@ -337,20 +298,15 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
                 ),
               ),
               Padding(
-                padding: context.insets(const EdgeInsets.fromLTRB(
-                    AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.xs)),
+                padding: context.insets(
+                  const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.xs),
+                ),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: SegmentedTabBar(
                     alignment: AlignmentDirectional.centerStart,
-                    labels: [
-                      for (final e in flat)
-                        context.l10n.data(_sections[e.$1].pages[e.$2].label),
-                    ],
-                    icons: [
-                      for (final e in flat)
-                        _sections[e.$1].pages[e.$2].icon,
-                    ],
+                    labels: [for (final e in flat) context.l10n.data(_sections[e.$1].pages[e.$2].label)],
+                    icons: [for (final e in flat) _sections[e.$1].pages[e.$2].icon],
                     selectedIndex: selected,
                     onTap: (i) {
                       final e = flat[i];
@@ -360,11 +316,7 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
                 ),
               ),
               if (!loading && !failed) _invitesBanner(scheme),
-              Expanded(
-                child: loading || failed
-                    ? body
-                    : _pageBody(org, personal),
-              ),
+              Expanded(child: loading || failed ? body : _pageBody(org, personal)),
             ],
           ),
         ),
@@ -397,8 +349,7 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
                     for (var s = 0; s < _sections.length; s++) ...[
                       Padding(
                         padding: context.insets(const EdgeInsets.fromLTRB(16, 18, 16, 6)),
-                        child: EyebrowLabel(context.l10n.data(_sections[s].label),
-                            color: scheme.primary),
+                        child: EyebrowLabel(context.l10n.data(_sections[s].label), color: scheme.primary),
                       ),
                       for (var p = 0; p < _sections[s].pages.length; p++)
                         _DevNavTile(
@@ -417,7 +368,10 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
                 child: Material(
                   color: context.surfaceColor(SurfaceRole.card),
                   clipBehavior: Clip.antiAlias,
-                  shape: context.style.shape(AppShape.innerOf(context) + 4, side: context.surfaceEdge(SurfaceRole.card)),
+                  shape: context.style.shape(
+                    AppShape.innerOf(context) + 4,
+                    side: context.surfaceEdge(SurfaceRole.card),
+                  ),
                   child: contentChrome(body),
                 ),
               ),
@@ -430,11 +384,7 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
 }
 
 class _DevNavTile extends StatelessWidget {
-  const _DevNavTile({
-    required this.page,
-    required this.selected,
-    required this.onTap,
-  });
+  const _DevNavTile({required this.page, required this.selected, required this.onTap});
   final _DevPage page;
   final bool selected;
   final VoidCallback onTap;
@@ -442,9 +392,7 @@ class _DevNavTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final color = selected
-        ? ThemeRoles.selectedInk(context)
-        : scheme.onSurfaceVariant;
+    final color = selected ? ThemeRoles.selectedInk(context) : scheme.onSurfaceVariant;
     return Padding(
       padding: context.insets(const EdgeInsets.symmetric(vertical: 1)),
       child: Material(
@@ -458,8 +406,7 @@ class _DevNavTile extends StatelessWidget {
             child: Row(
               children: [
                 SizedBox(width: context.space(16)),
-                Icon(selected ? page.selectedIcon : page.icon,
-                    size: context.iconSize(22), color: color),
+                Icon(selected ? page.selectedIcon : page.icon, size: context.iconSize(22), color: color),
                 SizedBox(width: context.space(12)),
                 Expanded(
                   child: Text(
@@ -469,8 +416,7 @@ class _DevNavTile extends StatelessWidget {
                     style: TextStyle(
                       fontSize: context.text.body,
                       color: selected ? color : scheme.onSurface,
-                      fontWeight:
-                          selected ? context.weight(700) : context.weight(500),
+                      fontWeight: selected ? context.weight(700) : context.weight(500),
                     ),
                   ),
                 ),

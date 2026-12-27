@@ -19,15 +19,10 @@ import 'tool_avatar.dart';
 /// full-height sheet stuck to the trailing edge on desktop. Tabs are one
 /// per workspace; each tab is a grid
 /// of that space's pinned desk widgets and windows.
-Future<void> showWidgetsLibrary(
-  BuildContext context, {
-  ValueChanged<String>? onOpenSpace,
-}) {
+Future<void> showWidgetsLibrary(BuildContext context, {ValueChanged<String>? onOpenSpace}) {
   return showFloatingPanel(
     context,
-    _WidgetsLibraryPanel(
-      onOpenSpace: onOpenSpace,
-    ),
+    _WidgetsLibraryPanel(onOpenSpace: onOpenSpace),
     maxWidth: 980,
     maxHeight: 760,
     barrierLabel: context.l10n.closeWidgetsLibrary,
@@ -35,9 +30,7 @@ Future<void> showWidgetsLibrary(
 }
 
 class _WidgetsLibraryPanel extends ConsumerWidget {
-  const _WidgetsLibraryPanel({
-    this.onOpenSpace,
-  });
+  const _WidgetsLibraryPanel({this.onOpenSpace});
   final ValueChanged<String>? onOpenSpace;
 
   void _openSpace(BuildContext context, String name) {
@@ -55,12 +48,9 @@ class _WidgetsLibraryPanel extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: context.insetsDirectional(EdgeInsetsDirectional.fromSTEB(
-              compact ? 12 : 20,
-              compact ? 8 : 16,
-              8,
-              0,
-            )),
+            padding: context.insetsDirectional(
+              EdgeInsetsDirectional.fromSTEB(compact ? 12 : 20, compact ? 8 : 16, 8, 0),
+            ),
             child: PanelHeader(
               icon: AppIcons.miniApps,
               title: context.l10n.widgetsWindows,
@@ -119,9 +109,7 @@ class _WidgetsLibraryPanel extends ConsumerWidget {
             controller: controller,
             compact: MediaQuery.sizeOf(context).width < Breakpoints.expanded,
             labels: [for (final s in spaces) s.name],
-            icons: [
-              for (final _ in spaces) AppIcons.boxes,
-            ],
+            icons: [for (final _ in spaces) AppIcons.boxes],
           ),
         ),
         Expanded(
@@ -129,10 +117,7 @@ class _WidgetsLibraryPanel extends ConsumerWidget {
             controller: controller,
             children: [
               for (final space in spaces)
-                _SpacePinsGrid(
-                  space: space,
-                  onOpenSpace: () => _openSpace(context, space.name),
-                ),
+                _SpacePinsGrid(space: space, onOpenSpace: () => _openSpace(context, space.name)),
             ],
           ),
         ),
@@ -142,10 +127,7 @@ class _WidgetsLibraryPanel extends ConsumerWidget {
 }
 
 class _SpacePinsGrid extends ConsumerWidget {
-  const _SpacePinsGrid({
-    required this.space,
-    required this.onOpenSpace,
-  });
+  const _SpacePinsGrid({required this.space, required this.onOpenSpace});
 
   final Workspace space;
   final VoidCallback onOpenSpace;
@@ -159,9 +141,7 @@ class _SpacePinsGrid extends ConsumerWidget {
       return PanelEmpty(
         icon: AppIcons.pin,
         title: loading ? context.l10n.loadingPinnedWindows : context.l10n.nothingPinnedYet,
-        message: loading
-            ? context.l10n.lookingThrough(space.name)
-            : context.l10n.pinAWindowFromADesk(space.name),
+        message: loading ? context.l10n.lookingThrough(space.name) : context.l10n.pinAWindowFromADesk(space.name),
       );
     }
     return Column(
@@ -174,9 +154,9 @@ class _SpacePinsGrid extends ConsumerWidget {
               Expanded(
                 child: Text(
                   context.l10n.pinnedIn(pins.length, space.name),
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelLarge?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
               ),
               TextButton.icon(
@@ -197,10 +177,7 @@ class _SpacePinsGrid extends ConsumerWidget {
               childAspectRatio: .92,
             ),
             itemCount: pins.length,
-            itemBuilder: (context, i) => _PinCard(
-              item: pins[i],
-              onOpen: onOpenSpace,
-            ),
+            itemBuilder: (context, i) => _PinCard(item: pins[i], onOpen: onOpenSpace),
           ),
         ),
       ],
@@ -236,21 +213,14 @@ class _PinCard extends StatelessWidget {
             children: [
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: ToolAvatar(
-                  tool: item.pin.tool,
-                  name: item.pin.name,
-                  size: 40,
-                ),
+                child: ToolAvatar(tool: item.pin.tool, name: item.pin.name, size: 40),
               ),
               SizedBox(height: context.space(12)),
               Text(
                 item.pin.label.isEmpty ? context.l10n.window : item.pin.label,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: context.weight(700),
-                      height: 1.2,
-                    ),
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: context.weight(700), height: 1.2),
               ),
               if (detail.isNotEmpty) ...[
                 SizedBox(height: context.space(4)),
@@ -258,9 +228,7 @@ class _PinCard extends StatelessWidget {
                   detail,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                 ),
               ],
               const Spacer(),

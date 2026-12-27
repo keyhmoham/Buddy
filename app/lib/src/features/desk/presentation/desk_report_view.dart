@@ -22,11 +22,7 @@ class DeskAgUiView extends StatelessWidget {
     final title = window.label.isEmpty ? context.l10n.visualization : window.label;
     if (FrontendPresentation.isCompact(context)) {
       return CompactSummaryView(
-        summary: CompactSummary(
-          title: title,
-          caption: context.l10n.agUiTapToOpen,
-          icon: 'dashboard',
-        ),
+        summary: CompactSummary(title: title, caption: context.l10n.agUiTapToOpen, icon: 'dashboard'),
       );
     }
     final raw = window.aguiSurface;
@@ -35,11 +31,7 @@ class DeskAgUiView extends StatelessWidget {
     }
     return SingleChildScrollView(
       padding: context.insets(const EdgeInsets.all(12)),
-      child: AgUiSurfaceView(
-        key: ValueKey('agui-${window.id}'),
-        surface: AgUiSurface.fromJson(raw),
-        compact: false,
-      ),
+      child: AgUiSurfaceView(key: ValueKey('agui-${window.id}'), surface: AgUiSurface.fromJson(raw), compact: false),
     );
   }
 }
@@ -47,12 +39,7 @@ class DeskAgUiView extends StatelessWidget {
 /// A report stored on the desk window: an HTML document or an Elpian
 /// program. Same card an on-demand app uses, without a preview server.
 class DeskReportView extends ConsumerWidget {
-  const DeskReportView({
-    super.key,
-    required this.window,
-    this.spaceId = '',
-    this.roomId = '',
-  });
+  const DeskReportView({super.key, required this.window, this.spaceId = '', this.roomId = ''});
   final DeskWindow window;
   final String spaceId;
   final String roomId;
@@ -67,9 +54,7 @@ class DeskReportView extends ConsumerWidget {
       return CompactSummaryView(
         summary: CompactSummary(
           title: title,
-          caption: elpian
-              ? context.l10n.elpianReportTapToOpen
-              : context.l10n.webReportTapToOpen,
+          caption: elpian ? context.l10n.elpianReportTapToOpen : context.l10n.webReportTapToOpen,
           icon: elpian ? 'widgets' : 'language',
         ),
       );
@@ -89,17 +74,11 @@ class DeskReportView extends ConsumerWidget {
       return Center(
         child: Padding(
           padding: context.insets(const EdgeInsets.all(16)),
-          child: Text(
-            context.l10n.thisWebReportNeedsAWeb,
-            textAlign: TextAlign.center,
-          ),
+          child: Text(context.l10n.thisWebReportNeedsAWeb, textAlign: TextAlign.center),
         ),
       );
     }
-    return htmlPreview(
-      key: ValueKey('report-html-${window.id}'),
-      html: window.reportHtml,
-    );
+    return htmlPreview(key: ValueKey('report-html-${window.id}'), html: window.reportHtml);
   }
 }
 
@@ -114,26 +93,26 @@ class DeskKindPreview extends StatelessWidget {
     final (caption, icon) = pin.isAgui
         ? ('AG-UI', 'dashboard')
         : pin.isElpianReport
-            ? (appL10n.data('Elpian report'), 'widgets')
-            : pin.isHtmlReport
-                ? (appL10n.data('Web report'), 'language')
-                : pin.isComputer
-                    ? (appL10n.data('Computer'), 'computer')
-                    : pin.isFile
-                        ? (appL10n.data('File'), 'description')
-                        : (appL10n.data('Preview'), 'language');
+        ? (appL10n.data('Elpian report'), 'widgets')
+        : pin.isHtmlReport
+        ? (appL10n.data('Web report'), 'language')
+        : pin.isComputer
+        ? (appL10n.data('Computer'), 'computer')
+        : pin.isFile
+        ? (appL10n.data('File'), 'description')
+        : (appL10n.data('Preview'), 'language');
     final title = pin.label.isEmpty
         ? (pin.isAgui
-            ? appL10n.data('Visualization')
-            : pin.isElpianReport
-                ? 'Elpian report'
-                : pin.isHtmlReport
-                    ? 'Web report'
-                    : pin.isComputer
-                        ? 'Computer'
-                        : pin.isFile
-                            ? 'File'
-                            : 'Web page')
+              ? appL10n.data('Visualization')
+              : pin.isElpianReport
+              ? 'Elpian report'
+              : pin.isHtmlReport
+              ? 'Web report'
+              : pin.isComputer
+              ? 'Computer'
+              : pin.isFile
+              ? 'File'
+              : 'Web page')
         : pin.label;
     return CompactSummaryView(
       summary: CompactSummary(title: title, caption: caption, icon: icon),

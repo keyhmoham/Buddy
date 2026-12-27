@@ -22,11 +22,7 @@ import '../data/tool_reads.dart';
 /// sandbox. The app's color system is injected as a stylesheet so the frontend
 /// follows the host theme.
 class AppFrontendScreen extends ConsumerWidget {
-  const AppFrontendScreen({
-    super.key,
-    required this.bot,
-    this.spaceId = '',
-  });
+  const AppFrontendScreen({super.key, required this.bot, this.spaceId = ''});
   final Bot bot;
   final String spaceId;
 
@@ -58,19 +54,22 @@ class AppFrontendScreen extends ConsumerWidget {
   Widget _failed(BuildContext context, Object error, VoidCallback again) => Center(
     child: Padding(
       padding: context.insets(const EdgeInsets.all(24)),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(AppIcons.circleAlert,
-            size: context.iconSize(44), color: AppColors.dangerOf(context)),
-        SizedBox(height: context.space(12)),
-        Text(appL10n.data('Could not load the app'),
-            style: TextStyle(fontWeight: context.weight(700))),
-        SizedBox(height: context.space(6)),
-        Text('$error',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(AppIcons.circleAlert, size: context.iconSize(44), color: AppColors.dangerOf(context)),
+          SizedBox(height: context.space(12)),
+          Text(appL10n.data('Could not load the app'), style: TextStyle(fontWeight: context.weight(700))),
+          SizedBox(height: context.space(6)),
+          Text(
+            '$error',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: context.text.small)),
-        SizedBox(height: context.space(16)),
-        FilledButton(onPressed: again, child: Text(appL10n.data('Retry'))),
-      ]),
+            style: TextStyle(fontSize: context.text.small),
+          ),
+          SizedBox(height: context.space(16)),
+          FilledButton(onPressed: again, child: Text(appL10n.data('Retry'))),
+        ],
+      ),
     ),
   );
 
@@ -94,4 +93,3 @@ class AppFrontendScreen extends ConsumerWidget {
     );
   }
 }
-

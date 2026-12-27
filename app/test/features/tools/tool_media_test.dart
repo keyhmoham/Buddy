@@ -7,7 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// A 1x1 transparent PNG.
 final _png = base64.decode(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+);
 
 const _svg =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="red"/></svg>';
@@ -15,19 +16,19 @@ const _svg =
 const _id = '0123456789abcdef0123456789abcdef';
 
 ToolMedia _media(List<String> reads) => ToolMedia(
-      baseUrl: 'https://node.example',
-      headers: () => {'Authorization': 'Bearer t'},
-      fileUrl: (id) => 'https://node.example/v1/files/$id/content',
-      proxyUrl: (p) => 'https://node.example$p?token=t',
-      readSandbox: (path) async {
-        reads.add(path);
-        if (path.endsWith('.svg')) return Uint8List.fromList(utf8.encode(_svg));
-        if (path.endsWith('missing.png')) {
-          throw StateError('That file does not exist.');
-        }
-        return _png;
-      },
-    );
+  baseUrl: 'https://node.example',
+  headers: () => {'Authorization': 'Bearer t'},
+  fileUrl: (id) => 'https://node.example/v1/files/$id/content',
+  proxyUrl: (p) => 'https://node.example$p?token=t',
+  readSandbox: (path) async {
+    reads.add(path);
+    if (path.endsWith('.svg')) return Uint8List.fromList(utf8.encode(_svg));
+    if (path.endsWith('missing.png')) {
+      throw StateError('That file does not exist.');
+    }
+    return _png;
+  },
+);
 
 void main() {
   group('ToolMedia', () {
@@ -40,8 +41,7 @@ void main() {
         'out/a.png',
         './out/a.png',
       ]) {
-        expect(ToolMedia.workspacePathOf(src), '/workspace/out/a.png',
-            reason: src);
+        expect(ToolMedia.workspacePathOf(src), '/workspace/out/a.png', reason: src);
       }
       expect(ToolMedia.workspacePathOf('https://x.example/a.png'), isNull);
       expect(ToolMedia.workspacePathOf('/workspace/../etc/passwd'), isNull);
@@ -82,8 +82,7 @@ void main() {
       expect(node.url, 'https://node.example/icons/x.png');
       expect(node.headers, isNotEmpty);
 
-      expect((await media('/v1/proxy/$_id/frame.png'))!.url,
-          'https://node.example/v1/proxy/$_id/frame.png?token=t');
+      expect((await media('/v1/proxy/$_id/frame.png'))!.url, 'https://node.example/v1/proxy/$_id/frame.png?token=t');
 
       // Other hosts and inline data are the engine's.
       expect(await media('https://cdn.example/a.png'), isNull);
@@ -94,16 +93,13 @@ void main() {
 
   group('ElpianMedia.fallback', () {
     test('reads data URIs, inline SVG and bare base64', () {
-      final data =
-          ElpianMedia.fallback('data:image/png;base64,${base64.encode(_png)}')!;
+      final data = ElpianMedia.fallback('data:image/png;base64,${base64.encode(_png)}')!;
       expect(data.bytes, _png);
       expect(data.mime, 'image/png');
       expect(ElpianMedia.fallback(_svg)!.isSvg, isTrue);
       final bare = ElpianMedia.fallback(base64.encode(_png))!;
       expect(bare.mime, 'image/png');
-      expect(
-          ElpianMedia.fallback('https://a.example/x.jpg')!.isNetwork, isTrue);
+      expect(ElpianMedia.fallback('https://a.example/x.jpg')!.isNetwork, isTrue);
     });
   });
-
 }

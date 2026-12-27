@@ -36,10 +36,7 @@ enum MarketTab { all, agents, apps, bots }
 /// the person's own. Publishing one of those, or making a new one, is behind
 /// the plus.
 class MarketScreen extends ConsumerStatefulWidget {
-  const MarketScreen({
-    super.key,
-    this.tab = MarketTab.all,
-  });
+  const MarketScreen({super.key, this.tab = MarketTab.all});
 
   /// The tab it opens on.
   final MarketTab tab;
@@ -71,14 +68,11 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
     super.dispose();
   }
 
-  _Feed get _agents =>
-      marketFeedProvider((type: 'agent', query: _query));
+  _Feed get _agents => marketFeedProvider((type: 'agent', query: _query));
 
-  _Feed get _apps =>
-      marketFeedProvider((type: 'tool', query: _query));
+  _Feed get _apps => marketFeedProvider((type: 'tool', query: _query));
 
-  List<MarketListing> _items(_Feed feed) =>
-      ref.watch(feed).value?.items ?? const [];
+  List<MarketListing> _items(_Feed feed) => ref.watch(feed).value?.items ?? const [];
 
   /// Looks for the words of the field now.
   void _look() {
@@ -117,8 +111,7 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
   void _fill() {
     final feed = _feed;
     if (!mounted || feed == null || !_scroll.hasClients) return;
-    if (ref.read(feed).value?.moreError == null &&
-        _scroll.position.extentAfter < 250) {
+    if (ref.read(feed).value?.moreError == null && _scroll.position.extentAfter < 250) {
       ref.read(feed.notifier).more();
     }
   }
@@ -132,10 +125,7 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
   }
 
   Future<void> _publish() async {
-    final published = await showAppForm<bool>(
-      context,
-      const PublishDialog(),
-    );
+    final published = await showAppForm<bool>(context, const PublishDialog());
     if (published == true) await _refresh();
   }
 
@@ -153,9 +143,7 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
     final l = context.l10n;
     return Scaffold(
       appBar: PageAppBar(
-        title: Text(
-          inlineText(context, 'Agents & apps', 'عامل‌ها و برنامه‌ها'),
-        ),
+        title: Text(inlineText(context, 'Agents & apps', 'عامل‌ها و برنامه‌ها')),
         actions: [
           Builder(
             builder: (context) => RoundAction(
@@ -184,11 +172,7 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
               children: [
                 SoftSearchField(
                   controller: search,
-                  hintText: inlineText(
-                    context,
-                    'Search agents and apps',
-                    'جستجوی عامل‌ها و برنامه‌ها',
-                  ),
+                  hintText: inlineText(context, 'Search agents and apps', 'جستجوی عامل‌ها و برنامه‌ها'),
                   textInputAction: TextInputAction.search,
                   onChanged: _typed,
                   onSubmitted: (_) => _look(),
@@ -206,12 +190,7 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
                 ),
                 SizedBox(height: context.space(4)),
                 SegmentedTabBar(
-                  labels: [
-                    l.all,
-                    l.agents,
-                    l.apps,
-                    inlineText(context, 'Bots', 'ربات‌ها'),
-                  ],
+                  labels: [l.all, l.agents, l.apps, inlineText(context, 'Bots', 'ربات‌ها')],
                   selectedIndex: _tab.index,
                   onTap: (i) => _pick(MarketTab.values[i]),
                 ),
@@ -233,11 +212,7 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
       context.space(24) + MediaQuery.viewPaddingOf(context).bottom,
     );
     if (_tab == MarketTab.bots) {
-      return AgentsScreen(
-        key: _mineKey,
-        query: search.text.trim(),
-        padding: padding,
-      );
+      return AgentsScreen(key: _mineKey, query: search.text.trim(), padding: padding);
     }
     final (agents, apps) = (ref.watch(_agents), ref.watch(_apps));
     final error = agents.error ?? apps.error;
@@ -253,11 +228,7 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
         children: [
           NothingHere(
             icon: AppIcons.warning,
-            title: inlineText(
-              context,
-              'The Store did not load',
-              'فروشگاه بارگیری نشد',
-            ),
+            title: inlineText(context, 'The Store did not load', 'فروشگاه بارگیری نشد'),
             text: '$error',
             below: Center(
               child: RowButton(label: l.tryAgain, onPressed: _refresh),
@@ -271,17 +242,13 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
       onNotification: (n) {
         // Only this list may page; the chips scroll sideways and also bubble
         // up here.
-        if (n.metrics.axis == Axis.vertical &&
-            n is! ScrollMetricsNotification) {
+        if (n.metrics.axis == Axis.vertical && n is! ScrollMetricsNotification) {
           _fill();
         }
         return false;
       },
       child: RefreshIndicator(
-        onRefresh: () => Future.wait([
-          _refresh(),
-          ref.read(myBotsProvider.notifier).refresh(),
-        ]),
+        onRefresh: () => Future.wait([_refresh(), ref.read(myBotsProvider.notifier).refresh()]),
         child: ListView(
           controller: _scroll,
           physics: const AlwaysScrollableScrollPhysics(),
@@ -294,12 +261,7 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
 
   Widget _listings(Iterable<MarketListing> items) => ListCard(
     children: [
-      for (final item in items)
-        ListingRow(
-          listing: item,
-          onGet: () =>
-              addMarketListingToSpace(context, item),
-        ),
+      for (final item in items) ListingRow(listing: item, onGet: () => addMarketListingToSpace(context, item)),
     ],
   );
 
@@ -309,19 +271,14 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
     final more = inlineText(context, 'More', 'بیشتر');
     final words = _query.toLowerCase();
     final mine = [
-      for (final b in AgentsScreen.shownOf(
-        ref.watch(myBotsProvider).value ?? const [],
-      ))
+      for (final b in AgentsScreen.shownOf(ref.watch(myBotsProvider).value ?? const []))
         if (words.isEmpty || b.name.toLowerCase().contains(words)) b,
     ];
     final parts = <Widget>[];
     if (words.isEmpty) {
       // An agent, an app, an agent: neither kind buries the other.
       final mixed = <MarketListing>[
-        for (var i = 0; i < _few; i++) ...[
-          ..._items(_agents).skip(i).take(1),
-          ..._items(_apps).skip(i).take(1),
-        ],
+        for (var i = 0; i < _few; i++) ...[..._items(_agents).skip(i).take(1), ..._items(_apps).skip(i).take(1)],
       ].take(_few);
       if (mixed.isNotEmpty) {
         parts
@@ -329,20 +286,11 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
           ..add(_listings(mixed));
       }
     } else {
-      for (final (feed, tab, name) in [
-        (_agents, MarketTab.agents, l.agents),
-        (_apps, MarketTab.apps, l.apps),
-      ]) {
+      for (final (feed, tab, name) in [(_agents, MarketTab.agents, l.agents), (_apps, MarketTab.apps, l.apps)]) {
         final items = _items(feed);
         if (items.isEmpty) continue;
         parts
-          ..add(
-            SectionTitle(
-              name,
-              more: more,
-              onMore: items.length > _few ? () => _pick(tab) : null,
-            ),
-          )
+          ..add(SectionTitle(name, more: more, onMore: items.length > _few ? () => _pick(tab) : null))
           ..add(_listings(items.take(_few)));
       }
     }
@@ -396,13 +344,9 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
         Padding(
           padding: context.insets(const EdgeInsets.only(top: 4)),
           child: ChoiceChips(
-            labels: [
-              context.l10n.all,
-              for (final c in categories) context.l10n.dataLoose(c),
-            ],
+            labels: [context.l10n.all, for (final c in categories) context.l10n.dataLoose(c)],
             selected: category == null ? 0 : categories.indexOf(category) + 1,
-            onSelected: (i) =>
-                setState(() => _category = i == 0 ? null : categories[i - 1]),
+            onSelected: (i) => setState(() => _category = i == 0 ? null : categories[i - 1]),
           ),
         ),
       SizedBox(height: categories.length > 1 ? context.space(4) : context.space(8)),
@@ -411,31 +355,19 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
         Center(
           child: Padding(
             padding: context.insets(const EdgeInsets.only(top: 12)),
-            child: RowButton(
-              label: context.l10n.couldnTLoadMoreTapTo,
-              onPressed: () => ref.read(feed.notifier).more(),
-            ),
+            child: RowButton(label: context.l10n.couldnTLoadMoreTapTo, onPressed: () => ref.read(feed.notifier).more()),
           ),
         )
       else if (list.hasMore)
-        Padding(
-          padding: context.insets(const EdgeInsets.only(top: 8)),
-          child: const SkeletonListTile(),
-        ),
+        Padding(padding: context.insets(const EdgeInsets.only(top: 8)), child: const SkeletonListTile()),
     ];
   }
 
   Widget _nothing({bool apps = false}) => _query.isNotEmpty
-      ? NothingHere(
-          icon: AppIcons.search,
-          title: inlineText(context, 'Nothing found', 'چیزی پیدا نشد'),
-        )
+      ? NothingHere(icon: AppIcons.search, title: inlineText(context, 'Nothing found', 'چیزی پیدا نشد'))
       : NothingHere(
           icon: apps ? AppIcons.miniApps : AppIcons.bot,
           title: context.l10n.nothingPublishedHereYet,
-          text: apps
-              ? context.l10n.appsAppearHereWhenCreatorsPublish
-              : context.l10n.browseAgentsThenAddOneTo,
+          text: apps ? context.l10n.appsAppearHereWhenCreatorsPublish : context.l10n.browseAgentsThenAddOneTo,
         );
 }
-

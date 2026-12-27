@@ -81,10 +81,7 @@ class LibraryCard extends StatelessWidget {
                             Container(
                               width: 6,
                               height: 6,
-                              decoration: BoxDecoration(
-                                color: dot,
-                                shape: BoxShape.circle,
-                              ),
+                              decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
                             ),
                             SizedBox(width: context.space(5)),
                           ],
@@ -93,9 +90,7 @@ class LibraryCard extends StatelessWidget {
                               subtitle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: small.copyWith(
-                                color: context.palette.secondary,
-                              ),
+                              style: small.copyWith(color: context.palette.secondary),
                             ),
                           ),
                         ],
@@ -125,22 +120,13 @@ class _Sign extends StatelessWidget {
       color: context.surfaceColor(SurfaceRole.inset),
       shape: context.style.shapeOf(context.corners(AppShape.control)),
     ),
-    child: Icon(
-      icon,
-      size: context.iconSize(19),
-      color: context.palette.accentText,
-    ),
+    child: Icon(icon, size: context.iconSize(19), color: context.palette.accentText),
   );
 }
 
 /// A small button at the end of a [LibraryCard].
 class _CardButton extends StatelessWidget {
-  const _CardButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-    this.color,
-  });
+  const _CardButton({required this.icon, required this.tooltip, required this.onPressed, this.color});
   final IconData icon;
   final String tooltip;
   final VoidCallback onPressed;
@@ -173,11 +159,7 @@ class LibraryRoomCard extends StatelessWidget {
     final hall = name == OpenWorkspace.hall;
     return LibraryCard(
       title: name,
-      leading: AppAvatar(
-        name,
-        size: _pictureSize,
-        icon: hall ? AppIcons.feed : null,
-      ),
+      leading: AppAvatar(name, size: _pictureSize, icon: hall ? AppIcons.feed : null),
       selected: selected,
       onTap: onTap,
       buttons: [
@@ -186,14 +168,7 @@ class LibraryRoomCard extends StatelessWidget {
           _CardButton(
             icon: AppIcons.info,
             tooltip: context.l10n.roomProfile,
-            onPressed: () => unawaited(
-              openEntityProfile(
-                context,
-                section: 'Rooms',
-                title: name,
-                spaceId: spaceId,
-              ),
-            ),
+            onPressed: () => unawaited(openEntityProfile(context, section: 'Rooms', title: name, spaceId: spaceId)),
           ),
       ],
     );
@@ -201,12 +176,7 @@ class LibraryRoomCard extends StatelessWidget {
 }
 
 class LibraryBotCard extends StatelessWidget {
-  const LibraryBotCard({
-    super.key,
-    required this.bot,
-    this.spaceId = '',
-    this.onRemove,
-  });
+  const LibraryBotCard({super.key, required this.bot, this.spaceId = '', this.onRemove});
   final Bot bot;
   final String spaceId;
   final VoidCallback? onRemove;
@@ -216,22 +186,11 @@ class LibraryBotCard extends StatelessWidget {
     title: bot.name,
     leading: BotAvatar(bot: bot, size: _pictureSize),
     subtitle: '${bot.kind} · ${bot.vmType} · ${bot.status}',
-    onTap: () => unawaited(
-      openEntityProfile(
-        context,
-        section: 'Agents',
-        title: bot.name,
-        id: bot.id,
-        spaceId: spaceId,
-      ),
-    ),
+    onTap: () =>
+        unawaited(openEntityProfile(context, section: 'Agents', title: bot.name, id: bot.id, spaceId: spaceId)),
     buttons: [
       if (onRemove != null)
-        _CardButton(
-          icon: AppIcons.close,
-          tooltip: context.l10n.removeFromWorkspace,
-          onPressed: onRemove!,
-        ),
+        _CardButton(icon: AppIcons.close, tooltip: context.l10n.removeFromWorkspace, onPressed: onRemove!),
     ],
   );
 }
@@ -261,26 +220,18 @@ class LibraryAppCard extends StatelessWidget {
     title: bot.name,
     leading: BotAvatar(bot: bot, size: _pictureSize),
     subtitle: subtitle,
-    dot: connected
-        ? AppColors.successOf(context)
-        : AppColors.warningOf(context),
+    dot: connected ? AppColors.successOf(context) : AppColors.warningOf(context),
     onTap: onTap,
     buttons: [
       if (onConnect != null)
         _CardButton(
           icon: connected ? AppIcons.refreshCw : AppIcons.logIn,
           color: connected ? null : AppColors.warningOf(context),
-          tooltip: connected
-              ? context.l10n.reconnectYourAccount
-              : context.l10n.connectYourAccount,
+          tooltip: connected ? context.l10n.reconnectYourAccount : context.l10n.connectYourAccount,
           onPressed: onConnect!,
         ),
       if (onRemove != null)
-        _CardButton(
-          icon: AppIcons.close,
-          tooltip: context.l10n.removeFromWorkspace,
-          onPressed: onRemove!,
-        ),
+        _CardButton(icon: AppIcons.close, tooltip: context.l10n.removeFromWorkspace, onPressed: onRemove!),
     ],
   );
 }
@@ -303,13 +254,7 @@ class AddAppTile extends StatelessWidget {
 /// A tile that opens a picker of candidate bots (not yet in the workspace) and
 /// adds the selected one.
 class AddBotTile extends StatelessWidget {
-  const AddBotTile({
-    super.key,
-    required this.label,
-    required this.icon,
-    required this.candidates,
-    required this.onAdd,
-  });
+  const AddBotTile({super.key, required this.label, required this.icon, required this.candidates, required this.onAdd});
   final String label;
   final IconData icon;
   final List<Bot> candidates;
@@ -322,12 +267,7 @@ class AddBotTile extends StatelessWidget {
         builder: (context) => AlertDialog(
           title: Text(context.l10n.nothingToAdd),
           content: Text(context.l10n.noBotsOfThisTypeAre),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(context.l10n.data('OK')),
-            ),
-          ],
+          actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.data('OK')))],
         ),
       );
     }
@@ -344,10 +284,7 @@ class AddBotTile extends StatelessWidget {
                 padding: context.insets(const EdgeInsets.all(16)),
                 child: Text(
                   context.l10n.add3(label),
-                  style: TextStyle(
-                    fontSize: context.text.lead,
-                    fontWeight: context.weight(700),
-                  ),
+                  style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
                 ),
               ),
               Expanded(
@@ -382,10 +319,7 @@ class _Candidate extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
     leading: BotAvatar(bot: bot, size: 32),
     title: Text(bot.name, style: TextStyle(fontSize: context.text.label)),
-    subtitle: Text(
-      '${bot.kind} · ${bot.vmType}',
-      style: TextStyle(fontSize: context.text.small),
-    ),
+    subtitle: Text('${bot.kind} · ${bot.vmType}', style: TextStyle(fontSize: context.text.small)),
     trailing: const Icon(AppIcons.plus),
     onTap: () => Navigator.pop(context, bot),
   );

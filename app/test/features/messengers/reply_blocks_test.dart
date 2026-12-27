@@ -2,7 +2,8 @@ import 'package:buddy/src/features/files/presentation/html_preview/html_lock.dar
 import 'package:buddy/src/features/messengers/presentation/reply_blocks.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _card = '{"version":"decillion.surface/v1","title":"Invoice","root":{"c":"Card","p":{"title":"Invoice 7","content":"Due Friday"}}}';
+const _card =
+    '{"version":"decillion.surface/v1","title":"Invoice","root":{"c":"Card","p":{"title":"Invoice 7","content":"Due Friday"}}}';
 
 void main() {
   group('an agent reply, read', () {
@@ -34,7 +35,9 @@ void main() {
     });
 
     test('a web page and an Elpian program are parts of their own, in order, with text around them', () {
-      final r = parseAgentReply('Before\n```html\n<h1>Hi</h1>\n```\nBetween\n```elpian\nreturn {type:"Text"};\n```\nAfter');
+      final r = parseAgentReply(
+        'Before\n```html\n<h1>Hi</h1>\n```\nBetween\n```elpian\nreturn {type:"Text"};\n```\nAfter',
+      );
       expect(r.parts.map((p) => p.runtimeType).toList(), [TextPart, HtmlPart, TextPart, ElpianPart, TextPart]);
       expect((r.parts[1] as HtmlPart).code, '<h1>Hi</h1>');
       expect((r.parts[3] as ElpianPart).code, 'return {type:"Text"};');
@@ -42,7 +45,11 @@ void main() {
 
     test('other code stays inside the text, closed or still being written', () {
       final r = parseAgentReply('See:\n```python\nprint("```html")\n```');
-      expect(r.parts, hasLength(1), reason: 'a fence of another language is not split, and one inside it is not a block');
+      expect(
+        r.parts,
+        hasLength(1),
+        reason: 'a fence of another language is not split, and one inside it is not a block',
+      );
       final open = parseAgentReply('See:\n```python\nx = 1');
       expect(open.parts, hasLength(1));
       expect((open.parts.single as TextPart).text, contains('x = 1'));
@@ -61,7 +68,8 @@ void main() {
 
   group('what leaves a reply as text (copy, draft, Send as me)', () {
     test('the words only: no card of JSON, no offered-answers line, no Elpian program', () {
-      const reply = 'Dana wants it today.\n\n```agui\n$_card\n```\n\n```elpian\nreturn 1;\n```\n<replies>Yes | No</replies>';
+      const reply =
+          'Dana wants it today.\n\n```agui\n$_card\n```\n\n```elpian\nreturn 1;\n```\n<replies>Yes | No</replies>';
       final text = agentReplyText(reply);
       expect(text, 'Dana wants it today.');
       expect(text, isNot(contains('agui')));

@@ -12,20 +12,45 @@ import 'package:buddy/src/domain/models/messenger_login.dart';
 import 'package:buddy/src/domain/models/messenger_message.dart';
 import 'package:buddy/src/domain/models/reaction_choices.dart';
 
-BridgedMessage msg(String id, String text, {int ts = 1, bool me = false, String chat = 'chat1', String name = 'Dana', String kind = 'text', bool redacted = false, BridgedMedia? media}) =>
-    BridgedMessage(
-      id: id,
-      chatId: chat,
-      sender: BridgedSender(id: me ? '@me' : '@dana', name: me ? 'Me' : name, me: me),
-      kind: kind,
-      body: text,
-      ts: ts,
-      redacted: redacted,
-      media: media,
-    );
+BridgedMessage msg(
+  String id,
+  String text, {
+  int ts = 1,
+  bool me = false,
+  String chat = 'chat1',
+  String name = 'Dana',
+  String kind = 'text',
+  bool redacted = false,
+  BridgedMedia? media,
+}) => BridgedMessage(
+  id: id,
+  chatId: chat,
+  sender: BridgedSender(id: me ? '@me' : '@dana', name: me ? 'Me' : name, me: me),
+  kind: kind,
+  body: text,
+  ts: ts,
+  redacted: redacted,
+  media: media,
+);
 
-BridgedChat chatOf({String id = 'chat1', String platform = 'telegram', String title = 'Dana', bool access = false, BridgedCaps caps = const BridgedCaps(reply: true, edit: true, reaction: true), int activity = 1, BridgedMessage? last}) =>
-    BridgedChat(id: id, platform: platform, title: title, kind: 'dm', caps: caps, agentAccess: access, activityAt: activity, last: last);
+BridgedChat chatOf({
+  String id = 'chat1',
+  String platform = 'telegram',
+  String title = 'Dana',
+  bool access = false,
+  BridgedCaps caps = const BridgedCaps(reply: true, edit: true, reaction: true),
+  int activity = 1,
+  BridgedMessage? last,
+}) => BridgedChat(
+  id: id,
+  platform: platform,
+  title: title,
+  kind: 'dm',
+  caps: caps,
+  agentAccess: access,
+  activityAt: activity,
+  last: last,
+);
 
 /// A gateway that records what was asked of it. `send` is the one door to a
 /// network, so tests count calls to it.
@@ -74,8 +99,17 @@ class FakeMessengerApi implements MessengerApi {
   }
 
   @override
-  Future<LoginStep> loginStep(String process, String stepId, String type, Map<String, dynamic> data, {String paste = '', String browser = ''}) async {
-    loginCalls.add('step:$stepId:$type:${data.entries.map((e) => '${e.key}=${e.value}').join(',')}${paste.isEmpty ? '' : 'paste=$paste'}${browser.isEmpty ? '' : 'browser=$browser'}');
+  Future<LoginStep> loginStep(
+    String process,
+    String stepId,
+    String type,
+    Map<String, dynamic> data, {
+    String paste = '',
+    String browser = '',
+  }) async {
+    loginCalls.add(
+      'step:$stepId:$type:${data.entries.map((e) => '${e.key}=${e.value}').join(',')}${paste.isEmpty ? '' : 'paste=$paste'}${browser.isEmpty ? '' : 'browser=$browser'}',
+    );
     return _next();
   }
 
@@ -88,7 +122,11 @@ class FakeMessengerApi implements MessengerApi {
 
   @override
   Future<BrowserSession> browserStart(String process, {required int width, required int height}) async =>
-      const BrowserSession(session: 's', url: 'wss://node.test/b', status: BrowserStatus(state: 'waiting'));
+      const BrowserSession(
+        session: 's',
+        url: 'wss://node.test/b',
+        status: BrowserStatus(state: 'waiting'),
+      );
 
   @override
   Future<BridgedChat> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false}) async {
@@ -122,7 +160,9 @@ class FakeMessengerApi implements MessengerApi {
   @override
   Future<PlatformSync> syncPlatform(String platform) async {
     syncCalls.add(platform);
-    if (syncFails.contains(platform)) throw const GatewayException('bridge_down', 'the bridge did not answer', status: 502);
+    if (syncFails.contains(platform)) {
+      throw const GatewayException('bridge_down', 'the bridge did not answer', status: 502);
+    }
     final script = syncScript[platform];
     if (script == null || script.isEmpty) {
       return PlatformSync(platform: platform, chats: chatList.where((c) => c.platform == platform).length);
@@ -138,6 +178,7 @@ class FakeMessengerApi implements MessengerApi {
   }
 
   LibraryPage libraryPage = const LibraryPage();
+
   /// Pages by kind, for a test that wants kinds to differ; a kind not in it gets [libraryPage].
   final Map<String, LibraryPage> libraryByKind = {};
   final List<String> libraryAsked = [];
@@ -157,7 +198,11 @@ class FakeMessengerApi implements MessengerApi {
   }
 
   @override
-  Future<({List<BridgedMessage> messages, String next})> history(String chatId, {String before = '', int limit = 40}) async {
+  Future<({List<BridgedMessage> messages, String next})> history(
+    String chatId, {
+    String before = '',
+    int limit = 40,
+  }) async {
     await historyGate;
     final refused = historyError;
     if (refused != null) throw GatewayException('UNAVAILABLE', refused);
@@ -165,10 +210,20 @@ class FakeMessengerApi implements MessengerApi {
   }
 
   @override
-  Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', String txn = '', bool silent = false, int scheduleAt = 0}) async {
+  Future<String> send(
+    String chatId,
+    String text, {
+    String replyTo = '',
+    String editOf = '',
+    String txn = '',
+    bool silent = false,
+    int scheduleAt = 0,
+  }) async {
     if (silent || scheduleAt > 0) sendOptions.add('${silent ? 'silent' : ''}${scheduleAt > 0 ? 'at$scheduleAt' : ''}');
     await sendGate;
-    if (failSend) throw const GatewayException('too_large', 'That message is longer than this network allows.', status: 413);
+    if (failSend) {
+      throw const GatewayException('too_large', 'That message is longer than this network allows.', status: 413);
+    }
     sent.add((chat: chatId, text: text, replyTo: replyTo, editOf: editOf));
     final id = '\$sent${sent.length}';
     messages.putIfAbsent(chatId, () => []).add(msg(id, text, ts: 1000 + sent.length, me: true, chat: chatId));
@@ -179,13 +234,15 @@ class FakeMessengerApi implements MessengerApi {
   Future<void> deleteMessage(String chatId, String eventId) async => deleted.add(eventId);
 
   @override
-  Future<void> react(String chatId, String eventId, String key, {required bool on}) async => reactions.add('${on ? '+' : '-'}$key@$eventId');
+  Future<void> react(String chatId, String eventId, String key, {required bool on}) async =>
+      reactions.add('${on ? '+' : '-'}$key@$eventId');
 
   /// What the node answers about a chat's reactions; null stands for a node that cannot say.
   ReactionChoices? choices;
 
   @override
-  Future<ReactionChoices> reactionChoices(String chatId) async => choices ?? (throw const GatewayException('unsupported', 'no'));
+  Future<ReactionChoices> reactionChoices(String chatId) async =>
+      choices ?? (throw const GatewayException('unsupported', 'no'));
 
   @override
   Future<void> markRead(String chatId) async {}
@@ -202,7 +259,14 @@ class FakeMessengerApi implements MessengerApi {
     accessCalls.add((chat: chatId, allow: allow));
     final i = chatList.indexWhere((c) => c.id == chatId);
     final old = chatList[i];
-    final updated = chatOf(id: old.id, platform: old.platform, title: old.title, access: allow, caps: old.caps, activity: old.activityAt);
+    final updated = chatOf(
+      id: old.id,
+      platform: old.platform,
+      title: old.title,
+      access: allow,
+      caps: old.caps,
+      activity: old.activityAt,
+    );
     chatList[i] = updated;
     return updated;
   }
@@ -213,21 +277,42 @@ class FakeMessengerApi implements MessengerApi {
   List<PluginInfo> pluginList = [];
 
   @override
-  Future<String> sendMedia(String chatId, Uint8List bytes,
-      {required String name, required String mime, String caption = '', String replyTo = '', bool voice = false, int width = 0, int height = 0, int durationMs = 0, bool silent = false, int scheduleAt = 0, bool viewOnce = false, bool videoNote = false}) async {
+  Future<String> sendMedia(
+    String chatId,
+    Uint8List bytes, {
+    required String name,
+    required String mime,
+    String caption = '',
+    String replyTo = '',
+    bool voice = false,
+    int width = 0,
+    int height = 0,
+    int durationMs = 0,
+    bool silent = false,
+    int scheduleAt = 0,
+    bool viewOnce = false,
+    bool videoNote = false,
+  }) async {
     if (viewOnce || videoNote) sendOptions.add('${viewOnce ? 'viewonce' : ''}${videoNote ? 'videonote' : ''}');
     mediaSent.add((chat: chatId, name: name, mime: mime, size: bytes.length, caption: caption, voice: voice));
     return '\$media${mediaSent.length}';
   }
 
   @override
-  Future<String> startPoll(String chatId, {required String question, required List<String> answers, int maxSelections = 1, bool hidden = false}) async {
+  Future<String> startPoll(
+    String chatId, {
+    required String question,
+    required List<String> answers,
+    int maxSelections = 1,
+    bool hidden = false,
+  }) async {
     polls.add('$chatId|$question|${answers.join(',')}|$maxSelections|$hidden');
     return '\$poll${polls.length}';
   }
 
   @override
-  Future<void> vote(String chatId, String pollId, List<String> answers) async => votes.add('$chatId|$pollId|${answers.join(',')}');
+  Future<void> vote(String chatId, String pollId, List<String> answers) async =>
+      votes.add('$chatId|$pollId|${answers.join(',')}');
 
   /// Chats read on their own (with a bot's info), by id; a chat not here is answered from [chatList].
   final Map<String, BridgedChat> chatInfo = {};
@@ -236,7 +321,8 @@ class FakeMessengerApi implements MessengerApi {
   final ops = <String>[];
 
   @override
-  Future<void> forward(String chatId, List<String> messageIds, String toChatId, {bool hideAuthor = false}) async => ops.add('forward $chatId ${messageIds.join(',')} > $toChatId');
+  Future<void> forward(String chatId, List<String> messageIds, String toChatId, {bool hideAuthor = false}) async =>
+      ops.add('forward $chatId ${messageIds.join(',')} > $toChatId');
 
   @override
   Future<String> startThread(String chatId, String messageId, String name) async {
@@ -245,24 +331,41 @@ class FakeMessengerApi implements MessengerApi {
   }
 
   @override
-  Future<void> pinMessage(String chatId, String messageId, {required bool on}) async => ops.add('${on ? 'pin' : 'unpin'} $messageId');
+  Future<void> pinMessage(String chatId, String messageId, {required bool on}) async =>
+      ops.add('${on ? 'pin' : 'unpin'} $messageId');
 
   @override
-  Future<void> star(String chatId, String messageId, {required bool on}) async => ops.add('${on ? 'star' : 'unstar'} $messageId');
+  Future<void> star(String chatId, String messageId, {required bool on}) async =>
+      ops.add('${on ? 'star' : 'unstar'} $messageId');
 
   @override
   Future<void> setDisappear(String chatId, int seconds) async => ops.add('ttl $seconds');
 
   @override
-  Future<String> sendRich(String chatId, String kind,
-      {double lat = 0, double lng = 0, String name = '', String address = '', String phone = '', String replyTo = '', bool silent = false}) async {
+  Future<String> sendRich(
+    String chatId,
+    String kind, {
+    double lat = 0,
+    double lng = 0,
+    String name = '',
+    String address = '',
+    String phone = '',
+    String replyTo = '',
+    bool silent = false,
+  }) async {
     ops.add('$kind $lat,$lng $name $phone');
     return '\$rich${ops.length}';
   }
+
   ButtonResult pressResult = const ButtonResult(text: 'ok');
 
   @override
-  Future<BridgedChat?> chat(String chatId) async => chatInfo[chatId] ?? [for (final c in chatList) if (c.id == chatId) c].firstOrNull;
+  Future<BridgedChat?> chat(String chatId) async =>
+      chatInfo[chatId] ??
+      [
+        for (final c in chatList)
+          if (c.id == chatId) c,
+      ].firstOrNull;
 
   @override
   Future<ButtonResult> pressButton(String chatId, String messageId, String button) async {
@@ -283,7 +386,11 @@ class FakeMessengerApi implements MessengerApi {
     pluginCalls.add('$chatId|$messageId|$handler');
     final f = onPluginAction;
     if (f != null) return f(chatId, messageId, handler, data);
-    return {'actions': [{'type': 'vote', 'poll': messageId, 'answers': data['answers']}]};
+    return {
+      'actions': [
+        {'type': 'vote', 'poll': messageId, 'answers': data['answers']},
+      ],
+    };
   }
 
   @override
@@ -320,7 +427,8 @@ class FakeMessengerApi implements MessengerApi {
   @override
   Future<PersonRef> resolvePerson(String platform, String login, String identifier) async {
     _groupCall('resolve:$platform:$login:$identifier');
-    return people[identifier] ?? (throw const GatewayException('M_NOT_FOUND', 'Identifier not found', status: 404, source: 'bridge'));
+    return people[identifier] ??
+        (throw const GatewayException('M_NOT_FOUND', 'Identifier not found', status: 404, source: 'bridge'));
   }
 
   @override
@@ -332,7 +440,10 @@ class FakeMessengerApi implements MessengerApi {
   @override
   Future<List<PersonRef>> searchPeople(String platform, String login, String query) async {
     _groupCall('search:$platform:$login:$query');
-    return [for (final p in contactList) if (p.label.toLowerCase().contains(query.toLowerCase())) p];
+    return [
+      for (final p in contactList)
+        if (p.label.toLowerCase().contains(query.toLowerCase())) p,
+    ];
   }
 
   @override
@@ -353,7 +464,9 @@ class FakeMessengerApi implements MessengerApi {
     List<String> participants = const [],
     int disappearMs = 0,
   }) async {
-    _groupCall('create:$platform:$login:$type:$name:$topic:$username:$avatarMxc:${participants.join(',')}:$disappearMs');
+    _groupCall(
+      'create:$platform:$login:$type:$name:$topic:$username:$avatarMxc:${participants.join(',')}:$disappearMs',
+    );
     return created;
   }
 
@@ -374,7 +487,13 @@ class FakeMessengerApi implements MessengerApi {
     if (p != null) return p;
     final c = chatList.where((c) => c.id == chatId).firstOrNull;
     if (c == null) throw const GatewayException('not_found', 'no such chat', status: 404);
-    return BridgedProfile(chatId: chatId, platform: c.platform, kind: userId.isEmpty ? c.kind : 'dm', userId: userId, name: userId.isEmpty ? c.title : userId);
+    return BridgedProfile(
+      chatId: chatId,
+      platform: c.platform,
+      kind: userId.isEmpty ? c.kind : 'dm',
+      userId: userId,
+      name: userId.isEmpty ? c.title : userId,
+    );
   }
 
   @override
@@ -428,7 +547,10 @@ class FakeAgentApi implements AgentApi {
   int _runs = 0;
 
   @override
-  Future<List<AgentChoice>> agents() async => const [AgentChoice(id: 'brain', name: 'Decillion', kind: 'brain'), AgentChoice(id: 'a1', name: 'Researcher', kind: 'agent')];
+  Future<List<AgentChoice>> agents() async => const [
+    AgentChoice(id: 'brain', name: 'Decillion', kind: 'brain'),
+    AgentChoice(id: 'a1', name: 'Researcher', kind: 'agent'),
+  ];
 
   @override
   Future<({String runId, String status, String agentName})> start({
@@ -440,30 +562,40 @@ class FakeAgentApi implements AgentApi {
     bool memory = true,
     String submission = '',
   }) async {
-    started.add({'agent': agent, 'instruction': instruction, 'thread_key': threadKey, 'context': context, 'computer': computer});
+    started.add({
+      'agent': agent,
+      'instruction': instruction,
+      'thread_key': threadKey,
+      'context': context,
+      'computer': computer,
+    });
     return (runId: 'run-${++_runs}', status: 'queued', agentName: agent == 'brain' ? 'Decillion' : 'Researcher');
   }
 
   @override
-  Future<Map<String, dynamic>> run(String runId) async => runScript.isEmpty ? {'status': 'done', 'reply': 'Dana wants the invoice today.'} : runScript.removeAt(0);
+  Future<Map<String, dynamic>> run(String runId) async =>
+      runScript.isEmpty ? {'status': 'done', 'reply': 'Dana wants the invoice today.'} : runScript.removeAt(0);
 
   @override
   Future<void> cancel(String runId) async => cancelled.add(runId);
 
   @override
-  Future<void> answer(String runId, String questionId, String answer) async => answers.add('$runId/$questionId/$answer');
+  Future<void> answer(String runId, String questionId, String answer) async =>
+      answers.add('$runId/$questionId/$answer');
 
   /// The room the node makes for a chat nobody asked about yet ('' = the node cannot say).
   String openedSpace = '';
   String openedRoom = '';
   @override
-  Future<({String spaceId, String roomId})?> openRoom(String chatId) async => openedSpace.isEmpty ? null : (spaceId: openedSpace, roomId: openedRoom);
+  Future<({String spaceId, String roomId})?> openRoom(String chatId) async =>
+      openedSpace.isEmpty ? null : (spaceId: openedSpace, roomId: openedRoom);
 
   @override
   Future<List<({String role, String text, DateTime at})>> thread(String key) async => history;
 
   @override
-  Future<AgentThread> readThread(String key) async => AgentThread(lines: history, spaceId: threadSpace, roomId: threadRoom);
+  Future<AgentThread> readThread(String key) async =>
+      AgentThread(lines: history, spaceId: threadSpace, roomId: threadRoom);
 
   @override
   Future<void> clear(String key) async => cleared.add(key);
@@ -489,7 +621,13 @@ class FakeBalePayApi implements BalePayApi {
     if (err != null) throw err;
     final pack = baleInfo.packs.firstWhere((p) => p.id == packId);
     return BaleCheckout(
-      payment: BalePayment(id: 'pay1', status: BalePayStatus.pending, credits: pack.credits, priceToman: pack.priceToman, expiresAt: DateTime.now().add(const Duration(minutes: 30))),
+      payment: BalePayment(
+        id: 'pay1',
+        status: BalePayStatus.pending,
+        credits: pack.credits,
+        priceToman: pack.priceToman,
+        expiresAt: DateTime.now().add(const Duration(minutes: 30)),
+      ),
       code: 'ABCD-2345',
       bot: baleInfo.bot,
       botUrl: 'https://ble.ir/${baleInfo.bot}',
@@ -500,8 +638,9 @@ class FakeBalePayApi implements BalePayApi {
   @override
   Future<BalePayment> balePayStatus(String paymentId) async {
     baleStatusCalls.add(paymentId);
-    final status = baleStatuses.length > 1 ? baleStatuses.removeAt(0) : (baleStatuses.isEmpty ? BalePayStatus.pending : baleStatuses.first);
+    final status = baleStatuses.length > 1
+        ? baleStatuses.removeAt(0)
+        : (baleStatuses.isEmpty ? BalePayStatus.pending : baleStatuses.first);
     return BalePayment(id: paymentId, status: status, credits: 500, priceToman: 50000);
   }
-
 }

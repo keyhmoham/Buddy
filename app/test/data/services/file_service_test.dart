@@ -48,8 +48,7 @@ class _FileStubClient extends BuddyApiClient {
         }
         return ApiResponse(200, rec);
       case 'file_list':
-        final list =
-            files.values.where((f) => f['space_id'] == body['space']).toList();
+        final list = files.values.where((f) => f['space_id'] == body['space']).toList();
         return ApiResponse(200, {'files': list});
       case 'file_delete':
         files.remove(body['file']);
@@ -79,8 +78,7 @@ class _FileStubClient extends BuddyApiClient {
 }
 
 void main() {
-  test('uploadFile stores bytes and returns metadata with content_url',
-      () async {
+  test('uploadFile stores bytes and returns metadata with content_url', () async {
     final client = _FileStubClient();
     final service = BuddyService(client);
 
@@ -124,14 +122,11 @@ void main() {
     expect(utf8.decode(bytes), 'hello world');
   });
 
-  test('fetchSpaceFiles lists uploaded files and deleteFile removes them',
-      () async {
+  test('fetchSpaceFiles lists uploaded files and deleteFile removes them', () async {
     final client = _FileStubClient();
     final service = BuddyService(client);
-    await service.uploadFile('space-1',
-        name: 'a.png', mime: 'image/png', bytes: Uint8List.fromList([1]));
-    await service.uploadFile('space-1',
-        name: 'b.mp4', mime: 'video/mp4', bytes: Uint8List.fromList([2]));
+    await service.uploadFile('space-1', name: 'a.png', mime: 'image/png', bytes: Uint8List.fromList([1]));
+    await service.uploadFile('space-1', name: 'b.mp4', mime: 'video/mp4', bytes: Uint8List.fromList([2]));
 
     final list = await service.fetchSpaceFiles('space-1');
     expect(list, hasLength(2));
@@ -141,8 +136,7 @@ void main() {
     expect(after, hasLength(1));
   });
 
-  test('dmFileUpload sends Decillion voice metadata on users.dm_file_upload',
-      () async {
+  test('dmFileUpload sends Decillion voice metadata on users.dm_file_upload', () async {
     final client = _FileStubClient();
     final service = BuddyService(client);
     final f = await service.dmFileUpload(
@@ -168,12 +162,7 @@ void main() {
   test('dmFileUpload omits voice fields for plain audio attachments', () async {
     final client = _FileStubClient();
     final service = BuddyService(client);
-    await service.dmFileUpload(
-      'peer-1',
-      name: 'song.mp3',
-      mime: 'audio/mpeg',
-      bytes: Uint8List.fromList([9]),
-    );
+    await service.dmFileUpload('peer-1', name: 'song.mp3', mime: 'audio/mpeg', bytes: Uint8List.fromList([9]));
 
     expect(client.lastDmUpload?.containsKey('voice'), isFalse);
     expect(client.lastDmUpload?.containsKey('duration_ms'), isFalse);

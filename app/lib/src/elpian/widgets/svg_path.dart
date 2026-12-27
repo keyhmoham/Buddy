@@ -8,10 +8,8 @@ import 'package:flutter/widgets.dart';
 Path parseSvgPath(String data) {
   final path = Path();
   final tokens = RegExp(
-          r'[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?')
-      .allMatches(data)
-      .map((m) => m[0]!)
-      .toList();
+    r'[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?',
+  ).allMatches(data).map((m) => m[0]!).toList();
   var i = 0;
   var cx = 0.0, cy = 0.0; // current point
   var sx = 0.0, sy = 0.0; // subpath start
@@ -138,8 +136,12 @@ Path parseSvgPath(String data) {
 
 /// An icon drawn from SVG path data in a 24x24 viewBox, scaled to [size].
 class SvgPathIcon extends StatelessWidget {
-  const SvgPathIcon(
-      {super.key, required this.path, this.size = 24, this.color});
+  const SvgPathIcon({
+    super.key,
+    required this.path,
+    this.size = 24,
+    this.color,
+  });
 
   final String path;
   final double size;

@@ -24,25 +24,16 @@ Future<RoomThread?> showRoomThreads(
   required String spaceId,
   required String roomId,
   required String currentId,
-}) =>
-    showAdaptivePanel<RoomThread>(
-      context,
-      RoomThreadsPanel(
-          spaceId: spaceId,
-          roomId: roomId,
-          currentId: currentId),
-      maxWidth: 480,
-      maxHeight: 640,
-      heightFactor: .8,
-    );
+}) => showAdaptivePanel<RoomThread>(
+  context,
+  RoomThreadsPanel(spaceId: spaceId, roomId: roomId, currentId: currentId),
+  maxWidth: 480,
+  maxHeight: 640,
+  heightFactor: .8,
+);
 
 class RoomThreadsPanel extends ConsumerStatefulWidget {
-  const RoomThreadsPanel({
-    super.key,
-    required this.spaceId,
-    required this.roomId,
-    required this.currentId,
-  });
+  const RoomThreadsPanel({super.key, required this.spaceId, required this.roomId, required this.currentId});
   final String spaceId;
 
   /// The room (its main thread's id).
@@ -66,8 +57,7 @@ class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final thread =
-          await ref.read(buddyServiceProvider).createRoomThread(widget.spaceId, widget.roomId);
+      final thread = await ref.read(buddyServiceProvider).createRoomThread(widget.spaceId, widget.roomId);
       if (mounted) Navigator.of(context).pop(thread);
     } catch (e) {
       if (mounted) {
@@ -99,15 +89,10 @@ class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
       builder: (context) => AlertDialog(
         icon: const Icon(AppIcons.trash2),
         title: Text(context.l10n.delete4(thread.title)),
-        content: Text(
-            context.l10n.itsMessagesAreDeletedForEveryone),
+        content: Text(context.l10n.itsMessagesAreDeletedForEveryone),
         actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(context.l10n.cancel)),
-          FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(context.l10n.delete2)),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(context.l10n.delete2)),
         ],
       ),
     );
@@ -133,8 +118,7 @@ class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
     final main = read.value?.main;
     final threads = read.value?.threads ?? const <RoomThread>[];
     final loading = read.isLoading && !read.hasValue;
-    final error = _error ??
-        (read.hasError ? context.l10n.couldNotLoadThreads(read.error!) : null);
+    final error = _error ?? (read.hasError ? context.l10n.couldNotLoadThreads(read.error!) : null);
     return Material(
       color: Colors.transparent,
       child: Column(
@@ -143,58 +127,61 @@ class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
         children: [
           Padding(
             padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 18, 12, 6)),
-            child: Row(children: [
-              Expanded(
-                child: Column(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(context.l10n.threads,
-                          style: TextStyle(
-                              fontSize: context.text.heading, fontWeight: context.weight(700))),
+                      Text(
+                        context.l10n.threads,
+                        style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
+                      ),
                       SizedBox(height: context.space(2)),
                       Text(
-                          context.l10n.eachThreadHasItsOwnHistory,
-                          style: TextStyle(
-                              fontSize: context.text.small, color: scheme.onSurfaceVariant)),
-                    ]),
-              ),
-              FilledButton.tonalIcon(
-                onPressed: _busy || loading ? null : _create,
-                icon: Icon(AppIcons.messageSquarePlus, size: context.iconSize(18)),
-                label: Text(context.l10n.newThread),
-              ),
-            ]),
+                        context.l10n.eachThreadHasItsOwnHistory,
+                        style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ),
+                FilledButton.tonalIcon(
+                  onPressed: _busy || loading ? null : _create,
+                  icon: Icon(AppIcons.messageSquarePlus, size: context.iconSize(18)),
+                  label: Text(context.l10n.newThread),
+                ),
+              ],
+            ),
           ),
           if (error != null)
             Padding(
               padding: context.insets(const EdgeInsets.fromLTRB(20, 4, 20, 4)),
-              child: Text(error,
-                  style: TextStyle(fontSize: context.text.small, color: scheme.error)),
+              child: Text(
+                error,
+                style: TextStyle(fontSize: context.text.small, color: scheme.error),
+              ),
             ),
           Flexible(
             child: loading
                 ? Padding(
                     padding: context.insets(const EdgeInsets.all(32)),
-                    child: const Center(child: CircularProgressIndicator()))
+                    child: const Center(child: CircularProgressIndicator()),
+                  )
                 : ListView(
                     shrinkWrap: true,
                     padding: context.insets(const EdgeInsets.fromLTRB(8, 4, 8, 16)),
                     children: [
                       if (main != null)
-                        _tile(main,
-                            icon: AppIcons.messagesSquare,
-                            subtitle: context.l10n.theRoomSMainConversation),
+                        _tile(main, icon: AppIcons.messagesSquare, subtitle: context.l10n.theRoomSMainConversation),
                       if (threads.isNotEmpty) const Divider(height: 12),
-                      for (final t in threads)
-                        _tile(t, icon: AppIcons.chat),
+                      for (final t in threads) _tile(t, icon: AppIcons.chat),
                       if (threads.isEmpty)
                         Padding(
                           padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 4)),
                           child: Text(
-                              context.l10n.noOtherThreadsYetOpenOne,
-                              style: TextStyle(
-                                  fontSize: context.text.small,
-                                  color: scheme.onSurfaceVariant)),
+                            context.l10n.noOtherThreadsYetOpenOne,
+                            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+                          ),
                         ),
                     ],
                   ),
@@ -212,14 +199,17 @@ class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
       selectedTileColor: ThemeRoles.selectedFill(context),
       shape: context.style.shape(AppShape.innerOf(context)),
       leading: Icon(icon),
-      title: Text(t.title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontWeight: context.weight(700))),
+      title: Text(
+        t.title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontWeight: context.weight(700)),
+      ),
       subtitle: Text(
-          preview.isNotEmpty ? preview : (subtitle ?? appL10n.data('No messages yet')),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis),
+        preview.isNotEmpty ? preview : (subtitle ?? appL10n.data('No messages yet')),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
       trailing: t.isMain
           ? (selected ? const Icon(AppIcons.check) : null)
           : AppPopupMenuButton<String>(
@@ -231,17 +221,21 @@ class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
               },
               itemBuilder: (_) => [
                 PopupMenuItem(
-                    value: 'rename',
-                    child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: const Icon(AppIcons.pencil),
-                        title: Text(context.l10n.rename))),
+                  value: 'rename',
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(AppIcons.pencil),
+                    title: Text(context.l10n.rename),
+                  ),
+                ),
                 PopupMenuItem(
-                    value: 'delete',
-                    child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: const Icon(AppIcons.trash2),
-                        title: Text(context.l10n.deleteThread))),
+                  value: 'delete',
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(AppIcons.trash2),
+                    title: Text(context.l10n.deleteThread),
+                  ),
+                ),
               ],
             ),
       onTap: () => Navigator.of(context).pop(t),
@@ -269,21 +263,17 @@ class _ThreadTitleDialogState extends State<_ThreadTitleDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(context.l10n.renameThread),
-        content: TextField(
-          controller: _title,
-          autofocus: true,
-          maxLength: 60,
-          decoration: InputDecoration(labelText: context.l10n.title),
-          onSubmitted: (v) => Navigator.pop(context, v),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(context.l10n.cancel)),
-          FilledButton(
-              onPressed: () => Navigator.pop(context, _title.text),
-              child: Text(context.l10n.save)),
-        ],
-      );
+    title: Text(context.l10n.renameThread),
+    content: TextField(
+      controller: _title,
+      autofocus: true,
+      maxLength: 60,
+      decoration: InputDecoration(labelText: context.l10n.title),
+      onSubmitted: (v) => Navigator.pop(context, v),
+    ),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
+      FilledButton(onPressed: () => Navigator.pop(context, _title.text), child: Text(context.l10n.save)),
+    ],
+  );
 }

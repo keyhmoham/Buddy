@@ -29,11 +29,7 @@ mixin _RoomChatScrolling on _RoomChatBase {
     RoomChatScrollStore.save(
       spaceId ?? widget.spaceId,
       roomId ?? widget.roomId,
-      RoomChatScroll(
-        offset: pos.pixels,
-        nearBottom: nearBottom,
-        maxExtent: pos.maxScrollExtent,
-      ),
+      RoomChatScroll(offset: pos.pixels, nearBottom: nearBottom, maxExtent: pos.maxScrollExtent),
     );
   }
 
@@ -111,10 +107,7 @@ mixin _RoomChatScrolling on _RoomChatBase {
       if (!mounted || !_chatScroll.hasClients) return;
       _persistScroll();
       final pixels = _chatScroll.position.pixels;
-      if (widget.onLoadOlder != null &&
-          widget.hasMore &&
-          !widget.loadingOlder &&
-          pixels <= 80) {
+      if (widget.onLoadOlder != null && widget.hasMore && !widget.loadingOlder && pixels <= 80) {
         widget.onLoadOlder!();
       }
       final context = _chatScroll.position.context.notificationContext;

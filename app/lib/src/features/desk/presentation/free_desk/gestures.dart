@@ -16,9 +16,7 @@ mixin _FreeDeskGestures on _FreeDeskBase {
       return;
     }
     _glide.stop();
-    _anchor = _cursorAt = _toWorld(
-      d.pointerCount == 1 ? _downAt : d.localFocalPoint,
-    );
+    _anchor = _cursorAt = _toWorld(d.pointerCount == 1 ? _downAt : d.localFocalPoint);
     if (d.pointerCount > 1 || _tool == BoardTool.hand) {
       _beginPan(d.localFocalPoint);
       return;
@@ -45,9 +43,7 @@ mixin _FreeDeskGestures on _FreeDeskBase {
       case BoardTool.arrow:
         _mode = _Mode.arrow;
         final box = _boxAt(_anchor);
-        _arrowFrom = box == null
-            ? DeskEnd(point: _anchor)
-            : DeskEnd(ref: box.ref);
+        _arrowFrom = box == null ? DeskEnd(point: _anchor) : DeskEnd(ref: box.ref);
         _snap = box?.rect;
       case BoardTool.pen:
         _mode = _Mode.pen;
@@ -68,9 +64,7 @@ mixin _FreeDeskGestures on _FreeDeskBase {
     final here = _toWorld(d.localFocalPoint);
     switch (_mode) {
       case _Mode.pan:
-        final next = (_startScale * d.scale)
-            .clamp(_minScale, _maxScale)
-            .toDouble();
+        final next = (_startScale * d.scale).clamp(_minScale, _maxScale).toDouble();
         setState(() {
           _scale = next;
           _pan = d.localFocalPoint - _focalWorld * next;
@@ -126,12 +120,8 @@ mixin _FreeDeskGestures on _FreeDeskBase {
       case _Mode.arrow:
         final from = _arrowFrom;
         final box = _boxAt(_cursorAt);
-        final to = box == null
-            ? DeskEnd(point: _cursorAt)
-            : DeskEnd(ref: box.ref);
-        if (from != null &&
-            (_cursorAt - _anchor).distance > 12 &&
-            !(from.stuck && from.ref == to.ref)) {
+        final to = box == null ? DeskEnd(point: _cursorAt) : DeskEnd(ref: box.ref);
+        if (from != null && (_cursorAt - _anchor).distance > 12 && !(from.stuck && from.ref == to.ref)) {
           _makeArrow(from, to);
         }
       case _Mode.pen:
@@ -172,9 +162,7 @@ mixin _FreeDeskGestures on _FreeDeskBase {
         final hit = _lineAt(p);
         setState(() {
           if (HardwareKeyboard.instance.isShiftPressed && hit != null) {
-            _selected.contains(hit.id)
-                ? _selected.remove(hit.id)
-                : _selected.add(hit.id);
+            _selected.contains(hit.id) ? _selected.remove(hit.id) : _selected.add(hit.id);
           } else {
             _selected
               ..clear()
@@ -206,25 +194,18 @@ mixin _FreeDeskGestures on _FreeDeskBase {
     if (e is! PointerScrollEvent) return;
     GestureBinding.instance.pointerSignalResolver.register(e, (event) {
       final s = event as PointerScrollEvent;
-      final zoom =
-          HardwareKeyboard.instance.isControlPressed ||
-          HardwareKeyboard.instance.isMetaPressed;
+      final zoom = HardwareKeyboard.instance.isControlPressed || HardwareKeyboard.instance.isMetaPressed;
       if (zoom) {
         _zoomAt(math.exp(-s.scrollDelta.dy / 320), s.localPosition);
       } else {
         final shift = HardwareKeyboard.instance.isShiftPressed;
-        setState(
-          () => _pan -= shift
-              ? Offset(s.scrollDelta.dy, 0)
-              : s.scrollDelta,
-        );
+        setState(() => _pan -= shift ? Offset(s.scrollDelta.dy, 0) : s.scrollDelta);
       }
     });
   }
 
   MouseCursor get _cursor => switch (_tool) {
-    BoardTool.hand =>
-      _mode == _Mode.pan ? SystemMouseCursors.grabbing : SystemMouseCursors.grab,
+    BoardTool.hand => _mode == _Mode.pan ? SystemMouseCursors.grabbing : SystemMouseCursors.grab,
     BoardTool.select => SystemMouseCursors.basic,
     _ => SystemMouseCursors.precise,
   };
@@ -278,9 +259,7 @@ mixin _FreeDeskGestures on _FreeDeskBase {
     if (_editing != null && _editing != it.id) return;
     setState(() {
       if (HardwareKeyboard.instance.isShiftPressed) {
-        _selected.contains(it.id)
-            ? _selected.remove(it.id)
-            : _selected.add(it.id);
+        _selected.contains(it.id) ? _selected.remove(it.id) : _selected.add(it.id);
       } else {
         _selected
           ..clear()

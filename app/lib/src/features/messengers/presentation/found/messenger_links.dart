@@ -32,7 +32,10 @@ MessengerLink? messengerLinkOf(Uri u) {
   final List<String> p;
   final Map<String, String> q;
   try {
-    p = [for (final s in u.pathSegments) if (s.isNotEmpty) s];
+    p = [
+      for (final s in u.pathSegments)
+        if (s.isNotEmpty) s,
+    ];
     q = u.queryParameters;
   } on FormatException {
     return null; // a broken percent sign
@@ -44,14 +47,18 @@ MessengerLink? messengerLinkOf(Uri u) {
       final code = p.firstOrNull == 'invite' ? p.skip(1).firstOrNull : p.firstOrNull;
       return code != null && _code.hasMatch(code) ? MessengerLink('whatsapp', LinkOpens.look, 'invite:$code') : null;
     case 'whatsapp.com' || 'www.whatsapp.com':
-      return p.length >= 2 && p[0] == 'channel' && _code.hasMatch(p[1]) ? MessengerLink('whatsapp', LinkOpens.look, 'channel:${p[1]}') : null;
+      return p.length >= 2 && p[0] == 'channel' && _code.hasMatch(p[1])
+          ? MessengerLink('whatsapp', LinkOpens.look, 'channel:${p[1]}')
+          : null;
     case 'wa.me':
       return p.length == 1 ? _number('whatsapp', p[0]) : null;
     case 'api.whatsapp.com':
       return p.firstOrNull == 'send' ? _number('whatsapp', q['phone'] ?? '') : null;
     case 'signal.me':
       // #p/ is a number, #eu/ a username.
-      return u.fragment.startsWith('p/') || u.fragment.startsWith('eu/') ? MessengerLink('signal', LinkOpens.start, '$u') : null;
+      return u.fragment.startsWith('p/') || u.fragment.startsWith('eu/')
+          ? MessengerLink('signal', LinkOpens.start, '$u')
+          : null;
     default:
       final target = blueskyTarget('$u');
       return target.isEmpty ? null : MessengerLink('bluesky', LinkOpens.page, target);
@@ -73,13 +80,29 @@ MessengerLink? _telegram(List<String> path, Map<String, String> q) {
     if (_digits.hasMatch(rest)) return MessengerLink('telegram', LinkOpens.start, '+$rest');
     return _code.hasMatch(rest) ? MessengerLink('telegram', LinkOpens.look, '+$rest') : null;
   }
-  if (first == 'joinchat') return p.length > 1 && _code.hasMatch(p[1]) ? MessengerLink('telegram', LinkOpens.look, '+${p[1]}') : null;
+  if (first == 'joinchat') {
+    return p.length > 1 && _code.hasMatch(p[1]) ? MessengerLink('telegram', LinkOpens.look, '+${p[1]}') : null;
+  }
   if (!_username.hasMatch(first) || telegramReserved.contains(first.toLowerCase())) return null;
   // What a bot is started with, a video chat or a boost is for Telegram's own app.
-  if (const ['start', 'startgroup', 'startchannel', 'startapp', 'voicechat', 'videochat', 'livestream', 'boost', 'story'].any(q.containsKey)) return null;
+  if (const [
+    'start',
+    'startgroup',
+    'startchannel',
+    'startapp',
+    'voicechat',
+    'videochat',
+    'livestream',
+    'boost',
+    'story',
+  ].any(q.containsKey)) {
+    return null;
+  }
   if (p.length == 1) return MessengerLink('telegram', LinkOpens.look, '@$first');
   final post = p.last; // name/12, or name/topic/12
-  return p.length <= 3 && RegExp(r'^\d+$').hasMatch(post) ? MessengerLink('telegram', LinkOpens.look, '@$first', message: post) : null;
+  return p.length <= 3 && RegExp(r'^\d+$').hasMatch(post)
+      ? MessengerLink('telegram', LinkOpens.look, '@$first', message: post)
+      : null;
 }
 
 /// What a bsky.app address shows, as `messenger.page` takes it; empty when it is none Buddy can draw.
@@ -88,7 +111,10 @@ String blueskyTarget(String url) {
   if (u == null || (u.host != 'bsky.app' && u.host != 'www.bsky.app')) return '';
   final List<String> p;
   try {
-    p = [for (final s in u.pathSegments) if (s.isNotEmpty) s];
+    p = [
+      for (final s in u.pathSegments)
+        if (s.isNotEmpty) s,
+    ];
   } on FormatException {
     return ''; // a broken percent sign
   }

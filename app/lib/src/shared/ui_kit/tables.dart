@@ -31,7 +31,10 @@ double? _aggregate(List<double> vs, String how) {
   };
 }
 
-List<String> _fields(Object? v) => [for (final f in asList(v)) if ('$f'.isNotEmpty) '$f'];
+List<String> _fields(Object? v) => [
+  for (final f in asList(v))
+    if ('$f'.isNotEmpty) '$f',
+];
 
 /// A pivot table: rows grouped by `rows` (one field or several), columns by
 /// `columns`, cells the `aggregate` (sum, count, avg, min, max) of `value`,
@@ -52,7 +55,8 @@ class PivotTable extends StatelessWidget {
     final format = props['format'] == null ? (how == 'count' ? 'integer' : null) : '${props['format']}';
     final totals = asBool(props['totals'], true);
     final heat = asBool(props['heat'], true);
-    String keyOf(Map<String, dynamic> r, List<String> fs) => fs.isEmpty ? context.l10n.all : fs.map((f) => asText(field(r, f))).join(' · ');
+    String keyOf(Map<String, dynamic> r, List<String> fs) =>
+        fs.isEmpty ? context.l10n.all : fs.map((f) => asText(field(r, f))).join(' · ');
     final rowKeys = <String>[], colKeys = <String>[];
     final cells = <String, List<double>>{};
     final rowAll = <String, List<double>>{}, colAll = <String, List<double>>{};
@@ -79,41 +83,59 @@ class PivotTable extends StatelessWidget {
     final color = p.parse(props['color']) ?? p.accent;
     final showCols = colFields.isNotEmpty;
 
-    TextStyle head = VizText.label(p).copyWith(fontSize: context.text.small, fontWeight: context.weight(700), color: p.textSecondary);
+    TextStyle head = VizText.label(
+      p,
+    ).copyWith(fontSize: context.text.small, fontWeight: context.weight(700), color: p.textSecondary);
     TextStyle num0 = VizText.value(p).copyWith(fontSize: context.text.label);
     Widget cell(String text, {TextStyle? style, Color? bg, bool right = true, VoidCallback? onTap}) => InkWell(
-          onTap: onTap,
-          child: Container(
-            color: bg,
-            padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 10)),
-            alignment: right ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-            child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style ?? num0),
-          ),
-        );
+      onTap: onTap,
+      child: Container(
+        color: bg,
+        padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 10)),
+        alignment: right ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+        child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style ?? num0),
+      ),
+    );
     final header = [
       cell(rowFields.isEmpty ? '' : rowFields.join(' · '), style: head, right: false),
-      for (final ck in showCols ? colKeys : const ['Value']) cell(showCols ? ck : (vf == null ? 'Count' : '${capitalized(how)} of $vf'), style: head),
+      for (final ck in showCols ? colKeys : const ['Value'])
+        cell(showCols ? ck : (vf == null ? 'Count' : '${capitalized(how)} of $vf'), style: head),
       if (totals && showCols) cell(context.l10n.total, style: head),
     ];
     final body = [
       for (final rk in rowKeys)
         [
-          cell(rk, style: VizText.value(p).copyWith(fontSize: context.text.label, fontWeight: context.weight(600)), right: false),
+          cell(
+            rk,
+            style: VizText.value(p).copyWith(fontSize: context.text.label, fontWeight: context.weight(600)),
+            right: false,
+          ),
           for (final ck in colKeys)
             () {
               final v = values['$rk\u0000$ck'];
               final t = v == null || hi == lo ? 0.0 : (v - lo) / (hi - lo);
-              return cell(v == null ? '—' : formatValue(v, format),
-                  bg: heat && v != null ? Color.lerp(Colors.transparent, p.tonal(color, 2.4), t) : null,
-                  onTap: onSelect == null || v == null ? null : () => onSelect!({'row': rk, 'column': ck, 'value': v}));
+              return cell(
+                v == null ? '—' : formatValue(v, format),
+                bg: heat && v != null ? Color.lerp(Colors.transparent, p.tonal(color, 2.4), t) : null,
+                onTap: onSelect == null || v == null ? null : () => onSelect!({'row': rk, 'column': ck, 'value': v}),
+              );
             }(),
-          if (totals && showCols) cell(formatValue(_aggregate(rowAll[rk] ?? const [], how), format), style: num0.copyWith(fontWeight: context.weight(700))),
+          if (totals && showCols)
+            cell(
+              formatValue(_aggregate(rowAll[rk] ?? const [], how), format),
+              style: num0.copyWith(fontWeight: context.weight(700)),
+            ),
         ],
       if (totals && rowKeys.length > 1)
         [
           cell(context.l10n.total, style: head.copyWith(color: p.textPrimary), right: false),
-          for (final ck in colKeys) cell(formatValue(_aggregate(colAll[ck] ?? const [], how), format), style: num0.copyWith(fontWeight: context.weight(700))),
-          if (showCols) cell(formatValue(_aggregate(all, how), format), style: num0.copyWith(fontWeight: context.weight(700))),
+          for (final ck in colKeys)
+            cell(
+              formatValue(_aggregate(colAll[ck] ?? const [], how), format),
+              style: num0.copyWith(fontWeight: context.weight(700)),
+            ),
+          if (showCols)
+            cell(formatValue(_aggregate(all, how), format), style: num0.copyWith(fontWeight: context.weight(700))),
         ],
     ];
     final table = Table(
@@ -121,10 +143,15 @@ class PivotTable extends StatelessWidget {
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       border: TableBorder(horizontalInside: BorderSide(color: p.grid)),
       children: [
-        TableRow(decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset)), children: header),
+        TableRow(
+          decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset)),
+          children: header,
+        ),
         for (final (i, r) in body.indexed)
           TableRow(
-            decoration: totals && rowKeys.length > 1 && i == body.length - 1 ? BoxDecoration(color: context.surfaceColor(SurfaceRole.inset)) : null,
+            decoration: totals && rowKeys.length > 1 && i == body.length - 1
+                ? BoxDecoration(color: context.surfaceColor(SurfaceRole.inset))
+                : null,
             children: r,
           ),
       ],
@@ -132,21 +159,36 @@ class PivotTable extends StatelessWidget {
     return ChartFrame(
       title: looseStr(props['title']),
       subtitle: looseStr(props['subtitle']),
-      child: LayoutBuilder(builder: (context, box) {
-        Widget out = CornerClip(
-          corners: context.corners(16),
-          child: DecoratedBox(
-            decoration: ShapeDecoration( shape: context.style.shapeOf(context.corners(16), side: BorderSide(color: p.grid))),
-            child: table,
-          ),
-        );
-        if (box.maxWidth.isFinite) {
-          out = SingleChildScrollView(scrollDirection: Axis.horizontal, child: ConstrainedBox(constraints: BoxConstraints(minWidth: box.maxWidth), child: out));
-        }
-        final maxH = asSizeOrNull(props['maxHeight']);
-        if (maxH != null) out = ConstrainedBox(constraints: BoxConstraints(maxHeight: maxH), child: SingleChildScrollView(child: out));
-        return out;
-      }),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          Widget out = CornerClip(
+            corners: context.corners(16),
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                shape: context.style.shapeOf(context.corners(16), side: BorderSide(color: p.grid)),
+              ),
+              child: table,
+            ),
+          );
+          if (box.maxWidth.isFinite) {
+            out = SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minWidth: box.maxWidth),
+                child: out,
+              ),
+            );
+          }
+          final maxH = asSizeOrNull(props['maxHeight']);
+          if (maxH != null) {
+            out = ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: maxH),
+              child: SingleChildScrollView(child: out),
+            );
+          }
+          return out;
+        },
+      ),
     );
   }
 }
@@ -176,72 +218,119 @@ class Leaderboard extends StatelessWidget {
     return ChartFrame(
       title: looseStr(props['title']),
       subtitle: looseStr(props['subtitle']),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        for (final (rank, (i, r)) in shown.indexed)
-          () {
-            final name = asText(field(r, nf));
-            final v = (asNum(field(r, vf)) ?? 0).toDouble();
-            final me = highlight != null && (name == highlight || asText(r['id']) == highlight);
-            final change = asNum(r['change'])?.toInt();
-            return Padding(
-              padding: context.insets(const EdgeInsets.symmetric(vertical: 2)),
-              child: Material(
-                color: me ? ThemeRoles.selectedFill(context) : Colors.transparent,
-                shape: context.style.shapeOf(context.corners(16)),
-                child: InkWell(
-                  customBorder: context.style.shapeOf(context.corners(16)),
-                  onTap: onSelect == null ? null : () => onSelect!({'index': i, 'rank': rank + 1, 'row': r}),
-                  child: Padding(
-                    padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 8)),
-                    child: Row(children: [
-                      Container(
-                        width: 28,
-                        height: 28,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: rank < 3 ? p.tonal(_medals[rank], 2.6) : Colors.transparent,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Text('${rank + 1}',
-                            style: VizText.value(p).copyWith(fontWeight: context.weight(700), color: rank < 3 ? p.onTonal(_medals[rank]) : p.textSecondary)),
-                      ),
-                      SizedBox(width: context.space(10)),
-                      KitAvatar(name: name, url: looseStr(r['avatar'] ?? r['image'] ?? r['url']), size: 36),
-                      SizedBox(width: context.space(12)),
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                          Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: VizText.title(p).copyWith(fontSize: context.text.body)),
-                          if (r['subtitle'] != null) Text(asText(r['subtitle']), maxLines: 1, overflow: TextOverflow.ellipsis, style: VizText.subtitle(p)),
-                          if (bar) ...[
-                            SizedBox(height: context.space(6)),
-                            CornerClip(
-                              corners: context.corners(3),
-                              child: LinearProgressIndicator(
-                                value: top <= 0 ? 0 : (v / top).clamp(0, 1),
-                                minHeight: 5,
-                                color: rank < 3 ? _medals[rank] : p.accent,
-                                backgroundColor: p.neutral,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (rank, (i, r)) in shown.indexed)
+            () {
+              final name = asText(field(r, nf));
+              final v = (asNum(field(r, vf)) ?? 0).toDouble();
+              final me = highlight != null && (name == highlight || asText(r['id']) == highlight);
+              final change = asNum(r['change'])?.toInt();
+              return Padding(
+                padding: context.insets(const EdgeInsets.symmetric(vertical: 2)),
+                child: Material(
+                  color: me ? ThemeRoles.selectedFill(context) : Colors.transparent,
+                  shape: context.style.shapeOf(context.corners(16)),
+                  child: InkWell(
+                    customBorder: context.style.shapeOf(context.corners(16)),
+                    onTap: onSelect == null ? null : () => onSelect!({'index': i, 'rank': rank + 1, 'row': r}),
+                    child: Padding(
+                      padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 8)),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 28,
+                            height: 28,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: rank < 3 ? p.tonal(_medals[rank], 2.6) : Colors.transparent,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Text(
+                              '${rank + 1}',
+                              style: VizText.value(p).copyWith(
+                                fontWeight: context.weight(700),
+                                color: rank < 3 ? p.onTonal(_medals[rank]) : p.textSecondary,
                               ),
                             ),
-                          ],
-                        ]),
+                          ),
+                          SizedBox(width: context.space(10)),
+                          KitAvatar(name: name, url: looseStr(r['avatar'] ?? r['image'] ?? r['url']), size: 36),
+                          SizedBox(width: context.space(12)),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: VizText.title(p).copyWith(fontSize: context.text.body),
+                                ),
+                                if (r['subtitle'] != null)
+                                  Text(
+                                    asText(r['subtitle']),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: VizText.subtitle(p),
+                                  ),
+                                if (bar) ...[
+                                  SizedBox(height: context.space(6)),
+                                  CornerClip(
+                                    corners: context.corners(3),
+                                    child: LinearProgressIndicator(
+                                      value: top <= 0 ? 0 : (v / top).clamp(0, 1),
+                                      minHeight: 5,
+                                      color: rank < 3 ? _medals[rank] : p.accent,
+                                      backgroundColor: p.neutral,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          SizedBox(width: context.space(12)),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                formatValue(v, format),
+                                style: VizText.value(
+                                  p,
+                                ).copyWith(fontSize: context.text.body, fontWeight: context.weight(700)),
+                              ),
+                              if (change != null && change != 0)
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      change > 0 ? AppIcons.chevronUp : AppIcons.chevronDown,
+                                      size: context.iconSize(18),
+                                      color: change > 0 ? VizPalette.good : VizPalette.critical,
+                                    ),
+                                    Text(
+                                      '${change.abs()}',
+                                      style: VizText.label(
+                                        p,
+                                      ).copyWith(color: change > 0 ? VizPalette.good : VizPalette.critical),
+                                    ),
+                                  ],
+                                ),
+                            ],
+                          ),
+                        ],
                       ),
-                      SizedBox(width: context.space(12)),
-                      Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-                        Text(formatValue(v, format), style: VizText.value(p).copyWith(fontSize: context.text.body, fontWeight: context.weight(700))),
-                        if (change != null && change != 0)
-                          Row(mainAxisSize: MainAxisSize.min, children: [
-                            Icon(change > 0 ? AppIcons.chevronUp : AppIcons.chevronDown, size: context.iconSize(18), color: change > 0 ? VizPalette.good : VizPalette.critical),
-                            Text('${change.abs()}', style: VizText.label(p).copyWith(color: change > 0 ? VizPalette.good : VizPalette.critical)),
-                          ]),
-                      ]),
-                    ]),
+                    ),
                   ),
                 ),
-              ),
-            );
-          }(),
-      ]),
+              );
+            }(),
+        ],
+      ),
     );
   }
 }

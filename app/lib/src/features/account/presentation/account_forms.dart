@@ -27,25 +27,26 @@ Future<Map<String, dynamic>?> showAccountActionForm(
   final key = '$namespace.$action';
   final Widget? form = switch (key) {
     'auth.profile_update' => switch ('${initialBody['_mode'] ?? ''}') {
-        'password' => const _PasswordForm(),
-        'identity' => _IdentityForm(initial: initialBody),
-        _ => _ProfileForm(initial: initialBody),
-      },
+      'password' => const _PasswordForm(),
+      'identity' => _IdentityForm(initial: initialBody),
+      _ => _ProfileForm(initial: initialBody),
+    },
     'finance.payout_request' => _PayoutRequestForm(initial: initialBody),
     _ => null,
   };
   if (form == null) {
-    return showBackendActionForm(context,
-        namespace: namespace,
-        action: action,
-        initialBody: {
-          for (final e in initialBody.entries)
-            if (!e.key.startsWith('_')) e.key: e.value
-        });
+    return showBackendActionForm(
+      context,
+      namespace: namespace,
+      action: action,
+      initialBody: {
+        for (final e in initialBody.entries)
+          if (!e.key.startsWith('_')) e.key: e.value,
+      },
+    );
   }
   return showAppForm<Map<String, dynamic>>(context, form);
 }
-
 
 class _ProfileForm extends StatefulWidget {
   const _ProfileForm({required this.initial});
@@ -56,19 +57,14 @@ class _ProfileForm extends StatefulWidget {
 
 class _ProfileFormState extends State<_ProfileForm> {
   late final Map<String, dynamic> profile = asJsonMap(widget.initial['profile']);
-  late final first = TextEditingController(
-      text: '${profile['firstName'] ?? profile['first_name'] ?? ''}');
-  late final last = TextEditingController(
-      text: '${profile['lastName'] ?? profile['last_name'] ?? ''}');
+  late final first = TextEditingController(text: '${profile['firstName'] ?? profile['first_name'] ?? ''}');
+  late final last = TextEditingController(text: '${profile['lastName'] ?? profile['last_name'] ?? ''}');
   late final bio = TextEditingController(text: '${profile['bio'] ?? ''}');
   late bool hireable = profile['hireable'] == true;
-  late List<String> skills = profile['skills'] is List
-      ? [for (final s in profile['skills'] as List) '$s']
-      : <String>[];
-  late double rate = ledgerToCredits(profile['rate'] is num
-          ? profile['rate'] as num
-          : num.tryParse('${profile['rate'] ?? ''}') ?? 0)
-      .toDouble();
+  late List<String> skills = profile['skills'] is List ? [for (final s in profile['skills'] as List) '$s'] : <String>[];
+  late double rate = ledgerToCredits(
+    profile['rate'] is num ? profile['rate'] as num : num.tryParse('${profile['rate'] ?? ''}') ?? 0,
+  ).toDouble();
 
   @override
   void dispose() {
@@ -84,15 +80,11 @@ class _ProfileFormState extends State<_ProfileForm> {
       if ('$value' != '${was ?? ''}') next[key] = value;
     }
 
-    put('firstName', first.text.trim(),
-        profile['firstName'] ?? profile['first_name']);
-    put('lastName', last.text.trim(),
-        profile['lastName'] ?? profile['last_name']);
+    put('firstName', first.text.trim(), profile['firstName'] ?? profile['first_name']);
+    put('lastName', last.text.trim(), profile['lastName'] ?? profile['last_name']);
     put('bio', bio.text.trim(), profile['bio']);
     if (hireable != (profile['hireable'] == true)) next['hireable'] = hireable;
-    final was = profile['skills'] is List
-        ? [for (final s in profile['skills'] as List) '$s']
-        : <String>[];
+    final was = profile['skills'] is List ? [for (final s in profile['skills'] as List) '$s'] : <String>[];
     if (skills.join('\u0000') != was.join('\u0000')) next['skills'] = skills;
     final units = creditsToLedger(rate);
     if (hireable && units != (profile['rate'] is num ? profile['rate'] : 0)) {
@@ -103,76 +95,72 @@ class _ProfileFormState extends State<_ProfileForm> {
 
   @override
   Widget build(BuildContext context) => AppFormFrame(
-        icon: AppIcons.person,
-        title: context.l10n.editProfile,
-        subtitle: context.l10n.howPeopleSeeYouAcrossBuddy,
-        submit: context.l10n.saveProfile,
-        onSubmit: submit,
+    icon: AppIcons.person,
+    title: context.l10n.editProfile,
+    subtitle: context.l10n.howPeopleSeeYouAcrossBuddy,
+    submit: context.l10n.saveProfile,
+    onSubmit: submit,
+    children: [
+      Row(
         children: [
-          Row(children: [
-            Expanded(
-                child: TextField(
-                    controller: first,
-                    decoration:
-                        InputDecoration(labelText: context.l10n.firstName))),
-            SizedBox(width: context.space(12)),
-            Expanded(
-                child: TextField(
-                    controller: last,
-                    decoration: InputDecoration(labelText: context.l10n.lastName))),
-          ]),
-          TextField(
-            controller: bio,
-            minLines: 3,
-            maxLines: 6,
-            maxLength: 280,
-            decoration: InputDecoration(
-                labelText: context.l10n.bio,
-                hintText: context.l10n.whatYouDoAndWhatYou,
-                alignLabelWithHint: true),
-          ),
-          AppSwitchCard(
-            icon: AppIcons.idCard,
-            title: context.l10n.availableForHire,
-            subtitle:
-                context.l10n.listYourselfInTheTalentDirectory,
-            value: hireable,
-            onChanged: (v) => setState(() => hireable = v),
-          ),
-          if (hireable) ...[
-            AppTagsField(
-              label: context.l10n.skills,
-              values: skills,
-              onChanged: (v) => setState(() => skills = v),
-              suggestions: const [
-                'collaboration',
-                'research',
-                'agents',
-                'python',
-                'product',
-                'design',
-                'writing',
-              ],
+          Expanded(
+            child: TextField(
+              controller: first,
+              decoration: InputDecoration(labelText: context.l10n.firstName),
             ),
-            AppAmountField(
-              label: context.l10n.hourlyRate,
-              hint: rate == 0
-                  ? context.l10n.discussWithEachClient
-                  : context.l10n.anHour2(formatLedgerUsd(creditsToLedger(rate))),
-              value: rate,
-              max: 20000,
-              step: 100,
-              decimals: 0,
-              unit: 'credits',
-              presets: const [0, 2500, 5000, 10000],
-              presetLabel: (v) => v == 0 ? context.l10n.negotiable : compactDecimal(v),
-              format: (v) =>
-                  v == 0 ? context.l10n.negotiable : context.l10n.creditsH(compactDecimal(v)),
-              onChanged: (v) => setState(() => rate = v),
+          ),
+          SizedBox(width: context.space(12)),
+          Expanded(
+            child: TextField(
+              controller: last,
+              decoration: InputDecoration(labelText: context.l10n.lastName),
             ),
-          ],
+          ),
         ],
-      );
+      ),
+      TextField(
+        controller: bio,
+        minLines: 3,
+        maxLines: 6,
+        maxLength: 280,
+        decoration: InputDecoration(
+          labelText: context.l10n.bio,
+          hintText: context.l10n.whatYouDoAndWhatYou,
+          alignLabelWithHint: true,
+        ),
+      ),
+      AppSwitchCard(
+        icon: AppIcons.idCard,
+        title: context.l10n.availableForHire,
+        subtitle: context.l10n.listYourselfInTheTalentDirectory,
+        value: hireable,
+        onChanged: (v) => setState(() => hireable = v),
+      ),
+      if (hireable) ...[
+        AppTagsField(
+          label: context.l10n.skills,
+          values: skills,
+          onChanged: (v) => setState(() => skills = v),
+          suggestions: const ['collaboration', 'research', 'agents', 'python', 'product', 'design', 'writing'],
+        ),
+        AppAmountField(
+          label: context.l10n.hourlyRate,
+          hint: rate == 0
+              ? context.l10n.discussWithEachClient
+              : context.l10n.anHour2(formatLedgerUsd(creditsToLedger(rate))),
+          value: rate,
+          max: 20000,
+          step: 100,
+          decimals: 0,
+          unit: 'credits',
+          presets: const [0, 2500, 5000, 10000],
+          presetLabel: (v) => v == 0 ? context.l10n.negotiable : compactDecimal(v),
+          format: (v) => v == 0 ? context.l10n.negotiable : context.l10n.creditsH(compactDecimal(v)),
+          onChanged: (v) => setState(() => rate = v),
+        ),
+      ],
+    ],
+  );
 }
 
 class _IdentityForm extends StatefulWidget {
@@ -184,10 +172,8 @@ class _IdentityForm extends StatefulWidget {
 
 class _IdentityFormState extends State<_IdentityForm> {
   final formKey = GlobalKey<FormState>();
-  late final handle =
-      TextEditingController(text: '${widget.initial['handle'] ?? ''}');
-  late final email =
-      TextEditingController(text: '${widget.initial['email'] ?? ''}');
+  late final handle = TextEditingController(text: '${widget.initial['handle'] ?? ''}');
+  late final email = TextEditingController(text: '${widget.initial['email'] ?? ''}');
 
   @override
   void dispose() {
@@ -198,47 +184,39 @@ class _IdentityFormState extends State<_IdentityForm> {
 
   @override
   Widget build(BuildContext context) => AppFormFrame(
-        formKey: formKey,
-        icon: AppIcons.at,
-        title: context.l10n.signInIdentity,
-        subtitle:
-            context.l10n.yourUsernameIsYourPublicHandle,
-        submit: context.l10n.save,
-        onSubmit: () {
-          if (!(formKey.currentState?.validate() ?? false)) return;
-          final body = <String, dynamic>{};
-          final h = handle.text.trim().replaceFirst(RegExp(r'^@+'), '');
-          if (h != '${widget.initial['handle'] ?? ''}') body['handle'] = h;
-          final e = email.text.trim();
-          if (e != '${widget.initial['email'] ?? ''}') body['email'] = e;
-          Navigator.pop(context, body);
+    formKey: formKey,
+    icon: AppIcons.at,
+    title: context.l10n.signInIdentity,
+    subtitle: context.l10n.yourUsernameIsYourPublicHandle,
+    submit: context.l10n.save,
+    onSubmit: () {
+      if (!(formKey.currentState?.validate() ?? false)) return;
+      final body = <String, dynamic>{};
+      final h = handle.text.trim().replaceFirst(RegExp(r'^@+'), '');
+      if (h != '${widget.initial['handle'] ?? ''}') body['handle'] = h;
+      final e = email.text.trim();
+      if (e != '${widget.initial['email'] ?? ''}') body['email'] = e;
+      Navigator.pop(context, body);
+    },
+    children: [
+      TextFormField(
+        controller: handle,
+        decoration: InputDecoration(labelText: context.l10n.username, prefixIcon: const Icon(AppIcons.at)),
+        validator: (v) => RegExp(r'^@?[A-Za-z0-9_.-]{2,}$').hasMatch((v ?? '').trim())
+            ? null
+            : context.l10n.lettersNumbersDotsDashesAndUnderscores,
+      ),
+      TextFormField(
+        controller: email,
+        keyboardType: TextInputType.emailAddress,
+        decoration: InputDecoration(labelText: context.l10n.email, prefixIcon: const Icon(AppIcons.mail)),
+        validator: (v) {
+          final t = (v ?? '').trim();
+          return t.isNotEmpty && !RegExp(r'^\S+@\S+\.\S+$').hasMatch(t) ? context.l10n.enterAValidEmailAddress : null;
         },
-        children: [
-          TextFormField(
-            controller: handle,
-            decoration: InputDecoration(
-                labelText: context.l10n.username,
-                prefixIcon: const Icon(AppIcons.at)),
-            validator: (v) =>
-                RegExp(r'^@?[A-Za-z0-9_.-]{2,}$').hasMatch((v ?? '').trim())
-                    ? null
-                    : context.l10n.lettersNumbersDotsDashesAndUnderscores,
-          ),
-          TextFormField(
-            controller: email,
-            keyboardType: TextInputType.emailAddress,
-            decoration: InputDecoration(
-                labelText: context.l10n.email,
-                prefixIcon: const Icon(AppIcons.mail)),
-            validator: (v) {
-              final t = (v ?? '').trim();
-              return t.isNotEmpty && !RegExp(r'^\S+@\S+\.\S+$').hasMatch(t)
-                  ? context.l10n.enterAValidEmailAddress
-                  : null;
-            },
-          ),
-        ],
-      );
+      ),
+    ],
+  );
 }
 
 class _PasswordForm extends StatefulWidget {
@@ -262,36 +240,33 @@ class _PasswordFormState extends State<_PasswordForm> {
 
   @override
   Widget build(BuildContext context) => AppFormFrame(
-        formKey: formKey,
-        icon: AppIcons.rectangleEllipsis,
-        title: context.l10n.changePassword,
-        subtitle: context.l10n.otherDevicesStaySignedInUntil,
-        submit: context.l10n.changePassword,
-        onSubmit: () {
-          if (!(formKey.currentState?.validate() ?? false)) return;
-          Navigator.pop(context,
-              {'current_password': current.text, 'password': next.text});
-        },
-        children: [
-          TextFormField(
-            controller: current,
-            obscureText: !showCurrent,
-            autofillHints: const [AutofillHints.password],
-            decoration: InputDecoration(
-              labelText: context.l10n.currentPassword,
-              prefixIcon: const Icon(AppIcons.lockOpen),
-              suffixIcon: IconButton(
-                  onPressed: () => setState(() => showCurrent = !showCurrent),
-                  icon: Icon(showCurrent
-                      ? AppIcons.eyeOff
-                      : AppIcons.eye)),
-            ),
-            validator: (v) =>
-                (v ?? '').isEmpty ? context.l10n.enterYourCurrentPassword : null,
+    formKey: formKey,
+    icon: AppIcons.rectangleEllipsis,
+    title: context.l10n.changePassword,
+    subtitle: context.l10n.otherDevicesStaySignedInUntil,
+    submit: context.l10n.changePassword,
+    onSubmit: () {
+      if (!(formKey.currentState?.validate() ?? false)) return;
+      Navigator.pop(context, {'current_password': current.text, 'password': next.text});
+    },
+    children: [
+      TextFormField(
+        controller: current,
+        obscureText: !showCurrent,
+        autofillHints: const [AutofillHints.password],
+        decoration: InputDecoration(
+          labelText: context.l10n.currentPassword,
+          prefixIcon: const Icon(AppIcons.lockOpen),
+          suffixIcon: IconButton(
+            onPressed: () => setState(() => showCurrent = !showCurrent),
+            icon: Icon(showCurrent ? AppIcons.eyeOff : AppIcons.eye),
           ),
-          AppPasswordField(controller: next),
-        ],
-      );
+        ),
+        validator: (v) => (v ?? '').isEmpty ? context.l10n.enterYourCurrentPassword : null,
+      ),
+      AppPasswordField(controller: next),
+    ],
+  );
 }
 
 class _PayoutRequestForm extends StatefulWidget {
@@ -304,10 +279,8 @@ class _PayoutRequestForm extends StatefulWidget {
 class _PayoutRequestFormState extends State<_PayoutRequestForm> {
   final formKey = GlobalKey<FormState>();
   late final double available = ledgerToCredits(
-          widget.initial['_available'] is num
-              ? widget.initial['_available'] as num
-              : 0)
-      .toDouble();
+    widget.initial['_available'] is num ? widget.initial['_available'] as num : 0,
+  ).toDouble();
   late double credits = available;
   String method = 'bank';
   String network = 'Ethereum';
@@ -326,15 +299,14 @@ class _PayoutRequestFormState extends State<_PayoutRequestForm> {
   }
 
   Map<String, String> get destination => switch (method) {
-        'paypal' => {'email': paypal.text.trim()},
-        'crypto' => {'network': network, 'address': wallet.text.trim()},
-        _ => {
-            'name': holder.text.trim(),
-            'iban': iban.text.replaceAll(' ', '').toUpperCase(),
-            if (swift.text.trim().isNotEmpty)
-              'swift': swift.text.trim().toUpperCase(),
-          },
-      };
+    'paypal' => {'email': paypal.text.trim()},
+    'crypto' => {'network': network, 'address': wallet.text.trim()},
+    _ => {
+      'name': holder.text.trim(),
+      'iban': iban.text.replaceAll(' ', '').toUpperCase(),
+      if (swift.text.trim().isNotEmpty) 'swift': swift.text.trim().toUpperCase(),
+    },
+  };
 
   String? required(String? v) => (v ?? '').trim().isEmpty ? appL10n.data('Required') : null;
 
@@ -345,8 +317,7 @@ class _PayoutRequestFormState extends State<_PayoutRequestForm> {
       formKey: formKey,
       icon: AppIcons.arrowUpRight,
       title: context.l10n.requestAPayout,
-      subtitle:
-          context.l10n.theAmountIsReservedUntilAn,
+      subtitle: context.l10n.theAmountIsReservedUntilAn,
       submit: context.l10n.requestCredits(compactDecimal(credits)),
       onSubmit: credits <= 0
           ? null
@@ -371,14 +342,9 @@ class _PayoutRequestFormState extends State<_PayoutRequestForm> {
           decimals: 0,
           unit: 'credits',
           presets: available > 0
-              ? [
-                  (available / 4).floorToDouble(),
-                  (available / 2).floorToDouble(),
-                  available.floorToDouble(),
-                ]
+              ? [(available / 4).floorToDouble(), (available / 2).floorToDouble(), available.floorToDouble()]
               : const [],
-          presetLabel: (v) =>
-              v == available.floorToDouble() ? context.l10n.all : compactDecimal(v),
+          presetLabel: (v) => v == available.floorToDouble() ? context.l10n.all : compactDecimal(v),
           format: (v) => '${compactDecimal(v)} ${appL10n.data('credits')}',
           onChanged: (v) => setState(() => credits = v),
         ),
@@ -393,64 +359,72 @@ class _PayoutRequestFormState extends State<_PayoutRequestForm> {
           ],
         ),
         if (method == 'bank')
-          Column(children: [
-            TextFormField(
+          Column(
+            children: [
+              TextFormField(
                 controller: holder,
                 validator: required,
                 decoration: InputDecoration(
-                    labelText: context.l10n.accountHolder,
-                    prefixIcon: const Icon(AppIcons.person))),
-            SizedBox(height: context.space(12)),
-            TextFormField(
+                  labelText: context.l10n.accountHolder,
+                  prefixIcon: const Icon(AppIcons.person),
+                ),
+              ),
+              SizedBox(height: context.space(12)),
+              TextFormField(
                 controller: iban,
-                validator: (v) =>
-                    RegExp(r'^[A-Za-z]{2}[0-9]{2}[A-Za-z0-9 ]{10,}$')
-                            .hasMatch((v ?? '').trim())
-                        ? null
-                        : context.l10n.enterAValidIban,
+                validator: (v) => RegExp(r'^[A-Za-z]{2}[0-9]{2}[A-Za-z0-9 ]{10,}$').hasMatch((v ?? '').trim())
+                    ? null
+                    : context.l10n.enterAValidIban,
                 decoration: InputDecoration(
-                    labelText: 'IBAN',
-                    hintText: context.l10n.de89370400440532013000,
-                    prefixIcon: const Icon(AppIcons.hash))),
-            SizedBox(height: context.space(12)),
-            TextFormField(
+                  labelText: 'IBAN',
+                  hintText: context.l10n.de89370400440532013000,
+                  prefixIcon: const Icon(AppIcons.hash),
+                ),
+              ),
+              SizedBox(height: context.space(12)),
+              TextFormField(
                 controller: swift,
                 decoration: InputDecoration(
-                    labelText: context.l10n.swiftBicOptional,
-                    prefixIcon: const Icon(AppIcons.globe))),
-          ])
+                  labelText: context.l10n.swiftBicOptional,
+                  prefixIcon: const Icon(AppIcons.globe),
+                ),
+              ),
+            ],
+          )
         else if (method == 'paypal')
           TextFormField(
-              controller: paypal,
-              keyboardType: TextInputType.emailAddress,
-              validator: (v) =>
-                  RegExp(r'^\S+@\S+\.\S+$').hasMatch((v ?? '').trim())
-                      ? null
-                      : context.l10n.enterYourPaypalEmail,
-              decoration: InputDecoration(
-                  labelText: context.l10n.paypalEmail,
-                  prefixIcon: const Icon(AppIcons.mail)))
+            controller: paypal,
+            keyboardType: TextInputType.emailAddress,
+            validator: (v) =>
+                RegExp(r'^\S+@\S+\.\S+$').hasMatch((v ?? '').trim()) ? null : context.l10n.enterYourPaypalEmail,
+            decoration: InputDecoration(labelText: context.l10n.paypalEmail, prefixIcon: const Icon(AppIcons.mail)),
+          )
         else
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            AppChoiceField<String>(
-              label: context.l10n.network,
-              value: network,
-              onChanged: (v) => setState(() => network = v),
-              choices: [
-                const AppChoice('Ethereum', 'Ethereum'),
-                AppChoice('Base', context.l10n.base),
-                AppChoice('Solana', context.l10n.solana),
-                AppChoice('Bitcoin', context.l10n.bitcoin),
-              ],
-            ),
-            SizedBox(height: context.space(14)),
-            TextFormField(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppChoiceField<String>(
+                label: context.l10n.network,
+                value: network,
+                onChanged: (v) => setState(() => network = v),
+                choices: [
+                  const AppChoice('Ethereum', 'Ethereum'),
+                  AppChoice('Base', context.l10n.base),
+                  AppChoice('Solana', context.l10n.solana),
+                  AppChoice('Bitcoin', context.l10n.bitcoin),
+                ],
+              ),
+              SizedBox(height: context.space(14)),
+              TextFormField(
                 controller: wallet,
                 validator: required,
                 decoration: InputDecoration(
-                    labelText: context.l10n.walletAddress,
-                    prefixIcon: const Icon(AppIcons.wallet))),
-          ]),
+                  labelText: context.l10n.walletAddress,
+                  prefixIcon: const Icon(AppIcons.wallet),
+                ),
+              ),
+            ],
+          ),
       ],
     );
   }

@@ -7,23 +7,32 @@ import 'package:flutter_test/flutter_test.dart';
 import 'fakes.dart';
 
 BridgedMessage _m(String kind, BridgedMedia media) => BridgedMessage(
-      id: 'm1',
-      chatId: 'c',
-      sender: const BridgedSender(id: '@a', name: 'A'),
-      kind: kind,
-      body: '',
-      ts: 1,
-      media: media,
-    );
+  id: 'm1',
+  chatId: 'c',
+  sender: const BridgedSender(id: '@a', name: 'A'),
+  kind: kind,
+  body: '',
+  ts: 1,
+  media: media,
+);
 
 Future<void> _show(WidgetTester t, BridgedMessage m) async {
-  await t.pumpWidget(MaterialApp(home: Scaffold(body: MessageMediaView(message: m, api: FakeMessengerApi(), foreground: Colors.black))));
+  await t.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: MessageMediaView(message: m, api: FakeMessengerApi(), foreground: Colors.black),
+      ),
+    ),
+  );
   await t.pump();
 }
 
 void main() {
   testWidgets('a GIF sent as mp4 is a looping clip, not a player card', (t) async {
-    await _show(t, _m('video', const BridgedMedia(url: 'media/x', mime: 'video/mp4', gif: true, width: 200, height: 100)));
+    await _show(
+      t,
+      _m('video', const BridgedMedia(url: 'media/x', mime: 'video/mp4', gif: true, width: 200, height: 100)),
+    );
     expect(find.byType(LoopingClip), findsOneWidget);
   });
 

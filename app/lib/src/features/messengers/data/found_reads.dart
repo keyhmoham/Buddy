@@ -66,8 +66,8 @@ class FoundPageReader extends Notifier<FoundPageState> {
 
   Found get _hit => of.found.hit;
 
-  Future<FoundPage> _ask(String target, {String tab = '', String cursor = '', bool hitsOnly = false}) =>
-      of.finder.foundPage(of.found.source.platform, of.found.source.login, target, tab: tab, cursor: cursor, hitsOnly: hitsOnly);
+  Future<FoundPage> _ask(String target, {String tab = '', String cursor = '', bool hitsOnly = false}) => of.finder
+      .foundPage(of.found.source.platform, of.found.source.login, target, tab: tab, cursor: cursor, hitsOnly: hitsOnly);
 
   @override
   FoundPageState build() {

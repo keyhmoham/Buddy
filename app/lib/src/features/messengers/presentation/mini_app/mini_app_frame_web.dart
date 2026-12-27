@@ -17,11 +17,16 @@ Widget miniAppFrame({
   required void Function({required bool loading, String? error}) onStatus,
   required Future<void> Function(Uri url) openExternal,
   required Color background,
-}) =>
-    _MiniAppIframe(key: key, url: url, onEvent: onEvent, onReady: onReady, onStatus: onStatus);
+}) => _MiniAppIframe(key: key, url: url, onEvent: onEvent, onReady: onReady, onStatus: onStatus);
 
 class _MiniAppIframe extends StatefulWidget {
-  const _MiniAppIframe({super.key, required this.url, required this.onEvent, required this.onReady, required this.onStatus});
+  const _MiniAppIframe({
+    super.key,
+    required this.url,
+    required this.onEvent,
+    required this.onReady,
+    required this.onStatus,
+  });
   final String url;
   final void Function(String type, Object? data) onEvent;
   final void Function(void Function(String type, Object? data) send) onReady;
@@ -47,10 +52,17 @@ class _MiniAppIframeState extends State<_MiniAppIframe> {
     _iframe = iframe;
     // The page keeps its own origin (it is a real site with its own storage and login) but cannot
     // navigate the app away; Telegram Web frames mini apps the same way.
-    iframe.callMethod<JSAny?>('setAttribute'.toJS, 'sandbox'.toJS,
-        'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads'.toJS);
-    iframe.callMethod<JSAny?>('setAttribute'.toJS, 'allow'.toJS,
-        'camera; microphone; geolocation; clipboard-write; clipboard-read; fullscreen; autoplay; payment'.toJS);
+    iframe.callMethod<JSAny?>(
+      'setAttribute'.toJS,
+      'sandbox'.toJS,
+      'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads'
+          .toJS,
+    );
+    iframe.callMethod<JSAny?>(
+      'setAttribute'.toJS,
+      'allow'.toJS,
+      'camera; microphone; geolocation; clipboard-write; clipboard-read; fullscreen; autoplay; payment'.toJS,
+    );
     final style = iframe.getProperty<JSObject>('style'.toJS);
     style
       ..setProperty('width'.toJS, '100%'.toJS)

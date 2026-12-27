@@ -212,55 +212,64 @@ class BridgedChat {
   final int disappearAfter;
 
   /// A copy with a few fields changed (the chat list shows an action at once, before the node answers).
-  BridgedChat copyWith({int? unread, BridgedMessage? last, int? activityAt, bool? pinned, bool? muted, int? disappearAfter}) => BridgedChat(
-        id: id,
-        platform: platform,
-        loginId: loginId,
-        title: title,
-        kind: kind,
-        avatar: avatar,
-        workspace: workspace,
-        members: members,
-        unread: unread ?? this.unread,
-        last: last ?? this.last,
-        activityAt: activityAt ?? this.activityAt,
-        request: request,
-        blocked: blocked,
-        caps: caps,
-        agentAccess: agentAccess,
-        pinned: pinned ?? this.pinned,
-        muted: muted ?? this.muted,
-        bot: bot,
-        disappearAfter: disappearAfter ?? this.disappearAfter,
-        clearMode: clearMode,
-      );
+  BridgedChat copyWith({
+    int? unread,
+    BridgedMessage? last,
+    int? activityAt,
+    bool? pinned,
+    bool? muted,
+    int? disappearAfter,
+  }) => BridgedChat(
+    id: id,
+    platform: platform,
+    loginId: loginId,
+    title: title,
+    kind: kind,
+    avatar: avatar,
+    workspace: workspace,
+    members: members,
+    unread: unread ?? this.unread,
+    last: last ?? this.last,
+    activityAt: activityAt ?? this.activityAt,
+    request: request,
+    blocked: blocked,
+    caps: caps,
+    agentAccess: agentAccess,
+    pinned: pinned ?? this.pinned,
+    muted: muted ?? this.muted,
+    bot: bot,
+    disappearAfter: disappearAfter ?? this.disappearAfter,
+    clearMode: clearMode,
+  );
 
   /// The prefix of an [avatar] that is a Decillion file (the node stores a chat's picture as one): `file/<id>`.
   static const avatarFilePrefix = 'file/';
 
   factory BridgedChat.fromJson(Map<String, dynamic> j) => BridgedChat(
-        id: messengerStr(j['id']),
-        platform: messengerStr(j['platform']),
-        loginId: messengerStr(j['login_id']),
-        title: messengerStr(j['title']).isEmpty ? appL10n.chat : messengerStr(j['title']),
-        kind: messengerStr(j['kind']),
-        // The node keeps a chat's picture as a Decillion file once it has stored it: that wins over the bridge's token.
-        avatar: messengerStr(j['avatar_file']).isNotEmpty ? '${BridgedChat.avatarFilePrefix}${messengerStr(j['avatar_file'])}' : messengerStr(j['avatar']),
-        workspace: messengerStr(j['workspace']),
-        members: messengerInt(j['members']),
-        unread: messengerInt(j['unread']),
-        last: j['last'] is Map ? BridgedMessage.fromJson((j['last'] as Map).cast()) : null,
-        activityAt: messengerInt(j['activity_at']),
-        request: messengerBool(j['request']),
-        blocked: messengerBool(j['blocked']),
-        caps: BridgedCaps.fromJson(j['caps']),
-        agentAccess: messengerBool(j['agent_access']),
-        pinned: messengerBool(j['pinned']),
-        muted: messengerBool(j['muted']),
-        bot: j['bot'] is Map ? BotInfo.fromJson((j['bot'] as Map).cast()) : null,
-        disappearAfter: messengerInt(j['disappear_after_s']),
-        clearMode: messengerStr(j['clear_mode']),
-      );
+    id: messengerStr(j['id']),
+    platform: messengerStr(j['platform']),
+    loginId: messengerStr(j['login_id']),
+    title: messengerStr(j['title']).isEmpty ? appL10n.chat : messengerStr(j['title']),
+    kind: messengerStr(j['kind']),
+    // The node keeps a chat's picture as a Decillion file once it has stored it: that wins over the bridge's token.
+    avatar: messengerStr(j['avatar_file']).isNotEmpty
+        ? '${BridgedChat.avatarFilePrefix}${messengerStr(j['avatar_file'])}'
+        : messengerStr(j['avatar']),
+    workspace: messengerStr(j['workspace']),
+    members: messengerInt(j['members']),
+    unread: messengerInt(j['unread']),
+    last: j['last'] is Map ? BridgedMessage.fromJson((j['last'] as Map).cast()) : null,
+    activityAt: messengerInt(j['activity_at']),
+    request: messengerBool(j['request']),
+    blocked: messengerBool(j['blocked']),
+    caps: BridgedCaps.fromJson(j['caps']),
+    agentAccess: messengerBool(j['agent_access']),
+    pinned: messengerBool(j['pinned']),
+    muted: messengerBool(j['muted']),
+    bot: j['bot'] is Map ? BotInfo.fromJson((j['bot'] as Map).cast()) : null,
+    disappearAfter: messengerInt(j['disappear_after_s']),
+    clearMode: messengerStr(j['clear_mode']),
+  );
 }
 
 /// What a clear did: the chat as it is now, whether the network did it (`network`) or only the app's view hides the messages
@@ -275,8 +284,17 @@ class ChatClearResult {
 
 /// One change the node reports.
 class GatewayEvent {
-  const GatewayEvent(this.type,
-      {this.chatId = '', this.chat, this.message, this.typing = const [], this.snapshot, this.platform = '', this.state = '', this.count = 0});
+  const GatewayEvent(
+    this.type, {
+    this.chatId = '',
+    this.chat,
+    this.message,
+    this.typing = const [],
+    this.snapshot,
+    this.platform = '',
+    this.state = '',
+    this.count = 0,
+  });
   final String type;
 
   /// A `sync` event: which network's chat list it is about, whether it is `syncing` or `idle`,
@@ -321,11 +339,11 @@ class PlatformSync {
   final int joined;
 
   factory PlatformSync.fromJson(Map<String, dynamic> j) => PlatformSync(
-        platform: messengerStr(j['platform']),
-        chats: j['chats'] is num ? (j['chats'] as num).toInt() : 0,
-        syncing: j['syncing'] == true,
-        joined: j['joined'] is num ? (j['joined'] as num).toInt() : 0,
-      );
+    platform: messengerStr(j['platform']),
+    chats: j['chats'] is num ? (j['chats'] as num).toInt() : 0,
+    syncing: j['syncing'] == true,
+    joined: j['joined'] is num ? (j['joined'] as num).toInt() : 0,
+  );
 }
 
 /// A messenger plugin the node runs: what it is and which networks it draws. (Its code runs on the node; [hash] is its identity there.)
@@ -353,13 +371,13 @@ class PluginInfo {
   bool drawsFor(String network) => networks.contains('*') || networks.contains(network);
 
   factory PluginInfo.fromJson(Map<String, dynamic> j) => PluginInfo(
-        id: messengerStr(j['id']),
-        name: messengerStr(j['name']),
-        version: messengerStr(j['version']),
-        hash: messengerStr(j['hash']),
-        networks: [for (final n in (j['networks'] as List? ?? const [])) '$n'],
-        hooks: [for (final n in (j['hooks'] as List? ?? const [])) '$n'],
-        capabilities: [for (final n in (j['capabilities'] as List? ?? const [])) '$n'],
-        size: messengerInt(j['size']),
-      );
+    id: messengerStr(j['id']),
+    name: messengerStr(j['name']),
+    version: messengerStr(j['version']),
+    hash: messengerStr(j['hash']),
+    networks: [for (final n in (j['networks'] as List? ?? const [])) '$n'],
+    hooks: [for (final n in (j['hooks'] as List? ?? const [])) '$n'],
+    capabilities: [for (final n in (j['capabilities'] as List? ?? const [])) '$n'],
+    size: messengerInt(j['size']),
+  );
 }

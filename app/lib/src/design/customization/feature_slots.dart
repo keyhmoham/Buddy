@@ -40,22 +40,10 @@ abstract final class FeatureSlots {
   static const profileDeveloper = 'profile.developer';
 
   /// The groups of the settings, in the order of the app's own design.
-  static const settings = <String>[
-    settingsAccount,
-    settingsPersonal,
-    settingsAgents,
-    settingsPrivacy,
-    settingsAbout,
-  ];
+  static const settings = <String>[settingsAccount, settingsPersonal, settingsAgents, settingsPrivacy, settingsAbout];
 
   /// The entries of the account's menu, in the order of the app's own design.
-  static const profile = <String>[
-    profileWallet,
-    profileSettings,
-    profileDevices,
-    profileDeveloper,
-    profileAdmin,
-  ];
+  static const profile = <String>[profileWallet, profileSettings, profileDevices, profileDeveloper, profileAdmin];
 
   static const known = <String>{
     homeChats,
@@ -90,4 +78,3 @@ abstract final class FeatureSlots {
 
   static bool isKnown(String id) => known.contains(id);
 }
-

@@ -37,7 +37,12 @@ RoomMessage _message(String id) => RoomMessage(
 );
 
 const _room = ChatSummary(spaceId: 's', roomId: 'r', roomName: 'General');
-const _ada = ChatSummary(spaceId: 'd', roomId: 'ada', direct: true, peer: ChatPeer(id: 'ada', name: 'Ada'));
+const _ada = ChatSummary(
+  spaceId: 'd',
+  roomId: 'ada',
+  direct: true,
+  peer: ChatPeer(id: 'ada', name: 'Ada'),
+);
 
 void main() {
   Future<({_Node node, TestApp app, Conversation Function() talk})> open(WidgetTester tester, ChatSummary chat) async {
@@ -72,15 +77,27 @@ void main() {
 
   testWidgets('who types and who works is shown without asking', (tester) async {
     final (:node, :app, :talk) = await open(tester, _room);
-    app.live.deliver(const LiveEvent('typing', room: 'r', data: {
-      'accounts': [
-        {'id': 'me', 'display_name': 'Me'},
-        {'id': 'ada', 'display_name': 'Ada'},
-      ],
-    }));
-    app.live.deliver(const LiveEvent('activity', room: 'r', data: {
-      'writers': [LiveWriter(key: 'a', agent: 'Scout', detail: 'reading')],
-    }));
+    app.live.deliver(
+      const LiveEvent(
+        'typing',
+        room: 'r',
+        data: {
+          'accounts': [
+            {'id': 'me', 'display_name': 'Me'},
+            {'id': 'ada', 'display_name': 'Ada'},
+          ],
+        },
+      ),
+    );
+    app.live.deliver(
+      const LiveEvent(
+        'activity',
+        room: 'r',
+        data: {
+          'writers': [LiveWriter(key: 'a', agent: 'Scout', detail: 'reading')],
+        },
+      ),
+    );
     expect(talk().page.typing, ['Ada']);
     expect((talk().page.working, talk().page.workingDetail), ('Scout', 'reading'));
 
@@ -96,7 +113,15 @@ void main() {
     app.live
       ..deliver(const LiveEvent('direct', people: ['me', 'bob']))
       ..deliver(const LiveEvent('direct_typing', id: 'bob', people: ['me'], data: {'typing': true}))
-      ..deliver(const LiveEvent('answers', people: ['me'], data: {'writers': [LiveWriter(key: 'n')]}));
+      ..deliver(
+        const LiveEvent(
+          'answers',
+          people: ['me'],
+          data: {
+            'writers': [LiveWriter(key: 'n')],
+          },
+        ),
+      );
     await tester.pump();
     expect(node.reads, 1);
     expect(talk().page.typing, isEmpty);
@@ -104,7 +129,15 @@ void main() {
     app.live
       ..deliver(const LiveEvent('direct', people: ['me', 'ada']))
       ..deliver(const LiveEvent('direct_typing', id: 'ada', people: ['me'], data: {'typing': true}))
-      ..deliver(const LiveEvent('answers', people: ['ada', 'me'], data: {'writers': [LiveWriter(key: 'n')]}));
+      ..deliver(
+        const LiveEvent(
+          'answers',
+          people: ['ada', 'me'],
+          data: {
+            'writers': [LiveWriter(key: 'n')],
+          },
+        ),
+      );
     expect(talk().page.typing, hasLength(1));
     expect(talk().page.working, 'working');
     await tester.pump();
@@ -114,7 +147,9 @@ void main() {
 
   testWidgets('opening a thread listens to the thread', (tester) async {
     final (:node, :app, :talk) = await open(tester, _room);
-    app.container.read(conversationProvider((chat: _room, thread: null)).notifier).openThread(const RoomThread(id: 't', title: 'Plan'));
+    app.container
+        .read(conversationProvider((chat: _room, thread: null)).notifier)
+        .openThread(const RoomThread(id: 't', title: 'Plan'));
     expect(talk().waiting, isTrue);
     await tester.pump();
     expect((talk().roomId, node.reads), ('t', 2));

@@ -11,13 +11,7 @@ List<XTypeGroup> get _imageTypes => [
 List<XTypeGroup> get _videoTypes => [
   XTypeGroup(
     label: appL10n.data('Videos'),
-    mimeTypes: [
-      'video/mp4',
-      'video/quicktime',
-      'video/webm',
-      'video/ogg',
-      'video/x-msvideo',
-    ],
+    mimeTypes: ['video/mp4', 'video/quicktime', 'video/webm', 'video/ogg', 'video/x-msvideo'],
     extensions: ['mp4', 'mov', 'webm', 'ogv', 'avi', 'mkv'],
   ),
 ];
@@ -37,17 +31,7 @@ List<XTypeGroup> get _audioTypes => [
       'audio/opus',
       'audio/amr',
     ],
-    extensions: [
-      'mp3',
-      'm4a',
-      'wav',
-      'ogg',
-      'oga',
-      'opus',
-      'webm',
-      'aac',
-      'amr',
-    ],
+    extensions: ['mp3', 'm4a', 'wav', 'ogg', 'oga', 'opus', 'webm', 'aac', 'amr'],
   ),
 ];
 
@@ -119,8 +103,10 @@ mixin _RoomChatAttaching on _RoomChatBase {
             }),
           for (final o in widget.attachExtras) _attachOption(context, o.icon, o.label, () => close(o.onTap)),
           // A folder of a project computer, in the prompt's context; the agent works in it there.
-          if (_actions?.canPickFolder ?? true) _attachOption(context, AppIcons.folderSymlink, context.l10n.projectFolder, () => close(_attachFolder)),
-          if (_actions?.canDesign ?? true) _attachOption(context, AppIcons.spark, context.l10n.designAMessage, () => close(_openDesigner)),
+          if (_actions?.canPickFolder ?? true)
+            _attachOption(context, AppIcons.folderSymlink, context.l10n.projectFolder, () => close(_attachFolder)),
+          if (_actions?.canDesign ?? true)
+            _attachOption(context, AppIcons.spark, context.l10n.designAMessage, () => close(_openDesigner)),
         ];
         return SafeArea(
           child: Padding(
@@ -131,12 +117,18 @@ mixin _RoomChatAttaching on _RoomChatBase {
               children: [
                 SheetTitle(context.l10n.addToMessage),
                 // The same size cells in rows of four (three on a narrow screen), so nothing sits alone or shifts.
-                LayoutBuilder(builder: (context, box) {
-                  final cols = box.maxWidth >= 300 ? 4 : 3;
-                  const gap = 8.0;
-                  final w = (box.maxWidth - gap * (cols - 1)) / cols;
-                  return Wrap(spacing: gap, runSpacing: context.space(14), children: [for (final t in tiles) SizedBox(width: w, child: t)]);
-                }),
+                LayoutBuilder(
+                  builder: (context, box) {
+                    final cols = box.maxWidth >= 300 ? 4 : 3;
+                    const gap = 8.0;
+                    final w = (box.maxWidth - gap * (cols - 1)) / cols;
+                    return Wrap(
+                      spacing: gap,
+                      runSpacing: context.space(14),
+                      children: [for (final t in tiles) SizedBox(width: w, child: t)],
+                    );
+                  },
+                ),
               ],
             ),
           ),
@@ -159,10 +151,7 @@ mixin _RoomChatAttaching on _RoomChatBase {
             Container(
               width: 56,
               height: 56,
-              decoration: ShapeDecoration(
-                color: p.soft,
-                shape: context.style.shapeOf(context.corners(AppShape.inner)),
-              ),
+              decoration: ShapeDecoration(color: p.soft, shape: context.style.shapeOf(context.corners(AppShape.inner))),
               child: Icon(icon, color: p.onSoft, size: context.iconSize(22)),
             ),
             SizedBox(height: context.space(6)),
@@ -202,11 +191,7 @@ mixin _RoomChatAttaching on _RoomChatBase {
     try {
       final bytes = await picked.readAsBytes();
       if (bytes.isEmpty) return;
-      final draft = DraftAttachment(
-        name: picked.name,
-        mime: mimeFromName(picked.name),
-        bytes: bytes,
-      );
+      final draft = DraftAttachment(name: picked.name, mime: mimeFromName(picked.name), bytes: bytes);
       setState(() => _drafts.add(draft));
       await _uploadDraft(draft);
     } catch (e) {
@@ -216,20 +201,13 @@ mixin _RoomChatAttaching on _RoomChatBase {
   }
 
   Future<void> _attachFolder() async {
-    final folder = await attachProjectFolder(
-      context,
-      initialSpace: widget.spaceId,
-    );
+    final folder = await attachProjectFolder(context, initialSpace: widget.spaceId);
     if (folder == null || !mounted) return;
     final ref = 'folder:${folder['id']}';
     if (_drafts.any((d) => d.fileId == ref)) return;
     setState(
       () => _drafts.add(
-        DraftAttachment(
-            name: '${folder['name']}',
-            mime: 'inode/directory',
-            bytes: Uint8List(0),
-          )
+        DraftAttachment(name: '${folder['name']}', mime: 'inode/directory', bytes: Uint8List(0))
           ..fileId = ref
           ..uploaded = true,
       ),
@@ -266,9 +244,7 @@ mixin _RoomChatAttaching on _RoomChatBase {
     // Best-effort cleanup of the uploaded file so cancelled drafts don't leak
     // into the workspace file library.
     // An attached folder stays shared; only uploaded files are removed.
-    if (draft.uploaded &&
-        draft.fileId.isNotEmpty &&
-        !draft.fileId.startsWith('folder:')) {
+    if (draft.uploaded && draft.fileId.isNotEmpty && !draft.fileId.startsWith('folder:')) {
       try {
         final api = _actions;
         if (api != null && draft.file != null) await api.discard(draft.file!);
@@ -291,12 +267,7 @@ mixin _RoomChatAttaching on _RoomChatBase {
           if (d.bytes.isNotEmpty && d.mime.startsWith('image/'))
             CornerClip(
               corners: context.corners(6),
-              child: Image.memory(
-                d.bytes,
-                width: 30,
-                height: 30,
-                fit: BoxFit.cover,
-              ),
+              child: Image.memory(d.bytes, width: 30, height: 30, fit: BoxFit.cover),
             )
           else
             Icon(
@@ -313,17 +284,9 @@ mixin _RoomChatAttaching on _RoomChatBase {
           SizedBox(width: context.space(7)),
           Expanded(
             child: d.uploading
-                ? const SizedBox(
-                    width: 12,
-                    height: 12,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+                ? const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2))
                 : d.error != null
-                ? Icon(
-                    AppIcons.circleAlert,
-                    color: AppColors.dangerOf(context),
-                    size: context.iconSize(16),
-                  )
+                ? Icon(AppIcons.circleAlert, color: AppColors.dangerOf(context), size: context.iconSize(16))
                 : Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -332,17 +295,11 @@ mixin _RoomChatAttaching on _RoomChatBase {
                         d.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: context.text.small,
-                          fontWeight: context.weight(700),
-                        ),
+                        style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(700)),
                       ),
                       Text(
                         context.l10n.readyToSend,
-                        style: TextStyle(
-                          fontSize: context.text.small,
-                          color: AppColors.successOf(context),
-                        ),
+                        style: TextStyle(fontSize: context.text.small, color: AppColors.successOf(context)),
                       ),
                     ],
                   ),

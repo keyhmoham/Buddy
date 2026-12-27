@@ -73,13 +73,7 @@ class SearchFeedScreen extends ConsumerStatefulWidget {
 
   /// Opens a project on the workspace page with [roomName] / [roomId]
   /// already selected (desk, chat, and the rest of that room).
-  final void Function(
-    String spaceId,
-    String spaceName,
-    String roomName,
-    String roomId,
-  )?
-  onOpenSpaceRoom;
+  final void Function(String spaceId, String spaceName, String roomName, String roomId)? onOpenSpaceRoom;
 
   /// Which phone tab to show on mount. The assistant on first land; the
   /// shell passes Chats when the workspace Home button returns here.
@@ -89,17 +83,13 @@ class SearchFeedScreen extends ConsumerStatefulWidget {
   ConsumerState<SearchFeedScreen> createState() => _SearchFeedScreenState();
 }
 
-class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen>
-    with TickerProviderStateMixin {
+class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen> with TickerProviderStateMixin {
   /// The posts pane's name in [PaneLayout]: its width and whether it is hidden.
   static const _feedPaneKey = 'home.feed';
 
   /// The panels' motion, the same as a workspace switch: the feed arrives
   /// like a switched-to workspace and leaves like one.
-  late final AnimationController motion = workspaceMotionController(
-    this,
-    value: 0,
-  );
+  late final AnimationController motion = workspaceMotionController(this, value: 0);
   final scrollController = ScrollController();
 
   late final ExploreSearchController exploreSearch;
@@ -144,12 +134,7 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen>
   }
 
   /// Opens a project with [roomName] selected, once the feed's panels have left.
-  Future<void> _enterWorkspaceRoom(
-    String spaceId,
-    String name,
-    String roomName,
-    String roomId,
-  ) async {
+  Future<void> _enterWorkspaceRoom(String spaceId, String name, String roomName, String roomId) async {
     final open = widget.onOpenSpaceRoom;
     if (open == null || motion.isAnimating) return;
     // Compact: pushed over the feed like a direct chat (no animate-away).
@@ -157,17 +142,14 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen>
     if (mounted) open(spaceId, name, roomName, roomId);
   }
 
-  bool get _compact =>
-      !widget.desktopShell &&
-      MediaQuery.sizeOf(context).width < Breakpoints.expanded;
+  bool get _compact => !widget.desktopShell && MediaQuery.sizeOf(context).width < Breakpoints.expanded;
 
   String _searchShown = '';
 
   void _onSearchChanged() {
     if (!mounted) return;
     // New words, or another tab: the page starts at its top again.
-    final now =
-        '${exploreSearch.query}\n${exploreSearch.scope}\n${exploreSearch.chatFilter}';
+    final now = '${exploreSearch.query}\n${exploreSearch.scope}\n${exploreSearch.chatFilter}';
     if (now != _searchShown && scrollController.hasClients) {
       scrollController.jumpTo(0);
     }
@@ -232,60 +214,55 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen>
   /// Explore: its field and tabs stay at the top, the rest scrolls under them.
   ///
   /// [phone] is the home tab layout, with the floating tab bar over its end.
-  Widget _feedPane({required bool phone, double topInset = 0}) =>
-      LayoutBuilder(
-        builder: (context, box) {
-          final pad = AppLayout.columnMargin(context, box.maxWidth);
-          final bottom = phone ? 16 + HomeTabBar.occupied(context) : 32.0;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  pad,
-                  topInset + context.metrics.barTop,
-                  pad,
-                  0,
-                ),
-                child: PlaceAccent(ColorProps.feed, child: ExploreSearchHeader(
-                  controller: exploreSearch,
-                  title: PageTop(
-                    title: context.l10n.explore,
-                    actions: [_bell()],
-                  ),
-                )),
+  Widget _feedPane({required bool phone, double topInset = 0}) => LayoutBuilder(
+    builder: (context, box) {
+      final pad = AppLayout.columnMargin(context, box.maxWidth);
+      final bottom = phone ? 16 + HomeTabBar.occupied(context) : 32.0;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(pad, topInset + context.metrics.barTop, pad, 0),
+            child: PlaceAccent(
+              ColorProps.feed,
+              child: ExploreSearchHeader(
+                controller: exploreSearch,
+                title: PageTop(title: context.l10n.explore, actions: [_bell()]),
               ),
-              Expanded(
-                child: SingleChildScrollView(
-                  controller: scrollController,
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: EdgeInsets.fromLTRB(pad, 0, pad, bottom),
-                  child: exploreSearch.resting
-                      ? ThemeSlotHost(
-                          slot: ThemeChromeSlots.feedAssistant,
-                          child: PlaceAccent(ColorProps.feed, child: ExploreLanding(
-                            search: exploreSearch,
-                            posts: ref.watch(followingFeedProvider).records,
-                            onFollowing: () => unawaited(_openFollowing()),
-                            shown:
-                                !phone ||
-                                _mobileSlot == FeatureSlots.homeExplore,
-                          )),
-                        )
-                      : PlaceAccent(ColorProps.feed, child: ExploreResults(
-                          controller: exploreSearch,
-                          onAsk: (q) => unawaited(_openAssistant(draft: q)),
-                          onOpenSpace: widget.onOpenWorkspace == null
-                              ? null
-                              : _enterWorkspace,
-                        )),
-                ),
-              ),
-            ],
-          );
-        },
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              controller: scrollController,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.fromLTRB(pad, 0, pad, bottom),
+              child: exploreSearch.resting
+                  ? ThemeSlotHost(
+                      slot: ThemeChromeSlots.feedAssistant,
+                      child: PlaceAccent(
+                        ColorProps.feed,
+                        child: ExploreLanding(
+                          search: exploreSearch,
+                          posts: ref.watch(followingFeedProvider).records,
+                          onFollowing: () => unawaited(_openFollowing()),
+                          shown: !phone || _mobileSlot == FeatureSlots.homeExplore,
+                        ),
+                      ),
+                    )
+                  : PlaceAccent(
+                      ColorProps.feed,
+                      child: ExploreResults(
+                        controller: exploreSearch,
+                        onAsk: (q) => unawaited(_openAssistant(draft: q)),
+                        onOpenSpace: widget.onOpenWorkspace == null ? null : _enterWorkspace,
+                      ),
+                    ),
+            ),
+          ),
+        ],
       );
+    },
+  );
 
   /// The chat beside Explore.
   Widget _besidePane() {
@@ -298,34 +275,27 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen>
     }
     final key = ValueKey('${chat.spaceId}/${chat.roomId}');
     return chat.isBridged
-        ? PlaceAccent(ColorProps.chat, child: BridgedChatView(
-            key: key,
-            chat: chat,
-            embedded: true,
-          ))
-        : PlaceAccent(ColorProps.chat, child: ChatPage(
-            key: key,
-            chat: chat,
-            embedded: true,
-          ));
+        ? PlaceAccent(
+            ColorProps.chat,
+            child: BridgedChatView(key: key, chat: chat, embedded: true),
+          )
+        : PlaceAccent(
+            ColorProps.chat,
+            child: ChatPage(key: key, chat: chat, embedded: true),
+          );
   }
 
   /// The bar of a theme pack that draws its own.
-  Widget? _packBar(BuildContext context) =>
-      themeSlotSurface(context, FeatureSlots.workspaceHeader) == null
+  Widget? _packBar(BuildContext context) => themeSlotSurface(context, FeatureSlots.workspaceHeader) == null
       ? null
       : _workspaceBar(context, false, anchored: true);
 
   /// The way to the notifications, at the top of every tab.
-  Widget _bell() => NotificationsBell(
-    onOpenSpace: widget.onOpenWorkspace == null ? null : _enterWorkspace,
-  );
+  Widget _bell() => NotificationsBell(onOpenSpace: widget.onOpenWorkspace == null ? null : _enterWorkspace);
 
   void _openWidgets() => showWidgetsLibrary(
     context,
-    onOpenSpace: widget.onOpenWorkspace == null
-        ? null
-        : (name) => unawaited(_enterWorkspace(name)),
+    onOpenSpace: widget.onOpenWorkspace == null ? null : (name) => unawaited(_enterWorkspace(name)),
   );
 
   /// Full-bleed like Chats / Explore: glass fills under the floating tab bar;
@@ -338,42 +308,41 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen>
     double topInset = 0,
     VoidCallback? onBack,
     String initialDraft = '',
-  }) => Consumer(builder: (context, ref, _) {
-    final read = ref.watch(assistantChatProvider);
-    final chat = read.value;
-    if (chat == null && read.isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (chat == null) {
-      return Center(
-        child: Padding(
-          padding: context.insets(const EdgeInsets.all(24)),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                context.l10n.couldNotOpenDecillionAssistant3('${read.error}'),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: context.space(12)),
-              FilledButton(
-                onPressed: () => ref.invalidate(assistantChatProvider),
-                child: Text(context.l10n.retry),
-              ),
-            ],
+  }) => Consumer(
+    builder: (context, ref, _) {
+      final read = ref.watch(assistantChatProvider);
+      final chat = read.value;
+      if (chat == null && read.isLoading) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      if (chat == null) {
+        return Center(
+          child: Padding(
+            padding: context.insets(const EdgeInsets.all(24)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(context.l10n.couldNotOpenDecillionAssistant3('${read.error}'), textAlign: TextAlign.center),
+                SizedBox(height: context.space(12)),
+                FilledButton(onPressed: () => ref.invalidate(assistantChatProvider), child: Text(context.l10n.retry)),
+              ],
+            ),
           ),
+        );
+      }
+      return PlaceAccent(
+        ColorProps.chat,
+        child: ChatPage(
+          chat: chat,
+          embedded: true,
+          bottomInset: bottomInset,
+          topInset: topInset,
+          onBack: onBack,
+          initialDraft: initialDraft,
         ),
       );
-    }
-    return PlaceAccent(ColorProps.chat, child: ChatPage(
-      chat: chat,
-      embedded: true,
-      bottomInset: bottomInset,
-      topInset: topInset,
-      onBack: onBack,
-      initialDraft: initialDraft,
-    ));
-  });
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -385,143 +354,123 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen>
         compact &&
         (themeSlotSurface(context, ThemeChromeSlots.floatingAppBar) != null ||
             themeSlotSurface(context, FeatureSlots.workspaceHeader) != null);
-    final appBarInset = compact && !ownBar
-        ? 0.0
-        : FloatingAppBarLayout.contentInsetOf(context, compact);
+    final appBarInset = compact && !ownBar ? 0.0 : FloatingAppBarLayout.contentInsetOf(context, compact);
     return Scaffold(
       extendBody: compact,
       body: Stack(
         children: [
           if (compact && ThemeChrome.paintsAtmosphere(context))
-            Positioned.fill(
-              child: CustomPaint(
-                painter: GlowPainter(scheme.primary, scheme.tertiary),
-              ),
-            ),
+            Positioned.fill(child: CustomPaint(painter: GlowPainter(scheme.primary, scheme.tertiary))),
           // Page content fills the safe area; each tab/rail reserves
           // [appBarInset] inside itself so scroll can pass under the bar.
           SafeArea(
             bottom: !compact,
             child: LayoutBuilder(
-                builder: (context, box) {
-                  if (compact) {
-                    // Every tab sits straight on the page — the pack's scaffold
-                    // colour plus the shell glow, exactly like Explore — so
-                    // cards (which carry their own fill) read as raised in
-                    // light and dark alike. No full-bleed veil per tab.
-                    final phoneTabs = homePhoneTabsOf(context);
-                    final tabIndex = phoneTabs.isEmpty
-                        ? 0
-                        : phoneTabs
-                              .indexWhere((t) => t.slot == _mobileSlot)
-                              .clamp(0, phoneTabs.length - 1);
-                    Widget tabBody(String slot) {
-                      if (slot == FeatureSlots.homeChats) {
-                        return MessengerPanel(
-                          embedded: true,
-                          // The app bar and tab pill below float over this
-                          // tab: what it opens must go to the app navigator,
-                          // above them, not into a navigator inside the tab.
-                          ownNavigator: false,
-                          topContentInset: appBarInset,
-                          bell: _bell(),
-                          onOpenSpaceRoom: widget.onOpenSpaceRoom == null
-                              ? null
-                              : _enterWorkspaceRoom,
-                          onOpenWorkspace: widget.onOpenWorkspace == null
-                              ? null
-                              : _enterWorkspace,
-                        );
-                      }
-                      if (slot == FeatureSlots.homeExplore) {
-                        return WorkspacePanelMotion(
-                          animation: motion,
-                          hiddenOffset: WorkspacePanelMotions.mobileOffset,
-                          scaleFrom: WorkspacePanelMotions.mobileScale,
-                          child: _feedPane(phone: true, topInset: appBarInset),
-                        );
-                      }
-                      if (slot == FeatureSlots.homeYou) {
-                        return _youTab(topInset: appBarInset);
-                      }
-                      final island = themeIslandOf(context, slot);
-                      if (island != null) {
-                        return Padding(
-                          padding: EdgeInsets.only(top: appBarInset),
-                          child: ThemeIslandHost(island: island),
-                        );
-                      }
-                      return const SizedBox.shrink();
+              builder: (context, box) {
+                if (compact) {
+                  // Every tab sits straight on the page — the pack's scaffold
+                  // colour plus the shell glow, exactly like Explore — so
+                  // cards (which carry their own fill) read as raised in
+                  // light and dark alike. No full-bleed veil per tab.
+                  final phoneTabs = homePhoneTabsOf(context);
+                  final tabIndex = phoneTabs.isEmpty
+                      ? 0
+                      : phoneTabs.indexWhere((t) => t.slot == _mobileSlot).clamp(0, phoneTabs.length - 1);
+                  Widget tabBody(String slot) {
+                    if (slot == FeatureSlots.homeChats) {
+                      return MessengerPanel(
+                        embedded: true,
+                        // The app bar and tab pill below float over this
+                        // tab: what it opens must go to the app navigator,
+                        // above them, not into a navigator inside the tab.
+                        ownNavigator: false,
+                        topContentInset: appBarInset,
+                        bell: _bell(),
+                        onOpenSpaceRoom: widget.onOpenSpaceRoom == null ? null : _enterWorkspaceRoom,
+                        onOpenWorkspace: widget.onOpenWorkspace == null ? null : _enterWorkspace,
+                      );
                     }
+                    if (slot == FeatureSlots.homeExplore) {
+                      return WorkspacePanelMotion(
+                        animation: motion,
+                        hiddenOffset: WorkspacePanelMotions.mobileOffset,
+                        scaleFrom: WorkspacePanelMotions.mobileScale,
+                        child: _feedPane(phone: true, topInset: appBarInset),
+                      );
+                    }
+                    if (slot == FeatureSlots.homeYou) {
+                      return _youTab(topInset: appBarInset);
+                    }
+                    final island = themeIslandOf(context, slot);
+                    if (island != null) {
+                      return Padding(
+                        padding: EdgeInsets.only(top: appBarInset),
+                        child: ThemeIslandHost(island: island),
+                      );
+                    }
+                    return const SizedBox.shrink();
+                  }
 
-                    return IndexedStack(
-                      index: tabIndex,
-                      sizing: StackFit.expand,
-                      children: [
-                        for (final tab in phoneTabs) tabBody(tab.slot),
-                      ],
-                    );
-                  }
-                  // A tablet: Explore is the whole page. A wide window has the
-                  // open chat beside it, the assistant until one is chosen.
-                  final bar = _packBar(context);
-                  if (!AppWindowScope.supportingPane(context)) {
-                    return WorkspacePanelMotion(
-                      animation: motion,
-                      scaleFrom: WorkspacePanelMotions.centerScale,
-                      child: AppPane(
-                        child: Column(
-                          children: [
-                            ?bar,
-                            Expanded(child: _feedPane(phone: false)),
-                          ],
-                        ),
-                      ),
-                    );
-                  }
-                  return SplitPane(
-                    storageKey: _feedPaneKey,
-                    sideLabel: context.l10n.homeFeed,
-                    sideLeading: true,
-                    collapsible: true,
-                    minSideWidth: 280,
-                    minMainWidth: AppLayout.flexiblePaneMin,
-                    defaultSideWidth: (total) => AppLayout.paneWidths(
-                      innerWidth: total,
-                      leading: false,
-                      trailing: true,
-                    ).trailing,
-                    side: WorkspacePanelMotion(
-                      animation: motion,
-                      hiddenOffset: WorkspacePanelMotions.left,
-                      child: AppPane(
-                        child: Column(
-                          children: [
-                            ?bar,
-                            Expanded(
-                              key: const ValueKey('home-feed'),
-                              child: ChatBeside(
-                                show: (chat) => setState(() => _beside = chat),
-                                child: _feedPane(phone: false),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    main: WorkspacePanelMotion(
-                      animation: motion,
-                      scaleFrom: WorkspacePanelMotions.centerScale,
-                      child: AppPane(
-                        child: KeyedSubtree(
-                          key: const ValueKey('home-assistant-pane'),
-                          child: _besidePane(),
-                        ),
+                  return IndexedStack(
+                    index: tabIndex,
+                    sizing: StackFit.expand,
+                    children: [for (final tab in phoneTabs) tabBody(tab.slot)],
+                  );
+                }
+                // A tablet: Explore is the whole page. A wide window has the
+                // open chat beside it, the assistant until one is chosen.
+                final bar = _packBar(context);
+                if (!AppWindowScope.supportingPane(context)) {
+                  return WorkspacePanelMotion(
+                    animation: motion,
+                    scaleFrom: WorkspacePanelMotions.centerScale,
+                    child: AppPane(
+                      child: Column(
+                        children: [
+                          ?bar,
+                          Expanded(child: _feedPane(phone: false)),
+                        ],
                       ),
                     ),
                   );
-                },
-              ),
+                }
+                return SplitPane(
+                  storageKey: _feedPaneKey,
+                  sideLabel: context.l10n.homeFeed,
+                  sideLeading: true,
+                  collapsible: true,
+                  minSideWidth: 280,
+                  minMainWidth: AppLayout.flexiblePaneMin,
+                  defaultSideWidth: (total) =>
+                      AppLayout.paneWidths(innerWidth: total, leading: false, trailing: true).trailing,
+                  side: WorkspacePanelMotion(
+                    animation: motion,
+                    hiddenOffset: WorkspacePanelMotions.left,
+                    child: AppPane(
+                      child: Column(
+                        children: [
+                          ?bar,
+                          Expanded(
+                            key: const ValueKey('home-feed'),
+                            child: ChatBeside(
+                              show: (chat) => setState(() => _beside = chat),
+                              child: _feedPane(phone: false),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  main: WorkspacePanelMotion(
+                    animation: motion,
+                    scaleFrom: WorkspacePanelMotions.centerScale,
+                    child: AppPane(
+                      child: KeyedSubtree(key: const ValueKey('home-assistant-pane'), child: _besidePane()),
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
           // Phones keep the floating pill. Desktop draws its bar in the page
           // column.
@@ -530,10 +479,7 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen>
               bottom: false,
               child: ThemeSlotHost(
                 slot: ThemeChromeSlots.floatingAppBar,
-                child: ThemeSlotHost(
-                  slot: FeatureSlots.workspaceHeader,
-                  child: _workspaceBar(context, compact),
-                ),
+                child: ThemeSlotHost(slot: FeatureSlots.workspaceHeader, child: _workspaceBar(context, compact)),
               ),
             ),
           if (compact) ..._phoneTabBar(scheme),
@@ -551,23 +497,23 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen>
       // What scrolls under the bar fades into the page before it.
       if (context.style(LayoutProps.navigation) == NavigationLook.floating)
         Positioned(
-        left: 0,
-        right: 0,
-        bottom: 0,
-        height: 120 + MediaQuery.viewPaddingOf(context).bottom,
-        child: IgnorePointer(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: const [0, .62],
-                colors: [page.withValues(alpha: 0), page],
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 120 + MediaQuery.viewPaddingOf(context).bottom,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0, .62],
+                  colors: [page.withValues(alpha: 0), page],
+                ),
               ),
             ),
           ),
         ),
-      ),
       Positioned(
         left: 0,
         right: 0,
@@ -575,31 +521,25 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen>
         child: ThemeSlotHost(
           slot: ThemeChromeSlots.homeTabBar,
           child: HomeTabBar(
-              selectedSlot: _mobileSlot,
-              onSelect: _setMobileSlot,
-              assistant: ref.watch(assistantChatProvider).value,
-              assistantUserId: account,
-              onOpenAssistant: _openAssistant,
+            selectedSlot: _mobileSlot,
+            onSelect: _setMobileSlot,
+            assistant: ref.watch(assistantChatProvider).value,
+            assistantUserId: account,
+            onOpenAssistant: _openAssistant,
           ),
         ),
       ),
     ];
   }
 
-  Widget _workspaceBar(
-    BuildContext context,
-    bool compact, {
-    bool anchored = false,
-  }) {
+  Widget _workspaceBar(BuildContext context, bool compact, {bool anchored = false}) {
     final session = ref.watch(sessionProvider);
     return WorkspaceHeader(
       compact: compact,
       anchored: anchored,
       feed: true,
-      onOpenNotifications: () => showNotificationsMenu(
-        context,
-        onOpenSpace: widget.onOpenWorkspace == null ? null : _enterWorkspace,
-      ),
+      onOpenNotifications: () =>
+          showNotificationsMenu(context, onOpenSpace: widget.onOpenWorkspace == null ? null : _enterWorkspace),
       unreadNotifications: 0,
       handle: session.session?.handle ?? '',
       accountId: session.accountId,
@@ -615,35 +555,35 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen>
   /// Settings tab.
   Widget _youTab({required double topInset}) {
     return ThemeSlotHost(
-        slot: FeatureSlots.homeYou,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                context.metrics.gutter,
-                topInset + context.metrics.barTop,
-                context.metrics.gutter,
-                0,
-              ),
-              child: PageTop(title: context.l10n.you, actions: [_bell()]),
+      slot: FeatureSlots.homeYou,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              context.metrics.gutter,
+              topInset + context.metrics.barTop,
+              context.metrics.gutter,
+              0,
             ),
-            Expanded(
-              child: PlaceAccent(ColorProps.settings, child: YouSettingsTab(
+            child: PageTop(title: context.l10n.you, actions: [_bell()]),
+          ),
+          Expanded(
+            child: PlaceAccent(
+              ColorProps.settings,
+              child: YouSettingsTab(
                 topInset: 0,
                 bottomInset: 16 + HomeTabBar.occupied(context),
                 onOpenWidgets: _openWidgets,
-              )),
+              ),
             ),
-          ],
-        ),
-      );
+          ),
+        ],
+      ),
+    );
   }
 
   /// The posts of the people, agents and spaces the person follows.
-  Future<void> _openFollowing() => showPageOrDock(
-    context,
-    (_) => const PlaceAccent(ColorProps.feed, child: FollowingPage()),
-  );
+  Future<void> _openFollowing() =>
+      showPageOrDock(context, (_) => const PlaceAccent(ColorProps.feed, child: FollowingPage()));
 }
-

@@ -54,8 +54,7 @@ class AppStyle extends ThemeExtension<AppStyle> {
   /// The accent of one place of the app: its own, or the accent.
   Color accentOf(ColorProp part) => call(part) ?? palette.accent;
 
-  static AppStyle? maybeOf(BuildContext context) =>
-      Theme.of(context).extension<AppStyle>();
+  static AppStyle? maybeOf(BuildContext context) => Theme.of(context).extension<AppStyle>();
 
   static AppStyle of(BuildContext context) {
     final theme = Theme.of(context);
@@ -63,8 +62,7 @@ class AppStyle extends ThemeExtension<AppStyle> {
   }
 
   /// The app's own design, for a widget that stands outside the app.
-  static AppStyle standard(Brightness brightness) =>
-      brightness == Brightness.dark ? _dark : _light;
+  static AppStyle standard(Brightness brightness) => brightness == Brightness.dark ? _dark : _light;
 
   static final _light = ThemeResolver.standard(Brightness.light);
   static final _dark = ThemeResolver.standard(Brightness.dark);
@@ -73,8 +71,7 @@ class AppStyle extends ThemeExtension<AppStyle> {
   AppStyle copyWith() => this;
 
   @override
-  AppStyle lerp(AppStyle? other, double t) =>
-      other == null || t < .5 ? this : other;
+  AppStyle lerp(AppStyle? other, double t) => other == null || t < .5 ? this : other;
 }
 
 extension DesignPaletteContext on BuildContext {
@@ -94,7 +91,9 @@ extension DesignPaletteContext on BuildContext {
 /// theme and wins over it.
 abstract final class ThemeResolver {
   static AppStyle standard(Brightness brightness) => resolve(
-    const ThemePack(meta: ThemePackMeta(id: '', name: '')),
+    const ThemePack(
+      meta: ThemePackMeta(id: '', name: ''),
+    ),
     brightness,
   );
 
@@ -106,27 +105,17 @@ abstract final class ThemeResolver {
     bool highContrast = false,
   }) {
     final own = Props.guard.settle(pack.changes.at(brightness, window));
-    final values = {
-      ...own.values,
-      if (highContrast) ..._highContrast(own.values),
-    };
+    final values = {...own.values, if (highContrast) ..._highContrast(own.values)};
     // The accent a person picked, else the theme's, else the first it offers.
-    final option =
-        (palette ??
-                (values.containsKey(ColorProps.accent.path)
-                    ? null
-                    : pack.defaultPalette))
-            ?.forBrightness(brightness);
+    final option = (palette ?? (values.containsKey(ColorProps.accent.path) ? null : pack.defaultPalette))
+        ?.forBrightness(brightness);
 
     T value<T>(Prop<T> prop) => switch (values[prop.path]) {
       null => prop.standardIn(brightness),
       final v => prop.read(v),
     };
 
-    final accent =
-        option?.accent ??
-        value(ColorProps.accent) ??
-        DesignPalette.standardAccent;
+    final accent = option?.accent ?? value(ColorProps.accent) ?? DesignPalette.standardAccent;
     final text = value(ColorProps.textContrast);
     final given = {
       ...values,
@@ -156,10 +145,9 @@ abstract final class ThemeResolver {
       for (final role in ColorProps.roles) role.path: ?given[role.path],
       ColorProps.accent.path: drawn[ColorProps.accent],
       if (highContrast)
-        ColorProps.island.path:
-            (given[ColorProps.island.path] as Color? ??
-                    drawn[ColorProps.island]!)
-                .withValues(alpha: 1),
+        ColorProps.island.path: (given[ColorProps.island.path] as Color? ?? drawn[ColorProps.island]!).withValues(
+          alpha: 1,
+        ),
     };
     final related = Props.guard.relate(whole);
     // What the theme did not choose itself is no finding about the theme.
@@ -181,10 +169,7 @@ abstract final class ThemeResolver {
   /// What becomes of [values] for a person who needs more contrast: stricter
   /// text and controls, nothing that shines through, an edge round everything.
   static Map<String, Object?> _highContrast(Map<String, Object?> values) {
-    double most(NumberProp p, double least) => math.max(
-      (values[p.path] as double?) ?? p.standard,
-      least,
-    );
+    double most(NumberProp p, double least) => math.max((values[p.path] as double?) ?? p.standard, least);
     return {
       for (final (prop, least) in const [
         (ColorProps.textContrast, 7.0),

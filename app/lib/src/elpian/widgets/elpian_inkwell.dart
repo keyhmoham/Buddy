@@ -18,39 +18,50 @@ class ElpianInkWell {
     final child = children.isEmpty
         ? Container()
         : children.length == 1
-            ? children.first
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: children,
-              );
+        ? children.first
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: children,
+          );
     final e = NodeEvents(node);
     final hovers = e.hasAny(['pointerenter', 'pointerexit', 'hover']);
     final enabled = node.props['disabled'] != true;
 
     Widget result = InkWell(
       onTap: enabled ? e.activate : null,
-      onDoubleTap:
-          enabled && e.has('doubletap') ? () => e.emit('doubletap') : null,
-      onLongPress:
-          enabled && e.has('longpress') ? () => e.emit('longpress') : null,
+      onDoubleTap: enabled && e.has('doubletap')
+          ? () => e.emit('doubletap')
+          : null,
+      onLongPress: enabled && e.has('longpress')
+          ? () => e.emit('longpress')
+          : null,
       onTapDown: enabled && e.has('tapdown')
-          ? (d) => e.pointer('tapdown',
-              position: d.globalPosition, localPosition: d.localPosition)
+          ? (d) => e.pointer(
+              'tapdown',
+              position: d.globalPosition,
+              localPosition: d.localPosition,
+            )
           : null,
       onTapUp: enabled && e.has('tapup')
-          ? (d) => e.pointer('tapup',
-              position: d.globalPosition, localPosition: d.localPosition)
+          ? (d) => e.pointer(
+              'tapup',
+              position: d.globalPosition,
+              localPosition: d.localPosition,
+            )
           : null,
-      onTapCancel:
-          enabled && e.has('tapcancel') ? () => e.emit('tapcancel') : null,
+      onTapCancel: enabled && e.has('tapcancel')
+          ? () => e.emit('tapcancel')
+          : null,
       onSecondaryTapUp: enabled && e.hasAny(['secondarytap', 'contextmenu'])
           ? (d) {
               for (final t in ['secondarytap', 'contextmenu']) {
                 if (e.has(t)) {
-                  e.pointer(t,
-                      position: d.globalPosition,
-                      localPosition: d.localPosition);
+                  e.pointer(
+                    t,
+                    position: d.globalPosition,
+                    localPosition: d.localPosition,
+                  );
                 }
               }
             }

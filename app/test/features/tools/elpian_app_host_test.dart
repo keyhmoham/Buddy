@@ -9,33 +9,29 @@ import 'package:http/testing.dart';
 
 const page = '/v1/proxy/0123456789abcdef0123456789abcdef/';
 
-ElpianAppHost host(
-  http.Client client, {
-  void Function(Map<String, dynamic>)? onSettle,
-}) =>
-    ElpianAppHost(
-      baseUrl: 'https://node.example/',
-      page: page,
-      headers: () => {'Authorization': 'Bearer person'},
-      env: () => {'display': 'full'},
-      settle: (r) async => onSettle?.call(r),
-      requests: ProgramRequests(client),
-    );
+ElpianAppHost host(http.Client client, {void Function(Map<String, dynamic>)? onSettle}) => ElpianAppHost(
+  baseUrl: 'https://node.example/',
+  page: page,
+  headers: () => {'Authorization': 'Bearer person'},
+  env: () => {'display': 'full'},
+  settle: (r) async => onSettle?.call(r),
+  requests: ProgramRequests(client),
+);
 
 dynamic unwrap(String raw) => (jsonDecode(raw) as Map)['data']['value'];
 
 void main() {
   test('an Elpian app reaches its space and its own server through its preview only', () {
     final h = host(MockClient((_) async => http.Response('{}', 200)));
-    expect(h.urlFor({'target': 'decillion', 'op': 'ask'}).toString(),
-        'https://node.example${page}_decillion/api/ask');
+    expect(h.urlFor({'target': 'decillion', 'op': 'ask'}).toString(), 'https://node.example${page}_decillion/api/ask');
     expect(
-        h.urlFor({
-          'target': 'app',
-          'path': '/api/orders',
-          'query': {'page': 2}
-        }).toString(),
-        'https://node.example${page}api/orders?page=2');
+      h.urlFor({
+        'target': 'app',
+        'path': '/api/orders',
+        'query': {'page': 2},
+      }).toString(),
+      'https://node.example${page}api/orders?page=2',
+    );
     for (final bad in [
       {'target': 'decillion', 'op': 'delete_everything'},
       {'target': 'app', 'path': '../other/x'},
@@ -53,28 +49,40 @@ void main() {
     final env = unwrap(h.handlers()['decillion.env']!('decillion.env', '') as String) as Map;
     expect(env['appUrl'], 'https://node.example$page');
     expect(env['display'], 'full');
-    final platform = ElpianAppHost(baseUrl: 'https://arena.example', page: '/v1/platforms/arena/app', headers: () => {},
-        env: () => {}, settle: (_) async {}, requests: ProgramRequests(MockClient((_) async => http.Response('{}', 200))));
+    final platform = ElpianAppHost(
+      baseUrl: 'https://arena.example',
+      page: '/v1/platforms/arena/app',
+      headers: () => {},
+      env: () => {},
+      settle: (_) async {},
+      requests: ProgramRequests(MockClient((_) async => http.Response('{}', 200))),
+    );
     expect(platform.appUrl, 'https://arena.example/v1/platforms/arena/app/');
   });
 
   test('requests are accepted at once and settled when the answer comes', () async {
     final seen = <http.Request>[];
     final settled = Completer<Map<String, dynamic>>();
-    final h = host(MockClient((req) async {
-      seen.add(req);
-      return http.Response(jsonEncode({'agent': 'research', 'reply': 'done'}), 200);
-    }), onSettle: settled.complete);
+    final h = host(
+      MockClient((req) async {
+        seen.add(req);
+        return http.Response(jsonEncode({'agent': 'research', 'reply': 'done'}), 200);
+      }),
+      onSettle: settled.complete,
+    );
     final raw = await h.handlers()['decillion.request']!(
-        'decillion.request',
-        jsonEncode(jsonEncode({
+      'decillion.request',
+      jsonEncode(
+        jsonEncode({
           'id': 'r1',
           'target': 'decillion',
           'op': 'ask',
           'method': 'POST',
           'body': {'agent': 'research', 'prompt': 'hi'},
           'headers': {'Authorization': 'Bearer forged', 'X-Decillion-User-Token': 'forged'},
-        })));
+        }),
+      ),
+    );
     expect(unwrap(raw), {'accepted': true});
     final result = await settled.future;
     expect(result, {
@@ -89,11 +97,19 @@ void main() {
   });
 
   test('failures reach the program with their message', () async {
-    final h = host(MockClient((req) async => req.url.path.endsWith('ask')
-        ? http.Response(jsonEncode({'error': 'insufficient funds'}), 402)
-        : http.Response('nope', 500)));
-    final ask = await h.perform({'target': 'decillion', 'op': 'ask', 'method': 'POST', 'body': <String, dynamic>{}},
-        h.urlFor({'target': 'decillion', 'op': 'ask'}));
+    final h = host(
+      MockClient(
+        (req) async => req.url.path.endsWith('ask')
+            ? http.Response(jsonEncode({'error': 'insufficient funds'}), 402)
+            : http.Response('nope', 500),
+      ),
+    );
+    final ask = await h.perform({
+      'target': 'decillion',
+      'op': 'ask',
+      'method': 'POST',
+      'body': <String, dynamic>{},
+    }, h.urlFor({'target': 'decillion', 'op': 'ask'}));
     expect(ask, {'ok': false, 'status': 402, 'error': 'insufficient funds'});
     // The app's own server: the status is the program's to judge.
     final app = await h.perform({'target': 'app', 'path': 'api/x'}, h.urlFor({'target': 'app', 'path': 'api/x'}));
@@ -104,14 +120,18 @@ void main() {
 
   test('a malformed request is refused without a network call', () async {
     var calls = 0;
-    final h = host(MockClient((_) async {
-      calls++;
-      return http.Response('{}', 200);
-    }));
+    final h = host(
+      MockClient((_) async {
+        calls++;
+        return http.Response('{}', 200);
+      }),
+    );
     final raw = await h.handlers()['decillion.request']!('decillion.request', '{"target":"app"}');
     expect((unwrap(raw) as Map)['error'], isNotNull);
     final bad = await h.handlers()['decillion.request']!(
-        'decillion.request', jsonEncode({'id': 'r2', 'target': 'app', 'path': '../x'}));
+      'decillion.request',
+      jsonEncode({'id': 'r2', 'target': 'app', 'path': '../x'}),
+    );
     expect((unwrap(bad) as Map)['status'], 400);
     expect(calls, 0);
   });
@@ -129,12 +149,16 @@ void main() {
         wakes++;
         return true;
       },
-      requests: ProgramRequests(MockClient((req) async => ++calls == 1
-          ? http.Response('{"code":"WAKING"}', 503)
-          : http.Response('{"items":[]}', 200))),
+      requests: ProgramRequests(
+        MockClient(
+          (req) async => ++calls == 1 ? http.Response('{"code":"WAKING"}', 503) : http.Response('{"items":[]}', 200),
+        ),
+      ),
     );
     h.handlers()['decillion.request']!(
-        'decillion.request', jsonEncode({'id': 'r1', 'target': 'app', 'path': 'api/items'}));
+      'decillion.request',
+      jsonEncode({'id': 'r1', 'target': 'app', 'path': 'api/items'}),
+    );
     final r = await settled.future;
     expect(calls, 2);
     expect(wakes, 1);

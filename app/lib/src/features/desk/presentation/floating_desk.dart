@@ -77,8 +77,7 @@ class FloatingDesk extends StatefulWidget {
   State<FloatingDesk> createState() => _FloatingDeskState();
 }
 
-class _FloatingDeskState extends State<FloatingDesk>
-    with SingleTickerProviderStateMixin {
+class _FloatingDeskState extends State<FloatingDesk> with SingleTickerProviderStateMixin {
   static const _curve = Curves.easeInOutCubicEmphasized;
   static const _gap = 16.0;
 
@@ -113,19 +112,13 @@ class _FloatingDeskState extends State<FloatingDesk>
   @override
   void initState() {
     super.initState();
-    _pan =
-        AnimationController(
-          vsync: this,
-        )..addListener(() {
-          final a = _panTween;
-          if (a != null) {
-            setState(
-              () => _scroll = a.transform(
-                Curves.easeInOutCubicEmphasized.transform(_pan.value),
-              ),
-            );
-          }
-        });
+    _pan = AnimationController(vsync: this)
+      ..addListener(() {
+        final a = _panTween;
+        if (a != null) {
+          setState(() => _scroll = a.transform(Curves.easeInOutCubicEmphasized.transform(_pan.value)));
+        }
+      });
     _scope = '${c.spaceId}/${c.room}';
     if (c.loaded) {
       _settled = true;
@@ -165,10 +158,7 @@ class _FloatingDeskState extends State<FloatingDesk>
     try {
       // A shelved or dismissed card must not keep the rect it last flew to
       // (the dock). Coming back from that rect leaves the card undraggable.
-      _live.removeWhere(
-        (id, _) =>
-            c.isMinimized(id) || (widget.onlyPresented && !c.isPresented(id)),
-      );
+      _live.removeWhere((id, _) => c.isMinimized(id) || (widget.onlyPresented && !c.isPresented(id)));
       final now = {for (final w in c.state.windows) w.id: w};
       final scope = '${c.spaceId}/${c.room}';
       if (scope != _scope) {
@@ -223,18 +213,13 @@ class _FloatingDeskState extends State<FloatingDesk>
   }
 
   /// The band under the windows: the dock, or the safe area when it is absent.
-  double get _bottomBand => widget.showDock
-      ? DeskGeometry.bottomReserve
-      : math.max(widget.bottomInset, 16);
+  double get _bottomBand => widget.showDock ? DeskGeometry.bottomReserve : math.max(widget.bottomInset, 16);
 
   /// Keeps a card's title bar on this layer. Used when the layer covers the
   /// screen and does not pan.
   Rect _fit(Rect rect, Size viewport) {
     final maxLeft = math.max(0.0, viewport.width - 96);
-    final maxTop = math.max(
-      widget.topInset,
-      viewport.height - _bottomBand - 48,
-    );
+    final maxTop = math.max(widget.topInset, viewport.height - _bottomBand - 48);
     return Rect.fromLTWH(
       rect.left.clamp(0.0, maxLeft),
       rect.top.clamp(widget.topInset, maxTop),
@@ -252,8 +237,7 @@ class _FloatingDeskState extends State<FloatingDesk>
       _viewport.width,
       _viewport.height - widget.topInset - _bottomBand,
     );
-    if (visible.contains(rect.topLeft) &&
-        visible.contains(rect.bottomRight.translate(-1, -1))) {
+    if (visible.contains(rect.topLeft) && visible.contains(rect.bottomRight.translate(-1, -1))) {
       return;
     }
     final target = Offset(
@@ -269,10 +253,7 @@ class _FloatingDeskState extends State<FloatingDesk>
     _scroll.dx + DeskGeometry.margin,
     _scroll.dy + widget.topInset + DeskGeometry.margin,
     math.max(DeskGeometry.minW, viewport.width - 2 * DeskGeometry.margin),
-    math.max(
-      DeskGeometry.minH,
-      viewport.height - widget.topInset - DeskGeometry.margin - _bottomBand,
-    ),
+    math.max(DeskGeometry.minH, viewport.height - widget.topInset - DeskGeometry.margin - _bottomBand),
   );
 
   /// The windows of one tool, gathered in a grid in the visible area.
@@ -284,10 +265,7 @@ class _FloatingDeskState extends State<FloatingDesk>
       final rows = (n / cols).ceil();
       final cw = (area.width - _gap * (cols - 1)) / cols;
       final ch = (area.height - _gap * (rows - 1)) / rows;
-      final scale = math.min(
-        cw / DeskGeometry.defaultW,
-        ch / DeskGeometry.defaultH,
-      );
+      final scale = math.min(cw / DeskGeometry.defaultW, ch / DeskGeometry.defaultH);
       if (scale > bestScale) {
         bestScale = scale;
         bestCols = cols;
@@ -299,25 +277,10 @@ class _FloatingDeskState extends State<FloatingDesk>
     final out = <String, Rect>{};
     for (var i = 0; i < n; i++) {
       final col = i % bestCols, row = i ~/ bestCols;
-      final w = math.max(
-        DeskGeometry.minW,
-        math.min(windows[i].rect.width, cw),
-      );
-      final h = math.max(
-        DeskGeometry.minH,
-        math.min(windows[i].rect.height, ch),
-      );
-      final cell = Rect.fromLTWH(
-        area.left + col * (cw + _gap),
-        area.top + row * (ch + _gap),
-        cw,
-        ch,
-      );
-      out[windows[i].id] = Rect.fromCenter(
-        center: cell.center,
-        width: w,
-        height: h,
-      );
+      final w = math.max(DeskGeometry.minW, math.min(windows[i].rect.width, cw));
+      final h = math.max(DeskGeometry.minH, math.min(windows[i].rect.height, ch));
+      final cell = Rect.fromLTWH(area.left + col * (cw + _gap), area.top + row * (ch + _gap), cw, ch);
+      out[windows[i].id] = Rect.fromCenter(center: cell.center, width: w, height: h);
     }
     // Fewer windows than the grid holds: the whole group centered.
     final bounds = out.values.reduce((a, b) => a.expandToInclude(b));
@@ -340,14 +303,8 @@ class _FloatingDeskState extends State<FloatingDesk>
   void _scrollBy(Offset delta, Size viewport, Size canvas) {
     if (_pan.isAnimating) _pan.stop();
     final next = Offset(
-      (_scroll.dx + delta.dx).clamp(
-        0.0,
-        math.max(0.0, canvas.width - viewport.width),
-      ),
-      (_scroll.dy + delta.dy).clamp(
-        0.0,
-        math.max(0.0, canvas.height - viewport.height),
-      ),
+      (_scroll.dx + delta.dx).clamp(0.0, math.max(0.0, canvas.width - viewport.width)),
+      (_scroll.dy + delta.dy).clamp(0.0, math.max(0.0, canvas.height - viewport.height)),
     );
     if (next != _scroll) setState(() => _scroll = next);
   }
@@ -358,9 +315,7 @@ class _FloatingDeskState extends State<FloatingDesk>
     return LayoutBuilder(
       builder: (context, box) {
         final viewport = box.biggest;
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => c.reportViewport(viewport),
-        );
+        WidgetsBinding.instance.addPostFrameCallback((_) => c.reportViewport(viewport));
         final compact = viewport.width < 600;
         final state = c.state;
         final windows = [
@@ -374,10 +329,7 @@ class _FloatingDeskState extends State<FloatingDesk>
             ? const <String, Rect>{}
             : _gather(windows.where((w) => w.tool == focus).toList(), usable);
         // The dock, in desk coordinates: hidden windows fly into it.
-        final dock = Offset(
-          _scroll.dx + viewport.width / 2,
-          _scroll.dy + viewport.height - 40,
-        );
+        final dock = Offset(_scroll.dx + viewport.width / 2, _scroll.dy + viewport.height - 40);
         final topZ = windows.isEmpty ? 0 : windows.last.z;
 
         final placed = <String, Rect>{};
@@ -385,15 +337,10 @@ class _FloatingDeskState extends State<FloatingDesk>
         for (final w in windows) {
           if (maximized == w.id) {
             placed[w.id] = usable;
-          } else if (c.isMinimized(w.id) ||
-              (focus != null && w.tool != focus)) {
+          } else if (c.isMinimized(w.id) || (focus != null && w.tool != focus)) {
             // Minimized, or another tool's while one is focused: into the dock.
             hidden.add(w.id);
-            placed[w.id] = Rect.fromCenter(
-              center: dock,
-              width: w.rect.width,
-              height: w.rect.height,
-            );
+            placed[w.id] = Rect.fromCenter(center: dock, width: w.rect.width, height: w.rect.height);
           } else {
             final raw = gathered[w.id] ?? _live[w.id] ?? w.rect;
             placed[w.id] = widget.captureSurface ? raw : _fit(raw, viewport);
@@ -404,25 +351,16 @@ class _FloatingDeskState extends State<FloatingDesk>
         final canvas = _canvas(viewport, [
           for (final w in windows)
             if (!hidden.contains(w.id) && maximized != w.id)
-              widget.captureSurface
-                  ? (_live[w.id] ?? w.rect)
-                  : (placed[w.id] ?? w.rect),
+              widget.captureSurface ? (_live[w.id] ?? w.rect) : (placed[w.id] ?? w.rect),
         ]);
-        if (_scroll.dx > canvas.width - viewport.width ||
-            _scroll.dy > canvas.height - viewport.height) {
+        if (_scroll.dx > canvas.width - viewport.width || _scroll.dy > canvas.height - viewport.height) {
           _scroll = Offset(
             _scroll.dx.clamp(0.0, math.max(0.0, canvas.width - viewport.width)),
-            _scroll.dy.clamp(
-              0.0,
-              math.max(0.0, canvas.height - viewport.height),
-            ),
+            _scroll.dy.clamp(0.0, math.max(0.0, canvas.height - viewport.height)),
           );
         }
         // Paint order: by z, the maximized window last.
-        final order = [
-          ...windows.where((w) => w.id != maximized),
-          ...windows.where((w) => w.id == maximized),
-        ];
+        final order = [...windows.where((w) => w.id != maximized), ...windows.where((w) => w.id == maximized)];
 
         return ClipRect(
           child: Stack(
@@ -433,23 +371,18 @@ class _FloatingDeskState extends State<FloatingDesk>
                     ? Listener(
                         onPointerSignal: (e) {
                           if (e is PointerScrollEvent) {
-                            GestureBinding.instance.pointerSignalResolver
-                                .register(e, (event) {
-                                  final s = event as PointerScrollEvent;
-                                  _scrollBy(s.scrollDelta, viewport, canvas);
-                                });
+                            GestureBinding.instance.pointerSignalResolver.register(e, (event) {
+                              final s = event as PointerScrollEvent;
+                              _scrollBy(s.scrollDelta, viewport, canvas);
+                            });
                           }
                         },
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
-                          onPanUpdate: (d) =>
-                              _scrollBy(-d.delta, viewport, canvas),
+                          onPanUpdate: (d) => _scrollBy(-d.delta, viewport, canvas),
                           child: windows.isEmpty && widget.emptyState != null
                               ? Padding(
-                                  padding: EdgeInsets.only(
-                                    top: widget.topInset,
-                                    bottom: _bottomBand,
-                                  ),
+                                  padding: EdgeInsets.only(top: widget.topInset, bottom: _bottomBand),
                                   child: widget.emptyState,
                                 )
                               : const SizedBox.expand(),
@@ -458,8 +391,7 @@ class _FloatingDeskState extends State<FloatingDesk>
                     : const SizedBox.expand(),
               ),
               // Side panels (and similar): above the surface, under the windows.
-              if (widget.underlay != null)
-                Positioned.fill(child: widget.underlay!),
+              if (widget.underlay != null) Positioned.fill(child: widget.underlay!),
               Positioned(
                 left: -_scroll.dx,
                 top: -_scroll.dy,
@@ -469,26 +401,11 @@ class _FloatingDeskState extends State<FloatingDesk>
                   clipBehavior: Clip.none,
                   children: [
                     for (final w in order)
-                      _window(
-                        w,
-                        placed[w.id]!,
-                        hidden.contains(w.id),
-                        w.z == topZ,
-                        maximized,
-                        focus,
-                      ),
+                      _window(w, placed[w.id]!, hidden.contains(w.id), w.z == topZ, maximized, focus),
                     // Closed windows fade out where they were.
                     for (final e in _leaving.entries)
                       if (!placed.containsKey(e.key))
-                        _window(
-                          e.value.$1,
-                          e.value.$2,
-                          false,
-                          false,
-                          null,
-                          null,
-                          leaving: true,
-                        ),
+                        _window(e.value.$1, e.value.$2, false, false, null, null, leaving: true),
                   ],
                 ),
               ),
@@ -521,12 +438,7 @@ class _FloatingDeskState extends State<FloatingDesk>
                         : _FocusBanner(
                             key: ValueKey(focus),
                             tool: focus,
-                            name: state.openTools
-                                .firstWhere(
-                                  (t) => t.$1 == focus,
-                                  orElse: () => (focus, '', 0),
-                                )
-                                .$2,
+                            name: state.openTools.firstWhere((t) => t.$1 == focus, orElse: () => (focus, '', 0)).$2,
                             onShowAll: () => c.focusOn(null),
                           ),
                   ),
@@ -556,10 +468,7 @@ class _FloatingDeskState extends State<FloatingDesk>
                         opacity: c.pinnedOpen ? 1 : 0,
                         duration: context.motion(260),
                         child: c.pinnedOpen || c.state.pins.isNotEmpty
-                            ? PinnedDesk(
-                                controller: c,
-                                preview: widget.pinPreview,
-                              )
+                            ? PinnedDesk(controller: c, preview: widget.pinPreview)
                             : const SizedBox.shrink(),
                       ),
                     ),
@@ -570,11 +479,7 @@ class _FloatingDeskState extends State<FloatingDesk>
                   top: widget.topInset + 8,
                   right: 12,
                   child: Chip(
-                    avatar: Icon(
-                      AppIcons.cloudOff,
-                      size: context.iconSize(16),
-                      color: scheme.error,
-                    ),
+                    avatar: Icon(AppIcons.cloudOff, size: context.iconSize(16), color: scheme.error),
                     label: Text(context.l10n.deskUnavailable),
                   ),
                 ),
@@ -633,12 +538,8 @@ class _FloatingDeskState extends State<FloatingDesk>
               onDrag: (d) => setState(() {
                 final r = _live[w.id] ?? rect;
                 final next = r.shift(d);
-                final shifted = next.shift(
-                  Offset(math.max(0, -next.left), math.max(0, -next.top)),
-                );
-                _live[w.id] = widget.captureSurface
-                    ? shifted
-                    : _fit(shifted, _viewport);
+                final shifted = next.shift(Offset(math.max(0, -next.left), math.max(0, -next.top)));
+                _live[w.id] = widget.captureSurface ? shifted : _fit(shifted, _viewport);
               }),
               onDragEnd: () => _commit(w.id),
               onResize: (d) => setState(() {
@@ -654,16 +555,11 @@ class _FloatingDeskState extends State<FloatingDesk>
               // A card over the widget board is only a view of that widget.
               // Close puts the card away. Minimize shelves it for the dock.
               // Neither deletes the widget.
-              onClose: () =>
-                  widget.onlyPresented ? c.dismiss(w.id) : c.close(w.id),
+              onClose: () => widget.onlyPresented ? c.dismiss(w.id) : c.close(w.id),
               onPin: () => c.togglePin(w),
-              onMinimize: () =>
-                  widget.onlyPresented ? c.shelve(w.id) : c.minimize(w.id),
+              onMinimize: () => widget.onlyPresented ? c.shelve(w.id) : c.minimize(w.id),
               onMaximize: () => c.toggleMaximized(w.id),
-              child: KeyedSubtree(
-                key: ValueKey('content-${w.id}'),
-                child: widget.windowContent(context, w),
-              ),
+              child: KeyedSubtree(key: ValueKey('content-${w.id}'), child: widget.windowContent(context, w)),
             ),
           ),
         ),
@@ -687,12 +583,7 @@ class _FloatingDeskState extends State<FloatingDesk>
 }
 
 class _FocusBanner extends StatelessWidget {
-  const _FocusBanner({
-    super.key,
-    required this.tool,
-    required this.name,
-    required this.onShowAll,
-  });
+  const _FocusBanner({super.key, required this.tool, required this.name, required this.onShowAll});
 
   final String tool;
   final String name;
@@ -702,16 +593,9 @@ class _FocusBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final shape = context.style.shape(context.style(ShapeProps.bar));
-    final shadows = ThemeChrome.cardDecoration(
-      context,
-      elevated: true,
-    ).shadows;
+    final shadows = ThemeChrome.cardDecoration(context, elevated: true).shadows;
     return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: ThemeRoles.wellFill(context),
-        shape: shape,
-        shadows: shadows,
-      ),
+      decoration: ShapeDecoration(color: ThemeRoles.wellFill(context), shape: shape, shadows: shadows),
       child: Material(
         color: Colors.transparent,
         shape: shape,
@@ -725,10 +609,9 @@ class _FocusBanner extends StatelessWidget {
               SizedBox(width: context.space(8)),
               Text(
                 context.l10n.only(name),
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: scheme.onSecondaryContainer,
-                  fontWeight: context.weight(700),
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(color: scheme.onSecondaryContainer, fontWeight: context.weight(700)),
               ),
               SizedBox(width: context.space(6)),
               TextButton(onPressed: onShowAll, child: Text(context.l10n.showAll)),
@@ -757,9 +640,7 @@ class _ScrollThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(
-      context,
-    ).colorScheme.onSurfaceVariant.withValues(alpha: .35);
+    final color = Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: .35);
     final fraction = (viewport / content).clamp(.08, 1.0);
     final start = (offset / content).clamp(0.0, 1 - fraction);
     if (axis == Axis.vertical) {
@@ -779,10 +660,7 @@ class _ScrollThumb extends StatelessWidget {
                     left: 0,
                     right: 0,
                     child: DecoratedBox(
-                      decoration: ShapeDecoration(
-                        color: color,
-                        shape: context.style.shapeOf(context.corners(2)),
-                      ),
+                      decoration: ShapeDecoration(color: color, shape: context.style.shapeOf(context.corners(2))),
                     ),
                   ),
                 ],
@@ -808,10 +686,7 @@ class _ScrollThumb extends StatelessWidget {
                   top: 0,
                   bottom: 0,
                   child: DecoratedBox(
-                    decoration: ShapeDecoration(
-                      color: color,
-                      shape: context.style.shapeOf(context.corners(2)),
-                    ),
+                    decoration: ShapeDecoration(color: color, shape: context.style.shapeOf(context.corners(2))),
                   ),
                 ),
               ],

@@ -17,8 +17,10 @@ class HtmlKbd {
     );
 
     final mergedStyle = node.style ?? defaultStyle;
-    Widget result =
-        Text(text, style: CSSProperties.createTextStyle(mergedStyle));
+    Widget result = Text(
+      text,
+      style: CSSProperties.createTextStyle(mergedStyle),
+    );
     result = CSSProperties.applyStyle(result, mergedStyle);
 
     return result;

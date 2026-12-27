@@ -108,7 +108,8 @@ class ServiceChatActions extends RoomChatActions {
   bool get storesVoice => true;
 
   @override
-  Future<void> react(RoomMessage m, String emoji) => direct ? service.dmReact(m.id, emoji: emoji) : service.messageReact(spaceId, m.id, emoji: emoji);
+  Future<void> react(RoomMessage m, String emoji) =>
+      direct ? service.dmReact(m.id, emoji: emoji) : service.messageReact(spaceId, m.id, emoji: emoji);
 
   @override
   Future<void> hide(RoomMessage m) => direct ? service.dmHide(m.id) : service.messageHide(spaceId, m.id);
@@ -125,8 +126,25 @@ class ServiceChatActions extends RoomChatActions {
     int durationMs = 0,
     List<int> waveform = const [],
   }) => _dmUpload
-      ? service.dmFileUpload(peerId, name: name, mime: mime, bytes: bytes, voice: voice, durationMs: durationMs, waveform: waveform)
-      : service.uploadFile(spaceId, roomId: roomId, name: name, mime: mime, bytes: bytes, voice: voice, durationMs: durationMs, waveform: waveform);
+      ? service.dmFileUpload(
+          peerId,
+          name: name,
+          mime: mime,
+          bytes: bytes,
+          voice: voice,
+          durationMs: durationMs,
+          waveform: waveform,
+        )
+      : service.uploadFile(
+          spaceId,
+          roomId: roomId,
+          name: name,
+          mime: mime,
+          bytes: bytes,
+          voice: voice,
+          durationMs: durationMs,
+          waveform: waveform,
+        );
 
   @override
   Future<void> discard(UploadedFile file) async {

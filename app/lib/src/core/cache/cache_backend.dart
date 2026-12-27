@@ -30,7 +30,8 @@ class PrefsDbRegistry implements DbRegistry {
   @override
   Future<Set<String>> load() async => ((await SharedPreferences.getInstance()).getStringList(_key) ?? const []).toSet();
   @override
-  Future<void> save(Set<String> names) async => (await SharedPreferences.getInstance()).setStringList(_key, names.toList());
+  Future<void> save(Set<String> names) async =>
+      (await SharedPreferences.getInstance()).setStringList(_key, names.toList());
 }
 
 class MemoryDbRegistry implements DbRegistry {
@@ -61,7 +62,8 @@ class SembastBackend implements CacheBackend {
   final CacheLimits limits;
 
   /// The database name of an account: a hash, so neither the id nor the handle is on disk.
-  static String nameOf(String accountId) => 'buddy_cache_${sha256.convert(accountId.codeUnits).toString().substring(0, 24)}';
+  static String nameOf(String accountId) =>
+      'buddy_cache_${sha256.convert(accountId.codeUnits).toString().substring(0, 24)}';
 
   @override
   Future<AccountCache> open(String accountId) async {

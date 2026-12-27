@@ -32,8 +32,7 @@ import 'host_values.dart';
 /// The backend wasm VM receives the request with the user's identity on every
 /// call, so a bot backend can serve per-user data and enforce per-user policy.
 class AppHostBridge {
-  AppHostBridge(this.service,
-      {required this.botId, this.userId = '', this.spaceId = ''});
+  AppHostBridge(this.service, {required this.botId, this.userId = '', this.spaceId = ''});
 
   final BuddyService service;
   final String botId;
@@ -41,24 +40,24 @@ class AppHostBridge {
   final String spaceId;
 
   Map<String, HostCallHandler> buildHostHandlers() => {
-        'server.call': _serverCall,
-        'host.request': _serverCall,
-        'host.send': _hostSend,
-        'ctx.user': _ctxUser,
-        'kv.get': _kvGet,
-        'kv.set': _kvSet,
-        if (spaceId.isNotEmpty) ..._sandboxHandlers(),
-      };
+    'server.call': _serverCall,
+    'host.request': _serverCall,
+    'host.send': _hostSend,
+    'ctx.user': _ctxUser,
+    'kv.get': _kvGet,
+    'kv.set': _kvSet,
+    if (spaceId.isNotEmpty) ..._sandboxHandlers(),
+  };
 
   Map<String, HostCallHandler> _sandboxHandlers() => {
-        'sandbox.exec': _sandboxExec,
-        'sandbox.status': _sandboxStatus,
-        'sandbox.start': _sandboxStart,
-        'sandbox.stop': _sandboxStop,
-        'sandbox.write': _sandboxWrite,
-        'sandbox.upload': _sandboxUpload,
-        'sandbox.read': _sandboxRead,
-      };
+    'sandbox.exec': _sandboxExec,
+    'sandbox.status': _sandboxStatus,
+    'sandbox.start': _sandboxStart,
+    'sandbox.stop': _sandboxStop,
+    'sandbox.write': _sandboxWrite,
+    'sandbox.upload': _sandboxUpload,
+    'sandbox.read': _sandboxRead,
+  };
 
   FutureOr<String> _serverCall(String apiName, String payload) async {
     try {
@@ -80,11 +79,7 @@ class AppHostBridge {
       final decoded = _unwrapArgs(payload);
       final name = decoded.isNotEmpty ? decoded[0].toString() : '';
       final args = decoded.length > 1 ? decoded[1] : <String, dynamic>{};
-      await service.sendPacket(
-        botId,
-        name,
-        payload: jsonEncode({'op': name, 'args': args}),
-      );
+      await service.sendPacket(botId, name, payload: jsonEncode({'op': name, 'args': args}));
       return _typed('object', {'ok': true});
     } catch (e) {
       return _typed('object', {
@@ -93,15 +88,11 @@ class AppHostBridge {
     }
   }
 
-  FutureOr<String> _ctxUser(String apiName, String payload) => _typed(
-        'object',
-        {
-          'id': userId,
-          if (service.session != null) 'handle': service.session!.handle,
-          if (service.session != null)
-            'home_space_id': service.session!.homeSpaceId,
-        },
-      );
+  FutureOr<String> _ctxUser(String apiName, String payload) => _typed('object', {
+    'id': userId,
+    if (service.session != null) 'handle': service.session!.handle,
+    if (service.session != null) 'home_space_id': service.session!.homeSpaceId,
+  });
 
   // ── sandbox bridge (shared per-space docker sandbox) ─────────────────────
 
@@ -155,14 +146,10 @@ class AppHostBridge {
       final b64 = decoded.length > 1 ? decoded[1].toString() : '';
       if (path.isEmpty || b64.isEmpty) {
         return _typed('object', {
-          'error': {
-            'code': 'invalid_argument',
-            'message': 'path and data required'
-          },
+          'error': {'code': 'invalid_argument', 'message': 'path and data required'},
         });
       }
-      final out = await service.sandboxExec(
-          spaceId, "printf '%s' '${b64.trim()}' | base64 -d > ${_shq(path)}");
+      final out = await service.sandboxExec(spaceId, "printf '%s' '${b64.trim()}' | base64 -d > ${_shq(path)}");
       return _typed('object', {'ok': true, 'output': out});
     } catch (e) {
       return _typed('object', {
@@ -186,10 +173,8 @@ class AppHostBridge {
       final bytes = await picked.readAsBytes();
       final b64 = base64Encode(bytes);
       final target = dir == '/' ? '/${picked.name}' : '$dir/${picked.name}';
-      await service.sandboxExec(
-          spaceId, "printf '%s' '$b64' | base64 -d > ${_shq(target)}");
-      return _typed(
-          'object', {'ok': true, 'name': picked.name, 'size': bytes.length});
+      await service.sandboxExec(spaceId, "printf '%s' '$b64' | base64 -d > ${_shq(target)}");
+      return _typed('object', {'ok': true, 'name': picked.name, 'size': bytes.length});
     } catch (e) {
       return _typed('object', {
         'error': {'code': 'sandbox_error', 'message': e.toString()},
@@ -201,8 +186,7 @@ class AppHostBridge {
     try {
       final decoded = _unwrapArgs(payload);
       final path = decoded.isNotEmpty ? decoded[0].toString() : '';
-      final out = await service.sandboxExec(
-          spaceId, 'head -c 16384 ${_shq(path)} 2>&1');
+      final out = await service.sandboxExec(spaceId, 'head -c 16384 ${_shq(path)} 2>&1');
       return _typed('string', out);
     } catch (e) {
       return _typed('object', {
@@ -220,13 +204,11 @@ class AppHostBridge {
     return _typed('object', {'key': key, 'value': null});
   }
 
-  FutureOr<String> _kvSet(String apiName, String payload) =>
-      _typed('object', {'ok': true});
+  FutureOr<String> _kvSet(String apiName, String payload) => _typed('object', {'ok': true});
 
   static List<dynamic> _unwrapArgs(String payload) => HostValues.args(payload);
 
   static dynamic _tryDecode(String raw) => HostValues.decode(raw);
 
-  static String _typed(String type, dynamic value) =>
-      HostValues.reply(type, value);
+  static String _typed(String type, dynamic value) => HostValues.reply(type, value);
 }

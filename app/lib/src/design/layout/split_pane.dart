@@ -97,23 +97,17 @@ class SplitPaneState extends State<SplitPane> {
     unawaited(_layout.load());
   }
 
-  double _maxSide(double total) =>
-      math.max(widget.minSideWidth, total - widget.minMainWidth - _line);
+  double _maxSide(double total) => math.max(widget.minSideWidth, total - widget.minMainWidth - _line);
 
   double _sideWidth(double total) {
-    final wanted =
-        _layout.width(_widthKey) ?? widget.defaultSideWidth(total);
+    final wanted = _layout.width(_widthKey) ?? widget.defaultSideWidth(total);
     return wanted.clamp(widget.minSideWidth, _maxSide(total)).toDouble();
   }
 
   String get _widthKey => '${widget.storageKey}.width';
 
   void _setWidth(double total, double value, {bool save = false}) {
-    _layout.setWidth(
-      _widthKey,
-      value.clamp(widget.minSideWidth, _maxSide(total)).roundToDouble(),
-      save: save,
-    );
+    _layout.setWidth(_widthKey, value.clamp(widget.minSideWidth, _maxSide(total)).roundToDouble(), save: save);
   }
 
   @override
@@ -156,9 +150,7 @@ class SplitPaneState extends State<SplitPane> {
                   visible: !hidden,
                   maintainState: true,
                   child: OverflowBox(
-                    alignment: leading
-                        ? AlignmentDirectional.centerStart
-                        : AlignmentDirectional.centerEnd,
+                    alignment: leading ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
                     minWidth: side,
                     maxWidth: side,
                     child: SizedBox(width: side, child: widget.side),
@@ -171,19 +163,14 @@ class SplitPaneState extends State<SplitPane> {
                 key: const ValueKey('split-reveal'),
                 leading: leading,
                 label: widget.sideLabel,
-                onPressed: () => _layout.setFlag(
-                  '${widget.storageKey}.hidden',
-                  false,
-                ),
+                onPressed: () => _layout.setFlag('${widget.storageKey}.hidden', false),
               )
             else
               PositionedDirectional(
                 key: const ValueKey('split-handle'),
                 top: 0,
                 bottom: 0,
-                start: leading
-                    ? side + _line / 2 - _grab / 2
-                    : total - side - _line / 2 - _grab / 2,
+                start: leading ? side + _line / 2 - _grab / 2 : total - side - _line / 2 - _grab / 2,
                 width: _grab,
                 child: Seam(
                   quiet: quiet,
@@ -198,11 +185,7 @@ class SplitPaneState extends State<SplitPane> {
                     _setWidth(total, _dragWidth);
                   },
                   onDragEnd: () => _layout.save(),
-                  onNudge: (delta) => _setWidth(
-                    total,
-                    _sideWidth(total) + delta,
-                    save: true,
-                  ),
+                  onNudge: (delta) => _setWidth(total, _sideWidth(total) + delta, save: true),
                   onReset: () => _layout.setWidth(_widthKey, null),
                 ),
               ),
@@ -231,17 +214,11 @@ class SplitPaneState extends State<SplitPane> {
                           onHide: widget.collapsible
                               ? () {
                                   _near = false;
-                                  _layout.setFlag(
-                                    '${widget.storageKey}.hidden',
-                                    true,
-                                  );
+                                  _layout.setFlag('${widget.storageKey}.hidden', true);
                                 }
                               : null,
                           onSwap: widget.swappable
-                              ? () => _layout.setFlag(
-                                  '${widget.storageKey}.swapped',
-                                  !swapped,
-                                )
+                              ? () => _layout.setFlag('${widget.storageKey}.swapped', !swapped)
                               : null,
                         ),
                       ),
@@ -255,4 +232,3 @@ class SplitPaneState extends State<SplitPane> {
     ),
   );
 }
-

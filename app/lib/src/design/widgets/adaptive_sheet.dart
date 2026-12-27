@@ -17,19 +17,13 @@ const double kSheetDetent = 2 / 3;
 /// with its top corners rounded by [radius]. The radius shrinks to zero as the
 /// sheet reaches full screen, so the corners are sharp there, as on a native
 /// Android Material sheet.
-typedef SheetSurfaceBuilder =
-    Widget Function(BuildContext context, BorderRadius radius, Widget content);
+typedef SheetSurfaceBuilder = Widget Function(BuildContext context, BorderRadius radius, Widget content);
 
 /// Live state of the sheet the context sits in. Content can listen to adapt
 /// itself to the sheet's height (a header that grows, a toolbar that appears
 /// only at full screen, ...).
 class AdaptiveSheetMetrics extends InheritedWidget {
-  const AdaptiveSheetMetrics({
-    super.key,
-    required this.fullness,
-    required this.expandable,
-    required super.child,
-  });
+  const AdaptiveSheetMetrics({super.key, required this.fullness, required this.expandable, required super.child});
 
   /// 0 while the sheet is at or below its 2/3 detent, 1 at full screen.
   final ValueListenable<double> fullness;
@@ -129,8 +123,7 @@ class AdaptiveSheet extends StatefulWidget {
   State<AdaptiveSheet> createState() => _AdaptiveSheetState();
 }
 
-class _AdaptiveSheetState extends State<AdaptiveSheet>
-    with SingleTickerProviderStateMixin {
+class _AdaptiveSheetState extends State<AdaptiveSheet> with SingleTickerProviderStateMixin {
   /// Where the sheet is, 0..1. In an expandable sheet 1 is full screen,
   /// [kSheetDetent] two thirds and anything below it is the sheet being
   /// pulled down to close. In a hugging sheet 1 is rest and 0 is gone.
@@ -168,9 +161,7 @@ class _AdaptiveSheetState extends State<AdaptiveSheet>
   }
 
   void _syncFullness() {
-    _fullness.value = _expandable.value
-        ? _fullnessOf(math.max(_pos.value, kSheetDetent))
-        : 0;
+    _fullness.value = _expandable.value ? _fullnessOf(math.max(_pos.value, kSheetDetent)) : 0;
   }
 
   /// 0 until the sheet is within a hand's width of the top, then 1 at the top.
@@ -214,9 +205,7 @@ class _AdaptiveSheetState extends State<AdaptiveSheet>
         }
       } else {
         final projected = pos - velocity * .08 / _screenHeight;
-        target = stops.reduce(
-          (a, b) => (a - projected).abs() <= (b - projected).abs() ? a : b,
-        );
+        target = stops.reduce((a, b) => (a - projected).abs() <= (b - projected).abs() ? a : b);
       }
     } else {
       target = (fast ? !down : pos > .62) ? 1 : 0;
@@ -250,9 +239,7 @@ class _AdaptiveSheetState extends State<AdaptiveSheet>
       return false;
     }
     // A list pulled down past its top hands the pull to the sheet.
-    if (n is OverscrollNotification &&
-        n.dragDetails != null &&
-        n.overscroll < 0) {
+    if (n is OverscrollNotification && n.dragDetails != null && n.overscroll < 0) {
       if (!_handoff) {
         _handoff = true;
         _anim.stop();
@@ -268,19 +255,13 @@ class _AdaptiveSheetState extends State<AdaptiveSheet>
   @override
   Widget build(BuildContext context) {
     final safeTop = MediaQuery.paddingOf(context).top;
-    final body = MediaQuery.removePadding(
-      context: context,
-      removeTop: true,
-      child: widget.body,
-    );
+    final body = MediaQuery.removePadding(context: context, removeTop: true, child: widget.body);
     final content = AnimatedBuilder(
       animation: Listenable.merge([_pos, _expandable]),
       builder: (context, _) {
         final expandable = _expandable.value;
         final t = _fullness.value;
-        final radius = BorderRadius.vertical(
-          top: Radius.circular(widget.cornerRadius * (1 - t)),
-        );
+        final radius = BorderRadius.vertical(top: Radius.circular(widget.cornerRadius * (1 - t)));
         final column = Padding(
           padding: EdgeInsets.only(top: safeTop * t),
           child: Column(
@@ -292,17 +273,13 @@ class _AdaptiveSheetState extends State<AdaptiveSheet>
                   behavior: HitTestBehavior.opaque,
                   onVerticalDragStart: (_) => _dragStart(),
                   onVerticalDragUpdate: (d) => _dragUpdate(d.delta.dy),
-                  onVerticalDragEnd: (d) =>
-                      _dragEnd(d.primaryVelocity ?? 0),
+                  onVerticalDragEnd: (d) => _dragEnd(d.primaryVelocity ?? 0),
                   onVerticalDragCancel: () => _dragEnd(0),
                   child: widget.handle,
                 ),
               // The same widget in both modes, so the body keeps its state
               // when a sheet turns out tall.
-              Flexible(
-                fit: expandable ? FlexFit.tight : FlexFit.loose,
-                child: body,
-              ),
+              Flexible(fit: expandable ? FlexFit.tight : FlexFit.loose, child: body),
             ],
           ),
         );
@@ -355,11 +332,8 @@ class _SheetBox extends SingleChildRenderObjectWidget {
   final VoidCallback onExpandable;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderSheetBox(
-    pos: pos,
-    expandable: forceExpandable,
-    onExpandable: onExpandable,
-  );
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderSheetBox(pos: pos, expandable: forceExpandable, onExpandable: onExpandable);
 
   @override
   void updateRenderObject(BuildContext context, _RenderSheetBox renderObject) {
@@ -370,12 +344,9 @@ class _SheetBox extends SingleChildRenderObjectWidget {
 }
 
 class _RenderSheetBox extends RenderShiftedBox {
-  _RenderSheetBox({
-    required ValueListenable<double> pos,
-    required this.expandable,
-    required this.onExpandable,
-  }) : _pos = pos,
-       super(null);
+  _RenderSheetBox({required ValueListenable<double> pos, required this.expandable, required this.onExpandable})
+    : _pos = pos,
+      super(null);
 
   ValueListenable<double> _pos;
   bool expandable;
@@ -418,10 +389,7 @@ class _RenderSheetBox extends RenderShiftedBox {
     double height = 0;
     var resolved = false;
     if (!expandable) {
-      child.layout(
-        BoxConstraints(minWidth: width, maxWidth: width, maxHeight: maxH),
-        parentUsesSize: true,
-      );
+      child.layout(BoxConstraints(minWidth: width, maxWidth: width, maxHeight: maxH), parentUsesSize: true);
       final natural = child.size.height;
       if (natural > kSheetDetent * maxH + .5) {
         expandable = true;
@@ -429,20 +397,14 @@ class _RenderSheetBox extends RenderShiftedBox {
       } else {
         height = natural;
         resolved = true;
-        (child.parentData! as BoxParentData).offset = Offset(
-          0,
-          (1 - pos) * height,
-        );
+        (child.parentData! as BoxParentData).offset = Offset(0, (1 - pos) * height);
       }
     }
     if (!resolved) {
       final extent = math.max(pos, kSheetDetent);
       height = extent * maxH;
       child.layout(BoxConstraints.tightFor(width: width, height: height));
-      (child.parentData! as BoxParentData).offset = Offset(
-        0,
-        math.max(0, kSheetDetent - pos) * maxH,
-      );
+      (child.parentData! as BoxParentData).offset = Offset(0, math.max(0, kSheetDetent - pos) * maxH);
     }
     restHeight = height;
     size = c.constrain(Size(width, height));
@@ -464,10 +426,7 @@ class AdaptiveSheetHandle extends StatelessWidget {
     final theme = Theme.of(context);
     final sheetTheme = theme.bottomSheetTheme;
     final size = sheetTheme.dragHandleSize ?? const Size(32, 4);
-    final fill =
-        color ??
-        sheetTheme.dragHandleColor ??
-        theme.colorScheme.onSurfaceVariant.withValues(alpha: .4);
+    final fill = color ?? sheetTheme.dragHandleColor ?? theme.colorScheme.onSurfaceVariant.withValues(alpha: .4);
     return SizedBox(
       height: kMinInteractiveDimension,
       width: double.infinity,
@@ -478,10 +437,7 @@ class AdaptiveSheetHandle extends StatelessWidget {
           child: Container(
             width: size.width,
             height: size.height,
-            decoration: ShapeDecoration(
-              color: fill,
-              shape: context.style.shape(size.height / 2),
-            ),
+            decoration: ShapeDecoration(color: fill, shape: context.style.shape(size.height / 2)),
           ),
         ),
       ),
@@ -491,19 +447,16 @@ class AdaptiveSheetHandle extends StatelessWidget {
 
 /// Opens [body] on an opaque [color] sheet (a remote screen's bezel) that
 /// only its handle drags, so touches inside the body stay the body's.
-Future<T?> showOpaqueAdaptiveSheet<T>(
-  BuildContext context, {
-  required Widget body,
-  required Color color,
-}) => showAdaptiveSheet<T>(
-  context,
-  body: body,
-  alwaysExpandable: true,
-  dragFromContent: false,
-  cornerRadius: 24,
-  handle: const AdaptiveSheetHandle(),
-  surface: (context, radius, content) => CornerClip(
-    corners: radius,
-    child: ColoredBox(color: color, child: content),
-  ),
-);
+Future<T?> showOpaqueAdaptiveSheet<T>(BuildContext context, {required Widget body, required Color color}) =>
+    showAdaptiveSheet<T>(
+      context,
+      body: body,
+      alwaysExpandable: true,
+      dragFromContent: false,
+      cornerRadius: 24,
+      handle: const AdaptiveSheetHandle(),
+      surface: (context, radius, content) => CornerClip(
+        corners: radius,
+        child: ColoredBox(color: color, child: content),
+      ),
+    );

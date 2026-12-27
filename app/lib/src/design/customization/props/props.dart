@@ -44,19 +44,13 @@ abstract final class Props {
     ...MotionProps.all,
   ]);
 
-  static final Map<String, Prop<Object?>> byPath = Map.unmodifiable({
-    for (final p in all) p.path: p,
-  });
+  static final Map<String, Prop<Object?>> byPath = Map.unmodifiable({for (final p in all) p.path: p});
 
-  static Iterable<Prop<Object?>> of(PropGroup group) =>
-      all.where((p) => p.group == group);
+  static Iterable<Prop<Object?>> of(PropGroup group) => all.where((p) => p.group == group);
 
   /// Holds values to the standards: each one by the rule of its prop, and
   /// together by the relations below.
-  static final guard = Guard(
-    ruleOf: (path) => byPath[path]?.rule,
-    relations: _relations,
-  );
+  static final guard = Guard(ruleOf: (path) => byPath[path]?.rule, relations: _relations);
 
   static final _relations = <Relation>[
     Ascending(
@@ -65,11 +59,7 @@ abstract final class Props {
       source: StandardSource.platformText,
     ),
     Ascending(
-      [
-        TextProps.mediumWeight.path,
-        TextProps.strongWeight.path,
-        TextProps.titleWeight.path,
-      ],
+      [TextProps.mediumWeight.path, TextProps.strongWeight.path, TextProps.titleWeight.path],
       why: 'What leads is never thinner than what it leads.',
       source: StandardSource.platformText,
     ),
@@ -85,10 +75,7 @@ abstract final class Props {
         why: 'A box inside another is not rounder than the one around it.',
         source: StandardSource.rendering,
       ),
-    for (final (part, whole) in [
-      (SizeProps.target, SizeProps.bar),
-      (SizeProps.avatar, SizeProps.row),
-    ])
+    for (final (part, whole) in [(SizeProps.target, SizeProps.bar), (SizeProps.avatar, SizeProps.row)])
       FitsIn(
         part.path,
         whole.path,
@@ -97,18 +84,13 @@ abstract final class Props {
       ),
     LeavesRoom(
       {
-        for (final (space, times) in [
-          (SpaceProps.page, 2),
-          (SpaceProps.row, 2),
-          (SpaceProps.rowGap, 2),
-        ])
+        for (final (space, times) in [(SpaceProps.page, 2), (SpaceProps.row, 2), (SpaceProps.rowGap, 2)])
           space.path: (times: times, least: space.range.min),
       },
       fixed: [SizeProps.avatar.path],
       scale: SpaceProps.scale.path,
       most: 176,
-      why:
-          'In a window 320 wide the text of a row keeps nearly half of it.',
+      why: 'In a window 320 wide the text of a row keeps nearly half of it.',
       source: StandardSource.wcagReflow,
     ),
     _ground(ColorProps.card),

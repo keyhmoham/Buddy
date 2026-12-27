@@ -10,9 +10,7 @@ const maxReplyLength = 40;
 
 final _line = RegExp(r'\n?[ \t]*<replies>([\s\S]*?)</replies>[ \t]*$');
 
-final _partial = RegExp(
-  r'\n?[ \t]*<re(?:p(?:l(?:i(?:e(?:s(?:>[^<]*)?)?)?)?)?)?$',
-);
+final _partial = RegExp(r'\n?[ \t]*<re(?:p(?:l(?:i(?:e(?:s(?:>[^<]*)?)?)?)?)?)?$');
 
 /// Splits a message into what it says and the replies it offers.
 ({String text, List<String> replies}) parseReplies(String body) {
@@ -23,10 +21,7 @@ final _partial = RegExp(
     final open = _partial.firstMatch(trimmed);
     return open == null
         ? (text: body, replies: const <String>[])
-        : (
-            text: trimmed.substring(0, open.start).trimRight(),
-            replies: const <String>[],
-          );
+        : (text: trimmed.substring(0, open.start).trimRight(), replies: const <String>[]);
   }
   final out = <String>[];
   for (var r in m.group(1)!.split('|')) {

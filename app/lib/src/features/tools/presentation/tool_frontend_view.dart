@@ -73,9 +73,7 @@ class _ToolFrontendViewState extends State<ToolFrontendView> {
   @override
   void didUpdateWidget(ToolFrontendView old) {
     super.didUpdateWidget(old);
-    if (old.botId != widget.botId ||
-        old.spaceId != widget.spaceId ||
-        old.roomId != widget.roomId) {
+    if (old.botId != widget.botId || old.spaceId != widget.spaceId || old.roomId != widget.roomId) {
       _load();
     }
   }
@@ -92,8 +90,7 @@ class _ToolFrontendViewState extends State<ToolFrontendView> {
       final service = widget.api.service;
       if (service != null && widget.spaceId.isNotEmpty) {
         try {
-          final state =
-              await service.toolConnection(widget.botId, widget.spaceId);
+          final state = await service.toolConnection(widget.botId, widget.spaceId);
           if (personalApp(state.auth) && !state.connected) {
             if (!mounted) return;
             setState(() {
@@ -106,10 +103,12 @@ class _ToolFrontendViewState extends State<ToolFrontendView> {
           // Not an MCP tool, or the node could not say: open it as usual.
         }
       }
-      final payload = await widget.api.frontend(widget.botId,
-          spaceId: widget.spaceId,
-          roomId: widget.roomId,
-          shown: widget.shown);
+      final payload = await widget.api.frontend(
+        widget.botId,
+        spaceId: widget.spaceId,
+        roomId: widget.roomId,
+        shown: widget.shown,
+      );
       if (!mounted) return;
       setState(() {
         _payload = payload;
@@ -128,10 +127,12 @@ class _ToolFrontendViewState extends State<ToolFrontendView> {
   Future<void> _connect() async {
     final service = widget.api.service;
     if (service == null) return;
-    final ok = await connectMcpTool(context,
-        botId: widget.botId,
-        spaceId: widget.spaceId,
-        name: _needsAccount ?? context.l10n.thisApp2);
+    final ok = await connectMcpTool(
+      context,
+      botId: widget.botId,
+      spaceId: widget.spaceId,
+      name: _needsAccount ?? context.l10n.thisApp2,
+    );
     if (!ok || !mounted) return;
     widget.onConnected?.call();
     await _load();
@@ -144,9 +145,7 @@ class _ToolFrontendViewState extends State<ToolFrontendView> {
     if (service == null || widget.spaceId.isEmpty) return content;
     // Images, videos and audio load from the space's project files, the
     // node's stored files and the node itself as this person.
-    return ElpianMediaScope(
-        resolver: ToolMedia.forSpace(service, widget.spaceId).call,
-        child: content);
+    return ElpianMediaScope(resolver: ToolMedia.forSpace(service, widget.spaceId).call, child: content);
   }
 
   /// What a static program published for its compact widget.
@@ -168,8 +167,9 @@ class _ToolFrontendViewState extends State<ToolFrontendView> {
     if (_loading) {
       if (compact) {
         return Padding(
-            padding: context.insets(const EdgeInsets.all(12)),
-            child: const SkeletonParagraph(lines: 2, lineHeight: 10));
+          padding: context.insets(const EdgeInsets.all(12)),
+          child: const SkeletonParagraph(lines: 2, lineHeight: 10),
+        );
       }
       return const SkeletonPage(stats: false, rows: 3);
     }
@@ -177,76 +177,80 @@ class _ToolFrontendViewState extends State<ToolFrontendView> {
     if (account != null) {
       if (compact) {
         return Center(
-            child: IconButton.filledTonal(
-                tooltip: context.l10n.connectYourAccount2(account),
-                onPressed: _connect,
-                icon: const Icon(AppIcons.unlink)));
+          child: IconButton.filledTonal(
+            tooltip: context.l10n.connectYourAccount2(account),
+            onPressed: _connect,
+            icon: const Icon(AppIcons.unlink),
+          ),
+        );
       }
       return Center(
-          child: SingleChildScrollView(
-              padding: context.insets(const EdgeInsets.all(24)),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Icon(AppIcons.unlink, size: context.iconSize(40), color: scheme.primary),
-                SizedBox(height: context.space(12)),
-                Text(context.l10n.connectYourAccount2(account),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontSize: context.text.lead, fontWeight: context.weight(700))),
-                SizedBox(height: context.space(6)),
-                Text(
-                    context.l10n.everyoneInThisSpaceUsesIt,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: scheme.onSurfaceVariant)),
-                SizedBox(height: context.space(14)),
-                FilledButton.icon(
-                    onPressed: _connect,
-                    icon: const Icon(AppIcons.logIn),
-                    label: Text(context.l10n.connect)),
-              ])));
+        child: SingleChildScrollView(
+          padding: context.insets(const EdgeInsets.all(24)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(AppIcons.unlink, size: context.iconSize(40), color: scheme.primary),
+              SizedBox(height: context.space(12)),
+              Text(
+                context.l10n.connectYourAccount2(account),
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
+              ),
+              SizedBox(height: context.space(6)),
+              Text(
+                context.l10n.everyoneInThisSpaceUsesIt,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: scheme.onSurfaceVariant),
+              ),
+              SizedBox(height: context.space(14)),
+              FilledButton.icon(
+                onPressed: _connect,
+                icon: const Icon(AppIcons.logIn),
+                label: Text(context.l10n.connect),
+              ),
+            ],
+          ),
+        ),
+      );
     }
     if (_error != null) {
       if (compact) {
-        return Center(
-            child: Icon(AppIcons.circleAlert, color: scheme.error));
+        return Center(child: Icon(AppIcons.circleAlert, color: scheme.error));
       }
       return _FrontendError(error: _error!, onRetry: _load);
     }
     final payload = _payload!;
     switch (payload.mode) {
       case FrontendMode.static:
-        final host = ToolFrontendHost(widget.api,
-            botId: widget.botId,
-            spaceId: widget.spaceId,
-            roomId: widget.roomId,
-            userId: widget.userId,
-            display: display.name,
-            onCompact: _onCompact,
-            onExpand: FrontendPresentation.maybeOf(context)?.onExpand);
+        final host = ToolFrontendHost(
+          widget.api,
+          botId: widget.botId,
+          spaceId: widget.spaceId,
+          roomId: widget.roomId,
+          userId: widget.userId,
+          display: display.name,
+          onCompact: _onCompact,
+          onExpand: FrontendPresentation.maybeOf(context)?.onExpand,
+        );
         final machineId = context.l10n.tool2(widget.botId, identityHashCode(this));
         final stylesheet = AppFrontendTheme.stylesheet(Theme.of(context));
-        final Widget program =
-            payload.runtime == ToolRuntime.elpian && payload.bytecode != null
-                ? ElpianVmWidget.fromBytecode(
-                    machineId: machineId,
-                    bytecode: payload.bytecode!,
-                    engine: _engine,
-                    stylesheet: stylesheet,
-                    hostHandlers: {
-                      ...host.handlers(),
-                      ...widget.extraHandlers,
-                    },
-                  )
-                : ElpianVmWidget.fromCode(
-                    machineId: machineId,
-                    code: payload.source,
-                    runtime: ElpianRuntime.quickJs,
-                    engine: _engine,
-                    stylesheet: stylesheet,
-                    hostHandlers: {
-                      ...host.handlers(),
-                      ...widget.extraHandlers,
-                    },
-                  );
+        final Widget program = payload.runtime == ToolRuntime.elpian && payload.bytecode != null
+            ? ElpianVmWidget.fromBytecode(
+                machineId: machineId,
+                bytecode: payload.bytecode!,
+                engine: _engine,
+                stylesheet: stylesheet,
+                hostHandlers: {...host.handlers(), ...widget.extraHandlers},
+              )
+            : ElpianVmWidget.fromCode(
+                machineId: machineId,
+                code: payload.source,
+                runtime: ElpianRuntime.quickJs,
+                engine: _engine,
+                stylesheet: stylesheet,
+                hostHandlers: {...host.handlers(), ...widget.extraHandlers},
+              );
         if (!compact) return program;
         return _StaticCompact(summary: _summary, program: program);
       case FrontendMode.none:
@@ -270,26 +274,26 @@ class _StaticCompact extends StatelessWidget {
   Widget build(BuildContext context) {
     final self = summary?['view'] == 'self';
     final shown = summary != null && !self;
-    return Stack(fit: StackFit.expand, children: [
-      Offstage(
-        offstage: shown,
-        child: self
-            ? program
-            : IgnorePointer(
-                child: ClipRect(
-                  child: FittedBox(
-                    fit: BoxFit.cover,
-                    alignment: Alignment.topCenter,
-                    child: SizedBox(
-                        width: DeskMiniature.width,
-                        height: DeskMiniature.height,
-                        child: program),
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Offstage(
+          offstage: shown,
+          child: self
+              ? program
+              : IgnorePointer(
+                  child: ClipRect(
+                    child: FittedBox(
+                      fit: BoxFit.cover,
+                      alignment: Alignment.topCenter,
+                      child: SizedBox(width: DeskMiniature.width, height: DeskMiniature.height, child: program),
+                    ),
                   ),
                 ),
-              ),
-      ),
-      if (shown) CompactSummaryView(summary: CompactSummary.fromJson(summary)),
-    ]);
+        ),
+        if (shown) CompactSummaryView(summary: CompactSummary.fromJson(summary)),
+      ],
+    );
   }
 }
 
@@ -311,18 +315,22 @@ class _FrontendError extends StatelessWidget {
     return Center(
       child: Padding(
         padding: context.insets(const EdgeInsets.all(20)),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(AppIcons.circleAlert, color: scheme.error),
-          SizedBox(height: context.space(8)),
-          Text(context.l10n.couldNotOpenTheApp,
-              style: TextStyle(fontWeight: context.weight(700))),
-          SizedBox(height: context.space(4)),
-          Text('$error',
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(AppIcons.circleAlert, color: scheme.error),
+            SizedBox(height: context.space(8)),
+            Text(context.l10n.couldNotOpenTheApp, style: TextStyle(fontWeight: context.weight(700))),
+            SizedBox(height: context.space(4)),
+            Text(
+              '$error',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
-          SizedBox(height: context.space(12)),
-          FilledButton.tonal(onPressed: onRetry, child: Text(context.l10n.retry)),
-        ]),
+              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+            ),
+            SizedBox(height: context.space(12)),
+            FilledButton.tonal(onPressed: onRetry, child: Text(context.l10n.retry)),
+          ],
+        ),
       ),
     );
   }

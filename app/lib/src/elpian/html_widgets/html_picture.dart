@@ -13,12 +13,14 @@ class HtmlPicture {
   static Widget build(ElpianNode node, List<Widget> children) {
     final imgIndex = node.children.indexWhere((c) => c.type == 'img');
     final sources = node.children
-        .where((c) =>
-            c.type == 'source' &&
-            ((c.props['srcset'] ?? c.props['srcSet'] ?? c.props['src'])
-                    ?.toString()
-                    .isNotEmpty ??
-                false))
+        .where(
+          (c) =>
+              c.type == 'source' &&
+              ((c.props['srcset'] ?? c.props['srcSet'] ?? c.props['src'])
+                      ?.toString()
+                      .isNotEmpty ??
+                  false),
+        )
         .toList();
 
     Widget result;
@@ -31,8 +33,8 @@ class HtmlPicture {
       result = rest.isEmpty
           ? const SizedBox.shrink()
           : rest.length == 1
-              ? rest.first
-              : Column(mainAxisSize: MainAxisSize.min, children: rest);
+          ? rest.first
+          : Column(mainAxisSize: MainAxisSize.min, children: rest);
     } else if (sources.isEmpty) {
       result = imgIndex < children.length
           ? children[imgIndex]
@@ -40,17 +42,19 @@ class HtmlPicture {
     } else {
       final img = node.children[imgIndex];
       final rendered = imgIndex < children.length ? children[imgIndex] : null;
-      result = Builder(builder: (context) {
-        final size = MediaQuery.sizeOf(context);
-        final source = selectSource(sources, size.width, size.height);
-        if (source == null) {
-          return rendered ?? HtmlImg.build(img, const []);
-        }
-        return HtmlImg.build(
-          img.copyWith(props: {...img.props, 'src': source}),
-          const [],
-        );
-      });
+      result = Builder(
+        builder: (context) {
+          final size = MediaQuery.sizeOf(context);
+          final source = selectSource(sources, size.width, size.height);
+          if (source == null) {
+            return rendered ?? HtmlImg.build(img, const []);
+          }
+          return HtmlImg.build(
+            img.copyWith(props: {...img.props, 'src': source}),
+            const [],
+          );
+        },
+      );
     }
 
     if (node.style != null) {
@@ -62,17 +66,22 @@ class HtmlPicture {
 
   /// The URL of the first source matching a [width] × [height] viewport.
   static String? selectSource(
-      List<ElpianNode> sources, double width, double height) {
+    List<ElpianNode> sources,
+    double width,
+    double height,
+  ) {
     for (final s in sources) {
       final media = s.props['media']?.toString();
       if (media != null &&
           media.trim().isNotEmpty &&
-          !css.MediaQuery(query: media, stylesheet: css.CSSStylesheet())
-              .matches(width, height)) {
+          !css.MediaQuery(
+            query: media,
+            stylesheet: css.CSSStylesheet(),
+          ).matches(width, height)) {
         continue;
       }
-      final srcset =
-          (s.props['srcset'] ?? s.props['srcSet'] ?? s.props['src']).toString();
+      final srcset = (s.props['srcset'] ?? s.props['srcSet'] ?? s.props['src'])
+          .toString();
       final first = srcset.split(',').first.trim().split(RegExp(r'\s+')).first;
       if (first.isNotEmpty) return first;
     }

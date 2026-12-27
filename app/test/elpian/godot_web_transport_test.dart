@@ -23,18 +23,21 @@ String _evalString(String code) =>
 int _evalInt(String code) => ((_eval(code.toJS) as JSNumber?)?.toDartInt) ?? -1;
 
 void _resetPage() {
-  _eval('''
+  _eval(
+    '''
     delete window.__elpianGodotDrain;
     delete window.__elpianGodotSurface;
     window.__elpianGodotQueue = [];
     window.__elpianGodotReplies = { pending: null };
   '''
-      .toJS);
+        .toJS,
+  );
 }
 
 /// The drain half of the glue, which is all the engine side needs.
 void _installDrainHook() {
-  _eval('''
+  _eval(
+    '''
     window.__elpianGodotDrain = function () {
       var q = window.__elpianGodotQueue;
       if (!q.length) return '';
@@ -43,7 +46,8 @@ void _installDrainHook() {
       return batch;
     };
   '''
-      .toJS);
+        .toJS,
+  );
 }
 
 void main() {
@@ -65,13 +69,18 @@ void main() {
 
   test('it is not live until the page installs the drain hook', () {
     final binding = resolveGodotBinding();
-    expect(binding.isLive, isFalse,
-        reason:
-            'no engine on the page yet, so Scene3D must draw a placeholder');
+    expect(
+      binding.isLive,
+      isFalse,
+      reason: 'no engine on the page yet, so Scene3D must draw a placeholder',
+    );
 
     _installDrainHook();
-    expect(binding.isLive, isTrue,
-        reason: 'a late-booting engine must light the surface up');
+    expect(
+      binding.isLive,
+      isTrue,
+      reason: 'a late-booting engine must light the surface up',
+    );
   });
 
   test('posted ops reach the page queue as one drainable batch', () {
@@ -89,8 +98,11 @@ void main() {
     expect((decoded as List).single['ops'], hasLength(2));
     expect(decoded.single['ops'][0]['new'], 'Node3D');
 
-    expect(_evalInt('window.__elpianGodotQueue.length'), 0,
-        reason: 'a drained batch must not be delivered twice');
+    expect(
+      _evalInt('window.__elpianGodotQueue.length'),
+      0,
+      reason: 'a drained batch must not be delivered twice',
+    );
   });
 
   test('an awaited batch completes when the engine parks its reply', () async {
@@ -112,21 +124,25 @@ void main() {
     final parked = jsonEncode([
       {
         'req': req,
-        'values': [4]
-      }
+        'values': [4],
+      },
     ]);
     _eval('window.__elpianGodotReplies.pending = ${jsonEncode(parked)};'.toJS);
 
     expect(await pending, [4]);
   });
 
-  test('a send with no reply resolves to nulls rather than hanging', () async {
-    _installDrainHook();
-    // No engine will ever answer. A caller must not be wedged by that — the
-    // page may have the glue and no working export.
-    final values = await resolveGodotBinding().send([
-      {'ref': 1, 'method': 'get_child_count', 'args': const []},
-    ]);
-    expect(values, [null]);
-  }, timeout: const Timeout(Duration(seconds: 10)));
+  test(
+    'a send with no reply resolves to nulls rather than hanging',
+    () async {
+      _installDrainHook();
+      // No engine will ever answer. A caller must not be wedged by that — the
+      // page may have the glue and no working export.
+      final values = await resolveGodotBinding().send([
+        {'ref': 1, 'method': 'get_child_count', 'args': const []},
+      ]);
+      expect(values, [null]);
+    },
+    timeout: const Timeout(Duration(seconds: 10)),
+  );
 }

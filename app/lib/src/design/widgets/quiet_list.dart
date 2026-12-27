@@ -27,9 +27,7 @@ class QuietList extends StatelessWidget {
   Widget build(BuildContext context) {
     // Rows with one line have a smaller icon. In a card that mixes both kinds
     // it stands in the room of the larger one, so all the names line up.
-    final wide = children.any(
-      (c) => c is SubtitledRow && ((c as SubtitledRow).subtitle ?? '').isNotEmpty,
-    );
+    final wide = children.any((c) => c is SubtitledRow && ((c as SubtitledRow).subtitle ?? '').isNotEmpty);
     return _WideIcons(
       wide: wide,
       child: ListCard(
@@ -44,8 +42,7 @@ class _WideIcons extends InheritedWidget {
   const _WideIcons({required this.wide, required super.child});
   final bool wide;
 
-  static bool of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_WideIcons>()?.wide ?? false;
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_WideIcons>()?.wide ?? false;
 
   @override
   bool updateShouldNotify(_WideIcons old) => old.wide != wide;
@@ -101,12 +98,7 @@ class QuietTile extends StatelessWidget implements SubtitledRow {
       leading: lead,
       subtitle: line.isEmpty
           ? null
-          : Text(
-              line,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppRow.subtitleStyle(context),
-            ),
+          : Text(line, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppRow.subtitleStyle(context)),
       end: trailing ?? (onTap == null || danger ? null : const RowArrow()),
       onTap: onTap,
     );

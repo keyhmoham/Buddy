@@ -14,10 +14,7 @@ class CommentSkeleton extends StatelessWidget {
     Widget bar(double width, double height) => Container(
       width: width,
       height: height,
-      decoration: ShapeDecoration(
-        color: tone,
-        shape: context.style.shapeOf(context.corners(12)),
-      ),
+      decoration: ShapeDecoration(color: tone, shape: context.style.shapeOf(context.corners(12))),
     );
     return Padding(
       padding: context.insets(const EdgeInsets.fromLTRB(16, 10, 16, 6)),
@@ -27,10 +24,7 @@ class CommentSkeleton extends StatelessWidget {
           Container(
             width: 34,
             height: 34,
-            decoration: ShapeDecoration(
-              color: tone,
-              shape: context.style.shapeOf(context.avatarBorderRadius(34)),
-            ),
+            decoration: ShapeDecoration(color: tone, shape: context.style.shapeOf(context.avatarBorderRadius(34))),
           ),
           SizedBox(width: context.space(10)),
           Expanded(
@@ -54,12 +48,7 @@ class CommentSkeleton extends StatelessWidget {
 }
 
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, 
-    required this.icon,
-    required this.title,
-    required this.text,
-    this.action,
-  });
+  const EmptyState({super.key, required this.icon, required this.title, required this.text, this.action});
   final IconData icon;
   final String title;
   final String text;
@@ -75,10 +64,7 @@ class EmptyState extends StatelessWidget {
           Container(
             width: 64,
             height: 64,
-            decoration: BoxDecoration(
-              color: context.surfaceColor(SurfaceRole.inset),
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), shape: BoxShape.circle),
             child: Icon(icon, size: context.iconSize(30), color: scheme.onSurfaceVariant),
           ),
           SizedBox(height: context.space(14)),

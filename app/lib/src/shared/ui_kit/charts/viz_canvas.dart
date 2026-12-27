@@ -13,8 +13,7 @@ import 'chart_spec.dart';
 /// What sits under the pointer: the mark's [index] (for hover painting),
 /// its tooltip, and the `select` event's data.
 class VizHit {
-  const VizHit(this.index,
-      {this.header, this.items = const [], this.detail = const {}});
+  const VizHit(this.index, {this.header, this.items = const [], this.detail = const {}});
   final int index;
   final String? header;
   final List<LegendItem> items;
@@ -22,8 +21,7 @@ class VizHit {
 }
 
 /// [box]'s width, or [fallback] when it is unbounded.
-double widthIn(BoxConstraints box, [double fallback = 320]) =>
-    box.maxWidth.isFinite ? box.maxWidth : fallback;
+double widthIn(BoxConstraints box, [double fallback = 320]) => box.maxWidth.isFinite ? box.maxWidth : fallback;
 
 class VizCanvas extends StatefulWidget {
   const VizCanvas({
@@ -62,40 +60,43 @@ class _VizCanvasState extends State<VizCanvas> {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, box) {
-      final size = Size(widthIn(box, widget.fallbackWidth), widget.height);
-      final hit = _hit;
-      Widget canvas = CustomPaint(
-          size: size, painter: widget.painter(size, hit?.index));
-      if (widget.hitTest == null) return SizedBox.fromSize(size: size, child: canvas);
-      return SizedBox.fromSize(
-        size: size,
-        child: MouseRegion(
-          onHover: (e) => _move(e.localPosition, size),
-          onExit: (_) => setState(() => _hit = null),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: (d) {
-              _move(d.localPosition, size);
-              final h = widget.hitTest!(d.localPosition, size);
-              if (h != null && widget.onSelect != null) {
-                widget.onSelect!({'index': h.index, ...h.detail});
-              }
-            },
-            child: Stack(children: [
-              Positioned.fill(child: canvas),
-              if (hit != null && _pointer != null && (hit.header != null || hit.items.isNotEmpty))
-                Positioned.fill(
-                  child: CustomSingleChildLayout(
-                    delegate: TooltipLayout(_pointer!),
-                    child: ChartTooltip(header: hit.header, items: hit.items),
-                  ),
-                ),
-            ]),
+    return LayoutBuilder(
+      builder: (context, box) {
+        final size = Size(widthIn(box, widget.fallbackWidth), widget.height);
+        final hit = _hit;
+        Widget canvas = CustomPaint(size: size, painter: widget.painter(size, hit?.index));
+        if (widget.hitTest == null) return SizedBox.fromSize(size: size, child: canvas);
+        return SizedBox.fromSize(
+          size: size,
+          child: MouseRegion(
+            onHover: (e) => _move(e.localPosition, size),
+            onExit: (_) => setState(() => _hit = null),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (d) {
+                _move(d.localPosition, size);
+                final h = widget.hitTest!(d.localPosition, size);
+                if (h != null && widget.onSelect != null) {
+                  widget.onSelect!({'index': h.index, ...h.detail});
+                }
+              },
+              child: Stack(
+                children: [
+                  Positioned.fill(child: canvas),
+                  if (hit != null && _pointer != null && (hit.header != null || hit.items.isNotEmpty))
+                    Positioned.fill(
+                      child: CustomSingleChildLayout(
+                        delegate: TooltipLayout(_pointer!),
+                        child: ChartTooltip(header: hit.header, items: hit.items),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 }
 

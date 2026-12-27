@@ -8,14 +8,7 @@ import 'avatar_face.dart';
 /// The picture someone chooses for what they are making: a camera until there
 /// is one, in the shape every avatar has.
 class PicturePick extends StatelessWidget {
-  const PicturePick({
-    super.key,
-    required this.picture,
-    required this.onTap,
-    this.onClear,
-    this.size = 60,
-    this.label,
-  });
+  const PicturePick({super.key, required this.picture, required this.onTap, this.onClear, this.size = 60, this.label});
 
   /// What was chosen. A file that is not a picture shows the camera, not an
   /// error; the server refuses it properly.
@@ -43,16 +36,9 @@ class PicturePick extends StatelessWidget {
           borderRadius: corners,
           foregroundImage: picture,
           child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color: context.surfaceColor(SurfaceRole.inset),
-              shape: shape,
-            ),
+            decoration: ShapeDecoration(color: context.surfaceColor(SurfaceRole.inset), shape: shape),
             child: Center(
-              child: Icon(
-                AppIcons.camera,
-                size: size * .4,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+              child: Icon(AppIcons.camera, size: size * .4, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ),
         ),

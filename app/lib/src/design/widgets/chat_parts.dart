@@ -65,12 +65,7 @@ class ChatWallPainter extends CustomPainter {
 
 /// A part that floats over a chat: one of the header's, or the composer.
 class ChatIsland extends StatelessWidget {
-  const ChatIsland({
-    super.key,
-    required this.child,
-    this.radius = AppShape.card,
-    this.solid = false,
-  });
+  const ChatIsland({super.key, required this.child, this.radius = AppShape.card, this.solid = false});
   final Widget child;
   final double radius;
 
@@ -81,15 +76,8 @@ class ChatIsland extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = context.style, p = style.palette;
     return SurfaceBox(
-      color: solid
-          ? p.card
-          : p.island.withValues(
-              alpha: p.island.a * style(SurfaceProps.barOpacity),
-            ),
-      shape: style.shape(
-        math.min(radius, style(ShapeProps.bar)),
-        side: style.line(ShapeProps.floatLine),
-      ),
+      color: solid ? p.card : p.island.withValues(alpha: p.island.a * style(SurfaceProps.barOpacity)),
+      shape: style.shape(math.min(radius, style(ShapeProps.bar)), side: style.line(ShapeProps.floatLine)),
       shadows: style.shadow(SurfaceProps.barShadow, near: .5),
       child: child,
     );
@@ -102,8 +90,7 @@ class SliverRestAtEnd extends SingleChildRenderObjectWidget {
   const SliverRestAtEnd({super.key, required Widget super.child});
 
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderSliverRestAtEnd();
+  RenderObject createRenderObject(BuildContext context) => _RenderSliverRestAtEnd();
 }
 
 class _RenderSliverRestAtEnd extends RenderProxySliver {
@@ -115,8 +102,7 @@ class _RenderSliverRestAtEnd extends RenderProxySliver {
     final inner = geometry!;
     _shift = 0;
     if (inner.scrollOffsetCorrection != null) return;
-    final room =
-        constraints.viewportMainAxisExtent - constraints.precedingScrollExtent;
+    final room = constraints.viewportMainAxisExtent - constraints.precedingScrollExtent;
     if (inner.scrollExtent >= room || constraints.scrollOffset > 0) return;
     _shift = room - inner.scrollExtent;
     final extent = math.min(room, constraints.remainingPaintExtent);
@@ -135,8 +121,7 @@ class _RenderSliverRestAtEnd extends RenderProxySliver {
   double childMainAxisPosition(RenderSliver child) => _shift;
 
   @override
-  void applyPaintTransform(RenderObject child, Matrix4 transform) =>
-      transform.translateByDouble(0, _shift, 0, 1);
+  void applyPaintTransform(RenderObject child, Matrix4 transform) => transform.translateByDouble(0, _shift, 0, 1);
 
   @override
   void paint(PaintingContext context, Offset offset) {
@@ -153,9 +138,5 @@ class _RenderSliverRestAtEnd extends RenderProxySliver {
   }) =>
       child != null &&
       child!.geometry!.hitTestExtent > 0 &&
-      child!.hitTest(
-        result,
-        mainAxisPosition: mainAxisPosition - _shift,
-        crossAxisPosition: crossAxisPosition,
-      );
+      child!.hitTest(result, mainAxisPosition: mainAxisPosition - _shift, crossAxisPosition: crossAxisPosition);
 }

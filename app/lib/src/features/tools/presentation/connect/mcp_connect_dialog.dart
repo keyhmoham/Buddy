@@ -62,11 +62,7 @@ bool personalApp(String auth) => auth == 'user' || auth == 'account';
 /// Connects the person's account to a connector app: through the namespace
 /// serving it (its consent page in the browser), or at the broker's site.
 /// Returns whether it is connected.
-Future<bool> connectAppAccount(
-  BuildContext context,
-  Map<String, dynamic> connect, {
-  required String name,
-}) async {
+Future<bool> connectAppAccount(BuildContext context, Map<String, dynamic> connect, {required String name}) async {
   final service = context.read(buddyServiceProvider);
   final ns = '${connect['namespace'] ?? ''}';
   final label = '${connect['label'] ?? 'account'}';
@@ -78,11 +74,7 @@ Future<bool> connectAppAccount(
     return true;
   }
   try {
-    final out = await service.invokeAction(
-      ns,
-      '${connect['start'] ?? 'connect_start'}',
-      body: {'return': '/'},
-    );
+    final out = await service.invokeAction(ns, '${connect['start'] ?? 'connect_start'}', body: {'return': '/'});
     final url = Uri.tryParse('${out is Map ? out['url'] : ''}');
     if (url == null || !url.hasScheme) return false;
     await launchUrl(url, mode: LaunchMode.externalApplication);
@@ -98,19 +90,11 @@ Future<bool> connectAppAccount(
     builder: (context) => AlertDialog(
       title: Text(context.l10n.connectYour(label)),
       content: Text(context.l10n.signInToInYourBrowser(name)),
-      actions: [
-        FilledButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(context.l10n.done),
-        ),
-      ],
+      actions: [FilledButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.done))],
     ),
   );
   try {
-    final status = await service.invokeAction(
-      ns,
-      '${connect['status'] ?? 'status'}',
-    );
+    final status = await service.invokeAction(ns, '${connect['status'] ?? 'status'}');
     return status is Map && status['connected'] == true;
   } catch (_) {
     return false;
@@ -134,12 +118,7 @@ Future<bool> connectMcpToolIfNeeded(
     return false; // not an MCP tool, or the node could not say
   }
   if (!context.mounted) return false;
-  return connectMcpTool(
-    context,
-    botId: botId,
-    spaceId: spaceId,
-    name: name,
-  );
+  return connectMcpTool(context, botId: botId, spaceId: spaceId, name: name);
 }
 
 class McpConnectDialog extends StatefulWidget {
@@ -248,11 +227,12 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
 
   Future<void> _saveToken() async {
     final fields = credentialFields(_credential);
-    if (_token.text.trim().isEmpty ||
-        (fields.username && _username.text.trim().isEmpty)) {
-      setState(() => _error = fields.username
-          ? appL10n.data('Enter the username and password first.')
-          : appL10n.data('Paste the key first.'));
+    if (_token.text.trim().isEmpty || (fields.username && _username.text.trim().isEmpty)) {
+      setState(
+        () => _error = fields.username
+            ? appL10n.data('Enter the username and password first.')
+            : appL10n.data('Paste the key first.'),
+      );
       return;
     }
     setState(() {
@@ -284,11 +264,7 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
     final redirect = _clientRedirect;
     return AlertDialog(
       icon: const Icon(AppIcons.link),
-      title: Text(
-        widget.reconnect
-            ? context.l10n.reconnect2(widget.name)
-            : context.l10n.connect3(widget.name),
-      ),
+      title: Text(widget.reconnect ? context.l10n.reconnect2(widget.name) : context.l10n.connect3(widget.name)),
       content: SizedBox(
         width: 460,
         child: SingleChildScrollView(
@@ -303,10 +279,7 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
               SizedBox(height: context.space(16)),
               if (!_tokenMode) ...[
                 if (redirect != null) ...[
-                  Text(
-                    context.l10n.thisProviderNeedsAnOauthClient,
-                    style: TextStyle(color: scheme.onSurface),
-                  ),
+                  Text(context.l10n.thisProviderNeedsAnOauthClient, style: TextStyle(color: scheme.onSurface)),
                   SizedBox(height: context.space(8)),
                   Container(
                     padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6)),
@@ -319,16 +292,12 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
                         Expanded(
                           child: SelectableText(
                             redirect,
-                            style: TextStyle(
-                              fontFamily: 'monospace',
-                              fontSize: context.text.small,
-                            ),
+                            style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small),
                           ),
                         ),
                         IconButton(
                           tooltip: context.l10n.copyRedirectAddress,
-                          onPressed: () =>
-                              Clipboard.setData(ClipboardData(text: redirect)),
+                          onPressed: () => Clipboard.setData(ClipboardData(text: redirect)),
                           icon: Icon(AppIcons.copy, size: context.iconSize(18)),
                         ),
                       ],
@@ -337,10 +306,7 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
                   SizedBox(height: context.space(12)),
                   TextField(
                     controller: _clientId,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.clientId,
-                      border: const OutlineInputBorder(),
-                    ),
+                    decoration: InputDecoration(labelText: context.l10n.clientId, border: const OutlineInputBorder()),
                   ),
                   SizedBox(height: context.space(10)),
                   TextField(
@@ -358,11 +324,7 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
                   child: FilledButton.icon(
                     onPressed: _busy ? null : _signIn,
                     icon: _busy
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
+                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(AppIcons.logIn),
                     label: Text(context.l10n.signInWith(widget.name)),
                   ),
@@ -380,55 +342,56 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
                   ),
                 ),
               ] else ...[
-                Builder(builder: (context) {
-                  final fields = credentialFields(_credential);
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        fields.username
-                            ? context.l10n.useTheLoginGaveYou(widget.name)
-                            : context.l10n.thisAppHasNoSignIn,
-                        style: TextStyle(color: scheme.onSurface),
-                      ),
-                      SizedBox(height: context.space(10)),
-                      if (fields.username) ...[
+                Builder(
+                  builder: (context) {
+                    final fields = credentialFields(_credential);
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          fields.username
+                              ? context.l10n.useTheLoginGaveYou(widget.name)
+                              : context.l10n.thisAppHasNoSignIn,
+                          style: TextStyle(color: scheme.onSurface),
+                        ),
+                        SizedBox(height: context.space(10)),
+                        if (fields.username) ...[
+                          TextField(
+                            controller: _username,
+                            autofocus: true,
+                            decoration: InputDecoration(
+                              labelText: context.l10n.username,
+                              border: const OutlineInputBorder(),
+                            ),
+                          ),
+                          SizedBox(height: context.space(10)),
+                        ],
                         TextField(
-                          controller: _username,
-                          autofocus: true,
+                          controller: _token,
+                          obscureText: true,
+                          autofocus: !fields.username,
                           decoration: InputDecoration(
-                            labelText: context.l10n.username,
+                            labelText: fields.label,
+                            hintText: fields.hint,
+                            helperText: context.l10n.itIsCheckedWithTheApp,
                             border: const OutlineInputBorder(),
                           ),
                         ),
-                        SizedBox(height: context.space(10)),
-                      ],
-                      TextField(
-                        controller: _token,
-                        obscureText: true,
-                        autofocus: !fields.username,
-                        decoration: InputDecoration(
-                          labelText: fields.label,
-                          hintText: fields.hint,
-                          helperText:
-                              context.l10n.itIsCheckedWithTheApp,
-                          border: const OutlineInputBorder(),
-                        ),
-                      ),
-                      if (fields.header) ...[
-                        SizedBox(height: context.space(10)),
-                        TextField(
-                          controller: _header,
-                          decoration: InputDecoration(
-                            labelText: context.l10n.headerOptional,
-                            hintText: context.l10n.authorization,
-                            border: const OutlineInputBorder(),
+                        if (fields.header) ...[
+                          SizedBox(height: context.space(10)),
+                          TextField(
+                            controller: _header,
+                            decoration: InputDecoration(
+                              labelText: context.l10n.headerOptional,
+                              hintText: context.l10n.authorization,
+                              border: const OutlineInputBorder(),
+                            ),
                           ),
-                        ),
+                        ],
                       ],
-                    ],
-                  );
-                }),
+                    );
+                  },
+                ),
                 SizedBox(height: context.space(12)),
                 SizedBox(
                   width: double.infinity,
@@ -459,10 +422,7 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-          child: Text(context.l10n.notNow),
-        ),
+        TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(false), child: Text(context.l10n.notNow)),
       ],
     );
   }

@@ -9,26 +9,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Map<String, dynamic> _arb(String name) =>
-    jsonDecode(File('lib/l10n/$name.arb').readAsStringSync())
-        as Map<String, dynamic>;
+    jsonDecode(File('lib/l10n/$name.arb').readAsStringSync()) as Map<String, dynamic>;
 
 final _placeholder = RegExp(r"(?<!')\{(\w+)\}");
 
-Set<String> _placeholders(String text) =>
-    _placeholder.allMatches(text).map((m) => m.group(1)!).toSet();
+Set<String> _placeholders(String text) => _placeholder.allMatches(text).map((m) => m.group(1)!).toSet();
 
-Widget _app(Locale locale, Widget Function(BuildContext) builder) =>
-    MaterialApp(
-      locale: locale,
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: Builder(builder: builder),
-    );
+Widget _app(Locale locale, Widget Function(BuildContext) builder) => MaterialApp(
+  locale: locale,
+  supportedLocales: AppLocalizations.supportedLocales,
+  localizationsDelegates: const [
+    AppLocalizations.delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  home: Builder(builder: builder),
+);
 
 void main() {
   group('catalog', () {
@@ -70,21 +67,11 @@ void main() {
   group('locale choice', () {
     test('a device list resolves to the first supported language', () {
       expect(
-        AppLocales.resolve(const [
-          Locale('de'),
-          Locale('fa', 'IR'),
-          Locale('en'),
-        ], AppLocales.supported),
+        AppLocales.resolve(const [Locale('de'), Locale('fa', 'IR'), Locale('en')], AppLocales.supported),
         AppLocales.persian,
       );
-      expect(
-        AppLocales.resolve(const [Locale('fr')], AppLocales.supported),
-        AppLocales.english,
-      );
-      expect(
-        AppLocales.resolve(null, AppLocales.supported),
-        AppLocales.english,
-      );
+      expect(AppLocales.resolve(const [Locale('fr')], AppLocales.supported), AppLocales.english);
+      expect(AppLocales.resolve(null, AppLocales.supported), AppLocales.english);
     });
 
     test('the language a person picks is remembered', () async {
@@ -121,9 +108,7 @@ void main() {
       expect(title, 'Language');
     });
 
-    testWidgets('Persian reads right to left and is translated', (
-      tester,
-    ) async {
+    testWidgets('Persian reads right to left and is translated', (tester) async {
       late TextDirection direction;
       late String title;
       await tester.pumpWidget(

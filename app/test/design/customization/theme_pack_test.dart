@@ -19,41 +19,34 @@ void main() {
   group('the package', () {
     test('needs a name, an id and the schema this app reads', () {
       expect(
-        const ThemePack(meta: ThemePackMeta(id: '', name: 'x')).validate(),
+        const ThemePack(
+          meta: ThemePackMeta(id: '', name: 'x'),
+        ).validate(),
         isNotNull,
       );
       expect(
-        const ThemePack(meta: ThemePackMeta(id: 'x', name: '')).validate(),
+        const ThemePack(
+          meta: ThemePackMeta(id: 'x', name: ''),
+        ).validate(),
         isNotNull,
       );
-      expect(
-        () => ThemePackCodec.decode('{"schema":"other/v9","meta":{},"tokens":{}}'),
-        throwsFormatException,
-      );
+      expect(() => ThemePackCodec.decode('{"schema":"other/v9","meta":{},"tokens":{}}'), throwsFormatException);
       expect(() => ThemePackCodec.decode('{"meta":{"id":"x"}}'), throwsFormatException);
       expect(ThemePackCodec.tryDecode('no json'), isNull);
     });
 
     test('says only what it changes, and the few tokens the node asks for', () {
-      final json =
-          jsonDecode(_pack(ThemeChanges.of([ShapeProps.card.to(12)])).encode())
-              as Map;
+      final json = jsonDecode(_pack(ThemeChanges.of([ShapeProps.card.to(12)])).encode()) as Map;
       expect(json['design'], {
         'version': 2,
         'all': {'shape.card': 12},
       });
       expect((json['tokens'] as Map).keys, ['light', 'dark']);
-      expect((json['tokens'] as Map)['light'], {
-        'accent': 'ff0d9488',
-        'scaffold': 'fff3f3f5',
-        'surface': 'ffffffff',
-      });
+      expect((json['tokens'] as Map)['light'], {'accent': 'ff0d9488', 'scaffold': 'fff3f3f5', 'surface': 'ffffffff'});
     });
 
     test('keeps a change this app does not know for the next that does', () {
-      final json =
-          jsonDecode(_pack(ThemeChanges.of([ShapeProps.card.to(12)])).encode())
-              as Map<String, dynamic>;
+      final json = jsonDecode(_pack(ThemeChanges.of([ShapeProps.card.to(12)])).encode()) as Map<String, dynamic>;
       ((json['design'] as Map)['all'] as Map)['shape.tail'] = 'curly';
       final pack = ThemePackCodec.fromJson(json);
       expect(pack.toJson()['design'], json['design']);
@@ -99,8 +92,7 @@ void main() {
           WindowKind.desktop: [SpaceProps.page.to(32), ShapeProps.card.to(4)],
         },
       );
-      double at(Prop<double> p, Brightness b, WindowKind w) =>
-          ThemeResolver.resolve(_pack(changes), b, window: w)(p);
+      double at(Prop<double> p, Brightness b, WindowKind w) => ThemeResolver.resolve(_pack(changes), b, window: w)(p);
       const light = Brightness.light, dark = Brightness.dark;
       expect(at(SpaceProps.page, light, WindowKind.phone), 16);
       expect(at(SpaceProps.page, dark, WindowKind.desktop), 32);
@@ -134,21 +126,14 @@ void main() {
     });
 
     test('one can have another shade at night', () {
-      const option = ThemePaletteOption(
-        id: 'x',
-        label: 'X',
-        accent: Color(0xFF23409A),
-        accentDark: Color(0xFF9DB0F2),
-      );
+      const option = ThemePaletteOption(id: 'x', label: 'X', accent: Color(0xFF23409A), accentDark: Color(0xFF9DB0F2));
       final back = ThemePaletteOption.fromJson(option.toJson());
       expect(back.forBrightness(Brightness.dark).accent, option.accentDark);
       expect(back.forBrightness(Brightness.light).accent, option.accent);
     });
 
     test('a theme without accents offers the one it is drawn with', () {
-      final pack = _pack(
-        ThemeChanges.of([ColorProps.accent.to(const Color(0xFF884422))]),
-      );
+      final pack = _pack(ThemeChanges.of([ColorProps.accent.to(const Color(0xFF884422))]));
       expect(pack.defaultPalette.accent, const Color(0xFF884422));
     });
   });
@@ -175,11 +160,7 @@ void main() {
               // The default then: its maker never touched it.
               'radius_inner': 20,
             },
-            'dark': {
-              'accent': '#6699CC',
-              'scaffold': '#101010',
-              'radius_card': 12,
-            },
+            'dark': {'accent': '#6699CC', 'scaffold': '#101010', 'radius_card': 12},
           },
           'graphics': {'card_borders': true, 'atmosphere': 'mist', 'grain': .4},
           'components': {
@@ -197,14 +178,8 @@ void main() {
           },
         }),
       );
-      expect(pack.changes.light, {
-        'color.accent': '#336699',
-        'color.page': '#FFF8E0',
-      });
-      expect(pack.changes.dark, {
-        'color.accent': '#6699CC',
-        'color.page': '#101010',
-      });
+      expect(pack.changes.light, {'color.accent': '#336699', 'color.page': '#FFF8E0'});
+      expect(pack.changes.dark, {'color.accent': '#6699CC', 'color.page': '#101010'});
       expect(pack.changes.all, {
         'color.recipe': 'mixed',
         'shape.card': 12,

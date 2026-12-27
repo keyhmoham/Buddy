@@ -37,11 +37,7 @@ const pages = [
   'Settings · Categories',
 ];
 
-const sizes = {
-  'phone': Size(390, 844),
-  'tablet': Size(820, 1180),
-  'desktop': Size(1440, 900),
-};
+const sizes = {'phone': Size(390, 844), 'tablet': Size(820, 1180), 'desktop': Size(1440, 900)};
 
 /// Writes screenshots when ADMIN_SHOTS names a directory.
 final shots = Platform.environment['ADMIN_SHOTS'];
@@ -52,26 +48,35 @@ void main() {
   });
 
   Future<List<String>> pumpPage(
-      WidgetTester tester, Size size, String page, Map<String, dynamic> data,
-      {String? shot, Future<void> Function()? interact}) async {
+    WidgetTester tester,
+    Size size,
+    String page,
+    Map<String, dynamic> data, {
+    String? shot,
+    Future<void> Function()? interact,
+  }) async {
     final errors = <String>[];
     final previous = FlutterError.onError;
     FlutterError.onError = (details) {
       final text = details.toString();
-      final culprit =
-          RegExp(r'The relevant error-causing widget was:\s*\n\s*(.*)\n\s*(.*)')
-              .firstMatch(text);
-      errors.add('${details.exceptionAsString().split('\n').first}'
-          '${culprit == null ? '' : ' @ ${culprit.group(1)} ${culprit.group(2)}'}');
+      final culprit = RegExp(r'The relevant error-causing widget was:\s*\n\s*(.*)\n\s*(.*)').firstMatch(text);
+      errors.add(
+        '${details.exceptionAsString().split('\n').first}'
+        '${culprit == null ? '' : ' @ ${culprit.group(1)} ${culprit.group(2)}'}',
+      );
     };
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     try {
-      await tester.pumpWidget(TestApp(AdminFakeService(data)).wrap(MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
-        home: const AdminScreen(),
-      )));
+      await tester.pumpWidget(
+        TestApp(AdminFakeService(data)).wrap(
+          MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
+            home: const AdminScreen(),
+          ),
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 50));
       if (page != 'Overview') {
         final state = tester.state(find.byType(AdminScreen)) as dynamic;
@@ -82,8 +87,7 @@ void main() {
       }
       if (interact != null) await interact();
       if (shot != null && shots != null) {
-        await expectLater(find.byType(MaterialApp),
-            matchesGoldenFile(Uri.file('$shots/$shot.png')));
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile(Uri.file('$shots/$shot.png')));
       }
     } finally {
       await tester.pumpWidget(const SizedBox());
@@ -98,8 +102,7 @@ void main() {
     for (final page in pages) {
       testWidgets('${size.key} · $page renders without errors', (tester) async {
         final slug = page.replaceAll(RegExp(r'[^A-Za-z]+'), '_');
-        final errors = await pumpPage(tester, size.value, page, adminFixtures(),
-            shot: '${size.key}_$slug');
+        final errors = await pumpPage(tester, size.value, page, adminFixtures(), shot: '${size.key}_$slug');
         expect(errors, isEmpty);
         final empty = await pumpPage(tester, size.value, page, const {});
         expect(empty, isEmpty, reason: 'empty backend responses');
@@ -118,26 +121,22 @@ void main() {
       'user dialog': (
         'Users',
         (t) async {
-          final row = find.descendant(
-              of: find.byType(AdminDataTable),
-              matching: find.text('Ada Lovelace'));
+          final row = find.descendant(of: find.byType(AdminDataTable), matching: find.text('Ada Lovelace'));
           await t.ensureVisible(row.first);
           await t.pump();
           await t.tap(row.first);
           await settle(t);
-        }
+        },
       ),
       'project dialog': (
         'Projects',
         (t) async {
-          final row = find.descendant(
-              of: find.byType(AdminDataTable),
-              matching: find.textContaining('A project with'));
+          final row = find.descendant(of: find.byType(AdminDataTable), matching: find.textContaining('A project with'));
           await t.ensureVisible(row.first);
           await t.pump();
           await t.tap(row.first);
           await settle(t);
-        }
+        },
       ),
       'model editor': (
         'Models',
@@ -145,7 +144,7 @@ void main() {
           await t.tap(find.text('Add model'));
           await settle(t);
           expect(find.text('What this model is for'), findsOneWidget);
-        }
+        },
       ),
       'provider editor': (
         'Providers',
@@ -153,45 +152,51 @@ void main() {
           await t.tap(find.text('Add provider'));
           await settle(t);
           expect(find.text('Add LLM provider'), findsOneWidget);
-        }
+        },
       ),
     };
     for (final entry in dialogs.entries) {
-      testWidgets('${size.key} · ${entry.key} renders without errors',
-          (tester) async {
+      testWidgets('${size.key} · ${entry.key} renders without errors', (tester) async {
         final (page, open) = entry.value;
         if (entry.key == 'user dialog' || entry.key == 'project dialog') {
           final tabs = entry.key == 'user dialog'
               ? ['Summary', 'Purchases', 'Wallet', 'Profile & access']
               : ['Overview', 'Machine', 'Cost', 'Storage', 'Logs', 'People'];
           for (final tab in tabs) {
-            final errors =
-                await pumpPage(tester, size.value, page, adminFixtures(),
-                    shot: '${size.key}_dialog_${entry.key.split(' ').first}_'
-                        '${tab.replaceAll(RegExp(r'[^A-Za-z]+'), '_')}',
-                    interact: () async {
-              await open(tester);
-              final segment = find.descendant(
-                  of: find.byType(Dialog), matching: find.text(tab));
-              await tester.ensureVisible(segment.last);
-              await tester.tap(segment.last);
-              await settle(tester);
-            });
+            final errors = await pumpPage(
+              tester,
+              size.value,
+              page,
+              adminFixtures(),
+              shot:
+                  '${size.key}_dialog_${entry.key.split(' ').first}_'
+                  '${tab.replaceAll(RegExp(r'[^A-Za-z]+'), '_')}',
+              interact: () async {
+                await open(tester);
+                final segment = find.descendant(of: find.byType(Dialog), matching: find.text(tab));
+                await tester.ensureVisible(segment.last);
+                await tester.tap(segment.last);
+                await settle(tester);
+              },
+            );
             expect(errors, isEmpty, reason: tab);
           }
         } else {
           final errors = await pumpPage(
-              tester, size.value, page, adminFixtures(),
-              shot: '${size.key}_dialog_${entry.key.replaceAll(' ', '_')}',
-              interact: () => open(tester));
+            tester,
+            size.value,
+            page,
+            adminFixtures(),
+            shot: '${size.key}_dialog_${entry.key.replaceAll(' ', '_')}',
+            interact: () => open(tester),
+          );
           expect(errors, isEmpty);
         }
       });
     }
   }
 
-  testWidgets('settings pointing at a removed provider or model still render',
-      (tester) async {
+  testWidgets('settings pointing at a removed provider or model still render', (tester) async {
     final data = adminFixtures();
     data['llm.llm_decision_get'] = {
       ...data['llm.llm_decision_get'] as Map<String, dynamic>,
@@ -207,14 +212,10 @@ void main() {
     };
     data['finance.payouts_list'] = {
       'payouts': [
-        {'id': 'p1', 'handle': '', 'amount': 1, 'status': 'pending'}
-      ]
+        {'id': 'p1', 'handle': '', 'amount': 1, 'status': 'pending'},
+      ],
     };
-    for (final page in [
-      'Decision model',
-      'Memory models',
-      'Finance · Payouts'
-    ]) {
+    for (final page in ['Decision model', 'Memory models', 'Finance · Payouts']) {
       for (final size in sizes.values) {
         expect(await pumpPage(tester, size, page, data), isEmpty, reason: page);
       }
@@ -222,13 +223,18 @@ void main() {
   });
 
   testWidgets('leaving page search keeps the current page', (tester) async {
-    await pumpPage(tester, sizes['desktop']!, 'Health', adminFixtures(),
-        interact: () async {
-      await tester.tap(find.byTooltip('Search'));
-      await settle(tester);
-      await tester.tap(find.byIcon(AppIcons.chevronBack));
-      await settle(tester);
-      expect(find.text('Deployment checklist'), findsOneWidget);
-    });
+    await pumpPage(
+      tester,
+      sizes['desktop']!,
+      'Health',
+      adminFixtures(),
+      interact: () async {
+        await tester.tap(find.byTooltip('Search'));
+        await settle(tester);
+        await tester.tap(find.byIcon(AppIcons.chevronBack));
+        await settle(tester);
+        expect(find.text('Deployment checklist'), findsOneWidget);
+      },
+    );
   });
 }

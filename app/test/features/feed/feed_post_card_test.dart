@@ -30,38 +30,22 @@ class _PostsFake extends FakeBuddyService {
       createdAt: DateTime.now(),
     ),
     // The node sent this one without its author's name or picture.
-    SocialPost(
-      id: 'c0',
-      authorId: _bob,
-      parentId: 'p2',
-      body: 'Who wrote me?',
-      createdAt: DateTime.now(),
-    ),
+    SocialPost(id: 'c0', authorId: _bob, parentId: 'p2', body: 'Who wrote me?', createdAt: DateTime.now()),
   ];
 
   @override
   Future<UserProfile> fetchUserProfile(String accountId) async {
     calls.add('profile $accountId');
     return switch (accountId) {
-      _me => const UserProfile(
-        id: _me,
-        handle: 'test',
-        displayName: 'Test User',
-      ),
-      _bob => const UserProfile(
-        id: _bob,
-        handle: 'bob',
-        displayName: 'Bob Stone',
-      ),
+      _me => const UserProfile(id: _me, handle: 'test', displayName: 'Test User'),
+      _bob => const UserProfile(id: _bob, handle: 'bob', displayName: 'Bob Stone'),
       _ => UserProfile(id: accountId, handle: 'someone'),
     };
   }
 
   @override
-  Future<List<SocialPost>> fetchComments(
-    String postId, {
-    int limit = 200,
-  }) async => comments.where((c) => c.parentId == postId).toList();
+  Future<List<SocialPost>> fetchComments(String postId, {int limit = 200}) async =>
+      comments.where((c) => c.parentId == postId).toList();
 
   @override
   Future<String> commentPost(String postId, String body) async {
@@ -73,18 +57,14 @@ class _PostsFake extends FakeBuddyService {
   Future<void> likePost(String postId) async => calls.add('like $postId');
 
   @override
-  Future<void> updatePost(String postId, String body) async =>
-      calls.add('update $postId $body');
+  Future<void> updatePost(String postId, String body) async => calls.add('update $postId $body');
 
   @override
   Future<void> deletePost(String postId) async => calls.add('delete $postId');
 
   @override
-  Future<void> reportPost(
-    String postId, {
-    required String reason,
-    String note = '',
-  }) async => calls.add('report $postId $reason');
+  Future<void> reportPost(String postId, {required String reason, String note = ''}) async =>
+      calls.add('report $postId $reason');
 
   @override
   Future<String> forwardPost(String postId, {String? spaceId}) async {
@@ -102,14 +82,7 @@ class _PostsFake extends FakeBuddyService {
     bool voice = false,
   }) async {
     calls.add('send dm:$peer $body');
-    return RoomMessage(
-      id: 'm',
-      spaceId: '',
-      roomId: peer,
-      senderId: _me,
-      body: body,
-      createdAt: DateTime.now(),
-    );
+    return RoomMessage(id: 'm', spaceId: '', roomId: peer, senderId: _me, body: body, createdAt: DateTime.now());
   }
 
   @override
@@ -122,14 +95,7 @@ class _PostsFake extends FakeBuddyService {
     String replyTo = '',
   }) async {
     calls.add('send $spaceId/$roomId $body');
-    return RoomMessage(
-      id: 'm',
-      spaceId: spaceId,
-      roomId: roomId,
-      senderId: _me,
-      body: body,
-      createdAt: DateTime.now(),
-    );
+    return RoomMessage(id: 'm', spaceId: spaceId, roomId: roomId, senderId: _me, body: body, createdAt: DateTime.now());
   }
 }
 
@@ -141,44 +107,30 @@ void main() {
   setUp(() {
     service = _PostsFake();
     deps = TestApp(service);
-    deps.signIn(
-      const Session(
-        accountId: _me,
-        handle: 'test',
-        token: 'x',
-        privateKey: '',
-        publicKey: '',
-      ),
-    );
+    deps.signIn(const Session(accountId: _me, handle: 'test', token: 'x', privateKey: '', publicKey: ''));
     opened.clear();
     PostLinks.openAccount = (_, id, _) => opened.add(id);
   });
 
-  Future<void> show(
-    WidgetTester tester,
-    SocialPost post, {
-    VoidCallback? onDeleted,
-  }) async {
+  Future<void> show(WidgetTester tester, SocialPost post, {VoidCallback? onDeleted}) async {
     tester.view.physicalSize = const Size(1200, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(deps.wrap(MaterialApp(
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: FeedPostCard(
-              post: feedPostFromServer(post), onDeleted: onDeleted,
+    await tester.pumpWidget(
+      deps.wrap(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: FeedPostCard(post: feedPostFromServer(post), onDeleted: onDeleted),
             ),
           ),
         ),
-      )));
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
-  SocialPost post({
-    String id = 'p1',
-    String author = _me,
-    String forwardOf = '',
-  }) => SocialPost(
+  SocialPost post({String id = 'p1', String author = _me, String forwardOf = ''}) => SocialPost(
     id: id,
     authorId: author,
     authorHandle: author == _me ? 'test' : 'alice',
@@ -189,9 +141,7 @@ void main() {
     forwardAuthorName: forwardOf.isEmpty ? '' : 'Alice',
   );
 
-  testWidgets('the author edits and deletes their post from its menu', (
-    tester,
-  ) async {
+  testWidgets('the author edits and deletes their post from its menu', (tester) async {
     var deleted = false;
     await show(tester, post(), onDeleted: () => deleted = true);
     await tester.tap(find.byTooltip('More'));
@@ -222,14 +172,9 @@ void main() {
     expect(service.calls, ['report p1 scam']);
   });
 
-  testWidgets('a shared post names its original author, who opens', (
-    tester,
-  ) async {
+  testWidgets('a shared post names its original author, who opens', (tester) async {
     await show(tester, post(forwardOf: 'orig'));
-    expect(
-      find.textContaining('Forwarded from', findRichText: true),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Forwarded from', findRichText: true), findsOneWidget);
     await tester.tap(find.textContaining('Alice', findRichText: true));
     await tester.pumpAndSettle();
     expect(opened, [_alice]);
@@ -240,9 +185,7 @@ void main() {
     expect(find.text('Delete post'), findsOneWidget);
   });
 
-  testWidgets('the comments modal lists, likes and adds comments', (
-    tester,
-  ) async {
+  testWidgets('the comments modal lists, likes and adds comments', (tester) async {
     await show(tester, post(author: _alice));
     await tester.tap(find.byTooltip('Comments'));
     await tester.pumpAndSettle();
@@ -265,13 +208,7 @@ void main() {
     expect(find.text('@alice agreed'), findsOneWidget);
     // The new comment is signed with the reader's name, not their id.
     expect(find.text('Test User'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(Dialog),
-        matching: find.textContaining(_me.substring(0, 8)),
-      ),
-      findsNothing,
-    );
+    expect(find.descendant(of: find.byType(Dialog), matching: find.textContaining(_me.substring(0, 8))), findsNothing);
 
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
@@ -280,22 +217,14 @@ void main() {
     expect(find.widgetWithText(Tooltip, '2'), findsOneWidget);
   });
 
-  testWidgets('a comment without its author is named from their profile', (
-    tester,
-  ) async {
+  testWidgets('a comment without its author is named from their profile', (tester) async {
     await show(tester, post(id: 'p2', author: _alice));
     await tester.tap(find.byTooltip('Comments'));
     await tester.pumpAndSettle();
     expect(find.text('Who wrote me?'), findsOneWidget);
     expect(find.text('Bob Stone'), findsOneWidget);
     expect(find.text('B'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(Dialog),
-        matching: find.textContaining(_bob.substring(0, 8)),
-      ),
-      findsNothing,
-    );
+    expect(find.descendant(of: find.byType(Dialog), matching: find.textContaining(_bob.substring(0, 8))), findsNothing);
     expect(service.calls.where((c) => c == 'profile $_bob'), hasLength(1));
   });
 
@@ -309,9 +238,7 @@ void main() {
     expect(find.text('Great call'), findsOneWidget);
   });
 
-  testWidgets('the share modal reposts to feeds and forwards to chats', (
-    tester,
-  ) async {
+  testWidgets('the share modal reposts to feeds and forwards to chats', (tester) async {
     await show(tester, post(author: _alice));
     await tester.tap(find.text('Share'));
     await tester.pumpAndSettle();
@@ -323,20 +250,14 @@ void main() {
     final chat = (await service.fetchChats()).first;
     await tester.tap(find.text(chat.title).last);
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Add a message (optional)'),
-      'look',
-    );
+    await tester.enterText(find.widgetWithText(TextField, 'Add a message (optional)'), 'look');
     await tester.tap(find.text('Share to 3'));
     await tester.pumpAndSettle();
 
     expect(service.calls, contains('forward p1 public'));
     expect(service.calls, contains('forward p1 ${FakeBuddyService.atlasId}'));
     final sent = service.calls.singleWhere((c) => c.startsWith('send '));
-    expect(
-      sent,
-      startsWith('send dm:${chat.peer?.id ?? chat.roomId} look\n\n:::post '),
-    );
+    expect(sent, startsWith('send dm:${chat.peer?.id ?? chat.roomId} look\n\n:::post '));
     expect(sent, contains('"author_id":"$_alice"'));
     expect(find.text('Share post'), findsNothing);
   });

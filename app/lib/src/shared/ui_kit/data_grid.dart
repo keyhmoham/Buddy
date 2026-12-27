@@ -34,10 +34,8 @@ class GridColumn {
 
   factory GridColumn.fromSpec(Object? spec) {
     final m = spec is Map ? asMap(spec) : {'field': spec};
-    final named =
-        '${m['field'] ?? m['key'] ?? m['name'] ?? m['id'] ?? m['accessor'] ?? ''}';
-    final label =
-        '${m['label'] ?? m['title'] ?? m['header'] ?? (named.isEmpty ? '' : _title(named))}';
+    final named = '${m['field'] ?? m['key'] ?? m['name'] ?? m['id'] ?? m['accessor'] ?? ''}';
+    final label = '${m['label'] ?? m['title'] ?? m['header'] ?? (named.isEmpty ? '' : _title(named))}';
     // A column that only has a heading still has to read a field.
     final f = named.isEmpty ? label : named;
     return GridColumn(
@@ -90,11 +88,11 @@ class GridColumn {
       };
 
   TextAlign get textAlign => switch (align) {
-        'end' || 'right' => TextAlign.end,
-        'center' => TextAlign.center,
-        'start' || 'left' => TextAlign.start,
-        _ => numeric ? TextAlign.end : TextAlign.start,
-      };
+    'end' || 'right' => TextAlign.end,
+    'center' => TextAlign.center,
+    'start' || 'left' => TextAlign.start,
+    _ => numeric ? TextAlign.end : TextAlign.start,
+  };
 }
 
 String _title(String f) {
@@ -130,9 +128,7 @@ class _DataGridState extends State<DataGrid> {
 
   List<GridColumn> _declaredColumns(Object? spec) {
     if (spec is! List || spec.isEmpty) return const [];
-    return [for (final c in spec) GridColumn.fromSpec(c)]
-        .where((c) => c.field.isNotEmpty)
-        .toList();
+    return [for (final c in spec) GridColumn.fromSpec(c)].where((c) => c.field.isNotEmpty).toList();
   }
 
   List<GridColumn> _columns(List<Map<String, dynamic>> rows) {
@@ -143,15 +139,16 @@ class _DataGridState extends State<DataGrid> {
       for (final e in first.entries)
         if (e.value is! Map)
           GridColumn(
-              field: e.key,
-              label: _title(e.key),
-              type: e.value is num
-                  ? 'number'
-                  : e.value is bool
-                      ? 'boolean'
-                      : e.value is List
-                          ? 'sparkline'
-                          : 'text'),
+            field: e.key,
+            label: _title(e.key),
+            type: e.value is num
+                ? 'number'
+                : e.value is bool
+                ? 'boolean'
+                : e.value is List
+                ? 'sparkline'
+                : 'text',
+          ),
     ];
   }
 
@@ -160,14 +157,10 @@ class _DataGridState extends State<DataGrid> {
     final p = VizPalette.of(context);
     final props = widget.props;
     final declared = _declaredColumns(props['columns']);
-    final rows = tableRows(props['data'] ?? props['rows'],
-        [for (final c in declared) c.field]);
+    final rows = tableRows(props['data'] ?? props['rows'], [for (final c in declared) c.field]);
     final columns = declared.isNotEmpty ? declared : _columns(rows);
     for (final row in rows) {
-      alignRowToColumns(
-          row,
-          [for (final c in columns) c.field],
-          [for (final c in columns) c.label]);
+      alignRowToColumns(row, [for (final c in columns) c.field], [for (final c in columns) c.label]);
     }
     final dense = asBool(props['dense']);
     final striped = asBool(props['striped']);
@@ -182,10 +175,7 @@ class _DataGridState extends State<DataGrid> {
     if (_query.isNotEmpty) {
       final q = _query.toLowerCase();
       indices = indices
-          .where((i) => columns.any((c) =>
-              formatValue(field(rows[i], c.field), c.format)
-                  .toLowerCase()
-                  .contains(q)))
+          .where((i) => columns.any((c) => formatValue(field(rows[i], c.field), c.format).toLowerCase().contains(q)))
           .toList();
     }
     if (_sortField != null) {
@@ -210,284 +200,288 @@ class _DataGridState extends State<DataGrid> {
     final total = indices.length;
     final pages = pageSize > 0 ? math.max(1, (total / pageSize).ceil()) : 1;
     final page = _page.clamp(0, pages - 1);
-    final visible = pageSize > 0
-        ? indices.skip(page * pageSize).take(pageSize).toList()
-        : indices;
+    final visible = pageSize > 0 ? indices.skip(page * pageSize).take(pageSize).toList() : indices;
 
-    final header = TextStyle(
-        fontSize: context.text.small, fontWeight: context.weight(600), color: p.textSecondary);
+    final header = TextStyle(fontSize: context.text.small, fontWeight: context.weight(600), color: p.textSecondary);
     final body = TextStyle(
-        fontSize: dense ? context.text.small : context.text.label,
-        color: p.textPrimary,
-        fontFeatures: const [FontFeature.tabularFigures()]);
+      fontSize: dense ? context.text.small : context.text.label,
+      color: p.textPrimary,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
 
     Widget cellBox(GridColumn c, double width, Widget child) => SizedBox(
-          width: width,
-          child: Padding(
-            padding: context.insets(EdgeInsets.symmetric(horizontal: dense ? 8 : 12)),
-            child: Align(
-              alignment: switch (c.textAlign) {
-                TextAlign.end => AlignmentDirectional.centerEnd,
-                TextAlign.center => Alignment.center,
-                _ => AlignmentDirectional.centerStart,
-              },
-              child: child,
-            ),
+      width: width,
+      child: Padding(
+        padding: context.insets(EdgeInsets.symmetric(horizontal: dense ? 8 : 12)),
+        child: Align(
+          alignment: switch (c.textAlign) {
+            TextAlign.end => AlignmentDirectional.centerEnd,
+            TextAlign.center => Alignment.center,
+            _ => AlignmentDirectional.centerStart,
+          },
+          child: child,
+        ),
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        final available = box.maxWidth.isFinite ? box.maxWidth : 800.0;
+        final minTotal = columns.fold<double>(0, (s, c) => s + c.minWidth);
+        final scroll = minTotal > available;
+        final scale = scroll ? 1.0 : available / math.max(1, minTotal);
+        final widths = [for (final c in columns) c.minWidth * scale];
+        final tableWidth = scroll ? minTotal : available;
+
+        Widget headerRow = Container(
+          height: rowHeight,
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: p.axis)),
+          ),
+          child: Row(
+            children: [
+              for (var k = 0; k < columns.length; k++)
+                cellBox(
+                  columns[k],
+                  widths[k],
+                  InkWell(
+                    onTap: sortable && columns[k].sortable
+                        ? () => setState(() {
+                            if (_sortField == columns[k].field) {
+                              _ascending = !_ascending;
+                            } else {
+                              _sortField = columns[k].field;
+                              _ascending = !columns[k].numeric;
+                            }
+                          })
+                        : null,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            columns[k].label,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: columns[k].textAlign,
+                            style: header,
+                          ),
+                        ),
+                        if (_sortField == columns[k].field)
+                          Icon(
+                            _ascending ? AppIcons.arrowUp : AppIcons.arrowDown,
+                            size: context.iconSize(14),
+                            color: p.textSecondary,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
           ),
         );
 
-    return LayoutBuilder(builder: (context, box) {
-      final available = box.maxWidth.isFinite ? box.maxWidth : 800.0;
-      final minTotal = columns.fold<double>(0, (s, c) => s + c.minWidth);
-      final scroll = minTotal > available;
-      final scale = scroll ? 1.0 : available / math.max(1, minTotal);
-      final widths = [for (final c in columns) c.minWidth * scale];
-      final tableWidth = scroll ? minTotal : available;
+        final rowWidgets = [
+          for (var r = 0; r < visible.length; r++)
+            MouseRegion(
+              onEnter: (_) => setState(() => _hover = visible[r]),
+              onExit: (_) => setState(() => _hover = null),
+              cursor: widget.onSelect != null ? SystemMouseCursors.click : MouseCursor.defer,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onSelect == null
+                    ? null
+                    : () => widget.onSelect!({'index': visible[r], 'row': rows[visible[r]]}),
+                child: Container(
+                  height: rowHeight,
+                  decoration: BoxDecoration(
+                    color: _hover == visible[r] && widget.onSelect != null
+                        ? p.hover
+                        : striped && r.isOdd
+                        ? p.hover.withValues(alpha: 0.5)
+                        : null,
+                    border: Border(bottom: BorderSide(color: p.grid)),
+                  ),
+                  child: Row(
+                    children: [
+                      for (var k = 0; k < columns.length; k++)
+                        cellBox(columns[k], widths[k], _cell(columns[k], rows[visible[r]], body, p)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ];
 
-      Widget headerRow = Container(
-        height: rowHeight,
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: p.axis)),
-        ),
-        child: Row(children: [
-          for (var k = 0; k < columns.length; k++)
-            cellBox(
-              columns[k],
-              widths[k],
-              InkWell(
-                onTap: sortable && columns[k].sortable
-                    ? () => setState(() {
-                          if (_sortField == columns[k].field) {
-                            _ascending = !_ascending;
-                          } else {
-                            _sortField = columns[k].field;
-                            _ascending = !columns[k].numeric;
-                          }
-                        })
-                    : null,
+        Widget bodyList = rowWidgets.isEmpty
+            ? SizedBox(
+                height: rowHeight * 1.5,
+                child: Center(child: Text('${props['emptyText'] ?? 'No rows'}', style: VizText.subtitle(p))),
+              )
+            : Column(mainAxisSize: MainAxisSize.min, children: rowWidgets);
+        if (maxHeight != null) {
+          bodyList = ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: math.max(rowHeight, maxHeight - rowHeight)),
+            child: SingleChildScrollView(child: bodyList),
+          );
+        }
+        Widget table = SizedBox(
+          width: tableWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [headerRow, bodyList],
+          ),
+        );
+        if (scroll) {
+          table = SingleChildScrollView(scrollDirection: Axis.horizontal, child: table);
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (props['title'] != null)
+              Padding(
+                padding: context.insets(const EdgeInsets.only(bottom: 8)),
+                child: Text('${props['title']}', style: VizText.title(p)),
+              ),
+            if (searchable)
+              Padding(
+                padding: context.insets(const EdgeInsets.only(bottom: 8)),
+                child: TextField(
+                  decoration: InputDecoration(
+                    isDense: true,
+                    prefixIcon: Icon(AppIcons.search, size: context.iconSize(18)),
+                    hintText: '${props['searchHint'] ?? 'Search'}',
+                    border: const OutlineInputBorder(),
+                  ),
+                  onChanged: (v) => setState(() {
+                    _query = v.trim();
+                    _page = 0;
+                  }),
+                ),
+              ),
+            table,
+            if (pageSize > 0 && total > pageSize)
+              Padding(
+                padding: context.insets(const EdgeInsets.only(top: 6)),
                 child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    Flexible(
-                      child: Text(columns[k].label,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: columns[k].textAlign,
-                          style: header),
+                    Text(
+                      context.l10n.ofLabel2(page * pageSize + 1, math.min(total, (page + 1) * pageSize), total),
+                      style: VizText.label(p).copyWith(fontSize: context.text.small),
                     ),
-                    if (_sortField == columns[k].field)
-                      Icon(
-                          _ascending
-                              ? AppIcons.arrowUp
-                              : AppIcons.arrowDown,
-                          size: context.iconSize(14),
-                          color: p.textSecondary),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: context.l10n.previous,
+                      icon: const Icon(AppIcons.chevronBack),
+                      onPressed: page > 0 ? () => setState(() => _page = page - 1) : null,
+                    ),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: context.l10n.next,
+                      icon: const Icon(AppIcons.chevronForward),
+                      onPressed: page < pages - 1 ? () => setState(() => _page = page + 1) : null,
+                    ),
                   ],
                 ),
               ),
-            ),
-        ]),
-      );
-
-      final rowWidgets = [
-        for (var r = 0; r < visible.length; r++)
-          MouseRegion(
-            onEnter: (_) => setState(() => _hover = visible[r]),
-            onExit: (_) => setState(() => _hover = null),
-            cursor: widget.onSelect != null
-                ? SystemMouseCursors.click
-                : MouseCursor.defer,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: widget.onSelect == null
-                  ? null
-                  : () => widget.onSelect!(
-                      {'index': visible[r], 'row': rows[visible[r]]}),
-              child: Container(
-                height: rowHeight,
-                decoration: BoxDecoration(
-                  color: _hover == visible[r] && widget.onSelect != null
-                      ? p.hover
-                      : striped && r.isOdd
-                          ? p.hover.withValues(alpha: 0.5)
-                          : null,
-                  border: Border(bottom: BorderSide(color: p.grid)),
-                ),
-                child: Row(children: [
-                  for (var k = 0; k < columns.length; k++)
-                    cellBox(columns[k], widths[k],
-                        _cell(columns[k], rows[visible[r]], body, p)),
-                ]),
-              ),
-            ),
-          ),
-      ];
-
-      Widget bodyList = rowWidgets.isEmpty
-          ? SizedBox(
-              height: rowHeight * 1.5,
-              child: Center(
-                  child: Text('${props['emptyText'] ?? 'No rows'}',
-                      style: VizText.subtitle(p))),
-            )
-          : Column(mainAxisSize: MainAxisSize.min, children: rowWidgets);
-      if (maxHeight != null) {
-        bodyList = ConstrainedBox(
-          constraints: BoxConstraints(
-              maxHeight: math.max(rowHeight, maxHeight - rowHeight)),
-          child: SingleChildScrollView(child: bodyList),
+          ],
         );
-      }
-      Widget table = SizedBox(
-        width: tableWidth,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [headerRow, bodyList],
-        ),
-      );
-      if (scroll) {
-        table = SingleChildScrollView(
-            scrollDirection: Axis.horizontal, child: table);
-      }
-
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (props['title'] != null)
-            Padding(
-              padding: context.insets(const EdgeInsets.only(bottom: 8)),
-              child: Text('${props['title']}', style: VizText.title(p)),
-            ),
-          if (searchable)
-            Padding(
-              padding: context.insets(const EdgeInsets.only(bottom: 8)),
-              child: TextField(
-                decoration: InputDecoration(
-                  isDense: true,
-                  prefixIcon: Icon(AppIcons.search, size: context.iconSize(18)),
-                  hintText: '${props['searchHint'] ?? 'Search'}',
-                  border: const OutlineInputBorder(),
-                ),
-                onChanged: (v) => setState(() {
-                  _query = v.trim();
-                  _page = 0;
-                }),
-              ),
-            ),
-          table,
-          if (pageSize > 0 && total > pageSize)
-            Padding(
-              padding: context.insets(const EdgeInsets.only(top: 6)),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Text(
-                      context.l10n.ofLabel2(page * pageSize + 1, math.min(total, (page + 1) * pageSize), total),
-                      style: VizText.label(p).copyWith(fontSize: context.text.small)),
-                  IconButton(
-                    visualDensity: VisualDensity.compact,
-                    tooltip: context.l10n.previous,
-                    icon: const Icon(AppIcons.chevronBack),
-                    onPressed: page > 0
-                        ? () => setState(() => _page = page - 1)
-                        : null,
-                  ),
-                  IconButton(
-                    visualDensity: VisualDensity.compact,
-                    tooltip: context.l10n.next,
-                    icon: const Icon(AppIcons.chevronForward),
-                    onPressed: page < pages - 1
-                        ? () => setState(() => _page = page + 1)
-                        : null,
-                  ),
-                ],
-              ),
-            ),
-        ],
-      );
-    });
+      },
+    );
   }
 
-  Widget _cell(
-      GridColumn c, Map<String, dynamic> row, TextStyle style, VizPalette p) {
+  Widget _cell(GridColumn c, Map<String, dynamic> row, TextStyle style, VizPalette p) {
     final v = looseField(row, c.field, label: c.label);
     switch (c.type) {
       case 'trend':
-        return TrendText(
-            value: asNum(v), format: c.format ?? '+number', style: style);
+        return TrendText(value: asNum(v), format: c.format ?? '+number', style: style);
       case 'badge':
         if (v == null) return const SizedBox.shrink();
         final text = formatValue(v, c.format);
         return Pill(
-            text: text,
-            color: p.parse(c.colors[text] ?? c.colors['$v']) ??
-                p.parse(text.toLowerCase()) ??
-                p.series(0));
+          text: text,
+          color: p.parse(c.colors[text] ?? c.colors['$v']) ?? p.parse(text.toLowerCase()) ?? p.series(0),
+        );
       case 'progress':
         final n = asNum(v)?.toDouble();
         if (n == null) return const SizedBox.shrink();
         final max = c.max ?? (n <= 1 ? 1 : 100);
-        return Row(children: [
-          Expanded(
-            child: CornerClip(
-              corners: context.corners(3),
-              child: LinearProgressIndicator(
-                value: (n / max).clamp(0, 1),
-                minHeight: 6,
-                color: p.parse(c.color) ?? p.series(0),
-                backgroundColor:
-                    (p.parse(c.color) ?? p.series(0)).withValues(alpha: 0.18),
+        return Row(
+          children: [
+            Expanded(
+              child: CornerClip(
+                corners: context.corners(3),
+                child: LinearProgressIndicator(
+                  value: (n / max).clamp(0, 1),
+                  minHeight: 6,
+                  color: p.parse(c.color) ?? p.series(0),
+                  backgroundColor: (p.parse(c.color) ?? p.series(0)).withValues(alpha: 0.18),
+                ),
               ),
             ),
-          ),
-          SizedBox(width: context.space(8)),
-          Text(formatValue(n, c.format ?? (max == 1 ? 'percent' : null)),
-              style: style.copyWith(fontSize: context.text.small)),
-        ]);
+            SizedBox(width: context.space(8)),
+            Text(
+              formatValue(n, c.format ?? (max == 1 ? 'percent' : null)),
+              style: style.copyWith(fontSize: context.text.small),
+            ),
+          ],
+        );
       case 'sparkline':
-        return Sparkline(values: [
-          for (final x in asList(v))
-            asNum(x is Map ? x['value'] : x)?.toDouble()
-        ], height: 24, color: p.parse(c.color));
+        return Sparkline(
+          values: [for (final x in asList(v)) asNum(x is Map ? x['value'] : x)?.toDouble()],
+          height: 24,
+          color: p.parse(c.color),
+        );
       case 'image':
         final url = asText(v);
         if (url.isEmpty) return const SizedBox.shrink();
         return CornerClip(
           corners: context.corners(4),
-          child: Image.network(url,
-              width: 28,
-              height: 28,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) =>
-                  const SizedBox(width: 28, height: 28)),
+          child: Image.network(
+            url,
+            width: 28,
+            height: 28,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => const SizedBox(width: 28, height: 28),
+          ),
         );
       case 'avatar':
-        return Row(mainAxisSize: MainAxisSize.min, children: [
-          KitAvatar(name: asText(v), size: 24),
-          SizedBox(width: context.space(8)),
-          Flexible(
-              child: Text(asText(v),
-                  overflow: TextOverflow.ellipsis, style: style)),
-        ]);
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            KitAvatar(name: asText(v), size: 24),
+            SizedBox(width: context.space(8)),
+            Flexible(
+              child: Text(asText(v), overflow: TextOverflow.ellipsis, style: style),
+            ),
+          ],
+        );
       case 'boolean':
         final b = asBool(v);
-        return Icon(b ? AppIcons.circleCheck : AppIcons.circleMinus,
-            size: context.iconSize(18), color: b ? VizPalette.good : p.textMuted);
+        return Icon(
+          b ? AppIcons.circleCheck : AppIcons.circleMinus,
+          size: context.iconSize(18),
+          color: b ? VizPalette.good : p.textMuted,
+        );
       case 'link':
-        return Text(formatValue(v, c.format),
-            overflow: TextOverflow.ellipsis,
-            style: style.copyWith(
-                color: p.link, decoration: TextDecoration.underline));
+        return Text(
+          formatValue(v, c.format),
+          overflow: TextOverflow.ellipsis,
+          style: style.copyWith(color: p.link, decoration: TextDecoration.underline),
+        );
     }
     if (c.color == 'sign') {
-      return TrendText(
-          value: asNum(v), format: c.format, style: style, arrow: false);
+      return TrendText(value: asNum(v), format: c.format, style: style, arrow: false);
     }
     final color = p.parse(c.color);
-    return Text(formatValue(v, c.format),
-        overflow: TextOverflow.ellipsis,
-        textAlign: c.textAlign,
-        style: color == null ? style : style.copyWith(color: color));
+    return Text(
+      formatValue(v, c.format),
+      overflow: TextOverflow.ellipsis,
+      textAlign: c.textAlign,
+      style: color == null ? style : style.copyWith(color: color),
+    );
   }
 }

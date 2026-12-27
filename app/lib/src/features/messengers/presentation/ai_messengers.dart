@@ -146,8 +146,7 @@ class AiCopy {
     connected: 'Connected',
     notConnected: 'Not connected',
     unavailable: 'Not available on this server',
-    noChatYet:
-        'Connected, but its chat has not appeared yet. Open it once in the messenger and it will show here.',
+    noChatYet: 'Connected, but its chat has not appeared yet. Open it once in the messenger and it will show here.',
     connectVia: (route) => 'Connect $route',
     connectOnDevice: (route) => 'Connect $route on this device',
     alsoOnDevice: 'Or keep the login on this device only',
@@ -164,8 +163,7 @@ class AiCopy {
     connected: 'متصل',
     notConnected: 'وصل نیست',
     unavailable: 'روی این سرور موجود نیست',
-    noChatYet:
-        'متصل است، اما گفتگوی آن هنوز نیامده. یک بار آن را در پیام‌رسان باز کنید تا اینجا نشان داده شود.',
+    noChatYet: 'متصل است، اما گفتگوی آن هنوز نیامده. یک بار آن را در پیام‌رسان باز کنید تا اینجا نشان داده شود.',
     connectVia: (route) => 'اتصال $route',
     connectOnDevice: (route) => 'اتصال $route روی همین دستگاه',
     alsoOnDevice: 'یا ورود را فقط روی همین دستگاه نگه دارید',
@@ -336,4 +334,3 @@ const aiMessengers = <AiMessenger>[
     ),
   ),
 ];
-

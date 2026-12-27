@@ -30,7 +30,10 @@ class HtmlH1 {
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
-            children: [Text(text, style: textStyle), ...children],
+            children: [
+              Text(text, style: textStyle),
+              ...children,
+            ],
           )
         : Text(text, style: textStyle, textAlign: mergedStyle.textAlign);
 

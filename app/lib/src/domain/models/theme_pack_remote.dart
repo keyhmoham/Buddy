@@ -1,9 +1,5 @@
 class CreatedTheme {
-  const CreatedTheme({
-    required this.themeId,
-    this.listingId = '',
-    this.status = '',
-  });
+  const CreatedTheme({required this.themeId, this.listingId = '', this.status = ''});
 
   final String themeId;
   final String listingId;
@@ -11,11 +7,7 @@ class CreatedTheme {
 }
 
 class ActiveThemePack {
-  const ActiveThemePack({
-    required this.themeId,
-    required this.packJson,
-    this.listingId = '',
-  });
+  const ActiveThemePack({required this.themeId, required this.packJson, this.listingId = ''});
 
   final String themeId;
   final String listingId;

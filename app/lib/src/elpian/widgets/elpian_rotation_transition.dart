@@ -31,22 +31,21 @@ class _ElpianRotationTransitionWidgetState
   void initState() {
     super.initState();
 
-    final duration = widget.node.style?.animationDuration ??
+    final duration =
+        widget.node.style?.animationDuration ??
         widget.node.style?.transitionDuration ??
         const Duration(milliseconds: 300);
     final curve = widget.node.style?.transitionCurve ?? Curves.linear;
 
-    _controller = AnimationController(
-      duration: duration,
-      vsync: this,
-    );
+    _controller = AnimationController(duration: duration, vsync: this);
 
     final begin = widget.node.style?.rotationBegin ?? 0.0;
     final end = widget.node.style?.rotationEnd ?? 1.0;
 
-    _animation = Tween<double>(begin: begin, end: end).animate(
-      CurvedAnimation(parent: _controller, curve: curve),
-    );
+    _animation = Tween<double>(
+      begin: begin,
+      end: end,
+    ).animate(CurvedAnimation(parent: _controller, curve: curve));
 
     final repeat = widget.node.style?.animationRepeat ?? false;
     final autoReverse = widget.node.style?.animationAutoReverse ?? false;
@@ -68,12 +67,10 @@ class _ElpianRotationTransitionWidgetState
 
   @override
   Widget build(BuildContext context) {
-    final child =
-        widget.children.isNotEmpty ? widget.children.first : const SizedBox();
+    final child = widget.children.isNotEmpty
+        ? widget.children.first
+        : const SizedBox();
 
-    return RotationTransition(
-      turns: _animation,
-      child: child,
-    );
+    return RotationTransition(turns: _animation, child: child);
   }
 }

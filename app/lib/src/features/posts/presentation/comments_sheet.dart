@@ -32,30 +32,22 @@ import 'share_post_parts.dart';
 /// authors delete them, and anyone signed in adds one from the composer at
 /// the bottom. [onCount] hears how many comments the post has whenever that
 /// changes.
-Future<void> showCommentsSheet(
-  BuildContext context,
-  FeedPost post, {
-  ValueChanged<int>? onCount,
-}) => showAdaptivePanel<void>(
-  context,
-  CommentsSheet(
-    post: post,
-    onCount: onCount,
-    inBottomSheet: MediaQuery.sizeOf(context).width < Breakpoints.compact,
-  ),
-  breakpoint: 720,
-  maxWidth: 600,
-  maxHeight: 820,
-  heightFactor: .92,
-);
+Future<void> showCommentsSheet(BuildContext context, FeedPost post, {ValueChanged<int>? onCount}) =>
+    showAdaptivePanel<void>(
+      context,
+      CommentsSheet(
+        post: post,
+        onCount: onCount,
+        inBottomSheet: MediaQuery.sizeOf(context).width < Breakpoints.compact,
+      ),
+      breakpoint: 720,
+      maxWidth: 600,
+      maxHeight: 820,
+      heightFactor: .92,
+    );
 
 class CommentsSheet extends ConsumerStatefulWidget {
-  const CommentsSheet({
-    super.key,
-    required this.post,
-    this.onCount,
-    this.inBottomSheet = false,
-  });
+  const CommentsSheet({super.key, required this.post, this.onCount, this.inBottomSheet = false});
   final FeedPost post;
   final ValueChanged<int>? onCount;
 
@@ -105,11 +97,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
 
   void _scrollToEnd() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!_scroll.hasClients) return;
-    _scroll.animateTo(
-      _scroll.position.maxScrollExtent,
-      duration: context.motion(280),
-      curve: Curves.easeOutCubic,
-    );
+    _scroll.animateTo(_scroll.position.maxScrollExtent, duration: context.motion(280), curve: Curves.easeOutCubic);
   });
 
   Future<void> _send() async {
@@ -137,9 +125,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     if (!_input.text.startsWith(mention)) {
       _input.value = TextEditingValue(
         text: '$mention${_input.text}',
-        selection: TextSelection.collapsed(
-          offset: mention.length + _input.text.length,
-        ),
+        selection: TextSelection.collapsed(offset: mention.length + _input.text.length),
       );
     }
     _focus.requestFocus();
@@ -153,10 +139,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
         title: Text(context.l10n.deleteThisComment),
         content: Text(context.l10n.itIsRemovedForEveryone),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(context.l10n.cancel),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
@@ -206,8 +189,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
       }
     });
     // Sheet / adaptive dialog host paints the glass; keep the body clear.
-    final inSheet =
-        widget.inBottomSheet || AppSheetScope.inSheetOf(context);
+    final inSheet = widget.inBottomSheet || AppSheetScope.inSheetOf(context);
     return Material(
       color: Colors.transparent,
       child: Column(
@@ -235,10 +217,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
           child: count != null
               ? Container(
                   key: ValueKey(count),
-                  padding: context.insets(const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  )),
+                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 2)),
                   decoration: ShapeDecoration(
                     color: ThemeRoles.selectedFill(context),
                     shape: context.style.shapeOf(context.corners(99)),
@@ -304,10 +283,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
             icon: AppIcons.messagesSquare,
             title: context.l10n.noCommentsYet,
             text: context.l10n.startTheConversationBeTheFirst,
-            action: TextButton(
-              onPressed: _focus.requestFocus,
-              child: Text(context.l10n.writeAComment),
-            ),
+            action: TextButton(onPressed: _focus.requestFocus, child: Text(context.l10n.writeAComment)),
           ),
         ],
       );
@@ -346,11 +322,14 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     final keyboard = inSheet ? MediaQuery.viewInsetsOf(context).bottom : 0.0;
     final canSend = _input.text.trim().isNotEmpty && !_sending;
     return Container(
-      padding: EdgeInsets.fromLTRB(context.space(12), context.space(10), context.space(12), context.space(12) + keyboard),
+      padding: EdgeInsets.fromLTRB(
+        context.space(12),
+        context.space(10),
+        context.space(12),
+        context.space(12) + keyboard,
+      ),
       decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: scheme.outlineVariant.withValues(alpha: .5)),
-        ),
+        border: Border(top: BorderSide(color: scheme.outlineVariant.withValues(alpha: .5))),
       ),
       child: SafeArea(
         top: false,
@@ -360,9 +339,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
             Padding(
               padding: context.insets(const EdgeInsets.only(bottom: 4)),
               child: AppAvatar(
-                ref.watch(accountProvider(_me)).value?.name ??
-                    ref.watch(sessionProvider).session?.handle ??
-                    '',
+                ref.watch(accountProvider(_me)).value?.name ?? ref.watch(sessionProvider).session?.handle ?? '',
                 size: 36,
                 avatar: ref.watch(sessionProvider).avatar,
                 identity: HaloRingCache.person(_me),
@@ -381,23 +358,12 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
                 onSubmitted: (_) => _send(),
                 decoration: InputDecoration(
                   isDense: true,
-                  hintText: _me.isEmpty
-                      ? context.l10n.signInToComment
-                      : context.l10n.addAComment,
+                  hintText: _me.isEmpty ? context.l10n.signInToComment : context.l10n.addAComment,
                   filled: true,
                   fillColor: context.surfaceColor(SurfaceRole.inset),
-                  contentPadding: context.insets(const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 11,
-                  )),
-                  border: OutlineInputBorder(
-                    borderRadius: context.corners(28),
-                    borderSide: BorderSide.none,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: context.corners(28),
-                    borderSide: BorderSide.none,
-                  ),
+                  contentPadding: context.insets(const EdgeInsets.symmetric(horizontal: 16, vertical: 11)),
+                  border: OutlineInputBorder(borderRadius: context.corners(28), borderSide: BorderSide.none),
+                  enabledBorder: OutlineInputBorder(borderRadius: context.corners(28), borderSide: BorderSide.none),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: context.corners(28),
                     borderSide: BorderSide(color: scheme.primary, width: 1.4),
@@ -413,11 +379,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
                 tooltip: context.l10n.postComment,
                 onPressed: canSend ? _send : null,
                 icon: _sending
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(AppIcons.arrowUp),
               ),
             ),
@@ -427,4 +389,3 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     );
   }
 }
-

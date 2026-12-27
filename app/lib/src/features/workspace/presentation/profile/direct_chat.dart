@@ -9,11 +9,7 @@ import '../../../../shared/profile/profile_page.dart';
 
 /// Opens (or starts) the direct chat with [peer], a person or an agent, in
 /// place of their profile: over whatever the profile was opened from.
-Future<void> messageFromProfile(
-  BuildContext context,
-  ProfileModel model,
-  String peer,
-) async {
+Future<void> messageFromProfile(BuildContext context, ProfileModel model, String peer) async {
   final pages = Navigator.of(context);
   // The navigator outlives the profile's own page.
   final host = Navigator.of(context, rootNavigator: true).context;

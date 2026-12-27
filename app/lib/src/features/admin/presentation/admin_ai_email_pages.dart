@@ -17,8 +17,7 @@ import 'admin_widgets.dart';
 Widget adminAILogPage() => const _Padded(_AILogPage());
 
 /// Admin: site email templates + preview.
-Widget adminEmailTemplatesPage() =>
-    const _Padded(_EmailTemplatesPage());
+Widget adminEmailTemplatesPage() => const _Padded(_EmailTemplatesPage());
 
 class _Padded extends StatelessWidget {
   const _Padded(this.child);
@@ -29,12 +28,7 @@ class _Padded extends StatelessWidget {
     final gutter = context.space(MediaQuery.sizeOf(context).width < 600 ? 16 : 28);
     return ListView(
       padding: EdgeInsets.fromLTRB(gutter, context.space(8), gutter, context.space(48)),
-      children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 960),
-          child: child,
-        ),
-      ],
+      children: [ConstrainedBox(constraints: const BoxConstraints(maxWidth: 960), child: child)],
     );
   }
 }
@@ -75,12 +69,7 @@ class _AILogPageState extends ConsumerState<_AILogPage> {
             ),
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: AdminText(context.l10n.close),
-          ),
-        ],
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: AdminText(context.l10n.close))],
       ),
     );
   }
@@ -106,11 +95,7 @@ class _AILogPageState extends ConsumerState<_AILogPage> {
         if (read.isLoading && rows.isEmpty)
           const SkeletonList(itemCount: 5)
         else if (read.error case final error?)
-          AdminEmptyState(
-            context.l10n.couldNotLoadAiLog,
-            '$error',
-            icon: AppIcons.cloudOff,
-          )
+          AdminEmptyState(context.l10n.couldNotLoadAiLog, '$error', icon: AppIcons.cloudOff)
         else if (rows.isEmpty)
           AdminEmptyState(
             context.l10n.noAiLogRows,
@@ -132,9 +117,7 @@ class _AILogPageState extends ConsumerState<_AILogPage> {
                 for (final r in rows)
                   ListTile(
                     contentPadding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
-                    leading: AppAvatar(
-                      '${r['handle'] ?? r['kind'] ?? 'AI'}', size: 36,
-                      icon: AppIcons.spark),
+                    leading: AppAvatar('${r['handle'] ?? r['kind'] ?? 'AI'}', size: 36, icon: AppIcons.spark),
                     title: AdminText(
                       '${r['prompt'] ?? r['plan'] ?? 'Ask'}',
                       maxLines: 2,
@@ -143,11 +126,9 @@ class _AILogPageState extends ConsumerState<_AILogPage> {
                     ),
                     subtitle: AdminText(
                       [
-                        if ('${r['handle'] ?? ''}'.isNotEmpty)
-                          '@${r['handle']}',
+                        if ('${r['handle'] ?? ''}'.isNotEmpty) '@${r['handle']}',
                         if ('${r['kind'] ?? ''}'.isNotEmpty) '${r['kind']}',
-                        if ('${r['created_at'] ?? ''}'.isNotEmpty)
-                          '${r['created_at']}',
+                        if ('${r['created_at'] ?? ''}'.isNotEmpty) '${r['created_at']}',
                       ].join(' · '),
                     ),
                     trailing: AdminStatusPill('${r['status'] ?? ''}'),
@@ -172,8 +153,7 @@ class _EmailTemplatesPageState extends ConsumerState<_EmailTemplatesPage> {
     try {
       final res = await ref.read(buddyServiceProvider).emailPreview(key);
       if (!mounted) return;
-      final body =
-          '${res['subject'] ?? key}\n\n${res['html'] ?? res['text'] ?? res['body'] ?? res}';
+      final body = '${res['subject'] ?? key}\n\n${res['html'] ?? res['text'] ?? res['body'] ?? res}';
       await showAppDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -187,12 +167,7 @@ class _EmailTemplatesPageState extends ConsumerState<_EmailTemplatesPage> {
               ),
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: AdminText(context.l10n.close),
-            ),
-          ],
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: AdminText(context.l10n.close))],
         ),
       );
     } catch (e) {
@@ -205,11 +180,7 @@ class _EmailTemplatesPageState extends ConsumerState<_EmailTemplatesPage> {
     final read = ref.watch(emailTemplatesProvider);
     if (read.isLoading) return const SkeletonList(itemCount: 4);
     if (!read.hasValue) {
-      return AdminEmptyState(
-        context.l10n.couldNotLoadTemplates,
-        '${read.error}',
-        icon: AppIcons.cloudOff,
-      );
+      return AdminEmptyState(context.l10n.couldNotLoadTemplates, '${read.error}', icon: AppIcons.cloudOff);
     }
     final templates = read.requireValue;
     return AdminSectionCard(
@@ -232,9 +203,7 @@ class _EmailTemplatesPageState extends ConsumerState<_EmailTemplatesPage> {
                 for (final t in templates)
                   ListTile(
                     contentPadding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
-                    leading: AppAvatar(
-                      '${t['name'] ?? t['key'] ?? 'Email'}', size: 36,
-                      icon: AppIcons.mailCheck),
+                    leading: AppAvatar('${t['name'] ?? t['key'] ?? 'Email'}', size: 36, icon: AppIcons.mailCheck),
                     title: AdminText(
                       '${t['name'] ?? t['key'] ?? 'Email'}',
                       style: TextStyle(fontWeight: context.weight(700)),
@@ -245,10 +214,7 @@ class _EmailTemplatesPageState extends ConsumerState<_EmailTemplatesPage> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     trailing: FilledButton.tonal(
-                      onPressed: () => _previewTemplate(
-                        '${t['key'] ?? ''}',
-                        '${t['name'] ?? t['key'] ?? 'Preview'}',
-                      ),
+                      onPressed: () => _previewTemplate('${t['key'] ?? ''}', '${t['name'] ?? t['key'] ?? 'Preview'}'),
                       child: AdminText(context.l10n.preview),
                     ),
                   ),

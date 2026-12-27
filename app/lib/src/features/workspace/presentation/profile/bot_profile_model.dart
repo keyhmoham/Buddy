@@ -6,13 +6,7 @@ import '../../../../shared/profile/profile_model.dart';
 /// An agent or an app: what it is, how it runs, and whether it already works
 /// in the space the profile was opened from ([spaceId]).
 class BotProfileModel extends ProfileModel {
-  BotProfileModel({
-    required this.service,
-    required this.isAgent,
-    this.botId = '',
-    this.name = '',
-    this.spaceId = '',
-  });
+  BotProfileModel({required this.service, required this.isAgent, this.botId = '', this.name = '', this.spaceId = ''});
 
   final BuddyService service;
   final bool isAgent;
@@ -40,13 +34,13 @@ class BotProfileModel extends ProfileModel {
     var id = botId;
     if (id.isEmpty) {
       await readHere();
-      bool named(Bot b) =>
-          b.name == name && (isAgent ? b.isAgent : b.isTool && !b.isSandbox);
+      bool named(Bot b) => b.name == name && (isAgent ? b.isAgent : b.isTool && !b.isSandbox);
       // One that is in the space may not be in the person's own list.
-      id = ((await service.fetchBots()).where(named).firstOrNull ??
-              here.where(named).firstOrNull ??
-              (throw const ProfileNotFound()))
-          .id;
+      id =
+          ((await service.fetchBots()).where(named).firstOrNull ??
+                  here.where(named).firstOrNull ??
+                  (throw const ProfileNotFound()))
+              .id;
       bot = await service.fetchBotProfile(id);
     } else {
       bot = await service.fetchBotProfile(id);

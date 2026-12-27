@@ -31,8 +31,8 @@ import 'godot_transport.dart';
 /// Drives the embedded Godot engine for one `Scene3D` surface.
 class GodotController extends ChangeNotifier implements GodotCalls {
   GodotController({GodotBinding? binding, int? surfaceId})
-      : _binding = binding ?? resolveGodotBinding(),
-        surfaceId = surfaceId ?? _nextSurfaceId++ {
+    : _binding = binding ?? resolveGodotBinding(),
+      surfaceId = surfaceId ?? _nextSurfaceId++ {
     _binding.onSignal = _dispatchSignal;
   }
 
@@ -201,13 +201,15 @@ class GodotController extends ChangeNotifier implements GodotCalls {
   Future<Object?> constant(String name) => request({OpKey.constant: name});
 
   /// Evaluate a Godot `Expression` with named inputs.
-  Future<Object?> eval(String expression,
-          [List<String>? names, List<Object?>? values]) =>
-      request({
-        OpKey.expr: expression,
-        OpKey.names: names ?? const [],
-        OpKey.values: marshalArgs(values),
-      });
+  Future<Object?> eval(
+    String expression, [
+    List<String>? names,
+    List<Object?>? values,
+  ]) => request({
+    OpKey.expr: expression,
+    OpKey.names: names ?? const [],
+    OpKey.values: marshalArgs(values),
+  });
 
   /// Every class name `ClassDB` knows.
   Future<List<String>> classes() async {
@@ -320,8 +322,13 @@ class Godot3D {
     bool? visible,
   }) {
     final n = c.create('Node3D');
-    setTransform(n,
-        position: position, rotation: rotation, scale: scale, visible: visible);
+    setTransform(
+      n,
+      position: position,
+      rotation: rotation,
+      scale: scale,
+      visible: visible,
+    );
     return n;
   }
 
@@ -353,8 +360,10 @@ class Godot3D {
 
   /// A primitive mesh *resource* — `box` `sphere` `cylinder` `capsule` `plane`
   /// `prism` `torus`. Unknown shapes fall back to a box, matching the bridge.
-  GodotObject primitive(String shape,
-      {Map<String, Object?> options = const {}}) {
+  GodotObject primitive(
+    String shape, {
+    Map<String, Object?> options = const {},
+  }) {
     num n(String key, num fallback) {
       final v = options[key];
       return v is num ? v : fallback;
@@ -381,8 +390,10 @@ class Godot3D {
         return mesh;
       case 'plane':
         final mesh = c.create('PlaneMesh');
-        mesh.set('size',
-            Vector2(n('width', 2).toDouble(), n('depth', 2).toDouble()));
+        mesh.set(
+          'size',
+          Vector2(n('width', 2).toDouble(), n('depth', 2).toDouble()),
+        );
         return mesh;
       case 'prism':
         final mesh = c.create('PrismMesh');
@@ -421,11 +432,13 @@ class Godot3D {
           ),
     );
     mi.set('mesh', prim);
-    setTransform(mi,
-        position: options['position'],
-        rotation: options['rotation'],
-        scale: options['scale'],
-        visible: options['visible'] as bool?);
+    setTransform(
+      mi,
+      position: options['position'],
+      rotation: options['rotation'],
+      scale: options['scale'],
+      visible: options['visible'] as bool?,
+    );
     return mi;
   }
 
@@ -496,15 +509,20 @@ class Godot3D {
   /// this synchronous: `Environment.BG_COLOR` is 1 and
   /// `AMBIENT_SOURCE_COLOR` is 3. Reading them through [GodotController.constant]
   /// would make every environment build await a round trip.
-  GodotObject environment(
-      {GodotColor? bg, GodotColor? ambient, num ambientEnergy = 0.6}) {
+  GodotObject environment({
+    GodotColor? bg,
+    GodotColor? ambient,
+    num ambientEnergy = 0.6,
+  }) {
     final we = c.create('WorldEnvironment');
     final env = c.create('Environment');
     env.set('background_mode', const GInt(1)); // BG_COLOR
     env.set('background_color', bg ?? const GodotColor(0.05, 0.06, 0.09, 1.0));
     env.set('ambient_light_source', const GInt(3)); // AMBIENT_SOURCE_COLOR
-    env.set('ambient_light_color',
-        ambient ?? const GodotColor(0.5, 0.55, 0.7, 1.0));
+    env.set(
+      'ambient_light_color',
+      ambient ?? const GodotColor(0.5, 0.55, 0.7, 1.0),
+    );
     env.set('ambient_light_energy', GFloat(ambientEnergy));
     we.set('environment', env);
     return we;

@@ -6,9 +6,6 @@ class ElpianClipRRect {
     final child = children.isNotEmpty ? children.first : Container();
     final borderRadius = node.style?.borderRadius ?? BorderRadius.circular(8.0);
 
-    return ClipRRect(
-      borderRadius: borderRadius,
-      child: child,
-    );
+    return ClipRRect(borderRadius: borderRadius, child: child);
   }
 }

@@ -37,12 +37,11 @@ class CallPage extends ConsumerWidget {
     CallPhase.ringing => context.l10n.calling,
     CallPhase.active when !media => context.l10n.connectedSignalingOnlyOnThisPlatform,
     CallPhase.active => switch (open.media) {
-      CallMedia.none || CallMedia.connecting =>
-        context.l10n.data(open.call.video ? 'Video connecting…' : 'Voice connecting…'),
+      CallMedia.none ||
+      CallMedia.connecting => context.l10n.data(open.call.video ? 'Video connecting…' : 'Voice connecting…'),
       CallMedia.connected => context.l10n.data(open.call.video ? 'Video connected' : 'Voice connected'),
       CallMedia.unavailable => context.l10n.mediaUnavailable(open.trouble),
-      CallMedia.offerFailed =>
-        inlineText(context, 'Offer failed: ${open.trouble}', 'تماس برقرار نشد: ${open.trouble}'),
+      CallMedia.offerFailed => inlineText(context, 'Offer failed: ${open.trouble}', 'تماس برقرار نشد: ${open.trouble}'),
       CallMedia.signalFailed => inlineText(context, 'Signal error: ${open.trouble}', 'خطای تماس: ${open.trouble}'),
     },
   };
@@ -65,7 +64,6 @@ class CallPage extends ConsumerWidget {
       if (context.mounted) await Navigator.of(context).maybePop();
     }
 
-
     return Scaffold(
       backgroundColor: context.surfaceColor(SurfaceRole.page),
       body: SafeArea(
@@ -75,9 +73,7 @@ class CallPage extends ConsumerWidget {
               alignment: AlignmentDirectional.topEnd,
               child: IconButton(
                 tooltip: context.l10n.close,
-                onPressed: ended
-                    ? () => Navigator.of(context).maybePop()
-                    : hangUp,
+                onPressed: ended ? () => Navigator.of(context).maybePop() : hangUp,
                 icon: const Icon(AppIcons.close),
               ),
             ),
@@ -87,13 +83,12 @@ class CallPage extends ConsumerWidget {
                       fit: StackFit.expand,
                       children: [
                         Positioned.fill(
-                          child: remote ??
+                          child:
+                              remote ??
                               ColoredBox(
                                 color: context.surfaceColor(SurfaceRole.inset),
                                 child: Center(
-                                  child: Text(status,
-                                      style: TextStyle(
-                                          color: scheme.onSurfaceVariant)),
+                                  child: Text(status, style: TextStyle(color: scheme.onSurfaceVariant)),
                                 ),
                               ),
                         ),
@@ -105,10 +100,7 @@ class CallPage extends ConsumerWidget {
                             height: 160,
                             child: CornerClip(
                               corners: context.corners(12),
-                              child: ColoredBox(
-                                color: Colors.black87,
-                                child: local,
-                              ),
+                              child: ColoredBox(color: Colors.black87, child: local),
                             ),
                           ),
                       ],
@@ -118,19 +110,18 @@ class CallPage extends ConsumerWidget {
                         const Spacer(),
                         AppAvatar(call.peerName, size: 96),
                         SizedBox(height: context.space(20)),
-                        Text(call.peerName,
-                            style: TextStyle(
-                                fontSize: context.text.title, fontWeight: context.weight(700))),
+                        Text(
+                          call.peerName,
+                          style: TextStyle(fontSize: context.text.title, fontWeight: context.weight(700)),
+                        ),
                         SizedBox(height: context.space(8)),
-                        Text(status,
-                            style: TextStyle(
-                                color: scheme.onSurfaceVariant)),
+                        Text(status, style: TextStyle(color: scheme.onSurfaceVariant)),
                         if (!media) ...[
                           SizedBox(height: context.space(12)),
-                          Text(context.l10n.mediaRunsOnTheMobileDesktop,
-                              style: TextStyle(
-                                  fontSize: context.text.small,
-                                  color: scheme.onSurfaceVariant)),
+                          Text(
+                            context.l10n.mediaRunsOnTheMobileDesktop,
+                            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+                          ),
                         ],
                         const Spacer(),
                       ],
@@ -143,24 +134,16 @@ class CallPage extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     _RoundAction(
-                      color: open.muted
-                          ? scheme.secondary
-                          : context.surfaceColor(SurfaceRole.inset),
-                      icon: open.muted
-                          ? AppIcons.micOff
-                          : AppIcons.mic,
+                      color: open.muted ? scheme.secondary : context.surfaceColor(SurfaceRole.inset),
+                      icon: open.muted ? AppIcons.micOff : AppIcons.mic,
                       label: open.muted ? context.l10n.unmute : context.l10n.mute,
                       onPressed: () => does.mute(!open.muted),
                     ),
                     if (call.video) ...[
                       SizedBox(width: context.space(24)),
                       _RoundAction(
-                        color: open.cameraOff
-                            ? scheme.secondary
-                            : context.surfaceColor(SurfaceRole.inset),
-                        icon: open.cameraOff
-                            ? AppIcons.videoOff
-                            : AppIcons.video,
+                        color: open.cameraOff ? scheme.secondary : context.surfaceColor(SurfaceRole.inset),
+                        icon: open.cameraOff ? AppIcons.videoOff : AppIcons.video,
                         label: open.cameraOff ? context.l10n.camera : context.l10n.cameraOff,
                         onPressed: () => does.cameraOff(!open.cameraOff),
                       ),
@@ -171,9 +154,7 @@ class CallPage extends ConsumerWidget {
             Padding(
               padding: context.insets(const EdgeInsets.fromLTRB(24, 0, 24, 36)),
               child: ended
-                  ? FilledButton(
-                      onPressed: () => Navigator.of(context).maybePop(),
-                      child: Text(context.l10n.done))
+                  ? FilledButton(onPressed: () => Navigator.of(context).maybePop(), child: Text(context.l10n.done))
                   : _RoundAction(
                       color: scheme.error,
                       icon: AppIcons.phoneOff,
@@ -189,12 +170,7 @@ class CallPage extends ConsumerWidget {
 }
 
 class _RoundAction extends StatelessWidget {
-  const _RoundAction({
-    required this.color,
-    required this.icon,
-    required this.label,
-    this.onPressed,
-  });
+  const _RoundAction({required this.color, required this.icon, required this.label, this.onPressed});
   final Color color;
   final IconData icon;
   final String label;
@@ -202,9 +178,7 @@ class _RoundAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final on = ThemeData.estimateBrightnessForColor(color) == Brightness.dark
-        ? Colors.white
-        : Colors.black87;
+    final on = ThemeData.estimateBrightnessForColor(color) == Brightness.dark ? Colors.white : Colors.black87;
     return Column(
       children: [
         FilledButton(

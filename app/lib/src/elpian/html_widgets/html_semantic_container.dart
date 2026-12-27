@@ -31,8 +31,11 @@ class HtmlSemanticContainer {
     if (children.isEmpty) {
       Widget empty = const SizedBox.shrink();
       if (node.style != null) {
-        empty =
-            CSSProperties.applyStyle(empty, node.style, layoutHandled: true);
+        empty = CSSProperties.applyStyle(
+          empty,
+          node.style,
+          layoutHandled: true,
+        );
       }
       return empty;
     }
@@ -44,13 +47,16 @@ class HtmlSemanticContainer {
     Widget child;
     if (isFlex) {
       final flexDirection = node.style?.flexDirection;
-      final isRow = flexDirection == null ||
+      final isRow =
+          flexDirection == null ||
           flexDirection == 'row' ||
           flexDirection == 'row-reverse';
-      final mainAxisAlignment =
-          CSSProperties.getMainAxisAlignment(node.style?.justifyContent);
-      final crossAxisAlignment =
-          CSSProperties.getCrossAxisAlignment(node.style?.alignItems);
+      final mainAxisAlignment = CSSProperties.getMainAxisAlignment(
+        node.style?.justifyContent,
+      );
+      final crossAxisAlignment = CSSProperties.getCrossAxisAlignment(
+        node.style?.alignItems,
+      );
 
       child = isRow
           ? Row(
@@ -73,12 +79,16 @@ class HtmlSemanticContainer {
       );
     }
 
-    Widget result =
-        fullWidth ? SizedBox(width: double.infinity, child: child) : child;
+    Widget result = fullWidth
+        ? SizedBox(width: double.infinity, child: child)
+        : child;
 
     if (node.style != null) {
-      result =
-          CSSProperties.applyStyle(result, node.style, layoutHandled: true);
+      result = CSSProperties.applyStyle(
+        result,
+        node.style,
+        layoutHandled: true,
+      );
     }
     return result;
   }
@@ -88,20 +98,18 @@ class HtmlSemanticContainer {
   /// Shared rather than private: the same helper was copy-pasted into eight
   /// element files. CSS `gap` on a flex container is spacing *between* items,
   /// so nothing is added before the first or after the last.
-  static List<Widget> withGaps(
-    List<Widget> children,
-    double gap,
-    Axis axis,
-  ) {
+  static List<Widget> withGaps(List<Widget> children, double gap, Axis axis) {
     if (gap <= 0 || children.length <= 1) return children;
     final spaced = <Widget>[];
     for (var i = 0; i < children.length; i++) {
       spaced.add(children[i]);
       if (i < children.length - 1) {
-        spaced.add(SizedBox(
-          width: axis == Axis.horizontal ? gap : 0,
-          height: axis == Axis.vertical ? gap : 0,
-        ));
+        spaced.add(
+          SizedBox(
+            width: axis == Axis.horizontal ? gap : 0,
+            height: axis == Axis.vertical ? gap : 0,
+          ),
+        );
       }
     }
     return spaced;

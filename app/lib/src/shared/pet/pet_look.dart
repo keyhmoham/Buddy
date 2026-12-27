@@ -42,11 +42,7 @@ const petToppers = <PetOption>[
   PetOption('none', 'None'),
 ];
 
-const petEyes = <PetOption>[
-  PetOption('round', 'Round'),
-  PetOption('wide', 'Wide'),
-  PetOption('sleepy', 'Sleepy'),
-];
+const petEyes = <PetOption>[PetOption('round', 'Round'), PetOption('wide', 'Wide'), PetOption('sleepy', 'Sleepy')];
 
 const petAccessories = <PetOption>[
   PetOption('none', 'None'),
@@ -64,11 +60,7 @@ const petSeasonal = <PetOption>[
   PetOption('party', 'Party hat'),
 ];
 
-const petPatterns = <PetOption>[
-  PetOption('none', 'Plain'),
-  PetOption('spots', 'Spots'),
-  PetOption('belly', 'Belly'),
-];
+const petPatterns = <PetOption>[PetOption('none', 'Plain'), PetOption('spots', 'Spots'), PetOption('belly', 'Belly')];
 
 class PetLook {
   const PetLook({
@@ -85,13 +77,7 @@ class PetLook {
   final String accessory;
   final String pattern;
 
-  PetLook copyWith({
-    String? color,
-    String? topper,
-    String? eyes,
-    String? accessory,
-    String? pattern,
-  }) => PetLook(
+  PetLook copyWith({String? color, String? topper, String? eyes, String? accessory, String? pattern}) => PetLook(
     color: color ?? this.color,
     topper: topper ?? this.topper,
     eyes: eyes ?? this.eyes,
@@ -103,8 +89,7 @@ class PetLook {
   String get encoded => '$_prefix$color.$topper.$eyes.$accessory.$pattern';
 
   @override
-  bool operator ==(Object other) =>
-      other is PetLook && other.encoded == encoded;
+  bool operator ==(Object other) => other is PetLook && other.encoded == encoded;
 
   @override
   int get hashCode => encoded.hashCode;
@@ -114,8 +99,7 @@ const defaultPetLook = PetLook();
 
 const _prefix = 'pet:v1:';
 
-Color petColorOf(String id) =>
-    (petColors.where((c) => c.id == id).firstOrNull ?? petColors.first).color;
+Color petColorOf(String id) => (petColors.where((c) => c.id == id).firstOrNull ?? petColors.first).color;
 
 bool isPetAvatar(String? value) => value != null && value.startsWith(_prefix);
 
@@ -127,8 +111,7 @@ PetLook? parsePetLook(String? value) {
   if (!isPetAvatar(value)) return null;
   final parts = value!.substring(_prefix.length).split('.');
   String at(int i) => i < parts.length ? parts[i] : '';
-  String known(List<PetOption> list, String id, String fallback) =>
-      list.any((o) => o.id == id) ? id : fallback;
+  String known(List<PetOption> list, String id, String fallback) => list.any((o) => o.id == id) ? id : fallback;
   return PetLook(
     color: petColors.any((c) => c.id == at(0)) ? at(0) : defaultPetLook.color,
     topper: known(petToppers, at(1), defaultPetLook.topper),

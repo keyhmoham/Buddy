@@ -31,17 +31,12 @@ class AgUiSurface {
           : root is Map
           ? Map<String, dynamic>.from(root)
           : null,
-      data: json['data'] is Map
-          ? Map<String, dynamic>.from(json['data'] as Map)
-          : const {},
+      data: json['data'] is Map ? Map<String, dynamic>.from(json['data'] as Map) : const {},
     );
   }
 
   /// Builds a HITL question card (same shape ask_user / ui_present emit).
-  factory AgUiSurface.question(
-    String question, {
-    List<String> options = const [],
-  }) => AgUiSurface(
+  factory AgUiSurface.question(String question, {List<String> options = const []}) => AgUiSurface(
     layout: 'chat',
     title: appL10n.question,
     root: {
@@ -60,10 +55,7 @@ class AgUiSurface {
   };
 }
 
-final _fence = RegExp(
-  r'```(?:agui|surface)[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*```',
-  multiLine: true,
-);
+final _fence = RegExp(r'```(?:agui|surface)[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*```', multiLine: true);
 
 /// A fence that has been opened and not closed yet: an answer still being
 /// written.
@@ -73,18 +65,12 @@ final _openFence = RegExp(r'```(?:agui|surface)[ \t]*(?:\r?\n[\s\S]*)?$');
 /// caption text (fence stripped). `pending` is true while the card is still
 /// being written (its fence is open): half a JSON tree is never shown as
 /// text, the caller shows a placeholder instead.
-({AgUiSurface? surface, String caption, bool pending}) parseAgUiBody(
-  String body,
-) {
+({AgUiSurface? surface, String caption, bool pending}) parseAgUiBody(String body) {
   final m = _fence.firstMatch(body);
   if (m == null) {
     final open = _openFence.firstMatch(body);
     if (open != null) {
-      return (
-        surface: null,
-        caption: body.substring(0, open.start).trim(),
-        pending: true,
-      );
+      return (surface: null, caption: body.substring(0, open.start).trim(), pending: true);
     }
     return (surface: null, caption: body, pending: false);
   }
@@ -101,20 +87,9 @@ final _openFence = RegExp(r'```(?:agui|surface)[ \t]*(?:\r?\n[\s\S]*)?$');
 
 /// Cards that bring their own frame (a question, an approval…): shown alone
 /// the surface does not box them a second time or repeat their title.
-const _framed = {
-  'Question',
-  'Choices',
-  'Confirm',
-  'Form',
-  'Secret',
-  'Handover',
-  'Suggestion',
-  'Connect',
-  'Theme',
-};
+const _framed = {'Question', 'Choices', 'Confirm', 'Form', 'Secret', 'Handover', 'Suggestion', 'Connect', 'Theme'};
 
-bool isFramedRoot(Map<String, dynamic>? root) =>
-    root != null && _framed.contains(typeOf(root));
+bool isFramedRoot(Map<String, dynamic>? root) => root != null && _framed.contains(typeOf(root));
 
 /// A surface's title when it adds something: not one a card repeats, nor a
 /// type's own name.
@@ -134,8 +109,7 @@ String visibleTitle(AgUiSurface surface) {
 /// (`{label, value}`) where the kit reads `data` / `values` / `rows`.
 Map<String, dynamic> chartPropsForKit(Map<String, dynamic> props) {
   final next = Map<String, dynamic>.from(props);
-  final data =
-      props['data'] ?? props['rows'] ?? props['values'] ?? props['points'];
+  final data = props['data'] ?? props['rows'] ?? props['values'] ?? props['points'];
   if (data != null) next['data'] = data;
   if (next['type'] == null && next['kind'] == null) next['type'] = 'bar';
   return next;

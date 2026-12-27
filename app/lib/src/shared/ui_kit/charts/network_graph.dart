@@ -53,14 +53,15 @@ class _NetworkGraphState extends State<NetworkGraph> {
     final props = widget.props;
     // Laid out again only when the graph itself changes, not on every render.
     final signature = Object.hash(
-        props['layout'],
-        props['size'],
-        Object.hashAll(asList(props['nodes'])
-            .map((n) => asText(n is Map ? (n['id'] ?? n['label']) : n))),
-        Object.hashAll(asList(props['edges'] ?? props['links']).map((e) =>
-            e is Map
-                ? '${e['from'] ?? e['source']}>${e['to'] ?? e['target']}'
-                : e)));
+      props['layout'],
+      props['size'],
+      Object.hashAll(asList(props['nodes']).map((n) => asText(n is Map ? (n['id'] ?? n['label']) : n))),
+      Object.hashAll(
+        asList(
+          props['edges'] ?? props['links'],
+        ).map((e) => e is Map ? '${e['from'] ?? e['source']}>${e['to'] ?? e['target']}' : e),
+      ),
+    );
     if (_source == signature && _nodes.isNotEmpty) return;
     _source = signature;
     final nodes = <_GNode>[];
@@ -73,18 +74,14 @@ class _NetworkGraphState extends State<NetworkGraph> {
       if (id.isEmpty || index.containsKey(id)) continue;
       final group = r['group'] == null ? null : asText(r['group']);
       if (group != null && !groups.contains(group)) groups.add(group);
-      final size = sizeField == null
-          ? 1.0
-          : (asNum(field(r, sizeField)) ?? 1).toDouble();
+      final size = sizeField == null ? 1.0 : (asNum(field(r, sizeField)) ?? 1).toDouble();
       maxSize = math.max(maxSize, size);
       index[id] = nodes.length;
-      nodes.add(
-          _GNode(id, asText(r['label'] ?? r['name'] ?? id), group, size, r));
+      nodes.add(_GNode(id, asText(r['label'] ?? r['name'] ?? id), group, size, r));
     }
     final edges = <_GEdge>[];
     for (final r in asRows(props['edges'] ?? props['links'])) {
-      final a = asText(r['from'] ?? r['source']),
-          b = asText(r['to'] ?? r['target']);
+      final a = asText(r['from'] ?? r['source']), b = asText(r['to'] ?? r['target']);
       // Edges may name nodes not listed: they are added.
       for (final id in [a, b]) {
         if (id.isNotEmpty && !index.containsKey(id)) {
@@ -93,11 +90,14 @@ class _NetworkGraphState extends State<NetworkGraph> {
         }
       }
       if (a.isEmpty || b.isEmpty) continue;
-      edges.add(_GEdge(
+      edges.add(
+        _GEdge(
           index[a]!,
           index[b]!,
           r['label'] == null ? null : asText(r['label']),
-          (asNum(r['weight']) ?? 1).toDouble()));
+          (asNum(r['weight']) ?? 1).toDouble(),
+        ),
+      );
     }
     _nodes = nodes;
     _edges = edges;
@@ -126,7 +126,7 @@ class _NetworkGraphState extends State<NetworkGraph> {
       final depth = List<int>.filled(n, -1);
       final queue = <int>[
         for (var i = 0; i < n; i++)
-          if (incoming[i] == 0) i
+          if (incoming[i] == 0) i,
       ];
       if (queue.isEmpty) queue.add(0);
       for (final r in queue) {
@@ -151,8 +151,9 @@ class _NetworkGraphState extends State<NetworkGraph> {
       layers.forEach((d, members) {
         for (var k = 0; k < members.length; k++) {
           _nodes[members[k]].pos = Offset(
-              members.length == 1 ? 0 : -1 + 2 * k / (members.length - 1),
-              maxDepth == 0 ? 0 : -1 + 2 * d / maxDepth);
+            members.length == 1 ? 0 : -1 + 2 * k / (members.length - 1),
+            maxDepth == 0 ? 0 : -1 + 2 * d / maxDepth,
+          );
         }
       });
       return;
@@ -210,8 +211,7 @@ class _NetworkGraphState extends State<NetworkGraph> {
     }
     final w = math.max(1e-6, maxX - minX), h = math.max(1e-6, maxY - minY);
     for (final node in _nodes) {
-      node.pos = Offset(n == 1 ? 0 : (node.pos.dx - minX) / w * 2 - 1,
-          n == 1 ? 0 : (node.pos.dy - minY) / h * 2 - 1);
+      node.pos = Offset(n == 1 ? 0 : (node.pos.dx - minX) / w * 2 - 1, n == 1 ? 0 : (node.pos.dy - minY) / h * 2 - 1);
     }
   }
 
@@ -223,7 +223,9 @@ class _NetworkGraphState extends State<NetworkGraph> {
     final height = asDouble(props['height'], 320).clamp(140, 1000).toDouble();
     if (_nodes.isEmpty) {
       return ChartFrame(
-          title: looseStr(props['title']), child: NoData(height: height));
+        title: looseStr(props['title']),
+        child: NoData(height: height),
+      );
     }
     final directed = asBool(props['directed'], true);
     final maxSize = _nodes.map((n) => n.size).reduce(math.max);
@@ -231,65 +233,60 @@ class _NetworkGraphState extends State<NetworkGraph> {
       title: looseStr(props['title']),
       subtitle: looseStr(props['subtitle']),
       legend: _groups.length > 1
-          ? [
-              for (var i = 0; i < _groups.length; i++)
-                LegendItem(_groups[i], p.series(i))
-            ]
+          ? [for (var i = 0; i < _groups.length; i++) LegendItem(_groups[i], p.series(i))]
           : const [],
       child: SizedBox(
         height: height,
         child: CornerClip(
           corners: context.corners(8),
-          child: LayoutBuilder(builder: (context, box) {
-            final size = Size(box.maxWidth, height);
-            Offset place(_GNode n) => Offset(
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final size = Size(box.maxWidth, height);
+              Offset place(_GNode n) => Offset(
                 size.width / 2 + n.pos.dx * (size.width / 2 - 48),
-                size.height / 2 + n.pos.dy * (size.height / 2 - 32));
-            double radius(_GNode n) =>
-                6 + (maxSize <= 0 ? 0 : math.sqrt(n.size / maxSize) * 10);
-            Color colorOf(_GNode n) =>
-                p.parse(n.row['color']) ??
-                (n.group == null
-                    ? p.series(0)
-                    : p.series(_groups.indexOf(n.group!)));
-            return InteractiveViewer(
-              minScale: 0.5,
-              maxScale: 4,
-              boundaryMargin: context.insets(const EdgeInsets.all(120)),
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapUp: (d) {
-                  for (final n in _nodes.reversed) {
-                    if ((place(n) - d.localPosition).distance <=
-                        radius(n) + 6) {
-                      setState(() => _selected = n.id);
-                      widget.onSelect?.call({
-                        'index': _nodes.indexOf(n),
-                        'id': n.id,
-                        'node': n.row,
-                        'label': n.label
-                      });
-                      return;
+                size.height / 2 + n.pos.dy * (size.height / 2 - 32),
+              );
+              double radius(_GNode n) => 6 + (maxSize <= 0 ? 0 : math.sqrt(n.size / maxSize) * 10);
+              Color colorOf(_GNode n) =>
+                  p.parse(n.row['color']) ?? (n.group == null ? p.series(0) : p.series(_groups.indexOf(n.group!)));
+              return InteractiveViewer(
+                minScale: 0.5,
+                maxScale: 4,
+                boundaryMargin: context.insets(const EdgeInsets.all(120)),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: (d) {
+                    for (final n in _nodes.reversed) {
+                      if ((place(n) - d.localPosition).distance <= radius(n) + 6) {
+                        setState(() => _selected = n.id);
+                        widget.onSelect?.call({
+                          'index': _nodes.indexOf(n),
+                          'id': n.id,
+                          'node': n.row,
+                          'label': n.label,
+                        });
+                        return;
+                      }
                     }
-                  }
-                  setState(() => _selected = null);
-                },
-                child: CustomPaint(
-                  size: size,
-                  painter: _GraphPainter(
-                    nodes: _nodes,
-                    edges: _edges,
-                    place: place,
-                    radius: radius,
-                    colorOf: colorOf,
-                    directed: directed,
-                    selected: _selected,
-                    p: p,
+                    setState(() => _selected = null);
+                  },
+                  child: CustomPaint(
+                    size: size,
+                    painter: _GraphPainter(
+                      nodes: _nodes,
+                      edges: _edges,
+                      place: place,
+                      radius: radius,
+                      colorOf: colorOf,
+                      directed: directed,
+                      selected: _selected,
+                      p: p,
+                    ),
                   ),
                 ),
-              ),
-            );
-          }),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -318,10 +315,8 @@ class _GraphPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final sel =
-        selected == null ? -1 : nodes.indexWhere((n) => n.id == selected);
-    final maxW =
-        edges.isEmpty ? 1.0 : edges.map((e) => e.weight).reduce(math.max);
+    final sel = selected == null ? -1 : nodes.indexWhere((n) => n.id == selected);
+    final maxW = edges.isEmpty ? 1.0 : edges.map((e) => e.weight).reduce(math.max);
     for (final e in edges) {
       final a = place(nodes[e.from]), b = place(nodes[e.to]);
       final touches = sel >= 0 && (e.from == sel || e.to == sel);
@@ -351,9 +346,15 @@ class _GraphPainter extends CustomPainter {
         canvas.drawPath(head, Paint()..color = paint.color);
       }
       if (e.label != null && e.label!.isNotEmpty && len > 60) {
-        paintText(canvas, e.label!, (start + end) / 2,
-            VizText.label(p).copyWith(fontSize: 10),
-            align: 0, valign: 0, maxWidth: len - 20);
+        paintText(
+          canvas,
+          e.label!,
+          (start + end) / 2,
+          VizText.label(p).copyWith(fontSize: 10),
+          align: 0,
+          valign: 0,
+          maxWidth: len - 20,
+        );
       }
     }
     final ring = Paint()
@@ -365,26 +366,29 @@ class _GraphPainter extends CustomPainter {
       final n = nodes[i];
       final at = place(n);
       final r = radius(n);
-      final dim = sel >= 0 &&
-          i != sel &&
-          !edges.any((e) =>
-              (e.from == sel && e.to == i) || (e.to == sel && e.from == i));
+      final dim =
+          sel >= 0 && i != sel && !edges.any((e) => (e.from == sel && e.to == i) || (e.to == sel && e.from == i));
       final color = colorOf(n);
-      canvas.drawCircle(
-          at, r, Paint()..color = dim ? color.withValues(alpha: 0.4) : color);
+      canvas.drawCircle(at, r, Paint()..color = dim ? color.withValues(alpha: 0.4) : color);
       canvas.drawCircle(at, r + 1, ring);
       if (i == sel) {
         canvas.drawCircle(
-            at,
-            r + 4,
-            Paint()
-              ..color = p.textPrimary
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 1.5);
+          at,
+          r + 4,
+          Paint()
+            ..color = p.textPrimary
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5,
+        );
       }
-      paintText(canvas, n.label, at + Offset(0, r + 4),
-          label.copyWith(color: dim ? p.textMuted : p.textPrimary),
-          align: 0, maxWidth: 120);
+      paintText(
+        canvas,
+        n.label,
+        at + Offset(0, r + 4),
+        label.copyWith(color: dim ? p.textMuted : p.textPrimary),
+        align: 0,
+        maxWidth: 120,
+      );
     }
   }
 

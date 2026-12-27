@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
@@ -30,36 +29,42 @@ class AppFieldLabel extends StatelessWidget {
     return Padding(
       padding: context.insets(const EdgeInsets.only(bottom: 10)),
       child: LayoutBuilder(
-        builder: (context, constraints) =>
-            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label,
-                  style: TextStyle(
+        builder: (context, constraints) => Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
                       fontSize: context.text.body,
                       fontWeight: context.weight(700),
-                      color: scheme.onSurface)),
-              if (hint != null) ...[
-                SizedBox(height: context.space(2)),
-                Text(hint!,
-                    style: TextStyle(
-                        fontSize: context.text.small,
-                        height: 1.3,
-                        color: scheme.onSurfaceVariant)),
-              ],
-            ]),
-          ),
-          if (trailing != null) ...[
-            SizedBox(width: context.space(8)),
-            // Never more than about half the row: long values shrink with
-            // an ellipsis instead of overflowing or squeezing the label.
-            ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: constraints.maxWidth * .55),
-              child: trailing!,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                  if (hint != null) ...[
+                    SizedBox(height: context.space(2)),
+                    Text(
+                      hint!,
+                      style: TextStyle(fontSize: context.text.small, height: 1.3, color: scheme.onSurfaceVariant),
+                    ),
+                  ],
+                ],
+              ),
             ),
+            if (trailing != null) ...[
+              SizedBox(width: context.space(8)),
+              // Never more than about half the row: long values shrink with
+              // an ellipsis instead of overflowing or squeezing the label.
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: constraints.maxWidth * .55),
+                child: trailing!,
+              ),
+            ],
           ],
-        ]),
+        ),
       ),
     );
   }
@@ -94,30 +99,39 @@ class AppChoiceField<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final selected = choices.where((c) => c.value == value).firstOrNull;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      AppFieldLabel(label, hint: hint),
-      Wrap(spacing: context.space(8), runSpacing: context.space(8), children: [
-        for (final choice in choices)
-          ChoiceChip(
-            selected: choice.value == value,
-            avatar: choice.icon == null
-                ? null
-                : Icon(choice.icon,
-                    size: context.iconSize(18),
-                    color: choice.value == value
-                        ? scheme.onSecondaryContainer
-                        : scheme.onSurfaceVariant),
-            showCheckmark: choice.icon == null,
-            label: Text(context.l10n.dataLoose(choice.label)),
-            onSelected: (_) => onChanged(choice.value),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppFieldLabel(label, hint: hint),
+        Wrap(
+          spacing: context.space(8),
+          runSpacing: context.space(8),
+          children: [
+            for (final choice in choices)
+              ChoiceChip(
+                selected: choice.value == value,
+                avatar: choice.icon == null
+                    ? null
+                    : Icon(
+                        choice.icon,
+                        size: context.iconSize(18),
+                        color: choice.value == value ? scheme.onSecondaryContainer : scheme.onSurfaceVariant,
+                      ),
+                showCheckmark: choice.icon == null,
+                label: Text(context.l10n.dataLoose(choice.label)),
+                onSelected: (_) => onChanged(choice.value),
+              ),
+          ],
+        ),
+        if (selected?.hint != null) ...[
+          SizedBox(height: context.space(8)),
+          Text(
+            selected!.hint!,
+            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
           ),
-      ]),
-      if (selected?.hint != null) ...[
-        SizedBox(height: context.space(8)),
-        Text(selected!.hint!,
-            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
+        ],
       ],
-    ]);
+    );
   }
 }
 
@@ -141,24 +155,27 @@ class AppSegmentedField<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final selected = choices.where((c) => c.value == value).firstOrNull;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      AppFieldLabel(label, hint: hint),
-      SizedBox(
-        width: double.infinity,
-        child: SegmentedChoice<T>(
-          choices: {
-            for (final c in choices) c.value: context.l10n.dataLoose(c.label),
-          },
-          value: value,
-          onChanged: onChanged,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppFieldLabel(label, hint: hint),
+        SizedBox(
+          width: double.infinity,
+          child: SegmentedChoice<T>(
+            choices: {for (final c in choices) c.value: context.l10n.dataLoose(c.label)},
+            value: value,
+            onChanged: onChanged,
+          ),
         ),
-      ),
-      if (selected?.hint != null) ...[
-        SizedBox(height: context.space(8)),
-        Text(selected!.hint!,
-            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
+        if (selected?.hint != null) ...[
+          SizedBox(height: context.space(8)),
+          Text(
+            selected!.hint!,
+            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+          ),
+        ],
       ],
-    ]);
+    );
   }
 }
 
@@ -186,39 +203,36 @@ class AppSwitchCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
       onTap: onChanged == null ? null : () => onChanged!(!value),
       child: Padding(
-          padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12)),
-          child: Row(children: [
+        padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12)),
+        child: Row(
+          children: [
             if (icon != null) ...[
-              Icon(icon,
-                  color: value
-                      ? ThemeRoles.selectedInk(context)
-                      : scheme.onSurfaceVariant),
+              Icon(icon, color: value ? ThemeRoles.selectedInk(context) : scheme.onSurfaceVariant),
               SizedBox(width: context.space(14)),
             ],
             Expanded(
               child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title,
-                        style: TextStyle(
-                            fontSize: context.text.body, fontWeight: context.weight(700))),
-                    if (subtitle != null) ...[
-                      SizedBox(height: context.space(2)),
-                      Text(subtitle!,
-                          style: TextStyle(
-                              fontSize: context.text.small,
-                              height: 1.3,
-                              color: scheme.onSurfaceVariant)),
-                    ],
-                  ]),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700)),
+                  ),
+                  if (subtitle != null) ...[
+                    SizedBox(height: context.space(2)),
+                    Text(
+                      subtitle!,
+                      style: TextStyle(fontSize: context.text.small, height: 1.3, color: scheme.onSurfaceVariant),
+                    ),
+                  ],
+                ],
+              ),
             ),
             SizedBox(width: context.space(10)),
-            PackSwitch(
-              value: value,
-              onChanged: onChanged,
-            ),
-          ]),
+            PackSwitch(value: value, onChanged: onChanged),
+          ],
         ),
+      ),
     );
   }
 }
@@ -226,11 +240,7 @@ class AppSwitchCard extends StatelessWidget {
 /// A destructive confirmation: the action button stays disabled until the
 /// operator ticks that they understand.
 class AppConfirmCheck extends StatelessWidget {
-  const AppConfirmCheck(
-      {super.key,
-      required this.value,
-      required this.onChanged,
-      required this.label});
+  const AppConfirmCheck({super.key, required this.value, required this.onChanged, required this.label});
   final bool value;
   final ValueChanged<bool> onChanged;
   final String label;
@@ -246,11 +256,14 @@ class AppConfirmCheck extends StatelessWidget {
         value: value,
         onChanged: (v) => onChanged(v ?? false),
         controlAffinity: ListTileControlAffinity.leading,
-        title: Text(label,
-            style: TextStyle(
-                fontSize: context.text.label,
-                fontWeight: context.weight(600),
-                color: scheme.onErrorContainer)),
+        title: Text(
+          label,
+          style: TextStyle(
+            fontSize: context.text.label,
+            fontWeight: context.weight(600),
+            color: scheme.onErrorContainer,
+          ),
+        ),
       ),
     );
   }
@@ -280,10 +293,7 @@ class AppMeter extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: Container(
             width: constraints.maxWidth * v,
-            decoration: ShapeDecoration(
-              color: color ?? scheme.primary,
-              shape: context.style.shape(height),
-            ),
+            decoration: ShapeDecoration(color: color ?? scheme.primary, shape: context.style.shape(height)),
           ),
         ),
       ),

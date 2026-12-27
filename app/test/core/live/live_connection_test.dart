@@ -19,14 +19,16 @@ class _Node {
   Future<http.StreamedResponse> open(String path, Map<String, dynamic> body, {required Future<void> abort}) async {
     final r = _Request(path.split('/').last, body);
     requests.add(r);
-    unawaited(abort.then((_) {
-      if (!r.out.isClosed) {
-        r.aborted = true;
-        r.out
-          ..addError(http.RequestAbortedException())
-          ..close();
-      }
-    }));
+    unawaited(
+      abort.then((_) {
+        if (!r.out.isClosed) {
+          r.aborted = true;
+          r.out
+            ..addError(http.RequestAbortedException())
+            ..close();
+        }
+      }),
+    );
     if (r.path == 'watch') unawaited(r.out.close());
     return http.StreamedResponse(r.out.stream, status);
   }
@@ -131,7 +133,12 @@ void main() {
     await _soon();
     expect(live.mode.value, LiveMode.asking);
     expect(node.last.body, {'cursor': 'e:1', 'rooms': <String>[], 'wait_ms': 100});
-    node.last.answer({'cursor': 'e:2', 'events': [{'topic': 'direct'}]});
+    node.last.answer({
+      'cursor': 'e:2',
+      'events': [
+        {'topic': 'direct'},
+      ],
+    });
     await _soon();
     expect(heard, hasLength(2));
 
@@ -208,7 +215,10 @@ void main() {
     live.watch('r2');
     await _soon();
     expect(node.paths, ['stream', 'watch']);
-    expect(node.last.body, {'stream': 'x', 'rooms': ['r2']});
+    expect(node.last.body, {
+      'stream': 'x',
+      'rooms': ['r2'],
+    });
   });
 
   test('an answer being written is put together from its parts', () async {
@@ -216,11 +226,17 @@ void main() {
     live.start();
     await _soon();
     void write(Map<String, dynamic> writer) => node.last.say({
-          'cursor': 'e:2',
-          'events': [
-            {'topic': 'activity', 'room': 'r1', 'data': {'writers': [writer]}}
-          ],
-        });
+      'cursor': 'e:2',
+      'events': [
+        {
+          'topic': 'activity',
+          'room': 'r1',
+          'data': {
+            'writers': [writer],
+          },
+        },
+      ],
+    });
     node.last.say({'stream': 'x', 'cursor': 'e:1', 'reset': true});
     write({'key': 'coder', 'agent': 'coder', 'text': 'Hel'});
     write({'key': 'coder', 'agent': 'coder', 'kept': true, 'add': 'lo'});
@@ -241,10 +257,16 @@ void main() {
     final still = LiveConnection.still();
     var reads = 0;
     var gate = Completer<void>();
-    final reader = LiveReader(still, const LiveInterest({'direct'}), () {
-      reads++;
-      return gate.future;
-    }, unheard: const Duration(seconds: 1), rest: Duration.zero);
+    final reader = LiveReader(
+      still,
+      const LiveInterest({'direct'}),
+      () {
+        reads++;
+        return gate.future;
+      },
+      unheard: const Duration(seconds: 1),
+      rest: Duration.zero,
+    );
     for (var i = 0; i < 5; i++) {
       still.deliver(const LiveEvent('direct'));
     }

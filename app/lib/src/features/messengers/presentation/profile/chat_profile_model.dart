@@ -8,11 +8,7 @@ import '../../../../shared/profile/profile_model.dart';
 /// What the profiles of a messenger share: the chat they were opened from, and
 /// what the network says about whom.
 abstract class ChatProfileModel extends ProfileModel {
-  ChatProfileModel({
-    required this.repo,
-    required this.api,
-    required this.chatId,
-  }) {
+  ChatProfileModel({required this.repo, required this.api, required this.chatId}) {
     repo.addListener(notifyListeners);
   }
 

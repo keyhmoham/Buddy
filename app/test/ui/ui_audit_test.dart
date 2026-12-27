@@ -37,13 +37,9 @@ import '../support/test_app.dart';
 
 Future<void> openProfile(WidgetTester tester, {required bool phone}) async {
   if (phone) {
-    await tester.tap(
-      find.descendant(of: find.byType(HomeTabBar), matching: find.text('You')),
-    );
+    await tester.tap(find.descendant(of: find.byType(HomeTabBar), matching: find.text('You')));
   } else {
-    await tester.tap(
-      find.descendant(of: find.byType(AppRail), matching: find.text('You')),
-    );
+    await tester.tap(find.descendant(of: find.byType(AppRail), matching: find.text('You')));
   }
   await tester.pumpAndSettle();
 }
@@ -57,16 +53,14 @@ const sizes = {'phone': Size(390, 844), 'desktop': Size(1440, 900)};
 void main() {
   setUpAll(() async {
     // The chat composer creates an audio recorder; tests have no plugin.
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('com.llfbandit.record/messages'),
-          (_) async => null,
-        );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('com.llfbandit.record/messages'),
+      (_) async => null,
+    );
     if (shots != null) await loadFonts();
   });
   tearDown(() {
-    TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher
-        .clearAllTestValues();
+    TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher.clearAllTestValues();
   });
 
   TestApp deps() {
@@ -93,12 +87,7 @@ void main() {
     });
   }
 
-  Future<List<String>> capture(
-    WidgetTester tester,
-    Size size,
-    String name,
-    Future<void> Function() build,
-  ) async {
+  Future<List<String>> capture(WidgetTester tester, Size size, String name, Future<void> Function() build) async {
     final errors = <String>[];
     final previous = FlutterError.onError;
     FlutterError.onError = (details) {
@@ -118,10 +107,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       if (shots != null) {
-        await expectLater(
-          find.byType(MaterialApp).first,
-          matchesGoldenFile(Uri.file('$shots/$name.png')),
-        );
+        await expectLater(find.byType(MaterialApp).first, matchesGoldenFile(Uri.file('$shots/$name.png')));
       }
     } finally {
       await tester.pumpWidget(const SizedBox());
@@ -144,22 +130,14 @@ void main() {
   final screens = <String, Widget Function()>{
     'settings': () => const SettingsScreen(),
     'messenger': () => const MessengerPanel(),
-    'chat_direct': () => ChatPage(
-          chat: FakeBuddyService()
-              .chats
-              .firstWhere((c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false)),
-        ),
-    'chat_agent': () => ChatPage(
-          chat: FakeBuddyService()
-              .chats
-              .firstWhere((c) => c.peer?.isAgent ?? false),
-        ),
+    'chat_direct': () =>
+        ChatPage(chat: FakeBuddyService().chats.firstWhere((c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false))),
+    'chat_agent': () => ChatPage(chat: FakeBuddyService().chats.firstWhere((c) => c.peer?.isAgent ?? false)),
     'market': () => const MarketScreen(),
     'my_bots': () => const AgentsScreen(),
     'market_agents': () => const MarketScreen(tab: MarketTab.agents),
     'themes_store': () => const ThemesStoreScreen(),
-    for (final area in AccountArea.values)
-      'account_${area.name}': () => AccountPanel(area: area),
+    for (final area in AccountArea.values) 'account_${area.name}': () => AccountPanel(area: area),
     // The space's facility tabs, at the left panel's width.
     for (final tab in ['computer', 'memory', 'previews'])
       'space_$tab': () => Scaffold(
@@ -168,32 +146,19 @@ void main() {
             width: 210,
             height: 600,
             child: switch (tab) {
-              'computer' => const SpaceComputerTab(
-                spaceId: FakeBuddyService.atlasId,
-              ),
-              'memory' => const SpaceMemoryTab(
-                spaceId: FakeBuddyService.atlasId,
-              ),
-              _ => const SpacePreviewsTab(
-                spaceId: FakeBuddyService.atlasId,
-              ),
+              'computer' => const SpaceComputerTab(spaceId: FakeBuddyService.atlasId),
+              'memory' => const SpaceMemoryTab(spaceId: FakeBuddyService.atlasId),
+              _ => const SpacePreviewsTab(spaceId: FakeBuddyService.atlasId),
             },
           ),
         ),
       ),
-    'space_profile': () =>
-        const SpaceProfilePage(spaceId: FakeBuddyService.atlasId),
+    'space_profile': () => const SpaceProfilePage(spaceId: FakeBuddyService.atlasId),
     'room_profile': () => const RoomProfilePage(roomId: 'a1'),
-    'agent_profile': () =>
-        const BotProfilePage(isAgent: true, botId: 'agent-1'),
-    'account_profile': () =>
-        const AccountProfilePage(accountId: 'u1-0000-0000'),
+    'agent_profile': () => const BotProfilePage(isAgent: true, botId: 'agent-1'),
+    'account_profile': () => const AccountProfilePage(accountId: 'u1-0000-0000'),
     'routines': () => const Scaffold(
-      body: RoutinesPanel(
-        spaceId: FakeBuddyService.atlasId,
-        roomId: 'room-1',
-        roomName: 'General',
-      ),
+      body: RoutinesPanel(spaceId: FakeBuddyService.atlasId, roomId: 'room-1', roomName: 'General'),
     ),
   };
 
@@ -201,13 +166,7 @@ void main() {
   FakeBuddyService roomService() {
     final service = FakeBuddyService();
     final t = DateTime(2026, 3, 4, 9, 30);
-    RoomMessage msg(
-      String id,
-      String sender,
-      String body,
-      int minute, {
-      String kind = 'message',
-    }) => RoomMessage(
+    RoomMessage msg(String id, String sender, String body, int minute, {String kind = 'message'}) => RoomMessage(
       id: id,
       spaceId: FakeBuddyService.atlasId,
       roomId: 'a1',
@@ -217,31 +176,10 @@ void main() {
       createdAt: t.add(Duration(minutes: minute)),
     );
     service.roomMessages['${FakeBuddyService.atlasId}/a1'] = [
-      msg(
-        'm1',
-        '00000000000000010000000000000042',
-        'Morning team. The onboarding flow is ready for review.',
-        0,
-      ),
-      msg(
-        'm2',
-        '00000000000000010000000000000001',
-        'Nice. @AlphaBot can you size a long with 2% risk?',
-        2,
-      ),
-      msg(
-        'm3',
-        'bot-alpha',
-        'Plan: gather feedback, draft fixes, share with the room.',
-        3,
-        kind: 'log',
-      ),
-      msg(
-        'm4',
-        'bot-alpha',
-        'Assigned AssistBot to summarize open threads before standup.',
-        4,
-      ),
+      msg('m1', '00000000000000010000000000000042', 'Morning team. The onboarding flow is ready for review.', 0),
+      msg('m2', '00000000000000010000000000000001', 'Nice. @AlphaBot can you size a long with 2% risk?', 2),
+      msg('m3', 'bot-alpha', 'Plan: gather feedback, draft fixes, share with the room.', 3, kind: 'log'),
+      msg('m4', 'bot-alpha', 'Assigned AssistBot to summarize open threads before standup.', 4),
       msg('m5', '00000000000000010000000000000001', 'Perfect, thanks!', 5),
     ];
     return service;
@@ -250,48 +188,29 @@ void main() {
   for (final size in sizes.entries) {
     for (final screen in screens.entries) {
       testWidgets('${size.key} · ${screen.key}', (tester) async {
-        final errors = await capture(
-          tester,
-          size.value,
-          '${size.key}_${screen.key}',
-          () async {
-            await tester.pumpWidget(deps().wrap(host(screen.value())));
-          },
-        );
+        final errors = await capture(tester, size.value, '${size.key}_${screen.key}', () async {
+          await tester.pumpWidget(deps().wrap(host(screen.value())));
+        });
         expect(errors, isEmpty);
       });
     }
 
     testWidgets('${size.key} · app flows', (tester) async {
-      Future<void> app(
-        String name, [
-        Future<void> Function()? interact,
-        FakeBuddyService? service,
-      ]) async {
+      Future<void> app(String name, [Future<void> Function()? interact, FakeBuddyService? service]) async {
         await seedSession();
-        final errors = await capture(
-          tester,
-          size.value,
-          '${size.key}_$name',
-          () async {
-            await tester.pumpWidget(
-              TestApp(
-                  service ?? FakeBuddyService(),
-                ).app,
-            );
-            await tester.pumpAndSettle();
-            await interact?.call();
-            await tester.pumpAndSettle();
-          },
-        );
+        final errors = await capture(tester, size.value, '${size.key}_$name', () async {
+          await tester.pumpWidget(TestApp(service ?? FakeBuddyService()).app);
+          await tester.pumpAndSettle();
+          await interact?.call();
+          await tester.pumpAndSettle();
+        });
         expect(errors, isEmpty, reason: name);
       }
 
       // Opens Atlas Collective from the home chats list.
       Future<void> openAtlas() async {
         // On a wide screen the chats list is the rail's Chats destination.
-        if (find.text('Atlas Collective').evaluate().isEmpty &&
-            find.text('Chats').evaluate().isNotEmpty) {
+        if (find.text('Atlas Collective').evaluate().isEmpty && find.text('Chats').evaluate().isNotEmpty) {
           await tester.tap(find.text('Chats').first);
           await tester.pumpAndSettle();
         }
@@ -313,11 +232,7 @@ void main() {
       await app('widgets_library', () async {
         await openProfile(tester, phone: phone);
         final row = find.text('Widgets & windows', skipOffstage: false);
-        await tester.scrollUntilVisible(
-          row,
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
+        await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
         await tester.ensureVisible(row);
         await tester.pumpAndSettle();
         await tester.tap(row, warnIfMissed: false);
@@ -356,12 +271,7 @@ void main() {
           // The profile menu has no Messages shortcut; phones open chats from Home.
           await tester.tap(find.byTooltip('Back'));
           await tester.pumpAndSettle();
-          await tester.tap(
-            find.descendant(
-              of: find.byType(HomeTabBar),
-              matching: find.text('Chats'),
-            ),
-          );
+          await tester.tap(find.descendant(of: find.byType(HomeTabBar), matching: find.text('Chats')));
         } else {
           await openMessages();
         }
@@ -372,12 +282,7 @@ void main() {
         if (phone) {
           await tester.tap(find.byTooltip('Back'));
           await tester.pumpAndSettle();
-          await tester.tap(
-            find.descendant(
-              of: find.byType(HomeTabBar),
-              matching: find.text('Chats'),
-            ),
-          );
+          await tester.tap(find.descendant(of: find.byType(HomeTabBar), matching: find.text('Chats')));
           await tester.pumpAndSettle();
           await tester.tap(find.textContaining('Rooms').last);
         } else {
@@ -391,39 +296,23 @@ void main() {
         if (phone) {
           await tester.tap(find.byTooltip('Back'));
           await tester.pumpAndSettle();
-          await tester.tap(
-            find.descendant(
-              of: find.byType(HomeTabBar),
-              matching: find.text('Chats'),
-            ),
-          );
+          await tester.tap(find.descendant(of: find.byType(HomeTabBar), matching: find.text('Chats')));
           await tester.pumpAndSettle();
         } else {
           await openMessages();
         }
         await tester.tap(
-          find.descendant(
-            of: find.byType(MessengerPanel),
-            matching: find.text('Atlas Collective'),
-          ).last, // the panel of the messenger sheet (the chats list of Home is another one)
+          find
+              .descendant(of: find.byType(MessengerPanel), matching: find.text('Atlas Collective'))
+              .last, // the panel of the messenger sheet (the chats list of Home is another one)
         );
         await tester.pumpAndSettle();
-        await tester.tap(
-          find.descendant(
-            of: find.byType(MessengerPanel),
-            matching: find.text('general'),
-          ).last,
-        );
+        await tester.tap(find.descendant(of: find.byType(MessengerPanel), matching: find.text('general')).last);
       }, roomService());
       // On a phone the feed is the Explore tab (the app opens on Chats).
       Future<void> openFeed() async {
         if (!phone) return;
-        await tester.tap(
-          find.descendant(
-            of: find.byType(HomeTabBar),
-            matching: find.text('Explore'),
-          ),
-        );
+        await tester.tap(find.descendant(of: find.byType(HomeTabBar), matching: find.text('Explore')));
         await tester.pumpAndSettle();
       }
 
@@ -442,25 +331,15 @@ void main() {
       });
       await app('feed_explore', () async {
         await openFeed();
-        await tester.enterText(
-          find.byKey(const ValueKey('explore-search-field')),
-          'a',
-        );
+        await tester.enterText(find.byKey(const ValueKey('explore-search-field')), 'a');
         await tester.pump(const Duration(milliseconds: 400));
         await tester.pumpAndSettle();
       });
       SharedPreferences.setMockInitialValues({});
-      final errors = await capture(
-        tester,
-        size.value,
-        '${size.key}_auth',
-        () async {
-          await tester.pumpWidget(
-            TestApp(FakeBuddyService()).app,
-          );
-          await tester.pumpAndSettle();
-        },
-      );
+      final errors = await capture(tester, size.value, '${size.key}_auth', () async {
+        await tester.pumpWidget(TestApp(FakeBuddyService()).app);
+        await tester.pumpAndSettle();
+      });
       expect(errors, isEmpty, reason: 'auth');
     });
   }

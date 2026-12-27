@@ -11,8 +11,12 @@ import '../../../../design/theme/style_context.dart';
 import 'embedded_login.dart';
 
 /// Whether a web view can run here (flutter_inappwebview has none on Linux).
-bool get embeddedLoginSupported =>
-    const {TargetPlatform.android, TargetPlatform.iOS, TargetPlatform.macOS, TargetPlatform.windows}.contains(defaultTargetPlatform);
+bool get embeddedLoginSupported => const {
+  TargetPlatform.android,
+  TargetPlatform.iOS,
+  TargetPlatform.macOS,
+  TargetPlatform.windows,
+}.contains(defaultTargetPlatform);
 
 const _pollEvery = Duration(milliseconds: 1500);
 
@@ -26,7 +30,15 @@ const _pollEvery = Duration(milliseconds: 1500);
 /// HttpOnly cookies; that is the reason to expect this to work where the Expo client's web view
 /// could not. Whether each network's sign-in page accepts an embedded web view is not known.
 class EmbeddedLoginView extends StatefulWidget {
-  const EmbeddedLoginView({super.key, this.height = 480, required this.plan, required this.networkName, required this.onResult, required this.onCancel, required this.onPaste});
+  const EmbeddedLoginView({
+    super.key,
+    this.height = 480,
+    required this.plan,
+    required this.networkName,
+    required this.onResult,
+    required this.onCancel,
+    required this.onPaste,
+  });
   final double height;
   final EmbedPlan plan;
   final String networkName;
@@ -120,7 +132,11 @@ class _EmbeddedLoginViewState extends State<EmbeddedLoginView> {
       await _wipe();
       widget.onResult(r.values);
     } else if (force) {
-      setState(() => _note = r.missing.isEmpty ? appL10n.finishSigningInThenTryAgain : appL10n.notFoundYetFinish(r.missing.join(', ')));
+      setState(
+        () => _note = r.missing.isEmpty
+            ? appL10n.finishSigningInThenTryAgain
+            : appL10n.notFoundYetFinish(r.missing.join(', ')),
+      );
     }
   }
 
@@ -151,15 +167,31 @@ class _EmbeddedLoginViewState extends State<EmbeddedLoginView> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(children: [
-          Expanded(child: Text(context.l10n.signInTo(widget.networkName), style: Theme.of(context).textTheme.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis)),
-          TextButton(onPressed: widget.onCancel, child: Text(context.l10n.cancel)),
-        ]),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                context.l10n.signInTo(widget.networkName),
+                style: Theme.of(context).textTheme.titleMedium,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            TextButton(onPressed: widget.onCancel, child: Text(context.l10n.cancel)),
+          ],
+        ),
         Text(
           context.l10n.signInOnItsOwnPage(widget.networkName),
           style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
         ),
-        if (_plan.hint.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(top: 6)), child: Text(_plan.hint, style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant))),
+        if (_plan.hint.isNotEmpty)
+          Padding(
+            padding: context.insets(const EdgeInsets.only(top: 6)),
+            child: Text(
+              _plan.hint,
+              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+            ),
+          ),
         SizedBox(height: context.space(8)),
         SizedBox(
           height: widget.height,
@@ -176,14 +208,22 @@ class _EmbeddedLoginViewState extends State<EmbeddedLoginView> {
                     javaScriptCanOpenWindowsAutomatically: false,
                   ),
                   initialUserScripts: UnmodifiableListView<UserScript>([
-                    if (hook != null) UserScript(source: hook, injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START, forMainFrameOnly: false),
+                    if (hook != null)
+                      UserScript(
+                        source: hook,
+                        injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
+                        forMainFrameOnly: false,
+                      ),
                   ]),
                   onWebViewCreated: (c) {
                     _web = c;
-                    c.addJavaScriptHandler(handlerName: 'decillionLogin', callback: (args) {
-                      _onPage(args);
-                      return null;
-                    });
+                    c.addJavaScriptHandler(
+                      handlerName: 'decillionLogin',
+                      callback: (args) {
+                        _onPage(args);
+                        return null;
+                      },
+                    );
                   },
                   shouldOverrideUrlLoading: (c, action) async {
                     final u = action.request.url?.toString() ?? '';
@@ -203,12 +243,31 @@ class _EmbeddedLoginViewState extends State<EmbeddedLoginView> {
                 )
               : const Center(child: CircularProgressIndicator()),
         ),
-        if (_note != null) Padding(padding: context.insets(const EdgeInsets.only(top: 8)), child: Text(_note!, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant))),
+        if (_note != null)
+          Padding(
+            padding: context.insets(const EdgeInsets.only(top: 8)),
+            child: Text(
+              _note!,
+              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
+            ),
+          ),
         SizedBox(height: context.space(8)),
-        Wrap(spacing: context.space(8), runSpacing: context.space(8), children: [
-          FilledButton(key: const ValueKey('login-force'), onPressed: () => unawaited(_check(true)), child: Text(context.l10n.imSignedIn)),
-          TextButton(key: const ValueKey('login-paste-instead'), onPressed: widget.onPaste, child: Text(context.l10n.pasteInstead)),
-        ]),
+        Wrap(
+          spacing: context.space(8),
+          runSpacing: context.space(8),
+          children: [
+            FilledButton(
+              key: const ValueKey('login-force'),
+              onPressed: () => unawaited(_check(true)),
+              child: Text(context.l10n.imSignedIn),
+            ),
+            TextButton(
+              key: const ValueKey('login-paste-instead'),
+              onPressed: widget.onPaste,
+              child: Text(context.l10n.pasteInstead),
+            ),
+          ],
+        ),
       ],
     );
   }

@@ -43,19 +43,23 @@ void main() {
     final service = _Service();
     final deps = TestApp(service);
     Map<String, dynamic>? result;
-    await tester.pumpWidget(deps.wrap(MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Builder(
-          builder: (context) => TextButton(
-            onPressed: () async => result = await showAppPicker<Map<String, dynamic>>(
-              context: context,
-              builder: (_) => const ProjectFolderPicker(space: 'sp1'),
+    await tester.pumpWidget(
+      deps.wrap(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async => result = await showAppPicker<Map<String, dynamic>>(
+                context: context,
+                builder: (_) => const ProjectFolderPicker(space: 'sp1'),
+              ),
+              child: const Text('open'),
             ),
-            child: const Text('open'),
           ),
         ),
-      )));
+      ),
+    );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.byType(DropdownButtonFormField<String>), findsNothing);

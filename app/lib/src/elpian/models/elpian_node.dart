@@ -45,7 +45,9 @@ class ElpianNode {
   /// [m] with string keys (a map decoded elsewhere may be `Map<dynamic,
   /// dynamic>`).
   static Map<String, dynamic> stringKeyed(Map<dynamic, dynamic> m) =>
-      m is Map<String, dynamic> ? Map<String, dynamic>.of(m) : {for (final e in m.entries) '${e.key}': e.value};
+      m is Map<String, dynamic>
+      ? Map<String, dynamic>.of(m)
+      : {for (final e in m.entries) '${e.key}': e.value};
 
   /// The nodes of a `children` value (see [ElpianNode.fromJson]).
   static List<ElpianNode> childrenOf(Object? raw) {

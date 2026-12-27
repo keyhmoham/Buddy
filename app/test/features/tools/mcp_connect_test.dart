@@ -19,32 +19,27 @@ class _Service extends FakeBuddyService {
   final tokens = <Map<String, String>>[];
 
   @override
-  Future<ConnectStart> mcpConnectStart(
-      {required String botId,
-      required String spaceId,
-      required String redirectUri,
-      String clientId = '',
-      String clientSecret = '',
-      bool reconnect = false,
-      bool freshClient = false}) async {
-    started.add({
-      'bot': botId,
-      'space': spaceId,
-      'redirect': redirectUri,
-      'client': clientId,
-      'fresh': '$freshClient',
-    });
+  Future<ConnectStart> mcpConnectStart({
+    required String botId,
+    required String spaceId,
+    required String redirectUri,
+    String clientId = '',
+    String clientSecret = '',
+    bool reconnect = false,
+    bool freshClient = false,
+  }) async {
+    started.add({'bot': botId, 'space': spaceId, 'redirect': redirectUri, 'client': clientId, 'fresh': '$freshClient'});
     if (noPage.isNotEmpty) {
       return ConnectStart('needs_token', credential: noPage);
     }
     if (needsClient && clientId.isEmpty) {
-      return ConnectStart('needs_client',
-          redirectUri: redirectUri, error: 'Create an OAuth client.');
+      return ConnectStart('needs_client', redirectUri: redirectUri, error: 'Create an OAuth client.');
     }
-    return ConnectStart('authorize',
-        authorizationUrl:
-            'https://login.example.com/authorize?client_id=$clientId&state=s1',
-        state: 's1');
+    return ConnectStart(
+      'authorize',
+      authorizationUrl: 'https://login.example.com/authorize?client_id=$clientId&state=s1',
+      state: 's1',
+    );
   }
 
   @override
@@ -53,31 +48,32 @@ class _Service extends FakeBuddyService {
   }
 
   @override
-  Future<void> mcpConnectToken(String botId, String spaceId, String token,
-      {String username = '', String header = ''}) async {
-    tokens.add({
-      'bot': botId,
-      'space': spaceId,
-      'token': token,
-      'username': username,
-      'header': header
-    });
+  Future<void> mcpConnectToken(
+    String botId,
+    String spaceId,
+    String token, {
+    String username = '',
+    String header = '',
+  }) async {
+    tokens.add({'bot': botId, 'space': spaceId, 'token': token, 'username': username, 'header': header});
   }
 }
 
 void main() {
-  testWidgets('signing in brings the code back and the node keeps the connection',
-      (tester) async {
+  testWidgets('signing in brings the code back and the node keeps the connection', (tester) async {
     final service = _Service()..needsClient = false;
     await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(home: SizedBox())));
     final context = tester.element(find.byType(SizedBox));
     String? opened;
-    final out = await McpSignIn(service).connect(context,
-        botId: 'bot-gh',
-        spaceId: 'space-1', open: (url, redirect, state) async {
-      opened = url;
-      return '$redirect?code=c1&state=$state';
-    });
+    final out = await McpSignIn(service).connect(
+      context,
+      botId: 'bot-gh',
+      spaceId: 'space-1',
+      open: (url, redirect, state) async {
+        opened = url;
+        return '$redirect?code=c1&state=$state';
+      },
+    );
     expect(out.connected, isTrue);
     expect(opened, startsWith('https://login.example.com/authorize'));
     expect(service.started.single['bot'], 'bot-gh');
@@ -86,57 +82,59 @@ void main() {
     expect(service.finished, ['s1:c1']);
   });
 
-  testWidgets('a provider error or another attempt\'s state is refused',
-      (tester) async {
+  testWidgets('a provider error or another attempt\'s state is refused', (tester) async {
     final service = _Service()..needsClient = false;
     await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(home: SizedBox())));
     final context = tester.element(find.byType(SizedBox));
     await expectLater(
-        McpSignIn(service).connect(context,
-            botId: 'b',
-            spaceId: 's',
-            open: (_, redirect, _) async =>
-                '$redirect?error=access_denied&error_description=The+user+said+no'),
-        throwsA(predicate((e) => mcpSignInMessage(e!) == 'The user said no')));
+      McpSignIn(service).connect(
+        context,
+        botId: 'b',
+        spaceId: 's',
+        open: (_, redirect, _) async => '$redirect?error=access_denied&error_description=The+user+said+no',
+      ),
+      throwsA(predicate((e) => mcpSignInMessage(e!) == 'The user said no')),
+    );
     await expectLater(
-        McpSignIn(service).connect(context,
-            botId: 'b',
-            spaceId: 's',
-            open: (_, redirect, _) async => '$redirect?code=c&state=other'),
-        throwsA(predicate((e) => '$e'.contains('different attempt'))));
+      McpSignIn(
+        service,
+      ).connect(context, botId: 'b', spaceId: 's', open: (_, redirect, _) async => '$redirect?code=c&state=other'),
+      throwsA(predicate((e) => '$e'.contains('different attempt'))),
+    );
     expect(service.finished, isEmpty);
   });
 
-  testWidgets(
-      'a provider that wants a client shows its redirect, then signs in with it',
-      (tester) async {
+  testWidgets('a provider that wants a client shows its redirect, then signs in with it', (tester) async {
     final service = _Service();
     late Future<bool> result;
-    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
-      home: Builder(
-        builder: (context) => FilledButton(
-          onPressed: () => result = connectMcpTool(context,
-              botId: 'bot-x',
-              spaceId: 'space-1',
-              name: 'Linear',
-              open: (url, redirect, state) async =>
-                  '$redirect?code=c2&state=$state'),
-          child: const Text('open'),
+    await tester.pumpWidget(
+      TestApp(service).wrap(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => FilledButton(
+              onPressed: () => result = connectMcpTool(
+                context,
+                botId: 'bot-x',
+                spaceId: 'space-1',
+                name: 'Linear',
+                open: (url, redirect, state) async => '$redirect?code=c2&state=$state',
+              ),
+              child: const Text('open'),
+            ),
+          ),
         ),
       ),
-    )));
+    );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.text('Connect Linear'), findsOneWidget);
 
     await tester.tap(find.text('Sign in with Linear'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('needs an OAuth client you create'),
-        findsOneWidget);
+    expect(find.textContaining('needs an OAuth client you create'), findsOneWidget);
     expect(find.textContaining('/oauth.html'), findsOneWidget);
 
-    await tester.enterText(
-        find.widgetWithText(TextField, 'Client id'), 'client-123');
+    await tester.enterText(find.widgetWithText(TextField, 'Client id'), 'client-123');
     await tester.ensureVisible(find.text('Sign in with Linear'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sign in with Linear'));
@@ -149,21 +147,23 @@ void main() {
   testWidgets('a pasted token connects without signing in', (tester) async {
     final service = _Service();
     late Future<bool> result;
-    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
-      home: Builder(
-        builder: (context) => FilledButton(
-          onPressed: () => result = connectMcpTool(context,
-              botId: 'bot-x', spaceId: 'space-1', name: 'Notion'),
-          child: const Text('open'),
+    await tester.pumpWidget(
+      TestApp(service).wrap(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => FilledButton(
+              onPressed: () => result = connectMcpTool(context, botId: 'bot-x', spaceId: 'space-1', name: 'Notion'),
+              child: const Text('open'),
+            ),
+          ),
         ),
       ),
-    )));
+    );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Use a key or token instead'));
     await tester.pumpAndSettle();
-    await tester.enterText(
-        find.widgetWithText(TextField, 'Token'), ' secret-token ');
+    await tester.enterText(find.widgetWithText(TextField, 'Token'), ' secret-token ');
     await tester.tap(find.widgetWithText(FilledButton, 'Connect'));
     await tester.pumpAndSettle();
     expect(service.tokens.single['token'], 'secret-token');
@@ -171,20 +171,21 @@ void main() {
     expect(await result, isTrue);
   });
 
-  testWidgets(
-      'a server with no sign-in page asks for its key, named as the app names it',
-      (tester) async {
+  testWidgets('a server with no sign-in page asks for its key, named as the app names it', (tester) async {
     final service = _Service()..noPage = 'api_key';
     late Future<bool> result;
-    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
-      home: Builder(
-        builder: (context) => FilledButton(
-          onPressed: () => result = connectMcpTool(context,
-              botId: 'bot-k', spaceId: 'space-1', name: 'Keyed'),
-          child: const Text('open'),
+    await tester.pumpWidget(
+      TestApp(service).wrap(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => FilledButton(
+              onPressed: () => result = connectMcpTool(context, botId: 'bot-k', spaceId: 'space-1', name: 'Keyed'),
+              child: const Text('open'),
+            ),
+          ),
         ),
       ),
-    )));
+    );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sign in with Keyed'));
@@ -193,28 +194,35 @@ void main() {
     expect(find.widgetWithText(TextField, 'API key'), findsOneWidget);
     expect(find.widgetWithText(TextField, 'Header (optional)'), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextField, 'API key'), 'k-123');
-    await tester.enterText(
-        find.widgetWithText(TextField, 'Header (optional)'), 'X-Api-Key');
+    await tester.enterText(find.widgetWithText(TextField, 'Header (optional)'), 'X-Api-Key');
     await tester.tap(find.widgetWithText(FilledButton, 'Connect'));
     await tester.pumpAndSettle();
-    expect(service.tokens.single,
-        {'bot': 'bot-k', 'space': 'space-1', 'token': 'k-123', 'username': '', 'header': 'X-Api-Key'});
+    expect(service.tokens.single, {
+      'bot': 'bot-k',
+      'space': 'space-1',
+      'token': 'k-123',
+      'username': '',
+      'header': 'X-Api-Key',
+    });
     expect(await result, isTrue);
   });
 
-  testWidgets(
-      'a member who has not connected a per-person tool is asked to, where it opens',
-      (tester) async {
+  testWidgets('a member who has not connected a per-person tool is asked to, where it opens', (tester) async {
     final service = _Member();
     var frontendAsked = false;
     final api = ToolsApi((ns, action, body, {timeout}) async {
       if (action == 'tool_frontend') frontendAsked = true;
       return <String, dynamic>{};
     }, service: service);
-    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
-        home: Scaffold(
-            body:
-                ToolFrontendView(api: api, botId: 'gh', spaceId: 'space-1')))));
+    await tester.pumpWidget(
+      TestApp(service).wrap(
+        MaterialApp(
+          home: Scaffold(
+            body: ToolFrontendView(api: api, botId: 'gh', spaceId: 'space-1'),
+          ),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Connect your GitHub account'), findsOneWidget);
     expect(frontendAsked, isFalse);
@@ -228,35 +236,19 @@ void main() {
 /// A member of a space with GitHub (each person connects) not yet connected.
 class _Member extends _Service {
   @override
-  Future<({String auth, bool connected, String name})> toolConnection(
-          String botId, String spaceId) async =>
+  Future<({String auth, bool connected, String name})> toolConnection(String botId, String spaceId) async =>
       (auth: 'user', connected: false, name: 'GitHub');
 
   @override
-  Future<Map<String, ({String auth, bool connected, String name})>>
-      toolConnections(String spaceId) async => {
-            'gh': (auth: 'user', connected: false, name: 'GitHub'),
-            'ln': (auth: 'user', connected: true, name: 'Linear'),
-            'wx': (auth: '', connected: true, name: 'Weather'),
-          };
+  Future<Map<String, ({String auth, bool connected, String name})>> toolConnections(String spaceId) async => {
+    'gh': (auth: 'user', connected: false, name: 'GitHub'),
+    'ln': (auth: 'user', connected: true, name: 'Linear'),
+    'wx': (auth: '', connected: true, name: 'Weather'),
+  };
 
   @override
   Future<List<Bot>> fetchSpaceBots(String spaceId) async => const [
-        Bot(
-            id: 'gh',
-            ownerId: 'o',
-            accountId: 'a-gh',
-            name: 'GitHub',
-            kind: 'tool',
-            vmType: 'mcp',
-            status: 'running'),
-        Bot(
-            id: 'wx',
-            ownerId: 'o',
-            accountId: 'a-wx',
-            name: 'Weather',
-            kind: 'tool',
-            vmType: 'mcp',
-            status: 'running'),
-      ];
+    Bot(id: 'gh', ownerId: 'o', accountId: 'a-gh', name: 'GitHub', kind: 'tool', vmType: 'mcp', status: 'running'),
+    Bot(id: 'wx', ownerId: 'o', accountId: 'a-wx', name: 'Weather', kind: 'tool', vmType: 'mcp', status: 'running'),
+  ];
 }

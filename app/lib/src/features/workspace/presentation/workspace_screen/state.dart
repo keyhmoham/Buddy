@@ -2,8 +2,7 @@ part of '../workspace_screen.dart';
 
 /// What the parts of this page share: its state, and the steps one part takes
 /// for another.
-abstract class _WorkspaceScreenBase extends ConsumerState<WorkspaceScreen>
-    with SingleTickerProviderStateMixin {
+abstract class _WorkspaceScreenBase extends ConsumerState<WorkspaceScreen> with SingleTickerProviderStateMixin {
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
   final mobilePages = PageController();
@@ -31,10 +30,7 @@ abstract class _WorkspaceScreenBase extends ConsumerState<WorkspaceScreen>
   WorkspaceNotifier get _does => ref.read(_provider.notifier);
 
   /// The desk of the room on screen (the space's own on the feed).
-  late final deskController = DeskController(
-    DeskApi.of(ref.read(buddyServiceProvider)),
-    live: ref.read(liveProvider),
-  );
+  late final deskController = DeskController(DeskApi.of(ref.read(buddyServiceProvider)), live: ref.read(liveProvider));
 
   int _libraryTab = 0;
 
@@ -47,10 +43,7 @@ abstract class _WorkspaceScreenBase extends ConsumerState<WorkspaceScreen>
   Offset pointer = Offset.zero;
 
   // Starts away: the workspace arrives the way a switched-to one does.
-  late final AnimationController workspaceMotion = workspaceMotionController(
-    this,
-    value: 0,
-  );
+  late final AnimationController workspaceMotion = workspaceMotionController(this, value: 0);
 
   /// The phone header of an open room: the same floating pill a direct chat
   /// has, with the space's avatar and name (the room and thread beneath), a

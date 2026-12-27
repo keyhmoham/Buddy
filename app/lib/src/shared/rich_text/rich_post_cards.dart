@@ -15,7 +15,8 @@ import 'rich_post_blocks.dart';
 import 'rich_post_inline.dart';
 
 class CalloutCard extends StatelessWidget {
-  const CalloutCard({super.key, 
+  const CalloutCard({
+    super.key,
     required this.tone,
     required this.lines,
     this.onLinkTap,
@@ -41,22 +42,25 @@ class CalloutCard extends StatelessWidget {
     return Container(
       padding: context.insets(const EdgeInsets.fromLTRB(12, 10, 12, 10)),
       decoration: sideLineBox(fill: color.withValues(alpha: .08), corners: context.corners(12), line: color),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
             style: TextStyle(
-                fontSize: context.text.small,
-                fontWeight: context.weight(700),
-                letterSpacing: 0.4,
-                color: color)),
-        for (final line in lines)
-          Padding(
-            padding: context.insets(const EdgeInsets.only(top: 2)),
-            child: Text.rich(inline(context, line,
-                onLinkTap: onLinkTap,
-                headers: headers,
-                resolveUrl: resolveUrl)),
+              fontSize: context.text.small,
+              fontWeight: context.weight(700),
+              letterSpacing: 0.4,
+              color: color,
+            ),
           ),
-      ]),
+          for (final line in lines)
+            Padding(
+              padding: context.insets(const EdgeInsets.only(top: 2)),
+              child: Text.rich(inline(context, line, onLinkTap: onLinkTap, headers: headers, resolveUrl: resolveUrl)),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -79,33 +83,39 @@ class InfoCard extends StatelessWidget {
       width: double.infinity,
       padding: context.insets(const EdgeInsets.all(12)),
       decoration: ShapeDecoration(
-          color: color.withValues(alpha: .08),
-          shape: context.style.shapeOf(context.corners(16), side: BorderSide(color: color.withValues(alpha: .35))),
-          ),
-      child: Row(children: [
-        Container(
-          width: 38,
-          height: 38,
-          decoration: ShapeDecoration(
+        color: color.withValues(alpha: .08),
+        shape: context.style.shapeOf(context.corners(16), side: BorderSide(color: color.withValues(alpha: .35))),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: ShapeDecoration(
               color: color.withValues(alpha: .16),
-              shape: context.style.shapeOf(context.corners(12))),
-          child: Icon(icon, size: context.iconSize(20), color: color),
-        ),
-        SizedBox(width: context.space(10)),
-        Expanded(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: SectionTitle.styleOf(context, color: color)),
-            SizedBox(height: context.space(2)),
-            Text(card.target,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    fontSize: context.text.body, fontWeight: context.weight(600))),
-          ]),
-        ),
-        Icon(AppIcons.chevronForward, color: scheme.onSurfaceVariant),
-      ]),
+              shape: context.style.shapeOf(context.corners(12)),
+            ),
+            child: Icon(icon, size: context.iconSize(20), color: color),
+          ),
+          SizedBox(width: context.space(10)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: SectionTitle.styleOf(context, color: color)),
+                SizedBox(height: context.space(2)),
+                Text(
+                  card.target,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(600)),
+                ),
+              ],
+            ),
+          ),
+          Icon(AppIcons.chevronForward, color: scheme.onSurfaceVariant),
+        ],
+      ),
     );
   }
 }
@@ -127,25 +137,30 @@ class ForwardedPost extends StatelessWidget {
     final name = '${data['name'] ?? ''}'.isNotEmpty
         ? '${data['name']}'
         : handle.isNotEmpty
-            ? '@$handle'
-            : context.l10n.aPost3;
+        ? '@$handle'
+        : context.l10n.aPost3;
     return Container(
       width: double.infinity,
       padding: context.insets(const EdgeInsets.fromLTRB(12, 10, 12, 6)),
-      decoration: sideLineBox(fill: context.surfaceColor(SurfaceRole.inset), corners: context.corners(16), line: scheme.primary),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        ForwardedTag(
-          name: name,
-          handle: handle,
-          avatar: '${data['avatar'] ?? ''}',
-          authorId: authorId,
-          onTap: authorId.isEmpty
-              ? null
-              : () => PostLinks.open(context, authorId, handle),
-        ),
-        SizedBox(height: context.space(8)),
-        child,
-      ]),
+      decoration: sideLineBox(
+        fill: context.surfaceColor(SurfaceRole.inset),
+        corners: context.corners(16),
+        line: scheme.primary,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ForwardedTag(
+            name: name,
+            handle: handle,
+            avatar: '${data['avatar'] ?? ''}',
+            authorId: authorId,
+            onTap: authorId.isEmpty ? null : () => PostLinks.open(context, authorId, handle),
+          ),
+          SizedBox(height: context.space(8)),
+          child,
+        ],
+      ),
     );
   }
 }
@@ -153,13 +168,14 @@ class ForwardedPost extends StatelessWidget {
 /// The "Forwarded from" tag of a shared post: the original author's picture
 /// and name; tapping it opens their profile.
 class ForwardedTag extends StatelessWidget {
-  const ForwardedTag(
-      {super.key,
-      required this.name,
-      this.handle = '',
-      this.avatar = '',
-      this.authorId = '',
-      this.onTap});
+  const ForwardedTag({
+    super.key,
+    required this.name,
+    this.handle = '',
+    this.avatar = '',
+    this.authorId = '',
+    this.onTap,
+  });
   final String name;
   final String handle;
   final String avatar;
@@ -179,29 +195,33 @@ class ForwardedTag extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(4, 3, 10, 3)),
-            child: Row(children: [
-              AppAvatar(name, size: 20, avatar: avatar, identity: HaloRingCache.person(authorId)),
-              SizedBox(width: context.space(6)),
-              Icon(AppIcons.forwardTo, size: context.iconSize(14), color: scheme.primary),
-              SizedBox(width: context.space(4)),
-              Expanded(
-                child: Text.rich(
-                  TextSpan(children: [
+            child: Row(
+              children: [
+                AppAvatar(name, size: 20, avatar: avatar, identity: HaloRingCache.person(authorId)),
+                SizedBox(width: context.space(6)),
+                Icon(AppIcons.forwardTo, size: context.iconSize(14), color: scheme.primary),
+                SizedBox(width: context.space(4)),
+                Expanded(
+                  child: Text.rich(
                     TextSpan(
-                        text: context.l10n.forwardedFrom2,
-                        style: TextStyle(color: scheme.onSurfaceVariant)),
-                    TextSpan(
-                        text: name,
-                        style: TextStyle(
-                            color: scheme.primary,
-                            fontWeight: context.weight(700))),
-                  ]),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: context.text.label),
+                      children: [
+                        TextSpan(
+                          text: context.l10n.forwardedFrom2,
+                          style: TextStyle(color: scheme.onSurfaceVariant),
+                        ),
+                        TextSpan(
+                          text: name,
+                          style: TextStyle(color: scheme.primary, fontWeight: context.weight(700)),
+                        ),
+                      ],
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: context.text.label),
+                  ),
                 ),
-              ),
-            ]),
+              ],
+            ),
           ),
         ),
       ),

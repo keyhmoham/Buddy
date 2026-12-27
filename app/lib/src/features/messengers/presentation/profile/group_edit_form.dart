@@ -87,7 +87,12 @@ class _GroupEditFormState extends State<GroupEditForm> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AppFieldLabel(context.l10n.name),
-              TextField(key: const ValueKey('edit-name'), controller: _name, onChanged: _changed, textCapitalization: TextCapitalization.sentences),
+              TextField(
+                key: const ValueKey('edit-name'),
+                controller: _name,
+                onChanged: _changed,
+                textCapitalization: TextCapitalization.sentences,
+              ),
             ],
           ),
         if (can.topic)
@@ -95,7 +100,13 @@ class _GroupEditFormState extends State<GroupEditForm> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AppFieldLabel(context.l10n.topic),
-              TextField(key: const ValueKey('edit-topic'), controller: _topic, onChanged: _changed, minLines: 1, maxLines: 4),
+              TextField(
+                key: const ValueKey('edit-topic'),
+                controller: _topic,
+                onChanged: _changed,
+                minLines: 1,
+                maxLines: 4,
+              ),
             ],
           ),
       ],

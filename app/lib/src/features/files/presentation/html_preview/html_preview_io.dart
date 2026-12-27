@@ -24,15 +24,8 @@ bool get htmlPreviewSupported =>
 Widget htmlPreview({Key? key, required String html, bool locked = false}) => InAppWebView(
   key: key,
   // Vertical drags scroll the page, not a scrolling view around it.
-  gestureRecognizers: {
-    const Factory<VerticalDragGestureRecognizer>(
-      VerticalDragGestureRecognizer.new,
-    ),
-  },
-  initialData: InAppWebViewInitialData(
-    data: html,
-    baseUrl: WebUri('about:blank'),
-  ),
+  gestureRecognizers: {const Factory<VerticalDragGestureRecognizer>(VerticalDragGestureRecognizer.new)},
+  initialData: InAppWebViewInitialData(data: html, baseUrl: WebUri('about:blank')),
   initialSettings: InAppWebViewSettings(
     javaScriptEnabled: true,
     useShouldOverrideUrlLoading: true,

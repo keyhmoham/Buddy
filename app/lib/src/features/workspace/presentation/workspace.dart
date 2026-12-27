@@ -162,10 +162,7 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
     }
   }
 
-  Future<void> loadSpace() => _put(
-    _service.fetchSpace,
-    (space) => state.copyWith(space: space, name: space.name),
-  );
+  Future<void> loadSpace() => _put(_service.fetchSpace, (space) => state.copyWith(space: space, name: space.name));
 
   Future<void> loadRooms() => _put(_service.fetchRoomsForSpace, (rooms) => state.copyWith(rooms: rooms));
 

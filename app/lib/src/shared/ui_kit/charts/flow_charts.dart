@@ -34,9 +34,11 @@ class FunnelChart extends StatelessWidget {
     final format = _s(props['format']);
     final stages = [
       for (var i = 0; i < rows.length; i++)
-        (i, formatValue(field(rows[i], lf) ?? 'Stage ${i + 1}', null), asNum(field(rows[i], vf))?.toDouble() ?? 0)
+        (i, formatValue(field(rows[i], lf) ?? 'Stage ${i + 1}', null), asNum(field(rows[i], vf))?.toDouble() ?? 0),
     ];
-    if (stages.isEmpty) return ChartFrame(title: _s(props['title']), subtitle: _s(props['subtitle']), child: const NoData());
+    if (stages.isEmpty) {
+      return ChartFrame(title: _s(props['title']), subtitle: _s(props['subtitle']), child: const NoData());
+    }
     final first = stages.first.$3 <= 0 ? 1.0 : stages.first.$3;
     final top = stages.map((s) => s.$3).reduce(math.max);
     final base = p.parse(props['color']) ?? p.accent;
@@ -53,45 +55,66 @@ class FunnelChart extends StatelessWidget {
                 padding: context.insets(const EdgeInsets.symmetric(vertical: 2)),
                 child: Center(
                   child: Text(
-                    context.l10n.stagePercentContinue(formatValue(stages[n - 1].$3 <= 0 ? 0 : v / stages[n - 1].$3, 'percent:1')),
+                    context.l10n.stagePercentContinue(
+                      formatValue(stages[n - 1].$3 <= 0 ? 0 : v / stages[n - 1].$3, 'percent:1'),
+                    ),
                     style: VizText.label(p).copyWith(fontSize: 11),
                   ),
                 ),
               ),
             InkWell(
               customBorder: context.style.shapeOf(context.corners(16)),
-              onTap: onSelect == null ? null : () => onSelect!({'index': i, 'row': rows[i], 'label': label, 'value': v}),
+              onTap: onSelect == null
+                  ? null
+                  : () => onSelect!({'index': i, 'row': rows[i], 'label': label, 'value': v}),
               child: Padding(
                 padding: context.insets(const EdgeInsets.symmetric(vertical: 4, horizontal: 2)),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                  Row(children: [
-                    Flexible(child: Text(label, overflow: TextOverflow.ellipsis, style: VizText.title(p).copyWith(fontSize: 14))),
-                    SizedBox(width: context.space(8)),
-                    Text(formatValue(v, format), style: VizText.value(p).copyWith(fontSize: 14, fontWeight: context.weight(700))),
-                    SizedBox(width: context.space(8)),
-                    Pill(text: formatValue(v / first, 'percent:0'), color: base, dot: false),
-                  ]),
-                  SizedBox(height: context.space(6)),
-                  LayoutBuilder(builder: (context, box) {
-                    final w = widthIn(box);
-                    final t = top <= 0 ? 0.0 : (v / top).clamp(0.0, 1.0);
-                    return Center(
-                      child: TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0, end: t),
-                        duration: context.motion(700),
-                        curve: context.motionCurve,
-                        builder: (context, t, _) => Container(
-                          width: math.max(12, w * t),
-                          height: 28,
-                          decoration: ShapeDecoration(
-                            color: Color.lerp(base, p.tonal(base, 2), n / math.max(1, stages.length - 1) * 0.7),
-                            shape: context.style.shapeOf(context.corners(14)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            label,
+                            overflow: TextOverflow.ellipsis,
+                            style: VizText.title(p).copyWith(fontSize: 14),
                           ),
                         ),
-                      ),
-                    );
-                  }),
-                ]),
+                        SizedBox(width: context.space(8)),
+                        Text(
+                          formatValue(v, format),
+                          style: VizText.value(p).copyWith(fontSize: 14, fontWeight: context.weight(700)),
+                        ),
+                        SizedBox(width: context.space(8)),
+                        Pill(text: formatValue(v / first, 'percent:0'), color: base, dot: false),
+                      ],
+                    ),
+                    SizedBox(height: context.space(6)),
+                    LayoutBuilder(
+                      builder: (context, box) {
+                        final w = widthIn(box);
+                        final t = top <= 0 ? 0.0 : (v / top).clamp(0.0, 1.0);
+                        return Center(
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween(begin: 0, end: t),
+                            duration: context.motion(700),
+                            curve: context.motionCurve,
+                            builder: (context, t, _) => Container(
+                              width: math.max(12, w * t),
+                              height: 28,
+                              decoration: ShapeDecoration(
+                                color: Color.lerp(base, p.tonal(base, 2), n / math.max(1, stages.length - 1) * 0.7),
+                                shape: context.style.shapeOf(context.corners(14)),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -134,8 +157,15 @@ class WaterfallChart extends StatelessWidget {
         run += d;
       }
     }
-    if (asBool(props['showTotal'], true) && bars.isNotEmpty && bars.last.$4 != 0) bars.add((asText(props['totalLabel'] ?? 'Total'), 0, run, 0));
-    if (bars.isEmpty) return ChartFrame(title: _s(props['title']), child: NoData(height: height));
+    if (asBool(props['showTotal'], true) && bars.isNotEmpty && bars.last.$4 != 0) {
+      bars.add((asText(props['totalLabel'] ?? 'Total'), 0, run, 0));
+    }
+    if (bars.isEmpty) {
+      return ChartFrame(
+        title: _s(props['title']),
+        child: NoData(height: height),
+      );
+    }
     final lo = math.min(0.0, bars.map((b) => math.min(b.$2, b.$3)).reduce(math.min));
     final hi = math.max(0.0, bars.map((b) => math.max(b.$2, b.$3)).reduce(math.max));
     final ticks = niceTicks(lo, hi == lo ? lo + 1 : hi);
@@ -148,7 +178,11 @@ class WaterfallChart extends StatelessWidget {
     return ChartFrame(
       title: _s(props['title']),
       subtitle: _s(props['subtitle']),
-      legend: [LegendItem(context.l10n.increase, up), LegendItem(context.l10n.decrease, down), LegendItem(context.l10n.total, total)],
+      legend: [
+        LegendItem(context.l10n.increase, up),
+        LegendItem(context.l10n.decrease, down),
+        LegendItem(context.l10n.total, total),
+      ],
       child: VizCanvas(
         height: height,
         onSelect: onSelect,
@@ -160,13 +194,24 @@ class WaterfallChart extends StatelessWidget {
           if (i < 0 || i >= bars.length) return null;
           final b = bars[i];
           final row = i - offset >= 0 && i - offset < rows.length ? rows[i - offset] : null;
-          return VizHit(i,
-              header: b.$1,
-              items: [
-                if (b.$4 != 0) LegendItem(b.$4 > 0 ? context.l10n.increase : context.l10n.decrease, b.$4 > 0 ? up : down, value: formatValue(b.$3 - b.$2, '+${format ?? 'number'}')),
-                LegendItem(b.$4 == 0 ? context.l10n.total : context.l10n.runningTotal, total, value: formatValue(b.$3, format)),
-              ],
-              detail: {'label': b.$1, 'value': b.$3 - b.$2, 'total': b.$3, 'row': ?row});
+          return VizHit(
+            i,
+            header: b.$1,
+            items: [
+              if (b.$4 != 0)
+                LegendItem(
+                  b.$4 > 0 ? context.l10n.increase : context.l10n.decrease,
+                  b.$4 > 0 ? up : down,
+                  value: formatValue(b.$3 - b.$2, '+${format ?? 'number'}'),
+                ),
+              LegendItem(
+                b.$4 == 0 ? context.l10n.total : context.l10n.runningTotal,
+                total,
+                value: formatValue(b.$3, format),
+              ),
+            ],
+            detail: {'label': b.$1, 'value': b.$3 - b.$2, 'total': b.$3, 'row': ?row},
+          );
         },
       ),
     );
@@ -187,10 +232,19 @@ class _WaterfallPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final lo = ticks.first, hi = ticks.last;
     double y(double v) => plot.bottom - (v - lo) / (hi - lo) * plot.height;
-    final grid = Paint()..color = p.grid..strokeWidth = 1;
+    final grid = Paint()
+      ..color = p.grid
+      ..strokeWidth = 1;
     for (final t in ticks) {
       canvas.drawLine(Offset(plot.left, y(t)), Offset(plot.right, y(t)), grid);
-      paintText(canvas, formatValue(t, format ?? 'compact'), Offset(plot.left - 6, y(t)), VizText.label(p), align: 1, valign: 0);
+      paintText(
+        canvas,
+        formatValue(t, format ?? 'compact'),
+        Offset(plot.left - 6, y(t)),
+        VizText.label(p),
+        align: 1,
+        valign: 0,
+      );
     }
     final band = plot.width / bars.length;
     final w = math.min(56.0, band * 0.62);
@@ -200,19 +254,32 @@ class _WaterfallPainter extends CustomPainter {
       final top = y(math.max(b.$2, b.$3)), bottom = y(math.min(b.$2, b.$3));
       final color = b.$4 == 0 ? total : (b.$4 > 0 ? up : down);
       final r = Rect.fromLTRB(cx - w / 2, top, cx + w / 2, math.max(bottom, top + 2));
-      if (hover == i) canvas.drawRect(Rect.fromLTRB(plot.left + band * i, plot.top, plot.left + band * (i + 1), plot.bottom), Paint()..color = p.hover);
+      if (hover == i) {
+        canvas.drawRect(
+          Rect.fromLTRB(plot.left + band * i, plot.top, plot.left + band * (i + 1), plot.bottom),
+          Paint()..color = p.hover,
+        );
+      }
       canvas.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(6)), Paint()..color = color);
       // A dashed connector to the next bar at the running total.
       if (i < bars.length - 1) {
         final ly = y(b.$3);
-        final dash = Paint()..color = p.axis..strokeWidth = 1;
+        final dash = Paint()
+          ..color = p.axis
+          ..strokeWidth = 1;
         for (var x = cx + w / 2; x < cx + band - w / 2; x += 6) {
           canvas.drawLine(Offset(x, ly), Offset(math.min(x + 3, cx + band - w / 2), ly), dash);
         }
       }
       paintText(canvas, b.$1, Offset(cx, plot.bottom + 6), VizText.label(p), align: 0, maxWidth: band - 2);
     }
-    canvas.drawLine(Offset(plot.left, y(0)), Offset(plot.right, y(0)), Paint()..color = p.axis..strokeWidth = 1);
+    canvas.drawLine(
+      Offset(plot.left, y(0)),
+      Offset(plot.right, y(0)),
+      Paint()
+        ..color = p.axis
+        ..strokeWidth = 1,
+    );
   }
 
   @override
@@ -270,7 +337,12 @@ class SankeyChart extends StatelessWidget {
       if (a.isEmpty || b.isEmpty || a == b || v <= 0) continue;
       links.add(_SLink(node(a), node(b), v, r));
     }
-    if (links.isEmpty) return ChartFrame(title: _s(props['title']), child: NoData(height: height));
+    if (links.isEmpty) {
+      return ChartFrame(
+        title: _s(props['title']),
+        child: NoData(height: height),
+      );
+    }
     for (final l in links) {
       l.from.outV += l.value;
       l.to.inV += l.value;
@@ -366,19 +438,26 @@ class SankeyChart extends StatelessWidget {
           for (var k = 0; k < ns.length; k++) {
             if (ns[k].rect.inflate(4).contains(pos)) {
               final n = ns[k];
-              return VizHit(k,
-                  header: n.label,
-                  items: [LegendItem(context.l10n.inLabel2, n.color!, value: formatValue(n.inV, format)), LegendItem(context.l10n.out, n.color!, value: formatValue(n.outV, format))],
-                  detail: {'node': n.id, 'label': n.label, 'value': n.value});
+              return VizHit(
+                k,
+                header: n.label,
+                items: [
+                  LegendItem(context.l10n.inLabel2, n.color!, value: formatValue(n.inV, format)),
+                  LegendItem(context.l10n.out, n.color!, value: formatValue(n.outV, format)),
+                ],
+                detail: {'node': n.id, 'label': n.label, 'value': n.value},
+              );
             }
           }
           for (var k = links.length - 1; k >= 0; k--) {
             if (links[k].path.contains(pos)) {
               final l = links[k];
-              return VizHit(ns.length + k,
-                  header: '${l.from.label} → ${l.to.label}',
-                  items: [LegendItem(context.l10n.flow, l.from.color!, value: formatValue(l.value, format))],
-                  detail: {'from': l.from.id, 'to': l.to.id, 'value': l.value, 'row': l.row});
+              return VizHit(
+                ns.length + k,
+                header: '${l.from.label} → ${l.to.label}',
+                items: [LegendItem(context.l10n.flow, l.from.color!, value: formatValue(l.value, format))],
+                detail: {'from': l.from.id, 'to': l.to.id, 'value': l.value, 'row': l.row},
+              );
             }
           }
           return null;
@@ -409,9 +488,14 @@ class _SankeyPainter extends CustomPainter {
     for (final n in nodes) {
       canvas.drawRRect(RRect.fromRectAndRadius(n.rect, const Radius.circular(4)), Paint()..color = n.color!);
       final right = n.rect.left < maxX;
-      paintText(canvas, '${n.label}  ${formatValue(n.value, format ?? 'compact')}',
-          Offset(right ? n.rect.right + 6 : n.rect.right + 6, n.rect.center.dy), VizText.label(p).copyWith(fontSize: 12, color: p.textPrimary),
-          valign: 0, maxWidth: math.max(40, size.width - n.rect.right - 8));
+      paintText(
+        canvas,
+        '${n.label}  ${formatValue(n.value, format ?? 'compact')}',
+        Offset(right ? n.rect.right + 6 : n.rect.right + 6, n.rect.center.dy),
+        VizText.label(p).copyWith(fontSize: 12, color: p.textPrimary),
+        valign: 0,
+        maxWidth: math.max(40, size.width - n.rect.right - 8),
+      );
     }
   }
 
@@ -440,10 +524,19 @@ class GanttChart extends StatelessWidget {
       final g = asText(rows[i]['group']);
       if (g.isNotEmpty && !groups.contains(g)) groups.add(g);
       final status = rows[i]['status'];
-      final color = p.parse(rows[i]['color']) ??
-          (status is String && status != 'info' ? p.status(status) : (g.isEmpty ? p.accent : p.series(groups.indexOf(g))));
-      tasks.add((i, asText(field(rows[i], lf) ?? rows[i]['task'] ?? rows[i]['title'] ?? 'Task ${i + 1}'), s, e.isBefore(s) ? s : e,
-          asNum(rows[i]['progress'])?.toDouble(), color));
+      final color =
+          p.parse(rows[i]['color']) ??
+          (status is String && status != 'info'
+              ? p.status(status)
+              : (g.isEmpty ? p.accent : p.series(groups.indexOf(g))));
+      tasks.add((
+        i,
+        asText(field(rows[i], lf) ?? rows[i]['task'] ?? rows[i]['title'] ?? 'Task ${i + 1}'),
+        s,
+        e.isBefore(s) ? s : e,
+        asNum(rows[i]['progress'])?.toDouble(),
+        color,
+      ));
     }
     const rowH = 34.0, axisH = 26.0;
     if (tasks.isEmpty) return ChartFrame(title: _s(props['title']), child: const NoData());
@@ -459,49 +552,73 @@ class GanttChart extends StatelessWidget {
       title: _s(props['title']),
       subtitle: _s(props['subtitle']),
       legend: [for (var g = 0; g < groups.length; g++) LegendItem(groups[g], p.series(g))],
-      child: LayoutBuilder(builder: (context, box) {
-        final w = widthIn(box, 480);
-        final labelW = math.min(160.0, w * 0.3);
-        return SizedBox(
-          width: w,
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(
-              width: labelW,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const SizedBox(height: axisH),
-                for (final t in tasks)
-                  SizedBox(
-                    height: rowH,
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(t.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: VizText.value(p).copyWith(fontSize: 13)),
-                    ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final w = widthIn(box, 480);
+          final labelW = math.min(160.0, w * 0.3);
+          return SizedBox(
+            width: w,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: labelW,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: axisH),
+                      for (final t in tasks)
+                        SizedBox(
+                          height: rowH,
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              t.$2,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: VizText.value(p).copyWith(fontSize: 13),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
-              ]),
+                ),
+                Expanded(
+                  child: VizCanvas(
+                    height: height,
+                    onSelect: onSelect,
+                    painter: (size, hover) => _GanttPainter(tasks, t0, t1, rowH, axisH, p, hover, timeFormat),
+                    hitTest: (pos, size) {
+                      final k = ((pos.dy - axisH) / rowH).floor();
+                      if (k < 0 || k >= tasks.length) return null;
+                      final t = tasks[k];
+                      return VizHit(
+                        k,
+                        header: t.$2,
+                        items: [
+                          LegendItem(
+                            context.l10n.start,
+                            t.$6,
+                            value: formatValue(t.$3.toIso8601String(), timeFormat ?? 'date'),
+                          ),
+                          LegendItem(
+                            context.l10n.end,
+                            t.$6,
+                            value: formatValue(t.$4.toIso8601String(), timeFormat ?? 'date'),
+                          ),
+                          if (t.$5 != null)
+                            LegendItem(context.l10n.progress, t.$6, value: formatValue(t.$5, 'percent')),
+                        ],
+                        detail: {'row': rows[t.$1], 'label': t.$2},
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
-            Expanded(
-              child: VizCanvas(
-                height: height,
-                onSelect: onSelect,
-                painter: (size, hover) => _GanttPainter(tasks, t0, t1, rowH, axisH, p, hover, timeFormat),
-                hitTest: (pos, size) {
-                  final k = ((pos.dy - axisH) / rowH).floor();
-                  if (k < 0 || k >= tasks.length) return null;
-                  final t = tasks[k];
-                  return VizHit(k,
-                      header: t.$2,
-                      items: [
-                        LegendItem(context.l10n.start, t.$6, value: formatValue(t.$3.toIso8601String(), timeFormat ?? 'date')),
-                        LegendItem(context.l10n.end, t.$6, value: formatValue(t.$4.toIso8601String(), timeFormat ?? 'date')),
-                        if (t.$5 != null) LegendItem(context.l10n.progress, t.$6, value: formatValue(t.$5, 'percent')),
-                      ],
-                      detail: {'row': rows[t.$1], 'label': t.$2});
-                },
-              ),
-            ),
-          ]),
-        );
-      }),
+          );
+        },
+      ),
     );
   }
 }
@@ -536,8 +653,12 @@ class _GanttPainter extends CustomPainter {
         t = t.add(Duration(days: step));
       }
     }
-    final grid = Paint()..color = p.grid..strokeWidth = 1;
-    final fmt = days > 120 ? (DateTime d) => '${appL10n.data(monthNames[d.month - 1].substring(0, 3))}${d.month == 1 ? ' ${d.year}' : ''}' : (DateTime d) => formatValue(d.toIso8601String(), timeFormat ?? 'date').replaceAll(RegExp(r',? \d{4}$'), '');
+    final grid = Paint()
+      ..color = p.grid
+      ..strokeWidth = 1;
+    final fmt = days > 120
+        ? (DateTime d) => '${appL10n.data(monthNames[d.month - 1].substring(0, 3))}${d.month == 1 ? ' ${d.year}' : ''}'
+        : (DateTime d) => formatValue(d.toIso8601String(), timeFormat ?? 'date').replaceAll(RegExp(r',? \d{4}$'), '');
     var lastLabel = -1e9;
     for (final d in ticks) {
       final xx = x(d);
@@ -556,7 +677,15 @@ class _GanttPainter extends CustomPainter {
       if (b - a < 1) {
         // Milestone: a diamond.
         final c = Offset(a, top + rowH / 2);
-        canvas.drawPath(Path()..moveTo(c.dx, c.dy - 8)..lineTo(c.dx + 8, c.dy)..lineTo(c.dx, c.dy + 8)..lineTo(c.dx - 8, c.dy)..close(), Paint()..color = task.$6);
+        canvas.drawPath(
+          Path()
+            ..moveTo(c.dx, c.dy - 8)
+            ..lineTo(c.dx + 8, c.dy)
+            ..lineTo(c.dx, c.dy + 8)
+            ..lineTo(c.dx - 8, c.dy)
+            ..close(),
+          Paint()..color = task.$6,
+        );
         continue;
       }
       final r = RRect.fromRectAndRadius(Rect.fromLTRB(a, top + 7, b, top + rowH - 7), const Radius.circular(10));
@@ -564,14 +693,23 @@ class _GanttPainter extends CustomPainter {
       if (task.$5 != null) {
         canvas.save();
         canvas.clipRRect(r);
-        canvas.drawRect(Rect.fromLTRB(a, top, a + (b - a) * task.$5!.clamp(0, 1), top + rowH), Paint()..color = task.$6);
+        canvas.drawRect(
+          Rect.fromLTRB(a, top, a + (b - a) * task.$5!.clamp(0, 1), top + rowH),
+          Paint()..color = task.$6,
+        );
         canvas.restore();
       }
     }
     final now = DateTime.now();
     if (now.isAfter(t0) && now.isBefore(t1)) {
       final xx = x(now);
-      canvas.drawLine(Offset(xx, axisH - 6), Offset(xx, size.height), Paint()..color = p.scheme.error..strokeWidth = 2);
+      canvas.drawLine(
+        Offset(xx, axisH - 6),
+        Offset(xx, size.height),
+        Paint()
+          ..color = p.scheme.error
+          ..strokeWidth = 2,
+      );
       canvas.drawCircle(Offset(xx, axisH - 6), 3, Paint()..color = p.scheme.error);
     }
   }

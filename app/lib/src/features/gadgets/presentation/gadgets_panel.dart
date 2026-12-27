@@ -17,12 +17,7 @@ Future<void> loadGadgetViews() async => _elpianApp.ensure();
 /// A gadget's screen: the same App UI host as a desk app (Elpian natively, or
 /// web in the sandboxed frame), without window chrome.
 class GadgetView extends StatelessWidget {
-  const GadgetView({
-    super.key,
-    required this.gadget,
-    this.spaceId = '',
-    this.roomId = '',
-  });
+  const GadgetView({super.key, required this.gadget, this.spaceId = '', this.roomId = ''});
   final GadgetInfo gadget;
   final String spaceId;
   final String roomId;
@@ -31,10 +26,7 @@ class GadgetView extends StatelessWidget {
   Widget build(BuildContext context) {
     final space = gadget.appWide ? spaceId : gadget.spaceId;
     if (!gadget.isApp) {
-      return Center(
-        child: Text(context.l10n.thisGadgetHasNoAppUi,
-            style: Theme.of(context).textTheme.bodyMedium),
-      );
+      return Center(child: Text(context.l10n.thisGadgetHasNoAppUi, style: Theme.of(context).textTheme.bodyMedium));
     }
     final page = gadget.preview;
     final title = gadget.name;
@@ -106,13 +98,7 @@ class _DeferredElpianAppViewState extends ConsumerState<_DeferredElpianAppView> 
   @override
   Widget build(BuildContext context) {
     if (!_ready) {
-      return const Center(
-        child: SizedBox(
-          width: 22,
-          height: 22,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
-      );
+      return const Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)));
     }
     return elpian_app.ElpianAppView(
       page: widget.page,
@@ -125,16 +111,14 @@ class _DeferredElpianAppViewState extends ConsumerState<_DeferredElpianAppView> 
 }
 
 /// Opens [gadget] as a page of its own, whatever its placement.
-Future<void> openGadgetPage(BuildContext context, GadgetInfo gadget,
-    {String spaceId = '', String roomId = ''}) {
-  final view = GadgetView(
-      gadget: gadget,
-      spaceId: spaceId,
-      roomId: roomId);
-  return Navigator.of(context).push<void>(MaterialPageRoute(
-    builder: (context) => Scaffold(
-      appBar: PageAppBar(title: Text(gadget.name)),
-      body: SafeArea(child: view),
+Future<void> openGadgetPage(BuildContext context, GadgetInfo gadget, {String spaceId = '', String roomId = ''}) {
+  final view = GadgetView(gadget: gadget, spaceId: spaceId, roomId: roomId);
+  return Navigator.of(context).push<void>(
+    MaterialPageRoute(
+      builder: (context) => Scaffold(
+        appBar: PageAppBar(title: Text(gadget.name)),
+        body: SafeArea(child: view),
+      ),
     ),
-  ));
+  );
 }

@@ -8,18 +8,13 @@ class PlayBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: .5),
-          shape: BoxShape.circle,
-          border:
-              Border.all(color: Colors.white.withValues(alpha: .85), width: 2),
-        ),
-        child: Icon(
-          AppIcons.play,
-          color: Colors.white,
-          size: size * .62,
-        ),
-      );
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: Colors.black.withValues(alpha: .5),
+      shape: BoxShape.circle,
+      border: Border.all(color: Colors.white.withValues(alpha: .85), width: 2),
+    ),
+    child: Icon(AppIcons.play, color: Colors.white, size: size * .62),
+  );
 }

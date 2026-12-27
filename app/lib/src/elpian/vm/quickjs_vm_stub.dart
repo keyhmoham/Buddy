@@ -18,7 +18,8 @@ class QuickJsVm implements VmRuntimeClient {
 
   static Future<QuickJsVm> fromCode(String machineId, String code) async {
     throw UnsupportedError(
-        'QuickJS runtime is not available on this platform.');
+      'QuickJS runtime is not available on this platform.',
+    );
   }
 
   static Future<QuickJsVm> fromAst(String machineId, String astJson) async {
@@ -45,8 +46,9 @@ class QuickJsVm implements VmRuntimeClient {
 
   @override
   Future<String> callFunctionWithInput(
-          String funcName, String inputJson) async =>
-      '';
+    String funcName,
+    String inputJson,
+  ) async => '';
 
   @override
   Future<void> dispose() async {}

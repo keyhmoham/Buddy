@@ -88,12 +88,7 @@ class _AgUiThemeState extends State<AgUiTheme> {
       _error = '';
     });
     try {
-      final before = _Before(
-        packs.pack,
-        packs.listingId,
-        packs.themeBotId,
-        settings.themeMode,
-      );
+      final before = _Before(packs.pack, packs.listingId, packs.themeBotId, settings.themeMode);
       var pack = _pack;
       String? botId;
       if (_made != null) {
@@ -145,11 +140,7 @@ class _AgUiThemeState extends State<AgUiTheme> {
       if (before == null) {
         await packs.applyBuiltin(DefaultThemePacks.defaultPackId);
       } else {
-        await packs.apply(
-          before.pack,
-          listing: before.listing,
-          botId: before.botId,
-        );
+        await packs.apply(before.pack, listing: before.listing, botId: before.botId);
         settings.setThemeMode(before.mode);
       }
     } finally {
@@ -190,10 +181,7 @@ class _AgUiThemeState extends State<AgUiTheme> {
       subtitle: desc,
       children: [
         if (pack != null) _Preview(pack: pack),
-        if (_made?.adjusted == true)
-          const AgUiNote(
-            'Some colours were adjusted so text stays readable.',
-          ),
+        if (_made?.adjusted == true) const AgUiNote('Some colours were adjusted so text stays readable.'),
         if (_error.isNotEmpty) AgUiNote(_error, error: true),
         if (packs == null)
           const AgUiNote('Open this conversation in the app to apply it.')
@@ -211,22 +199,14 @@ class _AgUiThemeState extends State<AgUiTheme> {
                       padding: context.insets(const EdgeInsets.symmetric(vertical: 10)),
                       child: const Text('Applied'),
                     ),
-                    TextButton(
-                      onPressed: _busy ? null : _revert,
-                      child: const Text('Undo'),
-                    ),
+                    TextButton(onPressed: _busy ? null : _revert, child: const Text('Undo')),
                   ] else
                     FilledButton(
-                      onPressed: _busy || (pack == null && _error.isNotEmpty)
-                          ? null
-                          : _apply,
+                      onPressed: _busy || (pack == null && _error.isNotEmpty) ? null : _apply,
                       child: const Text('Apply'),
                     ),
                   if (packs.pack.id != DefaultThemePacks.defaultPackId)
-                    TextButton(
-                      onPressed: _busy ? null : _defaultLook,
-                      child: const Text('Default look'),
-                    ),
+                    TextButton(onPressed: _busy ? null : _defaultLook, child: const Text('Default look')),
                 ],
               );
             },
@@ -255,20 +235,13 @@ class _Preview extends StatelessWidget {
           ),
           child: Container(
             padding: context.insets(const EdgeInsets.all(8)),
-            decoration: ShapeDecoration(
-              color: p.card,
-              shape: context.style.shape(style.corner(8)),
-            ),
+            decoration: ShapeDecoration(color: p.card, shape: context.style.shape(style.corner(8))),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Aa',
-                  style: TextStyle(
-                    color: p.ink,
-                    fontWeight: context.weight(700),
-                    fontSize: context.text.body,
-                  ),
+                  style: TextStyle(color: p.ink, fontWeight: context.weight(700), fontSize: context.text.body),
                 ),
                 const Spacer(),
                 Container(
@@ -276,8 +249,7 @@ class _Preview extends StatelessWidget {
                   height: 12,
                   decoration: ShapeDecoration(
                     color: p.accent,
-                    shape: context.style.shape(
-                      math.min(6, style(ShapeProps.button))),
+                    shape: context.style.shape(math.min(6, style(ShapeProps.button))),
                   ),
                 ),
               ],

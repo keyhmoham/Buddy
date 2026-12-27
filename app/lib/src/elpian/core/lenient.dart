@@ -5,7 +5,8 @@
 library;
 
 /// A string: strings as given, numbers and bools as text, anything else null.
-String? looseStr(Object? v) => v is String ? v : (v is num || v is bool ? '$v' : null);
+String? looseStr(Object? v) =>
+    v is String ? v : (v is num || v is bool ? '$v' : null);
 
 /// A bool: bools, `"true"` / `"false"`, numbers (non-zero is true).
 bool? looseBool(Object? v) {
@@ -27,7 +28,8 @@ num? looseNum(Object? v) {
   if (v is num) return v;
   if (v is String) {
     final s = v.trim();
-    return num.tryParse(s) ?? num.tryParse(s.replaceFirst(RegExp(r'[a-z%]+$'), ''));
+    return num.tryParse(s) ??
+        num.tryParse(s.replaceFirst(RegExp(r'[a-z%]+$'), ''));
   }
   return null;
 }

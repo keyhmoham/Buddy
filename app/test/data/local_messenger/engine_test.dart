@@ -36,22 +36,54 @@ class FakePlugin implements Transport {
     Object? v;
     switch (m['m']) {
       case 'loginStart':
-        v = {'step_id': 'creds', 'type': 'user_input', 'fields': [{'id': 'handle', 'type': 'text', 'name': 'Handle'}]};
+        v = {
+          'step_id': 'creds',
+          'type': 'user_input',
+          'fields': [
+            {'id': 'handle', 'type': 'text', 'name': 'Handle'},
+          ],
+        };
       case 'loginStep':
         if (p['data'] is Map && (p['data'] as Map)['handle'] == 'bad') {
           v = {'bad_input': 'No such handle.'};
         } else {
-          emit('session', {'session': {'token': 'SECRET-TOKEN'}});
+          emit('session', {
+            'session': {'token': 'SECRET-TOKEN'},
+          });
           v = {'step_id': 'done', 'type': 'complete', 'login_id': 'alice@example.org'};
         }
       case 'connect':
         v = null;
       case 'chats':
         v = [
-          {'id': 'native-1', 'title': 'Bob Private', 'kind': 'dm', 'activity_at': 1700000000000, 'unread': 2, 'last': {'id': 'm1', 'ts': 1700000000000, 'kind': 'text', 'body': 'hello', 'sender': {'id': 'bob', 'name': 'Bob', 'me': false}}},
+          {
+            'id': 'native-1',
+            'title': 'Bob Private',
+            'kind': 'dm',
+            'activity_at': 1700000000000,
+            'unread': 2,
+            'last': {
+              'id': 'm1',
+              'ts': 1700000000000,
+              'kind': 'text',
+              'body': 'hello',
+              'sender': {'id': 'bob', 'name': 'Bob', 'me': false},
+            },
+          },
         ];
       case 'history':
-        v = {'messages': [{'id': 'm1', 'ts': 1700000000000, 'kind': 'text', 'body': 'hello', 'sender': {'id': 'bob', 'name': 'Bob', 'me': false}}], 'next': ''};
+        v = {
+          'messages': [
+            {
+              'id': 'm1',
+              'ts': 1700000000000,
+              'kind': 'text',
+              'body': 'hello',
+              'sender': {'id': 'bob', 'name': 'Bob', 'me': false},
+            },
+          ],
+          'next': '',
+        };
       case 'send':
         v = {'event_id': 'e1'};
       default:
@@ -70,14 +102,21 @@ class FakePlugin implements Transport {
 
 const _src = 'Decillion.register({});';
 PluginBundle bundle({String? badHash}) => PluginBundle(
-      manifest: PluginManifest.fromJson({
-        'id': 'bluesky', 'network': 'bluesky', 'name': 'Bluesky', 'version': '1', 'net': ['bsky.social'], 'web': 'yes',
-        'flows': [{'id': 'pw', 'name': 'Handle and password'}],
-        'caps': {'reply': true, 'delete': true, 'files': false},
-      }),
-      source: _src,
-      sha256: badHash ?? sha256Hex(_src),
-    );
+  manifest: PluginManifest.fromJson({
+    'id': 'bluesky',
+    'network': 'bluesky',
+    'name': 'Bluesky',
+    'version': '1',
+    'net': ['bsky.social'],
+    'web': 'yes',
+    'flows': [
+      {'id': 'pw', 'name': 'Handle and password'},
+    ],
+    'caps': {'reply': true, 'delete': true, 'files': false},
+  }),
+  source: _src,
+  sha256: badHash ?? sha256Hex(_src),
+);
 
 void main() {
   late MemKv kv;
@@ -85,26 +124,28 @@ void main() {
   late List<FakePlugin> plugins;
   late List<(List<RoomEntry>, List<String>)> synced;
 
-  LocalMessengerEngine make({PluginBundle? b, bool sync = true}) => LocalMessengerEngine(EngineDeps(
-        registry: [b ?? bundle()],
-        runtime: 'RUNTIME',
-        sandbox: (html) {
-          expect(html, contains("connect-src 'none'"));
-          final p = FakePlugin(log);
-          plugins.add(p);
-          return p;
-        },
-        net: FakeNet(),
-        kv: kv,
-        random: secureRandom,
-        syncDelay: const Duration(milliseconds: 5),
-        roomSync: sync
-            ? (u, r) async {
-                synced.add((u, r));
-                return [for (final e in u) RoomLink(id: e.id, spaceId: 's', roomId: 'r', threadKey: e.id)];
-              }
-            : null,
-      ));
+  LocalMessengerEngine make({PluginBundle? b, bool sync = true}) => LocalMessengerEngine(
+    EngineDeps(
+      registry: [b ?? bundle()],
+      runtime: 'RUNTIME',
+      sandbox: (html) {
+        expect(html, contains("connect-src 'none'"));
+        final p = FakePlugin(log);
+        plugins.add(p);
+        return p;
+      },
+      net: FakeNet(),
+      kv: kv,
+      random: secureRandom,
+      syncDelay: const Duration(milliseconds: 5),
+      roomSync: sync
+          ? (u, r) async {
+              synced.add((u, r));
+              return [for (final e in u) RoomLink(id: e.id, spaceId: 's', roomId: 'r', threadKey: e.id)];
+            }
+          : null,
+    ),
+  );
 
   setUp(() {
     kv = MemKv();
@@ -124,26 +165,33 @@ void main() {
     return e;
   }
 
-  test('login: steps come back in the bridge shape, a wrong input keeps the login, the session goes to secure storage only', () async {
-    final e = make();
-    await e.start();
-    final s = await e.loginStart('bluesky', 'pw');
-    expect(s.platform, 'bluesky');
-    expect(s.step.processId, startsWith('acct_'));
-    final bad = await e.loginStep(s.step.processId, 'creds', 'user_input', {'handle': 'bad'});
-    expect(bad, isA<LocalBadInput>());
-    final ok = await e.loginStep(s.step.processId, 'creds', 'user_input', {'handle': 'alice'}) as LocalStep;
-    expect(ok.step.done, isTrue);
-    await Future<void>.delayed(const Duration(milliseconds: 60));
-    final id = s.step.processId;
-    expect(kv.map['lm.$id.session'], contains('SECRET-TOKEN'));
-    expect(kv.map['lm.accounts'], contains('alice@example.org'));
-    final p = e.platforms().single;
-    expect(p.onDevice, isTrue);
-    expect(p.logins.single.state, 'CONNECTED');
-    expect(p.logins.single.name, 'alice@example.org');
-    expect(log.where((l) => l.startsWith('connect:')).single, contains('SECRET-TOKEN'), reason: 'once signed in, the plugin is connected with the session it just handed over');
-  });
+  test(
+    'login: steps come back in the bridge shape, a wrong input keeps the login, the session goes to secure storage only',
+    () async {
+      final e = make();
+      await e.start();
+      final s = await e.loginStart('bluesky', 'pw');
+      expect(s.platform, 'bluesky');
+      expect(s.step.processId, startsWith('acct_'));
+      final bad = await e.loginStep(s.step.processId, 'creds', 'user_input', {'handle': 'bad'});
+      expect(bad, isA<LocalBadInput>());
+      final ok = await e.loginStep(s.step.processId, 'creds', 'user_input', {'handle': 'alice'}) as LocalStep;
+      expect(ok.step.done, isTrue);
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      final id = s.step.processId;
+      expect(kv.map['lm.$id.session'], contains('SECRET-TOKEN'));
+      expect(kv.map['lm.accounts'], contains('alice@example.org'));
+      final p = e.platforms().single;
+      expect(p.onDevice, isTrue);
+      expect(p.logins.single.state, 'CONNECTED');
+      expect(p.logins.single.name, 'alice@example.org');
+      expect(
+        log.where((l) => l.startsWith('connect:')).single,
+        contains('SECRET-TOKEN'),
+        reason: 'once signed in, the plugin is connected with the session it just handed over',
+      );
+    },
+  );
 
   test('chats get opaque ids; messages and sends are routed with the network’s own chat id', () async {
     final e = await signedIn();
@@ -156,7 +204,11 @@ void main() {
     expect(h.messages.single.chatId, chats.single.id);
     expect(await e.send(chats.single.id, 'hi', replyTo: 'm1'), 'e1');
     expect(log.last, allOf(contains('"chat":"native-1"'), contains('"text":"hi"'), contains('"reply_to":"m1"')));
-    await expectLater(e.sendMedia(chats.single.id, Uint8List(3), name: 'a.png', mime: 'image/png'), throwsA(isA<StateError>()), reason: 'this plugin takes no files');
+    await expectLater(
+      e.sendMedia(chats.single.id, Uint8List(3), name: 'a.png', mime: 'image/png'),
+      throwsA(isA<StateError>()),
+      reason: 'this plugin takes no files',
+    );
     await expectLater(e.history('lc_unknown'), throwsA(isA<StateError>()));
   });
 
@@ -165,7 +217,16 @@ void main() {
     final id = e.chats().single.id;
     final seen = <GatewayEvent>[];
     e.events.listen(seen.add);
-    plugins.last.emit('message', {'chat': 'native-1', 'message': {'id': 'm2', 'ts': 1700000009999, 'kind': 'text', 'body': 'yo', 'sender': {'id': 'bob', 'name': 'Bob', 'me': false}}});
+    plugins.last.emit('message', {
+      'chat': 'native-1',
+      'message': {
+        'id': 'm2',
+        'ts': 1700000009999,
+        'kind': 'text',
+        'body': 'yo',
+        'sender': {'id': 'bob', 'name': 'Bob', 'me': false},
+      },
+    });
     await Future<void>.delayed(Duration.zero);
     expect(seen.single.type, 'message');
     expect(seen.single.chatId, id);
@@ -178,7 +239,10 @@ void main() {
     final e = await signedIn();
     await Future<void>.delayed(const Duration(milliseconds: 100));
     expect(synced, isNotEmpty);
-    final wire = jsonEncode([for (final (u, _) in synced) for (final x in u) x.toJson()]);
+    final wire = jsonEncode([
+      for (final (u, _) in synced)
+        for (final x in u) x.toJson(),
+    ]);
     expect(wire, isNot(contains('Bob')));
     expect(wire, isNot(contains('hello')));
     expect(wire, isNot(contains('native-1')));
@@ -199,7 +263,11 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 60));
     expect(again.chats().single.pinned, isTrue);
     expect(again.chats().single.id, id, reason: 'the device key is kept, so ids are stable');
-    expect(log.where((l) => l.startsWith('connect:') && l.contains('SECRET-TOKEN')), isNotEmpty, reason: 'the stored session is handed to the plugin on start');
+    expect(
+      log.where((l) => l.startsWith('connect:') && l.contains('SECRET-TOKEN')),
+      isNotEmpty,
+      reason: 'the stored session is handed to the plugin on start',
+    );
   });
 
   test('logout wipes the account, its session, its chats and what the person set', () async {
@@ -222,9 +290,15 @@ void main() {
   test('a plugin whose source does not match its hash is refused, and starts nothing', () async {
     final e = make(b: bundle(badHash: 'deadbeef'));
     await e.start();
-    await expectLater(e.loginStart('bluesky', 'pw'), throwsA(isA<StateError>().having((x) => x.message, 'message', contains('refused'))));
+    await expectLater(
+      e.loginStart('bluesky', 'pw'),
+      throwsA(isA<StateError>().having((x) => x.message, 'message', contains('refused'))),
+    );
     expect(plugins, isEmpty);
-    await expectLater(e.loginStart('nothing', 'x'), throwsA(isA<StateError>().having((x) => x.message, 'message', contains('no on-device plugin'))));
+    await expectLater(
+      e.loginStart('nothing', 'x'),
+      throwsA(isA<StateError>().having((x) => x.message, 'message', contains('no on-device plugin'))),
+    );
   });
 
   test('a cancelled login leaves nothing behind', () async {
@@ -238,10 +312,21 @@ void main() {
   });
 
   test('a plugin that never starts fails the login instead of hanging', () async {
-    final e = LocalMessengerEngine(EngineDeps(
-      registry: [bundle()], runtime: 'R', sandbox: (_) => FakePlugin(log, sendReady: false), net: FakeNet(), kv: kv, random: secureRandom, readyTimeout: const Duration(milliseconds: 30),
-    ));
+    final e = LocalMessengerEngine(
+      EngineDeps(
+        registry: [bundle()],
+        runtime: 'R',
+        sandbox: (_) => FakePlugin(log, sendReady: false),
+        net: FakeNet(),
+        kv: kv,
+        random: secureRandom,
+        readyTimeout: const Duration(milliseconds: 30),
+      ),
+    );
     await e.start();
-    await expectLater(e.loginStart('bluesky', 'pw'), throwsA(isA<StateError>().having((x) => x.message, 'message', contains('did not start'))));
+    await expectLater(
+      e.loginStart('bluesky', 'pw'),
+      throwsA(isA<StateError>().having((x) => x.message, 'message', contains('did not start'))),
+    );
   });
 }

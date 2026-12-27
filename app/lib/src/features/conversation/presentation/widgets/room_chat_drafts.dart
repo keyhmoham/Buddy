@@ -32,9 +32,7 @@ class DraftAttachment {
 
 /// Guess a MIME type from a file name extension (mirrors the server-side sniff).
 String mimeFromName(String name) {
-  final ext = name.contains('.')
-      ? name.substring(name.lastIndexOf('.') + 1).toLowerCase()
-      : '';
+  final ext = name.contains('.') ? name.substring(name.lastIndexOf('.') + 1).toLowerCase() : '';
   switch (ext) {
     case 'jpg':
     case 'jpeg':

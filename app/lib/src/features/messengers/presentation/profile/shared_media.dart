@@ -35,11 +35,7 @@ class SharedMedia extends ConsumerWidget {
           appBar: PageAppBar(title: Text(title)),
           body: Padding(
             padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
-            child: ChatMediaList(
-              api: api,
-              chat: chat,
-              kinds: kinds,
-            ),
+            child: ChatMediaList(api: api, chat: chat, kinds: kinds),
           ),
         ),
       ),
@@ -74,11 +70,7 @@ class SharedMedia extends ConsumerWidget {
                           height: 108,
                           child: CornerClip(
                             corners: context.corners(AppShape.control),
-                            child: LibraryTile(
-                              item: shown[i],
-                              api: api,
-                              chat: chat,
-                            ),
+                            child: LibraryTile(item: shown[i], api: api, chat: chat),
                           ),
                         ),
                 ),
@@ -94,11 +86,7 @@ class SharedMedia extends ConsumerWidget {
                 key: const ValueKey('profile-links'),
                 leading: const IconTile(AppIcons.link),
                 title: count > 0
-                    ? inlineText(
-                        context,
-                        count == 1 ? '1 link' : '$count links',
-                        '${persianDigits('$count')} پیوند',
-                      )
+                    ? inlineText(context, count == 1 ? '1 link' : '$count links', '${persianDigits('$count')} پیوند')
                     : links,
                 subtitle: Text(
                   inlineText(context, 'In this chat', 'در این گفتگو'),

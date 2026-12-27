@@ -11,8 +11,7 @@ class Hit {
   final int? series;
 
   @override
-  bool operator ==(Object other) =>
-      other is Hit && other.index == index && other.series == series;
+  bool operator ==(Object other) => other is Hit && other.index == index && other.series == series;
 
   @override
   int get hashCode => Object.hash(index, series);
@@ -110,22 +109,20 @@ class ChartGeometry {
     final bottomTitle = spec.xTitle != null ? labelH + 6 : 0.0;
     if (spec.horizontal && !spec.isScatter) {
       cats = [for (var i = 0; i < n; i++) spec.xLabelAt(i)];
-      final widest = cats.fold<double>(
-          0, (w, c) => math.max(w, measureText(c, labelStyle).width));
+      final widest = cats.fold<double>(0, (w, c) => math.max(w, measureText(c, labelStyle).width));
       final left = math.min(widest, size.width * 0.35) + 10;
-      plot = Rect.fromLTRB(
-          left, top, size.width - 12, size.height - labelH - 8 - bottomTitle);
+      plot = Rect.fromLTRB(left, top, size.width - 12, size.height - labelH - 8 - bottomTitle);
       band = plot.height / math.max(1, n);
     } else {
       final widest = (spec.isScatter ? tickLabels : tickLabels).fold<double>(
-          0, (w, t) => math.max(w, measureText(t, labelStyle).width));
-      plot = Rect.fromLTRB(widest + 10, top, size.width - 8,
-          size.height - labelH - 8 - bottomTitle);
+        0,
+        (w, t) => math.max(w, measureText(t, labelStyle).width),
+      );
+      plot = Rect.fromLTRB(widest + 10, top, size.width - 8, size.height - labelH - 8 - bottomTitle);
       band = plot.width / math.max(1, n);
       if (!spec.isScatter) {
         cats = [for (var i = 0; i < n; i++) spec.xLabelAt(i)];
-        final widestCat = cats.fold<double>(
-            0, (w, c) => math.max(w, measureText(c, labelStyle).width));
+        final widestCat = cats.fold<double>(0, (w, c) => math.max(w, measureText(c, labelStyle).width));
         labelEvery = math.max(1, ((widestCat + 12) / math.max(1, band)).ceil());
       }
     }
@@ -149,10 +146,7 @@ class ChartGeometry {
   static String _axisLabel(double v, String? format) {
     if (format != null && format.isNotEmpty) {
       final kind = format.replaceFirst('+', '').split(':').first;
-      if (kind == 'percent' ||
-          kind == 'currency' ||
-          kind.startsWith('date') ||
-          kind == 'time') {
+      if (kind == 'percent' || kind == 'currency' || kind.startsWith('date') || kind == 'time') {
         return formatValue(v, format.replaceFirst('+', ''));
       }
     }
@@ -162,15 +156,11 @@ class ChartGeometry {
   /// The pixel position of value [v] along the value axis.
   double v2p(double v) {
     final t = (v - vmin) / (vmax - vmin);
-    return spec.horizontal && !spec.isScatter
-        ? plot.left + t * plot.width
-        : plot.bottom - t * plot.height;
+    return spec.horizontal && !spec.isScatter ? plot.left + t * plot.width : plot.bottom - t * plot.height;
   }
 
   /// The center of category [i] along the category axis.
-  double c2p(int i) => spec.horizontal
-      ? plot.top + band * (i + 0.5)
-      : plot.left + band * (i + 0.5);
+  double c2p(int i) => spec.horizontal ? plot.top + band * (i + 0.5) : plot.left + band * (i + 0.5);
 
   double x2p(double x) => plot.left + (x - xmin) / (xmax - xmin) * plot.width;
 
@@ -194,9 +184,7 @@ class ChartGeometry {
         for (var s = 0; s < spec.series.length; s++) {
           final y = spec.valueAt(i, spec.series[s].field);
           if (y == null) continue;
-          final d = (Offset(x2p(x), v2p(y)) - pos).distance -
-              bubbleRadius(spec.rows[i]) +
-              4;
+          final d = (Offset(x2p(x), v2p(y)) - pos).distance - bubbleRadius(spec.rows[i]) + 4;
           if (d < bestD) {
             bestD = d;
             best = Hit(i, s);
@@ -232,15 +220,11 @@ class CartesianPainter extends CustomPainter {
     for (var i = 0; i < g.ticks.length; i++) {
       final at = g.v2p(g.ticks[i]);
       if (horizontal) {
-        canvas.drawLine(
-            Offset(at, g.plot.top), Offset(at, g.plot.bottom), grid);
-        paintText(canvas, g.tickLabels[i], Offset(at, g.plot.bottom + 6), label,
-            align: 0);
+        canvas.drawLine(Offset(at, g.plot.top), Offset(at, g.plot.bottom), grid);
+        paintText(canvas, g.tickLabels[i], Offset(at, g.plot.bottom + 6), label, align: 0);
       } else {
-        canvas.drawLine(
-            Offset(g.plot.left, at), Offset(g.plot.right, at), grid);
-        paintText(canvas, g.tickLabels[i], Offset(g.plot.left - 8, at), label,
-            align: 1, valign: 0);
+        canvas.drawLine(Offset(g.plot.left, at), Offset(g.plot.right, at), grid);
+        paintText(canvas, g.tickLabels[i], Offset(g.plot.left - 8, at), label, align: 1, valign: 0);
       }
     }
     // The baseline.
@@ -249,11 +233,9 @@ class CartesianPainter extends CustomPainter {
       ..strokeWidth = 1;
     final base = g.baseline();
     if (horizontal) {
-      canvas.drawLine(
-          Offset(base, g.plot.top), Offset(base, g.plot.bottom), axis);
+      canvas.drawLine(Offset(base, g.plot.top), Offset(base, g.plot.bottom), axis);
     } else {
-      canvas.drawLine(
-          Offset(g.plot.left, base), Offset(g.plot.right, base), axis);
+      canvas.drawLine(Offset(g.plot.left, base), Offset(g.plot.right, base), axis);
     }
 
     // Category / x labels.
@@ -262,19 +244,30 @@ class CartesianPainter extends CustomPainter {
         final x = g.x2p(t);
         if (x < g.plot.left - 1 || x > g.plot.right + 1) continue;
         canvas.drawLine(Offset(x, g.plot.top), Offset(x, g.plot.bottom), grid);
-        paintText(canvas, ChartGeometry._axisLabel(t, spec.xFormat),
-            Offset(x, g.plot.bottom + 6), label,
-            align: 0);
+        paintText(canvas, ChartGeometry._axisLabel(t, spec.xFormat), Offset(x, g.plot.bottom + 6), label, align: 0);
       }
     } else if (horizontal) {
       for (var i = 0; i < g.n; i++) {
-        paintText(canvas, g.cats[i], Offset(g.plot.left - 8, g.c2p(i)), label,
-            align: 1, valign: 0, maxWidth: g.plot.left - 10);
+        paintText(
+          canvas,
+          g.cats[i],
+          Offset(g.plot.left - 8, g.c2p(i)),
+          label,
+          align: 1,
+          valign: 0,
+          maxWidth: g.plot.left - 10,
+        );
       }
     } else {
       for (var i = 0; i < g.n; i += g.labelEvery) {
-        paintText(canvas, g.cats[i], Offset(g.c2p(i), g.plot.bottom + 6), label,
-            align: 0, maxWidth: g.band * g.labelEvery - 4);
+        paintText(
+          canvas,
+          g.cats[i],
+          Offset(g.c2p(i), g.plot.bottom + 6),
+          label,
+          align: 0,
+          maxWidth: g.band * g.labelEvery - 4,
+        );
       }
     }
     // Axis titles.
@@ -282,19 +275,15 @@ class CartesianPainter extends CustomPainter {
       paintText(canvas, spec.yTitle!, const Offset(0, 0), label);
     }
     if (spec.xTitle != null) {
-      paintText(
-          canvas, spec.xTitle!, Offset(g.plot.center.dx, size.height), label,
-          align: 0, valign: 1);
+      paintText(canvas, spec.xTitle!, Offset(g.plot.center.dx, size.height), label, align: 0, valign: 1);
     }
 
     // The hovered band.
     if (hit != null && !spec.isScatter && !spec.isLine) {
       final c = g.c2p(hit!.index);
       final r = horizontal
-          ? Rect.fromLTRB(
-              g.plot.left, c - g.band / 2, g.plot.right, c + g.band / 2)
-          : Rect.fromLTRB(
-              c - g.band / 2, g.plot.top, c + g.band / 2, g.plot.bottom);
+          ? Rect.fromLTRB(g.plot.left, c - g.band / 2, g.plot.right, c + g.band / 2)
+          : Rect.fromLTRB(c - g.band / 2, g.plot.top, c + g.band / 2, g.plot.bottom);
       canvas.drawRect(r, Paint()..color = p.hover);
     }
 
@@ -343,16 +332,12 @@ class CartesianPainter extends CustomPainter {
           final startsAtBase = from == 0;
           final endsStack = k == (v > 0 ? lastPos : lastNeg);
           var r = vertical
-              ? Rect.fromLTRB(
-                  c - w / 2, math.min(a, b), c + w / 2, math.max(a, b))
-              : Rect.fromLTRB(
-                  math.min(a, b), c - w / 2, math.max(a, b), c + w / 2);
-          r = _trim(
-              r, vertical, v > 0, startsAtBase ? 0 : 1, endsStack ? 0 : 1);
+              ? Rect.fromLTRB(c - w / 2, math.min(a, b), c + w / 2, math.max(a, b))
+              : Rect.fromLTRB(math.min(a, b), c - w / 2, math.max(a, b), c + w / 2);
+          r = _trim(r, vertical, v > 0, startsAtBase ? 0 : 1, endsStack ? 0 : 1);
           final paint = Paint()..color = _dim(spec.series[k].color, i);
           if (endsStack) {
-            canvas.drawRRect(
-                barRect(r, vertical: vertical, positive: v > 0), paint);
+            canvas.drawRRect(barRect(r, vertical: vertical, positive: v > 0), paint);
           } else {
             canvas.drawRect(r, paint);
           }
@@ -370,35 +355,38 @@ class CartesianPainter extends CustomPainter {
         final r = vertical
             ? Rect.fromLTRB(start, math.min(a, b), start + w, math.max(a, b))
             : Rect.fromLTRB(math.min(a, b), start, math.max(a, b), start + w);
-        canvas.drawRRect(barRect(r, vertical: vertical, positive: v >= 0),
-            Paint()..color = _dim(spec.series[k].color, i));
+        canvas.drawRRect(
+          barRect(r, vertical: vertical, positive: v >= 0),
+          Paint()..color = _dim(spec.series[k].color, i),
+        );
         if (spec.valueLabels) {
           final text = formatValue(v, spec.yFormat);
           final ts = measureText(text, valueStyle);
           if (vertical && ts.width <= w + 16) {
             paintText(
-                canvas,
-                text,
-                Offset(start + w / 2, v >= 0 ? r.top - 3 : r.bottom + 3),
-                valueStyle,
-                align: 0,
-                valign: v >= 0 ? 1 : -1);
+              canvas,
+              text,
+              Offset(start + w / 2, v >= 0 ? r.top - 3 : r.bottom + 3),
+              valueStyle,
+              align: 0,
+              valign: v >= 0 ? 1 : -1,
+            );
           } else if (!vertical && ts.height <= w + 6) {
             paintText(
-                canvas,
-                text,
-                Offset(v >= 0 ? r.right + 4 : r.left - 4, start + w / 2),
-                valueStyle,
-                align: v >= 0 ? -1 : 1,
-                valign: 0);
+              canvas,
+              text,
+              Offset(v >= 0 ? r.right + 4 : r.left - 4, start + w / 2),
+              valueStyle,
+              align: v >= 0 ? -1 : 1,
+              valign: 0,
+            );
           }
         }
       }
     }
   }
 
-  Rect _trim(
-      Rect r, bool vertical, bool positive, double atBase, double atEnd) {
+  Rect _trim(Rect r, bool vertical, bool positive, double atBase, double atEnd) {
     if (vertical) {
       return positive
           ? Rect.fromLTRB(r.left, r.top + atEnd, r.right, r.bottom - atBase)
@@ -410,8 +398,7 @@ class CartesianPainter extends CustomPainter {
   }
 
   /// Marks of other categories recede while one is hovered.
-  Color _dim(Color c, int i) =>
-      hit == null || hit!.index == i ? c : c.withValues(alpha: 0.55);
+  Color _dim(Color c, int i) => hit == null || hit!.index == i ? c : c.withValues(alpha: 0.55);
 
   void _candles(Canvas canvas) {
     final w = math.max(1.0, math.min(12.0, g.band * 0.6));
@@ -425,16 +412,15 @@ class CartesianPainter extends CustomPainter {
       final x = g.c2p(i);
       if (h != null && l != null) {
         canvas.drawLine(
-            Offset(x, g.v2p(h)),
-            Offset(x, g.v2p(l)),
-            Paint()
-              ..color = color
-              ..strokeWidth = 1);
+          Offset(x, g.v2p(h)),
+          Offset(x, g.v2p(l)),
+          Paint()
+            ..color = color
+            ..strokeWidth = 1,
+        );
       }
       final top = g.v2p(math.max(o, c)), bottom = g.v2p(math.min(o, c));
-      canvas.drawRect(
-          Rect.fromLTRB(x - w / 2, top, x + w / 2, math.max(bottom, top + 1)),
-          Paint()..color = color);
+      canvas.drawRect(Rect.fromLTRB(x - w / 2, top, x + w / 2, math.max(bottom, top + 1)), Paint()..color = color);
     }
   }
 
@@ -452,8 +438,7 @@ class CartesianPainter extends CustomPainter {
         final at = Offset(g.x2p(x), g.v2p(y));
         final r = g.bubbleRadius(spec.rows[i]);
         final hovered = hit?.index == i && hit?.series == k;
-        final fill =
-            spec.type == 'bubble' ? s.color.withValues(alpha: 0.7) : s.color;
+        final fill = spec.type == 'bubble' ? s.color.withValues(alpha: 0.7) : s.color;
         canvas.drawCircle(at, r + (hovered ? 2 : 0), Paint()..color = fill);
         canvas.drawCircle(at, r + (hovered ? 2 : 0) + 1, ring);
       }
@@ -501,17 +486,17 @@ class CartesianPainter extends CustomPainter {
           area.lineTo(back.first.dx, back.first.dy);
           _extend(area, back, smooth: spec.smooth && spec.stacked && k > 0);
           area.close();
-          canvas.drawPath(
-              area, Paint()..color = s.color.withValues(alpha: 0.12));
+          canvas.drawPath(area, Paint()..color = s.color.withValues(alpha: 0.12));
         }
         canvas.drawPath(
-            line,
-            Paint()
-              ..color = s.color
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 2
-              ..strokeJoin = StrokeJoin.round
-              ..strokeCap = StrokeCap.round);
+          line,
+          Paint()
+            ..color = s.color
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2
+            ..strokeJoin = StrokeJoin.round
+            ..strokeCap = StrokeCap.round,
+        );
         if (spec.points || run.length == 1) {
           for (final i in run) {
             canvas.drawCircle(pts[i]!, 4, Paint()..color = s.color);
@@ -533,11 +518,12 @@ class CartesianPainter extends CustomPainter {
     if (hit != null) {
       final x = g.c2p(hit!.index);
       canvas.drawLine(
-          Offset(x, g.plot.top),
-          Offset(x, g.plot.bottom),
-          Paint()
-            ..color = p.axis
-            ..strokeWidth = 1);
+        Offset(x, g.plot.top),
+        Offset(x, g.plot.bottom),
+        Paint()
+          ..color = p.axis
+          ..strokeWidth = 1,
+      );
     }
   }
 
@@ -562,8 +548,5 @@ class CartesianPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(CartesianPainter old) =>
-      old.hit != hit ||
-      old.g.size != g.size ||
-      !identical(old.g.spec, g.spec) ||
-      old.p.dark != p.dark;
+      old.hit != hit || old.g.size != g.size || !identical(old.g.spec, g.spec) || old.p.dark != p.dark;
 }

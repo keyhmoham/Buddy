@@ -22,21 +22,10 @@ import 'messenger_panel.dart';
 /// List–detail: the conversation list is a fixed pane and the open thread
 /// fills the rest. Selecting a chat stays on this page.
 class ChatsPage extends StatefulWidget {
-  const ChatsPage({
-    super.key,
-    this.onOpenSpaceRoom,
-    this.onOpenWorkspace,
-    this.assistantAsks,
-  });
+  const ChatsPage({super.key, this.onOpenSpaceRoom, this.onOpenWorkspace, this.assistantAsks});
 
   /// Opens a room on the workspace page (desk, chat, and the rest).
-  final void Function(
-    String spaceId,
-    String spaceName,
-    String roomName,
-    String roomId,
-  )?
-  onOpenSpaceRoom;
+  final void Function(String spaceId, String spaceName, String roomName, String roomId)? onOpenSpaceRoom;
 
   /// Opens a newly created workspace.
   final ValueChanged<String>? onOpenWorkspace;
@@ -79,48 +68,28 @@ class _ChatsPageState extends State<ChatsPage> {
     });
   }
 
-  void _openHere(
-    String spaceId,
-    String spaceName,
-    String roomName,
-    String roomId,
-  ) {
+  void _openHere(String spaceId, String spaceName, String roomName, String roomId) {
     setState(() {
       _selected = null;
-      _space = (
-        spaceId: spaceId,
-        spaceName: spaceName,
-        roomName: roomName,
-        roomId: roomId,
-      );
+      _space = (spaceId: spaceId, spaceName: spaceName, roomName: roomName, roomId: roomId);
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final split =
-        !AppHeightClass.fromHeight(size.height).isCompact && size.width >= 720;
+    final split = !AppHeightClass.fromHeight(size.height).isCompact && size.width >= 720;
     _split = split;
     final list = MessengerPanel(
-      bell: NotificationsBell(
-        onOpenSpace: widget.onOpenWorkspace,
-      ),
+      bell: NotificationsBell(onOpenSpace: widget.onOpenWorkspace),
       embedded: true,
-      onOpenSpaceRoom: split && widget.onOpenSpaceRoom != null
-          ? _openHere
-          : widget.onOpenSpaceRoom,
+      onOpenSpaceRoom: split && widget.onOpenSpaceRoom != null ? _openHere : widget.onOpenSpaceRoom,
       onOpenWorkspace: widget.onOpenWorkspace,
       onSelect: split
           ? (chat) {
               // A messenger chat is not a project room, whatever server it belongs to.
               if (!chat.direct && !chat.isBridged && widget.onOpenSpaceRoom != null) {
-                _openHere(
-                  chat.spaceId,
-                  chat.spaceName,
-                  chat.roomName,
-                  chat.roomId,
-                );
+                _openHere(chat.spaceId, chat.spaceName, chat.roomName, chat.roomId);
                 return;
               }
               setState(() {
@@ -143,16 +112,22 @@ class _ChatsPageState extends State<ChatsPage> {
         : _selected == null
         ? const _ChatPlaceholder()
         : _selected!.isBridged
-        ? PlaceAccent(ColorProps.chat, child: BridgedChatView(
-            key: ValueKey('${_selected!.spaceId}/${_selected!.roomId}'),
-            chat: _selected!,
-            embedded: true,
-          ))
-        : PlaceAccent(ColorProps.chat, child: ChatPage(
-            key: ValueKey('${_selected!.spaceId}/${_selected!.roomId}'),
-            chat: _selected!,
-            embedded: true,
-          ));
+        ? PlaceAccent(
+            ColorProps.chat,
+            child: BridgedChatView(
+              key: ValueKey('${_selected!.spaceId}/${_selected!.roomId}'),
+              chat: _selected!,
+              embedded: true,
+            ),
+          )
+        : PlaceAccent(
+            ColorProps.chat,
+            child: ChatPage(
+              key: ValueKey('${_selected!.spaceId}/${_selected!.roomId}'),
+              chat: _selected!,
+              embedded: true,
+            ),
+          );
     return ColoredBox(
       color: context.surfaceColor(SurfaceRole.page),
       // The list's width is the person's to drag, and the list can be put
@@ -189,16 +164,9 @@ class _ChatPlaceholder extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            AppIcons.messagesSquare,
-            size: context.iconSize(36),
-            color: scheme.onSurfaceVariant,
-          ),
+          Icon(AppIcons.messagesSquare, size: context.iconSize(36), color: scheme.onSurfaceVariant),
           SizedBox(height: context.space(12)),
-          Text(
-            context.l10n.selectAChat,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          Text(context.l10n.selectAChat, style: Theme.of(context).textTheme.titleMedium),
         ],
       ),
     );

@@ -8,18 +8,17 @@ import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
 
 RoomMessage _msg(String id, String body) => RoomMessage(
-      id: id,
-      spaceId: 'space-1',
-      roomId: 'room-1',
-      senderId: 'u1',
-      body: body,
-      createdAt: DateTime.utc(2026, 1, 1, 12, int.tryParse(id) ?? 0),
-    );
+  id: id,
+  spaceId: 'space-1',
+  roomId: 'room-1',
+  senderId: 'u1',
+  body: body,
+  createdAt: DateTime.utc(2026, 1, 1, 12, int.tryParse(id) ?? 0),
+);
 
 List<RoomMessage> _many() => [
-      for (var i = 0; i < 40; i++)
-        _msg('$i', 'Message number $i — enough text to force a tall list.'),
-    ];
+  for (var i = 0; i < 40; i++) _msg('$i', 'Message number $i — enough text to force a tall list.'),
+];
 
 Future<ScrollController?> _controllerOf(WidgetTester tester) async {
   final list = tester.widget<ListView>(find.bySubtype<ListView>().first);
@@ -27,20 +26,18 @@ Future<ScrollController?> _controllerOf(WidgetTester tester) async {
 }
 
 Future<void> _open(WidgetTester tester, List<RoomMessage> messages) async {
-  await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(MaterialApp(
-    home: Scaffold(
-      body: SizedBox(
-        height: 400,
-        child: RoomChat(
-          room: 'general',
-          messages: messages,
-          spaceId: 'space-1',
-          roomId: 'room-1',
-          bare: true,
+  await tester.pumpWidget(
+    TestApp(FakeBuddyService()).wrap(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            height: 400,
+            child: RoomChat(room: 'general', messages: messages, spaceId: 'space-1', roomId: 'room-1', bare: true),
+          ),
         ),
       ),
     ),
-  )));
+  );
   await tester.pump();
 }
 
@@ -58,8 +55,7 @@ void main() {
     expect(bottom.offsetFor(900), 900);
   });
 
-  testWidgets('leaving and returning restores the vertical scroll position',
-      (tester) async {
+  testWidgets('leaving and returning restores the vertical scroll position', (tester) async {
     final messages = _many();
     await _open(tester, messages);
     final first = await _controllerOf(tester);
@@ -82,8 +78,7 @@ void main() {
     expect(again!.offset, closeTo(target, 1));
   });
 
-  testWidgets('a first visit lands at the bottom of the conversation',
-      (tester) async {
+  testWidgets('a first visit lands at the bottom of the conversation', (tester) async {
     await _open(tester, _many());
     final scroll = await _controllerOf(tester);
     expect(scroll, isNotNull);
@@ -91,22 +86,19 @@ void main() {
     expect(scroll.position.activity, isA<IdleScrollActivity>());
   });
 
-  testWidgets('messages are already at the bottom on the first frame',
-      (tester) async {
-    await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(MaterialApp(
-      home: Scaffold(
-        body: SizedBox(
-          height: 400,
-          child: RoomChat(
-            room: 'general',
-            messages: _many(),
-            spaceId: 'space-1',
-            roomId: 'room-2',
-            bare: true,
+  testWidgets('messages are already at the bottom on the first frame', (tester) async {
+    await tester.pumpWidget(
+      TestApp(FakeBuddyService()).wrap(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              height: 400,
+              child: RoomChat(room: 'general', messages: _many(), spaceId: 'space-1', roomId: 'room-2', bare: true),
+            ),
           ),
         ),
       ),
-    )));
+    );
     final scroll = await _controllerOf(tester);
     expect(scroll, isNotNull);
     expect(scroll!.offset, closeTo(scroll.position.maxScrollExtent, 1));

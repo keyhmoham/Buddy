@@ -8,12 +8,27 @@ class BridgedSender {
   final bool me;
   factory BridgedSender.fromJson(Object? v) {
     final j = v is Map ? v.cast<String, dynamic>() : const <String, dynamic>{};
-    return BridgedSender(id: messengerStr(j['id']), name: messengerStr(j['name']), avatar: messengerStr(j['avatar']), me: messengerBool(j['me']));
+    return BridgedSender(
+      id: messengerStr(j['id']),
+      name: messengerStr(j['name']),
+      avatar: messengerStr(j['avatar']),
+      me: messengerBool(j['me']),
+    );
   }
 }
 
 class BridgedMedia {
-  const BridgedMedia({required this.url, this.mime = '', this.name = '', this.size = 0, this.width = 0, this.height = 0, this.durationMs = 0, this.voice = false, this.gif = false});
+  const BridgedMedia({
+    required this.url,
+    this.mime = '',
+    this.name = '',
+    this.size = 0,
+    this.width = 0,
+    this.height = 0,
+    this.durationMs = 0,
+    this.voice = false,
+    this.gif = false,
+  });
   final String url;
   final String mime;
   final String name;
@@ -26,21 +41,29 @@ class BridgedMedia {
   /// A looping clip that plays by itself and silently (a GIF sent as mp4/webm).
   final bool gif;
   factory BridgedMedia.fromJson(Map<String, dynamic> j) => BridgedMedia(
-        url: messengerStr(j['url']),
-        mime: messengerStr(j['mime']),
-        name: messengerStr(j['name']),
-        size: messengerInt(j['size']),
-        width: messengerInt(j['width']),
-        height: messengerInt(j['height']),
-        durationMs: messengerInt(j['duration_ms']),
-        voice: messengerBool(j['voice']),
-        gif: messengerBool(j['gif']),
-      );
+    url: messengerStr(j['url']),
+    mime: messengerStr(j['mime']),
+    name: messengerStr(j['name']),
+    size: messengerInt(j['size']),
+    width: messengerInt(j['width']),
+    height: messengerInt(j['height']),
+    durationMs: messengerInt(j['duration_ms']),
+    voice: messengerBool(j['voice']),
+    gif: messengerBool(j['gif']),
+  );
 }
 
 /// What a chat has shared, as the node sorts it: media, gif, audio, voice, files, docs, links.
 class LibraryItem {
-  const LibraryItem({required this.kind, required this.messageId, required this.ts, required this.sender, this.media, this.url = '', this.text = ''});
+  const LibraryItem({
+    required this.kind,
+    required this.messageId,
+    required this.ts,
+    required this.sender,
+    this.media,
+    this.url = '',
+    this.text = '',
+  });
   final String kind;
   final String messageId;
   final int ts;
@@ -49,14 +72,14 @@ class LibraryItem {
   final String url;
   final String text;
   factory LibraryItem.fromJson(Map<String, dynamic> j) => LibraryItem(
-        kind: messengerStr(j['kind']),
-        messageId: messengerStr(j['message_id']),
-        ts: messengerInt(j['ts']),
-        sender: BridgedSender.fromJson(j['sender']),
-        media: j['media'] is Map ? BridgedMedia.fromJson((j['media'] as Map).cast()) : null,
-        url: messengerStr(j['url']),
-        text: messengerStr(j['text']),
-      );
+    kind: messengerStr(j['kind']),
+    messageId: messengerStr(j['message_id']),
+    ts: messengerInt(j['ts']),
+    sender: BridgedSender.fromJson(j['sender']),
+    media: j['media'] is Map ? BridgedMedia.fromJson((j['media'] as Map).cast()) : null,
+    url: messengerStr(j['url']),
+    text: messengerStr(j['text']),
+  );
 }
 
 class LibraryPage {
@@ -92,7 +115,14 @@ class BridgedContact {
 }
 
 class BridgedPoll {
-  const BridgedPoll({required this.question, required this.answers, this.maxSelections = 1, this.disclosed = true, this.ended = false, this.voters = 0});
+  const BridgedPoll({
+    required this.question,
+    required this.answers,
+    this.maxSelections = 1,
+    this.disclosed = true,
+    this.ended = false,
+    this.voters = 0,
+  });
   final String question;
   final List<PollAnswer> answers;
   final int maxSelections;
@@ -101,22 +131,32 @@ class BridgedPoll {
   final int voters;
 
   factory BridgedPoll.fromJson(Map<String, dynamic> j) => BridgedPoll(
-        question: messengerStr(j['question']),
-        answers: messengerList(j['answers'], (a) => PollAnswer(id: messengerStr(a['id']), text: messengerStr(a['text']), votes: messengerInt(a['votes']), mine: messengerBool(a['mine']))),
-        maxSelections: messengerInt(j['max_selections']) <= 0 ? 1 : messengerInt(j['max_selections']),
-        disclosed: j['disclosed'] != false,
-        ended: messengerBool(j['ended']),
-        voters: messengerInt(j['voters']),
-      );
+    question: messengerStr(j['question']),
+    answers: messengerList(
+      j['answers'],
+      (a) => PollAnswer(
+        id: messengerStr(a['id']),
+        text: messengerStr(a['text']),
+        votes: messengerInt(a['votes']),
+        mine: messengerBool(a['mine']),
+      ),
+    ),
+    maxSelections: messengerInt(j['max_selections']) <= 0 ? 1 : messengerInt(j['max_selections']),
+    disclosed: j['disclosed'] != false,
+    ended: messengerBool(j['ended']),
+    voters: messengerInt(j['voters']),
+  );
 
   Map<String, dynamic> toJson() => {
-        'question': question,
-        'max_selections': maxSelections,
-        'disclosed': disclosed,
-        'ended': ended,
-        'voters': voters,
-        'answers': [for (final a in answers) {'id': a.id, 'text': a.text, 'votes': a.votes, 'mine': a.mine}],
-      };
+    'question': question,
+    'max_selections': maxSelections,
+    'disclosed': disclosed,
+    'ended': ended,
+    'voters': voters,
+    'answers': [
+      for (final a in answers) {'id': a.id, 'text': a.text, 'votes': a.votes, 'mine': a.mine},
+    ],
+  };
 }
 
 /// One tappable thing under a message, or one key of a bot's keyboard.
@@ -137,8 +177,13 @@ class BridgedButton {
   /// What the app can do with this kind today; the rest is drawn dimmed.
   bool get actionable => const {'callback', 'url', 'copy', 'webapp', 'text'}.contains(kind);
 
-  factory BridgedButton.fromJson(Map<String, dynamic> j) =>
-      BridgedButton(id: messengerStr(j['id']), text: messengerStr(j['text']), kind: messengerStr(j['kind']).isEmpty ? 'disabled' : messengerStr(j['kind']), url: messengerStr(j['url']), style: messengerStr(j['style']));
+  factory BridgedButton.fromJson(Map<String, dynamic> j) => BridgedButton(
+    id: messengerStr(j['id']),
+    text: messengerStr(j['text']),
+    kind: messengerStr(j['kind']).isEmpty ? 'disabled' : messengerStr(j['kind']),
+    url: messengerStr(j['url']),
+    style: messengerStr(j['style']),
+  );
 }
 
 List<List<BridgedButton>> _buttonRows(Object? v) {
@@ -146,7 +191,10 @@ List<List<BridgedButton>> _buttonRows(Object? v) {
   final rows = <List<BridgedButton>>[];
   for (final r in v) {
     if (r is! List) continue;
-    final row = [for (final b in r) if (b is Map) BridgedButton.fromJson(b.cast<String, dynamic>())];
+    final row = [
+      for (final b in r)
+        if (b is Map) BridgedButton.fromJson(b.cast<String, dynamic>()),
+    ];
     if (row.isNotEmpty) rows.add(row);
   }
   return rows;
@@ -154,19 +202,26 @@ List<List<BridgedButton>> _buttonRows(Object? v) {
 
 /// The keys a bot shows under the composer.
 class BridgedKeyboard {
-  const BridgedKeyboard({this.rows = const [], this.oneTime = false, this.resize = false, this.persistent = false, this.placeholder = '', this.hide = false});
+  const BridgedKeyboard({
+    this.rows = const [],
+    this.oneTime = false,
+    this.resize = false,
+    this.persistent = false,
+    this.placeholder = '',
+    this.hide = false,
+  });
   final List<List<BridgedButton>> rows;
   final bool oneTime, resize, persistent, hide;
   final String placeholder;
 
   factory BridgedKeyboard.fromJson(Map<String, dynamic> j) => BridgedKeyboard(
-        rows: _buttonRows(j['rows']),
-        oneTime: messengerBool(j['one_time']),
-        resize: messengerBool(j['resize']),
-        persistent: messengerBool(j['persistent']),
-        placeholder: messengerStr(j['placeholder']),
-        hide: messengerBool(j['hide']),
-      );
+    rows: _buttonRows(j['rows']),
+    oneTime: messengerBool(j['one_time']),
+    resize: messengerBool(j['resize']),
+    persistent: messengerBool(j['persistent']),
+    placeholder: messengerStr(j['placeholder']),
+    hide: messengerBool(j['hide']),
+  );
 }
 
 class BotCommand {
@@ -177,7 +232,13 @@ class BotCommand {
 
 /// What a chat with a bot offers.
 class BotInfo {
-  const BotInfo({this.description = '', this.commands = const [], this.menuText = '', this.menuUrl = '', this.inline = false});
+  const BotInfo({
+    this.description = '',
+    this.commands = const [],
+    this.menuText = '',
+    this.menuUrl = '',
+    this.inline = false,
+  });
   final String description;
   final List<BotCommand> commands;
 
@@ -188,12 +249,15 @@ class BotInfo {
   bool get isEmpty => commands.isEmpty && menuUrl.isEmpty;
 
   factory BotInfo.fromJson(Map<String, dynamic> j) => BotInfo(
-        description: messengerStr(j['description']),
-        commands: messengerList(j['commands'], (c) => BotCommand(command: messengerStr(c['command']), description: messengerStr(c['description']))),
-        menuText: messengerStr(j['menu_text']),
-        menuUrl: messengerStr(j['menu_url']),
-        inline: messengerBool(j['inline']),
-      );
+    description: messengerStr(j['description']),
+    commands: messengerList(
+      j['commands'],
+      (c) => BotCommand(command: messengerStr(c['command']), description: messengerStr(c['description'])),
+    ),
+    menuText: messengerStr(j['menu_text']),
+    menuUrl: messengerStr(j['menu_url']),
+    inline: messengerBool(j['inline']),
+  );
 }
 
 /// What the network answered to a button press.
@@ -207,7 +271,13 @@ class ButtonResult {
 
   factory ButtonResult.fromJson(Object? v) {
     final j = v is Map ? v.cast<String, dynamic>() : const <String, dynamic>{};
-    return ButtonResult(text: messengerStr(j['text']), alert: messengerBool(j['alert']), url: messengerStr(j['url']), webApp: messengerBool(j['web_app']), full: messengerBool(j['full']));
+    return ButtonResult(
+      text: messengerStr(j['text']),
+      alert: messengerBool(j['alert']),
+      url: messengerStr(j['url']),
+      webApp: messengerBool(j['web_app']),
+      full: messengerBool(j['full']),
+    );
   }
 }
 
@@ -280,61 +350,83 @@ class BridgedMessage {
   DateTime get at => DateTime.fromMillisecondsSinceEpoch(ts);
 
   /// A copy with a few fields changed: what the app shows at once for an action the network has not confirmed yet.
-  BridgedMessage copyWith({String? body, String? html, bool? edited, bool? redacted, List<BridgedReaction>? reactions, BridgedPoll? poll, bool? pinned, bool? starred}) => BridgedMessage(
-        id: id,
-        chatId: chatId,
-        sender: sender,
-        kind: kind,
-        body: body ?? this.body,
-        ts: ts,
-        media: media,
-        replyTo: replyTo,
-        thread: thread,
-        edited: edited ?? this.edited,
-        redacted: redacted ?? this.redacted,
-        reactions: reactions ?? this.reactions,
-        location: location,
-        contact: contact,
-        html: html ?? this.html,
-        poll: poll ?? this.poll,
-        buttons: buttons,
-        keyboard: keyboard,
-        forwarded: forwarded,
-        viewOnce: viewOnce,
-        pinned: pinned ?? this.pinned,
-        starred: starred ?? this.starred,
-        expiresAt: expiresAt,
-        native: native,
-        plugin: plugin,
-      );
+  BridgedMessage copyWith({
+    String? body,
+    String? html,
+    bool? edited,
+    bool? redacted,
+    List<BridgedReaction>? reactions,
+    BridgedPoll? poll,
+    bool? pinned,
+    bool? starred,
+  }) => BridgedMessage(
+    id: id,
+    chatId: chatId,
+    sender: sender,
+    kind: kind,
+    body: body ?? this.body,
+    ts: ts,
+    media: media,
+    replyTo: replyTo,
+    thread: thread,
+    edited: edited ?? this.edited,
+    redacted: redacted ?? this.redacted,
+    reactions: reactions ?? this.reactions,
+    location: location,
+    contact: contact,
+    html: html ?? this.html,
+    poll: poll ?? this.poll,
+    buttons: buttons,
+    keyboard: keyboard,
+    forwarded: forwarded,
+    viewOnce: viewOnce,
+    pinned: pinned ?? this.pinned,
+    starred: starred ?? this.starred,
+    expiresAt: expiresAt,
+    native: native,
+    plugin: plugin,
+  );
 
   factory BridgedMessage.fromJson(Map<String, dynamic> j) => BridgedMessage(
-        id: messengerStr(j['id']),
-        chatId: messengerStr(j['chat_id']),
-        sender: BridgedSender.fromJson(j['sender']),
-        kind: messengerStr(j['kind']).isEmpty ? 'text' : messengerStr(j['kind']),
-        body: messengerStr(j['body']),
-        ts: messengerInt(j['ts']),
-        media: j['media'] is Map ? BridgedMedia.fromJson((j['media'] as Map).cast()) : null,
-        replyTo: messengerStr(j['reply_to']),
-        thread: messengerStr(j['thread']),
-        edited: messengerBool(j['edited']),
-        redacted: messengerBool(j['redacted']),
-        reactions: messengerList(j['reactions'], (r) => BridgedReaction(key: messengerStr(r['key']), count: messengerInt(r['count']), mine: messengerBool(r['mine']), by: [for (final n in (r['by'] as List? ?? const [])) '$n'])),
-        location: messengerStr(j['location']),
-        contact: j['contact'] is Map ? BridgedContact(name: messengerStr((j['contact'] as Map)['name']), phone: messengerStr((j['contact'] as Map)['phone'])) : null,
-        html: messengerStr(j['html']),
-        poll: j['poll'] is Map ? BridgedPoll.fromJson((j['poll'] as Map).cast()) : null,
-        buttons: _buttonRows(j['buttons']),
-        keyboard: j['keyboard'] is Map ? BridgedKeyboard.fromJson((j['keyboard'] as Map).cast()) : null,
-        forwarded: messengerBool(j['forwarded']),
-        viewOnce: messengerBool(j['view_once']),
-        pinned: messengerBool(j['pinned']),
-        starred: messengerBool(j['starred']),
-        expiresAt: messengerInt(j['expires_at']),
-        native: j['native'] is Map ? (j['native'] as Map).cast<String, dynamic>() : const {},
-        plugin: j['plugin'] is Map && (j['plugin'] as Map).isNotEmpty ? (j['plugin'] as Map).cast<String, dynamic>() : null,
-      );
+    id: messengerStr(j['id']),
+    chatId: messengerStr(j['chat_id']),
+    sender: BridgedSender.fromJson(j['sender']),
+    kind: messengerStr(j['kind']).isEmpty ? 'text' : messengerStr(j['kind']),
+    body: messengerStr(j['body']),
+    ts: messengerInt(j['ts']),
+    media: j['media'] is Map ? BridgedMedia.fromJson((j['media'] as Map).cast()) : null,
+    replyTo: messengerStr(j['reply_to']),
+    thread: messengerStr(j['thread']),
+    edited: messengerBool(j['edited']),
+    redacted: messengerBool(j['redacted']),
+    reactions: messengerList(
+      j['reactions'],
+      (r) => BridgedReaction(
+        key: messengerStr(r['key']),
+        count: messengerInt(r['count']),
+        mine: messengerBool(r['mine']),
+        by: [for (final n in (r['by'] as List? ?? const [])) '$n'],
+      ),
+    ),
+    location: messengerStr(j['location']),
+    contact: j['contact'] is Map
+        ? BridgedContact(
+            name: messengerStr((j['contact'] as Map)['name']),
+            phone: messengerStr((j['contact'] as Map)['phone']),
+          )
+        : null,
+    html: messengerStr(j['html']),
+    poll: j['poll'] is Map ? BridgedPoll.fromJson((j['poll'] as Map).cast()) : null,
+    buttons: _buttonRows(j['buttons']),
+    keyboard: j['keyboard'] is Map ? BridgedKeyboard.fromJson((j['keyboard'] as Map).cast()) : null,
+    forwarded: messengerBool(j['forwarded']),
+    viewOnce: messengerBool(j['view_once']),
+    pinned: messengerBool(j['pinned']),
+    starred: messengerBool(j['starred']),
+    expiresAt: messengerInt(j['expires_at']),
+    native: j['native'] is Map ? (j['native'] as Map).cast<String, dynamic>() : const {},
+    plugin: j['plugin'] is Map && (j['plugin'] as Map).isNotEmpty ? (j['plugin'] as Map).cast<String, dynamic>() : null,
+  );
 }
 
 /// Messages oldest first. Networks time to the second, so several messages often share a time: those keep the order they were

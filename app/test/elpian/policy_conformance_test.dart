@@ -83,8 +83,11 @@ void main() {
       );
 
       if (expected.containsKey('mayHostChildren')) {
-        expect(policy.mayHostChildren, expected['mayHostChildren'],
-            reason: 'mayHostChildren');
+        expect(
+          policy.mayHostChildren,
+          expected['mayHostChildren'],
+          reason: 'mayHostChildren',
+        );
       }
 
       final expectedLimits = expected['limits'];

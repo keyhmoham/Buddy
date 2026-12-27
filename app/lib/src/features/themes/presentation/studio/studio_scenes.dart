@@ -72,15 +72,8 @@ class StudioPicture extends StatelessWidget {
     StudioPart.page,
     leaf: false,
     child: Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: context.style(SpaceProps.page),
-        vertical: context.space(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: context.space(12),
-        children: children,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: context.style(SpaceProps.page), vertical: context.space(16)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: context.space(12), children: children),
     ),
   );
 
@@ -88,9 +81,7 @@ class StudioPicture extends StatelessWidget {
     StudioPart.title,
     child: Text(
       text,
-      textAlign: context.style(LayoutProps.titles) == TitlePlace.center
-          ? TextAlign.center
-          : TextAlign.start,
+      textAlign: context.style(LayoutProps.titles) == TitlePlace.center ? TextAlign.center : TextAlign.start,
       style: Theme.of(context).textTheme.headlineSmall,
     ),
   );
@@ -98,11 +89,7 @@ class StudioPicture extends StatelessWidget {
   Widget _chats(BuildContext context) {
     final people = [
       (inLanguage('Sara', 'سارا'), inLanguage('Tap any part to change it', 'روی هر بخش بزن تا عوضش کنی'), 2),
-      (
-        inLanguage('Design team', 'تیم طراحی'),
-        inLanguage('The new look is ready', 'ظاهر جدید آماده است'),
-        0,
-      ),
+      (inLanguage('Design team', 'تیم طراحی'), inLanguage('The new look is ready', 'ظاهر جدید آماده است'), 0),
       (inLanguage('Omid', 'امید'), inLanguage('Thank you!', 'ممنون!'), 0),
     ];
     return Column(
@@ -110,19 +97,12 @@ class StudioPicture extends StatelessWidget {
       children: [
         _page(context, [
           _title(context, context.l10n.chats),
-          _Spot(
-            StudioPart.field,
-            child: SoftSearchField(hintText: context.l10n.search),
-          ),
+          _Spot(StudioPart.field, child: SoftSearchField(hintText: context.l10n.search)),
           _Spot(
             StudioPart.tabs,
             child: SegmentedTabBar(
               selectedIndex: 0,
-              labels: [
-                context.l10n.all,
-                inLanguage('People', 'افراد'),
-                inLanguage('Agents', 'ایجنت‌ها'),
-              ],
+              labels: [context.l10n.all, inLanguage('People', 'افراد'), inLanguage('Agents', 'ایجنت‌ها')],
             ),
           ),
           _Spot(
@@ -135,10 +115,7 @@ class StudioPicture extends StatelessWidget {
                     StudioPart.row,
                     leaf: false,
                     child: AppRow(
-                      leading: _Spot(
-                        StudioPart.avatar,
-                        child: LetterTile(name),
-                      ),
+                      leading: _Spot(StudioPart.avatar, child: LetterTile(name)),
                       title: name,
                       subtitle: Text(text, style: AppRow.subtitleStyle(context)),
                       time: appDigits('10:2$i'),
@@ -152,16 +129,13 @@ class StudioPicture extends StatelessWidget {
         _Spot(
           StudioPart.navigation,
           child: Padding(
-            padding: context.style(LayoutProps.navigation) ==
-                    NavigationLook.attached
+            padding: context.style(LayoutProps.navigation) == NavigationLook.attached
                 ? EdgeInsets.zero
                 : context.insets(const EdgeInsets.fromLTRB(24, 0, 24, 16)),
             child: Material(
               color: context.palette.island,
               shape: context.style.shape(
-                context.style(LayoutProps.navigation) == NavigationLook.attached
-                    ? 0
-                    : context.style(ShapeProps.bar),
+                context.style(LayoutProps.navigation) == NavigationLook.attached ? 0 : context.style(ShapeProps.bar),
               ),
               clipBehavior: Clip.antiAlias,
               child: NavigationBar(
@@ -204,12 +178,7 @@ class StudioPicture extends StatelessWidget {
                     SizedBox(width: context.space(10)),
                     LetterTile(inLanguage('Sara', 'سارا'), size: 32),
                     SizedBox(width: context.space(10)),
-                    Expanded(
-                      child: Text(
-                        inLanguage('Sara', 'سارا'),
-                        style: AppRow.titleStyle(context),
-                      ),
-                    ),
+                    Expanded(child: Text(inLanguage('Sara', 'سارا'), style: AppRow.titleStyle(context))),
                   ],
                 ),
               ),
@@ -219,26 +188,16 @@ class StudioPicture extends StatelessWidget {
               (false, inLanguage('Is the new look ready?', 'ظاهر جدید آماده است؟')),
               (false, inLanguage('I would love to see it.', 'خیلی دوست دارم ببینمش.')),
               (true, inLanguage('Yes, have a look.', 'بله، یک نگاهی بینداز.')),
-              (
-                true,
-                inLanguage(
-                  'It holds in light and in dark.',
-                  'هم در روشن خوب است هم در تیره.',
-                ),
-              ),
+              (true, inLanguage('It holds in light and in dark.', 'هم در روشن خوب است هم در تیره.')),
               (false, inLanguage('Beautiful!', 'چه زیبا!')),
             ])
               Padding(
-                padding: context.insets(
-                  const EdgeInsets.symmetric(horizontal: ChatMetrics.side),
-                ),
+                padding: context.insets(const EdgeInsets.symmetric(horizontal: ChatMetrics.side)),
                 child: _message(context, mine, text),
               ),
             SizedBox(height: context.space(8)),
             Padding(
-              padding: context.insets(
-                const EdgeInsets.symmetric(horizontal: ChatMetrics.side),
-              ),
+              padding: context.insets(const EdgeInsets.symmetric(horizontal: ChatMetrics.side)),
               child: _Spot(
                 StudioPart.field,
                 child: TextField(
@@ -257,33 +216,23 @@ class StudioPicture extends StatelessWidget {
   );
 
   Widget _message(BuildContext context, bool mine, String text) => Align(
-    alignment: mine
-        ? AlignmentDirectional.centerEnd
-        : AlignmentDirectional.centerStart,
+    alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
     child: FractionallySizedBox(
       widthFactor: context.style(ChatProps.messageWidth),
-      alignment: mine
-          ? AlignmentDirectional.centerEnd
-          : AlignmentDirectional.centerStart,
+      alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
       child: Align(
-        alignment: mine
-            ? AlignmentDirectional.centerEnd
-            : AlignmentDirectional.centerStart,
+        alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
         child: _Spot(
           mine ? StudioPart.mine : StudioPart.theirs,
           child: Container(
-            padding: context.insets(
-              const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            ),
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
             decoration: ThemeChrome.messageBubble(context, mine: mine),
             child: Text(
               text,
               style: TextStyle(
                 fontSize: context.text.body,
                 height: context.style(TextProps.rowLine),
-                color: mine
-                    ? context.palette.onBubbleOut
-                    : context.palette.onBubbleIn,
+                color: mine ? context.palette.onBubbleOut : context.palette.onBubbleIn,
               ),
             ),
           ),
@@ -324,30 +273,20 @@ class StudioPicture extends StatelessWidget {
         Expanded(
           child: _Spot(
             StudioPart.button,
-            child: FilledButton(
-              onPressed: () {},
-              child: Text(inLanguage('Continue', 'ادامه')),
-            ),
+            child: FilledButton(onPressed: () {}, child: Text(inLanguage('Continue', 'ادامه'))),
           ),
         ),
         Expanded(
           child: _Spot(
             StudioPart.quietButton,
-            child: FilledButton.tonal(
-              onPressed: () {},
-              child: Text(inLanguage('Not now', 'بعداً')),
-            ),
+            child: FilledButton.tonal(onPressed: () {}, child: Text(inLanguage('Not now', 'بعداً'))),
           ),
         ),
       ],
     ),
     _Spot(
       StudioPart.field,
-      child: TextField(
-        decoration: InputDecoration(
-          hintText: inLanguage('Your name', 'نام شما'),
-        ),
-      ),
+      child: TextField(decoration: InputDecoration(hintText: inLanguage('Your name', 'نام شما'))),
     ),
     Row(
       children: [
@@ -358,9 +297,7 @@ class StudioPicture extends StatelessWidget {
           inLanguage('Tara', 'تارا'),
         ])
           Padding(
-            padding: context.insetsDirectional(
-              const EdgeInsetsDirectional.only(end: 8),
-            ),
+            padding: context.insetsDirectional(const EdgeInsetsDirectional.only(end: 8)),
             child: _Spot(StudioPart.avatar, child: LetterTile(name)),
           ),
         const Spacer(),
@@ -386,17 +323,12 @@ class _Icon extends StatelessWidget {
 
 /// Which part is open and what a tap on one does.
 class _Parts extends InheritedWidget {
-  const _Parts({
-    required this.chosen,
-    required this.onPart,
-    required super.child,
-  });
+  const _Parts({required this.chosen, required this.onPart, required super.child});
   final StudioPart? chosen;
   final ValueChanged<StudioPart>? onPart;
 
   @override
-  bool updateShouldNotify(_Parts old) =>
-      chosen != old.chosen || onPart != old.onPart;
+  bool updateShouldNotify(_Parts old) => chosen != old.chosen || onPart != old.onPart;
 }
 
 /// A part of the picture that can be tapped; the one whose props are open has
@@ -423,14 +355,10 @@ class _Spot extends StatelessWidget {
           decoration: ShapeDecoration(
             shape: context.style.shape(
               context.corner(8),
-              side: open
-                  ? BorderSide(color: context.palette.accent, width: 2)
-                  : BorderSide.none,
+              side: open ? BorderSide(color: context.palette.accent, width: 2) : BorderSide.none,
             ),
           ),
-          child: leaf
-              ? ExcludeFocus(child: IgnorePointer(child: child))
-              : child,
+          child: leaf ? ExcludeFocus(child: IgnorePointer(child: child)) : child,
         ),
       ),
     );

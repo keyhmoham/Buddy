@@ -24,9 +24,7 @@ mixin _ChatListActions on _ChatListBase {
     // A project's room, from the home chats list, opens that room in its
     // workspace. Direct chats, and rooms in the floating messenger, open here.
     final openRoom = widget.onOpenSpaceRoom;
-    if (!chat.direct &&
-        openRoom != null &&
-        (chat.spaceId.isNotEmpty || chat.spaceName.isNotEmpty)) {
+    if (!chat.direct && openRoom != null && (chat.spaceId.isNotEmpty || chat.spaceName.isNotEmpty)) {
       openRoom(chat.spaceId, chat.spaceName, chat.roomName, chat.roomId);
       return;
     }
@@ -43,11 +41,7 @@ mixin _ChatListActions on _ChatListBase {
   // Long-pressing a chat pins or unpins it (and deletes a direct chat for
   // the caller).
   @override
-  Future<void> _chatMenu(
-    ChatSummary chat, {
-    Offset? at,
-    BuildContext? anchor,
-  }) async {
+  Future<void> _chatMenu(ChatSummary chat, {Offset? at, BuildContext? anchor}) async {
     final repo = ref.read(messengersProvider);
     final picked = await showAppPicker<String>(
       context: context,
@@ -59,16 +53,12 @@ mixin _ChatListActions on _ChatListBase {
           children: [
             ListTile(
               leading: Icon(chat.pinned ? AppIcons.pinFilled : AppIcons.pin),
-              title: Text(
-                chat.pinned ? context.l10n.unpin : context.l10n.pinToTop,
-              ),
+              title: Text(chat.pinned ? context.l10n.unpin : context.l10n.pinToTop),
               onTap: () => Navigator.pop(context, 'pin'),
             ),
             ListTile(
               leading: Icon(chat.muted ? AppIcons.bellRing : AppIcons.bellOff),
-              title: Text(
-                chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat,
-              ),
+              title: Text(chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat),
               onTap: () => Navigator.pop(context, 'mute'),
             ),
             if (chat.isBridged)
@@ -113,11 +103,9 @@ mixin _ChatListActions on _ChatListBase {
   }
 
   Future<void> _newChat() async {
-    final picked = await Navigator.of(context).push<Object>(
-      MaterialPageRoute<Object>(
-        builder: (_) => const NewChatPage(),
-      ),
-    );
+    final picked = await Navigator.of(
+      context,
+    ).push<Object>(MaterialPageRoute<Object>(builder: (_) => const NewChatPage()));
     if (picked == null || !mounted) return;
     // Someone on a connected messenger: the same list, a different way to start the chat.
     if (picked is NewChatPick) {
@@ -138,10 +126,7 @@ mixin _ChatListActions on _ChatListBase {
 
   /// Makes the room the new-room-or-group page asked for, and opens it.
   /// The page closes first, so the room opens over the list and not over the form.
-  Future<bool> _newSpaceNamed(
-    String name,
-    void Function(Workspace) made,
-  ) async {
+  Future<bool> _newSpaceNamed(String name, void Function(Workspace) made) async {
     try {
       made(await _does.createRoom(name));
       return true;
@@ -172,16 +157,10 @@ mixin _ChatListActions on _ChatListBase {
     final overlay = Overlay.of(fabContext).context.findRenderObject();
     if (overlay is! RenderBox) return;
     final topLeft = box.localToGlobal(Offset.zero, ancestor: overlay);
-    final bottomRight = box.localToGlobal(
-      box.size.bottomRight(Offset.zero),
-      ancestor: overlay,
-    );
+    final bottomRight = box.localToGlobal(box.size.bottomRight(Offset.zero), ancestor: overlay);
     final picked = await showAppMenu<String>(
       context: fabContext,
-      position: RelativeRect.fromRect(
-        Rect.fromPoints(topLeft, bottomRight),
-        Offset.zero & overlay.size,
-      ),
+      position: RelativeRect.fromRect(Rect.fromPoints(topLeft, bottomRight), Offset.zero & overlay.size),
       items: [
         PopupMenuItem(
           value: 'space',
@@ -193,11 +172,7 @@ mixin _ChatListActions on _ChatListBase {
         ),
         PopupMenuItem(
           value: 'chat',
-          child: ListTile(
-            dense: true,
-            leading: const Icon(AppIcons.compose),
-            title: Text(context.l10n.newChat),
-          ),
+          child: ListTile(dense: true, leading: const Icon(AppIcons.compose), title: Text(context.l10n.newChat)),
         ),
       ],
     );
@@ -206,16 +181,12 @@ mixin _ChatListActions on _ChatListBase {
       // One page for both: Decillion room first, then a group on each connected messenger that can make them.
       Workspace? room;
       // Without messengers there is nothing to choose: the room is made as before.
-      if (ref.read(messengersProvider) == null ||
-          ref.read(messengerApiProvider) == null) {
+      if (ref.read(messengersProvider) == null || ref.read(messengerApiProvider) == null) {
         room = await promptCreateWorkspace(context);
         if (room != null && mounted) await _openCreatedSpace(room);
         return;
       }
-      final chat = await promptNewGroup(
-        context,
-        onCreateSpace: (name) => _newSpaceNamed(name, (w) => room = w),
-      );
+      final chat = await promptNewGroup(context, onCreateSpace: (name) => _newSpaceNamed(name, (w) => room = w));
       if (!mounted) return;
       if (room != null) {
         await _openCreatedSpace(room!);

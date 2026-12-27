@@ -12,17 +12,17 @@ import 'resources.dart';
 /// headers it needs), bytes already at hand, or the asset bundle.
 class ElpianMedia {
   const ElpianMedia.network(this.url, {this.headers = const {}, this.mime = ''})
-      : bytes = null,
-        asset = false;
+    : bytes = null,
+      asset = false;
   const ElpianMedia.memory(Uint8List this.bytes, {this.mime = ''})
-      : url = '',
-        headers = const {},
-        asset = false;
+    : url = '',
+      headers = const {},
+      asset = false;
   const ElpianMedia.asset(this.url)
-      : bytes = null,
-        headers = const {},
-        mime = '',
-        asset = true;
+    : bytes = null,
+      headers = const {},
+      mime = '',
+      asset = true;
 
   final String url;
   final Map<String, String> headers;
@@ -118,8 +118,10 @@ class ElpianMedia {
     if (src.isEmpty) return null;
     final lower = src.length > 16 ? src.substring(0, 16).toLowerCase() : src;
     if (lower.startsWith('<svg') || lower.startsWith('<?xml')) {
-      return ElpianMedia.memory(Uint8List.fromList(utf8.encode(src)),
-          mime: 'image/svg+xml');
+      return ElpianMedia.memory(
+        Uint8List.fromList(utf8.encode(src)),
+        mime: 'image/svg+xml',
+      );
     }
     if (lower.startsWith('data:')) {
       try {
@@ -152,8 +154,11 @@ typedef ElpianMediaResolver = FutureOr<ElpianMedia?> Function(String src);
 
 /// The host's [ElpianMediaResolver] for the frontends under it.
 class ElpianMediaScope extends InheritedWidget {
-  const ElpianMediaScope(
-      {super.key, required this.resolver, required super.child});
+  const ElpianMediaScope({
+    super.key,
+    required this.resolver,
+    required super.child,
+  });
 
   final ElpianMediaResolver resolver;
 
@@ -166,7 +171,9 @@ class ElpianMediaScope extends InheritedWidget {
 
 /// Resolves [src] with the host's resolver, then the engine's fallback.
 Future<ElpianMedia?> resolveElpianMedia(
-    ElpianMediaResolver? resolver, String src) async {
+  ElpianMediaResolver? resolver,
+  String src,
+) async {
   if (resolver != null) {
     final media = await resolver(src);
     if (media != null) return media;
@@ -231,22 +238,29 @@ class _ElpianMediaImageState extends State<ElpianMediaImage> {
       return;
     }
     _media = null;
-    resolveElpianMedia(_resolver, widget.src).then((media) {
-      if (!mounted || generation != _generation) return;
-      setState(() {
-        _media = media;
-        if (media == null) _error = 'no image';
-      });
-    }, onError: (Object e) {
-      if (!mounted || generation != _generation) return;
-      setState(() => _error = e);
-    });
+    resolveElpianMedia(_resolver, widget.src).then(
+      (media) {
+        if (!mounted || generation != _generation) return;
+        setState(() {
+          _media = media;
+          if (media == null) _error = 'no image';
+        });
+      },
+      onError: (Object e) {
+        if (!mounted || generation != _generation) return;
+        setState(() => _error = e);
+      },
+    );
   }
 
   int? _cache(double? v) {
     if (v == null || v <= 0 || !v.isFinite) return null;
-    final ratio = WidgetsBinding
-            .instance.platformDispatcher.implicitView?.devicePixelRatio ??
+    final ratio =
+        WidgetsBinding
+            .instance
+            .platformDispatcher
+            .implicitView
+            ?.devicePixelRatio ??
         1;
     return (v * ratio).round();
   }
@@ -262,17 +276,27 @@ class _ElpianMediaImageState extends State<ElpianMediaImage> {
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(8),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.broken_image_outlined,
-                  color: scheme.onSurfaceVariant, size: 22),
-              if (alt.isNotEmpty)
-                Text(alt,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.broken_image_outlined,
+                  color: scheme.onSurfaceVariant,
+                  size: 22,
+                ),
+                if (alt.isNotEmpty)
+                  Text(
+                    alt,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                        fontSize: 11, color: scheme.onSurfaceVariant)),
-            ]),
+                      fontSize: 11,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -297,66 +321,78 @@ class _ElpianMediaImageState extends State<ElpianMediaImage> {
     if (media.isSvg) {
       final placeholder = _loading();
       if (media.bytes != null) {
-        return SvgPicture.memory(media.bytes!,
-            width: w,
-            height: h,
-            fit: widget.fit,
-            semanticsLabel: widget.alt,
-            placeholderBuilder: (_) => placeholder,
-            errorBuilder: onError);
-      }
-      if (media.asset) {
-        return SvgPicture.asset(media.url,
-            width: w,
-            height: h,
-            fit: widget.fit,
-            semanticsLabel: widget.alt,
-            errorBuilder: onError);
-      }
-      return SvgPicture.network(media.url,
-          headers: media.headers,
+        return SvgPicture.memory(
+          media.bytes!,
           width: w,
           height: h,
           fit: widget.fit,
           semanticsLabel: widget.alt,
           placeholderBuilder: (_) => placeholder,
-          errorBuilder: onError);
+          errorBuilder: onError,
+        );
+      }
+      if (media.asset) {
+        return SvgPicture.asset(
+          media.url,
+          width: w,
+          height: h,
+          fit: widget.fit,
+          semanticsLabel: widget.alt,
+          errorBuilder: onError,
+        );
+      }
+      return SvgPicture.network(
+        media.url,
+        headers: media.headers,
+        width: w,
+        height: h,
+        fit: widget.fit,
+        semanticsLabel: widget.alt,
+        placeholderBuilder: (_) => placeholder,
+        errorBuilder: onError,
+      );
     }
     if (media.bytes != null) {
-      return Image.memory(media.bytes!,
-          width: w,
-          height: h,
-          fit: widget.fit,
-          semanticLabel: widget.alt,
-          gaplessPlayback: true,
-          cacheWidth: _cache(w),
-          errorBuilder: onError);
-    }
-    if (media.asset) {
-      return Image.asset(media.url,
-          width: w,
-          height: h,
-          fit: widget.fit,
-          semanticLabel: widget.alt,
-          cacheWidth: _cache(w),
-          errorBuilder: onError);
-    }
-    return Image.network(media.url,
-        headers: media.headers.isEmpty ? null : media.headers,
+      return Image.memory(
+        media.bytes!,
         width: w,
         height: h,
         fit: widget.fit,
         semanticLabel: widget.alt,
         gaplessPlayback: true,
         cacheWidth: _cache(w),
-        // On the web an image from a host without CORS headers cannot be
-        // fetched as bytes; it is shown by an <img> element instead (which
-        // cannot carry headers, so only for sources that need none).
-        webHtmlElementStrategy: kIsWeb && media.headers.isEmpty
-            ? WebHtmlElementStrategy.fallback
-            : WebHtmlElementStrategy.never,
-        loadingBuilder: (context, child, progress) =>
-            progress == null ? child : _loading(),
-        errorBuilder: onError);
+        errorBuilder: onError,
+      );
+    }
+    if (media.asset) {
+      return Image.asset(
+        media.url,
+        width: w,
+        height: h,
+        fit: widget.fit,
+        semanticLabel: widget.alt,
+        cacheWidth: _cache(w),
+        errorBuilder: onError,
+      );
+    }
+    return Image.network(
+      media.url,
+      headers: media.headers.isEmpty ? null : media.headers,
+      width: w,
+      height: h,
+      fit: widget.fit,
+      semanticLabel: widget.alt,
+      gaplessPlayback: true,
+      cacheWidth: _cache(w),
+      // On the web an image from a host without CORS headers cannot be
+      // fetched as bytes; it is shown by an <img> element instead (which
+      // cannot carry headers, so only for sources that need none).
+      webHtmlElementStrategy: kIsWeb && media.headers.isEmpty
+          ? WebHtmlElementStrategy.fallback
+          : WebHtmlElementStrategy.never,
+      loadingBuilder: (context, child, progress) =>
+          progress == null ? child : _loading(),
+      errorBuilder: onError,
+    );
   }
 }

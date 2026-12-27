@@ -94,8 +94,7 @@ class ExploreSearchController extends ChangeNotifier {
     if (repo != null && api is MessengerFinder) {
       final finder = api as MessengerFinder;
       network = NetworkSearch(repo, finder)..addListener(notifyListeners);
-      popular = NetworkSearch(repo, finder, choices: network)
-        ..addListener(notifyListeners);
+      popular = NetworkSearch(repo, finder, choices: network)..addListener(notifyListeners);
       // Explore may be the first page opened: which networks there are is asked here too.
       if (repo.available == null) unawaited(repo.init());
     }
@@ -148,9 +147,8 @@ class ExploreSearchController extends ChangeNotifier {
   bool get _onMedia => _chats != allChats && _chats != FindKinds.messages;
 
   /// What the messengers are asked for as the page stands.
-  List<String> get findKinds => _scope != ExploreScope.chats || _chats == allChats
-      ? findKindsOf(_scope)
-      : [_onMedia ? FindKinds.media : _chats];
+  List<String> get findKinds =>
+      _scope != ExploreScope.chats || _chats == allChats ? findKindsOf(_scope) : [_onMedia ? FindKinds.media : _chats];
 
   /// Whether the page shows Buddy's own answers: not when it is narrowed to
   /// messages or media.
@@ -196,8 +194,7 @@ class ExploreSearchController extends ChangeNotifier {
   ExploreScope get scope => _scope;
 
   /// Whether the page shows answers instead of its resting content.
-  bool get active =>
-_open || !resting;
+  bool get active => _open || !resting;
 
   /// Nothing is asked for yet: the page keeps its resting content.
   bool get resting => _query.trim().isEmpty && _scope == ExploreScope.all;
@@ -261,10 +258,7 @@ _open || !resting;
       return;
     }
     loading = true;
-    _debounce = Timer(
-      immediate ? Duration.zero : const Duration(milliseconds: 280),
-      () => unawaited(_run()),
-    );
+    _debounce = Timer(immediate ? Duration.zero : const Duration(milliseconds: 280), () => unawaited(_run()));
   }
 
   Future<void> reload() => _run();
@@ -307,24 +301,14 @@ _open || !resting;
     } catch (_) {}
   }
 
-  Future<List<ExploreHit>> _fetch(
-    HitKind kind,
-    String q,
-    int limit,
-  ) async {
+  Future<List<ExploreHit>> _fetch(HitKind kind, String q, int limit) async {
     final service = _service;
     switch (kind) {
       case HitKind.people:
         final users = await service.searchUsers(q, limit: limit, offset: 0);
         return [
           for (final u in users)
-            ExploreHit(
-              kind: kind,
-              title: u.handle,
-              subtitle: '@${u.handle}',
-              id: u.id,
-              avatar: u.avatar,
-            ),
+            ExploreHit(kind: kind, title: u.handle, subtitle: '@${u.handle}', id: u.id, avatar: u.avatar),
         ];
       case HitKind.spaces:
         final spaces = await service.searchSpaces(q, limit: limit, offset: 0);
@@ -334,9 +318,7 @@ _open || !resting;
               kind: kind,
               title: '${sp['name'] ?? ''}',
               id: '${sp['id'] ?? ''}',
-              subtitle: sp['member'] == false
-                  ? _t('Public space', 'فضای عمومی')
-                  : _t('Your space', 'فضای شما'),
+              subtitle: sp['member'] == false ? _t('Public space', 'فضای عمومی') : _t('Your space', 'فضای شما'),
               avatar: '${sp['avatar'] ?? ''}',
               payload: sp,
             ),
@@ -350,29 +332,21 @@ _open || !resting;
           if (theirs.isEmpty) rethrow;
         }
         // The chat that was busy last is the likeliest one, on whatever network it is.
-        final chats = [...own, ...theirs]
-          ..sort((a, b) => (b.updatedAt ?? _never).compareTo(a.updatedAt ?? _never));
+        final chats = [...own, ...theirs]..sort((a, b) => (b.updatedAt ?? _never).compareTo(a.updatedAt ?? _never));
         return [
           for (final c in chats.take(limit))
             ExploreHit(
               kind: kind,
               title: c.title,
               id: c.isBridged ? c.roomId : c.spaceId,
-              subtitle: c.lastBody.isEmpty
-                  ? (c.isBridged ? networkName(c.network) : '')
-                  : markupPreview(c.lastBody),
+              subtitle: c.lastBody.isEmpty ? (c.isBridged ? networkName(c.network) : '') : markupPreview(c.lastBody),
               avatar: c.peer?.avatar ?? '',
               at: c.updatedAt,
               payload: c,
             ),
         ];
       case HitKind.posts:
-        final posts = await service.searchPosts(
-          q,
-          following: true,
-          limit: limit,
-          offset: 0,
-        );
+        final posts = await service.searchPosts(q, following: true, limit: limit, offset: 0);
         return [
           for (final p in posts)
             ExploreHit(
@@ -410,8 +384,7 @@ _open || !resting;
                   HitKind.themes => _t('Theme', 'پوسته'),
                   _ => _t('Agent', 'عامل'),
                 },
-                if (l.installs > 0)
-                  persian ? persianDigits('${l.installs}') : '${l.installs}',
+                if (l.installs > 0) persian ? persianDigits('${l.installs}') : '${l.installs}',
                 if (l.description.isNotEmpty) l.description,
               ].join(' · '),
               avatar: l.avatar,
@@ -421,9 +394,7 @@ _open || !resting;
       case HitKind.tasks:
         final needle = q.toLowerCase();
         bool hit(String? a, [String? b]) =>
-            needle.isEmpty ||
-            (a ?? '').toLowerCase().contains(needle) ||
-            (b ?? '').toLowerCase().contains(needle);
+            needle.isEmpty || (a ?? '').toLowerCase().contains(needle) || (b ?? '').toLowerCase().contains(needle);
         return [
           for (final t in today())
             if (hit('${t['title']}', '${t['summary']}'))
@@ -461,20 +432,18 @@ _open || !resting;
     ];
   }
 
-  static String _firstLine(String body, String none) =>
-      postLine(body, none: none);
+  static String _firstLine(String body, String none) => postLine(body, none: none);
 }
 
 /// The first line of a post that says something, without its markup.
 String postLine(String body, {String none = ''}) {
-    final line = body
-        .split('\n')
-        .map((l) => l.replaceAll(RegExp(r'^[#>*\-\s]+'), '').trim())
-        .firstWhere((l) => l.isNotEmpty, orElse: () => none);
-    return line.length > 90 ? '${line.substring(0, 90)}…' : line;
+  final line = body
+      .split('\n')
+      .map((l) => l.replaceAll(RegExp(r'^[#>*\-\s]+'), '').trim())
+      .firstWhere((l) => l.isNotEmpty, orElse: () => none);
+  return line.length > 90 ? '${line.substring(0, 90)}…' : line;
 }
 
 /// Who wrote [p], as the node told it.
 String postAuthor(SocialPost p, String none) =>
     [p.authorName, p.authorHandle].firstWhere((s) => s.isNotEmpty, orElse: () => none);
-

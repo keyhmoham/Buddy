@@ -36,27 +36,28 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     late Future<Map<String, dynamic>?> result;
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        adminReadProvider.overrideWith((ref, call) async => asJsonMap(lookups['${call.namespace}.${call.action}'])),
-      ],
-      child: MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
-      home: Builder(
-        builder: (context) => Scaffold(
-          body: Center(
-            child: FilledButton(
-              onPressed: () => result = showAdminActionForm(context,
-                  namespace: namespace,
-                  action: action,
-                  initialBody: body),
-              child: const Text('open'),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          adminReadProvider.overrideWith((ref, call) async => asJsonMap(lookups['${call.namespace}.${call.action}'])),
+        ],
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: FilledButton(
+                  onPressed: () =>
+                      result = showAdminActionForm(context, namespace: namespace, action: action, initialBody: body),
+                  child: const Text('open'),
+                ),
+              ),
             ),
           ),
         ),
       ),
-    )));
+    );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     return result;
@@ -64,14 +65,11 @@ void main() {
 
   Future<void> shot(WidgetTester tester, String name) async {
     if (shots == null) return;
-    await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile(Uri.file('$shots/form_$name.png')));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile(Uri.file('$shots/form_$name.png')));
   }
 
-  testWidgets('grant credits picks an amount, reason and expiry without typing',
-      (tester) async {
-    final result = await open(tester, 'finance', 'wallet_mint',
-        {'target': 'acct-1', '_name': 'Ada Lovelace'});
+  testWidgets('grant credits picks an amount, reason and expiry without typing', (tester) async {
+    final result = await open(tester, 'finance', 'wallet_mint', {'target': 'acct-1', '_name': 'Ada Lovelace'});
     expect(find.text('Grant credits'), findsOneWidget);
     // No raw RFC 3339 field: expiry is chosen with chips.
     expect(find.text('Never'), findsOneWidget);
@@ -112,8 +110,11 @@ void main() {
   });
 
   testWidgets('a budget can be removed with the No limit chip', (tester) async {
-    final result = await open(tester, 'finance', 'budget_set',
-        {'space': 'space-1', '_cap': 50000000, '_spent': 20000000});
+    final result = await open(tester, 'finance', 'budget_set', {
+      'space': 'space-1',
+      '_cap': 50000000,
+      '_spent': 20000000,
+    });
     await tester.tap(find.widgetWithText(ChoiceChip, 'No limit'));
     await tester.pump();
     await tester.tap(find.text('Remove limit'));
@@ -121,13 +122,12 @@ void main() {
     expect(await result, {'space': 'space-1', 'cap': 0});
   });
 
-  testWidgets('marking a payout paid needs the transfer reference',
-      (tester) async {
+  testWidgets('marking a payout paid needs the transfer reference', (tester) async {
     final result = await open(tester, 'finance', 'payout_resolve', {
       'payout_id': 'p1',
       'status': 'paid',
       '_amount': 500000,
-      '_name': 'ada'
+      '_name': 'ada',
     });
     final button = find.widgetWithText(FilledButton, 'Mark paid');
     expect(tester.widget<FilledButton>(button).onPressed, isNull);
@@ -145,8 +145,7 @@ void main() {
   });
 
   testWidgets('deleting asks for an explicit acknowledgement', (tester) async {
-    final result = await open(tester, 'users', 'account_delete',
-        {'account': 'acct-1', '_name': 'Ada Lovelace'});
+    final result = await open(tester, 'users', 'account_delete', {'account': 'acct-1', '_name': 'Ada Lovelace'});
     expect(find.text('Delete Ada Lovelace?'), findsOneWidget);
     final button = find.widgetWithText(FilledButton, 'Delete user');
     expect(tester.widget<FilledButton>(button).onPressed, isNull);
@@ -158,18 +157,17 @@ void main() {
     expect(await result, {'account': 'acct-1'});
   });
 
-  testWidgets('a new agent picks its model from the configured providers',
-      (tester) async {
+  testWidgets('a new agent picks its model from the configured providers', (tester) async {
     final fixtures = adminFixtures();
-    final result = await open(tester, 'bots', 'bot_create', {
-      'kind': 'agent'
-    }, lookups: {
-      'llm.llm_providers_list': fixtures['llm.llm_providers_list']
-    });
-    await tester.enterText(
-        find.widgetWithText(TextFormField, 'Name'), 'Research analyst');
-    await tester.tap(find.widgetWithText(
-        ChoiceChip, 'OpenAI production account with a long name'));
+    final result = await open(
+      tester,
+      'bots',
+      'bot_create',
+      {'kind': 'agent'},
+      lookups: {'llm.llm_providers_list': fixtures['llm.llm_providers_list']},
+    );
+    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Research analyst');
+    await tester.tap(find.widgetWithText(ChoiceChip, 'OpenAI production account with a long name'));
     await tester.pump();
     // Decision and embedding models are not offered as an agent backbone.
     expect(find.widgetWithText(ChoiceChip, 'gpt-5.4-mini'), findsNothing);
@@ -194,12 +192,9 @@ void main() {
   });
 
   testWidgets('MCP headers are edited as name and value rows', (tester) async {
-    final result = await open(tester, 'tools', 'mcp_register', const {},
-        size: const Size(390, 844));
-    await tester.enterText(
-        find.widgetWithText(TextFormField, 'Name'), 'Market data');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Server URL'),
-        'https://mcp.example.com/sse');
+    final result = await open(tester, 'tools', 'mcp_register', const {}, size: const Size(390, 844));
+    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Market data');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Server URL'), 'https://mcp.example.com/sse');
     await tester.ensureVisible(find.text('Add header'));
     await tester.tap(find.text('Add header'));
     await tester.pump();
@@ -225,25 +220,29 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final queries = <String, Map<String, dynamic>>{};
-    await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(
-      home: Scaffold(
-        body: AdminPageContent(
-          page: 'Finance · Overview',
-          loading: false,
-          results: {'finance.overview': adminFixtures()['finance.overview']},
-          onRefresh: () async {},
-          onAction: (_, _, _) async {},
-          onDirectAction: (_, _, _) async => null,
-          onNavigate: (_) {},
-          onQuery: (call, body) async => queries[call] = body,
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        child: MaterialApp(
+          home: Scaffold(
+            body: AdminPageContent(
+              page: 'Finance · Overview',
+              loading: false,
+              results: {'finance.overview': adminFixtures()['finance.overview']},
+              onRefresh: () async {},
+              onAction: (_, _, _) async {},
+              onDirectAction: (_, _, _) async => null,
+              onNavigate: (_) {},
+              onQuery: (call, body) async => queries[call] = body,
+            ),
+          ),
         ),
       ),
-    )));
+    );
     await tester.pump();
     await tester.tap(find.text('Last 30 days'));
     await tester.pump();
-    final since =
-        DateTime.parse(queries['finance.overview']!['since'] as String);
+    final since = DateTime.parse(queries['finance.overview']!['since'] as String);
     expect(DateTime.now().difference(since).inDays, 30);
     await tester.tap(find.text('All time'));
     await tester.pump();
@@ -253,35 +252,42 @@ void main() {
 
   /// Pumps one admin page with [results] and records its direct actions.
   Future<List<(String, Map<String, dynamic>)>> page(
-      WidgetTester tester, String name, Map<String, dynamic> results) async {
+    WidgetTester tester,
+    String name,
+    Map<String, dynamic> results,
+  ) async {
     tester.view.physicalSize = const Size(1440, 1100);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final calls = <(String, Map<String, dynamic>)>[];
-    await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(
-      theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
-      home: Scaffold(
-        body: AdminPageContent(
-          page: name,
-          loading: false,
-          results: results,
-          onRefresh: () async {},
-          onAction: (_, _, _) async {},
-          onDirectAction: (ns, action, body) async {
-            calls.add(('$ns.$action', body));
-            return null;
-          },
-          onNavigate: (_) {},
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        child: MaterialApp(
+          theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
+          home: Scaffold(
+            body: AdminPageContent(
+              page: name,
+              loading: false,
+              results: results,
+              onRefresh: () async {},
+              onAction: (_, _, _) async {},
+              onDirectAction: (ns, action, body) async {
+                calls.add(('$ns.$action', body));
+                return null;
+              },
+              onNavigate: (_) {},
+            ),
+          ),
         ),
       ),
-    )));
+    );
     await tester.pump();
     return calls;
   }
 
-  testWidgets('editing an imported model keeps what the import recorded',
-      (tester) async {
+  testWidgets('editing an imported model keeps what the import recorded', (tester) async {
     final calls = await page(tester, 'Models', {
       'llm.llm_providers_list': {
         'providers': [
@@ -302,19 +308,18 @@ void main() {
                 'source': 'vercel',
                 'markup': 20,
                 'tags': ['image-generation'],
-              }
+              },
             ],
-          }
-        ]
-      }
+          },
+        ],
+      },
     });
     expect(find.textContaining(r'$0.04 / image'), findsOneWidget);
     expect(find.text('Import from Vercel'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Edit model'));
     await tester.pumpAndSettle();
-    await tester.enterText(
-        find.widgetWithText(TextField, 'Display name (optional)'), 'Flux Pro');
+    await tester.enterText(find.widgetWithText(TextField, 'Display name (optional)'), 'Flux Pro');
     await tester.ensureVisible(find.text('Save'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
@@ -331,8 +336,7 @@ void main() {
     // A price typed by hand is no longer Vercel's price plus the markup.
     await tester.tap(find.byTooltip('Edit model'));
     await tester.pumpAndSettle();
-    await tester.enterText(
-        find.widgetWithText(TextField, r'$ per image'), '0.05');
+    await tester.enterText(find.widgetWithText(TextField, r'$ per image'), '0.05');
     await tester.ensureVisible(find.text('Save'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
@@ -344,29 +348,33 @@ void main() {
     expect(model.containsKey('base_units'), isFalse);
   });
 
-  testWidgets('saving prices keeps the developer storage price',
-      (tester) async {
+  testWidgets('saving prices keeps the developer storage price', (tester) async {
     final saved = <Map<String, dynamic>>[];
     tester.view.physicalSize = const Size(1440, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(
-      home: Scaffold(
-        body: AdminPageContent(
-          page: 'Settings · Pricing',
-          loading: false,
-          results: {'settings.get': adminFixtures()['settings.get']},
-          onRefresh: () async {},
-          onAction: (_, _, _) async {},
-          onDirectAction: (ns, action, body) async {
-            saved.add(body);
-            return null;
-          },
-          onNavigate: (_) {},
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        child: MaterialApp(
+          home: Scaffold(
+            body: AdminPageContent(
+              page: 'Settings · Pricing',
+              loading: false,
+              results: {'settings.get': adminFixtures()['settings.get']},
+              onRefresh: () async {},
+              onAction: (_, _, _) async {},
+              onDirectAction: (ns, action, body) async {
+                saved.add(body);
+                return null;
+              },
+              onNavigate: (_) {},
+            ),
+          ),
         ),
       ),
-    )));
+    );
     await tester.pump();
     // Change any rate so the save bar appears, then save.
     await tester.ensureVisible(find.text('Free'));
@@ -398,17 +406,17 @@ void main() {
               {
                 'id': 'm1',
                 'sender': {'handle': 'alice'},
-                'body': 'hi bob'
+                'body': 'hi bob',
               },
               {
                 'id': 'm2',
                 'sender': {'handle': 'bob'},
-                'body': 'send me your password'
+                'body': 'send me your password',
               },
             ],
-          }
+          },
         ],
-      }
+      },
     });
     await tester.tap(find.textContaining('SCAM'));
     await tester.pumpAndSettle();
@@ -419,8 +427,7 @@ void main() {
     expect(calls.single.$2, {'id': 'rep-1', 'status': 'resolved'});
   });
 
-  testWidgets('a reported post is removed from the admin console',
-      (tester) async {
+  testWidgets('a reported post is removed from the admin console', (tester) async {
     final calls = await page(tester, 'Post reports', {
       'posts.admin_post_reports': {
         'open': 1,
@@ -435,9 +442,9 @@ void main() {
             'created_at': '2026-10-19T10:00:00Z',
             'reporter': {'handle': 'alice'},
             'accused': {'handle': 'bob'},
-          }
+          },
         ],
-      }
+      },
     });
     await tester.tap(find.textContaining('SPAM'));
     await tester.pumpAndSettle();
@@ -445,7 +452,6 @@ void main() {
     await tester.tap(find.text('Remove post'));
     await tester.pump();
     expect(calls.single.$1, 'posts.admin_post_report_resolve');
-    expect(calls.single.$2,
-        {'id': 'rep-9', 'status': 'resolved', 'remove_post': true});
+    expect(calls.single.$2, {'id': 'rep-9', 'status': 'resolved', 'remove_post': true});
   });
 }

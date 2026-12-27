@@ -90,27 +90,29 @@ class MiniAppManifest {
       entrypoint: json['entrypoint'] as String? ?? 'main',
       runtime: _runtimeFromName(json['runtime'] as String?),
       requestedCapabilities: caps,
-      requestedLimits:
-          limits is Map<String, dynamic> ? ElpianLimits.fromJson(limits) : null,
+      requestedLimits: limits is Map<String, dynamic>
+          ? ElpianLimits.fromJson(limits)
+          : null,
       allowsChildren: json['allowsChildren'] as bool? ?? false,
-      metadata: (json['metadata'] as Map?)?.cast<String, dynamic>() ??
+      metadata:
+          (json['metadata'] as Map?)?.cast<String, dynamic>() ??
           const <String, dynamic>{},
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'version': version,
-        'entrypoint': entrypoint,
-        'runtime': runtime.name,
-        'requestedCapabilities':
-            requestedCapabilities.map((c) => c.wireName).toList(),
-        if (requestedLimits != null)
-          'requestedLimits': requestedLimits!.toJson(),
-        'allowsChildren': allowsChildren,
-        if (metadata.isNotEmpty) 'metadata': metadata,
-      };
+    'id': id,
+    'name': name,
+    'version': version,
+    'entrypoint': entrypoint,
+    'runtime': runtime.name,
+    'requestedCapabilities': requestedCapabilities
+        .map((c) => c.wireName)
+        .toList(),
+    if (requestedLimits != null) 'requestedLimits': requestedLimits!.toJson(),
+    'allowsChildren': allowsChildren,
+    if (metadata.isNotEmpty) 'metadata': metadata,
+  };
 
   static ElpianRuntime _runtimeFromName(String? name) {
     switch (name) {
@@ -192,7 +194,8 @@ class MiniAppGrant {
   );
 
   @override
-  String toString() => 'MiniAppGrant(${capabilities.length} capabilities, '
+  String toString() =>
+      'MiniAppGrant(${capabilities.length} capabilities, '
       'children: $mayHostChildren)';
 }
 
@@ -250,7 +253,8 @@ class MiniAppPolicy {
       grant: grant,
       capabilities: allowed,
       limits: tightest(manifest.requestedLimits, grant.limits),
-      mayHostChildren: manifest.allowsChildren &&
+      mayHostChildren:
+          manifest.allowsChildren &&
           grant.mayHostChildren &&
           allowed.contains(ElpianCapability.vmManage),
       deniedRequests: denied,
@@ -281,8 +285,10 @@ class MiniAppPolicy {
 
     return ElpianLimits(
       maxInstructions: min(a.maxInstructions, b.maxInstructions),
-      maxInstructionsPerTurn:
-          min(a.maxInstructionsPerTurn, b.maxInstructionsPerTurn),
+      maxInstructionsPerTurn: min(
+        a.maxInstructionsPerTurn,
+        b.maxInstructionsPerTurn,
+      ),
       maxMemoryBytes: min(a.maxMemoryBytes, b.maxMemoryBytes),
       maxStorageBytes: min(a.maxStorageBytes, b.maxStorageBytes),
       maxCallDepth: min(a.maxCallDepth, b.maxCallDepth),
@@ -290,8 +296,9 @@ class MiniAppPolicy {
   }
 
   @override
-  String toString() => 'MiniAppPolicy(${manifest.id}: '
+  String toString() =>
+      'MiniAppPolicy(${manifest.id}: '
       '${capabilities.map((c) => c.wireName).toList()}'
       '${deniedRequests.isEmpty ? '' : ', denied: '
-          '${deniedRequests.map((c) => c.wireName).toList()}'})';
+                '${deniedRequests.map((c) => c.wireName).toList()}'})';
 }

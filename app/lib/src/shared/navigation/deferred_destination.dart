@@ -10,11 +10,7 @@ import '../../design/tokens/theme_surface.dart';
 /// Keeps the shell's destination switch honest: the rail can exist without
 /// pulling the store, settings, or workspace libraries into the first chunk.
 class DeferredDestination extends StatefulWidget {
-  const DeferredDestination({
-    super.key,
-    required this.loader,
-    required this.builder,
-  });
+  const DeferredDestination({super.key, required this.loader, required this.builder});
 
   final DeferredLoader loader;
   final WidgetBuilder builder;
@@ -56,11 +52,7 @@ class _DeferredDestinationState extends State<DeferredDestination> {
       color: context.surfaceColor(SurfaceRole.page),
       child: Center(
         child: _error == null
-            ? const SizedBox(
-                width: 28,
-                height: 28,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
+            ? const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2))
             : Padding(
                 padding: context.insets(const EdgeInsets.all(24)),
                 child: Column(

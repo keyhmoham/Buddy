@@ -39,32 +39,31 @@ void main() {
     addTearDown(tester.view.reset);
     final (c, _) = fakeDesk(windows, items: items);
     addTearDown(c.dispose);
-    await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(MaterialApp(
-        home: Scaffold(
-          body: DmDeskPanel(controller: c,
-            spaceId: 's1',
-            roomId: 'r1',
-            title: 'Assistant',
-            board: board,
+    await tester.pumpWidget(
+      TestApp(FakeBuddyService()).wrap(
+        MaterialApp(
+          home: Scaffold(
+            body: DmDeskPanel(controller: c, spaceId: 's1', roomId: 'r1', title: 'Assistant', board: board),
           ),
         ),
-      )));
+      ),
+    );
     await settle(tester);
     return c;
   }
 
   Finder layoutSwitch() => find.byKey(const ValueKey('desk-layout-switch'));
 
-  testWidgets('a phone desk switches between the grid and the whiteboard', (
-    tester,
-  ) async {
+  testWidgets('a phone desk switches between the grid and the whiteboard', (tester) async {
     // Both kinds of content exist: only then is there a choice between the two.
-    await pumpPanel(tester,
-        size: const Size(390, 844),
-        windows: [window('a', 't1', 0)],
-        items: const [
-          {'id': 'n1', 'kind': 'note', 'x': 10, 'y': 10, 'w': 100, 'h': 80, 'text': 'hi'}
-        ]);
+    await pumpPanel(
+      tester,
+      size: const Size(390, 844),
+      windows: [window('a', 't1', 0)],
+      items: const [
+        {'id': 'n1', 'kind': 'note', 'x': 10, 'y': 10, 'w': 100, 'h': 80, 'text': 'hi'},
+      ],
+    );
     expect(find.byType(CompactDesk), findsOneWidget);
     expect(find.byType(FreeDesk), findsNothing);
     expect(find.byTooltip('Show as whiteboard'), findsOneWidget);
@@ -88,11 +87,13 @@ void main() {
   testWidgets('a desk with only drawings is the whiteboard, with only apps the grid, and neither offers the switch', (
     tester,
   ) async {
-    await pumpPanel(tester,
-        size: const Size(390, 844),
-        items: const [
-          {'id': 'n1', 'kind': 'note', 'x': 10, 'y': 10, 'w': 100, 'h': 80, 'text': 'hi'}
-        ]);
+    await pumpPanel(
+      tester,
+      size: const Size(390, 844),
+      items: const [
+        {'id': 'n1', 'kind': 'note', 'x': 10, 'y': 10, 'w': 100, 'h': 80, 'text': 'hi'},
+      ],
+    );
     expect(find.byType(FreeDesk), findsOneWidget, reason: 'only a drawing: the board shows instead of the grid');
     expect(layoutSwitch(), findsNothing);
     await tester.pumpWidget(const SizedBox());
@@ -102,9 +103,7 @@ void main() {
     expect(layoutSwitch(), findsNothing);
   });
 
-  testWidgets('a saved choice opens the phone desk on the whiteboard', (
-    tester,
-  ) async {
+  testWidgets('a saved choice opens the phone desk on the whiteboard', (tester) async {
     DeskBoardMode.set(true);
     await pumpPanel(tester, size: const Size(390, 844));
     expect(find.byType(FreeDesk), findsOneWidget);
@@ -122,12 +121,7 @@ void main() {
   });
 
   /// A stand-in for the host's call button: 40 square, like the switch.
-  const call = SizedBox(
-    key: ValueKey('call'),
-    width: 40,
-    height: 40,
-    child: Placeholder(),
-  );
+  const call = SizedBox(key: ValueKey('call'), width: 40, height: 40, child: Placeholder());
 
   for (final width in [320.0, 360.0, 412.0]) {
     testWidgets('on a ${width.round()} px phone the board\'s bars sit in two '
@@ -139,17 +133,20 @@ void main() {
       addTearDown(c.dispose);
       await tester.runAsync(() => c.refresh(force: true));
       await tester.pumpWidget(
-        ProviderScope(retry: (_, _) => null, child: MaterialApp(
-          home: Scaffold(
-            body: FreeDesk(
-              controller: c,
-              windowContent: (context, w) => Text('content of ${w.id}'),
-              pinPreview: (_) => const SizedBox.shrink(),
-              layoutSwitch: const DeskLayoutSwitch(board: true),
-              trailing: call,
+        ProviderScope(
+          retry: (_, _) => null,
+          child: MaterialApp(
+            home: Scaffold(
+              body: FreeDesk(
+                controller: c,
+                windowContent: (context, w) => Text('content of ${w.id}'),
+                pinPreview: (_) => const SizedBox.shrink(),
+                layoutSwitch: const DeskLayoutSwitch(board: true),
+                trailing: call,
+              ),
             ),
           ),
-        )),
+        ),
       );
       await settle(tester);
       expect(tester.takeException(), isNull, reason: 'nothing overflows');
@@ -188,10 +185,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('board-tool-note')));
       await tester.pump();
       final note = tester.widget<IconButton>(
-        find.descendant(
-          of: find.byKey(const ValueKey('board-tool-note')),
-          matching: find.byType(IconButton),
-        ),
+        find.descendant(of: find.byKey(const ValueKey('board-tool-note')), matching: find.byType(IconButton)),
       );
       expect(note.isSelected, isTrue);
     });
@@ -205,17 +199,20 @@ void main() {
     final (c, _) = fakeDesk([window('a', 't1', 0)]);
     addTearDown(c.dispose);
     await tester.pumpWidget(
-      ProviderScope(retry: (_, _) => null, child: MaterialApp(
-        home: Scaffold(
-          body: CompactDesk(
-            controller: c,
-            windowContent: (context, w) => Text('content of ${w.id}'),
-            pinPreview: (_) => const SizedBox.shrink(),
-            layoutSwitch: const DeskLayoutSwitch(board: false),
-            trailing: call,
+      ProviderScope(
+        retry: (_, _) => null,
+        child: MaterialApp(
+          home: Scaffold(
+            body: CompactDesk(
+              controller: c,
+              windowContent: (context, w) => Text('content of ${w.id}'),
+              pinPreview: (_) => const SizedBox.shrink(),
+              layoutSwitch: const DeskLayoutSwitch(board: false),
+              trailing: call,
+            ),
           ),
         ),
-      )),
+      ),
     );
     await settle(tester);
     expect(tester.takeException(), isNull);

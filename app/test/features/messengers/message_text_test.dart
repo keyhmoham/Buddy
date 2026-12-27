@@ -37,7 +37,12 @@ void main() {
     });
 
     test('video, audio, card and post directives are only text too', () {
-      for (final d in [':::video https://e.test/v.mp4', ':::audio https://e.test/a.mp3', ':::card user @someone', ':::post {"id":"1","body":"x"}']) {
+      for (final d in [
+        ':::video https://e.test/v.mp4',
+        ':::audio https://e.test/a.mp3',
+        ':::card user @someone',
+        ':::post {"id":"1","body":"x"}',
+      ]) {
         expect(read(d).map((e) => e.kind), [BlockKind.paragraph], reason: d);
       }
     });
@@ -50,7 +55,10 @@ void main() {
     });
 
     test('a link keeps its address only for http, https and mailto', () {
-      final t = parseInline('[ok](https://a.test/x) [bad](javascript:alert(1)) [data](data:text/html,x) [m](mailto:a@b.test)', trusted: false);
+      final t = parseInline(
+        '[ok](https://a.test/x) [bad](javascript:alert(1)) [data](data:text/html,x) [m](mailto:a@b.test)',
+        trusted: false,
+      );
       final links = t.where((e) => e.kind == InlineKind.link).map((e) => e.href).toList();
       expect(links, ['https://a.test/x', 'mailto:a@b.test']);
     });
@@ -63,7 +71,9 @@ void main() {
     });
 
     test('code, tables, headings, lists and charts are still drawn', () {
-      final kinds = read('# T\n\n- a\n- b\n\n| x | y |\n|---|---|\n| 1 | 2 |\n\n```py\nx=1\n```').map((e) => e.kind).toSet();
+      final kinds = read(
+        '# T\n\n- a\n- b\n\n| x | y |\n|---|---|\n| 1 | 2 |\n\n```py\nx=1\n```',
+      ).map((e) => e.kind).toSet();
       expect(kinds, containsAll([BlockKind.heading, BlockKind.bulletList, BlockKind.table, BlockKind.code]));
     });
 

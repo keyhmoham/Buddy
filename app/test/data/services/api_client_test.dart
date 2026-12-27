@@ -6,8 +6,7 @@ import 'package:buddy/src/core/network/api_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('empty body is sent as {} so Decode and signatures match the node',
-      () async {
+  test('empty body is sent as {} so Decode and signatures match the node', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     final done = Completer<String>();
     final subscription = server.listen((request) async {
@@ -17,8 +16,7 @@ void main() {
       await request.response.close();
       done.complete(body);
     });
-    final client =
-        BuddyApiClient(baseUrl: 'http://127.0.0.1:${server.port}');
+    final client = BuddyApiClient(baseUrl: 'http://127.0.0.1:${server.port}');
     try {
       await client.call('auth', 'config');
       expect(await done.future, '{}');
@@ -29,9 +27,7 @@ void main() {
     }
   });
 
-  test(
-      'explicit request timeout supports a long action without changing other deadlines',
-      () async {
+  test('explicit request timeout supports a long action without changing other deadlines', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     final requests = <HttpRequest>[];
     final arrived = Completer<void>();
@@ -40,15 +36,15 @@ void main() {
       if (requests.length == 2) arrived.complete();
     });
     final client = BuddyApiClient(
-        baseUrl: 'http://127.0.0.1:${server.port}',
-        timeout: const Duration(milliseconds: 100));
+      baseUrl: 'http://127.0.0.1:${server.port}',
+      timeout: const Duration(milliseconds: 100),
+    );
     try {
       await expectLater(
-          client.call('workflow', 'cancel'),
-          throwsA(isA<ApiException>()
-              .having((error) => error.code, 'code', 'TIMEOUT')));
-      final longer = client.call('workflow', 'resume',
-          requestTimeout: const Duration(seconds: 3));
+        client.call('workflow', 'cancel'),
+        throwsA(isA<ApiException>().having((error) => error.code, 'code', 'TIMEOUT')),
+      );
+      final longer = client.call('workflow', 'resume', requestTimeout: const Duration(seconds: 3));
       await arrived.future;
       await Future<void>.delayed(const Duration(milliseconds: 250));
       requests.last.response.headers.contentType = ContentType.json;
@@ -76,7 +72,10 @@ void main() {
       });
       final client = BuddyApiClient(baseUrl: 'http://127.0.0.1:${server.port}');
       try {
-        await expectLater(client.call('messenger', 'send'), throwsA(isA<ApiException>().having((e) => e.message, 'message', isNot(contains('<')))));
+        await expectLater(
+          client.call('messenger', 'send'),
+          throwsA(isA<ApiException>().having((e) => e.message, 'message', isNot(contains('<')))),
+        );
       } finally {
         client.dispose();
         await sub.cancel();
@@ -88,7 +87,11 @@ void main() {
       expect(BuddyApiClient.isEdgeFailure(500, page), true);
       expect(BuddyApiClient.isEdgeFailure(502, '{}'), true);
       expect(BuddyApiClient.isEdgeFailure(500, ''), true);
-      expect(BuddyApiClient.isEdgeFailure(500, '{"error":"INTERNAL: boom","code":"INTERNAL"}'), false, reason: 'the node\'s own error is final');
+      expect(
+        BuddyApiClient.isEdgeFailure(500, '{"error":"INTERNAL: boom","code":"INTERNAL"}'),
+        false,
+        reason: 'the node\'s own error is final',
+      );
       expect(BuddyApiClient.isEdgeFailure(403, page), false);
       expect(BuddyApiClient.isEdgeFailure(200, page), false);
     });

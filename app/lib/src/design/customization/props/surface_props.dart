@@ -63,10 +63,7 @@ abstract final class SurfaceProps {
     source: StandardSource.wcagContrast,
     en: 'Behind a page',
     fa: 'پشت صفحه',
-    names: const {
-      Backdrop.plain: ('One colour', 'یک رنگ'),
-      Backdrop.glow: ('Glow of the accent', 'نور رنگ اصلی'),
-    },
+    names: const {Backdrop.plain: ('One colour', 'یک رنگ'), Backdrop.glow: ('Glow of the accent', 'نور رنگ اصلی')},
   );
   static final avatarFill = ChoiceProp<AvatarFill>(
     'surface.avatar_fill',

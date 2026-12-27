@@ -20,10 +20,7 @@ void main() {
       expect(sentenceEnd('Well, that depends on what you mean', 0, false), -1);
       // A comma too early in the piece is not worth starting on.
       expect(sentenceEnd('Sure, here is what I found', 0, false, eager: true), -1);
-      expect(
-        sentenceEnd('I have looked at that, and found', 0, false, eager: true),
-        'I have looked at that, '.length,
-      );
+      expect(sentenceEnd('I have looked at that, and found', 0, false, eager: true), 'I have looked at that, '.length);
       const long = 'one two three four five six seven eight nine ten eleven twelve';
       final end = sentenceEnd(long, 0, false, eager: true);
       expect(end, greaterThan(25));
@@ -44,8 +41,7 @@ void main() {
   });
 
   test('spokenText leaves out markup, links and symbols', () {
-    expect(spokenText('**Done** — see [the docs](https://x.y/z) now.'),
-        'Done — see the docs now.');
+    expect(spokenText('**Done** — see [the docs](https://x.y/z) now.'), 'Done — see the docs now.');
     expect(spokenText('Run `ls -la` first'), 'Run ls -la first');
     expect(spokenText('Before\n```\nrm -rf /\n```\nafter'), 'Before after');
     expect(spokenText('- one\n- two ✓'), 'one two');
@@ -63,8 +59,7 @@ void main() {
   group('parseLiveSnapshot', () {
     const me = 'me';
 
-    Map<String, dynamic> thread(List<Map<String, dynamic>> messages,
-            [List<Map<String, dynamic>> working = const []]) =>
+    Map<String, dynamic> thread(List<Map<String, dynamic>> messages, [List<Map<String, dynamic>> working = const []]) =>
         {'messages': messages, 'agents_working': working};
 
     test('is empty until an answer begins', () {
@@ -78,8 +73,7 @@ void main() {
       expect(s.answer, isNull);
     });
 
-    test('shows what is being written, but not a note still being decided on',
-        () {
+    test('shows what is being written, but not a note still being decided on', () {
       final working = parseLiveSnapshot(
         thread(const [], [
           {'message_id': 'n1', 'text': 'Let me'},

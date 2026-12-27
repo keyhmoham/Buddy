@@ -21,8 +21,7 @@ import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/chat_summary.dart';
-import '../../../domain/models/messenger.dart'
-    show BridgedChat;
+import '../../../domain/models/messenger.dart' show BridgedChat;
 import '../../../domain/models/space.dart';
 import '../../../shared/widgets/create_workspace.dart';
 import '../../messengers/presentation/bridged_summary.dart';
@@ -49,14 +48,8 @@ part 'messenger_panel/state.dart';
 
 /// Opens the messenger: a bottom sheet on phones, a full-height sheet stuck
 /// to the trailing edge on wider screens.
-Future<void> showMessenger(
-  BuildContext context,
-) => showFloatingPanel(
-  context,
-  const MessengerPanel(),
-  maxWidth: 760,
-  barrierLabel: context.l10n.closeMessages,
-);
+Future<void> showMessenger(BuildContext context) =>
+    showFloatingPanel(context, const MessengerPanel(), maxWidth: 760, barrierLabel: context.l10n.closeMessages);
 
 /// Every conversation of the account in one place, like a messenger: direct
 /// chats with people and agents, and one row per project. A project's rooms
@@ -107,13 +100,7 @@ class MessengerPanel extends ConsumerStatefulWidget {
   /// Opens a project's room on the workspace page (its desk, chat, and the
   /// rest). Set on the home chats list. When null, a room still opens as a
   /// chat — the floating messenger. [spaceId] is preferred for loading rooms.
-  final void Function(
-    String spaceId,
-    String spaceName,
-    String roomName,
-    String roomId,
-  )?
-  onOpenSpaceRoom;
+  final void Function(String spaceId, String spaceName, String roomName, String roomId)? onOpenSpaceRoom;
 
   /// Opens a newly created space on the workspace page (same as picking it
   /// in the workspace switcher). Set on the home chats list.
@@ -172,16 +159,11 @@ class _MessengerPanelState extends ConsumerState<MessengerPanel> {
               onOpenSpaceRoom: widget.onOpenSpaceRoom,
               onOpenWorkspace: widget.onOpenWorkspace,
               onSelect: widget.onSelect,
-              onClose: widget.embedded
-                  ? null
-                  : () => Navigator.of(context).pop(),
+              onClose: widget.embedded ? null : () => Navigator.of(context).pop(),
             );
             // Embedded home tab: transparent route so the page glow shows.
             if (widget.embedded) {
-              return PageRouteBuilder<void>(
-                opaque: false,
-                pageBuilder: (_, _, _) => list,
-              );
+              return PageRouteBuilder<void>(opaque: false, pageBuilder: (_, _, _) => list);
             }
             return MaterialPageRoute<void>(builder: (_) => list);
           },
@@ -204,16 +186,13 @@ class _DepthObserver extends NavigatorObserver {
   }
 
   @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      _set(depth + 1);
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _set(depth + 1);
 
   @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      _set(depth - 1);
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _set(depth - 1);
 
   @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      _set(depth - 1);
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => _set(depth - 1);
 }
 
 class _ChatList extends ConsumerStatefulWidget {
@@ -242,13 +221,7 @@ class _ChatList extends ConsumerStatefulWidget {
   final double topContentInset;
 
   /// See [MessengerPanel.onOpenSpaceRoom].
-  final void Function(
-    String spaceId,
-    String spaceName,
-    String roomName,
-    String roomId,
-  )?
-  onOpenSpaceRoom;
+  final void Function(String spaceId, String spaceName, String roomName, String roomId)? onOpenSpaceRoom;
 
   /// See [MessengerPanel.onOpenWorkspace].
   final ValueChanged<String>? onOpenWorkspace;
@@ -260,12 +233,7 @@ class _ChatList extends ConsumerStatefulWidget {
   ConsumerState<_ChatList> createState() => _ChatListState();
 }
 
-class _ChatListState extends _ChatListBase
-    with
-        _ChatListLoading,
-        _ChatListActions,
-        _ChatListFiltering,
-        _ChatListRows {
+class _ChatListState extends _ChatListBase with _ChatListLoading, _ChatListActions, _ChatListFiltering, _ChatListRows {
   @override
   void initState() {
     super.initState();
@@ -303,14 +271,11 @@ class _ChatListState extends _ChatListBase
     // scroll only the list.
     // Beside a chat (the desktop split) the header and search stay put and only the list scrolls.
     final size = MediaQuery.sizeOf(context);
-    final beside =
-        size.width >= 720 && !AppHeightClass.fromHeight(size.height).isCompact;
+    final beside = size.width >= 720 && !AppHeightClass.fromHeight(size.height).isCompact;
     final pageScroll = widget.embedded && !dense && !beside;
     final top = context.metrics.barTop + widget.topContentInset;
     // Phone chats tab: clear the floating tab pill.
-    final listBottom = pageScroll
-        ? 90 + MediaQuery.viewPaddingOf(context).bottom
-        : 24.0;
+    final listBottom = pageScroll ? 90 + MediaQuery.viewPaddingOf(context).bottom : 24.0;
     // A brand new account: nothing to list, so the messengers to connect take the place of the list,
     // and the search, badges and filter tabs (which have nothing to work on) go.
     final repo = context.read(messengersProvider);
@@ -345,20 +310,15 @@ class _ChatListState extends _ChatListBase
         _query = '';
       }),
       filterIndex: math.max(0, filters.indexOf(_filter)),
-      onFilter: (i) =>
-          setState(() => _filter = filters[i.clamp(0, filters.length - 1)]),
+      onFilter: (i) => setState(() => _filter = filters[i.clamp(0, filters.length - 1)]),
       filterNames: [for (final f in filters) _filterName(context, f)],
       // Only what is new in all of them: how many chats there are says nothing.
-      filterCounts: [
-        for (final f in filters) f == ChatFilter.all ? d.unreadAll : 0,
-      ],
+      filterCounts: [for (final f in filters) f == ChatFilter.all ? d.unreadAll : 0],
       bell: widget.bell,
       onCompose: _composeMenu,
       onClose: widget.onClose,
       bare: connectHome,
-      onConnect: widget.embedded && !connectHome
-          ? () => unawaited(openMessengerSettings(context))
-          : null,
+      onConnect: widget.embedded && !connectHome ? () => unawaited(openMessengerSettings(context)) : null,
       requests: requests,
       onRequests: requests == 0 ? null : () => unawaited(showRequestsPanel(context)),
     );
@@ -377,30 +337,27 @@ class _ChatListState extends _ChatListBase
         body: RefreshIndicator(
           onRefresh: _refresh,
           child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(gutter, top, gutter, listBottom),
-                  sliver: SliverMainAxisGroup(
-                    slivers: [
-                      SliverToBoxAdapter(child: chrome),
-                      if (syncNotice != null)
-                        SliverToBoxAdapter(child: syncNotice),
-                      if (networks != null) SliverToBoxAdapter(child: networks),
-                      SliverToBoxAdapter(child: SizedBox(height: context.space(8))),
-                      if (connectPanel != null)
-                        SliverToBoxAdapter(child: connectPanel)
-                      else if (waiting)
-                        SliverToBoxAdapter(
-                          child: _listPlaceholder(shown, expand: false),
-                        )
-                      else
-                        list,
-                    ],
-                  ),
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(gutter, top, gutter, listBottom),
+                sliver: SliverMainAxisGroup(
+                  slivers: [
+                    SliverToBoxAdapter(child: chrome),
+                    if (syncNotice != null) SliverToBoxAdapter(child: syncNotice),
+                    if (networks != null) SliverToBoxAdapter(child: networks),
+                    SliverToBoxAdapter(child: SizedBox(height: context.space(8))),
+                    if (connectPanel != null)
+                      SliverToBoxAdapter(child: connectPanel)
+                    else if (waiting)
+                      SliverToBoxAdapter(child: _listPlaceholder(shown, expand: false))
+                    else
+                      list,
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -437,11 +394,7 @@ class _ChatListState extends _ChatListBase
                                   padding: EdgeInsets.only(bottom: listBottom),
                                   sliver: SliverListCard(
                                     itemCount: shown.length,
-                                    itemBuilder: (context, i) => _rowFor(
-                                      shown[i],
-                                      dense,
-                                      grouped: true,
-                                    ),
+                                    itemBuilder: (context, i) => _rowFor(shown[i], dense, grouped: true),
                                   ),
                                 ),
                               ],
@@ -449,8 +402,7 @@ class _ChatListState extends _ChatListBase
                           : ListView.builder(
                               padding: EdgeInsets.only(bottom: listBottom),
                               itemCount: shown.length,
-                              itemBuilder: (context, i) =>
-                                  _rowFor(shown[i], dense),
+                              itemBuilder: (context, i) => _rowFor(shown[i], dense),
                             ),
                     ),
             ),
@@ -460,4 +412,3 @@ class _ChatListState extends _ChatListBase
     );
   }
 }
-

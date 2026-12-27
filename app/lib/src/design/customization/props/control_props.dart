@@ -107,7 +107,8 @@ abstract final class ControlProps {
       .3,
       step: .01,
       unit: StandardUnit.percent,
-      why: 'Weaker, nobody sees where the pointer is; stronger, it reads as '
+      why:
+          'Weaker, nobody sees where the pointer is; stronger, it reads as '
           'chosen.',
       source: StandardSource.wcagFocus,
     ),

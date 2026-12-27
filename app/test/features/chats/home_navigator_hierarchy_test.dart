@@ -33,7 +33,9 @@ void main() {
   FakeMessengerApi api() => FakeMessengerApi()
     ..platformList = const [whatsapp]
     ..groupTypesFor = const GroupTypes(types: [group])
-    ..chatList = [const BridgedChat(id: 'dana', platform: 'whatsapp', title: 'Dana Whitfield', kind: 'dm', loginId: 'L1')];
+    ..chatList = [
+      const BridgedChat(id: 'dana', platform: 'whatsapp', title: 'Dana Whitfield', kind: 'dm', loginId: 'L1'),
+    ];
 
   Future<void> openHome(WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -41,11 +43,9 @@ void main() {
     addTearDown(tester.view.reset);
     final deps = fakeDeps(messenger: api());
     // These flows start in the Chats tab; the home opens on the Assistant.
-    await tester.pumpWidget(deps.wrap(themedHost(
-      themePacks.first,
-      false,
-      const SearchFeedScreen(initialMobileTab: HomeMobileTab.chats),
-    )));
+    await tester.pumpWidget(
+      deps.wrap(themedHost(themePacks.first, false, const SearchFeedScreen(initialMobileTab: HomeMobileTab.chats))),
+    );
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }

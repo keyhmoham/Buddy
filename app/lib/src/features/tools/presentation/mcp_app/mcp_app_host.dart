@@ -2,8 +2,7 @@ import 'dart:async';
 
 /// Asks the tool's server something for its app: `tools/call` or
 /// `resources/read` (through the node, as the person).
-typedef McpAppRpc = Future<Map<String, dynamic>> Function(
-    String method, Map<String, dynamic> params);
+typedef McpAppRpc = Future<Map<String, dynamic>> Function(String method, Map<String, dynamic> params);
 
 /// The host side of an MCP App (a tool's ui:// HTML app, run in a sandboxed
 /// frame): JSON-RPC over postMessage. It answers the app's handshake, hands
@@ -45,12 +44,12 @@ class McpAppHost {
   static const protocolVersion = '2025-11-21';
 
   Map<String, dynamic> get hostContext => {
-        'theme': theme,
-        'displayMode': 'inline',
-        'availableDisplayModes': const ['inline'],
-        'platform': platform,
-        'locale': locale,
-      };
+    'theme': theme,
+    'displayMode': 'inline',
+    'availableDisplayModes': const ['inline'],
+    'platform': platform,
+    'locale': locale,
+  };
 
   /// A message from the app.
   Future<void> receive(Object? raw) async {
@@ -58,9 +57,7 @@ class McpAppHost {
     final message = raw.cast<String, dynamic>();
     final method = message['method'];
     final Object? id = message['id'];
-    final params = message['params'] is Map
-        ? (message['params'] as Map).cast<String, dynamic>()
-        : <String, dynamic>{};
+    final params = message['params'] is Map ? (message['params'] as Map).cast<String, dynamic>() : <String, dynamic>{};
     if (method is! String) return; // a response: the host asks nothing
     if (id == null) {
       _notification(method, params);
@@ -69,8 +66,7 @@ class McpAppHost {
     try {
       final result = await _request(method, params);
       if (result == null) {
-        _reply(id,
-            error: {'code': -32601, 'message': 'Method not found: $method'});
+        _reply(id, error: {'code': -32601, 'message': 'Method not found: $method'});
       } else {
         _reply(id, result: result);
       }
@@ -79,14 +75,9 @@ class McpAppHost {
     }
   }
 
-  void _reply(Object id,
-      {Map<String, dynamic>? result, Map<String, dynamic>? error}) {
+  void _reply(Object id, {Map<String, dynamic>? result, Map<String, dynamic>? error}) {
     if (_closed) return;
-    send({
-      'jsonrpc': '2.0',
-      'id': id,
-      if (error != null) 'error': error else 'result': result ?? const {},
-    });
+    send({'jsonrpc': '2.0', 'id': id, if (error != null) 'error': error else 'result': result ?? const {}});
   }
 
   void _notify(String method, Map<String, dynamic> params) {
@@ -94,8 +85,7 @@ class McpAppHost {
     send({'jsonrpc': '2.0', 'method': method, 'params': params});
   }
 
-  Future<Map<String, dynamic>?> _request(
-      String method, Map<String, dynamic> params) async {
+  Future<Map<String, dynamic>?> _request(String method, Map<String, dynamic> params) async {
     switch (method) {
       case 'ui/initialize':
         final asked = params['protocolVersion'];
@@ -116,10 +106,7 @@ class McpAppHost {
         return rpc('resources/read', params);
       case 'ui/open-link':
         final url = Uri.tryParse('${params['url'] ?? ''}');
-        if (url == null ||
-            !(url.isScheme('https') ||
-                url.isScheme('http') ||
-                url.isScheme('mailto'))) {
+        if (url == null || !(url.isScheme('https') || url.isScheme('http') || url.isScheme('mailto'))) {
           return {'isError': true};
         }
         await openLink?.call(url);
@@ -140,13 +127,15 @@ class McpAppHost {
         if (_initialized) return;
         _initialized = true;
         _notify('ui/notifications/tool-input', {'arguments': arguments});
-        result.then((r) => _notify('ui/notifications/tool-result', r),
-            onError: (Object e) => _notify('ui/notifications/tool-result', {
-                  'isError': true,
-                  'content': [
-                    {'type': 'text', 'text': '$e'}
-                  ],
-                }));
+        result.then(
+          (r) => _notify('ui/notifications/tool-result', r),
+          onError: (Object e) => _notify('ui/notifications/tool-result', {
+            'isError': true,
+            'content': [
+              {'type': 'text', 'text': '$e'},
+            ],
+          }),
+        );
       case 'ui/notifications/size-changed':
         double? n(Object? v) => v is num && v > 0 ? v.toDouble() : null;
         onSize?.call(n(params['width']), n(params['height']));
@@ -156,12 +145,7 @@ class McpAppHost {
   /// The frame is going away: the app may save its state.
   void teardown() {
     if (_closed) return;
-    send({
-      'jsonrpc': '2.0',
-      'id': 'teardown',
-      'method': 'ui/resource-teardown',
-      'params': <String, dynamic>{},
-    });
+    send({'jsonrpc': '2.0', 'id': 'teardown', 'method': 'ui/resource-teardown', 'params': <String, dynamic>{}});
     _closed = true;
   }
 }

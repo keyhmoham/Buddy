@@ -32,10 +32,7 @@ abstract final class ChatProps {
     source: StandardSource.touchTarget,
     en: 'Top of a chat',
     fa: 'بالای گفتگو',
-    names: const {
-      ChatBar.islands: ('Separate parts', 'بخش‌های جدا'),
-      ChatBar.whole: ('One bar', 'یک نوار'),
-    },
+    names: const {ChatBar.islands: ('Separate parts', 'بخش‌های جدا'), ChatBar.whole: ('One bar', 'یک نوار')},
   );
   static const tail = FlagProp(
     'chat.tail',

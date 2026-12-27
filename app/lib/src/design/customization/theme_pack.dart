@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
@@ -76,10 +75,7 @@ class ThemePack {
   }
 
   /// The accent the theme starts with.
-  ThemePaletteOption get defaultPalette =>
-      _own.firstOrNull ??
-      Accents.byId(accent) ??
-      Accents.byId(Accents.standard)!;
+  ThemePaletteOption get defaultPalette => _own.firstOrNull ?? Accents.byId(accent) ?? Accents.byId(Accents.standard)!;
 
   /// The accent to use: the one chosen by its id, else the offered one that
   /// is closest to its colour, else the theme's own.
@@ -128,34 +124,29 @@ class ThemePackMeta {
   final bool builtin;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        if (description.isNotEmpty) 'description': description,
-        if (author.isNotEmpty) 'author': author,
-        if (previewColors.isNotEmpty)
-          'preview_colors': previewColors.map(colorToHex).toList(),
-        if (minAppVersion.isNotEmpty) 'min_app_version': minAppVersion,
-        if (builtin) 'builtin': true,
-      };
+    'id': id,
+    'name': name,
+    if (description.isNotEmpty) 'description': description,
+    if (author.isNotEmpty) 'author': author,
+    if (previewColors.isNotEmpty) 'preview_colors': previewColors.map(colorToHex).toList(),
+    if (minAppVersion.isNotEmpty) 'min_app_version': minAppVersion,
+    if (builtin) 'builtin': true,
+  };
 
   factory ThemePackMeta.fromJson(Map<String, dynamic> json) => ThemePackMeta(
-        id: '${json['id'] ?? ''}',
-        name: '${json['name'] ?? ''}',
-        description: '${json['description'] ?? ''}',
-        author: '${json['author'] ?? ''}',
-        previewColors: parseColorList(json['preview_colors']),
-        minAppVersion: '${json['min_app_version'] ?? ''}',
-        builtin: json['builtin'] == true,
-      );
+    id: '${json['id'] ?? ''}',
+    name: '${json['name'] ?? ''}',
+    description: '${json['description'] ?? ''}',
+    author: '${json['author'] ?? ''}',
+    previewColors: parseColorList(json['preview_colors']),
+    minAppVersion: '${json['min_app_version'] ?? ''}',
+    builtin: json['builtin'] == true,
+  );
 }
 
 @immutable
 class ThemeBridges {
-  const ThemeBridges({
-    this.elpian = const {},
-    this.agui = const {},
-    this.viz = const {},
-  });
+  const ThemeBridges({this.elpian = const {}, this.agui = const {}, this.viz = const {}});
 
   final Map<String, String> elpian;
   final Map<String, String> agui;
@@ -164,16 +155,13 @@ class ThemeBridges {
   bool get isEmpty => elpian.isEmpty && agui.isEmpty && viz.isEmpty;
 
   Map<String, dynamic> toJson() => {
-        if (elpian.isNotEmpty) 'elpian': elpian,
-        if (agui.isNotEmpty) 'agui': agui,
-        if (viz.isNotEmpty) 'viz': viz,
-      };
+    if (elpian.isNotEmpty) 'elpian': elpian,
+    if (agui.isNotEmpty) 'agui': agui,
+    if (viz.isNotEmpty) 'viz': viz,
+  };
 
-  factory ThemeBridges.fromJson(Map<String, dynamic> json) => ThemeBridges(
-        elpian: _stringMap(json['elpian']),
-        agui: _stringMap(json['agui']),
-        viz: _stringMap(json['viz']),
-      );
+  factory ThemeBridges.fromJson(Map<String, dynamic> json) =>
+      ThemeBridges(elpian: _stringMap(json['elpian']), agui: _stringMap(json['agui']), viz: _stringMap(json['viz']));
 
   static Map<String, String> _stringMap(Object? raw) {
     if (raw is! Map) return const {};

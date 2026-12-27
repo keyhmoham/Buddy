@@ -24,18 +24,10 @@ Future<bool> runWorkspaceChange(
       builder: (dialog) => AlertDialog(
         icon: const Icon(AppIcons.power),
         title: Text(context.l10n.wakeTheComputer),
-        content: Text(
-          context.l10n.theComputerIsAsleepOtherChanges(e.message),
-        ),
+        content: Text(context.l10n.theComputerIsAsleepOtherChanges(e.message)),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialog, true),
-            child: Text(context.l10n.wakeAndContinue),
-          ),
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(context.l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(context.l10n.wakeAndContinue)),
         ],
       ),
     );
@@ -63,17 +55,11 @@ Future<String?> askFileName(
   String hint = '',
 }) => showAppDialog<String>(
   context: context,
-  builder: (_) =>
-      _NameDialog(title: title, action: action, initial: initial, hint: hint),
+  builder: (_) => _NameDialog(title: title, action: action, initial: initial, hint: hint),
 );
 
 class _NameDialog extends StatefulWidget {
-  const _NameDialog({
-    required this.title,
-    required this.action,
-    required this.initial,
-    required this.hint,
-  });
+  const _NameDialog({required this.title, required this.action, required this.initial, required this.hint});
   final String title;
   final String action;
   final String initial;
@@ -87,9 +73,7 @@ class _NameDialogState extends State<_NameDialog> {
     ..selection = TextSelection(
       baseOffset: 0,
       // The name without its extension is selected, ready to type over.
-      extentOffset: widget.initial.contains('.')
-          ? widget.initial.lastIndexOf('.')
-          : widget.initial.length,
+      extentOffset: widget.initial.contains('.') ? widget.initial.lastIndexOf('.') : widget.initial.length,
     );
   String? _error;
 
@@ -123,44 +107,29 @@ class _NameDialogState extends State<_NameDialog> {
       child: TextField(
         controller: _name,
         autofocus: true,
-        decoration: InputDecoration(
-          labelText: context.l10n.name,
-          hintText: widget.hint,
-          errorText: _error,
-        ),
+        decoration: InputDecoration(labelText: context.l10n.name, hintText: widget.hint, errorText: _error),
         onSubmitted: (_) => _submit(),
       ),
     ),
     actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: Text(context.l10n.cancel),
-      ),
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
       FilledButton(onPressed: _submit, child: Text(widget.action)),
     ],
   );
 }
 
 /// Asks before deleting; true to delete.
-Future<bool> confirmFileDelete(
-  BuildContext context,
-  WorkspaceEntry entry,
-) async =>
+Future<bool> confirmFileDelete(BuildContext context, WorkspaceEntry entry) async =>
     await showAppDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
         icon: const Icon(AppIcons.trash2),
         title: Text(context.l10n.delete(entry.name)),
         content: Text(
-          entry.isDirectory
-              ? context.l10n.theFolderAndEverythingInIt
-              : context.l10n.theFileIsDeletedForEveryone,
+          entry.isDirectory ? context.l10n.theFolderAndEverythingInIt : context.l10n.theFileIsDeletedForEveryone,
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: Text(context.l10n.cancel),
-          ),
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(context.l10n.cancel)),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(dialog).colorScheme.error,

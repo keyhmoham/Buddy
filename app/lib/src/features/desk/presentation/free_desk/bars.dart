@@ -76,17 +76,11 @@ mixin _FreeDeskBars on _FreeDeskBase {
     ]);
     // The switch back to the grid and what the host adds (the call button),
     // at the right end, one gap apart.
-    final ends = [
-      if (widget.layoutSwitch != null) widget.layoutSwitch!,
-      if (widget.trailing != null) widget.trailing!,
-    ];
+    final ends = [if (widget.layoutSwitch != null) widget.layoutSwitch!, if (widget.trailing != null) widget.trailing!];
     Widget row(List<Widget> items) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (var i = 0; i < items.length; i++) ...[
-          if (i > 0) const SizedBox(width: _gap),
-          items[i],
-        ],
+        for (var i = 0; i < items.length; i++) ...[if (i > 0) const SizedBox(width: _gap), items[i]],
       ],
     );
     final offscreen = _offscreenNew
@@ -98,11 +92,7 @@ mixin _FreeDeskBars on _FreeDeskBase {
               child: ActionChip(
                 key: const ValueKey('board-new-offscreen'),
                 avatar: Icon(AppIcons.spark, size: context.iconSize(16)),
-                label: Text(
-                  narrow
-                      ? context.l10n.newOutOfViewShow
-                      : context.l10n.newOnTheBoardOutOf,
-                ),
+                label: Text(narrow ? context.l10n.newOutOfViewShow : context.l10n.newOnTheBoardOutOf),
                 onPressed: _fit,
               ),
             ),
@@ -135,11 +125,7 @@ mixin _FreeDeskBars on _FreeDeskBase {
                     ],
                   ),
                   const SizedBox(height: _gap),
-                  FittedBox(
-                    key: const ValueKey('board-toolbar-fit'),
-                    fit: BoxFit.scaleDown,
-                    child: tools,
-                  ),
+                  FittedBox(key: const ValueKey('board-toolbar-fit'), fit: BoxFit.scaleDown, child: tools),
                 ],
               ),
             ),
@@ -151,12 +137,7 @@ mixin _FreeDeskBars on _FreeDeskBase {
     return Positioned.fill(
       child: Stack(
         children: [
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 14,
-            child: Center(child: tools),
-          ),
+          Positioned(left: 0, right: 0, bottom: 14, child: Center(child: tools)),
           Positioned(left: 12, bottom: 14, child: history),
           Positioned(right: 12, bottom: 14, child: row([zoom, ...ends])),
           ?offscreen,
@@ -182,11 +163,7 @@ mixin _FreeDeskBars on _FreeDeskBase {
     return PopupMenuButton<Object>(
       key: const ValueKey('board-apps'),
       tooltip: context.l10n.appsOnThisBoard,
-      icon: Icon(
-        AppIcons.miniApps,
-        size: context.iconSize(20),
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-      ),
+      icon: Icon(AppIcons.miniApps, size: context.iconSize(20), color: Theme.of(context).colorScheme.onSurfaceVariant),
       onSelected: (v) {
         if (v is DeskWindow) {
           c.restore(v.id);
@@ -198,28 +175,15 @@ mixin _FreeDeskBars on _FreeDeskBase {
       },
       itemBuilder: (_) => [
         if (all.isEmpty && pins.isEmpty)
-          PopupMenuItem<Object>(
-            enabled: false,
-            child: Text(context.l10n.noAppsYetAskAnAgent),
-          ),
+          PopupMenuItem<Object>(enabled: false, child: Text(context.l10n.noAppsYetAskAnAgent)),
         for (final w in all)
           PopupMenuItem<Object>(
             value: w,
             child: Row(
               children: [
-                Icon(
-                  c.isMinimized(w.id)
-                      ? AppIcons.appWindow
-                      : AppIcons.appWindow,
-                  size: context.iconSize(18),
-                ),
+                Icon(c.isMinimized(w.id) ? AppIcons.appWindow : AppIcons.appWindow, size: context.iconSize(18)),
                 SizedBox(width: context.space(10)),
-                Flexible(
-                  child: Text(
-                    w.label.isEmpty ? context.l10n.window : w.label,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
+                Flexible(child: Text(w.label.isEmpty ? context.l10n.window : w.label, overflow: TextOverflow.ellipsis)),
               ],
             ),
           ),

@@ -166,8 +166,10 @@ class WebGodotBinding implements GodotBinding {
       _push(jsonEncode({'release': surfaceId}));
 
   @override
-  Future<Map<String, Object?>?> stats() async =>
-      {'queued': _queue?.toDart.length ?? 0, 'awaiting': _awaiting.length};
+  Future<Map<String, Object?>?> stats() async => {
+    'queued': _queue?.toDart.length ?? 0,
+    'awaiting': _awaiting.length,
+  };
 
   @override
   void dispose() {

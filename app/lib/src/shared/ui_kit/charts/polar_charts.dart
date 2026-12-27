@@ -56,10 +56,8 @@ class _PieChartState extends State<PieChart> {
       if (v == null || v <= 0) continue;
       final label = formatValue(field(rows[i], labelField) ?? '${i + 1}', null);
       if (slices.length < VizPalette.maxSeries - 1 ||
-          (slices.length == VizPalette.maxSeries - 1 &&
-              rows.length == VizPalette.maxSeries)) {
-        final color = p.parse(field(rows[i], 'color'), index: slices.length) ??
-            p.series(slices.length);
+          (slices.length == VizPalette.maxSeries - 1 && rows.length == VizPalette.maxSeries)) {
+        final color = p.parse(field(rows[i], 'color'), index: slices.length) ?? p.series(slices.length);
         slices.add(_Slice(label, v, color, i));
       } else {
         other += v;
@@ -69,83 +67,93 @@ class _PieChartState extends State<PieChart> {
     final total = slices.fold<double>(0, (s, x) => s + x.value);
     if (slices.isEmpty || total <= 0) {
       return ChartFrame(
-          title: looseStr(props['title']),
-          subtitle: looseStr(props['subtitle']),
-          child: NoData(height: height));
+        title: looseStr(props['title']),
+        subtitle: looseStr(props['subtitle']),
+        child: NoData(height: height),
+      );
     }
-    String share(double v) =>
-        '${formatNumber(v / total * 100, decimals: v / total < 0.1 ? 1 : 0)}%';
+    String share(double v) => '${formatNumber(v / total * 100, decimals: v / total < 0.1 ? 1 : 0)}%';
 
     final chart = SizedBox(
       height: height,
-      child: LayoutBuilder(builder: (context, box) {
-        final size = Size(box.maxWidth, height);
-        final center = size.center(Offset.zero);
-        final radius = math.min(size.width, size.height) / 2 - 6;
-        int? hitAt(Offset pos) {
-          final d = pos - center;
-          final r = d.distance;
-          if (r > radius + 4 || (donut && r < radius * 0.6)) return null;
-          var a = math.atan2(d.dy, d.dx) + math.pi / 2;
-          if (a < 0) a += 2 * math.pi;
-          var acc = 0.0;
-          for (var i = 0; i < slices.length; i++) {
-            acc += slices[i].value / total * 2 * math.pi;
-            if (a <= acc) return i;
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final size = Size(box.maxWidth, height);
+          final center = size.center(Offset.zero);
+          final radius = math.min(size.width, size.height) / 2 - 6;
+          int? hitAt(Offset pos) {
+            final d = pos - center;
+            final r = d.distance;
+            if (r > radius + 4 || (donut && r < radius * 0.6)) return null;
+            var a = math.atan2(d.dy, d.dx) + math.pi / 2;
+            if (a < 0) a += 2 * math.pi;
+            var acc = 0.0;
+            for (var i = 0; i < slices.length; i++) {
+              acc += slices[i].value / total * 2 * math.pi;
+              if (a <= acc) return i;
+            }
+            return null;
           }
-          return null;
-        }
 
-        void move(Offset pos) => setState(() {
-              _pointer = pos;
-              _hover = hitAt(pos);
-            });
-        final hover = _hover != null && _hover! < slices.length ? _hover : null;
-        return MouseRegion(
-          onHover: (e) => move(e.localPosition),
-          onExit: (_) => setState(() => _hover = null),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: (d) {
-              move(d.localPosition);
-              final i = hitAt(d.localPosition);
-              if (i != null && slices[i].index >= 0) {
-                widget.onSelect?.call({
-                  'index': slices[i].index,
-                  'row': rows[slices[i].index],
-                  'label': slices[i].label,
-                  'value': slices[i].value,
-                });
-              }
-            },
-            child: Stack(children: [
-              Positioned.fill(
-                child: CustomPaint(
-                  painter: _PiePainter(slices, total, donut, hover, p,
-                      center: donut
-                          ? (looseStr(props['centerLabel']) ??
-                              formatValue(total, format))
-                          : null,
-                      centerCaption: donut
-                          ? (looseStr(props['centerCaption']) ?? 'Total')
-                          : null),
-                ),
-              ),
-              if (hover != null && _pointer != null)
-                Positioned.fill(
-                  child: CustomSingleChildLayout(
-                    delegate: TooltipLayout(_pointer!),
-                    child: ChartTooltip(header: slices[hover].label, items: [
-                      LegendItem(
-                          share(slices[hover].value), slices[hover].color,
-                          value: formatValue(slices[hover].value, format)),
-                    ]),
+          void move(Offset pos) => setState(() {
+            _pointer = pos;
+            _hover = hitAt(pos);
+          });
+          final hover = _hover != null && _hover! < slices.length ? _hover : null;
+          return MouseRegion(
+            onHover: (e) => move(e.localPosition),
+            onExit: (_) => setState(() => _hover = null),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (d) {
+                move(d.localPosition);
+                final i = hitAt(d.localPosition);
+                if (i != null && slices[i].index >= 0) {
+                  widget.onSelect?.call({
+                    'index': slices[i].index,
+                    'row': rows[slices[i].index],
+                    'label': slices[i].label,
+                    'value': slices[i].value,
+                  });
+                }
+              },
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: CustomPaint(
+                      painter: _PiePainter(
+                        slices,
+                        total,
+                        donut,
+                        hover,
+                        p,
+                        center: donut ? (looseStr(props['centerLabel']) ?? formatValue(total, format)) : null,
+                        centerCaption: donut ? (looseStr(props['centerCaption']) ?? 'Total') : null,
+                      ),
+                    ),
                   ),
-                ),
-            ]),
-          ),
-        );
-      }),
+                  if (hover != null && _pointer != null)
+                    Positioned.fill(
+                      child: CustomSingleChildLayout(
+                        delegate: TooltipLayout(_pointer!),
+                        child: ChartTooltip(
+                          header: slices[hover].label,
+                          items: [
+                            LegendItem(
+                              share(slices[hover].value),
+                              slices[hover].color,
+                              value: formatValue(slices[hover].value, format),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
     );
     return ChartFrame(
       title: looseStr(props['title']),
@@ -156,13 +164,18 @@ class _PieChartState extends State<PieChart> {
         children: [
           chart,
           SizedBox(height: context.space(10)),
-          Legend(items: [
-            for (final s in slices)
-              LegendItem(s.label, s.color,
+          Legend(
+            items: [
+              for (final s in slices)
+                LegendItem(
+                  s.label,
+                  s.color,
                   value: formatValue(s.value, format) == share(s.value)
                       ? share(s.value)
-                      : '${formatValue(s.value, format)} · ${share(s.value)}'),
-          ]),
+                      : '${formatValue(s.value, format)} · ${share(s.value)}',
+                ),
+            ],
+          ),
         ],
       ),
     );
@@ -170,8 +183,7 @@ class _PieChartState extends State<PieChart> {
 }
 
 class _PiePainter extends CustomPainter {
-  _PiePainter(this.slices, this.total, this.donut, this.hover, this.p,
-      {this.center, this.centerCaption});
+  _PiePainter(this.slices, this.total, this.donut, this.hover, this.p, {this.center, this.centerCaption});
   final List<_Slice> slices;
   final double total;
   final bool donut;
@@ -193,55 +205,50 @@ class _PiePainter extends CustomPainter {
       final sweep = slices[i].value / total * 2 * math.pi;
       final r = radius + (hover == i ? 4 : 0);
       final rect = Rect.fromCircle(center: c, radius: r);
-      final color = hover == null || hover == i
-          ? slices[i].color
-          : slices[i].color.withValues(alpha: 0.55);
+      final color = hover == null || hover == i ? slices[i].color : slices[i].color.withValues(alpha: 0.55);
       if (donut) {
         final thickness = r * 0.4;
         canvas.drawArc(
-            Rect.fromCircle(center: c, radius: r - thickness / 2),
-            start,
-            sweep,
-            false,
-            Paint()
-              ..color = color
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = thickness);
+          Rect.fromCircle(center: c, radius: r - thickness / 2),
+          start,
+          sweep,
+          false,
+          Paint()
+            ..color = color
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = thickness,
+        );
       } else {
         canvas.drawArc(rect, start, sweep, true, Paint()..color = color);
       }
       // The 2px separating gap along the slice's leading edge.
       if (slices.length > 1) {
         canvas.drawLine(
-            c +
-                Offset(math.cos(start), math.sin(start)) *
-                    (donut ? r * 0.6 : 0),
-            c + Offset(math.cos(start), math.sin(start)) * (r + 1),
-            gap);
+          c + Offset(math.cos(start), math.sin(start)) * (donut ? r * 0.6 : 0),
+          c + Offset(math.cos(start), math.sin(start)) * (r + 1),
+          gap,
+        );
       }
       start += sweep;
     }
     if (donut && center != null) {
-      final big = p.font(TextStyle(
+      final big = p.font(
+        TextStyle(
           fontSize: math.max(14, radius * 0.22),
           fontWeight: FontWeight.w600,
           color: p.textPrimary,
-          fontFeatures: const [FontFeature.tabularFigures()]));
-      paintText(canvas, center!, c, big,
-          align: 0,
-          valign: centerCaption == null ? 0 : 1,
-          maxWidth: radius * 1.1);
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      );
+      paintText(canvas, center!, c, big, align: 0, valign: centerCaption == null ? 0 : 1, maxWidth: radius * 1.1);
       if (centerCaption != null) {
-        paintText(
-            canvas, centerCaption!, c + const Offset(0, 2), VizText.label(p),
-            align: 0, maxWidth: radius * 1.1);
+        paintText(canvas, centerCaption!, c + const Offset(0, 2), VizText.label(p), align: 0, maxWidth: radius * 1.1);
       }
     }
   }
 
   @override
-  bool shouldRepaint(_PiePainter old) =>
-      old.hover != hover || old.slices != slices || old.p.dark != p.dark;
+  bool shouldRepaint(_PiePainter old) => old.hover != hover || old.slices != slices || old.p.dark != p.dark;
 }
 
 /// Radar: one polygon per series over the categories (axes).
@@ -267,18 +274,14 @@ class _RadarChartState extends State<RadarChart> {
       final m = s is Map ? asMap(s) : {'field': s};
       final f = '${m['field'] ?? m['key'] ?? ''}';
       if (f.isEmpty) continue;
-      series.add((
-        f,
-        '${m['label'] ?? f}',
-        p.parse(m['color']) ?? p.series(series.length)
-      ));
+      series.add((f, '${m['label'] ?? f}', p.parse(m['color']) ?? p.series(series.length)));
     }
     final height = asDouble(props['height'], 260).clamp(140, 800).toDouble();
     if (rows.length < 3 || series.isEmpty) {
       return ChartFrame(
-          title: looseStr(props['title']),
-          child:
-              NoData(height: height, text: context.l10n.aRadarNeedsThreeOrMore));
+        title: looseStr(props['title']),
+        child: NoData(height: height, text: context.l10n.aRadarNeedsThreeOrMore),
+      );
     }
     var max = asNum(props['max'])?.toDouble() ?? 0;
     if (props['max'] == null) {
@@ -292,22 +295,19 @@ class _RadarChartState extends State<RadarChart> {
     return ChartFrame(
       title: looseStr(props['title']),
       subtitle: looseStr(props['subtitle']),
-      legend: series.length > 1
-          ? [for (final s in series) LegendItem(s.$2, s.$3, line: true)]
-          : const [],
+      legend: series.length > 1 ? [for (final s in series) LegendItem(s.$2, s.$3, line: true)] : const [],
       child: SizedBox(
         height: height,
         child: CustomPaint(
           size: Size.infinite,
-          painter: _RadarPainter([
-            for (final r in rows) formatValue(field(r, axisField), null)
-          ], [
-            for (final s in series)
-              (
-                s.$3,
-                [for (final r in rows) asNum(field(r, s.$1))?.toDouble() ?? 0]
-              )
-          ], max <= 0 ? 1 : max, p),
+          painter: _RadarPainter(
+            [for (final r in rows) formatValue(field(r, axisField), null)],
+            [
+              for (final s in series) (s.$3, [for (final r in rows) asNum(field(r, s.$1))?.toDouble() ?? 0]),
+            ],
+            max <= 0 ? 1 : max,
+            p,
+          ),
         ),
       ),
     );
@@ -359,12 +359,13 @@ class _RadarPainter extends CustomPainter {
       path.close();
       canvas.drawPath(path, Paint()..color = color.withValues(alpha: 0.12));
       canvas.drawPath(
-          path,
-          Paint()
-            ..color = color
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2
-            ..strokeJoin = StrokeJoin.round);
+        path,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..strokeJoin = StrokeJoin.round,
+      );
     }
   }
 
@@ -388,8 +389,7 @@ class Sparkline extends StatelessWidget {
     final f = looseStr(props['field']);
     final values = [
       for (final v in asList(props['values'] ?? props['data']))
-        asNum(f != null ? field(v, f) : (v is Map ? (v['value'] ?? v['y']) : v))
-            ?.toDouble()
+        asNum(f != null ? field(v, f) : (v is Map ? (v['value'] ?? v['y']) : v))?.toDouble(),
     ];
     return Sparkline(
       values: values,
@@ -411,16 +411,16 @@ class Sparkline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = VizPalette.of(context);
-    return LayoutBuilder(builder: (context, box) {
-      final w = width ?? (box.maxWidth.isFinite ? box.maxWidth : 96.0);
-      return SizedBox(
-        height: height,
-        width: w,
-        child: CustomPaint(
-          painter: _SparkPainter(values, color ?? p.accent, bars, area, p),
-        ),
-      );
-    });
+    return LayoutBuilder(
+      builder: (context, box) {
+        final w = width ?? (box.maxWidth.isFinite ? box.maxWidth : 96.0);
+        return SizedBox(
+          height: height,
+          width: w,
+          child: CustomPaint(painter: _SparkPainter(values, color ?? p.accent, bars, area, p)),
+        );
+      },
+    );
   }
 }
 
@@ -450,12 +450,11 @@ class _SparkPainter extends CustomPainter {
         final v = values[i];
         if (v == null) continue;
         final x = band * (i + 0.5);
-        final r = Rect.fromLTRB(
-            x - w / 2, math.min(y(v), y(0)), x + w / 2, math.max(y(v), y(0)));
+        final r = Rect.fromLTRB(x - w / 2, math.min(y(v), y(0)), x + w / 2, math.max(y(v), y(0)));
         canvas.drawRRect(
-            barRect(r, vertical: true, positive: v >= 0),
-            Paint()
-              ..color = i == n - 1 ? color : color.withValues(alpha: 0.45));
+          barRect(r, vertical: true, positive: v >= 0),
+          Paint()..color = i == n - 1 ? color : color.withValues(alpha: 0.45),
+        );
       }
       return;
     }
@@ -483,21 +482,21 @@ class _SparkPainter extends CustomPainter {
       canvas.drawPath(fill, Paint()..color = color.withValues(alpha: 0.12));
     }
     canvas.drawPath(
-        path,
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..strokeJoin = StrokeJoin.round
-          ..strokeCap = StrokeCap.round);
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeJoin = StrokeJoin.round
+        ..strokeCap = StrokeCap.round,
+    );
     if (last != null) {
       canvas.drawCircle(last, 3, Paint()..color = color);
     }
   }
 
   @override
-  bool shouldRepaint(_SparkPainter old) =>
-      old.values != values || old.color != color;
+  bool shouldRepaint(_SparkPainter old) => old.values != values || old.color != color;
 }
 
 /// A gauge: a 240° arc whose fill carries severity; the track is a lighter
@@ -541,9 +540,7 @@ class Gauge extends StatelessWidget {
             ),
           ),
         ),
-        if (props['label'] != null)
-          Text('${props['label']}',
-              textAlign: TextAlign.center, style: VizText.subtitle(p)),
+        if (props['label'] != null) Text('${props['label']}', textAlign: TextAlign.center, style: VizText.subtitle(p)),
       ],
     );
   }
@@ -574,50 +571,51 @@ class _GaugePainter extends CustomPainter {
     final rect = Rect.fromCircle(center: c, radius: radius);
     final track = Color.lerp(fill, p.surface, 0.78)!;
     canvas.drawArc(
-        rect,
-        start,
-        sweep,
-        false,
-        Paint()
-          ..color = track
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = stroke
-          ..strokeCap = StrokeCap.round);
+      rect,
+      start,
+      sweep,
+      false,
+      Paint()
+        ..color = track
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..strokeCap = StrokeCap.round,
+    );
     if (t > 0) {
       canvas.drawArc(
-          rect,
-          start,
-          sweep * t,
-          false,
-          Paint()
-            ..color = fill
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = stroke
-            ..strokeCap = StrokeCap.round);
+        rect,
+        start,
+        sweep * t,
+        false,
+        Paint()
+          ..color = fill
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke
+          ..strokeCap = StrokeCap.round,
+      );
     }
     paintText(
-        canvas,
-        value,
-        c,
-        p.font(TextStyle(
-            fontSize: size.width * 0.17,
-            fontWeight: FontWeight.w600,
-            color: p.textPrimary,
-            fontFeatures: const [FontFeature.tabularFigures()])),
-        align: 0,
-        valign: 0,
-        maxWidth: radius * 1.5);
+      canvas,
+      value,
+      c,
+      p.font(
+        TextStyle(
+          fontSize: size.width * 0.17,
+          fontWeight: FontWeight.w600,
+          color: p.textPrimary,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+      align: 0,
+      valign: 0,
+      maxWidth: radius * 1.5,
+    );
     final label = VizText.label(p);
     final endY = c.dy + radius * math.sin(start) + stroke;
-    paintText(
-        canvas, minLabel, Offset(c.dx + radius * math.cos(start), endY), label,
-        align: 0);
-    paintText(canvas, maxLabel,
-        Offset(c.dx + radius * math.cos(start + sweep), endY), label,
-        align: 0);
+    paintText(canvas, minLabel, Offset(c.dx + radius * math.cos(start), endY), label, align: 0);
+    paintText(canvas, maxLabel, Offset(c.dx + radius * math.cos(start + sweep), endY), label, align: 0);
   }
 
   @override
-  bool shouldRepaint(_GaugePainter old) =>
-      old.t != t || old.fill != fill || old.value != value;
+  bool shouldRepaint(_GaugePainter old) => old.t != t || old.fill != fill || old.value != value;
 }

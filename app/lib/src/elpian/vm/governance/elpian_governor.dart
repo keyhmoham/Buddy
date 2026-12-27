@@ -22,7 +22,8 @@ import 'dart:convert';
 import '../ffi/api.dart' if (dart.library.js_interop) '../ffi/api_web.dart';
 import 'governor.dart';
 import 'models.dart';
-import 'native_bindings.dart' if (dart.library.js_interop) 'web_bindings.dart'
+import 'native_bindings.dart'
+    if (dart.library.js_interop) 'web_bindings.dart'
     as bindings;
 
 /// Governs one Elpian VM instance, addressed by its machine id.
@@ -103,9 +104,7 @@ class ElpianVmGovernor implements VmGovernor {
   /// their current value.
   Future<void> setCapabilities(Map<ElpianCapability, bool> changes) async {
     _requireRuntime('setCapabilities');
-    final wire = {
-      for (final e in changes.entries) e.key.wireName: e.value,
-    };
+    final wire = {for (final e in changes.entries) e.key.wireName: e.value};
     _b.call2('elpian_set_capabilities', machineId, jsonEncode(wire));
   }
 
@@ -123,14 +122,16 @@ class ElpianVmGovernor implements VmGovernor {
   Future<ElpianCapabilities> localCapabilities() async {
     _requireRuntime('localCapabilities');
     return ElpianCapabilities.fromJson(
-        _b.call1('elpian_local_capabilities', machineId));
+      _b.call1('elpian_local_capabilities', machineId),
+    );
   }
 
   @override
   Future<ElpianCapabilities> effectiveCapabilities() async {
     _requireRuntime('effectiveCapabilities');
     return ElpianCapabilities.fromJson(
-        _b.call1('elpian_effective_capabilities', machineId));
+      _b.call1('elpian_effective_capabilities', machineId),
+    );
   }
 
   @override

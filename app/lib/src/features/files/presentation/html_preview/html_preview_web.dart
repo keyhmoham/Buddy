@@ -27,11 +27,7 @@ class _HtmlIframe extends StatelessWidget {
       'sandbox'.toJS,
       (locked ? 'allow-scripts' : 'allow-scripts allow-forms allow-popups allow-modals').toJS,
     );
-    iframe.callMethod<JSAny?>(
-      'setAttribute'.toJS,
-      'referrerpolicy'.toJS,
-      'no-referrer'.toJS,
-    );
+    iframe.callMethod<JSAny?>('setAttribute'.toJS, 'referrerpolicy'.toJS, 'no-referrer'.toJS);
     iframe.getProperty<JSObject>('style'.toJS)
       ..setProperty('width'.toJS, '100%'.toJS)
       ..setProperty('height'.toJS, '100%'.toJS)
@@ -42,8 +38,5 @@ class _HtmlIframe extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => HtmlElementView.fromTagName(
-    tagName: 'iframe',
-    onElementCreated: _created,
-  );
+  Widget build(BuildContext context) => HtmlElementView.fromTagName(tagName: 'iframe', onElementCreated: _created);
 }

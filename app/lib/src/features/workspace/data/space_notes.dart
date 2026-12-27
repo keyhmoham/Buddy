@@ -14,17 +14,19 @@ class SpaceNotes extends AsyncNotifier<String> {
   final NotesOf of;
 
   Future<Map<String, dynamic>> _files(String operation, [Map<String, dynamic> more = const {}]) async => asJsonMap(
-    await ref.read(buddyServiceProvider).invokeAction(
-      'spaces',
-      'sandbox_files',
-      body: {
-        'space': of.space,
-        'operation': operation,
-        'path': of.agent.isEmpty ? 'AGENTS.md' : '.decillion/agents/${of.agent}/AGENTS.md',
-        ...more,
-      },
-      timeout: const Duration(minutes: 5),
-    ),
+    await ref
+        .read(buddyServiceProvider)
+        .invokeAction(
+          'spaces',
+          'sandbox_files',
+          body: {
+            'space': of.space,
+            'operation': operation,
+            'path': of.agent.isEmpty ? 'AGENTS.md' : '.decillion/agents/${of.agent}/AGENTS.md',
+            ...more,
+          },
+          timeout: const Duration(minutes: 5),
+        ),
   );
 
   @override

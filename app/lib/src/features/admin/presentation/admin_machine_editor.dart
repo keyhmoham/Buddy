@@ -18,11 +18,7 @@ import 'admin_model_editors.dart';
 import 'admin_widgets.dart';
 
 class MachineEditor extends StatefulWidget {
-  const MachineEditor({
-    super.key,
-    required this.settings,
-    required this.onSave,
-  });
+  const MachineEditor({super.key, required this.settings, required this.onSave});
   final Map<String, dynamic> settings;
   final Future<dynamic> Function(Map<String, dynamic>) onSave;
   @override
@@ -80,14 +76,7 @@ class _MachineEditorState extends State<MachineEditor> {
 
   String _size(double v, String unit) => '${compactDecimal(v)} $unit';
 
-  Widget sizeChips(
-    String key,
-    String label,
-    List<double> options,
-    String unit, {
-    bool auto = false,
-    String? hint,
-  }) {
+  Widget sizeChips(String key, String label, List<double> options, String unit, {bool auto = false, String? hint}) {
     final value = values[key];
     final all = <double>{...options, ?value}.toList()..sort();
     return AppChoiceField<double?>(
@@ -96,12 +85,7 @@ class _MachineEditorState extends State<MachineEditor> {
       value: value,
       onChanged: (v) => setState(() => values[key] = v),
       choices: [
-        if (auto)
-          AppChoice<double?>(
-            null,
-            context.l10n.automatic,
-            icon: AppIcons.refreshCw,
-          ),
+        if (auto) AppChoice<double?>(null, context.l10n.automatic, icon: AppIcons.refreshCw),
         for (final o in all) AppChoice<double?>(o, _size(o, unit)),
       ],
     );
@@ -112,24 +96,18 @@ class _MachineEditorState extends State<MachineEditor> {
     final scheme = Theme.of(context).colorScheme;
     final cpu = values['cpu'] ?? 2;
     final memory = values['memory'] ?? 2;
-    Widget range(
-      String label,
-      double? reserve,
-      double billed,
-      double? max,
-      String unit,
-    ) {
-      final top = [
-        billed,
-        reserve ?? 0,
-        max ?? billed * 2,
-      ].reduce((a, b) => a > b ? a : b);
+    Widget range(String label, double? reserve, double billed, double? max, String unit) {
+      final top = [billed, reserve ?? 0, max ?? billed * 2].reduce((a, b) => a > b ? a : b);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AdminText(label, style: TextStyle(fontWeight: context.weight(700))),
           AdminText(
-            context.l10n.reserveBilledCeiling(reserve == null ? appL10n.data('auto') : _size(reserve, unit), _size(billed, unit), max == null ? appL10n.data('auto') : _size(max, unit)),
+            context.l10n.reserveBilledCeiling(
+              reserve == null ? appL10n.data('auto') : _size(reserve, unit),
+              _size(billed, unit),
+              max == null ? appL10n.data('auto') : _size(max, unit),
+            ),
             style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
           ),
           SizedBox(height: context.space(8)),
@@ -137,26 +115,10 @@ class _MachineEditorState extends State<MachineEditor> {
             legend: false,
             height: 14,
             slices: [
-              AdminChartSlice(
-                context.l10n.reserve,
-                reserve ?? billed * .25,
-                AppColors.successOf(context),
-              ),
-              AdminChartSlice(
-                context.l10n.billed,
-                billed - (reserve ?? billed * .25),
-                scheme.primary,
-              ),
-              AdminChartSlice(
-                context.l10n.burst,
-                (max ?? billed * 2) - billed,
-                AppColors.cyanOf(context),
-              ),
-              AdminChartSlice(
-                '',
-                top - (max ?? billed * 2) + .0001,
-                context.surfaceColor(SurfaceRole.inset),
-              ),
+              AdminChartSlice(context.l10n.reserve, reserve ?? billed * .25, AppColors.successOf(context)),
+              AdminChartSlice(context.l10n.billed, billed - (reserve ?? billed * .25), scheme.primary),
+              AdminChartSlice(context.l10n.burst, (max ?? billed * 2) - billed, AppColors.cyanOf(context)),
+              AdminChartSlice('', top - (max ?? billed * 2) + .0001, context.surfaceColor(SurfaceRole.inset)),
             ],
           ),
         ],
@@ -168,34 +130,16 @@ class _MachineEditorState extends State<MachineEditor> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SaveBar(
-            dirty: dirty,
-            busy: busy,
-            onSave: save,
-            onReset: () => setState(() => values = _initial()),
-          ),
+          SaveBar(dirty: dirty, busy: busy, onSave: save, onReset: () => setState(() => values = _initial())),
           AdminSectionCard(
             title: context.l10n.atAGlance,
             icon: AppIcons.chartNoAxesCombined,
-            subtitle:
-                context.l10n.fromTheIdleReserveThroughThe,
+            subtitle: context.l10n.fromTheIdleReserveThroughThe,
             child: Column(
               children: [
-                range(
-                  'CPU',
-                  values['reserve_cpu'],
-                  cpu,
-                  values['max_cpu'],
-                  'vCPU',
-                ),
+                range('CPU', values['reserve_cpu'], cpu, values['max_cpu'], 'vCPU'),
                 SizedBox(height: context.space(16)),
-                range(
-                  'RAM',
-                  values['reserve_memory'],
-                  memory,
-                  values['max_memory'],
-                  'GB',
-                ),
+                range('RAM', values['reserve_memory'], memory, values['max_memory'], 'GB'),
                 SizedBox(height: context.space(14)),
                 Wrap(
                   spacing: context.space(16),
@@ -212,10 +156,7 @@ class _MachineEditorState extends State<MachineEditor> {
                           Container(
                             width: 10,
                             height: 10,
-                            decoration: ShapeDecoration(
-                              color: color,
-                              shape: context.style.shapeOf(context.corners(3)),
-                            ),
+                            decoration: ShapeDecoration(color: color, shape: context.style.shapeOf(context.corners(3))),
                           ),
                           SizedBox(width: context.space(6)),
                           AdminText(label, style: TextStyle(fontSize: context.text.small)),
@@ -236,15 +177,7 @@ class _MachineEditorState extends State<MachineEditor> {
               children: [
                 sizeChips('cpu', 'vCPU', const [.5, 1, 2, 4, 8, 16], 'vCPU'),
                 SizedBox(height: context.space(20)),
-                sizeChips('memory', 'RAM', const [
-                  .5,
-                  1,
-                  2,
-                  4,
-                  8,
-                  16,
-                  32,
-                ], 'GB'),
+                sizeChips('memory', 'RAM', const [.5, 1, 2, 4, 8, 16, 32], 'GB'),
                 SizedBox(height: context.space(20)),
                 AppAmountField(
                   label: context.l10n.disk,
@@ -266,26 +199,13 @@ class _MachineEditorState extends State<MachineEditor> {
           AdminSectionCard(
             title: context.l10n.idleReserve,
             icon: AppIcons.moon,
-            subtitle:
-                context.l10n.theShareGuaranteedAndBilledWhile,
+            subtitle: context.l10n.theShareGuaranteedAndBilledWhile,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                sizeChips(
-                  'reserve_cpu',
-                  'vCPU',
-                  const [.25, .5, 1, 2],
-                  'vCPU',
-                  auto: true,
-                ),
+                sizeChips('reserve_cpu', 'vCPU', const [.25, .5, 1, 2], 'vCPU', auto: true),
                 SizedBox(height: context.space(20)),
-                sizeChips(
-                  'reserve_memory',
-                  'RAM',
-                  const [.25, .5, 1, 2],
-                  'GB',
-                  auto: true,
-                ),
+                sizeChips('reserve_memory', 'RAM', const [.25, .5, 1, 2], 'GB', auto: true),
               ],
             ),
           ),
@@ -297,21 +217,9 @@ class _MachineEditorState extends State<MachineEditor> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                sizeChips(
-                  'max_cpu',
-                  'vCPU',
-                  const [2, 4, 8, 16],
-                  'vCPU',
-                  auto: true,
-                ),
+                sizeChips('max_cpu', 'vCPU', const [2, 4, 8, 16], 'vCPU', auto: true),
                 SizedBox(height: context.space(20)),
-                sizeChips(
-                  'max_memory',
-                  'RAM',
-                  const [4, 8, 16, 32],
-                  'GB',
-                  auto: true,
-                ),
+                sizeChips('max_memory', 'RAM', const [4, 8, 16, 32], 'GB', auto: true),
               ],
             ),
           ),
@@ -319,8 +227,7 @@ class _MachineEditorState extends State<MachineEditor> {
           AdminSectionCard(
             title: context.l10n.timeLimits,
             icon: AppIcons.timer,
-            subtitle:
-                context.l10n.whenAnIdleComputerIsStopped,
+            subtitle: context.l10n.whenAnIdleComputerIsStopped,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -371,8 +278,7 @@ class _MachineEditorState extends State<MachineEditor> {
                   presets: const [60, 300, 900, 3600],
                   presetLabel: _seconds,
                   format: _seconds,
-                  onChanged: (v) =>
-                      setState(() => values['command_timeout_sec'] = v),
+                  onChanged: (v) => setState(() => values['command_timeout_sec'] = v),
                 ),
               ],
             ),
@@ -388,6 +294,5 @@ class _MachineEditorState extends State<MachineEditor> {
       ? appL10n.hMin((v / 60).floor(), (v % 60).round())
       : '${v.round()} min';
 
-  static String _seconds(double v) =>
-      v >= 60 && v % 60 == 0 ? '${(v / 60).round()} min' : '${v.round()} s';
+  static String _seconds(double v) => v >= 60 && v % 60 == 0 ? '${(v / 60).round()} min' : '${v.round()} s';
 }
