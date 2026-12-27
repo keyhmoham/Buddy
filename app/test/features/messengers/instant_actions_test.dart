@@ -96,7 +96,7 @@ void main() {
 
   setUp(() {
     api = _Slow();
-    repo = MessengerRepository(api, pollEvery: const Duration(minutes: 5), messagePollEvery: const Duration(minutes: 5));
+    repo = MessengerRepository(api);
   });
   tearDown(() => repo.dispose());
 

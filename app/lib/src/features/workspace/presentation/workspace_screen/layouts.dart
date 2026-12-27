@@ -16,31 +16,31 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
       }
     }
 
-    final spaceId = session.spaceFor(workspace)?.id ?? '';
+    final OpenWorkspace(:spaceId, :roomId, :bots, :spaceBots, name: workspace) = _open;
     Widget panel(Set<int>? present) => ThemeSlotHost(
       slot: FeatureSlots.workspaceRail,
       child: ThemeSlotHost(
         slot: ThemeChromeSlots.workspaceRail,
         child: LibraryPanel(
           present: present,
-          room: room,
+          room: _open.room,
           workspace: workspace,
-          rooms: rooms,
+          rooms: _open.roomNames,
           bots: bots,
           spaceBots: spaceBots,
           allBots: bots,
-          tab: libraryTab,
+          tab: _libraryTab,
           flat: !floating,
-          onOpenSettings: session.spaceFor(workspace) == null
+          onOpenSettings: _open.space == null
               ? null
               : () {
                   close();
                   _openSpaceProfile();
                 },
-          spaceId: session.spaceFor(workspace)?.id ?? '',
-          roomId: session.currentRoomId,
-          fileRevision: session.fileRevision,
-          onTab: session.setLibraryTab,
+          spaceId: spaceId,
+          roomId: roomId,
+          fileRevision: _open.filesChanged,
+          onTab: (tab) => setState(() => _libraryTab = tab),
           onOpenApp: (bot) {
             close();
             openApp(bot);
@@ -49,7 +49,7 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
             close();
             _openFile(path);
           },
-          openFilePath: session.openFilePath,
+          openFilePath: _openFilePath,
           onCreateRoom: () {
             close();
             _createRoom();
@@ -61,11 +61,11 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
           onAddBot: _addBotToWorkspace,
           onRemoveBot: _removeBotFromWorkspace,
           onAddApp: _addAppToWorkspace,
-          appConnections: session.currentAppConnections,
+          appConnections: _open.connections,
           onConnectApp: _connectApp,
           openRoom: (value) {
             close();
-            openRoom(value);
+            _does.openRoom(value);
           },
         ),
       ),
@@ -73,11 +73,11 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
     // Links, GIFs, Media, Audio and Previews are on the rail once the space has something for them.
     if (spaceId.isEmpty) return panel(null);
     return LibraryPresence(
-      probeKey: 'ws/$spaceId/${session.currentRoomId}',
+      probeKey: 'ws/$spaceId/${roomId}',
       probe: () => probeRoomLibrary(
         ref.read(buddyServiceProvider),
         spaceId,
-        session.currentRoomId,
+        roomId,
         previews: true,
         memory: true,
         memoryAgents: [
@@ -89,7 +89,60 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
     );
   }
 
+  /// The open room.
+  Widget _conversation({double topContentInset = 0}) {
+    final open = _open, at = open.talk!;
+    final provider = conversationProvider(at);
+    final talk = ref.watch(provider), does = ref.read(provider.notifier);
+    return PlaceAccent(
+      ColorProps.chat,
+      child: RoomChat(
+        key: ValueKey(at.chat.key),
+        room: at.chat.roomName,
+        messages: talk.page.messages,
+        working: talk.page.working,
+        workingDetail: talk.page.workingDetail,
+        typing: talk.page.typing,
+        onTyping: does.typing,
+        loading: talk.waiting,
+        me: ref.watch(accountIdProvider),
+        spaceId: open.spaceId,
+        roomId: talk.roomId,
+        suggestions: open.space?.home ?? false,
+        threadRoomId: open.roomId,
+        threadTitle: talk.thread?.title ?? '',
+        onThread: (thread) {
+          does.openThread(thread);
+          _does.threadOpened(thread);
+        },
+        chrome: _chrome,
+        showListHeader: false,
+        mentionable: [...open.spaceBots.where((b) => b.isAgent)],
+        onSend: (body, mentions, attachments, {replyTo = ''}) => _tell(
+          () => does.send(body, mentions, attachments, replyTo: replyTo),
+          context.l10n.sendFailed,
+        ),
+        onEdit: (m, body) => _tell(() => does.edit(m, body), context.l10n.couldNotChangeIt),
+        onDelete: (m) => _tell(() => does.delete(m), context.l10n.couldNotChangeIt),
+        onReport: (m) => reportToAdmins(
+          context,
+          ref.read(buddyServiceProvider),
+          spaceId: m.spaceId,
+          roomId: m.roomId,
+          messageId: m.id,
+        ),
+        canModerate: open.space?.canManage ?? false,
+        hasMore: talk.page.hasMore,
+        loadingOlder: talk.loadingOlder,
+        onLoadOlder: does.loadOlder,
+        flat: true,
+        topContentInset: topContentInset,
+      ),
+    );
+  }
+
   Widget _mobile({required double appBarInset}) {
+    final OpenWorkspace(:room, :spaceId, :roomId, name: workspace) = _open;
     // The Desk tab is there only while something is on the desk; until then the chat is all there is.
     final withDesk = _hasDesk;
     final contentInset = appBarInset + (withDesk ? _mobileTabsInset : 0);
@@ -98,45 +151,14 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
       child: room == null
           ? SocialFeed(
               key: ValueKey(
-                'space-feed-m-${session.spaceFor(workspace)?.id ?? workspace}',
+                'space-feed-m-${spaceId.isEmpty ? workspace : spaceId}',
               ),
               workspace: workspace,
               flat: true,
               topContentInset: contentInset,
-              spaceId: session.spaceFor(workspace)?.id ?? '',
+              spaceId: spaceId,
             )
-          : PlaceAccent(ColorProps.chat, child: RoomChat(
-              key: ValueKey(
-                '${session.spaceFor(workspace)?.id}/${session.currentRoomId}',
-              ),
-              room: room!,
-              messages: chatMessages,
-              working: session.workingAgent,
-              workingDetail: session.workingDetail,
-              me:
-                  ref.read(sessionProvider).session?.accountId ??
-                  '',
-              spaceId: session.spaceFor(workspace)?.id ?? '',
-              roomId: session.chatRoomId,
-              suggestions: session.spaceFor(workspace)?.home ?? false,
-              threadRoomId: session.currentRoomId,
-              threadTitle:
-                  session.roomThreads[session.currentRoomId]?.title ?? '',
-              onThread: session.switchThread,
-              chrome: _chrome,
-              showListHeader: false,
-              mentionable: spaceBots.where((b) => b.isAgent).toList(),
-              onSend: _sendRoomMessage,
-              onEdit: _editRoomMessage,
-              onDelete: _deleteRoomMessage,
-              onReport: _reportRoomMessage,
-              canModerate: session.canManageTasks,
-              hasMore: chatHasMore,
-              loadingOlder: chatLoadingOlder,
-              onLoadOlder: session.loadOlderRoomMessages,
-              flat: true,
-              topContentInset: contentInset,
-            )),
+          : _conversation(topContentInset: contentInset),
     );
     return Stack(
       children: [
@@ -147,12 +169,12 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
               listenable: DeskBoardMode.listenable,
               builder: (context, _) => PageView(
                 controller: mobilePages,
-                onPageChanged: session.setMobilePage,
+                onPageChanged: (page) => setState(() => _mobilePage = page),
                 // The whiteboard takes one-finger drags (to select, draw, move),
                 // so on its page a sideways drag does not turn the page; the
                 // Desk / Chat tabs still do.
                 physics:
-                    mobilePage == 0 &&
+                    _mobilePage == 0 &&
                         DeskBoardMode.on &&
                         DeskBoardMode.narrow(MediaQuery.sizeOf(context).width)
                     ? const NeverScrollableScrollPhysics()
@@ -163,8 +185,8 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
                     room: room,
                     pointer: pointer,
                     controller: deskController,
-                    spaceId: session.spaceFor(workspace)?.id ?? '',
-                    roomId: session.currentRoomId,
+                    spaceId: spaceId,
+                    roomId: roomId,
                     topContentInset: contentInset,
                   ),
                   chatPage,
@@ -179,10 +201,10 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
             right: 0,
             child: Center(
               child: MobileTabs(
-                selected: mobilePage,
+                selected: _mobilePage,
                 room: room,
                 onSelect: (value) {
-                  session.setMobilePage(value);
+                  setState(() => _mobilePage = value);
                   mobilePages.animateToPage(
                     value,
                     duration: context.motion(320),

@@ -2,39 +2,41 @@ part of '../workspace_screen.dart';
 
 /// Room actions.
 mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
-  /// Point the gadgets edge manager at this workspace: universal + space.
-  void _attachGadgets() {
-    if (!mounted) return;
-    final id = session.spaceFor(session.workspace)?.id ?? '';
-    if (id.isEmpty) return;
-    ref.read(gadgetsProvider.notifier).attach(spaceId: id);
+  /// Does [run]; what goes wrong is told to the person and to the caller.
+  @override
+  Future<void> _tell(Future<void> Function() run, String Function(Object error) say) async {
+    try {
+      await run();
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(say(e))));
+      rethrow;
+    }
   }
 
   /// Connects (or reconnects) the caller's own account to an app of the
   /// workspace that each person signs in to.
   @override
   Future<void> _connectApp(Bot bot, bool reconnect) async {
-    final sp = session.spaceFor(session.workspace);
-    if (sp == null) return;
+    final spaceId = _open.spaceId;
+    if (spaceId.isEmpty) return;
     final connected = await connectMcpTool(
       context,
       ref.read(buddyServiceProvider),
       botId: bot.id,
-      spaceId: sp.id,
+      spaceId: spaceId,
       name: bot.name,
       reconnect: reconnect,
     );
-    if (connected && mounted) await session.loadSpaceBots();
+    if (connected && mounted) await _does.loadSpaceBots();
   }
 
   @override
   Future<void> _addBotToWorkspace(Bot bot) async {
-    final sp = session.spaceFor(session.workspace);
-    if (sp == null) return;
-    final err = await session.addBotToWorkspace(bot);
-    if (err != null) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+    final spaceId = _open.spaceId;
+    if (spaceId.isEmpty) return;
+    try {
+      await _tell(() => _does.addBot(bot), context.l10n.addFailed);
+    } catch (_) {
       return;
     }
     // A tool each person connects with their own account asks for it now,
@@ -44,7 +46,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
         context,
         ref.read(buddyServiceProvider),
         botId: bot.id,
-        spaceId: sp.id,
+        spaceId: spaceId,
         name: bot.name,
       );
     }
@@ -52,87 +54,23 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
 
   @override
   Future<void> _addAppToWorkspace() async {
-    final sp = session.spaceFor(session.workspace);
-    if (sp == null) return;
+    final spaceId = _open.spaceId;
+    if (spaceId.isEmpty) return;
     final added = await showAddApp(
       context,
       ref.read(buddyServiceProvider),
-      spaceId: sp.id,
+      spaceId: spaceId,
     );
-    if (added && mounted) await session.loadSpaceBots();
+    if (added && mounted) await _does.loadSpaceBots();
   }
 
   @override
   Future<void> _removeBotFromWorkspace(Bot bot) async {
-    final err = await session.removeBotFromWorkspace(bot);
-    if (err != null && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
-    }
-  }
-
-  @override
-  Future<void> _sendRoomMessage(
-    String body,
-    List<String> mentions,
-    List<String> attachments, {
-    String replyTo = '',
-  }) async {
     try {
-      await session.sendRoomMessage(
-        body,
-        mentions,
-        attachments,
-        replyTo: replyTo,
-      );
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.sendFailed(e))));
-      }
-      rethrow;
+      await _tell(() => _does.removeBot(bot), context.l10n.removeFailed);
+    } catch (_) {
+      // Told.
     }
-  }
-
-  // Changing, deleting and reporting a message of the open room, then
-  // reloading it so the change shows at once.
-  @override
-  Future<void> _editRoomMessage(RoomMessage m, String body) async {
-    try {
-      await session.editRoomMessage(m, body);
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.couldNotChangeIt(e))),
-        );
-      }
-      rethrow;
-    }
-  }
-
-  @override
-  Future<void> _deleteRoomMessage(RoomMessage m) async {
-    try {
-      await session.deleteRoomMessage(m);
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.couldNotChangeIt(e))),
-        );
-      }
-      rethrow;
-    }
-  }
-
-  @override
-  Future<void> _reportRoomMessage(RoomMessage m) async {
-    await reportToAdmins(
-      context,
-      ref.read(buddyServiceProvider),
-      spaceId: m.spaceId,
-      roomId: m.roomId,
-      messageId: m.id,
-    );
   }
 
   @override
@@ -143,7 +81,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
     );
     if (room == null || !mounted) return;
     try {
-      await session.createRoom(
+      await _does.createRoom(
         name: room.name,
         purpose: room.purpose,
         icon: room.icon,
@@ -159,13 +97,13 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
 
   @override
   void openApp(Bot bot) {
-    final spaceId = session.spaceFor(session.workspace)?.id ?? '';
+    final spaceId = _open.spaceId;
     if (bot.isUnifiedTool && spaceId.isNotEmpty) {
       // On the desk, as a card window (its dock entry gathers it): a static
       // frontend runs in-app.
-      session.deskController.open(bot.id, title: bot.name);
-      if (_compact && session.mobilePage != 0) {
-        session.setMobilePage(0);
+      deskController.open(bot.id, title: bot.name);
+      if (_compact && _mobilePage != 0) {
+        setState(() => _mobilePage = 0);
         if (mobilePages.hasClients)
           mobilePages.animateToPage(
             0,
@@ -195,9 +133,9 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
   /// a bottom sheet on a phone.
   @override
   void _openFile(String path) {
-    final spaceId = session.spaceFor(session.workspace)?.id ?? '';
+    final spaceId = _open.spaceId;
     if (spaceId.isEmpty) return;
-    session.setOpenFilePath(path);
+    setState(() => _openFilePath = path);
     if (_compact) {
       showWorkspaceFileSheet(
         context,
@@ -207,22 +145,18 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
       );
       return;
     }
-    session.deskController.openFile(path);
+    deskController.openFile(path);
   }
-
-  @override
-  void openRoom(String value) => session.openRoom(value);
 
   /// The space feed when the desktop layout is too narrow to dock it as a
   /// third pane (expanded windows).
   @override
   void _openSpaceFeed() {
-    final spaceId = session.spaceFor(workspace)?.id ?? '';
     showFloatingPanel(
       context,
       SocialFeed(
-        workspace: workspace,
-        spaceId: spaceId,
+        workspace: _open.name,
+        spaceId: _open.spaceId,
         flat: true,
       ),
       maxWidth: 760,
@@ -232,30 +166,14 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
   }
 
   @override
-  void goHome() => session.goHome();
-
-  @override
   Future<void> switchWorkspace(String value, {String spaceId = ''}) async {
-    final same = spaceId.isNotEmpty
-        ? spaceId == session.activeSpaceId
-        : value == session.workspace;
-    if (same || workspaceMotion.isAnimating) return;
-    // Refresh the spaces list so a freshly created workspace resolves to its
-    // id (otherwise the desk feed falls back to the global feed and hides the
-    // composer because spaceFor() cannot find the new workspace).
-    await session.refreshSpaces();
-    if (!mounted) return;
-    final stillSame = spaceId.isNotEmpty
-        ? spaceId == session.activeSpaceId
-        : value == session.workspace;
-    if (stillSame) return;
+    if (workspaceMotion.isAnimating) return;
+    final next = await _does.next(value, spaceId: spaceId);
+    if (next == null || !mounted) return;
     await workspaceMotion.reverse();
     if (!mounted) return;
-    session.selectWorkspace(value, spaceId: spaceId);
-    _attachGadgets();
-    await session.loadRooms();
-    await session.loadSpaceBots();
-    session.attachDesk();
-    await workspaceMotion.forward();
+    widget.onWorkspaceChanged?.call(next.name);
+    await _does.show(next);
+    if (mounted) await workspaceMotion.forward();
   }
 }

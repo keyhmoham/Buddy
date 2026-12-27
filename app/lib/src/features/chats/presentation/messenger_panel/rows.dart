@@ -32,7 +32,7 @@ mixin _ChatListRows on _ChatListBase {
   Widget _rowFor(ChatEntry entry, bool dense, {bool grouped = false}) {
     final Object sig;
     if (entry is DirectEntry) {
-      final agent = _agentFor(entry.chat);
+      final agent = _chats.agentOf(entry.chat);
       sig = (
         entry.chat.signature,
         _me,
@@ -58,7 +58,7 @@ mixin _ChatListRows on _ChatListBase {
         dense,
         grouped,
         _openSpaces.contains(space.spaceId),
-        _nativeGen,
+        _chats.agents,
         Theme.of(context).colorScheme.primary,
         AppShape.innerOf(context),
       );
@@ -77,7 +77,7 @@ mixin _ChatListRows on _ChatListBase {
   /// Placeholder for a list that is loading, failed, or empty. [expand] fills
   /// the rail under a fixed header; otherwise the block sits in the page scroll.
   Widget _listPlaceholder(List<ChatEntry> shown, {required bool expand}) {
-    if (_loading) {
+    if (_chats.loading) {
       if (expand) return const SkeletonList();
       return Column(
         children: [
@@ -89,11 +89,11 @@ mixin _ChatListRows on _ChatListBase {
       );
     }
     final Widget message;
-    if (_error != null) {
+    if (_chats.error case final error?) {
       message = NothingHere(
         icon: AppIcons.warning,
         title: context.l10n.couldNotLoadChats,
-        text: _error!,
+        text: error,
       );
     } else {
       final rooms = _filter == ChatFilter.rooms;
@@ -171,7 +171,7 @@ mixin _ChatListRows on _ChatListBase {
       return ChatTile(
         chat: chat,
         me: _me,
-        agent: _agentFor(chat),
+        agent: _chats.agentOf(chat),
         dense: dense,
         grouped: grouped,
         onTap: () => _open(chat),
@@ -211,7 +211,7 @@ mixin _ChatListRows on _ChatListBase {
                     onOpen: _open,
                     onMenu: (chat, at, anchor) =>
                         _chatMenu(chat, at: at, anchor: anchor),
-                    agentOf: _agentFor,
+                    agentOf: _chats.agentOf,
                   )
                 : const SizedBox(width: double.infinity),
           ),

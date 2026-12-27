@@ -10,9 +10,21 @@ import 'live_event.dart';
 /// and never to two at once, however many they are.
 class LiveReader {
   /// Reads through [read], which must not throw. [unheard] is how often it
-  /// reads while the node announces nothing.
-  LiveReader(LiveConnection live, LiveInterest interest, this._read, {required Duration unheard, this.rest = const Duration(milliseconds: 250)}) {
-    _subscription = live.listen(interest, (_) => unawaited(refresh()), unheard: unheard);
+  /// reads while the node announces nothing. [take] is for events that carry
+  /// what changed: it applies one and says whether that was enough, so nothing
+  /// is read. It is not asked while a read runs.
+  LiveReader(
+    LiveConnection live,
+    LiveInterest interest,
+    this._read, {
+    required Duration unheard,
+    this.rest = const Duration(milliseconds: 250),
+    bool Function(LiveEvent event)? take,
+  }) {
+    _subscription = live.listen(interest, unheard: unheard, (event) {
+      if (_running == null && take != null && take(event)) return;
+      unawaited(refresh());
+    });
   }
 
   final Future<void> Function() _read;

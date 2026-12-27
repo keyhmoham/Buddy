@@ -24,7 +24,7 @@ void main() {
     testWidgets('the forward picker and the disappearing timer sit on the app sheet surface (dark: $dark)', (tester) async {
       final api = FakeMessengerApi()
         ..chatList = [chatOf(id: 'a', title: 'Alpha'), chatOf(id: 'b', title: 'Beta', activity: 2)];
-      final repo = MessengerRepository(api, pollEvery: const Duration(hours: 1), messagePollEvery: const Duration(hours: 1));
+      final repo = MessengerRepository(api);
       await repo.refreshChats();
       late BuildContext ctx;
       await tester.pumpWidget(themedHost(themePacks.first, dark, Builder(builder: (c) {

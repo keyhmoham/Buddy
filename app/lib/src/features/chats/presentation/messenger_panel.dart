@@ -5,8 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/utils/active_timer.dart';
-import '../../../data/services/buddy_service.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -16,7 +14,6 @@ import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/messenger.dart'
     show BridgedChat;
@@ -32,8 +29,10 @@ import '../../settings/presentation/profile_menu.dart' show openMessengerSetting
 import 'chat_list_entries.dart';
 import 'chat_list_tiles.dart';
 import 'chat_page.dart';
+import 'chats.dart';
 import 'messenger_chrome.dart';
 import 'new_chat_page.dart';
+import 'requests.dart';
 import 'requests_panel.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/customization/app_style.dart';
@@ -267,18 +266,8 @@ class _ChatListState extends _ChatListBase
         _ChatListFiltering,
         _ChatListRows {
   @override
-  BuddyService get _service => context.read(buddyServiceProvider);
-
-  @override
-  String get _me =>
-      context.read(sessionProvider).session?.accountId ?? '';
-
-  @override
   void initState() {
     super.initState();
-    unawaited(_showCached());
-    _load();
-    _poll = ActiveTimer.periodic(const Duration(seconds: 8), (_) => _load());
     final repo = _messengers = ref.read(messengersProvider);
     if (repo != null) {
       _lastRepoSig = _repoSig();
@@ -292,7 +281,6 @@ class _ChatListState extends _ChatListBase
 
   @override
   void dispose() {
-    _poll?.cancel();
     _repoTimer?.cancel();
     _queryTimer?.cancel();
     _messengers?.removeListener(_messengersChanged);
@@ -305,6 +293,8 @@ class _ChatListState extends _ChatListBase
   Widget build(BuildContext context) {
     final dense = widget.dense;
     final gutter = dense ? 12.0 : context.metrics.gutter;
+    final chats = ref.watch(chatsProvider);
+    final requests = ref.watch(requestsProvider).value?.length ?? 0;
     final d = _d;
     final shown = d.shown;
     // Phone chats tab: header, search, filters, and rows share one scroll.
@@ -325,8 +315,8 @@ class _ChatListState extends _ChatListBase
     final repo = context.read(messengersProvider);
     final connectHome =
         !dense &&
-        !_loading &&
-        _error == null &&
+        !chats.loading &&
+        chats.error == null &&
         d.noChatItems &&
         !d.hasMessengers &&
         _query.isEmpty &&
@@ -343,7 +333,7 @@ class _ChatListState extends _ChatListBase
             ),
           )
         : null;
-    final waiting = _loading || _error != null || shown.isEmpty;
+    final waiting = chats.loading || chats.error != null || shown.isEmpty;
     final filters = _filters;
     final chrome = MessengerChrome(
       title: widget.embedded ? context.l10n.chats : context.l10n.messages,
@@ -368,13 +358,8 @@ class _ChatListState extends _ChatListBase
       onConnect: widget.embedded && !connectHome
           ? () => unawaited(openMessengerSettings(context))
           : null,
-      requests: _requests,
-      onRequests: _requests <= 0
-          ? null
-          : () async {
-              await showRequestsPanel(context);
-              if (mounted) unawaited(_load());
-            },
+      requests: requests,
+      onRequests: requests == 0 ? null : () => unawaited(showRequestsPanel(context)),
     );
     final networks = connectHome ? null : _networkFilter();
     final syncNotice = _syncNotice();
@@ -389,7 +374,7 @@ class _ChatListState extends _ChatListBase
         // an opaque scaffold would hide the frost.
         backgroundColor: Colors.transparent,
         body: RefreshIndicator(
-          onRefresh: _load,
+          onRefresh: _refresh,
           child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
@@ -441,7 +426,7 @@ class _ChatListState extends _ChatListBase
                   : waiting
                   ? _listPlaceholder(shown, expand: true)
                   : RefreshIndicator(
-                      onRefresh: _load,
+                      onRefresh: _refresh,
                       // The app's own design has one card for the rows, here too.
                       child: !dense
                           ? CustomScrollView(

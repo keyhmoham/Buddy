@@ -66,10 +66,9 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
   }
 
   Widget _roomPhoneHeader(BuildContext context, bool compact) {
-    final space = session.spaceFor(workspace);
-    final thread = session.roomThreads[session.currentRoomId]?.title ?? '';
-    final roomName = room ?? '';
-    final name = space?.name ?? workspace;
+    final OpenWorkspace(:space, :talk, :name) = _open;
+    final thread = talk == null ? '' : ref.watch(conversationProvider(talk)).thread?.title ?? '';
+    final roomName = _open.room ?? '';
     final subtitle = thread.isEmpty
         ? (roomName == name ? '' : roomName)
         : (roomName.isEmpty || roomName == name
@@ -94,12 +93,12 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
       leading: IconButton(
         tooltip: context.l10n.back,
         visualDensity: VisualDensity.compact,
-        onPressed: widget.onBackToFeed == null ? goHome : _leaveToFeed,
+        onPressed: widget.onBackToFeed == null ? _does.goHome : _leaveToFeed,
         icon: const Icon(AppIcons.chevronBack),
       ),
       avatarBuilder: (size) => AppAvatar(name.isEmpty ? 'S' : name, size: size, image: image),
       actions: [
-        if (room != null)
+        if (talk != null)
         for (final a in _roomMenu(context))
           IconButton(tooltip: a.label, icon: a.icon, onPressed: a.onTap),
       ],
@@ -121,15 +120,15 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
       child: ThemeSlotHost(
         slot: FeatureSlots.workspaceHeader,
         child: WorkspaceHeader(
-            room: room,
+            room: _open.room,
             compact: compact,
             anchored: anchored,
             handle: account.session?.handle ?? '',
             accountId: account.accountId,
             avatar: ref.read(buddyServiceProvider).avatarImage(account.avatar),
             onBackToFeed: widget.onBackToFeed == null ? null : _leaveToFeed,
-            onGoHome: goHome,
-            menuActions: room == null ? const [] : _roomMenu(context),
+            onGoHome: _does.goHome,
+            menuActions: _open.room == null ? const [] : _roomMenu(context),
             onOpenLibrary: compact
                 ? () => scaffoldKey.currentState?.openDrawer()
                 : () => setState(() => _libraryOpen = !_libraryOpen),
@@ -151,8 +150,8 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
   void _search(BuildContext context) => _sheet(
     context,
     SearchPanel(
-      workspace: workspace,
-      spaceId: session.spaceFor(workspace)?.id ?? '',
+      workspace: _open.name,
+      spaceId: _open.spaceId,
     ),
     maxWidth: 920,
   );
@@ -162,7 +161,7 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
 
   @override
   Future<void> _openSpaceProfile() async {
-    final space = session.spaceFor(workspace);
+    final space = _open.space;
     if (space == null) return;
     final closed = await openProfile<String>(
       context,
@@ -170,14 +169,9 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
         spaceId: space.id,
         name: space.name,
         onSearch: () => _search(context),
-        onChanged: (changed) {
-          session.loadWorkspaces();
-          if (changed.name != workspace && mounted) {
-            switchWorkspace(changed.name, spaceId: changed.id);
-          }
-        },
+        onChanged: (_) => _does.loadSpace(),
       ),
     );
-    if (closed == leftSpace) session.loadWorkspaces();
+    if (closed == leftSpace && mounted) await switchWorkspace('');
   }
 }

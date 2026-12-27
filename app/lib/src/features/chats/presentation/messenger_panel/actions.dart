@@ -31,7 +31,6 @@ mixin _ChatListActions on _ChatListBase {
       return;
     }
     await showChat(context, chat);
-    if (mounted) unawaited(_load());
   }
 
   @override
@@ -100,45 +99,17 @@ mixin _ChatListActions on _ChatListBase {
         if (picked == 'read') await repo?.markRead(chat.roomId);
         return;
       }
-      if (picked == 'pin') {
-        _patchNative(chat, pinned: !chat.pinned);
-        await _service.setPinned(chat, !chat.pinned);
-      } else if (picked == 'mute') {
-        _patchNative(chat, muted: !chat.muted);
-        await _service.setMuted(chat, !chat.muted);
-      } else {
-        final peer = chat.peer?.id ?? chat.roomId;
-        await _service.clearChat(peer);
-      }
-      await _load(force: true);
+      await switch (picked) {
+        'pin' => _does.pin(chat, pinned: !chat.pinned),
+        'mute' => _does.mute(chat, muted: !chat.muted),
+        _ => _does.clear(chat),
+      };
     } catch (e) {
       if (!mounted) return;
-      // The row goes back to what the server has.
-      unawaited(_load(force: true));
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(context.l10n.couldNotChangeIt(e))));
     }
-  }
-
-  /// Shows a pin or mute on Decillion's own chat at once (the server is asked next); [_load] puts the server's answer back.
-  void _patchNative(ChatSummary chat, {bool? pinned, bool? muted}) {
-    if (!mounted) return;
-    setState(() {
-      _nativeGen++;
-      _nativeSig = 0;
-      _native = [
-        for (final c in _native)
-          if (c.key != chat.key)
-            c
-          else if (pinned == null)
-            c.copyWith(muted: muted)
-          else
-            (pinned
-                ? c.copyWith(pinnedAt: DateTime.now(), muted: muted)
-                : c.copyWith(clearPin: true, muted: muted)),
-      ];
-    });
   }
 
   Future<void> _newChat() async {
@@ -156,7 +127,7 @@ mixin _ChatListActions on _ChatListBase {
     }
     final peer = picked as String;
     try {
-      final chat = await _service.openDirect(peer);
+      final chat = await _does.openDirect(peer);
       if (!mounted) return;
       await _open(chat);
     } catch (e) {
@@ -174,7 +145,7 @@ mixin _ChatListActions on _ChatListBase {
     void Function(Workspace) made,
   ) async {
     try {
-      made(await ref.read(buddyServiceProvider).createSpace(name, ''));
+      made(await _does.createRoom(name));
       return true;
     } catch (e) {
       if (mounted)
@@ -195,9 +166,7 @@ mixin _ChatListActions on _ChatListBase {
     final open = widget.onOpenWorkspace;
     if (open != null) {
       open(created.name);
-      return;
     }
-    await _load();
   }
 
   Future<void> _composeMenu(BuildContext fabContext) async {

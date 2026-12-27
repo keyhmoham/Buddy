@@ -1,3 +1,4 @@
+import 'package:buddy/src/core/live/live_event.dart';
 import 'dart:async';
 
 import 'package:buddy/src/app/app_shell.dart';
@@ -117,6 +118,8 @@ void main() {
     matching: finder,
   );
 
+  late TestApp app;
+
   Future<_MessengerService> openMessenger(WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({
       'buddy.session':
@@ -128,9 +131,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final service = _MessengerService();
-    await tester.pumpWidget(
-      TestApp(service).app,
-    );
+    app = TestApp(service);
+    await tester.pumpWidget(app.app);
     await tester.pumpAndSettle();
     final nav = appNavigatorKey.currentContext!;
     unawaited(showMessenger(nav));
@@ -703,8 +705,8 @@ void main() {
         updatedAt: DateTime(2026, 3, 2),
       ),
     ];
-    // The list reloads on its own; the next poll picks up the new room.
-    await tester.pump(const Duration(seconds: 8));
+    // The node says that something changed, and the list reads itself again.
+    app.live.deliver(const LiveEvent('direct'));
     await tester.pumpAndSettle();
     expect(inMessenger(find.text('Atlas Collective')), findsOneWidget);
     expect(inMessenger(find.text('general')), findsNothing);

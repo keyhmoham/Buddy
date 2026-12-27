@@ -42,7 +42,7 @@ final liveProvider = Provider<LiveConnection>((ref) {
 
 /// The node's `messenger` actions. A node without them says so
 /// (`messenger.status`) and the features do not appear.
-final nodeMessengerApiProvider = Provider<NodeMessengerApi>((ref) => NodeMessengerApi(ref.watch(apiClientProvider)));
+final nodeMessengerApiProvider = Provider<NodeMessengerApi>((ref) => NodeMessengerApi(ref.watch(apiClientProvider), ref.watch(liveProvider)));
 
 /// The networks that run on this device (local mode), for the signed-in
 /// person only; their sessions stay in this device's secure storage.

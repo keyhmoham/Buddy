@@ -323,39 +323,6 @@ mixin MessagesApi on BuddyApi, SpacesApi, FilesApi {
     });
   }
 
-  /// A room's newest messages, or the page older than [before] (a message's
-  /// creation time). `spaces.message_list` pages with before/after cursors,
-  /// not offsets; [hasMore] is true when older messages still exist.
-  Future<
-      ({
-        List<RoomMessage> messages,
-        String working,
-        String workingDetail,
-        bool hasMore
-      })> fetchRoomMessages(String spaceId, String roomId,
-      {int limit = 50, DateTime? before}) async {
-    final resp = await client.call('spaces', 'message_list', body: {
-      'space': spaceId,
-      'room': roomId,
-      'limit': limit,
-      if (before != null) 'before': before.toUtc().toIso8601String(),
-    });
-    final body = resp.body as Map? ?? const {};
-    final list = body['messages'] as List? ?? [];
-    return (
-      messages: list
-          .whereType<Map<String, dynamic>>()
-          // Widgets agents once posted into the chat (kind "ui"): tools'
-          // interfaces now open on the room's desk instead.
-          .where((m) => m['kind'] != 'ui')
-          .map(RoomMessage.fromJson)
-          .toList(),
-      working: body['working'] as String? ?? '',
-      workingDetail: body['working_detail'] as String? ?? '',
-      hasMore: body['has_more'] == true,
-    );
-  }
-
   /// A room's conversation for a chat page (`spaces.message_list`).
   /// Pass [before] to page further back through history.
   Future<RoomChatPage> fetchRoomChat(String spaceId, String roomId,

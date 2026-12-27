@@ -5,20 +5,14 @@ part of '../messenger_repository.dart';
 abstract class _MessengerBase extends ChangeNotifier {
   _MessengerBase(
     this.api, {
-    this.pollEvery = const Duration(seconds: 4),
-    this.messagePollEvery = const Duration(milliseconds: 2500),
-    this.syncEvery = const Duration(seconds: 3),
-    this.syncTries = 60,
+    this.syncEvery = const Duration(seconds: 15),
+    this.syncTries = 12,
     this.typingTimeout = const Duration(seconds: 12),
   });
 
   final MessengerApi api;
 
-  final Duration pollEvery;
-
-  final Duration messagePollEvery;
-
-  /// How often a network whose chats are still arriving is asked again, and how many times.
+  /// How often a network whose chats are still arriving is asked again while the feed says nothing of it, and how many times.
   final Duration syncEvery;
 
   final int syncTries;
@@ -41,6 +35,9 @@ abstract class _MessengerBase extends ChangeNotifier {
 
   /// Where each network's chat list stands (its chats, and whether more are arriving).
   final Map<String, PlatformSync> syncState = {};
+
+  /// The networks whose chats are awaited.
+  final Map<String, Completer<void>> _settled = {};
 
   final Map<String, List<BridgedMessage>> _messages = {};
 
@@ -65,10 +62,6 @@ abstract class _MessengerBase extends ChangeNotifier {
   String? _watching;
 
   StreamSubscription<GatewayEvent>? _live;
-
-  Timer? _chatPoll;
-
-  Timer? _messagePoll;
 
   Timer? _retry;
 
@@ -122,10 +115,7 @@ abstract class _MessengerBase extends ChangeNotifier {
 
   final Map<String, (DateTime, ReactionChoices)> _reactionChoices = {};
 
-  bool? _liveSubscribed;
-
-  /// Starts following changes: the gateway's event stream where the platform
-  /// can read one, otherwise a gentle poll.
+  /// How many screens follow changes.
   int _liveUsers = 0;
 
   Future<void> refreshPlatforms();

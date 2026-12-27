@@ -39,7 +39,6 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final api = FakeMessengerApi()
-      ..streaming = false
       ..platformList = [telegram()]
       ..chatList = [for (var i = 0; i < total; i++) chat(i, last: 'hello $i')];
     final deps = fakeDeps(messenger: api);

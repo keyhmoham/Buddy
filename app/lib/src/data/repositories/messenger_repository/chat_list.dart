@@ -58,13 +58,27 @@ mixin _MessengerChatList on _MessengerBase {
         _synced.add(platform);
         await refreshChats();
         if (!last.syncing) break;
-        await Future<void>.delayed(syncEvery);
+        await _untilSettled(platform);
+        // The feed said so: nothing to ask.
+        if (syncState[platform] case final now? when !now.syncing) {
+          last = now;
+          break;
+        }
       }
     } finally {
       _syncRunning.remove(platform);
       _notify();
     }
     return last;
+  }
+
+  /// Until the feed says that the chats of [platform] have arrived, or [syncEvery] has passed.
+  Future<void> _untilSettled(String platform) {
+    final settled = _settled[platform] = Completer<void>();
+    final timer = Timer(syncEvery, () {
+      if (!settled.isCompleted) settled.complete();
+    });
+    return settled.future.whenComplete(timer.cancel);
   }
 
   List<MessengerPlatform> get connectedPlatforms => [for (final p in platforms) if (p.logins.isNotEmpty) p];

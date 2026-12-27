@@ -9,7 +9,6 @@ import 'package:intl/intl.dart' show DateFormat;
 
 import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
-import '../../../../core/utils/active_timer.dart';
 import '../../../../design/customization/props/chat_props.dart';
 import '../../../../design/customization/props/layout_props.dart';
 import '../../../../design/customization/props/shape_props.dart';
@@ -47,7 +46,7 @@ import '../../../voice/voice_recorder.dart';
 import '../../../voice/voice_recorder_bar.dart';
 import '../room_chat_actions.dart';
 import '../room_chat_scroll.dart';
-import '../room_work_controller.dart';
+import '../room_work.dart';
 import 'attachment_bubble.dart';
 import 'body_framing.dart';
 import 'forward_message_sheet.dart';
@@ -400,10 +399,6 @@ class RoomChatState extends _RoomChatBase
     // Only write when we have a trustworthy position (restore finished or
     // there was nothing to restore). Leaving mid-restore keeps the prior save.
     if (_didRestore || _restore == null) _persistScroll();
-    _work?.removeListener(_workChanged);
-    _work?.dispose();
-    _routinesTimer?.cancel();
-    _routinesFirst?.cancel();
     unawaited(_voiceRecorder?.dispose() ?? Future<void>.value());
     if (widget.inputController == null) input.dispose();
     _inputFocus.dispose();
@@ -416,12 +411,12 @@ class RoomChatState extends _RoomChatBase
     final chrome = widget.chrome;
     if (chrome != null) {
       chrome.reveal = _reveal;
-      final work = _work;
-      chrome.openWork = work == null
+      final place = _workPlace;
+      chrome.openWork = place == null
           ? null
           : () => showRoomWork(
               context,
-              work,
+              place,
               onRunAgain: widget.onSend == null ? null : _runAgain,
               onHide: chrome.hideWork,
             );

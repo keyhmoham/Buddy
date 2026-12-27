@@ -24,7 +24,6 @@ import '../../../design/widgets/glow_painter.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/workspace_panel_motion.dart';
 import '../../../domain/models/bot.dart';
-import '../../../domain/models/room_message.dart';
 import '../../../shared/library_presence.dart';
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
@@ -35,6 +34,8 @@ import '../../../shared/widgets/workspace_header.dart';
 import '../../conversation/presentation/widgets/new_room_dialog.dart';
 import '../../conversation/presentation/widgets/room_chat.dart';
 import '../../conversation/presentation/widgets/room_chat_chrome.dart';
+import '../../conversation/presentation/conversation.dart';
+import '../../desk/data/desk_api.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../desk/presentation/desk_layout_switch.dart';
 import '../../files/presentation/file_viewer.dart';
@@ -45,7 +46,7 @@ import '../../tools/presentation/connect/add_app.dart';
 import '../../tools/presentation/connect/mcp_connect_dialog.dart';
 import '../../tools/presentation/tool_screen.dart';
 import 'profile/space_profile.dart';
-import 'workspace_controller.dart';
+import 'workspace.dart';
 import 'workspace_desk.dart';
 import 'workspace_desk_windows.dart';
 import 'workspace_explore.dart';
@@ -111,7 +112,7 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
 
   @override
   String get _deskKey =>
-      '${session.spaceFor(workspace)?.id ?? workspace}/${session.currentRoomId}';
+      '${_open.spaceId}/${_open.roomId}';
 
   void _deskChanged() {
     final has =
@@ -123,8 +124,10 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
         );
     if (has == _hasDesk || !mounted) return;
     // The phone's pages start on the desk when it comes back, so the tabs and the page agree.
-    if (has) session.setMobilePage(0);
-    setState(() => _hasDesk = has);
+    setState(() {
+      _hasDesk = has;
+      if (has) _mobilePage = 0;
+    });
   }
 
   void _chromeChanged() {
@@ -138,65 +141,23 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
       !widget.desktopShell &&
       MediaQuery.sizeOf(context).width < Breakpoints.expanded;
 
-  // Convenience accessors so build/parts keep short field names.
-  @override
-  String get workspace => session.workspace;
-
-  @override
-  String? get room => session.room;
-
-  @override
-  int get libraryTab => session.libraryTab;
-
-  @override
-  int get mobilePage => session.mobilePage;
-
-  @override
-  List<Bot> get bots => session.bots;
-
-  @override
-  List<Bot> get spaceBots => session.spaceBots;
-
-  @override
-  DeskController get deskController => session.deskController;
-
-  @override
-  List<String> get rooms => session.rooms;
-
-  @override
-  List<RoomMessage> get chatMessages => session.chatMessages;
-
-  @override
-  bool get chatHasMore => session.chatHasMore;
-
-  @override
-  bool get chatLoadingOlder => session.chatLoadingOlder;
-
   @override
   void initState() {
     super.initState();
-    session = WorkspaceController(
-      ref.read(buddyServiceProvider),
-      live: ref.read(liveProvider),
-      accountId: ref.read(accountIdProvider),
-      initialWorkspace: widget.initialWorkspace,
-      initialSpaceId: widget.initialSpaceId,
-      initialRoom: widget.initialRoom,
-      initialRoomId: widget.initialRoomId,
-      onWorkspaceChanged: widget.onWorkspaceChanged,
-      onAttachGadgets: _attachGadgets,
-    );
-    session.addListener(_onSession);
+    ref.listenManual(_provider, _moved);
     deskController.addListener(_deskChanged);
     FeatureVisibility.listenable.addListener(_deskChanged);
     FeatureVisibility.listenable.addListener(_chromeChanged);
     _chrome.addListener(_chromeChanged);
-    session.start();
     workspaceMotion.forward();
   }
 
-  void _onSession() {
-    if (mounted) setState(() {});
+  /// The desk and the gadgets go along to another room or space.
+  void _moved(OpenWorkspace? from, OpenWorkspace to) {
+    if (from?.spaceId != to.spaceId) ref.read(gadgetsProvider.notifier).attach(spaceId: to.spaceId);
+    if (from?.spaceId != to.spaceId || from?.roomId != to.roomId) {
+      deskController.attach(to.spaceId, to.roomId);
+    }
   }
 
   /// Leaves for the feed the way a workspace switch leaves: the panels move
@@ -215,8 +176,7 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
     FeatureVisibility.listenable.removeListener(_deskChanged);
     FeatureVisibility.listenable.removeListener(_chromeChanged);
     _chrome.removeListener(_chromeChanged);
-    session.removeListener(_onSession);
-    session.dispose();
+    deskController.dispose();
     mobilePages.dispose();
     workspaceMotion.dispose();
     super.dispose();
@@ -224,6 +184,7 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
 
   @override
   Widget build(BuildContext context) {
+    final open = ref.watch(_provider), room = open.room, spaceId = open.spaceId;
     final colors = Theme.of(context).colorScheme;
     final compact = _compact;
     // The desk is reachable from the chat (pages agents share open on it).
@@ -277,61 +238,28 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
                     // The library opens from the bar. Its old column is
                     // part of the chat. The desk starts on the right; its
                     // width and side are the person's to change.
-                    final spaceId = session.spaceFor(workspace)?.id ?? '';
                     final social = room == null
                         ? SocialFeed(
                             key: ValueKey('space-feed-$spaceId'),
-                            workspace: workspace,
+                            workspace: open.name,
                             spaceId: spaceId,
                             flat: true,
                           )
-                        : PlaceAccent(ColorProps.chat, child: RoomChat(
-                            key: ValueKey('$spaceId/${session.currentRoomId}'),
-                            room: room!,
-                            messages: chatMessages,
-                            working: session.workingAgent,
-                            workingDetail: session.workingDetail,
-                            me: ref.watch(accountIdProvider),
-                            spaceId: spaceId,
-                            roomId: session.chatRoomId,
-                            suggestions:
-                                session.spaceFor(workspace)?.home ?? false,
-                            threadRoomId: session.currentRoomId,
-                            threadTitle:
-                                session
-                                    .roomThreads[session.currentRoomId]
-                                    ?.title ??
-                                '',
-                            onThread: session.switchThread,
-                            chrome: _chrome,
-                            showListHeader: false,
-                            mentionable: spaceBots
-                                .where((b) => b.isAgent)
-                                .toList(),
-                            onSend: _sendRoomMessage,
-                            onEdit: _editRoomMessage,
-                            onDelete: _deleteRoomMessage,
-                            onReport: _reportRoomMessage,
-                            canModerate: session.canManageTasks,
-                            hasMore: chatHasMore,
-                            loadingOlder: chatLoadingOlder,
-                            onLoadOlder: session.loadOlderRoomMessages,
-                            flat: true,
-                          ));
+                        : _conversation();
                     final desk = CenterDesk(
-                      workspace: workspace,
+                      workspace: open.name,
                       room: room,
                       pointer: pointer,
                       controller: deskController,
                       spaceId: spaceId,
-                      roomId: session.currentRoomId,
+                      roomId: open.roomId,
                       board: true,
                     );
                     return DeskWindowPortal(
                       layer: DeskFloatLayer(
                         controller: deskController,
                         spaceId: spaceId,
-                        roomId: session.currentRoomId,
+                        roomId: open.roomId,
                       ),
                       child: Column(
                         children: [
@@ -382,11 +310,11 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
               ),
               // Space gadgets float over left panel, chat and desk together —
               // one shared layer, not clipped to a single panel.
-              if ((session.spaceFor(workspace)?.id ?? '').isNotEmpty)
+              if (spaceId.isNotEmpty)
                 Positioned.fill(
                   child: WorkspaceGadgets(
-                    spaceId: session.spaceFor(workspace)!.id,
-                    roomId: session.currentRoomId,
+                    spaceId: spaceId,
+                    roomId: open.roomId,
                   ),
                 ),
               if (compact ||

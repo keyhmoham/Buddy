@@ -51,7 +51,7 @@ void main() {
     late MessengerRepository repo;
     setUp(() {
       api = FakeMessengerApi();
-      repo = MessengerRepository(api, pollEvery: const Duration(minutes: 5), messagePollEvery: const Duration(minutes: 5), typingTimeout: const Duration(milliseconds: 120));
+      repo = MessengerRepository(api, typingTimeout: const Duration(milliseconds: 120));
     });
     tearDown(() => repo.dispose());
 

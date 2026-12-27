@@ -12,7 +12,7 @@ import '../../../data/services/buddy_service.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/room_message.dart';
-import '../../conversation/data/room_presence.dart';
+import '../data/room_presence.dart';
 import '../domain/addressees.dart';
 
 part 'conversation.freezed.dart';
@@ -49,12 +49,16 @@ abstract class Conversation with _$Conversation {
   Addressees get addressees => Addressees(chat.peer, agents);
 }
 
-/// Keeps a [Conversation] as the node has it while its page is open, and does
-/// what the person does in it. It is given the chat it was opened with.
-class ConversationNotifier extends Notifier<Conversation> {
-  ConversationNotifier(this._opened);
+/// The chat a conversation opens with, and the thread of it (null: the main
+/// one).
+typedef ConversationAt = ({ChatSummary chat, RoomThread? thread});
 
-  final ChatSummary _opened;
+/// Keeps a [Conversation] as the node has it while its page is open, and does
+/// what the person does in it.
+class ConversationNotifier extends Notifier<Conversation> {
+  ConversationNotifier(this._at);
+
+  final ConversationAt _at;
 
   LiveReader? _reader;
   RoomPresence? _presence;
@@ -71,7 +75,7 @@ class ConversationNotifier extends Notifier<Conversation> {
   Conversation build() {
     ref.onDispose(_silence);
     unawaited(Future.microtask(_open));
-    return Conversation(chat: _opened);
+    return Conversation(chat: _at.chat, thread: _at.thread);
   }
 
   Future<void> _open() async {
@@ -84,9 +88,9 @@ class ConversationNotifier extends Notifier<Conversation> {
   }
 
   Future<void> _bind() async {
-    if (!_opened.direct) return;
+    if (!_at.chat.direct) return;
     try {
-      final chat = await _service.ensureDirectSpace(_opened);
+      final chat = await _service.ensureDirectSpace(_at.chat);
       if (ref.mounted) state = state.copyWith(chat: chat);
     } catch (_) {
       // The chat works without it.
@@ -320,6 +324,6 @@ class ConversationNotifier extends Notifier<Conversation> {
   }
 }
 
-final conversationProvider = NotifierProvider.autoDispose.family<ConversationNotifier, Conversation, ChatSummary>(
+final conversationProvider = NotifierProvider.autoDispose.family<ConversationNotifier, Conversation, ConversationAt>(
   ConversationNotifier.new,
 );

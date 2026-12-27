@@ -1,3 +1,4 @@
+import 'package:buddy/src/core/live/live_connection.dart';
 import 'dart:typed_data';
 
 import 'package:buddy/src/shared/agui/agui.dart';
@@ -14,6 +15,9 @@ import 'themed.dart';
 const _noContext = <String, dynamic>{'messages': <Object>[]};
 const _card = '```agui\n{"version":"decillion.surface/v1","root":{"c":"Card","p":{"title":"Invoice 7","content":"Due Friday"}}}\n```';
 
+/// Never connects: a test plays the node with `live.deliver`.
+final live = LiveConnection.still();
+
 void main() {
   group('what a run said, when it finishes', () {
     late FakeAgentApi agents;
@@ -22,7 +26,7 @@ void main() {
 
     setUp(() {
       agents = FakeAgentApi();
-      ctl = AgentChatController(agents, platform: 'telegram', chatId: 'chat1', pollEvery: const Duration(milliseconds: 10));
+      ctl = AgentChatController(agents, live, platform: 'telegram', chatId: 'chat1');
     });
     tearDown(() => ctl.dispose());
 
@@ -71,7 +75,7 @@ void main() {
       await ctl.load();
       agents.runScript.add({'status': 'done', 'reply': 'Mine.'});
       final failing = _ThreadFails(agents);
-      final c = AgentChatController(failing, platform: 'telegram', chatId: 'x', pollEvery: const Duration(milliseconds: 10));
+      final c = AgentChatController(failing, live, platform: 'telegram', chatId: 'x');
       addTearDown(c.dispose);
       await c.ask('Summarise', _noContext);
       await Future<void>.delayed(const Duration(milliseconds: 120));
@@ -90,7 +94,7 @@ void main() {
   group('where an agent thread lives', () {
     test('is read when the chat opens and again when a run finishes, since the first run makes the thread', () async {
       final agents = FakeAgentApi();
-      final ctl = AgentChatController(agents, platform: 'telegram', chatId: 'c', pollEvery: const Duration(milliseconds: 10));
+      final ctl = AgentChatController(agents, live, platform: 'telegram', chatId: 'c');
       addTearDown(ctl.dispose);
       await ctl.load();
       expect(ctl.hasDesk, isFalse, reason: 'no thread yet');
@@ -107,7 +111,7 @@ void main() {
 
     test('a node that does not say leaves it unknown, and nothing is offered', () async {
       final agents = FakeAgentApi()..history = [(role: 'person', text: 'Hi', at: DateTime(2026))];
-      final ctl = AgentChatController(agents, platform: 'telegram', chatId: 'c');
+      final ctl = AgentChatController(agents, live, platform: 'telegram', chatId: 'c');
       addTearDown(ctl.dispose);
       await ctl.load();
       expect(ctl.hasDesk, isFalse);

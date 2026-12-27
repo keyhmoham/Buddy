@@ -48,7 +48,7 @@ import '../../workspace/presentation/workspace_library.dart';
 import '../../workspace/presentation/workspace_library_flyout.dart';
 import 'agent_voice_sheet.dart';
 import 'widgets/brain_status.dart';
-import 'conversation.dart';
+import '../../conversation/presentation/conversation.dart';
 import '../../../data/providers.dart';
 
 part 'chat_page/conversation.dart';

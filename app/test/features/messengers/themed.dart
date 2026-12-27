@@ -42,7 +42,7 @@ TestApp fakeDeps({FakeMessengerApi? messenger, FakeAgentApi? agents, FakeBuddySe
   final d = TestApp(
     service,
     messengerApi: api,
-    messengers: MessengerRepository(api, pollEvery: const Duration(hours: 1), messagePollEvery: const Duration(hours: 1)),
+    messengers: MessengerRepository(api),
     agents: agents ?? FakeAgentApi(),
   );
   d.signIn(const Session(

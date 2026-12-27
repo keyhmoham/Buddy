@@ -127,7 +127,7 @@ mixin _RoomChatComposer on _RoomChatBase {
         ),
       );
     }
-    final work = _work;
+    final place = _workPlace;
     final hasChrome =
         _drafts.isNotEmpty ||
         _mentions.isNotEmpty ||
@@ -237,13 +237,13 @@ mixin _RoomChatComposer on _RoomChatBase {
             ),
           )
         : null;
-    if (work == null && banner == null) return box;
+    if (place == null && banner == null) return box;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (banner != null) banner,
-        if (work != null)
-          RoomWorkNeeds(work: work, onAnswer: _answer, onRunAgain: _runAgain),
+        if (place != null)
+          RoomWorkNeeds(place: place, onAnswer: _answer, onRunAgain: _runAgain),
         box,
       ],
     );

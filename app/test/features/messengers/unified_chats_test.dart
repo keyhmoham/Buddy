@@ -14,7 +14,6 @@ import 'package:buddy/src/domain/models/messenger_login.dart';
 
 void main() {
   FakeMessengerApi withChats() => FakeMessengerApi()
-    ..streaming = false
     ..platformList = const [MessengerPlatform(id: 'telegram', name: 'Telegram', state: 'up', support: 'supported', logins: [MessengerLogin(id: 'l', name: 'me', state: 'CONNECTED')])]
     ..chatList = [
       BridgedChat(id: 'dana', platform: 'telegram', title: 'Dana Whitfield', kind: 'dm', unread: 2, activityAt: DateTime(2026, 3, 5).millisecondsSinceEpoch, last: msg(r'$1', 'lunch at 1?', chat: 'dana', name: 'Dana')),
@@ -68,7 +67,7 @@ void main() {
   });
 
   testWidgets('without any messenger the list is exactly as before: no Messengers filter', (tester) async {
-    await open(tester, api: FakeMessengerApi()..streaming = false);
+    await open(tester, api: FakeMessengerApi());
     expect(find.textContaining('Messengers', findRichText: true), findsNothing);
     expect(find.byType(NetworkMark), findsNothing);
     await tester.pumpWidget(const SizedBox());
@@ -76,7 +75,6 @@ void main() {
 
   testWidgets('messenger chats are mixed with Decillion\'s by the time of their last message, not put after them', (tester) async {
     final api = FakeMessengerApi()
-      ..streaming = false
       ..platformList = const [MessengerPlatform(id: 'telegram', name: 'Telegram', state: 'up', support: 'supported', logins: [MessengerLogin(id: 'l', name: 'me', state: 'CONNECTED')])]
       ..chatList = [
         BridgedChat(id: 'a', platform: 'telegram', title: 'Newest messenger chat', kind: 'dm', activityAt: DateTime(2026, 3, 5).millisecondsSinceEpoch),

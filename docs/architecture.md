@@ -37,7 +37,7 @@ Only the folders a feature needs exist.
 
 * **A page shows and passes on.** What it knows and what it does belongs in a
   view model, a `ChangeNotifier` in `<page>_model.dart` that can be tested
-  without a screen (`features/chats/presentation/conversation.dart`,
+  without a screen (`features/conversation/presentation/conversation.dart`,
   `features/themes/presentation/studio/theme_studio_model.dart`). The page
   listens to it, asks it to do things, and tells the person how it went.
 * **A model holds no widget** and no `BuildContext`; a page holds no answer of

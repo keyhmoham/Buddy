@@ -5,43 +5,21 @@ part of '../messenger_panel.dart';
 abstract class _ChatListBase extends ConsumerState<_ChatList> {
   final _search = TextEditingController();
 
-  /// Decillion's own chats and projects.
-  List<ChatSummary> _native = const [];
-
   /// A bridged chat's summary, kept as long as the chat object itself is the same one.
   final Expando<ChatSummary> _summaries = Expando<ChatSummary>(
     'bridged summary',
   );
-
-  /// Owned agents keyed by bot id and account id, so a chat row uses the same
-  /// face as the open conversation instead of a look seeded from the account.
-  Map<String, Bot> _agents = const {};
-
-  int _requests = 0;
-
-  bool _loading = true;
-
-  String? _error;
 
   ChatFilter _filter = ChatFilter.all;
 
   /// The messenger badge picked above the list (null: every chat).
   String? _network;
 
-  Timer? _poll;
-
-  bool _refreshing = false;
-
   /// Spaces whose rooms are spread open inside the list.
   final _openSpaces = <String>{};
 
   bool _liveRetained = false;
   MessengerRepository? _messengers;
-
-  int _nativeSig = 0;
-
-  /// Bumped whenever [_native] or [_agents] is replaced.
-  int _nativeGen = 0;
 
   int _lastRepoSig = 0;
 
@@ -54,15 +32,11 @@ abstract class _ChatListBase extends ConsumerState<_ChatList> {
 
   Timer? _queryTimer;
 
-  /// A read that is asked for while another is running (a pin or mute just made) runs once more after it, so the change
-  /// is never left waiting for the next poll.
-  bool _loadAgain = false;
-
   /// Everything the list derives from its inputs (chats, filter, badge, search), computed once per
   /// change of those inputs instead of several times per build.
   Derived? _derived;
 
-  int _dNative = -1;
+  Chats? _dChats;
 
   List<BridgedChat>? _dBridged;
 
@@ -84,10 +58,12 @@ abstract class _ChatListBase extends ConsumerState<_ChatList> {
   final _rows = <String, ({Object sig, Widget widget})>{};
 
   ChatSummary _summaryOf(BridgedChat c);
-  BuddyService get _service;
-  String get _me;
-  Bot? _agentFor(ChatSummary chat);
-  Future<void> _load({bool force = false});
+
+  /// Decillion's own chats.
+  Chats get _chats => ref.read(chatsProvider);
+  ChatsNotifier get _does => ref.read(chatsProvider.notifier);
+  String get _me => ref.read(accountIdProvider);
+
   Future<void> _open(ChatSummary chat);
   void _toggleSpace(String spaceId);
   Future<void> _chatMenu( ChatSummary chat, { Offset? at, BuildContext? anchor, });

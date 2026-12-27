@@ -21,6 +21,7 @@ import '../../../shared/widgets/avatar.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/halo_ring_cache.dart';
 import '../../../data/providers.dart';
+import 'requests.dart';
 
 /// Opens the questions people and agents asked the caller and are waiting on
 /// (the message namespace's asks), to answer them one by one.
@@ -29,68 +30,26 @@ Future<void> showRequestsPanel(
     showFloatingPanel(context, RequestsPanel(),
         maxWidth: 720);
 
-class RequestsPanel extends ConsumerStatefulWidget {
+class RequestsPanel extends ConsumerWidget {
   const RequestsPanel({super.key});
 
-  @override
-  ConsumerState<RequestsPanel> createState() => _RequestsPanelState();
-}
-
-class _RequestsPanelState extends ConsumerState<RequestsPanel> {
-  List<Packet> _requests = const [];
-  bool _loading = true;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final requests = await ref.read(buddyServiceProvider).fetchPendingRequests();
-      if (mounted) {
-        setState(() {
-          _requests = requests;
-          _loading = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _error = '$e';
-          _loading = false;
-        });
-      }
-    }
-  }
-
-  Future<void> _answer(Packet ask) async {
+  Future<void> _answer(BuildContext context, WidgetRef ref, Packet ask) async {
     final body = await showAppForm<String>(context, _ReplyForm(ask: ask));
-    if (body == null || !mounted) return;
+    if (body == null || !context.mounted) return;
+    final (messenger, l10n) = (ScaffoldMessenger.of(context), context.l10n);
     try {
-      await ref.read(buddyServiceProvider).respondToAsk(ask.id, body);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(context.l10n.answered)));
-      await _load();
+      await ref.read(requestsProvider.notifier).answer(ask, body);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.answered)));
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(inLanguage('Failed: $e', 'انجام نشد: $e'))));
+      messenger.showSnackBar(SnackBar(content: Text(inLanguage('Failed: $e', 'انجام نشد: $e'))));
     }
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final compact = MediaQuery.sizeOf(context).width < Breakpoints.compact;
-    final me = ref.read(sessionProvider).session?.accountId ?? '';
+    final me = ref.watch(accountIdProvider);
     return PanelScaffold(
       compact: compact,
       header: PanelHeader(
@@ -101,35 +60,32 @@ class _RequestsPanelState extends ConsumerState<RequestsPanel> {
         actions: [
           IconButton(
               tooltip: context.l10n.refresh,
-              onPressed: _load,
+              onPressed: () => ref.invalidate(requestsProvider),
               icon: const Icon(AppIcons.refreshCw)),
         ],
       ),
-      body: _loading
-          ? const SkeletonList()
-          : _error != null
-              ? Center(
-                  child: Text(_error!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: scheme.onSurfaceVariant)))
-              : _requests.isEmpty
-                  ? PanelEmpty(
-                      icon: AppIcons.inbox,
-                      title: context.l10n.noOpenRequests,
-                      message:
-                          context.l10n.questionsPeopleAndAgentsAskYou,
-                    )
-                  : ListView.separated(
-                      padding: context.insets(const EdgeInsets.only(bottom: 28)),
-                      itemCount: _requests.length,
-                      separatorBuilder: (_, __) => SizedBox(height: context.space(8)),
-                      itemBuilder: (context, i) => _PacketCard(
-                        packet: _requests[i],
-                        incoming: _requests[i].toId == me,
-                        needsAnswer: true,
-                        onAnswer: () => _answer(_requests[i]),
-                      ),
-                    ),
+      body: switch (ref.watch(requestsProvider)) {
+        AsyncValue(value: final requests?) when requests.isEmpty => PanelEmpty(
+          icon: AppIcons.inbox,
+          title: context.l10n.noOpenRequests,
+          message: context.l10n.questionsPeopleAndAgentsAskYou,
+        ),
+        AsyncValue(value: final requests?) => ListView.separated(
+          padding: context.insets(const EdgeInsets.only(bottom: 28)),
+          itemCount: requests.length,
+          separatorBuilder: (_, _) => SizedBox(height: context.space(8)),
+          itemBuilder: (context, i) => _PacketCard(
+            packet: requests[i],
+            incoming: requests[i].toId == me,
+            needsAnswer: true,
+            onAnswer: () => _answer(context, ref, requests[i]),
+          ),
+        ),
+        AsyncError(:final error) => Center(
+          child: Text('$error', textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)),
+        ),
+        _ => const SkeletonList(),
+      },
     );
   }
 }

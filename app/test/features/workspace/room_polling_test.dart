@@ -4,6 +4,7 @@ import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:buddy/src/core/live/live_event.dart';
 import 'package:buddy/src/core/network/api_client.dart';
 import 'package:buddy/src/domain/models/room_work.dart';
 
@@ -68,7 +69,9 @@ void main() {
   tearDown(() => TestWidgetsFlutterBinding.ensureInitialized()
       .platformDispatcher
       .clearAllTestValues());
-  Future<void> open(WidgetTester tester, _Service service) async {
+  /// Opens the general room of Atlas; the function it returns plays the node
+  /// saying that the room changed.
+  Future<VoidCallback> open(WidgetTester tester, _Service service) async {
     SharedPreferences.setMockInitialValues({
       'buddy.session':
           '{"account_id":"00000000000000010000000000000001","handle":"test",'
@@ -77,10 +80,11 @@ void main() {
     });
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(
-        TestApp(service).app);
+    final app = TestApp(service);
+    await tester.pumpWidget(app.app);
     await tester.pumpAndSettle();
     await openSpaceRoom(tester);
+    return () => app.live.deliver(const LiveEvent('room', space: FakeBuddyService.atlasId, room: 'a1'));
   }
 
   testWidgets('the room\'s Work button shows what its agents did',
@@ -141,12 +145,14 @@ void main() {
     service.roomMessages['${FakeBuddyService.atlasId}/a1'] = [
       _message('old', 'a1', 'Old delivery')
     ];
-    await open(tester, service);
+    final changed = await open(tester, service);
     expect(find.textContaining('Old delivery'), findsOneWidget);
     service.roomMessages['${FakeBuddyService.atlasId}/a1'] = [
       _message('new', 'a1', 'Corrected delivery')
     ];
-    await tester.pump(const Duration(seconds: 4));
+    changed();
+    await tester.pump();
+    await tester.pump();
     expect(find.textContaining('Corrected delivery'), findsOneWidget);
     expect(find.textContaining('Old delivery'), findsNothing);
     await tester.pumpWidget(const SizedBox());
@@ -170,17 +176,18 @@ void main() {
       lastSenderName: 'Sam',
       updatedAt: DateTime(2026, 3, 5, 18, 5),
     ));
-    await open(tester, service);
+    final changed = await open(tester, service);
     final composer = find.byWidgetPredicate((widget) =>
         widget is TextField && widget.decoration?.hintText == 'Message general');
     await tester.enterText(composer, 'Draft for general');
     final pending = Completer<_Page>();
     service.pending = pending;
-    await tester.pump(const Duration(seconds: 4));
+    changed();
+    await tester.pump();
     expect(service.pendingCalls, 1);
+    changed();
     await tester.pump(const Duration(seconds: 4));
-    expect(service.pendingCalls, 1,
-        reason: 'Do not overlap polls for one room');
+    expect(service.pendingCalls, 1, reason: 'one read of a room at a time');
     // Ideas is a row of the chats list (it has a message); open it from there.
     await tester.tap(find.textContaining('Ideas room content').last);
     await tester.pumpAndSettle();

@@ -8,7 +8,7 @@ mixin _BridgedRoomPageAgents on _BridgedRoomPageBase {
     final agents = widget.agents;
     // A chat that is only looked at gets no twin room and no agents until it is joined.
     if (_agent != null || agents == null || chat == null || _join != null) return;
-    _agent = AgentChatController(agents, platform: chat.platform, chatId: chat.id)..addListener(_agentChanged);
+    _agent = AgentChatController(agents, ref.read(liveProvider), platform: chat.platform, chatId: chat.id)..addListener(_agentChanged);
     unawaited(_agent!.load());
   }
 

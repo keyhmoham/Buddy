@@ -1,3 +1,4 @@
+import 'package:buddy/src/core/live/live_connection.dart';
 import 'dart:async';
 
 import 'package:buddy/src/domain/models/messenger.dart';
@@ -10,6 +11,9 @@ import 'package:buddy/src/domain/models/messenger_message.dart';
 import 'package:buddy/src/domain/models/messenger_login.dart';
 import 'package:buddy/src/domain/models/gateway_exception.dart';
 
+/// Never connects: a test plays the node with `live.deliver`.
+final live = LiveConnection.still();
+
 void main() {
   group('MessengerRepository', () {
     late FakeMessengerApi api;
@@ -17,7 +21,7 @@ void main() {
 
     setUp(() {
       api = FakeMessengerApi();
-      repo = MessengerRepository(api, pollEvery: const Duration(milliseconds: 30), messagePollEvery: const Duration(milliseconds: 30));
+      repo = MessengerRepository(api);
     });
     tearDown(() => repo.dispose());
 
@@ -157,24 +161,6 @@ void main() {
       expect(repo.messagesOf('chat1').map((m) => m.body), ['first (edited)']);
     });
 
-    test('with no event stream (web) it polls chats and the open chat', () async {
-      api.streaming = false;
-      api.chatList = [chatOf(id: 'a')];
-      api.messages['a'] = [msg(r'$1', 'hi', chat: 'a')];
-      await repo.init();
-      await repo.openChat('a');
-      repo.startLive();
-      repo.watch('a');
-
-      api.chatList = [chatOf(id: 'a'), chatOf(id: 'b', activity: 9)];
-      api.messages['a'] = [msg(r'$1', 'hi', chat: 'a'), msg(r'$2', 'later', ts: 2, chat: 'a')];
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-
-      expect(repo.chats.map((c) => c.id), contains('b'));
-      expect(repo.messagesOf('a').map((m) => m.body), ['hi', 'later']);
-      repo.stopLive();
-    });
-
     test('sending goes to the gateway once, as typed, and nothing else is sent', () async {
       api.chatList = [chatOf()];
       await repo.init();
@@ -289,7 +275,7 @@ void main() {
 
     setUp(() {
       agents = FakeAgentApi();
-      ctl = AgentChatController(agents, platform: 'telegram', chatId: 'chat1', pollEvery: const Duration(milliseconds: 20));
+      ctl = AgentChatController(agents, live, platform: 'telegram', chatId: 'chat1');
     });
     tearDown(() => ctl.dispose());
 
@@ -337,7 +323,7 @@ void main() {
 
     test('a failed start is reported and leaves no half-made exchange', () async {
       final failing = _FailingAgents();
-      final c = AgentChatController(failing, platform: 'telegram', chatId: 'x');
+      final c = AgentChatController(failing, live, platform: 'telegram', chatId: 'x');
       await c.ask('hi', {});
       expect(c.error, isNotNull);
       expect(c.exchanges, isEmpty);

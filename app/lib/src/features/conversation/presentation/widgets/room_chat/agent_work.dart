@@ -1,77 +1,42 @@
 part of '../room_chat.dart';
 
-/// Whether each room was last seen to have routines, so a chat opened again starts with its menu right.
-final Map<String, int> _routinesSeen = {};
-
 /// What the agents of the room are doing, and its routines.
 mixin _RoomChatAgentWork on _RoomChatBase {
-  String get _roomKey => '${widget.spaceId}/${widget.roomId}';
+  /// What the agents do here; null in a chat without a room.
+  RoomWorkNotifier? get _workDoes => switch (_workPlace) {
+    null => null,
+    final place => ref.read(roomWorkProvider(place).notifier),
+  };
 
-  /// Keeps the host's Routines entry in step with the room: asked once shortly after the chat opens (never before
-  /// the messages), then now and then, and again whenever the agents finish something (they may have made one).
-  void _followRoutines() {
-    _routinesTimer?.cancel();
-    _routinesTimer = null;
-    _routinesFirst?.cancel();
-    _routinesFirst = null;
-    final chrome = widget.chrome;
-    if (chrome == null || widget.spaceId.isEmpty || widget.roomId.isEmpty) return;
-    chrome.roomKey = _roomKey;
-    chrome.setPresence(routines: _routinesSeen[_roomKey] ?? 0, quiet: true);
-    _routinesFirst = Timer(const Duration(seconds: 2), () {
-      if (mounted) unawaited(_checkRoutines());
-    });
-    _routinesTimer = ActiveTimer.periodic(const Duration(seconds: 60), (_) => unawaited(_checkRoutines()));
-  }
-
-  Future<void> _checkRoutines() async {
-    final chrome = widget.chrome;
-    final service = ref.read(buddyServiceProvider);
-    if (chrome == null || widget.spaceId.isEmpty || widget.roomId.isEmpty) return;
-    final key = _roomKey;
-    try {
-      final list = await service.fetchRoutines(widget.spaceId, roomId: widget.roomId);
-      _routinesSeen[key] = list.length;
-      if (mounted && key == _roomKey) chrome.setPresence(routines: list.length);
-    } catch (_) {
-      // Keeps what it knew: a failed read must not make the entry vanish.
-    }
-  }
-
+  /// Follows the work and the routines of the room on screen, for this page
+  /// and for the menu of its host.
   void _followWork() {
-    _work?.removeListener(_workChanged);
-    _work?.dispose();
+    _workHeard?.close();
+    _routinesHeard?.close();
     _work = null;
-    _wasBusy = false;
-    widget.chrome?.setPresence(work: false, workStamp: 0, quiet: true);
-    final service = ref.read(buddyServiceProvider);
-    _followRoutines();
-    if (widget.spaceId.isEmpty || widget.roomId.isEmpty) {
-      return;
-    }
-    _work =
-        RoomWorkController(
-            service,
-            spaceId: widget.spaceId,
-            roomId: widget.roomId,
-          )
-          ..addListener(_workChanged)
-          ..start();
+    final chrome = widget.chrome?..setPresence(work: false, workStamp: 0, quiet: true);
+    final place = _workPlace = widget.spaceId.isEmpty || widget.roomId.isEmpty
+        ? null
+        : (space: widget.spaceId, room: widget.roomId);
+    if (place == null) return;
+    final heard = _workHeard = ref.listenManual(roomWorkProvider(place), (_, now) => _workChanged(now));
+    _work = heard.read();
+    if (chrome == null) return;
+    final routines = _routinesHeard = ref.listenManual(
+      roomRoutinesProvider(place),
+      (_, count) => chrome.setPresence(routines: count),
+    );
+    chrome
+      ..roomKey = '${place.space}/${place.room}'
+      ..setPresence(routines: routines.read(), quiet: true);
   }
 
-  void _workChanged() {
-    if (!mounted) return;
-    final w = _work;
-    if (w != null) {
-      widget.chrome?.setPresence(
-        work: w.busy || w.history.isNotEmpty || w.failure != null || w.interrupted != null,
-        workStamp: w.history.length * 2 + (w.busy ? 1 : 0),
-      );
-      // An agent that just finished may have set a routine up.
-      if (_wasBusy && !w.busy) unawaited(_checkRoutines());
-      _wasBusy = w.busy;
-    }
-    setState(() {});
+  void _workChanged(RoomWork now) {
+    setState(() => _work = now);
+    widget.chrome?.setPresence(
+      work: now.busy || now.history.isNotEmpty || now.failure != null || now.interrupted != null,
+      workStamp: now.history.length * 2 + (now.busy ? 1 : 0),
+    );
   }
 
   /// Agents are on it in this room.
@@ -80,9 +45,7 @@ mixin _RoomChatAgentWork on _RoomChatBase {
 
   @override
   Future<void> _stopWork() async {
-    final work = _work;
-    if (work == null) return;
-    final error = await work.stopAll();
+    final error = await _workDoes?.stopAll();
     if (error != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -97,7 +60,7 @@ mixin _RoomChatAgentWork on _RoomChatBase {
   @override
   Future<void> _answer(AgentQuestion q, String answer) async {
     try {
-      await _work?.answer(q, answer);
+      await _workDoes?.answer(q, answer);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -110,7 +73,7 @@ mixin _RoomChatAgentWork on _RoomChatBase {
   /// Sends a failed run's prompt to its agent again.
   @override
   Future<void> _runAgain(WorkEntry failed) async {
-    _work?.dismiss(failed.runId);
+    _workDoes?.dismiss(failed.runId);
     try {
       await widget.onSend?.call(failed.prompt, [
         failed.botId,
@@ -127,12 +90,13 @@ mixin _RoomChatAgentWork on _RoomChatBase {
     final waiting = work?.queued.length ?? 0;
     final draft = work?.drafting;
     final task = (work?.running ?? const <WorkRun>[]).firstOrNull?.prompt ?? '';
-    final open = work == null
+    final place = _workPlace;
+    final open = place == null
         ? null
         : () => unawaited(
             showRoomWork(
               context,
-              work,
+              place,
               onRunAgain: widget.onSend == null ? null : _runAgain,
               onHide: widget.chrome?.hideWork,
             ),
@@ -226,11 +190,12 @@ mixin _RoomChatAgentWork on _RoomChatBase {
       if (picked != null && mounted) widget.onThread?.call(picked);
     }
 
-    final openWork = _work == null
+    final place = _workPlace;
+    final openWork = place == null
         ? null
         : () => showRoomWork(
             context,
-            _work!,
+            place,
             onRunAgain: widget.onSend == null ? null : _runAgain,
           );
     void openRoutines() => unawaited(

@@ -1,3 +1,5 @@
+import 'package:buddy/src/core/live/live_connection.dart';
+import 'package:buddy/src/core/live/live_event.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -20,7 +22,7 @@ http.Response refused(int status, String code, String words) => json(status, {'e
 typedef Call = ({String action, Map<String, dynamic> body});
 
 /// A node client over a mock transport. [answer] gets each action and its body.
-({NodeMessengerApi api, List<Call> calls}) node(Future<http.Response> Function(String action, Map<String, dynamic> body) answer, {Session? session}) {
+({NodeMessengerApi api, List<Call> calls, LiveConnection live}) node(Future<http.Response> Function(String action, Map<String, dynamic> body) answer, {Session? session}) {
   final calls = <Call>[];
   final client = BuddyApiClient(
     baseUrl: 'https://node.test',
@@ -34,7 +36,8 @@ typedef Call = ({String action, Map<String, dynamic> body});
       return answer(m.group(1)!, body);
     }),
   );
-  return (api: NodeMessengerApi(client), calls: calls);
+  final live = LiveConnection.still();
+  return (api: NodeMessengerApi(client, live), calls: calls, live: live);
 }
 
 const _session = Session(accountId: '0000000000000001abcdefabcdefabcd', handle: 'ada', token: 'tok-1', privateKey: '', publicKey: '');
@@ -150,34 +153,54 @@ void main() {
   });
 
   group('live changes', () {
-    test('the first answer is a snapshot of the chats, then what changed since the cursor', () async {
-      var n = 0;
-      final t = node((a, b) async {
-        expect(a, 'updates');
-        n++;
-        if (n == 1) {
-          expect(b.containsKey('cursor'), isFalse);
-          return json(200, {'cursor': 'e:1', 'reset': true, 'chats': [{'id': 'c1', 'platform': 'telegram', 'title': 'Dana', 'kind': 'dm'}], 'events': <Object>[]});
-        }
-        expect(b['cursor'], 'e:1');
-        return json(200, {
-          'cursor': 'e:3',
-          'events': [
-            {'type': 'message', 'chat_id': 'c1', 'message': {'id': 'm', 'chat_id': 'c1', 'ts': 5, 'body': 'x', 'sender': {'me': true}, 'plugin': {'body': {'type': 'Text'}}}},
-            {'type': 'chat_remove', 'chat_id': 'c1'},
-            {'type': 'typing', 'chat_id': 'c2', 'typing': ['Ann']},
-          ],
-        });
-      });
-      final got = await t.api.events().take(4).toList();
+    Map<String, dynamic> news(String from, String cursor, List<Map<String, dynamic>> events) => {'from': from, 'cursor': cursor, 'events': events};
+    final snapshot = {'cursor': 'e:1', 'reset': true, 'chats': [{'id': 'c1', 'platform': 'telegram', 'title': 'Dana', 'kind': 'dm'}], 'events': <Object>[]};
+
+    test('one request answers the chats; what changes comes on the live connection and asks nothing', () async {
+      final t = node((a, b) async => json(200, snapshot));
+      final got = <GatewayEvent>[];
+      final heard = t.api.events().listen(got.add);
+      addTearDown(heard.cancel);
+      await pumpEventQueue();
+      expect(got.single.type, 'snapshot');
+      expect(got.single.snapshot?.single.title, 'Dana');
+
+      t.live
+        ..deliver(LiveEvent('messenger', data: news('e:1', 'e:2', [
+          {'type': 'message', 'chat_id': 'c1', 'message': {'id': 'm', 'chat_id': 'c1', 'ts': 5, 'body': 'x', 'sender': {'me': true}, 'plugin': {'body': {'type': 'Text'}}}},
+        ])))
+        ..deliver(LiveEvent('messenger', data: news('e:2', 'e:4', [
+          {'type': 'chat_remove', 'chat_id': 'c1'},
+          {'type': 'typing', 'chat_id': 'c2', 'typing': ['Ann']},
+        ])));
+      await pumpEventQueue();
       expect(got.map((e) => e.type), ['snapshot', 'message', 'chat_remove', 'typing']);
-      expect(got.first.snapshot?.single.title, 'Dana');
       expect(got[1].message?.plugin, {'body': {'type': 'Text'}}, reason: 'what the node\'s plugins drew rides with the message');
       expect(got[2].chatId, 'c1');
       expect(got[3].typing, ['Ann']);
+      expect(t.calls, hasLength(1));
+      expect(t.calls.single.body.containsKey('cursor'), isFalse);
     });
 
-    test('a failed poll ends the stream with the error, so the repository reconnects', () async {
+    test('news that does not go on from here is read once, from where the app is', () async {
+      final t = node((a, b) async => b.containsKey('cursor')
+          ? json(200, {'cursor': 'e:3', 'events': [{'type': 'typing', 'chat_id': 'c1', 'typing': ['Ann']}, {'type': 'typing', 'chat_id': 'c1', 'typing': <String>[]}]})
+          : json(200, snapshot));
+      final got = <GatewayEvent>[];
+      final heard = t.api.events().listen(got.add);
+      await pumpEventQueue();
+      t.live.deliver(LiveEvent('messenger', data: news('e:2', 'e:3', [{'type': 'typing', 'chat_id': 'c1', 'typing': <String>[]}])));
+      await pumpEventQueue();
+      expect(t.calls.map((c) => c.body['cursor']), [null, 'e:1']);
+      expect(got.map((e) => e.typing.length), [0, 1, 0], reason: 'each event once');
+
+      await heard.cancel();
+      t.live.deliver(LiveEvent.everything);
+      await pumpEventQueue();
+      expect(t.calls, hasLength(2), reason: 'nobody follows any more');
+    });
+
+    test('a failed read ends the stream with the error, so the repository reconnects', () async {
       final t = node((a, b) async => refused(503, 'UNAVAILABLE', 'your chats are still loading'));
       await expectLater(t.api.events().first, throwsA(isA<GatewayException>().having((e) => e.status, 'status', 503)));
     });

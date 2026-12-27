@@ -31,7 +31,6 @@ void main() {
   );
 
   FakeMessengerApi api() => FakeMessengerApi()
-    ..streaming = false
     ..platformList = const [whatsapp]
     ..groupTypesFor = const GroupTypes(types: [group])
     ..chatList = [const BridgedChat(id: 'dana', platform: 'whatsapp', title: 'Dana Whitfield', kind: 'dm', loginId: 'L1')];

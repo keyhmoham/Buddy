@@ -582,8 +582,7 @@ void main() {
           },
           'ids': ['w1'],
         };
-      }),
-      pollEvery: Duration.zero,
+      })
     );
     controller.attach('space1', 'home');
     expect(await controller.openFile('/workspace/src/main.dart'), 'w1');

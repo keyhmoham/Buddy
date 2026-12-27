@@ -60,7 +60,7 @@ void main() {
   final connectHome = find.byKey(const ValueKey('connect-home'));
 
   testWidgets('no chat, no account: the messengers to connect replace the list, search and filters', (tester) async {
-    await open(tester, FakeMessengerApi()..streaming = false..platformList = [platform()]);
+    await open(tester, FakeMessengerApi()..platformList = [platform()]);
     expect(connectHome, findsOneWidget);
     expect(find.text('Telegram'), findsWidgets);
     expect(find.byKey(const ValueKey('chat-filters')), findsNothing);
@@ -72,7 +72,6 @@ void main() {
 
   testWidgets('a connected messenger brings the normal chats list back', (tester) async {
     final api = FakeMessengerApi()
-      ..streaming = false
       ..platformList = [
         platform(logins: const [MessengerLogin(id: 'l', name: 'me', state: 'CONNECTED')]),
       ];
@@ -85,14 +84,14 @@ void main() {
   });
 
   testWidgets('an account that already has a chat keeps its list', (tester) async {
-    await open(tester, FakeMessengerApi()..streaming = false..platformList = [platform()], noChats: false);
+    await open(tester, FakeMessengerApi()..platformList = [platform()], noChats: false);
     expect(connectHome, findsNothing);
     expect(find.byKey(const ValueKey('chat-filters')), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('messengers off on this node: the usual empty state, not the connect page', (tester) async {
-    await open(tester, FakeMessengerApi()..streaming = false..isAvailable = false);
+    await open(tester, FakeMessengerApi()..isAvailable = false);
     expect(connectHome, findsNothing);
     await tester.pumpWidget(const SizedBox());
   });

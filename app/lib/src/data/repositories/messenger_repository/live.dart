@@ -1,10 +1,10 @@
 part of '../messenger_repository.dart';
 
-/// The live feed, and polling while there is none.
+/// The live feed.
 mixin _MessengerLive on _MessengerBase {
   /// Follows changes for as long as at least one screen wants them: each screen
   /// that does calls this once and [releaseLive] when it goes away, and the
-  /// stream or poll stops with the last of them.
+  /// stream stops with the last of them.
   void retainLive() {
     _liveUsers++;
     startLive();
@@ -27,43 +27,20 @@ mixin _MessengerLive on _MessengerBase {
     _liveOn = false;
     _live?.cancel();
     _live = null;
-    _chatPoll?.cancel();
-    _messagePoll?.cancel();
     _retry?.cancel();
-    _liveSubscribed = null;
   }
 
-  /// Follows one chat closely (the one on screen).
-  void watch(String? chatId) {
-    _watching = chatId;
-    _messagePoll?.cancel();
-    if (chatId != null && _liveSubscribed == false) {
-      _messagePoll = ActiveTimer.periodic(messagePollEvery, (_) => _syncMessages(chatId));
-    }
-  }
+  /// The chat on screen, or none.
+  void watch(String? chatId) => _watching = chatId;
 
   void _connect() {
     if (!_liveOn || _disposed) return;
-    final Stream<GatewayEvent> stream;
-    try {
-      stream = api.events();
-    } on UnsupportedError {
-      _startPolling();
-      return;
-    }
-    _liveSubscribed = true;
-    _live = stream.listen(
+    _live = api.events().listen(
       (e) {
         _failures = 0;
         _apply(e);
       },
-      onError: (Object e, StackTrace _) {
-        if (e is UnsupportedError) {
-          _startPolling();
-        } else {
-          _reconnectLater();
-        }
-      },
+      onError: (Object _) => _reconnectLater(),
       onDone: _reconnectLater,
       cancelOnError: true,
     );
@@ -76,14 +53,6 @@ mixin _MessengerLive on _MessengerBase {
     final wait = Duration(seconds: _failures > 5 ? 30 : 1 << _failures);
     _retry?.cancel();
     _retry = Timer(wait, _connect);
-  }
-
-  void _startPolling() {
-    _liveSubscribed = false;
-    _live = null;
-    _chatPoll?.cancel();
-    _chatPoll = ActiveTimer.periodic(pollEvery, (_) => refreshChats());
-    watch(_watching);
   }
 
   /// Applies one event of the stream. Public so tests can feed events.
@@ -114,7 +83,11 @@ mixin _MessengerLive on _MessengerBase {
         if (e.platform.isNotEmpty) {
           syncState[e.platform] = PlatformSync(platform: e.platform, chats: e.count, syncing: e.state == 'syncing');
           // A list that has settled is read once more, so nothing that arrived during the burst is missed.
-          if (e.state == 'idle') unawaited(refreshChats());
+          if (e.state == 'idle') {
+            unawaited(refreshChats());
+            final settled = _settled.remove(e.platform);
+            if (settled?.isCompleted == false) settled!.complete();
+          }
         }
       case 'history':
         // The network brought older messages of a chat after it was shown (WhatsApp reads them from the phone).

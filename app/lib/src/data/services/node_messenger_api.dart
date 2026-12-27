@@ -3,6 +3,9 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/live/live_connection.dart';
+import '../../core/live/live_event.dart';
+import '../../core/live/live_reader.dart';
 import '../../core/network/api_client.dart';
 import '../../domain/models/gateway_exception.dart';
 import '../../domain/models/messenger.dart';
@@ -22,9 +25,10 @@ import 'remote_browser.dart' show windowUrl;
 /// the same chat list as their Decillion chats, runs the plugins that draw what each network adds to a
 /// message, and keeps what the person opens as files of theirs.
 class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerFinder, ChatSearcher {
-  NodeMessengerApi(this._client);
+  NodeMessengerApi(this._client, this._live);
 
   final BuddyApiClient _client;
+  final LiveConnection _live;
 
   static const _ns = 'messenger';
 
@@ -629,28 +633,59 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
 
   // ── live ──
 
-  /// Follows `messenger.updates` with long polls (it works in a browser too, where a stream would
-  /// be held back until it ended): a `snapshot` of the chats first, then what changes.
+  /// The person's messenger feed: a `snapshot` of the chats first, then what changes. The live
+  /// connection brings the changes themselves; `messenger.updates` is only read for the snapshot and
+  /// when something was missed.
   @override
-  Stream<GatewayEvent> events() async* {
+  Stream<GatewayEvent> events() {
+    late final StreamController<GatewayEvent> out;
+    LiveReader? reader;
     var cursor = '';
-    while (true) {
-      final j = await _call('updates', {if (cursor.isNotEmpty) 'cursor': cursor, 'wait_ms': 20000}, const Duration(seconds: 45));
-      cursor = '${j['cursor'] ?? ''}';
-      if (j['reset'] == true) {
-        yield GatewayEvent('snapshot', snapshot: [for (final c in (j['chats'] as List? ?? const [])) if (c is Map) BridgedChat.fromJson(c.cast())]);
+
+    void apply(Map<String, dynamic> news) {
+      if (out.isClosed) return;
+      cursor = '${news['cursor'] ?? cursor}';
+      if (news['reset'] == true) {
+        out.add(GatewayEvent('snapshot', snapshot: [for (final c in (news['chats'] as List? ?? const [])) if (c is Map) BridgedChat.fromJson(c.cast())]));
       }
-      for (final e in (j['events'] as List? ?? const [])) {
-        if (e is Map) {
-          // What arrives live is kept with the chat's cached history, so the history is current when offline.
-          final account = _client.session?.accountId;
-          final msg = e['message'];
-          if (account != null && msg is Map) {
-            unawaited(_client.cache?.noteLiveMessenger(account, '${e['chat_id'] ?? msg['chat_id'] ?? ''}', msg));
-          }
-          yield GatewayEvent.parse('', e.cast());
-        }
+      for (final e in (news['events'] as List? ?? const [])) {
+        if (e is Map) out.add(_event(e.cast()));
       }
     }
+
+    Future<void> catchUp() async {
+      try {
+        apply(await _call('updates', {if (cursor.isNotEmpty) 'cursor': cursor}));
+      } on GatewayException catch (e) {
+        // Whoever follows starts again, later.
+        reader?.close();
+        if (out.isClosed) return;
+        out.addError(e);
+        unawaited(out.close());
+      }
+    }
+
+    out = StreamController(
+      onListen: () {
+        reader = LiveReader(_live, const LiveInterest({'messenger'}), catchUp, unheard: const Duration(seconds: 3), take: (event) {
+          if (cursor.isEmpty || event.data['from'] != cursor) return false;
+          apply(event.data);
+          return true;
+        });
+        unawaited(reader!.refresh());
+      },
+      onCancel: () => reader?.close(),
+    );
+    return out.stream;
+  }
+
+  GatewayEvent _event(Map<String, dynamic> e) {
+    // What arrives live is kept with the chat's cached history, so the history is current when offline.
+    final account = _client.session?.accountId;
+    final msg = e['message'];
+    if (account != null && msg is Map) {
+      unawaited(_client.cache?.noteLiveMessenger(account, '${e['chat_id'] ?? msg['chat_id'] ?? ''}', msg));
+    }
+    return GatewayEvent.parse('', e);
   }
 }

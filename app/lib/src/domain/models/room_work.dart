@@ -81,12 +81,6 @@ class WorkEntry {
 class LiveActivity {
   const LiveActivity({required this.agent, this.detail = '', this.draft = ''});
 
-  factory LiveActivity.fromJson(Map<String, dynamic> j) => LiveActivity(
-        agent: '${j['agent'] ?? ''}',
-        detail: '${j['detail'] ?? ''}',
-        draft: '${j['draft'] ?? ''}',
-      );
-
   final String agent, detail, draft;
 }
 

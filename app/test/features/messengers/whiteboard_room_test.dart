@@ -50,7 +50,7 @@ TestApp _deps(_Node node, FakeMessengerApi api) {
   final d = TestApp(
     service,
     messengerApi: api,
-    messengers: MessengerRepository(api, pollEvery: const Duration(hours: 1), messagePollEvery: const Duration(hours: 1)),
+    messengers: MessengerRepository(api),
     agents: DecillionAgentApi(service),
   );
   d.signIn(const Session(accountId: '00000000000000010000000000000001', handle: 'test', token: 'x', privateKey: '', publicKey: '', homeSpaceId: 'home'));

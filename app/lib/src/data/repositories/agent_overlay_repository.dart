@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/live/live_connection.dart';
+import '../../core/live/live_event.dart';
+import '../../core/live/live_reader.dart';
 import '../../domain/models/messenger.dart';
 import '../../domain/models/messenger_message.dart';
 import '../services/buddy_service.dart';
@@ -206,12 +209,12 @@ Map<String, dynamic> agentContextFor(BridgedChat chat, String platformName, List
 /// The agent threads of one chat: loads what was asked before, asks more, and
 /// follows each run until it has an answer.
 class AgentChatController extends ChangeNotifier {
-  AgentChatController(this.api, {required this.platform, required this.chatId, this.pollEvery = const Duration(milliseconds: 1500)});
+  AgentChatController(this.api, this._live, {required this.platform, required this.chatId});
 
   final AgentApi api;
+  final LiveConnection _live;
   final String platform;
   final String chatId;
-  final Duration pollEvery;
 
   final List<AgentExchange> exchanges = [];
   List<AgentChoice> choices = const [];
@@ -224,7 +227,9 @@ class AgentChatController extends ChangeNotifier {
   bool loaded = false;
   bool _disposed = false;
   int _seq = 0;
-  final Map<String, Timer> _timers = {};
+
+  /// The runs that have no answer yet.
+  final Map<String, LiveReader> _following = {};
 
   /// One thread per chat, in the person's own workspace.
   String get threadKey => appL10n.messenger2(platform, chatId);
@@ -288,32 +293,48 @@ class AgentChatController extends ChangeNotifier {
   }
 
   void _follow(AgentExchange e) {
-    _timers[e.runId]?.cancel();
-    _timers[e.runId] = Timer.periodic(pollEvery, (t) async {
-      try {
-        final j = await api.run(e.runId);
-        e.status = '${j['status'] ?? e.status}';
-        e.reply = '${j['reply'] ?? e.reply}';
-        e.error = '${j['error'] ?? ''}';
-        if (j['files'] is List) e.files = [for (final f in j['files'] as List) '$f'];
-        final q = j['question'];
-        if (q is Map) {
-          e.questionId = '${q['id']}';
-          e.question = '${q['question']}';
-          e.options = [for (final o in (q['options'] as List? ?? const [])) '$o'];
-        } else {
-          e.questionId = '';
-        }
-        _notify();
-        if (e.finished) {
-          t.cancel();
-          _timers.remove(e.runId);
-          await _settle(e);
-        }
-      } catch (_) {
-        // A missed poll is retried by the next one.
+    final reader = _following[e.runId] = LiveReader(
+      _live,
+      // A chat's first run makes the room it works in, so it is not known yet.
+      LiveInterest(const {'work', 'room', 'asks'}, space: spaceId, room: roomId),
+      () => _read(e),
+      unheard: const Duration(milliseconds: 1500),
+    );
+    // It may have moved on before anyone listened.
+    unawaited(reader.refresh());
+  }
+
+  Future<void> _read(AgentExchange e) async {
+    try {
+      final j = await api.run(e.runId);
+      if (_disposed || !exchanges.contains(e)) return;
+      e.status = '${j['status'] ?? e.status}';
+      e.reply = '${j['reply'] ?? e.reply}';
+      e.error = '${j['error'] ?? ''}';
+      if (j['files'] is List) e.files = [for (final f in j['files'] as List) '$f'];
+      final q = j['question'];
+      if (q is Map) {
+        e.questionId = '${q['id']}';
+        e.question = '${q['question']}';
+        e.options = [for (final o in (q['options'] as List? ?? const [])) '$o'];
+      } else {
+        e.questionId = '';
       }
-    });
+      _notify();
+      if (e.finished) {
+        _following.remove(e.runId)?.close();
+        await _settle(e);
+      }
+    } catch (_) {
+      // The next change reads it again.
+    }
+  }
+
+  void _stopFollowing() {
+    for (final reader in _following.values) {
+      reader.close();
+    }
+    _following.clear();
   }
 
   /// A finished run's `reply` is only the last thing the agent said. An agent that shows a card and
@@ -361,10 +382,7 @@ class AgentChatController extends ChangeNotifier {
 
   /// Forgets this chat's agent conversation (in Decillion too).
   Future<void> clear() async {
-    for (final t in _timers.values) {
-      t.cancel();
-    }
-    _timers.clear();
+    _stopFollowing();
     try {
       await api.clear(threadKey);
     } catch (_) {}
@@ -379,9 +397,7 @@ class AgentChatController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    for (final t in _timers.values) {
-      t.cancel();
-    }
+    _stopFollowing();
     super.dispose();
   }
 }

@@ -14,7 +14,7 @@ import '../../../domain/models/bot.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/bot_avatar.dart';
 import 'profile/entity_profile.dart';
-import 'workspace_controller.dart';
+import 'workspace.dart';
 import '../../../design/customization/app_style.dart';
 
 /// The picture of a [LibraryCard].
@@ -170,7 +170,7 @@ class LibraryRoomCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hall = name == WorkspaceController.hallRoom;
+    final hall = name == OpenWorkspace.hall;
     return LibraryCard(
       title: name,
       leading: AppAvatar(

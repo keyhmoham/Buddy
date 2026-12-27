@@ -1,3 +1,4 @@
+import 'package:buddy/src/core/live/live_connection.dart';
 import 'dart:convert';
 
 import 'package:buddy/src/core/network/api_client.dart';
@@ -54,7 +55,7 @@ void main() {
         return json({'error': 'NOT_FOUND: no', 'code': 'NOT_FOUND'}, 404);
       }),
     );
-    final node = NodeMessengerApi(client);
+    final node = NodeMessengerApi(client, LiveConnection.still());
     final bundle = PluginBundle(
       manifest: PluginManifest.fromJson({'id': 'bluesky', 'network': 'bluesky', 'name': 'Bluesky', 'version': '1', 'net': ['bsky.social'], 'web': 'yes', 'flows': [{'id': 'pw', 'name': 'Password'}], 'caps': {}}),
       source: _src,

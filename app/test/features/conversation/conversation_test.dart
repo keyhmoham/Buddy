@@ -3,8 +3,8 @@ import 'package:buddy/src/core/live/live_writers.dart';
 import 'package:buddy/src/domain/models/bot.dart';
 import 'package:buddy/src/domain/models/chat_summary.dart';
 import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/features/chats/domain/addressees.dart';
-import 'package:buddy/src/features/chats/presentation/conversation.dart';
+import 'package:buddy/src/features/conversation/domain/addressees.dart';
+import 'package:buddy/src/features/conversation/presentation/conversation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
@@ -42,7 +42,7 @@ const _ada = ChatSummary(spaceId: 'd', roomId: 'ada', direct: true, peer: ChatPe
 void main() {
   Future<({_Node node, TestApp app, Conversation Function() talk})> open(WidgetTester tester, ChatSummary chat) async {
     final node = _Node(), app = TestApp(node)..signIn();
-    final page = app.container.listen(conversationProvider(chat), (_, _) {});
+    final page = app.container.listen(conversationProvider((chat: chat, thread: null)), (_, _) {});
     addTearDown(page.close);
     await tester.pump();
     await tester.pump();
@@ -113,7 +113,7 @@ void main() {
 
   testWidgets('opening a thread listens to the thread', (tester) async {
     final (:node, :app, :talk) = await open(tester, _room);
-    app.container.read(conversationProvider(_room).notifier).openThread(const RoomThread(id: 't', title: 'Plan'));
+    app.container.read(conversationProvider((chat: _room, thread: null)).notifier).openThread(const RoomThread(id: 't', title: 'Plan'));
     expect(talk().waiting, isTrue);
     await tester.pump();
     expect((talk().roomId, node.reads), ('t', 2));

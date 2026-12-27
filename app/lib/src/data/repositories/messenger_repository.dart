@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../core/utils/active_timer.dart';
 import '../../domain/models/gateway_exception.dart';
 import '../../domain/models/messenger.dart';
 import '../../domain/models/messenger_group.dart';
@@ -48,8 +47,6 @@ class MessengerRepository extends _MessengerBase
         _MessengerLive {
   MessengerRepository(
     super.api, {
-    super.pollEvery,
-    super.messagePollEvery,
     super.syncEvery,
     super.syncTries,
     super.typingTimeout,

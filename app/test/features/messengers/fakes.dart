@@ -42,7 +42,6 @@ class FakeMessengerApi implements MessengerApi {
   final reactions = <String>[];
   final deleted = <String>[];
   final _events = StreamController<GatewayEvent>.broadcast();
-  bool streaming = true;
   bool failSend = false;
 
   /// When set, reading a chat's messages is refused with these words.
@@ -415,10 +414,7 @@ class FakeMessengerApi implements MessengerApi {
   String? mediaUrlNow(String relative) => relative.isEmpty ? null : 'http://example.test/$relative';
 
   @override
-  Stream<GatewayEvent> events() {
-    if (!streaming) throw UnsupportedError('no streams');
-    return _events.stream;
-  }
+  Stream<GatewayEvent> events() => _events.stream;
 }
 
 class FakeAgentApi implements AgentApi {

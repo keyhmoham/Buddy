@@ -5,20 +5,23 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/utils/active_timer.dart';
+import '../../../core/live/live_connection.dart';
+import '../../../core/live/live_event.dart';
+import '../../../core/live/live_reader.dart';
 import '../data/desk_api.dart';
 import '../domain/desk_board.dart';
 import '../domain/desk_models.dart';
 
 /// The desk of the room on screen: what the node keeps (windows, pins) kept
-/// in step by polling, changed optimistically by the person using it, plus
+/// in step, changed optimistically by the person using it, plus
 /// what is only this screen's (the tool shown alone, the pinned desk, a
 /// maximized window, minimized windows).
 class DeskController extends ChangeNotifier {
-  DeskController(this.api, {this.pollEvery = const Duration(seconds: 3)});
+  /// Without [live] it only knows what it did itself and what [refresh] reads.
+  DeskController(this.api, {this.live});
 
   final DeskApi api;
-  final Duration pollEvery;
+  final LiveConnection? live;
 
   String _space = '';
   String _room = 'home';
@@ -50,7 +53,7 @@ class DeskController extends ChangeNotifier {
 
   int _pending = 0;
   int _interacting = 0;
-  Timer? _poll;
+  LiveReader? _reader;
   Timer? _viewportTimer;
   Size _reported = Size.zero;
   bool _reportedFree = false;
@@ -136,25 +139,37 @@ class DeskController extends ChangeNotifier {
     _undo.clear();
     _redo.clear();
     _reported = Size.zero;
-    _poll?.cancel();
+    _reader?.close();
     _notify();
     if (space.isEmpty) return;
     unawaited(refresh(force: true));
-    // A zero interval means no polling at all (tests that drive refreshes themselves, so no timer outlives them).
-    if (pollEvery > Duration.zero) _poll = ActiveTimer.periodic(pollEvery, (_) => refresh());
+    if (live case final live?) {
+      _reader = LiveReader(
+        live,
+        LiveInterest(const {'metadata'}, space: space),
+        refresh,
+        unheard: const Duration(seconds: 3),
+      );
+    }
   }
 
-  /// Reads the desk again (what agents and other people changed). Skipped
-  /// while this screen is changing it.
+  /// Reads the desk again (what agents and other people changed). While this
+  /// screen is changing it, that waits.
   Future<void> refresh({bool force = false}) async {
-    if (_space.isEmpty || (!force && (_pending > 0 || _interacting > 0))) {
+    if (_space.isEmpty) return;
+    if (!force && _busy) {
+      _missed = true;
       return;
     }
+    _missed = false;
     final space = _space, room = _room;
     try {
       final next = await api.get(space, room);
       if (space != _space || room != _room) return;
-      if (_pending > 0 || (!force && _interacting > 0)) return;
+      if (_pending > 0 || (!force && _interacting > 0)) {
+        _missed = true;
+        return;
+      }
       final changed = !_loaded || next.version != _state.version;
       _loaded = true;
       error = null;
@@ -199,14 +214,26 @@ class DeskController extends ChangeNotifier {
     } finally {
       _pending--;
       _notify();
+      _catchUp();
     }
   }
 
-  /// A drag or resize is in progress: polls do not move things under the
+  /// A drag or resize is in progress: changes from elsewhere do not move things under the
   /// pointer.
   void beginInteraction() => _interacting++;
-  void endInteraction() =>
-      _interacting = _interacting > 0 ? _interacting - 1 : 0;
+  void endInteraction() {
+    _interacting = _interacting > 0 ? _interacting - 1 : 0;
+    _catchUp();
+  }
+
+  bool get _busy => _pending > 0 || _interacting > 0;
+
+  /// Something changed on the node while this screen was changing the desk.
+  bool _missed = false;
+
+  void _catchUp() {
+    if (_missed && !_busy && !_disposed) unawaited(refresh());
+  }
 
   int get _topZ => _state.windows.fold(0, (z, w) => w.z > z ? w.z : z);
 
@@ -657,7 +684,7 @@ class DeskController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _poll?.cancel();
+    _reader?.close();
     _viewportTimer?.cancel();
     super.dispose();
   }

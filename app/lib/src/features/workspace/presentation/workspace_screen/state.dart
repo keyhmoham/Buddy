@@ -20,7 +20,29 @@ abstract class _WorkspaceScreenBase extends ConsumerState<WorkspaceScreen>
 
   final _chatKeys = <String, GlobalKey>{};
 
-  late final WorkspaceController session;
+  /// The space on the page, and what the person can do with it.
+  late final _provider = workspaceProvider((
+    name: widget.initialWorkspace,
+    spaceId: widget.initialSpaceId ?? '',
+    room: widget.initialRoom ?? '',
+    roomId: widget.initialRoomId ?? '',
+  ));
+  OpenWorkspace get _open => ref.read(_provider);
+  WorkspaceNotifier get _does => ref.read(_provider.notifier);
+
+  /// The desk of the room on screen (the space's own on the feed).
+  late final deskController = DeskController(
+    DeskApi.of(ref.read(buddyServiceProvider)),
+    live: ref.read(liveProvider),
+  );
+
+  int _libraryTab = 0;
+
+  /// The workspace file opened last, highlighted in the Files tab.
+  String _openFilePath = '';
+
+  /// The phone's page: the desk or the conversation.
+  int _mobilePage = 0;
 
   Offset pointer = Offset.zero;
 
@@ -38,32 +60,16 @@ abstract class _WorkspaceScreenBase extends ConsumerState<WorkspaceScreen>
   GlobalKey _chatKeyFor(String kind);
   String get _deskKey;
   bool get _compact;
-  String get workspace;
-  String? get room;
-  int get libraryTab;
-  int get mobilePage;
-  List<Bot> get bots;
-  List<Bot> get spaceBots;
-  DeskController get deskController;
-  List<String> get rooms;
-  List<RoomMessage> get chatMessages;
-  bool get chatHasMore;
-  bool get chatLoadingOlder;
   Future<void> _leaveToFeed();
   Future<void> _connectApp(Bot bot, bool reconnect);
   Future<void> _addBotToWorkspace(Bot bot);
   Future<void> _addAppToWorkspace();
   Future<void> _removeBotFromWorkspace(Bot bot);
-  Future<void> _sendRoomMessage( String body, List<String> mentions, List<String> attachments, { String replyTo = '', });
-  Future<void> _editRoomMessage(RoomMessage m, String body);
-  Future<void> _deleteRoomMessage(RoomMessage m);
-  Future<void> _reportRoomMessage(RoomMessage m);
+  Future<void> _tell(Future<void> Function() run, String Function(Object error) say);
   Future<void> _createRoom();
   void openApp(Bot bot);
   void _openFile(String path);
-  void openRoom(String value);
   void _openSpaceFeed();
-  void goHome();
   Future<void> switchWorkspace(String value, {String spaceId = ''});
   void _search(BuildContext context);
   Future<void> _openSpaceProfile();

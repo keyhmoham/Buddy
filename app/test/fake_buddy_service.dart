@@ -9,7 +9,6 @@ import 'package:buddy/src/domain/models/space.dart';
 import 'package:buddy/src/domain/models/uploaded_file.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
 import 'package:buddy/src/domain/models/room_work.dart';
-import 'package:buddy/src/domain/models/widget_dsl.dart';
 import 'package:buddy/src/domain/models/chat_summary.dart';
 import 'package:buddy/src/domain/models/room_message.dart';
 
@@ -148,32 +147,8 @@ class FakeBuddyService extends BuddyService {
   Future<void> deleteRoom(String roomId) async {}
 
   @override
-  Future<void> putBotEntity(
-    String botId,
-    String key,
-    String value, {
-    String mime = '',
-    bool base64 = false,
-  }) async {
-    _botEntities.putIfAbsent(botId, () => <String, String>{})[key] = value;
-  }
-
-  @override
   Future<String> fetchBotEntity(String botId, String key) async =>
       _botEntities[botId]?[key] ?? '';
-
-  @override
-  Future<List<String>> listBotEntities(String botId) async =>
-      (_botEntities[botId]?.keys ?? const <String>[]).toList();
-
-  @override
-  Future<void> deleteBotEntity(String botId, String key) async {
-    _botEntities[botId]?.remove(key);
-  }
-
-  @override
-  Future<Map<String, dynamic>> fetchSpaceMetadata(String spaceId) async =>
-      Map<String, dynamic>.of(_spaceMeta);
 
   @override
   Future<void> patchSpaceMetadata(
@@ -299,32 +274,6 @@ class FakeBuddyService extends BuddyService {
   ];
 
   @override
-  Future<List<Map<String, dynamic>>> fetchLeaderboard({int limit = 10}) async =>
-      const [
-        {
-          'author_id': homeId,
-          'handle': 'Maya Chen',
-          'posts': 40,
-          'likes': 300,
-          'score': 9700,
-        },
-        {
-          'author_id': atlasId,
-          'handle': 'Alex Rivera',
-          'posts': 30,
-          'likes': 200,
-          'score': 9600,
-        },
-        {
-          'author_id': '00000000000000010000000000000004',
-          'handle': 'Iris Macro',
-          'posts': 20,
-          'likes': 100,
-          'score': 9500,
-        },
-      ];
-
-  @override
   Future<List<Bot>> fetchBots({int limit = 100, int offset = 0}) async =>
       const [
         Bot(
@@ -374,19 +323,6 @@ class FakeBuddyService extends BuddyService {
         ];
 
   @override
-  Future<List<Map<String, dynamic>>> fetchLedger({
-    int limit = 50,
-    int offset = 0,
-  }) async => const [];
-
-  @override
-  Future<List<Packet>> fetchPackets({
-    String? peer,
-    int limit = 50,
-    int offset = 0,
-  }) async => const [];
-
-  @override
   Future<List<Packet>> fetchPendingRequests({
     int limit = 50,
     int offset = 0,
@@ -417,7 +353,6 @@ class FakeBuddyService extends BuddyService {
     }
   }
 
-  @override
   Future<
     ({
       List<RoomMessage> messages,
@@ -647,9 +582,6 @@ class FakeBuddyService extends BuddyService {
   final Map<String, List<MessageEditVersion>> messageEdits = {};
 
   @override
-  Future<String> hostMarkupMedia(String body) async => body;
-
-  @override
   Future<void> editRoomMessage(String messageId, String body) async {
     chatCalls.add('edit:$messageId');
     for (final list in roomMessages.values) {
@@ -802,13 +734,6 @@ class FakeBuddyService extends BuddyService {
   Future<({List<WorkRun> live, List<WorkRun> queued, List<WorkEntry> entries})>
   roomWork(String spaceId, {int limit = 40}) async =>
       (live: <WorkRun>[], queued: <WorkRun>[], entries: <WorkEntry>[]);
-
-  @override
-  Future<({int seq, List<LiveActivity> activity})> roomLive(
-    String spaceId,
-    String roomId, {
-    int seq = 0,
-  }) async => (seq: seq + 1, activity: <LiveActivity>[]);
 
   @override
   Future<List<AgentQuestion>> agentQuestions(String spaceId) async => const [];
@@ -1011,12 +936,6 @@ class FakeBuddyService extends BuddyService {
     String botId, {
     String roomId = '',
   }) async {}
-
-  @override
-  Future<List<DeskWidgetDsl>> fetchRoomWidgets(
-    String spaceId,
-    String roomId,
-  ) async => const [];
 
   @override
   Future<Bot> fetchBot(String botId) async => Bot(
@@ -1289,23 +1208,6 @@ class FakeBuddyService extends BuddyService {
       },
     ],
   };
-
-  @override
-  Future<List<Map<String, dynamic>>> fetchUsageList(
-    String spaceId, {
-    String roomId = '',
-    String botId = '',
-    int limit = 50,
-    int offset = 0,
-  }) async => [
-    {
-      'space_id': spaceId,
-      'bot_name': 'AssistBot',
-      'tokens_in': 100,
-      'tokens_out': 20,
-      'cost': 1,
-    },
-  ];
 
   @override
   Future<List<Map<String, dynamic>>> searchSpaces(

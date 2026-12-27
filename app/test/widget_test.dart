@@ -1,3 +1,4 @@
+import 'package:buddy/src/core/live/live_event.dart';
 
 import 'package:buddy/src/app/app_shell.dart';
 import 'package:buddy/src/design/tokens/app_icons.dart';
@@ -920,9 +921,8 @@ void main() {
     // A working agent's indicator animates indefinitely (in the chats list
     // too), so pump fixed durations instead of pumpAndSettle, which never
     // settles while the animation repeats.
-    await tester.pumpWidget(
-      TestApp(service).app,
-    );
+    final app = TestApp(service);
+    await tester.pumpWidget(app.app);
     // With an agent working, Home's creature animates too: fixed pumps, not pumpAndSettle.
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 200));
@@ -958,7 +958,9 @@ void main() {
 
     // When the agent finishes (backend clears the signal), the indicator goes.
     service.workingAgent = '';
-    await tester.pump(const Duration(seconds: 4));
+    app.live.deliver(const LiveEvent('activity', room: 'a1', data: {'writers': <Object>[]}));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
     expect(find.textContaining('working'), findsNothing);
   });
 

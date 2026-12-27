@@ -21,7 +21,7 @@ import 'widgets/space_memory_tab.dart';
 import 'widgets/space_previews_tab.dart';
 import 'workspace_library_cards.dart';
 import 'workspace_library_files.dart';
-import 'workspace_controller.dart';
+import 'workspace.dart';
 import 'workspace_wallpaper.dart';
 import '../../../data/providers.dart';
 
@@ -367,7 +367,7 @@ class LibraryPanel extends StatelessWidget {
           final name = rooms[index];
           return LibraryRoomCard(
             name: name,
-            selected: name == (room ?? WorkspaceController.hallRoom),
+            selected: name == (room ?? OpenWorkspace.hall),
             spaceId: spaceId,
             onTap: () => openRoom(name),
           );

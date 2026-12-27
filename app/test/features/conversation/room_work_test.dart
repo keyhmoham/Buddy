@@ -1,7 +1,9 @@
+import 'package:buddy/src/core/live/live_event.dart';
+import 'package:buddy/src/core/live/live_writers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/domain/models/room_work.dart';
-import 'package:buddy/src/features/conversation/presentation/room_work_controller.dart';
+import 'package:buddy/src/features/conversation/presentation/room_work.dart';
 import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
 
 import '../../fake_buddy_service.dart';
@@ -24,7 +26,7 @@ class _Node extends FakeBuddyService {
   List<WorkRun> queued = [];
   List<WorkEntry> entries = [];
   List<AgentQuestion> asked = [];
-  List<LiveActivity> activity = [];
+  List<LiveWriter> activity = [];
   final cancelled = <String>[];
   final resumed = <String>[];
   final answers = <String>[];
@@ -33,15 +35,6 @@ class _Node extends FakeBuddyService {
   Future<({List<WorkRun> live, List<WorkRun> queued, List<WorkEntry> entries})>
       roomWork(String spaceId, {int limit = 40}) async =>
           (live: live, queued: queued, entries: entries);
-
-  @override
-  Future<({int seq, List<LiveActivity> activity})> roomLive(
-      String spaceId, String roomId,
-      {int seq = 0}) async {
-    // A long poll: hold a little, as the node does.
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    return (seq: seq + 1, activity: activity);
-  }
 
   @override
   Future<List<AgentQuestion>> agentQuestions(String spaceId) async => asked;
@@ -67,7 +60,8 @@ class _Node extends FakeBuddyService {
 
 Future<List<String>> _pumpChat(WidgetTester tester, _Node node) async {
   final sent = <String>[];
-  await tester.pumpWidget(TestApp(node).wrap(MaterialApp(
+  final app = TestApp(node);
+  await tester.pumpWidget(app.wrap(MaterialApp(
     home: Scaffold(
       body: RoomChat(
         room: 'Launch',
@@ -79,6 +73,7 @@ Future<List<String>> _pumpChat(WidgetTester tester, _Node node) async {
     ),
   )));
   await tester.pump();
+  app.live.deliver(LiveEvent('activity', room: 'room-1', data: {'writers': node.activity}));
   await tester.pump(const Duration(milliseconds: 100));
   return sent;
 }
@@ -95,7 +90,7 @@ void main() {
     final node = _Node()
       ..live = [_run('t1', 'running')]
       ..queued = [_run('t2', 'queued', name: 'Bo', bot: 'bot-b')]
-      ..activity = const [LiveActivity(agent: 'Ada', detail: 'searching')];
+      ..activity = const [LiveWriter(key: 'ada', agent: 'Ada', detail: 'searching')];
     await _pumpChat(tester, node);
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -128,7 +123,7 @@ void main() {
     final node = _Node()
       ..live = [_run('t1', 'running')]
       ..activity = const [
-        LiveActivity(agent: 'Ada', draft: 'Here is a first take on the post')
+        LiveWriter(key: 'ada', agent: 'Ada', text: 'Here is a first take on the post')
       ];
     await _pumpChat(tester, node);
     await tester.pump(const Duration(milliseconds: 100));
@@ -283,16 +278,24 @@ void main() {
     await _close(tester);
   });
 
-  test('the controller keeps only its room\'s work', () async {
+  test('the work of a room is only that room\'s, and is read again when it changes', () async {
     final node = _Node()
       ..live = [_run('t1', 'running'), _run('t9', 'running', room: 'room-2')]
       ..queued = [_run('t3', 'queued', room: 'room-2')];
-    final work = RoomWorkController(node, spaceId: 'space-1', roomId: 'room-1');
-    await work.refresh();
-    expect(work.live.map((r) => r.turnId), ['t1']);
-    expect(work.queued, isEmpty);
-    await work.stopAll();
-    expect(node.cancelled, ['t1']);
-    work.dispose();
+    final app = TestApp(node);
+    const place = (space: 'space-1', room: 'room-1');
+    final work = app.container.listen(roomWorkProvider(place), (_, _) {});
+    await pumpEventQueue();
+    expect(work.read().live.map((r) => r.turnId), ['t1']);
+    expect(work.read().queued, isEmpty);
+
+    node.queued = [_run('t4', 'queued')];
+    app.live.deliver(const LiveEvent('work', space: 'space-1', room: 'room-1'));
+    await pumpEventQueue();
+    expect(work.read().queued.map((r) => r.turnId), ['t4']);
+
+    await app.read(roomWorkProvider(place).notifier).stopAll();
+    expect(node.cancelled, ['t1', 't4']);
+    expect(work.read().busy, isFalse);
   });
 }

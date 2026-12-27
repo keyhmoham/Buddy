@@ -8,12 +8,13 @@ abstract class _ChatPageBase extends ConsumerState<ChatPage> {
       : TextEditingController(text: widget.initialDraft);
 
   /// The chat as it is shown, and what the person can do in it.
-  late final _provider = conversationProvider(widget.chat);
+  late final _provider = conversationProvider((chat: widget.chat, thread: null));
   Conversation get _talk => ref.read(_provider);
   ConversationNotifier get _does => ref.read(_provider.notifier);
 
   late final DeskController _desk = DeskController(
     DeskApi.of(ref.read(buddyServiceProvider)),
+    live: ref.read(liveProvider),
   );
 
   /// 0 = Desk, 1 = Chat (same order as space mobile tabs).

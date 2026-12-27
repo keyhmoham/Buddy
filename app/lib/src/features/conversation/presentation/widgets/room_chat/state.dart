@@ -65,7 +65,10 @@ abstract class _RoomChatBase extends ConsumerState<RoomChat>
 
   /// The room's agent work (runs, live drafts, questions), when the chat
   /// knows its project and room.
-  RoomWorkController? _work;
+  RoomWork? _work;
+  RoomPlace? _workPlace;
+  ProviderSubscription<RoomWork>? _workHeard;
+  ProviderSubscription<int>? _routinesHeard;
 
   /// The message the next one answers, and the message being changed.
   RoomMessage? _replyTo;
@@ -81,10 +84,6 @@ abstract class _RoomChatBase extends ConsumerState<RoomChat>
   bool _kbOpen = false;
 
   double _composerH = 0;
-
-  Timer? _routinesTimer, _routinesFirst;
-
-  bool _wasBusy = false;
 
   RoomChatActions? get _actions;
   void _typed(String _);

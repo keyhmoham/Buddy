@@ -27,9 +27,10 @@ mixin _ChatListFiltering on _ChatListBase {
     final connectedHash = connected == null
         ? -1
         : Object.hashAllUnordered(connected);
+    final chats = _chats;
     final cached = _derived;
     if (cached != null &&
-        _dNative == _nativeGen &&
+        identical(_dChats, chats) &&
         identical(_dBridged, bridged) &&
         _dAccounts == accounts &&
         _dConnected == connectedHash &&
@@ -45,7 +46,7 @@ mixin _ChatListFiltering on _ChatListBase {
       fresh = _derive(bridged, accounts, connected);
     }
     _derived = fresh;
-    _dNative = _nativeGen;
+    _dChats = chats;
     _dBridged = bridged;
     _dAccounts = accounts;
     _dConnected = connectedHash;
@@ -64,7 +65,7 @@ mixin _ChatListFiltering on _ChatListBase {
     Set<String>? connected,
   ) {
     final chats = <ChatSummary>[
-      ..._native,
+      ..._chats.all,
       if (bridged != null)
         for (final c in bridged) _summaryOf(c),
     ];

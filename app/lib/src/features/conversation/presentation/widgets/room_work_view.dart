@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -12,25 +13,26 @@ import '../../../../design/widgets/panel_header.dart';
 import '../../../../design/widgets/panel_scaffold.dart';
 import '../../../../domain/models/room_work.dart';
 import '../../../../shared/agui/agui.dart';
-import '../room_work_controller.dart';
+import '../room_work.dart';
 import '../../../../design/theme/shapes.dart';
 
 /// Above the composer, only when the room's agents need the person: the
 /// answers to the question an agent asked (AG-UI Question — same HITL widgets
 /// as in-chat surfaces), or the run that did not finish, to run again.
-class RoomWorkNeeds extends StatelessWidget {
+class RoomWorkNeeds extends ConsumerWidget {
   const RoomWorkNeeds(
       {super.key,
-      required this.work,
+      required this.place,
       required this.onAnswer,
       required this.onRunAgain});
 
-  final RoomWorkController work;
+  final RoomPlace place;
   final void Function(AgentQuestion question, String answer) onAnswer;
   final void Function(WorkEntry failed) onRunAgain;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final work = ref.watch(roomWorkProvider(place)), does = ref.read(roomWorkProvider(place).notifier);
     final q = work.questions.isEmpty ? null : work.questions.first;
     final row = q != null
         ? _answers(context, q)
@@ -40,8 +42,8 @@ class RoomWorkNeeds extends StatelessWidget {
                 color: AppColors.warningOf(context),
                 text: context.l10n.wasInterrupted(work.interrupted!.botName),
                 action: context.l10n.retry,
-                onAction: () => work.resume(work.interrupted!),
-                onDismiss: () => work.dismiss(work.interrupted!.runId))
+                onAction: () => does.resume(work.interrupted!),
+                onDismiss: () => does.dismiss(work.interrupted!.runId))
             : work.failure != null
                 ? _notice(context,
                     icon: AppIcons.circleAlert,
@@ -53,7 +55,7 @@ class RoomWorkNeeds extends StatelessWidget {
                         ? null
                         : context.l10n.runAgain,
                     onAction: () => onRunAgain(work.failure!),
-                    onDismiss: () => work.dismiss(work.failure!.runId))
+                    onDismiss: () => does.dismiss(work.failure!.runId))
                 : null;
     if (row == null) return const SizedBox.shrink();
     return Padding(padding: context.insets(const EdgeInsets.only(bottom: 6)), child: row);
@@ -143,27 +145,26 @@ class RoomWorkNeeds extends StatelessWidget {
 /// The room's work: what is running and waiting now, then what ran. What an
 /// agent is doing is shown in the thread and Stop is the composer's; here a
 /// waiting request can be dropped and a failed one run again.
-Future<void> showRoomWork(BuildContext context, RoomWorkController work,
+Future<void> showRoomWork(BuildContext context, RoomPlace place,
         {void Function(WorkEntry failed)? onRunAgain, VoidCallback? onHide}) =>
     showFloatingPanel(
       context,
-      RoomWorkPanel(work: work, onRunAgain: onRunAgain, onHide: onHide),
+      RoomWorkPanel(place: place, onRunAgain: onRunAgain, onHide: onHide),
       maxWidth: 520,
       barrierLabel: context.l10n.closeWork,
     );
 
-class RoomWorkPanel extends StatelessWidget {
-  const RoomWorkPanel({super.key, required this.work, this.onRunAgain, this.onHide});
-  final RoomWorkController work;
+class RoomWorkPanel extends ConsumerWidget {
+  const RoomWorkPanel({super.key, required this.place, this.onRunAgain, this.onHide});
+  final RoomPlace place;
 
   /// Puts the Work entry away from the chat's menu until there is something new (null: it is not offered).
   final VoidCallback? onHide;
   final void Function(WorkEntry failed)? onRunAgain;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-        listenable: work,
-        builder: (context, _) {
+  Widget build(BuildContext context, WidgetRef ref) {
+          final work = ref.watch(roomWorkProvider(place)), does = ref.read(roomWorkProvider(place).notifier);
           final scheme = Theme.of(context).colorScheme;
           final now = [...work.live, ...work.queued];
           final done = [
@@ -204,15 +205,14 @@ class RoomWorkPanel extends StatelessWidget {
                                 style: TextStyle(
                                     color: scheme.onSurfaceVariant)))),
                   if (now.isNotEmpty) heading(inlineText(context, 'Now', 'اکنون')),
-                  for (final r in now) _run(context, r),
+                  for (final r in now) _run(context, does, r),
                   if (done.isNotEmpty) heading(inlineText(context, 'Earlier', 'پیش از این')),
                   for (final e in done) _entry(context, e),
                 ]),
           );
-        },
-      );
+  }
 
-  Widget _run(BuildContext context, WorkRun r) {
+  Widget _run(BuildContext context, RoomWorkNotifier does, WorkRun r) {
     final (icon, label) = switch (r.status) {
       'queued' => (AppIcons.clock, appL10n.data('Waiting')),
       'blocked' => (AppIcons.circlePause, appL10n.data('Interrupted')),
@@ -234,9 +234,9 @@ class RoomWorkPanel extends StatelessWidget {
           overflow: TextOverflow.ellipsis),
       trailing: switch (r.status) {
         'queued' => TextButton(
-            onPressed: () => work.stop(r), child: Text(context.l10n.remove)),
+            onPressed: () => does.stop(r), child: Text(context.l10n.remove)),
         'blocked' => TextButton(
-            onPressed: () => work.resume(r), child: Text(context.l10n.retry)),
+            onPressed: () => does.resume(r), child: Text(context.l10n.retry)),
         _ => null,
       },
     );

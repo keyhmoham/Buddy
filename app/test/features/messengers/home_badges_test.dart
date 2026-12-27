@@ -50,7 +50,6 @@ void main() {
 
   testWidgets('the Messengers tab offers each connected messenger that has chats; others are hidden', (tester) async {
     final api = FakeMessengerApi()
-      ..streaming = false
       ..platformList = [up('telegram', 'Telegram'), up('signal', 'Signal'), up('discord', 'Discord')]
       ..chatList = [
         on('dana', 'telegram', 'Dana Whitfield'),
@@ -71,7 +70,6 @@ void main() {
 
   testWidgets('a chip narrows the list to that messenger; All restores it', (tester) async {
     final api = FakeMessengerApi()
-      ..streaming = false
       ..platformList = [up('telegram', 'Telegram'), up('discord', 'Discord')]
       ..chatList = [on('dana', 'telegram', 'Dana Whitfield'), on('noor', 'discord', 'Noor')];
     await open(tester, api);
@@ -91,7 +89,6 @@ void main() {
 
   testWidgets('one messenger needs no chips', (tester) async {
     final api = FakeMessengerApi()
-      ..streaming = false
       ..platformList = [up('telegram', 'Telegram')]
       ..chatList = [on('dana', 'telegram', 'Dana Whitfield')];
     await open(tester, api);

@@ -26,24 +26,6 @@ mixin AgentsApi on BuddyApi, FilesApi {
     );
   }
 
-  /// What the room's agents are doing now and the answers they are writing.
-  /// Pass the last [seq] to wait (up to about 20 s) for the next change.
-  Future<({int seq, List<LiveActivity> activity})> roomLive(
-      String spaceId, String roomId,
-      {int seq = 0}) async {
-    final resp = await client.call('spaces', 'live',
-        body: {'space': spaceId, 'room': roomId, if (seq > 0) 'seq': seq},
-        requestTimeout: const Duration(seconds: 40));
-    final body = (resp.body as Map?) ?? const {};
-    return (
-      seq: (body['seq'] as num?)?.toInt() ?? 0,
-      activity: [
-        for (final a in (body['activity'] as List? ?? const []))
-          if (a is Map) LiveActivity.fromJson(Map<String, dynamic>.from(a))
-      ],
-    );
-  }
-
   /// Stops a queued or running turn.
   Future<void> cancelTurn(String turnId) async {
     await client.call('spaces', 'turn_cancel', body: {'turn': turnId});

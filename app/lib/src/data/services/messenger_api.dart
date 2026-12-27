@@ -149,8 +149,8 @@ abstract class MessengerApi {
   /// (the caller shows initials): the node does not store a picture for every sender and member.
   String? mediaUrlNow(String relative);
 
-  /// Live changes, as a stream that follows the node's `messenger.updates`. May throw [UnsupportedError]
-  /// where following is not possible (the repository then polls).
+  /// Live changes: a snapshot of the chats, then what happens in them. It ends with an error when the
+  /// node cannot be reached.
   Stream<GatewayEvent> events();
 }
 
