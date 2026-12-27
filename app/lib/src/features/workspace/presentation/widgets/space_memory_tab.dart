@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
-import '../../../../core/utils/json_read.dart';
 import '../../../../data/providers.dart';
 import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/app_icons.dart';
@@ -15,6 +14,7 @@ import '../../../../design/widgets/skeleton.dart';
 import '../../../../domain/models/bot.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
 import '../../../../shared/widgets/bot_avatar.dart';
+import '../../data/space_notes.dart';
 
 /// The agent team's memory: the shared AGENTS.md every agent reads, and
 /// each agent's own notes. Written as Markdown, read back rendered.
@@ -38,21 +38,21 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
   /// The agent whose notes are open; empty for the shared notes.
   String _agent = '';
 
-  /// What is saved: the editor differs from it while there are changes.
-  String _saved = '';
-  bool _loading = true;
   bool _saving = false;
   bool _preview = false;
 
-  String get _path =>
-      _agent.isEmpty ? 'AGENTS.md' : context.l10n.decillionAgentsAgentsMd(_agent);
-  bool get _dirty => !_loading && _text.text != _saved;
+  AsyncNotifierProvider<SpaceNotes, String> get _notes =>
+      spaceNotesProvider((space: widget.spaceId, agent: _agent));
+
+  /// What is saved: the editor differs from it while there are changes. Null
+  /// until it is read.
+  String? get _saved => ref.read(_notes).value;
+  bool get _dirty => _saved != null && _text.text != _saved;
 
   @override
   void initState() {
     super.initState();
     _text.addListener(_edited);
-    _load();
   }
 
   @override
@@ -66,48 +66,16 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
     if (_dirty != _wasDirty) setState(() => _wasDirty = _dirty);
   }
 
-  Future<void> _load() async {
-    setState(() => _loading = true);
-    var content = '';
-    try {
-      final result = asJsonMap(
-        await ref.read(buddyServiceProvider).invokeAction(
-          'spaces',
-          'sandbox_files',
-          body: {'space': widget.spaceId, 'operation': 'read', 'path': _path},
-          timeout: const Duration(minutes: 5),
-        ),
-      );
-      content = '${result['content'] ?? result['data'] ?? ''}';
-    } catch (_) {
-      // No notes yet: the editor starts empty.
-    }
-    if (!mounted) return;
-    setState(() {
-      _saved = content;
-      _text.text = content;
-      _loading = false;
-      _wasDirty = false;
-    });
+  /// Shows notes that were read, unless the person is writing.
+  void _show(String? before, String text) {
+    if (before == null || _text.text == before) _text.text = text;
   }
 
   Future<void> _save() async {
     if (!_dirty || _saving) return;
     setState(() => _saving = true);
-    final content = _text.text;
     try {
-      await ref.read(buddyServiceProvider).invokeAction(
-        'spaces',
-        'sandbox_files',
-        body: {
-          'space': widget.spaceId,
-          'operation': 'write',
-          'path': _path,
-          'content': content,
-        },
-        timeout: const Duration(minutes: 5),
-      );
-      _saved = content;
+      await ref.read(_notes.notifier).save(_text.text);
       if (mounted) context.showMessage(context.l10n.memorySaved);
     } catch (e) {
       if (mounted) context.showMessage(context.l10n.saveFailed(e));
@@ -121,7 +89,7 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
   }
 
   void _discard() => setState(() {
-    _text.text = _saved;
+    _text.text = _saved ?? '';
     _wasDirty = false;
   });
 
@@ -147,13 +115,21 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
       );
       if (leave != true || !mounted) return;
     }
-    setState(() => _agent = agent);
-    await _load();
+    setState(() {
+      _agent = agent;
+      _wasDirty = false;
+      _text.text = _saved ?? '';
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    ref.listen(_notes, (before, now) {
+      if (now.value case final text? when text != before?.value) _show(before?.value, text);
+    });
+    final notes = ref.watch(_notes);
+    final loading = !notes.hasValue;
     final agent = widget.agents.where((a) => a.id == _agent).firstOrNull;
     return CallbackShortcuts(
       bindings: {
@@ -231,7 +207,7 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
                                 ),
                               ),
                               Text(
-                                _loading
+                                loading
                                     ? context.l10n.loading2
                                     : _saving
                                     ? context.l10n.saving
@@ -253,7 +229,7 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
                           visualDensity: VisualDensity.compact,
                           iconSize: context.iconSize(18),
                           isSelected: _preview,
-                          onPressed: _loading
+                          onPressed: loading
                               ? null
                               : () => setState(() => _preview = !_preview),
                           icon: const Icon(AppIcons.eye),
@@ -267,7 +243,7 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
                     color: scheme.outlineVariant.withValues(alpha: .5),
                   ),
                   Expanded(
-                    child: _loading
+                    child: loading
                         ? Padding(
                             padding: context.insets(const EdgeInsets.all(16)),
                             child: const SkeletonParagraph(lines: 8),

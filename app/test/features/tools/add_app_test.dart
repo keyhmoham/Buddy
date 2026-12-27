@@ -55,7 +55,7 @@ class _Service extends FakeBuddyService {
   Future<bool> glamaEnabled() async => false;
 
   @override
-  Future<Set<String>> directoryKeysIn(String spaceId) async => <String>{};
+  Future<Set<String>> directoryKeysIn(String spaceId, Set<String> ids) async => <String>{};
 
   final byAddress = <Map<String, String>>[];
 

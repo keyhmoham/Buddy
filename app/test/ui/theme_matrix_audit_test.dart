@@ -7,7 +7,7 @@ import 'package:buddy/src/design/customization/theme_pack_codec.dart';
 import 'package:buddy/src/design/customization/theme_pack_controller.dart';
 import 'package:buddy/src/design/theme/app_settings.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/features/account/presentation/account_area.dart';
+import 'package:buddy/src/features/account/domain/account_area.dart';
 import 'package:buddy/src/features/account/presentation/account_panel.dart';
 import 'package:buddy/src/features/agents/presentation/agents_screen.dart';
 import 'package:buddy/src/features/chats/presentation/chat_page.dart';

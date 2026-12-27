@@ -36,7 +36,7 @@ import '../../../design/widgets/settings_kit.dart';
 import '../../../shared/links/marketing_links.dart';
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
-import '../../account/presentation/account_area.dart';
+import '../../account/domain/account_area.dart';
 import '../../account/presentation/account_panel.dart';
 import '../../admin/presentation/admin_screen.dart';
 import '../../assistant/presentation/assistant.dart';

@@ -11,6 +11,7 @@ import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/segmented_tab_bar.dart';
 import '../../../../domain/models/mcp_directory.dart';
 import '../../../../shared/widgets/avatar.dart';
+import '../../data/app_catalog.dart';
 import 'mcp_connect_dialog.dart';
 import 'mcp_sign_in.dart';
 import 'oauth_window.dart';
@@ -80,27 +81,14 @@ class McpDirectoryView extends ConsumerStatefulWidget {
 class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
   final _search = TextEditingController();
   Timer? _debounce;
-  bool? _enabled;
-  String? _failed;
-  List<GlamaFilter> _attributes = const [];
   String _filter = 'all';
-  final _pages = <GlamaPage>[];
-  bool _loading = true;
-  bool _loadingMore = false;
   String _term = '';
   String? _open; // the server whose detail is open
-  final _details = <String, GlamaConnector>{};
   String? _busy;
   String? _message;
   final _added = <String>{};
 
   McpSignIn get _sign => widget.sign ?? McpSignIn(ref.read(buddyServiceProvider));
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(_start());
-  }
 
   @override
   void dispose() {
@@ -109,101 +97,15 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
     super.dispose();
   }
 
-  Future<void> _start() async {
-    try {
-      final enabled = await ref.read(buddyServiceProvider).glamaEnabled();
-      if (!mounted) return;
-      setState(() => _enabled = enabled);
-      if (!enabled) return;
-      try {
-        final attributes = await ref.read(buddyServiceProvider).glamaAttributes();
-        if (mounted) setState(() => _attributes = attributes);
-      } catch (_) {
-        // Filters are an extra: the search stands alone.
-      }
-      await _run();
-    } catch (e) {
-      if (mounted) setState(() => _failed = mcpSignInMessage(e));
-    }
-  }
-
-  List<String> get _filterAttributes => authFilters(_attributes)
-      .firstWhere(
-        (f) => f.id == _filter,
-        orElse: () =>
-            (id: 'all', label: appL10n.all, attributes: const <String>[]),
-      )
-      .attributes;
-
-  Future<void> _run() async {
-    setState(() {
-      _loading = true;
-      _failed = null;
-    });
-    try {
-      final page = await ref.read(buddyServiceProvider).glamaSearch(
-        query: _term,
-        attributes: _filterAttributes,
-      );
-      if (!mounted) return;
-      setState(() {
-        _pages
-          ..clear()
-          ..add(page);
-        _loading = false;
-      });
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _failed = mcpSignInMessage(e);
-        });
-      }
-    }
-  }
-
-  Future<void> _more() async {
-    final last = _pages.isEmpty ? null : _pages.last;
-    if (last == null || !last.hasMore || _loadingMore) return;
-    setState(() => _loadingMore = true);
-    try {
-      final page = await ref.read(buddyServiceProvider).glamaSearch(
-        query: _term,
-        attributes: _filterAttributes,
-        after: last.next,
-      );
-      if (mounted) setState(() => _pages.add(page));
-    } catch (e) {
-      if (mounted) setState(() => _message = mcpSignInMessage(e));
-    } finally {
-      if (mounted) setState(() => _loadingMore = false);
-    }
-  }
-
   void _typed(String raw) {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 350), () {
       final term = searchTerm(raw);
-      if (term == _term) return;
-      _term = term;
-      unawaited(_run());
+      if (mounted && term != _term) setState(() => _term = term);
     });
   }
 
-  Future<void> _toggle(GlamaConnector c) async {
-    if (_open == c.key) {
-      setState(() => _open = null);
-      return;
-    }
-    setState(() => _open = c.key);
-    if (_details.containsKey(c.key)) return;
-    try {
-      final detail = await ref.read(buddyServiceProvider).glamaGet(c.key);
-      if (mounted) setState(() => _details[c.key] = detail);
-    } catch (_) {
-      // The row already says what it can.
-    }
-  }
+  void _toggle(GlamaConnector c) => setState(() => _open = _open == c.key ? null : c.key);
 
   /// Adds the server, then signs the person in when it wants that. The
   /// sign-in window opens in this very tap, before anything is awaited.
@@ -286,23 +188,28 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    if (_enabled == null && _failed == null) {
+    final directory = ref.watch(directoryFiltersProvider);
+    if (directory.isLoading && !directory.hasValue) {
       return Padding(
         padding: context.insets(const EdgeInsets.symmetric(vertical: 16)),
         child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
       );
     }
-    if (_enabled == false || (_enabled == null && _failed != null)) {
+    final attributes = directory.value;
+    if (attributes == null) {
       return Text(
-        _failed != null
+        directory.hasError
             ? context.l10n.theMcpDirectoryCouldNotBe
             : context.l10n.theMcpDirectoryIsNotSet,
         style: TextStyle(color: scheme.onSurfaceVariant),
       );
     }
-    final rows = mergePages(_pages);
-    final filters = authFilters(_attributes);
-    final last = _pages.isEmpty ? null : _pages.last;
+    final filters = authFilters(attributes);
+    final asked = directoryProvider((words: _term, filter: _filter));
+    final found = ref.watch(asked);
+    final pages = found.value;
+    final rows = mergePages(pages?.items ?? const []);
+    final message = _message ?? (pages?.moreError == null ? null : mcpSignInMessage(pages!.moreError!));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -323,25 +230,22 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
             selectedIndex: filters.indexWhere((f) => f.id == _filter),
             compact: true,
             width: double.infinity,
-            onTap: (i) {
-              setState(() => _filter = filters[i].id);
-              unawaited(_run());
-            },
+            onTap: (i) => setState(() => _filter = filters[i].id),
           ),
         ],
         SizedBox(height: context.space(10)),
-        if (_loading)
+        if (found.isLoading)
           Padding(
             padding: context.insets(const EdgeInsets.symmetric(vertical: 16)),
             child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
           )
-        else if (_failed != null)
+        else if (found.error case final error?)
           Row(
             children: [
               Expanded(
-                child: Text(_failed!, style: TextStyle(color: scheme.error)),
+                child: Text(mcpSignInMessage(error), style: TextStyle(color: scheme.error)),
               ),
-              TextButton(onPressed: _run, child: Text(context.l10n.tryAgain)),
+              TextButton(onPressed: () => ref.invalidate(asked), child: Text(context.l10n.tryAgain)),
             ],
           )
         else if (rows.isEmpty)
@@ -356,11 +260,11 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
           )
         else
           for (final c in rows) _row(context, c),
-        if (last != null && last.hasMore)
+        if (pages != null && pages.hasMore)
           Center(
             child: TextButton(
-              onPressed: _loadingMore ? null : _more,
-              child: _loadingMore
+              onPressed: pages.loadingMore ? null : ref.read(asked.notifier).more,
+              child: pages.loadingMore
                   ? const SizedBox(
                       width: 16,
                       height: 16,
@@ -369,9 +273,9 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
                   : Text(context.l10n.showMore),
             ),
           ),
-        if (_message != null) ...[
+        if (message != null) ...[
           SizedBox(height: context.space(6)),
-          Text(_message!, style: TextStyle(color: scheme.error)),
+          Text(message, style: TextStyle(color: scheme.error)),
         ],
         SizedBox(height: context.space(6)),
         // Glama's licence: a visible credit on every screen that shows its data.
@@ -399,7 +303,8 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
     final scheme = Theme.of(context).colorScheme;
     final has = widget.installed.contains(c.key) || _added.contains(c.key);
     final open = _open == c.key;
-    final detail = _details[c.key] ?? c;
+    // The row already says what it can when there is no more to be had.
+    final detail = open ? ref.watch(directoryServerProvider(c.key)).value ?? c : c;
     final tools = toolPreview(detail.tools);
     final action = _busy == c.key
         ? const SizedBox(

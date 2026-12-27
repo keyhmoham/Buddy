@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,7 +15,8 @@ import '../../../design/widgets/panel_scaffold.dart';
 import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/bale_pay.dart';
-import 'account_area.dart';
+import '../data/account_reads.dart';
+import '../domain/account_area.dart';
 import 'account_forms.dart';
 import 'account_hub_content.dart';
 import 'bale_pay_panel.dart';
@@ -43,62 +46,18 @@ class AccountPanel extends ConsumerStatefulWidget {
 }
 
 class _AccountPanelState extends ConsumerState<AccountPanel> {
-  bool loading = false;
-  Map<String, dynamic> results = const {};
+  AccountArea get _area => widget.area;
 
-  /// What this server sells through Bale; off where it sells nothing (or has no gateway).
-  BalePayInfo balePay = BalePayInfo.off;
-
-  @override
-  void initState() {
-    super.initState();
-    load();
+  Future<void> _refresh() async {
+    ref.invalidate(accountAreaProvider(_area));
+    await ref.read(accountAreaProvider(_area).future);
   }
 
-  Future<void> load() async {
-    final area = widget.area;
-    setState(() {
-      loading = true;
-      results = const {};
-    });
-    final values = await Future.wait(area.loads.map((endpoint) async {
-      try {
-        return MapEntry(
-            endpoint.label,
-            await ref.read(buddyServiceProvider).invokeAction(
-                endpoint.namespace, endpoint.action,
-                body: endpoint.body, timeout: const Duration(minutes: 3)));
-      } catch (error) {
-        return MapEntry<String, dynamic>(endpoint.label, {'error': '$error'});
-      }
-    }));
-    if (!mounted) return;
-    setState(() {
-      results = Map.fromEntries(values);
-      loading = false;
-    });
-    await loadBalePay();
-  }
-
-  /// The wallet shows the Bale button only once the server says it takes payments.
-  /// A failure here never blocks the wallet: the button just does not appear.
-  Future<void> loadBalePay() async {
-    final api = ref.read(balePayProvider);
-    if (widget.area != AccountArea.wallet || api == null) return;
-    BalePayInfo info;
-    try {
-      info = await api.balePayInfo();
-    } catch (_) {
-      info = BalePayInfo.off;
-    }
-    if (mounted) setState(() => balePay = info);
-  }
-
-  Future<void> buyWithBale() async {
+  Future<void> buyWithBale(BalePayInfo balePay) async {
     final api = ref.read(balePayProvider);
     if (api == null || !balePay.canBuy) return;
     await showBalePayPanel(context, api: api, info: balePay, onCredited: () {
-      if (mounted) load();
+      if (mounted) unawaited(_refresh());
     });
   }
 
@@ -111,13 +70,12 @@ class _AccountPanelState extends ConsumerState<AccountPanel> {
     );
     if (request == null || !mounted) return;
     try {
-      final value = await ref.read(buddyServiceProvider).invokeAction(
+      await ref.read(buddyServiceProvider).invokeAction(
           endpoint.namespace, endpoint.action,
           body: request, timeout: const Duration(minutes: 10));
       if (!mounted) return;
-      setState(() => results = {...results, endpoint.label: value});
       context.showMessage(inLanguage('${endpoint.label} completed', '${appL10n.data(endpoint.label)} انجام شد'));
-      await load();
+      await _refresh();
     } catch (error) {
       if (!mounted) return;
       context.showMessage('${endpoint.label}: $error');
@@ -148,8 +106,13 @@ class _AccountPanelState extends ConsumerState<AccountPanel> {
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < Breakpoints.compact;
-    final area = widget.area;
-    final body = loading
+    final area = _area;
+    final results = ref.watch(accountAreaProvider(area)).value;
+    // The wallet offers Bale only once the server says it takes payments.
+    final balePay = area == AccountArea.wallet
+        ? ref.watch(balePayInfoProvider).value ?? BalePayInfo.off
+        : BalePayInfo.off;
+    final body = results == null
         ? (widget.embedded
             ? const SettingsLoading()
             : const SkeletonPage(padding: EdgeInsets.zero))
@@ -163,10 +126,10 @@ class _AccountPanelState extends ConsumerState<AccountPanel> {
             onNotifications: setNotifications,
             notificationsSupported: PushNotificationService.supported,
             balePay: balePay,
-            onBalePay: buyWithBale,
+            onBalePay: () => buyWithBale(balePay),
           );
     if (widget.embedded) {
-      return SettingsRefreshHook(onRefresh: load, child: body);
+      return SettingsRefreshHook(onRefresh: _refresh, child: body);
     }
     return PanelScaffold(
       compact: compact,
@@ -177,7 +140,7 @@ class _AccountPanelState extends ConsumerState<AccountPanel> {
         onClose: () => Navigator.pop(context),
         actions: [
           IconButton(
-              onPressed: load,
+              onPressed: _refresh,
               tooltip: context.l10n.refresh,
               icon: const Icon(AppIcons.refreshCw))
         ],

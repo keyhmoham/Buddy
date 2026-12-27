@@ -5,15 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../data/providers.dart';
-import '../../../../data/repositories/my_bots.dart';
+import '../../../../data/repositories/my_places.dart';
 import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/theme_roles.dart';
 import '../../../../design/widgets/app_form.dart';
 import '../../../../design/widgets/skeleton.dart';
-import '../../../../domain/models/bot.dart';
 import '../../../../shared/widgets/bot_avatar.dart';
+import '../../data/app_catalog.dart';
 import 'mcp_connect_dialog.dart';
 import 'mcp_directory_view.dart';
 import 'mcp_sign_in.dart';
@@ -66,66 +66,16 @@ class AddAppDialog extends ConsumerStatefulWidget {
 class _AddAppDialogState extends ConsumerState<AddAppDialog> {
   final _name = TextEditingController();
   final _url = TextEditingController();
-  List<({String id, String name, String auth, String avatar})> _catalog = const [];
-  bool _loading = true;
   String? _busy; // what is being added, by id ('custom' for a new server)
   String? _step;
   String? _error;
   bool _added = false;
-  Set<String> _directoryKeys = const {};
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
 
   @override
   void dispose() {
     _name.dispose();
     _url.dispose();
     super.dispose();
-  }
-
-  Future<void> _load() async {
-    try {
-      final results = await Future.wait<Object>([
-        ref.read(buddyServiceProvider).mcpCatalog(),
-        ref.read(buddyServiceProvider).fetchSpaceBots(widget.spaceId),
-        // The person's own apps; best-effort, the catalog stands alone.
-        ref.read(myBotsProvider.future).catchError((_) => const <Bot>[]),
-        // Which servers of the directory the space has; best-effort too.
-        ref.read(buddyServiceProvider)
-            .directoryKeysIn(widget.spaceId)
-            .catchError((_) => <String>{}),
-      ]);
-      final inSpace = {for (final b in results[1] as List<Bot>) b.id};
-      final catalog =
-          results[0] as List<({String id, String name, String auth, String avatar})>;
-      final listed = {for (final t in catalog) t.id};
-      if (!mounted) return;
-      setState(() {
-        _directoryKeys = results[3] as Set<String>;
-        _catalog = [
-          for (final t in catalog)
-            if (!inSpace.contains(t.id)) t,
-          for (final b in results[2] as List<Bot>)
-            if (b.isTool &&
-                !b.isSandbox &&
-                !inSpace.contains(b.id) &&
-                !listed.contains(b.id))
-              (id: b.id, name: b.name, auth: '', avatar: b.avatar),
-        ];
-        _loading = false;
-      });
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _error = mcpSignInMessage(e);
-        });
-      }
-    }
   }
 
   /// Adds the app to the space, then asks for the person's sign-in when it
@@ -161,7 +111,7 @@ class _AddAppDialogState extends ConsumerState<AddAppDialog> {
   }
 
   Future<void> _addFromCatalog(
-      ({String id, String name, String auth, String avatar}) t) async {
+      CatalogApp t) async {
     setState(() {
       _busy = t.id;
       _error = null;
@@ -236,6 +186,7 @@ class _AddAppDialogState extends ConsumerState<AddAppDialog> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final busy = _busy != null;
+    final catalog = ref.watch(appCatalogProvider(widget.spaceId));
     final compact = MediaQuery.sizeOf(context).width < 600;
     return Column(mainAxisSize: MainAxisSize.min, children: [
       Flexible(
@@ -271,23 +222,25 @@ class _AddAppDialogState extends ConsumerState<AddAppDialog> {
             SizedBox(height: context.space(14)),
             McpDirectoryView(
               spaceId: widget.spaceId,
-              installed: _directoryKeys,
+              installed: ref.watch(installedServersProvider(widget.spaceId)).value ?? const {},
               onInstalled: () {
                 _added = true;
-                unawaited(_load());
+                ref.invalidate(spaceBotsProvider(widget.spaceId));
               },
             ),
             const Divider(height: 28),
             Text(context.l10n.onThisNode,
                 style: TextStyle(fontWeight: context.weight(700))),
             SizedBox(height: context.space(6)),
-            if (_loading)
+            if (!catalog.hasValue && catalog.isLoading)
               const SkeletonList(itemCount: 3, padding: EdgeInsets.zero)
-            else if (_catalog.isEmpty)
+            else if (catalog.error case final error? when !catalog.hasValue)
+              Text(mcpSignInMessage(error), style: TextStyle(color: scheme.error))
+            else if (catalog.requireValue.isEmpty)
               Text(context.l10n.everyAvailableAppIsAlreadyHere,
                   style: TextStyle(color: scheme.onSurfaceVariant))
             else
-              for (final t in _catalog)
+              for (final t in catalog.requireValue)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: BotAvatar.fromFields(

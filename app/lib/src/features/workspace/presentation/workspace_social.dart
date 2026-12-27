@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
-import '../../../data/providers.dart';
+import '../../../data/paged.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -16,6 +16,7 @@ import '../../../domain/models/post.dart';
 import '../../../shared/rich_text/post_editor.dart';
 import '../../posts/domain/feed_post_mapper.dart';
 import '../../posts/presentation/feed_post_card.dart';
+import '../data/space_feed.dart';
 import 'workspace_wallpaper.dart';
 
 class SocialFeed extends ConsumerStatefulWidget {
@@ -35,64 +36,19 @@ class SocialFeed extends ConsumerStatefulWidget {
 }
 
 class _SocialFeedState extends ConsumerState<SocialFeed> {
-  static const _pageSize = 20;
-  List<SocialPost> posts = [];
-  bool loading = true;
-  bool loadingMore = false;
-  bool hasMore = true;
-  int _offset = 0;
   bool _publishing = false;
 
-  /// Bumps when the feed's space changes so a late response for the previous
-  /// space (or the unfiltered global feed) cannot paint over the new one.
-  int _loadGen = 0;
+  AsyncNotifierProvider<SpaceFeed, Paged<SocialPost>> get _posts =>
+      spaceFeedProvider(widget.spaceId);
 
-  @override
-  void initState() {
-    super.initState();
-    // Wait for the workspace's space id; fetching with an empty id returns
-    // the global/following feed and flashes the wrong posts.
-    if (widget.spaceId.isNotEmpty) _load();
-  }
-
-  @override
-  void didUpdateWidget(covariant SocialFeed oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.workspace != widget.workspace ||
-        oldWidget.spaceId != widget.spaceId) {
-      posts = [];
-      _offset = 0;
-      hasMore = true;
-      loading = true;
-      loadingMore = false;
-      _loadGen++;
-      if (widget.spaceId.isNotEmpty) {
-        _load();
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-  }
-
-  Future<void> _publish([String body = '']) async {
-    final md = (body.isEmpty ? null : body) ?? '';
-    if (md.trim().isEmpty ||
-        _publishing ||
-        widget.spaceId.isEmpty) {
-      return;
-    }
+  Future<void> _publish(String text) async {
+    if (_publishing || widget.spaceId.isEmpty) return;
     setState(() => _publishing = true);
     try {
-      await ref.read(buddyServiceProvider).createPost(md.trim(), spaceId: widget.spaceId);
-      await _load();
-      if (!mounted) return;
-      context.showMessage(context.l10n.postedToThisWorkspace);
+      await ref.read(_posts.notifier).publish(text.trim());
+      if (mounted) context.showMessage(context.l10n.postedToThisWorkspace);
     } catch (e) {
-      if (!mounted) return;
-      context.showMessage(context.l10n.postFailed(e));
+      if (mounted) context.showMessage(context.l10n.postFailed(e));
     } finally {
       if (mounted) setState(() => _publishing = false);
     }
@@ -107,82 +63,15 @@ class _SocialFeedState extends ConsumerState<SocialFeed> {
     await _publish(md);
   }
 
-  Future<void> _load({bool more = false}) async {
-    // Spaces list is still resolving; keep the skeleton up.
-    if (widget.spaceId.isEmpty) {
-      if (!more && mounted) setState(() => loading = true);
-      return;
-    }
-    if (more) {
-      if (loadingMore || !hasMore || loading) return;
-      setState(() => loadingMore = true);
-    } else {
-      setState(() => loading = true);
-    }
-    final gen = _loadGen;
-    final spaceId = widget.spaceId;
-    try {
-      final offset = more ? _offset : 0;
-      final feed = await ref.read(buddyServiceProvider).fetchFeed(
-        spaceId: spaceId,
-        limit: _pageSize,
-        offset: offset,
-      );
-      if (!mounted || gen != _loadGen || widget.spaceId != spaceId) return;
-      setState(() {
-        if (more) {
-          posts.addAll(feed);
-          _offset += feed.length;
-        } else {
-          posts = feed;
-          _offset = feed.length;
-        }
-        hasMore = feed.length >= _pageSize;
-        loading = false;
-        loadingMore = false;
-      });
-    } catch (_) {
-      if (!mounted || gen != _loadGen) return;
-      setState(() {
-        loading = false;
-        loadingMore = false;
-      });
-    }
-  }
-
-  void _replace(String id, SocialPost Function(SocialPost) change) {
-    final i = posts.indexWhere((p) => p.id == id);
-    if (i >= 0) setState(() => posts[i] = change(posts[i]));
-  }
-
-  Future<void> _toggleLike(SocialPost post) async {
-    if (post.id.isEmpty) return;
-    final index = posts.indexWhere((p) => p.id == post.id);
-    if (index < 0) return;
-    final liked = !post.likedByMe;
-    setState(() {
-      posts[index] = post.withLike(
-        likes: post.likes + (liked ? 1 : -1),
-        likedByMe: liked,
-      );
-    });
-    try {
-      if (liked) {
-        await ref.read(buddyServiceProvider).likePost(post.id);
-      } else {
-        await ref.read(buddyServiceProvider).unlikePost(post.id);
-      }
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        posts[index] = post;
-      });
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final workspace = widget.workspace;
+    // Without the space's id there is nothing to ask for: the node would
+    // answer with the posts of everyone the person follows.
+    final feed = widget.spaceId.isEmpty
+        ? const AsyncLoading<Paged<SocialPost>>()
+        : ref.watch(_posts);
+    final posts = feed.value?.items ?? const <SocialPost>[];
     final header = Padding(
       padding: context.insets(const EdgeInsets.all(18)),
       child: Row(
@@ -211,7 +100,7 @@ class _SocialFeedState extends ConsumerState<SocialFeed> {
       ),
     );
     final postWidgets = [if (widget.spaceId.isNotEmpty) _composer(context)];
-    if (loading) {
+    if (feed.isLoading && !feed.hasValue) {
       postWidgets.add(const SkeletonList(itemCount: 3, item: SkeletonPost()));
     } else if (posts.isEmpty) {
       postWidgets.add(
@@ -234,29 +123,26 @@ class _SocialFeedState extends ConsumerState<SocialFeed> {
           (p) => FeedPostCard(
                   key: ValueKey('space-post-${p.id}'),
                   post: feedPostFromServer(p),
-                  onToggleLike: () => _toggleLike(p),
-                  onEdited: (body) => _replace(
+                  onToggleLike: () => ref.read(_posts.notifier).toggleLike(p),
+                  onEdited: (body) => ref.read(_posts.notifier).change(
                     p.id,
                     (old) => old.copyWith(body: body, editedAt: DateTime.now()),
                   ),
-                  onDeleted: () => setState(
-                    () => posts.removeWhere((old) => old.id == p.id),
-                  ),
-                  onShared: _load,
+                  onDeleted: () => ref.read(_posts.notifier).remove(p.id),
+                  onShared: () => ref.invalidate(_posts),
                 ),
         ),
       );
     }
-    if (loadingMore) {
+    if (feed.value?.loadingMore ?? false) {
       postWidgets.add(const SkeletonPost());
     }
     final body = NotificationListener<ScrollNotification>(
       onNotification: (n) {
-        if (hasMore &&
-            !loadingMore &&
+        if (widget.spaceId.isNotEmpty &&
             n.metrics.extentAfter < 250 &&
             n.metrics.maxScrollExtent > 0) {
-          unawaited(_load(more: true));
+          unawaited(ref.read(_posts.notifier).more());
         }
         return false;
       },

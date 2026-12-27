@@ -119,10 +119,8 @@ mixin ToolsApi on BuddyApi, AgentsApi {
   }
 
   /// Which servers of the directory a space already has, by their key: the
-  /// space's apps that the node knows came from the directory.
-  Future<Set<String>> directoryKeysIn(String spaceId) async {
-    final bots = await fetchSpaceBots(spaceId);
-    final ids = {for (final b in bots) b.id};
+  /// apps of the space ([ids]) that the node knows came from the directory.
+  Future<Set<String>> directoryKeysIn(String spaceId, Set<String> ids) async {
     final resp =
         await client.call('tools', 'commands_list', body: {'space': spaceId});
     final list = (resp.body as Map?)?['tools'] as List? ?? const [];

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../data/providers.dart';
+import '../../../data/repositories/my_places.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
@@ -144,7 +145,7 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
   Future<List<Bot>> _agents() async {
     try {
       final bots =
-          await ref.read(buddyServiceProvider).fetchSpaceBots(widget.spaceId);
+          await ref.read(spaceBotsProvider(widget.spaceId).future);
       return bots.where((b) => b.kind == 'agent').toList();
     } catch (_) {
       return const [];

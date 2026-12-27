@@ -12,6 +12,7 @@ import '../../../../design/widgets/app_dialog.dart';
 import '../../../../design/widgets/app_menu.dart';
 import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../domain/models/room_message.dart';
+import '../../data/room_reads.dart';
 
 /// Opens the room's conversation threads and returns the one picked (the
 /// main thread, another thread, or a new one), or null when dismissed.
@@ -55,38 +56,11 @@ class RoomThreadsPanel extends ConsumerStatefulWidget {
 }
 
 class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
-  RoomThread? _main;
-  List<RoomThread> _threads = const [];
-  bool _loading = true;
   bool _busy = false;
   String? _error;
 
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    try {
-      final res =
-          await ref.read(buddyServiceProvider).fetchRoomThreads(widget.spaceId, widget.roomId);
-      if (!mounted) return;
-      setState(() {
-        _main = res.main;
-        _threads = res.threads;
-        _loading = false;
-        _error = null;
-      });
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _error = context.l10n.couldNotLoadThreads(e);
-        });
-      }
-    }
-  }
+  FutureProvider<({RoomThread main, List<RoomThread> threads})> get _read =>
+      roomThreadsProvider((space: widget.spaceId, room: widget.roomId));
 
   Future<void> _create() async {
     if (_busy) return;
@@ -113,7 +87,7 @@ class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
     if (title == null || title.trim().isEmpty) return;
     try {
       await ref.read(buddyServiceProvider).renameRoomThread(thread.id, title.trim());
-      await _load();
+      if (mounted) ref.invalidate(_read);
     } catch (e) {
       if (mounted) setState(() => _error = context.l10n.couldNotRenameThread('$e'));
     }
@@ -142,11 +116,11 @@ class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
       await ref.read(buddyServiceProvider).deleteRoomThread(thread.id);
       if (!mounted) return;
       // Deleting the open thread goes back to the main one.
-      if (thread.id == widget.currentId && _main != null) {
-        Navigator.of(context).pop(_main);
+      if (ref.read(_read).value?.main case final main? when thread.id == widget.currentId) {
+        Navigator.of(context).pop(main);
         return;
       }
-      await _load();
+      if (mounted) ref.invalidate(_read);
     } catch (e) {
       if (mounted) setState(() => _error = context.l10n.couldNotDeleteThread('$e'));
     }
@@ -155,7 +129,12 @@ class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final main = _main;
+    final read = ref.watch(_read);
+    final main = read.value?.main;
+    final threads = read.value?.threads ?? const <RoomThread>[];
+    final loading = read.isLoading && !read.hasValue;
+    final error = _error ??
+        (read.hasError ? context.l10n.couldNotLoadThreads(read.error!) : null);
     return Material(
       color: Colors.transparent,
       child: Column(
@@ -180,20 +159,20 @@ class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
                     ]),
               ),
               FilledButton.tonalIcon(
-                onPressed: _busy || _loading ? null : _create,
+                onPressed: _busy || loading ? null : _create,
                 icon: Icon(AppIcons.messageSquarePlus, size: context.iconSize(18)),
                 label: Text(context.l10n.newThread),
               ),
             ]),
           ),
-          if (_error != null)
+          if (error != null)
             Padding(
               padding: context.insets(const EdgeInsets.fromLTRB(20, 4, 20, 4)),
-              child: Text(_error!,
+              child: Text(error,
                   style: TextStyle(fontSize: context.text.small, color: scheme.error)),
             ),
           Flexible(
-            child: _loading
+            child: loading
                 ? Padding(
                     padding: context.insets(const EdgeInsets.all(32)),
                     child: const Center(child: CircularProgressIndicator()))
@@ -205,10 +184,10 @@ class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
                         _tile(main,
                             icon: AppIcons.messagesSquare,
                             subtitle: context.l10n.theRoomSMainConversation),
-                      if (_threads.isNotEmpty) const Divider(height: 12),
-                      for (final t in _threads)
+                      if (threads.isNotEmpty) const Divider(height: 12),
+                      for (final t in threads)
                         _tile(t, icon: AppIcons.chat),
-                      if (_threads.isEmpty)
+                      if (threads.isEmpty)
                         Padding(
                           padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 4)),
                           child: Text(

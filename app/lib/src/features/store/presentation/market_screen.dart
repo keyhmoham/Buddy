@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../data/providers.dart';
+import '../../../data/paged.dart';
 import '../../../data/repositories/my_bots.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -21,6 +21,7 @@ import '../../../design/widgets/soft_search_field.dart';
 import '../../../domain/models/bot.dart';
 import '../../../shared/widgets/bot_avatar.dart';
 import '../../agents/presentation/agents_screen.dart';
+import '../data/market_feed.dart';
 import 'market_dialogs.dart';
 import 'market_listing_row.dart';
 
@@ -47,45 +48,20 @@ class MarketScreen extends ConsumerStatefulWidget {
   ConsumerState<MarketScreen> createState() => _MarketScreenState();
 }
 
-/// Pagination state for one kind. Agents and apps page independently: one can
-/// run out while the other still has more.
-class _Feed {
-  _Feed(this.type);
-  final String type;
-  List<MarketListing> items = [];
-  bool hasMore = false;
-  bool loadingMore = false;
-  bool loadMoreFailed = false;
-}
+typedef _Feed = AsyncNotifierProvider<MarketFeed, Paged<MarketListing>>;
 
 class _MarketScreenState extends ConsumerState<MarketScreen> {
-  static const _pageSize = 20;
-
   /// How many of a kind stand on the first tab.
   static const _few = 5;
-  final _agents = _Feed('agent');
-  final _apps = _Feed('tool');
   final search = TextEditingController();
   final _scroll = ScrollController();
   final _mineKey = GlobalKey<AgentsScreenState>();
   late MarketTab _tab = widget.tab;
   Timer? _typing;
-  bool _loading = true;
-  String? _error;
   String _query = '';
 
   /// The category picked under a tab; null is all of them.
   String? _category;
-
-  /// Bumped on every fresh load so late "load more" responses for a previous
-  /// query or refresh are discarded instead of being appended.
-  int _generation = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
 
   @override
   void dispose() {
@@ -95,47 +71,30 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
     super.dispose();
   }
 
-  Future<List<MarketListing>> _fetch(String type, String query, int offset) =>
-      ref.read(buddyServiceProvider).fetchMarket(
-        type: type,
-        query: query,
-        limit: _pageSize,
-        offset: offset,
-      );
+  _Feed get _agents =>
+      marketFeedProvider((type: 'agent', query: _query));
 
-  Future<void> _load() async {
+  _Feed get _apps =>
+      marketFeedProvider((type: 'tool', query: _query));
+
+  List<MarketListing> _items(_Feed feed) =>
+      ref.watch(feed).value?.items ?? const [];
+
+  /// Looks for the words of the field now.
+  void _look() {
     _typing?.cancel();
-    final generation = ++_generation;
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    final query = search.text.trim();
+    setState(() => _query = search.text.trim());
+  }
+
+  /// Reads both lists again.
+  Future<void> _refresh() async {
+    ref
+      ..invalidate(_agents)
+      ..invalidate(_apps);
     try {
-      final results = await Future.wait([
-        _fetch(_agents.type, query, 0),
-        _fetch(_apps.type, query, 0),
-      ]);
-      if (!mounted || generation != _generation) return;
-      setState(() {
-        for (final (feed, page) in [
-          (_agents, results[0]),
-          (_apps, results[1]),
-        ]) {
-          feed.items = _dedupe(page);
-          feed.hasMore = page.length >= _pageSize;
-          feed.loadingMore = false;
-          feed.loadMoreFailed = false;
-        }
-        _query = query;
-        _loading = false;
-      });
-    } catch (e) {
-      if (!mounted || generation != _generation) return;
-      setState(() {
-        _error = e.toString();
-        _loading = false;
-      });
+      await (ref.read(_agents.future), ref.read(_apps.future)).wait;
+    } catch (_) {
+      // The page says it.
     }
   }
 
@@ -143,44 +102,8 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
     setState(() {});
     _typing?.cancel();
     _typing = Timer(const Duration(milliseconds: 350), () {
-      if (mounted && search.text.trim() != _query) _load();
+      if (mounted) _look();
     });
-  }
-
-  Future<void> _loadMore(_Feed feed) async {
-    if (_loading || feed.loadingMore || !feed.hasMore) return;
-    final generation = _generation;
-    setState(() {
-      feed.loadingMore = true;
-      feed.loadMoreFailed = false;
-    });
-    try {
-      final page = await _fetch(feed.type, _query, feed.items.length);
-      if (!mounted || generation != _generation) return;
-      final known = {for (final item in feed.items) item.id};
-      final fresh = _dedupe(page).where((item) => known.add(item.id)).toList();
-      setState(() {
-        feed.items = [...feed.items, ...fresh];
-        // Stop when the server has nothing new, so a backend that ignores
-        // `offset` can never make the list repeat itself forever.
-        feed.hasMore = fresh.isNotEmpty && page.length >= _pageSize;
-        feed.loadingMore = false;
-      });
-    } catch (_) {
-      if (!mounted || generation != _generation) return;
-      setState(() {
-        feed.loadingMore = false;
-        feed.loadMoreFailed = true;
-      });
-    }
-  }
-
-  static List<MarketListing> _dedupe(List<MarketListing> items) {
-    final seen = <String>{};
-    return [
-      for (final item in items)
-        if (seen.add(item.id)) item,
-    ];
   }
 
   _Feed? get _feed => switch (_tab) {
@@ -194,8 +117,9 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
   void _fill() {
     final feed = _feed;
     if (!mounted || feed == null || !_scroll.hasClients) return;
-    if (!feed.loadMoreFailed && _scroll.position.extentAfter < 250) {
-      _loadMore(feed);
+    if (ref.read(feed).value?.moreError == null &&
+        _scroll.position.extentAfter < 250) {
+      ref.read(feed.notifier).more();
     }
   }
 
@@ -212,7 +136,7 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
       context,
       const PublishDialog(),
     );
-    if (published == true) await _load();
+    if (published == true) await _refresh();
   }
 
   Future<void> _add(String what) async {
@@ -267,7 +191,7 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
                   ),
                   textInputAction: TextInputAction.search,
                   onChanged: _typed,
-                  onSubmitted: (_) => _load(),
+                  onSubmitted: (_) => _look(),
                   trailing: search.text.isEmpty
                       ? null
                       : RoundAction(
@@ -276,7 +200,7 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
                           tooltip: l.clear,
                           onPressed: () {
                             search.clear();
-                            _load();
+                            _look();
                           },
                         ),
                 ),
@@ -315,13 +239,15 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
         padding: padding,
       );
     }
-    if (_loading) {
+    final (agents, apps) = (ref.watch(_agents), ref.watch(_apps));
+    final error = agents.error ?? apps.error;
+    if (error == null && !(agents.hasValue && apps.hasValue)) {
       return ListView(
         padding: padding.copyWith(top: 12),
         children: [for (var i = 0; i < 7; i++) const SkeletonListTile()],
       );
     }
-    if (_error != null) {
+    if (!(agents.hasValue && apps.hasValue)) {
       return ListView(
         padding: padding,
         children: [
@@ -332,9 +258,9 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
               'The Store did not load',
               'فروشگاه بارگیری نشد',
             ),
-            text: _error!,
+            text: '$error',
             below: Center(
-              child: RowButton(label: l.tryAgain, onPressed: _load),
+              child: RowButton(label: l.tryAgain, onPressed: _refresh),
             ),
           ),
         ],
@@ -353,7 +279,7 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
       },
       child: RefreshIndicator(
         onRefresh: () => Future.wait([
-          _load(),
+          _refresh(),
           ref.read(myBotsProvider.notifier).refresh(),
         ]),
         child: ListView(
@@ -393,8 +319,8 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
       // An agent, an app, an agent: neither kind buries the other.
       final mixed = <MarketListing>[
         for (var i = 0; i < _few; i++) ...[
-          ..._agents.items.skip(i).take(1),
-          ..._apps.items.skip(i).take(1),
+          ..._items(_agents).skip(i).take(1),
+          ..._items(_apps).skip(i).take(1),
         ],
       ].take(_few);
       if (mixed.isNotEmpty) {
@@ -407,16 +333,17 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
         (_agents, MarketTab.agents, l.agents),
         (_apps, MarketTab.apps, l.apps),
       ]) {
-        if (feed.items.isEmpty) continue;
+        final items = _items(feed);
+        if (items.isEmpty) continue;
         parts
           ..add(
             SectionTitle(
               name,
               more: more,
-              onMore: feed.items.length > _few ? () => _pick(tab) : null,
+              onMore: items.length > _few ? () => _pick(tab) : null,
             ),
           )
-          ..add(_listings(feed.items.take(_few)));
+          ..add(_listings(items.take(_few)));
       }
     }
     if (mine.isNotEmpty) {
@@ -449,18 +376,19 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
           ),
         );
     }
-    return parts.isEmpty ? [_nothing(null)] : parts;
+    return parts.isEmpty ? [_nothing()] : parts;
   }
 
   /// Everything of one kind, a page at a time.
   List<Widget> _one(_Feed feed) {
+    final list = ref.watch(feed).requireValue;
     final categories = {
-      for (final item in feed.items)
+      for (final item in list.items)
         if (item.category.trim().isNotEmpty) item.category.trim(),
     }.toList()..sort();
     final category = categories.contains(_category) ? _category : null;
     final shown = [
-      for (final item in feed.items)
+      for (final item in list.items)
         if (category == null || item.category.trim() == category) item,
     ];
     return [
@@ -478,18 +406,18 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
           ),
         ),
       SizedBox(height: categories.length > 1 ? context.space(4) : context.space(8)),
-      if (shown.isEmpty) _nothing(feed) else _listings(shown),
-      if (feed.loadMoreFailed)
+      if (shown.isEmpty) _nothing(apps: _tab == MarketTab.apps) else _listings(shown),
+      if (list.moreError != null)
         Center(
           child: Padding(
             padding: context.insets(const EdgeInsets.only(top: 12)),
             child: RowButton(
               label: context.l10n.couldnTLoadMoreTapTo,
-              onPressed: () => _loadMore(feed),
+              onPressed: () => ref.read(feed.notifier).more(),
             ),
           ),
         )
-      else if (feed.hasMore)
+      else if (list.hasMore)
         Padding(
           padding: context.insets(const EdgeInsets.only(top: 8)),
           child: const SkeletonListTile(),
@@ -497,15 +425,15 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
     ];
   }
 
-  Widget _nothing(_Feed? feed) => _query.isNotEmpty
+  Widget _nothing({bool apps = false}) => _query.isNotEmpty
       ? NothingHere(
           icon: AppIcons.search,
           title: inlineText(context, 'Nothing found', 'چیزی پیدا نشد'),
         )
       : NothingHere(
-          icon: feed == _apps ? AppIcons.miniApps : AppIcons.bot,
+          icon: apps ? AppIcons.miniApps : AppIcons.bot,
           title: context.l10n.nothingPublishedHereYet,
-          text: feed == _apps
+          text: apps
               ? context.l10n.appsAppearHereWhenCreatorsPublish
               : context.l10n.browseAgentsThenAddOneTo,
         );

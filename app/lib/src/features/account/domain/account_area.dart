@@ -17,7 +17,7 @@ enum AccountArea {
       'Invitations',
       AppIcons.mail,
       'Project invitations waiting for you',
-      [AccountCall('spaces', 'invitations_list')]),
+      [AccountCall('spaces', 'invitations_list')], {'invitations'}),
   wallet('Wallet', AppIcons.wallet,
       'Balance, activity, top-ups and project usage', [
     AccountCall('finance', 'account'),
@@ -25,22 +25,25 @@ enum AccountArea {
     AccountCall('finance', 'purchases_mine'),
     AccountCall('finance', 'credit_requests_mine'),
     AccountCall('usage', 'projects'),
-  ]),
+  ], {'wallet'}),
   usage('Usage', AppIcons.chartLine,
       'Project spend, events and model token accounting', [
     AccountCall('usage', 'projects'),
-  ]),
+  ], {'wallet'}),
   account(
       'Account',
       AppIcons.shield,
       'Sign-in identity, password and account controls',
       [AccountCall('auth', 'me'), AccountCall('auth', 'config')]);
 
-  const AccountArea(this._label, this.icon, this._description, this.loads);
+  const AccountArea(this._label, this.icon, this._description, this.loads, [this.follows = const {}]);
   final String _label;
   String get label => appL10n.data(_label);
   final IconData icon;
   final String _description;
   String get description => appL10n.data(_description);
   final List<AccountCall> loads;
+
+  /// What the node announces when an answer of [loads] changed.
+  final Set<String> follows;
 }

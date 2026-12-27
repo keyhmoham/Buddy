@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../domain/models/bot.dart';
 import '../../domain/models/chat_summary.dart';
 import '../../domain/models/space.dart';
 import '../providers.dart';
@@ -20,4 +21,10 @@ final directChatsProvider = FutureProvider.autoDispose<List<ChatSummary>>((ref) 
     ..watch(accountIdProvider)
     ..follow(const {'direct'});
   return ref.watch(buddyServiceProvider).fetchChats();
+});
+
+/// The agents and apps of a space.
+final spaceBotsProvider = FutureProvider.autoDispose.family<List<Bot>, String>((ref, space) {
+  ref.follow(const {'members'}, space: space);
+  return ref.watch(buddyServiceProvider).fetchSpaceBots(space);
 });

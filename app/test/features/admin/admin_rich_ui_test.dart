@@ -1,6 +1,6 @@
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/features/account/presentation/account_area.dart';
+import 'package:buddy/src/features/account/domain/account_area.dart';
 import 'package:buddy/src/features/account/presentation/account_hub_content.dart';
 import 'package:buddy/src/features/admin/presentation/admin_charts.dart';
 import 'package:buddy/src/features/admin/presentation/admin_page_content.dart';

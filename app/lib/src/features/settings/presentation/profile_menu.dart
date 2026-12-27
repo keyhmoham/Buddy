@@ -32,7 +32,7 @@ import '../../../domain/models/bot.dart' show Wallet;
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
 import '../../../shared/widgets/avatar_editor.dart';
-import '../../account/presentation/account_area.dart';
+import '../../account/domain/account_area.dart';
 import '../../account/presentation/account_panel.dart';
 import '../../admin/presentation/admin_screen.dart' deferred as admin;
 import '../../developer/presentation/developer_console.dart'

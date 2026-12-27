@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../data/providers.dart';
+import '../../../data/repositories/my_places.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -12,28 +12,8 @@ import '../../../design/widgets/panel_header.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/space.dart';
-import '../data/desk_api.dart';
-import '../domain/desk_models.dart';
+import '../data/library_pins.dart';
 import 'tool_avatar.dart';
-
-/// A pinned window from one room in a workspace's vault.
-class WidgetsLibraryPin {
-  const WidgetsLibraryPin({
-    required this.spaceId,
-    required this.spaceName,
-    required this.roomId,
-    required this.roomName,
-    required this.pin,
-  });
-
-  final String spaceId;
-  final String spaceName;
-  final String roomId;
-  final String roomName;
-  final DeskPin pin;
-
-  String get label => pin.label.isEmpty ? appL10n.window : pin.label;
-}
 
 /// Opens the widgets / windows library: a bottom sheet on phones, a
 /// full-height sheet stuck to the trailing edge on desktop. Tabs are one
@@ -54,120 +34,20 @@ Future<void> showWidgetsLibrary(
   );
 }
 
-class _WidgetsLibraryPanel extends ConsumerStatefulWidget {
+class _WidgetsLibraryPanel extends ConsumerWidget {
   const _WidgetsLibraryPanel({
     this.onOpenSpace,
   });
   final ValueChanged<String>? onOpenSpace;
 
-  @override
-  ConsumerState<_WidgetsLibraryPanel> createState() => _WidgetsLibraryPanelState();
-}
-
-class _WidgetsLibraryPanelState extends ConsumerState<_WidgetsLibraryPanel>
-    with SingleTickerProviderStateMixin {
-  List<Workspace> spaces = const [];
-  Map<String, List<WidgetsLibraryPin>> pinsBySpace = const {};
-  bool loading = true;
-  String? error;
-  TabController? tabs;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  @override
-  void dispose() {
-    tabs?.dispose();
-    super.dispose();
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      loading = true;
-      error = null;
-    });
-    try {
-      final listed = await ref.read(buddyServiceProvider).fetchSpaces();
-      final found = await Future.wait(listed.map(_pinsOf));
-      if (!mounted) return;
-      final bySpace = <String, List<WidgetsLibraryPin>>{
-        for (var i = 0; i < listed.length; i++) listed[i].id: found[i],
-      };
-      tabs?.dispose();
-      final next = listed.isEmpty
-          ? null
-          : (TabController(length: listed.length, vsync: this)
-            ..addListener(() {
-              if (!(tabs?.indexIsChanging ?? true)) setState(() {});
-            }));
-      tabs = next;
-      setState(() {
-        spaces = listed;
-        pinsBySpace = bySpace;
-        loading = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        loading = false;
-        error = context.l10n.couldNotLoadWorkspaces;
-      });
-    }
-  }
-
-  Future<List<WidgetsLibraryPin>> _pinsOf(Workspace space) async {
-    final rooms = <(String, String)>[('home', appL10n.data('Hall'))];
-    try {
-      final listed =
-          await ref.read(buddyServiceProvider).fetchRoomsForSpace(space.id);
-      for (final room in listed) {
-        if (room.id.isEmpty) continue;
-        rooms.add((room.id, room.name.isEmpty ? appL10n.data('Room') : room.name));
-      }
-    } catch (_) {}
-    final api = DeskApi.of(ref.read(buddyServiceProvider));
-    final out = <WidgetsLibraryPin>[];
-    await Future.wait(
-      rooms.map((room) async {
-        try {
-          final desk = await api.get(
-            space.id,
-            room.$1,
-            timeout: const Duration(milliseconds: 1200),
-          );
-          for (final pin in desk.pins) {
-            if (pin.id.isEmpty) continue;
-            out.add(
-              WidgetsLibraryPin(
-                spaceId: space.id,
-                spaceName: space.name,
-                roomId: room.$1,
-                roomName: room.$2,
-                pin: pin,
-              ),
-            );
-          }
-        } catch (_) {}
-      }),
-    );
-    out.sort((a, b) {
-      final byRoom = a.roomName.compareTo(b.roomName);
-      if (byRoom != 0) return byRoom;
-      return a.label.compareTo(b.label);
-    });
-    return out;
-  }
-
-  void _openSpace(String name) {
+  void _openSpace(BuildContext context, String name) {
     Navigator.of(context).maybePop();
-    widget.onOpenSpace?.call(name);
+    onOpenSpace?.call(name);
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final read = ref.watch(mySpacesProvider);
     final compact = MediaQuery.sizeOf(context).width < Breakpoints.expanded;
     return Material(
       color: Colors.transparent,
@@ -189,30 +69,31 @@ class _WidgetsLibraryPanelState extends ConsumerState<_WidgetsLibraryPanel>
               actions: [
                 IconButton(
                   tooltip: context.l10n.refresh,
-                  onPressed: loading ? null : _load,
+                  onPressed: () => ref
+                    ..invalidate(mySpacesProvider)
+                    ..invalidate(libraryPinsProvider),
                   icon: const Icon(AppIcons.refreshCw),
                 ),
               ],
             ),
           ),
-          if (loading) const LinearProgressIndicator(minHeight: 2),
-          Expanded(child: _body(context)),
+          if (read.isLoading) const LinearProgressIndicator(minHeight: 2),
+          Expanded(child: _body(context, read)),
         ],
       ),
     );
   }
 
-  Widget _body(BuildContext context) {
-    if (error != null && spaces.isEmpty) {
+  Widget _body(BuildContext context, AsyncValue<List<Workspace>> read) {
+    if (read.isLoading && !read.hasValue) return const SkeletonList(itemCount: 6);
+    if (!read.hasValue) {
       return PanelEmpty(
         icon: AppIcons.cloudOff,
         title: context.l10n.couldNotLoad,
-        message: error!,
+        message: context.l10n.couldNotLoadWorkspaces,
       );
     }
-    if (loading && spaces.isEmpty) {
-      return const SkeletonList(itemCount: 6);
-    }
+    final spaces = read.requireValue;
     if (spaces.isEmpty) {
       return PanelEmpty(
         icon: AppIcons.miniApps,
@@ -220,10 +101,15 @@ class _WidgetsLibraryPanelState extends ConsumerState<_WidgetsLibraryPanel>
         message: context.l10n.joinOrCreateAWorkspaceTo,
       );
     }
-    final controller = tabs;
-    if (controller == null) {
-      return const SizedBox.shrink();
-    }
+    return DefaultTabController(
+      key: ValueKey(spaces.length),
+      length: spaces.length,
+      child: Builder(builder: (context) => _tabs(context, spaces)),
+    );
+  }
+
+  Widget _tabs(BuildContext context, List<Workspace> spaces) {
+    final controller = DefaultTabController.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -245,9 +131,7 @@ class _WidgetsLibraryPanelState extends ConsumerState<_WidgetsLibraryPanel>
               for (final space in spaces)
                 _SpacePinsGrid(
                   space: space,
-                  pins: pinsBySpace[space.id] ?? const [],
-                  loading: loading,
-                  onOpenSpace: () => _openSpace(space.name),
+                  onOpenSpace: () => _openSpace(context, space.name),
                 ),
             ],
           ),
@@ -257,21 +141,20 @@ class _WidgetsLibraryPanelState extends ConsumerState<_WidgetsLibraryPanel>
   }
 }
 
-class _SpacePinsGrid extends StatelessWidget {
+class _SpacePinsGrid extends ConsumerWidget {
   const _SpacePinsGrid({
     required this.space,
-    required this.pins,
-    required this.loading,
     required this.onOpenSpace,
   });
 
   final Workspace space;
-  final List<WidgetsLibraryPin> pins;
-  final bool loading;
   final VoidCallback onOpenSpace;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final read = ref.watch(libraryPinsProvider(space.id));
+    final loading = read.isLoading;
+    final pins = read.value ?? const <LibraryPin>[];
     if (pins.isEmpty) {
       return PanelEmpty(
         icon: AppIcons.pin,
@@ -328,14 +211,14 @@ class _SpacePinsGrid extends StatelessWidget {
 class _PinCard extends StatelessWidget {
   const _PinCard({required this.item, required this.onOpen});
 
-  final WidgetsLibraryPin item;
+  final LibraryPin item;
   final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final detail = [
-      if (item.roomName.isNotEmpty) item.roomName,
+      if (item.room.isNotEmpty) item.room,
       if (item.pin.argsSummary.isNotEmpty) item.pin.argsSummary,
     ].join(' · ');
     final shape = ThemeChrome.cardShape(context);
@@ -361,7 +244,7 @@ class _PinCard extends StatelessWidget {
               ),
               SizedBox(height: context.space(12)),
               Text(
-                item.label,
+                item.pin.label.isEmpty ? context.l10n.window : item.pin.label,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(

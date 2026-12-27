@@ -20,7 +20,7 @@ import '../../../shared/widgets/avatar.dart';
 import '../../admin/presentation/admin_cards.dart';
 import '../../admin/presentation/admin_table.dart';
 import '../../admin/presentation/admin_widgets.dart';
-import 'account_area.dart';
+import '../domain/account_area.dart';
 import 'account_format.dart';
 
 part 'account_hub_content/overview.dart';

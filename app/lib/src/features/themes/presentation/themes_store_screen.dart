@@ -20,6 +20,7 @@ import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/bot.dart';
+import '../data/published_themes.dart';
 import 'studio/theme_studio_screen.dart';
 
 /// Discover / apply installable theme packs (builtins + marketplace).
@@ -33,37 +34,12 @@ class ThemesStoreScreen extends ConsumerStatefulWidget {
 }
 
 class _ThemesStoreScreenState extends ConsumerState<ThemesStoreScreen> {
-  List<MarketListing> _listings = [];
-  bool _loading = true;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
   Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    ref.invalidate(publishedThemesProvider);
     try {
-      final list = await ref.read(buddyServiceProvider).fetchMarket(
-        type: 'theme',
-        limit: 50,
-      );
-      if (!mounted) return;
-      setState(() {
-        _listings = list;
-        _loading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e.toString();
-        _loading = false;
-      });
+      await ref.read(publishedThemesProvider.future);
+    } catch (_) {
+      // The page says it.
     }
   }
 
@@ -86,6 +62,7 @@ class _ThemesStoreScreenState extends ConsumerState<ThemesStoreScreen> {
   Widget build(BuildContext context) {
     final scope = ThemePackScope.maybeOf(context);
     final activeId = scope?.pack.id;
+    final published = ref.watch(publishedThemesProvider);
     return Scaffold(
       appBar: PageAppBar(
         title: Text(context.l10n.themes),
@@ -119,8 +96,7 @@ class _ThemesStoreScreenState extends ConsumerState<ThemesStoreScreen> {
                     active: activeId == pack.id,
                     onApply: () => _applyBuiltin(pack),
                   ),
-                if (!_loading && _error == null)
-                  for (final listing in _listings)
+                for (final listing in published.value ?? const <MarketListing>[])
                     _ThemePoster(
                       name: listing.name,
                       description: listing.description,
@@ -137,16 +113,18 @@ class _ThemesStoreScreenState extends ConsumerState<ThemesStoreScreen> {
                     ),
               ],
             ),
-            if (_loading)
+            if (published.hasValue)
+              const SizedBox.shrink()
+            else if (published.isLoading)
               Padding(
                 padding: context.insets(const EdgeInsets.only(top: 12)),
                 child: const SkeletonListTile(),
               )
-            else if (_error != null)
+            else
               NothingHere(
                 icon: AppIcons.warning,
                 title: context.l10n.couldNotLoadThemes,
-                text: _error!,
+                text: '${published.error}',
                 below: Center(
                   child: RowButton(
                     label: context.l10n.tryAgain,

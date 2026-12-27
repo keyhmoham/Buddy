@@ -328,7 +328,7 @@ class _Directory extends FakeBuddyService {
   }
 
   @override
-  Future<Set<String>> directoryKeysIn(String spaceId) async => <String>{};
+  Future<Set<String>> directoryKeysIn(String spaceId, Set<String> ids) async => <String>{};
 
   @override
   Future<({String auth, bool connected, String name})> toolConnection(

@@ -12,6 +12,7 @@ import '../../../../design/tokens/theme_surface.dart';
 import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../domain/models/room_message.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
+import '../../data/room_reads.dart';
 
 /// Opens a sheet of the current body and every earlier wording of [message].
 Future<void> showMessageEditHistory(
@@ -41,38 +42,6 @@ class _MessageEditHistorySheet extends ConsumerStatefulWidget {
 }
 
 class _MessageEditHistorySheetState extends ConsumerState<_MessageEditHistorySheet> {
-  MessageEditHistory? _history;
-  Object? _error;
-  bool _loading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final history =
-          await ref.read(buddyServiceProvider).fetchMessageEdits(widget.message.id);
-      if (!mounted) return;
-      setState(() {
-        _history = history;
-        _loading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e;
-        _loading = false;
-      });
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -104,14 +73,15 @@ class _MessageEditHistorySheetState extends ConsumerState<_MessageEditHistoryShe
   }
 
   Widget _body(ColorScheme scheme) {
-    if (_loading) {
+    final read = ref.watch(messageEditsProvider(widget.message.id));
+    if (read.isLoading) {
       return const Center(
           child: SizedBox(
               width: 28,
               height: 28,
               child: CircularProgressIndicator(strokeWidth: 2.5)));
     }
-    if (_error != null) {
+    if (!read.hasValue) {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(AppIcons.clock,
@@ -123,11 +93,11 @@ class _MessageEditHistorySheetState extends ConsumerState<_MessageEditHistoryShe
                   fontWeight: context.weight(700),
                   color: scheme.onSurface)),
           SizedBox(height: context.space(6)),
-          TextButton(onPressed: _load, child: Text(context.l10n.tryAgain)),
+          TextButton(onPressed: () => ref.invalidate(messageEditsProvider(widget.message.id)), child: Text(context.l10n.tryAgain)),
         ]),
       );
     }
-    final history = _history!;
+    final history = read.requireValue;
     final headers = ref.read(buddyServiceProvider).authHeaders();
     return ListView(
       children: [

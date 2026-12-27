@@ -5,7 +5,7 @@ import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/theme/app_settings.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/domain/models/llm_provider.dart';
-import 'package:buddy/src/features/account/presentation/account_area.dart';
+import 'package:buddy/src/features/account/domain/account_area.dart';
 import 'package:buddy/src/features/account/presentation/account_forms.dart';
 import 'package:buddy/src/features/account/presentation/account_panel.dart';
 import 'package:buddy/src/features/agents/presentation/agent_create_form.dart';

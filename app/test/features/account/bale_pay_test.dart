@@ -4,7 +4,7 @@ import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/data/services/bale_pay_gateway.dart';
 import 'package:buddy/src/domain/models/bale_pay.dart';
 import 'package:buddy/src/domain/models/gateway_exception.dart';
-import 'package:buddy/src/features/account/presentation/account_area.dart';
+import 'package:buddy/src/features/account/domain/account_area.dart';
 import 'package:buddy/src/features/account/presentation/account_hub_content.dart';
 import 'package:buddy/src/features/account/presentation/bale_pay_panel.dart';
 import 'package:flutter/material.dart';
