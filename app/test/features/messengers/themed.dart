@@ -1,4 +1,5 @@
 import 'package:buddy/src/core/network/session_store.dart';
+import 'package:buddy/src/data/providers.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/customization/theme_pack.dart';
@@ -15,12 +16,13 @@ import 'fakes.dart';
 /// The app's real theme around [child], as `theme_matrix_audit_test` builds it:
 /// a plain MaterialApp has a transparent bottom-sheet theme the app never uses
 /// bare, so a test with one cannot see a sheet that forgot the app's chrome.
-Widget themedHost(ThemePack pack, bool dark, Widget child) {
+Widget themedHost(ThemePack pack, bool dark, Widget child, {FakeBuddyService? service}) {
   final settings = AppSettingsController()..themeMode = dark ? ThemeMode.dark : ThemeMode.light;
   final packs = ThemePackController()..pack = pack;
   settings.syncPaletteToPack(pack);
   return ProviderScope(
     retry: (_, _) => null,
+    overrides: [if (service != null) buddyServiceProvider.overrideWithValue(service)],
     child: AppSettingsScope(
     controller: settings,
     child: ThemePackScope(

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/providers.dart';
 import '../../design/theme/halo_ring_cache.dart';
 import '../../design/theme/theme_chrome.dart';
 import '../../design/tokens/avatar_colors.dart';
@@ -12,25 +14,19 @@ import '../pet/pet_disc.dart';
 import '../pet/pet_look.dart';
 
 /// Turns an avatar reference (a stored picture's id, its content path or a
-/// web address) into the picture to show. The app points [resolve] at its
-/// service once it has one, so any avatar can show its picture.
-abstract final class Avatars {
-  static ImageProvider? Function(String ref) resolve = (_) => null;
-
-  /// The picture of [ref]; null when there is none.
-  static ImageProvider? of(Object? ref) {
-    final s = ref is String ? ref.trim() : '';
-    // A creature's look is text, not a picture (see shared/pet/pet_look.dart).
-    return s.isEmpty || isPetAvatar(s) ? null : resolve(s);
-  }
-}
+/// web address) into the picture to show; null when there is none.
+final pictureProvider = Provider<ImageProvider? Function(String? avatar)>((ref) {
+  final service = ref.watch(buddyServiceProvider);
+  // A creature's look is text, not a picture (see shared/pet/pet_look.dart).
+  return (avatar) => avatar == null || avatar.trim().isEmpty || isPetAvatar(avatar.trim()) ? null : service.avatarImage(avatar);
+});
 
 /// The picture of a person, an agent, a chat, a group or a space, wherever it
 /// is shown: the creature someone made for it, else its picture, else its
 /// letter on its own colours.
 ///
 /// Every avatar of the app is this one, so a theme changes all of them.
-class AppAvatar extends StatelessWidget {
+class AppAvatar extends ConsumerWidget {
   const AppAvatar(
     this.name, {
     super.key,
@@ -71,7 +67,7 @@ class AppAvatar extends StatelessWidget {
   final bool? animated;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final size = this.size ?? context.metrics.avatar;
     final corners = context.avatarBorderRadius(size);
     final creature = image == null ? parsePetLook(avatar) : null;
@@ -94,7 +90,7 @@ class AppAvatar extends StatelessWidget {
               borderRadius: corners,
               foregroundImage: decodedAt(
                 context,
-                image ?? Avatars.of(avatar),
+                image ?? ref.watch(pictureProvider)(avatar),
                 size,
               ),
               child: LetterTile(name, size: size, letters: letters, icon: icon),

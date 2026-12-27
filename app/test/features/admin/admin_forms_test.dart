@@ -225,7 +225,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final queries = <String, Map<String, dynamic>>{};
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(
       home: Scaffold(
         body: AdminPageContent(
           page: 'Finance · Overview',
@@ -238,7 +238,7 @@ void main() {
           onQuery: (call, body) async => queries[call] = body,
         ),
       ),
-    ));
+    )));
     await tester.pump();
     await tester.tap(find.text('Last 30 days'));
     await tester.pump();
@@ -259,7 +259,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final calls = <(String, Map<String, dynamic>)>[];
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(
       theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
       home: Scaffold(
         body: AdminPageContent(
@@ -275,7 +275,7 @@ void main() {
           onNavigate: (_) {},
         ),
       ),
-    ));
+    )));
     await tester.pump();
     return calls;
   }
@@ -351,7 +351,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(
       home: Scaffold(
         body: AdminPageContent(
           page: 'Settings · Pricing',
@@ -366,7 +366,7 @@ void main() {
           onNavigate: (_) {},
         ),
       ),
-    ));
+    )));
     await tester.pump();
     // Change any rate so the save bar appears, then save.
     await tester.ensureVisible(find.text('Free'));

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' as intl;
 
 import '../../../../core/l10n/inline_text.dart';
@@ -13,8 +14,8 @@ import '../../../../design/widgets/corner_clip.dart';
 import '../../../../design/widgets/page_app_bar.dart';
 import '../../../../design/widgets/segmented_tab_bar.dart';
 import '../../../../domain/models/found_at.dart';
-import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger_find.dart';
+import '../../data/found_reads.dart';
 import '../chat/media_view.dart' show showImageViewer;
 import '../chat/message_text.dart';
 import '../network_mark.dart';
@@ -32,7 +33,7 @@ FoundActions foundActions(NetworkSearch search) =>
 
 /// What a network shows of a person, a post with its answers, a feed, a list, a server or an app, drawn by Buddy. Everything
 /// tapped on it opens another such page; the network itself is only a button in the bar.
-class FoundPageScreen extends StatefulWidget {
+class FoundPageScreen extends ConsumerStatefulWidget {
   const FoundPageScreen({super.key, required this.found, required this.actions});
 
   /// What was tapped: shown at once, while the rest is asked for.
@@ -40,33 +41,27 @@ class FoundPageScreen extends StatefulWidget {
   final FoundActions actions;
 
   @override
-  State<FoundPageScreen> createState() => _FoundPageScreenState();
+  ConsumerState<FoundPageScreen> createState() => _FoundPageScreenState();
 }
 
-/// One tab's list as far as it was read.
-class _TabList {
-  List<Found> hits = const [];
-  String next = '', error = '';
-  bool loading = false, asked = false;
-}
-
-class _FoundPageScreenState extends State<FoundPageScreen> {
+class _FoundPageScreenState extends ConsumerState<FoundPageScreen> {
   final _scroll = ScrollController();
   final _mainKey = GlobalKey();
-  final Map<String, _TabList> _lists = {};
-  FoundPage? _page;
-  String _tab = '', _error = '';
   bool _whole = false, _busy = false;
 
+  late final _reads = foundPageProvider((finder: widget.actions.search.finder, found: widget.found));
+
+  /// What was read so far.
+  FoundPageState get _now => ref.read(_reads);
+  FoundPage? get _page => _now.page;
+
   FindSource get _source => widget.found.source;
-  MessengerFinder get _finder => widget.actions.search.finder;
   MessengerApi get _api => widget.actions.search.repo.api;
 
   /// The page's own words about it, else what the answer that led here said.
   Found get _about => _page?.about ?? widget.found.hit;
   bool get _isPost => _about.message != null;
   bool get _known => widget.found.hit.title.isNotEmpty;
-  _TabList get _list => _lists[_tab] ??= _TabList();
 
   FoundDeeds get _deeds => widget.actions.search.deeds;
 
@@ -79,33 +74,24 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
     }
   }
 
-  /// An answer the person wrote takes its place under what it answers.
-  void _replied(Found to, Found mine) {
-    final l = _list;
-    if (!_isPost || !mounted) return;
-    setState(() {
-      final at = l.hits.indexWhere((h) => h.id == to.id);
-      if (to.id == _about.id) {
-        l.hits = [mine, ...l.hits];
-      } else if (at >= 0) {
-        l.hits = [...l.hits.take(at + 1), mine.under(l.hits[at].depth + 1), ...l.hits.skip(at + 1)];
-      }
-    });
-  }
-
-  Widget _bar(Found f) => FoundPostBar(found: FoundAt(_source, f), actions: widget.actions, onReplied: (mine) => _replied(f, mine));
+  Widget _bar(Found f) => FoundPostBar(found: FoundAt(_source, f), actions: widget.actions, onReplied: (mine) {
+    if (_isPost && mounted) ref.read(_reads.notifier).replied(f, mine);
+  });
 
   @override
   void initState() {
     super.initState();
     _deeds.addListener(_done);
     _scroll.addListener(_near);
-    final here = widget.found.hit.page;
-    if (here != null) {
-      _take(here);
-    } else {
-      unawaited(_load());
-    }
+    ref.listenManual(_reads, (before, now) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        // A reply opens at itself; what it answers is above it.
+        final c = _mainKey.currentContext;
+        if (before?.page == null && (now.page?.above.isNotEmpty ?? false) && c != null && c.mounted) unawaited(Scrollable.ensureVisible(c));
+        _near();
+      });
+    });
   }
 
   @override
@@ -115,66 +101,10 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
     super.dispose();
   }
 
-  void _take(FoundPage p) {
-    _page = p;
-    _tab = p.tab;
-    _lists[p.tab] = _TabList()
-      ..hits = p.hits
-      ..next = p.next
-      ..asked = true;
-  }
-
-  Future<void> _load() async {
-    setState(() => _error = '');
-    try {
-      final p = await _finder.foundPage(_source.platform, _source.login, widget.found.hit.id);
-      if (!mounted) return;
-      setState(() => _take(p));
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        // A reply opens at itself; what it answers is above it.
-        final c = _mainKey.currentContext;
-        if (p.above.isNotEmpty && c != null && c.mounted) unawaited(Scrollable.ensureVisible(c));
-        if (mounted) _near();
-      });
-    } on GatewayException catch (e) {
-      if (mounted) setState(() => _error = e.message);
-    }
-  }
-
   void _near() {
     if (!_scroll.hasClients || _scroll.position.extentAfter > 700) return;
-    final l = _list;
-    if (l.asked && l.next.isNotEmpty && l.error.isEmpty) unawaited(_more());
-  }
-
-  /// The first answers of a tab, or the next ones.
-  Future<void> _more() async {
-    final tab = _tab, l = _list;
-    if (l.loading) return;
-    setState(() {
-      l.loading = true;
-      l.error = '';
-    });
-    try {
-      final p = await _finder.foundPage(_source.platform, _source.login, _page?.about?.id ?? widget.found.hit.id, tab: tab, cursor: l.next, hitsOnly: true);
-      l.hits = [...l.hits, ...p.hits];
-      l.next = p.next == l.next ? '' : p.next;
-      l.asked = true;
-    } on GatewayException catch (e) {
-      l.error = e.message;
-    } finally {
-      l.loading = false;
-      if (mounted) {
-        setState(() {});
-        WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _near() : null);
-      }
-    }
-  }
-
-  void _show(String tab) {
-    if (tab == _tab) return;
-    setState(() => _tab = tab);
-    if (!_list.asked) unawaited(_more());
+    final l = _now.list;
+    if (l.asked && l.next.isNotEmpty && l.error.isEmpty) unawaited(ref.read(_reads.notifier).more());
   }
 
   Future<void> _open(Found f) => widget.actions.open(context, FoundAt(_source, f));
@@ -189,6 +119,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tab = ref.watch(_reads).tab;
     final wide = (MediaQuery.sizeOf(context).width - 680) / 2;
     final pad = wide > 12 ? wide : 12.0;
     final url = _about.url.isNotEmpty ? _about.url : widget.found.hit.url;
@@ -213,7 +144,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
             if (_page case final FoundPage p when p.tabs.length > 1)
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(pad, context.space(14), pad, 0),
-                sliver: SliverToBoxAdapter(child: SegmentedTabBar(key: const ValueKey('found-page-tabs'), labels: [for (final t in p.tabs) _tabLabel(context, t)], selectedIndex: p.tabs.indexOf(_tab).clamp(0, p.tabs.length - 1), onTap: (i) => _show(p.tabs[i]))),
+                sliver: SliverToBoxAdapter(child: SegmentedTabBar(key: const ValueKey('found-page-tabs'), labels: [for (final t in p.tabs) _tabLabel(context, t)], selectedIndex: p.tabs.indexOf(tab).clamp(0, p.tabs.length - 1), onTap: (i) => ref.read(_reads.notifier).show(p.tabs[i]))),
               ),
             SliverPadding(padding: EdgeInsets.fromLTRB(pad, context.space(10), pad, 0), sliver: _items(context)),
             SliverPadding(padding: EdgeInsets.fromLTRB(pad, 0, pad, context.space(32)), sliver: SliverToBoxAdapter(child: _foot(context))),
@@ -258,7 +189,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (final f in p?.above ?? const <Found>[]) _Box(child: FoundPostView(post: f, api: _api, onOpen: _open, onLink: _link, bar: _bar)),
         _Box(key: _mainKey, child: FoundPostView(post: _about, api: _api, onOpen: _open, onLink: _link, bar: _bar, main: true)),
-        if (_list.hits.isNotEmpty) _Label(inlineText(context, 'Replies', 'پاسخ‌ها')),
+        if (_now.list.hits.isNotEmpty) _Label(inlineText(context, 'Replies', 'پاسخ‌ها')),
       ]);
     }
     if (p == null && !_known) return const SizedBox.shrink();
@@ -270,7 +201,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _Box(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (p != null && p.banner.isNotEmpty) SizedBox(height: 120, child: FoundPicture(url: _api.mediaUrlNow(p.banner) ?? '', cacheWidth: 1200)),
+          if (p != null && p.banner.isNotEmpty) SizedBox(height: 120, child: FoundPicture(url: _api.mediaUrl(p.banner) ?? '', cacheWidth: 1200)),
           Padding(
             padding: context.insets(const EdgeInsets.all(16)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -382,7 +313,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
             itemCount: p.pictures.length,
             separatorBuilder: (_, _) => SizedBox(width: context.space(8)),
             itemBuilder: (context, i) {
-              final url = _api.mediaUrlNow(p.pictures[i].url) ?? '';
+              final url = _api.mediaUrl(p.pictures[i].url) ?? '';
               return GestureDetector(onTap: () => showImageViewer(context, url), child: CornerClip(corners: context.corners(16), child: SizedBox(width: 290, child: FoundPicture(url: url, cacheWidth: 900))));
             },
           ),
@@ -431,7 +362,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
   // ── the list ─────────────────────────────────────────────────────────────
 
   Widget _items(BuildContext context) {
-    final hits = [for (final h in _list.hits) if (!_deeds.gone(FoundAt(_source, h))) h];
+    final hits = [for (final h in _now.list.hits) if (!_deeds.gone(FoundAt(_source, h))) h];
     return SliverList.builder(
       itemCount: hits.length,
       itemBuilder: (context, i) {
@@ -454,8 +385,8 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
 
   Widget _foot(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final l = _list;
-    final error = _error.isNotEmpty ? _error : l.error;
+    final l = _now.list;
+    final error = _now.error.isNotEmpty ? _now.error : l.error;
     if (error.isNotEmpty) {
       return Padding(
         padding: context.insets(const EdgeInsets.symmetric(vertical: 28)),
@@ -463,12 +394,12 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
           Icon(AppIcons.cloudOff, color: scheme.onSurfaceVariant),
           SizedBox(height: context.space(8)),
           Text(error, textAlign: TextAlign.center),
-          TextButton(onPressed: () => unawaited(_error.isNotEmpty ? _load() : _more()), child: Text(inlineText(context, 'Try again', 'دوباره'))),
+          TextButton(onPressed: () => unawaited(ref.read(_reads.notifier).retry()), child: Text(inlineText(context, 'Try again', 'دوباره'))),
         ]),
       );
     }
     if (_page == null || l.loading) return Padding(padding: context.insets(const EdgeInsets.all(28)), child: const Center(child: SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2.4))));
-    if (l.hits.isEmpty && l.asked && _tab.isNotEmpty) {
+    if (l.hits.isEmpty && l.asked && _now.tab.isNotEmpty) {
       return Padding(padding: context.insets(const EdgeInsets.symmetric(vertical: 32)), child: Text(_isPost ? inlineText(context, 'No replies yet.', 'هنوز پاسخی نیست.') : inlineText(context, 'Nothing here yet.', 'هنوز چیزی اینجا نیست.'), textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)));
     }
     return const SizedBox.shrink();

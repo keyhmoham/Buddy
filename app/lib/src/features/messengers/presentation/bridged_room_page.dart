@@ -347,7 +347,7 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
     final byId = {for (final m in msgs) m.id: m};
     final repo = widget.repo;
     final agent = _agent;
-    final summary = summaryOfBridged(chat, imageUrl: widget.api.mediaUrlNow(chat.avatar) ?? '');
+    final summary = summaryOfBridged(chat, imageUrl: widget.api.mediaUrl(chat.avatar) ?? '');
     return ChatShell(
       controller: _shell,
       embedded: widget.embedded,

@@ -22,6 +22,7 @@ import '../../../../shared/media/download_helper.dart';
 import '../../../../shared/media/media_players.dart';
 import '../../../computer/presentation/computer_view.dart' show computerSheetBreakpoint;
 import '../../../desk/presentation/desk_controller.dart';
+import '../../../files/data/file_reads.dart';
 import '../../../files/presentation/file_viewer.dart';
 
 /// Opens a shared file (a video, a photo, a document) to play or read: as a
@@ -299,51 +300,28 @@ class SharedFileViewer extends StatelessWidget {
 
 /// A desk card window showing a shared file: it is looked up by its id and
 /// shown with [SharedFileViewer].
-class SharedFileWindow extends ConsumerStatefulWidget {
-  const SharedFileWindow({
-    super.key,
-    required this.fileId,
-  });
+class SharedFileWindow extends ConsumerWidget {
+  const SharedFileWindow({super.key, required this.fileId});
   final String fileId;
 
   @override
-  ConsumerState<SharedFileWindow> createState() => _SharedFileWindowState();
-}
-
-class _SharedFileWindowState extends ConsumerState<SharedFileWindow> {
-  late final Future<UploadedFile> _file = ref.read(buddyServiceProvider).fetchFile(
-    widget.fileId,
-  );
-
-  @override
-  Widget build(BuildContext context) => FutureBuilder<UploadedFile>(
-    future: _file,
-    builder: (context, snap) {
-      if (snap.hasError) {
-        return Center(
-          child: Padding(
-            padding: context.insets(const EdgeInsets.all(24)),
-            child: Text(
-              context.l10n.thisFileIsNoLongerAvailable,
-              textAlign: TextAlign.center,
-            ),
-          ),
-        );
-      }
-      final file = snap.data;
-      if (file == null) {
-        return Padding(
-          padding: context.insets(const EdgeInsets.all(24)),
-          child: const SkeletonParagraph(lines: 8),
-        );
-      }
-      return SharedFileViewer(
-        file: file,
-        url: ref.read(buddyServiceProvider).fileContentUrl(widget.fileId),
-        headers: ref.read(buddyServiceProvider).authHeaders(),
-        download: (f) => ref.read(buddyServiceProvider).downloadFile(widget.fileId),
-        showHeader: false,
-      );
-    },
-  );
+  Widget build(BuildContext context, WidgetRef ref) => switch (ref.watch(uploadedFileProvider(fileId))) {
+    AsyncValue(value: final file?) => SharedFileViewer(
+      file: file,
+      url: ref.watch(buddyServiceProvider).fileContentUrl(fileId),
+      headers: ref.watch(buddyServiceProvider).authHeaders(),
+      download: (f) => ref.read(buddyServiceProvider).downloadFile(fileId),
+      showHeader: false,
+    ),
+    AsyncError() => Center(
+      child: Padding(
+        padding: context.insets(const EdgeInsets.all(24)),
+        child: Text(context.l10n.thisFileIsNoLongerAvailable, textAlign: TextAlign.center),
+      ),
+    ),
+    _ => Padding(
+      padding: context.insets(const EdgeInsets.all(24)),
+      child: const SkeletonParagraph(lines: 8),
+    ),
+  };
 }

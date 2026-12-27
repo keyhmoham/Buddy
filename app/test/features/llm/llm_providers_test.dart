@@ -81,6 +81,14 @@ class _FakeLlmService extends BuddyService {
   }
 }
 
+class _Catalog extends FakeBuddyService {
+  _Catalog(this.providers);
+  final List<LlmProvider> providers;
+
+  @override
+  Future<List<LlmProvider>> fetchLlmCatalog() async => providers;
+}
+
 void main() {
   test('LlmProvider parses admin and catalog payloads', () {
     final p = LlmProvider.fromJson({
@@ -106,12 +114,11 @@ void main() {
   testWidgets('agent form picks the backbone from the admin LLM catalog',
       (tester) async {
     BotFormResult? result;
-    await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(MaterialApp(
+    await tester.pumpWidget(TestApp(_Catalog([_openai, _anthropic])).wrap(MaterialApp(
       home: Builder(
         builder: (context) => TextButton(
           onPressed: () async {
-            result = await showCreateBotForm(context,
-                loadLlmCatalog: () async => [_openai, _anthropic]);
+            result = await showCreateBotForm(context);
           },
           child: const Text('open'),
         ),
@@ -146,11 +153,11 @@ void main() {
 
   testWidgets('agent form explains when no LLM provider is configured',
       (tester) async {
-    await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(MaterialApp(
+    await tester.pumpWidget(TestApp(_Catalog(const [])).wrap(MaterialApp(
       home: Builder(
         builder: (context) => TextButton(
           onPressed: () =>
-              showCreateBotForm(context, loadLlmCatalog: () async => const []),
+              showCreateBotForm(context),
           child: const Text('open'),
         ),
       ),

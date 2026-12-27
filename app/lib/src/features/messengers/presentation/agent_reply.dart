@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
@@ -15,6 +16,7 @@ import '../../../shared/agui/agui.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
 import '../../../shared/rich_text/rich_post_inline.dart';
 import '../../conversation/presentation/widgets/workspace_links.dart';
+import '../../files/data/file_reads.dart';
 import '../../files/presentation/html_preview/html_preview.dart';
 import '../../tools/presentation/connect/mcp_login_card.dart';
 import '../../tools/presentation/elpian_app/elpian_app_view.dart';
@@ -121,7 +123,7 @@ class AgentReplyView extends StatelessWidget {
             onLinkTap: (link) => host.openLink(context, link),
           ),
         HtmlPart(:final code) => AgentWebBlock(code: code),
-        ElpianPart(:final code) => AgentElpianBlock(code: code, service: host.service, spaceId: host.spaceId, roomId: host.roomId),
+        ElpianPart(:final code) => AgentElpianBlock(code: code, host: host),
         PendingPart() => const AgUiSkeleton(),
       });
     }
@@ -211,17 +213,14 @@ class _AgentWebBlockState extends State<AgentWebBlock> {
 /// An Elpian program an agent wrote, drawn by the Elpian engine in the person's theme. It has
 /// no network; without a node it is shown as code.
 class AgentElpianBlock extends StatelessWidget {
-  const AgentElpianBlock({super.key, required this.code, this.service, this.spaceId = '', this.roomId = ''});
+  const AgentElpianBlock({super.key, required this.code, required this.host});
   final String code;
-  final BuddyService? service;
-  final String spaceId;
-  final String roomId;
+  final AgentRichHost host;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final s = service;
-    if (s == null) {
+    if (host.service == null) {
       return RichPostContent('```js\n$code\n```');
     }
     return Container(
@@ -237,8 +236,8 @@ class AgentElpianBlock extends StatelessWidget {
           page: 'desk://report',
           entry: 'report.js',
           code: code,
-          spaceId: spaceId,
-          roomId: roomId,
+          spaceId: host.spaceId,
+          roomId: host.roomId,
           title: 'Elpian',
         ),
       ),
@@ -265,36 +264,18 @@ class AgentFiles extends StatelessWidget {
   }
 }
 
-class _FileChip extends StatefulWidget {
+class _FileChip extends ConsumerWidget {
   const _FileChip({super.key, required this.id, required this.host});
   final String id;
   final AgentRichHost host;
 
   @override
-  State<_FileChip> createState() => _FileChipState();
-}
-
-class _FileChipState extends State<_FileChip> {
-  late final Future<String> _name = _load();
-
-  Future<String> _load() async {
-    try {
-      final f = await widget.host.service!.fetchFile(widget.id);
-      return f.name.isEmpty ? appL10n.file : f.name;
-    } catch (_) {
-      return appL10n.file;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<String>(
-      future: _name,
-      builder: (context, snap) => ActionChip(
-        avatar: Icon(AppIcons.file, size: context.iconSize(16)),
-        label: Text(snap.data ?? context.l10n.file2, overflow: TextOverflow.ellipsis),
-        onPressed: () => unawaited(widget.host.openLink(context, 'attachment://${widget.id}')),
-      ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final name = ref.watch(uploadedFileProvider(id)).value?.name ?? '';
+    return ActionChip(
+      avatar: Icon(AppIcons.file, size: context.iconSize(16)),
+      label: Text(name.isEmpty ? context.l10n.file : name, overflow: TextOverflow.ellipsis),
+      onPressed: () => unawaited(host.openLink(context, 'attachment://$id')),
     );
   }
 }

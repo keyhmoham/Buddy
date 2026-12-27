@@ -296,7 +296,7 @@ mixin _RoomChatBubble on _RoomChatBase {
                 ),
               ),
             if (hasText && widget.linkPreviews)
-              pad(LinkPreviewCard(service: ref.read(buddyServiceProvider), text: m.body, color: fg)),
+              pad(LinkPreviewCard(text: m.body, color: fg)),
             pad(_reactionChips(m, fg)),
             // The time sits on a line of its own under the content, drawn over this space: the bubble is as wide as its
             // content (at least wide enough for the time), never as wide as the room allows.

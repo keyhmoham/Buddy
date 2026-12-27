@@ -320,7 +320,6 @@ void main() {
         home: Scaffold(
           body: WorkspaceFileViewer(
             key: ValueKey(path),
-            service: service,
             spaceId: 's1',
             path: '/workspace/$path',
           ),
@@ -501,10 +500,9 @@ void main() {
   testWidgets('a text file is edited and saved in the viewer', (tester) async {
     final service = _Service();
     await tester.pumpWidget(TestApp(service).wrap(
-      MaterialApp(
+      const MaterialApp(
         home: Scaffold(
           body: WorkspaceFileViewer(
-            service: service,
             spaceId: 's1',
             path: '/workspace/src/main.dart',
           ),
@@ -528,10 +526,9 @@ void main() {
   ) async {
     final service = _Service()..needsComputer = true;
     await tester.pumpWidget(TestApp(service).wrap(
-      MaterialApp(
+      const MaterialApp(
         home: Scaffold(
           body: WorkspaceFileViewer(
-            service: service,
             spaceId: 's1',
             path: '/workspace/README.md',
           ),

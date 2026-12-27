@@ -265,7 +265,7 @@ class _ChannelsPageState extends State<ChannelsPage> {
     if (a is BridgedChat) {
       final chat = summaryOfBridged(
         a,
-        imageUrl: widget.choices.repo.api.mediaUrlNow(a.avatar) ?? '',
+        imageUrl: widget.choices.repo.api.mediaUrl(a.avatar) ?? '',
       );
       return AppRow(
         key: ValueKey('in-${a.id}'),

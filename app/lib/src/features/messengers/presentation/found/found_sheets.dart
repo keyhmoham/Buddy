@@ -45,7 +45,7 @@ class FoundAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final h = found.hit;
     // A message shows where it is, not who wrote it.
-    return RowAvatar(name: h.message != null && h.where.isNotEmpty ? h.where : h.title, url: h.avatar.isEmpty ? null : api.mediaUrlNow(h.avatar), network: found.source.platform, size: size);
+    return RowAvatar(name: h.message != null && h.where.isNotEmpty ? h.where : h.title, url: h.avatar.isEmpty ? null : api.mediaUrl(h.avatar), network: found.source.platform, size: size);
   }
 }
 

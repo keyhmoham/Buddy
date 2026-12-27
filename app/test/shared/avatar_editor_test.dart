@@ -148,8 +148,6 @@ void main() {
 
   testWidgets('an avatar shows its picture over its fallback', (tester) async {
     final service = _service();
-    Avatars.resolve = service.avatarImage;
-    addTearDown(() => Avatars.resolve = (_) => null);
     await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(
         home: Column(children: [
       AppAvatar('Fay', avatar: fileId),

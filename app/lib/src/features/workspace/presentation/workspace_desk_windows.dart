@@ -363,7 +363,6 @@ class DeskSurfaceContent extends StatelessWidget {
                 )
               : WorkspaceFileViewer(
                   key: ValueKey('file-${w.id}-${w.filePath}'),
-                  service: context.read(buddyServiceProvider),
                   spaceId: spaceId,
                   path: w.filePath,
                   showHeader: false,

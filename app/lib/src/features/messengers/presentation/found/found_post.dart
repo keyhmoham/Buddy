@@ -61,7 +61,7 @@ class FoundPostView extends StatelessWidget {
             onTap: author,
             customBorder: context.style.shapeOf(context.corners(12)),
             child: Row(children: [
-              RowAvatar(name: h.title, url: h.avatar.isEmpty ? null : api.mediaUrlNow(h.avatar), size: main ? 44 : 36),
+              RowAvatar(name: h.title, url: h.avatar.isEmpty ? null : api.mediaUrl(h.avatar), size: main ? 44 : 36),
               SizedBox(width: context.space(10)),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -148,7 +148,7 @@ class FoundPostMedia extends StatelessWidget {
   static double _heightOf(BridgedMedia m, double width) => m.width > 0 && m.height > 0 ? (width * m.height / m.width).clamp(120.0, 460.0) : width * .62;
 
   Widget _picture(BuildContext context, BridgedMedia m) {
-    final url = api.mediaUrlNow(m.url) ?? '';
+    final url = api.mediaUrl(m.url) ?? '';
     return Semantics(
       image: true,
       label: m.name,
@@ -161,12 +161,12 @@ class FoundPostMedia extends StatelessWidget {
         label: inlineText(context, 'Play the video', 'پخش ویدیو'),
         child: GestureDetector(
           key: const ValueKey('found-video'),
-          onTap: () => showVideoViewer(context, api.mediaUrlNow(m.url) ?? ''),
+          onTap: () => showVideoViewer(context, api.mediaUrl(m.url) ?? ''),
           child: SizedBox(
             width: width,
             height: _heightOf(m, width),
             child: Stack(fit: StackFit.expand, alignment: Alignment.center, children: [
-              if (post.card?.picture.isNotEmpty ?? false) FoundPicture(url: api.mediaUrlNow(post.card!.picture) ?? '', cacheWidth: 1000) else const ColoredBox(color: Colors.black87),
+              if (post.card?.picture.isNotEmpty ?? false) FoundPicture(url: api.mediaUrl(post.card!.picture) ?? '', cacheWidth: 1000) else const ColoredBox(color: Colors.black87),
               const Center(child: PlayMark(size: 56)),
             ]),
           ),
@@ -223,7 +223,7 @@ class _CardView extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: _frame(context),
         child: Row(children: [
-          if (card.picture.isNotEmpty) SizedBox(width: 92, height: 92, child: FoundPicture(url: api.mediaUrlNow(card.picture) ?? '')),
+          if (card.picture.isNotEmpty) SizedBox(width: 92, height: 92, child: FoundPicture(url: api.mediaUrl(card.picture) ?? '')),
           Expanded(
             child: Padding(
               padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 10)),
@@ -264,7 +264,7 @@ class _QuoteView extends StatelessWidget {
         decoration: _frame(context),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            RowAvatar(name: q.title, url: q.avatar.isEmpty ? null : api.mediaUrlNow(q.avatar), size: 22),
+            RowAvatar(name: q.title, url: q.avatar.isEmpty ? null : api.mediaUrl(q.avatar), size: 22),
             SizedBox(width: context.space(8)),
             Flexible(child: _NameLine(name: q.title, verified: q.verified, size: 13)),
             if (q.message != null) ...[SizedBox(width: context.space(8)), Text(foundWhen(context, q.message!.ts), style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant))],

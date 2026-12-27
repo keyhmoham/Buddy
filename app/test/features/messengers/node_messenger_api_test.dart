@@ -139,16 +139,16 @@ void main() {
       final t = node((a, b) async => json(200, {}), session: _session);
       final chat = BridgedChat.fromJson({'id': 'c', 'platform': 'whatsapp', 'kind': 'dm', 'avatar': 'media/tok', 'avatar_file': 'f1'});
       expect(chat.avatar, 'file/f1', reason: 'the stored picture wins over the bridge\'s token');
-      expect(t.api.mediaUrlNow(chat.avatar), 'https://node.test/v1/files/f1/content?token=tok-1');
+      expect(t.api.mediaUrl(chat.avatar), 'https://node.test/v1/files/f1/content?token=tok-1');
       expect(t.calls, isEmpty, reason: 'nothing is asked of the node for it');
     });
 
     test('a message\'s media is streamed by the node: an address with the session, nothing is opened or stored', () async {
       final t = node((a, b) async => json(200, {}), session: _session);
-      expect(t.api.mediaUrlNow('media/abc'), 'https://node.test/v1/messenger/media/abc?token=tok-1');
-      expect(await t.api.mediaUrl('media/abc', chat: 'chat1'), 'https://node.test/v1/messenger/media/abc?token=tok-1');
+      expect(t.api.mediaUrl('media/abc'), 'https://node.test/v1/messenger/media/abc?token=tok-1');
+      expect(t.api.mediaUrl('media/abc', chat: 'chat1'), 'https://node.test/v1/messenger/media/abc?token=tok-1');
       expect(t.calls, isEmpty, reason: 'the node is asked nothing until the picture loads');
-      expect(await t.api.mediaUrl(''), '');
+      expect(t.api.mediaUrl(''), isNull);
     });
   });
 

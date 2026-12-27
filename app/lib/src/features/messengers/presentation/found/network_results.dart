@@ -231,7 +231,7 @@ class _FoundRowState extends State<FoundRow> {
     ].join(' · ');
     final video = m?.kind == 'video';
     final still = m?.media != null && !video && (m!.kind == 'image' || m.media!.mime.startsWith('image/')) ? m.media!.url : (h.card?.picture ?? '');
-    final picture = still.isEmpty || widget.brief ? null : api.mediaUrlNow(still);
+    final picture = still.isEmpty || widget.brief ? null : api.mediaUrl(still);
     var said = m == null ? '' : (h.sensitive && m.body.isEmpty ? '' : m.body.replaceAll(RegExp(r'\s*\n\s*'), ' '));
     if (said.isEmpty && m?.media != null) said = [m!.media!.name, sizeLabel(m.media!.size)].where((s) => s.isNotEmpty).join(' · ');
     if (said.isNotEmpty && by.isNotEmpty) said = '$by: $said';
@@ -470,7 +470,7 @@ class FoundMediaGrid extends StatelessWidget {
     final m = f.hit.message!;
     final media = m.media;
     final still = media != null && media.mime.startsWith('image/');
-    final url = still ? search.repo.api.mediaUrlNow(media.url) : null;
+    final url = still ? search.repo.api.mediaUrl(media.url) : null;
     return Semantics(
       button: true,
       label: '${f.hit.where} ${m.body}'.trim(),

@@ -28,10 +28,10 @@ import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/settings_kit.dart' show shortAccountId;
 import '../../../design/widgets/sky_ui.dart';
-import '../../../domain/models/bot.dart' show Wallet;
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
 import '../../../shared/widgets/avatar_editor.dart';
+import '../../account/data/account_reads.dart';
 import '../../account/domain/account_area.dart';
 import '../../account/presentation/account_panel.dart';
 import '../../admin/presentation/admin_screen.dart' deferred as admin;
@@ -426,26 +426,16 @@ class ProfileMenuBody extends StatelessWidget {
 
 /// The credits left, at the end of the Wallet row. Nothing until they load,
 /// and nothing if the wallet cannot be read.
-class _WalletBalance extends ConsumerStatefulWidget {
+class _WalletBalance extends ConsumerWidget {
   const _WalletBalance();
 
   @override
-  ConsumerState<_WalletBalance> createState() => _WalletBalanceState();
-}
-
-class _WalletBalanceState extends ConsumerState<_WalletBalance> {
-  late final Future<Wallet> _wallet = ref.read(buddyServiceProvider).fetchWallet();
-
-  @override
-  Widget build(BuildContext context) => FutureBuilder<Wallet>(
-    future: _wallet,
-    builder: (context, snap) {
-      final w = snap.data;
-      if (w == null) return const SizedBox.shrink();
-      return Text(
-        context.l10n.creditsAvailable(w.available),
-        style: AppRow.subtitleStyle(context),
-      );
-    },
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final w = ref.watch(walletProvider).value;
+    if (w == null) return const SizedBox.shrink();
+    return Text(
+      context.l10n.creditsAvailable(w.available),
+      style: AppRow.subtitleStyle(context),
+    );
+  }
 }

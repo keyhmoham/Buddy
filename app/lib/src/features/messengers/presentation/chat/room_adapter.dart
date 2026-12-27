@@ -100,7 +100,7 @@ Widget bridgedBody(
           key: ValueKey('${m.id}|${n.hashCode}'),
           node: n,
           onEvent: (h, d) => onPluginEvent?.call(h, d),
-          imageUrl: (r) => api.mediaUrlNow(r),
+          imageUrl: (r) => api.mediaUrl(r),
         ),
       );
   final caption = m.contact == null && (m.body.trim().isNotEmpty || m.html.trim().isNotEmpty) && !(m.media != null && m.body == m.media!.name);
@@ -347,7 +347,7 @@ class BridgedChatActions extends RoomChatActions {
   ImageProvider<Object>? avatarOf(RoomMessage m) {
     final b = _msg(m.id);
     if (b == null || b.sender.avatar.isEmpty) return null;
-    final url = api.mediaUrlNow(b.sender.avatar);
+    final url = api.mediaUrl(b.sender.avatar);
     return url == null ? null : cachedNetworkImage(url, cacheWidth: 160);
   }
 }

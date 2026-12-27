@@ -105,10 +105,7 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
   }
 
   Future<void> _createAgent() async {
-    final form = await showCreateBotForm(
-      context,
-      loadLlmCatalog: ref.read(buddyServiceProvider).fetchLlmCatalog,
-    );
+    final form = await showCreateBotForm(context);
     if (form == null) return;
     await _do(failed: appL10n.createFailed, () async {
       await _work.createAgent(form);
@@ -121,11 +118,7 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
   Future<void> _editAgent(Bot bot) async {
     final before = await _read(() => _work.formOf(bot));
     if (before == null || !mounted) return;
-    final after = await showEditBotForm(
-      context,
-      initial: before,
-      loadLlmCatalog: ref.read(buddyServiceProvider).fetchLlmCatalog,
-    );
+    final after = await showCreateBotForm(context, initial: before);
     if (after == null) return;
     await _do(
       failed: appL10n.saveFailed,

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -14,12 +15,12 @@ import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/profile_parts.dart';
 import '../../../../design/widgets/row_parts.dart';
 import '../../../../design/widgets/skeleton.dart';
-import '../../../../domain/models/bot.dart';
 import '../../../../shared/profile/profile_commands.dart';
 import '../../../../shared/profile/profile_page.dart';
 import '../../../../shared/profile/profile_view.dart';
 import '../../../../shared/widgets/avatar.dart';
 import '../../../posts/presentation/author_posts.dart';
+import '../../data/account_follows.dart';
 import 'account_profile_model.dart';
 import 'direct_chat.dart';
 
@@ -150,40 +151,30 @@ class AccountProfilePage extends StatelessWidget {
   }) => unawaited(
     showPageOrDock<void>(
       context,
-      (_) => _AccountList(
-        title: following ? context.l10n.following2 : context.l10n.followers,
-        accounts: following
-            ? context.read(buddyServiceProvider).fetchFollowing(accountId: accountId)
-            : context.read(buddyServiceProvider).fetchFollowers(accountId: accountId),
-      ),
+      (_) => _AccountList(accountId: accountId, following: following),
     ),
   );
 }
 
 /// Who follows someone, or whom they follow.
-class _AccountList extends StatelessWidget {
-  const _AccountList({
-    required this.title,
-    required this.accounts,
-  });
-  final String title;
-  final Future<List<AccountSummary>> accounts;
+class _AccountList extends ConsumerWidget {
+  const _AccountList({required this.accountId, required this.following});
+  final String accountId;
+  final bool following;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: PageAppBar(title: Text(title)),
-    body: FutureBuilder(
-      future: accounts,
-      builder: (context, read) => ListView(
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+    appBar: PageAppBar(title: Text(following ? context.l10n.following2 : context.l10n.followers)),
+    body: ListView(
         padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
         children: [
-          switch (read.data) {
-            null when !read.hasError => const SkeletonList(itemCount: 4),
-            null || [] => NothingHere(
+          switch (ref.watch(followsProvider((account: accountId, following: following)))) {
+            AsyncLoading() => const SkeletonList(itemCount: 4),
+            AsyncError() || AsyncData(value: []) => NothingHere(
               icon: AppIcons.usersRound,
               title: context.l10n.noneYet,
             ),
-            final list => ListCard(
+            AsyncData(value: final list) => ListCard(
               children: [
                 for (final a in list)
                   AppRow(
@@ -208,6 +199,5 @@ class _AccountList extends StatelessWidget {
           },
         ],
       ),
-    ),
   );
 }

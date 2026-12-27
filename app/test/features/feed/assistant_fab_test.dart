@@ -2,6 +2,7 @@ import 'package:buddy/src/design/customization/feature_slots.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -11,7 +12,7 @@ void main() {
     var opened = 0;
     String? selected;
     await tester.pumpWidget(
-      MaterialApp(
+      ProviderScope(retry: (_, _) => null, child: MaterialApp(
         theme: AppTheme.light,
         home: Scaffold(
           body: Align(
@@ -23,7 +24,7 @@ void main() {
             ),
           ),
         ),
-      ),
+      )),
     );
     final fab = find.byKey(const ValueKey('assistant-fab'));
     expect(fab, findsOneWidget);

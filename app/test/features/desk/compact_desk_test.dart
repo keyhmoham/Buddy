@@ -9,6 +9,7 @@ import 'package:buddy/src/features/desk/presentation/compact_widget_tile.dart';
 import 'package:buddy/src/features/desk/presentation/desk_controller.dart';
 import 'package:buddy/src/shared/elpian/frontend_presentation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic> window(String id, String tool, int order,
@@ -136,7 +137,7 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(phone(c));
+    await tester.pumpWidget(ProviderScope(child: phone(c)));
     await tester.pumpAndSettle();
     expect(find.text('Window a: compact'), findsOneWidget);
     expect(find.text('Window b: compact'), findsOneWidget);
@@ -162,7 +163,7 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(phone(c));
+    await tester.pumpWidget(ProviderScope(child: phone(c)));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('App options').first);
     await tester.pumpAndSettle();
@@ -186,7 +187,7 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(phone(c));
+    await tester.pumpWidget(ProviderScope(child: phone(c)));
     await tester.pumpAndSettle();
     final from = tester.getCenter(find.text('Window c: compact'));
     final to = tester.getCenter(find.text('Window a: compact'));
@@ -216,7 +217,7 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(
       home: Scaffold(
         body: CompactDesk(
           controller: c,
@@ -231,7 +232,7 @@ void main() {
           pinPreview: (p) => const SizedBox(),
         ),
       ),
-    ));
+    )));
     await tester.pumpAndSettle();
     final tile =
         tester.widget<CompactWidgetTile>(find.byType(CompactWidgetTile));

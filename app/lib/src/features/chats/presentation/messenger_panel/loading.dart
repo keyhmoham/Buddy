@@ -9,7 +9,7 @@ mixin _ChatListLoading on _ChatListBase {
   @override
   ChatSummary _summaryOf(BridgedChat c) => _summaries[c] ??= summaryOfBridged(
     c,
-    imageUrl: ref.read(messengerApiProvider)?.mediaUrlNow(c.avatar) ?? '',
+    imageUrl: ref.read(messengerApiProvider)?.mediaUrl(c.avatar) ?? '',
   );
 
   /// What the list reads from the messenger repository. A typing dot or a message of an open chat

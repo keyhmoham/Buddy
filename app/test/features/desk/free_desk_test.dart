@@ -8,6 +8,7 @@ import 'package:buddy/src/features/desk/presentation/free_desk.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A node keeping one desk's windows and whiteboard items, applying ops the
@@ -294,7 +295,7 @@ void main() {
       c.attach('s', 'r');
       await tester.runAsync(() => c.refresh(force: true));
       await tester.pumpWidget(
-        MaterialApp(
+        ProviderScope(retry: (_, _) => null, child: MaterialApp(
           home: Scaffold(
             body: FreeDesk(
               controller: c,
@@ -303,7 +304,7 @@ void main() {
               emptyState: const Center(child: Text('empty board')),
             ),
           ),
-        ),
+        )),
       );
       await tester.pumpAndSettle();
       await tester.pump(const Duration(seconds: 1));

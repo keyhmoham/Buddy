@@ -154,16 +154,11 @@ class LibraryTile extends StatelessWidget {
   final MessengerApi api;
   final BridgedChat chat;
 
-  Future<void> _open(BuildContext context) async {
+  void _open(BuildContext context) {
     final m = item.media;
     if (m == null) return;
-    final String url;
-    try {
-      url = await api.mediaUrl(m.url, chat: chat.id);
-    } catch (_) {
-      return;
-    }
-    if (!context.mounted) return;
+    final url = api.mediaUrl(m.url, chat: chat.id);
+    if (url == null) return;
     if (_messageKind(m) == 'video') {
       showVideoViewer(context, url);
     } else {
@@ -177,7 +172,7 @@ class LibraryTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final video = (m?.mime ?? '').startsWith('video/');
     return InkWell(
-      onTap: () => unawaited(_open(context)),
+      onTap: () => _open(context),
       child: ColoredBox(
         color: scheme.surfaceContainerHighest,
         child: video || m == null
@@ -188,18 +183,13 @@ class LibraryTile extends StatelessWidget {
                   color: scheme.onSurfaceVariant,
                 ),
               )
-            : FutureBuilder<String>(
-                future: api.mediaUrl(m.url, chat: chat.id),
-                builder: (c, s) => s.hasData
-                    ? Image(
-                        image: cachedNetworkImage(s.data!, cacheWidth: 240),
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => Icon(
-                          AppIcons.imageOff,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      )
-                    : const SizedBox.shrink(),
+            : Image(
+                image: cachedNetworkImage(api.mediaUrl(m.url, chat: chat.id) ?? '', cacheWidth: 240),
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => Icon(
+                  AppIcons.imageOff,
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
       ),
     );

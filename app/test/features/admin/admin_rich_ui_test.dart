@@ -7,6 +7,7 @@ import 'package:buddy/src/features/admin/presentation/admin_page_content.dart';
 import 'package:buddy/src/features/admin/presentation/admin_table.dart';
 import 'package:buddy/src/features/admin/presentation/admin_tone.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -15,10 +16,10 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(
       theme: ThemeData.dark(useMaterial3: true),
       home: Scaffold(body: child),
-    ));
+    )));
     await tester.pump();
   }
 
@@ -202,7 +203,7 @@ void main() {
   ) async {
     late List<Color> palette;
     await tester.pumpWidget(
-      MaterialApp(
+      ProviderScope(retry: (_, _) => null, child: MaterialApp(
         theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
         home: Builder(
           builder: (context) {
@@ -210,7 +211,7 @@ void main() {
             return const SizedBox();
           },
         ),
-      ),
+      )),
     );
     expect(palette, hasLength(adminPaletteSize));
     expect(palette.toSet(), hasLength(adminPaletteSize));

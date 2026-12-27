@@ -240,7 +240,7 @@ class FoundActions {
     await _show(context, chat);
   }
 
-  Future<void> _show(BuildContext context, BridgedChat chat) => AppRoutes.current.openChat(context, summaryOfBridged(chat, imageUrl: _repo.api.mediaUrlNow(chat.avatar) ?? ''));
+  Future<void> _show(BuildContext context, BridgedChat chat) => AppRoutes.current.openChat(context, summaryOfBridged(chat, imageUrl: _repo.api.mediaUrl(chat.avatar) ?? ''));
 
   /// Shows a public chat with a Join button where the composer goes.
   Future<void> _look(BuildContext context, FoundAt f, {String message = ''}) async {

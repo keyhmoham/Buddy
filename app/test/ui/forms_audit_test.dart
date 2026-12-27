@@ -39,6 +39,11 @@ const _provider = LlmProvider(
   ],
 );
 
+class _Catalog extends FakeBuddyService {
+  @override
+  Future<List<LlmProvider>> fetchLlmCatalog() async => const [_provider];
+}
+
 class _NoRoutinesService extends FakeBuddyService {
   @override
   Future<List<Map<String, dynamic>>> fetchRoutines(
@@ -53,7 +58,7 @@ void main() {
   });
 
   TestApp deps([FakeBuddyService? service]) {
-    final d = TestApp(service ?? FakeBuddyService());
+    final d = TestApp(service ?? _Catalog());
     d.signIn(
       const Session(
         accountId: 'me',
@@ -75,10 +80,7 @@ void main() {
         'agent_create': (
           () => Builder(
             builder: (context) => FilledButton(
-              onPressed: () => showCreateBotForm(
-                context,
-                loadLlmCatalog: () async => const [_provider],
-              ),
+              onPressed: () => showCreateBotForm(context),
               child: const Text('open'),
             ),
           ),

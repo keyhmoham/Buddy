@@ -7,8 +7,6 @@ import 'package:buddy/src/data/repositories/messenger_repository.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
 import 'package:buddy/src/data/services/messenger_api.dart';
 import 'package:buddy/src/data/services/session.dart';
-import 'package:buddy/src/shared/pet/decillion_look.dart';
-import 'package:buddy/src/shared/widgets/avatar.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override, ProviderListenable;
@@ -24,9 +22,6 @@ class TestApp {
     AgentApi? agents,
     List<Override> overrides = const [],
   }) {
-    // Pictures and the assistant's look come from the service everywhere.
-    Avatars.resolve = service.avatarImage;
-    DecillionLook.fetch = service.fetchDmAssistant;
     container = ProviderContainer(
       retry: (_, _) => null,
       overrides: [

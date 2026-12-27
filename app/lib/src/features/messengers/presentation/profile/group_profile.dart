@@ -58,7 +58,7 @@ class GroupProfilePage extends StatelessWidget {
     return ProfileView(
       avatar: RowAvatar(
         name: g.name,
-        url: api.mediaUrlNow(avatar.isEmpty ? g.avatar : avatar) ?? api.mediaUrlNow(chat?.avatar ?? ''),
+        url: api.mediaUrl(avatar.isEmpty ? g.avatar : avatar) ?? api.mediaUrl(chat?.avatar ?? ''),
         network: chat?.platform ?? '',
         size: profileAvatarSize,
       ),
@@ -151,7 +151,7 @@ class GroupProfilePage extends StatelessWidget {
     return ProfileMember(
       id: m.id,
       name: m.name,
-      avatar: RowAvatar(name: m.name, url: m.avatar.isEmpty ? null : api.mediaUrlNow(m.avatar)),
+      avatar: RowAvatar(name: m.name, url: m.avatar.isEmpty ? null : api.mediaUrl(m.avatar)),
       me: m.me,
       pending: m.pending,
       role: m.admin ? context.l10n.admin : '',

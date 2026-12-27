@@ -2,13 +2,13 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/format_bytes.dart';
 import '../../../data/providers.dart';
-import '../../../data/services/buddy_service.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -34,7 +34,6 @@ Future<void> showWorkspaceFileSheet(
   context,
   Builder(
     builder: (sheet) => WorkspaceFileViewer(
-      service: context.read(buddyServiceProvider),
       spaceId: spaceId,
       path: path,
       onClose: () => Navigator.of(sheet).pop(),
@@ -46,10 +45,9 @@ Future<void> showWorkspaceFileSheet(
 /// A file of the space's workspace, shown as what it is: highlighted code,
 /// rendered Markdown, an image, a video or audio player, a PDF, a document,
 /// a spreadsheet, slides, an archive's entries, a font, or bytes.
-class WorkspaceFileViewer extends StatefulWidget {
+class WorkspaceFileViewer extends ConsumerStatefulWidget {
   const WorkspaceFileViewer({
     super.key,
-    this.service,
     this.spaceId = '',
     required this.path,
     this.showHeader = true,
@@ -58,8 +56,6 @@ class WorkspaceFileViewer extends StatefulWidget {
     this.actions = const [],
   });
 
-  /// Where a workspace file is read from and saved to (unused with [read]).
-  final BuddyService? service;
   final String spaceId;
 
   /// The file's path, `/workspace/…`; with [read], its name.
@@ -78,10 +74,10 @@ class WorkspaceFileViewer extends StatefulWidget {
   final VoidCallback? onClose;
 
   @override
-  State<WorkspaceFileViewer> createState() => _WorkspaceFileViewerState();
+  ConsumerState<WorkspaceFileViewer> createState() => _WorkspaceFileViewerState();
 }
 
-class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
+class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
   Uint8List? _bytes;
   Object? _error;
   bool _source = false;
@@ -137,7 +133,7 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
     if (editor == null || !_dirty || _saving) return;
     setState(() => _saving = true);
     final bytes = Uint8List.fromList(utf8.encode(editor.text));
-    final files = WorkspaceFiles(widget.service!, widget.spaceId);
+    final files = WorkspaceFiles(ref.read(buddyServiceProvider), widget.spaceId);
     final saved = await runWorkspaceChange(
       context,
       ({required wake}) => files.write(widget.path, bytes, wake: wake),
@@ -177,7 +173,7 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
       final bytes = read != null
           ? await read()
           : await WorkspaceFiles(
-              widget.service!,
+              ref.read(buddyServiceProvider),
               widget.spaceId,
             ).read(widget.path);
       if (mounted) setState(() => _bytes = bytes);

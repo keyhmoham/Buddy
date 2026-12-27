@@ -308,7 +308,6 @@ class _DmWindowContent extends StatelessWidget {
       }
       return WorkspaceFileViewer(
         key: ValueKey('file-${w.id}-${w.filePath}'),
-        service: context.read(buddyServiceProvider),
         spaceId: spaceId,
         path: w.filePath,
         showHeader: false,

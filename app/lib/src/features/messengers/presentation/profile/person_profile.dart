@@ -39,7 +39,7 @@ class PersonProfilePage extends StatelessWidget {
     return ProfileView(
       avatar: RowAvatar(
         name: p.name,
-        url: p.avatar.isEmpty ? null : api.mediaUrlNow(p.avatar),
+        url: p.avatar.isEmpty ? null : api.mediaUrl(p.avatar),
         network: p.platform,
         size: profileAvatarSize,
       ),

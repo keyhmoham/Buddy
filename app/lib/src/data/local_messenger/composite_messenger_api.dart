@@ -412,14 +412,11 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, Messe
 
   // ── media ──
   @override
-  Future<String> mediaUrl(String relative, {String chat = ''}) {
+  String? mediaUrl(String relative, {String chat = ''}) {
     // A plugin hands an address the device can show itself (https or data:); anything else is the node's own file.
-    if (isLocalChat(chat) || relative.startsWith('data:') || relative.startsWith('https://')) return Future.value(relative);
+    if (isLocalChat(chat) || relative.startsWith('data:') || relative.startsWith('https://')) return relative;
     return node.mediaUrl(relative, chat: chat);
   }
-
-  @override
-  String? mediaUrlNow(String relative) => relative.startsWith('data:') || relative.startsWith('https://') ? relative : node.mediaUrlNow(relative);
 
   // ── live ──
   @override

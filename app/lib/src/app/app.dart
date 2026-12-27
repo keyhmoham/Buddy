@@ -19,8 +19,6 @@ import '../features/calls/presentation/call_overlay.dart';
 import '../features/gadgets/presentation/gadgets_overlay.dart';
 import '../features/themes/data/session_theme_sync.dart';
 import '../shared/navigation/app_routes.dart';
-import '../shared/pet/decillion_look.dart';
-import '../shared/widgets/avatar.dart';
 import 'app_shell.dart';
 import 'platform_home.dart' deferred as platform;
 
@@ -52,9 +50,6 @@ class _BuddyAppState extends ConsumerState<BuddyApp> {
     // Hold the first frame until the cached theme is applied, so a saved
     // light or dark choice does not flash the default on startup.
     WidgetsBinding.instance.deferFirstFrame();
-    final service = ref.read(buddyServiceProvider);
-    Avatars.resolve = service.avatarImage;
-    DecillionLook.fetch = service.fetchDmAssistant;
     // At work from the start, whatever page is open: the line on which the
     // node tells what changed, and the person's messengers.
     ref

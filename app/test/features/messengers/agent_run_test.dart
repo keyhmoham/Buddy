@@ -144,6 +144,7 @@ void main() {
             themePacks.first,
             false,
             Scaffold(body: SingleChildScrollView(child: AgentExchangeCard(exchange: e, platformName: 'WhatsApp', host: host, onCancel: () {}, onAnswer: (_) {}, onUseAsDraft: (_) {}, onSendAsMe: (_) async {}))),
+            service: service,
           );
       await tester.pumpWidget(card(AgentRichHost(service: service)));
       await tester.pump();

@@ -229,7 +229,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
             api: api,
             agents: ref.read(agentApiProvider),
             addKey: _addMessenger,
-            onOpenChat: (chat) => AppRoutes.current.openChat(context, summaryOfBridged(chat, imageUrl: api.mediaUrlNow(chat.avatar) ?? '')),
+            onOpenChat: (chat) => AppRoutes.current.openChat(context, summaryOfBridged(chat, imageUrl: api.mediaUrl(chat.avatar) ?? '')),
           ),
         ];
 

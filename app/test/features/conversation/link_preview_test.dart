@@ -2,6 +2,22 @@ import 'package:buddy/src/features/conversation/presentation/widgets/link_previe
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../fake_buddy_service.dart';
+import '../../support/test_app.dart';
+
+class _Node extends FakeBuddyService {
+  final asked = <String>[];
+
+  @override
+  Future<Map<String, dynamic>> actionMap(String namespace, String action,
+      {Map<String, dynamic> body = const {}, Duration? timeout, bool anonymous = false}) async {
+    asked.add('${body['url']}');
+    return {
+      'preview': {'url': body['url'], 'title': 'A post', 'description': 'About it', 'site': 'example.com'},
+    };
+  }
+}
+
 void main() {
   test('the first address worth a card is found', () {
     expect(firstLink('see https://example.com/a?b=1, ok'), 'https://example.com/a?b=1');
@@ -14,40 +30,30 @@ void main() {
   });
 
   testWidgets('a message with a link gets its card by itself, with no tap', (tester) async {
-    final asked = <String>[];
-    await tester.pumpWidget(MaterialApp(
+    final node = _Node();
+    await tester.pumpWidget(TestApp(node).wrap(const MaterialApp(
       home: Scaffold(
-        body: LinkPreviewCard(
-          service: null,
-          text: 'look at https://example.com/post now',
-          color: Colors.black,
-          load: (u) async {
-            asked.add(u);
-            return const LinkPreviewData(url: 'https://example.com/post', title: 'A post', description: 'About it', site: 'example.com');
-          },
-        ),
+        body: Column(children: [
+          LinkPreviewCard(text: 'look at https://example.com/post now', color: Colors.black),
+          LinkPreviewCard(text: 'again: https://example.com/post', color: Colors.black),
+        ]),
       ),
-    ));
+    )));
     await tester.pumpAndSettle();
-    expect(asked, ['https://example.com/post']);
-    expect(find.text('A post'), findsOneWidget);
-    expect(find.text('About it'), findsOneWidget);
+    expect(node.asked, ['https://example.com/post'], reason: 'one page is read once');
+    expect(find.text('A post'), findsNWidgets(2));
+    expect(find.text('About it'), findsNWidgets(2));
   });
 
   testWidgets('nothing is asked when previews are off or there is no link', (tester) async {
-    var calls = 0;
-    Future<LinkPreviewData?> load(String u) async {
-      calls++;
-      return null;
-    }
-
-    await tester.pumpWidget(MaterialApp(
+    final node = _Node();
+    await tester.pumpWidget(TestApp(node).wrap(const MaterialApp(
       home: Column(children: [
-        LinkPreviewCard(service: null, text: 'https://example.com/a', color: Colors.black, enabled: false, load: load),
-        LinkPreviewCard(service: null, text: 'just words', color: Colors.black, load: load),
+        LinkPreviewCard(text: 'https://example.com/a', color: Colors.black, enabled: false),
+        LinkPreviewCard(text: 'just words', color: Colors.black),
       ]),
-    ));
+    )));
     await tester.pumpAndSettle();
-    expect(calls, 0);
+    expect(node.asked, isEmpty);
   });
 }

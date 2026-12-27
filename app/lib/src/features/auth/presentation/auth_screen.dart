@@ -23,7 +23,6 @@ import '../../../design/widgets/sky_backdrop.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../../../domain/models/auth_config.dart';
 import '../../../shared/links/marketing_links.dart';
-import '../../../shared/pet/decillion_look.dart';
 import '../../../shared/widgets/app_brand.dart';
 import '../../themes/data/session_theme_sync.dart';
 import '../data/sign_in_ways.dart';
@@ -53,7 +52,6 @@ class _AuthGateState extends ConsumerState<AuthGate> {
   void _syncViewer(SessionState now) {
     if (!now.ready) return;
     if (!now.isLoggedIn) {
-      DecillionLook.clear();
       _themeSyncedFor = null;
       return;
     }

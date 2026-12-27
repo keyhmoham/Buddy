@@ -14,7 +14,7 @@ import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/room_message.dart';
 import '../../../domain/models/space.dart';
 import '../../conversation/presentation/conversation.dart';
-import '../../desk/presentation/tool_avatar.dart';
+import '../../desk/data/tool_pictures.dart';
 
 part 'workspace.freezed.dart';
 
@@ -139,7 +139,7 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
     _helpers = [
       ref.listen<AsyncValue<List<Bot>>>(spaceBotsProvider(space), fireImmediately: true, (_, now) {
         if (now.value case final bots?) {
-          ToolAvatar.remember({for (final b in bots) b.id: b.avatar});
+          ref.read(toolPicturesProvider.notifier).remember({for (final b in bots) b.id: b.avatar});
           state = state.copyWith(spaceBots: bots);
         }
       }),

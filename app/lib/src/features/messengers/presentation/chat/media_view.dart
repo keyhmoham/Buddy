@@ -58,15 +58,11 @@ class MessageMediaView extends StatefulWidget {
 }
 
 class _MessageMediaViewState extends State<MessageMediaView> {
-  late Future<String> _url = widget.api.mediaUrl(widget.message.media!.url, chat: widget.message.chatId);
+  /// Where the file is read from.
+  String get _url => widget.api.mediaUrl(widget.message.media!.url, chat: widget.message.chatId) ?? '';
+
   bool _revealed = false;
   int _retry = 0;
-
-  @override
-  void didUpdateWidget(MessageMediaView old) {
-    super.didUpdateWidget(old);
-    if (old.message.media?.url != widget.message.media?.url) _url = widget.api.mediaUrl(widget.message.media!.url, chat: widget.message.chatId);
-  }
 
   static const _maxW = 260.0;
 
@@ -103,16 +99,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
     final scheme = Theme.of(context).colorScheme;
     final size = sticker ? Size(m.width > 0 ? m.width.toDouble().clamp(80.0, 180.0) : 160.0, m.height > 0 ? m.height.toDouble().clamp(80.0, 180.0) : 160.0) : _size(m);
     final spoiler = (widget.hint?.spoiler ?? false) && !_revealed;
-    return FutureBuilder<String>(
-      future: _url,
-      builder: (context, snap) {
-        Widget child;
-        if (snap.hasError) {
-          child = _placeholder(scheme, AppIcons.imageOff, context.l10n.couldNotLoad);
-        } else if (!snap.hasData) {
-          child = _placeholder(scheme, null, '');
-        } else {
-          final url = snap.data!;
+    final url = _url;
           Widget img = Image(
             key: ValueKey('img-${widget.message.id}-$_retry'),
             // Read from this device's disk after the first time: the node streams it from the network and keeps nothing.
@@ -131,7 +118,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
             ),
           );
           if (spoiler) img = ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22), child: img);
-          child = GestureDetector(
+          final child = GestureDetector(
             key: ValueKey('image-${widget.message.id}'),
             onTap: spoiler ? () => setState(() => _revealed = true) : () => _open(context, url, m),
             child: Stack(alignment: Alignment.center, children: [
@@ -139,49 +126,31 @@ class _MessageMediaViewState extends State<MessageMediaView> {
               if (spoiler) _Pill(icon: AppIcons.eyeOff, label: context.l10n.spoilerTapToShow),
             ]),
           );
-        }
         return CornerClip(
           corners: BorderRadius.circular(sticker ? 0 : (widget.radius ?? context.corner(8))),
           child: SizedBox(width: size.width, height: size.height, child: child),
         );
-      },
-    );
   }
 
   /// A GIF or video sticker: plays by itself in a loop, silently; a tap opens it as an ordinary video to watch with controls.
   Widget _clip(BuildContext context, BridgedMedia m, {required bool sticker}) {
-    final scheme = Theme.of(context).colorScheme;
     final size = sticker ? const Size(160, 160) : _size(m);
-    return FutureBuilder<String>(
-      future: _url,
-      builder: (context, snap) {
-        if (snap.hasError) return _placeholder(scheme, AppIcons.imageOff, context.l10n.couldNotLoad);
-        if (!snap.hasData) return SizedBox(width: size.width, height: size.height, child: _placeholder(scheme, null, ''));
+    final url = _url;
         return LoopingClip(
           key: ValueKey('clip-${widget.message.id}'),
-          url: snap.data!,
+          url: url,
           width: size.width,
           height: size.height,
           fit: sticker ? BoxFit.contain : BoxFit.cover,
           radius: sticker ? 0 : (widget.radius ?? context.corner(8)),
           fallback: _video(context, m),
-          onTap: sticker ? null : () => _watch(context, snap.data!, m),
+          onTap: sticker ? null : () => showVideoViewer(context, url),
         );
-      },
-    );
   }
-
-  void _watch(BuildContext context, String url, BridgedMedia m) => showVideoViewer(context, url);
 
   Widget _lottie(BuildContext context, BridgedMedia m) {
     final scheme = Theme.of(context).colorScheme;
-    return FutureBuilder<String>(
-      future: _url,
-      builder: (context, snap) {
-        if (!snap.hasData) return SizedBox(width: 160, height: 160, child: _placeholder(scheme, snap.hasError ? AppIcons.imageOff : null, snap.hasError ? context.l10n.couldNotLoad : ''));
-        return LottieSticker(key: ValueKey('lottie-${widget.message.id}'), url: snap.data!, size: 160, fallback: _placeholder(scheme, AppIcons.imageOff, context.l10n.couldNotLoad));
-      },
-    );
+    return LottieSticker(key: ValueKey('lottie-${widget.message.id}'), url: _url, size: 160, fallback: _placeholder(scheme, AppIcons.imageOff, context.l10n.couldNotLoad));
   }
 
   Widget _placeholder(ColorScheme s, IconData? icon, String text) => Container(
@@ -195,12 +164,8 @@ class _MessageMediaViewState extends State<MessageMediaView> {
   Widget _audio(BuildContext context, BridgedMedia m) {
     final label = m.durationMs > 0 ? durationLabel(m.durationMs) : sizeLabel(m.size);
     if (!_audioSupported) return _file(context, m, Theme.of(context).colorScheme);
-    return FutureBuilder<String>(
-      future: _url,
-      builder: (context, snap) {
-        if (!snap.hasData) return const SizedBox(width: 190, height: 44, child: Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))));
         return AudioBubble(
-          url: snap.data!,
+          url: _url,
           headers: const {},
           mime: m.mime,
           durationLabel: label,
@@ -208,21 +173,13 @@ class _MessageMediaViewState extends State<MessageMediaView> {
           voice: m.voice,
           seed: widget.message.id,
         );
-      },
-    );
   }
 
   Widget _video(BuildContext context, BridgedMedia m) {
     final round = widget.hint?.circle ?? false;
     final size = _size(m, max: round ? 200 : _maxW);
-    return FutureBuilder<String>(
-      future: _url,
-      builder: (context, snap) {
-        if (!snap.hasData) return SizedBox(width: size.width, height: size.height, child: const Center(child: CircularProgressIndicator(strokeWidth: 2)));
-        final player = VideoBubble(url: snap.data!, headers: const {}, mine: widget.message.sender.me, width: size.width, radius: round ? 999 : (widget.radius ?? context.corner(8)));
+        final player = VideoBubble(url: _url, headers: const {}, mine: widget.message.sender.me, width: size.width, radius: round ? 999 : (widget.radius ?? context.corner(8)));
         return round ? ClipOval(child: SizedBox(width: size.width, height: size.width, child: player)) : player;
-      },
-    );
   }
 
   Widget _file(BuildContext context, BridgedMedia m, ColorScheme scheme) {
@@ -233,7 +190,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
       key: ValueKey('file-${widget.message.id}'),
       customBorder: context.style.shape(AppSpacing.sm),
       onTap: () async {
-        final url = await _url;
+        final url = _url;
         final uri = Uri.tryParse(url);
         if (uri != null) await launchUrl(uri, mode: LaunchMode.externalApplication);
       },

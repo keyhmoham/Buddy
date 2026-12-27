@@ -7,6 +7,7 @@ import 'package:buddy/src/features/desk/presentation/desk_controller.dart';
 import 'package:buddy/src/features/desk/presentation/floating_desk.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Finder windowChrome(String tooltip) => find.byWidgetPredicate(
@@ -221,7 +222,7 @@ void main() {
       c.attach('s1', 'r1');
       await tester.runAsync(() => c.refresh(force: true));
       await tester.pumpWidget(
-        MaterialApp(
+        ProviderScope(retry: (_, _) => null, child: MaterialApp(
           home: Scaffold(
             body: FloatingDesk(
               controller: c,
@@ -231,7 +232,7 @@ void main() {
               emptyState: const Center(child: Text('empty desk')),
             ),
           ),
-        ),
+        )),
       );
       await tester.pumpAndSettle();
       // Let the viewport report go out.
@@ -427,7 +428,7 @@ void main() {
         ]),
       );
       await tester.pumpWidget(
-        MaterialApp(
+        ProviderScope(retry: (_, _) => null, child: MaterialApp(
           home: Scaffold(
             body: FloatingDesk(
               controller: c,
@@ -438,7 +439,7 @@ void main() {
               pinPreview: (_) => const SizedBox.shrink(),
             ),
           ),
-        ),
+        )),
       );
       await tester.pumpAndSettle();
       expect(find.text('content of a'), findsNothing);
@@ -466,7 +467,7 @@ void main() {
           ]),
         );
         await tester.pumpWidget(
-          MaterialApp(
+          ProviderScope(retry: (_, _) => null, child: MaterialApp(
             home: Scaffold(
               body: FloatingDesk(
                 controller: c,
@@ -477,7 +478,7 @@ void main() {
                 pinPreview: (_) => const SizedBox.shrink(),
               ),
             ),
-          ),
+          )),
         );
         c.present('a');
         await tester.pumpAndSettle();
@@ -628,7 +629,7 @@ void main() {
       c.attach('s1', 'r1');
       await tester.runAsync(() => c.refresh(force: true));
       await tester.pumpWidget(
-        MaterialApp(
+        ProviderScope(retry: (_, _) => null, child: MaterialApp(
           theme: AppTheme.fromPack(DefaultThemePacks.paper, Brightness.light),
           home: Scaffold(
             body: OverlayPortal(
@@ -647,7 +648,7 @@ void main() {
               child: const SizedBox.expand(),
             ),
           ),
-        ),
+        )),
       );
       c.present('a');
       await tester.pumpAndSettle();

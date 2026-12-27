@@ -2,7 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/providers.dart';
 import '../../../domain/models/bale_pay.dart';
+import '../../../domain/models/bot.dart';
 import '../domain/account_area.dart';
+
+/// The person's credits.
+final walletProvider = FutureProvider.autoDispose<Wallet>((ref) {
+  ref.follow({'wallet'});
+  return ref.watch(buddyServiceProvider).fetchWallet();
+});
 
 /// What the node answers for each call of an account area, by the call's
 /// label. One that fails is {'error': why}: the others still show.

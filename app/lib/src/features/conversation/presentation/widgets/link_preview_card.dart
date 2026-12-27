@@ -1,12 +1,10 @@
-import 'dart:convert';
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../../data/services/buddy_service.dart';
 import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
+import '../../data/link_previews.dart';
 
 final _urlRe = RegExp(r'''\bhttps?://[^\s<>"'`]+''', caseSensitive: false);
 final _pictureRe = RegExp(r'\.(png|jpe?g|gif|webp|svg|bmp|avif|mp4|webm|mov)$', caseSensitive: false);
@@ -31,94 +29,23 @@ String? firstLink(String? text) {
   return null;
 }
 
-/// What a page says about itself, as the node read it.
-class LinkPreviewData {
-  const LinkPreviewData({required this.url, this.title = '', this.description = '', this.site = '', this.image});
-  final String url;
-  final String title;
-  final String description;
-  final String site;
-  final Uint8List? image;
-
-  factory LinkPreviewData.fromJson(Map<String, dynamic> j) {
-    final img = (j['image'] as String?) ?? '';
-    final comma = img.indexOf('base64,');
-    return LinkPreviewData(
-      url: (j['url'] as String?) ?? '',
-      title: (j['title'] as String?) ?? '',
-      description: (j['description'] as String?) ?? '',
-      site: (j['site'] as String?) ?? '',
-      image: comma < 0 ? null : base64Decode(img.substring(comma + 7)),
-    );
-  }
-}
-
-final Map<String, Future<LinkPreviewData?>> _kept = {};
-
 /// The card under a message that holds a web address: site, title, description and a small picture. The node reads the
 /// page (the device never connects to the site) and the answer is kept for the session. Nothing shows while it loads or
 /// when the page has nothing to show; [enabled] false keeps text that must not leave the device (a chat on the phone) away.
-class LinkPreviewCard extends StatefulWidget {
-  const LinkPreviewCard({super.key, required this.service, required this.text, required this.color, this.enabled = true, this.load});
-  final BuddyService? service;
+class LinkPreviewCard extends ConsumerWidget {
+  const LinkPreviewCard({super.key, required this.text, required this.color, this.enabled = true});
   final String text;
 
   /// The bubble's text colour: the card is drawn in it, over a tint of it.
   final Color color;
   final bool enabled;
 
-  /// Replaces the node's call (tests).
-  final Future<LinkPreviewData?> Function(String url)? load;
-
   @override
-  State<LinkPreviewCard> createState() => _LinkPreviewCardState();
-}
-
-class _LinkPreviewCardState extends State<LinkPreviewCard> {
-  Future<LinkPreviewData?>? _future;
-  String? _url;
-
-  @override
-  void initState() {
-    super.initState();
-    _resolve();
-  }
-
-  @override
-  void didUpdateWidget(LinkPreviewCard old) {
-    super.didUpdateWidget(old);
-    if (old.text != widget.text || old.enabled != widget.enabled) _resolve();
-  }
-
-  void _resolve() {
-    final url = widget.enabled ? firstLink(widget.text) : null;
-    _url = url;
-    if (url == null || (widget.load == null && widget.service == null)) {
-      _future = null;
-      return;
-    }
-    _future = widget.load != null
-        ? widget.load!(url)
-        : _kept.putIfAbsent(url, () async {
-            try {
-              final r = await widget.service!.actionMap('users', 'link_preview', body: {'url': url});
-              return LinkPreviewData.fromJson((r['preview'] as Map).cast<String, dynamic>());
-            } catch (_) {
-              return null;
-            }
-          });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final f = _future;
-    if (f == null) return const SizedBox.shrink();
-    return FutureBuilder<LinkPreviewData?>(
-      future: f,
-      builder: (context, snap) {
-        final p = snap.data;
-        if (p == null) return const SizedBox.shrink();
-        final c = widget.color;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final url = enabled ? firstLink(text) : null;
+    final p = url == null ? null : ref.watch(linkPreviewProvider(url)).value;
+    if (p == null) return const SizedBox.shrink();
+    final c = color;
         return Padding(
           padding: context.insets(const EdgeInsets.only(top: 6)),
           child: ConstrainedBox(
@@ -129,7 +56,7 @@ class _LinkPreviewCardState extends State<LinkPreviewCard> {
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: () {
-                  final u = Uri.tryParse(p.url.isEmpty ? (_url ?? '') : p.url);
+                  final u = Uri.tryParse(p.url.isEmpty ? url! : p.url);
                   if (u != null) launchUrl(u, mode: LaunchMode.externalApplication);
                 },
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
@@ -148,7 +75,5 @@ class _LinkPreviewCardState extends State<LinkPreviewCard> {
             ),
           ),
         );
-      },
-    );
   }
 }

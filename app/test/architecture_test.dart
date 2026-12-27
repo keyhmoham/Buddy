@@ -177,11 +177,17 @@ void main() {
     ], isEmpty);
   });
 
-  // Those that are left from before the view models. Move one when you change
+  /// The files in which [what] stands, without the engine and what was generated.
+  Set<String> filesWith(RegExp what) => {
+    for (final MapEntry(key: path, value: lines) in sources.entries)
+      if (!path.startsWith('elpian/') && !path.endsWith('.freezed.dart') && lines.any(what.hasMatch)) path,
+  };
+
+  // Those that are left from before the providers. Move one when you change
   // its page, and lower the number.
   test('pages do not take up calling services themselves', () {
     final call = RegExp(
-      r'await [^;(]*\b\w*([sS]ervice|[aA]pi|[rR]epo|[rR]epository|[mM]essengers)[!?]?\.\w+\(',
+      r'await [^;(]*(\(buddyServiceProvider\)|\b\w*([sS]ervice|[aA]pi|[rR]epo|[rR]epository|[mM]essengers))[!?]?\.\w+\(',
     );
     final left = [
       for (final MapEntry(key: path, value: lines) in sources.entries)
@@ -192,9 +198,107 @@ void main() {
     ];
     expect(
       left.length,
-      lessThanOrEqualTo(229),
-      reason: 'put the call in the view model of the page',
+      lessThanOrEqualTo(203),
+      reason: 'put the call in the provider of the page',
     );
+  });
+
+  test('nothing asks the node on a clock', () {
+    expect(
+      filesWith(RegExp(r'Timer\.periodic\(')),
+      {
+        // The one line to the node: is it still alive?
+        'core/live/live_connection.dart',
+        // Says that this person is still in the call, or still at the computer.
+        'features/calls/presentation/call.dart',
+        'features/computer/presentation/keep_awake.dart',
+        // A computer that starts up, for as long as its page is open.
+        'features/computer/presentation/space_computer.dart',
+        // The machine's own numbers and logs, which change by the second.
+        'features/admin/presentation/admin_page_host.dart',
+        // Another server, or a window of another site, that announces nothing.
+        'features/account/presentation/bale_pay_panel.dart',
+        'features/messengers/presentation/login/embedded_login_view_io.dart',
+        'features/tools/presentation/connect/oauth_window_web.dart',
+        // Clocks on the screen: nothing is asked.
+        'features/auth/presentation/verify_code_dialog.dart',
+        'features/voice/live/live_voice_controller.dart',
+        'features/voice/voice_recorder_bar.dart',
+        'shared/ui_kit/kit_carousel.dart',
+        'shared/ui_kit/kit_clock.dart',
+      },
+      reason: 'follow the topic with ref.follow; see docs/architecture.md',
+    );
+  });
+
+  test('what is shared is in a provider', () {
+    expect(
+      filesWith(RegExp(r'\b(extends|with|implements) ChangeNotifier\b')),
+      {
+        // The look of the app, which the design layer hands down itself.
+        'design/customization/theme_pack_controller.dart',
+        'design/layout/pane_layout.dart',
+        'design/theme/app_settings.dart',
+        // The messengers: made by a provider, changed in place because a
+        // person can have thousands of chats.
+        'data/local_messenger/local_messenger_hub.dart',
+        'data/messenger_plugins/plugin_host.dart',
+        'data/repositories/agent_overlay_repository.dart',
+        'data/repositories/messenger_repository/state.dart',
+        // One page, or one window, makes it, owns it and ends it.
+        'app/app_shell.dart',
+        'features/conversation/presentation/widgets/room_chat_chrome.dart',
+        'features/desk/presentation/desk_controller.dart',
+        'features/explore/presentation/explore_search.dart',
+        'features/messengers/presentation/found/found_deeds.dart',
+        'features/messengers/presentation/found/network_search.dart',
+        'features/messengers/presentation/mini_app/mini_app_state.dart',
+        'features/themes/presentation/studio/theme_studio_model.dart',
+        'features/voice/live/live_voice_controller.dart',
+        'shared/profile/profile_model.dart',
+      },
+      reason: 'write a Notifier; see docs/architecture.md',
+    );
+  });
+
+  test('nothing is handed the node: it is read where it is used', () {
+    expect(
+      {
+        for (final path in filesWith(RegExp(r'^\s+final BuddyService\?? \w+;')))
+          if (path.contains('/presentation/') && !path.endsWith('_model.dart')) path,
+      },
+      {
+        // No widgets: what a page or a plain function works with.
+        'features/agents/presentation/bot_work.dart',
+        'features/assistant/presentation/host_agent_io.dart',
+        'features/conversation/presentation/room_chat_actions.dart',
+        'features/explore/presentation/explore_search.dart',
+        'features/messengers/presentation/agent_reply.dart',
+        'features/tools/presentation/connect/mcp_sign_in.dart',
+      },
+      reason: 'ref.watch(buddyServiceProvider)',
+    );
+  });
+
+  test('a page watches what it shows, it does not load it', () {
+    expect(
+      filesWith(RegExp(r'\bFutureBuilder\b|\bStreamBuilder\b')),
+      {
+        // A file on this device, and the choices a caller already asked for.
+        'features/messengers/presentation/chat/animated_media.dart',
+        'shared/widgets/reaction_picker.dart',
+      },
+      reason: 'write a FutureProvider and watch it',
+    );
+  });
+
+  test('there is one way to tell the person something', () {
+    expect(filesWith(RegExp(r'\bScaffoldMessenger\b|\bSnackBar\(')), {
+      'core/utils/context_extensions.dart',
+      // Both hold a button.
+      'features/chats/presentation/messenger_panel.dart',
+      'features/messengers/presentation/found/found_actions.dart',
+    }, reason: 'say, or context.showMessage');
   });
 
   test('the docs name files that exist', () {

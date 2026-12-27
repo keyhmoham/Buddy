@@ -198,7 +198,7 @@ class _ContactPickerPageState extends ConsumerState<ContactPickerPage> {
   }
 
   ImageProvider? _image(String rel) {
-    final url = widget.api.mediaUrlNow(rel);
+    final url = widget.api.mediaUrl(rel);
     return url == null ? null : cachedNetworkImage(url, cacheWidth: 160);
   }
 }

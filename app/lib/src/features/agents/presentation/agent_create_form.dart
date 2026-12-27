@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
@@ -13,6 +14,7 @@ import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/llm_provider.dart';
 import '../../../shared/pet/pet_creator.dart';
 import '../../../shared/pet/pet_look.dart';
+import '../data/agent_reads.dart';
 
 /// Result of the structured agent creation form (tools have their own form:
 /// features/tools/presentation/tool_create_form.dart). Sent to the backend which
@@ -114,32 +116,20 @@ class BotFormResult {
   }
 }
 
-/// Opens the structured create-bot dialog and returns the filled form result,
-/// or null when cancelled. [loadLlmCatalog] lists the LLM providers + models
-/// the node admin configured; the agent picks its backbone from them. With
-/// [initial] it edits an existing agent: the form opens filled with it.
-Future<BotFormResult?> showCreateBotForm(BuildContext context,
-        {Future<List<LlmProvider>> Function()? loadLlmCatalog,
-        BotFormResult? initial}) =>
-    showAppForm<BotFormResult>(context,
-        _CreateBotDialog(loadLlmCatalog: loadLlmCatalog, initial: initial));
+/// Opens the form of an agent and returns it filled in, or null when
+/// cancelled. With [initial] it edits an existing agent: the form opens filled
+/// with it.
+Future<BotFormResult?> showCreateBotForm(BuildContext context, {BotFormResult? initial}) =>
+    showAppForm<BotFormResult>(context, _CreateBotDialog(initial: initial));
 
-/// Opens the agent form on an existing agent; returns the edited form.
-Future<BotFormResult?> showEditBotForm(BuildContext context,
-        {required BotFormResult initial,
-        Future<List<LlmProvider>> Function()? loadLlmCatalog}) =>
-    showCreateBotForm(context,
-        loadLlmCatalog: loadLlmCatalog, initial: initial);
-
-class _CreateBotDialog extends StatefulWidget {
-  const _CreateBotDialog({this.loadLlmCatalog, this.initial});
-  final Future<List<LlmProvider>> Function()? loadLlmCatalog;
+class _CreateBotDialog extends ConsumerStatefulWidget {
+  const _CreateBotDialog({this.initial});
   final BotFormResult? initial;
   @override
-  State<_CreateBotDialog> createState() => _CreateBotDialogState();
+  ConsumerState<_CreateBotDialog> createState() => _CreateBotDialogState();
 }
 
-class _CreateBotDialogState extends State<_CreateBotDialog> {
+class _CreateBotDialogState extends ConsumerState<_CreateBotDialog> {
   final String kind = 'agent';
   final String vmType = 'harness';
 
@@ -149,9 +139,7 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
   // Agent fields.
   final instructions = TextEditingController();
   // LLM backbone: provider + model from the admin-configured catalog.
-  List<LlmProvider> catalog = const [];
-  bool catalogLoading = true;
-  String? catalogError;
+  List<LlmProvider> get catalog => ref.read(llmCatalogProvider).value ?? const [];
   String providerId = '';
   String model = '';
   int maxTurns = 6;
@@ -191,36 +179,16 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
       memory = initial.memoryMb;
       disk = initial.diskMb;
     }
-    _loadCatalog();
-  }
-
-  Future<void> _loadCatalog() async {
-    final load = widget.loadLlmCatalog;
-    if (load == null) {
-      setState(() => catalogLoading = false);
-      return;
-    }
-    try {
-      final list = await load();
-      if (!mounted) return;
-      setState(() {
-        catalog = list.where((p) => p.models.isNotEmpty).toList();
-        catalogLoading = false;
-        // An agent being edited keeps its model while it is still offered.
-        if (catalog.isNotEmpty && _model == null) {
-          final def = catalog.firstWhere((p) => p.isDefault,
-              orElse: () => catalog.first);
-          providerId = def.id;
-          model = def.models.first.id;
-        }
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        catalogError = e.toString();
-        catalogLoading = false;
-      });
-    }
+    ref.listenManual(llmCatalogProvider, fireImmediately: true, (_, now) {
+      // An agent being edited keeps its model while it is still offered.
+      if (now.value case final providers? when providers.isNotEmpty && _model == null) {
+        final usual = providers.firstWhere((p) => p.isDefault, orElse: () => providers.first);
+        setState(() {
+          providerId = usual.id;
+          model = usual.models.first.id;
+        });
+      }
+    });
   }
 
   LlmProvider? get _provider =>
@@ -389,7 +357,8 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
   /// prices the agent's users are charged.
   List<Widget> _llmFields(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    if (catalogLoading) {
+    final read = ref.watch(llmCatalogProvider);
+    if (read.isLoading) {
       return [const SkeletonField(), SizedBox(height: context.space(12)), const SkeletonField()];
     }
     if (catalog.isEmpty) {
@@ -401,8 +370,8 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
             shape: context.style.shape(AppShape.controlOf(context)),
           ),
           child: Text(
-            catalogError != null
-                ? context.l10n.couldNotLoadLlmModels('$catalogError')
+            read.hasError
+                ? context.l10n.couldNotLoadLlmModels('${read.error}')
                 : context.l10n.noLlmProviderIsConfiguredOn,
             style: TextStyle(fontSize: context.text.label),
           ),

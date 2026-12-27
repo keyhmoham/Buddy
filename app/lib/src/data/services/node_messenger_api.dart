@@ -617,10 +617,7 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   }
 
   @override
-  Future<String> mediaUrl(String relative, {String chat = ''}) async => relative.isEmpty ? '' : mediaUrlNow(relative) ?? '';
-
-  @override
-  String? mediaUrlNow(String relative) {
+  String? mediaUrl(String relative, {String chat = ''}) {
     if (relative.isEmpty) return null;
     if (relative.startsWith(BridgedChat.avatarFilePrefix)) return _fileUrl(relative.substring(BridgedChat.avatarFilePrefix.length));
     return _streamUrl(relative);

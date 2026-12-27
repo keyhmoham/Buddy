@@ -48,6 +48,8 @@ final spaceConnectionsProvider = FutureProvider.autoDispose.family<SpaceConnecti
 
 /// The person's own assistant; null on a node without one.
 final assistantProvider = FutureProvider<Bot?>((ref) {
-  ref.watch(accountIdProvider);
+  ref
+    ..watch(accountIdProvider)
+    ..follow(const {'bots'}, unheard: const Duration(minutes: 10));
   return ref.watch(buddyServiceProvider).fetchDmAssistant();
 });

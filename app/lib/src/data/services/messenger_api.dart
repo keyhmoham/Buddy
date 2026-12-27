@@ -140,14 +140,10 @@ abstract class MessengerApi {
 
   // ── media ──
 
-  /// A URL a message's photo, clip, voice note or file can be shown from. The node stores what a person
-  /// opens as a file of theirs (kept with [chat], and gone with it when its network is disconnected),
-  /// so this asks it to, the first time.
-  Future<String> mediaUrl(String relative, {String chat = ''});
-
-  /// The same without waiting: a chat's own picture, or media that was already opened. Null otherwise
-  /// (the caller shows initials): the node does not store a picture for every sender and member.
-  String? mediaUrlNow(String relative);
+  /// Where the device reads a file or picture of a chat from: the node, with a short-lived token in
+  /// the address, or the address a network on this device gave. Null when there is none (the caller
+  /// shows initials): the node does not store a picture for every sender and member.
+  String? mediaUrl(String relative, {String chat = ''});
 
   /// Live changes: a snapshot of the chats, then what happens in them. It ends with an error when the
   /// node cannot be reached.

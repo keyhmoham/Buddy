@@ -180,7 +180,7 @@ class KeptRow extends StatelessWidget {
       onTap: () => unawaited(actions.openKept(context, kept)),
       leading: RowAvatar(
         name: chat.title,
-        url: chat.avatar.isEmpty ? null : repo.api.mediaUrlNow(chat.avatar),
+        url: chat.avatar.isEmpty ? null : repo.api.mediaUrl(chat.avatar),
         network: chat.platform,
       ),
       title: chat.title,

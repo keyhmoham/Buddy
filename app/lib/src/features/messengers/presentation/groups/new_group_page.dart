@@ -69,7 +69,7 @@ Future<ChatSummary?> promptNewGroup(BuildContext context, {AvatarPicker? pickPic
     builder: (_) => NewGroupPage(repo: repo, api: api, offers: offers, pickPicture: pickPicture ?? pickGroupPicture, onCreateSpace: onCreateSpace),
   ));
   if (chat == null) return null;
-  return summaryOfBridged(chat, imageUrl: api.mediaUrlNow(chat.avatar) ?? '');
+  return summaryOfBridged(chat, imageUrl: api.mediaUrl(chat.avatar) ?? '');
 }
 
 /// A network that can make groups, with what its bridge says about them.

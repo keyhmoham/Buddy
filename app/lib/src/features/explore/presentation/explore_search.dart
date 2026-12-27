@@ -457,7 +457,7 @@ _open || !resting;
     return [
       for (final c in repo.chats)
         if (ReadCache.holdsWords('${c.title} ${c.workspace}', q))
-          summaryOfBridged(c, imageUrl: repo.api.mediaUrlNow(c.avatar) ?? ''),
+          summaryOfBridged(c, imageUrl: repo.api.mediaUrl(c.avatar) ?? ''),
     ];
   }
 

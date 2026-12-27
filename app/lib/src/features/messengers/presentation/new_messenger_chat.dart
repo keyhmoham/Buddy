@@ -23,7 +23,7 @@ Future<ChatSummary?> startNetworkChat(BuildContext context, NewChatPick pick) as
       }
       return null;
     }
-    return summaryOfBridged(chat, imageUrl: api.mediaUrlNow(chat.avatar) ?? '');
+    return summaryOfBridged(chat, imageUrl: api.mediaUrl(chat.avatar) ?? '');
   } on GatewayException catch (e) {
     if (context.mounted) context.showMessage(e.message);
     return null;

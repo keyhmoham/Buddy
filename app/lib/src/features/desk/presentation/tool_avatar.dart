@@ -1,5 +1,5 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -7,10 +7,11 @@ import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/avatar_face.dart';
 import '../../../design/widgets/halo_ring.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../data/tool_pictures.dart';
 
 /// A tool's mark: an icon that fits its name, on a tonal well whose hue is
 /// derived from the **active pack palette** (stable per tool id).
-class ToolAvatar extends StatelessWidget {
+class ToolAvatar extends ConsumerWidget {
   const ToolAvatar({
     super.key,
     required this.tool,
@@ -26,24 +27,6 @@ class ToolAvatar extends StatelessWidget {
   /// Filled with the tool's strong color, the shape squarer (M3 expressive
   /// selection: color and shape change together).
   final bool selected;
-
-  /// The pictures the tools were given, by tool (bot) id, as the workspace's
-  /// bots were last loaded. A tool with one shows it over its icon.
-  static final ValueNotifier<Map<String, String>> pictures =
-      ValueNotifier(const {});
-
-  /// Records the pictures of [avatars] (bot id → picture), keeping others.
-  static void remember(Map<String, String> avatars) {
-    final next = {...pictures.value};
-    avatars.forEach((id, avatar) {
-      if (avatar.isEmpty) {
-        next.remove(id);
-      } else {
-        next[id] = avatar;
-      }
-    });
-    if (!mapEquals(next, pictures.value)) pictures.value = next;
-  }
 
   static IconData iconFor(String name) {
     final n = name.toLowerCase();
@@ -78,7 +61,7 @@ class ToolAvatar extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ambient = Theme.of(context).colorScheme;
     final accent = ThemeRoles.identity(context);
     final corners = context.avatarBorderRadius(size);
@@ -100,14 +83,12 @@ class ToolAvatar extends StatelessWidget {
     return HaloRing(
       accent: accent,
       borderRadius: corners,
-      child: ValueListenableBuilder<Map<String, String>>(
-        valueListenable: pictures,
-        builder: (context, avatars, _) => AvatarFace(
-          size: size,
-          borderRadius: corners,
-          foregroundImage: Avatars.of(avatars[tool]),
-          child: mark,
-        ),
+      child: AvatarFace(
+        size: size,
+        borderRadius: corners,
+        // A tool with a picture shows it over its icon.
+        foregroundImage: ref.watch(pictureProvider)(ref.watch(toolPicturesProvider.select((all) => all[tool]))),
+        child: mark,
       ),
     );
   }

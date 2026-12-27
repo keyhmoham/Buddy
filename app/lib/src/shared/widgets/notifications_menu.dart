@@ -230,7 +230,7 @@ class _InviteRow extends StatelessWidget {
     final Invitation(:spaceName, :from) = invitation;
     final when = agoOf(context, invitation.at), answer = onAnswer;
     return AppRow(
-      leading: AppAvatar(spaceName, image: Avatars.of(invitation.picture)),
+      leading: AppAvatar(spaceName, avatar: invitation.picture),
       title: inlineText(context, 'Invited to $spaceName', 'دعوت به $spaceName'),
       titleLines: 2,
       subtitle: Text(

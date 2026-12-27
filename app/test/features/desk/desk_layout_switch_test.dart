@@ -9,6 +9,7 @@ import 'package:buddy/src/features/desk/presentation/floating_desk.dart';
 import 'package:buddy/src/features/desk/presentation/free_desk.dart';
 import 'package:buddy/src/features/desk_host/presentation/dm_desk_panel.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -138,7 +139,7 @@ void main() {
       addTearDown(c.dispose);
       await tester.runAsync(() => c.refresh(force: true));
       await tester.pumpWidget(
-        MaterialApp(
+        ProviderScope(retry: (_, _) => null, child: MaterialApp(
           home: Scaffold(
             body: FreeDesk(
               controller: c,
@@ -148,7 +149,7 @@ void main() {
               trailing: call,
             ),
           ),
-        ),
+        )),
       );
       await settle(tester);
       expect(tester.takeException(), isNull, reason: 'nothing overflows');
@@ -204,7 +205,7 @@ void main() {
     final (c, _) = fakeDesk([window('a', 't1', 0)]);
     addTearDown(c.dispose);
     await tester.pumpWidget(
-      MaterialApp(
+      ProviderScope(retry: (_, _) => null, child: MaterialApp(
         home: Scaffold(
           body: CompactDesk(
             controller: c,
@@ -214,7 +215,7 @@ void main() {
             trailing: call,
           ),
         ),
-      ),
+      )),
     );
     await settle(tester);
     expect(tester.takeException(), isNull);
