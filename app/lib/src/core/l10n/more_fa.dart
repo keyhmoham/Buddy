@@ -103,6 +103,12 @@ const moreFa = <String, String>{
   'iGap sends you a code by SMS. Type it on the next screen.': 'آی‌گپ یک کد پیامکی می‌فرستد. آن را در صفحه بعد بنویسید.',
   'This uses iGap\'s public developer protocol from 2018 and has not been tried against iGap\'s servers: it may be refused.':
       'این روش از پروتکل عمومی توسعه‌دهندگان آی‌گپ مربوط به سال ۲۰۱۸ استفاده می‌کند و روی سرورهای آی‌گپ آزمایش نشده است؛ ممکن است رد شود.',
+  'Connect Rubika': 'اتصال روبیکا',
+  'Type your Rubika phone number.': 'شماره روبیکای خود را بنویسید.',
+  'Rubika sends a code by SMS (and asks for your password first, if you set one). Type it on the next screen.':
+      'روبیکا یک کد پیامکی می‌فرستد (و اگر رمز گذاشته باشید اول رمز را می‌خواهد). آن را در صفحه بعد بنویسید.',
+  'Rubika has no official API for personal accounts, so this uses the private protocol its web app uses. Rubika can change it or block accounts that use it.':
+      'روبیکا برای حساب شخصی API رسمی ندارد، پس این روش از پروتکل خصوصی برنامه وب آن استفاده می‌کند. روبیکا می‌تواند آن را عوض کند یا حساب‌های استفاده‌کننده را مسدود کند.',
   'Connect Zulip': 'اتصال Zulip',
   'Server is your organization\'s address, for example https://yourorg.zulipchat.com.':
       'Server نشانی سازمان شماست، مانند https://yourorg.zulipchat.com.',

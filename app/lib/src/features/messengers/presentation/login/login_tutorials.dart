@@ -103,6 +103,14 @@ const _tutorials = <String, LoginTutorial>{
     ],
     'This uses iGap\'s public developer protocol from 2018 and has not been tried against iGap\'s servers: it may be refused.',
   ),
+  'rubika:phone': LoginTutorial(
+    'Connect Rubika',
+    [
+      'Type your Rubika phone number.',
+      'Rubika sends a code by SMS (and asks for your password first, if you set one). Type it on the next screen.',
+    ],
+    'Rubika has no official API for personal accounts, so this uses the private protocol its web app uses. Rubika can change it or block accounts that use it.',
+  ),
   'zulip:login': LoginTutorial('Connect Zulip', [
     'Server is your organization\'s address, for example https://yourorg.zulipchat.com.',
     'Email is the one you sign in with.',

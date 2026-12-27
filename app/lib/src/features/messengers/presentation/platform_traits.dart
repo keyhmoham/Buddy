@@ -131,6 +131,11 @@ class PlatformTraits {
       short: 'IG',
       connectHint: 'Use your phone number and the SMS code. Experimental: not yet tried against iGap\'s servers.',
     ),
+    'rubika': PlatformTraits(
+      color: Color(0xFFD81B60),
+      short: 'RU',
+      connectHint: 'Use your phone number and the SMS code. Unofficial: Rubika may change this or block accounts that use it.',
+    ),
     'imessage': PlatformTraits(color: Color(0xFF34C759), short: 'iM', connectHint: ''),
     'googlechat': PlatformTraits(color: Color(0xFF00AC47), short: 'GC', connectHint: ''),
   };
