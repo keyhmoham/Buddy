@@ -177,6 +177,7 @@ class ChatSummary {
       : roomName;
 
   ChatSummary copyWith({
+    ChatPeer? peer,
     DateTime? pinnedAt,
     bool clearPin = false,
     bool? blocked,
@@ -191,7 +192,7 @@ class ChatSummary {
     spaceName: spaceName,
     spaceAvatar: spaceAvatar,
     roomName: roomName,
-    peer: peer,
+    peer: peer ?? this.peer,
     lastBody: lastBody,
     lastSenderId: lastSenderId,
     lastSenderName: lastSenderName,

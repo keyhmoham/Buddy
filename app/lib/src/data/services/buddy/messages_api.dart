@@ -173,9 +173,10 @@ mixin MessagesApi on BuddyApi, SpacesApi, FilesApi {
     final agent = chat.peer?.isAgent ?? false;
     final hasBotId = chat.peer?.botId.isNotEmpty ?? false;
     if (chat.spaceId.isNotEmpty && (!agent || hasBotId)) return chat;
-    // The list row knows its pin; an older node's dm_list does not say.
+    // The list row knows its pin and who it is; an older node's dm_list may not say.
     final opened = await openDirect(peer);
-    return opened.pinnedAt == null && chat.pinnedAt != null ? opened.copyWith(pinnedAt: chat.pinnedAt) : opened;
+    final named = (opened.peer?.name ?? '').isNotEmpty || (opened.peer?.handle ?? '').isNotEmpty;
+    return opened.copyWith(pinnedAt: opened.pinnedAt ?? chat.pinnedAt, peer: named ? null : chat.peer);
   }
 
   /// Opens the caller's personal notes chat (Saved Messages / Buddy).

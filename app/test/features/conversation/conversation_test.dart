@@ -11,6 +11,15 @@ import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
 
 class _Node extends FakeBuddyService {
+  /// A node that opens a chat without saying who it is with.
+  @override
+  Future<ChatSummary> openDirect(String peer) async => ChatSummary(
+    spaceId: 'found',
+    roomId: peer,
+    direct: true,
+    peer: ChatPeer(id: peer),
+  );
+
   int reads = 0;
   List<RoomMessage> messages = [_message('1')];
 
@@ -54,6 +63,20 @@ void main() {
     await tester.pump(Duration.zero);
     return (node: node, app: app, talk: page.read);
   }
+
+  testWidgets('who a direct chat is with stays known when the node does not say', (tester) async {
+    final (node: _, app: _, :talk) = await open(
+      tester,
+      const ChatSummary(
+        spaceId: '',
+        roomId: 'ada',
+        direct: true,
+        peer: ChatPeer(id: 'ada', name: 'Ada'),
+      ),
+    );
+    expect(talk().chat.spaceId, 'found');
+    expect(talk().chat.title, 'Ada');
+  });
 
   testWidgets('a room is read once and again only when the node says it changed', (tester) async {
     final (:node, :app, :talk) = await open(tester, _room);
