@@ -295,7 +295,7 @@ void main() {
   test('there is one way to tell the person something', () {
     expect(filesWith(RegExp(r'\bScaffoldMessenger\b|\bSnackBar\(')), {
       'core/utils/context_extensions.dart',
-      // Both hold a button.
+      // A panel shows its own messages, and one of them holds a button.
       'features/chats/presentation/messenger_panel.dart',
       'features/messengers/presentation/found/found_actions.dart',
     }, reason: 'say, or context.showMessage');

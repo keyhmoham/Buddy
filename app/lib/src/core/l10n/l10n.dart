@@ -61,9 +61,6 @@ extension BuddyL10n on BuildContext {
   AppLocalizations get l10n =>
       Localizations.of<AppLocalizations>(this, AppLocalizations) ??
       _englishFallback;
-
-  /// Whether the current locale reads right-to-left.
-  bool get isRtl => Directionality.of(this) == TextDirection.rtl;
 }
 
 /// Looser lookup for display text that mixes data with a translatable phrase,

@@ -12,9 +12,7 @@ class RoomThread {
     required this.title,
     this.roomId = '',
     this.isMain = false,
-    this.updatedAt,
     this.lastBody = '',
-    this.lastAt,
   });
 
   final String id;
@@ -23,14 +21,9 @@ class RoomThread {
   /// The room the thread belongs to.
   final String roomId;
   final bool isMain;
-  final DateTime? updatedAt;
 
   /// The newest message, for the thread list.
   final String lastBody;
-  final DateTime? lastAt;
-
-  /// When something last happened in it.
-  DateTime? get activeAt => lastAt ?? updatedAt;
 
   factory RoomThread.fromJson(
     Map<String, dynamic> json, {
@@ -44,9 +37,7 @@ class RoomThread {
       title: json['title'] as String? ?? (isMain ? 'Main' : 'Thread'),
       roomId: json['room_id'] as String? ?? '',
       isMain: isMain,
-      updatedAt: DateTime.tryParse('${json['updated_at'] ?? ''}')?.toLocal(),
       lastBody: last['body'] as String? ?? '',
-      lastAt: DateTime.tryParse('${last['created_at'] ?? ''}')?.toLocal(),
     );
   }
 }

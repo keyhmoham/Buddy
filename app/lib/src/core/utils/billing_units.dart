@@ -48,11 +48,6 @@ String formatLedgerUsdPerMillion(num units) {
 String ledgerUsdField(num units) =>
     units == 0 ? '' : compactDecimal(ledgerToUsd(units), decimals: 6);
 
-int? parseCreditsToLedger(String raw) {
-  final value = double.tryParse(raw.trim().replaceAll(',', ''));
-  return value == null || value < 0 ? null : creditsToLedger(value);
-}
-
 int? parseUsdToLedger(String raw) {
   final value = double.tryParse(
       raw.trim().replaceFirst(RegExp(r'^\$'), '').replaceAll(',', ''));

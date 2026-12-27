@@ -245,27 +245,8 @@
   "admin": "Admin",
   "spaces": "Spaces",
   "switchWorkspace": "Switch workspace",
-  "openAWorkspaceOrStartA": "Open a workspace or start a new one",
-  "driftBetweenRoomsDesksAndFeeds": "Drift between rooms, desks and feeds",
-  "searchWorkspaces": "Search workspaces…",
-  "yourFeed": "Your feed",
-  "settingsFor": "Settings for {name}",
-  "@settingsFor": {
-    "placeholders": {
-      "name": {}
-    }
-  },
   "homeFeed": "home feed",
-  "roomsYouReHere": "{value} rooms · You''re here",
-  "@roomsYouReHere": {
-    "placeholders": {
-      "value": {
-        "type": "num"
-      }
-    }
-  },
   "newWorkspace": "New workspace",
-  "openAPortal": "Open a portal",
   "createFailed": "Create failed: {e}",
   "@createFailed": {
     "placeholders": {
@@ -508,7 +489,6 @@
       "value": {}
     }
   },
-  "connectorHubsAreNotOnThis": "Connector hubs are not on this Decillion API",
   "composioAndArcade": "Composio and Arcade",
   "connectorHubsBringHundredsOfApps": "Connector hubs bring hundreds of apps through one MCP server. The node’s key is sent with every call, and each person’s id, so everyone uses their own connected accounts.",
   "noConnectorHubs": "No connector hubs",
@@ -1241,7 +1221,6 @@
       }
     }
   },
-  "chooseTheAdminsSpace": "Choose the admins space",
   "searchTitleIdOrOwnerHandle": "Search title, id, or owner handle",
   "noProjectsCreatedYet": "No projects created yet.",
   "noProjectsMatch": "No projects match.",
@@ -2886,7 +2865,6 @@
   "showCode": "Show code",
   "runPage": "Run page",
   "runsWithNoNetworkLinksOpen": "Runs with no network. Links open only when you tap them.",
-  "file2": "File…",
   "disconnect": "Disconnect {label}?",
   "@disconnect": {
     "placeholders": {
@@ -3563,7 +3541,6 @@
   "aboutBuddy": "About Buddy",
   "pricingAndHowItWorks": "Pricing and how it works",
   "peopleRoomsMoneyAndTheNode": "People, rooms, money and the node",
-  "signInToManageYourAccount": "Sign in to manage your account.",
   "mode": "Mode",
   "textSize": "Text size",
   "reduceMotion": "Reduce motion",
@@ -3665,7 +3642,6 @@
   "whoCanReachYou": "Who can reach you",
   "appliesToEveryoneWhoIsNot": "Applies to everyone who is not already in your contacts.",
   "privacy": "Privacy",
-  "whoMayReachYou": "Who may reach you",
   "muteAChatOrRoomFrom": "Mute a chat or room from its menu to silence its push alerts.",
   "roomsAndChatsAreMutedUnmute": "{mutedSpaces} rooms and {mutedPeers} chats are muted. Unmute them from each chat’s menu.",
   "@roomsAndChatsAreMutedUnmute": {
@@ -3678,9 +3654,6 @@
       }
     }
   },
-  "mutedChatsAndRooms": "Muted chats and rooms",
-  "muteAChatOrRoomFrom2": "Mute a chat or room from its menu. Muted threads stay quiet for push only.",
-  "whatBuddyMayAlertYouAbout": "What Buddy may alert you about",
   "window": "Window",
   "closeWidgetsLibrary": "Close widgets library",
   "couldNotLoadWorkspaces": "Could not load workspaces",
@@ -3812,31 +3785,11 @@
   "allowTheMicrophoneForBuddyTo": "Allow the microphone for Buddy to dictate.",
   "dictate": "Dictate",
   "stopAndWriteItDown": "Stop and write it down",
-  "theSecretIsShownOnlyNow": "The secret is shown only now.",
-  "everyMin": "every {interval_minutes} min",
-  "@everyMin": {
-    "placeholders": {
-      "interval_minutes": {}
-    }
-  },
-  "giveAnAgentAnAreaIt": "Give an agent an area it owns: when a service, an app, an API or the clock says so, it acts on your instruction, under the project''s policy, and the outcome lands in your Tasks.",
-  "firedTimes": "Fired {value} times{value2}",
-  "@firedTimes": {
-    "placeholders": {
-      "value": {},
-      "value2": {}
-    }
-  },
-  "firedWithASampleEvent": "Fired with a sample event",
   "test": "Test",
-  "newResponsibility": "New responsibility",
-  "addAnAppToThisProject": "Add an app to this project first.",
-  "whatTheAgentDoes": "What the agent does",
   "gmailCalendarAndOtherAccounts": "Gmail, Calendar and other accounts",
   "accountsAreAppsAddGoogleOr": "Accounts are apps: add Google (or another app) to a project from its Apps, and connect your own account there. Connecting Google adds it to your home project.",
   "telegramSlackTeamsAndSms": "Telegram, Slack, Teams and SMS",
   "talkToYourAgentsAnswerApprovals": "Talk to your agents, answer approvals and get your brief where you already are.",
-  "noneSetUpOnThisNode": "None set up on this node: an administrator adds them under Admin → Channels.",
   "sendMeBriefsAndFinishedTasks": "Send me briefs and finished tasks here",
   "unlink": "Unlink {provider}",
   "@unlink": {
@@ -3871,22 +3824,6 @@
     }
   },
   "orForTelegramOpenThisLink": "Or, for Telegram, open this link and press Start:",
-  "whatYourAssistantDoesWhileYou2": "What your assistant does while you are away. It only reads: anything else waits for you.",
-  "onceADayWhatNeedsYou2": "Once a day: what needs you, today''s calendar and your tasks",
-  "everyHoursLookForThingsWorth": "Every {hours} hours, look for things worth doing and suggest them",
-  "@everyHoursLookForThingsWorth": {
-    "placeholders": {
-      "hours": {
-        "type": "num"
-      }
-    }
-  },
-  "lastLook": "Last look: {last_result}",
-  "@lastLook": {
-    "placeholders": {
-      "last_result": {}
-    }
-  },
   "anAgentWantsToRunA": "An agent wants to run a command",
   "anAgentWantsToChangeA": "An agent wants to change a file",
   "allow": "Allow",
@@ -3941,51 +3878,14 @@
   "responsibilities": "Responsibilities",
   "demonstrations": "Demonstrations",
   "credentials": "Credentials",
-  "agents2": "{title} · Agents",
-  "@agents2": {
-    "placeholders": {
-      "title": {}
-    }
-  },
-  "keepThisSkill": "Keep this skill",
-  "stepsTheAgentFollows": "Steps the agent follows",
-  "runDailyAtHhMmOptional": "Run daily at (HH:MM, optional)",
   "keep": "Keep",
-  "savedAsASkill": "Saved as a skill",
-  "doATaskOnceOnThe": "Do a task once on the project computer while the Decillion assistant records it; an agent drafts a skill you review, then does it for you.",
-  "recordingWorkOnTheProjectComputer": "Recording: work on the project computer, then stop here",
-  "startRecording": "Start recording",
-  "draftingASkillFromIt": "Drafting a skill from it",
-  "stopAndDraftASkill": "Stop and draft a skill",
-  "demonstration": "Demonstration",
-  "reviewAndKeep": "Review and keep",
-  "discarded": "Discarded",
-  "youOrATeammateHoldThe": "You (or a teammate) hold the computer: the agents wait.",
-  "anAgentAskedForAPerson": "An agent asked for a person: {value}",
-  "@anAgentAskedForAPerson": {
-    "placeholders": {
-      "value": {}
-    }
-  },
-  "theAgentsHoldTheComputer": "The agents hold the computer.",
   "tool": "Tool",
   "effect": "Effect",
   "decide": "Decide",
   "decision": "Decision",
   "hosts": "Hosts",
-  "eGStripeKey": "e.g. stripe_key",
   "valueOf": "Value of {name}",
   "@valueOf": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "savedCredentials": "Saved credentials",
-  "namesAndLengthsOnlyNeverValues": "Names and lengths only — never values. Agents use them as '{''{'secret:name'}''}'.",
-  "noSavedCredentials": "No saved credentials",
-  "agentsAskForOneWithA": "Agents ask for one with a masked box when they need it.",
-  "useAsSecret": "use as '{''{'secret:{name}'}''}'",
-  "@useAsSecret": {
     "placeholders": {
       "name": {}
     }
@@ -4447,12 +4347,6 @@
   "reconnectingToTheNode": "Reconnecting to the node…",
   "sleep": "Sleep",
   "wakeUp": "Wake up",
-  "decillionAgentsAgentsMd": ".decillion/agents/{agent}/AGENTS.md",
-  "@decillionAgentsAgentsMd": {
-    "placeholders": {
-      "agent": {}
-    }
-  },
   "memorySaved": "Memory saved",
   "theseNotesHaveChangesThatAre": "These notes have changes that are not saved.",
   "whatEveryAgentHereKnowsConventions": "What every agent here knows: conventions, decisions, where things are.",
@@ -4875,7 +4769,6 @@
   "postPublished": "Post published",
   "failedToPublish": "Failed to publish",
   "newPost": "New post",
-  "couldNotOpenDecillionAssistant2": "Could not open Decillion assistant",
   "couldNotOpenDecillionAssistant3": "Could not open Decillion assistant: {buddyError}",
   "@couldNotOpenDecillionAssistant3": {
     "placeholders": {
@@ -5605,13 +5498,6 @@
     }
   },
   "whatYourAssistantDoesAway": "What your assistant does while you are away. It only reads: anything else waits for you.",
-  "connectSourceName": "Connect {source}",
-  "@connectSourceName": {
-    "placeholders": {
-      "source": {}
-    }
-  },
-  "theSource": "the source",
   "projectWorkspacePath": "{project} · /workspace/{path}",
   "@projectWorkspacePath": {
     "placeholders": {

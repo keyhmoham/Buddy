@@ -578,36 +578,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get switchWorkspace => 'Switch workspace';
 
   @override
-  String get openAWorkspaceOrStartA => 'Open a workspace or start a new one';
-
-  @override
-  String get driftBetweenRoomsDesksAndFeeds =>
-      'Drift between rooms, desks and feeds';
-
-  @override
-  String get searchWorkspaces => 'Search workspaces…';
-
-  @override
-  String get yourFeed => 'Your feed';
-
-  @override
-  String settingsFor(Object name) {
-    return 'Settings for $name';
-  }
-
-  @override
   String get homeFeed => 'home feed';
 
   @override
-  String roomsYouReHere(num value) {
-    return '$value rooms · You\'re here';
-  }
-
-  @override
   String get newWorkspace => 'New workspace';
-
-  @override
-  String get openAPortal => 'Open a portal';
 
   @override
   String createFailed(Object e) {
@@ -1156,10 +1130,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String save2(Object value) {
     return 'Save $value';
   }
-
-  @override
-  String get connectorHubsAreNotOnThis =>
-      'Connector hubs are not on this Decillion API';
 
   @override
   String get composioAndArcade => 'Composio and Arcade';
@@ -2693,9 +2663,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String hM(num hours, num minutes) {
     return '${hours}h ${minutes}m';
   }
-
-  @override
-  String get chooseTheAdminsSpace => 'Choose the admins space';
 
   @override
   String get searchTitleIdOrOwnerHandle => 'Search title, id, or owner handle';
@@ -5802,9 +5769,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Runs with no network. Links open only when you tap them.';
 
   @override
-  String get file2 => 'File…';
-
-  @override
   String disconnect(Object label) {
     return 'Disconnect $label?';
   }
@@ -7040,9 +7004,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get peopleRoomsMoneyAndTheNode => 'People, rooms, money and the node';
 
   @override
-  String get signInToManageYourAccount => 'Sign in to manage your account.';
-
-  @override
   String get mode => 'Mode';
 
   @override
@@ -7292,9 +7253,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacy => 'Privacy';
 
   @override
-  String get whoMayReachYou => 'Who may reach you';
-
-  @override
   String get muteAChatOrRoomFrom =>
       'Mute a chat or room from its menu to silence its push alerts.';
 
@@ -7302,16 +7260,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String roomsAndChatsAreMutedUnmute(num mutedSpaces, num mutedPeers) {
     return '$mutedSpaces rooms and $mutedPeers chats are muted. Unmute them from each chat’s menu.';
   }
-
-  @override
-  String get mutedChatsAndRooms => 'Muted chats and rooms';
-
-  @override
-  String get muteAChatOrRoomFrom2 =>
-      'Mute a chat or room from its menu. Muted threads stay quiet for push only.';
-
-  @override
-  String get whatBuddyMayAlertYouAbout => 'What Buddy may alert you about';
 
   @override
   String get window => 'Window';
@@ -7590,36 +7538,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stopAndWriteItDown => 'Stop and write it down';
 
   @override
-  String get theSecretIsShownOnlyNow => 'The secret is shown only now.';
-
-  @override
-  String everyMin(Object interval_minutes) {
-    return 'every $interval_minutes min';
-  }
-
-  @override
-  String get giveAnAgentAnAreaIt =>
-      'Give an agent an area it owns: when a service, an app, an API or the clock says so, it acts on your instruction, under the project\'s policy, and the outcome lands in your Tasks.';
-
-  @override
-  String firedTimes(Object value, Object value2) {
-    return 'Fired $value times$value2';
-  }
-
-  @override
-  String get firedWithASampleEvent => 'Fired with a sample event';
-
-  @override
   String get test => 'Test';
-
-  @override
-  String get newResponsibility => 'New responsibility';
-
-  @override
-  String get addAnAppToThisProject => 'Add an app to this project first.';
-
-  @override
-  String get whatTheAgentDoes => 'What the agent does';
 
   @override
   String get gmailCalendarAndOtherAccounts =>
@@ -7635,10 +7554,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get talkToYourAgentsAnswerApprovals =>
       'Talk to your agents, answer approvals and get your brief where you already are.';
-
-  @override
-  String get noneSetUpOnThisNode =>
-      'None set up on this node: an administrator adds them under Admin → Channels.';
 
   @override
   String get sendMeBriefsAndFinishedTasks =>
@@ -7704,24 +7619,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get orForTelegramOpenThisLink =>
       'Or, for Telegram, open this link and press Start:';
-
-  @override
-  String get whatYourAssistantDoesWhileYou2 =>
-      'What your assistant does while you are away. It only reads: anything else waits for you.';
-
-  @override
-  String get onceADayWhatNeedsYou2 =>
-      'Once a day: what needs you, today\'s calendar and your tasks';
-
-  @override
-  String everyHoursLookForThingsWorth(num hours) {
-    return 'Every $hours hours, look for things worth doing and suggest them';
-  }
-
-  @override
-  String lastLook(Object last_result) {
-    return 'Last look: $last_result';
-  }
 
   @override
   String get anAgentWantsToRunA => 'An agent wants to run a command';
@@ -7852,62 +7749,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get credentials => 'Credentials';
 
   @override
-  String agents2(Object title) {
-    return '$title · Agents';
-  }
-
-  @override
-  String get keepThisSkill => 'Keep this skill';
-
-  @override
-  String get stepsTheAgentFollows => 'Steps the agent follows';
-
-  @override
-  String get runDailyAtHhMmOptional => 'Run daily at (HH:MM, optional)';
-
-  @override
   String get keep => 'Keep';
-
-  @override
-  String get savedAsASkill => 'Saved as a skill';
-
-  @override
-  String get doATaskOnceOnThe =>
-      'Do a task once on the project computer while the Decillion assistant records it; an agent drafts a skill you review, then does it for you.';
-
-  @override
-  String get recordingWorkOnTheProjectComputer =>
-      'Recording: work on the project computer, then stop here';
-
-  @override
-  String get startRecording => 'Start recording';
-
-  @override
-  String get draftingASkillFromIt => 'Drafting a skill from it';
-
-  @override
-  String get stopAndDraftASkill => 'Stop and draft a skill';
-
-  @override
-  String get demonstration => 'Demonstration';
-
-  @override
-  String get reviewAndKeep => 'Review and keep';
-
-  @override
-  String get discarded => 'Discarded';
-
-  @override
-  String get youOrATeammateHoldThe =>
-      'You (or a teammate) hold the computer: the agents wait.';
-
-  @override
-  String anAgentAskedForAPerson(Object value) {
-    return 'An agent asked for a person: $value';
-  }
-
-  @override
-  String get theAgentsHoldTheComputer => 'The agents hold the computer.';
 
   @override
   String get tool => 'Tool';
@@ -7925,30 +7767,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hosts => 'Hosts';
 
   @override
-  String get eGStripeKey => 'e.g. stripe_key';
-
-  @override
   String valueOf(Object name) {
     return 'Value of $name';
-  }
-
-  @override
-  String get savedCredentials => 'Saved credentials';
-
-  @override
-  String get namesAndLengthsOnlyNeverValues =>
-      'Names and lengths only — never values. Agents use them as {\'{secret:name}\'}.';
-
-  @override
-  String get noSavedCredentials => 'No saved credentials';
-
-  @override
-  String get agentsAskForOneWithA =>
-      'Agents ask for one with a masked box when they need it.';
-
-  @override
-  String useAsSecret(Object name) {
-    return 'use as {\'{secret:$name}\'}';
   }
 
   @override
@@ -8636,11 +8456,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wakeUp => 'Wake up';
-
-  @override
-  String decillionAgentsAgentsMd(Object agent) {
-    return '.decillion/agents/$agent/AGENTS.md';
-  }
 
   @override
   String get memorySaved => 'Memory saved';
@@ -9458,10 +9273,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newPost => 'New post';
-
-  @override
-  String get couldNotOpenDecillionAssistant2 =>
-      'Could not open Decillion assistant';
 
   @override
   String couldNotOpenDecillionAssistant3(Object buddyError) {
@@ -10694,14 +10505,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get whatYourAssistantDoesAway =>
       'What your assistant does while you are away. It only reads: anything else waits for you.';
-
-  @override
-  String connectSourceName(Object source) {
-    return 'Connect $source';
-  }
-
-  @override
-  String get theSource => 'the source';
 
   @override
   String projectWorkspacePath(Object project, Object path) {

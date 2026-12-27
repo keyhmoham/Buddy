@@ -126,17 +126,14 @@ void main() {
     ) async {
       late TextDirection direction;
       late String title;
-      late bool rtl;
       await tester.pumpWidget(
         _app(AppLocales.persian, (context) {
           direction = Directionality.of(context);
           title = context.l10n.languageTitle;
-          rtl = context.isRtl;
           return const SizedBox();
         }),
       );
       expect(direction, TextDirection.rtl);
-      expect(rtl, isTrue);
       expect(title, 'زبان');
     });
 

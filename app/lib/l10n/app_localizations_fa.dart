@@ -583,41 +583,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get switchWorkspace => 'تعویض فضای کاری';
 
   @override
-  String get openAWorkspaceOrStartA =>
-      'یک فضای کاری باز کنید یا یکی تازه شروع کنید';
-
-  @override
-  String get driftBetweenRoomsDesksAndFeeds =>
-      'گشت میان اتاق‌ها، میزهای کار و فیدها';
-
-  @override
-  String get searchWorkspaces => 'جستجوی فضاهای کاری…';
-
-  @override
-  String get yourFeed => 'فید شما';
-
-  @override
-  String settingsFor(Object name) {
-    return 'تنظیمات $name';
-  }
-
-  @override
   String get homeFeed => 'فید خانه';
 
   @override
-  String roomsYouReHere(num value) {
-    final intl.NumberFormat valueNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String valueString = valueNumberFormat.format(value);
-
-    return '$valueString اتاق · شما اینجایید';
-  }
-
-  @override
   String get newWorkspace => 'فضای کاری تازه';
-
-  @override
-  String get openAPortal => 'باز کردن یک درگاه';
 
   @override
   String createFailed(Object e) {
@@ -1176,10 +1145,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String save2(Object value) {
     return 'ذخیره‌ی $value';
   }
-
-  @override
-  String get connectorHubsAreNotOnThis =>
-      'مراکز اتصال در این API دسیلیون نیستند';
 
   @override
   String get composioAndArcade => 'Composio و Arcade';
@@ -2796,9 +2761,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
     return '$hoursString ساعت $minutesString دقیقه';
   }
-
-  @override
-  String get chooseTheAdminsSpace => 'فضای مدیران را انتخاب کنید';
 
   @override
   String get searchTitleIdOrOwnerHandle =>
@@ -6028,9 +5990,6 @@ class AppLocalizationsFa extends AppLocalizations {
       'بدون شبکه اجرا می‌شود. پیوندها فقط با لمس شما باز می‌شوند.';
 
   @override
-  String get file2 => 'فایل…';
-
-  @override
   String disconnect(Object label) {
     return 'قطع اتصال $label؟';
   }
@@ -7319,9 +7278,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get peopleRoomsMoneyAndTheNode => 'افراد، اتاق‌ها، پول و گره';
 
   @override
-  String get signInToManageYourAccount => 'برای مدیریت حساب خود وارد شوید.';
-
-  @override
   String get mode => 'حالت';
 
   @override
@@ -7573,9 +7529,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get privacy => 'حریم خصوصی';
 
   @override
-  String get whoMayReachYou => 'چه کسی می‌تواند به شما برسد';
-
-  @override
   String get muteAChatOrRoomFrom =>
       'برای بی‌صدا کردن اعلان‌های یک گفتگو یا اتاق، از منوی آن بی‌صدایش کنید.';
 
@@ -7592,17 +7545,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
     return '$mutedSpacesString اتاق و $mutedPeersString گفتگو بی‌صدا هستند. از منوی هر گفتگو صدادارشان کنید.';
   }
-
-  @override
-  String get mutedChatsAndRooms => 'گفتگوها و اتاق‌های بی‌صدا';
-
-  @override
-  String get muteAChatOrRoomFrom2 =>
-      'یک گفتگو یا اتاق را از منویش بی‌صدا کنید. رشته‌های بی‌صدا فقط برای اعلان فشاری ساکت می‌مانند.';
-
-  @override
-  String get whatBuddyMayAlertYouAbout =>
-      'بادی درباره‌ی چه چیزهایی می‌تواند به شما هشدار دهد';
 
   @override
   String get window => 'پنجره';
@@ -7885,37 +7827,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get stopAndWriteItDown => 'توقف و نوشتن';
 
   @override
-  String get theSecretIsShownOnlyNow => 'رمز فقط همین حالا نمایش داده می‌شود.';
-
-  @override
-  String everyMin(Object interval_minutes) {
-    return 'هر $interval_minutes دقیقه';
-  }
-
-  @override
-  String get giveAnAgentAnAreaIt =>
-      'به یک عامل حوزه‌ای بدهید که مسئول آن است: وقتی یک سرویس، برنامه، API یا ساعت اعلام کند، طبق دستور شما و تحت سیاست پروژه عمل می‌کند و نتیجه در وظایف شما می‌نشیند.';
-
-  @override
-  String firedTimes(Object value, Object value2) {
-    return '$value بار اجرا شد$value2';
-  }
-
-  @override
-  String get firedWithASampleEvent => 'با یک رویداد نمونه اجرا شد';
-
-  @override
   String get test => 'آزمایش';
-
-  @override
-  String get newResponsibility => 'مسئولیت تازه';
-
-  @override
-  String get addAnAppToThisProject =>
-      'ابتدا یک برنامه به این پروژه اضافه کنید.';
-
-  @override
-  String get whatTheAgentDoes => 'عامل چه کاری انجام می‌دهد';
 
   @override
   String get gmailCalendarAndOtherAccounts => 'Gmail، تقویم و حساب‌های دیگر';
@@ -7930,10 +7842,6 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get talkToYourAgentsAnswerApprovals =>
       'با عامل‌هایتان گفتگو کنید، به تأییدها پاسخ دهید و خلاصه‌تان را همان‌جا که هستید بگیرید.';
-
-  @override
-  String get noneSetUpOnThisNode =>
-      'هیچ‌کدام روی این گره راه‌اندازی نشده است: مدیر آن‌ها را در «مدیریت ← کانال‌ها» اضافه می‌کند.';
 
   @override
   String get sendMeBriefsAndFinishedTasks =>
@@ -7999,28 +7907,6 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get orForTelegramOpenThisLink =>
       'یا برای تلگرام، این پیوند را باز کنید و Start را بزنید:';
-
-  @override
-  String get whatYourAssistantDoesWhileYou2 =>
-      'کارهایی که دستیارتان در نبود شما انجام می‌دهد. فقط می‌خواند: هر کار دیگری منتظر شما می‌ماند.';
-
-  @override
-  String get onceADayWhatNeedsYou2 =>
-      'روزی یک‌بار: آنچه به شما نیاز دارد، تقویم امروز و وظایفتان';
-
-  @override
-  String everyHoursLookForThingsWorth(num hours) {
-    final intl.NumberFormat hoursNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String hoursString = hoursNumberFormat.format(hours);
-
-    return 'هر $hoursString ساعت، به‌دنبال کارهای شایسته‌ی انجام بگرد و پیشنهاد بده';
-  }
-
-  @override
-  String lastLook(Object last_result) {
-    return 'آخرین بررسی: $last_result';
-  }
 
   @override
   String get anAgentWantsToRunA => 'یک عامل می‌خواهد یک فرمان اجرا کند';
@@ -8151,62 +8037,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get credentials => 'اعتبارنامه‌ها';
 
   @override
-  String agents2(Object title) {
-    return '$title · عامل‌ها';
-  }
-
-  @override
-  String get keepThisSkill => 'نگه داشتن این مهارت';
-
-  @override
-  String get stepsTheAgentFollows => 'گام‌هایی که عامل دنبال می‌کند';
-
-  @override
-  String get runDailyAtHhMmOptional => 'اجرای روزانه در (HH:MM، اختیاری)';
-
-  @override
   String get keep => 'نگه داشتن';
-
-  @override
-  String get savedAsASkill => 'به‌عنوان مهارت ذخیره شد';
-
-  @override
-  String get doATaskOnceOnThe =>
-      'کاری را یک‌بار روی رایانه‌ی پروژه انجام دهید تا دستیار Decillion آن را ضبط کند؛ یک عامل مهارتی را پیش‌نویس می‌کند که بررسی می‌کنید و سپس آن را برایتان انجام می‌دهد.';
-
-  @override
-  String get recordingWorkOnTheProjectComputer =>
-      'در حال ضبط: روی رایانه‌ی پروژه کار کنید، سپس اینجا متوقف کنید';
-
-  @override
-  String get startRecording => 'شروع ضبط';
-
-  @override
-  String get draftingASkillFromIt => 'در حال پیش‌نویس مهارت از روی آن';
-
-  @override
-  String get stopAndDraftASkill => 'توقف و پیش‌نویس مهارت';
-
-  @override
-  String get demonstration => 'نمایش';
-
-  @override
-  String get reviewAndKeep => 'بررسی و نگه داشتن';
-
-  @override
-  String get discarded => 'دور انداخته شد';
-
-  @override
-  String get youOrATeammateHoldThe =>
-      'شما (یا یکی از هم‌تیمی‌ها) رایانه را در دست دارید: عامل‌ها منتظرند.';
-
-  @override
-  String anAgentAskedForAPerson(Object value) {
-    return 'یک عامل از یک فرد درخواست کرد: $value';
-  }
-
-  @override
-  String get theAgentsHoldTheComputer => 'عامل‌ها رایانه را در دست دارند.';
 
   @override
   String get tool => 'ابزار';
@@ -8224,30 +8055,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get hosts => 'میزبان‌ها';
 
   @override
-  String get eGStripeKey => 'مثلاً stripe_key';
-
-  @override
   String valueOf(Object name) {
     return 'مقدار $name';
-  }
-
-  @override
-  String get savedCredentials => 'اعتبارنامه‌های ذخیره‌شده';
-
-  @override
-  String get namesAndLengthsOnlyNeverValues =>
-      'فقط نام و طول — هرگز مقدار. عامل‌ها از آن‌ها به‌صورت {\'{secret:name}\'} استفاده می‌کنند.';
-
-  @override
-  String get noSavedCredentials => 'اعتبارنامه‌ی ذخیره‌شده‌ای نیست';
-
-  @override
-  String get agentsAskForOneWithA =>
-      'عامل‌ها هنگام نیاز، با یک کادر پوشیده آن را می‌خواهند.';
-
-  @override
-  String useAsSecret(Object name) {
-    return 'استفاده به‌صورت {\'{secret:$name}\'}';
   }
 
   @override
@@ -8979,11 +8788,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get wakeUp => 'بیدار کردن';
-
-  @override
-  String decillionAgentsAgentsMd(Object agent) {
-    return '.decillion/agents/$agent/AGENTS.md';
-  }
 
   @override
   String get memorySaved => 'حافظه ذخیره شد';
@@ -9822,10 +9626,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get newPost => 'پست تازه';
-
-  @override
-  String get couldNotOpenDecillionAssistant2 =>
-      'باز کردن دستیار Decillion ممکن نشد';
 
   @override
   String couldNotOpenDecillionAssistant3(Object buddyError) {
@@ -11088,14 +10888,6 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get whatYourAssistantDoesAway =>
       'کارهایی که دستیارتان در نبود شما انجام می‌دهد. فقط می‌خواند: هر کار دیگری منتظر شما می‌ماند.';
-
-  @override
-  String connectSourceName(Object source) {
-    return 'اتصال $source';
-  }
-
-  @override
-  String get theSource => 'منبع';
 
   @override
   String projectWorkspacePath(Object project, Object path) {
