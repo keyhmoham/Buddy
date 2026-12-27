@@ -6,39 +6,13 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
-import 'package:path_provider/path_provider.dart';
 
-import '../cache/account_scope.dart';
+import '../cache/account_files_io.dart';
 import 'fetch_retry.dart';
 
 /// Where cached pictures are kept; tests point it at a temporary folder.
 @visibleForTesting
-Future<Directory> Function() cachedImageDirectory = () async {
-  final root = '${(await getTemporaryDirectory()).path}/messenger_images';
-  _hookWipe(root);
-  // One folder per account: what one account opened is never served to another, and sign-out deletes it.
-  return Directory('$root/${AccountScope.folder}');
-};
-
-bool _hooked = false;
-void _hookWipe(String root) {
-  if (_hooked) return;
-  _hooked = true;
-  AccountScope.onWipe((folder) async {
-    final d = Directory('$root/$folder');
-    if (await d.exists()) await d.delete(recursive: true);
-  });
-  // Before pictures were kept per account they lay loose in the root: nobody's, so nobody keeps them.
-  unawaited(() async {
-    try {
-      final r = Directory(root);
-      if (!await r.exists()) return;
-      await for (final e in r.list()) {
-        if (e is File) await e.delete();
-      }
-    } catch (_) {}
-  }());
-}
+Future<Directory> Function() cachedImageDirectory = AccountFiles.pictures;
 
 /// The disk cache is trimmed to about this much when the app first uses it.
 const _budgetBytes = 400 * 1024 * 1024;

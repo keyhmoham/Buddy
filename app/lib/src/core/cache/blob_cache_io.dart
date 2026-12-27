@@ -1,15 +1,10 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 
-import 'account_scope.dart';
-
-/// Where file bytes are kept; tests point it at a temporary folder.
-@visibleForTesting
-Future<Directory> Function() blobCacheRoot = () async => Directory('${(await getTemporaryDirectory()).path}/buddy_files');
+import 'account_files_io.dart';
 
 const _budgetBytes = 300 * 1024 * 1024;
 
@@ -21,21 +16,9 @@ const _budgetBytes = 300 * 1024 * 1024;
 class BlobCache {
   BlobCache._();
 
-  static bool _hooked = false;
   static final _trimmed = <String>{};
 
-  static Future<Directory> _dir() async {
-    if (!_hooked) {
-      _hooked = true;
-      AccountScope.onWipe((folder) async {
-        final d = Directory('${(await blobCacheRoot()).path}/$folder');
-        if (await d.exists()) await d.delete(recursive: true);
-      });
-    }
-    final d = Directory('${(await blobCacheRoot()).path}/${AccountScope.folder}');
-    if (!await d.exists()) await d.create(recursive: true);
-    return d;
-  }
+  static Future<Directory> _dir() async => (await AccountFiles.opened()).create(recursive: true);
 
   static String _name(String key) => sha256.convert(key.codeUnits).toString();
 

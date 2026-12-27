@@ -1,6 +1,6 @@
-import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
@@ -14,6 +14,7 @@ import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../data/admin_reads.dart';
 import 'admin_calls.dart';
 import 'admin_cards.dart';
 import 'admin_charts.dart';
@@ -23,66 +24,21 @@ import 'admin_table.dart';
 import 'admin_tone.dart';
 import 'admin_widgets.dart';
 
-class ProjectDialog extends StatefulWidget {
-  const ProjectDialog({super.key, 
-    required this.project,
-    required this.onAction,
-    required this.loadDetail,
-    required this.loadWork,
-    required this.loadFiles,
-  });
+class ProjectDialog extends ConsumerStatefulWidget {
+  const ProjectDialog({super.key, required this.project, required this.onAction});
   final Map<String, dynamic> project;
   final AdminAction onAction;
-  final Future<dynamic> Function() loadDetail;
-  final Future<dynamic> Function() loadWork;
-  final Future<dynamic> Function() loadFiles;
   @override
-  State<ProjectDialog> createState() => _ProjectDialogState();
+  ConsumerState<ProjectDialog> createState() => _ProjectDialogState();
 }
 
-class _ProjectDialogState extends State<ProjectDialog> {
+class _ProjectDialogState extends ConsumerState<ProjectDialog> {
   int tab = 0;
-  bool loading = true;
-  Map<String, dynamic> detail = const {};
 
-  /// spaces.admin_work_log: the project's runs (with their events and where
-  /// their time went), metered usage and memory charges. Null until loaded.
-  Map<String, dynamic>? workLog;
-  List<Map<String, dynamic>> files = const [];
+  late final String _id = '${widget.project['id'] ?? widget.project['space_id'] ?? ''}';
 
-  @override
-  void initState() {
-    super.initState();
-    load();
-  }
-
-  Future<void> load() async {
-    // Refreshing keeps the current detail visible until new data arrives.
-    try {
-      final value = await widget.loadDetail();
-      if (mounted) setState(() => detail = {...widget.project, ...asJsonMap(value)});
-    } catch (_) {
-      if (mounted) setState(() => detail = {...widget.project, ...detail});
-    } finally {
-      if (mounted && loading) setState(() => loading = false);
-    }
-  }
-
-  Future<void> loadTab(int value) async {
-    setState(() => tab = value);
-    try {
-      if (value == 4 && workLog == null) {
-        final value = await widget.loadWork();
-        if (mounted) setState(() => workLog = asJsonMap(value));
-      }
-      if (value == 3 && files.isEmpty) {
-        final value = await widget.loadFiles();
-        if (mounted) setState(() => files = asJsonMaps(asJsonMap(value)['files']));
-      }
-    } catch (_) {
-      // The caller already reported the failure.
-    }
-  }
+  /// What the list knew of the project, and on top of it what was read since.
+  Map<String, dynamic> get detail => {...widget.project, ...?ref.watch(adminProjectProvider(_id)).value};
 
   Map<String, dynamic> get budget => asJsonMap(detail['budget']);
   dynamic get cap =>
@@ -98,6 +54,8 @@ class _ProjectDialogState extends State<ProjectDialog> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(adminProjectProvider(_id), tellFailure);
+    if (tab == 3) ref.listen(adminFilesProvider(_id), tellFailure);
     final id = '${detail['id'] ?? widget.project['id']}';
     final name = '${detail['name'] ?? widget.project['name'] ?? 'Project'}';
     return DetailFrame(
@@ -119,9 +77,12 @@ class _ProjectDialogState extends State<ProjectDialog> {
         ('People', AppIcons.people),
       ],
       tab: tab,
-      onTab: loadTab,
-      onRefresh: load,
-      loading: loading,
+      onTab: (value) => setState(() => tab = value),
+      onRefresh: () => ref
+        ..invalidate(adminProjectProvider(_id))
+        ..invalidate(adminWorkProvider(_id))
+        ..invalidate(adminFilesProvider(_id)),
+      loading: ref.watch(adminProjectProvider(_id).select((read) => read.isLoading && !read.hasValue)),
       menu: AppPopupMenuButton<String>(
         onSelected: (value) {
           if (value == 'budget') _setBudget(id);
@@ -344,7 +305,7 @@ class _ProjectDialogState extends State<ProjectDialog> {
       AdminTableColumn(context.l10n.modified, width: 160),
     ],
     rows: [
-      for (final f in files)
+      for (final f in ref.watch(adminFilesProvider(_id)).value ?? const <Map<String, dynamic>>[])
         [
           Row(
             children: [
@@ -364,9 +325,11 @@ class _ProjectDialogState extends State<ProjectDialog> {
     ],
   );
   Widget _work() {
-    final log = workLog;
+    final read = ref.watch(adminWorkProvider(_id));
+    final log = read.value;
     if (log == null) {
-      return const SkeletonList(itemCount: 4);
+      if (read.isLoading) return const SkeletonList(itemCount: 4);
+      return AdminEmptyState('Could not load', '${read.error}', icon: AppIcons.cloudOff);
     }
     final scheme = Theme.of(context).colorScheme;
     final runs = asJsonMaps(log['runs']);

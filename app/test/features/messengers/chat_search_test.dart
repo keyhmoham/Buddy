@@ -12,6 +12,7 @@ import 'package:buddy/src/features/messengers/presentation/profile/chat_profile.
 import 'package:buddy/src/features/messengers/presentation/profile/group_profile.dart';
 import 'package:buddy/src/shared/profile/profile_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -150,7 +151,7 @@ void main() {
         ..groupDetails = g;
       repo = fakeDeps(messenger: api).messengers!;
       await repo.init();
-      await t.pumpWidget(MaterialApp(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: GroupProfilePage(repo: repo, api: api, chatId: 'chat1')));
+      await t.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: GroupProfilePage(repo: repo, api: api, chatId: 'chat1'))));
       await t.pumpAndSettle();
     }
 
@@ -196,7 +197,7 @@ void main() {
     repo = fakeDeps(messenger: api).messengers!;
     await repo.init();
     final opened = <String>[];
-    await t.pumpWidget(MaterialApp(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: Builder(builder: (c) => TextButton(onPressed: () => openChatProfile(c, repo: repo, api: api, chatId: 'chat1', userId: 'lid:5', onMessage: (id) async => opened.add(id)), child: const Text('open')))));
+    await t.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: Builder(builder: (c) => TextButton(onPressed: () => openChatProfile(c, repo: repo, api: api, chatId: 'chat1', userId: 'lid:5', onMessage: (id) async => opened.add(id)), child: const Text('open'))))));
     await t.tap(find.text('open'));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('profile-message')));

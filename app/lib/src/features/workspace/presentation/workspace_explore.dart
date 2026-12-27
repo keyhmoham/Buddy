@@ -9,6 +9,7 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/near_end.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
@@ -259,7 +260,6 @@ class _SearchResults extends ConsumerStatefulWidget {
 /// current space (members, installed agents/tools, space files/messages) while
 /// the Explore tab searches the whole platform, loading more on scroll.
 class _SearchResultsState extends ConsumerState<_SearchResults> {
-  final ScrollController _scroll = ScrollController();
   SearchAsk get _ask => (
     section: widget.section,
     global: widget.global,
@@ -267,23 +267,6 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
     spaceId: widget.spaceId,
     query: widget.query,
   );
-
-  @override
-  void initState() {
-    super.initState();
-    _scroll.addListener(_onScroll);
-  }
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  void _onScroll() {
-    if (!_scroll.hasClients || _scroll.position.extentAfter > 300) return;
-    unawaited(ref.read(workspaceSearchProvider(_ask).notifier).loadMore());
-  }
 
   /// Opens a result: a chat, a post, a space the user is in, or a profile.
   VoidCallback? _opener(SearchHit hit) {
@@ -405,8 +388,9 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
                   message: context.l10n.tryAnotherQueryOrClearFilters,
                 );
               }
-              return ListView.builder(
-                controller: _scroll,
+              return NearEnd(
+                onNear: () => unawaited(ref.read(workspaceSearchProvider(_ask).notifier).loadMore()),
+                child: ListView.builder(
                 padding: context.insets(const EdgeInsets.only(bottom: 12)),
                 itemCount: items.length + (found.more ? 1 : 0),
                 itemBuilder: (context, index) {
@@ -464,6 +448,7 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
                     ),
                   );
                 },
+                ),
               );
             },
           ),

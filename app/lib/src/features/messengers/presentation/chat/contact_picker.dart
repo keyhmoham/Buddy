@@ -1,6 +1,5 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/cached_image.dart';
@@ -12,6 +11,7 @@ import '../../../../design/widgets/page_app_bar.dart';
 import '../../../../design/widgets/page_tiles.dart';
 import '../../../../domain/models/messenger_group.dart';
 import '../../../../shared/widgets/avatar.dart';
+import '../../data/network_reads.dart';
 
 /// A person to send as a contact card.
 class ContactShare {
@@ -35,7 +35,7 @@ String? phoneOf(PersonRef p) {
 Future<ContactShare?> pickContact(BuildContext context, {required MessengerApi api, required String platformId, required String platformName, required String login, String how = ''}) =>
     Navigator.of(context).push<ContactShare>(MaterialPageRoute(builder: (_) => ContactPickerPage(api: api, platformId: platformId, platformName: platformName, login: login, how: how)));
 
-class ContactPickerPage extends StatefulWidget {
+class ContactPickerPage extends ConsumerStatefulWidget {
   const ContactPickerPage({super.key, required this.api, required this.platformId, required this.platformName, required this.login, this.how = ''});
   final MessengerApi api;
   final String platformId, platformName;
@@ -43,44 +43,23 @@ class ContactPickerPage extends StatefulWidget {
   final String how;
 
   @override
-  State<ContactPickerPage> createState() => _ContactPickerPageState();
+  ConsumerState<ContactPickerPage> createState() => _ContactPickerPageState();
 }
 
-class _ContactPickerPageState extends State<ContactPickerPage> {
+class _ContactPickerPageState extends ConsumerState<ContactPickerPage> {
   final _query = TextEditingController();
-  List<({PersonRef person, String phone})> _all = const [];
-  bool _loading = true;
-  bool _failed = false;
+  late final _contacts = networkContactsProvider((api: widget.api, platform: widget.platformId, login: widget.login));
 
   @override
   void initState() {
     super.initState();
     _query.addListener(() => setState(() {}));
-    unawaited(_load());
   }
 
   @override
   void dispose() {
     _query.dispose();
     super.dispose();
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _failed = false;
-    });
-    try {
-      final list = await widget.api.contacts(widget.platformId, widget.login);
-      final withPhone = [
-        for (final p in list)
-          if (phoneOf(p) != null) (person: p, phone: phoneOf(p)!),
-      ]..sort((a, b) => _sortKey(a.person.label).compareTo(_sortKey(b.person.label)));
-      if (mounted) setState(() => _all = withPhone);
-    } catch (_) {
-      if (mounted) setState(() => _failed = true);
-    }
-    if (mounted) setState(() => _loading = false);
   }
 
   static String _sortKey(String s) => s.trim().toLowerCase();
@@ -133,8 +112,13 @@ class _ContactPickerPageState extends State<ContactPickerPage> {
     final l10n = context.l10n;
     final q = _query.text.trim().toLowerCase();
     final digits = q.replaceAll(RegExp(r'\D'), '');
+    final contacts = ref.watch(_contacts);
+    final all = [
+      for (final p in contacts.value ?? const <PersonRef>[])
+        if (phoneOf(p) case final phone?) (person: p, phone: phone),
+    ]..sort((a, b) => _sortKey(a.person.label).compareTo(_sortKey(b.person.label)));
     final shown = [
-      for (final c in _all)
+      for (final c in all)
         if (q.isEmpty || c.person.label.toLowerCase().contains(q) || (digits.isNotEmpty && c.phone.replaceAll(RegExp(r'\D'), '').contains(digits))) c,
     ];
     final items = <Widget>[];
@@ -195,15 +179,15 @@ class _ContactPickerPageState extends State<ContactPickerPage> {
                 onTap: _byNumber,
               ),
               Divider(height: 1, color: scheme.outlineVariant),
-              if (_loading) Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.xl)), child: const Center(child: CircularProgressIndicator(strokeWidth: 2))),
-              if (!_loading && _failed)
+              if (contacts.isLoading) Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.xl)), child: const Center(child: CircularProgressIndicator(strokeWidth: 2))),
+              if (!contacts.isLoading && contacts.hasError)
                 Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.lg)), child: Column(children: [
                   Text(l10n.contactLoadFailed, textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)),
-                  TextButton(onPressed: _load, child: Text(l10n.retry)),
+                  TextButton(onPressed: () => ref.invalidate(_contacts), child: Text(l10n.retry)),
                 ])),
-              if (!_loading && !_failed && _all.isEmpty)
+              if (contacts.hasValue && !contacts.isLoading && all.isEmpty)
                 Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.lg)), child: Text(l10n.contactNone(widget.platformName), textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant))),
-              if (!_loading && _all.isNotEmpty && shown.isEmpty)
+              if (all.isNotEmpty && shown.isEmpty)
                 Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.lg)), child: Text(l10n.contactNoMatch, textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant))),
               ...items,
             ],

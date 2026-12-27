@@ -14,10 +14,6 @@ typedef AdminDirectAction =
       Map<String, dynamic> body,
     );
 
-/// Reads backend data a form needs to offer choices (providers, categories).
-typedef AdminLookup = Future<dynamic> Function(
-    String namespace, String action, Map<String, dynamic> body);
-
 /// Keys in an initial body that only describe the target to the form (its
 /// display name, current figures). They are never sent to the backend.
 const _contextKeys = {'_name', '_cap', '_spent', '_amount', '_kind', '_cost'};

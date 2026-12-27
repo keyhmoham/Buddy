@@ -3,11 +3,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/format_bytes.dart';
 import '../../../data/providers.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/customization/default_theme_packs.dart';
@@ -44,6 +44,8 @@ import '../../messengers/presentation/bridged_summary.dart';
 import '../../messengers/presentation/connected_messengers_page.dart';
 import '../../posts/presentation/my_profile.dart';
 import '../../store/presentation/store_pages.dart';
+import '../data/device_cache.dart';
+import '../data/my_preferences.dart';
 import 'settings_parts.dart';
 import 'widgets/devices_panel.dart';
 import 'widgets/notify_prefs_panel.dart';
@@ -139,8 +141,6 @@ class _SettingsScreenState extends _SettingsScreenBase
       _pane = _SettingsPane.messengers;
       _mobilePane = _SettingsPane.messengers;
     }
-    _loadPrefs();
-    _measureCache();
   }
 
   // ---------------------------------------------------------------- build

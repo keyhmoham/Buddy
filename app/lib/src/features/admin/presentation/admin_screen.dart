@@ -69,13 +69,6 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
       namespace: call.namespace,
       action: call.action,
       initialBody: call.body,
-      lookup: (namespace, action, body) =>
-          ref.read(buddyServiceProvider).invokeAction(
-            namespace,
-            action,
-            body: body,
-            timeout: const Duration(minutes: 1),
-          ),
     );
     if (body == null || !mounted) return;
     try {

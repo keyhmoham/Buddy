@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/inline_text.dart';
 import '../../../../data/services/messenger_api.dart';
@@ -14,54 +15,20 @@ import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/page_tiles.dart';
 import '../../../../design/widgets/row_parts.dart';
 import '../../../../domain/models/messenger.dart';
-import '../../../../domain/models/messenger_message.dart';
+import '../../data/network_reads.dart';
 import '../chat_media_list.dart';
 
 /// The newest pictures of a chat on its profile, with a way to all of them and
 /// to its links. Draws nothing until the network answered, and nothing when it
 /// has none.
-class SharedMedia extends StatefulWidget {
+class SharedMedia extends ConsumerWidget {
   const SharedMedia({super.key, required this.api, required this.chat});
   final MessengerApi api;
   final BridgedChat chat;
 
-  @override
-  State<SharedMedia> createState() => _SharedMediaState();
-}
-
-class _SharedMediaState extends State<SharedMedia> {
   static const _shown = 3;
-  List<LibraryItem> _media = const [];
-  LibraryPage _links = const LibraryPage();
 
-  @override
-  void initState() {
-    super.initState();
-    unawaited(_load());
-  }
-
-  Future<LibraryPage> _page(String kind, int limit) async {
-    try {
-      return await widget.api.library(widget.chat.id, kind: kind, limit: limit);
-    } catch (_) {
-      // A network without this kind: the profile says nothing about it.
-      return const LibraryPage();
-    }
-  }
-
-  Future<void> _load() async {
-    final (media, links) = await (_page('media', _shown), _page('links', 1)).wait;
-    if (!mounted) return;
-    setState(() {
-      _media = [
-        for (final it in media.items)
-          if (it.media != null) it,
-      ].take(_shown).toList();
-      _links = links;
-    });
-  }
-
-  void _open(String title, List<String> kinds) => unawaited(
+  void _open(BuildContext context, String title, List<String> kinds) => unawaited(
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => Scaffold(
@@ -69,8 +36,8 @@ class _SharedMediaState extends State<SharedMedia> {
           body: Padding(
             padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
             child: ChatMediaList(
-              api: widget.api,
-              chat: widget.chat,
+              api: api,
+              chat: chat,
               kinds: kinds,
             ),
           ),
@@ -80,34 +47,37 @@ class _SharedMediaState extends State<SharedMedia> {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final shared = ref.watch(sharedMediaProvider((api: api, chat: chat.id))).value;
+    if (shared == null) return const SizedBox.shrink();
+    final shown = shared.media.take(_shown).toList();
     final media = inlineText(context, 'Media', 'رسانه');
     final links = inlineText(context, 'Links', 'پیوندها');
-    final count = _links.counts['links'] ?? 0;
+    final count = shared.links.counts['links'] ?? 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_media.isNotEmpty) ...[
+        if (shown.isNotEmpty) ...[
           SectionTitle(
             media,
             more: inlineText(context, 'More', 'بیشتر'),
-            onMore: () => _open(media, const ['media', 'gif']),
+            onMore: () => _open(context, media, const ['media', 'gif']),
           ),
           Row(
             children: [
               for (var i = 0; i < _shown; i++) ...[
                 if (i > 0) SizedBox(width: context.space(6)),
                 Expanded(
-                  child: i >= _media.length
+                  child: i >= shown.length
                       ? const SizedBox.shrink()
                       : SizedBox(
                           height: 108,
                           child: CornerClip(
                             corners: context.corners(AppShape.control),
                             child: LibraryTile(
-                              item: _media[i],
-                              api: widget.api,
-                              chat: widget.chat,
+                              item: shown[i],
+                              api: api,
+                              chat: chat,
                             ),
                           ),
                         ),
@@ -116,7 +86,7 @@ class _SharedMediaState extends State<SharedMedia> {
             ],
           ),
         ],
-        if (_links.items.isNotEmpty) ...[
+        if (shared.links.items.isNotEmpty) ...[
           SizedBox(height: context.space(12)),
           ListCard(
             children: [
@@ -135,7 +105,7 @@ class _SharedMediaState extends State<SharedMedia> {
                   style: AppRow.subtitleStyle(context),
                 ),
                 end: const RowArrow(),
-                onTap: () => _open(links, const ['links']),
+                onTap: () => _open(context, links, const ['links']),
               ),
             ],
           ),

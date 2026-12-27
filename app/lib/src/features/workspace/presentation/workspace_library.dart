@@ -1,7 +1,7 @@
-import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import '../../../core/l10n/l10n.dart';
 import '../../../data/providers.dart';
@@ -58,7 +58,6 @@ class LibraryPanel extends ConsumerWidget {
     this.flat = false,
     this.spaceId = '',
     this.roomId = '',
-    this.fileRevision = 0,
     required this.onTab,
     this.onOpenApp,
     this.onOpenFile,
@@ -90,7 +89,6 @@ class LibraryPanel extends ConsumerWidget {
 
   /// Bumped whenever files are uploaded/attached so the file library tabs
   /// (Docs/GIFs/Media/Audio) reload.
-  final int fileRevision;
   final ValueChanged<int> onTab;
   final ValueChanged<String> openRoom;
   final ValueChanged<Bot>? onOpenApp;
@@ -406,7 +404,6 @@ class LibraryPanel extends ConsumerWidget {
         spaceId: spaceId,
         roomId: roomId,
         kind: tab,
-        fileRevision: fileRevision,
       );
     }
     if (tab == 1) {
@@ -523,14 +520,13 @@ class DirectChatLibrary extends StatelessWidget {
     this.onOpenApp,
     this.appConnections = const {},
     this.onConnectApp,
-    this.fileRevision = 0,
     this.card = false,
     this.mediaBuilder,
-    this.probe,
+    this.presence,
   });
 
-  /// Reads which of the gated tabs (Links, GIFs, Media, Audio) have content, when the drawer opens. Without it all show.
-  final Future<Set<int>> Function()? probe;
+  /// Which of the gated tabs (Links, GIFs, Media, Audio) have content, read when the drawer opens. Without it all show.
+  final ProviderListenable<AsyncValue<Set<int>>>? presence;
 
   /// See [LibraryPanel.mediaBuilder].
   final Widget Function(BuildContext context, int tab)? mediaBuilder;
@@ -548,7 +544,6 @@ class DirectChatLibrary extends StatelessWidget {
   final Map<String, ({String auth, bool connected, String name})>
   appConnections;
   final void Function(Bot bot, bool reconnect)? onConnectApp;
-  final int fileRevision;
 
   /// Glass card, for the desktop flyout. The drawer stays flat.
   final bool card;
@@ -572,8 +567,7 @@ class DirectChatLibrary extends StatelessWidget {
           flat: !card,
           spaceId: spaceId,
           roomId: roomId,
-          fileRevision: fileRevision,
-          onTab: onTab,
+            onTab: onTab,
           onAddBot: onAddBot,
           onRemoveBot: onRemoveBot,
           onAddApp: onAddApp,
@@ -588,12 +582,8 @@ class DirectChatLibrary extends StatelessWidget {
   }
 
   Widget _withPresence(Widget Function(Set<int>? present) build) {
-    final read = probe;
+    final read = presence;
     if (read == null || spaceId.isEmpty) return build(null);
-    return LibraryPresence(
-      probeKey: '$spaceId/$roomId/${mediaBuilder != null}',
-      probe: read,
-      builder: (context, present) => build(present),
-    );
+    return Consumer(builder: (context, ref, _) => build(ref.watch(read).value));
   }
 }

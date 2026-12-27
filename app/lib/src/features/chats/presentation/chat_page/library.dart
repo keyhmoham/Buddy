@@ -91,6 +91,6 @@ mixin _ChatPageLibrary on _ChatPageBase {
     appConnections: _talk.connections,
     onConnectApp: _connectLibraryApp,
     card: card,
-    probe: () => probeRoomLibrary(ref.read(buddyServiceProvider), chat.spaceId, chat.roomId),
+    presence: roomLibraryProvider((space: chat.spaceId, room: chat.roomId, whole: false, agents: '')),
   );
 }

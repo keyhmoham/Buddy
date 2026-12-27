@@ -32,9 +32,7 @@ class PlatformHome extends ConsumerStatefulWidget {
 
 class _PlatformHomeState extends ConsumerState<PlatformHome>
     with WidgetsBindingObserver {
-  PlatformInfo? _info;
-  Object? _error;
-  bool _loading = true;
+  PlatformInfo? get _info => ref.read(platformInfoProvider).value;
 
   /// Waking the platform's computer: under way, and whether it answered.
   Future<bool>? _waking;
@@ -46,7 +44,11 @@ class _PlatformHomeState extends ConsumerState<PlatformHome>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _load();
+    ref.listenManual(platformInfoProvider, fireImmediately: true, (_, now) {
+      if (now.isLoading || now.value?.frontend == null) return;
+      _wakeError = '';
+      unawaited(_ensureAwake(force: true));
+    });
   }
 
   @override
@@ -120,28 +122,7 @@ class _PlatformHomeState extends ConsumerState<PlatformHome>
     return false;
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final info = await ref.read(buddyServiceProvider).platformInfo();
-      if (!mounted) return;
-      setState(() {
-        _info = info;
-        _loading = false;
-        _wakeError = '';
-      });
-      if (info.frontend != null) unawaited(_ensureAwake(force: true));
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e;
-        _loading = false;
-      });
-    }
-  }
+  void _reload() => ref.invalidate(platformInfoProvider);
 
   void _openWorkspace() {
     Navigator.of(context).push(MaterialPageRoute<void>(
@@ -158,7 +139,7 @@ class _PlatformHomeState extends ConsumerState<PlatformHome>
         onSelected: (choice) {
           switch (choice) {
             case 'reload':
-              _load();
+              _reload();
             case 'workspace':
               _openWorkspace();
             case 'signout':
@@ -227,11 +208,12 @@ class _PlatformHomeState extends ConsumerState<PlatformHome>
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) {
+    final read = ref.watch(platformInfoProvider);
+    if (read.isLoading) {
       return const Scaffold(body: SafeArea(child: SkeletonPage()));
     }
-    final info = _info;
-    if (_error != null || info == null) {
+    final info = read.value;
+    if (read.hasError || info == null) {
       return Scaffold(
         body: SafeArea(
           child: Center(
@@ -245,10 +227,10 @@ class _PlatformHomeState extends ConsumerState<PlatformHome>
                 Text(context.l10n.thisPlatformCouldNotBeReached,
                     style: Theme.of(context).textTheme.titleMedium),
                 SizedBox(height: context.space(4)),
-                Text('$_error', textAlign: TextAlign.center),
+                Text('${read.error}', textAlign: TextAlign.center),
                 SizedBox(height: context.space(16)),
                 FilledButton.icon(
-                    onPressed: _load,
+                    onPressed: _reload,
                     icon: const Icon(AppIcons.refreshCw),
                     label: Text(context.l10n.tryAgain)),
                 TextButton(onPressed: _signOut, child: Text(context.l10n.signOut)),

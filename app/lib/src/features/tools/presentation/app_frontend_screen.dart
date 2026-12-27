@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,6 +12,7 @@ import '../../../domain/models/bot.dart';
 import '../../../elpian/elpian.dart';
 import '../../../shared/elpian/app_bridge.dart';
 import '../../../shared/elpian/app_frontend_theme.dart';
+import '../data/tool_reads.dart';
 
 /// Full-screen sandbox that runs an app's elpian frontend inside the
 /// client. The frontend talks to its wasm backend through the user-signed
@@ -22,7 +21,7 @@ import '../../../shared/elpian/app_frontend_theme.dart';
 /// exposed so sandbox tooling (e.g. the file explorer) can drive the docker
 /// sandbox. The app's color system is injected as a stylesheet so the frontend
 /// follows the host theme.
-class AppFrontendScreen extends ConsumerStatefulWidget {
+class AppFrontendScreen extends ConsumerWidget {
   const AppFrontendScreen({
     super.key,
     required this.bot,
@@ -32,100 +31,60 @@ class AppFrontendScreen extends ConsumerStatefulWidget {
   final String spaceId;
 
   @override
-  ConsumerState<AppFrontendScreen> createState() => _AppFrontendScreenState();
-}
-
-class _AppFrontendScreenState extends ConsumerState<AppFrontendScreen> {
-  String? _source;
-  Map<String, dynamic>? _manifest;
-  String? _error;
-  bool _loading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    try {
-      final bundle =
-          await ref.read(buddyServiceProvider).fetchBotFrontend(widget.bot.id);
-      final decoded = jsonDecode(bundle);
-      final manifest = decoded is Map ? decoded['manifest'] : null;
-      final source = decoded is Map ? decoded['source'] : null;
-      setState(() {
-        _manifest = manifest is Map<String, dynamic> ? manifest : null;
-        _source = source?.toString();
-        _loading = false;
-      });
-    } catch (e) {
-      setState(() {
-        _error = e.toString();
-        _loading = false;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final frontend = appFrontendProvider(bot.id);
+    final read = ref.watch(frontend);
+    final version = read.value?.version;
     return Scaffold(
       appBar: PageAppBar(
-        title: Text(_manifest != null
-            ? '${widget.bot.name} v${_manifest!['version'] ?? '?'}'
-            : widget.bot.name),
+        title: Text(version == null ? bot.name : '${bot.name} v$version'),
         actions: [
-          if (_source != null)
+          if (read.hasValue)
             IconButton(
               tooltip: appL10n.data('Reload app'),
               icon: const Icon(AppIcons.refreshCw),
-              onPressed: () {
-                setState(() => _loading = true);
-                _load();
-              },
+              onPressed: () => ref.invalidate(frontend),
             ),
         ],
       ),
-      body: _buildBody(context),
+      body: read.isLoading
+          ? const SkeletonPage()
+          : read.hasError
+          ? _failed(context, read.error!, () => ref.invalidate(frontend))
+          : _program(context, ref, read.requireValue.source),
     );
   }
 
-  Widget _buildBody(BuildContext context) {
-    if (_loading) {
-      return const SkeletonPage();
-    }
-    if (_error != null) {
-      return Center(
-        child: Padding(
-          padding: context.insets(const EdgeInsets.all(24)),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(AppIcons.circleAlert,
-                size: context.iconSize(44), color: AppColors.dangerOf(context)),
-            SizedBox(height: context.space(12)),
-            Text(appL10n.data('Could not load the app'),
-                style: TextStyle(fontWeight: context.weight(700))),
-            SizedBox(height: context.space(6)),
-            Text(_error!,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: context.text.small)),
-            SizedBox(height: context.space(16)),
-            FilledButton(onPressed: _load, child: Text(appL10n.data('Retry'))),
-          ]),
-        ),
-      );
-    }
-    if (_source == null || _source!.isEmpty) {
-      return Center(child: Text(appL10n.data('This app has no screen.')));
-    }
+  Widget _failed(BuildContext context, Object error, VoidCallback again) => Center(
+    child: Padding(
+      padding: context.insets(const EdgeInsets.all(24)),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Icon(AppIcons.circleAlert,
+            size: context.iconSize(44), color: AppColors.dangerOf(context)),
+        SizedBox(height: context.space(12)),
+        Text(appL10n.data('Could not load the app'),
+            style: TextStyle(fontWeight: context.weight(700))),
+        SizedBox(height: context.space(6)),
+        Text('$error',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: context.text.small)),
+        SizedBox(height: context.space(16)),
+        FilledButton(onPressed: again, child: Text(appL10n.data('Retry'))),
+      ]),
+    ),
+  );
+
+  Widget _program(BuildContext context, WidgetRef ref, String source) {
+    if (source.isEmpty) return Center(child: Text(appL10n.data('This app has no screen.')));
     final bridge = AppHostBridge(
       ref.read(buddyServiceProvider),
-      botId: widget.bot.id,
+      botId: bot.id,
       userId: ref.read(sessionProvider).session?.accountId ?? '',
-      spaceId: widget.spaceId,
+      spaceId: spaceId,
     );
     return ElpianVmWidget.fromCode(
-      machineId: 'app-${widget.bot.id}',
-      code: _source!,
+      machineId: 'app-${bot.id}',
+      code: source,
       runtime: ElpianRuntime.quickJs,
       stylesheet: AppFrontendTheme.stylesheet(Theme.of(context)),
       hostHandlers: bridge.buildHostHandlers(),

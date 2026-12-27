@@ -1,6 +1,6 @@
-import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
@@ -9,6 +9,7 @@ import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../data/admin_reads.dart';
 import 'admin_calls.dart';
 import 'admin_cards.dart';
 import 'admin_charts.dart';
@@ -18,47 +19,30 @@ import 'admin_table.dart';
 import 'admin_tone.dart';
 import 'admin_widgets.dart';
 
-class UserDialog extends StatefulWidget {
+class UserDialog extends ConsumerStatefulWidget {
   const UserDialog({super.key, 
     required this.account,
     required this.onAction,
     required this.onEdit,
-    required this.loadFinance,
     this.initialTab = 0,
   });
   final Map<String, dynamic> account;
   final AdminAction onAction;
   final VoidCallback onEdit;
-  final Future<dynamic> Function() loadFinance;
   final int initialTab;
   @override
-  State<UserDialog> createState() => _UserDialogState();
+  ConsumerState<UserDialog> createState() => _UserDialogState();
 }
 
-class _UserDialogState extends State<UserDialog> {
+class _UserDialogState extends ConsumerState<UserDialog> {
   late int tab = widget.initialTab;
-  bool loading = true;
-  Map<String, dynamic> finance = const {};
-  @override
-  void initState() {
-    super.initState();
-    load();
-  }
 
-  Future<void> load() async {
-    // Refreshing keeps the current figures visible until new ones arrive.
-    try {
-      final value = asJsonMap(await widget.loadFinance());
-      if (mounted) setState(() => finance = value);
-    } catch (_) {
-      // The caller already reported the failure.
-    } finally {
-      if (mounted && loading) setState(() => loading = false);
-    }
-  }
+  late final _money = adminFinanceProvider('${widget.account['id']}');
+  Map<String, dynamic> get finance => ref.watch(_money).value ?? const {};
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(_money, tellFailure);
     final a = widget.account;
     final name = displayName(a);
     return DetailFrame(
@@ -73,8 +57,8 @@ class _UserDialogState extends State<UserDialog> {
       ],
       tab: tab,
       onTab: (value) => setState(() => tab = value),
-      onRefresh: load,
-      loading: loading,
+      onRefresh: () => ref.invalidate(_money),
+      loading: ref.watch(_money.select((read) => read.isLoading && !read.hasValue)),
       menu: AppPopupMenuButton<String>(
         onSelected: (value) {
           if (value == 'delete') {

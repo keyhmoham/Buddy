@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
 import 'account_cache.dart';
+import 'account_files.dart';
 import 'account_scope.dart';
 import 'cache_backend.dart';
 import 'cache_policy.dart';
@@ -68,9 +69,19 @@ class ReadCache {
         await held.close();
       }
       await backend.delete(accountId);
-      await AccountScope.wiped(accountId);
+      await AccountFiles.delete(accountId);
     });
   }
+
+  /// Forgets what is kept of [accountId], which stays signed in.
+  Future<void> empty(String accountId) => _serial(() async {
+    await (await _storeFor(accountId))?.clear();
+    await AccountFiles.delete(accountId);
+  });
+
+  /// How many bytes of [accountId] are kept.
+  Future<int> size(String accountId) async =>
+      (await (await _storeFor(accountId))?.size() ?? 0) + await AccountFiles.size(accountId);
 
   Future<void> _writeChain = Future.value();
 

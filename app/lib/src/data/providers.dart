@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import '../core/live/live_connection.dart';
 import '../core/live/live_event.dart';
 import '../core/network/node_config.dart';
+import '../core/platform/platform_mode.dart';
 import 'local_messenger/composite_messenger_api.dart';
 import 'local_messenger/local_aware_agent_api.dart';
 import 'local_messenger/local_messenger_hub.dart';
@@ -126,3 +127,7 @@ final balePayProvider = Provider<BalePayApi?>((ref) {
 extension ReadProvider on BuildContext {
   T read<T>(ProviderListenable<T> provider) => ProviderScope.containerOf(this, listen: false).read(provider);
 }
+
+/// The platform this client was made for: its name and its frontend
+/// (`PlatformMode`).
+final platformInfoProvider = FutureProvider.autoDispose<PlatformInfo>((ref) => ref.watch(buddyServiceProvider).platformInfo());

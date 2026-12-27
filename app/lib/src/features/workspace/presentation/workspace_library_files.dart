@@ -5,12 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/format_bytes.dart';
-import '../../../data/providers.dart';
+import '../../../data/paged.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/near_end.dart';
 import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../shared/library_presence.dart';
+import '../data/space_files.dart';
 import 'workspace_library_cards.dart';
 
 class LibraryEmpty extends StatelessWidget {
@@ -27,98 +28,23 @@ class LibraryEmpty extends StatelessWidget {
 }
 
 /// File-backed library content for the Docs/Links/GIFs/Media/Audio tabs.
-class LibraryFilesList extends ConsumerStatefulWidget {
-  const LibraryFilesList({super.key, 
-    required this.spaceId,
-    required this.roomId,
-    required this.kind,
-    this.fileRevision = 0,
-  });
+class LibraryFilesList extends ConsumerWidget {
+  const LibraryFilesList({super.key, required this.spaceId, required this.roomId, required this.kind});
   final String spaceId;
   final String roomId;
+
+  /// The tab: 3 Docs, 4 Links, 5 GIFs, 6 Media, 7 Audio.
   final int kind;
-  final int fileRevision;
-  @override
-  ConsumerState<LibraryFilesList> createState() => _LibraryFilesListState();
-}
-
-class _LibraryFilesListState extends ConsumerState<LibraryFilesList> {
-  static const _pageSize = 50;
-  List<Map<String, dynamic>> _files = const [];
-  bool _loading = true;
-  bool _loadingMore = false;
-  bool _hasMore = true;
-  int _offset = 0;
 
   @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  @override
-  void didUpdateWidget(covariant LibraryFilesList old) {
-    super.didUpdateWidget(old);
-    if (old.spaceId != widget.spaceId ||
-        old.roomId != widget.roomId ||
-        old.kind != widget.kind ||
-        old.fileRevision != widget.fileRevision) {
-      _load();
-    }
-  }
-
-  Future<void> _load({bool more = false}) async {
-    if (widget.spaceId.isEmpty) {
-      setState(() {
-        _files = const [];
-        _loading = false;
-      });
-      return;
-    }
-    if (more) {
-      if (_loadingMore || !_hasMore || _loading) return;
-      setState(() => _loadingMore = true);
-    } else {
-      setState(() => _loading = true);
-    }
-    try {
-      final offset = more ? _offset : 0;
-      final all = await ref.read(buddyServiceProvider).fetchFiles(
-        widget.spaceId,
-        roomId: widget.roomId,
-        limit: _pageSize,
-        offset: offset,
-      );
-      final files = all.where(_matchesKind).toList();
-      if (!mounted) return;
-      setState(() {
-        if (more) {
-          _files = [..._files, ...files];
-          _offset += all.length;
-        } else {
-          _files = files;
-          _offset = all.length;
-        }
-        _hasMore = all.length >= _pageSize;
-        _loading = false;
-        _loadingMore = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _files = const [];
-        _loading = false;
-        _loadingMore = false;
-      });
-    }
-  }
-
-  bool _matchesKind(Map<String, dynamic> file) => libraryTabMatches(widget.kind, file['mime'] as String? ?? '');
-
-  @override
-  Widget build(BuildContext context) {
-    if (_loading) return const SkeletonList();
-    if (_files.isEmpty) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = spaceFilesProvider((space: spaceId, room: roomId, tab: kind));
+    final read = spaceId.isEmpty ? null : ref.watch(provider);
+    if (read != null && read.isLoading && !read.hasValue) return const SkeletonList();
+    final pages = read?.value ?? const Paged<Map<String, dynamic>>([]);
+    final files = pages.items;
+    final wantsMore = pages.hasMore && pages.moreError == null;
+    if (files.isEmpty) {
       return Center(
         child: Padding(
           padding: context.insets(const EdgeInsets.all(18)),
@@ -133,27 +59,22 @@ class _LibraryFilesListState extends ConsumerState<LibraryFilesList> {
         ),
       );
     }
-    return NotificationListener<ScrollNotification>(
-      onNotification: (n) {
-        if (_hasMore && !_loadingMore && n.metrics.extentAfter < 250) {
-          unawaited(_load(more: true));
-        }
-        return false;
+    return NearEnd(
+      fill: true,
+      onNear: () {
+        if (wantsMore) unawaited(ref.read(provider.notifier).more());
       },
       child: ListView.separated(
         padding: EdgeInsets.zero,
-        itemCount: _files.length + (_hasMore || _loadingMore ? 1 : 0),
+        itemCount: files.length + (wantsMore ? 1 : 0),
         separatorBuilder: (_, _) => SizedBox(height: context.space(7)),
         itemBuilder: (context, index) {
-          if (index >= _files.length) {
-            return const SkeletonListTile();
-          }
-          final file = _files[index];
-          final name = file['name'] as String? ?? 'file';
+          if (index >= files.length) return const SkeletonListTile();
+          final file = files[index];
           final mime = file['mime'] as String? ?? '';
           final size = (file['size'] as num?)?.toInt() ?? 0;
           return LibraryCard(
-            title: name,
+            title: file['name'] as String? ?? 'file',
             icon: _iconFor(mime),
             subtitle: [
               if (mime.isNotEmpty) mime,

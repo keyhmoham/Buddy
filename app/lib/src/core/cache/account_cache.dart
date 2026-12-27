@@ -292,6 +292,21 @@ class AccountCache {
 
   // ── lifecycle ─────────────────────────────────────────────────────────────
 
+  /// About how many bytes the records take.
+  Future<int> size() async {
+    if (_closed) return 0;
+    var bytes = 0;
+    for (final doc in await _docs.find(_db)) {
+      bytes += doc.value['n'] as int? ?? 0;
+    }
+    for (final chat in await _meta.findKeys(_db)) {
+      for (final message in await _log(chat).find(_db)) {
+        bytes += _approxBytes(message.value);
+      }
+    }
+    return bytes;
+  }
+
   Future<void> clear() async {
     if (_closed) return;
     final chats = await _meta.findKeys(_db);

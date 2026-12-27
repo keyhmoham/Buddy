@@ -12,6 +12,7 @@ import 'package:buddy/src/features/messengers/presentation/groups/new_group_page
 import 'package:buddy/src/features/messengers/presentation/groups/people_picker.dart';
 import 'package:buddy/src/features/messengers/presentation/profile/group_profile.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
@@ -72,7 +73,7 @@ void main() {
       api.people['+1555123'] = dee;
       api.people['+1555456'] = eli;
       // Pushed over another page, as in the app: a message shown after it closes lands on that page.
-      await tester.pumpWidget(MaterialApp(
+      await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
@@ -83,7 +84,7 @@ void main() {
             ),
           ),
         ),
-      ));
+      )));
       await tester.tap(find.text('new group'));
       await tester.pumpAndSettle();
     }
@@ -193,7 +194,7 @@ void main() {
     Future<void> openPicker(WidgetTester tester, {Set<String> exclude = const {}, bool needMxid = false}) async {
       phone(tester);
       await setUpRepo();
-      await tester.pumpWidget(MaterialApp(home: Scaffold(body: PeoplePicker(api: api, platform: wa, login: 'L1', exclude: exclude, needMxid: needMxid))));
+      await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(home: Scaffold(body: PeoplePicker(api: api, platform: wa, login: 'L1', exclude: exclude, needMxid: needMxid)))));
       await tester.pump();
       await tester.pump();
     }
@@ -224,7 +225,7 @@ void main() {
       phone(tester);
       await setUpRepo();
       api.contactList = [dee, eli];
-      await tester.pumpWidget(MaterialApp(home: Scaffold(body: PeoplePicker(api: api, platform: wa, login: 'L1', exclude: const {'1555456'}))));
+      await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(home: Scaffold(body: PeoplePicker(api: api, platform: wa, login: 'L1', exclude: const {'1555456'})))));
       await tester.pump();
       await tester.pump();
       expect(find.byKey(const ValueKey('person-1555123')), findsOneWidget);
@@ -236,7 +237,7 @@ void main() {
       phone(tester);
       await setUpRepo();
       api.contactList = [dee, const PersonRef(id: 'x', name: 'No Matrix user')];
-      await tester.pumpWidget(MaterialApp(home: Scaffold(body: PeoplePicker(api: api, platform: wa, login: 'L1', needMxid: true))));
+      await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(home: Scaffold(body: PeoplePicker(api: api, platform: wa, login: 'L1', needMxid: true)))));
       await tester.pump();
       await tester.pump();
       expect(find.byKey(const ValueKey('person-1555123')), findsOneWidget);
@@ -258,7 +259,7 @@ void main() {
       phone(tester);
       await setUpRepo();
       api.groupDetails = d;
-      await tester.pumpWidget(MaterialApp(
+      await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
@@ -270,7 +271,7 @@ void main() {
             ),
           ),
         ),
-      ));
+      )));
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
     }
@@ -292,7 +293,7 @@ void main() {
       // the group call is refused (the network lists a channel's members to its admins only); the profile answers
       api.groupFailure = const GatewayException('permission_denied', 'CHAT_ADMIN_REQUIRED', status: 403);
       api.profiles['g1|'] = const BridgedProfile(chatId: 'g1', platform: 'telegram', kind: 'channel', name: 'News', about: 'daily news', members: 4200, rich: true);
-      await tester.pumpWidget(MaterialApp(home: GroupProfilePage(repo: repo, api: api, chatId: 'g1')));
+      await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(home: GroupProfilePage(repo: repo, api: api, chatId: 'g1'))));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('group-title')), findsOneWidget);
       expect(find.text('News'), findsWidgets);

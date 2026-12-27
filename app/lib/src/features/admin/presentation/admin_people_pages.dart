@@ -793,22 +793,11 @@ Widget projectsPage(AdminPageHostState host) {
 }
 
 void showProject(AdminPageHostState host, Map<String, dynamic> project) {
-  final id = '${project['id'] ?? project['space_id'] ?? ''}';
   showAppDialog<void>(
     context: host.context,
     builder: (context) => ProjectDialog(
       project: project,
       onAction: host.widget.onAction,
-      loadDetail: () => host.widget.onDirectAction('spaces', 'space_detail', {
-        'space': id,
-        'admin': true,
-      }),
-      loadWork: () => host.widget.onDirectAction('spaces', 'admin_work_log', {
-        'space': id,
-        'limit': 200,
-      }),
-      loadFiles: () =>
-          host.widget.onDirectAction('spaces', 'admin_files', {'space': id}),
     ),
   );
 }
@@ -825,11 +814,6 @@ void showUser(
       initialTab: tab,
       onAction: host.widget.onAction,
       onEdit: () => editUser(host, account),
-      loadFinance: () => host.widget.onDirectAction(
-        'finance',
-        'admin_account',
-        {'account': account['id'], 'limit': 200},
-      ),
     ),
   );
 }

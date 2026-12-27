@@ -85,9 +85,9 @@ mixin _BridgedRoomPageLibrary on _BridgedRoomPageBase {
       appConnections: _connections,
       onConnectApp: _connectLibraryApp,
       card: card,
-      probe: isLocalChat(chat.id)
-          ? () => probeRoomLibrary(ref.read(buddyServiceProvider), a?.spaceId ?? '', a?.roomId ?? '')
-          : () => probeMessengerLibrary(widget.api, chat.id),
+      presence: isLocalChat(chat.id)
+          ? roomLibraryProvider((space: a?.spaceId ?? '', room: a?.roomId ?? '', whole: false, agents: ''))
+          : messengerLibraryProvider((api: widget.api, chat: chat.id)),
       // A messenger chat's media is read from its network, not from the Decillion room's files.
       mediaBuilder: isLocalChat(chat.id)
           ? null

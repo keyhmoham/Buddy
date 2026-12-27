@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,6 +6,7 @@ import '../../../../data/providers.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../domain/models/mcp_directory.dart';
+import '../../data/tool_reads.dart';
 import 'mcp_connect_dialog.dart';
 import 'mcp_directory_view.dart';
 import 'mcp_sign_in.dart';
@@ -34,35 +33,10 @@ class McpLoginCardView extends ConsumerStatefulWidget {
 }
 
 class _McpLoginCardViewState extends ConsumerState<McpLoginCardView> {
-  LoginCardState _state = LoginCardState.loading;
   bool _busy = false;
   String? _problem;
 
   McpSignIn get _sign => widget.sign ?? McpSignIn(ref.read(buddyServiceProvider));
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(_read());
-  }
-
-  /// Whether the person is signed in is the node's to say.
-  Future<void> _read() async {
-    try {
-      final c = await ref.read(buddyServiceProvider)
-          .toolConnection(widget.card.bot, widget.card.space);
-      if (!mounted) return;
-      setState(() => _state = loginCardState(
-          loading: false,
-          failed: false,
-          auth: c.auth,
-          connected: c.connected));
-    } catch (_) {
-      if (mounted) {
-        setState(() => _state = loginCardState(loading: false, failed: true));
-      }
-    }
-  }
 
   /// Runs inside the tap: on the web the sign-in window has to open before
   /// anything is awaited.
@@ -103,15 +77,22 @@ class _McpLoginCardViewState extends ConsumerState<McpLoginCardView> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-    unawaited(_read());
+    if (mounted) ref.invalidate(toolConnectionProvider((bot: card.bot, space: card.space)));
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final card = widget.card;
-    final connected = _state == LoginCardState.connected;
-    final open = _state == LoginCardState.open;
+    final read = ref.watch(toolConnectionProvider((bot: card.bot, space: card.space)));
+    final state = loginCardState(
+      loading: read.isLoading && !read.hasValue,
+      failed: read.hasError,
+      auth: read.value?.auth,
+      connected: read.value?.connected,
+    );
+    final connected = state == LoginCardState.connected;
+    final open = state == LoginCardState.open;
     final title = connected
         ? context.l10n.signedInTo(card.name)
         : open
@@ -134,7 +115,7 @@ class _McpLoginCardViewState extends ConsumerState<McpLoginCardView> {
           Text(card.reason),
         ],
         SizedBox(height: context.space(8)),
-        if (_state == LoginCardState.loading)
+        if (state == LoginCardState.loading)
           const SizedBox(
               width: 16,
               height: 16,

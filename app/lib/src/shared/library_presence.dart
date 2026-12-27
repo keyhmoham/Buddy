@@ -1,8 +1,7 @@
-import 'dart:async';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:flutter/widgets.dart';
-
-import '../core/l10n/l10n.dart';
+import '../core/utils/json_read.dart';
+import '../data/providers.dart';
 import '../data/services/buddy_service.dart';
 import '../data/services/messenger_api.dart';
 
@@ -35,128 +34,118 @@ bool libraryTabMatches(int tab, String mime) {
   }
 }
 
-/// Which gated tabs a room has something for, from its file library (and, with [previews], its published previews).
-/// It reads up to [maxPages] pages of 100 files, and stops once every kind has been seen.
-Future<Set<int>> probeRoomLibrary(BuddyService service, String spaceId, String roomId,
-    {bool previews = false, List<String> memoryAgents = const [], bool memory = false, int maxPages = 3}) async {
+/// A room's library: its files and, for the [whole] library of a space, the
+/// previews its computer publishes and the notes of its [agents] (their names,
+/// a line each).
+typedef RoomLibrary = ({String space, String room, bool whole, String agents});
+
+/// Which gated tabs a room has something for. Read when its drawer opens
+/// (never before, so that opening a chat costs nothing extra) and again once
+/// something of it changed; what was known shows meanwhile.
+final roomLibraryProvider = FutureProvider.family<Set<int>, RoomLibrary>((ref, of) async {
+  ref
+    ..watch(accountIdProvider)
+    ..follow({'files', if (of.whole) 'computer'}, space: of.space);
+  final service = ref.watch(buddyServiceProvider);
+  final (files, previews, notes) = await (
+    _kindsOfFiles(service, of.space, of.room),
+    of.whole ? _hasPreviews(service, of.space) : Future.value(false),
+    of.whole ? _hasNotes(ref, (space: of.space, agents: of.agents)) : Future.value(false),
+  ).wait;
+  return {...files, if (previews) previewsTab, if (notes) memoryTab};
+});
+
+/// Reads up to three pages of a room's files, and stops once every kind has
+/// been seen.
+Future<Set<int>> _kindsOfFiles(BuddyService service, String space, String room) async {
+  const kinds = {4, 5, 6, 7};
   final found = <int>{};
-  final files = <int>{4, 5, 6, 7};
-  for (var page = 0; page < maxPages && !found.containsAll(files); page++) {
-    final list = await service.fetchFiles(spaceId, roomId: roomId, limit: 100, offset: page * 100);
-    for (final f in list) {
-      final mime = f['mime'] as String? ?? '';
-      for (final t in files) {
-        if (libraryTabMatches(t, mime)) found.add(t);
-      }
+  for (var page = 0; page < 3 && !found.containsAll(kinds); page++) {
+    final list = await service.fetchFiles(space, roomId: room, limit: 100, offset: page * 100);
+    for (final file in list) {
+      final mime = file['mime'] as String? ?? '';
+      found.addAll(kinds.where((tab) => libraryTabMatches(tab, mime)));
     }
     if (list.length < 100) break;
   }
-  if (previews) {
-    try {
-      final listed = await service.invokeAction('spaces', 'proxy_list', body: {'space': spaceId}, timeout: const Duration(seconds: 20));
-      final m = listed is Map ? listed : const <String, dynamic>{};
-      final all = (m['proxies'] ?? m['previews']);
-      if (all is List && all.any((p) => p is Map && '${p['kind'] ?? 'preview'}' == 'preview')) found.add(previewsTab);
-    } catch (_) {}
-  }
-  if (memory && await _hasMemory(service, spaceId, memoryAgents)) found.add(memoryTab);
   return found;
 }
 
-final Map<String, ({bool has, DateTime at})> _memorySeen = {};
-
-/// Whether the space has notes an agent (or a person) wrote: the shared AGENTS.md or an agent's own file. A space with
-/// some is remembered; one without is looked at again after a few minutes, since reading a sandbox file is not free.
-Future<bool> _hasMemory(BuddyService service, String spaceId, List<String> agents) async {
-  final seen = _memorySeen[spaceId];
-  if (seen != null && (seen.has || DateTime.now().difference(seen.at) < const Duration(minutes: 5))) return seen.has;
-  var has = false;
-  for (final path in ['AGENTS.md', for (final a in agents) appL10n.decillionAgentsAgentsMd(a)]) {
-    try {
-      final r = await service.invokeAction('spaces', 'sandbox_files',
-          body: {'space': spaceId, 'operation': 'read', 'path': path}, timeout: const Duration(seconds: 20));
-      final m = r is Map ? r : const <String, dynamic>{};
-      if ('${m['content'] ?? m['data'] ?? ''}'.trim().isNotEmpty) {
-        has = true;
-        break;
-      }
-    } catch (_) {}
+Future<bool> _hasPreviews(BuddyService service, String space) async {
+  try {
+    final listed = asJsonMap(
+      await service.invokeAction('spaces', 'proxy_list', body: {'space': space}, timeout: const Duration(seconds: 20)),
+    );
+    return asJsonMaps(listed['proxies'] ?? listed['previews']).any((p) => '${p['kind'] ?? 'preview'}' == 'preview');
+  } catch (_) {
+    return false;
   }
-  _memorySeen[spaceId] = (has: has, at: DateTime.now());
-  return has;
 }
 
-/// Which gated tabs a messenger chat has something for: one read of a single item per kind, in turn (a network that
-/// limits searches is asked gently).
-Future<Set<int>> probeMessengerLibrary(MessengerApi api, String chatId) async {
-  const kinds = <int, List<String>>{
+/// Whether the space has notes an agent or a person wrote, and when that was
+/// looked up.
+final _notesProvider = FutureProvider.family<({bool written, DateTime at}), ({String space, String agents})>((ref, of) async {
+  ref.watch(accountIdProvider);
+  final service = ref.watch(buddyServiceProvider);
+  var written = false;
+  for (final path in [
+    'AGENTS.md',
+    for (final agent in of.agents.split('\n'))
+      if (agent.isNotEmpty) '.decillion/agents/$agent/AGENTS.md',
+  ]) {
+    try {
+      final read = asJsonMap(
+        await service.invokeAction(
+          'spaces',
+          'sandbox_files',
+          body: {'space': of.space, 'operation': 'read', 'path': path},
+          timeout: const Duration(seconds: 20),
+        ),
+      );
+      written = '${read['content'] ?? read['data'] ?? ''}'.trim().isNotEmpty;
+      if (written) break;
+    } catch (_) {
+      // No computer to read from: no notes to show either.
+    }
+  }
+  return (written: written, at: DateTime.now());
+});
+
+/// A space with notes is remembered; one without is looked at again after a
+/// few minutes, because reading a file of its computer is not free.
+Future<bool> _hasNotes(Ref ref, ({String space, String agents}) of) async {
+  final notes = _notesProvider(of);
+  final known = ref.exists(notes) ? ref.read(notes).value : null;
+  if (known != null && !known.written && DateTime.now().difference(known.at) > const Duration(minutes: 5)) {
+    ref.invalidate(notes);
+  }
+  return (await ref.read(notes.future)).written;
+}
+
+/// Which gated tabs a messenger chat has something for: one read of a single
+/// item per kind, in turn (a network that limits searches is asked gently). A
+/// drawer opened again more than a minute later asks again.
+final messengerLibraryProvider = FutureProvider.family<Set<int>, ({MessengerApi api, String chat})>((ref, of) async {
+  const kinds = {
     4: ['links'],
     5: ['gif'],
     6: ['media'],
     7: ['audio', 'voice'],
   };
+  ref.watch(accountIdProvider);
+  final at = DateTime.now();
+  ref.onResume(() {
+    if (DateTime.now().difference(at) > const Duration(minutes: 1)) ref.invalidateSelf();
+  });
   final found = <int>{};
-  for (final e in kinds.entries) {
-    for (final kind in e.value) {
-      final page = await api.library(chatId, kind: kind, before: '', limit: 1);
+  for (final MapEntry(key: tab, value: kinds) in kinds.entries) {
+    for (final kind in kinds) {
+      final page = await of.api.library(of.chat, kind: kind, before: '', limit: 1);
       if (page.items.isNotEmpty) {
-        found.add(e.key);
+        found.add(tab);
         break;
       }
     }
   }
   return found;
-}
-
-/// Reads which of a drawer's gated tabs have content when the drawer opens (never before, so opening a chat asks the
-/// node for nothing extra) and tells [builder] with the answer; null until it is first known, unless an earlier visit
-/// left one. A failed read keeps what was known.
-class LibraryPresence extends StatefulWidget {
-  const LibraryPresence({super.key, required this.probeKey, required this.probe, required this.builder});
-
-  /// What the answer is for (the chat); a new key asks again.
-  final String probeKey;
-  final Future<Set<int>> Function() probe;
-  final Widget Function(BuildContext context, Set<int>? present) builder;
-
-  @override
-  State<LibraryPresence> createState() => _LibraryPresenceState();
-}
-
-class _LibraryPresenceState extends State<LibraryPresence> {
-  static final Map<String, Set<int>> _known = {};
-  Set<int>? _present;
-  int _gen = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _present = _known[widget.probeKey];
-    unawaited(_read());
-  }
-
-  @override
-  void didUpdateWidget(covariant LibraryPresence old) {
-    super.didUpdateWidget(old);
-    if (old.probeKey != widget.probeKey) {
-      _present = _known[widget.probeKey];
-      unawaited(_read());
-    }
-  }
-
-  Future<void> _read() async {
-    final gen = ++_gen;
-    final key = widget.probeKey;
-    try {
-      final found = await widget.probe();
-      _known[key] = found;
-      if (!mounted || gen != _gen) return;
-      setState(() => _present = found);
-    } catch (_) {
-      // Keeps what it knew.
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.builder(context, _present);
-}
+});

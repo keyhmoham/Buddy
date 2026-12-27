@@ -83,7 +83,6 @@ class Comments extends AsyncNotifier<List<SocialPost>> {
         id: id,
         authorId: _me,
         parentId: _post,
-        authorName: handle,
         authorHandle: handle,
         body: body,
         createdAt: DateTime.now(),

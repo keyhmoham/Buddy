@@ -5,6 +5,7 @@ import 'package:buddy/src/shared/library_presence.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fake_buddy_service.dart';
+import '../support/test_app.dart';
 import 'desk/compact_desk_test.dart' show fakeDesk, window;
 
 class _Files extends FakeBuddyService {
@@ -35,6 +36,10 @@ class _Notes extends FakeBuddyService {
     return super.invokeAction(namespace, action, body: body, timeout: timeout, anonymous: anonymous);
   }
 }
+
+/// What the drawer of room 'r' in [space] shows with [service] as the node.
+Future<Set<int>> libraryOf(FakeBuddyService service, String space, {bool whole = false, String agents = ''}) =>
+    TestApp(service).read(roomLibraryProvider((space: space, room: 'r', whole: whole, agents: agents)).future);
 
 void main() {
   setUp(PaneLayout.instance.reset);
@@ -101,7 +106,7 @@ void main() {
         {'name': 'a.pdf', 'mime': 'application/pdf'},
       ],
     ]);
-    expect(await probeRoomLibrary(none, 's', 'r'), isEmpty);
+    expect(await libraryOf(none, 's'), isEmpty);
 
     final some = _Files([
       [
@@ -110,7 +115,7 @@ void main() {
         {'name': 'c.mp3', 'mime': 'audio/mpeg'},
       ],
     ]);
-    expect(await probeRoomLibrary(some, 's', 'r'), {5, 6, 7});
+    expect(await libraryOf(some, 's'), {5, 6, 7});
   });
 
   test('older pages are read when the first page has no media', () async {
@@ -121,18 +126,21 @@ void main() {
         {'name': 'late.html', 'mime': 'text/html'},
       ],
     ]);
-    expect(await probeRoomLibrary(svc, 's', 'r'), {4});
+    expect(await libraryOf(svc, 's'), {4});
     expect(svc.reads, 2);
   });
 
   test('the Memory tab shows once the shared notes or an agent\'s own have something written', () async {
     final empty = _Notes({});
-    expect(await probeRoomLibrary(empty, 'mem-empty', 'r', memory: true, memoryAgents: const ['Ada']), isNot(contains(10)));
+    expect(await libraryOf(empty, 'mem-empty', whole: true, agents: 'Ada'), isNot(contains(10)));
     expect(empty.reads, hasLength(2), reason: 'AGENTS.md and the agent\'s file');
 
     final written = _Notes({'AGENTS.md': 'Use tabs.'});
-    expect(await probeRoomLibrary(written, 'mem-full', 'r', memory: true), contains(10));
-    expect(await probeRoomLibrary(written, 'mem-full', 'r', memory: true), contains(10));
+    final app = TestApp(written);
+    final library = roomLibraryProvider((space: 'mem-full', room: 'r', whole: true, agents: ''));
+    expect(await app.read(library.future), contains(10));
+    app.container.invalidate(library);
+    expect(await app.read(library.future), contains(10));
     expect(written.reads, hasLength(1), reason: 'a space known to have notes is not read again');
   });
 }

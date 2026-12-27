@@ -6,6 +6,7 @@ import 'package:buddy/src/design/customization/theme_pack_controller.dart';
 import 'package:buddy/src/design/theme/app_settings.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
@@ -18,7 +19,9 @@ Widget themedHost(ThemePack pack, bool dark, Widget child) {
   final settings = AppSettingsController()..themeMode = dark ? ThemeMode.dark : ThemeMode.light;
   final packs = ThemePackController()..pack = pack;
   settings.syncPaletteToPack(pack);
-  return AppSettingsScope(
+  return ProviderScope(
+    retry: (_, _) => null,
+    child: AppSettingsScope(
     controller: settings,
     child: ThemePackScope(
       controller: packs,
@@ -29,6 +32,7 @@ Widget themedHost(ThemePack pack, bool dark, Widget child) {
         themeMode: settings.themeMode,
         home: child is Scaffold ? child : Scaffold(body: child),
       ),
+    ),
     ),
   );
 }

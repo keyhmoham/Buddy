@@ -56,7 +56,7 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
 
   /// "from 23 to 7" for the stored "23:00–07:00".
   String _quietText(BuildContext context) {
-    final hours = RegExp(r'(\d+):00').allMatches(quietHours).toList();
+    final hours = RegExp(r'(\d+):00').allMatches(_chosen('quietHours', '23:00–07:00')).toList();
     if (hours.length != 2) return context.l10n.quietHoursOff;
     final from = int.parse(hours[0][1]!), to = int.parse(hours[1][1]!);
     return localDigits(
@@ -231,7 +231,7 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
               context,
               context.l10n.cacheMedia(
                 _cacheSize,
-                context.l10n.data(mediaQuality),
+                context.l10n.data(_chosen('mediaQuality', 'Automatic')),
               ),
             ),
           ),
@@ -280,7 +280,7 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
       ),
       children: [
         AccountCard(
-          name: _displayName,
+          name: ref.watch(myPreferencesProvider).value?.name ?? '',
           onTap: () => open(_SettingsPane.profile),
         ),
         for (final id in settingsSectionsOf(context)) ?group(id),

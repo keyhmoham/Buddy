@@ -4,10 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../../core/live/live_connection.dart';
 import '../../../core/live/live_event.dart';
 import '../../../core/live/live_reader.dart';
 import '../../../data/providers.dart';
+import '../../../data/repositories/my_places.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
@@ -40,9 +40,6 @@ abstract class OpenWorkspace with _$OpenWorkspace {
     /// Which apps of the space each person connects with an own account, and
     /// whether this person has, by bot.
     @Default({}) Map<String, ({String auth, bool connected, String name})> connections,
-
-    /// Goes up when the files of the space change.
-    @Default(0) int filesChanged,
   }) = _OpenWorkspace;
 
   const OpenWorkspace._();
@@ -69,7 +66,6 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
 
   final WorkspaceAt _at;
   final List<LiveReader> _readers = [];
-  LiveSubscription? _files;
 
   /// The thread each room was left on.
   final Map<String, RoomThread> _threads = {};
@@ -98,7 +94,7 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
   /// The space with this id, else with this name. The person's own space
   /// stands in for a name that is not there, never for an id.
   Future<Workspace?> _find(String name, String id) async {
-    final spaces = await _service.fetchSpaces();
+    final spaces = await ref.read(mySpacesProvider.future);
     if (id.trim().isNotEmpty) {
       return spaces.where((s) => s.id == id).firstOrNull ??
           // The list can be older than the space.
@@ -110,7 +106,7 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
   }
 
   Future<void> _show(Workspace space, {String room = '', String roomId = ''}) async {
-    state = OpenWorkspace(name: space.name, space: space, filesChanged: state.filesChanged);
+    state = OpenWorkspace(name: space.name, space: space);
     _follow(space.id);
     await loadRooms();
     if (!ref.mounted || state.spaceId != space.id) return;
@@ -124,7 +120,6 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
       r.close();
     }
     _readers.clear();
-    _files?.cancel();
   }
 
   /// Hears of what changes around the conversation.
@@ -138,10 +133,6 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
       reader(const {'rooms'}, loadRooms),
       reader(const {'members'}, loadSpaceBots),
     ]);
-    _files = live.listen(
-      LiveInterest(const {'files'}, space: space),
-      (_) => state = state.copyWith(filesChanged: state.filesChanged + 1),
-    );
   }
 
   /// Reads something of the space on screen and puts it there, unless another

@@ -16,18 +16,6 @@ import '../../../design/widgets/page_app_bar.dart';
 /// web view that stops at /sso/complete; elsewhere the browser finishes the
 /// sign-in for the web app.
 
-/// The providers this node offers, by name (empty: no SSO here).
-Future<List<String>> ssoProviders(BuildContext context) async {
-  try {
-    final out = await context.read(buddyServiceProvider).invokeAction('enterprise', 'sso_discover',
-        body: {'email': ''}, anonymous: true);
-    final list = out is Map ? out['providers'] : null;
-    return [if (list is List) for (final p in list) if (p is Map) '${p['name']}'];
-  } catch (_) {
-    return const [];
-  }
-}
-
 bool get _inAppWebView =>
     !kIsWeb &&
     (defaultTargetPlatform == TargetPlatform.android ||

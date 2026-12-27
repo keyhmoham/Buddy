@@ -11,6 +11,7 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/near_end.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../shared/rich_text/post_editor.dart';
@@ -28,26 +29,13 @@ class FollowingPage extends ConsumerStatefulWidget {
 class _FollowingPageState extends ConsumerState<FollowingPage> {
   FollowingFeedNotifier get _feed => ref.read(followingFeedProvider.notifier);
 
-  final _scroll = ScrollController();
-
   @override
   void initState() {
     super.initState();
-    _scroll.addListener(() {
-      if (_scroll.hasClients && _scroll.position.extentAfter < 300) {
-        unawaited(_feed.loadMore());
-      }
-    });
     // A fresh look at the feed, once the page is up.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_feed.load());
     });
-  }
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
   }
 
   Future<void> _post() async {
@@ -89,8 +77,9 @@ class _FollowingPageState extends ConsumerState<FollowingPage> {
               icon: AppIcons.feed,
             );
           }
-          return ListView.builder(
-            controller: _scroll,
+          return NearEnd(
+            onNear: () => unawaited(_feed.loadMore()),
+            child: ListView.builder(
             padding: EdgeInsets.fromLTRB(pad, context.space(8), pad, context.space(32)),
             itemCount: posts.length + (feed.loadingMore ? 1 : 0),
             itemBuilder: (context, index) {
@@ -106,6 +95,7 @@ class _FollowingPageState extends ConsumerState<FollowingPage> {
                 onShared: _feed.load,
               );
             },
+            ),
           );
         },
       ),

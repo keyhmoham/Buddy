@@ -19,8 +19,7 @@ mixin _$OpenWorkspace implements DiagnosticableTreeMixin {
  ConversationAt? get talk;/// The agents and apps that are in the space.
  List<Bot> get spaceBots;/// Which apps of the space each person connects with an own account, and
 /// whether this person has, by bot.
- Map<String, ({String auth, bool connected, String name})> get connections;/// Goes up when the files of the space change.
- int get filesChanged;
+ Map<String, ({String auth, bool connected, String name})> get connections;
 /// Create a copy of OpenWorkspace
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,21 +31,21 @@ $OpenWorkspaceCopyWith<OpenWorkspace> get copyWith => _$OpenWorkspaceCopyWithImp
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   properties
     ..add(DiagnosticsProperty('type', 'OpenWorkspace'))
-    ..add(DiagnosticsProperty('name', name))..add(DiagnosticsProperty('space', space))..add(DiagnosticsProperty('rooms', rooms))..add(DiagnosticsProperty('talk', talk))..add(DiagnosticsProperty('spaceBots', spaceBots))..add(DiagnosticsProperty('connections', connections))..add(DiagnosticsProperty('filesChanged', filesChanged));
+    ..add(DiagnosticsProperty('name', name))..add(DiagnosticsProperty('space', space))..add(DiagnosticsProperty('rooms', rooms))..add(DiagnosticsProperty('talk', talk))..add(DiagnosticsProperty('spaceBots', spaceBots))..add(DiagnosticsProperty('connections', connections));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OpenWorkspace&&(identical(other.name, name) || other.name == name)&&(identical(other.space, space) || other.space == space)&&const DeepCollectionEquality().equals(other.rooms, rooms)&&(identical(other.talk, talk) || other.talk == talk)&&const DeepCollectionEquality().equals(other.spaceBots, spaceBots)&&const DeepCollectionEquality().equals(other.connections, connections)&&(identical(other.filesChanged, filesChanged) || other.filesChanged == filesChanged));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OpenWorkspace&&(identical(other.name, name) || other.name == name)&&(identical(other.space, space) || other.space == space)&&const DeepCollectionEquality().equals(other.rooms, rooms)&&(identical(other.talk, talk) || other.talk == talk)&&const DeepCollectionEquality().equals(other.spaceBots, spaceBots)&&const DeepCollectionEquality().equals(other.connections, connections));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,name,space,const DeepCollectionEquality().hash(rooms),talk,const DeepCollectionEquality().hash(spaceBots),const DeepCollectionEquality().hash(connections),filesChanged);
+int get hashCode => Object.hash(runtimeType,name,space,const DeepCollectionEquality().hash(rooms),talk,const DeepCollectionEquality().hash(spaceBots),const DeepCollectionEquality().hash(connections));
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'OpenWorkspace(name: $name, space: $space, rooms: $rooms, talk: $talk, spaceBots: $spaceBots, connections: $connections, filesChanged: $filesChanged)';
+  return 'OpenWorkspace(name: $name, space: $space, rooms: $rooms, talk: $talk, spaceBots: $spaceBots, connections: $connections)';
 }
 
 
@@ -57,7 +56,7 @@ abstract mixin class $OpenWorkspaceCopyWith<$Res>  {
   factory $OpenWorkspaceCopyWith(OpenWorkspace value, $Res Function(OpenWorkspace) _then) = _$OpenWorkspaceCopyWithImpl;
 @useResult
 $Res call({
- String name, Workspace? space, List<WorkspaceRoom> rooms, ConversationAt? talk, List<Bot> spaceBots, Map<String, ({String auth, bool connected, String name})> connections, int filesChanged
+ String name, Workspace? space, List<WorkspaceRoom> rooms, ConversationAt? talk, List<Bot> spaceBots, Map<String, ({String auth, bool connected, String name})> connections
 });
 
 
@@ -74,7 +73,7 @@ class _$OpenWorkspaceCopyWithImpl<$Res>
 
 /// Create a copy of OpenWorkspace
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? space = freezed,Object? rooms = null,Object? talk = freezed,Object? spaceBots = null,Object? connections = null,Object? filesChanged = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? space = freezed,Object? rooms = null,Object? talk = freezed,Object? spaceBots = null,Object? connections = null,}) {
   return _then(_self.copyWith(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,space: freezed == space ? _self.space : space // ignore: cast_nullable_to_non_nullable
@@ -82,8 +81,7 @@ as Workspace?,rooms: null == rooms ? _self.rooms : rooms // ignore: cast_nullabl
 as List<WorkspaceRoom>,talk: freezed == talk ? _self.talk : talk // ignore: cast_nullable_to_non_nullable
 as ConversationAt?,spaceBots: null == spaceBots ? _self.spaceBots : spaceBots // ignore: cast_nullable_to_non_nullable
 as List<Bot>,connections: null == connections ? _self.connections : connections // ignore: cast_nullable_to_non_nullable
-as Map<String, ({String auth, bool connected, String name})>,filesChanged: null == filesChanged ? _self.filesChanged : filesChanged // ignore: cast_nullable_to_non_nullable
-as int,
+as Map<String, ({String auth, bool connected, String name})>,
   ));
 }
 
@@ -168,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  Workspace? space,  List<WorkspaceRoom> rooms,  ConversationAt? talk,  List<Bot> spaceBots,  Map<String, ({String auth, bool connected, String name})> connections,  int filesChanged)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  Workspace? space,  List<WorkspaceRoom> rooms,  ConversationAt? talk,  List<Bot> spaceBots,  Map<String, ({String auth, bool connected, String name})> connections)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OpenWorkspace() when $default != null:
-return $default(_that.name,_that.space,_that.rooms,_that.talk,_that.spaceBots,_that.connections,_that.filesChanged);case _:
+return $default(_that.name,_that.space,_that.rooms,_that.talk,_that.spaceBots,_that.connections);case _:
   return orElse();
 
 }
@@ -189,10 +187,10 @@ return $default(_that.name,_that.space,_that.rooms,_that.talk,_that.spaceBots,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  Workspace? space,  List<WorkspaceRoom> rooms,  ConversationAt? talk,  List<Bot> spaceBots,  Map<String, ({String auth, bool connected, String name})> connections,  int filesChanged)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  Workspace? space,  List<WorkspaceRoom> rooms,  ConversationAt? talk,  List<Bot> spaceBots,  Map<String, ({String auth, bool connected, String name})> connections)  $default,) {final _that = this;
 switch (_that) {
 case _OpenWorkspace():
-return $default(_that.name,_that.space,_that.rooms,_that.talk,_that.spaceBots,_that.connections,_that.filesChanged);case _:
+return $default(_that.name,_that.space,_that.rooms,_that.talk,_that.spaceBots,_that.connections);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -209,10 +207,10 @@ return $default(_that.name,_that.space,_that.rooms,_that.talk,_that.spaceBots,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  Workspace? space,  List<WorkspaceRoom> rooms,  ConversationAt? talk,  List<Bot> spaceBots,  Map<String, ({String auth, bool connected, String name})> connections,  int filesChanged)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  Workspace? space,  List<WorkspaceRoom> rooms,  ConversationAt? talk,  List<Bot> spaceBots,  Map<String, ({String auth, bool connected, String name})> connections)?  $default,) {final _that = this;
 switch (_that) {
 case _OpenWorkspace() when $default != null:
-return $default(_that.name,_that.space,_that.rooms,_that.talk,_that.spaceBots,_that.connections,_that.filesChanged);case _:
+return $default(_that.name,_that.space,_that.rooms,_that.talk,_that.spaceBots,_that.connections);case _:
   return null;
 
 }
@@ -224,7 +222,7 @@ return $default(_that.name,_that.space,_that.rooms,_that.talk,_that.spaceBots,_t
 
 
 class _OpenWorkspace extends OpenWorkspace with DiagnosticableTreeMixin {
-  const _OpenWorkspace({required this.name, this.space, final  List<WorkspaceRoom> rooms = const [], this.talk, final  List<Bot> spaceBots = const [], final  Map<String, ({String auth, bool connected, String name})> connections = const {}, this.filesChanged = 0}): _rooms = rooms,_spaceBots = spaceBots,_connections = connections,super._();
+  const _OpenWorkspace({required this.name, this.space, final  List<WorkspaceRoom> rooms = const [], this.talk, final  List<Bot> spaceBots = const [], final  Map<String, ({String auth, bool connected, String name})> connections = const {}}): _rooms = rooms,_spaceBots = spaceBots,_connections = connections,super._();
   
 
 /// The name to show until [space] is known.
@@ -259,8 +257,6 @@ class _OpenWorkspace extends OpenWorkspace with DiagnosticableTreeMixin {
   return EqualUnmodifiableMapView(_connections);
 }
 
-/// Goes up when the files of the space change.
-@override@JsonKey() final  int filesChanged;
 
 /// Create a copy of OpenWorkspace
 /// with the given fields replaced by the non-null parameter values.
@@ -273,21 +269,21 @@ _$OpenWorkspaceCopyWith<_OpenWorkspace> get copyWith => __$OpenWorkspaceCopyWith
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   properties
     ..add(DiagnosticsProperty('type', 'OpenWorkspace'))
-    ..add(DiagnosticsProperty('name', name))..add(DiagnosticsProperty('space', space))..add(DiagnosticsProperty('rooms', rooms))..add(DiagnosticsProperty('talk', talk))..add(DiagnosticsProperty('spaceBots', spaceBots))..add(DiagnosticsProperty('connections', connections))..add(DiagnosticsProperty('filesChanged', filesChanged));
+    ..add(DiagnosticsProperty('name', name))..add(DiagnosticsProperty('space', space))..add(DiagnosticsProperty('rooms', rooms))..add(DiagnosticsProperty('talk', talk))..add(DiagnosticsProperty('spaceBots', spaceBots))..add(DiagnosticsProperty('connections', connections));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OpenWorkspace&&(identical(other.name, name) || other.name == name)&&(identical(other.space, space) || other.space == space)&&const DeepCollectionEquality().equals(other._rooms, _rooms)&&(identical(other.talk, talk) || other.talk == talk)&&const DeepCollectionEquality().equals(other._spaceBots, _spaceBots)&&const DeepCollectionEquality().equals(other._connections, _connections)&&(identical(other.filesChanged, filesChanged) || other.filesChanged == filesChanged));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OpenWorkspace&&(identical(other.name, name) || other.name == name)&&(identical(other.space, space) || other.space == space)&&const DeepCollectionEquality().equals(other._rooms, _rooms)&&(identical(other.talk, talk) || other.talk == talk)&&const DeepCollectionEquality().equals(other._spaceBots, _spaceBots)&&const DeepCollectionEquality().equals(other._connections, _connections));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,name,space,const DeepCollectionEquality().hash(_rooms),talk,const DeepCollectionEquality().hash(_spaceBots),const DeepCollectionEquality().hash(_connections),filesChanged);
+int get hashCode => Object.hash(runtimeType,name,space,const DeepCollectionEquality().hash(_rooms),talk,const DeepCollectionEquality().hash(_spaceBots),const DeepCollectionEquality().hash(_connections));
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'OpenWorkspace(name: $name, space: $space, rooms: $rooms, talk: $talk, spaceBots: $spaceBots, connections: $connections, filesChanged: $filesChanged)';
+  return 'OpenWorkspace(name: $name, space: $space, rooms: $rooms, talk: $talk, spaceBots: $spaceBots, connections: $connections)';
 }
 
 
@@ -298,7 +294,7 @@ abstract mixin class _$OpenWorkspaceCopyWith<$Res> implements $OpenWorkspaceCopy
   factory _$OpenWorkspaceCopyWith(_OpenWorkspace value, $Res Function(_OpenWorkspace) _then) = __$OpenWorkspaceCopyWithImpl;
 @override @useResult
 $Res call({
- String name, Workspace? space, List<WorkspaceRoom> rooms, ConversationAt? talk, List<Bot> spaceBots, Map<String, ({String auth, bool connected, String name})> connections, int filesChanged
+ String name, Workspace? space, List<WorkspaceRoom> rooms, ConversationAt? talk, List<Bot> spaceBots, Map<String, ({String auth, bool connected, String name})> connections
 });
 
 
@@ -315,7 +311,7 @@ class __$OpenWorkspaceCopyWithImpl<$Res>
 
 /// Create a copy of OpenWorkspace
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? space = freezed,Object? rooms = null,Object? talk = freezed,Object? spaceBots = null,Object? connections = null,Object? filesChanged = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? space = freezed,Object? rooms = null,Object? talk = freezed,Object? spaceBots = null,Object? connections = null,}) {
   return _then(_OpenWorkspace(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,space: freezed == space ? _self.space : space // ignore: cast_nullable_to_non_nullable
@@ -323,8 +319,7 @@ as Workspace?,rooms: null == rooms ? _self._rooms : rooms // ignore: cast_nullab
 as List<WorkspaceRoom>,talk: freezed == talk ? _self.talk : talk // ignore: cast_nullable_to_non_nullable
 as ConversationAt?,spaceBots: null == spaceBots ? _self._spaceBots : spaceBots // ignore: cast_nullable_to_non_nullable
 as List<Bot>,connections: null == connections ? _self._connections : connections // ignore: cast_nullable_to_non_nullable
-as Map<String, ({String auth, bool connected, String name})>,filesChanged: null == filesChanged ? _self.filesChanged : filesChanged // ignore: cast_nullable_to_non_nullable
-as int,
+as Map<String, ({String auth, bool connected, String name})>,
   ));
 }
 

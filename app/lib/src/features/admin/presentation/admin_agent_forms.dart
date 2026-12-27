@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
@@ -9,22 +10,22 @@ import '../../../design/widgets/app_amount_field.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../data/admin_reads.dart';
 import 'admin_calls.dart';
 import 'admin_widgets.dart';
 
 /// Creates or edits an agent (or, with a non-agent kind, a tool's name and
 /// rate). The backbone is chosen from the node's configured models.
-class AgentForm extends StatefulWidget {
+class AgentForm extends ConsumerStatefulWidget {
   const AgentForm(
-      {super.key, required this.initial, required this.lookup, required this.editing});
+      {super.key, required this.initial, required this.editing});
   final Map<String, dynamic> initial;
-  final AdminLookup lookup;
   final bool editing;
   @override
-  State<AgentForm> createState() => _AgentFormState();
+  ConsumerState<AgentForm> createState() => _AgentFormState();
 }
 
-class _AgentFormState extends State<AgentForm> {
+class _AgentFormState extends ConsumerState<AgentForm> {
   final formKey = GlobalKey<FormState>();
   late final name =
       TextEditingController(text: '${widget.initial['name'] ?? ''}');
@@ -52,27 +53,25 @@ class _AgentFormState extends State<AgentForm> {
       loading = false;
       return;
     }
-    widget.lookup('llm', 'llm_providers_list', const {}).then((value) {
-      if (!mounted) return;
-      final list = (asJsonMap(value)['providers'] is List
-              ? asJsonMap(value)['providers'] as List
-              : const <dynamic>[])
-          .map(asJsonMap)
-          .where((p) => p['enabled'] != false)
-          .toList();
-      setState(() {
-        providers = list;
-        loading = false;
-        // Agents may store the provider's kind or name: match it to an id.
-        final match = list.where((p) =>
-            '${p['id']}' == provider ||
-            '${p['kind']}' == provider ||
-            '${p['name']}' == provider);
-        if (match.isNotEmpty) provider = '${match.first['id']}';
-      });
-    }).catchError((_) {
-      if (mounted) setState(() => loading = false);
-    });
+    ref.listenManual(
+      adminReadProvider((namespace: 'llm', action: 'llm_providers_list')),
+      fireImmediately: true,
+      (_, now) {
+        if (now.isLoading) return;
+        setState(() {
+          loading = false;
+          providers = [
+            for (final p in asJsonMaps(now.value?['providers']))
+              if (p['enabled'] != false) p,
+          ];
+          // Agents may store the provider's kind or name: match it to an id.
+          final match = providers
+              .where((p) => [p['id'], p['kind'], p['name']].any((name) => '$name' == provider))
+              .firstOrNull;
+          if (match != null) provider = '${match['id']}';
+        });
+      },
+    );
   }
 
   @override
@@ -243,33 +242,20 @@ class _AgentFormState extends State<AgentForm> {
   }
 }
 
-class PublishForm extends StatefulWidget {
-  const PublishForm({super.key, required this.initial, required this.lookup});
+class PublishForm extends ConsumerStatefulWidget {
+  const PublishForm({super.key, required this.initial});
   final Map<String, dynamic> initial;
-  final AdminLookup lookup;
   @override
-  State<PublishForm> createState() => _PublishFormState();
+  ConsumerState<PublishForm> createState() => _PublishFormState();
 }
 
-class _PublishFormState extends State<PublishForm> {
+class _PublishFormState extends ConsumerState<PublishForm> {
   late final name =
       TextEditingController(text: '${widget.initial['name'] ?? ''}');
   late final description =
       TextEditingController(text: '${widget.initial['description'] ?? ''}');
   double price = 0;
   String category = '';
-  List<String> categories = const [];
-
-  @override
-  void initState() {
-    super.initState();
-    widget.lookup('settings', 'get', const {}).then((value) {
-      final list = asJsonMap(value)['categories'];
-      if (mounted && list is List) {
-        setState(() => categories = list.map((c) => '$c').toList()..sort());
-      }
-    }).catchError((_) {});
-  }
 
   @override
   void dispose() {
@@ -280,6 +266,8 @@ class _PublishFormState extends State<PublishForm> {
 
   @override
   Widget build(BuildContext context) {
+    final settings = ref.watch(adminReadProvider((namespace: 'settings', action: 'get'))).value;
+    final categories = [for (final c in asJsonList(settings?['categories'])) '$c']..sort();
     final type = '${widget.initial['type'] ?? 'agent'}';
     return AppFormFrame(
       icon: AppIcons.store,

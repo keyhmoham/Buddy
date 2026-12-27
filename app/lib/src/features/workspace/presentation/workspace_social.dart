@@ -9,6 +9,7 @@ import '../../../data/paged.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/near_end.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/skeleton.dart';
@@ -137,14 +138,9 @@ class _SocialFeedState extends ConsumerState<SocialFeed> {
     if (feed.value?.loadingMore ?? false) {
       postWidgets.add(const SkeletonPost());
     }
-    final body = NotificationListener<ScrollNotification>(
-      onNotification: (n) {
-        if (widget.spaceId.isNotEmpty &&
-            n.metrics.extentAfter < 250 &&
-            n.metrics.maxScrollExtent > 0) {
-          unawaited(ref.read(_posts.notifier).more());
-        }
-        return false;
+    final body = NearEnd(
+      onNear: () {
+        if (widget.spaceId.isNotEmpty) unawaited(ref.read(_posts.notifier).more());
       },
       child: widget.flat
           ? ListView(

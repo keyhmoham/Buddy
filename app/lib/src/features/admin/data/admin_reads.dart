@@ -44,3 +44,31 @@ final llmProvidersProvider = FutureProvider.autoDispose<({List<LlmProvider> prov
   final (providers, kinds) = await (service.adminLlmProviders(), service.adminLlmKinds()).wait;
   return (providers: providers, kinds: kinds);
 });
+
+/// One project of the node, its work of late, and its files.
+final adminProjectProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>(
+  (ref, space) async => asJsonMap(
+    await ref
+        .watch(buddyServiceProvider)
+        .invokeAction('spaces', 'space_detail', body: {'space': space, 'admin': true}),
+  ),
+);
+
+final adminWorkProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>(
+  (ref, space) async => asJsonMap(
+    await ref.watch(buddyServiceProvider).invokeAction('spaces', 'admin_work_log', body: {'space': space, 'limit': 200}),
+  ),
+);
+
+final adminFilesProvider = FutureProvider.autoDispose.family<List<Map<String, dynamic>>, String>(
+  (ref, space) async => asJsonMaps(
+    asJsonMap(await ref.watch(buddyServiceProvider).invokeAction('spaces', 'admin_files', body: {'space': space}))['files'],
+  ),
+);
+
+/// What a person bought, was given and spent.
+final adminFinanceProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>(
+  (ref, account) async => asJsonMap(
+    await ref.watch(buddyServiceProvider).invokeAction('finance', 'admin_account', body: {'account': account, 'limit': 200}),
+  ),
+);

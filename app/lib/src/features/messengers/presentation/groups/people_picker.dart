@@ -1,6 +1,5 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/cached_image.dart';
@@ -13,6 +12,7 @@ import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger_group.dart';
 import '../../../../domain/models/messenger_login.dart';
 import '../../../../shared/widgets/avatar.dart';
+import '../../data/network_reads.dart';
 
 /// Who a person adds to a group: people of one network, found through that network's bridge.
 /// A person is found by typing who they are (a phone number, a username: what the network
@@ -31,7 +31,7 @@ Future<List<PersonRef>?> showPeoplePicker(
 }) =>
     showAppForm<List<PersonRef>>(context, PeoplePicker(api: api, platform: platform, login: login, exclude: exclude, title: title, action: action, needMxid: needMxid));
 
-class PeoplePicker extends StatefulWidget {
+class PeoplePicker extends ConsumerStatefulWidget {
   const PeoplePicker({
     super.key,
     required this.api,
@@ -55,15 +55,13 @@ class PeoplePicker extends StatefulWidget {
   final bool needMxid;
 
   @override
-  State<PeoplePicker> createState() => _PeoplePickerState();
+  ConsumerState<PeoplePicker> createState() => _PeoplePickerState();
 }
 
-class _PeoplePickerState extends State<PeoplePicker> {
+class _PeoplePickerState extends ConsumerState<PeoplePicker> {
   final _query = TextEditingController();
   final Map<String, PersonRef> _picked = {};
-  List<PersonRef> _contacts = const [];
   List<PersonRef> _found = const [];
-  bool _loading = true;
   bool _finding = false;
   String _error = '';
 
@@ -71,23 +69,12 @@ class _PeoplePickerState extends State<PeoplePicker> {
   void initState() {
     super.initState();
     _query.addListener(() => setState(() {}));
-    unawaited(_loadContacts());
   }
 
   @override
   void dispose() {
     _query.dispose();
     super.dispose();
-  }
-
-  Future<void> _loadContacts() async {
-    try {
-      final list = await widget.api.contacts(widget.platform.id, widget.login);
-      if (mounted) setState(() => _contacts = list);
-    } catch (_) {
-      // Not every bridge has a contact list; people are then found by what they are called.
-    }
-    if (mounted) setState(() => _loading = false);
   }
 
   bool _offered(PersonRef p) => !widget.exclude.contains(p.id) && !widget.exclude.contains(p.mxid) && (!widget.needMxid || p.mxid.isNotEmpty);
@@ -127,7 +114,10 @@ class _PeoplePickerState extends State<PeoplePicker> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final q = _query.text.trim().toLowerCase();
-    final shownContacts = [for (final c in _contacts) if (_offered(c) && (q.isEmpty || c.label.toLowerCase().contains(q) || c.identifiers.any((i) => i.toLowerCase().contains(q)))) c];
+    // Not every network has a list of contacts; people are then found by what they are called.
+    final read = ref.watch(networkContactsProvider((api: widget.api, platform: widget.platform.id, login: widget.login)));
+    final contacts = read.value ?? const <PersonRef>[];
+    final shownContacts = [for (final c in contacts) if (_offered(c) && (q.isEmpty || c.label.toLowerCase().contains(q) || c.identifiers.any((i) => i.toLowerCase().contains(q)))) c];
     final hint = widget.platform.startChat.hint;
     return AppFormFrame(
       icon: AppIcons.userRoundPlus,
@@ -158,9 +148,9 @@ class _PeoplePickerState extends State<PeoplePicker> {
             for (final p in _picked.values) InputChip(key: ValueKey('picked-${p.id}'), label: Text(p.label), onDeleted: () => _toggle(p)),
           ]),
         if (_found.isNotEmpty) _section(context, context.l10n.found, _found),
-        if (_loading) Center(child: Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.sm)), child: const CircularProgressIndicator(strokeWidth: 2))),
+        if (read.isLoading) Center(child: Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.sm)), child: const CircularProgressIndicator(strokeWidth: 2))),
         if (shownContacts.isNotEmpty) _section(context, context.l10n.contacts, shownContacts.take(60).toList()),
-        if (!_loading && _contacts.isEmpty && _found.isEmpty && _error.isEmpty)
+        if (!read.isLoading && contacts.isEmpty && _found.isEmpty && _error.isEmpty)
           Text(context.l10n.typeWhoToAddAndPress, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: context.text.label)),
       ],
     );

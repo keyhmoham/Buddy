@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
@@ -168,4 +169,9 @@ class AdminText extends StatelessWidget {
 extension AdminFeedback on State {
   /// Says [message] in the person's language, like [AdminText] shows it.
   void tell(String message) => say(appL10n.dataLoose(message));
+
+  /// Says why something could not be read. For `ref.listen`.
+  void tellFailure(Object? _, AsyncValue<Object?> read) {
+    if (read.hasError && !read.isLoading) tell('${read.error}');
+  }
 }

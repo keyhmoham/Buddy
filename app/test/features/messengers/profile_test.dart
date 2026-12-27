@@ -9,6 +9,7 @@ import 'package:buddy/src/features/messengers/presentation/profile/person_profil
 import 'package:buddy/src/features/messengers/presentation/profile/profile_words.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
@@ -34,13 +35,13 @@ void main() {
   }
 
   Future<void> show(WidgetTester tester, {String chat = 'chat1', String user = '', Future<void> Function(String)? onMessage}) async {
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(
       home: Builder(
         builder: (context) => Scaffold(
           body: TextButton(onPressed: () => openChatProfile(context, repo: repo, api: api, chatId: chat, userId: user, onMessage: onMessage), child: const Text('open')),
         ),
       ),
-    ));
+    )));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
   }
@@ -131,7 +132,7 @@ void main() {
     testWidgets('a failed read says why and can be tried again', (tester) async {
       await setUpRepo(tester, [chatOf()]);
       api.profiles.clear();
-      await tester.pumpWidget(MaterialApp(home: PersonProfilePage(repo: repo, api: api, chatId: 'missing')));
+      await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(home: PersonProfilePage(repo: repo, api: api, chatId: 'missing'))));
       await tester.pumpAndSettle();
       expect(find.text('no such chat'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
@@ -220,10 +221,10 @@ void main() {
   group('words', () {
     testWidgets('presence in words: online, an exact time, a coarse bucket, or nothing', (tester) async {
       late BuildContext ctx;
-      await tester.pumpWidget(MaterialApp(home: Builder(builder: (c) {
+      await tester.pumpWidget(ProviderScope(retry: (_, _) => null, child: MaterialApp(home: Builder(builder: (c) {
         ctx = c;
         return const SizedBox();
-      })));
+      }))));
       final now = DateTime(2026, 12, 23, 15, 0);
       expect(presenceText(ctx, const BridgedPresence(online: true), now: now), 'online');
       expect(presenceText(ctx, BridgedPresence(lastSeen: DateTime(2026, 12, 23, 9, 5)), now: now), 'last seen today at 09:05');

@@ -26,6 +26,7 @@ import '../../../shared/links/marketing_links.dart';
 import '../../../shared/pet/decillion_look.dart';
 import '../../../shared/widgets/app_brand.dart';
 import '../../themes/data/session_theme_sync.dart';
+import '../data/sign_in_ways.dart';
 import 'google_sign_in_button.dart';
 import 'sso_sign_in.dart';
 import 'verify_code_dialog.dart';
@@ -114,29 +115,19 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
 
   /// How the node takes new people (`auth.config`): open, by invite code or
   /// closed, and whether a new account verifies its email before signing in.
-  AuthConfig _config = const AuthConfig();
+  AuthConfig get _config => ref.read(signInWaysProvider).value?.config ?? const AuthConfig();
 
   bool get _creating => tabs.index == 1 && !_config.signupClosed;
 
   /// The invite code a sign-up (or a first Google / Apple sign-in) carries.
   String get _inviteCode =>
       _creating && _config.inviteOnly ? inviteController.text.trim() : '';
-  bool _providersLoading = true;
-  bool _googleEnabled = false;
-  List<String> _ssoProviders = const [];
-  bool _googleReady = false;
-  bool _appleEnabled = false;
   StreamSubscription<String>? _googleTokens;
   StreamSubscription<Object>? _googleErrors;
-
-  /// The platform this client signs people in to (null: main Buddy, or
-  /// not loaded yet).
-  PlatformInfo? _platform;
 
   @override
   void initState() {
     super.initState();
-    if (PlatformMode.active) _loadPlatform();
     tabs = TabController(length: 2, vsync: this)
       ..addListener(() {
         if (!tabs.indexIsChanging && mounted) setState(() {});
@@ -145,34 +136,20 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     _googleErrors = FederatedSignIn.instance.googleErrors.listen(
       _providerError,
     );
-    _loadProviders();
-    _loadSso();
+    ref.listenManual(signInWaysProvider, (_, now) {
+      if (now.value?.config.signupClosed ?? false) tabs.index = 0;
+    });
+    unawaited(_finishSso());
   }
 
-  Future<void> _loadPlatform() async {
+  /// Finishes a sign-in with a company that came back to this page.
+  Future<void> _finishSso() async {
+    if (PlatformMode.active || !returnedFromSso) return;
     try {
-      final info = await ref.read(buddyServiceProvider).platformInfo();
-      if (mounted) setState(() => _platform = info);
-    } catch (_) {
-      // The slug's name stands in until the node answers.
+      await completeSso(context, Uri.base);
+    } catch (e) {
+      say(appL10n.singleSignOnFailed(e));
     }
-  }
-
-  Future<void> _loadSso() async {
-    // Enterprise single sign-on is main Buddy's; a platform has its own
-    // accounts.
-    if (PlatformMode.active) return;
-    if (returnedFromSso) {
-      try {
-        await completeSso(context, Uri.base);
-        return;
-      } catch (e) {
-        say(appL10n.singleSignOnFailed(e));
-      }
-    }
-    if (!mounted) return;
-    final providers = await ssoProviders(context);
-    if (mounted) setState(() => _ssoProviders = providers);
   }
 
   Future<void> _sso() async {
@@ -245,34 +222,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     final e = (error ?? '').toLowerCase();
     return e.contains('verify your email') ||
         e.contains('email address before signing in');
-  }
-
-  Future<void> _loadProviders() async {
-    try {
-      final config = await ref.read(buddyServiceProvider).authConfig();
-      if (mounted) {
-        setState(() => _config = config);
-        if (config.signupClosed) tabs.index = 0;
-      }
-      final google = config.google;
-      final clientId = config.googleClientId;
-      var googleReady = false;
-      if (google && clientId.isNotEmpty) {
-        await FederatedSignIn.instance.initializeGoogle(clientId);
-        googleReady = true;
-      }
-      var apple = config.apple;
-      if (apple) apple = await FederatedSignIn.instance.appleAvailable();
-      if (!mounted) return;
-      setState(() {
-        _googleEnabled = google;
-        _googleReady = googleReady;
-        _appleEnabled = apple;
-        _providersLoading = false;
-      });
-    } catch (_) {
-      if (mounted) setState(() => _providersLoading = false);
-    }
   }
 
   Future<void> _finishGoogle(String token) async {
@@ -446,9 +395,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                       SizedBox(height: context.space(8)),
                       Text(
                         PlatformMode.active
-                            ? (_platform?.name.isNotEmpty == true
-                                  ? _platform!.name
-                                  : PlatformMode.slug)
+                            ? switch (ref.watch(platformInfoProvider).value?.name) {
+                                // The slug stands in until the node answers.
+                                null || '' => PlatformMode.slug,
+                                final name => name,
+                              }
                             : 'Buddy',
                         style: Theme.of(context).textTheme.headlineSmall
                             ?.copyWith(
@@ -487,6 +438,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
   }
 
   Widget _panel(BuildContext context, bool busy) {
+    final read = ref.watch(signInWaysProvider);
+    final ways = read.value;
+    final google = ways?.google ?? false, apple = ways?.apple ?? false;
+    final companies = ref.watch(companySignInProvider).value ?? const [];
     return SoftCard(
       elevated: true,
       padding: context.insets(const EdgeInsets.all(20)),
@@ -582,10 +537,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                 child: Text(context.l10n.verifyEmail),
               ),
             ),
-          if (_providersLoading ||
-              _googleEnabled ||
-              _appleEnabled ||
-              _ssoProviders.isNotEmpty) ...[
+          if (read.isLoading || google || apple || companies.isNotEmpty) ...[
             SizedBox(height: context.space(8)),
             Row(
               children: [
@@ -598,22 +550,22 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
               ],
             ),
             SizedBox(height: context.space(10)),
-            if (_providersLoading) ...[
+            if (read.isLoading) ...[
               const SkeletonField(height: 48),
               SizedBox(height: context.space(10)),
               const SkeletonField(height: 48),
             ] else ...[
-              if (_googleEnabled)
+              if (google)
                 SizedBox(
                   width: double.infinity,
                   child: buildGoogleSignInButton(
-                    ready: _googleReady,
+                    ready: ways!.googleReady,
                     busy: busy,
                     onPressed: _googleOAuth,
                   ),
                 ),
-              if (_googleEnabled && _appleEnabled) SizedBox(height: context.space(10)),
-              if (_appleEnabled)
+              if (google && apple) SizedBox(height: context.space(10)),
+              if (apple)
                 SizedBox(
                   width: double.infinity,
                   height: 48,
@@ -623,7 +575,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                     label: Text(context.l10n.continueWithApple),
                   ),
                 ),
-              if (_ssoProviders.isNotEmpty) ...[
+              if (companies.isNotEmpty) ...[
                 SizedBox(height: context.space(10)),
                 SizedBox(
                   width: double.infinity,
@@ -632,8 +584,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                     onPressed: busy ? null : _sso,
                     icon: const Icon(AppIcons.building2),
                     label: Text(
-                      _ssoProviders.length == 1
-                          ? context.l10n.continueWith(_ssoProviders.first)
+                      companies.length == 1
+                          ? context.l10n.continueWith(companies.first)
                           : context.l10n.continueWithSingleSignOn,
                     ),
                   ),

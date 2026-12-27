@@ -27,7 +27,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
             : SettingsScreen._page(pane),
       ),
     );
-    if (mounted) unawaited(_loadPrefs());
+    if (mounted) ref.invalidate(myPreferencesProvider);
   }
 
   @override
@@ -91,6 +91,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
         ];
 
       case _SettingsPane.appearance:
+        final textScale = _chosen('textScale', 1.0);
         final textSize = _textSizes.keys.reduce(
           (a, b) => (a - textScale).abs() <= (b - textScale).abs() ? a : b,
         );
@@ -171,26 +172,21 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
             key: const ValueKey('text-size'),
             choices: _textSizes,
             value: textSize,
-            onChanged: (v) {
-              setState(() => textScale = v);
-              _save('textScale', v);
-            },
+            onChanged: (v) => _choose('textScale', v),
           ),
           SettingsGroup(
             children: [
               QuietSwitchTile(
                 icon: AppIcons.spark,
                 label: context.l10n.reduceMotion,
-                value: reducedMotion,
-                onChanged: (v) =>
-                    _toggle((x) => reducedMotion = x, v, 'reducedMotion'),
+                value: _chosen('reducedMotion', false),
+                onChanged: (v) => _choose('reducedMotion', v),
               ),
               QuietSwitchTile(
                 icon: AppIcons.feed,
                 label: context.l10n.compactNumbers,
-                value: compactNumbers,
-                onChanged: (v) =>
-                    _toggle((x) => compactNumbers = x, v, 'compactNumbers'),
+                value: _chosen('compactNumbers', true),
+                onChanged: (v) => _choose('compactNumbers', v),
               ),
             ],
           ),
@@ -247,12 +243,8 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
                 icon: AppIcons.clipboardCheck,
                 label: context.l10n.confirmSensitiveActions,
                 subtitle: context.l10n.askBeforeAnAgentTakesA,
-                value: tradeConfirmations,
-                onChanged: (v) => _toggle(
-                  (x) => tradeConfirmations = x,
-                  v,
-                  'tradeConfirmations',
-                ),
+                value: _chosen('tradeConfirmations', true),
+                onChanged: (v) => _choose('tradeConfirmations', v),
               ),
             ],
           ),
@@ -262,19 +254,19 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
               SettingsChoiceRow<String>(
                 icon: AppIcons.banknote,
                 label: context.l10n.currency,
-                value: currency,
+                value: _chosen('currency', 'USD'),
                 choices: [
                   AppChoice('USD', context.l10n.usd),
                   AppChoice('EUR', context.l10n.eur),
                   AppChoice('GBP', context.l10n.gbp),
                   AppChoice('JPY', context.l10n.jpy),
                 ],
-                onChanged: (v) => _choose((x) => currency = x, v, 'currency'),
+                onChanged: (v) => _choose('currency', v),
               ),
               SettingsChoiceRow<String>(
                 icon: AppIcons.globe,
                 label: context.l10n.region,
-                value: region,
+                value: _chosen('region', 'Global'),
                 choices: [
                   AppChoice('Global', context.l10n.global, icon: AppIcons.globe),
                   AppChoice('US', context.l10n.unitedStates),
@@ -282,7 +274,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
                   AppChoice('Asia', context.l10n.asia),
                   AppChoice('Other', context.l10n.other),
                 ],
-                onChanged: (v) => _choose((x) => region = x, v, 'region'),
+                onChanged: (v) => _choose('region', v),
               ),
             ],
           ),
@@ -308,20 +300,15 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
                 icon: AppIcons.bellRing,
                 label: context.l10n.agentAndWorkspaceAlerts,
                 subtitle: context.l10n.updatesFromAgentsAndSharedWorkspaces,
-                value: priceAlerts,
-                onChanged: (v) =>
-                    _toggle((x) => priceAlerts = x, v, 'priceAlerts'),
+                value: _chosen('priceAlerts', true),
+                onChanged: (v) => _choose('priceAlerts', v),
               ),
               QuietSwitchTile(
                 icon: AppIcons.messagesSquare,
                 label: context.l10n.socialAndRoomActivity,
                 subtitle: context.l10n.repliesMentionsAndRoomMessages,
-                value: socialNotifications,
-                onChanged: (v) => _toggle(
-                  (x) => socialNotifications = x,
-                  v,
-                  'socialNotifications',
-                ),
+                value: _chosen('socialNotifications', false),
+                onChanged: (v) => _choose('socialNotifications', v),
               ),
             ],
           ),
@@ -332,15 +319,14 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
               SettingsChoiceRow<String>(
                 icon: AppIcons.moon,
                 label: context.l10n.quietHours,
-                value: quietHours,
+                value: _chosen('quietHours', '23:00–07:00'),
                 choices: [
                   AppChoice('Off', context.l10n.off),
                   const AppChoice('22:00–08:00', '22:00 – 08:00'),
                   const AppChoice('23:00–07:00', '23:00 – 07:00'),
                   const AppChoice('00:00–06:00', '00:00 – 06:00'),
                 ],
-                onChanged: (v) =>
-                    _choose((x) => quietHours = x, v, 'quietHours'),
+                onChanged: (v) => _choose('quietHours', v),
               ),
             ],
           ),
@@ -356,9 +342,8 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
                 icon: AppIcons.fingerprintPattern,
                 label: context.l10n.biometricUnlock,
                 subtitle: context.l10n.useFingerprintOrFaceToOpen,
-                value: biometrics,
-                onChanged: (v) =>
-                    _toggle((x) => biometrics = x, v, 'biometrics'),
+                value: _chosen('biometrics', true),
+                onChanged: (v) => _choose('biometrics', v),
               ),
               LinkTile(
                 icon: AppIcons.keyRound,
@@ -373,8 +358,8 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
                 icon: AppIcons.chartNoAxesCombined,
                 label: context.l10n.shareAnonymousAnalytics,
                 subtitle: context.l10n.helpsImproveBuddyNeverIncludesYour,
-                value: analytics,
-                onChanged: (v) => _toggle((x) => analytics = x, v, 'analytics'),
+                value: _chosen('analytics', false),
+                onChanged: (v) => _choose('analytics', v),
               ),
               LinkTile(
                 icon: AppIcons.download,
@@ -396,7 +381,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
               SettingsChoiceRow<String>(
                 icon: AppIcons.image,
                 label: context.l10n.uploadQuality,
-                value: mediaQuality,
+                value: _chosen('mediaQuality', 'Automatic'),
                 choices: [
                   AppChoice(
                     'Automatic',
@@ -417,8 +402,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
                     hint: context.l10n.smallerFilesFasterUploads,
                   ),
                 ],
-                onChanged: (v) =>
-                    _choose((x) => mediaQuality = x, v, 'mediaQuality'),
+                onChanged: (v) => _choose('mediaQuality', v),
               ),
             ],
           ),

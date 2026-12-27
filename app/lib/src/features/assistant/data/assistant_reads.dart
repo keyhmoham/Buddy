@@ -54,3 +54,14 @@ final projectFoldersProvider = FutureProvider.autoDispose
           if (i['type'] == 'dir') '${i['name']}',
       ]..sort();
     });
+
+/// What the assistant offers to do next; empty when it has nothing, and on a
+/// node without such offers.
+final suggestionProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
+  ref.follow(const {'today'});
+  final latest = await ref
+      .watch(buddyServiceProvider)
+      .invokeAction('proactive', 'suggestion_latest')
+      .catchError((_) => null);
+  return asJsonMap(asJsonMap(latest)['task']);
+});

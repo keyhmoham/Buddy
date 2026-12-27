@@ -1,12 +1,15 @@
 import 'dart:io';
 
+import 'package:buddy/src/core/utils/json_read.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
+import 'package:buddy/src/features/admin/data/admin_reads.dart';
 import 'package:buddy/src/features/admin/presentation/admin_charts.dart';
 import 'package:buddy/src/features/admin/presentation/admin_forms.dart';
 import 'package:buddy/src/features/admin/presentation/admin_page_content.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'admin_fixtures.dart';
@@ -33,7 +36,11 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     late Future<Map<String, dynamic>?> result;
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        adminReadProvider.overrideWith((ref, call) async => asJsonMap(lookups['${call.namespace}.${call.action}'])),
+      ],
+      child: MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
       home: Builder(
@@ -43,14 +50,13 @@ void main() {
               onPressed: () => result = showAdminActionForm(context,
                   namespace: namespace,
                   action: action,
-                  initialBody: body,
-                  lookup: (ns, a, _) async => lookups['$ns.$a']),
+                  initialBody: body),
               child: const Text('open'),
             ),
           ),
         ),
       ),
-    ));
+    )));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     return result;

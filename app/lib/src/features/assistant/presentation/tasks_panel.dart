@@ -6,8 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/when.dart';
-import '../../../core/utils/json_read.dart';
-import '../../../data/providers.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
@@ -22,6 +20,7 @@ import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../data/assistant_reads.dart';
 import 'assistant_common.dart';
 import 'today.dart';
 
@@ -396,7 +395,7 @@ class TaskRow extends StatelessWidget {
 
 /// The latest suggestion, shown above the home chat's composer until it is
 /// started or hidden.
-class SuggestionBanner extends ConsumerStatefulWidget {
+class SuggestionBanner extends ConsumerWidget {
   const SuggestionBanner({
     super.key,
     this.onOpenTasks,
@@ -404,45 +403,14 @@ class SuggestionBanner extends ConsumerStatefulWidget {
   final VoidCallback? onOpenTasks;
 
   @override
-  ConsumerState<SuggestionBanner> createState() => _SuggestionBannerState();
-}
-
-class _SuggestionBannerState extends ConsumerState<SuggestionBanner> {
-  Map<String, dynamic> task = const {};
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    try {
-      final out = asJsonMap(
-        await ref.read(buddyServiceProvider).invokeAction(
-          'proactive',
-          'suggestion_latest',
-        ),
-      );
-      if (mounted) setState(() => task = asJsonMap(out['task']));
-    } catch (_) {
-      // No proactive namespace on this node: no banner.
-    }
-  }
-
-  Future<void> _do(String action) async {
-    final out = await runAction(
-      context,
-      'proactive',
-      action,
-      {'id': task['id']},
-    );
-    if (out != null && mounted) setState(() => task = const {});
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final task = ref.watch(suggestionProvider).value ?? const {};
     if (task.isEmpty) return const SizedBox.shrink();
+    Future<void> answer(String action) async {
+      final done = await runAction(context, 'proactive', action, {'id': task['id']});
+      if (done != null) ref.invalidate(suggestionProvider);
+    }
+
     return Material(
       color: ThemeRoles.selectedFill(context),
       shape: context.style.shapeOf(context.corners(16)),
@@ -459,7 +427,7 @@ class _SuggestionBannerState extends ConsumerState<SuggestionBanner> {
             Expanded(
               child: InkWell(
                 onTap:
-                    widget.onOpenTasks ??
+                    onOpenTasks ??
                     () => showTasksPanel(context),
                 child: Text(
                   '${task['title']}',
@@ -470,12 +438,12 @@ class _SuggestionBannerState extends ConsumerState<SuggestionBanner> {
               ),
             ),
             TextButton(
-              onPressed: () => _do('task_start'),
+              onPressed: () => answer('task_start'),
               child: Text(context.l10n.start),
             ),
             IconButton(
               tooltip: context.l10n.hideLabel,
-              onPressed: () => _do('task_hide'),
+              onPressed: () => answer('task_hide'),
               icon: Icon(AppIcons.close, size: context.iconSize(18)),
             ),
           ],

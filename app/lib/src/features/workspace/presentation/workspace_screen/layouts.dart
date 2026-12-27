@@ -37,7 +37,6 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
                 },
           spaceId: spaceId,
           roomId: roomId,
-          fileRevision: _open.filesChanged,
           onTab: (tab) => setState(() => _libraryTab = tab),
           onOpenApp: (bot) {
             close();
@@ -70,21 +69,16 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
     );
     // Links, GIFs, Media, Audio and Previews are on the rail once the space has something for them.
     if (spaceId.isEmpty) return panel(null);
-    return LibraryPresence(
-      probeKey: 'ws/$spaceId/$roomId',
-      probe: () => probeRoomLibrary(
-        ref.read(buddyServiceProvider),
-        spaceId,
-        roomId,
-        previews: true,
-        memory: true,
-        memoryAgents: [
-          for (final b in spaceBots)
-            if (b.isAgent) b.name,
-        ],
-      ),
-      builder: (context, present) => panel(present),
-    );
+    final library = roomLibraryProvider((
+      space: spaceId,
+      room: roomId,
+      whole: true,
+      agents: [
+        for (final b in spaceBots)
+          if (b.isAgent) b.name,
+      ].join('\n'),
+    ));
+    return Consumer(builder: (context, ref, _) => panel(ref.watch(library).value));
   }
 
   /// The open room.

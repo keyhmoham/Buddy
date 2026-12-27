@@ -18,7 +18,6 @@ Future<Map<String, dynamic>?> showAdminActionForm(
   required String namespace,
   required String action,
   Map<String, dynamic> initialBody = const {},
-  required AdminLookup lookup,
 }) {
   final key = '$namespace.$action';
   final body = initialBody;
@@ -71,8 +70,8 @@ Future<Map<String, dynamic>?> showAdminActionForm(
     'finance.payout_resolve' => PayoutForm(initial: body),
     'bots.bot_create' ||
     'bots.bot_edit' =>
-      AgentForm(initial: body, lookup: lookup, editing: action == 'bot_edit'),
-    'market.publish' => PublishForm(initial: body, lookup: lookup),
+      AgentForm(initial: body, editing: action == 'bot_edit'),
+    'market.publish' => PublishForm(initial: body),
     'market.deny' => DenyForm(initial: body),
     'tools.mcp_register' ||
     'tools.mcp_update' =>

@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/inline_text.dart';
@@ -12,14 +12,16 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/widgets/corner_clip.dart';
+import '../../../design/widgets/near_end.dart';
 import '../../../domain/models/gateway_exception.dart';
 import '../../../domain/models/messenger.dart';
 import '../../../domain/models/messenger_message.dart';
+import '../data/network_reads.dart';
 import 'chat/media_view.dart';
 
 /// One drawer tab's worth of what a chat has shared: the node's kinds that belong to the tab (for example audio then voice),
 /// read page by page in that order. Nothing is stored: the node reads the chat's history from its network each time.
-class ChatMediaList extends StatefulWidget {
+class ChatMediaList extends ConsumerWidget {
   const ChatMediaList({super.key, required this.api, required this.chat, required this.kinds});
   final MessengerApi api;
   final BridgedChat chat;
@@ -27,126 +29,11 @@ class ChatMediaList extends StatefulWidget {
   /// The node's kinds shown here: media, gif, audio, voice, files, docs, links. Their order is the order they are listed.
   final List<String> kinds;
 
-  @override
-  State<ChatMediaList> createState() => _ChatMediaListState();
-}
-
-class _ChatMediaListState extends State<ChatMediaList> {
-  final List<LibraryItem> _items = [];
-  final Map<String, String> _next = {};
-  final Set<String> _done = {};
-  bool _loading = false;
-  bool _loaded = false;
-  String? _error;
-  final ScrollController _scroll = ScrollController();
-
-  /// Bumped when the chat or the tab changes, so an answer to the old question is dropped.
-  int _gen = 0;
-
-  /// A small chunk per request, so each one comes back fast; the next is asked for by itself as the list nears its end.
-  static const _chunk = 30;
-
-  /// A failed chunk is asked again quietly this many times (a busy network answers on the second try) before it is shown.
-  static const _quietRetries = 2;
-
-  /// The kind being read now: the first one whose history is not used up.
-  String? get _current {
-    for (final k in widget.kinds) {
-      if (!_done.contains(k)) return k;
-    }
-    return null;
-  }
-
-  bool get _grid => widget.kinds.every((k) => k == 'media' || k == 'gif');
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(_load());
-  }
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  @override
-  void didUpdateWidget(ChatMediaList old) {
-    super.didUpdateWidget(old);
-    if (old.chat.id != widget.chat.id || !listEquals(old.kinds, widget.kinds)) {
-      _gen++;
-      _loading = false;
-      _items.clear();
-      _next.clear();
-      _done.clear();
-      _loaded = false;
-      _error = null;
-      unawaited(_load());
-    }
-  }
-
-  Future<void> _load() async {
-    if (_loading) return;
-    final gen = _gen;
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    final chat = widget.chat.id;
-    Object? failure;
-    // A kind with nothing (more) in it hands over to the next, so one tap or scroll always shows something new.
-    var added = 0;
-    try {
-      while (added == 0) {
-        final kind = _current;
-        if (kind == null) break;
-        LibraryPage? p;
-        for (var attempt = 0;; attempt++) {
-          try {
-            p = await widget.api.library(chat, kind: kind, before: _next[kind] ?? '', limit: _chunk);
-            break;
-          } catch (e) {
-            if (gen != _gen || !mounted) return;
-            if (attempt >= _quietRetries) rethrow;
-            await Future<void>.delayed(Duration(milliseconds: 500 * (attempt + 1)));
-            if (gen != _gen || !mounted) return;
-          }
-        }
-        if (!mounted || gen != _gen) return;
-        _items.addAll(p.items);
-        added += p.items.length;
-        _next[kind] = p.next;
-        if (p.next.isEmpty) _done.add(kind);
-      }
-    } catch (e) {
-      failure = e;
-    }
-    if (!mounted || gen != _gen) return;
-    setState(() {
-      _loading = false;
-      if (failure != null) {
-        _error = failure is GatewayException ? failure.message : '$failure';
-      } else {
-        _loaded = true;
-      }
-    });
-    if (failure == null) _fillMore();
-  }
-
-  /// Asks for the next chunk by itself while the list is shorter than the screen or the person is near its end.
-  void _fillMore() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _loading || _error != null || _current == null || !_loaded) return;
-      if (!_scroll.hasClients) return;
-      final pos = _scroll.position;
-      if (pos.maxScrollExtent <= 0 || pos.extentAfter < 600) unawaited(_load());
-    });
-  }
+  bool get _grid => kinds.every((k) => k == 'media' || k == 'gif');
 
   BridgedMessage _asMessage(LibraryItem it) => BridgedMessage(
     id: it.messageId,
-    chatId: widget.chat.id,
+    chatId: chat.id,
     sender: it.sender,
     kind: _messageKind(it.media),
     body: '',
@@ -154,58 +41,63 @@ class _ChatMediaListState extends State<ChatMediaList> {
     media: it.media,
   );
 
-  Widget _errorView(BuildContext context) => Column(
+  Widget _errorView(BuildContext context, Object error, VoidCallback again) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if ((_error ?? '').isNotEmpty)
-            Padding(
+          Padding(
               padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.md)),
-              child: Text(_error!, maxLines: 3, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
+              child: Text(error is GatewayException ? error.message : '$error', maxLines: 3, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
             ),
-          TextButton(onPressed: () => unawaited(_load()), child: Text(inlineText(context, 'Could not load. Try again', 'بارگیری نشد. دوباره'))),
+          TextButton(onPressed: again, child: Text(inlineText(context, 'Could not load. Try again', 'بارگیری نشد. دوباره'))),
         ],
       );
 
   @override
-  Widget build(BuildContext context) {
-    if (!_loaded) {
-      return Center(child: _error == null ? const CircularProgressIndicator(strokeWidth: 2) : _errorView(context));
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = chatMediaProvider((api: api, chat: chat.id, kinds: kinds.join(' ')));
+    final read = ref.watch(provider);
+    final list = read.value;
+    if (list == null) {
+      return Center(
+        child: read.isLoading
+            ? const CircularProgressIndicator(strokeWidth: 2)
+            : _errorView(context, read.error!, () => ref.invalidate(provider)),
+      );
     }
-    if (_items.isEmpty) {
+    final items = list.items;
+    void more() => unawaited(ref.read(provider.notifier).more());
+    if (items.isEmpty) {
       return Center(child: Text(inlineText(context, 'Nothing here yet', 'هنوز چیزی نیست')));
     }
-    final more = _current != null;
     // The next chunk is asked for by itself; the button is only for a chunk that failed.
-    final footer = more
+    final footer = list.hasMore
         ? Padding(
             padding: context.insets(const EdgeInsets.all(AppSpacing.sm)),
-            child: Center(child: _error == null ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)) : _errorView(context)),
+            child: Center(child: list.moreError == null ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)) : _errorView(context, list.moreError!, more)),
           )
         : const SizedBox.shrink();
-    final Widget list;
+    final Widget body;
     if (_grid) {
-      list = CustomScrollView(
-        controller: _scroll,
+      body = CustomScrollView(
         slivers: [
           SliverPadding(
             padding: EdgeInsets.zero,
             sliver: SliverGrid.builder(
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 128, mainAxisSpacing: 6, crossAxisSpacing: 6),
-              itemCount: _items.length,
-              itemBuilder: (c, i) => CornerClip(corners: context.corners(AppShape.control), child: LibraryTile(item: _items[i], api: widget.api, chat: widget.chat)),
+              itemCount: items.length,
+              itemBuilder: (c, i) => CornerClip(corners: context.corners(AppShape.control), child: LibraryTile(item: items[i], api: api, chat: chat)),
             ),
           ),
           SliverToBoxAdapter(child: footer),
         ],
       );
     } else {
-      list = ListView.builder(
-        controller: _scroll,
+      body = ListView.builder(
         padding: EdgeInsets.zero,
-        itemCount: _items.length + 1,
+        itemCount: items.length + 1,
         itemBuilder: (c, i) {
-          if (i == _items.length) return footer;
-          final it = _items[i];
+          if (i == items.length) return footer;
+          final it = items[i];
           if (it.kind == 'links' || it.url.isNotEmpty && it.media == null) {
             return ListTile(
               contentPadding: EdgeInsets.zero,
@@ -222,18 +114,21 @@ class _ChatMediaListState extends State<ChatMediaList> {
             padding: context.insets(const EdgeInsets.symmetric(vertical: AppSpacing.xs)),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: MessageMediaView(message: _asMessage(it), api: widget.api, foreground: Theme.of(c).colorScheme.onSurface),
+              child: MessageMediaView(message: _asMessage(it), api: api, foreground: Theme.of(c).colorScheme.onSurface),
             ),
           );
         },
       );
     }
-    return NotificationListener<ScrollNotification>(
-      onNotification: (n) {
-        if (n.metrics.extentAfter < 600 && more && !_loading && _error == null) unawaited(_load());
-        return false;
+    // The next chunk is asked for by itself while the list is shorter than the
+    // screen or the person is near its end.
+    return NearEnd(
+      fill: true,
+      within: 600,
+      onNear: () {
+        if (list.moreError == null) more();
       },
-      child: list,
+      child: body,
     );
   }
 }
