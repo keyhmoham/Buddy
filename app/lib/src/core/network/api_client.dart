@@ -107,30 +107,11 @@ class BuddyApiClient {
     // answers for it (a restart, a busy moment): the node itself always answers in JSON, so an HTML or empty error page
     // is the edge talking and the same call a moment later usually succeeds.
     final attempts = cached ? readAttempts : 1;
-    // Every try is signed afresh: the node rejects a nonce it has seen (replay protection).
-    Future<Map<String, String>> signedHeaders() async {
-      final headers = <String, String>{
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        if (!anonymous &&
-            session?.token != null &&
-            session!.token.isNotEmpty)
-          'Authorization': 'Bearer ${session!.token}',
-      };
-      final signer = this.signer;
-      if (!anonymous && signer != null && signer.hasKey) {
-        headers.addAll(
-          await signer.signRequest(method: 'POST', path: path, body: rawBody),
-        );
-      }
-      return headers;
-    }
-
     late http.Response resp;
     for (var attempt = 1;; attempt++) {
       try {
         resp = await _http
-            .post(uri, headers: await signedHeaders(), body: rawBody)
+            .post(uri, headers: await _headers(path, rawBody, anonymous: anonymous), body: rawBody)
             .timeout(requestTimeout ?? timeout);
       } on TimeoutException {
         final kept = cached ? await cache!.recall(account, namespace, action, body, network: true) : null;
@@ -180,6 +161,28 @@ class BuddyApiClient {
       );
     }
     return apiResp;
+  }
+
+  /// The headers of one POST. Every try is signed afresh: the node rejects a nonce it has seen (replay protection).
+  Future<Map<String, String>> _headers(String path, String rawBody, {bool anonymous = false}) async {
+    final signer = anonymous ? null : this.signer;
+    final token = anonymous ? '' : session?.token ?? '';
+    return {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+      if (signer != null && signer.hasKey) ...await signer.signRequest(method: 'POST', path: path, body: rawBody),
+    };
+  }
+
+  /// Sends a signed POST and hands over its answer as it arrives, for as long as the node keeps writing. It is not
+  /// cached and not tried again; completing [abort] ends it.
+  Future<http.StreamedResponse> open(String path, Map<String, dynamic> body, {required Future<void> abort}) async {
+    final raw = jsonEncode(body);
+    final request = http.AbortableRequest('POST', Uri.parse('$baseUrl$path'), abortTrigger: abort)
+      ..headers.addAll(await _headers(path, raw))
+      ..body = raw;
+    return _http.send(request);
   }
 
   /// What the offline cache holds for a read, without asking the node (null: nothing, or no cache).
