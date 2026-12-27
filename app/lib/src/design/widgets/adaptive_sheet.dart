@@ -254,7 +254,10 @@ class _AdaptiveSheetState extends State<AdaptiveSheet> with SingleTickerProvider
 
   @override
   Widget build(BuildContext context) {
-    final safeTop = MediaQuery.paddingOf(context).top;
+    // From the window itself: the modal route tells its sheet that there is no
+    // status bar. The size is read so that a turned screen is noticed.
+    MediaQuery.sizeOf(context);
+    final safeTop = MediaQueryData.fromView(View.of(context)).padding.top;
     final body = MediaQuery.removePadding(context: context, removeTop: true, child: widget.body);
     final content = AnimatedBuilder(
       animation: Listenable.merge([_pos, _expandable]),

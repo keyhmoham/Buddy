@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/json_read.dart';
 import '../../../data/providers.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/shapes.dart';
@@ -61,6 +62,15 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     return v is num ? v.toInt() : 0;
   }
 
+  /// Why the first agent of an import was not added, null when all were.
+  static String? _importFailure(dynamic value) {
+    for (final row in asJsonMaps(asJsonMap(value)['results'])) {
+      final error = '${row['error'] ?? ''}'.trim();
+      if (row['status'] == 'failed' && error.isNotEmpty) return error;
+    }
+    return null;
+  }
+
   Future<void> runAction(AdminCall call) async {
     final body = await showAdminActionForm(
       context,
@@ -79,6 +89,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
         var added = _importCount(value, 'added');
         var failed = _importCount(value, 'failed');
         var remaining = _importCount(value, 'remaining');
+        var reason = _importFailure(value);
         for (var round = 0; round < 40 && remaining > 0 && mounted; round++) {
           final before = added;
           value = await ref
@@ -86,12 +97,13 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
               .invokeAction(call.namespace, call.action, body: body, timeout: const Duration(minutes: 10));
           added += _importCount(value, 'added');
           failed += _importCount(value, 'failed');
+          reason ??= _importFailure(value);
           remaining = _importCount(value, 'remaining');
           if (added == before) break;
         }
         summary =
             'Added $added agent${added == 1 ? '' : 's'}'
-            '${failed > 0 ? ', $failed failed' : ''}'
+            '${failed > 0 ? ', $failed failed${reason == null ? '' : ' ($reason)'}' : ''}'
             '${remaining > 0 ? ', $remaining left (run import again)' : ''}';
       }
       if (!mounted) return;

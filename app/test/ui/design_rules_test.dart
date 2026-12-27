@@ -183,4 +183,14 @@ String _ownArguments(String text, int start) {
     if (')]}'.contains(c) && --depth == 0) break;
   }
   return own.toString();
+
+  test('the web app waits for no font from another server', () {
+    // Without a family of this name the web engine fetches Roboto from
+    // fonts.gstatic.com before it draws the first frame.
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    expect(pubspec, contains('- family: Roboto\n'));
+    for (final m in RegExp(r'- asset: (assets/fonts/Roboto\S+)').allMatches(pubspec)) {
+      expect(File(m[1]!).existsSync(), isTrue, reason: m[1]);
+    }
+  });
 }

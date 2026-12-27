@@ -1,7 +1,8 @@
 # Buddy: the Flutter web client (app/Dockerfile), served by nginx, which also
 # proxies the Decillion node's API on the same origin.
 #
-#   ./buddy.sh up                  # hot-reload client
+#   ./buddy.sh up                  # the same, and waits until it answers
+#   ./buddy.sh up --hot-reload     # debug mode, for work on the app itself
 #   docker compose up -d --build   # the release build
 #
 # The app's API is a Decillion node: by default https://preview.decillionai.com

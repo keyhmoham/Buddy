@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:buddy/src/design/widgets/skeleton.dart';
+import 'package:buddy/src/features/admin/domain/admin_call.dart';
 import 'package:buddy/src/features/admin/presentation/admin_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -102,6 +103,34 @@ void main() {
     expect(find.text('3'), findsOneWidget);
     expect(find.textContaining('admin.node_stats:'), findsNothing);
 
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('an import that fails says why', (tester) async {
+    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final service = _LiveService()
+      ..responses['bots.agent_import_samples'] = {
+        'added': 0,
+        'failed': 2,
+        'remaining': 0,
+        'results': [
+          {'name': 'Researcher', 'status': 'failed', 'error': 'model x is not offered by Y'},
+          {'name': 'Engineer', 'status': 'failed', 'error': 'model x is not offered by Y'},
+        ],
+      };
+    await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(home: AdminScreen())));
+    await tester.pump();
+    final page = tester.state(find.byType(AdminScreen)) as dynamic;
+    unawaited(page.runAction(const AdminCall('bots', 'agent_import_samples')) as Future<void>);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.byType(FilledButton).last);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.textContaining('2 failed (model x is not offered by Y)'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

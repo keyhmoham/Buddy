@@ -1,4 +1,4 @@
-# Debug overlay for the Flutter client. `./buddy.sh up` adds this file so the
+# Debug overlay for the Flutter client. `./buddy.sh up --hot-reload` adds this file so the
 # app is served by `flutter run` (debug mode) and hot-reloads when source
 # changes, instead of building the release web image.
 #

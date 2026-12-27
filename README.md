@@ -16,15 +16,16 @@ Buddy/
 Docker with the Compose plugin is the only prerequisite.
 
 ```bash
-# Build + serve the client. Hot reload is on by default (edits under app/
-# reload the running app). Talks to https://preview.decillionai.com.
+# Build + serve the client (the release web build). Talks to
+# https://preview.decillionai.com.
 ./buddy.sh up
 
 # Talk to a self-hosted Decillion stack on the host's own localhost:8080 instead.
 ./buddy.sh up --local
 
-# Serve the release web build instead of the debug hot-reload server.
-./buddy.sh up --no-hot-reload
+# Work on the app: debug mode, edits under app/ reload it. Only for the machine
+# it runs on: open it from one address, not through a CDN.
+./buddy.sh up --hot-reload
 
 ./buddy.sh logs   # follow logs
 ./buddy.sh ps     # service status

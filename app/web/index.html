@@ -53,6 +53,37 @@
       border-radius: 50%;
       animation: buddy-spin 0.75s linear infinite;
     }
+    /* Shown when the app has not drawn anything after a while. */
+    #buddy-boot .slow {
+      display: none;
+      max-width: 320px;
+      padding: 0 24px;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.6;
+      pointer-events: auto;
+    }
+    #buddy-boot.buddy-boot-slow .slow {
+      display: block;
+    }
+    #buddy-boot .slow span {
+      display: block;
+    }
+    #buddy-boot .slow button {
+      display: block;
+      margin: 14px auto;
+      padding: 10px 20px;
+      border: 0;
+      border-radius: 12px;
+      background: #36a7ff;
+      color: #07111f;
+      font: inherit;
+      font-weight: 600;
+    }
+    #buddy-boot .slow small {
+      opacity: 0.6;
+      overflow-wrap: anywhere;
+    }
     @keyframes buddy-spin {
       to { transform: rotate(360deg); }
     }
@@ -62,6 +93,11 @@
   <div id="buddy-boot" aria-busy="true" aria-live="polite">
     <div class="mark">Buddy</div>
     <div class="ring" role="progressbar" aria-label="Loading"></div>
+    <div class="slow">
+      <span id="buddy-boot-text" dir="auto">Buddy is taking longer than usual to start.</span>
+      <button type="button" id="buddy-boot-again">Try again</button>
+      <small id="buddy-boot-why" dir="ltr"></small>
+    </div>
   </div>
 
   <script>
@@ -74,6 +110,32 @@
       document.removeEventListener('contextmenu', blockMenu, true);
     });
 
+    // The splash never spins for good without a word: after 20 seconds it offers to try again, and says what went
+    // wrong when the browser told (a script that did not load, an error on the way).
+    (function () {
+      var boot = document.getElementById('buddy-boot');
+      var why = document.getElementById('buddy-boot-why');
+      function failed(event) {
+        var from = event.target;
+        if (from && from.dataset && 'optional' in from.dataset) return;
+        if (from && from.src) why.textContent = 'Not loaded: ' + from.src;
+        else why.textContent = String(event.message || event.reason || '').slice(0, 300);
+      }
+      window.addEventListener('error', failed, true);
+      window.addEventListener('unhandledrejection', failed);
+      if ((navigator.language || '').slice(0, 2) === 'fa') {
+        document.getElementById('buddy-boot-text').textContent = 'باز شدن بادی بیشتر از همیشه طول کشیده است.';
+        document.getElementById('buddy-boot-again').textContent = 'تلاش دوباره';
+      }
+      document.getElementById('buddy-boot-again').addEventListener('click', function () { location.reload(); });
+      var slow = setTimeout(function () { boot.classList.add('buddy-boot-slow'); }, 20000);
+      window.addEventListener('flutter-first-frame', function () {
+        clearTimeout(slow);
+        window.removeEventListener('error', failed, true);
+        window.removeEventListener('unhandledrejection', failed);
+      });
+    })();
+
     // Drop the HTML splash once Flutter paints its first frame.
     window.addEventListener('flutter-first-frame', function () {
       var boot = document.getElementById('buddy-boot');
@@ -82,7 +144,8 @@
       setTimeout(function () { boot.remove(); }, 220);
     });
   </script>
-  <script src="elpian_godot_web.js"></script>
+  <!-- Only there when the 3D engine is installed (packages/elpian_godot_native). -->
+  <script src="elpian_godot_web.js" data-optional></script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

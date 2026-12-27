@@ -101,6 +101,15 @@ flutter:
   # Generic CSS families for Elpian content: `serif` and `monospace` (and the
   # stacks that fall back to them) need real faces; Flutter has only its sans.
   fonts:
+    # The default face (Apache 2.0, licence in assets/fonts/). Without a family of this name the web engine fetches it
+    # from fonts.gstatic.com before the first frame, and the app stays on its splash where that address does not answer.
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
+        - asset: assets/fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700
     # Kashi theme: Vazirmatn renders Latin and Persian; Plex Mono sets
     # numbers, times and keys (both SIL OFL, licences in assets/fonts/).
     - family: Vazirmatn

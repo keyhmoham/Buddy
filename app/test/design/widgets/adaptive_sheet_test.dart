@@ -60,6 +60,27 @@ void main() {
     expect(_sheet, findsNothing);
   });
 
+  testWidgets('a full-screen sheet stays clear of the status bar', (tester) async {
+    tester.view.padding = const FakeViewPadding(top: 48);
+    tester.view.viewPadding = const FakeViewPadding(top: 48);
+    await _open(tester, _tall());
+    expect(tester.getTopLeft(_handle).dy, 48, reason: 'the handle lies under the status bar');
+    expect(tester.getTopLeft(find.byType(GlassSurface).last).dy, 0, reason: 'the surface still fills the corners');
+
+    // On the way up the handle is never under it either.
+    final drag = await tester.startGesture(tester.getCenter(_handle));
+    for (var dy = 0; dy < 300; dy += 10) {
+      await drag.moveBy(const Offset(0, 10));
+      await tester.pump();
+      expect(tester.getTopLeft(_handle).dy, greaterThanOrEqualTo(48));
+    }
+    await drag.up();
+    await tester.pumpAndSettle();
+
+    // At two thirds there is no status bar to stay clear of.
+    expect(tester.getTopLeft(_handle).dy, moreOrLessEquals(_screen.height * (1 - kSheetDetent), epsilon: 1));
+  });
+
   testWidgets('corners are round at 2/3 and sharp at full screen', (tester) async {
     await _open(tester, _tall());
     double radius() =>
