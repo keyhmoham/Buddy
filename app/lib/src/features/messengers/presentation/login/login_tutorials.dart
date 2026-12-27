@@ -93,20 +93,20 @@ const _tutorials = <String, LoginTutorial>{
       'Copy the bot token it gives you (it looks like 123456:ABC-DEF...).',
       'Paste it here and press Continue. The chats people have with that bot will appear in Decillion.',
     ],
-    'This connects the bot, not your own Bale chats: Bale has no API for reading a personal account. You can revoke the token in @botfather at any time.',
+    'This connects the bot, not your own Bale chats: Bale\'s official API is for bots only. You can revoke the token in @botfather at any time.',
   ),
   'igap:phone': LoginTutorial(
     'Connect iGap',
     [
-      'Type the country letters (IR for Iran) and your iGap phone number with its country code, for example 98912…',
-      'iGap sends you a code by SMS. Type it on the next screen.',
+      'Choose the country and type your iGap phone number. For a number that is not Iranian, also type the two letters of its country (for example DE).',
+      'iGap sends you a code by SMS. Type it on the next screen (and then your password, if you set one).',
     ],
     'This uses iGap\'s public developer protocol from 2018 and has not been tried against iGap\'s servers: it may be refused.',
   ),
   'rubika:phone': LoginTutorial(
     'Connect Rubika',
     [
-      'Type your Rubika phone number.',
+      'Choose the country and type your Rubika phone number.',
       'Rubika sends a code by SMS (and asks for your password first, if you set one). Type it on the next screen.',
     ],
     'Rubika has no official API for personal accounts, so this uses the private protocol its web app uses. Rubika can change it or block accounts that use it.',

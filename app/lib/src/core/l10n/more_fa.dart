@@ -95,16 +95,16 @@ const moreFa = <String, String>{
       'توکنی که می‌دهد را کپی کنید (شبیه 123456:ABC-DEF... است).',
   'Paste it here and press Continue. The chats people have with that bot will appear in Decillion.':
       'اینجا بچسبانید و ادامه را بزنید. گفت‌وگوهایی که مردم با آن ربات دارند در Decillion دیده می‌شود.',
-  'This connects the bot, not your own Bale chats: Bale has no API for reading a personal account. You can revoke the token in @botfather at any time.':
-      'این فقط ربات را وصل می‌کند، نه گفت‌وگوهای شخصی شما در بله: بله راهی برای خواندن حساب شخصی ندارد. هر زمان بخواهید توکن را در @botfather باطل کنید.',
+  'This connects the bot, not your own Bale chats: Bale\'s official API is for bots only. You can revoke the token in @botfather at any time.':
+      'این فقط ربات را وصل می‌کند، نه گفت‌وگوهای شخصی شما در بله: API رسمی بله فقط برای ربات‌هاست. هر زمان بخواهید توکن را در @botfather باطل کنید.',
   'Connect iGap': 'اتصال آی‌گپ',
-  'Type the country letters (IR for Iran) and your iGap phone number with its country code, for example 98912…':
-      'حروف کشور (برای ایران IR) و شماره آی‌گپ خود را با کد کشور بنویسید، مثلاً 98912…',
-  'iGap sends you a code by SMS. Type it on the next screen.': 'آی‌گپ یک کد پیامکی می‌فرستد. آن را در صفحه بعد بنویسید.',
+  'Choose the country and type your iGap phone number. For a number that is not Iranian, also type the two letters of its country (for example DE).':
+      'کشور را انتخاب کنید و شماره آی‌گپ خود را بنویسید. اگر شماره ایرانی نیست، دو حرف کشورش را هم بنویسید (مثلاً DE).',
+  'iGap sends you a code by SMS. Type it on the next screen (and then your password, if you set one).': 'آی‌گپ یک کد پیامکی می‌فرستد. آن را در صفحه بعد بنویسید (و اگر رمز گذاشته باشید، بعد از آن رمز را).',
   'This uses iGap\'s public developer protocol from 2018 and has not been tried against iGap\'s servers: it may be refused.':
       'این روش از پروتکل عمومی توسعه‌دهندگان آی‌گپ مربوط به سال ۲۰۱۸ استفاده می‌کند و روی سرورهای آی‌گپ آزمایش نشده است؛ ممکن است رد شود.',
   'Connect Rubika': 'اتصال روبیکا',
-  'Type your Rubika phone number.': 'شماره روبیکای خود را بنویسید.',
+  'Choose the country and type your Rubika phone number.': 'کشور را انتخاب کنید و شماره روبیکای خود را بنویسید.',
   'Rubika sends a code by SMS (and asks for your password first, if you set one). Type it on the next screen.':
       'روبیکا یک کد پیامکی می‌فرستد (و اگر رمز گذاشته باشید اول رمز را می‌خواهد). آن را در صفحه بعد بنویسید.',
   'Rubika has no official API for personal accounts, so this uses the private protocol its web app uses. Rubika can change it or block accounts that use it.':
