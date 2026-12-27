@@ -1,16 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../design/tokens/app_icons.dart';
+import '../domain/admin_call.dart';
 import 'admin_ai_email_pages.dart';
 import 'admin_trust_pages.dart';
-
-class AdminCall {
-  const AdminCall(this.namespace, this.action, [this.body = const {}]);
-  final String namespace;
-  final String action;
-  final Map<String, dynamic> body;
-  String get label => '$namespace.$action';
-}
 
 class AdminPage {
   const AdminPage(

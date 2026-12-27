@@ -12,6 +12,8 @@ import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../tools/presentation/connect/mcp_sign_in.dart';
+import '../data/admin_answers.dart';
+import '../domain/admin_call.dart';
 import 'admin_forms.dart';
 import 'admin_navigation.dart';
 import 'admin_page_content.dart';
@@ -31,155 +33,24 @@ class AdminScreen extends ConsumerStatefulWidget {
 class _AdminScreenState extends ConsumerState<AdminScreen> {
   int section = 0;
   int page = 0;
-  bool loading = false;
-  Map<String, dynamic> results = const {};
-
-  /// Request bodies a page set for its calls (a finance period, say), by
-  /// call label. They last until the admin leaves the page.
-  final queries = <String, Map<String, dynamic>>{};
-
-  /// Bumped whenever the visible page changes so responses that arrive for a
-  /// page the admin already left are dropped.
-  int _generation = 0;
-  Future<void>? _refreshing;
 
   AdminPage get current => adminSections[section].pages[page];
 
-  @override
-  void initState() {
-    super.initState();
-    load();
-  }
+  /// What reads the page on screen; null for one that reads on its own.
+  NotifierProvider<AdminAnswers, AdminPageData>? get _answers =>
+      current.standalone ? null : adminAnswersProvider(current.calls);
 
-  /// Loads the current page from scratch. The spinner is only shown here,
-  /// when there is nothing on screen yet.
-  Future<void> load() async {
-    final selected = current;
-    final generation = ++_generation;
-    _refreshing = null;
-    if (selected.standalone) return;
-    setState(() {
-      loading = true;
-      results = const {};
-    });
-    await _fetch(selected, generation, keepOnError: false);
-    if (!mounted || generation != _generation) return;
-    setState(() => loading = false);
-  }
-
-  /// Refreshes the current page in place. Data already on screen stays
-  /// visible and every call updates only its own panel when it returns, so
-  /// live pages never fall back to the loading state. Overlapping requests
-  /// (timer ticks, pull to refresh, the refresh button) share one round trip;
-  /// [afterChange] waits for one already in flight and fetches again so the
-  /// result of a mutation is never missed.
-  Future<void> refresh({bool background = false, bool afterChange = false}) {
-    if (current.standalone) return Future.value();
-    if (loading) return Future.value();
-    final pending = _refreshing;
-    if (pending != null) {
-      return afterChange ? pending.then((_) => refresh()) : pending;
+  Future<void> refresh({bool background = false, bool afterChange = false}) async {
+    if (_answers case final answers?) {
+      await ref.read(answers.notifier).refresh(background: background, afterChange: afterChange);
     }
-    late final Future<void> next;
-    next = _fetch(current, _generation, keepOnError: background).whenComplete(
-      () {
-        if (identical(_refreshing, next)) _refreshing = null;
-      },
-    );
-    return _refreshing = next;
-  }
-
-  Future<void> _fetch(
-    AdminPage selected,
-    int generation, {
-    required bool keepOnError,
-  }) async {
-    await Future.wait(
-      selected.calls.map((call) async {
-        dynamic value;
-        try {
-          value = await ref.read(buddyServiceProvider).invokeAction(
-            call.namespace,
-            call.action,
-            body: {...call.body, ...?queries[call.label]},
-            timeout: const Duration(minutes: 3),
-          );
-        } catch (error) {
-          // A missed background tick keeps the last good data instead of
-          // replacing a working panel with an error.
-          final previous = results[call.label];
-          if (keepOnError && previous != null && !_isError(previous)) return;
-          value = {'error': '$error'};
-        }
-        if (!mounted || generation != _generation) return;
-        // Unchanged responses leave the panel untouched.
-        if (results.containsKey(call.label) &&
-            _jsonEquals(results[call.label], value)) {
-          return;
-        }
-        setState(() => results = {...results, call.label: value});
-      }),
-    );
-  }
-
-  static bool _isError(dynamic value) =>
-      value is Map && value.containsKey('error');
-
-  static bool _jsonEquals(dynamic a, dynamic b) {
-    if (identical(a, b)) return true;
-    if (a is Map && b is Map) {
-      if (a.length != b.length) return false;
-      for (final key in a.keys) {
-        if (!b.containsKey(key) || !_jsonEquals(a[key], b[key])) return false;
-      }
-      return true;
-    }
-    if (a is List && b is List) {
-      if (a.length != b.length) return false;
-      for (var i = 0; i < a.length; i++) {
-        if (!_jsonEquals(a[i], b[i])) return false;
-      }
-      return true;
-    }
-    return a == b;
   }
 
   void select(int nextSection, int nextPage) {
     setState(() {
       section = nextSection;
       page = nextPage;
-      queries.clear();
     });
-    load();
-  }
-
-  /// Re-requests [label] with [body] merged into its request.
-  Future<void> setQuery(String label, Map<String, dynamic> body) {
-    setState(() => queries[label] = body);
-    return refresh(afterChange: true);
-  }
-
-  void _toast(String message, {bool error = false}) {
-    final scheme = Theme.of(context).colorScheme;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Icon(
-                error
-                    ? AppIcons.circleAlert
-                    : AppIcons.circleCheck,
-                color: error ? scheme.errorContainer : scheme.inversePrimary,
-                size: context.iconSize(20),
-              ),
-              SizedBox(width: context.space(12)),
-              Expanded(child: AdminText(message)),
-            ],
-          ),
-        ),
-      );
   }
 
   static String _errorText(Object error) => '$error'.replaceFirst(
@@ -238,12 +109,11 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
             '${remaining > 0 ? ', $remaining left (run import again)' : ''}';
       }
       if (!mounted) return;
-      setState(() => results = {...results, call.label: value});
-      _toast(summary ?? adminActionDone(call.namespace, call.action));
+      ref.read(_answers!.notifier).show(call.label, value);
+      tell(summary ?? adminActionDone(call.namespace, call.action));
       await refresh(afterChange: true);
     } catch (error) {
-      if (!mounted) return;
-      _toast(_errorText(error), error: true);
+      tell(_errorText(error));
     }
   }
 
@@ -291,12 +161,12 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
         'mcp_oauth_set',
       };
       if (mutations.contains(action)) {
-        _toast(adminActionDone(namespace, action));
+        tell(adminActionDone(namespace, action));
         await refresh(afterChange: true);
       }
       return value;
     } catch (error) {
-      if (mounted) _toast(_errorText(error), error: true);
+      tell(_errorText(error));
       rethrow;
     }
   }
@@ -331,6 +201,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   Widget _shell() => Builder(
     builder: (context) {
       final scheme = Theme.of(context).colorScheme;
+      final data = _answers == null ? const AdminPageData() : ref.watch(_answers!);
       final width = MediaQuery.sizeOf(context).width;
       final compact = width < Breakpoints.expanded;
       final actions = [
@@ -433,21 +304,20 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                         padding: context.insets(EdgeInsets.symmetric(
                           horizontal: width < 600 ? 16 : 28,
                         )),
-                        child: const LlmProvidersTab(
-                        ),
+                        child: const LlmProvidersTab(),
                       )
                     : AdminPageContent(
                         key: ValueKey(current.label),
                         page: current.label,
-                        results: results,
-                        loading: loading,
+                        results: data.results,
+                        loading: data.loading,
                         onRefresh: refresh,
                         onLiveRefresh: () => refresh(background: true),
                         onAction: (namespace, action, body) =>
                             runAction(AdminCall(namespace, action, body)),
                         onDirectAction: runDirectAction,
                         onNavigate: navigateToLabel,
-                        onQuery: setQuery,
+                        onQuery: ref.read(_answers!.notifier).ask,
                         oauthRedirectUri: McpSignIn(
                           ref.read(buddyServiceProvider),
                         ).redirectUri,

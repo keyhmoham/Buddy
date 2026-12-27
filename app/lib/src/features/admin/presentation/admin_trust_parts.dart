@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_inputs.dart';
@@ -36,36 +38,24 @@ class Padded extends StatelessWidget {
   }
 }
 
-/// A settings form that loads once and saves with one action.
-abstract class AdminSettingsForm extends StatefulWidget {
+/// A settings form: filled with what the node has, saved with one action.
+abstract class AdminSettingsForm extends ConsumerStatefulWidget {
   const AdminSettingsForm({super.key});
 }
 
 abstract class AdminSettingsFormState<T extends AdminSettingsForm>
-    extends State<T> {
-  Map<String, dynamic>? data;
-  String error = '';
+    extends ConsumerState<T> {
+  FutureProvider<Map<String, dynamic>> get read;
 
-  Future<Map<String, dynamic>> fetch();
+  /// Puts what the node has in the fields.
+  void fill(Map<String, dynamic> data) {}
 
   @override
   void initState() {
     super.initState();
-    reload();
-  }
-
-  Future<void> reload() async {
-    try {
-      final out = await fetch();
-      if (mounted) {
-        setState(() {
-          data = out;
-          error = '';
-        });
-      }
-    } catch (e) {
-      if (mounted) setState(() => error = errorText(e));
-    }
+    ref.listenManual(read, (_, now) {
+      if (now case AsyncData(:final value)) fill(value);
+    }, fireImmediately: true);
   }
 
   Future<Map<String, dynamic>?> call(
@@ -75,7 +65,7 @@ abstract class AdminSettingsFormState<T extends AdminSettingsForm>
     String? done,
   ]) async {
     final out = await runAction(context, ns, action, body, done);
-    if (out != null) await reload();
+    if (out != null && mounted) ref.invalidate(read);
     return out;
   }
 
@@ -83,15 +73,16 @@ abstract class AdminSettingsFormState<T extends AdminSettingsForm>
 
   @override
   Widget build(BuildContext context) {
-    if (error.isNotEmpty && data == null) {
+    final shown = ref.watch(read);
+    if (shown.error case final error? when !shown.hasValue) {
       return AdminEmptyState(
         context.l10n.couldNotLoad,
-        error,
+        errorText(error),
         icon: AppIcons.cloudOff,
       );
     }
-    if (data == null) return const SkeletonList(itemCount: 4);
-    return body(data!);
+    if (!shown.hasValue) return const SkeletonList(itemCount: 4);
+    return body(shown.requireValue);
   }
 }
 
@@ -162,9 +153,7 @@ Widget copyable(BuildContext context, String label, String value) {
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: value));
                   if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: AdminText(context.l10n.copied)),
-                  );
+                  context.showMessage(context.l10n.copied);
                 },
                 icon: Icon(AppIcons.copy, size: context.iconSize(18)),
               ),

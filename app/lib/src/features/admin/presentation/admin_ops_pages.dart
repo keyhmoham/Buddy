@@ -499,13 +499,7 @@ Widget logsPage(AdminPageHostState host) {
             tooltip: host.context.l10n.copyFilteredLog,
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: dump));
-              if (host.mounted) {
-                ScaffoldMessenger.of(host.context).showSnackBar(
-                  SnackBar(
-                    content: AdminText(host.context.l10n.filteredLogCopied),
-                  ),
-                );
-              }
+              host.tell(appL10n.filteredLogCopied);
             },
             icon: Icon(AppIcons.copy, size: host.context.iconSize(18)),
           ),

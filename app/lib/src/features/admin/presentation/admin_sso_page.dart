@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/utils/json_read.dart';
-import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../assistant/presentation/assistant_common.dart';
+import '../data/admin_reads.dart';
 import 'admin_cards.dart';
 import 'admin_trust_parts.dart';
 import 'admin_widgets.dart';
@@ -16,14 +16,13 @@ import 'admin_widgets.dart';
 class SsoAdmin extends AdminSettingsForm {
   const SsoAdmin({super.key});
   @override
-  State<SsoAdmin> createState() => _SsoAdminState();
+  ConsumerState<SsoAdmin> createState() => _SsoAdminState();
 }
 
 class _SsoAdminState extends AdminSettingsFormState<SsoAdmin> {
   @override
-  Future<Map<String, dynamic>> fetch() async => asJsonMap(
-        await context.read(buddyServiceProvider).invokeAction('enterprise', 'providers_list'),
-      );
+  FutureProvider<Map<String, dynamic>> get read =>
+      adminReadProvider((namespace: 'enterprise', action: 'providers_list'));
 
   Future<void> _edit([Map<String, dynamic> p = const {}]) async {
     final body = await showAppDialog<Map<String, dynamic>>(

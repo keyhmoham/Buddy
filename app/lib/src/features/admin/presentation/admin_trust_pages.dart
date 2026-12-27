@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
-import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
@@ -10,6 +10,7 @@ import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../assistant/presentation/assistant_common.dart';
+import '../data/admin_reads.dart';
 import 'admin_cards.dart';
 import 'admin_channels_page.dart';
 import 'admin_directory_page.dart';
@@ -53,14 +54,13 @@ Widget adminDirectoryPage() =>
 class _HostAccessAdmin extends AdminSettingsForm {
   const _HostAccessAdmin();
   @override
-  State<_HostAccessAdmin> createState() => _HostAccessAdminState();
+  ConsumerState<_HostAccessAdmin> createState() => _HostAccessAdminState();
 }
 
 class _HostAccessAdminState extends AdminSettingsFormState<_HostAccessAdmin> {
   @override
-  Future<Map<String, dynamic>> fetch() async => asJsonMap(
-        await context.read(buddyServiceProvider).invokeAction('hostaccess', 'admin_get'),
-      );
+  FutureProvider<Map<String, dynamic>> get read =>
+      adminReadProvider((namespace: 'hostaccess', action: 'admin_get'));
 
   Future<void> _set(bool on) async {
     if (on) {
@@ -129,7 +129,7 @@ class _HostAccessAdminState extends AdminSettingsFormState<_HostAccessAdmin> {
 class _GoogleAdmin extends AdminSettingsForm {
   const _GoogleAdmin();
   @override
-  State<_GoogleAdmin> createState() => _GoogleAdminState();
+  ConsumerState<_GoogleAdmin> createState() => _GoogleAdminState();
 }
 
 class _GoogleAdminState extends AdminSettingsFormState<_GoogleAdmin> {
@@ -138,13 +138,13 @@ class _GoogleAdminState extends AdminSettingsFormState<_GoogleAdmin> {
   bool enabled = false;
 
   @override
-  Future<Map<String, dynamic>> fetch() async {
-    final out = asJsonMap(
-      await context.read(buddyServiceProvider).invokeAction('google', 'admin_get'),
-    );
-    clientId.text = '${out['client_id'] ?? ''}';
-    enabled = out['enabled'] == true;
-    return out;
+  FutureProvider<Map<String, dynamic>> get read =>
+      adminReadProvider((namespace: 'google', action: 'admin_get'));
+
+  @override
+  void fill(Map<String, dynamic> data) {
+    clientId.text = '${data['client_id'] ?? ''}';
+    enabled = data['enabled'] == true;
   }
 
   @override

@@ -8,6 +8,7 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../data/admin_reads.dart';
 import 'admin_cards.dart';
 import 'admin_table.dart';
 import 'admin_widgets.dart';
@@ -45,16 +46,10 @@ class _AILogPage extends ConsumerStatefulWidget {
 }
 
 class _AILogPageState extends ConsumerState<_AILogPage> {
-  bool _loading = true;
-  String? _error;
-  List<Map<String, dynamic>> _rows = const [];
   final _q = TextEditingController();
 
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
+  /// The words that were looked for.
+  String _words = '';
 
   @override
   void dispose() {
@@ -62,34 +57,9 @@ class _AILogPageState extends ConsumerState<_AILogPage> {
     super.dispose();
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final res = await ref.read(buddyServiceProvider).adminAILog(body: {
-        if (_q.text.trim().isNotEmpty) 'q': _q.text.trim(),
-        'limit': 50,
-      });
-      if (!mounted) return;
-      final rows = res['rows'];
-      setState(() {
-        _rows = rows is List
-            ? [
-                for (final r in rows)
-                  if (r is Map) r.cast<String, dynamic>(),
-              ]
-            : const [];
-        _loading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = '$e';
-        _loading = false;
-      });
-    }
+  void _look() {
+    ref.invalidate(adminAILogProvider);
+    setState(() => _words = _q.text.trim());
   }
 
   void _open(Map<String, dynamic> r) {
@@ -117,6 +87,8 @@ class _AILogPageState extends ConsumerState<_AILogPage> {
 
   @override
   Widget build(BuildContext context) {
+    final read = ref.watch(adminAILogProvider(_words));
+    final rows = read.value ?? const <Map<String, dynamic>>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -126,20 +98,20 @@ class _AILogPageState extends ConsumerState<_AILogPage> {
           onChanged: (_) => setState(() {}),
           trailing: IconButton.filledTonal(
             tooltip: context.l10n.search2,
-            onPressed: _loading ? null : _load,
+            onPressed: read.isLoading ? null : _look,
             icon: const Icon(AppIcons.search),
           ),
         ),
         SizedBox(height: context.space(16)),
-        if (_loading && _rows.isEmpty)
+        if (read.isLoading && rows.isEmpty)
           const SkeletonList(itemCount: 5)
-        else if (_error != null)
+        else if (read.error case final error?)
           AdminEmptyState(
             context.l10n.couldNotLoadAiLog,
-            _error!,
+            '$error',
             icon: AppIcons.cloudOff,
           )
-        else if (_rows.isEmpty)
+        else if (rows.isEmpty)
           AdminEmptyState(
             context.l10n.noAiLogRows,
             context.l10n.questionsPeopleAskTheirBuddyAppear,
@@ -149,15 +121,15 @@ class _AILogPageState extends ConsumerState<_AILogPage> {
           AdminSectionCard(
             title: context.l10n.recentAiActivity,
             icon: AppIcons.scrollText,
-            subtitle: context.l10n.mostRecentEntries(_rows.length),
+            subtitle: context.l10n.mostRecentEntries(rows.length),
             trailing: IconButton(
               tooltip: context.l10n.refresh,
-              onPressed: _loading ? null : _load,
+              onPressed: read.isLoading ? null : _look,
               icon: const Icon(AppIcons.refreshCw),
             ),
             child: Column(
               children: [
-                for (final r in _rows)
+                for (final r in rows)
                   ListTile(
                     contentPadding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
                     leading: AppAvatar(
@@ -196,43 +168,6 @@ class _EmailTemplatesPage extends ConsumerStatefulWidget {
 }
 
 class _EmailTemplatesPageState extends ConsumerState<_EmailTemplatesPage> {
-  bool _loading = true;
-  String? _error;
-  List<Map<String, dynamic>> _templates = const [];
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final res = await ref.read(buddyServiceProvider).emailTemplates();
-      if (!mounted) return;
-      final t = res['templates'];
-      setState(() {
-        _templates = t is List
-            ? [
-                for (final row in t)
-                  if (row is Map) row.cast<String, dynamic>(),
-              ]
-            : const [];
-        _loading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = '$e';
-        _loading = false;
-      });
-    }
-  }
-
   Future<void> _previewTemplate(String key, String title) async {
     try {
       final res = await ref.read(buddyServiceProvider).emailPreview(key);
@@ -261,31 +196,32 @@ class _EmailTemplatesPageState extends ConsumerState<_EmailTemplatesPage> {
         ),
       );
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: AdminText('$e')));
+      tell('$e');
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const SkeletonList(itemCount: 4);
-    if (_error != null) {
+    final read = ref.watch(emailTemplatesProvider);
+    if (read.isLoading) return const SkeletonList(itemCount: 4);
+    if (!read.hasValue) {
       return AdminEmptyState(
         context.l10n.couldNotLoadTemplates,
-        _error!,
+        '${read.error}',
         icon: AppIcons.cloudOff,
       );
     }
+    final templates = read.requireValue;
     return AdminSectionCard(
       title: context.l10n.emailTemplates,
       icon: AppIcons.mail,
       subtitle: context.l10n.siteEmailsTheNodeMaySend,
       trailing: IconButton(
         tooltip: context.l10n.refresh,
-        onPressed: _load,
+        onPressed: () => ref.invalidate(emailTemplatesProvider),
         icon: const Icon(AppIcons.refreshCw),
       ),
-      child: _templates.isEmpty
+      child: templates.isEmpty
           ? AdminEmptyState(
               context.l10n.noTemplatesConfigured,
               context.l10n.whenTheNodeRegistersSiteEmails,
@@ -293,7 +229,7 @@ class _EmailTemplatesPageState extends ConsumerState<_EmailTemplatesPage> {
             )
           : Column(
               children: [
-                for (final t in _templates)
+                for (final t in templates)
                   ListTile(
                     contentPadding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
                     leading: AppAvatar(

@@ -91,9 +91,6 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
     super.dispose();
   }
 
-  void _say(String text) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: AdminText(text)));
-
   Future<void> save() async {
     final modelId = id.text.trim();
     final tokens = tokenPriced.contains(purpose);
@@ -104,7 +101,7 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
         ? parseUsdToLedger(output.text.isEmpty ? '0' : output.text)
         : 0;
     if (modelId.isEmpty || inputUnits == null || outputUnits == null) {
-      _say(
+      tell(
         context.l10n.enterTheProviderModelIdAnd,
       );
       return;
@@ -118,7 +115,7 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
       if (raw.isEmpty) continue;
       final usd = double.tryParse(raw.replaceAll(',', ''));
       if (usd == null || usd < 0) {
-        _say(context.l10n.aDollarAmountEG0(quoted));
+        tell(context.l10n.aDollarAmountEG0(quoted));
         return;
       }
       if (usd > 0) {
@@ -142,7 +139,7 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
     if (models.any(
       (m) => '${m['id']}' == modelId && '${m['id']}' != previousId,
     )) {
-      _say(context.l10n.isAlreadyListed(modelId));
+      tell(context.l10n.isAlreadyListed(modelId));
       return;
     }
     // What an import recorded (source, tags, inputs) stays; a price typed by
@@ -196,7 +193,7 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
       if (mounted) Navigator.pop(context);
     } catch (error) {
       if (!mounted) return;
-      _say(context.l10n.couldNotSaveModel(error));
+      tell(context.l10n.couldNotSaveModel(error));
       setState(() => saving = false);
     }
   }

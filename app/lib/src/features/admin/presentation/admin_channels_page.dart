@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../data/providers.dart';
-import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/app_inputs.dart';
-import '../../../design/widgets/glass_surface.dart';
-import '../../assistant/presentation/assistant_common.dart';
+import '../data/admin_reads.dart';
 import 'admin_cards.dart';
 import 'admin_trust_parts.dart';
 import 'admin_widgets.dart';
@@ -17,7 +15,7 @@ import 'admin_widgets.dart';
 class ChannelsAdmin extends AdminSettingsForm {
   const ChannelsAdmin({super.key});
   @override
-  State<ChannelsAdmin> createState() => _ChannelsAdminState();
+  ConsumerState<ChannelsAdmin> createState() => _ChannelsAdminState();
 }
 
 class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
@@ -59,18 +57,18 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
       controllers.putIfAbsent('$provider.$field', TextEditingController.new);
 
   @override
-  Future<Map<String, dynamic>> fetch() async {
-    final out = asJsonMap(
-      await context.read(buddyServiceProvider).invokeAction('channels', 'admin_get'),
-    );
+  FutureProvider<Map<String, dynamic>> get read =>
+      adminReadProvider((namespace: 'channels', action: 'admin_get'));
+
+  @override
+  void fill(Map<String, dynamic> data) {
     for (final p in _providers.keys) {
-      final st = asJsonMap(out[p]);
+      final st = asJsonMap(data[p]);
       enabled[p] = st['enabled'] == true;
       for (final f in const ['app_id', 'from', 'tenant']) {
         _c(p, f).text = '${st[f] ?? ''}';
       }
     }
-    return out;
   }
 
   @override
@@ -84,7 +82,7 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
   @override
   Widget body(Map<String, dynamic> d) {
     final endpoints = asJsonMap(d['endpoints']);
-    final base = context.read(buddyServiceProvider).client.baseUrl;
+    final base = ref.read(buddyServiceProvider).client.baseUrl;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -194,123 +192,19 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
   }
 }
 
-class BrokersAdmin extends AdminSettingsForm {
+/// Hubs that bring many apps at once. No node offers them yet.
+class BrokersAdmin extends StatelessWidget {
   const BrokersAdmin({super.key});
-  @override
-  State<BrokersAdmin> createState() => _BrokersAdminState();
-}
-
-class _BrokersAdminState extends AdminSettingsFormState<BrokersAdmin> {
-  @override
-  /// Expo has no tools.broker_presets / broker_add.
-  Future<Map<String, dynamic>> fetch() async => const {'brokers': <dynamic>[]};
-
-  Future<void> _add(Map<String, dynamic> b) async {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: AdminText(context.l10n.connectorHubsAreNotOnThis),
-    ));
-  }
 
   @override
-  Widget body(Map<String, dynamic> d) {
-    final brokers = jsonList(d['brokers']);
-    return AdminSectionCard(
-      title: context.l10n.composioAndArcade,
+  Widget build(BuildContext context) => AdminSectionCard(
+    title: context.l10n.composioAndArcade,
+    icon: AppIcons.puzzle,
+    subtitle: context.l10n.connectorHubsBringHundredsOfApps,
+    child: AdminEmptyState(
+      context.l10n.noConnectorHubs,
+      context.l10n.presetsFromTheNodeAppearHere,
       icon: AppIcons.puzzle,
-      subtitle:
-          context.l10n.connectorHubsBringHundredsOfApps,
-      child: brokers.isEmpty
-          ? AdminEmptyState(
-              context.l10n.noConnectorHubs,
-              context.l10n.presetsFromTheNodeAppearHere,
-              icon: AppIcons.puzzle,
-            )
-          : Column(
-              children: [
-                for (final b in brokers)
-                  Padding(
-                    padding: context.insets(const EdgeInsets.only(bottom: 10)),
-                    child: GlassSurface(
-                      borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
-                      child: Padding(
-                        padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 14)),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              width: 40,
-                              height: 40,
-                              decoration: ShapeDecoration(
-                                color: ThemeRoles.wellFill(context),
-                                shape: context.style.shape(context.corner(16)),
-                              ),
-                              child: Icon(
-                                AppIcons.hub,
-                                color: ThemeRoles.selectedInk(context),
-                              ),
-                            ),
-                            SizedBox(width: context.space(12)),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  AdminText(
-                                    '${b['name']}',
-                                    style: TextStyle(
-                                      fontWeight: context.weight(700),
-                                      fontSize: context.text.body,
-                                    ),
-                                  ),
-                                  SizedBox(height: context.space(2)),
-                                  AdminText(
-                                    '${b['site']}',
-                                    style: TextStyle(
-                                      fontSize: context.text.small,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .primary,
-                                      fontWeight: context.weight(600),
-                                    ),
-                                  ),
-                                  SizedBox(height: context.space(6)),
-                                  AdminText(
-                                    '${b['description']}',
-                                    style: TextStyle(
-                                      fontSize: context.text.label,
-                                      height: 1.35,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant,
-                                    ),
-                                  ),
-                                  if ('${b['docs'] ?? ''}'.isNotEmpty) ...[
-                                    SizedBox(height: context.space(4)),
-                                    AdminText(
-                                      'Docs: ${b['docs']}',
-                                      style: TextStyle(
-                                        fontSize: context.text.small,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                            SizedBox(width: context.space(8)),
-                            FilledButton.tonal(
-                              onPressed: () => _add(b),
-                              child: AdminText(context.l10n.add2),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-    );
-  }
+    ),
+  );
 }

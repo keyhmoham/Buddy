@@ -16,6 +16,7 @@ import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/status_tag.dart';
 import '../../../domain/models/llm_provider.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../data/admin_reads.dart';
 import 'admin_cards.dart';
 import 'admin_widgets.dart';
 
@@ -30,52 +31,22 @@ class LlmProvidersTab extends ConsumerStatefulWidget {
 }
 
 class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
-  List<LlmProvider> _providers = const [];
-  List<LlmKind> _kinds = const [];
-  bool _loading = true;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  /// Spinner only on the first load; later reloads swap the data in place.
-  Future<void> _load() async {
+  /// Reads the list again; it stays on screen when that fails.
+  Future<void> _refresh() async {
+    ref.invalidate(llmProvidersProvider);
     try {
-      final results = await Future.wait([
-        ref.read(buddyServiceProvider).adminLlmProviders(),
-        ref.read(buddyServiceProvider).adminLlmKinds(),
-      ]);
-      if (!mounted) return;
-      setState(() {
-        _providers = results[0] as List<LlmProvider>;
-        _kinds = results[1] as List<LlmKind>;
-        _loading = false;
-        _error = null;
-      });
+      await ref.read(llmProvidersProvider.future);
     } catch (e) {
-      if (!mounted) return;
-      if (!_loading && _error == null) {
-        // Keep the list on screen when a reload fails.
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: AdminText(context.l10n.couldNotRefresh(e))));
-        return;
-      }
-      setState(() {
-        _error = e.toString();
-        _loading = false;
-      });
+      tell(appL10n.couldNotRefresh(e));
     }
   }
 
   Future<void> _edit([LlmProvider? provider]) async {
     final saved = await showAppDialog<bool>(
       context: context,
-      builder: (_) => _ProviderDialog( kinds: _kinds, provider: provider),
+      builder: (_) => _ProviderDialog(kinds: ref.read(llmProvidersProvider).value?.kinds ?? const [], provider: provider),
     );
-    if (saved == true) await _load();
+    if (saved == true) await _refresh();
   }
 
   Future<void> _delete(LlmProvider p) async {
@@ -98,11 +69,9 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
     if (ok != true) return;
     try {
       await ref.read(buddyServiceProvider).adminDeleteLlmProvider(p.id);
-      await _load();
+      await _refresh();
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: AdminText(context.l10n.deleteFailed(e))));
+      tell(appL10n.deleteFailed(e));
     }
   }
 
@@ -119,36 +88,36 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
         imageModel: p.imageModel,
         imagePrice: p.imagePrice,
       );
-      await _load();
+      await _refresh();
     } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: AdminText(context.l10n.couldNotUpdateProvider(error))));
+      tell(appL10n.couldNotUpdateProvider(error));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    if (_loading) return const SkeletonList();
-    if (_error != null) {
+    final read = ref.watch(llmProvidersProvider);
+    if (read.isLoading && !read.hasValue) return const SkeletonList();
+    if (!read.hasValue) {
       return Center(
-          child: AdminEmptyState(context.l10n.couldNotLoadProviders, _error!,
+          child: AdminEmptyState(context.l10n.couldNotLoadProviders, '${read.error}',
               icon: AppIcons.cloudOff));
     }
-    final enabled = _providers.where((p) => p.enabled).length;
-    final missing = _providers.where((p) => !p.hasKey).length;
-    final models = _providers.fold<int>(0, (sum, p) => sum + p.models.length);
+    final providers = read.requireValue.providers;
+    final enabled = providers.where((p) => p.enabled).length;
+    final missing = providers.where((p) => !p.hasKey).length;
+    final models = providers.fold<int>(0, (sum, p) => sum + p.models.length);
     return ListView(
       padding: context.insets(const EdgeInsets.only(top: 8, bottom: 48)),
       children: [
         AdminGrid(children: [
           AdminStatCard(
               label: context.l10n.providers,
-              value: '${_providers.length}',
+              value: '${providers.length}',
               icon: AppIcons.hub,
               hint: '$enabled enabled',
-              progress: _providers.isEmpty ? 0 : enabled / _providers.length),
+              progress: providers.isEmpty ? 0 : enabled / providers.length),
           AdminStatCard(
               label: context.l10n.models,
               value: '$models',
@@ -186,13 +155,13 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
           ]);
         }),
         SizedBox(height: context.space(14)),
-        if (_providers.isEmpty)
+        if (providers.isEmpty)
           AdminEmptyState(context.l10n.noProvidersYet,
               context.l10n.agentsNeedAnEnabledProviderWith,
               icon: AppIcons.hub)
         else
           AdminGrid(maxColumns: 2, minTileWidth: 360, children: [
-            for (final p in _providers) _card(p),
+            for (final p in providers) _card(p),
           ]),
       ],
     );
@@ -410,8 +379,7 @@ class _ProviderDialogState extends ConsumerState<_ProviderDialog> {
     if (models.isEmpty) problem = context.l10n.addAtLeastOneModel;
     if (!editing && apiKey.text.trim().isEmpty) problem = context.l10n.apiKeyRequired;
     if (problem != null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: AdminText(problem)));
+      tell(problem);
       return;
     }
     setState(() => saving = true);
@@ -432,8 +400,7 @@ class _ProviderDialogState extends ConsumerState<_ProviderDialog> {
     } catch (e) {
       if (!mounted) return;
       setState(() => saving = false);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: AdminText(context.l10n.saveFailed(e))));
+      tell(appL10n.saveFailed(e));
     }
   }
 

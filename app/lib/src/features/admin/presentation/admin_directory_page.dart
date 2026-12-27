@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
-import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../assistant/presentation/assistant_common.dart';
+import '../data/admin_reads.dart';
 import 'admin_cards.dart';
 import 'admin_trust_parts.dart';
 import 'admin_widgets.dart';
@@ -16,7 +17,7 @@ import 'admin_widgets.dart';
 class DirectoryAdmin extends AdminSettingsForm {
   const DirectoryAdmin({super.key});
   @override
-  State<DirectoryAdmin> createState() => _DirectoryAdminState();
+  ConsumerState<DirectoryAdmin> createState() => _DirectoryAdminState();
 }
 
 class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
@@ -27,25 +28,16 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
   bool spiffeRequired = false;
 
   @override
-  Future<Map<String, dynamic>> fetch() async {
-    final service = context.read(buddyServiceProvider);
-    final results = await Future.wait([
-      service.invokeAction('enterprise', 'settings_get'),
-      service.invokeAction('enterprise', 'organizations_list'),
-      service.invokeAction('enterprise', 'directory_list'),
-    ]);
-    final settings = asJsonMap(results[0]);
-    final st = asJsonMap(settings['settings']);
+  FutureProvider<Map<String, dynamic>> get read => adminDirectoryProvider;
+
+  @override
+  void fill(Map<String, dynamic> data) {
+    final st = asJsonMap(data['settings']);
     adminGroups.text = jsonStrings(st['scim_admin_groups']).join(', ');
     trustDomain.text = '${st['spiffe_trust_domain'] ?? ''}';
     bundleUrl.text = '${st['spiffe_bundle_url'] ?? ''}';
     audience.text = '${st['spiffe_audience'] ?? ''}';
     spiffeRequired = st['spiffe_required'] == true;
-    return {
-      ...settings,
-      'organizations': asJsonMap(results[1])['organizations'],
-      'people': asJsonMap(results[2])['people'],
-    };
   }
 
   @override
