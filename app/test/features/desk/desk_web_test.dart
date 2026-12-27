@@ -11,6 +11,7 @@ import 'package:buddy/src/features/desk/presentation/web_page_view.dart';
 
 import '../../fake_buddy_service.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
+import '../../support/test_app.dart';
 
 const _page = '/v1/proxy/0000000000000001626f3df602aaad3d/orders';
 
@@ -129,9 +130,9 @@ void main() {
 
   testWidgets('where pages cannot show in the app, they open in the browser', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(MaterialApp(
         theme: AppTheme.light,
-        home: Scaffold(body: WebPageView(service: FakeBuddyService(), page: _page))));
+        home: Scaffold(body: WebPageView( page: _page)))));
     expect(find.text('/orders'), findsOneWidget);
     expect(find.text('Opens in your browser'), findsOneWidget);
     expect(find.text('Open page'), findsOneWidget);

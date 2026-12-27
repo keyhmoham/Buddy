@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../data/services/buddy_service.dart';
 import '../../../../design/customization/app_style.dart';
 import '../../../../design/customization/props/color_props.dart';
 import '../../../../design/theme/style_context.dart';
@@ -14,16 +14,16 @@ import '../../../../shared/elpian/frontend_presentation.dart';
 import '../../../../shared/ui_kit/kit.dart' show kitEngine;
 import '../runtime/tool_media.dart';
 import 'elpian_app_host.dart';
+import '../../../../data/providers.dart';
 
 /// An Elpian app: an App UI whose frontend is an Elpian program. Its program
 /// ([entry], e.g. `elpian/app.js`) is served by the app's server through the
 /// app's preview ([page], `/v1/proxy/<id>/`), and runs here natively on
 /// QuickJS, drawn with the Elpian engine and the UI kit in the person's
 /// theme, with [ElpianAppHost] as its host.
-class ElpianAppView extends StatefulWidget {
+class ElpianAppView extends ConsumerStatefulWidget {
   const ElpianAppView({
     super.key,
-    required this.service,
     required this.page,
     required this.entry,
     this.spaceId = '',
@@ -32,8 +32,6 @@ class ElpianAppView extends StatefulWidget {
     this.code = '',
     this.onAsleep,
   });
-
-  final BuddyService service;
   final String page;
   final String entry;
 
@@ -50,10 +48,10 @@ class ElpianAppView extends StatefulWidget {
   final Future<bool> Function()? onAsleep;
 
   @override
-  State<ElpianAppView> createState() => _ElpianAppViewState();
+  ConsumerState<ElpianAppView> createState() => _ElpianAppViewState();
 }
 
-class _ElpianAppViewState extends State<ElpianAppView> {
+class _ElpianAppViewState extends ConsumerState<ElpianAppView> {
   final ElpianEngine _engine = kitEngine();
   final ElpianVmController _vm = ElpianVmController();
   ElpianAppHost? _host;
@@ -131,7 +129,7 @@ class _ElpianAppViewState extends State<ElpianAppView> {
     super.dispose();
   }
 
-  String get _base => widget.service.client.baseUrl;
+  String get _base => ref.read(buddyServiceProvider).client.baseUrl;
 
   Future<void> _load() async {
     setState(() {
@@ -143,7 +141,7 @@ class _ElpianAppViewState extends State<ElpianAppView> {
     _host = ElpianAppHost(
       baseUrl: _base,
       page: page,
-      headers: widget.service.authHeaders,
+      headers: ref.read(buddyServiceProvider).authHeaders,
       env: () => _env,
       settle: (result) =>
           _vm.callFunction('__decillionSettle', input: jsonEncode(result)),
@@ -184,7 +182,7 @@ class _ElpianAppViewState extends State<ElpianAppView> {
     final style = AppStyle.of(context), p = style.palette;
     String hex(Color c) =>
         '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
-    final session = widget.service.session;
+    final session = ref.read(buddyServiceProvider).session;
     final presentation = FrontendPresentation.maybeOf(context);
     final display = FrontendPresentation.displayOf(context);
     return {
@@ -293,7 +291,7 @@ class _ElpianAppViewState extends State<ElpianAppView> {
     if (widget.spaceId.isEmpty) return program;
     // Images and media load from the space's files as this person.
     return ElpianMediaScope(
-        resolver: ToolMedia.forSpace(widget.service, widget.spaceId).call,
+        resolver: ToolMedia.forSpace(ref.read(buddyServiceProvider), widget.spaceId).call,
         child: program);
   }
 }

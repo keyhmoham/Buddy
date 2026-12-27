@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../domain/models/computer.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../core/utils/json_read.dart';
@@ -12,7 +13,6 @@ import '../../../../design/widgets/app_dialog.dart';
 import '../../../computer/presentation/computer_monitor.dart';
 import '../../../computer/presentation/computer_view.dart';
 import '../../../computer/presentation/space_computer.dart';
-import '../../../../data/providers.dart';
 
 // The space's own facilities, shown as tabs of the workspace's left panel:
 // its computer, the agent team's memory and the published previews. Files,
@@ -33,35 +33,7 @@ class SpaceComputerTab extends ConsumerStatefulWidget {
 }
 
 class _SpaceComputerTabState extends ConsumerState<SpaceComputerTab> {
-  late SpaceComputer _computer = _of(widget);
-
-  SpaceComputer _of(SpaceComputerTab w) =>
-      SpaceComputer.of(ref.read(buddyServiceProvider), w.spaceId);
-
-  @override
-  void initState() {
-    super.initState();
-    _computer.addListener(_changed);
-  }
-
-  @override
-  void didUpdateWidget(SpaceComputerTab old) {
-    super.didUpdateWidget(old);
-    final next = _of(widget);
-    if (identical(next, _computer)) return;
-    _computer.removeListener(_changed);
-    _computer = next..addListener(_changed);
-  }
-
-  @override
-  void dispose() {
-    _computer.removeListener(_changed);
-    super.dispose();
-  }
-
-  void _changed() {
-    if (mounted) setState(() {});
-  }
+  SpaceComputerNotifier get _does => ref.read(spaceComputerProvider(widget.spaceId).notifier);
 
   Future<void> _do(Future<void> Function() action, String failed) async {
     try {
@@ -92,18 +64,18 @@ class _SpaceComputerTabState extends ConsumerState<SpaceComputerTab> {
         ],
       ),
     );
-    if (ok == true) await _do(_computer.replace, appL10n.data('Replace failed'));
+    if (ok == true) await _do(_does.replace, appL10n.data('Replace failed'));
   }
 
-  void _open() =>
-      openComputer(context, ref.read(buddyServiceProvider), widget.spaceId);
+  void _open() => openComputer(context, widget.spaceId);
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final info = _computer.info;
+    final computer = ref.watch(spaceComputerProvider(widget.spaceId));
+    final info = computer.info;
     final state = info.state;
-    final loaded = _computer.loaded;
+    final loaded = computer.loaded;
     final busy = !loaded || state.changing;
     final awake = state == ComputerState.awake;
     final specs = [
@@ -114,7 +86,7 @@ class _SpaceComputerTabState extends ConsumerState<SpaceComputerTab> {
     return ListView(
       padding: context.insets(const EdgeInsets.only(top: 4, bottom: 8)),
       children: [
-        ComputerMonitor(computer: _computer, onOpen: _open),
+        ComputerMonitor(spaceId: widget.spaceId, onOpen: _open),
         SizedBox(height: context.space(14)),
         Row(
           children: [
@@ -144,7 +116,7 @@ class _SpaceComputerTabState extends ConsumerState<SpaceComputerTab> {
               : context.l10n.thisTakesAFewSeconds,
           style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
         ),
-        if (_computer.error != null && loaded) ...[
+        if (computer.error != null && loaded) ...[
           SizedBox(height: context.space(6)),
           Row(
             children: [
@@ -173,8 +145,8 @@ class _SpaceComputerTabState extends ConsumerState<SpaceComputerTab> {
                 onPressed: busy
                     ? null
                     : () => awake
-                          ? _do(_computer.sleep, appL10n.data('Sleep failed'))
-                          : _do(_computer.wake, appL10n.data('Wake failed')),
+                          ? _do(_does.sleep, appL10n.data('Sleep failed'))
+                          : _do(_does.wake, appL10n.data('Wake failed')),
                 icon: Icon(
                   awake
                       ? AppIcons.moon

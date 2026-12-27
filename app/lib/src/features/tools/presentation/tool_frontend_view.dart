@@ -128,7 +128,7 @@ class _ToolFrontendViewState extends State<ToolFrontendView> {
   Future<void> _connect() async {
     final service = widget.api.service;
     if (service == null) return;
-    final ok = await connectMcpTool(context, service,
+    final ok = await connectMcpTool(context,
         botId: widget.botId,
         spaceId: widget.spaceId,
         name: _needsAccount ?? context.l10n.thisApp2);

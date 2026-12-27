@@ -326,7 +326,7 @@ void main() {
     await audit(
       t,
       'developer',
-      () => DeveloperConsole(service: FakeBuddyService()),
+      () => DeveloperConsole(),
     );
   });
 

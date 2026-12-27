@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../data/services/buddy_service.dart';
 import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/segmented_tab_bar.dart';
@@ -13,6 +13,7 @@ import 'mcp_connect_dialog.dart';
 import 'mcp_sign_in.dart';
 import 'oauth_window.dart';
 import '../../../../shared/widgets/avatar.dart';
+import '../../../../data/providers.dart';
 
 /// Why adding a server failed, in words a person can act on.
 String mcpInstallFailure(Object error) {
@@ -53,17 +54,14 @@ class ExternalLink extends StatelessWidget {
 /// Browse the Glama directory of MCP servers and add one to a space with one
 /// tap. The node reads the directory; the person signs in at the app's own
 /// website (or pastes its key) and the connection is theirs, in every space.
-class McpDirectoryView extends StatefulWidget {
+class McpDirectoryView extends ConsumerStatefulWidget {
   const McpDirectoryView({
     super.key,
-    required this.service,
     required this.spaceId,
     required this.installed,
     required this.onInstalled,
     this.sign,
   });
-
-  final BuddyService service;
   final String spaceId;
 
   /// Keys of the directory servers this space already has.
@@ -76,10 +74,10 @@ class McpDirectoryView extends StatefulWidget {
   final McpSignIn? sign;
 
   @override
-  State<McpDirectoryView> createState() => _McpDirectoryViewState();
+  ConsumerState<McpDirectoryView> createState() => _McpDirectoryViewState();
 }
 
-class _McpDirectoryViewState extends State<McpDirectoryView> {
+class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
   final _search = TextEditingController();
   Timer? _debounce;
   bool? _enabled;
@@ -96,7 +94,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
   String? _message;
   final _added = <String>{};
 
-  McpSignIn get _sign => widget.sign ?? McpSignIn(widget.service);
+  McpSignIn get _sign => widget.sign ?? McpSignIn(ref.read(buddyServiceProvider));
 
   @override
   void initState() {
@@ -113,12 +111,12 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
 
   Future<void> _start() async {
     try {
-      final enabled = await widget.service.glamaEnabled();
+      final enabled = await ref.read(buddyServiceProvider).glamaEnabled();
       if (!mounted) return;
       setState(() => _enabled = enabled);
       if (!enabled) return;
       try {
-        final attributes = await widget.service.glamaAttributes();
+        final attributes = await ref.read(buddyServiceProvider).glamaAttributes();
         if (mounted) setState(() => _attributes = attributes);
       } catch (_) {
         // Filters are an extra: the search stands alone.
@@ -143,7 +141,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
       _failed = null;
     });
     try {
-      final page = await widget.service.glamaSearch(
+      final page = await ref.read(buddyServiceProvider).glamaSearch(
         query: _term,
         attributes: _filterAttributes,
       );
@@ -169,7 +167,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
     if (last == null || !last.hasMore || _loadingMore) return;
     setState(() => _loadingMore = true);
     try {
-      final page = await widget.service.glamaSearch(
+      final page = await ref.read(buddyServiceProvider).glamaSearch(
         query: _term,
         attributes: _filterAttributes,
         after: last.next,
@@ -200,7 +198,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
     setState(() => _open = c.key);
     if (_details.containsKey(c.key)) return;
     try {
-      final detail = await widget.service.glamaGet(c.key);
+      final detail = await ref.read(buddyServiceProvider).glamaGet(c.key);
       if (mounted) setState(() => _details[c.key] = detail);
     } catch (_) {
       // The row already says what it can.
@@ -216,7 +214,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
     });
     final window = c.auth == 'oauth2' ? OAuthWindow.open() : null;
     try {
-      final res = await widget.service.mcpInstall(
+      final res = await ref.read(buddyServiceProvider).mcpInstall(
         spaceId: widget.spaceId,
         key: c.key,
       );
@@ -236,7 +234,6 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
           if (out.needsToken) {
             await connectMcpTool(
               context,
-              widget.service,
               botId: res.botId,
               spaceId: widget.spaceId,
               name: res.name,
@@ -249,7 +246,6 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
           // The provider registers no clients: the dialog asks for one.
           await connectMcpTool(
             context,
-            widget.service,
             botId: res.botId,
             spaceId: widget.spaceId,
             name: res.name,
@@ -270,7 +266,6 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
         if (next.kind == 'token') {
           await connectMcpTool(
             context,
-            widget.service,
             botId: res.botId,
             spaceId: widget.spaceId,
             name: res.name,

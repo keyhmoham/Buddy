@@ -234,7 +234,6 @@ class BotProfilePage extends StatelessWidget {
     if (!added || b.kind != 'tool' || !context.mounted) return;
     await connectMcpToolIfNeeded(
       context,
-      context.read(buddyServiceProvider),
       botId: b.id,
       spaceId: spaceId,
       name: b.name,

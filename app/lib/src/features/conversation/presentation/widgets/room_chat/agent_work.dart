@@ -182,7 +182,6 @@ mixin _RoomChatAgentWork on _RoomChatBase {
     Future<void> openThreads() async {
       final picked = await showRoomThreads(
         context,
-        service: ref.read(buddyServiceProvider),
         spaceId: widget.spaceId,
         roomId: widget.threadRoomId,
         currentId: widget.roomId,

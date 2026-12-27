@@ -316,7 +316,7 @@ void main() {
   ) async {
     tester.view.physicalSize = const Size(1000, 900);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(
+    await tester.pumpWidget(TestApp(service).wrap(
       MaterialApp(
         home: Scaffold(
           body: WorkspaceFileViewer(
@@ -326,8 +326,7 @@ void main() {
             path: '/workspace/$path',
           ),
         ),
-      ),
-    );
+      )));
     await tester.pumpAndSettle();
   }
 
@@ -405,20 +404,18 @@ void main() {
 
   testWidgets('the tree opens folders as they are expanded', (tester) async {
     final opened = <String>[];
-    await tester.pumpWidget(
+    await tester.pumpWidget(TestApp(_Service()).wrap(
       MaterialApp(
         home: Scaffold(
           body: SizedBox(
             width: 260,
             child: WorkspaceFileTree(
-              service: _Service(),
               spaceId: 's1',
               onOpen: (e) => opened.add(e.path),
             ),
           ),
         ),
-      ),
-    );
+      )));
     await tester.pumpAndSettle();
     // Folders first.
     expect(
@@ -441,20 +438,18 @@ void main() {
   ) async {
     final service = _Service();
     final opened = <String>[];
-    await tester.pumpWidget(
+    await tester.pumpWidget(TestApp(service).wrap(
       MaterialApp(
         home: Scaffold(
           body: SizedBox(
             width: 260,
             child: WorkspaceFileTree(
-              service: service,
               spaceId: 's1',
               onOpen: (e) => opened.add(e.path),
             ),
           ),
         ),
-      ),
-    );
+      )));
     await tester.pumpAndSettle();
 
     // A new folder, from the tree's New menu; its placeholder is not shown.
@@ -506,7 +501,7 @@ void main() {
 
   testWidgets('a text file is edited and saved in the viewer', (tester) async {
     final service = _Service();
-    await tester.pumpWidget(
+    await tester.pumpWidget(TestApp(service).wrap(
       MaterialApp(
         home: Scaffold(
           body: WorkspaceFileViewer(
@@ -515,8 +510,7 @@ void main() {
             path: '/workspace/src/main.dart',
           ),
         ),
-      ),
-    );
+      )));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Edit'));
     await tester.pumpAndSettle();
@@ -534,7 +528,7 @@ void main() {
     tester,
   ) async {
     final service = _Service()..needsComputer = true;
-    await tester.pumpWidget(
+    await tester.pumpWidget(TestApp(service).wrap(
       MaterialApp(
         home: Scaffold(
           body: WorkspaceFileViewer(
@@ -543,8 +537,7 @@ void main() {
             path: '/workspace/README.md',
           ),
         ),
-      ),
-    );
+      )));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Edit'));
     await tester.pumpAndSettle();

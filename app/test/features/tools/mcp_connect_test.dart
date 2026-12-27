@@ -8,6 +8,7 @@ import 'package:buddy/src/domain/models/mcp_directory.dart';
 import 'package:buddy/src/features/tools/presentation/tool_frontend_view.dart';
 
 import '../../fake_buddy_service.dart';
+import '../../support/test_app.dart';
 
 /// Plays the node's side of an MCP sign-in.
 class _Service extends FakeBuddyService {
@@ -68,7 +69,7 @@ void main() {
   testWidgets('signing in brings the code back and the node keeps the connection',
       (tester) async {
     final service = _Service()..needsClient = false;
-    await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+    await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(home: SizedBox())));
     final context = tester.element(find.byType(SizedBox));
     String? opened;
     final out = await McpSignIn(service).connect(context,
@@ -88,7 +89,7 @@ void main() {
   testWidgets('a provider error or another attempt\'s state is refused',
       (tester) async {
     final service = _Service()..needsClient = false;
-    await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+    await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(home: SizedBox())));
     final context = tester.element(find.byType(SizedBox));
     await expectLater(
         McpSignIn(service).connect(context,
@@ -111,10 +112,10 @@ void main() {
       (tester) async {
     final service = _Service();
     late Future<bool> result;
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
       home: Builder(
         builder: (context) => FilledButton(
-          onPressed: () => result = connectMcpTool(context, service,
+          onPressed: () => result = connectMcpTool(context,
               botId: 'bot-x',
               spaceId: 'space-1',
               name: 'Linear',
@@ -123,7 +124,7 @@ void main() {
           child: const Text('open'),
         ),
       ),
-    ));
+    )));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.text('Connect Linear'), findsOneWidget);
@@ -148,15 +149,15 @@ void main() {
   testWidgets('a pasted token connects without signing in', (tester) async {
     final service = _Service();
     late Future<bool> result;
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
       home: Builder(
         builder: (context) => FilledButton(
-          onPressed: () => result = connectMcpTool(context, service,
+          onPressed: () => result = connectMcpTool(context,
               botId: 'bot-x', spaceId: 'space-1', name: 'Notion'),
           child: const Text('open'),
         ),
       ),
-    ));
+    )));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Use a key or token instead'));
@@ -175,15 +176,15 @@ void main() {
       (tester) async {
     final service = _Service()..noPage = 'api_key';
     late Future<bool> result;
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
       home: Builder(
         builder: (context) => FilledButton(
-          onPressed: () => result = connectMcpTool(context, service,
+          onPressed: () => result = connectMcpTool(context,
               botId: 'bot-k', spaceId: 'space-1', name: 'Keyed'),
           child: const Text('open'),
         ),
       ),
-    ));
+    )));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sign in with Keyed'));
@@ -210,10 +211,10 @@ void main() {
       if (action == 'tool_frontend') frontendAsked = true;
       return <String, dynamic>{};
     }, service: service);
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
         home: Scaffold(
             body:
-                ToolFrontendView(api: api, botId: 'gh', spaceId: 'space-1'))));
+                ToolFrontendView(api: api, botId: 'gh', spaceId: 'space-1')))));
     await tester.pumpAndSettle();
     expect(find.text('Connect your GitHub account'), findsOneWidget);
     expect(frontendAsked, isFalse);

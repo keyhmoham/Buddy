@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
@@ -16,11 +17,12 @@ import '../../../design/widgets/quiet_list.dart';
 import '../../tools/presentation/elpian_app/elpian_app_view.dart';
 import 'developer_format.dart';
 import 'developer_parts.dart';
+import '../../../data/providers.dart';
 
 class Platforms extends Loaded {
-  const Platforms({super.key, required super.service, required super.org});
+  const Platforms({super.key, required super.org});
   @override
-  State<Platforms> createState() => _PlatformsState();
+  ConsumerState<Platforms> createState() => _PlatformsState();
 }
 
 class _PlatformsState extends LoadedState<Platforms> {
@@ -142,7 +144,7 @@ class _PlatformsState extends LoadedState<Platforms> {
   Future<void> _openFrontend(Json frontend) async {
     final url = '${frontend['url']}';
     if (frontend['ui'] == 'web') {
-      final base = widget.service.client.baseUrl.replaceFirst(RegExp(r'/+$'), '');
+      final base = ref.read(buddyServiceProvider).client.baseUrl.replaceFirst(RegExp(r'/+$'), '');
       final ok = await launchUrl(Uri.parse('$base$url'),
           mode: LaunchMode.externalApplication);
       if (!ok && mounted) snack(context, context.l10n.couldNotOpen2(base, url));
@@ -153,7 +155,6 @@ class _PlatformsState extends LoadedState<Platforms> {
       builder: (context) => Scaffold(
         appBar: PageAppBar(title: Text(title)),
         body: ElpianAppView(
-          service: widget.service,
           page: url,
           entry: '${frontend['entry'] ?? ''}'.isEmpty
               ? 'elpian/app.js'
@@ -277,7 +278,7 @@ class _PlatformsState extends LoadedState<Platforms> {
     final build = asJsonMap(data['clientBuild']);
     final state = '${build['state'] ?? 'none'}';
     final base =
-        widget.service.client.baseUrl.replaceFirst(RegExp(r'/+$'), '');
+        ref.read(buddyServiceProvider).client.baseUrl.replaceFirst(RegExp(r'/+$'), '');
     final link = client.isEmpty ? '' : '$base${client['url']}';
     final building = state == 'building';
     final godot = _godot ?? client['godot'] == true;
@@ -505,9 +506,9 @@ String _frontendSubtitle(Json a) {
 }
 
 class Platform extends Loaded {
-  const Platform({required super.service});
+  const Platform({super.key});
   @override
-  State<Platform> createState() => _PlatformState();
+  ConsumerState<Platform> createState() => _PlatformState();
 }
 
 class _PlatformState extends LoadedState<Platform> {
@@ -523,7 +524,7 @@ class _PlatformState extends LoadedState<Platform> {
   @override
   /// Expo has no developer.platform_catalog; list actions via admin.actions_list.
   Future<Json> fetch() async {
-    final raw = await widget.service.invokeAction('admin', 'actions_list');
+    final raw = await ref.read(buddyServiceProvider).invokeAction('admin', 'actions_list');
     final map = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
     final namespaces = <Map<String, dynamic>>[];
     for (final n in (map['namespaces'] as List? ?? const [])) {

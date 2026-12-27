@@ -29,7 +29,6 @@ abstract class Conversation with _$Conversation {
     @Default(RoomChatPage()) RoomChatPage page,
     @Default([]) List<Bot> agents,
     @Default([]) List<Bot> apps,
-    @Default([]) List<Bot> allBots,
     @Default({}) Map<String, ({String auth, bool connected, String name})> connections,
 
     /// Until the first read of this chat ends, well or not.
@@ -248,13 +247,11 @@ class ConversationNotifier extends Notifier<Conversation> {
         add(await _quietly(_service.fetchBot(peer.botId.isNotEmpty ? peer.botId : peer.id)));
       }
       final inSpace = chat.direct && chat.spaceId.isNotEmpty;
-      final all = inSpace ? await _quietly(_service.fetchBots()) : null;
       final links = inSpace ? await _quietly(_service.toolConnections(chat.spaceId)) : null;
       if (!ref.mounted) return;
       state = state.copyWith(
         agents: agents,
         apps: [for (final b in bots) if (b.isTool && !b.isSandbox) b],
-        allBots: all ?? const [],
         connections: links ?? const {},
       );
     } catch (_) {

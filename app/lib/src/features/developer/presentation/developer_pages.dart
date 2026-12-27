@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
@@ -19,7 +20,6 @@ import '../../../core/utils/format_bytes.dart';
 class DeveloperOverview extends Loaded {
   const DeveloperOverview(
       {super.key,
-      required super.service,
       required super.org,
       required this.personal,
       required this.role,
@@ -29,7 +29,7 @@ class DeveloperOverview extends Loaded {
   final Future<void> Function() onOrgsChanged;
 
   @override
-  State<DeveloperOverview> createState() => _OverviewState();
+  ConsumerState<DeveloperOverview> createState() => _OverviewState();
 }
 
 class _OverviewState extends LoadedState<DeveloperOverview> {
@@ -183,9 +183,9 @@ class _OverviewState extends LoadedState<DeveloperOverview> {
 }
 
 class Usage extends Loaded {
-  const Usage({super.key, required super.service, required super.org});
+  const Usage({super.key, required super.org});
   @override
-  State<Usage> createState() => _UsageState();
+  ConsumerState<Usage> createState() => _UsageState();
 }
 
 class _UsageState extends LoadedState<Usage> {
@@ -270,9 +270,9 @@ class _UsageState extends LoadedState<Usage> {
 }
 
 class Logs extends Loaded {
-  const Logs({super.key, required super.service, required super.org});
+  const Logs({super.key, required super.org});
   @override
-  State<Logs> createState() => _LogsState();
+  ConsumerState<Logs> createState() => _LogsState();
 }
 
 class _LogsState extends LoadedState<Logs> {
@@ -369,9 +369,9 @@ class _LogsState extends LoadedState<Logs> {
 }
 
 class Storage extends Loaded {
-  const Storage({super.key, required super.service, required super.org});
+  const Storage({super.key, required super.org});
   @override
-  State<Storage> createState() => _StorageState();
+  ConsumerState<Storage> createState() => _StorageState();
 }
 
 class _StorageState extends LoadedState<Storage> {
@@ -431,12 +431,11 @@ class _StorageState extends LoadedState<Storage> {
 class Team extends Loaded {
   const Team(
       {super.key,
-      required super.service,
       required super.org,
       required this.personal});
   final bool personal;
   @override
-  State<Team> createState() => _TeamState();
+  ConsumerState<Team> createState() => _TeamState();
 }
 
 class _TeamState extends LoadedState<Team> {

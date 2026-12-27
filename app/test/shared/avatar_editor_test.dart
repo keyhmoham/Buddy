@@ -12,6 +12,8 @@ import 'package:buddy/src/shared/widgets/avatar_editor.dart';
 import 'package:buddy/src/domain/models/chat_summary.dart';
 import 'package:buddy/src/domain/models/room_message.dart';
 import 'package:buddy/src/design/widgets/avatar_face.dart';
+import '../support/test_app.dart';
+import '../fake_buddy_service.dart';
 
 const fileId = '00000000000000010000000000000001';
 
@@ -66,20 +68,18 @@ void main() {
 
   testWidgets('removing an avatar saves it cleared', (tester) async {
     final saved = <String>[];
-    await tester.pumpWidget(
+    await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(
       MaterialApp(
         home: Scaffold(
           body: Center(
             child: AvatarEditor(
-              service: _service(),
               avatar: fileId,
               name: 'Ada',
               subject: 'agent picture',
               onChanged: (id) async => saved.add(id)),
           ),
         ),
-      ),
-    );
+      )));
     expect(find.byIcon(AppIcons.camera), findsOneWidget);
     await tester.tap(find.text('A'));
     await tester.pumpAndSettle();
@@ -99,18 +99,16 @@ void main() {
   testWidgets('an avatar its viewer may not change offers nothing', (
     tester,
   ) async {
-    await tester.pumpWidget(
+    await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(
       MaterialApp(
         home: Scaffold(
           body: AvatarEditor(
-            service: _service(),
             avatar: '',
             name: 'W',
             enabled: false,
             onChanged: (_) async => fail('nothing may be saved')),
         ),
-      ),
-    );
+      )));
     expect(find.byIcon(AppIcons.camera), findsNothing);
     await tester.tap(find.text('W'));
     await tester.pumpAndSettle();
@@ -151,12 +149,12 @@ void main() {
     final service = _service();
     Avatars.resolve = service.avatarImage;
     addTearDown(() => Avatars.resolve = (_) => null);
-    await tester.pumpWidget(const MaterialApp(
+    await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(
         home: Column(children: [
       AppAvatar('Fay', avatar: fileId),
       AppAvatar('Gus'),
       AppAvatar('Ada', avatar: fileId),
-    ])));
+    ]))));
     // The fallback stays under the picture (which cannot load in tests).
     expect(find.text('F'), findsOneWidget);
     expect(find.text('G'), findsOneWidget);

@@ -76,9 +76,10 @@ void main() {
       await pumpEventQueue();
       search = NetworkSearch(deps.messengers!, api);
     });
+    final messengers = deps.messengers!;
     addTearDown(() {
       search.dispose();
-      deps.messengers!.dispose();
+      messengers.dispose();
     });
     late BuildContext at;
     await t.pumpWidget(deps.wrap(MaterialApp(

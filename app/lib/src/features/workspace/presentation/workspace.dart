@@ -34,8 +34,7 @@ abstract class OpenWorkspace with _$OpenWorkspace {
     /// The conversation of the open room; null on the feed of the space.
     ConversationAt? talk,
 
-    /// The person's own bots, and the ones that are in the space.
-    @Default([]) List<Bot> bots,
+    /// The agents and apps that are in the space.
     @Default([]) List<Bot> spaceBots,
 
     /// Which apps of the space each person connects with an own account, and
@@ -88,7 +87,6 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
 
   Future<void> _open() async {
     if (!ref.mounted) return;
-    unawaited(loadBots());
     try {
       final space = await _find(_at.name, _at.spaceId);
       if (space != null && ref.mounted) await _show(space, room: _at.room, roomId: _at.roomId);
@@ -112,7 +110,7 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
   }
 
   Future<void> _show(Workspace space, {String room = '', String roomId = ''}) async {
-    state = OpenWorkspace(name: space.name, space: space, bots: state.bots, filesChanged: state.filesChanged);
+    state = OpenWorkspace(name: space.name, space: space, filesChanged: state.filesChanged);
     _follow(space.id);
     await loadRooms();
     if (!ref.mounted || state.spaceId != space.id) return;
@@ -139,7 +137,6 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
       reader(const {'space'}, loadSpace),
       reader(const {'rooms'}, loadRooms),
       reader(const {'members'}, loadSpaceBots),
-      reader(const {'bots'}, loadBots),
     ]);
     _files = live.listen(
       LiveInterest(const {'files'}, space: space),
@@ -173,15 +170,6 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
       return state.copyWith(spaceBots: bots);
     });
     await _put(_service.toolConnections, (links) => state.copyWith(connections: links));
-  }
-
-  Future<void> loadBots() async {
-    try {
-      final bots = await _service.fetchBots();
-      if (ref.mounted) state = state.copyWith(bots: bots);
-    } catch (_) {
-      // The library lists only the space's own.
-    }
   }
 
   // ---- what the person does ----

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../../data/services/buddy_service.dart';
 import '../../design/layout/breakpoints.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../../design/widgets/app_dialog.dart';
 import '../../design/widgets/docked_panel.dart';
+import '../../data/providers.dart';
 
 /// Why something is reported (`spaces.message_report` / `users.dm_report`).
 /// Expo DM reasons: spam|harassment|inappropriate|scam|other (no abuse).
@@ -22,11 +22,12 @@ const reportReasons = <(String, String)>[
 /// Asks why a message (or a whole chat, when [messageId] is empty) is being
 /// reported and sends the report to the node's admins. Returns whether a
 /// report was sent. Direct chats use [peer] → `users.dm_report`.
-Future<bool> reportToAdmins(BuildContext context, BuddyService service,
+Future<bool> reportToAdmins(BuildContext context,
     {String spaceId = '',
     String roomId = '',
     String peer = '',
     String messageId = ''}) async {
+  final service = context.read(buddyServiceProvider);
   final wide = MediaQuery.sizeOf(context).width >= Breakpoints.expanded;
   final result = wide
       ? await showDockedPanel<(String, String)>(

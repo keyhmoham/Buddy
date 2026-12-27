@@ -65,7 +65,7 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
   }
 
   Future<void> _connect() async {
-    final ok = await connectMcpTool(context, ref.read(buddyServiceProvider),
+    final ok = await connectMcpTool(context,
         botId: widget.bot.id,
         spaceId: widget.spaceId,
         name: widget.bot.name,

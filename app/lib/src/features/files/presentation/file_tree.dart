@@ -2,10 +2,10 @@ import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
-import '../../../data/services/buddy_service.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
@@ -17,6 +17,7 @@ import '../data/workspace_files.dart';
 import 'file_actions.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../core/utils/format_bytes.dart';
+import '../../../data/providers.dart';
 
 /// The largest file uploaded from here.
 const _uploadLimit = 48 << 20;
@@ -25,16 +26,13 @@ const _uploadLimit = 48 << 20;
 /// when first opened. Tapping a file calls [onOpen]. Files and folders are
 /// made, uploaded, renamed and deleted from its menus, while the computer
 /// sleeps too: it is not woken for its files.
-class WorkspaceFileTree extends StatefulWidget {
+class WorkspaceFileTree extends ConsumerStatefulWidget {
   const WorkspaceFileTree({
     super.key,
-    required this.service,
     required this.spaceId,
     required this.onOpen,
     this.selected = '',
   });
-
-  final BuddyService service;
   final String spaceId;
   final ValueChanged<WorkspaceEntry> onOpen;
 
@@ -42,16 +40,16 @@ class WorkspaceFileTree extends StatefulWidget {
   final String selected;
 
   @override
-  State<WorkspaceFileTree> createState() => _WorkspaceFileTreeState();
+  ConsumerState<WorkspaceFileTree> createState() => _WorkspaceFileTreeState();
 }
 
-class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
+class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
   final _children = <String, List<WorkspaceEntry>>{};
   final _errors = <String, String>{};
   final _expanded = <String>{};
   final _loading = <String>{};
 
-  WorkspaceFiles get _files => WorkspaceFiles(widget.service, widget.spaceId);
+  WorkspaceFiles get _files => WorkspaceFiles(ref.read(buddyServiceProvider), widget.spaceId);
 
   @override
   void initState() {

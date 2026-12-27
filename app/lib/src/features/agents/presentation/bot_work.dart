@@ -1,59 +1,29 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../data/repositories/my_bots.dart';
+import '../../../data/services/buddy_service.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/tool_models.dart';
 import '../../tools/data/tools_api.dart';
 import 'agent_create_form.dart';
-import '../../../data/services/buddy_service.dart';
 
-/// The bots a person made, and what can be done with them.
-class AgentsModel extends ChangeNotifier {
-  AgentsModel(this.service, {this.onChanged});
-  final BuddyService service;
+/// What a person does with the bots they made.
+class BotWork {
+  BotWork(this._service, this._bots);
+  final BuddyService _service;
+  final MyBots _bots;
 
-  /// The bots are not what they were.
-  final VoidCallback? onChanged;
-
-  List<Bot> bots = const [];
-  bool loading = true;
-  String? error;
-  bool _gone = false;
-
-  ToolsApi get _tools => ToolsApi.of(service);
-
-  @override
-  void dispose() {
-    _gone = true;
-    super.dispose();
-  }
-
-  void _tell() {
-    if (!_gone) notifyListeners();
-  }
-
-  Future<void> load() async {
-    loading = true;
-    error = null;
-    _tell();
-    try {
-      bots = await service.fetchBots();
-      if (!_gone) onChanged?.call();
-    } catch (e) {
-      error = '$e';
-    }
-    loading = false;
-    _tell();
-  }
+  ToolsApi get _tools => ToolsApi.of(_service);
 
   /// One form for the backend of an app (external, managed or installed) and
   /// its frontend (none or static).
   Future<void> createTool(ToolDraft draft) async {
     await _tools.create(draft);
-    await load();
+    await _bots.refresh();
   }
 
   Future<void> createAgent(BotFormResult form) async {
-    final created = await service.createBot(
+    final created = await _service.createBot(
       name: form.name,
       kind: form.kind,
       vmType: form.vmType,
@@ -74,17 +44,17 @@ class AgentsModel extends ChangeNotifier {
     if (form.avatar.isNotEmpty && created.id.isNotEmpty) {
       // Its creature, kept in the avatar field as the Expo client does.
       try {
-        await service.setBotAvatar(created.id, form.avatar);
+        await _service.setBotAvatar(created.id, form.avatar);
       } catch (_) {
         // The agent exists; it shows its initials until a creature is set.
       }
     }
-    await load();
+    await _bots.refresh();
   }
 
   /// How [bot] is configured today, as its form.
   Future<BotFormResult> formOf(Bot bot) async => BotFormResult.fromDetail(
-    await service.fetchBotDetail(bot.id),
+    await _service.fetchBotDetail(bot.id),
   ).withAvatar(bot.avatar);
 
   /// Saves what differs between the two forms; false when nothing does.
@@ -116,7 +86,7 @@ class AgentsModel extends ChangeNotifier {
         !repictured) {
       return false;
     }
-    await service.editBot(
+    await _service.editBot(
       bot.id,
       name: changed(after.name, before.name),
       description: changed(after.description, before.description),
@@ -130,8 +100,8 @@ class AgentsModel extends ChangeNotifier {
       memoryMb: resized ? after.memoryMb : null,
       diskMb: resized ? after.diskMb : null,
     );
-    if (repictured) await service.setBotAvatar(bot.id, after.avatar);
-    await load();
+    if (repictured) await _service.setBotAvatar(bot.id, after.avatar);
+    await _bots.refresh();
     return true;
   }
 
@@ -139,36 +109,35 @@ class AgentsModel extends ChangeNotifier {
 
   Future<ToolInfo> saveTool(Bot bot, ToolEdit changes) async {
     final saved = await _tools.edit(bot.id, changes);
-    await load();
+    await _bots.refresh();
     return saved;
   }
 
   Future<String> descriptionOf(Bot bot) async =>
-      '${(await service.fetchBotDetail(bot.id))['description'] ?? ''}';
+      '${(await _service.fetchBotDetail(bot.id))['description'] ?? ''}';
 
   /// Null leaves a value as it is.
   Future<void> saveProfile(Bot bot, {String? name, String? description}) async {
-    await service.editBot(bot.id, name: name, description: description);
-    await load();
+    await _service.editBot(bot.id, name: name, description: description);
+    await _bots.refresh();
   }
 
   Future<void> setAvatar(Bot bot, String fileId) async {
-    await service.setBotAvatar(bot.id, fileId);
-    bots = [for (final b in bots) b.id == bot.id ? b.withAvatar(fileId) : b];
-    _tell();
+    await _service.setBotAvatar(bot.id, fileId);
+    _bots.put(bot.withAvatar(fileId));
   }
 
   /// [op] is 'start' or 'stop'.
   Future<void> run(Bot bot, String op) async {
-    await service.botLifecycle(bot.id, op);
-    await load();
+    await _service.botLifecycle(bot.id, op);
+    await _bots.refresh();
   }
 
   /// An app runs in a space: this adds it to [space] unless it is there.
   Future<void> bringTo(String space, Bot bot) async {
-    final there = await service.fetchSpaceBots(space);
+    final there = await _service.fetchSpaceBots(space);
     if (!there.any((b) => b.id == bot.id)) {
-      await service.addBotToSpace(space, bot.id);
+      await _service.addBotToSpace(space, bot.id);
     }
   }
 }

@@ -58,7 +58,7 @@ class AgentRichHost {
 
   Future<void> openLink(BuildContext context, String link) async {
     final s = service;
-    if (s != null) return openWorkspaceLink(context, s, link);
+    if (s != null) return openWorkspaceLink(context, link);
     // No node: only an ordinary web address, in the browser.
     final uri = Uri.tryParse(link);
     if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http') && uri.host.isNotEmpty) {
@@ -147,7 +147,7 @@ class AgentReplyView extends StatelessWidget {
         roomId: host.roomId,
         connectBuilder: (context, props) {
           final card = LoginCard.fromProps(props);
-          return card == null ? const SizedBox.shrink() : McpLoginCardView(service: s, card: card);
+          return card == null ? const SizedBox.shrink() : McpLoginCardView( card: card);
         },
         child: body,
       );
@@ -234,7 +234,6 @@ class AgentElpianBlock extends StatelessWidget {
         height: 360,
         child: ElpianAppView(
           key: ValueKey('elpian-${code.hashCode}'),
-          service: s,
           page: 'desk://report',
           entry: 'report.js',
           code: code,

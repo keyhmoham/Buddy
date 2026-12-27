@@ -7,18 +7,13 @@ mixin _BridgedRoomPageLibrary on _BridgedRoomPageBase {
     final service = ref.read(buddyServiceProvider);
     try {
       final bots = await service.fetchSpaceBots(spaceId);
-      var all = const <Bot>[];
       var connections = const <String, ({String auth, bool connected, String name})>{};
-      try {
-        all = await service.fetchBots();
-      } catch (_) {}
       try {
         connections = await service.toolConnections(spaceId);
       } catch (_) {}
       if (!mounted) return;
       setState(() {
         _apps = [for (final b in bots) if (b.isTool && !b.isSandbox) b];
-        _allBots = all;
         _connections = connections;
       });
     } catch (_) {}
@@ -37,7 +32,7 @@ mixin _BridgedRoomPageLibrary on _BridgedRoomPageBase {
     try {
       await ref.read(buddyServiceProvider).addBotToSpace(space, bot.id);
       if (bot.kind == 'tool' && mounted) {
-        await connectMcpToolIfNeeded(context, ref.read(buddyServiceProvider), botId: bot.id, spaceId: space, name: bot.name);
+        await connectMcpToolIfNeeded(context, botId: bot.id, spaceId: space, name: bot.name);
       }
       await _reloadLibrary();
     } catch (e) {
@@ -59,14 +54,14 @@ mixin _BridgedRoomPageLibrary on _BridgedRoomPageBase {
   Future<void> _addLibraryApp() async {
     final space = _agent?.spaceId ?? '';
     if (space.isEmpty) return;
-    final added = await showAddApp(context, ref.read(buddyServiceProvider), spaceId: space);
+    final added = await showAddApp(context, spaceId: space);
     if (added) await _reloadLibrary();
   }
 
   Future<void> _connectLibraryApp(Bot bot, bool reconnect) async {
     final space = _agent?.spaceId ?? '';
     if (space.isEmpty) return;
-    final ok = await connectMcpTool(context, ref.read(buddyServiceProvider), botId: bot.id, spaceId: space, name: bot.name, reconnect: reconnect);
+    final ok = await connectMcpTool(context, botId: bot.id, spaceId: space, name: bot.name, reconnect: reconnect);
     if (ok && mounted) await _reloadLibrary();
   }
 
@@ -81,7 +76,6 @@ mixin _BridgedRoomPageLibrary on _BridgedRoomPageBase {
       roomId: a?.roomId ?? '',
       agents: _mentionable,
       apps: _apps,
-      allBots: _allBots,
       onAddBot: _addLibraryBot,
       onRemoveBot: _removeLibraryBot,
       onAddApp: _addLibraryApp,

@@ -22,6 +22,7 @@ import '../../messengers/presentation/new_messenger_chat.dart';
 import '../../messengers/presentation/row_avatar.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../data/providers.dart';
+import '../../../data/repositories/my_bots.dart';
 
 /// Picks who to start a direct chat with: a person or agent found by @handle,
 /// or one of the account's own agents. Pops with the chosen account id.
@@ -36,27 +37,10 @@ class _NewChatPageState extends ConsumerState<NewChatPage> {
   final _query = TextEditingController();
   List<AccountSummary> _results = const [];
   List<Bot> _foundAgents = const [];
-  List<Bot> _agents = const [];
   // People of the connected messengers who match, with the network each is on.
   List<({MessengerPlatform platform, PersonRef who})> _network = const [];
   Timer? _debounce;
   bool _searching = false;
-
-  @override
-  void initState() {
-    super.initState();
-    ref.read(buddyServiceProvider)
-        .fetchBots()
-        .then((bots) {
-          if (mounted)
-            setState(
-              () => _agents = bots
-                  .where((b) => b.isAgent && !b.isBuiltin)
-                  .toList(),
-            );
-        })
-        .catchError((_) {});
-  }
 
   @override
   void dispose() {
@@ -89,7 +73,7 @@ class _NewChatPageState extends ConsumerState<NewChatPage> {
             .searchBots(q, kind: 'agent', limit: 12)
             .catchError((_) => <Map<String, dynamic>>[]);
         final me = ref.read(sessionProvider).session?.accountId;
-        final mine = {for (final b in _agents) b.id};
+        final mine = {for (final b in _agentsOf(ref.read(myBotsProvider))) b.id};
         final onNetworks = await _searchNetworks(q);
         if (mounted) {
           setState(() {
@@ -139,6 +123,11 @@ class _NewChatPageState extends ConsumerState<NewChatPage> {
     return [for (final l in all) ...l];
   }
 
+  static List<Bot> _agentsOf(AsyncValue<List<Bot>> bots) => [
+    for (final b in bots.value ?? const <Bot>[])
+      if (b.isAgent && !b.isBuiltin) b,
+  ];
+
   /// The account a chat with an agent is opened with.
   static String _accountOf(Bot b) =>
       b.accountId.isNotEmpty ? b.accountId : b.id;
@@ -149,9 +138,10 @@ class _NewChatPageState extends ConsumerState<NewChatPage> {
     void pick(Object? who) => Navigator.of(context).pop(who);
     final raw = _query.text.trim();
     final pastedId = RegExp(r'^[0-9a-fA-F]{32}$').hasMatch(raw);
+    final mine = _agentsOf(ref.watch(myBotsProvider));
     final agents = raw.isEmpty
-        ? _agents
-        : _agents
+        ? mine
+        : mine
               .where((b) => b.name.toLowerCase().contains(raw.toLowerCase()))
               .toList();
     final people = [

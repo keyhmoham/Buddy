@@ -21,7 +21,6 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
     if (spaceId.isEmpty) return;
     final connected = await connectMcpTool(
       context,
-      ref.read(buddyServiceProvider),
       botId: bot.id,
       spaceId: spaceId,
       name: bot.name,
@@ -44,7 +43,6 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
     if (bot.kind == 'tool' && mounted) {
       await connectMcpToolIfNeeded(
         context,
-        ref.read(buddyServiceProvider),
         botId: bot.id,
         spaceId: spaceId,
         name: bot.name,
@@ -58,7 +56,6 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
     if (spaceId.isEmpty) return;
     final added = await showAddApp(
       context,
-      ref.read(buddyServiceProvider),
       spaceId: spaceId,
     );
     if (added && mounted) await _does.loadSpaceBots();
@@ -139,7 +136,6 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
     if (_compact) {
       showWorkspaceFileSheet(
         context,
-        service: ref.read(buddyServiceProvider),
         spaceId: spaceId,
         path: path,
       );

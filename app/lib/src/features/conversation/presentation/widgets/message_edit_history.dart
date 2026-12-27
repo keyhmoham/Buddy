@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../data/services/buddy_service.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
@@ -11,17 +11,16 @@ import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../domain/models/room_message.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
 import '../../../../design/theme/shapes.dart';
+import '../../../../data/providers.dart';
 
 /// Opens a sheet of the current body and every earlier wording of [message].
 Future<void> showMessageEditHistory(
   BuildContext context, {
-  required BuddyService service,
   required RoomMessage message,
 }) =>
     showAdaptivePanel<void>(
       context,
       _MessageEditHistorySheet(
-        service: service,
         message: message,
       ),
       breakpoint: 720,
@@ -30,21 +29,18 @@ Future<void> showMessageEditHistory(
       heightFactor: .72,
     );
 
-class _MessageEditHistorySheet extends StatefulWidget {
+class _MessageEditHistorySheet extends ConsumerStatefulWidget {
   const _MessageEditHistorySheet({
-    required this.service,
     required this.message,
   });
-
-  final BuddyService service;
   final RoomMessage message;
 
   @override
-  State<_MessageEditHistorySheet> createState() =>
+  ConsumerState<_MessageEditHistorySheet> createState() =>
       _MessageEditHistorySheetState();
 }
 
-class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
+class _MessageEditHistorySheetState extends ConsumerState<_MessageEditHistorySheet> {
   MessageEditHistory? _history;
   Object? _error;
   bool _loading = true;
@@ -62,7 +58,7 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
     });
     try {
       final history =
-          await widget.service.fetchMessageEdits(widget.message.id);
+          await ref.read(buddyServiceProvider).fetchMessageEdits(widget.message.id);
       if (!mounted) return;
       setState(() {
         _history = history;
@@ -132,7 +128,7 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
       );
     }
     final history = _history!;
-    final headers = widget.service.authHeaders();
+    final headers = ref.read(buddyServiceProvider).authHeaders();
     return ListView(
       children: [
         _versionCard(
@@ -239,7 +235,7 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
               ),
               child: RichPostContent(body,
                   headers: headers,
-                  resolveUrl: widget.service.resolveContentUrl),
+                  resolveUrl: ref.read(buddyServiceProvider).resolveContentUrl),
             ),
         ],
       ),

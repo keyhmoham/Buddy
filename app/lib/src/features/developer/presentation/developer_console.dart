@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
-import '../../../data/services/buddy_service.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
@@ -25,17 +25,17 @@ import 'developer_platform.dart';
 import 'developer_playground.dart';
 import 'developer_workflows.dart';
 import '../../../design/theme/shapes.dart';
+import '../../../data/providers.dart';
 
 /// The developer console: the person's organizations and, for the one
 /// picked, its API keys, usage, request logs, models, team, computers,
 /// storage and a playground. It talks to the `developer` namespace signed in
 /// as the person; the API itself is called with the keys made here.
-class DeveloperConsole extends StatefulWidget {
-  const DeveloperConsole({super.key, required this.service});
-  final BuddyService service;
+class DeveloperConsole extends ConsumerStatefulWidget {
+  const DeveloperConsole({super.key,});
 
   @override
-  State<DeveloperConsole> createState() => _DeveloperConsoleState();
+  ConsumerState<DeveloperConsole> createState() => _DeveloperConsoleState();
 }
 
 class _DevPage {
@@ -52,7 +52,7 @@ class _DevSection {
   final List<_DevPage> pages;
 }
 
-class _DeveloperConsoleState extends State<DeveloperConsole> {
+class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
   static const _sections = [
     _DevSection('Workspace', [
       _DevPage('Overview', 'Balance, caps and how to call the API',
@@ -124,7 +124,7 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
 
   Future<void> _loadOrgs() async {
     try {
-      final r = await widget.service.developer('orgs_list');
+      final r = await ref.read(buddyServiceProvider).developer('orgs_list');
       if (!mounted) return;
       setState(() {
         _orgs = asJsonMaps(r['orgs']);
@@ -151,7 +151,7 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
         hint: context.l10n.acmeLabs, action: context.l10n.create);
     if (name == null || name.trim().isEmpty) return;
     try {
-      final r = await widget.service
+      final r = await ref.read(buddyServiceProvider)
           .developer('org_create', {'name': name.trim()});
       _org = '${asJsonMap(r['org'])['id']}';
       await _loadOrgs();
@@ -162,7 +162,7 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
 
   Future<void> _respond(Json invite, bool accept) async {
     try {
-      await widget.service.developer(
+      await ref.read(buddyServiceProvider).developer(
           'invite_respond', {'org': invite['org'], 'accept': accept});
       await _loadOrgs();
     } catch (e) {
@@ -175,36 +175,33 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
     return switch (('$_section', '$_page')) {
       ('0', '0') => DeveloperOverview(
           key: ValueKey('overview$org'),
-          service: widget.service,
           org: org,
           personal: personal,
           role: role,
           onOrgsChanged: _loadOrgs),
       ('0', '1') =>
-        Keys(key: ValueKey('keys$org'), service: widget.service, org: org),
+        Keys(key: ValueKey('keys$org'), org: org),
       ('0', '2') => Team(
           key: ValueKey('team$org'),
-          service: widget.service,
           org: org,
           personal: personal),
       ('1', '0') =>
-        Usage(key: ValueKey('usage$org'), service: widget.service, org: org),
+        Usage(key: ValueKey('usage$org'), org: org),
       ('1', '1') =>
-        Logs(key: ValueKey('logs$org'), service: widget.service, org: org),
-      ('2', '0') => Models(service: widget.service),
+        Logs(key: ValueKey('logs$org'), org: org),
+      ('2', '0') => Models(),
       ('2', '1') => Playground(
-          key: ValueKey('play$org'), service: widget.service, org: org),
+          key: ValueKey('play$org'), org: org),
       ('3', '0') => Computers(
-          key: ValueKey('computers$org'), service: widget.service, org: org),
+          key: ValueKey('computers$org'), org: org),
       ('3', '1') => Storage(
-          key: ValueKey('storage$org'), service: widget.service, org: org),
+          key: ValueKey('storage$org'), org: org),
       ('4', '0') => Platforms(
           key: ValueKey('platforms$org'),
-          service: widget.service,
           org: org),
-      ('4', '1') => Platform(service: widget.service),
+      ('4', '1') => Platform(),
       ('4', '2') => Workflows(
-          key: ValueKey('workflows$org'), service: widget.service, org: org),
+          key: ValueKey('workflows$org'), org: org),
       _ => const SizedBox.shrink(),
     };
   }

@@ -4,7 +4,9 @@ import 'dart:convert';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/live/live_event.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -69,9 +71,9 @@ String? _jsonProblem(String text, {bool object = true}) {
 }
 
 class Workflows extends Loaded {
-  const Workflows({super.key, required super.service, required super.org});
+  const Workflows({super.key, required super.org});
   @override
-  State<Workflows> createState() => _WorkflowsState();
+  ConsumerState<Workflows> createState() => _WorkflowsState();
 }
 
 class _WorkflowsState extends LoadedState<Workflows> {
@@ -80,29 +82,16 @@ class _WorkflowsState extends LoadedState<Workflows> {
   final Map<String, TextEditingController> _secrets = {};
   Json? _validation;
   String _busy = '';
-  Timer? _poll;
 
   @override
   Future<Json> fetch() => call('workflow_runs', {'limit': 30});
 
+  /// The list follows the runs.
   @override
-  Future<void> reload() async {
-    await super.reload();
-    _schedulePoll();
-  }
-
-  /// While a run is going, the list follows it.
-  void _schedulePoll() {
-    _poll?.cancel();
-    if (!mounted) return;
-    if (asJsonMaps(data['runs']).any((r) => active(r['status']))) {
-      _poll = Timer(const Duration(seconds: 3), reload);
-    }
-  }
+  LiveInterest get follows => const LiveInterest({'workflow'});
 
   @override
   void dispose() {
-    _poll?.cancel();
     _doc.dispose();
     _inputs.dispose();
     for (final c in _secrets.values) {
@@ -279,7 +268,6 @@ class _WorkflowsState extends LoadedState<Workflows> {
     await showAppDialog<void>(
       context: context,
       builder: (context) => RunDialog(
-        service: widget.service,
         org: widget.org,
         run: run,
         onResume: (id) {
@@ -288,7 +276,6 @@ class _WorkflowsState extends LoadedState<Workflows> {
         },
       ),
     );
-    if (mounted) await reload();
   }
 
   Future<void> _openRun(Json run) async {

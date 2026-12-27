@@ -7,6 +7,7 @@ import 'package:buddy/src/data/services/buddy_service.dart';
 import 'package:buddy/src/features/conversation/presentation/widgets/workspace_links.dart';
 import 'package:buddy/src/shared/rich_text/rich_post_content.dart';
 import 'package:buddy/src/domain/models/room_message.dart';
+import '../../support/test_app.dart';
 
 const fileId = '00000000000000010000000000000001';
 
@@ -28,13 +29,13 @@ void main() {
   testWidgets('actual attachment report link opens the authorized file card',
       (tester) async {
     final service = _Files();
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
         home: Scaffold(
             body: Builder(
                 builder: (context) => RichPostContent(
                     '[Download ZIP](attachment://$fileId)',
                     onLinkTap: (link) =>
-                        openWorkspaceLink(context, service, link))))));
+                        openWorkspaceLink(context, link)))))));
     await tester.tap(find.text('Download ZIP ↗'));
     await tester.pumpAndSettle();
     expect(service.requested, fileId);

@@ -288,7 +288,6 @@ class DeskSurfaceContent extends StatelessWidget {
               )
             : LivePreview(
                 key: ValueKey('widget-$id-$page-$widget'),
-                service: context.read(buddyServiceProvider),
                 spaceId: spaceId,
                 title: title,
                 page: page,
@@ -296,7 +295,6 @@ class DeskSurfaceContent extends StatelessWidget {
                 content: (_) => IgnorePointer(
                   child: ElpianAppView(
                     key: ValueKey('elpian-widget-$id-$page-$widget'),
-                    service: context.read(buddyServiceProvider),
                     page: page,
                     entry: widget,
                     spaceId: spaceId,
@@ -307,7 +305,6 @@ class DeskSurfaceContent extends StatelessWidget {
               ))
       : LivePreview(
           key: ValueKey('web-$id-$page-$elpian'),
-          service: context.read(buddyServiceProvider),
           spaceId: spaceId,
           title: title,
           page: page,
@@ -315,7 +312,6 @@ class DeskSurfaceContent extends StatelessWidget {
               ? null
               : (_) => ElpianAppView(
                   key: ValueKey('elpian-$id-$page-$elpian'),
-                  service: context.read(buddyServiceProvider),
                   page: page,
                   entry: elpian,
                   spaceId: spaceId,
@@ -331,7 +327,6 @@ class DeskSurfaceContent extends StatelessWidget {
         ? DeskAgUiView(window: w)
         : w.isHtmlReport || w.isElpianReport
         ? DeskReportView(
-            service: context.read(buddyServiceProvider),
             window: w,
             spaceId: spaceId,
             roomId: roomId,
@@ -356,7 +351,6 @@ class DeskSurfaceContent extends StatelessWidget {
                 )
               : ComputerSession(
                   key: ValueKey('computer-${w.id}'),
-                  service: context.read(buddyServiceProvider),
                   spaceId: spaceId,
                 ))
         : w.isFile
@@ -365,7 +359,6 @@ class DeskSurfaceContent extends StatelessWidget {
               : w.fileId.isNotEmpty
               ? SharedFileWindow(
                   key: ValueKey('shared-${w.id}-${w.fileId}'),
-                  service: context.read(buddyServiceProvider),
                   fileId: w.fileId,
                 )
               : WorkspaceFileViewer(

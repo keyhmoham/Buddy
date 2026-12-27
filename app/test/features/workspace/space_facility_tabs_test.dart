@@ -1,3 +1,4 @@
+import 'package:buddy/src/core/live/live_event.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -163,17 +164,18 @@ void main() {
 
   testWidgets('the computer follows changes made elsewhere', (tester) async {
     final service = _Service()..state = 'asleep';
+    final app = TestApp(service);
     await pumpTab(
       tester,
-      TestApp(service),
+      app,
       SpaceComputerTab(
         spaceId: FakeBuddyService.atlasId,
       ),
     );
     expect(find.text('Wake up'), findsOneWidget);
-    // Someone else (or an agent) wakes it: the next status poll says so (every 45 s while it sleeps).
+    // Someone else (or an agent) wakes it, and the node says so.
     service.state = 'awake';
-    await tester.pump(const Duration(seconds: 46));
+    app.live.deliver(const LiveEvent('computer', space: FakeBuddyService.atlasId));
     await tester.pumpAndSettle();
     expect(find.text('Sleep'), findsOneWidget);
     expect(service.operations, isEmpty);

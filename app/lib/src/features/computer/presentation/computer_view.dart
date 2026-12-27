@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../data/services/buddy_service.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/widgets/adaptive_sheet.dart';
 import '../../../design/widgets/overlay_panels.dart';
@@ -17,7 +16,6 @@ const double computerSheetBreakpoint = Breakpoints.expanded;
 /// on the desk on wide screens, a bottom sheet on phones.
 Future<void> openComputer(
   BuildContext context,
-  BuddyService service,
   String spaceId,
 ) async {
   final desk = DeskScope.maybeOf(context);
@@ -26,7 +24,7 @@ Future<void> openComputer(
     await desk.openComputer();
     return;
   }
-  await showComputerSheet(context, service: service, spaceId: spaceId);
+  await showComputerSheet(context, spaceId: spaceId);
 }
 
 /// The computer in a bottom sheet on phones, or a docked panel on wide
@@ -34,7 +32,6 @@ Future<void> openComputer(
 /// sheet is not dragged by it: the handle and the close button dismiss it.
 Future<void> showComputerSheet(
   BuildContext context, {
-  required BuddyService service,
   required String spaceId,
 }) {
   if (MediaQuery.sizeOf(context).width >= computerSheetBreakpoint) {
@@ -44,7 +41,6 @@ Future<void> showComputerSheet(
         builder: (panel) => ColoredBox(
           color: const Color(0xFF1B1F25),
           child: ComputerSession(
-            service: service,
             spaceId: spaceId,
             onClose: () => Navigator.of(panel).pop(),
           ),
@@ -60,7 +56,6 @@ Future<void> showComputerSheet(
     color: const Color(0xFF1B1F25),
     body: Builder(
       builder: (sheet) => ComputerSession(
-        service: service,
         spaceId: spaceId,
         onClose: () => Navigator.of(sheet).pop(),
       ),

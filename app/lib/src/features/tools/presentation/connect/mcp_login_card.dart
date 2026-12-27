@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../data/services/buddy_service.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../domain/models/mcp_directory.dart';
@@ -11,36 +11,34 @@ import 'mcp_connect_dialog.dart';
 import 'mcp_directory_view.dart';
 import 'mcp_sign_in.dart';
 import 'oauth_window.dart';
+import '../../../../data/providers.dart';
 
 /// The login card: an app the person needs asks them to sign in, in the chat
 /// (an agent added it, an agent called it, or the personal chat needs it). It
 /// carries no credential. "Sign in" opens the app's own provider page; an app
 /// that takes a key asks for it in a dialog; and once the person is connected
 /// the card says so, wherever it is read again.
-class McpLoginCardView extends StatefulWidget {
+class McpLoginCardView extends ConsumerStatefulWidget {
   const McpLoginCardView({
     super.key,
-    required this.service,
     required this.card,
     this.sign,
   });
-
-  final BuddyService service;
   final LoginCard card;
 
   /// Replaces the sign-in flow (tests).
   final McpSignIn? sign;
 
   @override
-  State<McpLoginCardView> createState() => _McpLoginCardViewState();
+  ConsumerState<McpLoginCardView> createState() => _McpLoginCardViewState();
 }
 
-class _McpLoginCardViewState extends State<McpLoginCardView> {
+class _McpLoginCardViewState extends ConsumerState<McpLoginCardView> {
   LoginCardState _state = LoginCardState.loading;
   bool _busy = false;
   String? _problem;
 
-  McpSignIn get _sign => widget.sign ?? McpSignIn(widget.service);
+  McpSignIn get _sign => widget.sign ?? McpSignIn(ref.read(buddyServiceProvider));
 
   @override
   void initState() {
@@ -51,7 +49,7 @@ class _McpLoginCardViewState extends State<McpLoginCardView> {
   /// Whether the person is signed in is the node's to say.
   Future<void> _read() async {
     try {
-      final c = await widget.service
+      final c = await ref.read(buddyServiceProvider)
           .toolConnection(widget.card.bot, widget.card.space);
       if (!mounted) return;
       setState(() => _state = loginCardState(
@@ -83,7 +81,7 @@ class _McpLoginCardViewState extends State<McpLoginCardView> {
           window: window);
       if (!mounted) return;
       if (out.needsToken) {
-        await connectMcpTool(context, widget.service,
+        await connectMcpTool(context,
             botId: card.bot,
             spaceId: card.space,
             name: card.name,
@@ -95,7 +93,7 @@ class _McpLoginCardViewState extends State<McpLoginCardView> {
     } on McpNeedsClient {
       if (!mounted) return;
       // The provider registers no clients: the dialog asks for one.
-      await connectMcpTool(context, widget.service,
+      await connectMcpTool(context,
           botId: card.bot,
           spaceId: card.space,
           name: card.name,

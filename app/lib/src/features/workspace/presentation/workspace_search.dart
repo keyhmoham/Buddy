@@ -1,9 +1,15 @@
-import 'package:flutter/foundation.dart';
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../shared/rich_text/rich_post_preview.dart';
 import '../../../domain/models/uploaded_file.dart';
+import '../../../data/providers.dart';
 import '../../../data/services/buddy_service.dart';
+
+part 'workspace_search.freezed.dart';
 
 /// One search result: what its card shows, the entity's id when known, and
 /// the record it came from (a chat, a post, a space row).
@@ -24,75 +30,79 @@ class SearchHit {
   final String avatar;
 }
 
+/// What is looked for: [section] of one space, of all of Buddy ([global]), or
+/// of what the feed shows ([feed]).
+typedef SearchAsk = ({
+  String section,
+  bool global,
+  bool feed,
+  String spaceId,
+  String query,
+});
+
+/// What a search found so far.
+@freezed
+abstract class SearchFound with _$SearchFound {
+  const factory SearchFound({
+    @Default([]) List<SearchHit> items,
+    @Default(true) bool loading,
+
+    /// Whether another page may follow.
+    @Default(true) bool more,
+  }) = _SearchFound;
+}
+
 /// The results of one section of a search, page by page: of one space (its
 /// people, bots, files and messages) or of all of Buddy.
-class WorkspaceSearchModel extends ChangeNotifier {
-  WorkspaceSearchModel({
-    required BuddyService? service,
-    required this.section,
-    required this.global,
-    required this.feed,
-    required this.spaceId,
-    required this.query,
-  }) : _service = service;
+final workspaceSearchProvider = NotifierProvider.autoDispose
+    .family<WorkspaceSearch, SearchFound, SearchAsk>(WorkspaceSearch.new);
 
-  /// Null finds nothing.
-  final BuddyService? _service;
-  final String section;
-  final bool global;
-  final bool feed;
-  final String spaceId;
-  final String query;
+class WorkspaceSearch extends Notifier<SearchFound> {
+  WorkspaceSearch(this._ask);
+  final SearchAsk _ask;
 
   static const pageSize = 24;
 
-  List<SearchHit> items = const [];
-  bool loading = true;
-
-  /// Whether another page may follow.
-  bool more = true;
-  bool _busy = false, _gone = false;
+  bool _busy = false;
   int _offset = 0;
 
-  @override
-  void dispose() {
-    _gone = true;
-    super.dispose();
-  }
+  BuddyService get _service => ref.read(buddyServiceProvider);
 
-  Future<void> load() => _read(() {
-    items = const [];
+  @override
+  SearchFound build() {
+    ref.watch(accountIdProvider);
+    _busy = false;
     _offset = 0;
-    loading = more = true;
-  });
+    unawaited(Future.microtask(_read));
+    return const SearchFound();
+  }
 
   Future<void> loadMore() async {
-    if (loading || _busy || !more) return;
-    await _read(() {});
+    if (!state.loading && !_busy && state.more) await _read();
   }
 
-  Future<void> _read(VoidCallback begin) async {
+  Future<void> _read() async {
+    if (!ref.mounted) return;
     _busy = true;
-    begin();
     var page = const <SearchHit>[];
-    var full = false;
     try {
-      if (_service != null) page = await _fetchPage(_offset);
-      full = page.length >= pageSize;
+      page = await _fetchPage(_offset);
     } catch (_) {
       // Nothing more is found than what is shown.
     }
-    if (_gone) return;
-    items = [...items, ...page];
+    if (!ref.mounted) return;
     _offset += page.length;
-    more = full;
-    loading = _busy = false;
-    notifyListeners();
+    _busy = false;
+    state = SearchFound(
+      items: [...state.items, ...page],
+      loading: false,
+      more: page.length >= pageSize,
+    );
   }
 
   /// Fetches one page of results for the active tab + scope.
   Future<List<SearchHit>> _fetchPage(int offset) async {
-    if (feed) return _fetchFeedPage(offset);
+    if (_ask.feed) return _fetchFeedPage(offset);
     return _fetchTitles(offset);
   }
 
@@ -100,10 +110,10 @@ class WorkspaceSearchModel extends ChangeNotifier {
   Future<List<SearchHit>> _fetchFeedPage(
     int offset,
   ) async {
-    final q = query.trim();
-    switch (section) {
+    final q = _ask.query.trim();
+    switch (_ask.section) {
       case 'Users':
-        final users = await _service!.searchUsers(
+        final users = await _service.searchUsers(
           q,
           limit: pageSize,
           offset: offset,
@@ -118,7 +128,7 @@ class WorkspaceSearchModel extends ChangeNotifier {
             ),
         ];
       case 'Spaces':
-        final spaces = await _service!.searchSpaces(
+        final spaces = await _service.searchSpaces(
           q,
           limit: pageSize,
           offset: offset,
@@ -138,7 +148,7 @@ class WorkspaceSearchModel extends ChangeNotifier {
             ),
         ];
       case 'Posts':
-        final posts = await _service!.searchPosts(
+        final posts = await _service.searchPosts(
           q,
           following: true,
           limit: pageSize,
@@ -156,7 +166,7 @@ class WorkspaceSearchModel extends ChangeNotifier {
       case 'Chats':
         // The chat list is not paged: one page holds every match.
         if (offset > 0) return const [];
-        final chats = await _service!.fetchChats(kind: 'direct', query: q);
+        final chats = await _service.fetchChats(kind: 'direct', query: q);
         return [
           for (final c in chats)
             SearchHit(
@@ -171,8 +181,8 @@ class WorkspaceSearchModel extends ChangeNotifier {
         ];
       case 'Agents':
       case 'Apps':
-        final listings = await _service!.fetchMarket(
-          type: section == 'Apps' ? 'tool' : 'agent',
+        final listings = await _service.fetchMarket(
+          type: _ask.section == 'Apps' ? 'tool' : 'agent',
           query: q,
           limit: pageSize,
           offset: offset,
@@ -212,15 +222,15 @@ class WorkspaceSearchModel extends ChangeNotifier {
   Future<List<SearchHit>> _fetchTitles(
     int offset,
   ) async {
-    final q = query.trim().toLowerCase();
-    final space = spaceId;
+    final q = _ask.query.trim().toLowerCase();
+    final space = _ask.spaceId;
     List<SearchHit> titles(Iterable<String> all) => [
       for (final t in all) SearchHit(t),
     ];
-    switch (section) {
+    switch (_ask.section) {
       case 'Users':
-        if (global) {
-          final users = await _service!.searchUsers(
+        if (_ask.global) {
+          final users = await _service.searchUsers(
             q,
             limit: pageSize,
             offset: offset,
@@ -230,7 +240,7 @@ class WorkspaceSearchModel extends ChangeNotifier {
           ];
         }
         if (space.isEmpty) return const [];
-        final mems = await _service!.fetchSpaceMembers(
+        final mems = await _service.fetchSpaceMembers(
           space,
           kind: 'user',
           limit: pageSize,
@@ -249,10 +259,10 @@ class WorkspaceSearchModel extends ChangeNotifier {
             .toList();
       case 'Agents':
       case 'Apps':
-        final isTool = section == 'Apps';
-        if (global) {
+        final isTool = _ask.section == 'Apps';
+        if (_ask.global) {
           final kinds = isTool ? 'tool' : 'agent';
-          final bots = await _service!.searchBots(
+          final bots = await _service.searchBots(
             q,
             kind: kinds,
             limit: pageSize,
@@ -271,7 +281,7 @@ class WorkspaceSearchModel extends ChangeNotifier {
               .toList();
         }
         if (space.isEmpty) return const [];
-        final sb = await _service!.fetchSpaceBots(space);
+        final sb = await _service.fetchSpaceBots(space);
         return sb
             .where((b) => isTool ? (b.isTool && !b.isSandbox) : b.isAgent)
             .where((b) => b.name.toLowerCase().contains(q))
@@ -280,8 +290,8 @@ class WorkspaceSearchModel extends ChangeNotifier {
             .map((b) => SearchHit(b.name, avatar: b.avatar))
             .toList();
       case 'Workspaces':
-        if (!global) return const [];
-        final spaces = await _service!.searchSpaces(
+        if (!_ask.global) return const [];
+        final spaces = await _service.searchSpaces(
           q,
           limit: pageSize,
           offset: offset,
@@ -294,8 +304,8 @@ class WorkspaceSearchModel extends ChangeNotifier {
             ),
         ];
       case 'Posts':
-        if (!global) return const [];
-        final posts = await _service!.searchPosts(
+        if (!_ask.global) return const [];
+        final posts = await _service.searchPosts(
           q,
           limit: pageSize,
           offset: offset,
@@ -306,7 +316,7 @@ class WorkspaceSearchModel extends ChangeNotifier {
         ];
       case 'Messages':
         if (space.isEmpty) return const [];
-        final msgs = await _service!.searchSpaceMessages(
+        final msgs = await _service.searchSpaceMessages(
           space,
           query: q,
           limit: pageSize,
@@ -322,7 +332,7 @@ class WorkspaceSearchModel extends ChangeNotifier {
       case 'Links':
       case 'GIFs':
         if (space.isEmpty) return const [];
-        final files = await _service!.fetchFiles(
+        final files = await _service.fetchFiles(
           space,
           limit: pageSize,
           offset: offset,
@@ -331,7 +341,7 @@ class WorkspaceSearchModel extends ChangeNotifier {
         // a document.
         return [
           for (final f in files)
-            if (_fileMatchesSection(f, section))
+            if (_fileMatchesSection(f, _ask.section))
               SearchHit(
                 f['name'] as String? ?? 'file',
                 id: '${f['file_id'] ?? f['id'] ?? ''}',

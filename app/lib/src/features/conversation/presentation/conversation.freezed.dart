@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 mixin _$Conversation implements DiagnosticableTreeMixin {
 
  ChatSummary get chat;/// The open thread of the chat's room; null for its main thread.
- RoomThread? get thread; RoomChatPage get page; List<Bot> get agents; List<Bot> get apps; List<Bot> get allBots; Map<String, ({String auth, bool connected, String name})> get connections;/// Until the first read of this chat ends, well or not.
+ RoomThread? get thread; RoomChatPage get page; List<Bot> get agents; List<Bot> get apps; Map<String, ({String auth, bool connected, String name})> get connections;/// Until the first read of this chat ends, well or not.
  bool get waiting; bool get loadingOlder;
 /// Create a copy of Conversation
 /// with the given fields replaced by the non-null parameter values.
@@ -28,21 +28,21 @@ $ConversationCopyWith<Conversation> get copyWith => _$ConversationCopyWithImpl<C
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   properties
     ..add(DiagnosticsProperty('type', 'Conversation'))
-    ..add(DiagnosticsProperty('chat', chat))..add(DiagnosticsProperty('thread', thread))..add(DiagnosticsProperty('page', page))..add(DiagnosticsProperty('agents', agents))..add(DiagnosticsProperty('apps', apps))..add(DiagnosticsProperty('allBots', allBots))..add(DiagnosticsProperty('connections', connections))..add(DiagnosticsProperty('waiting', waiting))..add(DiagnosticsProperty('loadingOlder', loadingOlder));
+    ..add(DiagnosticsProperty('chat', chat))..add(DiagnosticsProperty('thread', thread))..add(DiagnosticsProperty('page', page))..add(DiagnosticsProperty('agents', agents))..add(DiagnosticsProperty('apps', apps))..add(DiagnosticsProperty('connections', connections))..add(DiagnosticsProperty('waiting', waiting))..add(DiagnosticsProperty('loadingOlder', loadingOlder));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Conversation&&(identical(other.chat, chat) || other.chat == chat)&&(identical(other.thread, thread) || other.thread == thread)&&(identical(other.page, page) || other.page == page)&&const DeepCollectionEquality().equals(other.agents, agents)&&const DeepCollectionEquality().equals(other.apps, apps)&&const DeepCollectionEquality().equals(other.allBots, allBots)&&const DeepCollectionEquality().equals(other.connections, connections)&&(identical(other.waiting, waiting) || other.waiting == waiting)&&(identical(other.loadingOlder, loadingOlder) || other.loadingOlder == loadingOlder));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Conversation&&(identical(other.chat, chat) || other.chat == chat)&&(identical(other.thread, thread) || other.thread == thread)&&(identical(other.page, page) || other.page == page)&&const DeepCollectionEquality().equals(other.agents, agents)&&const DeepCollectionEquality().equals(other.apps, apps)&&const DeepCollectionEquality().equals(other.connections, connections)&&(identical(other.waiting, waiting) || other.waiting == waiting)&&(identical(other.loadingOlder, loadingOlder) || other.loadingOlder == loadingOlder));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,chat,thread,page,const DeepCollectionEquality().hash(agents),const DeepCollectionEquality().hash(apps),const DeepCollectionEquality().hash(allBots),const DeepCollectionEquality().hash(connections),waiting,loadingOlder);
+int get hashCode => Object.hash(runtimeType,chat,thread,page,const DeepCollectionEquality().hash(agents),const DeepCollectionEquality().hash(apps),const DeepCollectionEquality().hash(connections),waiting,loadingOlder);
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'Conversation(chat: $chat, thread: $thread, page: $page, agents: $agents, apps: $apps, allBots: $allBots, connections: $connections, waiting: $waiting, loadingOlder: $loadingOlder)';
+  return 'Conversation(chat: $chat, thread: $thread, page: $page, agents: $agents, apps: $apps, connections: $connections, waiting: $waiting, loadingOlder: $loadingOlder)';
 }
 
 
@@ -53,7 +53,7 @@ abstract mixin class $ConversationCopyWith<$Res>  {
   factory $ConversationCopyWith(Conversation value, $Res Function(Conversation) _then) = _$ConversationCopyWithImpl;
 @useResult
 $Res call({
- ChatSummary chat, RoomThread? thread, RoomChatPage page, List<Bot> agents, List<Bot> apps, List<Bot> allBots, Map<String, ({String auth, bool connected, String name})> connections, bool waiting, bool loadingOlder
+ ChatSummary chat, RoomThread? thread, RoomChatPage page, List<Bot> agents, List<Bot> apps, Map<String, ({String auth, bool connected, String name})> connections, bool waiting, bool loadingOlder
 });
 
 
@@ -70,14 +70,13 @@ class _$ConversationCopyWithImpl<$Res>
 
 /// Create a copy of Conversation
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? chat = null,Object? thread = freezed,Object? page = null,Object? agents = null,Object? apps = null,Object? allBots = null,Object? connections = null,Object? waiting = null,Object? loadingOlder = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? chat = null,Object? thread = freezed,Object? page = null,Object? agents = null,Object? apps = null,Object? connections = null,Object? waiting = null,Object? loadingOlder = null,}) {
   return _then(_self.copyWith(
 chat: null == chat ? _self.chat : chat // ignore: cast_nullable_to_non_nullable
 as ChatSummary,thread: freezed == thread ? _self.thread : thread // ignore: cast_nullable_to_non_nullable
 as RoomThread?,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
 as RoomChatPage,agents: null == agents ? _self.agents : agents // ignore: cast_nullable_to_non_nullable
 as List<Bot>,apps: null == apps ? _self.apps : apps // ignore: cast_nullable_to_non_nullable
-as List<Bot>,allBots: null == allBots ? _self.allBots : allBots // ignore: cast_nullable_to_non_nullable
 as List<Bot>,connections: null == connections ? _self.connections : connections // ignore: cast_nullable_to_non_nullable
 as Map<String, ({String auth, bool connected, String name})>,waiting: null == waiting ? _self.waiting : waiting // ignore: cast_nullable_to_non_nullable
 as bool,loadingOlder: null == loadingOlder ? _self.loadingOlder : loadingOlder // ignore: cast_nullable_to_non_nullable
@@ -166,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ChatSummary chat,  RoomThread? thread,  RoomChatPage page,  List<Bot> agents,  List<Bot> apps,  List<Bot> allBots,  Map<String, ({String auth, bool connected, String name})> connections,  bool waiting,  bool loadingOlder)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ChatSummary chat,  RoomThread? thread,  RoomChatPage page,  List<Bot> agents,  List<Bot> apps,  Map<String, ({String auth, bool connected, String name})> connections,  bool waiting,  bool loadingOlder)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Conversation() when $default != null:
-return $default(_that.chat,_that.thread,_that.page,_that.agents,_that.apps,_that.allBots,_that.connections,_that.waiting,_that.loadingOlder);case _:
+return $default(_that.chat,_that.thread,_that.page,_that.agents,_that.apps,_that.connections,_that.waiting,_that.loadingOlder);case _:
   return orElse();
 
 }
@@ -187,10 +186,10 @@ return $default(_that.chat,_that.thread,_that.page,_that.agents,_that.apps,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ChatSummary chat,  RoomThread? thread,  RoomChatPage page,  List<Bot> agents,  List<Bot> apps,  List<Bot> allBots,  Map<String, ({String auth, bool connected, String name})> connections,  bool waiting,  bool loadingOlder)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ChatSummary chat,  RoomThread? thread,  RoomChatPage page,  List<Bot> agents,  List<Bot> apps,  Map<String, ({String auth, bool connected, String name})> connections,  bool waiting,  bool loadingOlder)  $default,) {final _that = this;
 switch (_that) {
 case _Conversation():
-return $default(_that.chat,_that.thread,_that.page,_that.agents,_that.apps,_that.allBots,_that.connections,_that.waiting,_that.loadingOlder);case _:
+return $default(_that.chat,_that.thread,_that.page,_that.agents,_that.apps,_that.connections,_that.waiting,_that.loadingOlder);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +206,10 @@ return $default(_that.chat,_that.thread,_that.page,_that.agents,_that.apps,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ChatSummary chat,  RoomThread? thread,  RoomChatPage page,  List<Bot> agents,  List<Bot> apps,  List<Bot> allBots,  Map<String, ({String auth, bool connected, String name})> connections,  bool waiting,  bool loadingOlder)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ChatSummary chat,  RoomThread? thread,  RoomChatPage page,  List<Bot> agents,  List<Bot> apps,  Map<String, ({String auth, bool connected, String name})> connections,  bool waiting,  bool loadingOlder)?  $default,) {final _that = this;
 switch (_that) {
 case _Conversation() when $default != null:
-return $default(_that.chat,_that.thread,_that.page,_that.agents,_that.apps,_that.allBots,_that.connections,_that.waiting,_that.loadingOlder);case _:
+return $default(_that.chat,_that.thread,_that.page,_that.agents,_that.apps,_that.connections,_that.waiting,_that.loadingOlder);case _:
   return null;
 
 }
@@ -222,7 +221,7 @@ return $default(_that.chat,_that.thread,_that.page,_that.agents,_that.apps,_that
 
 
 class _Conversation extends Conversation with DiagnosticableTreeMixin {
-  const _Conversation({required this.chat, this.thread, this.page = const RoomChatPage(), final  List<Bot> agents = const [], final  List<Bot> apps = const [], final  List<Bot> allBots = const [], final  Map<String, ({String auth, bool connected, String name})> connections = const {}, this.waiting = true, this.loadingOlder = false}): _agents = agents,_apps = apps,_allBots = allBots,_connections = connections,super._();
+  const _Conversation({required this.chat, this.thread, this.page = const RoomChatPage(), final  List<Bot> agents = const [], final  List<Bot> apps = const [], final  Map<String, ({String auth, bool connected, String name})> connections = const {}, this.waiting = true, this.loadingOlder = false}): _agents = agents,_apps = apps,_connections = connections,super._();
   
 
 @override final  ChatSummary chat;
@@ -241,13 +240,6 @@ class _Conversation extends Conversation with DiagnosticableTreeMixin {
   if (_apps is EqualUnmodifiableListView) return _apps;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_apps);
-}
-
- final  List<Bot> _allBots;
-@override@JsonKey() List<Bot> get allBots {
-  if (_allBots is EqualUnmodifiableListView) return _allBots;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_allBots);
 }
 
  final  Map<String, ({String auth, bool connected, String name})> _connections;
@@ -272,21 +264,21 @@ _$ConversationCopyWith<_Conversation> get copyWith => __$ConversationCopyWithImp
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   properties
     ..add(DiagnosticsProperty('type', 'Conversation'))
-    ..add(DiagnosticsProperty('chat', chat))..add(DiagnosticsProperty('thread', thread))..add(DiagnosticsProperty('page', page))..add(DiagnosticsProperty('agents', agents))..add(DiagnosticsProperty('apps', apps))..add(DiagnosticsProperty('allBots', allBots))..add(DiagnosticsProperty('connections', connections))..add(DiagnosticsProperty('waiting', waiting))..add(DiagnosticsProperty('loadingOlder', loadingOlder));
+    ..add(DiagnosticsProperty('chat', chat))..add(DiagnosticsProperty('thread', thread))..add(DiagnosticsProperty('page', page))..add(DiagnosticsProperty('agents', agents))..add(DiagnosticsProperty('apps', apps))..add(DiagnosticsProperty('connections', connections))..add(DiagnosticsProperty('waiting', waiting))..add(DiagnosticsProperty('loadingOlder', loadingOlder));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Conversation&&(identical(other.chat, chat) || other.chat == chat)&&(identical(other.thread, thread) || other.thread == thread)&&(identical(other.page, page) || other.page == page)&&const DeepCollectionEquality().equals(other._agents, _agents)&&const DeepCollectionEquality().equals(other._apps, _apps)&&const DeepCollectionEquality().equals(other._allBots, _allBots)&&const DeepCollectionEquality().equals(other._connections, _connections)&&(identical(other.waiting, waiting) || other.waiting == waiting)&&(identical(other.loadingOlder, loadingOlder) || other.loadingOlder == loadingOlder));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Conversation&&(identical(other.chat, chat) || other.chat == chat)&&(identical(other.thread, thread) || other.thread == thread)&&(identical(other.page, page) || other.page == page)&&const DeepCollectionEquality().equals(other._agents, _agents)&&const DeepCollectionEquality().equals(other._apps, _apps)&&const DeepCollectionEquality().equals(other._connections, _connections)&&(identical(other.waiting, waiting) || other.waiting == waiting)&&(identical(other.loadingOlder, loadingOlder) || other.loadingOlder == loadingOlder));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,chat,thread,page,const DeepCollectionEquality().hash(_agents),const DeepCollectionEquality().hash(_apps),const DeepCollectionEquality().hash(_allBots),const DeepCollectionEquality().hash(_connections),waiting,loadingOlder);
+int get hashCode => Object.hash(runtimeType,chat,thread,page,const DeepCollectionEquality().hash(_agents),const DeepCollectionEquality().hash(_apps),const DeepCollectionEquality().hash(_connections),waiting,loadingOlder);
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'Conversation(chat: $chat, thread: $thread, page: $page, agents: $agents, apps: $apps, allBots: $allBots, connections: $connections, waiting: $waiting, loadingOlder: $loadingOlder)';
+  return 'Conversation(chat: $chat, thread: $thread, page: $page, agents: $agents, apps: $apps, connections: $connections, waiting: $waiting, loadingOlder: $loadingOlder)';
 }
 
 
@@ -297,7 +289,7 @@ abstract mixin class _$ConversationCopyWith<$Res> implements $ConversationCopyWi
   factory _$ConversationCopyWith(_Conversation value, $Res Function(_Conversation) _then) = __$ConversationCopyWithImpl;
 @override @useResult
 $Res call({
- ChatSummary chat, RoomThread? thread, RoomChatPage page, List<Bot> agents, List<Bot> apps, List<Bot> allBots, Map<String, ({String auth, bool connected, String name})> connections, bool waiting, bool loadingOlder
+ ChatSummary chat, RoomThread? thread, RoomChatPage page, List<Bot> agents, List<Bot> apps, Map<String, ({String auth, bool connected, String name})> connections, bool waiting, bool loadingOlder
 });
 
 
@@ -314,14 +306,13 @@ class __$ConversationCopyWithImpl<$Res>
 
 /// Create a copy of Conversation
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? chat = null,Object? thread = freezed,Object? page = null,Object? agents = null,Object? apps = null,Object? allBots = null,Object? connections = null,Object? waiting = null,Object? loadingOlder = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? chat = null,Object? thread = freezed,Object? page = null,Object? agents = null,Object? apps = null,Object? connections = null,Object? waiting = null,Object? loadingOlder = null,}) {
   return _then(_Conversation(
 chat: null == chat ? _self.chat : chat // ignore: cast_nullable_to_non_nullable
 as ChatSummary,thread: freezed == thread ? _self.thread : thread // ignore: cast_nullable_to_non_nullable
 as RoomThread?,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
 as RoomChatPage,agents: null == agents ? _self._agents : agents // ignore: cast_nullable_to_non_nullable
 as List<Bot>,apps: null == apps ? _self._apps : apps // ignore: cast_nullable_to_non_nullable
-as List<Bot>,allBots: null == allBots ? _self._allBots : allBots // ignore: cast_nullable_to_non_nullable
 as List<Bot>,connections: null == connections ? _self._connections : connections // ignore: cast_nullable_to_non_nullable
 as Map<String, ({String auth, bool connected, String name})>,waiting: null == waiting ? _self.waiting : waiting // ignore: cast_nullable_to_non_nullable
 as bool,loadingOlder: null == loadingOlder ? _self.loadingOlder : loadingOlder // ignore: cast_nullable_to_non_nullable

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
@@ -17,9 +18,9 @@ import 'developer_parts.dart';
 import '../../../core/utils/capitalized.dart';
 
 class Keys extends Loaded {
-  const Keys({super.key, required super.service, required super.org});
+  const Keys({super.key, required super.org});
   @override
-  State<Keys> createState() => _KeysState();
+  ConsumerState<Keys> createState() => _KeysState();
 }
 
 class _KeysState extends LoadedState<Keys> {

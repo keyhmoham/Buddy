@@ -69,8 +69,8 @@ class _Backend implements LiveVoiceBackend {
   }
 
   @override
-  Future<LiveSnapshot> snapshot(String noteId) async =>
-      answer(noteId, ++looks);
+  Stream<LiveSnapshot> answers(String noteId) =>
+      Stream.periodic(const Duration(milliseconds: 5), (_) => answer(noteId, ++looks));
 }
 
 const _fast = LiveVoiceTiming(
@@ -79,7 +79,6 @@ const _fast = LiveVoiceTiming(
     turnSilence: Duration(milliseconds: 80),
   ),
   listenTick: Duration(milliseconds: 5),
-  pollTick: Duration(milliseconds: 5),
   drainPoll: Duration(milliseconds: 2),
   giveUp: Duration(milliseconds: 300),
 );

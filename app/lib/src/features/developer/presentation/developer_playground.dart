@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
@@ -11,11 +12,12 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
 import 'developer_format.dart';
 import 'developer_parts.dart';
+import '../../../data/providers.dart';
 
 class Models extends Loaded {
-  const Models({required super.service});
+  const Models({super.key});
   @override
-  State<Models> createState() => _ModelsState();
+  ConsumerState<Models> createState() => _ModelsState();
 }
 
 class _ModelsState extends LoadedState<Models> {
@@ -29,7 +31,7 @@ class _ModelsState extends LoadedState<Models> {
   }
 
   @override
-  Future<Json> fetch() => widget.service.developer('models');
+  Future<Json> fetch() => ref.read(buddyServiceProvider).developer('models');
 
   static String price(Json line) {
     final usd = asJsonNum(line['units']) / ledgerUnitsPerUsd;
@@ -92,9 +94,9 @@ class _ModelsState extends LoadedState<Models> {
 }
 
 class Playground extends Loaded {
-  const Playground({super.key, required super.service, required super.org});
+  const Playground({super.key, required super.org});
   @override
-  State<Playground> createState() => _PlaygroundState();
+  ConsumerState<Playground> createState() => _PlaygroundState();
 }
 
 class _PlaygroundState extends LoadedState<Playground> {
@@ -110,7 +112,7 @@ class _PlaygroundState extends LoadedState<Playground> {
   }
 
   @override
-  Future<Json> fetch() => widget.service.developer('models');
+  Future<Json> fetch() => ref.read(buddyServiceProvider).developer('models');
 
   Future<void> _run() async {
     if (model.isEmpty || prompt.text.trim().isEmpty) return;

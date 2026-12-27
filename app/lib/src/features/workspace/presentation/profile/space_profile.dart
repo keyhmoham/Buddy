@@ -68,7 +68,6 @@ class SpaceProfilePage extends StatelessWidget {
     final idle = !model.busy;
     return ProfileView(
       avatar: AvatarEditor(
-        service: context.read(buddyServiceProvider),
         avatar: s.avatar,
         name: s.name,
         size: profileAvatarSize,
@@ -365,7 +364,7 @@ class SpaceProfilePage extends StatelessWidget {
   Future<void> _invite(BuildContext context, SpaceProfileModel model) async {
     final who = await showAppForm<SpaceInvite>(
       context,
-      SpaceInviteForm(service: context.read(buddyServiceProvider)),
+      SpaceInviteForm(),
     );
     if (who == null || !context.mounted) return;
     final l10n = context.l10n;

@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../data/providers.dart';
+import '../../../domain/models/computer.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
@@ -16,62 +18,15 @@ import '../../desk/presentation/desk_controller.dart';
 import '../../desk/presentation/web_page_view.dart';
 import 'computer_monitor.dart';
 import 'computer_view.dart';
+import 'keep_awake.dart';
 import 'preview_states.dart';
 import 'space_computer.dart';
-
-/// The proxy a preview gateway path (/v1/proxy/<id>/…) goes through.
-String? proxyIdOf(String page) =>
-    RegExp(r'^/v1/proxy/([0-9a-fA-F]{32})/').firstMatch(page)?.group(1);
-
-/// A page of the space published from its computer: a port someone (or an
-/// agent) made reachable through the node's gateway.
-@immutable
-class PublishedPreview {
-  const PublishedPreview({
-    required this.id,
-    required this.title,
-    required this.port,
-    required this.page,
-    this.kind = 'preview',
-  });
-
-  factory PublishedPreview.fromJson(Map<String, dynamic> m) {
-    final port = m['port'] is num
-        ? (m['port'] as num).toInt()
-        : int.tryParse('${m['port']}') ?? 0;
-    final title = '${m['title'] ?? ''}';
-    return PublishedPreview(
-      id: '${m['id'] ?? ''}',
-      title: title.isEmpty ? appL10n.port(port) : title,
-      port: port,
-      page: '${m['url'] ?? ''}',
-      // Nodes before `kind` named the desktop's and apps' proxies only.
-      kind:
-          '${m['kind'] ?? (port == 6080 && title == 'Desktop'
-                  ? 'desktop'
-                  : title.startsWith('Tool · ')
-                  ? 'tool'
-                  : 'preview')}',
-    );
-  }
-
-  final String id;
-  final String title;
-  final int port;
-
-  /// The gateway path: /v1/proxy/<id>/.
-  final String page;
-
-  /// preview, desktop (the Computer tab's) or tool (an installed app's).
-  final String kind;
-}
 
 /// Opens a preview: as a card window on the desk on wide screens, in a
 /// bottom sheet on phones. Either wakes the computer and starts the
 /// preview's app when needed, then shows it.
 Future<void> openPreview(
-  BuildContext context,
-  BuddyService service, {
+  BuildContext context, {
   required String spaceId,
   required String page,
   required String title,
@@ -90,7 +45,6 @@ Future<void> openPreview(
         builder: (panel) => ColoredBox(
           color: const Color(0xFF1B1F25),
           child: LivePreview(
-            service: service,
             spaceId: spaceId,
             page: page,
             title: title,
@@ -110,7 +64,6 @@ Future<void> openPreview(
     color: const Color(0xFF1B1F25),
     body: Builder(
       builder: (sheet) => LivePreview(
-        service: service,
         spaceId: spaceId,
         page: page,
         title: title,
@@ -128,10 +81,9 @@ enum _Phase { preparing, ready, unavailable, asleep }
 /// (spaces.proxy_open), with each step said as it happens; then the page,
 /// live. While it is on screen the computer counts as in use; if it falls
 /// asleep anyway, the page offers to wake it and reconnect.
-class LivePreview extends StatefulWidget {
+class LivePreview extends ConsumerStatefulWidget {
   const LivePreview({
     super.key,
-    required this.service,
     required this.page,
     this.spaceId = '',
     this.title = '',
@@ -141,8 +93,6 @@ class LivePreview extends StatefulWidget {
     this.compact = false,
     this.frameless = false,
   });
-
-  final BuddyService service;
 
   /// The gateway path: /v1/proxy/<id>/….
   final String page;
@@ -171,47 +121,44 @@ class LivePreview extends StatefulWidget {
   final bool frameless;
 
   @override
-  State<LivePreview> createState() => _LivePreviewState();
+  ConsumerState<LivePreview> createState() => _LivePreviewState();
 }
 
-class _LivePreviewState extends State<LivePreview> {
-  SpaceComputer? _computer;
+class _LivePreviewState extends ConsumerState<LivePreview> {
   _Phase _phase = _Phase.preparing;
   String _problem = '';
   String _log = '';
   int _generation = 0;
-  Timer? _keepAlive;
+  late final _keepAwake = KeepAwake(() => ref.read(_provider.notifier).keepAwake());
   bool _wasAwake = false;
+
+  late final _provider = spaceComputerProvider(widget.spaceId);
+
+  /// Null while it is not known which space serves the page.
+  SpaceComputer? get _computer => widget.spaceId.isEmpty ? null : ref.read(_provider);
 
   String get _name => widget.title.isEmpty ? context.l10n.thePage : widget.title;
 
   @override
   void initState() {
     super.initState();
-    if (widget.spaceId.isNotEmpty) {
-      _computer = SpaceComputer.of(widget.service, widget.spaceId)
-        ..addListener(_computerChanged);
-      _wasAwake = _computer!.state == ComputerState.awake;
-    }
+    if (widget.spaceId.isNotEmpty) ref.listenManual(_provider, fireImmediately: true, (_, computer) => _follow(computer));
     unawaited(_prepare());
   }
 
   @override
   void dispose() {
-    _keepAlive?.cancel();
-    _computer?.removeListener(_computerChanged);
+    _keepAwake.on = false;
     super.dispose();
   }
 
-  void _computerChanged() {
-    final computer = _computer!;
-    final awake = computer.state == ComputerState.awake;
+  void _follow(SpaceComputer computer) {
     // It fell asleep under the page: say so instead of a broken page.
     if (_wasAwake && computer.state.off && _phase == _Phase.ready) {
-      _phase = _Phase.asleep;
+      setState(() => _phase = _Phase.asleep);
+      _keepAwake.on = false;
     }
-    _wasAwake = awake;
-    if (mounted) setState(() {});
+    _wasAwake = computer.awake;
   }
 
   Future<void> _prepare() async {
@@ -225,22 +172,15 @@ class _LivePreviewState extends State<LivePreview> {
       return;
     }
     try {
-      final response = await widget.service.invokeAction(
-        'spaces',
-        'proxy_open',
-        body: {'proxy': id},
-        // Waking takes seconds; an app started again can take minutes.
-        timeout: const Duration(minutes: 5),
-      );
+      final page = await ref.read(buddyServiceProvider).preparePreview(id);
       if (!mounted) return;
-      final m = response is Map ? response : const <String, dynamic>{};
-      if (m['ready'] == false) {
+      if (!page.ready) {
         setState(() {
           _phase = _Phase.unavailable;
-          _problem = m['can_start'] == true
+          _problem = page.canStart
               ? context.l10n.didNotStartOnTheComputer(_name)
               : context.l10n.nothingIsAnsweringForYetAsk(_name);
-          _log = '${m['log'] ?? ''}';
+          _log = page.log;
         });
         return;
       }
@@ -249,7 +189,7 @@ class _LivePreviewState extends State<LivePreview> {
       if (!mounted) return;
       // Someone who may only look (or an older node) cannot prepare it:
       // the page is shown as it is when the computer is awake.
-      if (_computer?.state == ComputerState.awake) {
+      if (_computer?.awake ?? false) {
         _show();
         return;
       }
@@ -267,9 +207,7 @@ class _LivePreviewState extends State<LivePreview> {
       _generation++;
       _wasAwake = true;
     });
-    _keepAlive ??= Timer.periodic(const Duration(seconds: 45), (_) {
-      if (_phase == _Phase.ready) unawaited(_computer?.keepAlive());
-    });
+    if (_computer != null) _keepAwake.on = true;
   }
 
   static String _short(Object e) {
@@ -279,7 +217,7 @@ class _LivePreviewState extends State<LivePreview> {
 
   Uri? get _browserUrl {
     try {
-      return Uri.parse(widget.service.proxyUrl(widget.page));
+      return Uri.parse(ref.read(buddyServiceProvider).proxyUrl(widget.page));
     } catch (_) {
       return null;
     }
@@ -295,6 +233,7 @@ class _LivePreviewState extends State<LivePreview> {
 
   @override
   Widget build(BuildContext context) {
+    final computer = widget.spaceId.isEmpty ? null : ref.watch(_provider);
     if (widget.compact && _phase != _Phase.ready) {
       final scheme = Theme.of(context).colorScheme;
       return Center(
@@ -322,7 +261,6 @@ class _LivePreviewState extends State<LivePreview> {
       ),
       _Phase.ready => WebPageView(
         key: ValueKey('${widget.page}#$_generation'),
-        service: widget.service,
         page: widget.page,
         embed: widget.embed,
         // Sheet header or a frameless App UI gadget replaces the strip.
@@ -330,10 +268,10 @@ class _LivePreviewState extends State<LivePreview> {
         claimGestures: widget.onClose != null,
       ),
       _Phase.preparing => Preparing(
-        step: _computer == null || _computer!.state == ComputerState.awake
+        step: computer?.awake ?? true
             ? context.l10n.starting2(_name)
             : context.l10n.wakingTheComputer,
-        detail: _computer == null || _computer!.state == ComputerState.awake
+        detail: computer?.awake ?? true
             ? context.l10n.makingSureItIsRunningAnd
             : context.l10n.itSleptWhileNothingUsedIt,
       ),
@@ -386,13 +324,13 @@ class _LivePreviewState extends State<LivePreview> {
                           fontWeight: context.weight(700),
                         ),
                       ),
-                      if (_computer != null)
+                      if (computer != null)
                         Row(
                           children: [
-                            ComputerStateLight(_computer!.state, size: 6),
+                            ComputerStateLight(computer.state, size: 6),
                             SizedBox(width: context.space(5)),
                             Text(
-                              context.l10n.computer2(_computer!.state.label.toLowerCase()),
+                              context.l10n.computer2(computer.state.label.toLowerCase()),
                               style: TextStyle(
                                 fontSize: context.text.small,
                                 color: scheme.onSurfaceVariant,
@@ -432,12 +370,8 @@ class _LivePreviewState extends State<LivePreview> {
 }
 
 /// Copies a preview's address (without the sign-in it is opened with).
-Future<void> copyPreviewLink(
-  BuildContext context,
-  BuddyService service,
-  String page,
-) async {
-  final url = Uri.parse(service.proxyUrl(page));
+Future<void> copyPreviewLink(BuildContext context, String page) async {
+  final url = Uri.parse(context.read(buddyServiceProvider).proxyUrl(page));
   final bare = url.replace(
     queryParameters: {
       for (final e in url.queryParameters.entries)

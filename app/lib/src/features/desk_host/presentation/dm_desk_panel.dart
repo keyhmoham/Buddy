@@ -279,14 +279,12 @@ class _DmWindowContent extends StatelessWidget {
       }
       return ComputerSession(
         key: ValueKey('computer-${w.id}'),
-        service: context.read(buddyServiceProvider),
         spaceId: spaceId,
       );
     }
     if (w.isAgui) return DeskAgUiView(window: w);
     if (w.isHtmlReport || w.isElpianReport) {
       return DeskReportView(
-        service: context.read(buddyServiceProvider),
         window: w,
         spaceId: spaceId,
         roomId: roomId,
@@ -305,7 +303,6 @@ class _DmWindowContent extends StatelessWidget {
       if (w.fileId.isNotEmpty) {
         return SharedFileWindow(
           key: ValueKey('shared-${w.id}-${w.fileId}'),
-          service: context.read(buddyServiceProvider),
           fileId: w.fileId,
         );
       }
@@ -329,14 +326,12 @@ class _DmWindowContent extends StatelessWidget {
       }
       return LivePreview(
         key: ValueKey('web-${w.id}-${w.page}'),
-        service: context.read(buddyServiceProvider),
         spaceId: spaceId,
         title: w.label,
         page: w.page,
         content: w.elpian.isEmpty
             ? null
             : (_) => ElpianAppView(
-                service: context.read(buddyServiceProvider),
                 page: w.page,
                 entry: w.elpian,
                 spaceId: spaceId,

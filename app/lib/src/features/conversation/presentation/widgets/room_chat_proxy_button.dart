@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../data/services/buddy_service.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import 'workspace_links.dart';
@@ -19,20 +19,18 @@ String? proxyTitle(String body) {
   return m?.group(1)?.trim();
 }
 
-class ProxyOpenButton extends StatelessWidget {
+class ProxyOpenButton extends ConsumerWidget {
   const ProxyOpenButton({
     required this.title,
-    required this.service,
     required this.page,
   });
 
   final String title;
-  final BuddyService service;
   final String page;
 
   Future<void> _open(BuildContext context) async {
     try {
-      await openWorkspacePage(context, service, page, title: title);
+      await openWorkspacePage(context, page, title: title);
     } catch (_) {
       if (context.mounted)
         ScaffoldMessenger.of(context).showSnackBar(
@@ -46,7 +44,7 @@ class ProxyOpenButton extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final target = workspacePageTarget(context);
     return Align(

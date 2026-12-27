@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../data/services/buddy_service.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
@@ -77,13 +76,12 @@ class _SearchPostCardState extends ConsumerState<SearchPostCard> {
 /// A file found by search, on a card made for its kind: a video under a
 /// play button, audio with its waveform, a picture or GIF, a link or a
 /// document; with its name and when it was shared.
-class SearchMediaCard extends StatelessWidget {
-  const SearchMediaCard({required this.file, required this.service});
+class SearchMediaCard extends ConsumerWidget {
+  const SearchMediaCard({required this.file,});
   final UploadedFile file;
-  final BuddyService service;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final type = FileType.of(file.name);
     final kind = file.isGif
@@ -149,9 +147,9 @@ class SearchMediaCard extends StatelessWidget {
               SizedBox(height: context.space(10)),
               AttachmentBubble(
                 file: file,
-                headers: service.authHeaders(),
-                resolveUrl: (f) => service.fileContentUrl(f.id),
-                fetchBytes: (f) => service.downloadFile(f.id),
+                headers: ref.read(buddyServiceProvider).authHeaders(),
+                resolveUrl: (f) => ref.read(buddyServiceProvider).fileContentUrl(f.id),
+                fetchBytes: (f) => ref.read(buddyServiceProvider).downloadFile(f.id),
                 maxWidth: math.min(box.maxWidth, 520),
               ),
             ],

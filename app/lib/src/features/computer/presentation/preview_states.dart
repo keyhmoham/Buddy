@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../domain/models/computer.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
-import 'space_computer.dart';
 import '../../../design/widgets/corner_clip.dart';
 import '../../../design/theme/shapes.dart';
 

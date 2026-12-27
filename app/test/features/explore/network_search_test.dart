@@ -241,9 +241,10 @@ void main() {
       addTearDown(t.view.reset);
       await t.runAsync(() async => (await ready()).dispose());
       c = ExploreSearchController(deps.service, messengers: deps.messengers, today: () => const []);
+      final messengers = deps.messengers!;
       addTearDown(() async {
         c.dispose();
-        deps.messengers!.dispose();
+        messengers.dispose();
       });
       await t.pumpWidget(deps.wrap(MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,

@@ -434,7 +434,6 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                           horizontal: width < 600 ? 16 : 28,
                         )),
                         child: LlmProvidersTab(
-                          service: ref.read(buddyServiceProvider),
                         ),
                       )
                     : AdminPageContent(

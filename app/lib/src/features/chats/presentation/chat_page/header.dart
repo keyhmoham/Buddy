@@ -44,7 +44,7 @@ mixin _ChatPageHeader on _ChatPageBase {
             case 'block':
               unawaited(_toggleBlock());
             case 'report':
-              unawaited(reportToAdmins(context, ref.read(buddyServiceProvider),
+              unawaited(reportToAdmins(context,
                   spaceId: chat.spaceId,
                   roomId: chat.roomId,
                   peer: chat.direct ? _talk.peerId : ''));

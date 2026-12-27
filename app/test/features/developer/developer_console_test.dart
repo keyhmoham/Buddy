@@ -1,8 +1,10 @@
+import 'package:buddy/src/core/live/live_event.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/features/developer/presentation/developer_console.dart';
 
 import '../../fake_buddy_service.dart';
+import '../../support/test_app.dart';
 
 class _Service extends FakeBuddyService {
   final calls = <String>[];
@@ -10,7 +12,6 @@ class _Service extends FakeBuddyService {
   Map<String, dynamic>? frontend;
   final keys = <Map<String, dynamic>>[];
   final runs = <Map<String, dynamic>>[];
-  int polls = 0;
 
   Map<String, dynamic> _report(String status) => {
         'status': status,
@@ -147,9 +148,7 @@ class _Service extends FakeBuddyService {
         runs.insert(0, run);
         return run;
       case 'workflow_run_get':
-        polls++;
-        runs[0] = {...runs[0], 'status': 'succeeded'};
-        return {...runs[0], 'report': _report('succeeded')};
+        return {...runs[0], 'report': _report('${runs[0]['status']}')};
       case 'workflow_guide':
         return {'content': '# Writing workflows: a guide for models'};
       case 'workflow_runs':
@@ -194,7 +193,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final service = _Service();
-    await tester.pumpWidget(MaterialApp(home: DeveloperConsole(service: service)));
+    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(home: DeveloperConsole())));
     await tester.pumpAndSettle();
     expect(find.text('ada invited you to Acme as developer.'), findsOneWidget);
     expect(find.text(r'$12.50'), findsOneWidget);
@@ -224,7 +223,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final service = _Service();
-    await tester.pumpWidget(MaterialApp(home: DeveloperConsole(service: service)));
+    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(home: DeveloperConsole())));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Platforms').first);
     await tester.pumpAndSettle();
@@ -268,7 +267,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final service = _Service();
-    await tester.pumpWidget(MaterialApp(home: DeveloperConsole(service: service)));
+    final app = TestApp(service);
+    await tester.pumpWidget(app.wrap(MaterialApp(home: DeveloperConsole())));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Workflows'));
     await tester.pumpAndSettle();
@@ -310,9 +310,10 @@ void main() {
     await tester.pump();
     expect(service.bodies['workflow_run']!['async'], true);
     expect(find.text('my-product · running'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 3));
+    // It ends on the node, which says so.
+    service.runs[0] = {...service.runs[0], 'status': 'succeeded'};
+    app.live.deliver(LiveEvent('workflow', id: '${service.runs[0]['id']}'));
     await tester.pumpAndSettle();
-    expect(service.polls, greaterThan(0));
     expect(find.text('my-product · succeeded'), findsOneWidget);
     expect(find.textContaining('/v1/proxy/p1/'), findsOneWidget);
     await tester.tap(find.text('Close'));

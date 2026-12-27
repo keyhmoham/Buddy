@@ -40,7 +40,6 @@ abstract class _BridgedRoomPageBase extends ConsumerState<BridgedRoomPage> {
 
   List<Bot> _apps = const [];
 
-  List<Bot> _allBots = const [];
 
   Map<String, ({String auth, bool connected, String name})> _connections = const {};
 

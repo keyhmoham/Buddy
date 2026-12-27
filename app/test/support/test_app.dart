@@ -62,10 +62,33 @@ class TestApp {
   static const someone = Session(accountId: 'me', handle: 'test', token: 'x', privateKey: '', publicKey: '');
 
   /// [child] with these providers above it.
-  Widget wrap(Widget child) => UncontrolledProviderScope(key: ObjectKey(container), container: container, child: child);
+  Widget wrap(Widget child) => _Providers(key: ObjectKey(container), container: container, child: child);
 
   /// The whole app.
   Widget get app => wrap(const BuddyApp());
+}
+
+/// Ends the providers with the widgets: what a page followed stops at once, as
+/// a test must not leave a timer behind.
+class _Providers extends StatefulWidget {
+  const _Providers({super.key, required this.container, required this.child});
+
+  final ProviderContainer container;
+  final Widget child;
+
+  @override
+  State<_Providers> createState() => _ProvidersState();
+}
+
+class _ProvidersState extends State<_Providers> {
+  @override
+  void dispose() {
+    super.dispose();
+    widget.container.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => UncontrolledProviderScope(container: widget.container, child: widget.child);
 }
 
 class _Session extends SessionNotifier {

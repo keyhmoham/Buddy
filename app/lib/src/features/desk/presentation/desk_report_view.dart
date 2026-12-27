@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../data/services/buddy_service.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../shared/agui/agui.dart';
 import '../../../shared/elpian/frontend_presentation.dart';
@@ -46,22 +46,19 @@ class DeskAgUiView extends StatelessWidget {
 
 /// A report stored on the desk window: an HTML document or an Elpian
 /// program. Same card an on-demand app uses, without a preview server.
-class DeskReportView extends StatelessWidget {
+class DeskReportView extends ConsumerWidget {
   const DeskReportView({
     super.key,
-    required this.service,
     required this.window,
     this.spaceId = '',
     this.roomId = '',
   });
-
-  final BuddyService service;
   final DeskWindow window;
   final String spaceId;
   final String roomId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final elpian = window.isElpianReport;
     final title = window.label.isEmpty
         ? (elpian ? appL10n.data('Elpian report') : appL10n.data('Web report'))
@@ -80,7 +77,6 @@ class DeskReportView extends StatelessWidget {
     if (elpian) {
       return ElpianAppView(
         key: ValueKey('report-elpian-${window.id}'),
-        service: service,
         page: 'desk://report',
         entry: 'report.js',
         code: window.reportProgram,

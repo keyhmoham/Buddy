@@ -98,7 +98,6 @@ class _MyProfileState extends ConsumerState<MyProfile> {
         (value: n == null ? '–' : numbers.format(n), label: label, onTap: null);
     return ProfileView(
       avatar: AvatarEditor(
-        service: m.service,
         avatar: ref.watch(sessionProvider).avatar,
         name: m.name,
         size: profileAvatarSize,

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
@@ -11,6 +12,7 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/glass_surface.dart';
 import 'web/web_page_frame.dart';
+import '../../../data/providers.dart';
 
 /// The app's theme as desk App UIs take it: brightness, accent seed, Material
 /// color-scheme roles, and where the page is shown. Passed on the preview URL
@@ -91,18 +93,15 @@ String webPageUrl(
 /// frontend for a tool, a site it built) inside the app: in a desk card
 /// window, or full screen. It follows the app's theme live; a slim strip
 /// says where it is and reloads it or opens it in the browser.
-class WebPageView extends StatefulWidget {
+class WebPageView extends ConsumerStatefulWidget {
   const WebPageView({
     super.key,
-    required this.service,
     required this.page,
     this.embed = 'desk',
     this.showStrip = true,
     this.interactive = true,
     this.claimGestures = false,
   });
-
-  final BuddyService service;
 
   /// The gateway path: /v1/proxy/<id>/….
   final String page;
@@ -119,10 +118,10 @@ class WebPageView extends StatefulWidget {
   final bool claimGestures;
 
   @override
-  State<WebPageView> createState() => _WebPageViewState();
+  ConsumerState<WebPageView> createState() => _WebPageViewState();
 }
 
-class _WebPageViewState extends State<WebPageView> {
+class _WebPageViewState extends ConsumerState<WebPageView> {
   WebPageHandle? _handle;
   bool _loading = true;
   String? _error;
@@ -145,7 +144,7 @@ class _WebPageViewState extends State<WebPageView> {
     _theme = theme;
     if (_url == null) {
       try {
-        _url = webPageUrl(widget.service, widget.page, theme);
+        _url = webPageUrl(ref.read(buddyServiceProvider), widget.page, theme);
       } catch (_) {
         _error = context.l10n.thisIsNotAPageOf;
       }

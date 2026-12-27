@@ -4,10 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../domain/models/computer.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
-import '../../../../core/utils/json_read.dart';
-import '../../../../data/services/buddy_service.dart';
 import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_dialog.dart';
@@ -17,7 +16,6 @@ import '../../../../design/widgets/skeleton.dart';
 import '../../../computer/presentation/preview_thumbnail.dart';
 import '../../../computer/presentation/preview_view.dart';
 import '../../../computer/presentation/space_computer.dart';
-import '../../../../data/providers.dart';
 
 /// The pages the space's computer serves through the node's gateway, each
 /// shown as a small browser window: live while the computer is awake, dark
@@ -34,65 +32,10 @@ class SpacePreviewsTab extends ConsumerStatefulWidget {
 }
 
 class _SpacePreviewsTabState extends ConsumerState<SpacePreviewsTab> {
-  late final SpaceComputer _computer = SpaceComputer.of(
-    ref.read(buddyServiceProvider),
-    widget.spaceId,
-  );
-  List<PublishedPreview> _previews = const [];
-  bool _loading = true;
-  String _rev = '';
-
-  @override
-  void initState() {
-    super.initState();
-    _computer.addListener(_computerChanged);
-    reload();
-  }
-
-  @override
-  void dispose() {
-    _computer.removeListener(_computerChanged);
-    super.dispose();
-  }
-
-  void _computerChanged() {
-    if (!mounted) return;
-    // A computer that changed may have new previews (an agent publishing
-    // one as it works): read them again.
-    if (_computer.info.rev != _rev) {
-      _rev = _computer.info.rev;
-      unawaited(reload(quiet: true));
-    }
-    setState(() {});
-  }
-
-  Future<void> reload({bool quiet = false}) async {
-    if (!quiet) setState(() => _loading = true);
-    var previews = _previews;
-    try {
-      final listed = asJsonMap(
-        await ref.read(buddyServiceProvider).invokeAction(
-          'spaces',
-          'proxy_list',
-          body: {'space': widget.spaceId},
-          timeout: const Duration(minutes: 1),
-        ),
-      );
-      previews = [
-        for (final m in asJsonMaps(listed['proxies'] ?? listed['previews']))
-          PublishedPreview.fromJson(m),
-      ].where((p) => p.kind == 'preview').toList();
-    } catch (_) {}
-    if (!mounted) return;
-    setState(() {
-      _previews = previews;
-      _loading = false;
-    });
-  }
+  late final _previews = previewsProvider(widget.spaceId);
 
   void _open(PublishedPreview p) => openPreview(
     context,
-    ref.read(buddyServiceProvider),
     spaceId: widget.spaceId,
     page: p.page,
     title: p.title,
@@ -101,14 +44,9 @@ class _SpacePreviewsTabState extends ConsumerState<SpacePreviewsTab> {
   Future<void> _publish() async {
     final published = await showAppDialog<PublishedPreview>(
       context: context,
-      builder: (_) => _PublishDialog(
-        service: ref.read(buddyServiceProvider),
-        spaceId: widget.spaceId,
-      ),
+      builder: (_) => _PublishDialog(spaceId: widget.spaceId),
     );
-    if (published == null || !mounted) return;
-    await reload(quiet: true);
-    if (mounted) context.showMessage('${published.title} published');
+    if (published != null && mounted) context.showMessage('${published.title} published');
   }
 
   Future<void> _remove(PublishedPreview p) async {
@@ -134,12 +72,7 @@ class _SpacePreviewsTabState extends ConsumerState<SpacePreviewsTab> {
     );
     if (ok != true || !mounted) return;
     try {
-      await ref.read(buddyServiceProvider).invokeAction(
-        'spaces',
-        'proxy_delete',
-        body: {'proxy': p.id},
-      );
-      setState(() => _previews = [..._previews]..remove(p));
+      await ref.read(_previews.notifier).remove(p);
     } catch (e) {
       if (mounted) context.showMessage(context.l10n.removeFailed(e));
     }
@@ -147,7 +80,9 @@ class _SpacePreviewsTabState extends ConsumerState<SpacePreviewsTab> {
 
   @override
   Widget build(BuildContext context) {
-    final state = _computer.state;
+    final state = ref.watch(spaceComputerProvider(widget.spaceId)).state;
+    final listed = ref.watch(_previews);
+    final previews = listed.value ?? const [];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -158,14 +93,14 @@ class _SpacePreviewsTabState extends ConsumerState<SpacePreviewsTab> {
         ),
         SizedBox(height: context.space(10)),
         Expanded(
-          child: _loading
+          child: listed.isLoading && !listed.hasValue
               ? const SkeletonList(
                   item: SkeletonCard(mediaHeight: 0),
                   spacing: 10,
                 )
               : RefreshIndicator(
-                  onRefresh: reload,
-                  child: _previews.isEmpty
+                  onRefresh: () => ref.refresh(_previews.future),
+                  child: previews.isEmpty
                       ? ListView(
                           children: [
                             SizedBox(height: context.space(24)),
@@ -180,15 +115,14 @@ class _SpacePreviewsTabState extends ConsumerState<SpacePreviewsTab> {
                         )
                       : ListView.separated(
                           padding: context.insets(const EdgeInsets.only(bottom: 8)),
-                          itemCount: _previews.length,
+                          itemCount: previews.length,
                           separatorBuilder: (_, __) =>
                               SizedBox(height: context.space(10)),
                           itemBuilder: (context, i) => _PreviewCard(
-                            service: ref.read(buddyServiceProvider),
-                            preview: _previews[i],
+                            preview: previews[i],
                             state: state,
-                            onOpen: () => _open(_previews[i]),
-                            onRemove: () => _remove(_previews[i]),
+                            onOpen: () => _open(previews[i]),
+                            onRemove: () => _remove(previews[i]),
                           ),
                         ),
                 ),
@@ -198,22 +132,20 @@ class _SpacePreviewsTabState extends ConsumerState<SpacePreviewsTab> {
   }
 }
 
-class _PreviewCard extends StatelessWidget {
+class _PreviewCard extends ConsumerWidget {
   const _PreviewCard({
-    required this.service,
     required this.preview,
     required this.state,
     required this.onOpen,
     required this.onRemove,
   });
-  final BuddyService service;
   final PublishedPreview preview;
   final ComputerState state;
   final VoidCallback onOpen;
   final VoidCallback onRemove;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final corners = ThemeChrome.cardCorners(context);
     return Material(
@@ -229,7 +161,6 @@ class _PreviewCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               PreviewThumbnail(
-                service: service,
                 preview: preview,
                 state: state,
               ),
@@ -273,7 +204,7 @@ class _PreviewCard extends StatelessWidget {
                     iconSize: context.iconSize(19),
                     padding: EdgeInsets.zero,
                     onSelected: (v) => switch (v) {
-                      'copy' => copyPreviewLink(context, service, preview.page),
+                      'copy' => copyPreviewLink(context, preview.page),
                       _ => onRemove(),
                     },
                     itemBuilder: (_) => [
@@ -306,15 +237,14 @@ class _PreviewCard extends StatelessWidget {
 }
 
 /// Publishes a port of the computer: what is served there gets a link.
-class _PublishDialog extends StatefulWidget {
-  const _PublishDialog({required this.service, required this.spaceId});
-  final BuddyService service;
+class _PublishDialog extends ConsumerStatefulWidget {
+  const _PublishDialog({required this.spaceId});
   final String spaceId;
   @override
-  State<_PublishDialog> createState() => _PublishDialogState();
+  ConsumerState<_PublishDialog> createState() => _PublishDialogState();
 }
 
-class _PublishDialogState extends State<_PublishDialog> {
+class _PublishDialogState extends ConsumerState<_PublishDialog> {
   final _port = TextEditingController();
   final _name = TextEditingController();
   bool _busy = false;
@@ -338,24 +268,10 @@ class _PublishDialogState extends State<_PublishDialog> {
       _error = null;
     });
     try {
-      final r = asJsonMap(
-        await widget.service.invokeAction(
-          'spaces',
-          'proxy_create',
-          body: {
-            'space': widget.spaceId,
-            'port': port,
-            if (_name.text.trim().isNotEmpty) 'title': _name.text.trim(),
-          },
-          // Publishing wakes the computer when it sleeps.
-          timeout: const Duration(minutes: 5),
-        ),
-      );
-      if (!mounted) return;
-      Navigator.pop(
-        context,
-        PublishedPreview.fromJson({...r, 'id': r['proxy_id'] ?? r['id']}),
-      );
+      final published = await ref
+          .read(previewsProvider(widget.spaceId).notifier)
+          .publish(port, title: _name.text.trim());
+      if (mounted) Navigator.pop(context, published);
     } catch (e) {
       if (mounted) {
         setState(() {

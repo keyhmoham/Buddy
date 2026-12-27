@@ -67,17 +67,16 @@ void main() {
       MessageEditVersion(body: 'Before', at: DateTime.utc(2026, 3, 4, 9)),
     ];
 
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
       home: Builder(
         builder: (context) => Scaffold(
           body: TextButton(
-            onPressed: () => showMessageEditHistory(context,
-                service: service, message: message),
+            onPressed: () => showMessageEditHistory(context, message: message),
             child: const Text('Open'),
           ),
         ),
       ),
-    ));
+    )));
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
     expect(find.text('Before'), findsOneWidget);

@@ -95,7 +95,6 @@ class BrainStatusBar extends ConsumerWidget {
               padding: context.insets(const EdgeInsets.fromLTRB(14, 12, 14, 12)),
               child: McpLoginCardView(
                 key: ValueKey('login:${login.bot}'),
-                service: ref.read(buddyServiceProvider),
                 card: login,
               ),
             ),

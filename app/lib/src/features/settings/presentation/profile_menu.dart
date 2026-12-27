@@ -295,7 +295,7 @@ Future<void> dispatchProfileAction(
         await Navigator.of(ctx).push(
           MaterialPageRoute<void>(
             builder: (_) =>
-                developer.DeveloperConsole(service: context.read(buddyServiceProvider)),
+                developer.DeveloperConsole(),
           ),
         );
         return;
@@ -393,7 +393,6 @@ class ProfileMenuBody extends StatelessWidget {
             children: [
               AppRow(
                 leading: AvatarEditor(
-                  service: context.read(buddyServiceProvider),
                   avatar: context.read(sessionProvider).avatar,
                   name: handle,
                   size: context.metrics.avatar,

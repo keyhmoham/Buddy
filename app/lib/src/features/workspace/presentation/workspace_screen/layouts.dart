@@ -16,7 +16,7 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
       }
     }
 
-    final OpenWorkspace(:spaceId, :roomId, :bots, :spaceBots, name: workspace) = _open;
+    final OpenWorkspace(:spaceId, :roomId, :spaceBots, name: workspace) = _open;
     Widget panel(Set<int>? present) => ThemeSlotHost(
       slot: FeatureSlots.workspaceRail,
       child: ThemeSlotHost(
@@ -26,9 +26,7 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
           room: _open.room,
           workspace: workspace,
           rooms: _open.roomNames,
-          bots: bots,
           spaceBots: spaceBots,
-          allBots: bots,
           tab: _libraryTab,
           flat: !floating,
           onOpenSettings: _open.space == null
@@ -126,7 +124,6 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
         onDelete: (m) => _tell(() => does.delete(m), context.l10n.couldNotChangeIt),
         onReport: (m) => reportToAdmins(
           context,
-          ref.read(buddyServiceProvider),
           spaceId: m.spaceId,
           roomId: m.roomId,
           messageId: m.id,

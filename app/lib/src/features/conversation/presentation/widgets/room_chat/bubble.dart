@@ -151,7 +151,7 @@ mixin _RoomChatBubble on _RoomChatBase {
                   : () {
                       final api = _actions;
                       if (api is ServiceChatActions) {
-                        showMessageEditHistory(context, service: ref.read(buddyServiceProvider), message: m);
+                        showMessageEditHistory(context, message: m);
                       } else {
                         api?.showEditHistory(context, m);
                       }
@@ -291,7 +291,6 @@ mixin _RoomChatBubble on _RoomChatBase {
                   padding: context.insets(const EdgeInsets.only(top: 6)),
                   child: ProxyOpenButton(
                     title: proxyTitle(m.body) ?? context.l10n.sandboxService,
-                    service: ref.read(buddyServiceProvider),
                     page: proxyPathIn(m.body) ?? '',
                   ),
                 ),
@@ -460,7 +459,7 @@ mixin _RoomChatBubble on _RoomChatBase {
             parsed.caption,
             headers: ref.read(buddyServiceProvider).authHeaders(),
             resolveUrl: ref.read(buddyServiceProvider).resolveContentUrl,
-            onLinkTap: (link) => openWorkspaceLink(context, ref.read(buddyServiceProvider), link),
+            onLinkTap: (link) => openWorkspaceLink(context, link),
           ),
         );
       }
@@ -511,7 +510,7 @@ mixin _RoomChatBubble on _RoomChatBase {
         });
         return card == null
             ? const SizedBox.shrink()
-            : McpLoginCardView(service: ref.read(buddyServiceProvider), card: card);
+            : McpLoginCardView( card: card);
       },
       child: child,
     );

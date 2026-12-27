@@ -5,6 +5,7 @@ import 'package:buddy/src/features/tools/presentation/connect/add_app.dart';
 import 'package:buddy/src/domain/models/mcp_directory.dart';
 
 import '../../fake_buddy_service.dart';
+import '../../support/test_app.dart';
 
 /// A node with one catalog app that needs each person's account, and a
 /// server that only answers once it is registered for per-person sign-in.
@@ -108,15 +109,15 @@ Future<void> _tapAdd(WidgetTester tester, int n) async {
 
 Future<Future<bool>> _open(WidgetTester tester, _Service service) async {
   late Future<bool> result;
-  await tester.pumpWidget(MaterialApp(
+  await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
     home: Builder(
       builder: (context) => FilledButton(
         onPressed: () =>
-            result = showAddApp(context, service, spaceId: 'space-1'),
+            result = showAddApp(context, spaceId: 'space-1'),
         child: const Text('open'),
       ),
     ),
-  ));
+  )));
   await tester.tap(find.text('open'));
   await tester.pumpAndSettle();
   return result;

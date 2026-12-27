@@ -22,8 +22,10 @@ import 'agent_profile_form.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/widgets/page_metrics.dart';
 import 'agent_status.dart';
-import 'agents_model.dart';
+import 'bot_work.dart';
+import '../../../data/repositories/my_bots.dart';
 import '../../../data/providers.dart';
+import '../../../data/repositories/my_bots.dart';
 
 /// The agents and apps the signed-in person created, as the body of the Bots
 /// tab of the Store page. They stay editable after they were created.
@@ -32,7 +34,6 @@ class AgentsScreen extends ConsumerStatefulWidget {
     super.key,
     this.query = '',
     this.padding,
-    this.onChanged,
   });
 
   /// Only the bots with this in their name.
@@ -40,9 +41,6 @@ class AgentsScreen extends ConsumerStatefulWidget {
 
   /// The edges of the page when null.
   final EdgeInsets? padding;
-
-  /// The bots are not what they were.
-  final VoidCallback? onChanged;
 
   /// The bots there is something to do with: a sandbox is part of another.
   static List<Bot> shownOf(List<Bot> bots) => [
@@ -59,16 +57,10 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
       widget.padding ??
       EdgeInsets.symmetric(horizontal: context.metrics.gutter);
 
-  late final _model = AgentsModel(
+  late final _work = BotWork(
     ref.read(buddyServiceProvider),
-    onChanged: () => widget.onChanged?.call(),
-  )..load();
-
-  @override
-  void dispose() {
-    _model.dispose();
-    super.dispose();
-  }
+    ref.read(myBotsProvider.notifier),
+  );
 
   void _say(String words) {
     if (!mounted) return;
@@ -114,7 +106,7 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
     final draft = await showCreateToolForm(context);
     if (draft == null) return;
     await _do(failed: appL10n.createFailed, () async {
-      await _model.createTool(draft);
+      await _work.createTool(draft);
       return _created(draft.name);
     });
   }
@@ -122,11 +114,11 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
   Future<void> _createAgent() async {
     final form = await showCreateBotForm(
       context,
-      loadLlmCatalog: _model.service.fetchLlmCatalog,
+      loadLlmCatalog: ref.read(buddyServiceProvider).fetchLlmCatalog,
     );
     if (form == null) return;
     await _do(failed: appL10n.createFailed, () async {
-      await _model.createAgent(form);
+      await _work.createAgent(form);
       return _created(form.name);
     });
   }
@@ -134,17 +126,17 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
   /// Opens an agent's form filled with how it is configured today and saves
   /// what was changed.
   Future<void> _editAgent(Bot bot) async {
-    final before = await _read(() => _model.formOf(bot));
+    final before = await _read(() => _work.formOf(bot));
     if (before == null || !mounted) return;
     final after = await showEditBotForm(
       context,
       initial: before,
-      loadLlmCatalog: _model.service.fetchLlmCatalog,
+      loadLlmCatalog: ref.read(buddyServiceProvider).fetchLlmCatalog,
     );
     if (after == null) return;
     await _do(
       failed: appL10n.saveFailed,
-      () async => await _model.saveAgent(bot, before, after)
+      () async => await _work.saveAgent(bot, before, after)
           ? _saved(after.name)
           : null,
     );
@@ -154,19 +146,19 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
   /// had one form: its name and description.
   Future<void> _editTool(Bot bot) async {
     if (!bot.isUnifiedTool) return _editProfile(bot);
-    final tool = await _read(() => _model.toolOf(bot));
+    final tool = await _read(() => _work.toolOf(bot));
     if (tool == null || !mounted) return;
     if (!tool.editable) return _say(context.l10n.onlyTheAppSOwnerCan);
     final changes = await showEditToolForm(context, tool);
     if (changes == null) return;
     await _do(failed: appL10n.saveFailed, () async {
-      final saved = await _model.saveTool(bot, changes);
+      final saved = await _work.saveTool(bot, changes);
       return _saved(saved.name.isEmpty ? tool.name : saved.name);
     });
   }
 
   Future<void> _editProfile(Bot bot) async {
-    final description = await _read(() => _model.descriptionOf(bot));
+    final description = await _read(() => _work.descriptionOf(bot));
     if (description == null || !mounted) return;
     final edited = await showAppForm<(String, String)>(
       context,
@@ -175,7 +167,7 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
     if (edited == null) return;
     final (name, about) = edited;
     await _do(failed: appL10n.saveFailed, () async {
-      await _model.saveProfile(
+      await _work.saveProfile(
         bot,
         name: name == bot.name ? null : name,
         description: about == description ? null : about,
@@ -188,7 +180,7 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
     failed: (e) =>
         inLanguage('$op failed: $e', '${appL10n.dataLoose(op)} انجام نشد: $e'),
     () async {
-      await _model.run(bot, op);
+      await _work.run(bot, op);
       return null;
     },
   );
@@ -209,7 +201,7 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
     final home = ref.read(sessionProvider).session?.homeSpaceId ?? '';
     if (home.isEmpty) return _say(context.l10n.openTheAppFromAWorkspace);
     await _do(failed: appL10n.couldNotOpen, () async {
-      await _model.bringTo(home, bot);
+      await _work.bringTo(home, bot);
       await navigator.push(
         MaterialPageRoute<void>(
           builder: (_) =>
@@ -262,13 +254,12 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
         ? BotAvatar(bot: bot, size: context.metrics.avatar)
         // An agent's picture is in its form; an app's is changed here.
         : AvatarEditor(
-            service: ref.read(buddyServiceProvider),
             avatar: bot.avatar,
             name: bot.name,
             icon: AppIcons.puzzle,
             size: context.metrics.avatar,
             subject: context.l10n.appPicture,
-            onChanged: (id) => _model.setAvatar(bot, id)),
+            onChanged: (id) => _work.setAvatar(bot, id)),
     title: bot.name,
     titleDirection: scriptDirectionOf(bot.name),
     subtitle: Text(
@@ -291,14 +282,12 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
   );
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _model,
-    builder: (context, _) => _list(context),
-  );
-
-  Widget _list(BuildContext context) {
+  Widget build(BuildContext context) {
     final l = context.l10n;
-    if (_model.loading && _model.bots.isEmpty) {
+    final mine = ref.watch(myBotsProvider);
+    final all = mine.value ?? const <Bot>[];
+    final error = mine.isLoading ? null : mine.error;
+    if (mine.isLoading && all.isEmpty) {
       return ListView(
         padding: _padding.copyWith(top: 12),
         children: [for (var i = 0; i < 5; i++) const SkeletonListTile()],
@@ -306,18 +295,18 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
     }
     final words = widget.query.toLowerCase();
     final bots = [
-      for (final b in AgentsScreen.shownOf(_model.bots))
+      for (final b in AgentsScreen.shownOf(all))
         if (words.isEmpty || b.name.toLowerCase().contains(words)) b,
     ];
     final agents = bots.where((b) => b.isAgent).toList();
     final apps = bots.where((b) => !b.isAgent).toList();
     return RefreshIndicator(
-      onRefresh: _model.load,
+      onRefresh: ref.read(myBotsProvider.notifier).refresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: _padding,
         children: [
-          if (_model.error != null)
+          if (error != null)
             NothingHere(
               icon: AppIcons.warning,
               title: inlineText(
@@ -325,9 +314,9 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
                 'Your bots did not load',
                 'ربات‌های شما بارگیری نشد',
               ),
-              text: _model.error!,
+              text: '$error',
               below: Center(
-                child: RowButton(label: l.tryAgain, onPressed: _model.load),
+                child: RowButton(label: l.tryAgain, onPressed: ref.read(myBotsProvider.notifier).refresh),
               ),
             )
           else if (bots.isEmpty)
@@ -356,7 +345,7 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
                     ),
                   ),
           for (final (name, list) in [(l.agents, agents), (l.apps, apps)])
-            if (_model.error == null && list.isNotEmpty) ...[
+            if (error == null && list.isNotEmpty) ...[
               SectionTitle(name),
               ListCard(children: [for (final b in list) _row(b)]),
             ],

@@ -2,9 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/json_read.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../core/live/live_event.dart';
+import '../../../core/live/live_reader.dart';
+import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_spacing.dart';
 import 'developer_format.dart';
@@ -12,65 +15,62 @@ import 'developer_parts.dart';
 import 'developer_run_status.dart';
 
 /// One run: its steps, outputs and log, followed while it is going.
-class RunDialog extends StatefulWidget {
+class RunDialog extends ConsumerStatefulWidget {
   const RunDialog({
-    required this.service,
     required this.org,
     required this.run,
     required this.onResume,
   });
-  final BuddyService service;
   final String org;
   final Json run;
   final void Function(String id) onResume;
 
   @override
-  State<RunDialog> createState() => _RunDialogState();
+  ConsumerState<RunDialog> createState() => _RunDialogState();
 }
 
-class _RunDialogState extends State<RunDialog> {
+class _RunDialogState extends ConsumerState<RunDialog> {
   late Json _run = widget.run;
-  Timer? _poll;
+  late final LiveReader _reader;
   bool _cancelling = false;
 
   @override
   void initState() {
     super.initState();
-    _follow();
+    _reader = LiveReader(
+      ref.read(liveProvider),
+      LiveInterest(const {'workflow'}, id: '${_run['id']}'),
+      _read,
+      unheard: const Duration(seconds: 2),
+    );
+    unawaited(_reader.refresh());
   }
 
   @override
   void dispose() {
-    _poll?.cancel();
+    _reader.close();
     super.dispose();
   }
 
-  void _follow() {
-    _poll?.cancel();
-    if (!active(_run['status'])) return;
-    _poll = Timer(const Duration(seconds: 2), () async {
-      try {
-        final r = await widget.service.developer('workflow_run_get', {
-          'org': widget.org,
-          'id': _run['id'],
-        });
-        if (!mounted) return;
-        setState(() => _run = r);
-      } catch (_) {}
-      if (mounted) _follow();
-    });
+  Future<void> _read() async {
+    if (!mounted || !active(_run['status'])) return;
+    try {
+      final r = await ref.read(buddyServiceProvider).developer('workflow_run_get', {'org': widget.org, 'id': _run['id']});
+      if (mounted) setState(() => _run = r);
+    } catch (_) {
+      // The next change reads it again.
+    }
   }
 
   Future<void> _cancel() async {
     setState(() => _cancelling = true);
     try {
-      final r = await widget.service.developer('workflow_run_cancel', {
+      final r = await ref.read(buddyServiceProvider).developer('workflow_run_cancel', {
         'org': widget.org,
         'id': _run['id'],
       });
       if (mounted)
         setState(() => _run = {..._run, 'status': r['status'] ?? 'cancelling'});
-      _follow();
     } catch (e) {
       if (mounted) snack(context, '$e');
     }

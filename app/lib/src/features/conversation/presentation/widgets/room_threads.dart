@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../data/services/buddy_service.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
@@ -11,6 +11,7 @@ import '../../../../design/widgets/app_menu.dart';
 import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../domain/models/room_message.dart';
 import '../../../../design/theme/shapes.dart';
+import '../../../../data/providers.dart';
 
 /// Opens the room's conversation threads and returns the one picked (the
 /// main thread, another thread, or a new one), or null when dismissed.
@@ -19,7 +20,6 @@ import '../../../../design/theme/shapes.dart';
 /// agents; the room's desk, files and members are shared by all of them.
 Future<RoomThread?> showRoomThreads(
   BuildContext context, {
-  required BuddyService service,
   required String spaceId,
   required String roomId,
   required String currentId,
@@ -27,7 +27,6 @@ Future<RoomThread?> showRoomThreads(
     showAdaptivePanel<RoomThread>(
       context,
       RoomThreadsPanel(
-          service: service,
           spaceId: spaceId,
           roomId: roomId,
           currentId: currentId),
@@ -36,16 +35,13 @@ Future<RoomThread?> showRoomThreads(
       heightFactor: .8,
     );
 
-class RoomThreadsPanel extends StatefulWidget {
+class RoomThreadsPanel extends ConsumerStatefulWidget {
   const RoomThreadsPanel({
     super.key,
-    required this.service,
     required this.spaceId,
     required this.roomId,
     required this.currentId,
   });
-
-  final BuddyService service;
   final String spaceId;
 
   /// The room (its main thread's id).
@@ -55,10 +51,10 @@ class RoomThreadsPanel extends StatefulWidget {
   final String currentId;
 
   @override
-  State<RoomThreadsPanel> createState() => _RoomThreadsPanelState();
+  ConsumerState<RoomThreadsPanel> createState() => _RoomThreadsPanelState();
 }
 
-class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
+class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
   RoomThread? _main;
   List<RoomThread> _threads = const [];
   bool _loading = true;
@@ -74,7 +70,7 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
   Future<void> _load() async {
     try {
       final res =
-          await widget.service.fetchRoomThreads(widget.spaceId, widget.roomId);
+          await ref.read(buddyServiceProvider).fetchRoomThreads(widget.spaceId, widget.roomId);
       if (!mounted) return;
       setState(() {
         _main = res.main;
@@ -97,7 +93,7 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
     setState(() => _busy = true);
     try {
       final thread =
-          await widget.service.createRoomThread(widget.spaceId, widget.roomId);
+          await ref.read(buddyServiceProvider).createRoomThread(widget.spaceId, widget.roomId);
       if (mounted) Navigator.of(context).pop(thread);
     } catch (e) {
       if (mounted) {
@@ -116,7 +112,7 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
     );
     if (title == null || title.trim().isEmpty) return;
     try {
-      await widget.service.renameRoomThread(thread.id, title.trim());
+      await ref.read(buddyServiceProvider).renameRoomThread(thread.id, title.trim());
       await _load();
     } catch (e) {
       if (mounted) setState(() => _error = context.l10n.couldNotRenameThread('$e'));
@@ -143,7 +139,7 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
     );
     if (ok != true) return;
     try {
-      await widget.service.deleteRoomThread(thread.id);
+      await ref.read(buddyServiceProvider).deleteRoomThread(thread.id);
       if (!mounted) return;
       // Deleting the open thread goes back to the main one.
       if (thread.id == widget.currentId && _main != null) {

@@ -9,6 +9,7 @@ import 'package:buddy/src/features/tools/presentation/connect/mcp_sign_in.dart';
 import 'package:buddy/src/domain/models/mcp_directory.dart';
 
 import '../../fake_buddy_service.dart';
+import '../../support/test_app.dart';
 
 Map<String, dynamic> _conn(String key,
         {String auth = 'oauth2', int tools = 3, Map<String, dynamic>? extra}) =>
@@ -150,11 +151,10 @@ void main() {
       final service = _Directory();
       final sign = _Sign(service);
       var installed = 0;
-      await tester.pumpWidget(MaterialApp(
+      await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
         home: Scaffold(
           body: SingleChildScrollView(
             child: McpDirectoryView(
-              service: service,
               spaceId: 'space-1',
               installed: const {'acme/old'},
               onInstalled: () => installed++,
@@ -162,7 +162,7 @@ void main() {
             ),
           ),
         ),
-      ));
+      )));
       await tester.pumpAndSettle();
       // The licence: a credit on the screen and a link to each listing.
       expect(find.text('MCP data from Glama'), findsOneWidget);
@@ -181,10 +181,10 @@ void main() {
 
     testWidgets('a node without the directory says so', (tester) async {
       final service = _Directory()..enabled = false;
-      await tester.pumpWidget(MaterialApp(
+      await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
         home: Scaffold(
-            body: McpDirectoryView(service: service, spaceId: 's', installed: const {}, onInstalled: () {})),
-      ));
+            body: McpDirectoryView( spaceId: 's', installed: const {}, onInstalled: () {})),
+      )));
       await tester.pumpAndSettle();
       expect(find.textContaining('not set up on this node'), findsOneWidget);
       expect(find.text('MCP data from Glama'), findsNothing);
@@ -194,11 +194,11 @@ void main() {
         (tester) async {
       final service = _Directory()..installError = 'that server could not be reached from here';
       final sign = _Sign(service);
-      await tester.pumpWidget(MaterialApp(
+      await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
         home: Scaffold(
             body: SingleChildScrollView(
-                child: McpDirectoryView(service: service, spaceId: 's', installed: const {}, onInstalled: () {}, sign: sign))),
-      ));
+                child: McpDirectoryView( spaceId: 's', installed: const {}, onInstalled: () {}, sign: sign))),
+      )));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Add').first);
       await tester.pumpAndSettle();
@@ -211,15 +211,14 @@ void main() {
     testWidgets('an app that wants a sign-in shows a Sign in button', (tester) async {
       final service = _Directory();
       final sign = _Sign(service);
-      await tester.pumpWidget(MaterialApp(
+      await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
         home: Scaffold(
           body: McpLoginCardView(
-            service: service,
             sign: sign,
             card: const LoginCard(bot: 'bot-1', space: 'space-1', name: 'Notion', reason: 'to read your pages', glamaUrl: 'https://glama.ai/mcp/connectors/a/b'),
           ),
         ),
-      ));
+      )));
       await tester.pumpAndSettle();
       expect(find.text('Sign in to Notion'), findsOneWidget);
       expect(find.text('to read your pages'), findsOneWidget);
@@ -235,14 +234,13 @@ void main() {
     testWidgets('a person already signed in sees it, wherever the card is read',
         (tester) async {
       final service = _Directory()..signedIn = true;
-      await tester.pumpWidget(MaterialApp(
+      await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
         home: Scaffold(
           body: McpLoginCardView(
-            service: service,
             card: const LoginCard(bot: 'bot-1', space: 'space-1', name: 'Notion'),
           ),
         ),
-      ));
+      )));
       await tester.pumpAndSettle();
       expect(find.text('Signed in to Notion'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Sign in'), findsNothing);
@@ -259,22 +257,21 @@ void main() {
         }
       });
       final service = _Directory();
-      await tester.pumpWidget(MaterialApp(
+      await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
         home: Scaffold(
           body: AgUiActions(
             invoke: (a, b, c) async => null,
             connectBuilder: (context, props) => McpLoginCardView(
-                service: service,
                 card: LoginCard.fromProps(props)!,
                 sign: _Sign(service)),
             child: AgUiSurfaceView(surface: surface),
           ),
         ),
-      ));
+      )));
       await tester.pumpAndSettle();
       expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
 
-      await tester.pumpWidget(MaterialApp(home: Scaffold(body: AgUiSurfaceView(surface: surface))));
+      await tester.pumpWidget(TestApp(service).wrap(MaterialApp(home: Scaffold(body: AgUiSurfaceView(surface: surface)))));
       await tester.pumpAndSettle();
       expect(find.textContaining('Open this conversation in the app to sign in'), findsOneWidget);
     });

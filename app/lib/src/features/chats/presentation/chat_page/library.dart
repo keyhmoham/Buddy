@@ -17,7 +17,6 @@ mixin _ChatPageLibrary on _ChatPageBase {
       if (bot.kind == 'tool' && mounted) {
         await connectMcpToolIfNeeded(
           context,
-          ref.read(buddyServiceProvider),
           botId: bot.id,
           spaceId: chat.spaceId,
           name: bot.name,
@@ -59,7 +58,6 @@ mixin _ChatPageLibrary on _ChatPageBase {
     if (chat.spaceId.isEmpty) return;
     final added = await showAddApp(
       context,
-      ref.read(buddyServiceProvider),
       spaceId: chat.spaceId,
     );
     if (added) await _does.loadAgents();
@@ -69,7 +67,6 @@ mixin _ChatPageLibrary on _ChatPageBase {
     if (chat.spaceId.isEmpty) return;
     final connected = await connectMcpTool(
       context,
-      ref.read(buddyServiceProvider),
       botId: bot.id,
       spaceId: chat.spaceId,
       name: bot.name,
@@ -97,7 +94,6 @@ mixin _ChatPageLibrary on _ChatPageBase {
     roomId: chat.roomId,
     agents: _talk.agents,
     apps: _talk.apps,
-    allBots: _talk.allBots,
     onAddBot: _addLibraryBot,
     onRemoveBot: _removeLibraryBot,
     onAddApp: _addLibraryApp,

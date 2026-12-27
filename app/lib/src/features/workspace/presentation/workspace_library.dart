@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/customization/feature_slots.dart';
@@ -24,6 +25,7 @@ import 'workspace_library_files.dart';
 import 'workspace.dart';
 import 'workspace_wallpaper.dart';
 import '../../../data/providers.dart';
+import '../../../data/repositories/my_bots.dart';
 
 class MobileTabs extends StatelessWidget {
   const MobileTabs({
@@ -46,15 +48,13 @@ class MobileTabs extends StatelessWidget {
   );
 }
 
-class LibraryPanel extends StatelessWidget {
+class LibraryPanel extends ConsumerWidget {
   const LibraryPanel({
     required this.room,
     required this.workspace,
     required this.rooms,
     required this.tab,
-    this.bots = const [],
     this.spaceBots = const [],
-    this.allBots = const [],
     this.flat = false,
     this.spaceId = '',
     this.roomId = '',
@@ -82,9 +82,7 @@ class LibraryPanel extends StatelessWidget {
   final String? room;
   final String workspace;
   final List<String> rooms;
-  final List<Bot> bots;
   final List<Bot> spaceBots;
-  final List<Bot> allBots;
   final int tab;
   final bool flat;
   final String spaceId;
@@ -178,7 +176,7 @@ class LibraryPanel extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final active = _active;
     final shown = _shown;
     return WorkspacePanel(
@@ -344,7 +342,7 @@ class LibraryPanel extends StatelessWidget {
                     duration: context.motion(220),
                     child: KeyedSubtree(
                       key: ValueKey('$workspace-$room-$active'),
-                      child: _libraryContent(context, active),
+                      child: _libraryContent(context, ref, active),
                     ),
                   ),
                 ),
@@ -357,7 +355,8 @@ class LibraryPanel extends StatelessWidget {
   );
   }
 
-  Widget _libraryContent(BuildContext context, int tab) {
+  Widget _libraryContent(BuildContext context, WidgetRef ref, int tab) {
+    final mine = ref.watch(myBotsProvider).value ?? const <Bot>[];
     if (tab == 0) {
       return ListView.separated(
         padding: EdgeInsets.zero,
@@ -383,7 +382,6 @@ class LibraryPanel extends StatelessWidget {
       }
       if (tab == facilitiesTab) {
         return WorkspaceFileTree(
-          service: context.read(buddyServiceProvider),
           spaceId: spaceId,
           selected: openFilePath,
           onOpen: (e) => onOpenFile?.call(e.path),
@@ -414,7 +412,7 @@ class LibraryPanel extends StatelessWidget {
     if (tab == 1) {
       // Only agents explicitly added to this workspace are shown.
       final agents = spaceBots.where((b) => b.isAgent).toList();
-      final candidates = allBots
+      final candidates = mine
           .where((b) => b.isAgent && !spaceBots.any((s) => s.id == b.id))
           .toList();
       return ListView.separated(
@@ -448,7 +446,7 @@ class LibraryPanel extends StatelessWidget {
       // only for when it is not available.
       final candidates = addApp != null
           ? const <Bot>[]
-          : allBots
+          : mine
                 .where(
                   (b) =>
                       b.isTool &&
@@ -519,7 +517,6 @@ class DirectChatLibrary extends StatelessWidget {
     required this.roomId,
     this.agents = const [],
     this.apps = const [],
-    this.allBots = const [],
     this.onAddBot,
     this.onRemoveBot,
     this.onAddApp,
@@ -544,7 +541,6 @@ class DirectChatLibrary extends StatelessWidget {
   final String roomId;
   final List<Bot> agents;
   final List<Bot> apps;
-  final List<Bot> allBots;
   final ValueChanged<Bot>? onAddBot;
   final ValueChanged<Bot>? onRemoveBot;
   final VoidCallback? onAddApp;
@@ -572,7 +568,6 @@ class DirectChatLibrary extends StatelessWidget {
           workspace: title,
           rooms: const [],
           spaceBots: [...agents, ...apps],
-          allBots: allBots,
           tab: tab,
           flat: !card,
           spaceId: spaceId,

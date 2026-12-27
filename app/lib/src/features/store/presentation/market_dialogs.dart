@@ -22,6 +22,7 @@ import '../../../domain/models/space.dart';
 import '../../../shared/widgets/bot_avatar.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../data/providers.dart';
+import '../../../data/repositories/my_bots.dart';
 
 /// A workspace or a direct-chat space the caller can add a listing into.
 class _SpaceChoice {
@@ -230,7 +231,8 @@ class _PublishDialogState extends ConsumerState<PublishDialog> {
 
   Future<void> _load() async {
     try {
-      final bots = await ref.read(buddyServiceProvider).fetchBots();
+      final bots = await ref.read(myBotsProvider.future);
+      if (!mounted) return;
       setState(() {
         _bots = bots;
         final agents = bots.where((b) => b.kind == _type);
@@ -243,7 +245,7 @@ class _PublishDialogState extends ConsumerState<PublishDialog> {
         _loading = false;
       });
     } catch (_) {
-      setState(() => _loading = false);
+      if (mounted) setState(() => _loading = false);
     }
   }
 

@@ -1,31 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../data/services/buddy_service.dart';
+import '../../../domain/models/computer.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../desk/presentation/web/web_page_frame.dart';
 import '../../desk/presentation/web_page_view.dart';
 import 'preview_states.dart';
-import 'preview_view.dart';
-import 'space_computer.dart';
 import '../../../design/theme/shapes.dart';
 
 /// A preview drawn as a small browser window: the page live (looked at,
 /// not used) while the computer is awake, a dark screen while it sleeps.
-class PreviewThumbnail extends StatelessWidget {
+class PreviewThumbnail extends ConsumerWidget {
   const PreviewThumbnail({
     super.key,
-    required this.service,
     required this.preview,
     required this.state,
   });
-
-  final BuddyService service;
   final PublishedPreview preview;
   final ComputerState state;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final live = state == ComputerState.awake && webPageFrameSupported;
     Widget dot(Color c) => Container(
@@ -82,7 +78,6 @@ class PreviewThumbnail extends StatelessWidget {
                     color: Colors.white,
                     child: WebPageView(
                       key: ValueKey('thumb-${preview.page}'),
-                      service: service,
                       page: preview.page,
                       showStrip: false,
                       interactive: false,

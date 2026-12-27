@@ -1,28 +1,28 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../domain/models/computer.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
-import '../../../data/services/buddy_service.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import 'computer_monitor.dart';
 import 'space_computer.dart';
+import 'keep_awake.dart';
 
 /// The computer's desktop, live and driven: in a desk card window, a
 /// bottom sheet (with [onClose]) or full screen. While it is shown the
 /// computer counts as in use; asleep, it offers to wake it.
-class ComputerSession extends StatefulWidget {
+class ComputerSession extends ConsumerStatefulWidget {
   const ComputerSession({
     super.key,
-    required this.service,
     required this.spaceId,
     this.onClose,
     this.fullScreen = false,
   });
 
-  final BuddyService service;
   final String spaceId;
 
   /// Closes the sheet or screen it is in; a card window has its own.
@@ -30,55 +30,38 @@ class ComputerSession extends StatefulWidget {
   final bool fullScreen;
 
   @override
-  State<ComputerSession> createState() => _ComputerSessionState();
+  ConsumerState<ComputerSession> createState() => _ComputerSessionState();
 }
 
-class _ComputerSessionState extends State<ComputerSession> {
-  late final SpaceComputer _computer = SpaceComputer.of(
-    widget.service,
-    widget.spaceId,
-  );
-  Timer? _keepAlive;
+class _ComputerSessionState extends ConsumerState<ComputerSession> {
+  late final _provider = spaceComputerProvider(widget.spaceId);
+  late final _keepAwake = KeepAwake(() => ref.read(_provider.notifier).keepAwake());
   int _generation = 0;
 
   @override
   void initState() {
     super.initState();
-    _computer.addListener(_changed);
-    _changed();
+    ref.listenManual(_provider.select((c) => c.awake), fireImmediately: true, (_, awake) => _keepAwake.on = awake);
   }
 
   @override
   void dispose() {
-    _keepAlive?.cancel();
-    _computer.removeListener(_changed);
+    _keepAwake.on = false;
     super.dispose();
-  }
-
-  void _changed() {
-    final awake = _computer.state == ComputerState.awake;
-    if (awake && _keepAlive == null) {
-      unawaited(_computer.keepAlive());
-      _keepAlive = Timer.periodic(
-        const Duration(seconds: 45),
-        (_) => _computer.keepAlive(),
-      );
-    } else if (!awake) {
-      _keepAlive?.cancel();
-      _keepAlive = null;
-    }
-    if (mounted) setState(() {});
   }
 
   Future<void> _wake() async {
     try {
-      await _computer.wake();
+      await ref.read(_provider.notifier).wake();
     } catch (e) {
       if (mounted) context.showMessage(context.l10n.theComputerDidNotWake(e));
     }
   }
 
-  void _reconnect() => setState(() => _generation++);
+  void _reconnect() {
+    ref.invalidate(computerDesktopProvider(widget.spaceId));
+    setState(() => _generation++);
+  }
 
   void _fullScreen() => Navigator.of(context).push(
     MaterialPageRoute<void>(
@@ -87,7 +70,6 @@ class _ComputerSessionState extends State<ComputerSession> {
         backgroundColor: Screen.glass,
         body: SafeArea(
           child: ComputerSession(
-            service: widget.service,
             spaceId: widget.spaceId,
             fullScreen: true,
             onClose: () => Navigator.of(route).pop(),
@@ -99,12 +81,13 @@ class _ComputerSessionState extends State<ComputerSession> {
 
   @override
   Widget build(BuildContext context) {
-    final state = _computer.state;
+    final computer = ref.watch(_provider);
+    final state = computer.state;
     final Widget screen;
-    if (!_computer.loaded) {
+    if (!computer.loaded) {
       screen = BusyScreen(label: context.l10n.connecting, big: true);
     } else if (state == ComputerState.awake) {
-      screen = LiveDesktop(computer: _computer, generation: _generation);
+      screen = LiveDesktop(spaceId: widget.spaceId, generation: _generation);
     } else if (state.changing) {
       screen = BusyScreen(key: ValueKey(state), label: state.label, big: true);
     } else {

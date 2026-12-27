@@ -263,7 +263,6 @@ class _PlatformHomeState extends ConsumerState<PlatformHome>
       // Nothing published yet: the platform's regular workspace.
       return AppShell();
     }
-    final service = ref.read(buddyServiceProvider);
     if (!_awake) return _wakingScreen(info);
     return Scaffold(
       body: SafeArea(
@@ -272,14 +271,12 @@ class _PlatformHomeState extends ConsumerState<PlatformHome>
             child: frontend.isWeb
                 ? WebPageView(
                     key: ValueKey('platform-web-${frontend.url}'),
-                    service: service,
                     page: frontend.url,
                     embed: 'screen',
                     showStrip: false,
                   )
                 : ElpianAppView(
                     key: ValueKey('platform-elpian-${frontend.url}'),
-                    service: service,
                     page: frontend.url,
                     entry: frontend.entry,
                     title: frontend.title,

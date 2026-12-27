@@ -22,6 +22,7 @@ import 'market_dialogs.dart';
 import 'market_listing_row.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../data/providers.dart';
+import '../../../data/repositories/my_bots.dart';
 
 // The rest of what opens with this part of the app, which loads when it is
 // first needed.
@@ -69,7 +70,6 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
   final _mineKey = GlobalKey<AgentsScreenState>();
   late MarketTab _tab = widget.tab;
   Timer? _typing;
-  List<Bot> _mine = const [];
   bool _loading = true;
   String? _error;
   String _query = '';
@@ -85,7 +85,6 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
   void initState() {
     super.initState();
     _load();
-    _loadMine();
   }
 
   @override
@@ -103,15 +102,6 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
         limit: _pageSize,
         offset: offset,
       );
-
-  Future<void> _loadMine() async {
-    try {
-      final bots = await ref.read(buddyServiceProvider).fetchBots();
-      if (mounted) setState(() => _mine = AgentsScreen.shownOf(bots));
-    } catch (_) {
-      // The Store stands without them; the Bots tab says what went wrong.
-    }
-  }
 
   Future<void> _load() async {
     _typing?.cancel();
@@ -232,7 +222,6 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
       await WidgetsBinding.instance.endOfFrame;
     }
     await _mineKey.currentState?.create(what);
-    await _loadMine();
   }
 
   @override
@@ -324,7 +313,6 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
         key: _mineKey,
         query: search.text.trim(),
         padding: padding,
-        onChanged: _loadMine,
       );
     }
     if (_loading) {
@@ -364,7 +352,10 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
         return false;
       },
       child: RefreshIndicator(
-        onRefresh: () => Future.wait([_load(), _loadMine()]),
+        onRefresh: () => Future.wait([
+          _load(),
+          ref.read(myBotsProvider.notifier).refresh(),
+        ]),
         child: ListView(
           controller: _scroll,
           physics: const AlwaysScrollableScrollPhysics(),
@@ -392,7 +383,9 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
     final more = inlineText(context, 'More', 'بیشتر');
     final words = _query.toLowerCase();
     final mine = [
-      for (final b in _mine)
+      for (final b in AgentsScreen.shownOf(
+        ref.watch(myBotsProvider).value ?? const [],
+      ))
         if (words.isEmpty || b.name.toLowerCase().contains(words)) b,
     ];
     final parts = <Widget>[];

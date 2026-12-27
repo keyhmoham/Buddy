@@ -1,8 +1,8 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../../data/services/buddy_service.dart';
 import '../../design/theme/theme_chrome.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/widgets/app_menu.dart';
@@ -10,6 +10,7 @@ import '../../design/widgets/quiet_list.dart';
 import '../../design/widgets/corner_clip.dart';
 import 'avatar.dart';
 import '../../design/customization/app_style.dart';
+import '../../data/providers.dart';
 
 /// The largest picture taken as an avatar.
 const int maxAvatarBytes = 5 * 1024 * 1024;
@@ -35,10 +36,9 @@ String _mimeOf(String name) => switch (name.split('.').last.toLowerCase()) {
 /// may change it changes in place: tapping it offers to upload a picture, or
 /// to remove the one it has. [onChanged] saves the chosen picture's file id
 /// ("" when removed) and throws when it could not be saved.
-class AvatarEditor extends StatefulWidget {
+class AvatarEditor extends ConsumerStatefulWidget {
   const AvatarEditor({
     super.key,
-    required this.service,
     required this.avatar,
     required this.name,
     required this.onChanged,
@@ -48,8 +48,6 @@ class AvatarEditor extends StatefulWidget {
     this.subject = 'avatar',
     this.identity = '',
   });
-
-  final BuddyService service;
 
   /// The current avatar: a stored picture's id, "" when there is none.
   final String avatar;
@@ -73,10 +71,10 @@ class AvatarEditor extends StatefulWidget {
   final String identity;
 
   @override
-  State<AvatarEditor> createState() => _AvatarEditorState();
+  ConsumerState<AvatarEditor> createState() => _AvatarEditorState();
 }
 
-class _AvatarEditorState extends State<AvatarEditor> {
+class _AvatarEditorState extends ConsumerState<AvatarEditor> {
   late String _avatar = widget.avatar;
   bool _busy = false;
 
@@ -146,7 +144,7 @@ class _AvatarEditorState extends State<AvatarEditor> {
       final mime = picked.mimeType?.startsWith('image/') == true
           ? picked.mimeType!
           : _mimeOf(picked.name);
-      final id = await widget.service.uploadAvatar(
+      final id = await ref.read(buddyServiceProvider).uploadAvatar(
         name: picked.name,
         mime: mime,
         bytes: bytes,

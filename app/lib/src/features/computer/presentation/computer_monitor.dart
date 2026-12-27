@@ -1,7 +1,8 @@
-import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../domain/models/computer.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
@@ -102,15 +103,15 @@ class _ComputerStateLightState extends State<ComputerStateLight>
 /// The computer's screen at the top of its tab, drawn as a monitor: the
 /// desktop live (looked at, not driven) while it is awake, a dark screen
 /// while it sleeps. Tapping it opens the computer.
-class ComputerMonitor extends StatelessWidget {
-  const ComputerMonitor({super.key, required this.computer, this.onOpen});
+class ComputerMonitor extends ConsumerWidget {
+  const ComputerMonitor({super.key, required this.spaceId, this.onOpen});
 
-  final SpaceComputer computer;
+  final String spaceId;
   final VoidCallback? onOpen;
 
   @override
-  Widget build(BuildContext context) {
-    final state = computer.state;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(spaceComputerProvider(spaceId)).state;
     return Semantics(
       button: onOpen != null,
       label: context.l10n.computerScreen(state.label),
@@ -182,7 +183,7 @@ class ComputerMonitor extends StatelessWidget {
     if (state == ComputerState.awake) {
       return LiveDesktop(
         key: const ValueKey('live'),
-        computer: computer,
+        spaceId: spaceId,
         view: true,
       );
     }
@@ -325,72 +326,35 @@ class BusyScreen extends StatelessWidget {
 
 /// The desktop of an awake computer: asked for once (which starts it if it
 /// is not running), then shown live. [view]: looked at only.
-class LiveDesktop extends StatefulWidget {
-  const LiveDesktop({
-    super.key,
-    required this.computer,
-    this.view = false,
-    this.generation = 0,
-  });
+class LiveDesktop extends ConsumerWidget {
+  const LiveDesktop({super.key, required this.spaceId, this.view = false, this.generation = 0});
 
-  final SpaceComputer computer;
+  final String spaceId;
   final bool view;
 
   /// Changed to connect again.
   final int generation;
 
   @override
-  State<LiveDesktop> createState() => _LiveDesktopState();
-}
-
-class _LiveDesktopState extends State<LiveDesktop> {
-  late Future<ComputerDesktop> _desktop = widget.computer.desktop();
-
-  @override
-  void didUpdateWidget(LiveDesktop old) {
-    super.didUpdateWidget(old);
-    if (old.generation != widget.generation) {
-      widget.computer.forgetDesktop();
-      _desktop = widget.computer.desktop();
-    }
-  }
-
-  void _retry() => setState(() {
-    widget.computer.forgetDesktop();
-    _desktop = widget.computer.desktop();
-  });
-
-  @override
-  Widget build(BuildContext context) => FutureBuilder<ComputerDesktop>(
-    future: _desktop,
-    builder: (context, snap) {
-      if (snap.hasError) {
-        return _DesktopTrouble(
-          big: !widget.view,
-          message: widget.view
-              ? context.l10n.liveViewUnavailable
-              : context.l10n.theDesktopCouldNotStart(_reason(snap.error)),
-          onRetry: _retry,
-        );
-      }
-      final desktop = snap.data;
-      if (desktop == null) {
-        return BusyScreen(label: context.l10n.startingTheDesktop, big: !widget.view);
-      }
-      return ColoredBox(
-        color: Screen.glass,
-        child: WebPageView(
-          key: ValueKey('${desktop.page}#${widget.view}#${widget.generation}'),
-          service: widget.computer.service,
-          page: desktop.viewer(view: widget.view),
-          embed: 'computer',
-          showStrip: false,
-          interactive: !widget.view,
-          claimGestures: !widget.view,
-        ),
-      );
-    },
-  );
+  Widget build(BuildContext context, WidgetRef ref) => switch (ref.watch(computerDesktopProvider(spaceId))) {
+    AsyncValue(isLoading: false, :final error?) => _DesktopTrouble(
+      big: !view,
+      message: view ? context.l10n.liveViewUnavailable : context.l10n.theDesktopCouldNotStart(_reason(error)),
+      onRetry: () => ref.invalidate(computerDesktopProvider(spaceId)),
+    ),
+    AsyncValue(isLoading: false, value: final desktop?) => ColoredBox(
+      color: Screen.glass,
+      child: WebPageView(
+        key: ValueKey('${desktop.page}#$view#$generation'),
+        page: desktop.viewer(view: view),
+        embed: 'computer',
+        showStrip: false,
+        interactive: !view,
+        claimGestures: !view,
+      ),
+    ),
+    _ => BusyScreen(label: context.l10n.startingTheDesktop, big: !view),
+  };
 
   static String _reason(Object? e) {
     final text = '$e';

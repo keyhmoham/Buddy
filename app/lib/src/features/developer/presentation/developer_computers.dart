@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
@@ -14,9 +15,9 @@ import 'developer_format.dart';
 import 'developer_parts.dart';
 
 class Computers extends Loaded {
-  const Computers({super.key, required super.service, required super.org});
+  const Computers({super.key, required super.org});
   @override
-  State<Computers> createState() => _ComputersState();
+  ConsumerState<Computers> createState() => _ComputersState();
 }
 
 class _ComputersState extends LoadedState<Computers> {

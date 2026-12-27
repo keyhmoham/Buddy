@@ -6,6 +6,8 @@ import 'package:buddy/src/data/services/buddy_service.dart';
 import 'package:buddy/src/features/admin/presentation/admin_widgets.dart';
 import 'package:buddy/src/features/admin/presentation/llm_providers_tab.dart';
 import 'package:buddy/src/features/agents/presentation/agent_create_form.dart';
+import '../../support/test_app.dart';
+import '../../fake_buddy_service.dart';
 
 const _openai = LlmProvider(
   id: 'p-openai',
@@ -103,7 +105,7 @@ void main() {
   testWidgets('agent form picks the backbone from the admin LLM catalog',
       (tester) async {
     BotFormResult? result;
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(MaterialApp(
       home: Builder(
         builder: (context) => TextButton(
           onPressed: () async {
@@ -113,7 +115,7 @@ void main() {
           child: const Text('open'),
         ),
       ),
-    ));
+    )));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
@@ -143,7 +145,7 @@ void main() {
 
   testWidgets('agent form explains when no LLM provider is configured',
       (tester) async {
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(MaterialApp(
       home: Builder(
         builder: (context) => TextButton(
           onPressed: () =>
@@ -151,7 +153,7 @@ void main() {
           child: const Text('open'),
         ),
       ),
-    ));
+    )));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(
@@ -164,8 +166,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final service = _FakeLlmService();
-    await tester.pumpWidget(
-        MaterialApp(home: Scaffold(body: LlmProvidersTab(service: service))));
+    await tester.pumpWidget(TestApp(service).wrap(
+        MaterialApp(home: Scaffold(body: LlmProvidersTab()))));
     await tester.pumpAndSettle();
 
     expect(find.text('OpenAI'), findsOneWidget);

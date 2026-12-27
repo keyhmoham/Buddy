@@ -437,7 +437,6 @@ class RoomChatState extends _RoomChatBase
           : () async {
               final picked = await showRoomThreads(
                 context,
-                service: context.read(buddyServiceProvider),
                 spaceId: widget.spaceId,
                 roomId: widget.threadRoomId,
                 currentId: widget.roomId,

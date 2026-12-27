@@ -119,9 +119,8 @@ mixin _RoomChatMessageActions on _RoomChatBase {
         );
       case 'history':
         final api = _actions;
-        final service = ref.read(buddyServiceProvider);
         if (api is ServiceChatActions) {
-          await showMessageEditHistory(context, service: service, message: m);
+          await showMessageEditHistory(context, message: m);
         } else if (api != null) {
           await api.showEditHistory(context, m);
         }

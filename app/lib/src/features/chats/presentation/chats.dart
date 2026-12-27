@@ -11,6 +11,7 @@ import '../../../data/services/buddy_service.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/space.dart';
+import '../../../data/repositories/my_bots.dart';
 
 part 'chats.freezed.dart';
 
@@ -82,7 +83,6 @@ class ChatsNotifier extends Notifier<Chats> {
       ..addAll([
         projects,
         reader(const LiveInterest({'direct'}), _readDirect),
-        reader(const LiveInterest({'bots'}), _readAgents),
         reader(const LiveInterest({'notification_prefs'}), _readMuted),
       ]);
     final typing = live.listen(const LiveInterest({'direct_typing'}), (e) {
@@ -105,15 +105,18 @@ class ChatsNotifier extends Notifier<Chats> {
           r.close();
         }
       });
+    ref.listen(myBotsProvider, (_, mine) {
+      if (mine.value case final bots?) state = state.copyWith(agents: _agentsOf(bots));
+    });
     unawaited(Future.microtask(() {
       unawaited(_showLastVisit());
       unawaited(refresh());
     }));
-    return Chats();
+    return Chats(agents: _agentsOf(ref.read(myBotsProvider).value ?? const []));
   }
 
   /// Reads everything again.
-  Future<void> refresh() => Future.wait([for (final r in _readers) r.refresh()]);
+  Future<void> refresh() => Future.wait([for (final r in _readers) r.refresh(), ref.read(myBotsProvider.notifier).refresh()]);
 
   Future<void> _readDirect() async {
     final direct = await _service.fetchChats();
@@ -125,11 +128,6 @@ class ChatsNotifier extends Notifier<Chats> {
   Future<void> _readProjects() async {
     final projects = await _service.fetchProjectChats();
     if (ref.mounted) _show(state.copyWith(projects: _same(state.projects, projects)));
-  }
-
-  Future<void> _readAgents() async {
-    final bots = await _service.fetchBots(limit: 200);
-    if (ref.mounted) state = state.copyWith(agents: _agentsOf(bots));
   }
 
   Future<void> _readMuted() async {

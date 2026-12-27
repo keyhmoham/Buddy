@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../data/services/buddy_service.dart';
 import '../../../design/theme/pack_switch.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
@@ -17,19 +17,19 @@ import 'admin_cards.dart';
 import 'admin_widgets.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../../../data/providers.dart';
 
 /// Admin panel section managing the node's LLM providers: API keys (owned by
 /// the admin's account), the models agents can choose as their backbone and the
 /// input/output token prices users are charged (credits per 1M tokens). LLM
 /// usage charges are paid to the admin wallet that owns the keys.
-class LlmProvidersTab extends StatefulWidget {
-  const LlmProvidersTab({super.key, required this.service});
-  final BuddyService service;
+class LlmProvidersTab extends ConsumerStatefulWidget {
+  const LlmProvidersTab({super.key,});
   @override
-  State<LlmProvidersTab> createState() => _LlmProvidersTabState();
+  ConsumerState<LlmProvidersTab> createState() => _LlmProvidersTabState();
 }
 
-class _LlmProvidersTabState extends State<LlmProvidersTab> {
+class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
   List<LlmProvider> _providers = const [];
   List<LlmKind> _kinds = const [];
   bool _loading = true;
@@ -45,8 +45,8 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
   Future<void> _load() async {
     try {
       final results = await Future.wait([
-        widget.service.adminLlmProviders(),
-        widget.service.adminLlmKinds(),
+        ref.read(buddyServiceProvider).adminLlmProviders(),
+        ref.read(buddyServiceProvider).adminLlmKinds(),
       ]);
       if (!mounted) return;
       setState(() {
@@ -73,8 +73,7 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
   Future<void> _edit([LlmProvider? provider]) async {
     final saved = await showAppDialog<bool>(
       context: context,
-      builder: (_) => _ProviderDialog(
-          service: widget.service, kinds: _kinds, provider: provider),
+      builder: (_) => _ProviderDialog( kinds: _kinds, provider: provider),
     );
     if (saved == true) await _load();
   }
@@ -98,7 +97,7 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
     );
     if (ok != true) return;
     try {
-      await widget.service.adminDeleteLlmProvider(p.id);
+      await ref.read(buddyServiceProvider).adminDeleteLlmProvider(p.id);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -109,7 +108,7 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
 
   Future<void> _quick(LlmProvider p, {bool? enabled, bool? isDefault}) async {
     try {
-      await widget.service.adminSetLlmProvider(
+      await ref.read(buddyServiceProvider).adminSetLlmProvider(
         id: p.id,
         name: p.name,
         kind: p.kind,
@@ -300,17 +299,16 @@ class _ModelRow {
   }
 }
 
-class _ProviderDialog extends StatefulWidget {
+class _ProviderDialog extends ConsumerStatefulWidget {
   const _ProviderDialog(
-      {required this.service, required this.kinds, this.provider});
-  final BuddyService service;
+      { required this.kinds, this.provider});
   final List<LlmKind> kinds;
   final LlmProvider? provider;
   @override
-  State<_ProviderDialog> createState() => _ProviderDialogState();
+  ConsumerState<_ProviderDialog> createState() => _ProviderDialogState();
 }
 
-class _ProviderDialogState extends State<_ProviderDialog> {
+class _ProviderDialogState extends ConsumerState<_ProviderDialog> {
   late String kind;
   late final TextEditingController name;
   late final TextEditingController baseUrl;
@@ -418,7 +416,7 @@ class _ProviderDialogState extends State<_ProviderDialog> {
     }
     setState(() => saving = true);
     try {
-      await widget.service.adminSetLlmProvider(
+      await ref.read(buddyServiceProvider).adminSetLlmProvider(
         id: widget.provider?.id,
         name: name.text.trim(),
         kind: kind,

@@ -7,6 +7,8 @@ import 'package:buddy/src/features/computer/presentation/preview_view.dart';
 import 'package:buddy/src/features/desk/presentation/web_page_view.dart';
 
 import '../../fake_buddy_service.dart';
+import '../../support/test_app.dart';
+import 'package:buddy/src/domain/models/computer.dart';
 
 const _page = '/v1/proxy/0123456789abcdef0123456789abcdef/';
 
@@ -45,13 +47,14 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: LivePreview(
-            service: service,
-            spaceId: FakeBuddyService.atlasId,
-            page: _page,
-            title: 'Shop',
+      TestApp(service).wrap(
+        MaterialApp(
+          home: Scaffold(
+            body: LivePreview(
+              spaceId: FakeBuddyService.atlasId,
+              page: _page,
+              title: 'Shop',
+            ),
           ),
         ),
       ),

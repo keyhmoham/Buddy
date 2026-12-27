@@ -22,18 +22,18 @@ import 'file_views.dart';
 import 'html_preview/html_preview.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../core/utils/format_bytes.dart';
+import '../../../data/providers.dart';
 
 /// Opens a workspace file in a bottom sheet (phones).
 Future<void> showWorkspaceFileSheet(
   BuildContext context, {
-  required BuddyService service,
   required String spaceId,
   required String path,
 }) => showAppSheet<void>(
   context,
   Builder(
     builder: (sheet) => WorkspaceFileViewer(
-      service: service,
+      service: context.read(buddyServiceProvider),
       spaceId: spaceId,
       path: path,
       onClose: () => Navigator.of(sheet).pop(),

@@ -195,7 +195,7 @@ class _ChatPageState extends _ChatPageBase
     _bindDesk();
     if (_talk.withAi) {
       _voice = LiveVoiceController(
-        backend: ServiceLiveVoiceBackend(ref.read(buddyServiceProvider), peer: _talk.peerId),
+        backend: ServiceLiveVoiceBackend(ref.read(buddyServiceProvider), ref.read(liveProvider), peer: _talk.peerId),
       )..addListener(_changed);
       unawaited(_voice?.loadConfig());
     }
@@ -283,7 +283,7 @@ class _ChatPageState extends _ChatPageBase
         onSend: _send,
         onEdit: (m, body) => _change(() => _does.edit(m, body)),
         onDelete: (m) => _change(() => _does.delete(m)),
-        onReport: (m) => reportToAdmins(context, ref.read(buddyServiceProvider),
+        onReport: (m) => reportToAdmins(context,
             spaceId: chat.spaceId,
             roomId: _talk.roomId,
             peer: chat.direct ? _talk.peerId : '',

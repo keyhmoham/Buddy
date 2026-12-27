@@ -1,7 +1,12 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/live/live_connection.dart';
+import '../../../core/live/live_event.dart';
+import '../../../core/live/live_reader.dart';
+import '../../../core/live/live_writers.dart';
 import '../../../data/services/buddy_service.dart';
 import 'live_speaker.dart';
 import 'live_voice_model.dart';
@@ -33,16 +38,18 @@ abstract class LiveVoiceBackend {
   /// Send what was said as a note; resolves with its id.
   Future<String> sendNote(String text);
 
-  /// The note's answer so far.
-  Future<LiveSnapshot> snapshot(String noteId);
+  /// The note's answer as it is written, whole each time, for as long as it
+  /// is listened to.
+  Stream<LiveSnapshot> answers(String noteId);
 }
 
 /// The live voice backend of one direct chat (your own Buddy, or an agent),
 /// over the node's `users` actions.
 class ServiceLiveVoiceBackend implements LiveVoiceBackend {
-  ServiceLiveVoiceBackend(this.service, {required this.peer});
+  ServiceLiveVoiceBackend(this.service, this.live, {required this.peer});
 
   final BuddyService service;
+  final LiveConnection live;
 
   /// The chat's peer id, as the messenger addresses it (your own id for your
   /// personal Buddy).
@@ -87,9 +94,46 @@ class ServiceLiveVoiceBackend implements LiveVoiceBackend {
   }
 
   @override
-  Future<LiveSnapshot> snapshot(String noteId) async => parseLiveSnapshot(
-        await service.dmList(peer, limit: 30),
-        noteId: noteId,
-        me: _me,
-      );
+  Stream<LiveSnapshot> answers(String noteId) {
+    late final StreamController<LiveSnapshot> out;
+    LiveReader? reader;
+    Timer? again;
+
+    Future<void> read() async {
+      try {
+        final list = await service.dmList(peer, limit: 30);
+        if (!out.isClosed) out.add(parseLiveSnapshot(list, noteId: noteId, me: _me));
+      } catch (_) {
+        // The answer may be complete by now, and nothing more would be said of it.
+        if (!out.isClosed) again = Timer(const Duration(seconds: 2), () => reader?.refresh());
+      }
+    }
+
+    // What is being written comes with the event itself.
+    bool take(LiveEvent event) {
+      final writer = (event.data['writers'] as List? ?? const []).whereType<LiveWriter>().where((w) => w.key == noteId).firstOrNull;
+      if (writer == null) return false;
+      if (writer.extra['deciding'] != true) out.add(LiveSnapshot(answer: LiveAnswer(writer.text, done: false)));
+      return true;
+    }
+
+    out = StreamController(
+      onListen: () {
+        reader = LiveReader(
+          live,
+          LiveInterest(const {'answers', 'direct'}, among: {_me, peer}),
+          read,
+          unheard: const Duration(milliseconds: 300),
+          take: take,
+        );
+        unawaited(reader!.refresh());
+      },
+      onCancel: () {
+        again?.cancel();
+        reader?.close();
+        unawaited(out.close());
+      },
+    );
+    return out.stream;
+  }
 }

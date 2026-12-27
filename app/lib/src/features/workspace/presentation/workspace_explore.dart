@@ -19,8 +19,7 @@ import '../../../shared/navigation/app_routes.dart';
 import 'profile/entity_profile.dart';
 import 'workspace_search_cards.dart';
 import '../../../design/theme/shapes.dart';
-import 'workspace_search_model.dart';
-import '../../../data/providers.dart';
+import 'workspace_search.dart';
 
 /// The Explore panel's key: where its search, sections and results are (for
 /// tests and anything that needs to tell it from the page under it).
@@ -261,16 +260,13 @@ class _SearchResults extends ConsumerStatefulWidget {
 /// the Explore tab searches the whole platform, loading more on scroll.
 class _SearchResultsState extends ConsumerState<_SearchResults> {
   final ScrollController _scroll = ScrollController();
-  late WorkspaceSearchModel _found = _search();
-
-  WorkspaceSearchModel _search() => WorkspaceSearchModel(
-    service: ref.read(buddyServiceProvider),
+  SearchAsk get _ask => (
     section: widget.section,
     global: widget.global,
     feed: widget.feed,
     spaceId: widget.spaceId,
     query: widget.query,
-  )..load();
+  );
 
   @override
   void initState() {
@@ -279,27 +275,14 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
   }
 
   @override
-  void didUpdateWidget(covariant _SearchResults old) {
-    super.didUpdateWidget(old);
-    if (old.query != widget.query ||
-        old.section != widget.section ||
-        old.global != widget.global ||
-        old.spaceId != widget.spaceId) {
-      _found.dispose();
-      _found = _search();
-    }
-  }
-
-  @override
   void dispose() {
     _scroll.dispose();
-    _found.dispose();
     super.dispose();
   }
 
   void _onScroll() {
     if (!_scroll.hasClients || _scroll.position.extentAfter > 300) return;
-    unawaited(_found.loadMore());
+    unawaited(ref.read(workspaceSearchProvider(_ask).notifier).loadMore());
   }
 
   /// Opens a result: a chat, a post, a space the user is in, or a profile.
@@ -354,14 +337,10 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
   };
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _found,
-    builder: (context, _) => _results(context),
-  );
-
-  Widget _results(BuildContext context) {
-    final section = widget.section, items = _found.items;
-    final count = _found.loading ? null : items.length;
+  Widget build(BuildContext context) {
+    final found = ref.watch(workspaceSearchProvider(_ask));
+    final section = widget.section, items = found.items;
+    final count = found.loading ? null : items.length;
     // The results that are rows (not posts or files) share one card.
     final rows = items
         .where((h) => h.payload is! SocialPost && h.payload is! UploadedFile)
@@ -418,7 +397,7 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
         Expanded(
           child: Builder(
             builder: (context) {
-              if (_found.loading) return const SkeletonList();
+              if (found.loading) return const SkeletonList();
               if (items.isEmpty) {
                 return PanelEmpty(
                   icon: AppIcons.searchX,
@@ -429,7 +408,7 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
               return ListView.builder(
                 controller: _scroll,
                 padding: context.insets(const EdgeInsets.only(bottom: 12)),
-                itemCount: items.length + (_found.more ? 1 : 0),
+                itemCount: items.length + (found.more ? 1 : 0),
                 itemBuilder: (context, index) {
                   if (index >= items.length) {
                     return const SkeletonListTile();
@@ -450,7 +429,6 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
                       padding: context.insets(const EdgeInsets.only(bottom: 10)),
                       child: SearchMediaCard(
                         file: payload,
-                        service: ref.read(buddyServiceProvider),
                       ),
                     );
                   }

@@ -17,7 +17,6 @@ class LiveVoiceTiming {
   const LiveVoiceTiming({
     this.vad = const VadConfig(),
     this.listenTick = const Duration(milliseconds: 100),
-    this.pollTick = const Duration(milliseconds: 300),
     this.drainPoll = const Duration(milliseconds: 100),
     this.giveUp = const Duration(seconds: 90),
     this.preRoll = const Duration(seconds: 1),
@@ -28,9 +27,6 @@ class LiveVoiceTiming {
 
   /// How often the microphone's loudness is checked against the VAD.
   final Duration listenTick;
-
-  /// How often the conversation is looked at again while an answer is awaited.
-  final Duration pollTick;
 
   /// Once the turn is over, how often to check that every chunk sent for
   /// transcription has come back.
@@ -73,7 +69,6 @@ class LiveVoiceController extends ChangeNotifier {
     this.timing = const LiveVoiceTiming(),
     DateTime Function()? now,
   })  : _openSession = openSession ?? RecordLiveSession.open,
-        _now = now ?? DateTime.now,
         _vad = Vad(timing.vad, now: now) {
     _speaker = LiveSpeaker(
       fetch: backend.speak,
@@ -87,7 +82,6 @@ class LiveVoiceController extends ChangeNotifier {
   final LiveVoiceBackend backend;
   final LiveVoiceTiming timing;
   final LiveSessionOpener _openSession;
-  final DateTime Function() _now;
   final Vad _vad;
   final _queue = TranscribeQueue();
   late final LiveSpeaker _speaker;
@@ -107,13 +101,14 @@ class LiveVoiceController extends ChangeNotifier {
   int _turn = 0; // bumped whenever a listen begins or the chat ends
   int _silent = 0;
   LiveRecordingSession? _session;
-  String? _note;
   int _spoken = 0;
   int _pieces = 0;
-  DateTime _since = DateTime.fromMillisecondsSinceEpoch(0);
-  bool _polling = false;
   Timer? _listenTimer;
-  Timer? _pollTimer;
+  Timer? _tooLate;
+  StreamSubscription<LiveSnapshot>? _answers;
+
+  /// The answer as far as it is written; null while it has not begun.
+  LiveAnswer? _answer;
 
   LiveState get state => _state;
 
@@ -171,7 +166,7 @@ class LiveVoiceController extends ChangeNotifier {
   Future<void> _halt() async {
     _active = false;
     _endingTurn = false;
-    _note = null;
+    _forgetAnswer();
     _turn++;
     _stopTimers();
     _queue.cancel();
@@ -190,6 +185,7 @@ class LiveVoiceController extends ChangeNotifier {
     switch (_state) {
       case LiveState.speaking:
       case LiveState.thinking:
+        _forgetAnswer();
         _pieces = 0;
         _active = true;
         _startTimers();
@@ -223,7 +219,7 @@ class LiveVoiceController extends ChangeNotifier {
     final stale = _session;
     _session = null;
     if (stale != null) unawaited(_closeQuietly(stale));
-    _note = null;
+    _forgetAnswer();
     _queue.reset();
     _vad.reset();
     _endingTurn = false;
@@ -289,12 +285,10 @@ class LiveVoiceController extends ChangeNotifier {
     final turn = _turn;
     _spoken = 0;
     _pieces = 0;
-    _since = _now();
-    _note = null;
     _notify(state: LiveState.thinking, heard: text, said: '', notice: '');
     try {
       final note = await backend.sendNote(text);
-      if (turn == _turn && _active) _note = note;
+      if (turn == _turn && _active) _await(note);
     } catch (_) {
       if (turn == _turn) _fail(appL10n.couldnTSendThatTapTo);
     }
@@ -334,47 +328,29 @@ class LiveVoiceController extends ChangeNotifier {
     }
   }
 
-  void _pollTick() {
-    final note = _note;
-    if ((_state != LiveState.thinking && _state != LiveState.speaking) ||
-        !_active ||
-        note == null ||
-        _polling) {
-      return;
-    }
-    _polling = true;
-    unawaited(_poll(note));
+  void _await(String note) {
+    _forgetAnswer();
+    _tooLate = Timer(timing.giveUp, () => _fail(appL10n.noAnswerCameTapToTry));
+    _answers = backend.answers(note).listen((snapshot) {
+      if (snapshot.answer == null) return;
+      _tooLate?.cancel();
+      _answer = snapshot.answer;
+      _speakOn();
+    });
   }
 
-  Future<void> _poll(String note) async {
-    try {
-      _consume(note, await backend.snapshot(note));
-    } catch (_) {
-      // The next look will do: only an answer that never comes ends the wait.
-      _giveUpIfLate();
-    } finally {
-      _polling = false;
-    }
+  void _forgetAnswer() {
+    _tooLate?.cancel();
+    unawaited(_answers?.cancel());
+    _answers = null;
+    _answer = null;
   }
 
-  void _giveUpIfLate() {
-    if (_now().difference(_since) > timing.giveUp) {
-      _fail(appL10n.noAnswerCameTapToTry);
-    }
-  }
-
-  /// Waiting for and speaking the answer, a sentence at a time as it is written.
-  void _consume(String note, LiveSnapshot snapshot) {
-    if (note != _note ||
-        !_active ||
-        (_state != LiveState.thinking && _state != LiveState.speaking)) {
-      return;
-    }
-    final answer = snapshot.answer;
-    if (answer == null) {
-      _giveUpIfLate();
-      return;
-    }
+  /// Speaks what is new of the answer, a sentence at a time, and listens once
+  /// all of it is said.
+  void _speakOn() {
+    final answer = _answer;
+    if (answer == null || !_active || (_state != LiveState.thinking && _state != LiveState.speaking)) return;
     final text = answer.text;
     _spoken = math.min(_spoken, text.length); // the answer may be rewritten shorter
     _notify(said: text);
@@ -385,7 +361,10 @@ class LiveVoiceController extends ChangeNotifier {
       if (piece.isNotEmpty) {
         _pieces++;
         _notify(state: LiveState.speaking);
-        _speaker.speak(piece, () => _pieces = math.max(0, _pieces - 1));
+        _speaker.speak(piece, () {
+          _pieces = math.max(0, _pieces - 1);
+          if (_pieces == 0) _speakOn();
+        });
       }
       end = sentenceEnd(text, _spoken, answer.done, eager: _spoken == 0);
     }
@@ -395,19 +374,17 @@ class LiveVoiceController extends ChangeNotifier {
   }
 
   void _fail(String message) {
-    _note = null;
+    _forgetAnswer();
     _notify(state: LiveState.error, notice: message);
   }
 
   void _startTimers() {
     _listenTimer ??= Timer.periodic(timing.listenTick, (_) => _listenTick());
-    _pollTimer ??= Timer.periodic(timing.pollTick, (_) => _pollTick());
   }
 
   void _stopTimers() {
     _listenTimer?.cancel();
-    _pollTimer?.cancel();
-    _listenTimer = _pollTimer = null;
+    _listenTimer = null;
   }
 
   Future<void> _closeQuietly(LiveRecordingSession session) async {

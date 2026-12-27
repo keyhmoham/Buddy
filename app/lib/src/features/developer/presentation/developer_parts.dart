@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../core/live/live_event.dart';
+import '../../../core/live/live_reader.dart';
+import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/widgets/app_dialog.dart';
@@ -65,27 +68,40 @@ Future<bool> confirm(BuildContext context, String title, String body,
 }
 
 /// Loads one view of the console and shows it once it is there.
-abstract class Loaded extends StatefulWidget {
-  const Loaded({super.key, required this.service, this.org = 'personal'});
-  final BuddyService service;
+abstract class Loaded extends ConsumerStatefulWidget {
+  const Loaded({super.key, this.org = 'personal'});
   final String org;
 }
 
-abstract class LoadedState<T extends Loaded> extends State<T> {
+abstract class LoadedState<T extends Loaded> extends ConsumerState<T> {
   Json data = const {};
   bool loading = true;
   String? error;
 
   Future<Json> fetch();
+
+  /// What changes this view while it is on screen.
+  LiveInterest? get follows => null;
+  LiveReader? _reader;
+
   Widget content(BuildContext context);
 
   Future<Json> call(String action, [Json body = const {}]) =>
-      widget.service.developer(action, {'org': widget.org, ...body});
+      ref.read(buddyServiceProvider).developer(action, {'org': widget.org, ...body});
 
   @override
   void initState() {
     super.initState();
+    if (follows case final interest?) {
+      _reader = LiveReader(ref.read(liveProvider), interest, reload, unheard: const Duration(seconds: 5));
+    }
     reload();
+  }
+
+  @override
+  void dispose() {
+    _reader?.close();
+    super.dispose();
   }
 
   Future<void> reload() async {

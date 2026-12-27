@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../data/services/buddy_service.dart';
 import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
@@ -15,16 +15,18 @@ import '../../../../shared/widgets/bot_avatar.dart';
 import 'mcp_connect_dialog.dart';
 import 'mcp_directory_view.dart';
 import 'mcp_sign_in.dart';
+import '../../../../data/providers.dart';
+import '../../../../data/repositories/my_bots.dart';
 
 /// Adds an app to the space [spaceId]: one from the node's catalog, one the
 /// person made, or an MCP server the person names by its address. An app that runs with each person's own
 /// account asks them to sign in right after it is added. Returns whether
 /// something was added. Opens as a dialog on wide screens and a bottom sheet
 /// on phones, like the app's other forms.
-Future<bool> showAddApp(BuildContext context, BuddyService service,
+Future<bool> showAddApp(BuildContext context,
         {required String spaceId}) async =>
     await showAppForm<bool>(
-        context, AddAppDialog(service: service, spaceId: spaceId)) ==
+        context, AddAppDialog( spaceId: spaceId)) ==
     true;
 
 /// Whether a server refused because it wants a sign-in.
@@ -53,16 +55,15 @@ String mcpAddFailure(Object error) {
   return mcpSignInMessage(error);
 }
 
-class AddAppDialog extends StatefulWidget {
-  const AddAppDialog({super.key, required this.service, required this.spaceId});
-  final BuddyService service;
+class AddAppDialog extends ConsumerStatefulWidget {
+  const AddAppDialog({super.key, required this.spaceId});
   final String spaceId;
 
   @override
-  State<AddAppDialog> createState() => _AddAppDialogState();
+  ConsumerState<AddAppDialog> createState() => _AddAppDialogState();
 }
 
-class _AddAppDialogState extends State<AddAppDialog> {
+class _AddAppDialogState extends ConsumerState<AddAppDialog> {
   final _name = TextEditingController();
   final _url = TextEditingController();
   List<({String id, String name, String auth, String avatar})> _catalog = const [];
@@ -89,12 +90,12 @@ class _AddAppDialogState extends State<AddAppDialog> {
   Future<void> _load() async {
     try {
       final results = await Future.wait<Object>([
-        widget.service.mcpCatalog(),
-        widget.service.fetchSpaceBots(widget.spaceId),
+        ref.read(buddyServiceProvider).mcpCatalog(),
+        ref.read(buddyServiceProvider).fetchSpaceBots(widget.spaceId),
         // The person's own apps; best-effort, the catalog stands alone.
-        widget.service.fetchBots().catchError((_) => const <Bot>[]),
+        ref.read(myBotsProvider.future).catchError((_) => const <Bot>[]),
         // Which servers of the directory the space has; best-effort too.
-        widget.service
+        ref.read(buddyServiceProvider)
             .directoryKeysIn(widget.spaceId)
             .catchError((_) => <String>{}),
       ]);
@@ -132,15 +133,15 @@ class _AddAppDialogState extends State<AddAppDialog> {
   /// back out, so the space only gets apps the person finished adding.
   Future<void> _attach(String botId, String name, String auth) async {
     setState(() => _step = inLanguage('Adding $name…', 'افزودن $name…'));
-    await widget.service.addBotToSpace(widget.spaceId, botId);
+    await ref.read(buddyServiceProvider).addBotToSpace(widget.spaceId, botId);
     if (!mounted) return;
     setState(() => _step = null);
     if (personalApp(auth)) {
-      final connected = await connectMcpTool(context, widget.service,
+      final connected = await connectMcpTool(context,
           botId: botId, spaceId: widget.spaceId, name: name);
       if (!connected) {
         try {
-          await widget.service.removeBotFromSpace(widget.spaceId, botId);
+          await ref.read(buddyServiceProvider).removeBotFromSpace(widget.spaceId, botId);
         } catch (_) {
           // It is still in the space; let the caller show it.
           _added = true;
@@ -195,14 +196,14 @@ class _AddAppDialogState extends State<AddAppDialog> {
       _step = context.l10n.checkingTheServer;
     });
     try {
-      final res = await widget.service
+      final res = await ref.read(buddyServiceProvider)
           .mcpInstall(spaceId: widget.spaceId, url: url, name: name);
       _added = true;
       if (!mounted) return;
       setState(() => _step = null);
       final next = res.next;
       if (next.kind != 'done') {
-        final connected = await connectMcpTool(context, widget.service,
+        final connected = await connectMcpTool(context,
             botId: res.botId,
             spaceId: widget.spaceId,
             name: res.name,
@@ -269,7 +270,6 @@ class _AddAppDialogState extends State<AddAppDialog> {
                     fontSize: context.text.label, height: 1.4, color: scheme.onSurfaceVariant)),
             SizedBox(height: context.space(14)),
             McpDirectoryView(
-              service: widget.service,
               spaceId: widget.spaceId,
               installed: _directoryKeys,
               onInstalled: () {

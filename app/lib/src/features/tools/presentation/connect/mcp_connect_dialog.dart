@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../data/services/buddy_service.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
@@ -12,14 +11,14 @@ import '../../../../design/widgets/app_dialog.dart';
 import '../../../../domain/models/mcp_directory.dart';
 import 'mcp_sign_in.dart';
 import '../../../../design/theme/shapes.dart';
+import '../../../../data/providers.dart';
 
 /// Asks the person to connect their own account to the tool [botId] in the
 /// project [spaceId]: sign in with the provider (OAuth), with an OAuth client
 /// they created when the provider requires one, or with a token. Returns
 /// whether it is connected.
 Future<bool> connectMcpTool(
-  BuildContext context,
-  BuddyService service, {
+  BuildContext context, {
   required String botId,
   required String spaceId,
   required String name,
@@ -28,6 +27,7 @@ Future<bool> connectMcpTool(
   String credential = '',
   bool startWithKey = false,
 }) async {
+  final service = context.read(buddyServiceProvider);
   // A connector app (Google, a broker) connects an account of the person's
   // own, the same for every project, rather than an MCP sign-in.
   Map<String, dynamic>? account;
@@ -36,7 +36,7 @@ Future<bool> connectMcpTool(
   } catch (_) {}
   if (!context.mounted) return false;
   if (account != null) {
-    return connectAppAccount(context, service, account, name: name);
+    return connectAppAccount(context, account, name: name);
   }
   return await showAppDialog<bool>(
         context: context,
@@ -63,10 +63,10 @@ bool personalApp(String auth) => auth == 'user' || auth == 'account';
 /// Returns whether it is connected.
 Future<bool> connectAppAccount(
   BuildContext context,
-  BuddyService service,
   Map<String, dynamic> connect, {
   required String name,
 }) async {
+  final service = context.read(buddyServiceProvider);
   final ns = '${connect['namespace'] ?? ''}';
   final label = '${connect['label'] ?? 'account'}';
   if (ns.isEmpty) {
@@ -120,12 +120,12 @@ Future<bool> connectAppAccount(
 /// caller has not yet. Returns whether it ends up connected (true for a tool
 /// everyone shares).
 Future<bool> connectMcpToolIfNeeded(
-  BuildContext context,
-  BuddyService service, {
+  BuildContext context, {
   required String botId,
   required String spaceId,
   required String name,
 }) async {
+  final service = context.read(buddyServiceProvider);
   try {
     final state = await service.toolConnection(botId, spaceId);
     if (!personalApp(state.auth) || state.connected) return true;
@@ -135,7 +135,6 @@ Future<bool> connectMcpToolIfNeeded(
   if (!context.mounted) return false;
   return connectMcpTool(
     context,
-    service,
     botId: botId,
     spaceId: spaceId,
     name: name,

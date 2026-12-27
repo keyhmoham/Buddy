@@ -1,10 +1,10 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/file_ids.dart';
-import '../../../../data/services/buddy_service.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
@@ -21,6 +21,7 @@ import '../../../computer/presentation/computer_view.dart' show computerSheetBre
 import '../../../desk/presentation/desk_controller.dart';
 import '../../../files/presentation/file_viewer.dart';
 import '../../../../design/theme/shapes.dart';
+import '../../../../data/providers.dart';
 
 /// Opens a shared file (a video, a photo, a document) to play or read: as a
 /// card window on the desk when a desk is on screen beside it (wide
@@ -303,21 +304,19 @@ class SharedFileViewer extends StatelessWidget {
 
 /// A desk card window showing a shared file: it is looked up by its id and
 /// shown with [SharedFileViewer].
-class SharedFileWindow extends StatefulWidget {
+class SharedFileWindow extends ConsumerStatefulWidget {
   const SharedFileWindow({
     super.key,
-    required this.service,
     required this.fileId,
   });
-  final BuddyService service;
   final String fileId;
 
   @override
-  State<SharedFileWindow> createState() => _SharedFileWindowState();
+  ConsumerState<SharedFileWindow> createState() => _SharedFileWindowState();
 }
 
-class _SharedFileWindowState extends State<SharedFileWindow> {
-  late final Future<UploadedFile> _file = widget.service.fetchFile(
+class _SharedFileWindowState extends ConsumerState<SharedFileWindow> {
+  late final Future<UploadedFile> _file = ref.read(buddyServiceProvider).fetchFile(
     widget.fileId,
   );
 
@@ -345,9 +344,9 @@ class _SharedFileWindowState extends State<SharedFileWindow> {
       }
       return SharedFileViewer(
         file: file,
-        url: widget.service.fileContentUrl(widget.fileId),
-        headers: widget.service.authHeaders(),
-        download: (f) => widget.service.downloadFile(widget.fileId),
+        url: ref.read(buddyServiceProvider).fileContentUrl(widget.fileId),
+        headers: ref.read(buddyServiceProvider).authHeaders(),
+        download: (f) => ref.read(buddyServiceProvider).downloadFile(widget.fileId),
         showHeader: false,
       );
     },

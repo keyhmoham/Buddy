@@ -1,10 +1,14 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:buddy/src/core/live/live_connection.dart';
+import 'package:buddy/src/core/live/live_event.dart';
+import 'package:buddy/src/core/live/live_writers.dart';
 import 'package:buddy/src/core/network/api_client.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
 import 'package:buddy/src/data/services/backend_capabilities.dart';
 import 'package:buddy/src/features/voice/live/live_voice_backend.dart';
+import 'package:buddy/src/features/voice/live/live_voice_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Call {
@@ -20,6 +24,7 @@ class _Node extends BuddyApiClient {
   _Node() : super(baseUrl: 'http://localhost:8080');
 
   final calls = <_Call>[];
+  bool answered = true;
 
   @override
   Future<ApiResponse> call(
@@ -37,7 +42,7 @@ class _Node extends BuddyApiClient {
       'dm_send' => {'id': 'note-1', 'peer': 'peer', 'ok': true},
       'dm_list' => {
           'messages': [
-            {'id': 'a1', 'from_id': 'agent', 'reply_to': 'note-1', 'body': 'Hi.'},
+            if (answered) {'id': 'a1', 'from_id': 'agent', 'reply_to': 'note-1', 'body': 'Hi.'},
           ],
         },
       _ => {'ok': true},
@@ -48,10 +53,12 @@ class _Node extends BuddyApiClient {
 void main() {
   late _Node node;
   late ServiceLiveVoiceBackend backend;
+  late LiveConnection live;
 
   setUp(() {
     node = _Node();
-    backend = ServiceLiveVoiceBackend(BuddyService(node), peer: 'peer');
+    live = LiveConnection.still();
+    backend = ServiceLiveVoiceBackend(BuddyService(node), live, peer: 'peer');
   });
 
   test('every voice action the live chat calls is in the client contract', () {
@@ -104,11 +111,29 @@ void main() {
     expect(node.calls.single.body.containsKey('voice'), isFalse);
   });
 
-  test('looks for the answer in the conversation with the peer', () async {
-    final snapshot = await backend.snapshot('note-1');
-    expect(snapshot.answer?.text, 'Hi.');
-    expect(snapshot.answer?.done, isTrue);
-    final call = node.calls.single;
-    expect((call.action, call.body['peer']), ('dm_list', 'peer'));
+  test('the answer comes with the events as it is written, and is read once it is complete', () async {
+    node.answered = false;
+    final got = <LiveSnapshot>[];
+    final heard = backend.answers('note-1').listen(got.add);
+    await pumpEventQueue();
+    expect(got.single.answer, isNull);
+
+    for (final text in ['Hi', 'Hi the']) {
+      live.deliver(LiveEvent('answers', people: const ['', 'peer'], data: {
+        'writers': [LiveWriter(key: 'note-1', text: text)],
+      }));
+    }
+    await pumpEventQueue();
+    expect(got.last.answer?.text, 'Hi the');
+    expect(got.last.answer?.done, isFalse);
+    expect(node.calls, hasLength(1), reason: 'nothing is asked while it is written');
+
+    node.answered = true;
+    live.deliver(const LiveEvent('direct', people: ['', 'peer']));
+    await pumpEventQueue();
+    expect(got.last.answer?.text, 'Hi.');
+    expect(got.last.answer?.done, isTrue);
+    expect(node.calls.map((c) => (c.action, c.body['peer'])), [('dm_list', 'peer'), ('dm_list', 'peer')]);
+    await heard.cancel();
   });
 }

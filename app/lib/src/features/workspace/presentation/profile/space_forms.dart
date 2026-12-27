@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../data/services/buddy_service.dart';
 import '../../../../design/theme/halo_ring_cache.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_form.dart';
@@ -16,6 +16,7 @@ import '../../../../domain/models/bot.dart';
 import '../../../../domain/models/profile.dart';
 import '../../../../shared/widgets/avatar.dart';
 import '../../../../design/customization/app_style.dart';
+import '../../../../data/providers.dart';
 
 /// What the person changed about a space; null is unchanged.
 typedef SpaceEdit = ({String? name, String? description, bool? public});
@@ -108,15 +109,14 @@ class _SpaceEditFormState extends State<SpaceEditForm> {
 typedef SpaceInvite = ({AccountSummary account, String role});
 
 /// Finds an account by its name and invites it.
-class SpaceInviteForm extends StatefulWidget {
-  const SpaceInviteForm({super.key, required this.service});
-  final BuddyService service;
+class SpaceInviteForm extends ConsumerStatefulWidget {
+  const SpaceInviteForm({super.key,});
 
   @override
-  State<SpaceInviteForm> createState() => _SpaceInviteFormState();
+  ConsumerState<SpaceInviteForm> createState() => _SpaceInviteFormState();
 }
 
-class _SpaceInviteFormState extends State<SpaceInviteForm> {
+class _SpaceInviteFormState extends ConsumerState<SpaceInviteForm> {
   static const _roles = ['member', 'admin', 'guest'];
 
   final _query = TextEditingController();
@@ -148,7 +148,7 @@ class _SpaceInviteFormState extends State<SpaceInviteForm> {
   Future<void> _search(String text) async {
     List<AccountSummary> found = const [];
     try {
-      found = await widget.service.searchUsers(text, limit: 8);
+      found = await ref.read(buddyServiceProvider).searchUsers(text, limit: 8);
     } catch (_) {
       // Nobody is listed; typing on asks again.
     }

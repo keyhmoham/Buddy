@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/deferred_loader.dart';
-import '../../../data/services/buddy_service.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../computer/presentation/preview_view.dart';
 import '../../tools/presentation/elpian_app/elpian_app_view.dart' deferred as elpian_app;
 import '../data/gadgets_api.dart';
-import '../../../data/providers.dart';
 
 /// The App UI view library, loaded on first use (once).
 final _elpianApp = DeferredLoader(() => elpian_app.loadLibrary());
@@ -30,7 +29,6 @@ class GadgetView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final service = context.read(buddyServiceProvider);
     final space = gadget.appWide ? spaceId : gadget.spaceId;
     if (!gadget.isApp) {
       return Center(
@@ -45,7 +43,6 @@ class GadgetView extends StatelessWidget {
     if (gadget.web || gadget.entry.isEmpty) {
       return LivePreview(
         key: ValueKey('gadget-web-${gadget.id}-$page'),
-        service: service,
         spaceId: space,
         title: title,
         page: page,
@@ -55,7 +52,6 @@ class GadgetView extends StatelessWidget {
     }
     return LivePreview(
       key: ValueKey('gadget-elpian-${gadget.id}-$page-${gadget.entry}'),
-      service: service,
       spaceId: space,
       title: title,
       page: page,
@@ -63,7 +59,6 @@ class GadgetView extends StatelessWidget {
       frameless: true,
       content: (_) => _DeferredElpianAppView(
         key: ValueKey('gadget-elpian-view-${gadget.id}'),
-        service: service,
         page: page,
         entry: gadget.entry,
         spaceId: space,
@@ -75,18 +70,15 @@ class GadgetView extends StatelessWidget {
 }
 
 /// Loads the Elpian app host library the first time a native gadget opens.
-class _DeferredElpianAppView extends StatefulWidget {
+class _DeferredElpianAppView extends ConsumerStatefulWidget {
   const _DeferredElpianAppView({
     super.key,
-    required this.service,
     required this.page,
     required this.entry,
     required this.spaceId,
     required this.roomId,
     required this.title,
   });
-
-  final BuddyService service;
   final String page;
   final String entry;
   final String spaceId;
@@ -94,10 +86,10 @@ class _DeferredElpianAppView extends StatefulWidget {
   final String title;
 
   @override
-  State<_DeferredElpianAppView> createState() => _DeferredElpianAppViewState();
+  ConsumerState<_DeferredElpianAppView> createState() => _DeferredElpianAppViewState();
 }
 
-class _DeferredElpianAppViewState extends State<_DeferredElpianAppView> {
+class _DeferredElpianAppViewState extends ConsumerState<_DeferredElpianAppView> {
   bool _ready = false;
 
   @override
@@ -123,7 +115,6 @@ class _DeferredElpianAppViewState extends State<_DeferredElpianAppView> {
       );
     }
     return elpian_app.ElpianAppView(
-      service: widget.service,
       page: widget.page,
       entry: widget.entry,
       spaceId: widget.spaceId,

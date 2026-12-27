@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../data/services/buddy_service.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import 'preview_view.dart';
@@ -12,11 +11,9 @@ class ProxyWebView extends StatelessWidget {
   const ProxyWebView(
       {super.key,
       required this.title,
-      required this.service,
       required this.page});
 
   final String title;
-  final BuddyService service;
 
   /// The gateway path: /v1/proxy/<id>/….
   final String page;
@@ -33,7 +30,7 @@ class ProxyWebView extends StatelessWidget {
       ),
       // Woken and started when needed, then shown.
       body: LivePreview(
-          service: service, page: page, title: title, embed: 'screen'),
+          page: page, title: title, embed: 'screen'),
     );
   }
 }

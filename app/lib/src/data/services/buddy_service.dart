@@ -3,6 +3,7 @@ import 'buddy/admin_api.dart';
 import 'buddy/agents_api.dart';
 import 'buddy/auth_api.dart';
 import 'buddy/buddy_api.dart';
+import 'buddy/computer_api.dart';
 import 'buddy/desk_api.dart';
 import 'buddy/files_api.dart';
 import 'buddy/market_api.dart';
@@ -26,6 +27,7 @@ class BuddyService extends BuddyApi
         AgentsApi,
         ToolsApi,
         DeskApi,
+        ComputerApi,
         PostsApi,
         MarketApi,
         RoutinesApi,
