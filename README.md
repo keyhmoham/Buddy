@@ -24,7 +24,7 @@ Docker with the Compose plugin is the only prerequisite.
 ./buddy.sh up --local
 
 # Work on the app: debug mode, edits under app/ reload it. Only for the machine
-# it runs on: open it from one address, not through a CDN.
+# it runs on: it starts on the first address it is opened from, no other.
 ./buddy.sh up --hot-reload
 
 ./buddy.sh logs   # follow logs

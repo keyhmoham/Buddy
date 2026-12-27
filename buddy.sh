@@ -6,8 +6,8 @@
 #       It serves the release web build. --hot-reload, for work on the app's
 #       source on this machine only, serves it in debug mode (flutter run) and
 #       reloads it when app/ changes: that server starts the app only on the
-#       first address it is opened from, and behind a proxy that drops
-#       WebSockets not at all (the browser stays on the splash).
+#       first address it is opened from; on any other the browser stays on
+#       the splash.
 #       The app's API is a Decillion node: by default
 #       https://preview.decillionai.com (or DECILLION_API_URL). --local
 #       talks instead to a self-hosted Decillion stack on the host's own
