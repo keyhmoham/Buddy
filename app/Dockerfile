@@ -55,6 +55,9 @@ RUN if [ "$WEB_RENDERER" = "wasm" ]; then \
         --dart-define=DECILLION_PLATFORM=${DECILLION_PLATFORM} \
         --dart-define=PAYMENTS_BASE_URL=${PAYMENTS_BASE_URL}; \
     fi
+# The large files in small pieces, so a connection that is cut costs one piece
+# and not the whole app (web/flutter_bootstrap.js puts them together).
+RUN dart run tool/web_pieces.dart build/web
 
 FROM nginx:1.29-alpine
 # Render sets PORT (commonly 10000) and routes to it. Local compose publishes

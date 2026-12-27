@@ -165,3 +165,10 @@ flutter analyze lib test e2e
 flutter test
 flutter build web --release --no-web-resources-cdn --dart-define=API_BASE_URL=same-origin
 ```
+
+The web image also runs `dart run tool/web_pieces.dart build/web`. It cuts the
+files of several megabytes that the page needs to start (`main.dart.js` and
+CanvasKit) into pieces of 512 KB. A browser where the whole files did not arrive
+(a cut or silent connection, often a phone on a VPN) starts over with the pieces
+by itself: each is asked for again until it is there and is kept, so "Try again"
+goes on where it stopped (`web/flutter_bootstrap.js`).
