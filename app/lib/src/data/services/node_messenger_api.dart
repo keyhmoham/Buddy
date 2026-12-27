@@ -143,7 +143,7 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   /// For a site that answers only a real browser (claude.ai): the node keeps a browser signed in for the person and makes the request from
   /// inside the site's own page. It keeps the session until [browserForget], and sees every request and answer.
   Future<({int status, String body, String contentType})> browserFetch(String site, String method, String path, {Map<String, String> headers = const {}, String? body, String? accept, String? session}) async {
-    final j = await _call('browser_fetch', {'site': site, 'method': method, 'path': path, if (headers.isNotEmpty) 'headers': headers, if (body != null) 'body': body, if (accept != null) 'accept': accept, if (session != null) 'session': session}, const Duration(seconds: 130));
+    final j = await _call('browser_fetch', {'site': site, 'method': method, 'path': path, if (headers.isNotEmpty) 'headers': headers, 'body': ?body, 'accept': ?accept, 'session': ?session}, const Duration(seconds: 130));
     return (status: (j['status'] as num?)?.toInt() ?? 0, body: '${j['body'] ?? ''}', contentType: '${j['content_type'] ?? ''}');
   }
 
@@ -572,7 +572,7 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
 
   @override
   Future<GroupOutcome> editGroup(String chatId, {String? name, String? topic, String avatarMxc = ''}) async => GroupOutcome.fromJson(
-      await _call('group_edit', {'chat': chatId, if (name != null) 'name': name, if (topic != null) 'topic': topic, if (avatarMxc.isNotEmpty) 'avatar_mxc': avatarMxc}, _slow));
+      await _call('group_edit', {'chat': chatId, 'name': ?name, 'topic': ?topic, if (avatarMxc.isNotEmpty) 'avatar_mxc': avatarMxc}, _slow));
 
   @override
   Future<GroupOutcome> addMember(String chatId, String user) async => GroupOutcome.fromJson(await _call('member_add', {'chat': chatId, 'user': user}, _slow));

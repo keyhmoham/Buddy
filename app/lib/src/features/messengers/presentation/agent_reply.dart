@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../data/services/buddy_service.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
@@ -12,13 +13,12 @@ import '../../../design/tokens/theme_surface.dart';
 import '../../../domain/models/mcp_directory.dart' show LoginCard;
 import '../../../shared/agui/agui.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
+import '../../../shared/rich_text/rich_post_inline.dart';
 import '../../conversation/presentation/widgets/workspace_links.dart';
 import '../../files/presentation/html_preview/html_preview.dart';
 import '../../tools/presentation/connect/mcp_login_card.dart';
 import '../../tools/presentation/elpian_app/elpian_app_view.dart';
 import 'reply_blocks.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../shared/rich_text/rich_post_inline.dart';
 
 /// How an agent's reply reaches the node's own features: the signed actions behind an AG-UI
 /// approval, the sign-in of an app, the files and pages an agent delivered. Without it (a
@@ -280,9 +280,9 @@ class _FileChipState extends State<_FileChip> {
   Future<String> _load() async {
     try {
       final f = await widget.host.service!.fetchFile(widget.id);
-      return f.name.isEmpty ? context.l10n.file : f.name;
+      return f.name.isEmpty ? appL10n.file : f.name;
     } catch (_) {
-      return context.l10n.file;
+      return appL10n.file;
     }
   }
 

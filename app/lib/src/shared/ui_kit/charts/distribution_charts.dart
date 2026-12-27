@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../palette.dart';
@@ -15,7 +16,6 @@ import '../values.dart';
 import 'chart_frame.dart';
 import 'chart_spec.dart';
 import 'viz_canvas.dart';
-import '../../../design/theme/shapes.dart';
 
 String? s(Object? v) => v == null ? null : '$v';
 

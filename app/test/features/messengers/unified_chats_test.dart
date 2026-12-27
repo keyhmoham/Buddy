@@ -1,16 +1,16 @@
 import 'package:buddy/src/design/tokens/app_icons.dart';
+import 'package:buddy/src/design/widgets/floating_chat_header.dart';
 import 'package:buddy/src/domain/models/messenger.dart';
-import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
-import 'package:buddy/src/features/messengers/presentation/network_mark.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
 import 'package:buddy/src/features/chats/presentation/chats_page.dart';
 import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
-import 'package:buddy/src/design/widgets/floating_chat_header.dart';
+import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
+import 'package:buddy/src/features/messengers/presentation/network_mark.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 import 'themed.dart';
-import 'package:buddy/src/domain/models/messenger_login.dart';
 
 void main() {
   FakeMessengerApi withChats() => FakeMessengerApi()
@@ -26,7 +26,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final d = fakeDeps(messenger: api);
-    await tester.pumpWidget(d.wrap(themedHost(themePacks.first, dark, MessengerPanel(embedded: true))));
+    await tester.pumpWidget(d.wrap(themedHost(themePacks.first, dark, const MessengerPanel(embedded: true))));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
   }
@@ -101,7 +101,7 @@ void main() {
     await tester.pumpWidget(d.wrap(themedHost(
       themePacks.first,
       false,
-      Scaffold(body: Navigator(onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => MessengerPanel(embedded: true)))),
+      Scaffold(body: Navigator(onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => const MessengerPanel(embedded: true)))),
     )));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));

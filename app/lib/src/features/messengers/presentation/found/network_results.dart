@@ -3,13 +3,19 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/inline_text.dart';
+import '../../../../core/utils/format_bytes.dart';
+import '../../../../design/customization/app_style.dart';
 import '../../../../design/theme/pack_switch.dart';
+import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
+import '../../../../design/widgets/corner_clip.dart';
+import '../../../../design/widgets/page_metrics.dart';
 import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/page_tiles.dart';
 import '../../../../design/widgets/row_parts.dart';
+import '../../../../domain/models/found_at.dart';
 import '../../../../domain/models/messenger_find.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../chat/media_view.dart' show durationLabel;
@@ -18,12 +24,6 @@ import '../platform_traits.dart';
 import 'found_actions.dart';
 import 'found_sheets.dart';
 import 'network_search.dart';
-import '../../../../design/widgets/corner_clip.dart';
-import '../../../../design/theme/shapes.dart';
-import '../../../../design/customization/app_style.dart';
-import '../../../../domain/models/found_at.dart';
-import '../../../../design/widgets/page_metrics.dart';
-import '../../../../core/utils/format_bytes.dart';
 
 String findKindLabel(BuildContext context, String kind, {bool popular = false}) => switch (kind) {
       FindKinds.people => inlineText(context, 'People', 'افراد'),

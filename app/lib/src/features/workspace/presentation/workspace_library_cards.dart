@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -15,7 +16,6 @@ import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/bot_avatar.dart';
 import 'profile/entity_profile.dart';
 import 'workspace.dart';
-import '../../../design/customization/app_style.dart';
 
 /// The picture of a [LibraryCard].
 const _pictureSize = 36.0;

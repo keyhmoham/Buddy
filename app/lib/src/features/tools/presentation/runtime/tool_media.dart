@@ -59,8 +59,9 @@ class ToolMedia {
           final b64 = out['data_base64'];
           if (b64 is String && b64.isNotEmpty) return base64.decode(b64);
           final content = out['content'];
-          if (content is String)
+          if (content is String) {
             return Uint8List.fromList(utf8.encode(content));
+          }
           throw StateError('could not read $path');
         },
       );

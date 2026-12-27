@@ -4,10 +4,10 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../palette.dart';
-import '../../../design/theme/shapes.dart';
 
 /// One entry of a legend or a tooltip.
 class LegendItem {
@@ -177,12 +177,13 @@ class TooltipLayout extends SingleChildLayoutDelegate {
       constraints.loosen();
 
   @override
-  Offset getPositionForChild(Size size, Size child) {
+  Offset getPositionForChild(Size size, Size childSize) {
+    final Size(:width, :height) = childSize;
     var x = anchor.dx + 14;
-    if (x + child.width > size.width) x = anchor.dx - 14 - child.width;
-    var y = anchor.dy - child.height / 2;
-    x = x.clamp(0, (size.width - child.width).clamp(0, double.infinity));
-    y = y.clamp(0, (size.height - child.height).clamp(0, double.infinity));
+    if (x + width > size.width) x = anchor.dx - 14 - width;
+    var y = anchor.dy - height / 2;
+    x = x.clamp(0, (size.width - width).clamp(0, double.infinity));
+    y = y.clamp(0, (size.height - height).clamp(0, double.infinity));
     return Offset(x.toDouble(), y.toDouble());
   }
 

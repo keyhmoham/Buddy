@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/context_extensions.dart';
+import '../../../../data/providers.dart';
+import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
@@ -10,8 +13,6 @@ import '../../../../design/tokens/theme_surface.dart';
 import '../../../../design/widgets/app_dialog.dart';
 import '../../../../domain/models/mcp_directory.dart';
 import 'mcp_sign_in.dart';
-import '../../../../design/theme/shapes.dart';
-import '../../../../data/providers.dart';
 
 /// Asks the person to connect their own account to the tool [botId] in the
 /// project [spaceId]: sign in with the provider (OAuth), with an OAuth client
@@ -87,7 +88,7 @@ Future<bool> connectAppAccount(
     await launchUrl(url, mode: LaunchMode.externalApplication);
   } catch (e) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      context.showMessage('$e');
     }
     return false;
   }

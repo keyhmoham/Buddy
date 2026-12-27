@@ -36,8 +36,9 @@ String usd(double v) =>
     v >= .01 || v == 0 ? '\$${v.toStringAsFixed(2)}' : '\$${compactDecimal(v)}';
 
 String perMinute(dynamic units) {
-  if (units == null || '$units'.isEmpty || asJsonNum(units) == 0)
+  if (units == null || '$units'.isEmpty || asJsonNum(units) == 0) {
     return appL10n.defaultLabel;
+  }
   return '${formatLedgerUsd(asJsonNum(units))}/min';
 }
 

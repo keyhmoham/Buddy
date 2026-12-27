@@ -23,12 +23,14 @@ class KeyValueList extends StatelessWidget {
         fontWeight: context.weight(500),
         fontFeatures: const [FontFeature.tabularFigures()]);
     Widget valueOf(Object? v, String? format, String? type) {
-      if (type == 'trend')
+      if (type == 'trend') {
         return TrendText(value: asNum(v), format: format, style: style);
-      if (type == 'badge')
+      }
+      if (type == 'badge') {
         return Pill(
             text: formatValue(v, format),
             color: p.parse(asText(v).toLowerCase()) ?? p.accent);
+      }
       if (v is List) {
         return Text(v.map((x) => formatValue(x, format)).join(', '),
             style: style);

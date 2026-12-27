@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:buddy/src/domain/models/llm_provider.dart';
+import 'package:flutter/services.dart';
 
 import '../../fake_buddy_service.dart';
 

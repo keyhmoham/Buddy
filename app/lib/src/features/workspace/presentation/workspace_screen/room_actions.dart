@@ -8,7 +8,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
     try {
       await run();
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(say(e))));
+      if (mounted) context.showMessage(say(e));
       rethrow;
     }
   }
@@ -86,9 +86,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.createRoomFailed(e))));
+      context.showMessage(context.l10n.createRoomFailed(e));
     }
   }
 
@@ -101,12 +99,13 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
       deskController.open(bot.id, title: bot.name);
       if (_compact && _mobilePage != 0) {
         setState(() => _mobilePage = 0);
-        if (mobilePages.hasClients)
+        if (mobilePages.hasClients) {
           mobilePages.animateToPage(
             0,
             duration: context.motion(320),
             curve: Curves.easeOutCubic,
           );
+        }
       }
       return;
     }

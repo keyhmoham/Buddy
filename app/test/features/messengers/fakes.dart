@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
 import 'package:buddy/src/data/services/bale_pay_gateway.dart';
 import 'package:buddy/src/data/services/messenger_api.dart';
 import 'package:buddy/src/domain/models/bale_pay.dart';
-import 'package:buddy/src/domain/models/messenger.dart';
-import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
-import 'package:buddy/src/domain/models/reaction_choices.dart';
-import 'package:buddy/src/domain/models/messenger_message.dart';
-import 'package:buddy/src/domain/models/messenger_login.dart';
-import 'package:buddy/src/domain/models/messenger_group.dart';
 import 'package:buddy/src/domain/models/gateway_exception.dart';
+import 'package:buddy/src/domain/models/messenger.dart';
+import 'package:buddy/src/domain/models/messenger_group.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
+import 'package:buddy/src/domain/models/reaction_choices.dart';
 
 BridgedMessage msg(String id, String text, {int ts = 1, bool me = false, String chat = 'chat1', String name = 'Dana', String kind = 'text', bool redacted = false, BridgedMedia? media}) =>
     BridgedMessage(
@@ -138,7 +138,6 @@ class FakeMessengerApi implements MessengerApi {
   }
 
   LibraryPage libraryPage = const LibraryPage();
-  @override
   /// Pages by kind, for a test that wants kinds to differ; a kind not in it gets [libraryPage].
   final Map<String, LibraryPage> libraryByKind = {};
   final List<String> libraryAsked = [];
@@ -146,12 +145,13 @@ class FakeMessengerApi implements MessengerApi {
 
   /// How many of the next library calls fail first (a busy network).
   int libraryFailures = 0;
+  @override
   Future<LibraryPage> library(String chatId, {String kind = 'all', String before = '', int limit = 60}) async {
     libraryAsked.add(kind);
     libraryLimits.add(limit);
     if (libraryFailures > 0) {
       libraryFailures--;
-      throw GatewayException('timeout', 'The network is busy');
+      throw const GatewayException('timeout', 'The network is busy');
     }
     return libraryByKind[kind] ?? libraryPage;
   }

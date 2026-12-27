@@ -89,7 +89,7 @@ mixin _RoomChatMessageList on _RoomChatBase {
             },
           ),
         ),
-        if (working != null) working,
+        ?working,
         if (widget.typing.isNotEmpty) _typingRow(),
       ],
     ];

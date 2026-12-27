@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
+import '../../../data/providers.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/gateway_exception.dart';
 import '../../../domain/models/messenger_login.dart';
 import 'bridged_summary.dart';
-import '../../../data/providers.dart';
 
 /// Starts (or finds) the chat with [pick] on its network and gives it as a row of the Chats list.
 Future<ChatSummary?> startNetworkChat(BuildContext context, NewChatPick pick) async {
@@ -18,13 +19,13 @@ Future<ChatSummary?> startNetworkChat(BuildContext context, NewChatPick pick) as
     final chat = repo.chat(id);
     if (chat == null) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.theChatWasMadeItWill)));
+        context.showMessage(context.l10n.theChatWasMadeItWill);
       }
       return null;
     }
     return summaryOfBridged(chat, imageUrl: api.mediaUrlNow(chat.avatar) ?? '');
   } on GatewayException catch (e) {
-    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    if (context.mounted) context.showMessage(e.message);
     return null;
   }
 }

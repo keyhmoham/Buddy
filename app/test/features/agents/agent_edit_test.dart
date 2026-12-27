@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/domain/models/bot.dart';
 import 'package:buddy/src/domain/models/llm_provider.dart';
 import 'package:buddy/src/features/agents/presentation/agents_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
@@ -74,15 +74,15 @@ class _Owner extends FakeBuddyService {
       int? diskMb}) async {
     edits.add({
       'bot': botId,
-      if (name != null) 'name': name,
-      if (description != null) 'description': description,
-      if (instructions != null) 'instructions': instructions,
-      if (provider != null) 'provider': provider,
-      if (model != null) 'model': model,
-      if (maxTurns != null) 'max_turns': maxTurns,
-      if (maxTokens != null) 'max_tokens': maxTokens,
-      if (skills != null) 'skills': skills,
-      if (cpu != null) 'cpu': cpu,
+      'name': ?name,
+      'description': ?description,
+      'instructions': ?instructions,
+      'provider': ?provider,
+      'model': ?model,
+      'max_turns': ?maxTurns,
+      'max_tokens': ?maxTokens,
+      'skills': ?skills,
+      'cpu': ?cpu,
     });
   }
 }
@@ -93,7 +93,7 @@ void main() {
     tester.view.physicalSize = const Size(1000, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
+    await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(
       home: Scaffold(
           body:
               AgentsScreen()),

@@ -137,24 +137,24 @@ Widget _chartBody(
 /// Every kit node type and its builder.
 final Map<String, KitBuilder> kitBuilders = {
   'Chart': (props, _, on) => _chart(props, _select(on)),
-  'Sparkline': (props, _, __) =>
+  'Sparkline': (props, _, _) =>
       Builder(builder: (c) => Sparkline.fromProps(props, VizPalette.of(c))),
-  'Gauge': (props, _, __) => Gauge(props: props),
+  'Gauge': (props, _, _) => Gauge(props: props),
   'Heatmap': (props, _, on) => Heatmap(props: props, onSelect: _select(on)),
   'Treemap': (props, _, on) => Treemap(props: props, onSelect: _select(on)),
   'Graph': (props, _, on) => NetworkGraph(props: props, onSelect: _select(on)),
   'DataGrid': (props, _, on) => DataGrid(props: props, onSelect: _select(on)),
-  'Stat': (props, _, __) => StatTile(props: props),
-  'KeyValue': (props, _, __) => KeyValueList(props: props),
+  'Stat': (props, _, _) => StatTile(props: props),
+  'KeyValue': (props, _, _) => KeyValueList(props: props),
   'Timeline': (props, _, on) =>
       TimelineView(props: props, onSelect: _select(on)),
   'TreeView': (props, _, on) => TreeView(props: props, onSelect: _select(on)),
-  'JsonView': (props, _, __) => JsonView(
+  'JsonView': (props, _, _) => JsonView(
       value: props['value'] ?? props['data'],
       expanded: asInt(props['expanded'], 2)),
-  'CodeBlock': (props, _, __) => CodeBlock(props: props),
-  'Progress': (props, _, __) => ProgressView(props: props),
-  'Tag': (props, _, __) =>
+  'CodeBlock': (props, _, _) => CodeBlock(props: props),
+  'Progress': (props, _, _) => ProgressView(props: props),
+  'Tag': (props, _, _) =>
       Builder(builder: (c) => Pill.fromProps(props, VizPalette.of(c))),
   'Rating': (props, _, on) {
     final change = on('change');
@@ -164,7 +164,7 @@ final Map<String, KitBuilder> kitBuilders = {
             change == null ? null : (v) => change('change', {'value': v}));
   },
   'Callout': (props, children, _) => Callout(props: props, children: children),
-  'Avatar': (props, _, __) =>
+  'Avatar': (props, _, _) =>
       Builder(builder: (c) => KitAvatar.fromProps(props, VizPalette.of(c))),
   'ResponsiveGrid': (props, children, _) =>
       ResponsiveGrid.fromProps(props, children),
@@ -178,9 +178,9 @@ final Map<String, KitBuilder> kitBuilders = {
   'Sankey': (props, _, on) => SankeyChart(props: props, onSelect: _select(on)),
   'Gantt': (props, _, on) => GanttChart(props: props, onSelect: _select(on)),
   'BoxPlot': (props, _, on) => BoxPlotChart(props: props, onSelect: _select(on)),
-  'BulletChart': (props, _, __) => BulletChart(props: props),
+  'BulletChart': (props, _, _) => BulletChart(props: props),
   'SegmentedBar': (props, _, on) => SegmentedBar(props: props, onSelect: _select(on)),
-  'RadialBars': (props, _, __) => RadialBars(props: props),
+  'RadialBars': (props, _, _) => RadialBars(props: props),
   'Sunburst': (props, _, on) => SunburstChart(props: props, onSelect: _select(on)),
   'CalendarHeatmap': (props, _, on) => CalendarHeatmap(props: props, onSelect: _select(on)),
   'WordCloud': (props, _, on) => WordCloud(props: props, onSelect: _select(on)),
@@ -195,16 +195,16 @@ final Map<String, KitBuilder> kitBuilders = {
   'Stepper': (props, _, on) => KitStepper(props: props, on: on),
   'Chat': (props, _, on) => KitChat(props: props, on: on),
   'Countdown': (props, _, on) => KitCountdown(props: props, on: on),
-  'Clock': (props, _, __) => KitClock(props: props),
+  'Clock': (props, _, _) => KitClock(props: props),
   'EmptyState': (props, _, on) => KitEmptyState(props: props, on: on),
-  'AvatarGroup': (props, _, __) => KitAvatarGroup(props: props),
+  'AvatarGroup': (props, _, _) => KitAvatarGroup(props: props),
   'Pagination': (props, _, on) => KitPagination(props: props, on: on),
   'Breadcrumbs': (props, _, on) => KitBreadcrumbs(props: props, on: on),
   // Text views.
   'Markdown': (props, _, on) => KitMarkdown(props: props, on: on),
-  'LogView': (props, _, __) => KitLogView(props: props),
-  'DiffView': (props, _, __) => KitDiffView(props: props),
-  'QRCode': (props, _, __) => KitQrCode(props: props),
+  'LogView': (props, _, _) => KitLogView(props: props),
+  'DiffView': (props, _, _) => KitDiffView(props: props),
+  'QRCode': (props, _, _) => KitQrCode(props: props),
   'Scroll': (props, children, _) {
     final horizontal = props['direction'] == 'horizontal';
     final child = children.length == 1

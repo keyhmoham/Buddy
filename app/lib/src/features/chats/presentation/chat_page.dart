@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/deferred_loader.dart';
+import '../../../data/providers.dart';
 import '../../../design/customization/props/color_props.dart';
 import '../../../design/layout/app_layout.dart';
 import '../../../design/layout/breakpoints.dart';
@@ -31,6 +33,7 @@ import '../../../shared/widgets/bot_avatar.dart';
 import '../../../shared/widgets/chat_avatar.dart';
 import '../../../shared/widgets/report_dialog.dart';
 import '../../calls/presentation/call_page.dart' deferred as call_page;
+import '../../conversation/presentation/conversation.dart';
 import '../../conversation/presentation/widgets/room_chat.dart';
 import '../../conversation/presentation/widgets/room_chat_chrome.dart';
 import '../../desk/data/desk_api.dart';
@@ -48,8 +51,6 @@ import '../../workspace/presentation/workspace_library.dart';
 import '../../workspace/presentation/workspace_library_flyout.dart';
 import 'agent_voice_sheet.dart';
 import 'widgets/brain_status.dart';
-import '../../conversation/presentation/conversation.dart';
-import '../../../data/providers.dart';
 
 part 'chat_page/conversation.dart';
 part 'chat_page/desk.dart';
@@ -74,11 +75,7 @@ Future<ChatSummary?> openAssistantChat(
     return await context.read(buddyServiceProvider).openSaved();
   } catch (e) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.couldNotOpenDecillionAssistant3('$e')),
-        ),
-      );
+      context.showMessage(context.l10n.couldNotOpenDecillionAssistant3('$e'));
     }
     return null;
   }
@@ -174,7 +171,7 @@ class _ChatPageState extends _ChatPageBase
       context.read(sessionProvider).session?.accountId ?? '';
 
   @override
-  void _hint(String text) => ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(text)));
+  void _hint(String text) => context.showMessage(text);
 
   @override
   void initState() {

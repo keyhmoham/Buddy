@@ -81,7 +81,7 @@ void main() {
     });
 
     test('depth and size are bounded', () {
-      final deep = '<b>' * 5000 + 'x' + '</b>' * 5000;
+      final deep = '${'<b>' * 5000}x${'</b>' * 5000}';
       expect(plain(parseHtml(deep)), 'x');
       final huge = 'a' * (maxHtmlChars * 3);
       expect(plain(parseHtml(huge)).length, lessThanOrEqualTo(maxHtmlChars));

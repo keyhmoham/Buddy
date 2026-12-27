@@ -1,5 +1,5 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/features/voice/voice_model.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('formatVoiceClock matches Decillion clocks', () {

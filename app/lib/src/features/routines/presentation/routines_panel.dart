@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
+import '../../../data/providers.dart';
 import '../../../design/layout/breakpoints.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
@@ -17,8 +20,6 @@ import '../../../domain/models/bot.dart';
 import 'routine_card.dart';
 import 'routine_form_dialog.dart';
 import 'routine_time_text.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../data/providers.dart';
 
 /// Opens the per-room routines manager as a floating panel (a bottom sheet on
 /// compact widths), the same as the messenger and requests panels. Lists,
@@ -43,6 +44,17 @@ Future<void> showRoutinesSheet(
 /// The filter tabs above the list, in display order.
 const _filters = ['all', 'active', 'paused', 'done', 'failed'];
 
+/// The routines of a room.
+typedef RoutinesOf = ({String space, String room});
+
+final routinesProvider = FutureProvider.autoDispose
+    .family<List<Map<String, dynamic>>, RoutinesOf>((ref, of) {
+      ref.follow(const {'routines'}, space: of.space);
+      return ref
+          .watch(buddyServiceProvider)
+          .fetchRoutines(of.space, roomId: of.room);
+    });
+
 class RoutinesPanel extends ConsumerStatefulWidget {
   const RoutinesPanel({
     super.key,
@@ -63,42 +75,22 @@ class RoutinesPanel extends ConsumerStatefulWidget {
 }
 
 class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
-  List<Map<String, dynamic>> _routines = const [];
-  bool _loading = true;
-  String? _error;
   int _filter = 0;
-  DateTime _now = DateTime.now();
 
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
+  RoutinesOf get _of => (space: widget.spaceId, room: widget.roomId);
 
-  Future<void> _load() async {
+  /// As they were read last; the ones that are known stay while they are read
+  /// again.
+  List<Map<String, dynamic>> get _routines =>
+      ref.watch(routinesProvider(_of)).value ?? const [];
+
+  Future<void> _refresh() async {
+    ref.invalidate(routinesProvider(_of));
     try {
-      final list = await ref.read(buddyServiceProvider)
-          .fetchRoutines(widget.spaceId, roomId: widget.roomId);
-      if (!mounted) return;
-      setState(() {
-        _routines = list;
-        _now = DateTime.now();
-        _loading = false;
-        _error = null;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _error = '$e';
-      });
+      await ref.read(routinesProvider(_of).future);
+    } catch (_) {
+      // The page says it.
     }
-  }
-
-  void _toast(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _create() async {
@@ -114,9 +106,9 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
           task: result['task'] as String,
           delaySec: (result['delay_sec'] as num?)?.toInt() ?? 0,
           intervalSec: (result['interval_sec'] as num?)?.toInt() ?? 0);
-      await _load();
+      await _refresh();
     } catch (e) {
-      _toast(context.l10n.createFailed(e));
+      say(appL10n.createFailed(e));
     }
   }
 
@@ -131,9 +123,9 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
           task: result['task'] as String? ?? '',
           delaySec: (result['delay_sec'] as num?)?.toInt() ?? 0,
           intervalSec: (result['interval_sec'] as num?)?.toInt() ?? 0);
-      await _load();
+      await _refresh();
     } catch (e) {
-      _toast(context.l10n.updateFailed(e));
+      say(appL10n.updateFailed(e));
     }
   }
 
@@ -142,9 +134,9 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
     final paused = statusOf(r) == 'paused';
     try {
       await ref.read(buddyServiceProvider).setRoutineStatus(id, !paused);
-      await _load();
+      await _refresh();
     } catch (e) {
-      _toast('${paused ? 'Resume' : 'Pause'} failed: $e');
+      say('${paused ? 'Resume' : 'Pause'} failed: $e');
     }
   }
 
@@ -169,9 +161,9 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
     if (!confirmed || !mounted) return;
     try {
       await ref.read(buddyServiceProvider).deleteRoutine(r['id'] as String? ?? '');
-      await _load();
+      await _refresh();
     } catch (e) {
-      _toast(context.l10n.deleteFailed(e));
+      say(appL10n.deleteFailed(e));
     }
   }
 
@@ -213,10 +205,13 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
     final scheme = Theme.of(context).colorScheme;
     final compact = MediaQuery.sizeOf(context).width < Breakpoints.compact;
     final gutter = context.space(compact ? 16 : 26);
+    final read = ref.watch(routinesProvider(_of));
+    final loading = read.isLoading && !read.hasValue;
+    final now = DateTime.now();
     final next = _dueSoon;
     final shown = _shown;
     final count = _routines.length;
-    final hasRoutines = !_loading && _routines.isNotEmpty;
+    final hasRoutines = !loading && _routines.isNotEmpty;
     return Padding(
       padding: EdgeInsets.fromLTRB(gutter, compact ? context.space(16) : context.space(22), gutter, 0),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -230,7 +225,7 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
           actions: [
             IconButton(
                 tooltip: context.l10n.refresh,
-                onPressed: _load,
+                onPressed: _refresh,
                 icon: const Icon(AppIcons.refreshCw)),
             if (widget.onHide != null)
               IconButton(
@@ -265,19 +260,16 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
         ),
         SizedBox(height: context.space(8)),
         Expanded(
-          child: _loading
+          child: loading
               ? const SkeletonList(
                   item: SkeletonCard(mediaHeight: 0), spacing: 10)
-              : _error != null && _routines.isEmpty
+              : !read.hasValue
                   ? _Empty(
                       icon: AppIcons.cloudOff,
                       title: context.l10n.couldNotLoadRoutines,
-                      body: _error!,
+                      body: '${read.error}',
                       action: FilledButton.icon(
-                          onPressed: () {
-                            setState(() => _loading = true);
-                            _load();
-                          },
+                          onPressed: _refresh,
                           icon: Icon(AppIcons.refreshCw, size: context.iconSize(18)),
                           label: Text(context.l10n.retry)))
                   : _routines.isEmpty
@@ -298,30 +290,30 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
                               title: context.l10n.noRoutines(_filters[_filter]),
                               body: context.l10n.routinesShowUpHereWhenThey(_filters[_filter]))
                           : RefreshIndicator(
-                              onRefresh: _load,
+                              onRefresh: _refresh,
                               child: ListView.separated(
                                 physics: const AlwaysScrollableScrollPhysics(),
                                 padding:
                                     context.insets(const EdgeInsets.only(top: 4, bottom: 24)),
                                 itemCount: shown.length,
-                                separatorBuilder: (_, __) =>
+                                separatorBuilder: (_, _) =>
                                     SizedBox(height: context.space(8)),
                                 itemBuilder: (context, i) => RoutineCard(
                                     routine: shown[i],
-                                    now: _now,
+                                    now: now,
                                     onEdit: () => _edit(shown[i]),
                                     onToggle: () => _toggle(shown[i]),
                                     onDelete: () => _delete(shown[i])),
                               ),
                             ),
         ),
-        if (next != null && !_loading)
+        if (next != null)
           SafeArea(
             top: false,
             child: Padding(
               padding: context.insets(const EdgeInsets.only(top: 8, bottom: 12)),
               child: _NextRunBanner(
-                  routine: next, now: _now, onTap: () => _edit(next)),
+                  routine: next, now: now, onTap: () => _edit(next)),
             ),
           ),
       ]),

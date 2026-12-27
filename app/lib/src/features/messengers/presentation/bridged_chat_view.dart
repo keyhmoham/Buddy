@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../data/providers.dart';
 import '../../../domain/models/chat_summary.dart';
 import 'agent_reply.dart';
 import 'bridged_room_page.dart';
 import 'network_mark.dart';
-import '../../../data/providers.dart';
 
 /// A bridged chat's page, for a row of the Chats list. [embedded] puts it in the
 /// detail pane beside the list (no back button of its own).

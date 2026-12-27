@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_roles.dart';
 import '../../design/tokens/theme_surface.dart';
 import 'markup_document.dart';
 import 'markup_text_controller.dart';
-import '../../design/theme/shapes.dart';
 
 /// The blocks a post can hold, as buttons that add one.
 class Palette extends StatelessWidget {
-  const Palette({required this.onAdd});
+  const Palette({super.key, required this.onAdd});
   final ValueChanged<DesignKind> onAdd;
 
   static const kinds = [
@@ -77,7 +77,7 @@ class Palette extends StatelessWidget {
 /// Bold, italic, strikethrough, code, link and mention for the text being
 /// edited; each wraps (or unwraps) the selection.
 class FormatBar extends StatelessWidget {
-  const FormatBar({required this.controller, required this.onLink});
+  const FormatBar({super.key, required this.controller, required this.onLink});
   final MarkupTextController controller;
   final VoidCallback onLink;
 
@@ -150,7 +150,7 @@ class FormatBar extends StatelessWidget {
 
 /// Asks for a link's text and address.
 class LinkDialog extends StatefulWidget {
-  const LinkDialog({required this.label});
+  const LinkDialog({super.key, required this.label});
   final String label;
   @override
   State<LinkDialog> createState() => _LinkDialogState();

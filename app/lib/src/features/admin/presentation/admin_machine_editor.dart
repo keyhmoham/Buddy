@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -15,7 +16,6 @@ import 'admin_cards.dart';
 import 'admin_charts.dart';
 import 'admin_model_editors.dart';
 import 'admin_widgets.dart';
-import '../../../design/theme/shapes.dart';
 
 class MachineEditor extends StatefulWidget {
   const MachineEditor({
@@ -89,7 +89,7 @@ class _MachineEditorState extends State<MachineEditor> {
     String? hint,
   }) {
     final value = values[key];
-    final all = <double>{...options, if (value != null) value}.toList()..sort();
+    final all = <double>{...options, ?value}.toList()..sort();
     return AppChoiceField<double?>(
       label: label,
       hint: hint,

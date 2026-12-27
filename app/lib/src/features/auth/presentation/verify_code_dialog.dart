@@ -5,7 +5,7 @@ import '../../../core/l10n/l10n.dart';
 /// Takes the emailed code: stays open on a wrong code (the reason shown under
 /// the field) and can ask for a new one after a short wait.
 class VerifyCodeDialog extends StatefulWidget {
-  const VerifyCodeDialog({
+  const VerifyCodeDialog({super.key, 
     required this.email,
     required this.initialDelivery,
     required this.resend,

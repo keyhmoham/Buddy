@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../data/providers.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../domain/models/mcp_directory.dart';
@@ -11,7 +12,6 @@ import 'mcp_connect_dialog.dart';
 import 'mcp_directory_view.dart';
 import 'mcp_sign_in.dart';
 import 'oauth_window.dart';
-import '../../../../data/providers.dart';
 
 /// The login card: an app the person needs asks them to sign in, in the chat
 /// (an agent added it, an agent called it, or the personal chat needs it). It

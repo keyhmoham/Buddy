@@ -5,11 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../data/providers.dart';
+import '../../../data/repositories/my_bots.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/page_app_bar.dart';
+import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
@@ -20,9 +23,6 @@ import '../../../shared/widgets/bot_avatar.dart';
 import '../../agents/presentation/agents_screen.dart';
 import 'market_dialogs.dart';
 import 'market_listing_row.dart';
-import '../../../design/widgets/page_metrics.dart';
-import '../../../data/providers.dart';
-import '../../../data/repositories/my_bots.dart';
 
 // The rest of what opens with this part of the app, which loads when it is
 // first needed.
@@ -210,7 +210,7 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
   Future<void> _publish() async {
     final published = await showAppForm<bool>(
       context,
-      PublishDialog(),
+      const PublishDialog(),
     );
     if (published == true) await _load();
   }

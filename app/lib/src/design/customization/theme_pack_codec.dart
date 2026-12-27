@@ -1,11 +1,12 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+
+import '../../core/l10n/l10n.dart';
+import 'app_style.dart';
+import 'theme_pack.dart';
 import 'theme_pack_v1.dart';
 import 'theme_ui_spec.dart';
-import 'theme_pack.dart';
-import 'app_style.dart';
-import '../../core/l10n/l10n.dart';
 
 const themePackSchema = 'decillion.theme/v1';
 const themePackMaxBytes = 512 * 1024;

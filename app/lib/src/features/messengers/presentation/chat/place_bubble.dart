@@ -7,14 +7,14 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/map/map_config.dart';
+import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
+import '../../../../design/widgets/corner_clip.dart';
 import '../../../../domain/models/messenger_message.dart';
 import '../../../../shared/widgets/avatar.dart';
 import 'location_picker.dart' show debugTiles;
 import 'message_ops.dart' show parsePlace;
-import '../../../../design/widgets/corner_clip.dart';
-import '../../../../design/theme/shapes.dart';
 
 /// A shared place in a chat, the way Telegram shows it: a small map with a pin on it. Tap opens the full map.
 class PlaceBubble extends StatelessWidget {

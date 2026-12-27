@@ -64,7 +64,7 @@ Future<void> showAccountProfile(
 }) async {
   await _workspace.ensure();
   if (!context.mounted) return;
-  workspace.showAccountProfile(
+  await workspace.showAccountProfile(
     context,
     accountId: accountId,
     handle: handle,

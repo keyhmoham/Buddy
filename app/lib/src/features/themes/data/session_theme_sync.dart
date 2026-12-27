@@ -6,9 +6,9 @@ import 'package:flutter/material.dart';
 import '../../../core/network/device_meta.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../design/customization/theme_pack.dart';
+import '../../../design/customization/theme_pack_codec.dart';
 import '../../../design/customization/theme_pack_controller.dart';
 import '../../../design/theme/app_settings.dart';
-import '../../../design/customization/theme_pack_codec.dart';
 
 /// Session-scoped theme sync (`auth.session_metadata_*` `/theming`).
 ///
@@ -123,8 +123,8 @@ class SessionThemeSync {
             .toRadixString(16)
             .padLeft(8, '0'),
         'pack_json': packJson,
-        if (packObj != null) 'pack': packObj,
-        if (packObj != null) 'theme': packObj,
+        'pack': ?packObj,
+        'theme': ?packObj,
         if ((packs.themeBotId ?? '').isNotEmpty) 'theme_id': packs.themeBotId,
         if ((packs.listingId ?? '').isNotEmpty) 'listing_id': packs.listingId,
       };

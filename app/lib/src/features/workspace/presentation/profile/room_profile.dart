@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/l10n/when.dart';
+import '../../../../data/providers.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/profile_parts.dart';
 import '../../../../design/widgets/row_parts.dart';
@@ -17,7 +18,6 @@ import '../../../../shared/profile/profile_view.dart';
 import '../../../../shared/widgets/avatar.dart';
 import '../workspace_format.dart';
 import 'room_profile_model.dart';
-import '../../../../data/providers.dart';
 
 /// A room of a space.
 class RoomProfilePage extends StatelessWidget {

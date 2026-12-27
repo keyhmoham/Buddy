@@ -1,7 +1,8 @@
-import 'package:buddy/src/app/app_shell.dart';
 import 'dart:convert';
 
+import 'package:buddy/src/app/app_shell.dart';
 import 'package:buddy/src/core/network/api_client.dart';
+import 'package:buddy/src/design/layout/pane_layout.dart';
 import 'package:buddy/src/design/layout/split_pane.dart';
 import 'package:buddy/src/features/desk/presentation/compact_desk.dart';
 import 'package:buddy/src/features/desk/presentation/free_desk.dart';
@@ -12,7 +13,6 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../fake_buddy_service.dart';
-import 'package:buddy/src/design/layout/pane_layout.dart';
 import '../../support/test_app.dart';
 
 /// The desktop panes of the dashboard tabs: each pair of neighbors is joined

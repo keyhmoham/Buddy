@@ -1,17 +1,17 @@
-import 'package:buddy/src/core/live/live_connection.dart';
-import 'package:buddy/src/core/live/live_event.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:buddy/src/core/live/live_connection.dart';
+import 'package:buddy/src/core/live/live_event.dart';
 import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/data/services/node_messenger_api.dart';
 import 'package:buddy/src/core/network/session_store.dart';
+import 'package:buddy/src/data/services/node_messenger_api.dart';
+import 'package:buddy/src/domain/models/gateway_exception.dart';
 import 'package:buddy/src/domain/models/messenger.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:buddy/src/domain/models/messenger_login.dart';
-import 'package:buddy/src/domain/models/gateway_exception.dart';
 
 http.Response json(int status, Object body) => http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
 

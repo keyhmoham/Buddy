@@ -3,9 +3,12 @@ import 'dart:typed_data';
 
 import 'package:buddy/src/core/map/geocoder.dart';
 import 'package:buddy/src/domain/models/messenger.dart';
+import 'package:buddy/src/domain/models/messenger_group.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
 import 'package:buddy/src/features/messengers/presentation/chat/contact_picker.dart';
-import 'package:buddy/src/features/messengers/presentation/chat/room_adapter.dart';
+import 'package:buddy/src/features/messengers/presentation/chat/device_location.dart';
 import 'package:buddy/src/features/messengers/presentation/chat/location_picker.dart';
+import 'package:buddy/src/features/messengers/presentation/chat/room_adapter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,9 +16,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'fakes.dart';
 import 'message_ops_test.dart' show rich;
 import 'themed.dart';
-import 'package:buddy/src/features/messengers/presentation/chat/device_location.dart';
-import 'package:buddy/src/domain/models/messenger_message.dart';
-import 'package:buddy/src/domain/models/messenger_group.dart';
 
 void main() {
   bubbleTests();
@@ -30,21 +30,6 @@ void main() {
       expect(phoneOf(slackOnly), isNull);
       expect(phoneOf(const PersonRef(id: 'x', identifiers: ['12'])), isNull);
     });
-
-    Future<ContactShare?> run(WidgetTester tester, FakeMessengerApi api, {String how = ''}) async {
-      ContactShare? got;
-      var done = false;
-      await tester.pumpWidget(themedHost(themePacks.first, false, Builder(builder: (context) {
-        return Scaffold(body: TextButton(onPressed: () async {
-          got = await pickContact(context, api: api, platformId: 'telegram', platformName: 'Telegram', login: 'l1', how: how);
-          done = true;
-        }, child: const Text('open')));
-      })));
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-      addTearDown(() => done);
-      return got;
-    }
 
     testWidgets('lists contacts with a number A to Z, searches, and confirms before sending', (tester) async {
       final api = FakeMessengerApi()..contactList = [ann, bob, ali, slackOnly];
@@ -207,8 +192,8 @@ void bubbleTests() {
     testWidgets('a place is a map with a pin and the credit; a contact is a card with name and number', (tester) async {
       debugTiles = NoTiles();
       addTearDown(() => debugTiles = null);
-      final place = BridgedMessage(id: '1', chatId: 'c', sender: const BridgedSender(id: 'a', name: 'Ann'), kind: 'location', body: '', ts: 1, location: 'geo:35.700000,51.400000');
-      final card = BridgedMessage(id: '2', chatId: 'c', sender: const BridgedSender(id: 'a', name: 'Ann'), kind: 'contact', body: 'Dee +1555', ts: 2, contact: const BridgedContact(name: 'Dee Lee', phone: '+1 555 123'));
+      final place = const BridgedMessage(id: '1', chatId: 'c', sender: BridgedSender(id: 'a', name: 'Ann'), kind: 'location', body: '', ts: 1, location: 'geo:35.700000,51.400000');
+      final card = const BridgedMessage(id: '2', chatId: 'c', sender: BridgedSender(id: 'a', name: 'Ann'), kind: 'contact', body: 'Dee +1555', ts: 2, contact: BridgedContact(name: 'Dee Lee', phone: '+1 555 123'));
       await tester.pumpWidget(themedHost(themePacks.first, false, Builder(builder: (context) {
         return Scaffold(body: Column(children: [
           bridgedBody(context, place, Colors.black, api: FakeMessengerApi(), onOpenLink: (_) {}),

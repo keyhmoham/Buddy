@@ -1,20 +1,20 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:buddy/src/domain/models/messenger.dart';
-import 'package:buddy/src/data/repositories/messenger_repository.dart';
-import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:buddy/src/core/map/geocoder.dart';
+import 'package:buddy/src/data/repositories/messenger_repository.dart';
+import 'package:buddy/src/domain/models/messenger.dart';
+import 'package:buddy/src/domain/models/messenger_group.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
+import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:buddy/src/features/messengers/presentation/chat/location_picker.dart';
 import 'package:buddy/src/features/messengers/presentation/chat/message_ops.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 import 'themed.dart';
-import 'package:buddy/src/domain/models/messenger_message.dart';
-import 'package:buddy/src/domain/models/messenger_group.dart';
 
 const rich = BridgedCaps(
   reply: true,
@@ -48,7 +48,7 @@ void main() {
   });
 
   test('the node\'s message flags and the chat\'s new capabilities are read', () {
-    final m = BridgedMessage.fromJson({'id': '1', 'sender': {}, 'forwarded': true, 'view_once': true, 'pinned': true, 'starred': true, 'expires_at': 99});
+    final m = BridgedMessage.fromJson({'id': '1', 'sender': <String, dynamic>{}, 'forwarded': true, 'view_once': true, 'pinned': true, 'starred': true, 'expires_at': 99});
     expect((m.forwarded, m.viewOnce, m.pinned, m.starred, m.expiresAt), (true, true, true, true, 99));
     final c = BridgedCaps.fromJson({'forward': true, 'pin_message': true, 'silent': true, 'schedule': true, 'view_once': true, 'set_disappear': true, 'star': true, 'contact': true, 'video_note': true});
     expect([c.forward, c.pinMessage, c.silent, c.schedule, c.viewOnce, c.setDisappear, c.star, c.contact, c.videoNote].every((b) => b), isTrue);
@@ -84,8 +84,8 @@ void main() {
         ]
         ..messages['chat1'] = [
           msg(r'$1', 'Send me the invoice today', ts: 1),
-          BridgedMessage(id: r'$2', chatId: 'chat1', sender: const BridgedSender(id: '@dana', name: 'Dana'), kind: 'text', body: 'See the report', ts: 2, forwarded: true, pinned: true),
-          BridgedMessage(id: r'$3', chatId: 'chat1', sender: const BridgedSender(id: '@dana', name: 'Dana'), kind: 'location', body: '', ts: 3, location: 'geo:35.700000,51.400000'),
+          const BridgedMessage(id: r'$2', chatId: 'chat1', sender: BridgedSender(id: '@dana', name: 'Dana'), kind: 'text', body: 'See the report', ts: 2, forwarded: true, pinned: true),
+          const BridgedMessage(id: r'$3', chatId: 'chat1', sender: BridgedSender(id: '@dana', name: 'Dana'), kind: 'location', body: '', ts: 3, location: 'geo:35.700000,51.400000'),
         ];
       final deps = fakeDeps(messenger: api);
       final repo = deps.messengers!;

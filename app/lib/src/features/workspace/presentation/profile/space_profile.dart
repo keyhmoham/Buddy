@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../data/providers.dart';
 import '../../../../design/theme/halo_ring_cache.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_dialog.dart';
@@ -27,7 +28,6 @@ import 'space_forms.dart';
 import 'space_profile_model.dart';
 import 'space_rooms.dart';
 import 'space_usage.dart';
-import '../../../../data/providers.dart';
 
 /// What the space's page returns when the person left or deleted it, so what
 /// was open of it closes too.
@@ -364,7 +364,7 @@ class SpaceProfilePage extends StatelessWidget {
   Future<void> _invite(BuildContext context, SpaceProfileModel model) async {
     final who = await showAppForm<SpaceInvite>(
       context,
-      SpaceInviteForm(),
+      const SpaceInviteForm(),
     );
     if (who == null || !context.mounted) return;
     final l10n = context.l10n;

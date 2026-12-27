@@ -133,8 +133,8 @@ class _WebPageWebViewState extends State<_WebPageWebView>
         _controller = controller;
         widget.onReady(this);
       },
-      onLoadStart: (_, __) => widget.onStatus(loading: true),
-      onLoadStop: (_, __) {
+      onLoadStart: (_, _) => widget.onStatus(loading: true),
+      onLoadStop: (_, _) {
         widget.onStatus(loading: false);
         _sendTheme();
       },

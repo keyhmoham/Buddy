@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/utils/context_extensions.dart';
 import '../../../data/repositories/messenger_repository.dart';
 import '../../../data/services/messenger_api.dart';
 import '../../../design/theme/style_context.dart';
@@ -169,8 +170,8 @@ Future<void> showAiMessenger(
   required MessengerApi api,
   OpenBridgedChat? onOpenChat,
 }) async {
-  var again = true;
-  while (again && context.mounted) {
+  for (var again = true; again;) {
+    if (!context.mounted) return;
     again = false;
     final action = await showAppForm<AiAction>(
       context,
@@ -206,10 +207,9 @@ Future<void> showAiMessenger(
           final chat = repo.chat(id);
           if (chat != null) await onOpenChat?.call(chat);
         } on GatewayException catch (e) {
-          if (context.mounted)
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(e.message)));
+          if (context.mounted) {
+            context.showMessage(e.message);
+          }
         }
     }
   }

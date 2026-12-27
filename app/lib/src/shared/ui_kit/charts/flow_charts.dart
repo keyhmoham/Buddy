@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../data_widgets.dart' show Pill;
 import '../palette.dart';
@@ -13,7 +14,6 @@ import '../values.dart';
 import 'chart_frame.dart';
 import 'chart_spec.dart';
 import 'viz_canvas.dart';
-import '../../../design/theme/shapes.dart';
 
 String? _s(Object? v) => v == null ? null : '$v';
 
@@ -166,7 +166,7 @@ class WaterfallChart extends StatelessWidget {
                 if (b.$4 != 0) LegendItem(b.$4 > 0 ? context.l10n.increase : context.l10n.decrease, b.$4 > 0 ? up : down, value: formatValue(b.$3 - b.$2, '+${format ?? 'number'}')),
                 LegendItem(b.$4 == 0 ? context.l10n.total : context.l10n.runningTotal, total, value: formatValue(b.$3, format)),
               ],
-              detail: {'label': b.$1, 'value': b.$3 - b.$2, 'total': b.$3, if (row != null) 'row': row});
+              detail: {'label': b.$1, 'value': b.$3 - b.$2, 'total': b.$3, 'row': ?row});
         },
       ),
     );

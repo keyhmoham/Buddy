@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_menu.dart';
 import 'phone_countries.dart';
-import '../../../../design/theme/shapes.dart';
 
 /// A phone number box with a country menu beside it (flag, name, calling code). The person types the national
 /// number; the code is added by [composePhone] when the form is sent, not here.

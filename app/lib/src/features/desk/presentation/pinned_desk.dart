@@ -4,6 +4,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
+import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/sky_ui.dart';
@@ -11,7 +12,6 @@ import '../../../design/widgets/soft_card.dart';
 import '../domain/desk_models.dart';
 import 'desk_controller.dart';
 import 'tool_avatar.dart';
-import '../../../design/tokens/theme_roles.dart';
 
 /// The pinned desk: card windows people pinned, kept as shortcuts, in a grid.
 /// Each shows a live preview of its frontend; opening one puts it back on the

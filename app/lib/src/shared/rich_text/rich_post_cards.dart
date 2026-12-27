@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/utils/capitalized.dart';
 import '../../design/theme/halo_ring_cache.dart';
 import '../../design/theme/theme_chrome.dart';
 import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../../design/widgets/page_parts.dart';
+import '../../design/widgets/surface_box.dart';
 import '../widgets/avatar.dart';
+import 'post_links.dart';
 import 'rich_post_blocks.dart';
 import 'rich_post_inline.dart';
-import '../../design/widgets/surface_box.dart';
-import 'post_links.dart';
-import '../../core/utils/capitalized.dart';
 
 class CalloutCard extends StatelessWidget {
-  const CalloutCard({
+  const CalloutCard({super.key, 
     required this.tone,
     required this.lines,
     this.onLinkTap,
@@ -63,7 +63,7 @@ class CalloutCard extends StatelessWidget {
 
 /// Renders a `:::card` directive as a themed info card.
 class InfoCard extends StatelessWidget {
-  const InfoCard(this.card);
+  const InfoCard(this.card, {super.key});
   final PostCard card;
 
   @override

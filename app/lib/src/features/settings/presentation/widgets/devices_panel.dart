@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/device_meta.dart';
 import '../../../../core/network/session_store.dart';
+import '../../../../core/utils/context_extensions.dart';
+import '../../../../data/providers.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_colors.dart';
 import '../../../../design/tokens/app_icons.dart';
@@ -14,18 +16,31 @@ import '../../../../design/widgets/panel_header.dart';
 import '../../../../design/widgets/panel_scaffold.dart';
 import '../../../../design/widgets/quiet_list.dart';
 import '../../../../design/widgets/settings_kit.dart';
+import '../../../../design/widgets/settings_read.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../design/widgets/soft_card.dart';
-import '../../../../data/providers.dart';
 
 /// Settings → Active sessions: every place this account is signed in.
 Future<void> showDevicesPanel(
   BuildContext context,
 ) => showFloatingPanel(
   context,
-  DevicesPanel(),
+  const DevicesPanel(),
   maxWidth: 560,
 );
+
+/// Where the person is signed in. This device says what it is first, so that
+/// the others see its name.
+final _devicesProvider =
+    FutureProvider.autoDispose<List<DeviceSession>>((ref) async {
+      final service = ref.watch(buddyServiceProvider);
+      try {
+        await service.sessionUpdate(meta: thisDeviceMeta());
+      } catch (_) {
+        // The list is there without it.
+      }
+      return (await service.sessionsList()).sessions;
+    });
 
 class DevicesPanel extends ConsumerStatefulWidget {
   const DevicesPanel({
@@ -41,65 +56,25 @@ class DevicesPanel extends ConsumerStatefulWidget {
 }
 
 class _DevicesPanelState extends ConsumerState<DevicesPanel> {
-  bool _loading = true;
+  /// Someone is being signed out.
   bool _busy = false;
-  String? _error;
-  List<DeviceSession> _sessions = const [];
 
-  @override
-  void initState() {
-    super.initState();
-    _bootstrap();
-  }
+  Future<void> _refresh() => ref.refresh(_devicesProvider.future);
 
-  Future<void> _bootstrap() async {
-    try {
-      await ref.read(buddyServiceProvider).sessionUpdate(meta: thisDeviceMeta());
-    } catch (_) {}
-    await _load();
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final result = await ref.read(buddyServiceProvider).sessionsList();
-      if (!mounted) return;
-      setState(() {
-        _sessions = result.sessions;
-        _loading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = '$e';
-        _loading = false;
-      });
-    }
-  }
-
-  Future<void> _revoke({String? session, bool others = false}) async {
+  Future<void> _revoke({DeviceSession? session, bool others = false}) async {
     setState(() => _busy = true);
     try {
-      await ref.read(buddyServiceProvider).sessionRevoke(
-        session: session,
-        others: others,
-      );
-      final revokedSelf =
-          session != null && _sessions.any((s) => s.id == session && s.current);
-      if (revokedSelf) {
+      await ref
+          .read(buddyServiceProvider)
+          .sessionRevoke(session: session?.id, others: others);
+      if (session?.current ?? false) {
         await ref.read(sessionProvider.notifier).logout();
-        if (mounted) Navigator.of(context).maybePop();
+        if (mounted) await Navigator.of(context).maybePop();
         return;
       }
-      await _load();
+      if (mounted) await _refresh();
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.couldnTUpdateDevices(e))));
+      say(appL10n.couldnTUpdateDevices(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -114,7 +89,7 @@ class _DevicesPanelState extends ConsumerState<DevicesPanel> {
       action: context.l10n.signOut,
       destructive: true,
     );
-    if (ok) await _revoke(session: session.id);
+    if (ok) await _revoke(session: session);
   }
 
   Future<void> _confirmRevokeOthers() async {
@@ -130,127 +105,115 @@ class _DevicesPanelState extends ConsumerState<DevicesPanel> {
     if (ok) await _revoke(others: true);
   }
 
-  Widget _embeddedBody() {
-    final others = _sessions.where((s) => !s.current).length;
-    return SettingsRefreshHook(
-      onRefresh: _load,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (_error != null) SettingsError(_error!, onRetry: _load),
+  @override
+  Widget build(BuildContext context) {
+    final read = ref.watch(_devicesProvider);
+    final sessions = read.value;
+    final others = sessions?.where((s) => !s.current).length ?? 0;
+    if (!widget.embedded) return _panel(read, others);
+    return SettingsRead(
+      read: read,
+      onRefresh: _refresh,
+      children: [
+        SettingsGroup(
+          caption: sessions == null
+              ? context.l10n.signedIn
+              : context.l10n.signedIn2(sessions.length),
+          footer: context.l10n.eachDeviceHasItsOwnKey,
+          children: switch (sessions) {
+            null => const [SettingsLoading()],
+            [] => [
+              SettingsEmpty(
+                icon: AppIcons.monitorSmartphone,
+                title: context.l10n.noActiveSessions,
+                message: context.l10n.signInOnAPhoneOr,
+              ),
+            ],
+            _ => [
+              for (final s in sessions)
+                _SessionTile(
+                  session: s,
+                  busy: _busy,
+                  onSignOut: s.current ? null : () => _confirmRevoke(s),
+                ),
+            ],
+          },
+        ),
+        if (others > 0)
           SettingsGroup(
-            caption: _loading ? context.l10n.signedIn : context.l10n.signedIn2(_sessions.length),
-            footer: context.l10n.eachDeviceHasItsOwnKey,
-            children: _loading
-                ? const [SettingsLoading()]
-                : _sessions.isEmpty
-                ? [
-                    SettingsEmpty(
-                      icon: AppIcons.monitorSmartphone,
-                      title: context.l10n.noActiveSessions,
-                      message:
-                          context.l10n.signInOnAPhoneOr,
-                    ),
-                  ]
-                : [
-                    for (final s in _sessions)
-                      _SessionTile(
+            children: [
+              QuietTile(
+                icon: AppIcons.monitorSmartphone,
+                label: context.l10n.signOutOtherDevices,
+                subtitle: context.l10n.keepOnlyThisDeviceSignedIn,
+                danger: true,
+                onTap: _busy ? null : _confirmRevokeOthers,
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _panel(AsyncValue<List<DeviceSession>> read, int others) {
+    final scheme = Theme.of(context).colorScheme;
+    final sessions = read.value ?? const [];
+    return PanelScaffold(
+      header: PanelHeader(
+        title: context.l10n.devices,
+        subtitle: context.l10n.everyPlaceThisAccountIsSigned,
+        icon: AppIcons.monitorSmartphone,
+      ),
+      body: RefreshIndicator(
+        onRefresh: _refresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            if (read.error case final error? when !read.isLoading)
+              Padding(
+                padding: context.insets(
+                  const EdgeInsets.only(bottom: AppSpacing.sm),
+                ),
+                child: Text('$error', style: TextStyle(color: scheme.error)),
+              ),
+            SectionLabel(context.l10n.signedIn2(sessions.length)),
+            SizedBox(height: context.space(AppSpacing.sm)),
+            if (read.isLoading && !read.hasValue)
+              const SkeletonList(itemCount: 3)
+            else if (sessions.isEmpty)
+              SoftCard(
+                child: Text(
+                  context.l10n.signInOnAPhoneOr,
+                  style: TextStyle(color: scheme.onSurfaceVariant),
+                ),
+              )
+            else
+              SoftCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    for (final (i, s) in sessions.indexed) ...[
+                      if (i > 0) const Divider(height: 1),
+                      _DeviceRow(
                         session: s,
                         busy: _busy,
                         onSignOut: s.current ? null : () => _confirmRevoke(s),
                       ),
+                    ],
                   ],
-          ),
-          if (others > 0)
-            SettingsGroup(
-              children: [
-                QuietTile(
-                  icon: AppIcons.monitorSmartphone,
-                  label: context.l10n.signOutOtherDevices,
-                  subtitle: context.l10n.keepOnlyThisDeviceSignedIn,
-                  danger: true,
-                  onTap: _busy ? null : _confirmRevokeOthers,
                 ),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (widget.embedded) return _embeddedBody();
-    final scheme = Theme.of(context).colorScheme;
-    final others = _sessions.where((s) => !s.current).length;
-    final sessions = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (_error != null)
-          Padding(
-            padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.sm)),
-            child: Text(_error!, style: TextStyle(color: scheme.error)),
-          ),
-        if (!widget.embedded) ...[
-          SectionLabel(context.l10n.signedIn2(_sessions.length)),
-          SizedBox(height: context.space(AppSpacing.sm)),
-        ],
-        if (_loading)
-          widget.embedded
-              ? Padding(
-                  padding: context.insets(const EdgeInsets.symmetric(vertical: 24)),
-                  child: const Center(child: CircularProgressIndicator()),
-                )
-              : const SkeletonList(itemCount: 3)
-        else if (_sessions.isEmpty)
-          SoftCard(
-            child: Text(
-              context.l10n.signInOnAPhoneOr,
-              style: TextStyle(color: scheme.onSurfaceVariant),
-            ),
-          )
-        else
-          SoftCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                for (var i = 0; i < _sessions.length; i++) ...[
-                  if (i > 0) const Divider(height: 1),
-                  _DeviceRow(
-                    session: _sessions[i],
-                    busy: _busy,
-                    onSignOut: _sessions[i].current
-                        ? null
-                        : () => _confirmRevoke(_sessions[i]),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        if (others > 0) ...[
-          SizedBox(height: context.space(AppSpacing.md)),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: OutlinedButton(
-              onPressed: _busy ? null : _confirmRevokeOthers,
-              child: Text(context.l10n.signOutOtherDevices),
-            ),
-          ),
-        ],
-      ],
-    );
-    return PanelScaffold(
-      header: PanelHeader(
-        title: context.l10n.devices,
-        subtitle:
-            context.l10n.everyPlaceThisAccountIsSigned,
-        icon: AppIcons.monitorSmartphone,
-      ),
-      body: RefreshIndicator(
-        onRefresh: _load,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          children: [sessions],
+              ),
+            if (others > 0) ...[
+              SizedBox(height: context.space(AppSpacing.md)),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OutlinedButton(
+                  onPressed: _busy ? null : _confirmRevokeOthers,
+                  child: Text(context.l10n.signOutOtherDevices),
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );

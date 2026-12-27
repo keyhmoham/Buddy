@@ -78,10 +78,10 @@ class ElpianAppHost {
   };
 
   Map<String, HostCallHandler> handlers() => {
-        'decillion.env': (_, __) => HostValues.reply('object', {...env(), 'appUrl': appUrl}),
+        'decillion.env': (_, _) => HostValues.reply('object', {...env(), 'appUrl': appUrl}),
         'decillion.request': _request,
         'decillion.compact': _compact,
-        'decillion.expand': (_, __) {
+        'decillion.expand': (_, _) {
           onExpand?.call();
           return HostValues.reply('bool', onExpand != null);
         },

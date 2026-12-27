@@ -5,28 +5,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
-import 'developer_format.dart';
+import '../data/developer_reads.dart';
 import 'developer_parts.dart';
 
-class Computers extends Loaded {
+class Computers extends DeveloperPage {
   const Computers({super.key, required super.org});
   @override
   ConsumerState<Computers> createState() => _ComputersState();
 }
 
-class _ComputersState extends LoadedState<Computers> {
+class _ComputersState extends DeveloperPageState<Computers> {
   @override
-  Future<Json> fetch() async {
-    final results =
-        await Future.wait([call('computers_list'), call('computers_options')]);
-    return {'list': results[0]['computers'], 'options': results[1]};
-  }
+  DeveloperRead get read => developerComputersProvider(widget.org);
 
   Future<void> _create() async {
     final input = await showAppDialog<Json>(
@@ -64,7 +61,7 @@ class _ComputersState extends LoadedState<Computers> {
         ),
       );
     } catch (e) {
-      if (mounted) snack(context, '$e');
+      say('$e');
     }
   }
 

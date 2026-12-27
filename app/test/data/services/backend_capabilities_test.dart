@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/data/services/backend_capabilities.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 /// The admin console sends its calls through BuddyService.invokeAction,
 /// which refuses any action missing from the client contract before it

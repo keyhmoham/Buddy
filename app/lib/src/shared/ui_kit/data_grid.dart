@@ -8,15 +8,15 @@ import 'package:buddy/src/elpian/core/lenient.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/utils/capitalized.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
+import '../../design/widgets/corner_clip.dart';
 import 'charts/chart_spec.dart';
 import 'charts/polar_charts.dart';
 import 'data_widgets.dart';
 import 'palette.dart';
 import 'values.dart';
-import '../../design/widgets/corner_clip.dart';
-import '../../core/utils/capitalized.dart';
 
 class GridColumn {
   GridColumn({
@@ -459,7 +459,7 @@ class _DataGridState extends State<DataGrid> {
               width: 28,
               height: 28,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) =>
+              errorBuilder: (_, _, _) =>
                   const SizedBox(width: 28, height: 28)),
         );
       case 'avatar':

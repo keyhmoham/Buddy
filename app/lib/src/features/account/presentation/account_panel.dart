@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
+import '../../../data/providers.dart';
 import '../../../data/services/push_notification_service.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -11,11 +13,10 @@ import '../../../design/widgets/panel_scaffold.dart';
 import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/bale_pay.dart';
+import 'account_area.dart';
 import 'account_forms.dart';
 import 'account_hub_content.dart';
 import 'bale_pay_panel.dart';
-import 'account_area.dart';
-import '../../../data/providers.dart';
 
 /// Opens one account area as a modal panel.
 Future<void> showAccountPanel(
@@ -115,13 +116,11 @@ class _AccountPanelState extends ConsumerState<AccountPanel> {
           body: request, timeout: const Duration(minutes: 10));
       if (!mounted) return;
       setState(() => results = {...results, endpoint.label: value});
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(inLanguage('${endpoint.label} completed', '${appL10n.data(endpoint.label)} انجام شد'))));
+      context.showMessage(inLanguage('${endpoint.label} completed', '${appL10n.data(endpoint.label)} انجام شد'));
       await load();
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('${endpoint.label}: $error')));
+      context.showMessage('${endpoint.label}: $error');
     }
   }
 
@@ -136,14 +135,12 @@ class _AccountPanelState extends ConsumerState<AccountPanel> {
         changed = true;
       }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(changed
+      context.showMessage(changed
               ? context.l10n.notifications2(enabled ? 'enabled' : 'disabled')
-              : context.l10n.notificationPermissionWasNotGranted)));
+              : context.l10n.notificationPermissionWasNotGranted);
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.l10n.notificationUpdateFailed(error))));
+        context.showMessage(context.l10n.notificationUpdateFailed(error));
       }
     }
   }

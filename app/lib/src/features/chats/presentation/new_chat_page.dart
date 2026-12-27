@@ -5,9 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../data/providers.dart';
+import '../../../data/repositories/my_bots.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/page_app_bar.dart';
+import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/row_parts.dart';
@@ -20,14 +23,11 @@ import '../../../shared/widgets/bot_avatar.dart';
 import '../../messengers/presentation/network_mark.dart';
 import '../../messengers/presentation/new_messenger_chat.dart';
 import '../../messengers/presentation/row_avatar.dart';
-import '../../../design/widgets/page_metrics.dart';
-import '../../../data/providers.dart';
-import '../../../data/repositories/my_bots.dart';
 
 /// Picks who to start a direct chat with: a person or agent found by @handle,
 /// or one of the account's own agents. Pops with the chosen account id.
 class NewChatPage extends ConsumerStatefulWidget {
-  const NewChatPage();
+  const NewChatPage({super.key});
 
   @override
   ConsumerState<NewChatPage> createState() => _NewChatPageState();

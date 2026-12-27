@@ -79,7 +79,7 @@ Future<T?> showDockedPanel<T>({
     barrierLabel: context.l10n.data(barrierLabel),
     barrierColor: AppSurfaces.barrierOf(context),
     transitionDuration: context.motion(250),
-    pageBuilder: (routeContext, animation, __) {
+    pageBuilder: (routeContext, animation, _) {
       final size = MediaQuery.sizeOf(routeContext);
       final panelWidth = math.min(width, size.width);
       final full = panelWidth >= size.width - 1;
@@ -114,7 +114,7 @@ Future<T?> showDockedPanel<T>({
         child: panel,
       );
     },
-    transitionBuilder: (_, __, ___, child) => child,
+    transitionBuilder: (_, _, _, child) => child,
   );
 }
 

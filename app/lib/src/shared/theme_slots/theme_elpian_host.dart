@@ -3,8 +3,8 @@ import 'dart:async';
 import '../../core/network/node_address.dart';
 import '../../core/network/program_requests.dart';
 import '../../data/services/buddy_service.dart';
-import '../elpian/host_values.dart';
 import '../../elpian/vm/vm_runtime_client.dart';
+import '../elpian/host_values.dart';
 
 /// Host bridge for theme-declared Elpian programs (UI islands / slot panels).
 ///
@@ -39,15 +39,15 @@ class ThemeElpianHost {
   }
 
   Map<String, HostCallHandler> handlers() => {
-        'decillion.env': (_, __) => HostValues.reply('object', {
+        'decillion.env': (_, _) => HostValues.reply('object', {
               ...env(),
               'slot': slot,
               'kind': 'theme',
             }),
         'decillion.request': _request,
         'decillion.navigate': _navigate,
-        'decillion.compact': (_, __) => HostValues.reply('bool', false),
-        'decillion.expand': (_, __) => HostValues.reply('bool', false),
+        'decillion.compact': (_, _) => HostValues.reply('bool', false),
+        'decillion.expand': (_, _) => HostValues.reply('bool', false),
       };
 
   FutureOr<String> _navigate(String apiName, String payload) {

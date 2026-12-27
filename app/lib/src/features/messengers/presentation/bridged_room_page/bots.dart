@@ -12,16 +12,16 @@ mixin _BridgedRoomPageBots on _BridgedRoomPageBase {
         if (u != null && (u.scheme == 'https' || u.scheme == 'http')) {
           await _openUrl(u);
         } else {
-          _snack(context.l10n.couldNotOpenThatLink);
+          say(context.l10n.couldNotOpenThatLink);
         }
       case 'copy':
         await Clipboard.setData(ClipboardData(text: b.url));
-        _snack(context.l10n.copied);
+        say(appL10n.copied);
       case 'text':
         try {
           await widget.repo.send(chat.id, b.text);
         } catch (e) {
-          _snack(_errorText(e));
+          say(_errorText(e));
         }
       case 'callback' || 'webapp':
         setState(() => _pressing = b.id);
@@ -29,12 +29,12 @@ mixin _BridgedRoomPageBots on _BridgedRoomPageBase {
           final r = await widget.repo.pressButton(chat.id, m.id, b.id);
           await _showPressResult(r);
         } catch (e) {
-          _snack(_errorText(e));
+          say(_errorText(e));
         } finally {
           if (mounted) setState(() => _pressing = '');
         }
       default:
-        _snack(context.l10n.buttonNotAvailable);
+        say(context.l10n.buttonNotAvailable);
     }
   }
 
@@ -53,7 +53,7 @@ mixin _BridgedRoomPageBots on _BridgedRoomPageBase {
     if (r.alert) {
       await showDialog<void>(context: context, builder: (c) => AlertDialog(content: Text(r.text), actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(context.l10n.close))]));
     } else {
-      _snack(r.text);
+      say(r.text);
     }
   }
 
@@ -62,7 +62,7 @@ mixin _BridgedRoomPageBots on _BridgedRoomPageBase {
     try {
       await _showPressResult(await widget.repo.pressButton(chat.id, '', 'menu'));
     } catch (e) {
-      _snack(_errorText(e));
+      say(_errorText(e));
     }
   }
 
@@ -95,7 +95,7 @@ mixin _BridgedRoomPageBots on _BridgedRoomPageBase {
         await launchUrl(u, mode: LaunchMode.externalApplication);
       }
     } catch (_) {
-      _snack(context.l10n.couldNotOpenThatLink);
+      say(appL10n.couldNotOpenThatLink);
     }
   }
 

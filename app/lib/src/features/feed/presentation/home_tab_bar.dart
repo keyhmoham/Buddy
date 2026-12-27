@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/customization/props/color_props.dart';
 import '../../../design/customization/props/layout_props.dart';
 import '../../../design/customization/props/shape_props.dart';
@@ -19,7 +20,6 @@ import '../../../domain/models/chat_summary.dart';
 import '../../../shared/pet/decillion_look.dart';
 import '../../../shared/pet/pet.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
-import '../../../design/customization/app_style.dart';
 
 /// The places of the app on a phone: a capsule that floats over the page, or a
 /// bar at its edge, as the theme has it. The chosen place has a soft mark

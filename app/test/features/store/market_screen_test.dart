@@ -1,10 +1,10 @@
 import 'package:buddy/src/design/tokens/app_icons.dart';
+import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
+import 'package:buddy/src/domain/models/bot.dart';
+import 'package:buddy/src/features/store/presentation/market_screen.dart';
+import 'package:buddy/src/features/themes/presentation/themes_store_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/domain/models/bot.dart';
-import 'package:buddy/src/features/themes/presentation/themes_store_screen.dart';
-import 'package:buddy/src/features/store/presentation/market_screen.dart';
-import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
 
 import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
@@ -17,7 +17,7 @@ Finder _tab(String name) => find.descendant(
 
 void main() {
   testWidgets('agents and apps can both be got', (tester) async {
-    await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(MaterialApp(
+    await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(const MaterialApp(
         home: Scaffold(
           body: MarketScreen(),
         ),
@@ -52,7 +52,7 @@ void main() {
     for (final size in [const Size(390, 844), const Size(1200, 900)]) {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
-      await tester.pumpWidget(deps.wrap(MaterialApp(
+      await tester.pumpWidget(deps.wrap(const MaterialApp(
           home: Scaffold(
             body: MarketScreen(tab: MarketTab.agents),
           ),
@@ -64,7 +64,7 @@ void main() {
       expect(find.text('Studio 0'), findsNothing);
       expect(find.text('Get'), findsWidgets);
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(deps.wrap(MaterialApp(
+      await tester.pumpWidget(deps.wrap(const MaterialApp(
           home: Scaffold(
             body: ThemesStoreScreen(),
           ),
@@ -91,7 +91,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(TestApp(_CatalogService()).wrap(MaterialApp(
+    await tester.pumpWidget(TestApp(_CatalogService()).wrap(const MaterialApp(
         home: Scaffold(
           body: MarketScreen(),
         ),
@@ -116,7 +116,7 @@ void main() {
     tester,
   ) async {
     final service = _CatalogService();
-    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
+    await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(
         home: Scaffold(
           body: MarketScreen(),
         ),
@@ -175,7 +175,7 @@ class _CatalogService extends FakeBuddyService {
           category: 'Apps',
           installs: 10 + i,
         ),
-      MarketListing(
+      const MarketListing(
         id: 'theme-1',
         publisherId: 'p',
         botId: 'theme-bot',

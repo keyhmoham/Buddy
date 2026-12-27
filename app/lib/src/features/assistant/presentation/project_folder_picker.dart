@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/utils/json_read.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../data/assistant_reads.dart';
 import 'assistant_common.dart';
-import '../../../data/providers.dart';
 
 /// Picks a folder of the current project's computer to attach: browse the
 /// workspace, then attach. Agents always get read and write access, so there
@@ -31,62 +30,15 @@ class ProjectFolderPicker extends ConsumerStatefulWidget {
 
 class _ProjectFolderPickerState extends ConsumerState<ProjectFolderPicker> {
   String path = '';
-  List<String> dirs = const [];
-  String note = '';
-  bool failed = false;
-  bool loading = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _list();
-  }
-
-  Future<void> _list() async {
-    setState(() {
-      loading = true;
-      note = '';
-      failed = false;
-    });
-    try {
-      final out = asJsonMap(
-        await ref.read(buddyServiceProvider).invokeAction(
-          'spaces',
-          'sandbox_files',
-          body: {'space': widget.space, 'operation': 'list', 'path': path},
-        ),
-      );
-      final items = jsonList(out['items']);
-      if (!mounted) return;
-      setState(() {
-        dirs = [
-          for (final i in items)
-            if (i['type'] == 'dir') '${i['name']}',
-        ]..sort();
-        failed = out['ok'] == false;
-        note = failed ? '${out['error'] ?? ''}' : '';
-      });
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          dirs = const [];
-          failed = true;
-          note = errorText(e);
-        });
-      }
-    } finally {
-      if (mounted) setState(() => loading = false);
-    }
-  }
-
-  void _open(String next) {
-    path = next;
-    _list();
-  }
+  void _open(String next) => setState(() => path = next);
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final here = projectFoldersProvider((space: widget.space, path: path));
+    final folders = ref.watch(here);
+    final loading = folders.isLoading;
     final scheme = Theme.of(context).colorScheme;
     final parts = path.isEmpty ? <String>[] : path.split('/');
     final media = MediaQuery.of(context);
@@ -144,7 +96,7 @@ class _ProjectFolderPickerState extends ConsumerState<ProjectFolderPicker> {
               height: 2,
               child: loading ? const LinearProgressIndicator() : null,
             ),
-            Expanded(child: _list_(context)),
+            Expanded(child: _folders(folders, () => ref.invalidate(here))),
             const Divider(height: 1),
             Padding(
               padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 12)),
@@ -206,9 +158,11 @@ class _ProjectFolderPickerState extends ConsumerState<ProjectFolderPicker> {
     );
   }
 
-  Widget _list_(BuildContext context) {
+  Widget _folders(AsyncValue<List<String>> read, VoidCallback again) {
+    final dirs = read.value ?? const <String>[];
+    final failed = read.hasError && !read.isLoading;
     final scheme = Theme.of(context).colorScheme;
-    if (note.isNotEmpty || (dirs.isEmpty && !loading)) {
+    if (failed || (dirs.isEmpty && !read.isLoading)) {
       return Center(
         child: Padding(
           padding: context.insets(const EdgeInsets.all(24)),
@@ -222,13 +176,13 @@ class _ProjectFolderPickerState extends ConsumerState<ProjectFolderPicker> {
               ),
               SizedBox(height: context.space(8)),
               Text(
-                failed ? note : context.l10n.noFoldersInside,
+                failed ? errorText(read.error!) : context.l10n.noFoldersInside,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: scheme.onSurfaceVariant),
               ),
               if (failed)
                 TextButton(
-                  onPressed: _list,
+                  onPressed: again,
                   child: Text(context.l10n.retry),
                 ),
             ],

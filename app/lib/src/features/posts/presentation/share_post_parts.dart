@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/halo_ring_cache.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
@@ -12,8 +14,6 @@ import '../../../domain/models/feed_post.dart';
 import '../../../shared/rich_text/rich_post_preview.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/chat_avatar.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../design/theme/halo_ring_cache.dart';
 
 /// A post in small, as the share and comments panels show it: its author and the start of its text.
 class SharePostPreview extends StatelessWidget {
@@ -65,7 +65,7 @@ class SharePostPreview extends StatelessWidget {
 }
 
 class QuickAction extends StatelessWidget {
-  const QuickAction({
+  const QuickAction({super.key, 
     required this.icon,
     required this.label,
     required this.onTap,
@@ -109,7 +109,7 @@ class QuickAction extends StatelessWidget {
 }
 
 class ShareSectionLabel extends StatelessWidget {
-  const ShareSectionLabel(this.text);
+  const ShareSectionLabel(this.text, {super.key});
   final String text;
 
   @override
@@ -119,7 +119,7 @@ class ShareSectionLabel extends StatelessWidget {
 
 /// A feed to repost to: its picture with a check when picked, and its name.
 class FeedTarget extends StatelessWidget {
-  const FeedTarget({
+  const FeedTarget({super.key, 
     required this.label,
     required this.selected,
     required this.onTap,
@@ -196,7 +196,7 @@ class FeedTarget extends StatelessWidget {
 
 /// A chat or room to send the post to, with a round check box.
 class ChatTarget extends StatelessWidget {
-  const ChatTarget({
+  const ChatTarget({super.key, 
     required this.chat,
     required this.selected,
     required this.onTap,
@@ -284,7 +284,7 @@ class ChatTarget extends StatelessWidget {
 }
 
 class Note extends StatelessWidget {
-  const Note({required this.icon, required this.text});
+  const Note({super.key, required this.icon, required this.text});
   final IconData icon;
   final String text;
 

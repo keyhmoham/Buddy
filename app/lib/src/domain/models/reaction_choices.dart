@@ -29,7 +29,7 @@ class ReactionChoices {
   List<String> get quick {
     if (any || allowed.isEmpty) return usual;
     final byBare = {for (final e in allowed) bare(e): e};
-    final out = {for (final e in usual) if (byBare[bare(e)] case final found?) found};
+    final out = {for (final e in usual) ?byBare[bare(e)]};
     for (final e in allowed) {
       if (out.length >= usual.length) break;
       out.add(e);

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../data/providers.dart';
+import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
@@ -10,8 +12,6 @@ import '../../../../design/widgets/app_dialog.dart';
 import '../../../../design/widgets/app_menu.dart';
 import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../domain/models/room_message.dart';
-import '../../../../design/theme/shapes.dart';
-import '../../../../data/providers.dart';
 
 /// Opens the room's conversation threads and returns the one picked (the
 /// main thread, another thread, or a new one), or null when dismissed.

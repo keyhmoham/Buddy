@@ -1,25 +1,27 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../data/providers.dart';
+import '../../../data/repositories/my_places.dart';
 import '../../../design/widgets/app_menu.dart';
 import 'assistant_common.dart';
-import 'shared_folders_panel.dart';
 import 'project_folder_picker.dart';
-import '../../../data/providers.dart';
+import 'shared_folders_panel.dart';
 
 /// Lets the person pick a folder of the current project's computer to attach
 /// to a message: it is shared with their own agents (read and write) and
-/// returned for the message to carry as "folder:<id>". Returns null when
+/// returned for the message to carry as `folder:<id>`. Returns null when
 /// cancelled.
 Future<Map<String, dynamic>?> attachProjectFolder(
     BuildContext context, {String initialSpace = ''}) async {
   var space = initialSpace;
   if (space.isEmpty) {
-    final spaces = await context.read(buddyServiceProvider).fetchSpaces();
+    final spaces = await context.read(mySpacesProvider.future);
     if (!context.mounted) return null;
     if (spaces.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.youHaveNoProjectsWithA)));
+      context.showMessage(context.l10n.youHaveNoProjectsWithA);
       return null;
     }
     space = spaces.first.id;
@@ -31,7 +33,7 @@ Future<Map<String, dynamic>?> attachProjectFolder(
     builder: (_) => ProjectFolderPicker(
       space: space,
       onManage: (context) =>
-          openPanel(context, SharedFoldersPanel()),
+          openPanel(context, const SharedFoldersPanel()),
     ),
   );
   if (picked == null || !context.mounted) return null;

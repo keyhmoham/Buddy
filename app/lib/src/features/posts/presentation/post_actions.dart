@@ -262,7 +262,7 @@ Future<void> sharePostExternally(BuildContext context, FeedPost post) async {
     await Clipboard.setData(ClipboardData(text: text));
     messenger?.showSnackBar(
       SnackBar(
-        content: Text(context.l10n.sharingIsNotAvailableHereThe2),
+        content: Text(appL10n.sharingIsNotAvailableHereThe2),
       ),
     );
   }

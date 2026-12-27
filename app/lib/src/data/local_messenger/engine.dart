@@ -527,7 +527,7 @@ class LocalMessengerEngine {
   Future<BridgedChat> setPrefs(String chat, {bool? pinned, bool? muted, bool? agentAccess, bool clear = false}) async {
     final rec = _chats[chat];
     if (rec == null) throw StateError('That chat is not on this device.');
-    final p = {...?_prefs[chat], if (pinned != null) 'pinned': pinned, if (muted != null) 'muted': muted, if (agentAccess != null) 'agent_access': agentAccess, if (clear) 'cleared_at': DateTime.now().millisecondsSinceEpoch};
+    final p = {...?_prefs[chat], 'pinned': ?pinned, 'muted': ?muted, 'agent_access': ?agentAccess, if (clear) 'cleared_at': DateTime.now().millisecondsSinceEpoch};
     _prefs[chat] = p;
     await _d.kv.set(_prefsKey, jsonEncode(_prefs));
     rec.chat = {...rec.chat, 'pinned': p['pinned'] ?? false, 'muted': p['muted'] ?? false, 'agent_access': true};

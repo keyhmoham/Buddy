@@ -6,8 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
-import 'assistant_common.dart';
 import '../../../data/services/buddy_service.dart';
+import 'assistant_common.dart';
 
 /// Asks the person on this device before a change to their computer.
 typedef HostConfirm = Future<bool> Function(String tool, String summary);
@@ -138,8 +138,9 @@ class HostAgent {
     } catch (e) {
       failure = errorText(e);
     }
-    if (output.length > _outputLimit)
+    if (output.length > _outputLimit) {
       output = output.substring(0, _outputLimit);
+    }
     await _service.invokeAction(
       'hostaccess',
       'result',
@@ -167,8 +168,9 @@ class HostAgent {
         return File(await _inside('${args['path']}')).readAsString();
       case 'host_write':
         final path = await _inside('${args['path']}', mayNotExist: true);
-        if (!await confirm(tool, appL10n.write("${args['path']}")))
+        if (!await confirm(tool, appL10n.write("${args['path']}"))) {
           throw 'refused on the computer';
+        }
         await File(path).writeAsString('${args['content'] ?? ''}');
         return appL10n.wrote("${args['path']}");
       case 'host_exec':
@@ -176,8 +178,9 @@ class HostAgent {
           '${args['dir'] ?? (_folders.isEmpty ? '' : _folders.first)}',
         );
         final command = '${args['command']}';
-        if (!await confirm(tool, '$command\nin $dir'))
+        if (!await confirm(tool, '$command\nin $dir')) {
           throw 'refused on the computer';
+        }
         final shell = Platform.isWindows
             ? ['cmd', '/c', command]
             : ['/bin/sh', '-c', command];
@@ -222,8 +225,9 @@ class HostAgent {
     }
     for (final folder in _folders) {
       final root = await Directory(_expand(folder)).resolveSymbolicLinks();
-      if (real == root || real.startsWith('$root${Platform.pathSeparator}'))
+      if (real == root || real.startsWith('$root${Platform.pathSeparator}')) {
         return real;
+      }
     }
     throw 'outside the shared folders';
   }

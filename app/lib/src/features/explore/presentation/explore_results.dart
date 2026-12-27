@@ -8,14 +8,14 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/row_parts.dart';
+import '../../../domain/models/found_at.dart';
 import '../../../domain/models/messenger_find.dart';
 import '../../messengers/presentation/found/found_actions.dart';
+import '../../messengers/presentation/found/found_page.dart';
 import '../../messengers/presentation/found/network_results.dart';
 import '../../messengers/presentation/found/network_search.dart';
 import 'explore_result_rows.dart';
 import 'explore_search.dart';
-import '../../../domain/models/found_at.dart';
-import '../../messengers/presentation/found/found_page.dart';
 
 /// The answers of a search: a card for each kind of thing, with Buddy's own and
 /// the messengers' in one list.

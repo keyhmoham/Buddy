@@ -5,12 +5,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
+import '../../../data/providers.dart';
+import '../../../data/repositories/messenger_repository.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/layout/breakpoints.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/skeleton.dart';
@@ -18,7 +24,7 @@ import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/messenger.dart'
     show BridgedChat;
 import '../../../domain/models/space.dart';
-import '../../../shared/widgets/workspace_picker.dart';
+import '../../../shared/widgets/create_workspace.dart';
 import '../../messengers/presentation/bridged_summary.dart';
 import '../../messengers/presentation/connected_messengers_page.dart' show MessengersPanel;
 import '../../messengers/presentation/groups/new_group_page.dart';
@@ -34,11 +40,6 @@ import 'messenger_chrome.dart';
 import 'new_chat_page.dart';
 import 'requests.dart';
 import 'requests_panel.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../design/customization/app_style.dart';
-import '../../../design/widgets/page_metrics.dart';
-import '../../../data/providers.dart';
-import '../../../data/repositories/messenger_repository.dart';
 
 part 'messenger_panel/actions.dart';
 part 'messenger_panel/filtering.dart';
@@ -52,7 +53,7 @@ Future<void> showMessenger(
   BuildContext context,
 ) => showFloatingPanel(
   context,
-  MessengerPanel(),
+  const MessengerPanel(),
   maxWidth: 760,
   barrierLabel: context.l10n.closeMessages,
 );
@@ -179,7 +180,7 @@ class _MessengerPanelState extends ConsumerState<MessengerPanel> {
             if (widget.embedded) {
               return PageRouteBuilder<void>(
                 opaque: false,
-                pageBuilder: (_, __, ___) => list,
+                pageBuilder: (_, _, _) => list,
               );
             }
             return MaterialPageRoute<void>(builder: (_) => list);
@@ -414,8 +415,8 @@ class _ChatListState extends _ChatListBase
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             chrome,
-            if (syncNotice != null) syncNotice,
-            if (networks != null) networks,
+            ?syncNotice,
+            ?networks,
             SizedBox(height: context.space(8)),
             Expanded(
               child: connectPanel != null

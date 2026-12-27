@@ -1,14 +1,14 @@
 import 'dart:async';
 
+import 'package:buddy/src/domain/models/computer.dart';
+import 'package:buddy/src/features/computer/presentation/preview_view.dart';
+import 'package:buddy/src/features/desk/presentation/web_page_view.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/features/computer/presentation/preview_view.dart';
-import 'package:buddy/src/features/desk/presentation/web_page_view.dart';
 
 import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
-import 'package:buddy/src/domain/models/computer.dart';
 
 const _page = '/v1/proxy/0123456789abcdef0123456789abcdef/';
 
@@ -48,7 +48,7 @@ void main() {
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     await tester.pumpWidget(
       TestApp(service).wrap(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: LivePreview(
               spaceId: FakeBuddyService.atlasId,

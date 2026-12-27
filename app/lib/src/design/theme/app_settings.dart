@@ -171,7 +171,7 @@ class AppSettingsController extends ChangeNotifier {
               'mode': mode.name,
               'accent': color.toARGB32().toRadixString(16).padLeft(8, '0'),
               'palette': palette,
-              if (language != null) 'locale': language,
+              'locale': ?language,
             }),
           );
         } catch (_) {

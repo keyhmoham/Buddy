@@ -4,10 +4,10 @@
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/elpian/elpian.dart';
 import 'package:buddy/src/shared/ui_kit/kit.dart';
+import 'package:buddy/src/shared/ui_kit/kit_calendar.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/shared/ui_kit/kit_calendar.dart';
 
 final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
 

@@ -7,11 +7,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import 'palette.dart';
 import 'values.dart';
-import '../../design/theme/shapes.dart';
 
 /// An expandable tree of `{label, children, value?, icon?}` nodes.
 class TreeView extends StatefulWidget {

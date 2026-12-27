@@ -1,19 +1,19 @@
-import 'package:buddy/src/core/live/live_connection.dart';
 import 'dart:convert';
 
+import 'package:buddy/src/core/live/live_connection.dart';
 import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/data/services/node_messenger_api.dart';
 import 'package:buddy/src/data/local_messenger/composite_messenger_api.dart';
 import 'package:buddy/src/data/local_messenger/host_policy.dart';
 import 'package:buddy/src/data/local_messenger/local_messenger_hub.dart';
 import 'package:buddy/src/data/local_messenger/protocol.dart';
+import 'package:buddy/src/data/services/node_messenger_api.dart';
+import 'package:buddy/src/domain/models/gateway_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import 'engine_test.dart' show FakePlugin;
 import 'host_test.dart' show FakeNet, MemKv;
-import 'package:buddy/src/domain/models/gateway_exception.dart';
 
 http.Response json(Object body, [int status = 200]) => http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
 
@@ -38,26 +38,26 @@ void main() {
           case 'status':
             return json({'enabled': true});
           case 'platforms':
-            return json({'platforms': [{'id': 'bluesky', 'name': 'Bluesky', 'state': 'up', 'support': 'supported', 'flows': [{'id': 'cloud', 'name': 'Cloud'}], 'logins': []}]});
+            return json({'platforms': [{'id': 'bluesky', 'name': 'Bluesky', 'state': 'up', 'support': 'supported', 'flows': [{'id': 'cloud', 'name': 'Cloud'}], 'logins': <dynamic>[]}]});
           case 'chats':
             return json({'chats': [{'id': 'cloud-1', 'platform': 'bluesky', 'title': 'Cloud chat', 'kind': 'dm', 'activity_at': 5}]});
           case 'history':
-            return json({'messages': [], 'next': ''});
+            return json({'messages': <dynamic>[], 'next': ''});
           case 'browser_handoff_start':
             return json({'session': 'S1', 'ticket': 't', 'path': '/v1/messenger/browser/S1', 'process': 'H1', 'status': {'state': 'waiting', 'w': 300, 'h': 500}});
           case 'browser_handoff':
             return json({'values': {'sid': 'VALUE'}});
           case 'local_rooms_sync':
-            return json({'rooms': []});
+            return json({'rooms': <dynamic>[]});
           case 'local_rooms':
-            return json({'rooms': []});
+            return json({'rooms': <dynamic>[]});
         }
         return json({'error': 'NOT_FOUND: no', 'code': 'NOT_FOUND'}, 404);
       }),
     );
     final node = NodeMessengerApi(client, LiveConnection.still());
     final bundle = PluginBundle(
-      manifest: PluginManifest.fromJson({'id': 'bluesky', 'network': 'bluesky', 'name': 'Bluesky', 'version': '1', 'net': ['bsky.social'], 'web': 'yes', 'flows': [{'id': 'pw', 'name': 'Password'}], 'caps': {}}),
+      manifest: PluginManifest.fromJson({'id': 'bluesky', 'network': 'bluesky', 'name': 'Bluesky', 'version': '1', 'net': ['bsky.social'], 'web': 'yes', 'flows': [{'id': 'pw', 'name': 'Password'}], 'caps': <String, dynamic>{}}),
       source: _src,
       sha256: sha256Hex(_src),
     );

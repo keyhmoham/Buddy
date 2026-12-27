@@ -2,10 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../customization/app_style.dart';
 import '../customization/props/props.dart';
 import '../theme/theme_chrome.dart';
 import '../tokens/avatar_colors.dart';
-import '../customization/app_style.dart';
 import 'page_metrics.dart';
 
 /// What stands for a person, a chat or a space without a picture: its letter,

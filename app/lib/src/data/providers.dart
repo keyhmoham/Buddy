@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import '../core/live/live_connection.dart';
+import '../core/live/live_event.dart';
 import '../core/network/node_config.dart';
 import 'local_messenger/composite_messenger_api.dart';
 import 'local_messenger/local_aware_agent_api.dart';
@@ -24,6 +25,20 @@ export 'services/session.dart' show accountIdProvider, sessionProvider;
 // What the whole app is built on, each made once, when it is first needed.
 // Anything else reads them with `ref`; nothing is handed from page to page.
 // A test overrides the ones it plays (test/support/test_app.dart).
+
+extension FollowsTheNode on Ref {
+  /// Reads this provider again whenever the node says that [topics] changed;
+  /// every [unheard] while the node announces nothing. Nothing is read while
+  /// nobody looks at it.
+  void follow(Set<String> topics, {String space = '', String room = '', Duration unheard = const Duration(minutes: 1)}) {
+    final heard = watch(liveProvider).listen(
+      LiveInterest(topics, space: space, room: room),
+      (_) => invalidateSelf(),
+      unheard: unheard,
+    );
+    onDispose(heard.cancel);
+  }
+}
 
 /// The line on which the node tells what changed: open while someone is
 /// signed in and the app is on screen.

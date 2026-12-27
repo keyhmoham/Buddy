@@ -39,9 +39,7 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
             _deskKey,
             deskController.state.version,
           );
-          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-            SnackBar(content: Text(context.l10n.hiddenUntilSomethingNew)),
-          );
+          context.showMessage(context.l10n.hiddenUntilSomethingNew);
         },
       ),
   ];

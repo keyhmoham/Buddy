@@ -47,7 +47,7 @@ class OAuthWindow {
                 _SignInPage(url: authorizationUrl, redirectUri: redirectUri)))
         : await _inBrowser(context, authorizationUrl);
     if (returned == null || returned.isEmpty) {
-      throw StateError(context.l10n.signInWasCancelled);
+      throw StateError(appL10n.signInWasCancelled);
     }
     return returned;
   }
@@ -146,7 +146,7 @@ class _SignInPageState extends State<_SignInPage> {
           onLoadStart: (controller, url) {
             if (_isReturn(url)) _finish(url!);
           },
-          onLoadStop: (_, __) {
+          onLoadStop: (_, _) {
             if (mounted) setState(() => _loading = false);
           },
         ),

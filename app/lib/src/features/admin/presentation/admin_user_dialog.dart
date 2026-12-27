@@ -8,6 +8,8 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_menu.dart';
+import '../../../shared/widgets/avatar.dart';
+import 'admin_calls.dart';
 import 'admin_cards.dart';
 import 'admin_charts.dart';
 import 'admin_editors.dart';
@@ -15,11 +17,9 @@ import 'admin_format.dart';
 import 'admin_table.dart';
 import 'admin_tone.dart';
 import 'admin_widgets.dart';
-import '../../../shared/widgets/avatar.dart';
-import 'admin_calls.dart';
 
 class UserDialog extends StatefulWidget {
-  const UserDialog({
+  const UserDialog({super.key, 
     required this.account,
     required this.onAction,
     required this.onEdit,

@@ -105,8 +105,9 @@ class _AgUiSecretState extends State<AgUiSecret> {
         {'request': request, if (!decline) 'value': value.text},
       );
       value.clear();
-      if (mounted)
+      if (mounted) {
         setState(() => done = decline ? appL10n.data('Declined') : appL10n.data('Saved to the vault'));
+      }
     } catch (e) {
       if (mounted) setState(() => error = _error(e));
     } finally {
@@ -345,8 +346,9 @@ class _AgUiSuggestionState extends State<AgUiSuggestion> {
       await a.invoke('proactive', action, {
         'id': '${widget.props['task'] ?? widget.props['id'] ?? ''}',
       });
-      if (mounted)
+      if (mounted) {
         setState(() => done = action == 'task_start' ? appL10n.data('Started') : appL10n.data('Hidden'));
+      }
     } catch (e) {
       if (mounted) setState(() => error = _error(e));
     } finally {

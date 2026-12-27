@@ -8,6 +8,7 @@ import '../../../../design/customization/props/props.dart';
 import '../../../../design/customization/theme_pack.dart';
 import '../../../../design/customization/theme_ui_spec.dart';
 import '../../../../design/theme/pack_switch.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/accent_choices.dart';
 import '../../../../design/widgets/page_parts.dart';
@@ -22,7 +23,6 @@ import 'feel_pad.dart';
 import 'look_card.dart';
 import 'prop_editor.dart';
 import 'theme_studio_model.dart';
-import '../../../../design/theme/style_context.dart';
 
 enum _Tab { feel, colour, style, all }
 

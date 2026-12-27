@@ -1,10 +1,10 @@
 import 'package:buddy/l10n/app_localizations.dart';
+import 'package:buddy/src/design/widgets/app_menu.dart';
+import 'package:buddy/src/features/assistant/presentation/project_folder_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
-import 'package:buddy/src/design/widgets/app_menu.dart';
-import 'package:buddy/src/features/assistant/presentation/project_folder_picker.dart';
 import '../../support/test_app.dart';
 
 class _Service extends FakeBuddyService {
@@ -50,7 +50,7 @@ void main() {
           builder: (context) => TextButton(
             onPressed: () async => result = await showAppPicker<Map<String, dynamic>>(
               context: context,
-              builder: (_) => ProjectFolderPicker(space: 'sp1'),
+              builder: (_) => const ProjectFolderPicker(space: 'sp1'),
             ),
             child: const Text('open'),
           ),

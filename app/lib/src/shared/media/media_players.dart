@@ -6,6 +6,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
@@ -13,7 +14,6 @@ import '../../design/widgets/audio_waveform.dart';
 import '../../design/widgets/skeleton.dart';
 import '../../elpian/core/media_file.dart';
 import 'play_badge.dart';
-import '../../design/theme/shapes.dart';
 
 export 'play_badge.dart' show PlayBadge;
 

@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/inline_text.dart';
 import '../../../../data/services/messenger_api.dart';
+import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/theme_surface.dart';
+import '../../../../design/widgets/corner_clip.dart';
 import '../../../../domain/models/messenger_find.dart';
 import '../../../../domain/models/messenger_message.dart';
 import '../chat/media_view.dart' show showImageViewer, showVideoViewer;
 import '../chat/message_text.dart';
 import '../row_avatar.dart';
 import 'found_sheets.dart';
-import '../../../../design/widgets/corner_clip.dart';
-import '../../../../design/theme/shapes.dart';
 
 /// A post of a network as Buddy draws it: who wrote it, the text with its links, every picture, the video, the web page it
 /// points to and the post it quotes. [main] is the post its page is about: larger, and not a way to itself.
@@ -129,7 +129,7 @@ class FoundPostMedia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final media = post.message?.media;
-    final all = post.album.isNotEmpty ? post.album : [if (media != null) media];
+    final all = post.album.isNotEmpty ? post.album : [?media];
     if (all.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: context.insets(const EdgeInsets.only(top: 10)),

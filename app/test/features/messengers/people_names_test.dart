@@ -1,11 +1,11 @@
 
-import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
+import 'package:buddy/src/domain/models/messenger.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
 import 'package:buddy/src/features/messengers/presentation/chat/people_names.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
-import 'package:buddy/src/domain/models/messenger_message.dart';
 
 BridgedMessage _msg(String id, String senderId, String name, {bool me = false}) => BridgedMessage(
       id: id,

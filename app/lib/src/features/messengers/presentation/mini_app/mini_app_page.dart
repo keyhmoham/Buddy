@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/adaptive_sheet.dart';
+import '../../../../design/widgets/corner_clip.dart';
 import 'mini_app_frame.dart';
 import 'mini_app_state.dart';
 import 'telegram_launch.dart';
-import '../../../../design/theme/shapes.dart';
-import '../../../../design/widgets/corner_clip.dart';
 
 /// Opens a Telegram mini app the way Telegram does: inside the app, in the web view (or the frame
 /// of the web build), with the Web Apps bridge. [signedUrl] is the address Telegram signed for this

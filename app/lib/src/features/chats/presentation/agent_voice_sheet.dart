@@ -12,7 +12,7 @@ import '../../voice/live/live_voice_controller.dart';
 import '../../voice/live/live_voice_model.dart';
 
 class VoiceFab extends StatelessWidget {
-  const VoiceFab({
+  const VoiceFab({super.key, 
     required this.active,
     required this.onPressed,
     this.mini = false,
@@ -40,7 +40,7 @@ class VoiceFab extends StatelessWidget {
 }
 
 class AgentVoiceSheet extends StatelessWidget {
-  const AgentVoiceSheet({
+  const AgentVoiceSheet({super.key, 
     required this.title,
     required this.voice,
     this.isBuddy = false,

@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart' show inlineText;
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
+import '../../../data/providers.dart';
 import '../../../design/customization/feature_slots.dart';
 import '../../../design/customization/props/color_props.dart';
 import '../../../design/customization/theme_ui_spec.dart';
@@ -22,19 +24,21 @@ import '../../../design/widgets/floating_chat_header.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/glow_painter.dart';
 import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/workspace_panel_motion.dart';
 import '../../../domain/models/bot.dart';
 import '../../../shared/library_presence.dart';
 import '../../../shared/navigation/app_routes.dart';
+import '../../../shared/profile/profile_page.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/floating_app_bar_layout.dart';
 import '../../../shared/widgets/report_dialog.dart';
 import '../../../shared/widgets/workspace_header.dart';
+import '../../conversation/presentation/conversation.dart';
 import '../../conversation/presentation/widgets/new_room_dialog.dart';
 import '../../conversation/presentation/widgets/room_chat.dart';
 import '../../conversation/presentation/widgets/room_chat_chrome.dart';
-import '../../conversation/presentation/conversation.dart';
 import '../../desk/data/desk_api.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../desk/presentation/desk_layout_switch.dart';
@@ -53,14 +57,11 @@ import 'workspace_explore.dart';
 import 'workspace_library.dart';
 import 'workspace_library_flyout.dart';
 import 'workspace_social.dart';
-import '../../../design/widgets/page_metrics.dart';
-import '../../../shared/profile/profile_page.dart';
-import '../../../data/providers.dart';
 
+export 'profile/entity_profile.dart' show showAccountProfile;
 // The rest of what opens with this part of the app, which loads when it is
 // first needed.
 export 'workspace_explore.dart';
-export 'profile/entity_profile.dart' show showAccountProfile;
 
 part 'workspace_screen/header.dart';
 part 'workspace_screen/layouts.dart';

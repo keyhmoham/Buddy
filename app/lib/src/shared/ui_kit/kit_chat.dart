@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:buddy/src/elpian/core/lenient.dart';
 import 'package:flutter/material.dart';
 
+import '../../design/customization/props/shape_props.dart';
+import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_roles.dart';
@@ -13,8 +15,6 @@ import 'data_widgets.dart';
 import 'palette.dart';
 import 'text_views.dart';
 import 'values.dart';
-import '../../design/theme/shapes.dart';
-import '../../design/customization/props/shape_props.dart';
 
 /// A chat thread: the person's messages on the right (primary container),
 /// others on the left with avatars, consecutive messages grouped, system

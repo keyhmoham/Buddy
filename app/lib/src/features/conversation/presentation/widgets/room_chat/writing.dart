@@ -57,11 +57,7 @@ mixin _RoomChatWriting on _RoomChatBase {
   void _pickMention([BuildContext? anchor]) {
     final agents = widget.mentionable;
     if (agents.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.noAgentsInThisWorkspaceTo),
-        ),
-      );
+      context.showMessage(context.l10n.noAgentsInThisWorkspaceTo);
       return;
     }
     showAppPicker<Bot>(
@@ -83,7 +79,7 @@ mixin _RoomChatWriting on _RoomChatBase {
               Expanded(
                 child: ListView.separated(
                   itemCount: agents.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, i) {
                     final b = agents[i];
                     final already = _mentions.contains(b.id);

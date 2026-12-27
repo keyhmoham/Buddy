@@ -1,9 +1,9 @@
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/design/widgets/adaptive_sheet.dart';
+import 'package:buddy/src/design/widgets/app_sheet.dart';
 import 'package:buddy/src/design/widgets/glass_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/design/widgets/app_sheet.dart';
 
 const _screen = Size(400, 900);
 

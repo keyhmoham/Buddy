@@ -79,8 +79,8 @@ mixin _BridgedRoomPageAgents on _BridgedRoomPageBase {
     final messages = widget.repo.messagesOf(chat.id);
     final shown = agentContextFor(chat, _platformName, messages);
     final n = (shown['messages'] as List).length;
-    await agent.ask(choice.instruction, shown, agent: choice.agent, computer: choice.computer, about: context.l10n.theLatestMessages(n));
-    if (agent.error != null && mounted) _snack(agent.error!);
+    await agent.ask(choice.instruction, shown, agent: choice.agent, computer: choice.computer, about: appL10n.theLatestMessages(n));
+    if (agent.error != null && mounted) say(agent.error!);
   }
 
   Future<void> _followUp(AgentExchange from, String text) async {
@@ -89,6 +89,6 @@ mixin _BridgedRoomPageAgents on _BridgedRoomPageBase {
     if (chat == null || agent == null || text.trim().isEmpty) return;
     final shown = agentContextFor(chat, _platformName, widget.repo.messagesOf(chat.id));
     await agent.ask(text.trim(), shown, agent: from.agentId, computer: from.computer, about: context.l10n.yourAnswer2);
-    if (agent.error != null && mounted) _snack(agent.error!);
+    if (agent.error != null && mounted) say(agent.error!);
   }
 }

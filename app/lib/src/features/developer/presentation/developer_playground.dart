@@ -6,21 +6,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
+import '../data/developer_reads.dart';
 import 'developer_format.dart';
 import 'developer_parts.dart';
-import '../../../data/providers.dart';
 
-class Models extends Loaded {
+class Models extends DeveloperPage {
   const Models({super.key});
   @override
   ConsumerState<Models> createState() => _ModelsState();
 }
 
-class _ModelsState extends LoadedState<Models> {
+class _ModelsState extends DeveloperPageState<Models> {
   final search = TextEditingController();
   String type = 'all';
 
@@ -31,7 +32,7 @@ class _ModelsState extends LoadedState<Models> {
   }
 
   @override
-  Future<Json> fetch() => ref.read(buddyServiceProvider).developer('models');
+  DeveloperRead get read => developerModelsProvider;
 
   static String price(Json line) {
     final usd = asJsonNum(line['units']) / ledgerUnitsPerUsd;
@@ -93,13 +94,13 @@ class _ModelsState extends LoadedState<Models> {
   }
 }
 
-class Playground extends Loaded {
+class Playground extends DeveloperPage {
   const Playground({super.key, required super.org});
   @override
   ConsumerState<Playground> createState() => _PlaygroundState();
 }
 
-class _PlaygroundState extends LoadedState<Playground> {
+class _PlaygroundState extends DeveloperPageState<Playground> {
   final prompt = TextEditingController();
   String model = '';
   bool running = false;
@@ -112,7 +113,7 @@ class _PlaygroundState extends LoadedState<Playground> {
   }
 
   @override
-  Future<Json> fetch() => ref.read(buddyServiceProvider).developer('models');
+  DeveloperRead get read => developerModelsProvider;
 
   Future<void> _run() async {
     if (model.isEmpty || prompt.text.trim().isEmpty) return;
@@ -132,7 +133,7 @@ class _PlaygroundState extends LoadedState<Playground> {
       });
       if (mounted) setState(() => result = r);
     } catch (e) {
-      if (mounted) snack(context, '$e');
+      say('$e');
     } finally {
       if (mounted) setState(() => running = false);
     }

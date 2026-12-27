@@ -1,12 +1,16 @@
 import 'package:buddy/src/core/l10n/l10n.dart';
+import 'package:buddy/src/data/repositories/messenger_repository.dart';
 import 'package:buddy/src/design/tokens/app_icons.dart';
+import 'package:buddy/src/domain/models/gateway_exception.dart';
 import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/domain/models/messenger_find.dart';
-import 'package:buddy/src/data/repositories/messenger_repository.dart';
+import 'package:buddy/src/domain/models/messenger_group.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
 import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:buddy/src/features/messengers/presentation/chat_search_screen.dart';
-import 'package:buddy/src/features/messengers/presentation/profile/group_profile.dart';
 import 'package:buddy/src/features/messengers/presentation/profile/chat_profile.dart';
+import 'package:buddy/src/features/messengers/presentation/profile/group_profile.dart';
+import 'package:buddy/src/shared/profile/profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,10 +18,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../explore/fake_finder.dart';
 import 'fakes.dart';
 import 'themed.dart';
-import 'package:buddy/src/domain/models/messenger_message.dart';
-import 'package:buddy/src/domain/models/messenger_group.dart';
-import 'package:buddy/src/domain/models/gateway_exception.dart';
-import 'package:buddy/src/shared/profile/profile_page.dart';
 
 /// Searching inside one chat, going to a message, and finding a member of a group.
 void main() {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
@@ -15,14 +16,13 @@ import 'admin_directory_page.dart';
 import 'admin_sso_page.dart';
 import 'admin_trust_parts.dart';
 import 'admin_widgets.dart';
-import '../../../data/providers.dart';
 
 /// The admin console's host access, connection and enterprise pages. Each is
 /// self-contained: it loads its own settings and saves them with the node's
 /// admin actions.
 
 Widget adminHostAccessPage() =>
-    Padded(_HostAccessAdmin());
+    const Padded(_HostAccessAdmin());
 
 /// Connector apps: apps whose people connect an account of their own
 /// (Google, through this node's OAuth client; Composio and Arcade, through
@@ -33,20 +33,20 @@ Widget adminConnectorAppsPage() => Padded(
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _GoogleAdmin(),
+            const _GoogleAdmin(),
             SizedBox(height: context.space(16)),
-            BrokersAdmin(),
+            const BrokersAdmin(),
           ],
         ),
       ),
     );
 
-Widget adminChannelsPage() => Padded(ChannelsAdmin());
+Widget adminChannelsPage() => const Padded(ChannelsAdmin());
 
-Widget adminSsoPage() => Padded(SsoAdmin());
+Widget adminSsoPage() => const Padded(SsoAdmin());
 
 Widget adminDirectoryPage() =>
-    Padded(DirectoryAdmin());
+    const Padded(DirectoryAdmin());
 
 /// The node's switch for agents on people's own computers: the highest
 /// access the node can give, off by default.

@@ -1,4 +1,6 @@
 
+import 'package:buddy/src/domain/models/chat_summary.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
 import 'package:buddy/src/domain/models/space.dart';
 import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
 import 'package:flutter/material.dart';
@@ -7,8 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../fake_buddy_service.dart';
 import 'fakes.dart';
 import 'themed.dart';
-import 'package:buddy/src/domain/models/chat_summary.dart';
-import 'package:buddy/src/domain/models/messenger_login.dart';
 
 /// An account with nothing in it: no direct chat and no space but the Buddy home.
 class _NewAccountService extends FakeBuddyService {
@@ -50,7 +50,7 @@ void main() {
     await tester.pumpWidget(deps.wrap(themedHost(
         themePacks.first,
         false,
-        MessengerPanel(embedded: true),
+        const MessengerPanel(embedded: true),
       )));
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 300));

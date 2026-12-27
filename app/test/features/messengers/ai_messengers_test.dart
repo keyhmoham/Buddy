@@ -1,12 +1,12 @@
-import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
+import 'package:buddy/src/domain/models/messenger.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
 import 'package:buddy/src/features/messengers/presentation/ai_messengers.dart';
 import 'package:buddy/src/features/messengers/presentation/connected_messengers_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
-import 'package:buddy/src/domain/models/messenger_login.dart';
 
 MessengerPlatform _platform(
   String id,

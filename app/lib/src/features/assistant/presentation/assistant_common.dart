@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/settings_kit.dart';
-import '../../../data/providers.dart';
 
 /// Shared plumbing for the assistant's panels: JSON helpers, a loader that
 /// shows errors in place, and calls that report failures in a snack bar.
@@ -34,77 +36,58 @@ Future<Map<String, dynamic>?> runAction(
   Map<String, dynamic> body = const {},
   String? done,
 ]) async {
-  final messenger = ScaffoldMessenger.maybeOf(context);
   try {
     final out = asJsonMap(
       await context.read(buddyServiceProvider).invokeAction(namespace, action, body: body),
     );
-    if (done != null) messenger?.showSnackBar(SnackBar(content: Text(done)));
+    if (done != null && context.mounted) context.showMessage(done);
     return out;
   } catch (e) {
-    messenger?.showSnackBar(SnackBar(content: Text(errorText(e))));
+    if (context.mounted) context.showMessage(errorText(e));
     return null;
   }
 }
 
-/// A panel with a title bar, a refresh action and a body loaded from the
-/// node. [load] runs on open and on refresh; [build] gets its result.
-class LoadedPanel extends StatefulWidget {
+/// A panel with a title bar, a refresh action and a body made of what [read]
+/// answers.
+class LoadedPanel extends ConsumerWidget {
   const LoadedPanel({
     super.key,
     required this.title,
-    required this.load,
-    required this.build,
-    this.actions = const [],
+    required this.read,
+    required this.body,
     this.maxWidth = 760,
     this.embedded = false,
   });
 
   final String title;
-  final Future<Map<String, dynamic>> Function() load;
+  final FutureProvider<Map<String, dynamic>> read;
   final Widget Function(
     BuildContext context,
     Map<String, dynamic> data,
     Future<void> Function() reload,
   )
-  build;
-  final List<Widget> actions;
+  body;
   final double maxWidth;
 
   /// Settings hosts the body in its own scroll, without this panel's scaffold.
   final bool embedded;
 
   @override
-  State<LoadedPanel> createState() => _LoadedPanelState();
-}
-
-class _LoadedPanelState extends State<LoadedPanel> {
-  Map<String, dynamic>? data;
-  String error = '';
-
-  @override
-  void initState() {
-    super.initState();
-    reload();
-  }
-
-  Future<void> reload() async {
-    try {
-      final out = await widget.load();
-      if (mounted)
-        setState(() {
-          data = out;
-          error = '';
-        });
-    } catch (e) {
-      if (mounted) setState(() => error = errorText(e));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    if (widget.embedded) {
+    final shown = ref.watch(read);
+    final data = shown.value;
+    final error = shown.hasError ? errorText(shown.error!) : '';
+    // What is on screen stays when it cannot be read again.
+    Future<void> reload() async {
+      ref.invalidate(read);
+      try {
+        await ref.read(read.future);
+      } catch (_) {}
+    }
+
+    if (embedded) {
       // Settings owns the scroll and the refresh gesture.
       return SettingsRefreshHook(
         onRefresh: reload,
@@ -116,7 +99,7 @@ class _LoadedPanelState extends State<LoadedPanel> {
             else if (data == null)
               const SettingsLoading()
             else
-              widget.build(context, data!, reload),
+              body(context, data, reload),
           ],
         ),
       );
@@ -124,9 +107,8 @@ class _LoadedPanelState extends State<LoadedPanel> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: PageAppBar(
-        title: Text(widget.title),
+        title: Text(title),
         actions: [
-          ...widget.actions,
           IconButton(
             tooltip: context.l10n.refresh,
             onPressed: reload,
@@ -136,7 +118,7 @@ class _LoadedPanelState extends State<LoadedPanel> {
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: widget.maxWidth),
+          constraints: BoxConstraints(maxWidth: maxWidth),
           child: error.isNotEmpty && data == null
               ? Padding(
                   padding: context.insets(const EdgeInsets.all(24)),
@@ -146,7 +128,7 @@ class _LoadedPanelState extends State<LoadedPanel> {
               ? const Center(child: CircularProgressIndicator())
               : RefreshIndicator(
                   onRefresh: reload,
-                  child: widget.build(context, data!, reload),
+                  child: body(context, data, reload),
                 ),
         ),
       ),

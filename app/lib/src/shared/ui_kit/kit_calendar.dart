@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
@@ -10,7 +11,6 @@ import 'app_widgets.dart';
 import 'charts/viz_canvas.dart';
 import 'palette.dart';
 import 'values.dart';
-import '../../design/theme/shapes.dart';
 
 /// A month calendar: days with event dots, today ringed, the selected day
 /// filled, prev/next month; the selected day's events listed below.

@@ -47,13 +47,7 @@ mixin _RoomChatAgentWork on _RoomChatBase {
   Future<void> _stopWork() async {
     final error = await _workDoes?.stopAll();
     if (error != null && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            context.l10n.someWorkCouldNotBeStopped,
-          ),
-        ),
-      );
+      context.showMessage(context.l10n.someWorkCouldNotBeStopped);
     }
   }
 
@@ -63,9 +57,7 @@ mixin _RoomChatAgentWork on _RoomChatBase {
       await _workDoes?.answer(q, answer);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.couldNotAnswer(e))));
+        context.showMessage(context.l10n.couldNotAnswer(e));
       }
     }
   }

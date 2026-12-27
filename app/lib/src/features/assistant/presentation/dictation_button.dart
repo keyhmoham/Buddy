@@ -53,7 +53,7 @@ class _DictationButtonState extends State<DictationButton> {
       if (!await _recorder.hasPermission()) {
         messenger?.showSnackBar(
           SnackBar(
-            content: Text(context.l10n.allowTheMicrophoneForBuddyTo),
+            content: Text(appL10n.allowTheMicrophoneForBuddyTo),
           ),
         );
         return;

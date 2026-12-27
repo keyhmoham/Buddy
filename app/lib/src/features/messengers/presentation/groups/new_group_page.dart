@@ -5,6 +5,8 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/context_extensions.dart';
+import '../../../../data/providers.dart';
 import '../../../../data/repositories/messenger_repository.dart';
 import '../../../../data/services/messenger_api.dart';
 import '../../../../design/theme/style_context.dart';
@@ -12,6 +14,7 @@ import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/widgets/app_inputs.dart';
 import '../../../../design/widgets/page_app_bar.dart';
+import '../../../../design/widgets/picture_pick.dart';
 import '../../../../domain/models/chat_summary.dart';
 import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger.dart';
@@ -20,8 +23,6 @@ import '../../../../domain/models/messenger_login.dart';
 import '../bridged_summary.dart';
 import '../chat/attachments.dart';
 import 'people_picker.dart';
-import '../../../../design/widgets/picture_pick.dart';
-import '../../../../data/providers.dart';
 
 /// Reads a picture for a group: from the system dialog; a test gives its own.
 typedef AvatarPicker = Future<PickedAttachment?> Function();
@@ -61,7 +62,7 @@ Future<ChatSummary?> promptNewGroup(BuildContext context, {AvatarPicker? pickPic
   offers.sort((a, b) => a.platform.name.compareTo(b.platform.name));
   if (!context.mounted) return null;
   if (offers.isEmpty && onCreateSpace == null) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.noneOfYourConnectedMessengersCan2)));
+    context.showMessage(context.l10n.noneOfYourConnectedMessengersCan2);
     return null;
   }
   final chat = await Navigator.of(context).push<BridgedChat>(MaterialPageRoute(
@@ -223,10 +224,10 @@ class _NewGroupPageState extends State<NewGroupPage> {
       if (made.failed.isNotEmpty) {
         final names = {for (final p in _people) p.id: p.label};
         final lines = [for (final e in made.failed.entries) '${names[e.key] ?? e.key}: ${e.value.isEmpty ? 'could not be added' : e.value}'];
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.theGroupWasMadeButNot(lines.join('\n')))));
+        context.showMessage(context.l10n.theGroupWasMadeButNot(lines.join('\n')));
       }
       if (chat == null) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.theGroupWasMadeItWill)));
+        context.showMessage(context.l10n.theGroupWasMadeItWill);
         Navigator.of(context).pop();
         return;
       }

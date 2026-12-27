@@ -6,13 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/live/live_event.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/quiet_list.dart';
+import '../data/developer_reads.dart';
 import 'developer_format.dart';
 import 'developer_parts.dart';
 import 'developer_run_dialog.dart';
@@ -59,8 +60,9 @@ String decillionWorkflowDocument(String text) {
 }
 
 String? _jsonProblem(String text, {bool object = true}) {
-  if (text.trim().isEmpty)
+  if (text.trim().isEmpty) {
     return object ? 'Write or open a workflow first.' : null;
+  }
   try {
     final v = jsonDecode(text);
     if (object && v is! Map) return 'A workflow is a JSON object.';
@@ -70,13 +72,13 @@ String? _jsonProblem(String text, {bool object = true}) {
   }
 }
 
-class Workflows extends Loaded {
+class Workflows extends DeveloperPage {
   const Workflows({super.key, required super.org});
   @override
   ConsumerState<Workflows> createState() => _WorkflowsState();
 }
 
-class _WorkflowsState extends LoadedState<Workflows> {
+class _WorkflowsState extends DeveloperPageState<Workflows> {
   final _doc = TextEditingController();
   final _inputs = TextEditingController(text: '{}');
   final Map<String, TextEditingController> _secrets = {};
@@ -84,11 +86,7 @@ class _WorkflowsState extends LoadedState<Workflows> {
   String _busy = '';
 
   @override
-  Future<Json> fetch() => call('workflow_runs', {'limit': 30});
-
-  /// The list follows the runs.
-  @override
-  LiveInterest get follows => const LiveInterest({'workflow'});
+  DeveloperRead get read => developerWorkflowsProvider(widget.org);
 
   @override
   void dispose() {
@@ -122,7 +120,7 @@ class _WorkflowsState extends LoadedState<Workflows> {
     try {
       text = '${(await call('workflow_guide'))['content'] ?? ''}';
     } catch (e) {
-      if (mounted) snack(context, '$e');
+      say('$e');
       return;
     }
     if (!mounted) return;
@@ -195,7 +193,7 @@ class _WorkflowsState extends LoadedState<Workflows> {
         }
       });
     } catch (e) {
-      if (mounted && !quiet) snack(context, '$e');
+      if (mounted && !quiet) say('$e');
     } finally {
       if (mounted) setState(() => _busy = '');
     }
@@ -205,7 +203,7 @@ class _WorkflowsState extends LoadedState<Workflows> {
     _useDecillionDocument();
     final problem = _jsonProblem(_doc.text) ?? _jsonProblem(_inputs.text);
     if (problem != null) {
-      snack(context, problem);
+      say(problem);
       return null;
     }
     final declared = {
@@ -258,7 +256,7 @@ class _WorkflowsState extends LoadedState<Workflows> {
       unawaited(reload());
       await _show(run);
     } catch (e) {
-      if (mounted) snack(context, '$e');
+      say('$e');
     } finally {
       if (mounted) setState(() => _busy = '');
     }
@@ -282,7 +280,7 @@ class _WorkflowsState extends LoadedState<Workflows> {
     try {
       await _show(await call('workflow_run_get', {'id': run['id']}));
     } catch (e) {
-      if (mounted) snack(context, '$e');
+      say('$e');
     }
   }
 

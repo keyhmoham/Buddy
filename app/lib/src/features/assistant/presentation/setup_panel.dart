@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
+import '../../../design/widgets/corner_clip.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/soft_card.dart';
+import '../data/assistant_reads.dart';
 import 'assistant_common.dart';
-import '../../../design/widgets/corner_clip.dart';
-import '../../../data/providers.dart';
 
 /// The setup checklist: what the person's assistant depends on, each Ready,
 /// Not checked or Needs setup from the node's real answer, with how to fix
@@ -20,29 +19,18 @@ import '../../../data/providers.dart';
 class SetupPanel extends StatelessWidget {
   const SetupPanel({
     super.key,
-    this.notifications = '',
     this.embedded = false,
   });
 
   /// Draw the checklist in the settings page instead of its own screen.
   final bool embedded;
 
-  /// What this device says of its notification permission: granted,
-  /// denied, or empty when not asked.
-  final String notifications;
-
   @override
   Widget build(BuildContext context) => LoadedPanel(
     title: context.l10n.setup,
     embedded: embedded,
-    load: () async => asJsonMap(
-      await context.read(buddyServiceProvider).invokeAction(
-        'proactive',
-        'setup_check',
-        body: {if (notifications.isNotEmpty) 'notifications': notifications},
-      ),
-    ),
-    build: (context, data, reload) {
+    read: setupCheckProvider,
+    body: (context, data, reload) {
       final items = jsonList(data['items']);
       final required = items.where((i) => i['optional'] != true).toList();
       final optional = items.where((i) => i['optional'] == true).toList();

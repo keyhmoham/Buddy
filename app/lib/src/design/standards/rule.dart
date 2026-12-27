@@ -26,10 +26,6 @@ enum StandardSource {
     'WCAG 2.2, 2.5.8 Target Size (Minimum)',
     'https://www.w3.org/TR/WCAG22/#target-size-minimum',
   ),
-  wcagMotion(
-    'WCAG 2.2, 2.3.3 Animation from Interactions',
-    'https://www.w3.org/TR/WCAG22/#animation-from-interactions',
-  ),
   wcagFocus(
     'WCAG 2.2, 2.4.13 Focus Appearance',
     'https://www.w3.org/TR/WCAG22/#focus-appearance',

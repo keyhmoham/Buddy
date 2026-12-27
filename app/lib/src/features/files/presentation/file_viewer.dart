@@ -5,7 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/format_bytes.dart';
+import '../../../data/providers.dart';
 import '../../../data/services/buddy_service.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_dialog.dart';
@@ -20,9 +24,6 @@ import 'document_views.dart';
 import 'file_actions.dart';
 import 'file_views.dart';
 import 'html_preview/html_preview.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../core/utils/format_bytes.dart';
-import '../../../data/providers.dart';
 
 /// Opens a workspace file in a bottom sheet (phones).
 Future<void> showWorkspaceFileSheet(
@@ -400,9 +401,7 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: _text(bytes)));
                   if (context.mounted) {
-                    ScaffoldMessenger.maybeOf(
-                      context,
-                    )?.showSnackBar(SnackBar(content: Text(context.l10n.copied2(_name))));
+                    context.showMessage(context.l10n.copied2(_name));
                   }
                 },
                 icon: Icon(AppIcons.copy, size: context.iconSize(18)),
@@ -455,7 +454,7 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
               : Zoomable(
                   child: SvgPicture.memory(
                     bytes,
-                    errorBuilder: (_, __, ___) =>
+                    errorBuilder: (_, _, _) =>
                         Text(context.l10n.thisPictureCouldNotBeDrawn),
                   ),
                 ),
@@ -463,7 +462,7 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
           child: Image.memory(
             bytes,
             gaplessPlayback: true,
-            errorBuilder: (_, __, ___) => FileMessage(
+            errorBuilder: (_, _, _) => FileMessage(
               icon: AppIcons.imageOff,
               title: context.l10n.thisPictureCouldNotBeShown,
             ),

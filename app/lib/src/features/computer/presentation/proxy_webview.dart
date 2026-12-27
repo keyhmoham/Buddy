@@ -15,7 +15,7 @@ class ProxyWebView extends StatelessWidget {
 
   final String title;
 
-  /// The gateway path: /v1/proxy/<id>/….
+  /// The gateway path: `/v1/proxy/<id>/…`.
   final String page;
 
   @override

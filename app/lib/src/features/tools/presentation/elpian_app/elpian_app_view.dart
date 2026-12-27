@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../data/providers.dart';
 import '../../../../design/customization/app_style.dart';
 import '../../../../design/customization/props/color_props.dart';
 import '../../../../design/theme/style_context.dart';
@@ -14,7 +15,6 @@ import '../../../../shared/elpian/frontend_presentation.dart';
 import '../../../../shared/ui_kit/kit.dart' show kitEngine;
 import '../runtime/tool_media.dart';
 import 'elpian_app_host.dart';
-import '../../../../data/providers.dart';
 
 /// An Elpian app: an App UI whose frontend is an Elpian program. Its program
 /// ([entry], e.g. `elpian/app.js`) is served by the app's server through the

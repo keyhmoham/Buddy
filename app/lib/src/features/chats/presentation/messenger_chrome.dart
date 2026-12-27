@@ -14,7 +14,7 @@ import '../../../design/widgets/soft_search_field.dart';
 /// The top of the chats: the title with its buttons, the search field, the
 /// tabs, and the questions that wait for an answer.
 class MessengerChrome extends StatelessWidget {
-  const MessengerChrome({
+  const MessengerChrome({super.key, 
     required this.title,
     required this.search,
     required this.onSearchChanged,

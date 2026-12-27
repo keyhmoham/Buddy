@@ -99,9 +99,7 @@ mixin _RoomChatMessageActions on _RoomChatBase {
       case 'copy':
         await Clipboard.setData(ClipboardData(text: m.body));
         if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(context.l10n.copied)));
+          context.showMessage(context.l10n.copied);
         }
       case 'edit':
         setState(() {
@@ -185,15 +183,11 @@ mixin _RoomChatMessageActions on _RoomChatBase {
       await api.react(m, emoji);
       if (mounted) {
         setState(() => _myReaction[m.id] = emoji);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.reacted(emoji))));
+        context.showMessage(context.l10n.reacted(emoji));
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.couldNotReact(e))));
+        context.showMessage(context.l10n.couldNotReact(e));
       }
     }
   }
@@ -205,15 +199,11 @@ mixin _RoomChatMessageActions on _RoomChatBase {
       await api.hide(m);
       if (mounted) {
         setState(() => _hiddenHere.add(m.id));
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.hiddenForYou)));
+        context.showMessage(context.l10n.hiddenForYou);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.couldNotHide(e))));
+        context.showMessage(context.l10n.couldNotHide(e));
       }
     }
   }
@@ -228,15 +218,11 @@ mixin _RoomChatMessageActions on _RoomChatBase {
     try {
       await api.keep(m);
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.keptInYourStorage)));
+        context.showMessage(context.l10n.keptInYourStorage);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.couldNotKeepFiles(e))));
+        context.showMessage(context.l10n.couldNotKeepFiles(e));
       }
     }
   }

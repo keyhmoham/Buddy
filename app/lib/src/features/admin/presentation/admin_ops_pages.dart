@@ -8,6 +8,8 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/corner_clip.dart';
+import '../../../shared/widgets/avatar.dart';
 import 'admin_cards.dart';
 import 'admin_charts.dart';
 import 'admin_editors.dart';
@@ -16,8 +18,6 @@ import 'admin_page_host.dart';
 import 'admin_table.dart';
 import 'admin_tone.dart';
 import 'admin_widgets.dart';
-import '../../../design/widgets/corner_clip.dart';
-import '../../../shared/widgets/avatar.dart';
 
 Widget liveChip(AdminPageHostState host, String period) => FilterChip(
   selected: host.live,

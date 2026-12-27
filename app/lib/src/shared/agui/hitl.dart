@@ -280,7 +280,7 @@ class _AgUiQuestionState extends State<AgUiQuestion> {
               SizedBox(width: context.space(8)),
               ValueListenableBuilder<TextEditingValue>(
                 valueListenable: _ctrl,
-                builder: (_, value, __) => IconButton.filled(
+                builder: (_, value, _) => IconButton.filled(
                   tooltip: context.l10n.sendAnswer,
                   onPressed: value.text.trim().isEmpty
                       ? null

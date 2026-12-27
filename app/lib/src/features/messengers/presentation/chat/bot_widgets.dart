@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../domain/models/messenger_message.dart';
 import '../../../../domain/models/room_work.dart';
-import '../../../../design/theme/shapes.dart';
 
 /// A bot's commands as the entries of the composer's "/" list.
 List<PromptCommand> botPromptCommands(BotInfo? bot) => [

@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/when.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
@@ -12,13 +14,11 @@ import '../../../shared/rich_text/rich_post_preview.dart';
 import '../../../shared/widgets/chat_avatar.dart';
 import '../../messengers/presentation/row_avatar.dart';
 import 'chat_list_entries.dart';
-import '../../../design/customization/app_style.dart';
-import '../../../design/widgets/page_metrics.dart';
 
 /// One project in the chat list. Tap, long-press, or right-click spreads its
 /// rooms underneath, the way a Telegram forum shows its topics in the list.
 class SpaceChatTile extends StatelessWidget {
-  const SpaceChatTile({
+  const SpaceChatTile({super.key, 
     required this.space,
     required this.me,
     required this.expanded,
@@ -111,7 +111,7 @@ class _RowMarks extends StatelessWidget {
 
 /// The rooms of an expanded space, drawn under it like forum topics.
 class SpaceRooms extends StatelessWidget {
-  const SpaceRooms({
+  const SpaceRooms({super.key, 
     required this.rooms,
     required this.me,
     required this.dense,
@@ -165,7 +165,7 @@ class SpaceRooms extends StatelessWidget {
 int debugChatTileBuilds = 0;
 
 class ChatTile extends StatelessWidget {
-  const ChatTile({
+  const ChatTile({super.key, 
     required this.chat,
     required this.me,
     required this.onTap,

@@ -1,14 +1,14 @@
 
 import 'package:flutter/material.dart';
 
+import '../customization/app_style.dart';
 import '../customization/props/props.dart';
 import '../theme/theme_chrome.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/app_shape.dart';
 import 'glass_surface.dart';
-import 'row_parts.dart';
-import '../customization/app_style.dart';
 import 'page_metrics.dart';
+import 'row_parts.dart';
 
 /// An icon on a soft square, where a row has no picture.
 class IconTile extends StatelessWidget {

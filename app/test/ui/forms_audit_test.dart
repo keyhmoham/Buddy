@@ -1,22 +1,22 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/core/network/session_store.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/theme/app_settings.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/domain/models/llm_provider.dart';
+import 'package:buddy/src/features/account/presentation/account_area.dart';
 import 'package:buddy/src/features/account/presentation/account_forms.dart';
 import 'package:buddy/src/features/account/presentation/account_panel.dart';
 import 'package:buddy/src/features/agents/presentation/agent_create_form.dart';
 import 'package:buddy/src/features/routines/presentation/routines_panel.dart';
 import 'package:buddy/src/features/store/presentation/market_screen.dart';
 import 'package:buddy/src/shared/widgets/backend_action_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import '../fake_buddy_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/features/account/presentation/account_area.dart';
 import '../support/test_app.dart';
 
 /// Opens each form outside the admin console at phone and desktop sizes,
@@ -85,7 +85,7 @@ void main() {
           (t) => t.tap(find.text('open')),
         ),
         'routine_new': (
-          () => RoutinesPanel(
+          () => const RoutinesPanel(
             spaceId: FakeBuddyService.atlasId,
             roomId: 'room-1',
             roomName: 'General',
@@ -93,7 +93,7 @@ void main() {
           (t) => t.tap(find.text('Create first routine')),
         ),
         'market_publish': (
-          () => MarketScreen(),
+          () => const MarketScreen(),
           (t) async {
             await t.tap(find.byTooltip('Create'));
             await t.pumpAndSettle();
@@ -101,7 +101,7 @@ void main() {
           },
         ),
         'wallet_add_credits': (
-          () => AccountPanel(area: AccountArea.wallet),
+          () => const AccountPanel(area: AccountArea.wallet),
           (t) => t.tap(find.text('Add credits')),
         ),
         'payout_request': (

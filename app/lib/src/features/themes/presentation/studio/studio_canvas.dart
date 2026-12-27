@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../design/customization/app_style.dart';
 import '../../../../design/customization/theme_pack.dart';
+import '../../../../design/theme/shapes.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import 'studio_scenes.dart';
 import 'theme_studio_model.dart';
-import '../../../../design/theme/style_context.dart';
-import '../../../../design/theme/shapes.dart';
 
 /// The app as the theme draws it, always in sight: light on one side and dark
 /// on the other, with a handle between them, or one of the two alone.

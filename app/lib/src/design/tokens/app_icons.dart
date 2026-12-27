@@ -78,7 +78,6 @@ abstract final class AppIcons {
   static const circlePlus = IconData(0xe045, fontFamily: _font);
   static const circleQuestionMark = IconData(0xe046, fontFamily: _font);
   static const circleStop = IconData(0xe047, fontFamily: _font);
-  static const circleUserRound = IconData(0xe048, fontFamily: _font);
   static const circleX = IconData(0xe049, fontFamily: _font);
   static const clapperboard = IconData(0xe04a, fontFamily: _font);
   static const clipboardCheck = IconData(0xe04b, fontFamily: _font);
@@ -214,7 +213,6 @@ abstract final class AppIcons {
   static const pawPrint = IconData(0xe0cd, fontFamily: _font);
   static const pencil = IconData(0xe0ce, fontFamily: _font);
   static const pencilLine = IconData(0xe0cf, fontFamily: _font);
-  static const pencilRuler = IconData(0xe0d0, fontFamily: _font);
   static const people = IconData(0xe0d1, fontFamily: _font);
   static const person = IconData(0xe0d2, fontFamily: _font);
   static const phone = IconData(0xe0d3, fontFamily: _font);
@@ -282,7 +280,6 @@ abstract final class AppIcons {
   static const store = IconData(0xe111, fontFamily: _font);
   static const strikethrough = IconData(0xe112, fontFamily: _font);
   static const sun = IconData(0xe113, fontFamily: _font);
-  static const sunMoon = IconData(0xe114, fontFamily: _font);
   static const sunrise = IconData(0xe115, fontFamily: _font);
   static const table2 = IconData(0xe116, fontFamily: _font);
   static const tag = IconData(0xe117, fontFamily: _font);
@@ -290,7 +287,6 @@ abstract final class AppIcons {
   static const textAlignStart = IconData(0xe119, fontFamily: _font);
   static const timer = IconData(0xe11a, fontFamily: _font);
   static const timerOff = IconData(0xe11b, fontFamily: _font);
-  static const toggleLeft = IconData(0xe11c, fontFamily: _font);
   static const trash2 = IconData(0xe11d, fontFamily: _font);
   static const trendingDown = IconData(0xe11e, fontFamily: _font);
   static const trendingUp = IconData(0xe11f, fontFamily: _font);

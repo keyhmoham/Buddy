@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
-import '../../../../design/theme/style_context.dart';
-import '../../../../design/customization/color_codec.dart';
-import '../../../../design/customization/props/shape_props.dart';
-import '../../../../design/customization/prop.dart';
-import '../../../../design/customization/app_style.dart';
+
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/customization/app_style.dart';
+import '../../../../design/customization/color_codec.dart';
+import '../../../../design/customization/prop.dart';
+import '../../../../design/customization/props/shape_props.dart';
 import '../../../../design/standards/rule.dart';
-import '../../../../design/widgets/app_dialog.dart';
 import '../../../../design/theme/shapes.dart';
+import '../../../../design/theme/style_context.dart';
+import '../../../../design/widgets/app_dialog.dart';
 
 /// Asks for a colour by its code or from a few to start with.
 Future<Color?> pickColor(BuildContext context, ColorProp prop, Color now) =>

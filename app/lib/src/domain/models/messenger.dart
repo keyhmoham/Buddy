@@ -4,8 +4,8 @@
 library;
 
 import '../../core/l10n/l10n.dart';
-import 'messenger_message.dart';
 import 'messenger_json.dart';
+import 'messenger_message.dart';
 
 // ── chats and messages ───────────────────────────────────────────────────────
 

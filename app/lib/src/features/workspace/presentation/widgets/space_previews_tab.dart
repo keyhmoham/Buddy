@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../domain/models/computer.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../design/theme/theme_chrome.dart';
@@ -13,6 +12,7 @@ import '../../../../design/widgets/app_dialog.dart';
 import '../../../../design/widgets/app_menu.dart';
 import '../../../../design/widgets/panel_empty.dart';
 import '../../../../design/widgets/skeleton.dart';
+import '../../../../domain/models/computer.dart';
 import '../../../computer/presentation/preview_thumbnail.dart';
 import '../../../computer/presentation/preview_view.dart';
 import '../../../computer/presentation/space_computer.dart';
@@ -116,7 +116,7 @@ class _SpacePreviewsTabState extends ConsumerState<SpacePreviewsTab> {
                       : ListView.separated(
                           padding: context.insets(const EdgeInsets.only(bottom: 8)),
                           itemCount: previews.length,
-                          separatorBuilder: (_, __) =>
+                          separatorBuilder: (_, _) =>
                               SizedBox(height: context.space(10)),
                           itemBuilder: (context, i) => _PreviewCard(
                             preview: previews[i],

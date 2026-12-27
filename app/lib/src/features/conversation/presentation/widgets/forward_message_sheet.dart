@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../data/providers.dart';
+import '../../../../data/repositories/my_places.dart';
+import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
@@ -13,8 +16,6 @@ import '../../../../domain/models/chat_summary.dart';
 import '../../../../domain/models/room_message.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
 import '../../../../shared/widgets/chat_avatar.dart';
-import '../../../../design/theme/shapes.dart';
-import '../../../../data/providers.dart';
 
 /// Opens a picker of the caller's chats and project rooms to forward
 /// [message] into. Returns how many destinations received it.
@@ -77,9 +78,6 @@ class ForwardMessageSheet extends ConsumerStatefulWidget {
 }
 
 class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
-  List<ChatSummary> _chats = const [];
-  bool _loading = true;
-  String? _loadError;
   final _selected = <String>{};
   final _query = TextEditingController();
   final _note = TextEditingController();
@@ -88,40 +86,22 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
   RoomMessage get message => widget.message;
 
   @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  @override
   void dispose() {
     _query.dispose();
     _note.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
-    try {
-      final chats = await ref.read(buddyServiceProvider).fetchChats();
-      if (!mounted) return;
-      setState(() {
-        _chats = [
-          for (final c in chats)
-            if (c.canSend &&
-                !(c.spaceId == widget.excludeSpaceId &&
-                    c.roomId == widget.excludeRoomId))
-              c
-        ];
-        _loading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _loadError = '$e';
-      });
-    }
-  }
+  /// The chats [chats] that this message can go to.
+  List<ChatSummary> _open(List<ChatSummary>? chats) => [
+    for (final c in chats ?? const <ChatSummary>[])
+      if (c.canSend &&
+          !(c.spaceId == widget.excludeSpaceId &&
+              c.roomId == widget.excludeRoomId))
+        c,
+  ];
+
+  List<ChatSummary> get _chats => _open(ref.watch(directChatsProvider).value);
 
   String get _q => _query.text.trim().toLowerCase();
 
@@ -143,7 +123,7 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
       for (final f in message.attachments)
         if (f.id.isNotEmpty) f.id
     ];
-    final targets = _chats.where((c) => _selected.contains(c.key)).toList();
+    final targets = _open(ref.read(directChatsProvider).value).where((c) => _selected.contains(c.key)).toList();
     final results = await Future.wait([
       for (final c in targets)
         () async {
@@ -185,6 +165,7 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final read = ref.watch(directChatsProvider);
     final scheme = Theme.of(context).colorScheme;
     final chats = _visible;
     // The adaptive panel hosting this body paints the surface.
@@ -249,7 +230,7 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
             ),
           ),
           Expanded(
-            child: _loading
+            child: read.isLoading && !read.hasValue
                 ? Padding(
                     padding: context.insets(const EdgeInsets.all(16)),
                     child: const Column(children: [
@@ -258,7 +239,7 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
                       SkeletonListTile(),
                     ]),
                   )
-                : _loadError != null && _chats.isEmpty
+                : read.hasError && !read.hasValue
                     ? Center(
                         child: Padding(
                           padding: context.insets(const EdgeInsets.all(24)),
@@ -273,13 +254,7 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
                                       TextStyle(fontWeight: context.weight(700))),
                               SizedBox(height: context.space(8)),
                               TextButton(
-                                  onPressed: () {
-                                    setState(() {
-                                      _loading = true;
-                                      _loadError = null;
-                                    });
-                                    _load();
-                                  },
+                                  onPressed: () => ref.invalidate(directChatsProvider),
                                   child: Text(context.l10n.tryAgain)),
                             ],
                           ),

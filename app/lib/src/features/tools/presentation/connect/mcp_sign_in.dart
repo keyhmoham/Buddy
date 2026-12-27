@@ -102,7 +102,7 @@ class McpSignIn {
         case 'needs_client':
           throw McpNeedsClient(
               start.error.isEmpty
-                  ? context.l10n.thisProviderNeedsAnOauthClient2
+                  ? appL10n.thisProviderNeedsAnOauthClient2
                   : start.error,
               start.redirectUri.isEmpty ? redirect : start.redirectUri);
         case 'authorize':
@@ -120,11 +120,11 @@ class McpSignIn {
       if (error != null && error.isNotEmpty) throw StateError(error);
       final code = params['code'] ?? '';
       if (code.isEmpty) {
-        throw StateError(context.l10n.theProviderDidNotReturnAn);
+        throw StateError(appL10n.theProviderDidNotReturnAn);
       }
       final back = params['state'] ?? '';
       if (back.isNotEmpty && back != start.state) {
-        throw StateError(context.l10n.signInCameBackForA);
+        throw StateError(appL10n.signInCameBackForA);
       }
       await service.mcpConnectFinish(start.state, code);
       _failed.remove(botId);

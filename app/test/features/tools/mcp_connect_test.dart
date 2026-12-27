@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/domain/models/bot.dart';
+import 'package:buddy/src/domain/models/mcp_directory.dart';
+import 'package:buddy/src/features/tools/data/tools_api.dart';
 import 'package:buddy/src/features/tools/presentation/connect/mcp_connect_dialog.dart';
 import 'package:buddy/src/features/tools/presentation/connect/mcp_sign_in.dart';
-import 'package:buddy/src/features/tools/data/tools_api.dart';
-import 'package:buddy/src/domain/models/mcp_directory.dart';
 import 'package:buddy/src/features/tools/presentation/tool_frontend_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
@@ -95,14 +95,14 @@ void main() {
         McpSignIn(service).connect(context,
             botId: 'b',
             spaceId: 's',
-            open: (_, redirect, __) async =>
+            open: (_, redirect, _) async =>
                 '$redirect?error=access_denied&error_description=The+user+said+no'),
         throwsA(predicate((e) => mcpSignInMessage(e!) == 'The user said no')));
     await expectLater(
         McpSignIn(service).connect(context,
             botId: 'b',
             spaceId: 's',
-            open: (_, redirect, __) async => '$redirect?code=c&state=other'),
+            open: (_, redirect, _) async => '$redirect?code=c&state=other'),
         throwsA(predicate((e) => '$e'.contains('different attempt'))));
     expect(service.finished, isEmpty);
   });

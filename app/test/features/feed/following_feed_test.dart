@@ -1,6 +1,6 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/domain/models/post.dart';
 import 'package:buddy/src/features/feed/presentation/following_feed.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';

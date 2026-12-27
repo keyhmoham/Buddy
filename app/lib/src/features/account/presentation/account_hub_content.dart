@@ -20,8 +20,8 @@ import '../../../shared/widgets/avatar.dart';
 import '../../admin/presentation/admin_cards.dart';
 import '../../admin/presentation/admin_table.dart';
 import '../../admin/presentation/admin_widgets.dart';
-import 'account_format.dart';
 import 'account_area.dart';
+import 'account_format.dart';
 
 part 'account_hub_content/overview.dart';
 part 'account_hub_content/state.dart';

@@ -4,10 +4,14 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../data/providers.dart';
+import '../../../design/customization/app_style.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/row_parts.dart';
@@ -21,6 +25,7 @@ import '../../../shared/widgets/bot_avatar.dart';
 import '../../../shared/widgets/chat_avatar.dart';
 import '../../assistant/presentation/assistant_common.dart';
 import '../../assistant/presentation/tasks_panel.dart';
+import '../../assistant/presentation/today.dart';
 import '../../messengers/presentation/found/found_actions.dart';
 import '../../messengers/presentation/found/found_sheets.dart';
 import '../../messengers/presentation/found/network_results.dart';
@@ -28,12 +33,7 @@ import '../../messengers/presentation/found/network_search.dart';
 import '../../messengers/presentation/row_avatar.dart';
 import '../../workspace/presentation/workspace_entry.dart' as entry;
 import 'explore_market.dart' as store;
-import '../../assistant/presentation/today.dart';
 import 'explore_search.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../design/customization/app_style.dart';
-import '../../../data/providers.dart';
-import '../../../design/widgets/page_metrics.dart';
 
 class ExploreSection {
   const ExploreSection(this.title, this.answers, {this.tab, this.kinds = const []});
@@ -49,7 +49,7 @@ class ExploreSection {
 
 /// The way to ask Buddy the same words.
 class AskRow extends StatelessWidget {
-  const AskRow({required this.query, required this.onAsk});
+  const AskRow({super.key, required this.query, required this.onAsk});
   final String query;
   final ValueChanged<String> onAsk;
 
@@ -103,7 +103,7 @@ class AskRow extends StatelessWidget {
 /// Sends the words to the messengers. Until this, or Search on the keyboard,
 /// they stay on the device.
 class SearchNetworksRow extends StatelessWidget {
-  const SearchNetworksRow({
+  const SearchNetworksRow({super.key, 
     required this.query,
     required this.search,
   });
@@ -155,7 +155,7 @@ class SearchNetworksRow extends StatelessWidget {
 
 /// A message this device keeps. Finding it sent nothing anywhere.
 class KeptRow extends StatelessWidget {
-  const KeptRow({
+  const KeptRow({super.key, 
     required this.kept,
     required this.actions,
     required this.query,
@@ -203,7 +203,7 @@ class KeptRow extends StatelessWidget {
 
 /// One of Buddy's own answers.
 class HitRow extends StatefulWidget {
-  const HitRow({
+  const HitRow({super.key, 
     required this.hit,
     required this.query,
     required this.controller,
@@ -268,6 +268,7 @@ class _HitRowState extends State<HitRow> {
         await _act();
       case HitKind.tasks:
         await showTasksPanel(context);
+        if (!mounted) return;
         await context.read(todayProvider.notifier).load();
     }
   }
@@ -292,7 +293,7 @@ class _HitRowState extends State<HitRow> {
             'task_start',
             {'id': hit.id},
           );
-          if (out != null) {
+          if (out != null && mounted) {
             await context.read(todayProvider.notifier).load();
             await controller.reload();
           }

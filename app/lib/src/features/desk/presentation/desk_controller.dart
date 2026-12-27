@@ -268,7 +268,7 @@ class DeskController extends ChangeNotifier {
   }
 
   /// Opens a web page of the space (a preview gateway path,
-  /// /v1/proxy/<id>/…) as a card window; [tool] is the tool it is a
+  /// `/v1/proxy/<id>/…`) as a card window; [tool] is the tool it is a
   /// frontend of, if any.
   Future<String?> openPage(
     String page, {

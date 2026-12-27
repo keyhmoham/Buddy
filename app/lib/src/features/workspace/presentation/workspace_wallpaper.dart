@@ -4,7 +4,7 @@ import '../../../design/theme/theme_chrome.dart';
 import '../../../design/widgets/glass_surface.dart';
 
 class WorkspacePanel extends StatelessWidget {
-  const WorkspacePanel({required this.child, this.flat = false});
+  const WorkspacePanel({super.key, required this.child, this.flat = false});
   final Widget child;
   final bool flat;
   @override
@@ -101,7 +101,7 @@ class WorkspacePatternPainter extends CustomPainter {
         Paint()
           ..color = primary.withValues(alpha: .035 + random.nextDouble() * .07),
       );
-      if (i > 0 && random.nextDouble() > .38)
+      if (i > 0 && random.nextDouble() > .38) {
         canvas.drawLine(
           nodes[random.nextInt(i)],
           point,
@@ -109,6 +109,7 @@ class WorkspacePatternPainter extends CustomPainter {
             ..color = primary.withValues(alpha: .035)
             ..strokeWidth = .7,
         );
+      }
     }
     for (var i = 0; i < 10; i++) {
       final center = Offset(

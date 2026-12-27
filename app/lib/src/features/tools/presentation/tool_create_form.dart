@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
@@ -12,7 +13,6 @@ import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../domain/models/tool_models.dart';
 import '../../../domain/models/tool_templates.dart';
-import '../../../design/theme/shapes.dart';
 
 /// Opens the tool form and returns what was filled in, or null when
 /// cancelled. One form for every kind of tool: a backend (external,
@@ -170,8 +170,9 @@ class _ToolFormState extends State<_ToolForm> {
           if (image.text.trim().isEmpty) return context.l10n.enterTheDockerImage;
           final p = int.tryParse(port.text.trim());
           if (p == null || p < 1 || p > 65535) return context.l10n.enterAPort165535;
-          if (!path.text.trim().startsWith('/'))
+          if (!path.text.trim().startsWith('/')) {
             return context.l10n.theMcpPathStartsWith;
+          }
         } else if (backendSource.text.trim().isEmpty) {
           return context.l10n.uploadOrWriteTheBackendProgram;
         }
@@ -513,7 +514,7 @@ class _ToolFormState extends State<_ToolForm> {
         AppFieldLabel(label,
             hint: hint,
             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (example != null) example,
+              ?example,
               TextButton.icon(
                 onPressed: onUpload,
                 icon: Icon(AppIcons.fileUp, size: context.iconSize(18)),

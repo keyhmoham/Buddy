@@ -5,12 +5,12 @@ library;
 import 'package:buddy/src/elpian/core/lenient.dart';
 import 'package:flutter/material.dart';
 
+import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import 'charts/polar_charts.dart';
 import 'palette.dart';
 import 'values.dart';
-import '../../design/theme/shapes.dart';
 
 /// A signed number with an arrow, colored by direction (green up, red
 /// down; [goodDown] inverts it). The arrow carries the direction too, so
@@ -204,7 +204,7 @@ class KitAvatar extends StatelessWidget {
         width: size,
         height: size,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => fallback,
+        errorBuilder: (_, _, _) => fallback,
       ),
     );
   }

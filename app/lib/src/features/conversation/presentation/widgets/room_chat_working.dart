@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../data/providers.dart';
+import '../../../../design/customization/app_style.dart';
 import '../../../../design/customization/props/chat_props.dart';
 import '../../../../design/customization/props/text_props.dart';
+import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
@@ -13,12 +16,9 @@ import '../../../../design/widgets/glass_surface.dart';
 import '../../../../design/widgets/row_parts.dart';
 import '../../../../shared/agui/agui.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
-import '../../../../design/theme/shapes.dart';
-import '../../../../design/customization/app_style.dart';
-import '../../../../data/providers.dart';
 
 class WorkingIndicator extends StatelessWidget {
-  const WorkingIndicator({
+  const WorkingIndicator({super.key, 
     required this.agent,
     this.detail = '',
     this.draft = '',
@@ -142,19 +142,21 @@ String logTitle(String body) {
   final first = body.trim().split('\n').first.trim();
   final lower = first.toLowerCase();
   if (first.startsWith('📋')) return appL10n.dispatching;
-  if (lower.contains('execution plan') || lower.startsWith('1.'))
+  if (lower.contains('execution plan') || lower.startsWith('1.')) {
     return appL10n.plan;
+  }
   if (first.startsWith('###')) {
     final t = first.replaceAll('#', '').trim();
     return t.isEmpty ? appL10n.agentContribution : t;
   }
-  if (first.startsWith('exit=') || lower.contains('error'))
+  if (first.startsWith('exit=') || lower.contains('error')) {
     return appL10n.sandboxOutput;
-  return first.length > 48 ? first.substring(0, 48) + '…' : first;
+  }
+  return first.length > 48 ? '${first.substring(0, 48)}…' : first;
 }
 
 class LogSection extends StatelessWidget {
-  const LogSection({
+  const LogSection({super.key, 
     required this.title,
     required this.body,
     required this.expanded,
@@ -251,7 +253,7 @@ class LogSection extends StatelessWidget {
 }
 
 class FloatingChatPanel extends StatelessWidget {
-  const FloatingChatPanel({required this.child, this.flat = false});
+  const FloatingChatPanel({super.key, required this.child, this.flat = false});
   final Widget child;
   final bool flat;
   @override

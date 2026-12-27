@@ -1,12 +1,12 @@
-import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
+import 'package:buddy/src/domain/models/messenger.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
 import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 import 'themed.dart';
-import 'package:buddy/src/domain/models/messenger_message.dart';
 
 BridgedMessage withButtons(String id, String text, {List<List<BridgedButton>> buttons = const [], BridgedKeyboard? keyboard, int ts = 1, bool me = false}) => BridgedMessage(
       id: id,
@@ -73,7 +73,7 @@ void main() {
     expect(c.bot!.commands.single.command, 'start');
     expect(c.bot!.menuUrl, 'https://m.example');
     expect(BridgedCaps.fromJson({}).buttons, isFalse, reason: 'nothing a network does not say is on');
-    expect(BridgedMessage.fromJson({'id': '2', 'sender': {}}).buttons, isEmpty);
+    expect(BridgedMessage.fromJson({'id': '2', 'sender': <String, dynamic>{}}).buttons, isEmpty);
   });
 
   test('the bot keyboard in force is the newest one, unless hidden, or one-time and answered', () async {
@@ -102,7 +102,7 @@ void main() {
   test('a chat with a bot is read once for its commands, and only where the network has buttons', () async {
     final api = FakeMessengerApi()
       ..chatList = [chatOf(caps: telegramCaps), chatOf(id: 'chat2', caps: const BridgedCaps(reply: true))];
-    api.chatInfo['chat1'] = BridgedChat(id: 'chat1', platform: 'telegram', title: 'HelperBot', kind: 'dm', bot: const BotInfo(commands: [BotCommand(command: 'start', description: 'Begin')]));
+    api.chatInfo['chat1'] = const BridgedChat(id: 'chat1', platform: 'telegram', title: 'HelperBot', kind: 'dm', bot: BotInfo(commands: [BotCommand(command: 'start', description: 'Begin')]));
     final deps = fakeDeps(messenger: api);
     final repo = deps.messengers!;
     await repo.init();

@@ -7,11 +7,11 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../../design/customization/app_style.dart';
 import '../../design/customization/props/color_props.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_text.dart';
 import '../../design/tokens/design_palette.dart';
-import '../../design/customization/app_style.dart';
 
 class VizPalette {
   const VizPalette._(this.dark, this.scheme, this.baseText, this.palette, this.link);

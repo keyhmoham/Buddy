@@ -134,7 +134,7 @@ class _LinkPreviewCardState extends State<LinkPreviewCard> {
                 },
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                   if (p.image != null)
-                    AspectRatio(aspectRatio: 1.91, child: Image.memory(p.image!, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
+                    AspectRatio(aspectRatio: 1.91, child: Image.memory(p.image!, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, _, _) => const SizedBox.shrink())),
                   Padding(
                     padding: context.insets(const EdgeInsets.all(8)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [

@@ -7,18 +7,18 @@ import 'package:buddy/src/elpian/core/lenient.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/utils/capitalized.dart';
+import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_roles.dart';
 import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/corner_clip.dart';
 import 'charts/chart_frame.dart';
 import 'charts/chart_spec.dart';
 import 'data_widgets.dart';
 import 'palette.dart';
 import 'values.dart';
-import '../../design/widgets/corner_clip.dart';
-import '../../design/theme/shapes.dart';
-import '../../core/utils/capitalized.dart';
 
 double? _aggregate(List<double> vs, String how) {
   if (how == 'count') return vs.length.toDouble();

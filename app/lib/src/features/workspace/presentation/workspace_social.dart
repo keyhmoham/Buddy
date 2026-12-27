@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
+import '../../../data/providers.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/page_parts.dart';
@@ -14,8 +17,6 @@ import '../../../shared/rich_text/post_editor.dart';
 import '../../posts/domain/feed_post_mapper.dart';
 import '../../posts/presentation/feed_post_card.dart';
 import 'workspace_wallpaper.dart';
-import '../../../design/customization/app_style.dart';
-import '../../../data/providers.dart';
 
 class SocialFeed extends ConsumerStatefulWidget {
   const SocialFeed({
@@ -88,14 +89,10 @@ class _SocialFeedState extends ConsumerState<SocialFeed> {
       await ref.read(buddyServiceProvider).createPost(md.trim(), spaceId: widget.spaceId);
       await _load();
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.postedToThisWorkspace)));
+      context.showMessage(context.l10n.postedToThisWorkspace);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.postFailed(e))));
+      context.showMessage(context.l10n.postFailed(e));
     } finally {
       if (mounted) setState(() => _publishing = false);
     }

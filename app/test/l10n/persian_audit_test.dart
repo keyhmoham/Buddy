@@ -6,33 +6,39 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:buddy/src/app/app_shell.dart' show AppRail;
 import 'package:buddy/src/core/l10n/l10n.dart';
 import 'package:buddy/src/core/network/session_store.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
+import 'package:buddy/src/design/customization/feature_slots.dart';
 import 'package:buddy/src/design/theme/app_settings.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/design/theme/theme_chrome.dart';
+import 'package:buddy/src/design/tokens/app_icons.dart';
+import 'package:buddy/src/domain/models/room_message.dart';
+import 'package:buddy/src/features/account/presentation/account_area.dart';
 import 'package:buddy/src/features/account/presentation/account_panel.dart';
 import 'package:buddy/src/features/admin/presentation/admin_screen.dart';
 import 'package:buddy/src/features/agents/presentation/agents_screen.dart';
-import 'package:buddy/src/features/developer/presentation/developer_console.dart';
-import 'package:buddy/src/design/customization/feature_slots.dart';
-import 'package:buddy/src/app/app_shell.dart' show AppRail;
 import 'package:buddy/src/features/assistant/presentation/tasks_panel.dart';
-import 'package:buddy/src/features/explore/presentation/explore_market.dart' show openMarket;
-import 'package:buddy/src/features/themes/presentation/themes_store_screen.dart';
-import 'package:buddy/src/features/store/presentation/market_screen.dart';
 import 'package:buddy/src/features/chats/presentation/chat_page.dart';
 import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
+import 'package:buddy/src/features/developer/presentation/developer_console.dart';
+import 'package:buddy/src/features/explore/presentation/explore_market.dart' show openMarket;
+import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
+import 'package:buddy/src/features/routines/presentation/routines_panel.dart';
+import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
+import 'package:buddy/src/features/store/presentation/market_screen.dart';
+import 'package:buddy/src/features/themes/presentation/themes_store_screen.dart';
 import 'package:buddy/src/features/workspace/presentation/profile/account_profile.dart';
 import 'package:buddy/src/features/workspace/presentation/profile/bot_profile.dart';
 import 'package:buddy/src/features/workspace/presentation/profile/room_profile.dart';
 import 'package:buddy/src/features/workspace/presentation/profile/space_profile.dart';
-
-import 'package:buddy/src/features/workspace/presentation/workspace_screen.dart';
-import 'package:buddy/src/features/routines/presentation/routines_panel.dart';
 import 'package:buddy/src/features/workspace/presentation/widgets/space_facility_tabs.dart';
-import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
+import 'package:buddy/src/features/workspace/presentation/widgets/space_memory_tab.dart';
+import 'package:buddy/src/features/workspace/presentation/widgets/space_previews_tab.dart';
+import 'package:buddy/src/features/workspace/presentation/workspace_screen.dart';
+import 'package:buddy/src/shared/navigation/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,13 +46,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../fake_buddy_service.dart';
 import '../features/admin/admin_fixtures.dart';
-import 'package:buddy/src/shared/navigation/app_routes.dart';
-import 'package:buddy/src/features/workspace/presentation/widgets/space_previews_tab.dart';
-import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/features/workspace/presentation/widgets/space_memory_tab.dart';
-import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/features/account/presentation/account_area.dart';
 import '../support/test_app.dart';
 
 /// Latin words that are fine in Persian UI: product, protocol and unit names,
@@ -263,8 +262,8 @@ void main() {
   const sizes = {'desktop': Size(1280, 800), 'phone': Size(390, 844)};
   for (final sz in sizes.entries) {
     final screens = <String, Widget Function()>{
-      'settings': () => SettingsScreen(),
-      'messenger': () => MessengerPanel(),
+      'settings': () => const SettingsScreen(),
+      'messenger': () => const MessengerPanel(),
       'chat_direct': () => ChatPage(
         chat: FakeBuddyService().chats.firstWhere(
           (c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false),
@@ -275,13 +274,13 @@ void main() {
           (c) => c.peer?.isAgent ?? false,
         ),
       ),
-      'market': () => MarketScreen(),
-      'my_agents': () => AgentsScreen(),
-      'market_agents': () => MarketScreen(tab: MarketTab.agents),
+      'market': () => const MarketScreen(),
+      'my_agents': () => const AgentsScreen(),
+      'market_agents': () => const MarketScreen(tab: MarketTab.agents),
     // (Themes page: its built-in pack blurbs are already Persian but name iOS,
     // which the audit reads as untranslated; the phone variant is checked.)
-    if (sz.key == 'phone') 'themes_store': () => ThemesStoreScreen(),
-      'tasks': () => TasksPanel(),
+    if (sz.key == 'phone') 'themes_store': () => const ThemesStoreScreen(),
+      'tasks': () => const TasksPanel(),
       for (final area in AccountArea.values)
         'account_${area.name}': () =>
             AccountPanel(area: area),
@@ -305,7 +304,7 @@ void main() {
     await t.pumpWidget(TestApp(
             AdminFakeService(adminFixtures()),
           ).wrap(host(
-        AdminScreen(),
+        const AdminScreen(),
       )));
     await settle(t);
     final state = t.state(find.byType(AdminScreen)) as dynamic;
@@ -326,7 +325,7 @@ void main() {
     await audit(
       t,
       'developer',
-      () => DeveloperConsole(),
+      () => const DeveloperConsole(),
     );
   });
 
@@ -481,7 +480,7 @@ void main() {
     final failures = <String>[];
     t.view.physicalSize = const Size(1280, 800);
     t.view.devicePixelRatio = 1;
-    await t.pumpWidget(deps().wrap(host(SettingsScreen())));
+    await t.pumpWidget(deps().wrap(host(const SettingsScreen())));
     await settle(t);
     for (final pane in [
       'Account & sign-in',
@@ -518,13 +517,13 @@ void main() {
   // Panels that the other tests do not reach.
   final panels = <String, Widget Function()>{
     'space_profile': () =>
-        SpaceProfilePage(spaceId: FakeBuddyService.atlasId),
-    'room_profile': () => RoomProfilePage(roomId: 'a1'),
+        const SpaceProfilePage(spaceId: FakeBuddyService.atlasId),
+    'room_profile': () => const RoomProfilePage(roomId: 'a1'),
     'agent_profile': () =>
-        BotProfilePage(isAgent: true, botId: 'agent-1'),
+        const BotProfilePage(isAgent: true, botId: 'agent-1'),
     'account_profile': () =>
-        AccountProfilePage(accountId: 'u1-0000-0000'),
-    'routines': () => Scaffold(
+        const AccountProfilePage(accountId: 'u1-0000-0000'),
+    'routines': () => const Scaffold(
       body: RoutinesPanel(
         spaceId: FakeBuddyService.atlasId,
         roomId: 'room-1',
@@ -538,13 +537,13 @@ void main() {
             width: 260,
             height: 600,
             child: switch (tab) {
-              'computer' => SpaceComputerTab(
+              'computer' => const SpaceComputerTab(
                 spaceId: FakeBuddyService.atlasId,
               ),
-              'memory' => SpaceMemoryTab(
+              'memory' => const SpaceMemoryTab(
                 spaceId: FakeBuddyService.atlasId,
               ),
-              _ => SpacePreviewsTab(
+              _ => const SpacePreviewsTab(
                 spaceId: FakeBuddyService.atlasId,
               ),
             },
@@ -572,18 +571,18 @@ void main() {
         (Widget Function(), Future<void> Function(WidgetTester))
       >{
         'market apps tab': (
-          () => MarketScreen(),
+          () => const MarketScreen(),
           (t) => tapT(t, 'Apps'),
         ),
         'market create': (
-          () => MarketScreen(),
+          () => const MarketScreen(),
           (t) async {
             await t.tap(find.byTooltip(tt('Create')));
             await settle(t);
           },
         ),
         'messenger new chat': (
-          () => MessengerPanel(),
+          () => const MessengerPanel(),
           (t) async {
             await t.tap(find.byTooltip(tt('New')).first, warnIfMissed: false);
             await settle(t);
@@ -619,7 +618,7 @@ void main() {
   testWidgets('fa today page · the plus trails, big enough for a finger', (t) async {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
-    await t.pumpWidget(deps().wrap(host(TasksPanel())));
+    await t.pumpWidget(deps().wrap(host(const TasksPanel())));
     await settle(t);
     final plus = t.getRect(find.byTooltip(tt('Look now')).first);
     expect(plus.height, greaterThanOrEqualTo(44));
@@ -689,7 +688,7 @@ void main() {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
     seed();
-    await t.pumpWidget(TestApp(roomService()).wrap(host(WorkspaceScreen(initialWorkspace: 'Atlas Collective',
+    await t.pumpWidget(TestApp(roomService()).wrap(host(const WorkspaceScreen(initialWorkspace: 'Atlas Collective',
       initialSpaceId: FakeBuddyService.atlasId,
       initialRoom: 'general',
     ))));

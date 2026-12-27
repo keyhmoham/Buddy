@@ -5,16 +5,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/format_bytes.dart';
+import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../shared/library_presence.dart';
 import 'workspace_library_cards.dart';
-import '../../../data/providers.dart';
 
 class LibraryEmpty extends StatelessWidget {
-  const LibraryEmpty({required this.icon, required this.message});
+  const LibraryEmpty({super.key, required this.icon, required this.message});
   final IconData icon;
   final String message;
   @override
@@ -28,7 +28,7 @@ class LibraryEmpty extends StatelessWidget {
 
 /// File-backed library content for the Docs/Links/GIFs/Media/Audio tabs.
 class LibraryFilesList extends ConsumerStatefulWidget {
-  const LibraryFilesList({
+  const LibraryFilesList({super.key, 
     required this.spaceId,
     required this.roomId,
     required this.kind,
@@ -143,7 +143,7 @@ class _LibraryFilesListState extends ConsumerState<LibraryFilesList> {
       child: ListView.separated(
         padding: EdgeInsets.zero,
         itemCount: _files.length + (_hasMore || _loadingMore ? 1 : 0),
-        separatorBuilder: (_, __) => SizedBox(height: context.space(7)),
+        separatorBuilder: (_, _) => SizedBox(height: context.space(7)),
         itemBuilder: (context, index) {
           if (index >= _files.length) {
             return const SkeletonListTile();

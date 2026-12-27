@@ -4,19 +4,21 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/utils/json_read.dart';
 import '../../../core/live/live_event.dart';
 import '../../../core/live/live_reader.dart';
+import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/json_read.dart';
 import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_spacing.dart';
+import '../data/developer_reads.dart';
 import 'developer_format.dart';
 import 'developer_parts.dart';
 import 'developer_run_status.dart';
 
 /// One run: its steps, outputs and log, followed while it is going.
 class RunDialog extends ConsumerStatefulWidget {
-  const RunDialog({
+  const RunDialog({super.key, 
     required this.org,
     required this.run,
     required this.onResume,
@@ -69,10 +71,11 @@ class _RunDialogState extends ConsumerState<RunDialog> {
         'org': widget.org,
         'id': _run['id'],
       });
-      if (mounted)
+      if (mounted) {
         setState(() => _run = {..._run, 'status': r['status'] ?? 'cancelling'});
+      }
     } catch (e) {
-      if (mounted) snack(context, '$e');
+      say('$e');
     }
   }
 

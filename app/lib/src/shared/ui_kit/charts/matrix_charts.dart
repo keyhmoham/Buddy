@@ -7,13 +7,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../elpian/core/lenient.dart';
 import '../palette.dart';
 import '../values.dart';
 import 'chart_frame.dart';
 import 'chart_spec.dart';
-import '../../../design/theme/shapes.dart';
 
 /// A heatmap: one cell per (row, column), colored by value on the blue ramp
 /// (or blue ↔ red through gray when values change sign).

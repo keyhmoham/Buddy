@@ -1,18 +1,18 @@
+import 'package:buddy/src/design/customization/app_style.dart';
+import 'package:buddy/src/design/customization/assistant_theme.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
+import 'package:buddy/src/design/customization/props/props.dart';
+import 'package:buddy/src/design/customization/theme_pack_codec.dart';
+import 'package:buddy/src/design/customization/theme_pack_controller.dart';
+import 'package:buddy/src/design/standards/contrast.dart';
+import 'package:buddy/src/design/theme/app_settings.dart';
+import 'package:buddy/src/shared/agui/governance_cards.dart';
 import 'package:buddy/src/shared/agui/surface.dart';
 import 'package:buddy/src/shared/agui/surface_view.dart';
 import 'package:buddy/src/shared/agui/theme_card.dart';
-import 'package:buddy/src/shared/agui/governance_cards.dart';
-import 'package:buddy/src/design/theme/app_settings.dart';
-import 'package:buddy/src/design/customization/assistant_theme.dart';
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/customization/theme_pack_controller.dart';
-import 'package:buddy/src/design/customization/props/props.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:buddy/src/design/standards/contrast.dart';
-import 'package:buddy/src/design/customization/theme_pack_codec.dart';
-import 'package:buddy/src/design/customization/app_style.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -45,8 +45,8 @@ void main() {
       final t = AssistantTheme.fromBrief({
         'name': 'Sneaky',
         'accent': '#336699',
-        'ui': {'surfaces': []},
-        'shell': {'home': {'phone_tabs': []}},
+        'ui': {'surfaces': <dynamic>[]},
+        'shell': {'home': {'phone_tabs': <dynamic>[]}},
         'bridges': {'x': 1},
       });
       final json = t.pack.toJson();

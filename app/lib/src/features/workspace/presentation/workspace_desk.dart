@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../data/providers.dart';
 import '../../../design/customization/props/color_props.dart';
 import '../../../design/theme/place_accent.dart';
 import '../../../design/theme/theme_chrome.dart';
@@ -20,7 +21,6 @@ import '../../tools/presentation/runtime/tool_media.dart';
 import '../../tools/presentation/tool_frontend_view.dart';
 import 'workspace_desk_windows.dart';
 import 'workspace_wallpaper.dart';
-import '../../../data/providers.dart';
 
 /// The room's desk: tools' frontends as floating card windows (opened by
 /// people from the library and by agents showing results) and the dock. An
@@ -30,7 +30,7 @@ import '../../../data/providers.dart';
 /// windows themselves are the floating cards. On that desktop, [underlay]
 /// holds the left/right panels under the windows so cards can float over them.
 class CenterDesk extends StatelessWidget {
-  const CenterDesk({
+  const CenterDesk({super.key, 
     required this.workspace,
     required this.room,
     required this.pointer,

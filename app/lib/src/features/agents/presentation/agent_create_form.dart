@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
+import '../../../core/utils/context_extensions.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_amount_field.dart';
@@ -11,7 +13,6 @@ import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/llm_provider.dart';
 import '../../../shared/pet/pet_creator.dart';
 import '../../../shared/pet/pet_look.dart';
-import '../../../design/theme/shapes.dart';
 
 /// Result of the structured agent creation form (tools have their own form:
 /// features/tools/presentation/tool_create_form.dart). Sent to the backend which
@@ -300,8 +301,7 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
         onSubmit: () {
           final result = _submit();
           if (result == null) {
-            ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
-                content: Text(context.l10n.pleaseCompleteTheRequiredFields)));
+            context.showMessage(context.l10n.pleaseCompleteTheRequiredFields);
             return;
           }
           Navigator.pop(context, result);

@@ -1,8 +1,8 @@
 // A chart card the agent sends (ui_present: {c: Chart, p: {type, data, x, y}})
 // must draw in every locale. In Persian it used to look its builder up by the
 // translated word for "chart" and fell back to "This part couldn't be shown".
-import 'package:buddy/src/shared/agui/agui.dart';
 import 'package:buddy/src/core/l10n/l10n.dart';
+import 'package:buddy/src/shared/agui/agui.dart';
 import 'package:buddy/src/shared/ui_kit/kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

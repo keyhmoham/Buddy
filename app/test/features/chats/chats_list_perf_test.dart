@@ -1,13 +1,13 @@
 import 'package:buddy/src/domain/models/messenger.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
+import 'package:buddy/src/features/chats/presentation/chat_list_tiles.dart';
 import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/test_app.dart';
 import '../messengers/fakes.dart';
 import '../messengers/themed.dart';
-import 'package:buddy/src/features/chats/presentation/chat_list_tiles.dart';
-import 'package:buddy/src/domain/models/messenger_login.dart';
-import '../../support/test_app.dart';
 
 /// The Chats tab with thousands of chats: it must build only what is on screen, and one chat's
 /// update must rebuild one row.
@@ -45,7 +45,7 @@ void main() {
     await tester.pumpWidget(deps.wrap(themedHost(
         themePacks.first,
         false,
-        MessengerPanel(embedded: true),
+        const MessengerPanel(embedded: true),
       )));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));

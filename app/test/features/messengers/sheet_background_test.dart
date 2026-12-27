@@ -1,9 +1,11 @@
+import 'dart:async';
+
 import 'dart:io';
 
-import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
-import 'package:buddy/src/features/messengers/presentation/chat/message_ops.dart';
 import 'package:buddy/src/design/widgets/glass_surface.dart';
+import 'package:buddy/src/domain/models/messenger.dart';
+import 'package:buddy/src/features/messengers/presentation/chat/message_ops.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,14 +33,14 @@ void main() {
         ctx = c;
         return const SizedBox();
       })));
-      pickForwardTarget(ctx, repo, repo.chats.first);
+      unawaited(pickForwardTarget(ctx, repo, repo.chats.first));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('forward-search')), findsOneWidget);
       expect(find.ancestor(of: find.byKey(const ValueKey('forward-search')), matching: find.byType(GlassSurface)), findsOneWidget);
       Navigator.of(ctx, rootNavigator: true).pop();
       await tester.pumpAndSettle();
 
-      pickDisappear(ctx, const BridgedCaps(setDisappear: true, disappearingMs: [86400000]), 0);
+      unawaited(pickDisappear(ctx, const BridgedCaps(setDisappear: true, disappearingMs: [86400000]), 0));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('ttl-86400')), findsOneWidget);
       expect(find.ancestor(of: find.byKey(const ValueKey('ttl-86400')), matching: find.byType(GlassSurface)), findsOneWidget);

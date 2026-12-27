@@ -1,18 +1,20 @@
 import 'dart:io';
 
 import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/design/theme/app_settings.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/customization/theme_pack.dart';
+import 'package:buddy/src/design/customization/theme_pack_codec.dart';
 import 'package:buddy/src/design/customization/theme_pack_controller.dart';
+import 'package:buddy/src/design/theme/app_settings.dart';
+import 'package:buddy/src/design/theme/app_theme.dart';
+import 'package:buddy/src/features/account/presentation/account_area.dart';
 import 'package:buddy/src/features/account/presentation/account_panel.dart';
 import 'package:buddy/src/features/agents/presentation/agents_screen.dart';
-import 'package:buddy/src/features/themes/presentation/themes_store_screen.dart';
-import 'package:buddy/src/features/store/presentation/market_screen.dart';
 import 'package:buddy/src/features/chats/presentation/chat_page.dart';
 import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
 import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
+import 'package:buddy/src/features/store/presentation/market_screen.dart';
+import 'package:buddy/src/features/themes/presentation/themes_store_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,8 +23,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../extreme_packs.dart';
 import '../fake_buddy_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
-import 'package:buddy/src/design/customization/theme_pack_codec.dart';
-import 'package:buddy/src/features/account/presentation/account_area.dart';
 import '../support/test_app.dart';
 
 /// Renders the app's main screens under every built-in theme pack and under
@@ -85,10 +85,10 @@ void main() {
   }
 
   final screens = <String, Widget Function()>{
-    'settings': () => SettingsScreen(),
-    'messenger': () => MessengerPanel(),
+    'settings': () => const SettingsScreen(),
+    'messenger': () => const MessengerPanel(),
     // The phone Chats tab: pinned / recent rows grouped into cards.
-    'chats_tab': () => MessengerPanel(embedded: true),
+    'chats_tab': () => const MessengerPanel(embedded: true),
     'chat_direct': () => ChatPage(
       chat: FakeBuddyService().chats.firstWhere(
         (c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false),
@@ -99,12 +99,12 @@ void main() {
         (c) => c.peer?.isAgent ?? false,
       ),
     ),
-    'market': () => MarketScreen(),
-    'my_bots': () => AgentsScreen(),
-    'market_agents': () => MarketScreen(tab: MarketTab.agents),
-    'themes_store': () => ThemesStoreScreen(),
-    'wallet': () => AccountPanel(area: AccountArea.wallet),
-    'account': () => AccountPanel(area: AccountArea.account),
+    'market': () => const MarketScreen(),
+    'my_bots': () => const AgentsScreen(),
+    'market_agents': () => const MarketScreen(tab: MarketTab.agents),
+    'themes_store': () => const ThemesStoreScreen(),
+    'wallet': () => const AccountPanel(area: AccountArea.wallet),
+    'account': () => const AccountPanel(area: AccountArea.account),
   };
 
   Future<List<String>> run(

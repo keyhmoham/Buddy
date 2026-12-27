@@ -1,7 +1,7 @@
 import 'package:buddy/src/core/live/live_event.dart';
+import 'package:buddy/src/features/developer/presentation/developer_console.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/features/developer/presentation/developer_console.dart';
 
 import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
@@ -193,7 +193,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final service = _Service();
-    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(home: DeveloperConsole())));
+    await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(home: DeveloperConsole())));
     await tester.pumpAndSettle();
     expect(find.text('ada invited you to Acme as developer.'), findsOneWidget);
     expect(find.text(r'$12.50'), findsOneWidget);
@@ -223,7 +223,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final service = _Service();
-    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(home: DeveloperConsole())));
+    await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(home: DeveloperConsole())));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Platforms').first);
     await tester.pumpAndSettle();
@@ -268,7 +268,7 @@ void main() {
     addTearDown(tester.view.reset);
     final service = _Service();
     final app = TestApp(service);
-    await tester.pumpWidget(app.wrap(MaterialApp(home: DeveloperConsole())));
+    await tester.pumpWidget(app.wrap(const MaterialApp(home: DeveloperConsole())));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Workflows'));
     await tester.pumpAndSettle();

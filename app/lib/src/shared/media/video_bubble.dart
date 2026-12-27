@@ -6,13 +6,13 @@ import 'package:video_player/video_player.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/network/cached_image.dart';
 import '../../core/utils/file_ids.dart';
+import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
+import '../../design/widgets/corner_clip.dart';
 import '../../domain/models/uploaded_file.dart';
 import '../navigation/app_routes.dart';
 import 'play_badge.dart';
-import '../../design/widgets/corner_clip.dart';
-import '../../design/theme/shapes.dart';
 
 /// A video as a card: its first frame (where the platform can show it) under
 /// a play button, its length and name. Tapping it opens the player — a card

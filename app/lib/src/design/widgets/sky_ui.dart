@@ -1,14 +1,13 @@
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../customization/app_style.dart';
 import '../standards/contrast.dart';
 import '../theme/theme_chrome.dart';
 import '../tokens/app_icons.dart';
 import 'page_parts.dart';
 import 'row_parts.dart';
-import '../customization/app_style.dart';
 
 /// The name of a part of a page, a card or a form.
 class EyebrowLabel extends StatelessWidget {
@@ -128,40 +127,6 @@ class SkySectionHeader extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-/// Light stagger — short translate only (no bounce / scale), frost-safe.
-class StaggerIn extends StatelessWidget {
-  const StaggerIn({
-    super.key,
-    required this.index,
-    required this.child,
-    this.reduceMotion,
-  });
-
-  final int index;
-  final Widget child;
-  final bool? reduceMotion;
-
-  @override
-  Widget build(BuildContext context) {
-    final reduce = reduceMotion ??
-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
-    if (reduce) return child;
-    final delay = math.min(index, 6) * 28;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: context.motion(280 + delay),
-      curve: context.motionCurve,
-      builder: (context, t, child) {
-        return Transform.translate(
-          offset: Offset(0, (1 - t) * 8),
-          child: child,
-        );
-      },
-      child: child,
     );
   }
 }

@@ -1,15 +1,14 @@
 import 'package:buddy/src/core/live/live_event.dart';
+import 'package:buddy/src/domain/models/bot.dart';
+import 'package:buddy/src/features/workspace/presentation/widgets/space_facility_tabs.dart';
+import 'package:buddy/src/features/workspace/presentation/widgets/space_memory_tab.dart';
+import 'package:buddy/src/features/workspace/presentation/widgets/space_previews_tab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:buddy/src/domain/models/bot.dart';
-import 'package:buddy/src/features/workspace/presentation/widgets/space_facility_tabs.dart';
 
 import '../../fake_buddy_service.dart';
-
 import '../../navigation.dart';
-import 'package:buddy/src/features/workspace/presentation/widgets/space_previews_tab.dart';
-import 'package:buddy/src/features/workspace/presentation/widgets/space_memory_tab.dart';
 import '../../support/test_app.dart';
 
 /// Answers the facility tabs' actions and records what they sent.
@@ -130,7 +129,7 @@ void main() {
     await pumpTab(
       tester,
       TestApp(service),
-      SpaceComputerTab(
+      const SpaceComputerTab(
         spaceId: FakeBuddyService.atlasId,
       ),
     );
@@ -168,7 +167,7 @@ void main() {
     await pumpTab(
       tester,
       app,
-      SpaceComputerTab(
+      const SpaceComputerTab(
         spaceId: FakeBuddyService.atlasId,
       ),
     );
@@ -191,7 +190,7 @@ void main() {
     await pumpTab(
       tester,
       TestApp(service),
-      SpaceComputerTab(
+      const SpaceComputerTab(
         spaceId: FakeBuddyService.atlasId,
       ),
     );
@@ -253,7 +252,7 @@ void main() {
     await pumpTab(
       tester,
       TestApp(_Service()..state = 'asleep'),
-      SpacePreviewsTab(
+      const SpacePreviewsTab(
                 spaceId: FakeBuddyService.atlasId,
       ),
     );

@@ -9,8 +9,10 @@ import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/theme_surface.dart';
+import '../../../../design/widgets/corner_clip.dart';
 import '../../../../design/widgets/page_app_bar.dart';
 import '../../../../design/widgets/segmented_tab_bar.dart';
+import '../../../../domain/models/found_at.dart';
 import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger_find.dart';
 import '../chat/media_view.dart' show showImageViewer;
@@ -23,8 +25,6 @@ import 'found_post.dart';
 import 'found_sheets.dart';
 import 'network_results.dart';
 import 'network_search.dart';
-import '../../../../design/widgets/corner_clip.dart';
-import '../../../../domain/models/found_at.dart';
 
 /// What a tap on something found does, with the page this file draws.
 FoundActions foundActions(NetworkSearch search) =>
@@ -380,7 +380,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: p.pictures.length,
-            separatorBuilder: (_, __) => SizedBox(width: context.space(8)),
+            separatorBuilder: (_, _) => SizedBox(width: context.space(8)),
             itemBuilder: (context, i) {
               final url = _api.mediaUrlNow(p.pictures[i].url) ?? '';
               return GestureDetector(onTap: () => showImageViewer(context, url), child: CornerClip(corners: context.corners(16), child: SizedBox(width: 290, child: FoundPicture(url: url, cacheWidth: 900))));

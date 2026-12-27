@@ -6,10 +6,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../data/repositories/messenger_repository.dart';
 import '../../../../data/services/messenger_api.dart';
+import '../../../../domain/models/found_at.dart';
 import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger_find.dart';
 import 'found_deeds.dart';
-import '../../../../domain/models/found_at.dart';
 
 enum FindState { idle, loading, done, failed }
 

@@ -1,21 +1,21 @@
 import 'dart:convert';
 
-import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
 import 'package:buddy/src/core/network/api_client.dart';
 import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/data/services/buddy_service.dart';
+import 'package:buddy/src/data/providers.dart';
+import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
-import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
-import 'package:buddy/src/features/desk/presentation/free_desk.dart';
+import 'package:buddy/src/data/services/buddy_service.dart';
 import 'package:buddy/src/features/desk/presentation/desk_layout_switch.dart';
+import 'package:buddy/src/features/desk/presentation/free_desk.dart';
+import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'fakes.dart';
 import '../../support/test_app.dart';
-import 'package:buddy/src/data/providers.dart';
+import 'fakes.dart';
 
 /// A node keeping desks per (space, room), answering spaces.desktop_get / desktop_update.
 class _Node {

@@ -100,7 +100,7 @@ abstract class LogAdapter {
   static int? _ms(Object? v) {
     if (v is num) return v.toInt();
     final t = DateTime.tryParse('$v');
-    return t == null ? null : t.millisecondsSinceEpoch;
+    return t?.millisecondsSinceEpoch;
   }
 }
 

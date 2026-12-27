@@ -4,8 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/live/live_event.dart';
-import '../../../core/live/live_reader.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_spacing.dart';
@@ -13,10 +12,7 @@ import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/sky_ui.dart';
 import '../../../design/widgets/soft_card.dart';
-import 'developer_format.dart';
-
-void snack(BuildContext context, String text) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+import '../data/developer_reads.dart';
 
 Future<String?> ask(BuildContext context, String title, String label,
     {String hint = '', String action = 'Save', String initial = ''}) async {
@@ -67,59 +63,29 @@ Future<bool> confirm(BuildContext context, String title, String body,
   return ok == true;
 }
 
-/// Loads one view of the console and shows it once it is there.
-abstract class Loaded extends ConsumerStatefulWidget {
-  const Loaded({super.key, this.org = 'personal'});
+/// A page of the console: made of one read, shown once that is there.
+abstract class DeveloperPage extends ConsumerStatefulWidget {
+  const DeveloperPage({super.key, this.org = 'personal'});
   final String org;
 }
 
-abstract class LoadedState<T extends Loaded> extends ConsumerState<T> {
-  Json data = const {};
-  bool loading = true;
-  String? error;
-
-  Future<Json> fetch();
-
-  /// What changes this view while it is on screen.
-  LiveInterest? get follows => null;
-  LiveReader? _reader;
+abstract class DeveloperPageState<T extends DeveloperPage> extends ConsumerState<T> {
+  DeveloperRead get read;
 
   Widget content(BuildContext context);
+
+  Json get data => ref.read(read).value ?? const {};
 
   Future<Json> call(String action, [Json body = const {}]) =>
       ref.read(buddyServiceProvider).developer(action, {'org': widget.org, ...body});
 
-  @override
-  void initState() {
-    super.initState();
-    if (follows case final interest?) {
-      _reader = LiveReader(ref.read(liveProvider), interest, reload, unheard: const Duration(seconds: 5));
-    }
-    reload();
-  }
-
-  @override
-  void dispose() {
-    _reader?.close();
-    super.dispose();
-  }
-
   Future<void> reload() async {
+    ref.invalidate(read);
     try {
-      final d = await fetch();
-      if (!mounted) return;
-      setState(() {
-        data = d;
-        loading = false;
-        error = null;
-      });
+      await ref.read(read.future);
     } catch (e) {
-      if (mounted) {
-        setState(() {
-          loading = false;
-          error = '$e';
-        });
-      }
+      // With nothing to show, the page itself says it.
+      if (mounted && ref.read(read).hasValue) say('$e');
     }
   }
 
@@ -128,19 +94,20 @@ abstract class LoadedState<T extends Loaded> extends ConsumerState<T> {
     try {
       await fn();
     } catch (e) {
-      if (mounted) snack(context, '$e');
+      say('$e');
     }
-    await reload();
+    if (mounted) await reload();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (loading) return const SkeletonList();
-    if (error != null) {
+    final shown = ref.watch(read);
+    if (!shown.hasValue) {
+      if (shown.isLoading) return const SkeletonList();
       return Center(
           child: Padding(
               padding: context.insets(const EdgeInsets.all(24)),
-              child: Text(error!, textAlign: TextAlign.center)));
+              child: Text('${shown.error}', textAlign: TextAlign.center)));
     }
     return RefreshIndicator(
       onRefresh: reload,
@@ -156,7 +123,7 @@ abstract class LoadedState<T extends Loaded> extends ConsumerState<T> {
 }
 
 class DeveloperCard extends StatelessWidget {
-  const DeveloperCard({required this.title, required this.child, this.trailing, this.icon});
+  const DeveloperCard({super.key, required this.title, required this.child, this.trailing, this.icon});
   final String title;
   final Widget child;
   final Widget? trailing;
@@ -178,7 +145,7 @@ class DeveloperCard extends StatelessWidget {
                 child: Text(title,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: context.weight(700), letterSpacing: -.2))),
-            if (trailing != null) trailing!,
+            ?trailing,
           ]),
           SizedBox(height: context.space(AppSpacing.sm)),
           child,
@@ -189,7 +156,7 @@ class DeveloperCard extends StatelessWidget {
 }
 
 class Figure extends StatelessWidget {
-  const Figure(this.label, this.value, {this.hint = ''});
+  const Figure(this.label, this.value, {super.key, this.hint = ''});
   final String label;
   final String value;
   final String hint;

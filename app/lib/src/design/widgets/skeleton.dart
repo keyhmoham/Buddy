@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../theme/shapes.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_shape.dart';
-import '../theme/shapes.dart';
 
 /// Shimmering placeholders shown in place of content that is still loading.
 ///
@@ -353,45 +353,6 @@ class SkeletonList extends StatelessWidget {
               ],
             ],
           ),
-        ),
-      );
-}
-
-/// A grid of rounded tiles.
-class SkeletonGrid extends StatelessWidget {
-  const SkeletonGrid({
-    super.key,
-    this.itemCount = 6,
-    this.maxCrossAxisExtent = 240,
-    this.childAspectRatio = 1.1,
-    this.mainAxisExtent,
-    this.spacing = 12,
-    this.padding = EdgeInsets.zero,
-  });
-
-  final int itemCount;
-  final double maxCrossAxisExtent;
-  final double childAspectRatio;
-
-  /// A fixed tile height, overriding [childAspectRatio].
-  final double? mainAxisExtent;
-  final double spacing;
-  final EdgeInsetsGeometry padding;
-
-  @override
-  Widget build(BuildContext context) => Skeleton(
-        child: GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: padding,
-          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: maxCrossAxisExtent,
-              childAspectRatio: childAspectRatio,
-              mainAxisExtent: mainAxisExtent,
-              mainAxisSpacing: spacing,
-              crossAxisSpacing: spacing),
-          itemCount: itemCount,
-          itemBuilder: (_, __) => const SkeletonBox(radius: AppShape.inner),
         ),
       );
 }

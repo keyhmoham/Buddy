@@ -1,10 +1,10 @@
 import 'package:buddy/src/shared/rich_text/markup_document.dart';
+import 'package:buddy/src/shared/rich_text/markup_text_controller.dart';
+import 'package:buddy/src/shared/rich_text/rich_post_blocks.dart';
 import 'package:buddy/src/shared/rich_text/rich_post_parser.dart';
+import 'package:buddy/src/shared/rich_text/rich_post_preview.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/shared/rich_text/rich_post_preview.dart';
-import 'package:buddy/src/shared/rich_text/rich_post_blocks.dart';
-import 'package:buddy/src/shared/rich_text/markup_text_controller.dart';
 
 void main() {
   test('a post reads into blocks and writes back unchanged', () {

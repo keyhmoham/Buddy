@@ -7,20 +7,20 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/cached_image.dart';
 import '../../../../core/network/image_load_error.dart';
+import '../../../../core/utils/format_bytes.dart';
 import '../../../../data/messenger_plugins/plugin_contract.dart';
 import '../../../../data/services/messenger_api.dart';
+import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/tokens/theme_surface.dart';
+import '../../../../design/widgets/corner_clip.dart';
 import '../../../../domain/models/messenger_message.dart';
 import '../../../../shared/media/audio_bubble.dart';
 import '../../../../shared/media/media_players.dart';
 import '../../../../shared/media/video_bubble.dart';
 import 'animated_media.dart';
-import '../../../../design/widgets/corner_clip.dart';
-import '../../../../design/theme/shapes.dart';
-import '../../../../core/utils/format_bytes.dart';
 
 bool get _audioSupported {
   if (kIsWeb) return true;
@@ -270,8 +270,8 @@ void showImageViewer(BuildContext context, String url, {String title = ''}) {
   Navigator.of(context).push(PageRouteBuilder<void>(
     opaque: false,
     barrierColor: Colors.black87,
-    pageBuilder: (_, __, ___) => ImageViewer(url: url, title: title),
-    transitionsBuilder: (_, a, __, c) => FadeTransition(opacity: a, child: c),
+    pageBuilder: (_, _, _) => ImageViewer(url: url, title: title),
+    transitionsBuilder: (_, a, _, c) => FadeTransition(opacity: a, child: c),
   ));
 }
 
@@ -280,8 +280,8 @@ void showVideoViewer(BuildContext context, String url) {
   Navigator.of(context).push(PageRouteBuilder<void>(
     opaque: true,
     barrierColor: Colors.black,
-    pageBuilder: (_, __, ___) => VideoViewer(url: url),
-    transitionsBuilder: (_, a, __, c) => FadeTransition(opacity: a, child: c),
+    pageBuilder: (_, _, _) => VideoViewer(url: url),
+    transitionsBuilder: (_, a, _, c) => FadeTransition(opacity: a, child: c),
   ));
 }
 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'design_palette.dart';
 import '../customization/app_style.dart';
+import 'design_palette.dart';
 
 /// Colours that mean the same everywhere. In a widget ask for the ones of the
 /// theme; the numbers are for what is drawn outside of it (a picture, a

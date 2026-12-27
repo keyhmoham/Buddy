@@ -187,7 +187,7 @@ class AppHostBridge {
       final b64 = base64Encode(bytes);
       final target = dir == '/' ? '/${picked.name}' : '$dir/${picked.name}';
       await service.sandboxExec(
-          spaceId, "printf '%s' '${b64}' | base64 -d > ${_shq(target)}");
+          spaceId, "printf '%s' '$b64' | base64 -d > ${_shq(target)}");
       return _typed(
           'object', {'ok': true, 'name': picked.name, 'size': bytes.length});
     } catch (e) {

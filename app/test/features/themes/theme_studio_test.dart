@@ -1,29 +1,29 @@
 import 'dart:math';
 
+import 'package:buddy/src/design/customization/accents.dart';
+import 'package:buddy/src/design/customization/app_style.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/customization/design_styles.dart';
 import 'package:buddy/src/design/customization/props/props.dart';
 import 'package:buddy/src/design/customization/theme_changes.dart';
+import 'package:buddy/src/design/customization/theme_pack_codec.dart';
 import 'package:buddy/src/design/theme/pack_switch.dart';
+import 'package:buddy/src/design/widgets/page_parts.dart';
+import 'package:buddy/src/design/widgets/soft_search_field.dart';
+import 'package:buddy/src/features/themes/data/theme_draft_store.dart';
+import 'package:buddy/src/features/themes/domain/studio_part.dart';
+import 'package:buddy/src/features/themes/domain/studio_scope.dart';
+import 'package:buddy/src/features/themes/domain/theme_dial.dart';
+import 'package:buddy/src/features/themes/presentation/studio/feel_pad.dart';
 import 'package:buddy/src/features/themes/presentation/studio/prop_editor.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:buddy/src/features/themes/presentation/studio/studio_deck.dart';
 import 'package:buddy/src/features/themes/presentation/studio/theme_studio_model.dart';
 import 'package:buddy/src/features/themes/presentation/studio/theme_studio_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../messengers/themed.dart';
-import 'package:buddy/src/design/customization/theme_pack_codec.dart';
-import 'package:buddy/src/features/themes/domain/studio_scope.dart';
-import 'package:buddy/src/design/customization/accents.dart';
-import 'package:buddy/src/features/themes/presentation/studio/studio_deck.dart';
-import 'package:buddy/src/design/widgets/page_parts.dart';
-import 'package:buddy/src/features/themes/data/theme_draft_store.dart';
-import 'package:buddy/src/features/themes/domain/theme_dial.dart';
-import 'package:buddy/src/features/themes/domain/studio_part.dart';
-import 'package:buddy/src/features/themes/presentation/studio/feel_pad.dart';
-import 'package:buddy/src/design/widgets/soft_search_field.dart';
-import 'package:buddy/src/design/customization/app_style.dart';
 
 void main() {
   ThemeStudioModel model() =>
@@ -250,7 +250,7 @@ void main() {
     await tester.pumpWidget(fakeDeps().wrap(themedHost(
         DefaultThemePacks.sky,
         false,
-        ThemeStudioScreen(),
+        const ThemeStudioScreen(),
       )));
     await tester.pumpAndSettle();
   }
@@ -383,7 +383,7 @@ void main() {
         false,
         ListenableBuilder(
           listenable: m,
-          builder: (_, __) => PropEditor(model: m, prop: prop),
+          builder: (_, _) => PropEditor(model: m, prop: prop),
         ),
       ),
     );

@@ -5,6 +5,7 @@ import '../../../../design/customization/app_style.dart';
 import '../../../../design/customization/props/props.dart';
 import '../../../../design/standards/guard.dart';
 import '../../../../design/theme/pack_switch.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_form.dart';
 import '../../../../design/widgets/app_inputs.dart';
@@ -13,7 +14,6 @@ import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/row_parts.dart';
 import 'prop_editor.dart';
 import 'theme_studio_model.dart';
-import '../../../../design/theme/style_context.dart';
 
 /// What the standards moved, what it became and why.
 Future<void> showStandards(BuildContext context, ThemeStudioModel model) =>

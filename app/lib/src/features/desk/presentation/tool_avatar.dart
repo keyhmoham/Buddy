@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
+import '../../../design/widgets/avatar_face.dart';
 import '../../../design/widgets/halo_ring.dart';
 import '../../../shared/widgets/avatar.dart';
-import '../../../design/widgets/avatar_face.dart';
 
 /// A tool's mark: an icon that fits its name, on a tonal well whose hue is
 /// derived from the **active pack palette** (stable per tool id).

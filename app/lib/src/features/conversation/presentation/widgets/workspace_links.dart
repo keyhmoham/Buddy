@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/context_extensions.dart';
+import '../../../../data/providers.dart';
 import '../../../../design/widgets/app_dialog.dart';
 import '../../../computer/presentation/proxy_webview.dart';
 import '../../../desk/presentation/desk_controller.dart';
 import '../../../desk/presentation/web/web_page_frame.dart';
 import 'attachment_bubble.dart';
-import '../../../../data/providers.dart';
 
 /// Resolve server report links through the current signed-in workspace client.
 /// Never attach credentials to an arbitrary external URL from model output.
@@ -51,13 +52,12 @@ Future<void> openWorkspaceLink(
       throw FormatException(context.l10n.unsupportedLink);
     }
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      throw StateError(context.l10n.couldNotOpenLink);
+      throw StateError(appL10n.couldNotOpenLink);
     }
   } catch (_) {
-    if (context.mounted)
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(
-              context.l10n.couldNotOpenThisLinkThe)));
+    if (context.mounted) {
+      context.showMessage(context.l10n.couldNotOpenThisLinkThe);
+    }
   }
 }
 
@@ -73,12 +73,13 @@ WorkspacePageTarget workspacePageTarget(BuildContext context) =>
             ? WorkspacePageTarget.screen
             : WorkspacePageTarget.browser;
 
-/// Opens [page] (a preview gateway path, /v1/proxy/<id>/…) in the app.
+/// Opens [page] (a preview gateway path, `/v1/proxy/<id>/…`) in the app.
 Future<void> openWorkspacePage(
     BuildContext context, String page,
     {required String title}) async {
-  final service = context.read(buddyServiceProvider);
-  switch (workspacePageTarget(context)) {
+  final address = context.read(buddyServiceProvider).proxyUrl(page);
+  final target = workspacePageTarget(context);
+  switch (target) {
     case WorkspacePageTarget.desk:
       await DeskScope.maybeOf(context)!.openPage(page, title: title);
     case WorkspacePageTarget.screen:
@@ -86,9 +87,9 @@ Future<void> openWorkspacePage(
           builder: (_) =>
               ProxyWebView(title: title, page: page)));
     case WorkspacePageTarget.browser:
-      if (!await launchUrl(Uri.parse(service.proxyUrl(page)),
+      if (!await launchUrl(Uri.parse(address),
           mode: LaunchMode.externalApplication)) {
-        throw StateError(context.l10n.couldNotOpenPreview);
+        throw StateError(appL10n.couldNotOpenPreview);
       }
   }
 }

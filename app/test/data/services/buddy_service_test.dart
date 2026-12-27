@@ -1,7 +1,7 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/core/network/api_client.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 /// A client that returns canned responses, shaped exactly like the real
 /// gateway (posts carry `liked_by` as a JSON-encoded string).

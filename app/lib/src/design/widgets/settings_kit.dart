@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../customization/app_style.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/app_shape.dart';
@@ -8,14 +9,13 @@ import '../tokens/app_spacing.dart';
 import 'app_inputs.dart' show AppChoice;
 import 'app_menu.dart';
 import 'glass_surface.dart';
+import 'page_metrics.dart';
 import 'page_parts.dart';
 import 'page_tiles.dart';
 import 'panel_empty.dart';
 import 'quiet_list.dart';
 import 'row_parts.dart';
 import 'sky_ui.dart';
-import '../customization/app_style.dart';
-import 'page_metrics.dart';
 
 /// The settings vocabulary: captioned groups of rows, picker rows that open
 /// a sheet, key/value rows, empty and error states, and one pull-to-refresh

@@ -28,6 +28,7 @@ mixin ListedChat on ProfileModel {
         onTap: () => context.change(this, () async {
           await service.setMuted(chat, !chat.muted);
           _listed = chat.copyWith(muted: !chat.muted);
+          return null;
         }),
       ),
     ];
@@ -46,6 +47,7 @@ mixin ListedChat on ProfileModel {
             clearPin: chat.pinned,
             pinnedAt: chat.pinned ? null : DateTime.now(),
           );
+          return null;
         }),
       ),
     ];

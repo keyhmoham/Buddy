@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/when.dart';
+import '../../../data/providers.dart';
 import '../../../design/layout/breakpoints.dart';
+import '../../../design/theme/halo_ring_cache.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -18,16 +21,13 @@ import '../../../design/widgets/panel_scaffold.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/room_message.dart';
 import '../../../shared/widgets/avatar.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../design/theme/halo_ring_cache.dart';
-import '../../../data/providers.dart';
 import 'requests.dart';
 
 /// Opens the questions people and agents asked the caller and are waiting on
 /// (the message namespace's asks), to answer them one by one.
 Future<void> showRequestsPanel(
         BuildContext context) =>
-    showFloatingPanel(context, RequestsPanel(),
+    showFloatingPanel(context, const RequestsPanel(),
         maxWidth: 720);
 
 class RequestsPanel extends ConsumerWidget {

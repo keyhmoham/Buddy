@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/shared/agui/governance_cards.dart';
-import 'package:buddy/src/shared/agui/surface.dart';
-import 'package:buddy/src/shared/agui/surface_view.dart';
+import 'package:buddy/src/domain/models/mcp_directory.dart';
 import 'package:buddy/src/features/tools/presentation/connect/mcp_directory_view.dart';
 import 'package:buddy/src/features/tools/presentation/connect/mcp_login_card.dart';
 import 'package:buddy/src/features/tools/presentation/connect/mcp_sign_in.dart';
-import 'package:buddy/src/domain/models/mcp_directory.dart';
+import 'package:buddy/src/shared/agui/governance_cards.dart';
+import 'package:buddy/src/shared/agui/surface.dart';
+import 'package:buddy/src/shared/agui/surface_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
@@ -77,7 +77,7 @@ void main() {
       ]);
       expect(merged.map((c) => c.key), ['a/one', 'a/two', 'b/three']);
       // A page that says there is more but names no cursor has no more.
-      expect(GlamaPage.fromJson({'connectors': [], 'has_more': true}).hasMore, isFalse);
+      expect(GlamaPage.fromJson({'connectors': <dynamic>[], 'has_more': true}).hasMore, isFalse);
     });
 
     test('what is left to do after adding a server', () {
@@ -234,10 +234,10 @@ void main() {
     testWidgets('a person already signed in sees it, wherever the card is read',
         (tester) async {
       final service = _Directory()..signedIn = true;
-      await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
+      await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(
         home: Scaffold(
           body: McpLoginCardView(
-            card: const LoginCard(bot: 'bot-1', space: 'space-1', name: 'Notion'),
+            card: LoginCard(bot: 'bot-1', space: 'space-1', name: 'Notion'),
           ),
         ),
       )));

@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/session_store.dart' show Session;
 import '../../../core/platform/platform_mode.dart';
+import '../../../core/utils/context_extensions.dart';
+import '../../../data/providers.dart';
 import '../../../data/services/federated_sign_in.dart';
 import '../../../data/services/session.dart';
 import '../../../design/customization/props/color_props.dart';
@@ -19,6 +21,7 @@ import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/sky_backdrop.dart';
 import '../../../design/widgets/soft_card.dart';
+import '../../../domain/models/auth_config.dart';
 import '../../../shared/links/marketing_links.dart';
 import '../../../shared/pet/decillion_look.dart';
 import '../../../shared/widgets/app_brand.dart';
@@ -26,8 +29,6 @@ import '../../themes/data/session_theme_sync.dart';
 import 'google_sign_in_button.dart';
 import 'sso_sign_in.dart';
 import 'verify_code_dialog.dart';
-import '../../../domain/models/auth_config.dart';
-import '../../../data/providers.dart';
 
 /// Gates the whole app behind authentication. Shows the auth screen until a
 /// session exists, then the main shell.
@@ -166,16 +167,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
         await completeSso(context, Uri.base);
         return;
       } catch (e) {
-        _snack(context.l10n.singleSignOnFailed(e));
+        say(appL10n.singleSignOnFailed(e));
       }
     }
+    if (!mounted) return;
     final providers = await ssoProviders(context);
     if (mounted) setState(() => _ssoProviders = providers);
-  }
-
-  void _snack(String text) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
   Future<void> _sso() async {
@@ -187,7 +184,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     try {
       await signInWithSso(context, email.trim());
     } catch (e) {
-      _snack('$e');
+      say('$e');
     }
   }
 
@@ -224,7 +221,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
       }
     } else {
       if (_config.inviteOnly && inviteController.text.trim().isEmpty) {
-        _snack(context.l10n.enterYourInviteCodeToCreate);
+        say(context.l10n.enterYourInviteCodeToCreate);
         return;
       }
       ok = await _session.register(
@@ -240,9 +237,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
       }
     }
     if (!ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_failure ?? context.l10n.authenticationFailed)),
-      );
+      context.showMessage(_failure ?? context.l10n.authenticationFailed);
     }
   }
 
@@ -283,17 +278,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
   Future<void> _finishGoogle(String token) async {
     final ok = await _session.oauth('google', token, inviteCode: _inviteCode);
     if (!ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_failure ?? context.l10n.signInFailed)),
-      );
+      context.showMessage(_failure ?? context.l10n.signInFailed);
     }
   }
 
   void _providerError(Object error) {
     if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(context.l10n.googleSignInFailed(error))));
+    context.showMessage(context.l10n.googleSignInFailed(error));
   }
 
   Future<void> _googleOAuth() async {
@@ -309,15 +300,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
       final token = await FederatedSignIn.instance.authenticateApple();
       final ok = await _session.oauth('apple', token, inviteCode: _inviteCode);
       if (!ok && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_failure ?? context.l10n.signInFailed)),
-        );
+        context.showMessage(_failure ?? context.l10n.signInFailed);
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.appleSignInFailed(error))));
+        context.showMessage(context.l10n.appleSignInFailed(error));
       }
     }
   }
@@ -384,17 +371,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
         },
         anonymous: true,
       );
-      if (mounted)
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.passwordUpdatedYouCanSignIn),
-          ),
-        );
+      if (mounted) {
+        context.showMessage(context.l10n.passwordUpdatedYouCanSignIn);
+      }
     } catch (error) {
-      if (mounted)
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.passwordResetFailed(error))),
-        );
+      if (mounted) {
+        context.showMessage(context.l10n.passwordResetFailed(error));
+      }
     }
   }
 
@@ -413,7 +396,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     try {
       delivery = await service.sendVerification(address);
     } catch (error) {
-      _snack(context.l10n.verificationFailed(error));
+      say(appL10n.verificationFailed(error));
       return;
     }
     if (!mounted) return;
@@ -441,7 +424,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
       accountController.text = address;
       tabs.index = 0;
     }
-    if (mounted) _snack(context.l10n.emailVerified);
+    if (mounted) say(context.l10n.emailVerified);
   }
 
   @override

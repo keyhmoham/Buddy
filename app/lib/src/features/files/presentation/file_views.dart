@@ -3,17 +3,17 @@ import 'package:flutter/services.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/format_bytes.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../core/utils/format_bytes.dart';
 
 /// Markdown laid out as the app's messages and posts are.
 class MarkdownPage extends StatelessWidget {
-  const MarkdownPage(this.source);
+  const MarkdownPage(this.source, {super.key});
   final String source;
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
@@ -35,7 +35,7 @@ class MarkdownPage extends StatelessWidget {
 /// A picture on a checkerboard, zoomed and panned with the fingers, the
 /// wheel or the buttons.
 class Zoomable extends StatefulWidget {
-  const Zoomable({required this.child});
+  const Zoomable({super.key, required this.child});
   final Widget child;
   @override
   State<Zoomable> createState() => _ZoomableState();
@@ -140,7 +140,7 @@ class _Checkerboard extends CustomPainter {
 
 /// A PDF as pages of a book, with the page number and zoom.
 class PdfView extends StatefulWidget {
-  const PdfView({required this.bytes, required this.name});
+  const PdfView({super.key, required this.bytes, required this.name});
   final Uint8List bytes;
   final String name;
   @override
@@ -233,7 +233,7 @@ class _PdfViewState extends State<PdfView> {
 
 /// A font file: its name and a sample set in it.
 class FontPreview extends StatefulWidget {
-  const FontPreview({required this.bytes, required this.name});
+  const FontPreview({super.key, required this.bytes, required this.name});
   final Uint8List bytes;
   final String name;
   @override
@@ -297,7 +297,7 @@ class _FontPreviewState extends State<FontPreview> {
 
 /// Bytes as a hex dump (the first part of a large file).
 class HexView extends StatelessWidget {
-  const HexView(this.bytes);
+  const HexView(this.bytes, {super.key});
   final Uint8List bytes;
   static const _limit = 64 * 1024;
 
@@ -360,7 +360,7 @@ class HexView extends StatelessWidget {
 }
 
 class FileMessage extends StatelessWidget {
-  const FileMessage({
+  const FileMessage({super.key, 
     required this.icon,
     required this.title,
     this.detail = '',

@@ -4,15 +4,13 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../data/repositories/agent_overlay_repository.dart';
 import '../../../data/repositories/messenger_repository.dart';
 import '../../../data/services/messenger_api.dart';
-import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_spacing.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_menu.dart';
-import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/settings_kit.dart';
@@ -22,7 +20,6 @@ import 'ai_messengers_section.dart';
 import 'login_flow_sheet.dart';
 import 'network_tile.dart';
 import 'platform_traits.dart';
-import '../../../design/widgets/page_metrics.dart';
 
 /// Which messengers are connected, and how to connect more. The list is the
 /// gateway's, so a network the server does not run is not offered, and one it
@@ -91,7 +88,7 @@ class _MessengersPanelState extends State<MessengersPanel> {
       await widget.repo.refreshPlatforms();
       await widget.repo.refreshChats();
     } on GatewayException catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      if (mounted) context.showMessage(e.message);
     }
   }
 
@@ -215,36 +212,6 @@ class _MessengersPanelState extends State<MessengersPanel> {
     }
     if (p.state == 'down') return appL10n.notRespondingRightNow;
     return p.error.isEmpty ? appL10n.notAvailable : p.error;
-  }
-}
-
-/// The panel as a page of its own.
-class ConnectedMessengersPage extends StatefulWidget {
-  const ConnectedMessengersPage({super.key, required this.repo, required this.api, this.agents});
-  final MessengerRepository repo;
-  final MessengerApi api;
-  final AgentApi? agents;
-
-  @override
-  State<ConnectedMessengersPage> createState() => _ConnectedMessengersPageState();
-}
-
-class _ConnectedMessengersPageState extends State<ConnectedMessengersPage> {
-  final _add = GlobalKey();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: PageAppBar(
-        flushIn: context,
-        title: Text(context.l10n.messengers),
-        actions: [goToAddMessenger(context, _add)],
-      ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(context.metrics.gutter, 0, context.metrics.gutter, context.space(AppSpacing.xl)),
-        child: MessengersPanel(repo: widget.repo, api: widget.api, agents: widget.agents, addKey: _add),
-      ),
-    );
   }
 }
 

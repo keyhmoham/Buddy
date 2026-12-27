@@ -4,9 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+
+import '../theme/shapes.dart';
 import '../theme/style_context.dart';
 import 'corner_clip.dart';
-import '../theme/shapes.dart';
 
 /// The share of the screen a bottom sheet settles at when it is not full
 /// screen: two thirds.

@@ -1,13 +1,14 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/domain/models/llm_provider.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
+import 'package:buddy/src/domain/models/llm_provider.dart';
 import 'package:buddy/src/features/admin/presentation/admin_widgets.dart';
 import 'package:buddy/src/features/admin/presentation/llm_providers_tab.dart';
 import 'package:buddy/src/features/agents/presentation/agent_create_form.dart';
-import '../../support/test_app.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
 import '../../fake_buddy_service.dart';
+import '../../support/test_app.dart';
 
 const _openai = LlmProvider(
   id: 'p-openai',
@@ -167,7 +168,7 @@ void main() {
     addTearDown(tester.view.reset);
     final service = _FakeLlmService();
     await tester.pumpWidget(TestApp(service).wrap(
-        MaterialApp(home: Scaffold(body: LlmProvidersTab()))));
+        const MaterialApp(home: Scaffold(body: LlmProvidersTab()))));
     await tester.pumpAndSettle();
 
     expect(find.text('OpenAI'), findsOneWidget);

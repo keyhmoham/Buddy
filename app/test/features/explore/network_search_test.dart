@@ -1,26 +1,26 @@
 import 'dart:async';
 
 import 'package:buddy/src/core/l10n/l10n.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
+import 'package:buddy/src/design/theme/app_theme.dart';
+import 'package:buddy/src/design/tokens/app_icons.dart';
+import 'package:buddy/src/domain/models/gateway_exception.dart';
 import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/domain/models/messenger_find.dart';
-import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
 import 'package:buddy/src/features/explore/presentation/explore_results.dart';
 import 'package:buddy/src/features/explore/presentation/explore_search.dart';
+import 'package:buddy/src/features/explore/presentation/explore_search_header.dart';
+import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:buddy/src/features/messengers/presentation/found/network_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/test_app.dart';
 import '../messengers/fakes.dart';
 import '../messengers/themed.dart';
 import 'fake_finder.dart';
-import 'package:buddy/src/domain/models/messenger_message.dart';
-import 'package:buddy/src/features/explore/presentation/explore_search_header.dart';
-import 'package:buddy/src/domain/models/gateway_exception.dart';
-import '../../support/test_app.dart';
 
 Found channel(String id, String title, {String ad = '', int members = 1200}) => Found(kind: 'channels', id: id, title: title, handle: '@$id', members: members, open: 'peek', ad: ad);
 Found post(String id, String text, {String warning = '', BridgedMedia? media}) =>
@@ -253,7 +253,7 @@ void main() {
           body: SingleChildScrollView(
             child: ListenableBuilder(
               listenable: c,
-              builder: (_, __) => Column(children: [ExploreSearchHeader(controller: c, ), ExploreResults(controller: c, onAsk: (_) {})]),
+              builder: (_, _) => Column(children: [ExploreSearchHeader(controller: c, ), ExploreResults(controller: c, onAsk: (_) {})]),
             ),
           ),
         ),
@@ -327,7 +327,7 @@ void main() {
     });
 
     testWidgets('a channel is looked at first: no read mark, no composer, a Join button; joining opens it for real', (t) async {
-      final chat = BridgedChat(id: 'ch1', platform: 'telegram', title: 'Flutter news', kind: 'channel');
+      final chat = const BridgedChat(id: 'ch1', platform: 'telegram', title: 'Flutter news', kind: 'channel');
       api.answers['telegram/channels'] = FindPage(hits: [channel('c77', 'Flutter news')]);
       api.peeks['c77'] = FoundPeek(chat: chat, canJoin: true, canRead: true);
       api.messages['ch1'] = [msg('m1', 'Version 4 is out', chat: 'ch1')];

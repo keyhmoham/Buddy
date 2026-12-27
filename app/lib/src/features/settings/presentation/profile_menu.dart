@@ -1,14 +1,20 @@
+// The pages behind the menu are loaded when they are opened, and such a class
+// has no const constructor.
+// ignore_for_file: prefer_const_constructors
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/deferred_loader.dart';
+import '../../../data/providers.dart';
 import '../../../design/customization/feature_slots.dart';
 import '../../../design/customization/props/color_props.dart';
 import '../../../design/customization/theme_ui_spec.dart';
 import '../../../design/layout/breakpoints.dart';
+import '../../../design/theme/halo_ring_cache.dart';
 import '../../../design/theme/place_accent.dart';
 import '../../../design/theme/shell_layout_builder.dart';
 import '../../../design/theme/style_context.dart';
@@ -16,6 +22,7 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/docked_panel.dart';
+import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/row_parts.dart';
@@ -25,6 +32,7 @@ import '../../../domain/models/bot.dart' show Wallet;
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
 import '../../../shared/widgets/avatar_editor.dart';
+import '../../account/presentation/account_area.dart';
 import '../../account/presentation/account_panel.dart';
 import '../../admin/presentation/admin_screen.dart' deferred as admin;
 import '../../developer/presentation/developer_console.dart'
@@ -33,10 +41,6 @@ import 'settings_screen.dart'
     deferred as settings_ui;
 import 'widgets/devices_panel.dart'
     deferred as devices_ui;
-import '../../../design/theme/halo_ring_cache.dart';
-import '../../../design/widgets/page_metrics.dart';
-import '../../account/presentation/account_area.dart';
-import '../../../data/providers.dart';
 
 // The menu's screens load on first use, each once (DeferredLoader).
 final _developerConsole = DeferredLoader(() => developer.loadLibrary());
@@ -51,11 +55,12 @@ Future<void> openMessengerSettings(
   if (!context.mounted) return;
   // A phone pushes the page; a wide screen slides it in as a panel, like the app's other panels. Pushed on the chats pane's own
   // navigator it was squeezed into that narrow column.
-  await showPageOrDock(
+  await showPageOrDock<void>(
     context,
-    (_) => PlaceAccent(ColorProps.settings, child: settings_ui.SettingsScreen(
-      openMessengers: true,
-    )),
+    (_) => PlaceAccent(
+      ColorProps.settings,
+      child: settings_ui.SettingsScreen(openMessengers: true),
+    ),
     barrierLabel: appL10n.data('Close messengers'),
   );
 }
@@ -189,7 +194,7 @@ Future<void> showProfileMenu(
         onSelect: (a) => Navigator.pop(menuContext, a),
       ),
     );
-    if (action != null) {
+    if (action != null && context.mounted) {
       await dispatchProfileAction(context, action);
     }
     return;
@@ -213,7 +218,7 @@ Future<void> showProfileMenu(
     ),
     isScrollControlled: true,
   );
-  if (action != null) {
+  if (action != null && context.mounted) {
     await dispatchProfileAction(context, action);
   }
 }
@@ -263,73 +268,49 @@ class _DesktopAccountMenu extends StatelessWidget {
   }
 }
 
-/// Prefer the app navigator — You-tab builder contexts can be deactivated
-/// while a deferred library loads (theme sync rebuilds the shell).
-BuildContext? _navContext(BuildContext fallback) {
-  final nav = appNavigatorKey.currentContext;
-  if (nav != null && nav.mounted) return nav;
-  return fallback.mounted ? fallback : null;
-}
-
+/// Opens one of the account's places, or signs out.
 Future<void> dispatchProfileAction(
   BuildContext context,
   AccountAction action,
 ) async {
+  // The menu it was picked in can be gone once that part of the app is loaded.
+  final at = appNavigatorKey.currentContext ?? context;
+  final session = at.read(sessionProvider.notifier);
+  Future<void> open(DeferredLoader part, Widget Function() page) async {
+    await part.ensure();
+    if (!at.mounted) return;
+    await Navigator.of(
+      at,
+    ).push(MaterialPageRoute<void>(builder: (_) => page()));
+  }
+
   try {
     switch (action) {
       case AccountAction.wallet:
-        final ctx = _navContext(context);
-        if (ctx == null) return;
-        await showAccountPanel(ctx, AccountArea.wallet);
-        return;
+        await showAccountPanel(at, AccountArea.wallet);
       case AccountAction.devices:
         await _devicesPanel.ensure();
-        final ctx = _navContext(context);
-        if (ctx == null) return;
-        await devices_ui.showDevicesPanel(ctx);
-        return;
+        if (at.mounted) await devices_ui.showDevicesPanel(at);
       case AccountAction.developer:
-        await _developerConsole.ensure();
-        final ctx = _navContext(context);
-        if (ctx == null) return;
-        await Navigator.of(ctx).push(
-          MaterialPageRoute<void>(
-            builder: (_) =>
-                developer.DeveloperConsole(),
-          ),
-        );
-        return;
+        await open(_developerConsole, () => developer.DeveloperConsole());
       case AccountAction.admin:
-        await _adminConsole.ensure();
-        final ctx = _navContext(context);
-        if (ctx == null) return;
-        await Navigator.of(ctx).push(
-          MaterialPageRoute<void>(
-            builder: (_) => PlaceAccent(ColorProps.admin, child: admin.AdminScreen()),
-          ),
+        await open(
+          _adminConsole,
+          () => PlaceAccent(ColorProps.admin, child: admin.AdminScreen()),
         );
-        return;
       case AccountAction.settings:
-        await _settingsScreen.ensure();
-        final ctx = _navContext(context);
-        if (ctx == null) return;
-        await Navigator.of(ctx).push(
-          MaterialPageRoute<void>(
-            builder: (_) =>
-                PlaceAccent(ColorProps.settings, child: settings_ui.SettingsScreen()),
+        await open(
+          _settingsScreen,
+          () => PlaceAccent(
+            ColorProps.settings,
+            child: settings_ui.SettingsScreen(),
           ),
         );
-        return;
       case AccountAction.logout:
-        await context.read(sessionProvider.notifier).logout();
-        return;
+        await session.logout();
     }
   } catch (e) {
-    final ctx = _navContext(context);
-    if (ctx == null) return;
-    ScaffoldMessenger.of(
-      ctx,
-    ).showSnackBar(SnackBar(content: Text(context.l10n.couldnTOpen(e))));
+    if (at.mounted) at.showMessage(appL10n.couldnTOpen(e));
   }
 }
 
@@ -351,7 +332,7 @@ class ProfileMenuBody extends StatelessWidget {
       FeatureSlots.profileWallet => QuietTile(
         icon: AppIcons.wallet,
         label: context.l10n.wallet,
-        trailing: _WalletBalance(),
+        trailing: const _WalletBalance(),
         onTap: () => onSelect(AccountAction.wallet),
       ),
       FeatureSlots.profileSettings => QuietTile(

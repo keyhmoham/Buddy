@@ -136,8 +136,8 @@ class _DeferredThemePanelState extends State<_DeferredThemePanel> {
         ),
       ThemeSurfaceMode.wrap => _WrapWithHostFallback(
           panel: panel,
-          child: widget.child,
           source: surface.elpian,
+          child: widget.child,
         ),
     };
   }

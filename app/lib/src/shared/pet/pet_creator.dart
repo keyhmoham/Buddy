@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_spacing.dart';
@@ -10,7 +11,6 @@ import '../../design/tokens/theme_surface.dart';
 import 'pet.dart';
 import 'pet_labels.dart';
 import 'pet_look.dart';
-import '../../design/theme/shapes.dart';
 
 void _selectionHaptic() {
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {

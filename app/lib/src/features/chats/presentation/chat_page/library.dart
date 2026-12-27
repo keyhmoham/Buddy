@@ -25,22 +25,14 @@ mixin _ChatPageLibrary on _ChatPageBase {
       await _does.loadAgents();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.couldNotAdd(e))),
-      );
+      context.showMessage(context.l10n.couldNotAdd(e));
     }
   }
 
   Future<void> _removeLibraryBot(Bot bot) async {
     if (_talk.addressees.isPeer(bot)) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            context.l10n.theOtherParticipantCannotBeRemoved,
-          ),
-        ),
-      );
+      context.showMessage(context.l10n.theOtherParticipantCannotBeRemoved);
       return;
     }
     if (chat.spaceId.isEmpty) return;
@@ -48,9 +40,7 @@ mixin _ChatPageLibrary on _ChatPageBase {
       await _does.removeBot(bot);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.couldNotRemove2(e))),
-      );
+      context.showMessage(context.l10n.couldNotRemove2(e));
     }
   }
 

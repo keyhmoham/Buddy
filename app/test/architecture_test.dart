@@ -161,7 +161,7 @@ void main() {
       for (final path in sources.keys)
         if (RegExp(r'^(features/\w+/)?domain/').hasMatch(path))
           for (final line in sources[path]!)
-            if (RegExp(r"package:flutter/(material|widgets|cupertino)").hasMatch(line))
+            if (RegExp(r'package:flutter/(material|widgets|cupertino)').hasMatch(line))
               '$path: $line',
     ], isEmpty);
   });

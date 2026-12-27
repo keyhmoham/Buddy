@@ -58,7 +58,7 @@ void main() {
       calls++;
       nonces.add(req.headers['X-Decillion-Nonce']);
       if (calls <= 2) return http.Response('<html>Upstream Error - Internal Server Error</html>', 500, headers: {'content-type': 'text/html'});
-      return http.Response(jsonEncode({'groups': []}), 200);
+      return http.Response(jsonEncode({'groups': <dynamic>[]}), 200);
     });
     final cache = ReadCache(SembastBackend(factory: newDatabaseFactoryMemory(), location: (n) => n));
     final client = BuddyApiClient(baseUrl: 'http://node', httpClient: http0, cache: cache)

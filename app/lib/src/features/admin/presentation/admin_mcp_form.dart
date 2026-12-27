@@ -6,7 +6,7 @@ import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_pairs_editor.dart';
 
 class McpForm extends StatefulWidget {
-  const McpForm({required this.initial, required this.editing});
+  const McpForm({super.key, required this.initial, required this.editing});
   final Map<String, dynamic> initial;
   final bool editing;
   @override

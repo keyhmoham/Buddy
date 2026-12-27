@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../data/providers.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -14,7 +15,6 @@ import '../../../domain/models/space.dart';
 import '../data/desk_api.dart';
 import '../domain/desk_models.dart';
 import 'tool_avatar.dart';
-import '../../../data/providers.dart';
 
 /// A pinned window from one room in a workspace's vault.
 class WidgetsLibraryPin {

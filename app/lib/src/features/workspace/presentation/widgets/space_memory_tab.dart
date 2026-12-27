@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../core/utils/json_read.dart';
+import '../../../../data/providers.dart';
 import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_dialog.dart';
@@ -14,7 +15,6 @@ import '../../../../design/widgets/skeleton.dart';
 import '../../../../domain/models/bot.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
 import '../../../../shared/widgets/bot_avatar.dart';
-import '../../../../data/providers.dart';
 
 /// The agent team's memory: the shared AGENTS.md every agent reads, and
 /// each agent's own notes. Written as Markdown, read back rendered.

@@ -9,13 +9,13 @@ import 'package:buddy/src/elpian/core/lenient.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_roles.dart';
 import '../../design/tokens/theme_surface.dart';
 import 'data_widgets.dart';
 import 'values.dart';
-import '../../design/theme/shapes.dart';
 
 /// The emitter of a node's [event], or null when the node declares no
 /// handler for it (as the kit's builders receive it).
@@ -120,7 +120,7 @@ class _KitTabsState extends State<KitTabs> with TickerProviderStateMixin {
             opacity: a,
             child: SlideTransition(position: Tween(begin: const Offset(0.03, 0), end: Offset.zero).animate(a), child: child),
           ),
-          layoutBuilder: (current, previous) => Stack(alignment: Alignment.topCenter, children: [...previous, if (current != null) current]),
+          layoutBuilder: (current, previous) => Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
           child: KeyedSubtree(key: ValueKey(_index), child: panel),
         ),
       ]);

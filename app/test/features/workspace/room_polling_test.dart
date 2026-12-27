@@ -1,17 +1,17 @@
 import 'dart:async';
 
+import 'package:buddy/src/core/live/live_event.dart';
+import 'package:buddy/src/core/network/api_client.dart';
 import 'package:buddy/src/design/tokens/app_icons.dart';
+import 'package:buddy/src/domain/models/chat_summary.dart';
+import 'package:buddy/src/domain/models/room_message.dart';
+import 'package:buddy/src/domain/models/room_work.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:buddy/src/core/live/live_event.dart';
-import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/domain/models/room_work.dart';
 
 import '../../fake_buddy_service.dart';
 import '../../navigation.dart';
-import 'package:buddy/src/domain/models/chat_summary.dart';
-import 'package:buddy/src/domain/models/room_message.dart';
 import '../../support/test_app.dart';
 
 typedef _Page = ({
@@ -38,8 +38,9 @@ class _Service extends FakeBuddyService {
       {List<String> mentions = const [],
       List<String> attachments = const [],
       String replyTo = ''}) {
-    if (failSending)
+    if (failSending) {
       throw const ApiException('UNAVAILABLE', 'Test send failure');
+    }
     return super.sendRoomMessage(spaceId, roomId, body,
         mentions: mentions, attachments: attachments, replyTo: replyTo);
   }

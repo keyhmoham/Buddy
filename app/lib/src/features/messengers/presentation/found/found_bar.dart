@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/inline_text.dart';
+import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_sheet.dart';
+import '../../../../domain/models/found_at.dart';
 import '../../../../domain/models/messenger_find.dart';
 import 'found_actions.dart';
-import '../../../../design/theme/shapes.dart';
-import '../../../../domain/models/found_at.dart';
 
 /// What the person can do with a post, with its counts: answer, repost or quote, like, and delete one of their own.
 class FoundPostBar extends StatelessWidget {

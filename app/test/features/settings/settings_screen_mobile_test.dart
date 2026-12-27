@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:buddy/src/core/network/session_store.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/theme/app_settings.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
@@ -9,9 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../fake_buddy_service.dart';
-import '../admin/admin_fixtures.dart' show loadFonts;
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import '../../support/test_app.dart';
+import '../admin/admin_fixtures.dart' show loadFonts;
 
 /// Set UI_SHOTS to a directory to write screenshots of the phone layout.
 final _shots = Platform.environment['UI_SHOTS'];
@@ -48,7 +48,7 @@ void main() {
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: dark ? AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: accent) : AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: accent),
-          home: SettingsScreen(),
+          home: const SettingsScreen(),
         ),
       )));
     await tester.pumpAndSettle();

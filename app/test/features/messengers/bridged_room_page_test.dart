@@ -1,18 +1,18 @@
 import 'dart:async';
 
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
-import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
+import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:buddy/src/design/widgets/app_inputs.dart';
 import 'package:buddy/src/design/widgets/skeleton.dart';
+import 'package:buddy/src/domain/models/messenger.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
+import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
+import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 import 'themed.dart';
-import 'package:buddy/src/domain/models/messenger_message.dart';
 
 /// A network's chat is drawn by the same screen as a Decillion direct chat.
 void main() {
@@ -197,7 +197,7 @@ void main() {
   testWidgets('clearing a chat says what the network will do, asks, and says what happened', (tester) async {
     final repo = await open(tester);
     api.chatList = [
-      BridgedChat(id: 'chat1', platform: 'telegram', title: 'Dana', kind: 'dm', clearMode: 'empties', activityAt: 1, caps: const BridgedCaps(reply: true)),
+      const BridgedChat(id: 'chat1', platform: 'telegram', title: 'Dana', kind: 'dm', clearMode: 'empties', activityAt: 1, caps: BridgedCaps(reply: true)),
     ];
     await repo.refreshChats();
     api.clearAnswer = ChatClearResult(chat: chatOf(activity: 0), scope: 'network');

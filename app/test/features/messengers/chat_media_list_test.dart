@@ -1,3 +1,4 @@
+import 'package:buddy/src/domain/models/messenger_message.dart';
 import 'package:buddy/src/features/messengers/presentation/chat/media_view.dart';
 import 'package:buddy/src/features/messengers/presentation/chat_media_list.dart';
 import 'package:buddy/src/shared/media/video_bubble.dart';
@@ -5,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
-import 'package:buddy/src/domain/models/messenger_message.dart';
 
 void main() {
   testWidgets('a drawer tab lists a chat\'s links and moves on to the next kind', (

@@ -1,17 +1,17 @@
 import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/domain/models/messenger.dart';
-import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
-import 'package:buddy/src/features/chats/presentation/chat_page.dart';
 import 'package:buddy/src/design/widgets/floating_chat_header.dart';
 import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
+import 'package:buddy/src/domain/models/chat_summary.dart';
+import 'package:buddy/src/domain/models/messenger.dart';
+import 'package:buddy/src/features/chats/presentation/chat_page.dart';
+import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
+import '../../support/test_app.dart';
 import 'fakes.dart';
 import 'themed.dart';
-import 'package:buddy/src/domain/models/chat_summary.dart';
-import '../../support/test_app.dart';
 
 /// A network's chat and a direct chat are laid out the same: the header, the Desk and Chat tabs and
 /// the composer sit at the same places on the same screen.
@@ -50,7 +50,7 @@ void parity(Size size) {
     final direct = await rects(
       tester,
       fakeDeps(),
-      ChatPage(
+      const ChatPage(
         chat: ChatSummary(spaceId: FakeBuddyService.homeId, roomId: 'direct-1', direct: true, spaceName: 'Direct', roomName: 'Dana', role: 'owner', peer: ChatPeer(id: 'peer-1', handle: 'dana', name: 'Dana')),
       ),
       size,

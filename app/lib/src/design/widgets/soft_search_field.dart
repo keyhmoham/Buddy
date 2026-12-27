@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../customization/app_style.dart';
 import '../theme/theme_chrome.dart';
 import '../tokens/app_icons.dart';
-import '../customization/app_style.dart';
 
 /// Stadium search / filter field matching the workspace switcher.
 class SoftSearchField extends StatelessWidget {

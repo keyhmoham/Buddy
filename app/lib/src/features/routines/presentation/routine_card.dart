@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -11,7 +12,6 @@ import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_menu.dart';
 import 'routine_time_text.dart';
-import '../../../design/theme/shapes.dart';
 
 String statusOf(Map<String, dynamic> r) => r['status'] as String? ?? 'active';
 
@@ -44,7 +44,7 @@ String statusOf(Map<String, dynamic> r) => r['status'] as String? ?? 'active';
 enum _CardMenu { toggle, edit, delete }
 
 class RoutineCard extends StatelessWidget {
-  const RoutineCard({
+  const RoutineCard({super.key, 
     required this.routine,
     required this.now,
     required this.onEdit,

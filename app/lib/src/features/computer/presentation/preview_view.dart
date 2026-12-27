@@ -8,12 +8,12 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../data/providers.dart';
-import '../../../domain/models/computer.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/adaptive_sheet.dart';
 import '../../../design/widgets/overlay_panels.dart';
+import '../../../domain/models/computer.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../desk/presentation/web_page_view.dart';
 import 'computer_monitor.dart';
@@ -94,7 +94,7 @@ class LivePreview extends ConsumerStatefulWidget {
     this.frameless = false,
   });
 
-  /// The gateway path: /v1/proxy/<id>/….
+  /// The gateway path: `/v1/proxy/<id>/…`.
   final String page;
 
   /// The space whose computer serves it ('' when unknown: then its state is

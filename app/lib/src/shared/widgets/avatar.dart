@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../design/theme/halo_ring_cache.dart';
 import '../../design/theme/theme_chrome.dart';
+import '../../design/tokens/avatar_colors.dart';
 import '../../design/widgets/avatar_face.dart';
 import '../../design/widgets/halo_ring.dart';
 import '../../design/widgets/letter_tile.dart';
-import '../../design/tokens/avatar_colors.dart';
+import '../../design/widgets/page_metrics.dart';
 import '../pet/pet.dart' show PetMood;
 import '../pet/pet_disc.dart';
 import '../pet/pet_look.dart';
-import '../../design/widgets/page_metrics.dart';
 
 /// Turns an avatar reference (a stored picture's id, its content path or a
 /// web address) into the picture to show. The app points [resolve] at its

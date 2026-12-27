@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
+import '../../../data/providers.dart';
+import '../../../data/repositories/my_places.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/overlay_panels.dart';
@@ -14,7 +17,6 @@ import '../../../shared/rich_text/rich_post_preview.dart';
 import '../../../shared/widgets/avatar.dart';
 import 'post_actions.dart';
 import 'share_post_parts.dart';
-import '../../../data/providers.dart';
 
 /// Opens the share modal of [post]: the platform's share sheet, a copy of
 /// its text, a repost to the user's public feed or the feed of a space they
@@ -48,10 +50,6 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
   /// The public feed's key among the feed destinations.
   static const _publicFeed = '';
 
-  List<Workspace> _spaces = const [];
-  List<ChatSummary> _chats = const [];
-  bool _loading = true;
-  String? _loadError;
   final _feeds = <String>{};
   final _chatKeys = <String>{};
   final _query = TextEditingController();
@@ -61,48 +59,31 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
   FeedPost get post => widget.post;
 
   @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  @override
   void dispose() {
     _query.dispose();
     _message.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
-    final service = ref.read(buddyServiceProvider);
-    try {
-      final results = await Future.wait([
-        service.fetchSpaces(),
-        service.fetchChats(),
-      ]);
-      if (!mounted) return;
-      setState(() {
-        // Direct chats are one-room spaces of their own; they are offered
-        // as chats, not feeds.
-        final directSpaces = {
-          for (final c in results[1] as List<ChatSummary>)
-            if (c.direct) c.spaceId,
-        };
-        _spaces = (results[0] as List<Workspace>)
-            .where((s) => !directSpaces.contains(s.id))
-            .toList();
-        _chats = (results[1] as List<ChatSummary>)
-            .where((c) => c.canSend)
-            .toList();
-        _loading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _loadError = '$e';
-      });
-    }
+  List<ChatSummary> get _direct =>
+      ref.watch(directChatsProvider).value ?? const [];
+
+  List<ChatSummary> get _chats => [
+    for (final c in _direct)
+      if (c.canSend) c,
+  ];
+
+  /// Direct chats are one-room spaces of their own; they are offered as chats,
+  /// not feeds.
+  List<Workspace> get _spaces {
+    final chats = {
+      for (final c in _direct)
+        if (c.direct) c.spaceId,
+    };
+    return [
+      for (final s in ref.watch(mySpacesProvider).value ?? const <Workspace>[])
+        if (!chats.contains(s.id)) s,
+    ];
   }
 
   int get _selected => _feeds.length + _chatKeys.length;
@@ -156,6 +137,10 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
       }
     }
 
+    final chats = [
+      for (final c in ref.read(directChatsProvider).value ?? const <ChatSummary>[])
+        if (_chatKeys.contains(c.key)) c,
+    ];
     final body = _chatBody();
     final results = await Future.wait([
       for (final feed in _feeds)
@@ -165,7 +150,7 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
             spaceId: feed == _publicFeed ? null : feed,
           ),
         ),
-      for (final c in _chats.where((c) => _chatKeys.contains(c.key)))
+      for (final c in chats)
         attempt(() => c.direct
             ? service.sendDirectMessage(
                 c.peer?.id ?? c.roomId, body)
@@ -199,13 +184,14 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
   Future<void> _copy() async {
     await Clipboard.setData(ClipboardData(text: markupPlainText(post.body)));
     if (!mounted) return;
-    ScaffoldMessenger.maybeOf(
-      context,
-    )?.showSnackBar(SnackBar(content: Text(context.l10n.textCopied)));
+    context.showMessage(context.l10n.textCopied);
   }
 
   @override
   Widget build(BuildContext context) {
+    final reads = [ref.watch(mySpacesProvider), ref.watch(directChatsProvider)];
+    final loading = reads.any((r) => r.isLoading && !r.hasValue);
+    final failed = !loading && reads.any((r) => !r.hasValue);
     final scheme = Theme.of(context).colorScheme;
     final chats = _visibleChats;
     final spaces = _visibleSpaces;
@@ -291,7 +277,7 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: context.insets(const EdgeInsets.symmetric(horizontal: 12)),
-                    child: _loading && _spaces.isEmpty
+                    child: loading && _spaces.isEmpty
                         ? Skeleton(
                             child: Wrap(
                               spacing: context.space(8),
@@ -343,14 +329,14 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
                     child: ShareSectionLabel(context.l10n.sendToAChat),
                   ),
                 ),
-                if (_loadError != null && _chats.isEmpty)
+                if (failed && _chats.isEmpty)
                   SliverToBoxAdapter(
                     child: Note(
                       icon: AppIcons.cloudOff,
                       text: context.l10n.yourChatsCouldNotBeLoaded,
                     ),
                   )
-                else if (!_loading && chats.isEmpty)
+                else if (!loading && chats.isEmpty)
                   SliverToBoxAdapter(
                     child: Note(
                       icon: AppIcons.messagesSquare,

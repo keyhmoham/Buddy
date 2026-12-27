@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/widgets/audio_waveform.dart';
 import 'voice_model.dart';
 import 'voice_recorder.dart';
-import '../../design/theme/shapes.dart';
 
 /// Composer replacement while a voice message is made (Decillion's
 /// `VoiceRecorderBar`): discard, live/preview wave, stop-to-listen, send.

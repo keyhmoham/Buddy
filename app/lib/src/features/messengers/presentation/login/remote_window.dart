@@ -9,9 +9,9 @@ import '../../../../data/services/remote_browser.dart';
 import '../../../../data/services/remote_link.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/theme_surface.dart';
+import '../../../../design/widgets/corner_clip.dart';
 import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger_login.dart';
-import '../../../../design/widgets/corner_clip.dart';
 
 /// The node's sign-in browser as a live window: the person signs in on the network's own page,
 /// shown as a picture that each new frame replaces; a click, a scroll or a key goes to the

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_amount_field.dart';
@@ -15,10 +16,9 @@ import 'admin_charts.dart';
 import 'admin_format.dart';
 import 'admin_tone.dart';
 import 'admin_widgets.dart';
-import '../../../design/theme/shapes.dart';
 
 class ModelEditorDialog extends StatefulWidget {
-  const ModelEditorDialog({
+  const ModelEditorDialog({super.key, 
     required this.providers,
     required this.provider,
     required this.onSave,
@@ -179,7 +179,7 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
       if (name.text.trim().isNotEmpty) 'name': name.text.trim(),
       'input_price': inputUnits,
       'output_price': outputUnits,
-      if (nextUnits != null) 'units': nextUnits,
+      'units': ?nextUnits,
       'capabilities': [purpose],
       // Imported without a price, it is served once one is set.
       if (previous['unpriced'] == true && !priced) 'unpriced': true,
@@ -385,7 +385,7 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
 
 /// Picks the Vercel provider and the markup for an import.
 class ImportVercelDialog extends StatefulWidget {
-  const ImportVercelDialog({required this.providers, this.markup});
+  const ImportVercelDialog({super.key, required this.providers, this.markup});
   final List<Map<String, dynamic>> providers;
 
   /// The markup of the last import, offered again.
@@ -477,7 +477,7 @@ class _ImportVercelDialogState extends State<ImportVercelDialog> {
 
 /// A Save bar that appears once something changed.
 class SaveBar extends StatelessWidget {
-  const SaveBar({
+  const SaveBar({super.key, 
     required this.dirty,
     required this.busy,
     required this.onSave,

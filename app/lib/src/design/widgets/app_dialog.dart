@@ -7,8 +7,8 @@ import '../customization/props/shape_props.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_surfaces.dart';
 import '../tokens/theme_surface.dart';
-import 'glass_surface.dart';
 import 'floating_panel_surface.dart';
+import 'glass_surface.dart';
 
 /// Panels and dialogs appear in place. The animation arguments are unused.
 Widget desktopFloatingPanelTransition(
@@ -38,7 +38,7 @@ Future<T?> showAppDialog<T>({
   // barrier colour sits behind panels that already bring their own glass.
   barrierColor: frosted ? Colors.transparent : AppSurfaces.barrierOf(context),
   transitionDuration: Duration.zero,
-  pageBuilder: (routeContext, animation, __) {
+  pageBuilder: (routeContext, animation, _) {
     final built = builder(routeContext);
     if (!frosted) {
       return desktopFloatingPanelTransition(routeContext, animation, built);
@@ -64,7 +64,7 @@ Future<T?> showAppDialog<T>({
     );
   },
   // Motion is applied in [pageBuilder] so the scrim stays put.
-  transitionBuilder: (_, __, ___, child) => child,
+  transitionBuilder: (_, _, _, child) => child,
 );
 
 /// Puts [child] on the shared frosted dialog chrome.

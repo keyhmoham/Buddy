@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/domain/models/post.dart';
 import 'package:buddy/src/domain/models/uploaded_file.dart';
+import 'package:buddy/src/features/posts/presentation/post_media_grid.dart';
 import 'package:buddy/src/shared/media/media_players.dart'
     show PlayBadge;
-import 'package:buddy/src/features/posts/presentation/post_media_grid.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('a post carries its attachments and source', () {

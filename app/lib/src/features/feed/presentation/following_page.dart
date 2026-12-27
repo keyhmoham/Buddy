@@ -4,17 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../design/layout/app_layout.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../shared/rich_text/post_editor.dart';
 import '../../posts/presentation/feed_post_card.dart';
 import 'following_feed.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../shared/rich_text/post_editor.dart';
 
 /// The Following feed as its own page: posts, load-more, and Post.
 class FollowingPage extends ConsumerStatefulWidget {
@@ -54,9 +55,7 @@ class _FollowingPageState extends ConsumerState<FollowingPage> {
     if (body == null || body.trim().isEmpty) return;
     final id = await _feed.publish(body.trim());
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(id != null ? context.l10n.postPublished : context.l10n.failedToPublish)),
-    );
+    context.showMessage(id != null ? context.l10n.postPublished : context.l10n.failedToPublish);
   }
 
   @override

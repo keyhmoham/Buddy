@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import 'markup_document.dart';
 import 'rich_post_content.dart';
-import '../../design/theme/shapes.dart';
 
 /// A table as a grid of cells, its first row the header, with buttons to
 /// add or remove rows and columns.
 class TableEditor extends StatelessWidget {
-  const TableEditor({required this.block, required this.onChanged});
+  const TableEditor({super.key, required this.block, required this.onChanged});
   final DesignBlock block;
   final VoidCallback onChanged;
 
@@ -172,7 +172,7 @@ class TableEditor extends StatelessWidget {
 
 /// A chart's points, each a label and a value, with the chart drawn below.
 class ChartEditor extends StatelessWidget {
-  const ChartEditor({required this.block, required this.onChanged});
+  const ChartEditor({super.key, required this.block, required this.onChanged});
   final DesignBlock block;
   final VoidCallback onChanged;
 
@@ -261,7 +261,7 @@ class ChartEditor extends StatelessWidget {
 
 /// An image, video or audio address with its preview.
 class MediaEditor extends StatelessWidget {
-  const MediaEditor({required this.block, required this.autofocus});
+  const MediaEditor({super.key, required this.block, required this.autofocus});
   final DesignBlock block;
   final bool autofocus;
 
@@ -311,7 +311,7 @@ class MediaEditor extends StatelessWidget {
 
 /// An info card: who or what it is about, and its look.
 class CardEditor extends StatelessWidget {
-  const CardEditor({
+  const CardEditor({super.key, 
     required this.block,
     required this.autofocus,
     required this.onChanged,

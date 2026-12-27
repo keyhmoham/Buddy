@@ -8,6 +8,7 @@ import 'package:intl/intl.dart' show NumberFormat;
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../data/providers.dart';
 import '../../../design/theme/halo_ring_cache.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -22,7 +23,6 @@ import '../../../shared/profile/profile_view.dart';
 import '../../../shared/widgets/avatar_editor.dart';
 import 'author_posts.dart';
 import 'my_profile_model.dart';
-import '../../../data/providers.dart';
 
 /// The signed-in person's own profile, inside the settings: the same as
 /// everyone's, with what only they can do.
@@ -79,6 +79,7 @@ class _MyProfileState extends ConsumerState<MyProfile> {
     await context.change(_model, () async {
       await _model.publish(body);
       _draft.clear();
+      return null;
     }, failed: context.l10n.publishFailed);
   }
 

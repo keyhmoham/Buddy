@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/providers.dart';
 import '../../core/network/node_address.dart';
 import '../../core/network/read_text.dart';
+import '../../data/providers.dart';
 import '../../data/services/buddy_service.dart';
 import '../../design/customization/app_style.dart';
 import '../../design/customization/props/color_props.dart';

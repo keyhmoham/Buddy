@@ -2,22 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../shared/widgets/avatar.dart';
 import 'admin_cards.dart';
 import 'admin_table.dart';
 import 'admin_widgets.dart';
-import '../../../shared/widgets/avatar.dart';
-import '../../../data/providers.dart';
 
 /// Admin: what people asked their Buddy / chat assistant.
-Widget adminAILogPage() => _Padded(_AILogPage());
+Widget adminAILogPage() => const _Padded(_AILogPage());
 
 /// Admin: site email templates + preview.
 Widget adminEmailTemplatesPage() =>
-    _Padded(_EmailTemplatesPage());
+    const _Padded(_EmailTemplatesPage());
 
 class _Padded extends StatelessWidget {
   const _Padded(this.child);

@@ -4,13 +4,13 @@ import 'package:buddy/src/features/messengers/presentation/agent_reply.dart';
 import 'package:buddy/src/features/messengers/presentation/agent_widgets.dart';
 import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:buddy/src/shared/rich_text/rich_post_content.dart';
+import 'package:buddy/src/shared/rich_text/rich_post_inline.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
 import 'fakes.dart';
 import 'themed.dart';
-import 'package:buddy/src/shared/rich_text/rich_post_inline.dart';
 
 const _card = '{"version":"decillion.surface/v1","title":"Invoice","root":{"c":"Card","p":{"title":"Invoice 7","content":"Due on Friday"}}}';
 

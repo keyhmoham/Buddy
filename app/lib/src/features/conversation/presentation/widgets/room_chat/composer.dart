@@ -241,7 +241,7 @@ mixin _RoomChatComposer on _RoomChatBase {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (banner != null) banner,
+        ?banner,
         if (place != null)
           RoomWorkNeeds(place: place, onAnswer: _answer, onRunAgain: _runAgain),
         box,

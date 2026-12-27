@@ -1,13 +1,13 @@
 import 'package:buddy/src/domain/models/messenger.dart';
-import 'package:buddy/src/features/messengers/presentation/groups/new_group_page.dart';
+import 'package:buddy/src/domain/models/messenger_group.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
 import 'package:buddy/src/features/feed/presentation/search_feed_screen.dart';
+import 'package:buddy/src/features/messengers/presentation/groups/new_group_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../messengers/fakes.dart';
 import '../messengers/themed.dart';
-import 'package:buddy/src/domain/models/messenger_login.dart';
-import 'package:buddy/src/domain/models/messenger_group.dart';
 
 /// On a phone the home screen draws its floating app bar and tab pill as
 /// siblings of the tab bodies. A route is only above them when it lives on the
@@ -44,7 +44,7 @@ void main() {
     await tester.pumpWidget(deps.wrap(themedHost(
       themePacks.first,
       false,
-      SearchFeedScreen(initialMobileTab: HomeMobileTab.chats),
+      const SearchFeedScreen(initialMobileTab: HomeMobileTab.chats),
     )));
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 200));

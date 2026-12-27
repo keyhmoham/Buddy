@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/context_extensions.dart';
+import '../../../../data/providers.dart';
 import '../../../../design/customization/app_style.dart';
 import '../../../../design/customization/theme_pack_codec.dart';
 import '../../../../design/customization/theme_pack_controller.dart';
+import '../../../../design/theme/shapes.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../design/widgets/row_parts.dart';
@@ -15,15 +19,12 @@ import 'studio_deck.dart';
 import 'studio_scenes.dart';
 import 'studio_sheets.dart';
 import 'theme_studio_model.dart';
-import '../../../../design/theme/style_context.dart';
-import '../../../../design/theme/shapes.dart';
-import '../../../../data/providers.dart';
 
 Future<void> showThemeStudio(
   BuildContext context,
 ) => showFloatingPanel(
   context,
-  ThemeStudioScreen(),
+  const ThemeStudioScreen(),
   maxWidth: 1240,
 );
 
@@ -72,16 +73,10 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
     if (how == StudioEnd.tryOn) {
       await themes.apply(pack);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            inLanguage(
+      context.showMessage(inLanguage(
               '${pack.meta.name} is on now.',
               '«${pack.meta.name}» روشن شد.',
-            ),
-          ),
-        ),
-      );
+            ));
       return;
     }
     setState(() => _busy = true);

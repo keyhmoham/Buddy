@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
@@ -15,54 +17,30 @@ import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../tools/presentation/elpian_app/elpian_app_view.dart';
+import '../data/developer_reads.dart';
 import 'developer_format.dart';
 import 'developer_parts.dart';
-import '../../../data/providers.dart';
 
-class Platforms extends Loaded {
+class Platforms extends DeveloperPage {
   const Platforms({super.key, required super.org});
   @override
   ConsumerState<Platforms> createState() => _PlatformsState();
 }
 
-class _PlatformsState extends LoadedState<Platforms> {
-  /// The id of the platform shown (null: the first).
-  String? selected;
+class _PlatformsState extends DeveloperPageState<Platforms> {
+  /// The id of the platform shown.
+  String get selected => '${asJsonMap(data['platform'])['id'] ?? ''}';
+
+  void _pick(String id) => ref.read(developerPlatformProvider.notifier).pick(id);
 
   @override
-  Future<Json> fetch() async {
-    final platforms = asJsonMaps((await call('platforms_list'))['platforms']);
-    if (platforms.isEmpty) return {'platforms': platforms};
-    final p = platforms.firstWhere((p) => p['id'] == selected,
-        orElse: () => platforms.first);
-    selected = '${p['id']}';
-    final Json ref = {'platform': selected};
-    final stats = await call('platform_stats', ref);
-    final users = await call('platform_users', {...ref, 'limit': 50});
-    final frontend = asJsonMap(p['frontend']);
-    Json build = const {};
-    if (frontend.isNotEmpty && frontend['ui'] != 'web') {
-      try {
-        build = asJsonMap((await call('platform_client_status', ref))['build']);
-      } catch (_) {
-        // An older node: no platform apps.
-      }
-    }
-    return {
-      'platform': p,
-      ...stats,
-      'platforms': platforms,
-      'users': users['users'],
-      'clientBuild': build,
-    };
-  }
+  DeveloperRead get read => developerPlatformsProvider(widget.org);
 
   /// Shows platform [id].
-  Future<void> _select(String id) async {
+  void _select(String id) {
     if (id == selected) return;
-    selected = id;
-    _godot = null;
-    await reload();
+    setState(() => _godot = null);
+    _pick(id);
   }
 
   Future<void> _rename(Json platform) async {
@@ -80,9 +58,10 @@ class _PlatformsState extends LoadedState<Platforms> {
         context.l10n.newSignUpsToStopAnd("${platform['slug']}"),
         action: context.l10n.delete2);
     if (!ok) return;
-    selected = null;
-    await change(
-        () => call('platform_delete', {'platform': '${platform['id']}'}));
+    await change(() async {
+      await call('platform_delete', {'platform': '${platform['id']}'});
+      _pick('');
+    });
   }
 
   /// Picks an app the space agents built and publishes it as the platform's
@@ -92,7 +71,7 @@ class _PlatformsState extends LoadedState<Platforms> {
     try {
       apps = asJsonMaps((await call('platform_frontend_apps'))['apps']);
     } catch (e) {
-      if (mounted) snack(context, '$e');
+      say('$e');
       return;
     }
     if (!mounted) return;
@@ -147,7 +126,7 @@ class _PlatformsState extends LoadedState<Platforms> {
       final base = ref.read(buddyServiceProvider).client.baseUrl.replaceFirst(RegExp(r'/+$'), '');
       final ok = await launchUrl(Uri.parse('$base$url'),
           mode: LaunchMode.externalApplication);
-      if (!ok && mounted) snack(context, context.l10n.couldNotOpen2(base, url));
+      if (!ok && mounted) say(context.l10n.couldNotOpen2(base, url));
       return;
     }
     final title = '${frontend['title']}';
@@ -379,7 +358,7 @@ class _PlatformsState extends LoadedState<Platforms> {
       final made = await call(
           'platform_create', {'name': name.trim(), 'slug': slug.trim()});
       final id = asJsonMap(made['platform'])['id'];
-      if (id != null) selected = '$id';
+      if (id != null) _pick('$id');
     });
   }
 
@@ -505,13 +484,13 @@ String _frontendSubtitle(Json a) {
   ].join(' · ');
 }
 
-class Platform extends Loaded {
+class Platform extends DeveloperPage {
   const Platform({super.key});
   @override
   ConsumerState<Platform> createState() => _PlatformState();
 }
 
-class _PlatformState extends LoadedState<Platform> {
+class _PlatformState extends DeveloperPageState<Platform> {
   final search = TextEditingController();
   String ns = 'all';
 
@@ -522,27 +501,7 @@ class _PlatformState extends LoadedState<Platform> {
   }
 
   @override
-  /// Expo has no developer.platform_catalog; list actions via admin.actions_list.
-  Future<Json> fetch() async {
-    final raw = await ref.read(buddyServiceProvider).invokeAction('admin', 'actions_list');
-    final map = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
-    final namespaces = <Map<String, dynamic>>[];
-    for (final n in (map['namespaces'] as List? ?? const [])) {
-      if (n is! Map) continue;
-      final name = '${n['namespace'] ?? n['name'] ?? ''}';
-      final actions = <Map<String, dynamic>>[];
-      for (final a in (n['actions'] as List? ?? const [])) {
-        if (a is! Map) continue;
-        actions.add({
-          'name': '${a['name'] ?? ''}',
-          'summary': '${a['summary'] ?? ''}',
-          'path': '/v1/$name/${a['name'] ?? ''}',
-        });
-      }
-      namespaces.add({'name': name, 'actions': actions});
-    }
-    return {'namespaces': namespaces};
-  }
+  DeveloperRead get read => developerActionsProvider;
 
   @override
   Widget content(BuildContext context) {

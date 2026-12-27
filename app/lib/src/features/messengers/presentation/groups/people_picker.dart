@@ -110,7 +110,7 @@ class _PeoplePickerState extends State<PeoplePicker> {
       try {
         out = [await widget.api.resolvePerson(widget.platform.id, widget.login, q)];
       } on GatewayException catch (e) {
-        _error = e.code == 'M_NOT_FOUND' || e.status == 404 ? context.l10n.noOneOnIsCalledThat(widget.platform.name) : e.message;
+        _error = e.code == 'M_NOT_FOUND' || e.status == 404 ? appL10n.noOneOnIsCalledThat(widget.platform.name) : e.message;
       }
     }
     if (!mounted) return;

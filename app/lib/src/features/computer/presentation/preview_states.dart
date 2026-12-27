@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../../domain/models/computer.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/corner_clip.dart';
-import '../../../design/theme/shapes.dart';
+import '../../../domain/models/computer.dart';
 
 class Preparing extends StatelessWidget {
-  const Preparing({required this.step, required this.detail});
+  const Preparing({super.key, required this.step, required this.detail});
   final String step;
   final String detail;
 
@@ -69,7 +69,7 @@ class Preparing extends StatelessWidget {
 }
 
 class Problem extends StatelessWidget {
-  const Problem({
+  const Problem({super.key, 
     required this.icon,
     required this.title,
     required this.text,
@@ -158,7 +158,7 @@ class Problem extends StatelessWidget {
 }
 
 class DarkPage extends StatelessWidget {
-  const DarkPage({required this.state});
+  const DarkPage({super.key, required this.state});
   final ComputerState state;
 
   @override

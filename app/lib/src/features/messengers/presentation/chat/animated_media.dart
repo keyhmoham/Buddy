@@ -106,7 +106,7 @@ class _LottieStickerState extends State<LottieSticker> {
   @override
   Widget build(BuildContext context) {
     final animate = !MediaQuery.disableAnimationsOf(context);
-    Widget err(BuildContext _, Object __, StackTrace? ___) => widget.fallback;
+    Widget err(BuildContext _, Object _, StackTrace? _) => widget.fallback;
     return SizedBox(
       width: widget.size,
       height: widget.size,

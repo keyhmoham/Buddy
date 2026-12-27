@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/capitalized.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/theme/style_context.dart';
 import 'platform_traits.dart';
-import '../../../design/customization/app_style.dart';
-import '../../../core/utils/capitalized.dart';
 
 /// The small badge on a chat's avatar that says which messenger it is on. It sits
 /// in a ring of the card's colour so it reads on any theme and any avatar.

@@ -14,7 +14,7 @@ ThemePack _pack(String id, double Function(RangeRule rule) value) => ThemePack(
   meta: ThemePackMeta(id: 'user.$id', name: id, author: 'test'),
   changes: ThemeChanges.of([
     for (final p in Props.all)
-      if (_change(p, value) case final c?) c,
+      ?_change(p, value),
   ]),
 );
 

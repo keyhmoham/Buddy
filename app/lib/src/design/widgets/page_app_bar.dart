@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../theme/style_context.dart';
 import '../customization/app_style.dart';
+import '../theme/style_context.dart';
 import 'page_metrics.dart';
 
 /// The one app bar for pushed pages, matching the Settings pages: a fixed bar

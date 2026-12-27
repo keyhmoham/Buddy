@@ -7,17 +7,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
+import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/format_bytes.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_menu.dart';
+import '../data/developer_reads.dart';
 import 'developer_format.dart';
 import 'developer_parts.dart';
-import '../../../core/utils/format_bytes.dart';
 
-class DeveloperOverview extends Loaded {
+class DeveloperOverview extends DeveloperPage {
   const DeveloperOverview(
       {super.key,
       required super.org,
@@ -26,27 +28,20 @@ class DeveloperOverview extends Loaded {
       required this.onOrgsChanged});
   final bool personal;
   final String role;
-  final Future<void> Function() onOrgsChanged;
+  final VoidCallback onOrgsChanged;
 
   @override
   ConsumerState<DeveloperOverview> createState() => _OverviewState();
 }
 
-class _OverviewState extends LoadedState<DeveloperOverview> {
+class _OverviewState extends DeveloperPageState<DeveloperOverview> {
   @override
-  Future<Json> fetch() async {
-    final results = await Future.wait([
-      call('wallet_get'),
-      call('settings_get'),
-      call('usage_report', {'days': 30}),
-    ]);
-    return {'wallet': results[0], 'settings': results[1], 'usage': results[2]};
-  }
+  DeveloperRead get read => developerOverviewProvider(widget.org);
 
   Future<void> _fund() async {
     final raw = await ask(context, context.l10n.addFunds, context.l10n.amountInDollars,
         hint: '10', action: context.l10n.add2);
-    final usd = double.tryParse('${raw ?? ''}'.trim());
+    final usd = double.tryParse((raw ?? '').trim());
     if (usd == null || usd <= 0) return;
     await change(
         () => call('wallet_fund', {'amount': usdToLedger(usd)}));
@@ -72,9 +67,9 @@ class _OverviewState extends LoadedState<DeveloperOverview> {
     if (name == null || name.trim().isEmpty) return;
     try {
       await call('org_rename', {'name': name.trim()});
-      await widget.onOrgsChanged();
+      widget.onOrgsChanged();
     } catch (e) {
-      if (mounted) snack(context, '$e');
+      say('$e');
     }
   }
 
@@ -86,9 +81,9 @@ class _OverviewState extends LoadedState<DeveloperOverview> {
     }
     try {
       await call('org_delete');
-      await widget.onOrgsChanged();
+      widget.onOrgsChanged();
     } catch (e) {
-      if (mounted) snack(context, '$e');
+      say('$e');
     }
   }
 
@@ -182,18 +177,15 @@ class _OverviewState extends LoadedState<DeveloperOverview> {
   }
 }
 
-class Usage extends Loaded {
+class Usage extends DeveloperPage {
   const Usage({super.key, required super.org});
   @override
   ConsumerState<Usage> createState() => _UsageState();
 }
 
-class _UsageState extends LoadedState<Usage> {
-  int days = 30;
-
+class _UsageState extends DeveloperPageState<Usage> {
   @override
-  Future<Json> fetch() => call('usage_report',
-      {'days': days, 'tz': DateTime.now().timeZoneOffset.inMinutes});
+  DeveloperRead get read => developerUsageProvider(widget.org);
 
   Widget _rows(String title, List<Json> rows) => DeveloperCard(
         title: title,
@@ -215,6 +207,7 @@ class _UsageState extends LoadedState<Usage> {
 
   @override
   Widget content(BuildContext context) {
+    final days = ref.watch(developerUsageDaysProvider);
     final total = asJsonMap(data['total']);
     final points = asJsonMaps(data['days']);
     final top = points.fold<double>(0, (m, p) => asJsonNum(p['spend']) > m ? asJsonNum(p['spend']) : m);
@@ -224,10 +217,7 @@ class _UsageState extends LoadedState<Usage> {
           ChoiceChip(
               label: Text('$d days'),
               selected: days == d,
-              onSelected: (_) {
-                setState(() => days = d);
-                reload();
-              }),
+              onSelected: (_) => ref.read(developerUsageDaysProvider.notifier).pick(d)),
       ]),
       SizedBox(height: context.space(12)),
       DeveloperCard(
@@ -269,14 +259,13 @@ class _UsageState extends LoadedState<Usage> {
   }
 }
 
-class Logs extends Loaded {
+class Logs extends DeveloperPage {
   const Logs({super.key, required super.org});
   @override
   ConsumerState<Logs> createState() => _LogsState();
 }
 
-class _LogsState extends LoadedState<Logs> {
-  String status = '';
+class _LogsState extends DeveloperPageState<Logs> {
   final query = TextEditingController();
 
   @override
@@ -286,10 +275,9 @@ class _LogsState extends LoadedState<Logs> {
   }
 
   @override
-  Future<Json> fetch() => call('logs_list', {
-        'limit': 100,
-        'filter': {'status': status, 'query': query.text.trim()},
-      });
+  DeveloperRead get read => developerLogsProvider(widget.org);
+
+  void _ask(LogsAsk ask) => ref.read(developerLogsAskProvider.notifier).pick(ask);
 
   void _open(Json l) {
     String pretty(dynamic v) =>
@@ -322,13 +310,14 @@ class _LogsState extends LoadedState<Logs> {
   @override
   Widget content(BuildContext context) {
     final logs = asJsonMaps(data['logs']);
+    final status = ref.watch(developerLogsAskProvider).status;
     final scheme = Theme.of(context).colorScheme;
     return ListView(padding: context.insets(const EdgeInsets.all(AppSpacing.md)), children: [
       Row(children: [
         Expanded(
           child: TextField(
             controller: query,
-            onSubmitted: (_) => reload(),
+            onSubmitted: (_) => _ask((status: status, query: query.text.trim())),
             decoration: InputDecoration(
                 prefixIcon: const Icon(AppIcons.search),
                 hintText: context.l10n.searchPathModelOrKey),
@@ -337,10 +326,7 @@ class _LogsState extends LoadedState<Logs> {
         SizedBox(width: context.space(8)),
         DropdownButton<String>(
           value: status,
-          onChanged: (v) {
-            setState(() => status = v ?? '');
-            reload();
-          },
+          onChanged: (v) => _ask((status: v ?? '', query: query.text.trim())),
           items: [
             DropdownMenuItem(value: '', child: Text(context.l10n.all)),
             DropdownMenuItem(value: 'success', child: Text(context.l10n.succeeded)),
@@ -368,18 +354,15 @@ class _LogsState extends LoadedState<Logs> {
   }
 }
 
-class Storage extends Loaded {
+class Storage extends DeveloperPage {
   const Storage({super.key, required super.org});
   @override
   ConsumerState<Storage> createState() => _StorageState();
 }
 
-class _StorageState extends LoadedState<Storage> {
+class _StorageState extends DeveloperPageState<Storage> {
   @override
-  Future<Json> fetch() async {
-    final results = await Future.wait([call('storage_info'), call('files_list')]);
-    return {'info': results[0], 'files': results[1]['files']};
-  }
+  DeveloperRead get read => developerStorageProvider(widget.org);
 
   @override
   Widget content(BuildContext context) {
@@ -428,7 +411,7 @@ class _StorageState extends LoadedState<Storage> {
   }
 }
 
-class Team extends Loaded {
+class Team extends DeveloperPage {
   const Team(
       {super.key,
       required super.org,
@@ -438,12 +421,11 @@ class Team extends Loaded {
   ConsumerState<Team> createState() => _TeamState();
 }
 
-class _TeamState extends LoadedState<Team> {
+class _TeamState extends DeveloperPageState<Team> {
   static const roles = ['admin', 'developer', 'viewer'];
 
   @override
-  Future<Json> fetch() async =>
-      widget.personal ? const {} : await call('members_list');
+  DeveloperRead get read => developerTeamProvider(widget.org);
 
   Future<void> _invite() async {
     final handle = await ask(context, context.l10n.inviteSomeone, context.l10n.username,

@@ -92,10 +92,12 @@ mixin _ChatListActions on _ChatListBase {
     try {
       if (chat.isBridged) {
         // The node keeps the choice; the repository shows it at once and takes it back if the node refuses.
-        if (picked == 'pin')
+        if (picked == 'pin') {
           await repo?.setChatPrefs(chat.roomId, pinned: !chat.pinned);
-        if (picked == 'mute')
+        }
+        if (picked == 'mute') {
           await repo?.setChatPrefs(chat.roomId, muted: !chat.muted);
+        }
         if (picked == 'read') await repo?.markRead(chat.roomId);
         return;
       }
@@ -106,16 +108,14 @@ mixin _ChatListActions on _ChatListBase {
       };
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.couldNotChangeIt(e))));
+      context.showMessage(context.l10n.couldNotChangeIt(e));
     }
   }
 
   Future<void> _newChat() async {
     final picked = await Navigator.of(context).push<Object>(
       MaterialPageRoute<Object>(
-        builder: (_) => NewChatPage(),
+        builder: (_) => const NewChatPage(),
       ),
     );
     if (picked == null || !mounted) return;
@@ -132,9 +132,7 @@ mixin _ChatListActions on _ChatListBase {
       await _open(chat);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.couldNotStartChat(e))),
-      );
+      context.showMessage(context.l10n.couldNotStartChat(e));
     }
   }
 
@@ -148,10 +146,9 @@ mixin _ChatListActions on _ChatListBase {
       made(await _does.createRoom(name));
       return true;
     } catch (e) {
-      if (mounted)
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.createFailed(e))));
+      if (mounted) {
+        context.showMessage(context.l10n.createFailed(e));
+      }
       return false;
     }
   }

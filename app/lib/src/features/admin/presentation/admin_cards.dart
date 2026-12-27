@@ -4,10 +4,10 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
+import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/glass_surface.dart';
 import 'admin_tone.dart';
-import '../../../design/tokens/theme_surface.dart';
 import 'admin_widgets.dart';
 
 /// A key figure. [progress] adds a thin meter under the value, [footer] any
@@ -81,7 +81,7 @@ class AdminStatCard extends StatelessWidget {
           ),
           layoutBuilder: (current, previous) => Stack(
               alignment: AlignmentDirectional.centerStart,
-              children: [...previous, if (current != null) current]),
+              children: [...previous, ?current]),
           child: Text(context.l10n.dataLoose(value),
               key: ValueKey(value),
               maxLines: 1,
@@ -169,7 +169,7 @@ class AdminSectionCard extends StatelessWidget {
                     ],
                   ]),
             ),
-            if (trailing != null) trailing!,
+            ?trailing,
           ]),
         ),
         SizedBox(height: trailing == null ? context.space(10) : context.space(4)),
@@ -297,7 +297,7 @@ class AdminStatusPill extends StatelessWidget {
 
 /// A large tappable action with an icon badge.
 class ActionTile extends StatelessWidget {
-  const ActionTile({
+  const ActionTile({super.key, 
     required this.icon,
     required this.title,
     required this.subtitle,

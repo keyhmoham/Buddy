@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../customization/app_style.dart';
 import '../customization/props/surface_props.dart';
 import '../theme/style_context.dart';
-import '../customization/app_style.dart';
 
 /// How solid the surfaces of the theme are, and what lies between a page and
 /// an open panel.

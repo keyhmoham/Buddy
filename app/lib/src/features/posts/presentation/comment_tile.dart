@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/l10n/when.dart';
+import '../../../design/theme/halo_ring_cache.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../domain/models/post.dart';
+import '../../../shared/rich_text/post_links.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
 import '../../../shared/widgets/avatar.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../design/theme/halo_ring_cache.dart';
-import '../../../shared/rich_text/post_links.dart';
-import '../../../core/l10n/when.dart';
 
 /// The name a comment's author goes by: their display name, else their
 /// @handle — never their account id.

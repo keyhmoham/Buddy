@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../domain/models/computer.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../core/utils/json_read.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_dialog.dart';
+import '../../../../domain/models/computer.dart';
 import '../../../computer/presentation/computer_monitor.dart';
 import '../../../computer/presentation/computer_view.dart';
 import '../../../computer/presentation/space_computer.dart';

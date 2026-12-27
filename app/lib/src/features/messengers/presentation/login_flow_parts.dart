@@ -5,13 +5,14 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../../../domain/models/messenger_login.dart';
 import 'login/login_tutorials.dart';
-import '../../../design/theme/shapes.dart';
 
 /// How to do the step in front of the person, in numbered lines; folds away once it is known.
 class TutorialCard extends StatefulWidget {
@@ -69,13 +70,13 @@ class _TutorialCardState extends State<TutorialCard> {
 }
 
 class Spinner extends StatelessWidget {
-  const Spinner();
+  const Spinner({super.key});
   @override
   Widget build(BuildContext context) => const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2));
 }
 
 class Waiting extends StatelessWidget {
-  const Waiting();
+  const Waiting({super.key});
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         const Spinner(),
@@ -85,7 +86,7 @@ class Waiting extends StatelessWidget {
 }
 
 class Unsupported extends StatelessWidget {
-  const Unsupported(this.message);
+  const Unsupported(this.message, {super.key});
   final String message;
   @override
   Widget build(BuildContext context) => SoftCard(
@@ -125,7 +126,7 @@ class _CookiesStepState extends State<CookiesStep> {
     final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
     if (!ok && mounted) {
       await Clipboard.setData(ClipboardData(text: url));
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.theAddressWasCopiedOpenIt)));
+      if (mounted) context.showMessage(context.l10n.theAddressWasCopiedOpenIt);
     }
   }
 
@@ -152,7 +153,7 @@ class _CookiesStepState extends State<CookiesStep> {
           tooltip: context.l10n.copyTheAddress,
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: c.url));
-            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.addressCopied)));
+            if (context.mounted) context.showMessage(context.l10n.addressCopied);
           },
           icon: const Icon(AppIcons.copy),
         ),

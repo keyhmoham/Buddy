@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../domain/models/computer.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/theme_surface.dart';
+import '../../../domain/models/computer.dart';
 import '../../desk/presentation/web/web_page_frame.dart';
 import '../../desk/presentation/web_page_view.dart';
 import 'preview_states.dart';
-import '../../../design/theme/shapes.dart';
 
 /// A preview drawn as a small browser window: the page live (looked at,
 /// not used) while the computer is awake, a dark screen while it sleeps.

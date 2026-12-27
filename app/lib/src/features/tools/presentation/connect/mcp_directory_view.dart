@@ -5,15 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../data/providers.dart';
 import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/segmented_tab_bar.dart';
 import '../../../../domain/models/mcp_directory.dart';
+import '../../../../shared/widgets/avatar.dart';
 import 'mcp_connect_dialog.dart';
 import 'mcp_sign_in.dart';
 import 'oauth_window.dart';
-import '../../../../shared/widgets/avatar.dart';
-import '../../../../data/providers.dart';
 
 /// Why adding a server failed, in words a person can act on.
 String mcpInstallFailure(Object error) {

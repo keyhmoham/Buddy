@@ -9,7 +9,4 @@ abstract final class BotEntityKeys {
   static const resources = 'resources';
   static const cost = 'cost';
   static const widgetDsl = 'widget_dsl';
-  static const backendSecret = 'backend_secret';
-  static const staticPrefix = 'static/';
-  static const assetsPrefix = 'assets/';
 }

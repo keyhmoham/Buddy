@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
+import '../../../data/providers.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../design/theme/app_settings.dart';
 import '../../../design/theme/style_context.dart';
@@ -12,7 +14,6 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/glass_surface.dart';
 import 'web/web_page_frame.dart';
-import '../../../data/providers.dart';
 
 /// The app's theme as desk App UIs take it: brightness, accent seed, Material
 /// color-scheme roles, and where the page is shown. Passed on the preview URL
@@ -103,7 +104,7 @@ class WebPageView extends ConsumerStatefulWidget {
     this.claimGestures = false,
   });
 
-  /// The gateway path: /v1/proxy/<id>/….
+  /// The gateway path: `/v1/proxy/<id>/…`.
   final String page;
 
   /// Where it is shown (desk, screen): pages may adapt their padding.
@@ -170,9 +171,7 @@ class _WebPageViewState extends ConsumerState<WebPageView> {
       }
     } catch (_) {}
     if (mounted) {
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(context.l10n.couldNotOpenTheBrowser)),
-      );
+      context.showMessage(context.l10n.couldNotOpenTheBrowser);
     }
   }
 

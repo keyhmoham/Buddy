@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../design/customization/app_style.dart';
 import '../../../../design/customization/props/props.dart';
+import '../../../../design/theme/shapes.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../domain/theme_dial.dart';
 import 'theme_studio_model.dart';
-import '../../../../design/theme/style_context.dart';
-import '../../../../design/theme/shapes.dart';
 
 /// Two dials under one finger: sharp to round across, dense to airy upwards.
 /// The knob itself has the corners it stands for, and the dots mark where the

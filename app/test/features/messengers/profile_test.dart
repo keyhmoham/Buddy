@@ -1,25 +1,25 @@
-import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
+import 'package:buddy/src/domain/models/messenger.dart';
+import 'package:buddy/src/domain/models/messenger_group.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
 import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
-import 'package:buddy/src/features/messengers/presentation/profile/group_profile.dart';
 import 'package:buddy/src/features/messengers/presentation/profile/chat_profile.dart';
-import 'package:buddy/src/features/messengers/presentation/profile/profile_words.dart';
+import 'package:buddy/src/features/messengers/presentation/profile/group_profile.dart';
 import 'package:buddy/src/features/messengers/presentation/profile/person_profile.dart';
+import 'package:buddy/src/features/messengers/presentation/profile/profile_words.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 import 'themed.dart';
-import 'package:buddy/src/domain/models/messenger_login.dart';
-import 'package:buddy/src/domain/models/messenger_group.dart';
 
 /// The profile of a person, a group or a channel: what the network answers is shown, what it does not say is not.
 void main() {
   late FakeMessengerApi api;
   late MessengerRepository repo;
 
-  final tg = MessengerPlatform(id: 'telegram', name: 'Telegram', state: 'up', support: 'supported', logins: [MessengerLogin(id: 'L1', name: 'me', state: 'connected')]);
+  final tg = const MessengerPlatform(id: 'telegram', name: 'Telegram', state: 'up', support: 'supported', logins: [MessengerLogin(id: 'L1', name: 'me', state: 'connected')]);
 
   Future<void> setUpRepo(WidgetTester tester, List<BridgedChat> chats) async {
     tester.view.physicalSize = const Size(900, 1800);
@@ -141,14 +141,14 @@ void main() {
   group('a group or channel', () {
     BridgedChat grp(String id, String title, {String kind = 'group'}) => BridgedChat(id: id, platform: 'telegram', title: title, kind: kind, caps: const BridgedCaps(), activityAt: 1);
 
-    GroupDetails details() => GroupDetails(chatId: 'g1', name: 'Team', topic: 'weekly plans', can: const GroupCan(leave: true), members: [
-          const GroupMember(id: 'u1', name: 'Me', me: true),
-          const GroupMember(id: 'u7', name: 'Ann'),
+    GroupDetails details() => const GroupDetails(chatId: 'g1', name: 'Team', topic: 'weekly plans', can: GroupCan(leave: true), members: [
+          GroupMember(id: 'u1', name: 'Me', me: true),
+          GroupMember(id: 'u7', name: 'Ann'),
         ]);
 
     testWidgets('a channel shows subscribers, who is online, its link and what the network told', (tester) async {
       await setUpRepo(tester, [grp('g1', 'News', kind: 'channel')]);
-      api.groupDetails = GroupDetails(chatId: 'g1', name: 'News', topic: 'daily', can: const GroupCan(), members: const [GroupMember(id: 'u7', name: 'Ann')]);
+      api.groupDetails = const GroupDetails(chatId: 'g1', name: 'News', topic: 'daily', can: GroupCan(), members: [GroupMember(id: 'u7', name: 'Ann')]);
       api.profiles['g1|'] = BridgedProfile(
         chatId: 'g1', platform: 'telegram', kind: 'channel', name: 'News', about: 'daily', username: 'news', members: 1200, online: 14, verified: true, rich: true,
         inviteLink: 'https://t.me/news', slowmodeSeconds: 30, created: DateTime(2020, 5, 17),
@@ -205,9 +205,9 @@ void main() {
     });
 
     testWidgets('the avatar beside a message in a group opens that sender\'s profile', (tester) async {
-      final group = BridgedChat(id: 'g1', platform: 'telegram', title: 'Team', kind: 'group', members: 3, caps: const BridgedCaps(), activityAt: 1);
+      final group = const BridgedChat(id: 'g1', platform: 'telegram', title: 'Team', kind: 'group', members: 3, caps: BridgedCaps(), activityAt: 1);
       await openRoom(tester, [group], 'g1');
-      api.groupDetails = GroupDetails(chatId: 'g1', name: 'Team', members: const []);
+      api.groupDetails = const GroupDetails(chatId: 'g1', name: 'Team', members: []);
       final avatar = find.byKey(const ValueKey(r'avatar-$1'));
       expect(avatar, findsOneWidget);
       await tester.tap(avatar);

@@ -5,7 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/when.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/counts.dart';
+import '../../../data/providers.dart';
+import '../../../design/theme/halo_ring_cache.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
@@ -14,12 +17,14 @@ import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/mini_tag.dart';
+import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/sky_ui.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../../../design/widgets/spark_painter.dart';
 import '../../../domain/models/feed_post.dart';
 import '../../../shared/rich_text/post_editor.dart';
+import '../../../shared/rich_text/post_links.dart';
 import '../../../shared/rich_text/rich_post_cards.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
 import '../../../shared/rich_text/rich_post_preview.dart';
@@ -28,10 +33,6 @@ import 'comments_sheet.dart';
 import 'post_actions.dart';
 import 'post_media_grid.dart';
 import 'share_post_sheet.dart';
-import '../../../design/theme/halo_ring_cache.dart';
-import '../../../design/widgets/page_metrics.dart';
-import '../../../shared/rich_text/post_links.dart';
-import '../../../data/providers.dart';
 
 /// A post as the feed shows it: its author (or, for a shared post, who
 /// shared it with a "Forwarded from" tag naming the original author), its
@@ -84,12 +85,9 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
     return me.isNotEmpty && me == post.authorId;
   }
 
-  void _snack(String message) => ScaffoldMessenger.maybeOf(context)
-      ?.showSnackBar(SnackBar(content: Text(message)));
-
   Future<void> _copy() async {
     await Clipboard.setData(ClipboardData(text: markupPlainText(post.body)));
-    _snack(context.l10n.textCopied);
+    say(appL10n.textCopied);
   }
 
   Future<void> _share() async {
@@ -120,9 +118,9 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
     try {
       await ref.read(buddyServiceProvider).updatePost(id, body.trim());
       widget.onEdited?.call(body.trim());
-      _snack(context.l10n.postUpdated);
+      say(appL10n.postUpdated);
     } catch (e) {
-      _snack(context.l10n.couldNotUpdateThePost(e));
+      say(appL10n.couldNotUpdateThePost(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -135,9 +133,9 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
     try {
       await ref.read(buddyServiceProvider).deletePost(id);
       widget.onDeleted?.call();
-      _snack(context.l10n.postDeleted);
+      say(appL10n.postDeleted);
     } catch (e) {
-      _snack(context.l10n.couldNotDeleteThePost(e));
+      say(appL10n.couldNotDeleteThePost(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -151,9 +149,9 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
     try {
       await ref.read(buddyServiceProvider)
           .reportPost(id, reason: report.reason, note: report.note);
-      _snack(context.l10n.thanksTheAdminsWillReviewThis2);
+      say(appL10n.thanksTheAdminsWillReviewThis2);
     } catch (e) {
-      _snack(context.l10n.couldNotReportThePost(e));
+      say(appL10n.couldNotReportThePost(e));
     }
   }
 

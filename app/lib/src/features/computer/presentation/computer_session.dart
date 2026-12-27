@@ -3,14 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../domain/models/computer.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../domain/models/computer.dart';
 import 'computer_monitor.dart';
-import 'space_computer.dart';
 import 'keep_awake.dart';
+import 'space_computer.dart';
 
 /// The computer's desktop, live and driven: in a desk card window, a
 /// bottom sheet (with [onClose]) or full screen. While it is shown the

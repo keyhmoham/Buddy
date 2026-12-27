@@ -4,17 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../customization/app_style.dart';
 import '../customization/props/props.dart';
+import '../theme/shapes.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/app_shape.dart';
 import '../tokens/app_surfaces.dart';
 import 'app_dialog.dart';
 import 'app_sheet.dart';
-import 'glass_surface.dart';
-import '../theme/shapes.dart';
-import '../customization/app_style.dart';
 import 'floating_panel_surface.dart';
+import 'glass_surface.dart';
 
 /// Opens a compact picker or action list: a bottom sheet on phones and, on
 /// desktop, a floating panel pinned to the control that opened it.
@@ -83,7 +83,7 @@ Future<T?> showAppPicker<T>({
     barrierLabel: context.l10n.dismiss,
     barrierColor: AppSurfaces.barrierOf(context),
     transitionDuration: Duration.zero,
-    pageBuilder: (routeContext, __, ___) => CustomSingleChildLayout(
+    pageBuilder: (routeContext, _, _) => CustomSingleChildLayout(
       delegate: _AnchoredPickerLayout(
         anchor: resolved,
         padding: pad,
@@ -98,7 +98,7 @@ Future<T?> showAppPicker<T>({
         ),
       ),
     ),
-    transitionBuilder: (routeContext, animation, __, child) =>
+    transitionBuilder: (routeContext, animation, _, child) =>
         desktopFloatingPanelTransition(routeContext, animation, child),
   );
 }
@@ -133,7 +133,7 @@ Future<T?> showAppMenu<T>({
     barrierLabel: context.l10n.dismiss,
     barrierColor: Colors.transparent,
     transitionDuration: Duration.zero,
-    pageBuilder: (routeContext, __, ___) => CustomSingleChildLayout(
+    pageBuilder: (routeContext, _, _) => CustomSingleChildLayout(
       delegate: _AnchoredPickerLayout(
         anchor: anchor,
         padding: pad,
@@ -161,7 +161,7 @@ Future<T?> showAppMenu<T>({
         ),
       ),
     ),
-    transitionBuilder: (routeContext, animation, __, child) =>
+    transitionBuilder: (routeContext, animation, _, child) =>
         desktopFloatingPanelTransition(routeContext, animation, child),
   );
 }
@@ -252,7 +252,8 @@ class AppPopupMenuButton<T> extends StatelessWidget {
 
   /// The same menu with [actions] as its first rows, above a divider: what a bar shows as icon buttons, folded in.
   AppPopupMenuButton<Object?> withActions(List<MenuAction> actions) {
-    if (actions.isEmpty) return AppPopupMenuButton<Object?>(
+    if (actions.isEmpty) {
+      return AppPopupMenuButton<Object?>(
       key: key,
       itemBuilder: (c) => [for (final e in itemBuilder(c)) e as PopupMenuEntry<Object?>],
       onSelected: onSelected == null ? null : (v) => onSelected!(v as T),
@@ -260,12 +261,13 @@ class AppPopupMenuButton<T> extends StatelessWidget {
       tooltip: tooltip,
       icon: icon,
       iconSize: iconSize,
-      child: child,
       enabled: enabled,
       padding: padding,
       splashRadius: splashRadius,
       style: style,
+      child: child,
     );
+    }
     return AppPopupMenuButton<Object?>(
       key: key,
       itemBuilder: (c) => [
@@ -288,11 +290,11 @@ class AppPopupMenuButton<T> extends StatelessWidget {
       tooltip: tooltip,
       icon: icon,
       iconSize: iconSize,
-      child: child,
       enabled: enabled,
       padding: padding,
       splashRadius: splashRadius,
       style: style,
+      child: child,
     );
   }
 

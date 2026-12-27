@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import '../standards/contrast.dart';
 import '../standards/guard.dart';
 import '../standards/rule.dart';
+import 'app_style.dart';
 import 'design_styles.dart';
 import 'props/props.dart';
 import 'theme_pack.dart';
 import 'theme_pack_codec.dart';
-import 'app_style.dart';
 
 /// Builds an installable theme from the short brief the assistant sends.
 ///

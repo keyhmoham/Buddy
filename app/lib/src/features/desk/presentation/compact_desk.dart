@@ -104,10 +104,10 @@ class CompactDeskState extends State<CompactDesk> {
   }
 
   @override
-  void didUpdateWidget(CompactDesk old) {
-    super.didUpdateWidget(old);
-    if (!identical(old.controller, widget.controller)) {
-      old.controller.removeListener(_changed);
+  void didUpdateWidget(CompactDesk oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.controller, widget.controller)) {
+      oldWidget.controller.removeListener(_changed);
       widget.controller.addListener(_changed);
     }
   }

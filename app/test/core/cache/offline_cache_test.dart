@@ -129,9 +129,9 @@ void main() {
         return {'messages': page, 'has_more': all.length > limit, 'typing': ['x'], 'can_send': true};
       };
     });
-    Future<Map> read({DateTime? before, int limit = 3}) async =>
-        (await client.call('spaces', 'message_list', body: {'space': 's', 'room': 'r', 'limit': limit, if (before != null) 'before': before.toUtc().toIso8601String()})).body as Map;
-    List<String> ids(Map m) => [for (final x in m['messages'] as List) (x as Map)['id'] as String];
+    Future<Map<dynamic, dynamic>> read({DateTime? before, int limit = 3}) async =>
+        (await client.call('spaces', 'message_list', body: {'space': 's', 'room': 'r', 'limit': limit, if (before != null) 'before': before.toUtc().toIso8601String()})).body as Map<dynamic, dynamic>;
+    List<String> ids(Map<dynamic, dynamic> m) => [for (final x in m['messages'] as List) (x as Map)['id'] as String];
 
     test('the newest page and older pages are served offline, contiguous, with has_more', () async {
       history = [for (var i = 0; i < 8; i++) _msg('m$i', t0.add(Duration(minutes: i)))];
@@ -201,7 +201,7 @@ void main() {
       await c.call('spaces', 'message_list', body: {'space': 's', 'room': 'r', 'limit': 12});
       await _settle();
       node.offline = true;
-      final kept = (await c.call('spaces', 'message_list', body: {'space': 's', 'room': 'r', 'limit': 50})).body as Map;
+      final kept = (await c.call('spaces', 'message_list', body: {'space': 's', 'room': 'r', 'limit': 50})).body as Map<dynamic, dynamic>;
       expect(ids(kept), ['m7', 'm8', 'm9', 'm10', 'm11']);
       expect(kept['has_more'], isTrue, reason: 'the start is no longer held');
     });
@@ -245,10 +245,10 @@ void main() {
     await cache.noteLiveMessenger('alice', 'c1', {'id': 'e5', 'ts': 5000, 'body': 'e'});
     await _settle();
     node.offline = true;
-    final newest = (await client.call('messenger', 'history', body: {'chat': 'c1', 'limit': 3})).body as Map;
+    final newest = (await client.call('messenger', 'history', body: {'chat': 'c1', 'limit': 3})).body as Map<dynamic, dynamic>;
     expect([for (final m in newest['messages'] as List) (m as Map)['id']], ['e3', 'e4', 'e5']);
     expect(newest['next'], 'tok1');
-    final older = (await client.call('messenger', 'history', body: {'chat': 'c1', 'limit': 2, 'before': 'tok1'})).body as Map;
+    final older = (await client.call('messenger', 'history', body: {'chat': 'c1', 'limit': 2, 'before': 'tok1'})).body as Map<dynamic, dynamic>;
     expect([for (final m in older['messages'] as List) (m as Map)['id']], ['e1', 'e2']);
     expect(older['next'], '');
     // A live message of a chat that was never read is not turned into a one-message history.
@@ -295,13 +295,13 @@ void main() {
     });
 
     test('wipe (sign-out) deletes the account\'s cache and stops serving it', () async {
-      node.routes['users.dm_threads'] = (_) => {'threads': []};
+      node.routes['users.dm_threads'] = (_) => {'threads': <dynamic>[]};
       await client.call('users', 'dm_threads');
       await _settle();
       await cache.wipe('alice');
       expect(await client.peek('users', 'dm_threads'), isNull);
       // A late answer for the signed-out account is dropped, not written to a reopened database.
-      await cache.store('alice', 'users', 'dm_threads', const {}, {'threads': []});
+      await cache.store('alice', 'users', 'dm_threads', const {}, {'threads': <dynamic>[]});
       await _settle();
       expect(await backend.registry.load(), isEmpty);
     });

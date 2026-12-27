@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/l10n/l10n.dart';
+import '../data/providers.dart';
+import '../design/customization/app_style.dart';
 import '../design/customization/feature_slots.dart';
 import '../design/customization/props/color_props.dart';
 import '../design/customization/props/layout_props.dart';
@@ -27,11 +29,9 @@ import '../features/gadgets/presentation/gadgets.dart';
 import '../features/settings/presentation/profile_menu.dart';
 import '../features/workspace/presentation/workspace_entry.dart' as workspace_entry;
 import '../shared/pet/decillion_look.dart';
+import '../shared/rich_text/post_links.dart';
 import '../shared/theme_slots/theme_slot_host.dart';
 import '../shared/widgets/notifications_menu.dart';
-import '../design/customization/app_style.dart';
-import '../shared/rich_text/post_links.dart';
-import '../data/providers.dart';
 
 enum _ShellDestination { chats, explore, you }
 
@@ -119,7 +119,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         'first_day',
       );
       if (!mounted || out is! Map || out['started'] != true) return;
-      await openPanel(context, SetupPanel());
+      await openPanel(context, const SetupPanel());
     } catch (_) {
       // No proactive work on this node.
     }

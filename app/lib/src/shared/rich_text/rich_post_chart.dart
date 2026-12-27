@@ -11,7 +11,7 @@ import '../../design/widgets/corner_clip.dart';
 /// A small chart rendered from a `:::chart {json}` directive. Supports
 /// `bar` and `line` charts with optional labels.
 class ChartWidget extends StatelessWidget {
-  const ChartWidget(this.data);
+  const ChartWidget(this.data, {super.key});
   final Map<String, dynamic> data;
 
   @override

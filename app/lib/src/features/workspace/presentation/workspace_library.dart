@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../data/providers.dart';
+import '../../../data/repositories/my_bots.dart';
 import '../../../design/customization/feature_slots.dart';
 import '../../../design/customization/theme_ui_spec.dart';
 import '../../../design/theme/theme_chrome.dart';
@@ -20,15 +22,13 @@ import '../../tools/presentation/connect/mcp_connect_dialog.dart';
 import 'widgets/space_facility_tabs.dart';
 import 'widgets/space_memory_tab.dart';
 import 'widgets/space_previews_tab.dart';
+import 'workspace.dart';
 import 'workspace_library_cards.dart';
 import 'workspace_library_files.dart';
-import 'workspace.dart';
 import 'workspace_wallpaper.dart';
-import '../../../data/providers.dart';
-import '../../../data/repositories/my_bots.dart';
 
 class MobileTabs extends StatelessWidget {
-  const MobileTabs({
+  const MobileTabs({super.key, 
     required this.selected,
     required this.room,
     required this.onSelect,
@@ -49,7 +49,7 @@ class MobileTabs extends StatelessWidget {
 }
 
 class LibraryPanel extends ConsumerWidget {
-  const LibraryPanel({
+  const LibraryPanel({super.key, 
     required this.room,
     required this.workspace,
     required this.rooms,
@@ -361,7 +361,7 @@ class LibraryPanel extends ConsumerWidget {
       return ListView.separated(
         padding: EdgeInsets.zero,
         itemCount: rooms.length,
-        separatorBuilder: (_, __) => SizedBox(height: context.space(7)),
+        separatorBuilder: (_, _) => SizedBox(height: context.space(7)),
         itemBuilder: (context, index) {
           final name = rooms[index];
           return LibraryRoomCard(
@@ -418,7 +418,7 @@ class LibraryPanel extends ConsumerWidget {
       return ListView.separated(
         padding: EdgeInsets.zero,
         itemCount: agents.length + 1,
-        separatorBuilder: (_, __) => SizedBox(height: context.space(7)),
+        separatorBuilder: (_, _) => SizedBox(height: context.space(7)),
         itemBuilder: (context, index) {
           if (index == agents.length) {
             return AddBotTile(
@@ -466,7 +466,7 @@ class LibraryPanel extends ConsumerWidget {
             tools.length +
             (candidates.isEmpty ? 0 : 1) +
             (addApp == null ? 0 : 1),
-        separatorBuilder: (_, __) => SizedBox(height: context.space(7)),
+        separatorBuilder: (_, _) => SizedBox(height: context.space(7)),
         itemBuilder: (context, index) {
           if (addApp != null && index == tools.length) {
             return AddAppTile(onTap: addApp);

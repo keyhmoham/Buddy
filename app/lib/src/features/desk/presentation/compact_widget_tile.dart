@@ -180,7 +180,7 @@ class CompactWidgetTile extends StatelessWidget {
 /// The full frontend of a window in the sheet, with its title and actions;
 /// closes itself when the window closes or is minimized away.
 class WindowSheet extends StatelessWidget {
-  const WindowSheet({
+  const WindowSheet({super.key, 
     required this.controller,
     required this.windowId,
     required this.content,
@@ -278,7 +278,7 @@ class WindowSheet extends StatelessWidget {
 
 /// A widget's options: its size and shape, open, pin, delete.
 class WidgetMenu extends StatefulWidget {
-  const WidgetMenu({
+  const WidgetMenu({super.key, 
     required this.window,
     required this.shape,
     required this.size,
@@ -416,7 +416,7 @@ class _WidgetMenuState extends State<WidgetMenu> {
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: DeskCompact.shapes.length,
-                        separatorBuilder: (_, __) =>
+                        separatorBuilder: (_, _) =>
                             const SizedBox(width: AppSpacing.sm - 2),
                         itemBuilder: (context, i) {
                           final s = DeskCompact.shapes[i];

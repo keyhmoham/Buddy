@@ -93,8 +93,9 @@ class AppAmountField extends StatelessWidget {
       },
     );
     controller.dispose();
-    if (result != null)
+    if (result != null) {
       onChanged(double.parse(result.toStringAsFixed(decimals)));
+    }
   }
 
   @override

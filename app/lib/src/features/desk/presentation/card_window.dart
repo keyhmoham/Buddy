@@ -314,7 +314,7 @@ class _CardWindowState extends State<CardWindow>
 }
 
 class WindowChromeButton extends StatefulWidget {
-  const WindowChromeButton({
+  const WindowChromeButton({super.key, 
     required this.tooltip,
     required this.icon,
     this.onPressed,

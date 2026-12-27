@@ -1,17 +1,17 @@
 import 'package:buddy/src/elpian/core/lenient.dart';
 import 'package:flutter/material.dart';
 
+import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/theme_roles.dart';
 import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/surface_box.dart';
 import 'app_widgets.dart';
 import 'data_widgets.dart';
 import 'palette.dart';
 import 'values.dart';
-import '../../design/theme/shapes.dart';
-import '../../design/widgets/surface_box.dart';
 
 class _CardRef {
   const _CardRef(this.column, this.index, this.card);
@@ -146,7 +146,7 @@ class _KitKanbanState extends State<KitKanban> {
             'toId': col['id'] ?? col['title'],
           });
         },
-        builder: (context, _, __) => content,
+        builder: (context, _, _) => content,
       );
     }
 

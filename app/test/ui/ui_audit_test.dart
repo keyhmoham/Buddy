@@ -1,39 +1,38 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:buddy/src/app/app_shell.dart';
 import 'package:buddy/src/core/network/session_store.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/theme/app_settings.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
+import 'package:buddy/src/design/tokens/app_icons.dart';
+import 'package:buddy/src/domain/models/room_message.dart';
+import 'package:buddy/src/features/account/presentation/account_area.dart';
 import 'package:buddy/src/features/account/presentation/account_panel.dart';
 import 'package:buddy/src/features/agents/presentation/agents_screen.dart';
+import 'package:buddy/src/features/chats/presentation/chat_page.dart';
+import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
+import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
+import 'package:buddy/src/features/routines/presentation/routines_panel.dart';
+import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
+import 'package:buddy/src/features/store/presentation/market_screen.dart';
+import 'package:buddy/src/features/themes/presentation/themes_store_screen.dart';
 import 'package:buddy/src/features/workspace/presentation/profile/account_profile.dart';
 import 'package:buddy/src/features/workspace/presentation/profile/bot_profile.dart';
 import 'package:buddy/src/features/workspace/presentation/profile/room_profile.dart';
 import 'package:buddy/src/features/workspace/presentation/profile/space_profile.dart';
-
-import 'package:buddy/src/features/routines/presentation/routines_panel.dart';
 import 'package:buddy/src/features/workspace/presentation/widgets/space_facility_tabs.dart';
-import 'package:buddy/src/features/themes/presentation/themes_store_screen.dart';
-import 'package:buddy/src/features/store/presentation/market_screen.dart';
-import 'package:buddy/src/features/chats/presentation/chat_page.dart';
-import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
-import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/app/app_shell.dart';
+import 'package:buddy/src/features/workspace/presentation/widgets/space_memory_tab.dart';
+import 'package:buddy/src/features/workspace/presentation/widgets/space_previews_tab.dart';
+import 'package:buddy/src/shared/navigation/app_routes.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../fake_buddy_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
-import 'package:buddy/src/shared/navigation/app_routes.dart';
-import 'package:buddy/src/features/workspace/presentation/widgets/space_previews_tab.dart';
-import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/features/workspace/presentation/widgets/space_memory_tab.dart';
-import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/features/account/presentation/account_area.dart';
 import '../support/test_app.dart';
 
 Future<void> openProfile(WidgetTester tester, {required bool phone}) async {
@@ -143,8 +142,8 @@ void main() {
   );
 
   final screens = <String, Widget Function()>{
-    'settings': () => SettingsScreen(),
-    'messenger': () => MessengerPanel(),
+    'settings': () => const SettingsScreen(),
+    'messenger': () => const MessengerPanel(),
     'chat_direct': () => ChatPage(
           chat: FakeBuddyService()
               .chats
@@ -155,10 +154,10 @@ void main() {
               .chats
               .firstWhere((c) => c.peer?.isAgent ?? false),
         ),
-    'market': () => MarketScreen(),
-    'my_bots': () => AgentsScreen(),
-    'market_agents': () => MarketScreen(tab: MarketTab.agents),
-    'themes_store': () => ThemesStoreScreen(),
+    'market': () => const MarketScreen(),
+    'my_bots': () => const AgentsScreen(),
+    'market_agents': () => const MarketScreen(tab: MarketTab.agents),
+    'themes_store': () => const ThemesStoreScreen(),
     for (final area in AccountArea.values)
       'account_${area.name}': () => AccountPanel(area: area),
     // The space's facility tabs, at the left panel's width.
@@ -169,13 +168,13 @@ void main() {
             width: 210,
             height: 600,
             child: switch (tab) {
-              'computer' => SpaceComputerTab(
+              'computer' => const SpaceComputerTab(
                 spaceId: FakeBuddyService.atlasId,
               ),
-              'memory' => SpaceMemoryTab(
+              'memory' => const SpaceMemoryTab(
                 spaceId: FakeBuddyService.atlasId,
               ),
-              _ => SpacePreviewsTab(
+              _ => const SpacePreviewsTab(
                 spaceId: FakeBuddyService.atlasId,
               ),
             },
@@ -183,13 +182,13 @@ void main() {
         ),
       ),
     'space_profile': () =>
-        SpaceProfilePage(spaceId: FakeBuddyService.atlasId),
-    'room_profile': () => RoomProfilePage(roomId: 'a1'),
+        const SpaceProfilePage(spaceId: FakeBuddyService.atlasId),
+    'room_profile': () => const RoomProfilePage(roomId: 'a1'),
     'agent_profile': () =>
-        BotProfilePage(isAgent: true, botId: 'agent-1'),
+        const BotProfilePage(isAgent: true, botId: 'agent-1'),
     'account_profile': () =>
-        AccountProfilePage(accountId: 'u1-0000-0000'),
-    'routines': () => Scaffold(
+        const AccountProfilePage(accountId: 'u1-0000-0000'),
+    'routines': () => const Scaffold(
       body: RoutinesPanel(
         spaceId: FakeBuddyService.atlasId,
         roomId: 'room-1',

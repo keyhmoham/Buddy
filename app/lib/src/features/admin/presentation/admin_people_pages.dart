@@ -11,6 +11,7 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_menu.dart';
+import '../../../shared/widgets/avatar.dart';
 import 'admin_cards.dart';
 import 'admin_charts.dart';
 import 'admin_editors.dart';
@@ -21,7 +22,6 @@ import 'admin_table.dart';
 import 'admin_tone.dart';
 import 'admin_user_dialog.dart';
 import 'admin_widgets.dart';
-import '../../../shared/widgets/avatar.dart';
 
 Widget overviewPage(AdminPageHostState host) {
   final scheme = Theme.of(host.context).colorScheme;

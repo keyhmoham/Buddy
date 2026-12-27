@@ -1,13 +1,15 @@
 import 'dart:math' as math;
 import 'dart:ui';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+
 import '../customization/props/props.dart';
+import '../theme/shapes.dart';
 import '../theme/style_context.dart';
 import 'adaptive_sheet.dart';
 import 'glass_surface.dart';
-import '../theme/shapes.dart';
 
 /// Marks the subtree as content of [showAppSheet]'s frosted chrome.
 ///

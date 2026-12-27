@@ -3,20 +3,18 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/layout/breakpoints.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
-import 'admin_format.dart';
 import 'admin_widgets.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../shared/widgets/avatar.dart';
 
 /// The full-screen frame of a detail view: an avatar header, tabs, and
 /// the selected tab's content.
 class DetailFrame extends StatelessWidget {
-  const DetailFrame({
+  const DetailFrame({super.key, 
     required this.title,
     required this.subtitle,
     required this.avatar,
@@ -143,7 +141,7 @@ class DetailFrame extends StatelessWidget {
 
 /// A small tonal label.
 class AdminPageContentTag extends StatelessWidget {
-  const AdminPageContentTag(this.text, {this.color, this.icon});
+  const AdminPageContentTag(this.text, {super.key, this.color, this.icon});
   final String text;
   final Color? color;
   final IconData? icon;
@@ -186,7 +184,7 @@ class AdminPageContentTag extends StatelessWidget {
 }
 
 class RoleBadge extends StatelessWidget {
-  const RoleBadge({required this.admin});
+  const RoleBadge({super.key, required this.admin});
   final bool admin;
   @override
   Widget build(BuildContext context) => admin
@@ -240,97 +238,3 @@ Widget primaryCell(String primary, String secondary) => Column(
       ),
   ],
 );
-
-/// Searchable list of the projects that can be the platform admins space; it
-/// pops the chosen one.
-class _AdminsSpacePicker extends StatefulWidget {
-  const _AdminsSpacePicker({required this.projects, required this.currentId});
-  final List<Map<String, dynamic>> projects;
-  final String currentId;
-
-  @override
-  State<_AdminsSpacePicker> createState() => _AdminsSpacePickerState();
-}
-
-class _AdminsSpacePickerState extends State<_AdminsSpacePicker> {
-  final query = TextEditingController();
-
-  @override
-  void dispose() {
-    query.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final q = query.text.trim().toLowerCase();
-    final rows = widget.projects
-        .where(
-          (s) =>
-              q.isEmpty ||
-              '${s['name']} ${s['id']} ${asJsonMap(s['owner'])['handle']}'
-                  .toLowerCase()
-                  .contains(q),
-        )
-        .toList();
-    return AlertDialog(
-      icon: const Icon(AppIcons.shieldUser),
-      title: AdminText(context.l10n.chooseTheAdminsSpace),
-      content: SizedBox(
-        width: 440,
-        height: 420,
-        child: Column(
-          children: [
-            TextField(
-              controller: query,
-              autofocus: true,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                prefixIcon: const Icon(AppIcons.search),
-                hintText: context.l10n.searchTitleIdOrOwnerHandle,
-              ),
-            ),
-            SizedBox(height: context.space(8)),
-            Expanded(
-              child: rows.isEmpty
-                  ? Center(
-                      child: AdminText(
-                        widget.projects.isEmpty
-                            ? context.l10n.noProjectsCreatedYet
-                            : context.l10n.noProjectsMatch,
-                      ),
-                    )
-                  : ListView.builder(
-                      itemCount: rows.length,
-                      itemBuilder: (context, i) {
-                        final s = rows[i];
-                        final selected = '${s['id']}' == widget.currentId;
-                        return ListTile(
-                          leading: AppAvatar(
-                            '${s['name'] ?? s['id']}',
-                            size: 34,
-                            icon: AppIcons.folder,
-                            avatar: avatarOf(s)),
-                          title: AdminText('${s['name'] ?? s['id']}'),
-                          subtitle: AdminText('${owner(s)} · ${shortId(s['id'])}'),
-                          trailing: selected
-                              ? const Icon(AppIcons.check)
-                              : null,
-                          selected: selected,
-                          onTap: () => Navigator.pop(context, s),
-                        );
-                      },
-                    ),
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: AdminText(context.l10n.cancel),
-        ),
-      ],
-    );
-  }
-}

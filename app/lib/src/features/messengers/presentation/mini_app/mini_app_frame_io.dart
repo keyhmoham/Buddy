@@ -100,8 +100,8 @@ class _MiniAppWebViewState extends State<_MiniAppWebView> {
         );
         widget.onReady(_send);
       },
-      onLoadStart: (_, __) => widget.onStatus(loading: true),
-      onLoadStop: (_, __) => widget.onStatus(loading: false),
+      onLoadStart: (_, _) => widget.onStatus(loading: true),
+      onLoadStop: (_, _) => widget.onStatus(loading: false),
       onReceivedError: (_, request, error) {
         if (request.isForMainFrame == false) return;
         widget.onStatus(loading: false, error: error.description);

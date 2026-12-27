@@ -9,14 +9,14 @@ import '../../../design/widgets/app_amount_field.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/skeleton.dart';
-import 'admin_widgets.dart';
 import 'admin_calls.dart';
+import 'admin_widgets.dart';
 
 /// Creates or edits an agent (or, with a non-agent kind, a tool's name and
 /// rate). The backbone is chosen from the node's configured models.
 class AgentForm extends StatefulWidget {
   const AgentForm(
-      {required this.initial, required this.lookup, required this.editing});
+      {super.key, required this.initial, required this.lookup, required this.editing});
   final Map<String, dynamic> initial;
   final AdminLookup lookup;
   final bool editing;
@@ -116,8 +116,9 @@ class _AgentFormState extends State<AgentForm> {
       return;
     }
     final body = <String, dynamic>{'bot': i['bot']};
-    if (name.text.trim() != '${i['name'] ?? ''}')
+    if (name.text.trim() != '${i['name'] ?? ''}') {
       body['name'] = name.text.trim();
+    }
     if (agent && instructions.text != '${i['instructions'] ?? ''}') {
       body['instructions'] = instructions.text;
     }
@@ -243,7 +244,7 @@ class _AgentFormState extends State<AgentForm> {
 }
 
 class PublishForm extends StatefulWidget {
-  const PublishForm({required this.initial, required this.lookup});
+  const PublishForm({super.key, required this.initial, required this.lookup});
   final Map<String, dynamic> initial;
   final AdminLookup lookup;
   @override
@@ -346,7 +347,7 @@ class _PublishFormState extends State<PublishForm> {
 }
 
 class DenyForm extends StatefulWidget {
-  const DenyForm({required this.initial});
+  const DenyForm({super.key, required this.initial});
   final Map<String, dynamic> initial;
   @override
   State<DenyForm> createState() => _DenyFormState();

@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/live/live_event.dart';
 import '../../domain/models/bot.dart';
 import '../providers.dart';
 
@@ -11,11 +10,9 @@ final myBotsProvider = AsyncNotifierProvider<MyBots, List<Bot>>(MyBots.new);
 class MyBots extends AsyncNotifier<List<Bot>> {
   @override
   Future<List<Bot>> build() {
-    ref.watch(accountIdProvider);
-    final heard = ref
-        .watch(liveProvider)
-        .listen(const LiveInterest({'bots'}), (_) => ref.invalidateSelf(), unheard: const Duration(seconds: 30));
-    ref.onDispose(heard.cancel);
+    ref
+      ..watch(accountIdProvider)
+      ..follow(const {'bots'});
     return ref.watch(buddyServiceProvider).fetchBots(limit: 200);
   }
 

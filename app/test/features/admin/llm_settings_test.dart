@@ -1,6 +1,6 @@
+import 'package:buddy/src/features/admin/presentation/admin_page_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/features/admin/presentation/admin_page_content.dart';
 
 Map<String, dynamic> _provider(
         String id, String name, String key, List<String> models) =>
@@ -25,7 +25,7 @@ Future<List<(String, Map<String, dynamic>)>> _pump(
         loading: false,
         results: results,
         onRefresh: () async {},
-        onAction: (_, __, ___) async {},
+        onAction: (_, _, _) async {},
         onDirectAction: (ns, action, body) async {
           calls.add(('$ns.$action', Map<String, dynamic>.from(body)));
           return null;

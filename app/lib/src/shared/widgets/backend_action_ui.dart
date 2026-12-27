@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/utils/billing_units.dart';
+import '../../core/utils/context_extensions.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/widgets/app_amount_field.dart';
@@ -182,19 +183,15 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
         body[f.name] = value;
       }
     } catch (error) {
-      _toast(context.l10n.checkTheForm(error));
+      say(context.l10n.checkTheForm(error));
       return;
     }
     if (missing.isNotEmpty) {
-      _toast(context.l10n.fillIn(missing.join(', ')));
+      say(context.l10n.fillIn(missing.join(', ')));
       return;
     }
     Navigator.pop(context, body);
   }
-
-  void _toast(String text) => ScaffoldMessenger.maybeOf(
-    context,
-  )?.showSnackBar(SnackBar(content: Text(text)));
 
   @override
   Widget build(BuildContext context) {

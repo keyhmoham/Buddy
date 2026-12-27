@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/utils/context_extensions.dart';
+import '../../data/providers.dart';
 import '../../design/layout/breakpoints.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../../design/widgets/app_dialog.dart';
 import '../../design/widgets/docked_panel.dart';
-import '../../data/providers.dart';
 
 /// Why something is reported (`spaces.message_report` / `users.dm_report`).
 /// Expo DM reasons: spam|harassment|inappropriate|scam|other (no abuse).
@@ -50,14 +51,12 @@ Future<bool> reportToAdmins(BuildContext context,
           messageId: messageId, reason: result.$1, note: result.$2);
     }
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(context.l10n.reportedTheAdminsWillTakeA)));
+      context.showMessage(context.l10n.reportedTheAdminsWillTakeA);
     }
     return true;
   } catch (e) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(context.l10n.couldNotReport(e))));
+      context.showMessage(context.l10n.couldNotReport(e));
     }
     return false;
   }

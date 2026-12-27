@@ -1,7 +1,7 @@
-import 'package:buddy/src/design/widgets/chat_parts.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
-import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
+import 'package:buddy/src/design/widgets/chat_parts.dart';
 import 'package:buddy/src/design/widgets/floating_chat_header.dart';
+import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

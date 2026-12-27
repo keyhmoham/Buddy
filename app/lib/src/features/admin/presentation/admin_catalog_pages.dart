@@ -9,6 +9,7 @@ import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_menu.dart';
+import '../../../shared/widgets/avatar.dart';
 import 'admin_cards.dart';
 import 'admin_charts.dart';
 import 'admin_editors.dart';
@@ -17,7 +18,6 @@ import 'admin_page_host.dart';
 import 'admin_table.dart';
 import 'admin_tone.dart';
 import 'admin_widgets.dart';
-import '../../../shared/widgets/avatar.dart';
 
 Widget agentsPage(AdminPageHostState host) {
   final bots = asJsonMaps(

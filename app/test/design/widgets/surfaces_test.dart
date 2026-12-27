@@ -116,7 +116,7 @@ void main() {
     await _show(
       tester,
       DefaultThemePacks.sky,
-      SoftCard(accent: const Color(0xFFE11D48), child: box),
+      const SoftCard(accent: Color(0xFFE11D48), child: box),
     );
     final fill = _materialOf<SoftCard>(tester).color!;
     expect((fill.r, fill.g), (fill.g, fill.b));

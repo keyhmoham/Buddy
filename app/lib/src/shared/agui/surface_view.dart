@@ -659,7 +659,7 @@ class AgUiSurfaceView extends StatelessWidget {
     return build(props, childWidgets, (event) {
       if (onReply == null) return null;
       return (String e, Map<String, dynamic> data) {
-        onReply!('$e', meta: {'kind': 'event', 'event': e, 'data': data});
+        onReply!(e, meta: {'kind': 'event', 'event': e, 'data': data});
       };
     });
   }

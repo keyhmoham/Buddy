@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/page_app_bar.dart';
@@ -11,7 +12,6 @@ import '../../../domain/models/tool_models.dart';
 import '../data/tools_api.dart';
 import 'connect/mcp_connect_dialog.dart';
 import 'tool_frontend_view.dart';
-import '../../../data/providers.dart';
 
 /// A tool opened full screen in a space: its frontend and what its backend is.
 class ToolScreen extends ConsumerStatefulWidget {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../data/providers.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -12,10 +13,9 @@ import '../../assistant/presentation/assistant_common.dart';
 import 'admin_cards.dart';
 import 'admin_trust_parts.dart';
 import 'admin_widgets.dart';
-import '../../../data/providers.dart';
 
 class ChannelsAdmin extends AdminSettingsForm {
-  const ChannelsAdmin();
+  const ChannelsAdmin({super.key});
   @override
   State<ChannelsAdmin> createState() => _ChannelsAdminState();
 }
@@ -195,7 +195,7 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
 }
 
 class BrokersAdmin extends AdminSettingsForm {
-  const BrokersAdmin();
+  const BrokersAdmin({super.key});
   @override
   State<BrokersAdmin> createState() => _BrokersAdminState();
 }

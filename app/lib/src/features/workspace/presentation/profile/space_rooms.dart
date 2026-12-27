@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/customization/app_style.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_menu.dart';
 import '../../../../design/widgets/page_metrics.dart';
@@ -10,7 +11,6 @@ import '../../../../design/widgets/profile_parts.dart';
 import '../../../../design/widgets/row_parts.dart';
 import '../../../../domain/models/space.dart';
 import '../../../conversation/presentation/widgets/new_room_dialog.dart';
-import '../../../../design/customization/app_style.dart';
 
 /// The rooms of a space, with what the reader may do about them: a null
 /// callback leaves its control out.

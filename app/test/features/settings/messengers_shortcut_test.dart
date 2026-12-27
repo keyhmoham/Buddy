@@ -1,15 +1,15 @@
 import 'package:buddy/src/core/network/session_store.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/theme/app_settings.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
+import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:buddy/src/features/settings/presentation/profile_menu.dart';
+import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../fake_buddy_service.dart';
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import '../../support/test_app.dart';
 
 void main() {
@@ -28,7 +28,7 @@ void main() {
           home: Builder(
             builder: (context) => Scaffold(
               body: TextButton(
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SettingsScreen(openMessengers: true))),
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen(openMessengers: true))),
                 child: const Text('open'),
               ),
             ),

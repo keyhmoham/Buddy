@@ -1,16 +1,16 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/features/desk/data/desk_api.dart';
 import 'package:buddy/src/features/desk/domain/desk_models.dart';
 import 'package:buddy/src/features/desk/presentation/desk_controller.dart';
 import 'package:buddy/src/features/desk/presentation/web_page_view.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import '../../support/test_app.dart';
 
 const _page = '/v1/proxy/0000000000000001626f3df602aaad3d/orders';
@@ -132,7 +132,7 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(MaterialApp(
         theme: AppTheme.light,
-        home: Scaffold(body: WebPageView( page: _page)))));
+        home: const Scaffold(body: WebPageView( page: _page)))));
     expect(find.text('/orders'), findsOneWidget);
     expect(find.text('Opens in your browser'), findsOneWidget);
     expect(find.text('Open page'), findsOneWidget);

@@ -17,4 +17,4 @@ Future<void> showMarketPage(
 
 /// Themes: the ones that ship with Decillion and the Store's, in one list.
 Future<void> showThemesPage(BuildContext context) =>
-    showPageOrDock(context, (_) => PlaceAccent(ColorProps.market, child: ThemesStoreScreen()));
+    showPageOrDock(context, (_) => const PlaceAccent(ColorProps.market, child: ThemesStoreScreen()));

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../customization/app_style.dart';
 import '../customization/prop.dart';
 import '../customization/props/color_props.dart';
 import '../theme/style_context.dart';
 import 'app_colors.dart';
 import 'theme_surface.dart';
-import '../customization/app_style.dart';
 
 export '../customization/props/color_props.dart' show ColorProps;
 

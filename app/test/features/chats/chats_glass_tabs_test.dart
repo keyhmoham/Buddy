@@ -1,14 +1,14 @@
-import 'package:buddy/src/design/tokens/app_text.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/domain/models/messenger.dart';
-import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
+import 'package:buddy/src/design/tokens/app_text.dart';
 import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
+import 'package:buddy/src/domain/models/messenger.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
+import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../messengers/fakes.dart';
 import '../messengers/themed.dart';
-import 'package:buddy/src/domain/models/messenger_login.dart';
 
 void main() {
   testWidgets('chats lie on one plain card, under the shared tab bar with small counts', (tester) async {
@@ -23,12 +23,12 @@ void main() {
         ),
       ]
       ..chatList = [
-        BridgedChat(id: 'c1', platform: 'telegram', title: 'Person', kind: 'dm', unread: 7, activityAt: 2000000000000),
+        const BridgedChat(id: 'c1', platform: 'telegram', title: 'Person', kind: 'dm', unread: 7, activityAt: 2000000000000),
       ];
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(fakeDeps(messenger: api).wrap(themedHost(DefaultThemePacks.sky, true, MessengerPanel(embedded: true))));
+    await tester.pumpWidget(fakeDeps(messenger: api).wrap(themedHost(DefaultThemePacks.sky, true, const MessengerPanel(embedded: true))));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
 

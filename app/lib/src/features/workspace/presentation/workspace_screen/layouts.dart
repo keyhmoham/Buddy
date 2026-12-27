@@ -71,7 +71,7 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
     // Links, GIFs, Media, Audio and Previews are on the rail once the space has something for them.
     if (spaceId.isEmpty) return panel(null);
     return LibraryPresence(
-      probeKey: 'ws/$spaceId/${roomId}',
+      probeKey: 'ws/$spaceId/$roomId',
       probe: () => probeRoomLibrary(
         ref.read(buddyServiceProvider),
         spaceId,

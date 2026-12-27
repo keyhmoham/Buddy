@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/customization/app_style.dart';
 import '../../../../design/customization/color_codec.dart';
 import '../../../../design/customization/feature_slots.dart';
 import '../../../../design/customization/props/props.dart';
@@ -11,9 +12,8 @@ import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_dialog.dart';
 import '../../../../design/widgets/row_parts.dart';
-import 'theme_studio_model.dart';
-import '../../../../design/customization/app_style.dart';
 import 'color_dialog.dart';
+import 'theme_studio_model.dart';
 
 /// Edits one prop of the theme, in whatever way its kind asks for, and says
 /// what the standards allow and why.

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'color_codec.dart';
 import '../tokens/design_palette.dart';
+import 'color_codec.dart';
 
 /// One selectable color story proposed by a theme pack (settings swatches).
 @immutable

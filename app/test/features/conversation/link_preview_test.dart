@@ -1,7 +1,6 @@
+import 'package:buddy/src/features/conversation/presentation/widgets/link_preview_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:buddy/src/features/conversation/presentation/widgets/link_preview_card.dart';
 
 void main() {
   test('the first address worth a card is found', () {

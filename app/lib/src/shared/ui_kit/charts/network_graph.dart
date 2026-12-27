@@ -8,12 +8,12 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../design/theme/style_context.dart';
+import '../../../design/widgets/corner_clip.dart';
 import '../../../elpian/core/lenient.dart';
 import '../palette.dart';
 import '../values.dart';
 import 'chart_frame.dart';
 import 'chart_spec.dart';
-import '../../../design/widgets/corner_clip.dart';
 
 class _GNode {
   _GNode(this.id, this.label, this.group, this.size, this.row);

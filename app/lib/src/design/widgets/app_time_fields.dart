@@ -111,7 +111,7 @@ class AppDurationField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final options = <int>{...presets, if (seconds != null) seconds!}.toList()
+    final options = <int>{...presets, ?seconds}.toList()
       ..sort();
     return AppChoiceField<int>(
       label: label,

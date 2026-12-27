@@ -1,5 +1,5 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/domain/models/room_message.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 RoomMessage _msg(String id, DateTime at, [String body = '']) => RoomMessage(
       id: id,

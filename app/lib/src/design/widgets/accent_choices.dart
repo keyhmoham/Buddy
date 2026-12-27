@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../customization/theme_palette.dart';
-import '../tokens/app_icons.dart';
 import '../theme/style_context.dart';
+import '../tokens/app_icons.dart';
 
 /// The accents to choose from, as many in a line as fit and each line in the
 /// same places.

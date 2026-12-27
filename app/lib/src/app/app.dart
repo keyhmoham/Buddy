@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/l10n/l10n.dart';
 import '../core/platform/platform_mode.dart';
 import '../core/utils/deferred_loader.dart';
+import '../data/providers.dart';
 import '../design/customization/theme_changes.dart';
 import '../design/customization/theme_pack_controller.dart';
 import '../design/layout/pane_layout.dart';
@@ -18,11 +19,10 @@ import '../features/calls/presentation/call_overlay.dart';
 import '../features/gadgets/presentation/gadgets_overlay.dart';
 import '../features/themes/data/session_theme_sync.dart';
 import '../shared/navigation/app_routes.dart';
+import '../shared/pet/decillion_look.dart';
+import '../shared/widgets/avatar.dart';
 import 'app_shell.dart';
 import 'platform_home.dart' deferred as platform;
-import '../data/providers.dart';
-import '../shared/widgets/avatar.dart';
-import '../shared/pet/decillion_look.dart';
 
 /// A platform's own home (its published frontend), loaded on first use.
 final _platformHome = DeferredLoader(() => platform.loadLibrary());

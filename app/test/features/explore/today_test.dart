@@ -1,14 +1,14 @@
 import 'package:buddy/src/core/l10n/l10n.dart';
-import 'package:buddy/src/features/assistant/presentation/tasks_panel.dart';
-import 'package:buddy/src/features/explore/presentation/explore_landing.dart';
-import 'package:buddy/src/features/assistant/presentation/today.dart';
+import 'package:buddy/src/core/live/live_event.dart';
 import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
+import 'package:buddy/src/features/assistant/presentation/tasks_panel.dart';
+import 'package:buddy/src/features/assistant/presentation/today.dart';
+import 'package:buddy/src/features/explore/presentation/explore_landing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
-import 'package:buddy/src/core/live/live_event.dart';
 
 /// A node with a task that needs the person, a working
 /// one, a suggestion, a finished one, and a brief with a meeting.
@@ -105,7 +105,7 @@ Future<void> pumpPage(WidgetTester tester, FakeBuddyService node) async {
   tester.view.physicalSize = const Size(390, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(TestApp(node).wrap(MaterialApp(
+  await tester.pumpWidget(TestApp(node).wrap(const MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: TasksPanel(),
@@ -239,7 +239,7 @@ class _Empty extends FakeBuddyService {
   }) async => switch ('$namespace.$action') {
         'proactive.tasks_list' => {'tasks': <Map<String, dynamic>>[]},
         'proactive.brief_today' => {
-            'brief': {'day': 'Friday', 'content': {}},
+            'brief': {'day': 'Friday', 'content': <String, dynamic>{}},
           },
         _ => super.invokeAction(namespace, action, body: body),
       };

@@ -3,11 +3,15 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/customization/app_style.dart';
+import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../../design/widgets/code_highlight.dart';
+import '../../design/widgets/corner_clip.dart';
 import '../../design/widgets/skeleton.dart';
+import '../../design/widgets/surface_box.dart';
 import '../media/audio_bubble.dart';
 import '../media/video_bubble.dart';
 import '../widgets/network_content_image.dart';
@@ -16,10 +20,6 @@ import 'rich_post_cards.dart';
 import 'rich_post_chart.dart';
 import 'rich_post_inline.dart';
 import 'rich_post_parser.dart';
-import '../../design/widgets/corner_clip.dart';
-import '../../design/theme/shapes.dart';
-import '../../design/widgets/surface_box.dart';
-import '../../design/customization/app_style.dart';
 
 /// A line standing in for media that was not loaded.
 class _BlockedMedia extends StatelessWidget {
@@ -348,7 +348,7 @@ class _BlockView extends StatelessWidget {
                 headers: headers,
                 fit: BoxFit.fitWidth,
                 alignment: Alignment.center,
-                errorBuilder: (_, __, ___) =>
+                errorBuilder: (_, _, _) =>
                     mediaFallback(AppIcons.image, context.l10n.image2(raw)),
                 loadingBuilder: (_, child, progress) => progress == null
                     ? child

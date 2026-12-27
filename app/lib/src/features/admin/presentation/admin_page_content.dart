@@ -4,21 +4,20 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import 'admin_ai_pages.dart';
+import 'admin_calls.dart';
 import 'admin_catalog_pages.dart';
 import 'admin_developer_pages.dart';
 import 'admin_finance_pages.dart';
 import 'admin_health_page.dart';
 import 'admin_ops_pages.dart';
+import 'admin_page_host.dart';
 import 'admin_people_pages.dart';
 import 'admin_reports_pages.dart';
+import 'admin_settings_pages.dart';
 import 'admin_storage_pages.dart';
 import 'admin_talent_pages.dart';
-import 'admin_widgets.dart';
-
-import 'admin_page_host.dart';
-import 'admin_settings_pages.dart';
-import 'admin_calls.dart';
 import 'admin_voice_page.dart';
+import 'admin_widgets.dart';
 
 /// Purpose-built content for every route in the admin console. The page name
 /// maps one-to-one to the original Expo route; only the surrounding shell is

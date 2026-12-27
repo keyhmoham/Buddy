@@ -14,7 +14,7 @@ Future<void> loadDeskPanel() async => _dmDesk.ensure();
 /// Loads the DM desk (tools / Elpian / computer) only when the Desk tab is
 /// painted — keeps that stack out of the Pulse/chats entry chunk.
 class DeferredDmDeskPanel extends StatefulWidget {
-  const DeferredDmDeskPanel({
+  const DeferredDmDeskPanel({super.key, 
     required this.controller,
     required this.spaceId,
     required this.roomId,

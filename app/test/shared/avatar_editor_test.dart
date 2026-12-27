@@ -1,19 +1,20 @@
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/core/network/api_client.dart';
+import 'package:buddy/src/data/services/buddy_service.dart';
+import 'package:buddy/src/design/tokens/app_icons.dart';
+import 'package:buddy/src/design/widgets/avatar_face.dart';
 import 'package:buddy/src/domain/models/bot.dart';
+import 'package:buddy/src/domain/models/chat_summary.dart';
 import 'package:buddy/src/domain/models/post.dart';
 import 'package:buddy/src/domain/models/profile.dart';
+import 'package:buddy/src/domain/models/room_message.dart';
 import 'package:buddy/src/domain/models/space.dart';
-import 'package:buddy/src/data/services/buddy_service.dart';
 import 'package:buddy/src/shared/widgets/avatar.dart';
 import 'package:buddy/src/shared/widgets/avatar_editor.dart';
-import 'package:buddy/src/domain/models/chat_summary.dart';
-import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/design/widgets/avatar_face.dart';
-import '../support/test_app.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
 import '../fake_buddy_service.dart';
+import '../support/test_app.dart';
 
 const fileId = '00000000000000010000000000000001';
 

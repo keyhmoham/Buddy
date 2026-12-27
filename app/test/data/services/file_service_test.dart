@@ -1,13 +1,13 @@
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/domain/models/uploaded_file.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
 import 'package:buddy/src/domain/models/room_message.dart';
+import 'package:buddy/src/domain/models/uploaded_file.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 class _FileStubClient extends BuddyApiClient {
   _FileStubClient() : super(baseUrl: 'http://localhost:8080');

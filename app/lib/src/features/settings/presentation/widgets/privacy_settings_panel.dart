@@ -2,26 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../design/theme/style_context.dart';
-import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_spacing.dart';
-import '../../../../design/widgets/app_inputs.dart' show AppChoice;
-import '../../../../design/widgets/panel_header.dart';
-import '../../../../design/widgets/panel_scaffold.dart';
-import '../../../../design/widgets/quiet_list.dart';
-import '../../../../design/widgets/segmented_tab_bar.dart';
-import '../../../../design/widgets/settings_kit.dart';
-import '../../../../design/widgets/skeleton.dart';
-import '../../../../design/widgets/soft_card.dart';
+import '../../../../core/utils/context_extensions.dart';
 import '../../../../data/providers.dart';
+import '../../../../design/tokens/app_icons.dart';
+import '../../../../design/widgets/app_inputs.dart' show AppChoice;
+import '../../../../design/widgets/settings_kit.dart';
+import '../../../../design/widgets/settings_read.dart';
 
 const _audiences = [
-  ('everyone', 'Everyone'),
-  ('contacts', 'Contacts'),
-  ('nobody', 'Nobody'),
-];
-
-const _audienceChoices = [
   AppChoice('everyone', 'Everyone', icon: AppIcons.globe),
   AppChoice('contacts', 'Contacts only', icon: AppIcons.people),
   AppChoice('nobody', 'Nobody', icon: AppIcons.blocked),
@@ -34,159 +22,76 @@ const _fields = [
   ('invites', 'Who may invite you', AppIcons.mail),
 ];
 
-class PrivacySettingsPanel extends ConsumerStatefulWidget {
-  const PrivacySettingsPanel({
-    super.key,
-    this.embedded = false,
-  });
+/// Who may reach the person, by what they would do. Everyone may where nothing
+/// else is known.
+final _privacyProvider =
+    AsyncNotifierProvider.autoDispose<_Privacy, Map<String, String>>(
+      _Privacy.new,
+    );
 
-  /// Draw the choices in the settings page instead of a floating panel.
-  final bool embedded;
-
+class _Privacy extends AsyncNotifier<Map<String, String>> {
   @override
-  ConsumerState<PrivacySettingsPanel> createState() => _PrivacySettingsPanelState();
+  Future<Map<String, String>> build() async {
+    final said = await ref.watch(buddyServiceProvider).privacyGet();
+    return {
+      for (final (key, _, _) in _fields)
+        key: _audiences.any((a) => a.value == said[key])
+            ? '${said[key]}'
+            : 'everyone',
+    };
+  }
+
+  /// Shown at once; it goes back when the node refuses, which this throws.
+  Future<void> set(String key, String audience) async {
+    final before = state;
+    state = AsyncData({...?before.value, key: audience});
+    try {
+      await ref.read(buddyServiceProvider).privacySet({key: audience});
+    } catch (_) {
+      if (ref.mounted) state = before;
+      rethrow;
+    }
+  }
 }
 
-class _PrivacySettingsPanelState extends ConsumerState<PrivacySettingsPanel> {
-  bool _loading = true;
-  String? _error;
-  final Map<String, String> _prefs = {
-    for (final f in _fields) f.$1: 'everyone',
-  };
+/// Who may reach the person, in the settings page.
+class PrivacySettingsPanel extends ConsumerWidget {
+  const PrivacySettingsPanel({super.key});
 
   @override
-  void initState() {
-    super.initState();
-    _load();
-  }
+  Widget build(BuildContext context, WidgetRef ref) {
+    final read = ref.watch(_privacyProvider);
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final got = await ref.read(buddyServiceProvider).privacyGet();
-      if (!mounted) return;
-      setState(() {
-        for (final f in _fields) {
-          final v = '${got[f.$1] ?? ''}';
-          if (_audiences.any((a) => a.$1 == v)) _prefs[f.$1] = v;
-        }
-        _loading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = '$e';
-        _loading = false;
-      });
+    Future<void> set(String key, String audience) async {
+      try {
+        await ref.read(_privacyProvider.notifier).set(key, audience);
+      } catch (e) {
+        if (context.mounted) context.showMessage(context.l10n.couldNotSave2(e));
+      }
     }
-  }
 
-  Future<void> _set(String key, String value) async {
-    final previous = _prefs[key];
-    setState(() => _prefs[key] = value);
-    try {
-      await ref.read(buddyServiceProvider).privacySet({key: value});
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _prefs[key] = previous ?? 'everyone');
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.couldNotSave2(e))));
-    }
-  }
-
-  Widget _embeddedBody() => SettingsRefreshHook(
-    onRefresh: _load,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return SettingsRead(
+      read: read,
+      onRefresh: () => ref.refresh(_privacyProvider.future),
       children: [
-        if (_error != null) SettingsError(_error!, onRetry: _load),
         SettingsGroup(
           caption: context.l10n.whoCanReachYou,
           footer: context.l10n.appliesToEveryoneWhoIsNot,
-          children: _loading
-              ? const [SettingsLoading()]
-              : [
-                  for (final f in _fields)
-                    SettingsChoiceRow<String>(
-                      icon: f.$3,
-                      label: context.l10n.data(f.$2),
-                      choices: _audienceChoices,
-                      value: _prefs[f.$1]!,
-                      onChanged: (v) => _set(f.$1, v),
-                    ),
-                ],
+          children: switch (read.value) {
+            null => const [SettingsLoading()],
+            final prefs => [
+              for (final (key, label, icon) in _fields)
+                SettingsChoiceRow<String>(
+                  icon: icon,
+                  label: context.l10n.data(label),
+                  choices: _audiences,
+                  value: prefs[key]!,
+                  onChanged: (audience) => set(key, audience),
+                ),
+            ],
+          },
         ),
       ],
-    ),
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    if (widget.embedded) return _embeddedBody();
-    final scheme = Theme.of(context).colorScheme;
-    final body = _loading
-        ? Padding(
-            padding: context.insets(const EdgeInsets.symmetric(vertical: 24)),
-            child: const Center(child: CircularProgressIndicator()),
-          )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (_error != null)
-                Padding(
-                  padding: context.insets(const EdgeInsets.only(bottom: 12)),
-                  child: Text(_error!, style: TextStyle(color: scheme.error)),
-                ),
-              for (final f in _fields) ...[
-                SoftCard(
-                  padding: context.insets(const EdgeInsets.fromLTRB(4, 4, 4, 12)),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      QuietTile(
-                        icon: f.$3,
-                        label: context.l10n.data(f.$2),
-                        trailing: const SizedBox.shrink(),
-                      ),
-                      Padding(
-                        padding: context.insets(const EdgeInsets.fromLTRB(
-                          AppSpacing.sm,
-                          0,
-                          AppSpacing.sm,
-                          0,
-                        )),
-                        child: SegmentedChoice<String>(
-                          choices: {
-                            for (final a in _audiences)
-                              a.$1: context.l10n.data(a.$2),
-                          },
-                          value: _prefs[f.$1]!,
-                          onChanged: (v) => _set(f.$1, v),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: context.space(AppSpacing.md)),
-              ],
-            ],
-          );
-    return PanelScaffold(
-      header: PanelHeader(
-        title: context.l10n.privacy,
-        subtitle: context.l10n.whoMayReachYou,
-        icon: AppIcons.lock,
-      ),
-      body: _loading
-          ? const SkeletonPage()
-          : ListView(
-              padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 16, 28)),
-              children: [body],
-            ),
     );
   }
 }

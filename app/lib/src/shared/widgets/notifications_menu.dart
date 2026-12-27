@@ -6,11 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/l10n/inline_text.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/l10n/when.dart';
+import '../../core/utils/context_extensions.dart';
+import '../../data/providers.dart';
+import '../../design/customization/app_style.dart';
 import '../../design/layout/breakpoints.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/widgets/app_sheet.dart';
 import '../../design/widgets/docked_panel.dart';
+import '../../design/widgets/page_metrics.dart';
 import '../../design/widgets/page_parts.dart';
 import '../../design/widgets/panel_empty.dart';
 import '../../design/widgets/row_parts.dart';
@@ -20,9 +24,6 @@ import '../../domain/models/app_notification.dart';
 import '../../domain/models/invitation.dart';
 import '../notifications.dart';
 import 'avatar.dart';
-import '../../design/customization/app_style.dart';
-import '../../design/widgets/page_metrics.dart';
-import '../../data/providers.dart';
 
 /// The way to the notifications from the top of a page, with how many are
 /// unread.
@@ -114,7 +115,7 @@ class _NotificationsBodyState extends ConsumerState<_NotificationsBody> {
       await ref.read(invitationsProvider.notifier).answer(invitation, accept: accept);
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.couldnTOpen(error))));
+        context.showMessage(context.l10n.couldnTOpen(error));
       }
     }
     if (mounted) setState(() => _answering = false);

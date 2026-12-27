@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
@@ -11,7 +12,6 @@ import '../../../design/widgets/app_menu.dart';
 import '../data/gadgets_api.dart';
 import 'gadgets.dart';
 import 'gadgets_panel.dart';
-import '../../../design/theme/shapes.dart';
 
 /// A floating app gadget: the same content stack as an App UI, but
 /// **frameless** (no window chrome, glass pad or title bar) so the screen can

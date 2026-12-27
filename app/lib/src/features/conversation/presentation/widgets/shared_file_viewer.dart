@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/file_ids.dart';
+import '../../../../data/providers.dart';
+import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
@@ -20,8 +22,6 @@ import '../../../../shared/media/media_players.dart';
 import '../../../computer/presentation/computer_view.dart' show computerSheetBreakpoint;
 import '../../../desk/presentation/desk_controller.dart';
 import '../../../files/presentation/file_viewer.dart';
-import '../../../../design/theme/shapes.dart';
-import '../../../../data/providers.dart';
 
 /// Opens a shared file (a video, a photo, a document) to play or read: as a
 /// card window on the desk when a desk is on screen beside it (wide
@@ -96,13 +96,13 @@ class SharedFileViewer extends StatelessWidget {
         SnackBar(
           content: Text(
             saved.isEmpty
-                ? context.l10n.downloaded(file.name)
-                : context.l10n.downloaded2(file.name, saved),
+                ? appL10n.downloaded(file.name)
+                : appL10n.downloaded2(file.name, saved),
           ),
         ),
       );
     } catch (e) {
-      messenger?.showSnackBar(SnackBar(content: Text(context.l10n.downloadFailed(e))));
+      messenger?.showSnackBar(SnackBar(content: Text(appL10n.downloadFailed(e))));
     }
   }
 
@@ -228,7 +228,7 @@ class SharedFileViewer extends StatelessWidget {
               url,
               headers: headers,
               fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => Icon(
+              errorBuilder: (_, _, _) => Icon(
                 AppIcons.imageOff,
                 color: Colors.white54,
                 size: context.iconSize(56),

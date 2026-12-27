@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/elpian/core/media.dart';
 import 'package:buddy/src/features/tools/presentation/runtime/tool_media.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 /// A 1x1 transparent PNG.
 final _png = base64.decode(
@@ -22,8 +22,9 @@ ToolMedia _media(List<String> reads) => ToolMedia(
       readSandbox: (path) async {
         reads.add(path);
         if (path.endsWith('.svg')) return Uint8List.fromList(utf8.encode(_svg));
-        if (path.endsWith('missing.png'))
+        if (path.endsWith('missing.png')) {
           throw StateError('That file does not exist.');
+        }
         return _png;
       },
     );

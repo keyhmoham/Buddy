@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../data/services/messenger_api.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -24,7 +26,6 @@ import 'login/phone_field.dart';
 import 'login/remote_window.dart';
 import 'login_flow_parts.dart';
 import 'platform_traits.dart';
-import '../../../design/theme/shapes.dart';
 
 /// Connects an account of [platform]: the gateway hands over the bridge's own
 /// login, one step at a time, and this draws each step. It never knows what a
@@ -152,7 +153,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
     final data = <String, dynamic>{
       for (final e in _text.entries)
         // Phone numbers go out whole: the chosen country's code plus the national number.
-        if (_valueOf(e.key, e.value.text) case final v?) e.key: v,
+        e.key: ?_valueOf(e.key, e.value.text),
       ..._choice,
     };
     await _run(() => widget.api.loginStep(step.processId, step.stepId, 'user_input', data));
@@ -325,7 +326,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
                   tooltip: context.l10n.copyTheCode,
                   onPressed: () async {
                     await Clipboard.setData(ClipboardData(text: d.data));
-                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.codeCopied)));
+                    if (context.mounted) context.showMessage(context.l10n.codeCopied);
                   },
                   icon: const Icon(AppIcons.copy),
                 ),

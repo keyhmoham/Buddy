@@ -1,8 +1,10 @@
 import 'dart:convert';
 
-import 'package:buddy/src/data/services/bale_pay_gateway.dart';
 import 'package:buddy/src/core/network/session_store.dart';
+import 'package:buddy/src/data/services/bale_pay_gateway.dart';
 import 'package:buddy/src/domain/models/bale_pay.dart';
+import 'package:buddy/src/domain/models/gateway_exception.dart';
+import 'package:buddy/src/features/account/presentation/account_area.dart';
 import 'package:buddy/src/features/account/presentation/account_hub_content.dart';
 import 'package:buddy/src/features/account/presentation/bale_pay_panel.dart';
 import 'package:flutter/material.dart';
@@ -12,8 +14,6 @@ import 'package:http/testing.dart';
 
 import '../messengers/fakes.dart';
 import '../messengers/themed.dart';
-import 'package:buddy/src/domain/models/gateway_exception.dart';
-import 'package:buddy/src/features/account/presentation/account_area.dart';
 
 http.Response json(int status, Object body) => http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
 
@@ -232,7 +232,7 @@ void main() {
                 'finance.wallet_get': {'balance': 30480041, 'locked': 0},
                 'finance.account': {'bought': 50000000, 'spent': 1230000, 'transactions': <Object>[]},
               },
-          onAction: (_, __, ___) async {},
+          onAction: (_, _, _) async {},
           onNotifications: (_) {},
           notificationsSupported: false,
           balePay: info,

@@ -2,19 +2,19 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../design/customization/app_style.dart';
 import '../../design/customization/assistant_theme.dart';
 import '../../design/customization/default_theme_packs.dart';
 import '../../design/customization/props/shape_props.dart';
 import '../../design/customization/theme_pack.dart';
+import '../../design/customization/theme_pack_codec.dart';
 import '../../design/customization/theme_pack_controller.dart';
 import '../../design/theme/app_settings.dart';
+import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import 'card_frame.dart';
 import 'governance_cards.dart';
-import '../../design/theme/shapes.dart';
-import '../../design/customization/theme_pack_codec.dart';
-import '../../design/customization/app_style.dart';
 
 /// What the app looked like before a card changed it, for Undo.
 class _Before {

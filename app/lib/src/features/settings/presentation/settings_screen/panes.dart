@@ -23,7 +23,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
         // The admin row goes straight to the console, not to a page that
         // only holds its button.
         builder: (_) => pane == _SettingsPane.admin
-            ? PlaceAccent(ColorProps.admin, child: AdminScreen())
+            ? const PlaceAccent(ColorProps.admin, child: AdminScreen())
             : SettingsScreen._page(pane),
       ),
     );
@@ -197,22 +197,22 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
         ];
 
       case _SettingsPane.profile:
-        return [MyProfile()];
+        return [const MyProfile()];
 
       case _SettingsPane.wallet:
         return [
-          AccountPanel(
+          const AccountPanel(
             area: AccountArea.wallet,
             embedded: true,
           ),
         ];
 
       case _SettingsPane.assistant:
-        return [SetupPanel(embedded: true)];
+        return [const SetupPanel(embedded: true)];
 
       case _SettingsPane.connections:
         return [
-          ConnectionsPanel(embedded: true),
+          const ConnectionsPanel(),
           SettingsGroup(
             children: [
               LinkTile(
@@ -300,7 +300,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
 
       case _SettingsPane.notifications:
         return [
-          NotifyPrefsPanel(embedded: true),
+          const NotifyPrefsPanel(),
           SettingsGroup(
             caption: context.l10n.alerts,
             children: [
@@ -348,7 +348,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
 
       case _SettingsPane.privacy:
         return [
-          PrivacySettingsPanel(embedded: true),
+          const PrivacySettingsPanel(),
           SettingsGroup(
             caption: context.l10n.security,
             children: [
@@ -385,7 +385,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
         ];
 
       case _SettingsPane.devices:
-        return [DevicesPanel(embedded: true)];
+        return [const DevicesPanel(embedded: true)];
 
       case _SettingsPane.storage:
         return [
@@ -460,7 +460,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
                 label: context.l10n.openAdminConsole,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => PlaceAccent(ColorProps.admin, child: AdminScreen()),
+                    builder: (_) => const PlaceAccent(ColorProps.admin, child: AdminScreen()),
                   ),
                 ),
               ),

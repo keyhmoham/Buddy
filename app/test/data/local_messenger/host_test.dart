@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:buddy/src/core/storage/secure_kv_store.dart';
 import 'package:buddy/src/data/local_messenger/broker.dart';
 import 'package:buddy/src/data/local_messenger/host_policy.dart';
 import 'package:buddy/src/data/local_messenger/protocol.dart';
@@ -9,7 +10,6 @@ import 'package:buddy/src/data/local_messenger/rpc.dart';
 import 'package:buddy/src/data/local_messenger/sandbox_html.dart';
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/core/storage/secure_kv_store.dart';
 
 class MemKv implements SecureKV {
   final map = <String, String>{};
@@ -55,7 +55,7 @@ extension<T> on T {
 }
 
 PluginManifest manifest({List<String> net = const ['bsky.social', '*.bsky.network'], bool dynamic = false, Map<String, dynamic>? wasm}) => PluginManifest.fromJson({
-      'id': 'p', 'network': 'p', 'name': 'P', 'version': '1', 'net': net, 'dynamicHosts': dynamic, 'web': 'yes', if (wasm != null) 'wasm': wasm,
+      'id': 'p', 'network': 'p', 'name': 'P', 'version': '1', 'net': net, 'dynamicHosts': dynamic, 'web': 'yes', 'wasm': ?wasm,
     });
 
 class Loop implements Transport {
@@ -198,7 +198,7 @@ void main() {
     hostSide = Loop(toHost.add);
     final host = RpcPeer(hostSide, (m, p) async => m == 'boom' ? throw StateError('no') : {'echo': p}, (n, d) => events.add('$n:$d'));
     // The plugin side answers the host's request by writing the response back.
-    final f = host.request<Map>('connect', {'a': 1});
+    final f = host.request<Map<dynamic, dynamic>>('connect', {'a': 1});
     final req = jsonDecode(toHost.single) as Map;
     expect(req['m'], 'connect');
     hostSide.receive(jsonEncode({'k': 'res', 'id': req['id'], 'ok': true, 'v': {'x': 1}}));

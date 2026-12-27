@@ -8,7 +8,7 @@ import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 
 class PayoutForm extends StatefulWidget {
-  const PayoutForm({required this.initial});
+  const PayoutForm({super.key, required this.initial});
   final Map<String, dynamic> initial;
   @override
   State<PayoutForm> createState() => _PayoutFormState();

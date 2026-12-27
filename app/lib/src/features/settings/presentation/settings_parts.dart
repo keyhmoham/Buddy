@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../data/providers.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/customization/theme_pack.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
@@ -11,12 +13,10 @@ import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/sky_ui.dart';
 import '../../../shared/widgets/avatar.dart';
-import '../../../design/customization/app_style.dart';
-import '../../../data/providers.dart';
 
 /// Rebuilds a row with the messengers it counts.
 class RepoRow extends StatelessWidget implements SubtitledRow {
-  const RepoRow({required this.repo, required this.builder});
+  const RepoRow({super.key, required this.repo, required this.builder});
   final Listenable repo;
   final WidgetBuilder builder;
 
@@ -31,7 +31,7 @@ class RepoRow extends StatelessWidget implements SubtitledRow {
 
 /// Who is signed in; a tap opens the profile, where the picture is changed.
 class AccountCard extends ConsumerWidget {
-  const AccountCard({this.name = '', this.onTap});
+  const AccountCard({super.key, this.name = '', this.onTap});
   final String name;
   final VoidCallback? onTap;
 
@@ -65,7 +65,7 @@ class AccountCard extends ConsumerWidget {
 /// A row that opens a related screen. Without [onTap] it is not available
 /// yet, and says so instead of doing nothing when tapped.
 class LinkTile extends StatelessWidget implements SubtitledRow {
-  const LinkTile({
+  const LinkTile({super.key, 
     required this.icon,
     required this.label,
     this.subtitle,
@@ -95,7 +95,7 @@ class LinkTile extends StatelessWidget implements SubtitledRow {
 /// A theme as a white card with a swatch of its colours; the one in use has an
 /// edge.
 class ThemeCard extends StatelessWidget {
-  const ThemeCard({required this.pack, required this.selected, this.onTap});
+  const ThemeCard({super.key, required this.pack, required this.selected, this.onTap});
   final ThemePack pack;
   final bool selected;
   final VoidCallback? onTap;

@@ -1,4 +1,5 @@
 /// A workspace (space) as returned by the Buddy spaces namespace.
+library;
 
 
 class Workspace {

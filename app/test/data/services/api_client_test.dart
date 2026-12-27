@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/core/network/api_client.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('empty body is sent as {} so Decode and signatures match the node',

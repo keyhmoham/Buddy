@@ -4,17 +4,17 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../shared/widgets/avatar.dart';
+import 'admin_calls.dart';
 import 'admin_editors.dart';
 import 'admin_format.dart';
 import 'admin_widgets.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../shared/widgets/avatar.dart';
-import 'admin_calls.dart';
 
 /// What every page of the console shares: the answers of the node it shows,
 /// the calls it makes, its search, sort and choices, and the live refresh.
@@ -99,7 +99,7 @@ class AdminPageHostState extends State<AdminPageHost> {
   @override
   void didUpdateWidget(covariant AdminPageHost oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.name != widget.page) {
+    if (oldWidget.name != widget.name) {
       search.clear();
       filter = 'all';
       sort = 'created';
@@ -330,7 +330,7 @@ class AdminPageHostState extends State<AdminPageHost> {
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (subtitle != null) subtitle,
+                  ?subtitle,
                   SizedBox(height: context.space(6)),
                   buttons,
                 ],

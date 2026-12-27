@@ -1,4 +1,5 @@
 /// A social feed post as returned by the posts namespace.
+library;
 import 'dart:convert';
 
 import 'uploaded_file.dart';

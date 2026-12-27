@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 
 import '../standards/guard.dart';
 import '../tokens/design_palette.dart';
+import 'palette_recipes.dart';
 import 'props/props.dart';
 import 'theme_pack.dart';
 import 'theme_ui_spec.dart';
-import 'palette_recipes.dart';
 
 /// The design as it is right now: the app's own, with the changes of the
 /// theme that is on, held to the standards.

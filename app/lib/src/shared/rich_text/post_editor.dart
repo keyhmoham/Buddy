@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../design/layout/breakpoints.dart';
+import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_icons.dart';
@@ -15,7 +16,6 @@ import 'markup_blocks.dart';
 import 'markup_document.dart';
 import 'markup_text_controller.dart';
 import 'rich_post_content.dart';
-import '../../design/theme/shapes.dart';
 
 /// The most a post's body may hold (the server's limit).
 const postMaxLength = 4000;

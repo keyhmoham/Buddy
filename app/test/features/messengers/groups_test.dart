@@ -1,21 +1,21 @@
 import 'dart:typed_data';
 
-import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
+import 'package:buddy/src/design/widgets/floating_chat_header.dart';
+import 'package:buddy/src/domain/models/gateway_exception.dart';
+import 'package:buddy/src/domain/models/messenger.dart';
+import 'package:buddy/src/domain/models/messenger_group.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
 import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:buddy/src/features/messengers/presentation/chat/attachments.dart';
-import 'package:buddy/src/features/messengers/presentation/profile/group_profile.dart';
 import 'package:buddy/src/features/messengers/presentation/groups/new_group_page.dart';
 import 'package:buddy/src/features/messengers/presentation/groups/people_picker.dart';
+import 'package:buddy/src/features/messengers/presentation/profile/group_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 import 'themed.dart';
-import 'package:buddy/src/domain/models/messenger_login.dart';
-import 'package:buddy/src/domain/models/messenger_group.dart';
-import 'package:buddy/src/domain/models/gateway_exception.dart';
-import 'package:buddy/src/design/widgets/floating_chat_header.dart';
 
 const wa = MessengerPlatform(
   id: 'whatsapp',

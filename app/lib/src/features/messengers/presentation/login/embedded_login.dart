@@ -343,7 +343,7 @@ EmbedPlan? clientPlan(LoginStep step) {
     url: 'https://discord.com/login',
     fields: [
       const CookieField(id: 'token', required: true, pattern: r'^[A-Za-z0-9_.-]{20,}$', sources: [
-        const CookieSource(type: 'request_header', name: 'Authorization', requestUrlRegex: r'^https://discord\.com/api/'),
+        CookieSource(type: 'request_header', name: 'Authorization', requestUrlRegex: r'^https://discord\.com/api/'),
       ]),
     ],
     hosts: ['discord.com'],

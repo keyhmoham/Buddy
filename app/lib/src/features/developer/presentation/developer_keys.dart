@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
+import '../../../core/utils/capitalized.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -13,28 +15,19 @@ import '../../../design/tokens/app_spacing.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_menu.dart';
+import '../data/developer_reads.dart';
 import 'developer_format.dart';
 import 'developer_parts.dart';
-import '../../../core/utils/capitalized.dart';
 
-class Keys extends Loaded {
+class Keys extends DeveloperPage {
   const Keys({super.key, required super.org});
   @override
   ConsumerState<Keys> createState() => _KeysState();
 }
 
-class _KeysState extends LoadedState<Keys> {
+class _KeysState extends DeveloperPageState<Keys> {
   @override
-  Future<Json> fetch() async {
-    final keys = await call('keys_list');
-    var platforms = <Json>[];
-    try {
-      platforms = asJsonMaps((await call('platforms_list'))['platforms']);
-    } catch (_) {
-      // An older node, or a role that cannot see platforms: keys still show.
-    }
-    return {...keys, 'platforms': platforms};
-  }
+  DeveloperRead get read => developerKeysProvider(widget.org);
 
   List<Json> get _platforms => asJsonMaps(data['platforms']);
 
@@ -83,7 +76,7 @@ class _KeysState extends LoadedState<Keys> {
       if (!mounted) return;
       await _showSecret(context, '${r['secret'] ?? ''}');
     } catch (e) {
-      if (mounted) snack(context, '$e');
+      say('$e');
     }
     await reload();
   }
@@ -119,9 +112,10 @@ class _KeysState extends LoadedState<Keys> {
                       onSelected: (v) async {
                         if (v == 'platform') await _bind(k);
                         if (v == 'revoke' &&
+                            context.mounted &&
                             await confirm(context, context.l10n.revoke2("${k['name']}"),
-                                context.l10n.callsWithItStopWorkingAt,
-                                action: context.l10n.revoke)) {
+                                appL10n.callsWithItStopWorkingAt,
+                                action: appL10n.revoke)) {
                           await change(() => call('key_revoke', {'id': k['id']}));
                         }
                         if (v == 'delete' &&

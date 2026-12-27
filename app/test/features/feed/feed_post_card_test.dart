@@ -1,14 +1,14 @@
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/domain/models/post.dart';
 import 'package:buddy/src/domain/models/profile.dart';
+import 'package:buddy/src/domain/models/room_message.dart';
+import 'package:buddy/src/features/posts/domain/feed_post_mapper.dart';
 import 'package:buddy/src/features/posts/presentation/feed_post_card.dart';
+import 'package:buddy/src/shared/rich_text/post_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
-import 'package:buddy/src/features/posts/domain/feed_post_mapper.dart';
-import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/shared/rich_text/post_links.dart';
 import '../../support/test_app.dart';
 
 const _me = '00000000000000010000000000000001';
@@ -151,7 +151,7 @@ void main() {
       ),
     );
     opened.clear();
-    PostLinks.openAccount = (_, id, __) => opened.add(id);
+    PostLinks.openAccount = (_, id, _) => opened.add(id);
   });
 
   Future<void> show(

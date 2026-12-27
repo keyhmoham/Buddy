@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import '../customization/props/layout_props.dart';
 import '../theme/style_context.dart';
 import '../tokens/theme_surface.dart';
-import 'breakpoints.dart';
 import '../widgets/page_metrics.dart';
+import 'breakpoints.dart';
 
 /// Shared desktop layout metrics.
 ///
@@ -155,34 +155,6 @@ class AppContentMedia extends StatelessWidget {
         child: child,
       );
     },
-  );
-}
-
-/// A width-capped page body with the app's standard margins.
-class AppContent extends StatelessWidget {
-  const AppContent({
-    super.key,
-    required this.child,
-    this.maxWidth = AppLayout.maxContentWidth,
-    this.padding,
-    this.fillHeight = true,
-    this.alignment = Alignment.topCenter,
-  });
-
-  final Widget child;
-  final double maxWidth;
-  final EdgeInsetsGeometry? padding;
-  final bool fillHeight;
-  final Alignment alignment;
-
-  @override
-  Widget build(BuildContext context) => AppLayout.content(
-    context: context,
-    maxWidth: maxWidth,
-    padding: padding,
-    fillHeight: fillHeight,
-    alignment: alignment,
-    child: child,
   );
 }
 

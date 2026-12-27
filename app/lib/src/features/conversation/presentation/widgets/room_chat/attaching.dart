@@ -211,9 +211,7 @@ mixin _RoomChatAttaching on _RoomChatBase {
       await _uploadDraft(draft);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.readFailed(e))));
+      context.showMessage(context.l10n.readFailed(e));
     }
   }
 

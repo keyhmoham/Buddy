@@ -6,6 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/format_bytes.dart';
+import '../../../data/providers.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
@@ -15,9 +18,6 @@ import '../../../design/widgets/skeleton.dart';
 import '../../../shared/files/file_types.dart';
 import '../data/workspace_files.dart';
 import 'file_actions.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../core/utils/format_bytes.dart';
-import '../../../data/providers.dart';
 
 /// The largest file uploaded from here.
 const _uploadLimit = 48 << 20;

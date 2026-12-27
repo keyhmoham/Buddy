@@ -44,7 +44,7 @@ Future<T?> showAppForm<T>(BuildContext context, Widget form) {
 /// The frame every form in the app shares: its name, the scrolling fields, and
 /// the buttons pinned to the bottom.
 class AppFormFrame extends StatelessWidget {
-  const AppFormFrame({
+  const AppFormFrame({super.key, 
     required this.icon,
     required this.title,
     required this.children,

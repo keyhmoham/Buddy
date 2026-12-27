@@ -1,15 +1,15 @@
 import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/design/theme/app_settings.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
+import 'package:buddy/src/data/repositories/messenger_repository.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/customization/theme_pack.dart';
 import 'package:buddy/src/design/customization/theme_pack_controller.dart';
-import 'package:buddy/src/data/repositories/messenger_repository.dart';
+import 'package:buddy/src/design/theme/app_settings.dart';
+import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 import '../../fake_buddy_service.dart';
-import 'fakes.dart';
 import '../../support/test_app.dart';
+import 'fakes.dart';
 
 /// The app's real theme around [child], as `theme_matrix_audit_test` builds it:
 /// a plain MaterialApp has a transparent bottom-sheet theme the app never uses

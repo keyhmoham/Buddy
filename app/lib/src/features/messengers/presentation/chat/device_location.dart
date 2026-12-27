@@ -14,12 +14,14 @@ class FixException implements Exception {
 
 /// The device's position (the browser's on the web). Throws [FixException] when the position is off or not allowed.
 Future<Fix> deviceFix() async {
-  if (!await Geolocator.isLocationServiceEnabled())
+  if (!await Geolocator.isLocationServiceEnabled()) {
     throw const FixException(FixProblem.off);
+  }
   var p = await Geolocator.checkPermission();
   if (p == LocationPermission.denied) p = await Geolocator.requestPermission();
-  if (p == LocationPermission.denied || p == LocationPermission.deniedForever)
+  if (p == LocationPermission.denied || p == LocationPermission.deniedForever) {
     throw const FixException(FixProblem.denied);
+  }
   final pos = await Geolocator.getCurrentPosition(
     locationSettings: const LocationSettings(
       accuracy: LocationAccuracy.high,

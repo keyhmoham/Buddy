@@ -11,7 +11,7 @@ import '../../assistant/presentation/assistant_common.dart';
 import 'admin_widgets.dart';
 
 class Padded extends StatelessWidget {
-  const Padded(this.child);
+  const Padded(this.child, {super.key});
   final Widget child;
 
   @override
@@ -38,7 +38,7 @@ class Padded extends StatelessWidget {
 
 /// A settings form that loads once and saves with one action.
 abstract class AdminSettingsForm extends StatefulWidget {
-  const AdminSettingsForm();
+  const AdminSettingsForm({super.key});
 }
 
 abstract class AdminSettingsFormState<T extends AdminSettingsForm>

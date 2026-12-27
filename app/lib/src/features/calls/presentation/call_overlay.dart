@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/deferred_loader.dart';
 import '../../../design/customization/theme_ui_spec.dart';
 import '../../../design/theme/theme_chrome.dart';
@@ -9,9 +10,9 @@ import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
-import 'call_page.dart' deferred as call_page;
-import 'call.dart';
 import '../../../shared/widgets/avatar.dart';
+import 'call.dart';
+import 'call_page.dart' deferred as call_page;
 
 /// The call screen, loaded when a call is first answered.
 final _callPage = DeferredLoader(() => call_page.loadLibrary());
@@ -32,7 +33,7 @@ class CallOverlay extends ConsumerWidget {
       if (call != null && context.mounted) await call_page.CallPage.open(context, call, incoming: true);
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.couldNotAnswer(e))));
+        context.showMessage(context.l10n.couldNotAnswer(e));
       }
     }
   }

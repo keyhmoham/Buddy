@@ -125,14 +125,14 @@ class WidthFallback extends SingleChildRenderObjectWidget {
   final double width;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderWidthFallback(width);
+  RenderObject createRenderObject(BuildContext context) => RenderWidthFallback(width);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderWidthFallback renderObject) => renderObject.width = width;
+  void updateRenderObject(BuildContext context, RenderWidthFallback renderObject) => renderObject.width = width;
 }
 
-class _RenderWidthFallback extends RenderProxyBox {
-  _RenderWidthFallback(this._width);
+class RenderWidthFallback extends RenderProxyBox {
+  RenderWidthFallback(this._width);
   double _width;
   set width(double v) {
     if (v == _width) return;

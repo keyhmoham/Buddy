@@ -4,10 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../shared/rich_text/rich_post_preview.dart';
-import '../../../domain/models/uploaded_file.dart';
 import '../../../data/providers.dart';
 import '../../../data/services/buddy_service.dart';
+import '../../../domain/models/uploaded_file.dart';
+import '../../../shared/rich_text/rich_post_preview.dart';
 
 part 'workspace_search.freezed.dart';
 

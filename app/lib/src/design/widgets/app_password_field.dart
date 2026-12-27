@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../customization/app_style.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_colors.dart';
 import '../tokens/app_icons.dart';
 import 'app_inputs.dart';
-import '../customization/app_style.dart';
 
 /// A password entry with a generator, a copy button and a strength meter.
 class AppPasswordField extends StatefulWidget {
@@ -57,8 +57,9 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
     }
     if (RegExp(r'[0-9]').hasMatch(value)) score++;
     if (RegExp(r'[^A-Za-z0-9]').hasMatch(value)) score++;
-    if (value.isEmpty)
+    if (value.isEmpty) {
       return (0, appL10n.data('Enter or generate a password'), context == null ? Colors.grey : context.palette.muted);
+    }
     if (value.length < 8) {
       return (
         .15,

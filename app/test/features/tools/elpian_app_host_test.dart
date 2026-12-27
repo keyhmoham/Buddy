@@ -92,7 +92,7 @@ void main() {
     final h = host(MockClient((req) async => req.url.path.endsWith('ask')
         ? http.Response(jsonEncode({'error': 'insufficient funds'}), 402)
         : http.Response('nope', 500)));
-    final ask = await h.perform({'target': 'decillion', 'op': 'ask', 'method': 'POST', 'body': {}},
+    final ask = await h.perform({'target': 'decillion', 'op': 'ask', 'method': 'POST', 'body': <String, dynamic>{}},
         h.urlFor({'target': 'decillion', 'op': 'ask'}));
     expect(ask, {'ok': false, 'status': 402, 'error': 'insufficient funds'});
     // The app's own server: the status is the program's to judge.

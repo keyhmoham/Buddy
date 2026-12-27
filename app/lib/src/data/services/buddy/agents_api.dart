@@ -288,15 +288,15 @@ mixin AgentsApi on BuddyApi, FilesApi {
     // not accepted by bot_edit; kept on the signature for the agent form.
     final _ = (maxTurns, maxTokens, skills);
     final descriptorPatch = <String, dynamic>{
-      if (description != null) 'description': description,
-      if (name != null) 'name': name,
+      'description': ?description,
+      'name': ?name,
       if (provider != null && provider.isNotEmpty) 'provider': provider,
       if (model != null && model.isNotEmpty) 'model': model,
     };
     await client.call('bots', 'bot_edit', body: {
       'bot': botId,
-      if (name != null) 'name': name,
-      if (instructions != null) 'instructions': instructions,
+      'name': ?name,
+      'instructions': ?instructions,
       if (provider != null && provider.isNotEmpty) 'provider': provider,
       if (model != null && model.isNotEmpty) 'model': model,
       if (descriptorPatch.isNotEmpty) 'descriptor_patch': descriptorPatch,
@@ -334,20 +334,6 @@ mixin AgentsApi on BuddyApi, FilesApi {
         await client.call('message', 'get', body: {'message': correlation});
     final g = got.body as Map<String, dynamic>;
     return (g['response'] as String?) ?? '';
-  }
-
-  /// Ask a bot inside a space (`spaces.ask`: space, bot, body, room?,
-  /// attachments?). Client timeout matches Expo (5 minutes).
-  Future<String> askBotInSpace(String spaceId, String botId, String message,
-      {List<Map<String, String>> history = const [], String roomId = ''}) async {
-    final resp = await client.call('spaces', 'ask', body: {
-      'space': spaceId,
-      'bot': botId,
-      'body': message,
-      if (roomId.isNotEmpty) 'room': roomId,
-    }, requestTimeout: const Duration(minutes: 5));
-    final m = resp.body as Map<String, dynamic>;
-    return (m['reply'] as String?) ?? '';
   }
 
   /// Run a shell command in a space's shared sandbox.

@@ -2,15 +2,15 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:buddy/src/core/network/api_client.dart';
+import 'package:buddy/src/data/services/buddy_service.dart';
 import 'package:buddy/src/domain/models/bot.dart';
+import 'package:buddy/src/domain/models/chat_summary.dart';
 import 'package:buddy/src/domain/models/post.dart';
 import 'package:buddy/src/domain/models/profile.dart';
+import 'package:buddy/src/domain/models/room_message.dart';
+import 'package:buddy/src/domain/models/room_work.dart';
 import 'package:buddy/src/domain/models/space.dart';
 import 'package:buddy/src/domain/models/uploaded_file.dart';
-import 'package:buddy/src/data/services/buddy_service.dart';
-import 'package:buddy/src/domain/models/room_work.dart';
-import 'package:buddy/src/domain/models/chat_summary.dart';
-import 'package:buddy/src/domain/models/room_message.dart';
 
 /// Deterministic in-memory `BuddyService` used by widget tests. It stands
 /// in for the backend gateway so tests exercise the real UI with stable data,
@@ -367,7 +367,7 @@ class FakeBuddyService extends BuddyService {
     int limit = 50,
     DateTime? before,
   }) async {
-    final all = roomMessages[spaceId + '/' + roomId] ?? const <RoomMessage>[];
+    final all = roomMessages['$spaceId/$roomId'] ?? const <RoomMessage>[];
     final sorted = sortRoomMessages(all);
     // Newest page, or the page older than [before], matching message_list.
     final filtered = before == null
@@ -767,7 +767,7 @@ class FakeBuddyService extends BuddyService {
       replyTo: replyTo,
       createdAt: DateTime.now(),
     );
-    roomMessages.putIfAbsent(spaceId + '/' + roomId, () => []).add(msg);
+    roomMessages.putIfAbsent('$spaceId/$roomId', () => []).add(msg);
     return msg;
   }
 

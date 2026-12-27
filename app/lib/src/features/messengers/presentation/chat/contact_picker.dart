@@ -9,9 +9,9 @@ import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/widgets/page_app_bar.dart';
+import '../../../../design/widgets/page_tiles.dart';
 import '../../../../domain/models/messenger_group.dart';
 import '../../../../shared/widgets/avatar.dart';
-import '../../../../design/widgets/page_tiles.dart';
 
 /// A person to send as a contact card.
 class ContactShare {

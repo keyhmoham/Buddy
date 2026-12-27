@@ -1,8 +1,10 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import '../../../design/tokens/app_shape.dart';
-import '../../../design/theme/style_context.dart';
+
 import '../../../design/theme/shapes.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_shape.dart';
 
 /// A widget's cells on the board.
 class BoardSpan {

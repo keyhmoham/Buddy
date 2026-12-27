@@ -1,11 +1,11 @@
 import 'package:buddy/src/domain/models/messenger.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
 import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 import 'themed.dart';
-import 'package:buddy/src/domain/models/messenger_login.dart';
 
 void main() {
   MessengerPlatform up(String id, String name) => MessengerPlatform(
@@ -20,7 +20,7 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(fakeDeps(messenger: api).wrap(themedHost(themePacks.first, false, MessengerPanel(embedded: true))));
+    await tester.pumpWidget(fakeDeps(messenger: api).wrap(themedHost(themePacks.first, false, const MessengerPanel(embedded: true))));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
   }

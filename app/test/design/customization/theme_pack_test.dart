@@ -1,14 +1,14 @@
 import 'dart:convert';
 
+import 'package:buddy/src/design/customization/app_style.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/customization/feature_slots.dart';
 import 'package:buddy/src/design/customization/props/props.dart';
 import 'package:buddy/src/design/customization/theme_pack.dart';
+import 'package:buddy/src/design/customization/theme_pack_codec.dart';
 import 'package:buddy/src/design/customization/theme_ui_spec.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/design/customization/theme_pack_codec.dart';
-import 'package:buddy/src/design/customization/app_style.dart';
 
 ThemePack _pack(ThemeChanges changes) => ThemePack(
   meta: const ThemePackMeta(id: 'test.mine', name: 'Mine'),

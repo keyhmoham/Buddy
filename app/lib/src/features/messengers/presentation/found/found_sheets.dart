@@ -5,15 +5,15 @@ import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/when.dart';
 import '../../../../core/network/cached_image.dart';
 import '../../../../data/services/messenger_api.dart';
+import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
+import '../../../../domain/models/found_at.dart';
 import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger_find.dart';
 import '../chat/room_adapter.dart';
 import '../network_mark.dart';
 import '../row_avatar.dart';
-import '../../../../design/theme/shapes.dart';
-import '../../../../domain/models/found_at.dart';
 
 String _lang(BuildContext context) => Localizations.localeOf(context).languageCode;
 
@@ -62,7 +62,7 @@ class FoundPicture extends StatelessWidget {
       image: cachedNetworkImage(url, cacheWidth: cacheWidth),
       fit: BoxFit.cover,
       frameBuilder: (_, child, frame, now) => frame != null || now ? child : ColoredBox(color: scheme.surfaceContainerHighest),
-      errorBuilder: (_, __, ___) => ColoredBox(color: scheme.surfaceContainerHighest, child: Icon(AppIcons.imageOff, color: scheme.onSurfaceVariant)),
+      errorBuilder: (_, _, _) => ColoredBox(color: scheme.surfaceContainerHighest, child: Icon(AppIcons.imageOff, color: scheme.onSurfaceVariant)),
     );
   }
 }

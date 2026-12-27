@@ -111,7 +111,7 @@ class _McpAppViewState extends State<McpAppView> {
           ? (app['resource'] as Map).cast<String, dynamic>()
           : <String, dynamic>{};
       final html = htmlOf(resource);
-      if (html == null) throw StateError(context.l10n.theAppSentNothingToShow);
+      if (html == null) throw StateError(appL10n.theAppSentNothingToShow);
       if (!mounted) return;
       setState(() {
         _html = html;

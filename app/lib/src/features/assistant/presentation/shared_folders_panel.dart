@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../data/providers.dart';
 import '../../../design/theme/pack_switch.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -13,10 +15,10 @@ import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../shared/navigation/app_routes.dart';
+import '../data/assistant_reads.dart';
 import 'assistant_common.dart';
 import 'host_agent.dart';
 import 'project_folder_picker.dart';
-import '../../../data/providers.dart';
 
 /// This app's host agent for the signed-in person (one per app).
 final hostAgentProvider = Provider<HostAgent>(
@@ -71,23 +73,9 @@ class SharedFoldersPanel extends ConsumerStatefulWidget {
 class _SharedFoldersPanelState extends ConsumerState<SharedFoldersPanel> {
   late final agent = ref.read(hostAgentProvider);
   late List<String> hostFolders = [...agent.folders];
-  Map<String, String> projectNames = const {};
   bool busy = false;
-  Future<Map<String, dynamic>> _load() async {
-    final service = ref.read(buddyServiceProvider);
-    final status = asJsonMap(await service.invokeAction('hostaccess', 'status'));
-    final hostOn = status['host_enabled'] == true;
-    final spaces = await service.fetchSpaces();
-    projectNames = {for (final s in spaces) s.id: s.name};
-    final hosts = hostOn
-        ? jsonList(
-            asJsonMap(await service.invokeAction('hostaccess', 'hosts'))['hosts'],
-          )
-        : const <Map<String, dynamic>>[];
-    return {...status, 'hosts': hosts};
-  }
 
-  Future<void> _share(Future<void> Function() reload) async {
+  Future<void> _share(Map<String, dynamic> projectNames, Future<void> Function() reload) async {
     // Here there is no current project: pick one first (skipped with one).
     var space = projectNames.keys.isEmpty ? '' : projectNames.keys.first;
     if (projectNames.length > 1) {
@@ -107,7 +95,7 @@ class _SharedFoldersPanelState extends ConsumerState<SharedFoldersPanel> {
               for (final p in projectNames.entries)
                 ListTile(
                   leading: const Icon(AppIcons.boxes),
-                  title: Text(p.value),
+                  title: Text('${p.value}'),
                   onTap: () => Navigator.pop(ctx, p.key),
                 ),
             ],
@@ -146,9 +134,7 @@ class _SharedFoldersPanelState extends ConsumerState<SharedFoldersPanel> {
       await reload();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(errorText(e))));
+        context.showMessage(errorText(e));
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -159,15 +145,17 @@ class _SharedFoldersPanelState extends ConsumerState<SharedFoldersPanel> {
     final path = await getDirectoryPath(
       confirmButtonText: context.l10n.shareWithMyAgents,
     );
-    if (path != null && !hostFolders.contains(path))
+    if (path != null && !hostFolders.contains(path)) {
       setState(() => hostFolders = [...hostFolders, path]);
+    }
   }
 
   @override
   Widget build(BuildContext context) => LoadedPanel(
     title: context.l10n.sharedFolders,
-    load: _load,
-    build: (context, data, reload) {
+    read: sharedFoldersProvider,
+    body: (context, data, reload) {
+      final projectNames = asJsonMap(data['projects']);
       final folders = jsonList(data['folders']);
       final hostOn = data['host_enabled'] == true;
       return ListView(
@@ -263,7 +251,7 @@ class _SharedFoldersPanelState extends ConsumerState<SharedFoldersPanel> {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: FilledButton.icon(
-                  onPressed: projectNames.isEmpty ? null : () => _share(reload),
+                  onPressed: projectNames.isEmpty ? null : () => _share(projectNames, reload),
                   icon: const Icon(AppIcons.folderPlus),
                   label: Text(context.l10n.shareAFolder),
                 ),
@@ -314,8 +302,9 @@ class _SharedFoldersPanelState extends ConsumerState<SharedFoldersPanel> {
                           .where((x) => x != f)
                           .toList(),
                     );
-                    if (agent.running)
+                    if (agent.running) {
                       await _toggleHost(hostFolders.isNotEmpty, reload);
+                    }
                   },
           ),
         ),

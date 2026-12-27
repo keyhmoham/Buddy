@@ -61,6 +61,7 @@ abstract class _MessengerBase extends ChangeNotifier {
 
   String? _watching;
 
+  // ignore: cancel_subscriptions, stopLive (live.dart) does it
   StreamSubscription<GatewayEvent>? _live;
 
   Timer? _retry;

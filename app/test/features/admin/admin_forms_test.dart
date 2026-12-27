@@ -1,15 +1,15 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
+import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
+import 'package:buddy/src/features/admin/presentation/admin_charts.dart';
 import 'package:buddy/src/features/admin/presentation/admin_forms.dart';
 import 'package:buddy/src/features/admin/presentation/admin_page_content.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import 'admin_fixtures.dart';
-import 'package:buddy/src/features/admin/presentation/admin_charts.dart';
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
 
 /// Writes screenshots when ADMIN_SHOTS names a directory.
 final shots = Platform.environment['ADMIN_SHOTS'];
@@ -226,8 +226,8 @@ void main() {
           loading: false,
           results: {'finance.overview': adminFixtures()['finance.overview']},
           onRefresh: () async {},
-          onAction: (_, __, ___) async {},
-          onDirectAction: (_, __, ___) async => null,
+          onAction: (_, _, _) async {},
+          onDirectAction: (_, _, _) async => null,
           onNavigate: (_) {},
           onQuery: (call, body) async => queries[call] = body,
         ),
@@ -261,7 +261,7 @@ void main() {
           loading: false,
           results: results,
           onRefresh: () async {},
-          onAction: (_, __, ___) async {},
+          onAction: (_, _, _) async {},
           onDirectAction: (ns, action, body) async {
             calls.add(('$ns.$action', body));
             return null;
@@ -352,7 +352,7 @@ void main() {
           loading: false,
           results: {'settings.get': adminFixtures()['settings.get']},
           onRefresh: () async {},
-          onAction: (_, __, ___) async {},
+          onAction: (_, _, _) async {},
           onDirectAction: (ns, action, body) async {
             saved.add(body);
             return null;

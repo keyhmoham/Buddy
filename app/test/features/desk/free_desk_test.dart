@@ -160,11 +160,11 @@ void main() {
     test('an arrow leaves each box on the side that faces the other', () {
       const a = BoardTarget(Rect.fromLTWH(0, 0, 100, 100));
       const b = BoardTarget(Rect.fromLTWH(300, 0, 100, 100));
-      final arrow = DeskItem(
+      final arrow = const DeskItem(
         id: 'x',
         kind: 'arrow',
-        from: const DeskEnd(ref: 'a'),
-        to: const DeskEnd(ref: 'b'),
+        from: DeskEnd(ref: 'a'),
+        to: DeskEnd(ref: 'b'),
         path: 'straight',
       );
       final shape = arrowShape(arrow, (r) => r == 'a' ? a : b)!;
@@ -187,9 +187,9 @@ void main() {
     });
 
     test('an arrow whose end is gone is not drawn; free ends need nothing', () {
-      final stuck = DeskItem(id: 'x', kind: 'arrow', from: const DeskEnd(ref: 'gone'), to: const DeskEnd(point: Offset(5, 5)));
+      final stuck = const DeskItem(id: 'x', kind: 'arrow', from: DeskEnd(ref: 'gone'), to: DeskEnd(point: Offset(5, 5)));
       expect(arrowShape(stuck, (_) => null), isNull);
-      final free = DeskItem(id: 'y', kind: 'arrow', from: const DeskEnd(point: Offset.zero), to: const DeskEnd(point: Offset(50, 50)), path: 'elbow');
+      final free = const DeskItem(id: 'y', kind: 'arrow', from: DeskEnd(point: Offset.zero), to: DeskEnd(point: Offset(50, 50)), path: 'elbow');
       expect(arrowShape(free, (_) => null), isNotNull);
     });
   });

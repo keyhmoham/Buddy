@@ -1,6 +1,6 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/core/network/api_client.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 class _ProfileStubClient extends BuddyApiClient {
   _ProfileStubClient() : super(baseUrl: 'http://localhost');
@@ -54,12 +54,12 @@ class _ProfileStubClient extends BuddyApiClient {
           'owner_id': 'u-1',
           'owner_handle': 'alex',
           'description': 'Live room updates.',
-          'resources': const {'cpu': 1, 'memory_mb': 512, 'disk_mb': 512},
-          'cost': const {'per_minute': 2},
-          'usage': const {'uptime_sec': 7200, 'tokens': 500},
+          'resources': {'cpu': 1, 'memory_mb': 512, 'disk_mb': 512},
+          'cost': {'per_minute': 2},
+          'usage': {'uptime_sec': 7200, 'tokens': 500},
           'entities': ['backend', 'spec'],
           'has_frontend': true,
-          'listing': const {'installs': 42, 'price': 0, 'category': 'productivity'},
+          'listing': {'installs': 42, 'price': 0, 'category': 'productivity'},
         });
       case 'space_profile':
         return const ApiResponse(200, {

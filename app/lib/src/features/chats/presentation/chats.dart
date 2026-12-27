@@ -7,11 +7,12 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import '../../../core/live/live_event.dart';
 import '../../../core/live/live_reader.dart';
 import '../../../data/providers.dart';
+import '../../../data/repositories/my_bots.dart';
+import '../../../data/repositories/notify_prefs.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/space.dart';
-import '../../../data/repositories/my_bots.dart';
 
 part 'chats.freezed.dart';
 
@@ -40,6 +41,7 @@ abstract class Chats with _$Chats {
 
   Chats._();
 
+  @override
   late final List<ChatSummary> all = [
     for (final c in direct) mutedPeers.contains(c.peer?.id) ? c.copyWith(muted: true) : c,
     for (final c in projects) mutedSpaces.contains(c.spaceId) ? c.copyWith(muted: true) : c,
@@ -83,7 +85,6 @@ class ChatsNotifier extends Notifier<Chats> {
       ..addAll([
         projects,
         reader(const LiveInterest({'direct'}), _readDirect),
-        reader(const LiveInterest({'notification_prefs'}), _readMuted),
       ]);
     final typing = live.listen(const LiveInterest({'direct_typing'}), (e) {
       if (!e.isEverything) _typing(e.id, e.data['typing'] == true);
@@ -105,18 +106,27 @@ class ChatsNotifier extends Notifier<Chats> {
           r.close();
         }
       });
-    ref.listen(myBotsProvider, (_, mine) {
-      if (mine.value case final bots?) state = state.copyWith(agents: _agentsOf(bots));
-    });
+    ref
+      ..listen(myBotsProvider, (_, mine) {
+        if (mine.value case final bots?) state = state.copyWith(agents: _agentsOf(bots));
+      })
+      ..listen(notifyPrefsProvider, (_, prefs) {
+        if (prefs.value case final p?) state = state.copyWith(mutedPeers: p.mutedPeers, mutedSpaces: p.mutedSpaces);
+      });
     unawaited(Future.microtask(() {
       unawaited(_showLastVisit());
       unawaited(refresh());
     }));
-    return Chats(agents: _agentsOf(ref.read(myBotsProvider).value ?? const []));
+    final prefs = ref.read(notifyPrefsProvider).value ?? const NotifyPrefs();
+    return Chats(
+      agents: _agentsOf(ref.read(myBotsProvider).value ?? const []),
+      mutedPeers: prefs.mutedPeers,
+      mutedSpaces: prefs.mutedSpaces,
+    );
   }
 
-  /// Reads everything again.
-  Future<void> refresh() => Future.wait([for (final r in _readers) r.refresh(), ref.read(myBotsProvider.notifier).refresh()]);
+  /// Reads the lists again.
+  Future<void> refresh() => Future.wait([for (final r in _readers) r.refresh()]);
 
   Future<void> _readDirect() async {
     final direct = await _service.fetchChats();
@@ -128,13 +138,6 @@ class ChatsNotifier extends Notifier<Chats> {
   Future<void> _readProjects() async {
     final projects = await _service.fetchProjectChats();
     if (ref.mounted) _show(state.copyWith(projects: _same(state.projects, projects)));
-  }
-
-  Future<void> _readMuted() async {
-    final prefs = await _service.notifyPrefs();
-    if (!ref.mounted) return;
-    Set<String> ids(String key) => {for (final id in prefs[key] as List? ?? const []) '$id'};
-    state = state.copyWith(mutedPeers: ids('muted_peers'), mutedSpaces: ids('muted_spaces'));
   }
 
   /// The lists as they were on the last visit (offline cache), until the node
@@ -196,13 +199,8 @@ class ChatsNotifier extends Notifier<Chats> {
   }
 
   /// Turns the notifications of [chat] off or on, like [pin].
-  Future<void> mute(ChatSummary chat, {required bool muted}) {
-    Set<String> changed(Set<String> ids, String id) => muted ? {...ids, id} : ids.difference({id});
-    state = chat.direct
-        ? state.copyWith(mutedPeers: changed(state.mutedPeers, chat.peer?.id ?? ''))
-        : state.copyWith(mutedSpaces: changed(state.mutedSpaces, chat.spaceId));
-    return _change(() => _service.setMuted(chat, muted));
-  }
+  Future<void> mute(ChatSummary chat, {required bool muted}) =>
+      ref.read(notifyPrefsProvider.notifier).mute(chat, muted: muted);
 
   /// Deletes a direct chat for the person only.
   Future<void> clear(ChatSummary chat) => _change(() => _service.clearChat(chat.peer?.id ?? chat.roomId));

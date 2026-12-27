@@ -1,10 +1,12 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/capitalized.dart';
 import '../../../elpian/core/lenient.dart';
 import '../palette.dart';
 import '../values.dart';
-import '../../../core/utils/capitalized.dart';
 
 /// Called when a mark is tapped: `{index, row, x, series, value}`.
 typedef ChartSelect = void Function(Map<String, dynamic> detail);

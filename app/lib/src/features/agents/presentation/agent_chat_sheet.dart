@@ -2,19 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../data/providers.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../domain/models/bot.dart';
-import '../../../design/theme/shapes.dart';
 import 'agent_status.dart';
-import '../../../data/providers.dart';
 
 /// Chat sheet for talking to an agent (message.ask).
 class AgentChatSheet extends ConsumerStatefulWidget {
-  const AgentChatSheet({required this.bot});
+  const AgentChatSheet({super.key, required this.bot});
   final Bot bot;
 
   @override

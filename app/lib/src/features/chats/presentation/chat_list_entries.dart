@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../messengers/presentation/network_badges.dart';
-import '../../../design/customization/app_style.dart';
 
 /// Expo Home segments: All | Rooms | Personal (saved/Decillion excluded).
 enum ChatFilter { all, personal, rooms, messengers }
@@ -128,7 +128,7 @@ class SpaceEntry extends ChatEntry {
 
 /// The line under a chat's name: what goes on in it now, or its last message.
 class ChatListStatus extends StatelessWidget {
-  const ChatListStatus({
+  const ChatListStatus({super.key, 
     required this.text,
     required this.working,
     required this.typing,

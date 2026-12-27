@@ -8,6 +8,7 @@ import '../../../../data/repositories/messenger_repository.dart';
 import '../../../../data/services/messenger_api.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_form.dart';
+import '../../../../design/widgets/page_metrics.dart';
 import '../../../../design/widgets/quiet_list.dart';
 import '../../../../design/widgets/settings_kit.dart';
 import '../../../../domain/models/messenger_group.dart';
@@ -24,7 +25,6 @@ import 'group_profile_model.dart';
 import 'person_profile.dart';
 import 'profile_words.dart';
 import 'shared_media.dart';
-import '../../../../design/widgets/page_metrics.dart';
 
 /// What the group page returns when the person left the group, so the chat under it closes too.
 const leftGroup = 'left';

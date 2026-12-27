@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../palette.dart';
 import '../values.dart';
@@ -10,7 +11,6 @@ import 'chart_frame.dart';
 import 'chart_spec.dart';
 import 'distribution_charts.dart';
 import 'viz_canvas.dart';
-import '../../../design/theme/shapes.dart';
 
 /// A calendar heatmap (contribution graph): one cell per day, columns are
 /// weeks, darker for more; month and weekday labels and a less–more scale.

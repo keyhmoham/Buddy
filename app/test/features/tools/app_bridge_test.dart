@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/core/network/api_client.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
+import 'package:buddy/src/design/customization/app_style.dart';
 import 'package:buddy/src/elpian/vm/web_runtime_assets.dart';
 import 'package:buddy/src/shared/elpian/app_bridge.dart';
 import 'package:buddy/src/shared/elpian/app_frontend_theme.dart';
-import 'package:buddy/src/design/customization/app_style.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 /// A service whose sandbox methods return canned values (no network).
 class _SandboxStubService extends BuddyService {

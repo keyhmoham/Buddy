@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../data/providers.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_menu.dart';
@@ -12,7 +13,6 @@ import '../data/gadgets_api.dart';
 import 'gadget_tile.dart';
 import 'gadgets.dart';
 import 'gadgets_panel.dart';
-import '../../../data/providers.dart';
 
 /// Opens the gadget manager from [anchor] (the edge handle): a frosted
 /// bottom sheet on compact widths, a floating panel beside the handle on
@@ -100,7 +100,7 @@ class _GadgetManagerState extends ConsumerState<GadgetManager> {
       messenger?.showSnackBar(SnackBar(content: Text('${p.name} removed')));
     } catch (e) {
       messenger?.showSnackBar(
-          SnackBar(content: Text(context.l10n.couldNotRemove(p.name, e))));
+          SnackBar(content: Text(appL10n.couldNotRemove(p.name, e))));
     }
   }
 

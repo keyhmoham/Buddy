@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/widgets/chat_parts.dart';
-import '../../../../design/theme/shapes.dart';
 
 /// Marks the message a search led to: a tint that fades.
 class Flash extends StatelessWidget {
@@ -109,7 +109,7 @@ class _ChatScrollPosition extends ScrollPositionWithSingleContext {
 
 /// The messages, resting on the message bar while there are too few to scroll.
 class ChatList extends ListView {
-  ChatList({
+  ChatList({super.key, 
     required this.atEnd,
     super.controller,
     super.cacheExtent,

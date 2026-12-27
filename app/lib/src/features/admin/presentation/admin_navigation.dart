@@ -12,7 +12,7 @@ import 'admin_widgets.dart';
 /// The console's sections as a Material 3 navigation drawer: section
 /// headings with pill-shaped destinations that fill in when selected.
 class Navigation extends StatelessWidget {
-  const Navigation({
+  const Navigation({super.key, 
     required this.selectedSection,
     required this.selectedPage,
     required this.onSelect,

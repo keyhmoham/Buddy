@@ -2,16 +2,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../domain/models/computer.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../design/customization/app_style.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/corner_clip.dart';
+import '../../../domain/models/computer.dart';
 import '../../desk/presentation/web_page_view.dart';
 import 'space_computer.dart';
-import '../../../design/widgets/corner_clip.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../design/customization/app_style.dart';
 
 /// The colors of a screen: the same in light and dark themes, as a real one.
 abstract final class Screen {
@@ -126,7 +126,7 @@ class ComputerMonitor extends ConsumerWidget {
                 padding: context.insets(const EdgeInsets.fromLTRB(6, 6, 6, 4)),
                 decoration: ShapeDecoration(
                   color: Screen.bezel,
-                  shape: context.style.shapeOf(context.corners(16), side: BorderSide(color: Screen.bezelEdge)),
+                  shape: context.style.shapeOf(context.corners(16), side: const BorderSide(color: Screen.bezelEdge)),
                   shadows: const [
                     BoxShadow(
                       color: Color(0x33000000),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
@@ -9,7 +10,6 @@ import '../../design/widgets/app_menu.dart';
 import 'markup_block_editors.dart';
 import 'markup_document.dart';
 import 'markup_text_controller.dart';
-import '../../design/theme/shapes.dart';
 
 /// One block of the designer: its kind, its own editor and its actions.
 class BlockCard extends StatelessWidget {

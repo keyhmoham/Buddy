@@ -1,26 +1,26 @@
 import 'dart:async';
 
 import 'package:buddy/src/core/l10n/l10n.dart';
+import 'package:buddy/src/domain/models/found_at.dart';
+import 'package:buddy/src/domain/models/gateway_exception.dart';
 import 'package:buddy/src/domain/models/messenger_find.dart';
+import 'package:buddy/src/domain/models/messenger_group.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
 import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:buddy/src/features/messengers/presentation/found/found_page.dart';
 import 'package:buddy/src/features/messengers/presentation/found/found_post.dart';
 import 'package:buddy/src/features/messengers/presentation/found/found_sheets.dart';
+import 'package:buddy/src/features/messengers/presentation/found/messenger_links.dart';
 import 'package:buddy/src/features/messengers/presentation/found/network_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/test_app.dart';
 import '../messengers/fakes.dart';
 import '../messengers/themed.dart';
 import 'fake_finder.dart';
-import 'package:buddy/src/domain/models/messenger_message.dart';
-import 'package:buddy/src/domain/models/messenger_group.dart';
-import 'package:buddy/src/domain/models/gateway_exception.dart';
-import 'package:buddy/src/features/messengers/presentation/found/messenger_links.dart';
-import 'package:buddy/src/domain/models/found_at.dart';
-import '../../support/test_app.dart';
 
 const ann = 'did:plc:ann';
 String uri(String key) => 'at://$ann/app.bsky.feed.post/$key';

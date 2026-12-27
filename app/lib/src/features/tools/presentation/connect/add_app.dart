@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../data/providers.dart';
+import '../../../../data/repositories/my_bots.dart';
 import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
@@ -15,8 +17,6 @@ import '../../../../shared/widgets/bot_avatar.dart';
 import 'mcp_connect_dialog.dart';
 import 'mcp_directory_view.dart';
 import 'mcp_sign_in.dart';
-import '../../../../data/providers.dart';
-import '../../../../data/repositories/my_bots.dart';
 
 /// Adds an app to the space [spaceId]: one from the node's catalog, one the
 /// person made, or an MCP server the person names by its address. An app that runs with each person's own

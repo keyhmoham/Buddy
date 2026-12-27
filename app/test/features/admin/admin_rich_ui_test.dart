@@ -1,13 +1,13 @@
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
+import 'package:buddy/src/design/theme/app_theme.dart';
+import 'package:buddy/src/features/account/presentation/account_area.dart';
+import 'package:buddy/src/features/account/presentation/account_hub_content.dart';
+import 'package:buddy/src/features/admin/presentation/admin_charts.dart';
+import 'package:buddy/src/features/admin/presentation/admin_page_content.dart';
+import 'package:buddy/src/features/admin/presentation/admin_table.dart';
+import 'package:buddy/src/features/admin/presentation/admin_tone.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/features/account/presentation/account_hub_content.dart';
-import 'package:buddy/src/features/admin/presentation/admin_page_content.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/features/admin/presentation/admin_charts.dart';
-import 'package:buddy/src/features/admin/presentation/admin_tone.dart';
-import 'package:buddy/src/features/admin/presentation/admin_table.dart';
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/features/account/presentation/account_area.dart';
 
 void main() {
   Future<void> pumpWide(WidgetTester tester, Widget child) async {
@@ -44,8 +44,8 @@ void main() {
           'admin.admins_list': {'admins': <Map<String, dynamic>>[]},
         },
         onRefresh: () async {},
-        onAction: (_, __, ___) async {},
-        onDirectAction: (_, __, ___) async => null,
+        onAction: (_, _, _) async {},
+        onDirectAction: (_, _, _) async => null,
         onNavigate: (_) {},
       ),
     );
@@ -94,7 +94,7 @@ void main() {
           },
         },
         onRefresh: () async {},
-        onAction: (_, __, ___) async {},
+        onAction: (_, _, _) async {},
         onDirectAction: (namespace, action, body) async {
           calls.add('$namespace.$action ${body['space']}');
           return null;
@@ -138,8 +138,8 @@ void main() {
           },
         },
         onRefresh: () async {},
-        onAction: (_, __, ___) async {},
-        onDirectAction: (_, __, ___) async => null,
+        onAction: (_, _, _) async {},
+        onDirectAction: (_, _, _) async => null,
         onNavigate: (_) {},
       ),
     );
@@ -182,7 +182,7 @@ void main() {
           },
           'finance.purchases_mine': {'purchases': <Map<String, dynamic>>[]},
         },
-        onAction: (_, __, ___) async {},
+        onAction: (_, _, _) async {},
         onNotifications: (_) {},
         notificationsSupported: false,
       ),

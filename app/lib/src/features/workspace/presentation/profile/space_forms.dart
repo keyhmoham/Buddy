@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../data/providers.dart';
+import '../../../../design/customization/app_style.dart';
 import '../../../../design/theme/halo_ring_cache.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_form.dart';
@@ -15,8 +17,6 @@ import '../../../../design/widgets/soft_search_field.dart';
 import '../../../../domain/models/bot.dart';
 import '../../../../domain/models/profile.dart';
 import '../../../../shared/widgets/avatar.dart';
-import '../../../../design/customization/app_style.dart';
-import '../../../../data/providers.dart';
 
 /// What the person changed about a space; null is unchanged.
 typedef SpaceEdit = ({String? name, String? description, bool? public});

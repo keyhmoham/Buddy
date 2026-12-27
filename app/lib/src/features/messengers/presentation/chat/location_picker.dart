@@ -8,11 +8,11 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/map/geocoder.dart';
 import '../../../../core/map/map_config.dart';
+import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
 import 'device_location.dart';
-import '../../../../design/theme/shapes.dart';
 
 export '../../../../core/map/geocoder.dart' show MapPlace;
 
@@ -117,17 +117,19 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
       });
       _goTo(LatLng(fix.lat, fix.lng), zoom: 16, byFix: true);
     } on FixException catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _locating = false;
           _problem = e.problem;
         });
+      }
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _locating = false;
           _problem = FixProblem.off;
         });
+      }
     }
   }
 
@@ -198,11 +200,12 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
       );
       if (mounted) setState(() => _results = r);
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _results = const [];
           _error = context.l10n.locSearchFailed;
         });
+      }
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -722,7 +725,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
             : ListView.separated(
                 padding: context.insets(const EdgeInsets.only(top: 8)),
                 itemCount: _results.length,
-                separatorBuilder: (_, __) => Divider(
+                separatorBuilder: (_, _) => Divider(
                   height: 1,
                   indent: 72,
                   color: scheme.outlineVariant,

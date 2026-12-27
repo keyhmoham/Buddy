@@ -4,10 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/context_extensions.dart';
+import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import 'workspace_links.dart';
-import '../../../../design/theme/shapes.dart';
 
 String? proxyPathIn(String body) {
   final m = RegExp(r'/v1/proxy/[0-9a-fA-F]{32}/').firstMatch(body);
@@ -20,7 +21,7 @@ String? proxyTitle(String body) {
 }
 
 class ProxyOpenButton extends ConsumerWidget {
-  const ProxyOpenButton({
+  const ProxyOpenButton({super.key, 
     required this.title,
     required this.page,
   });
@@ -32,14 +33,9 @@ class ProxyOpenButton extends ConsumerWidget {
     try {
       await openWorkspacePage(context, page, title: title);
     } catch (_) {
-      if (context.mounted)
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context.l10n.couldNotOpenPreviewTryAgain,
-            ),
-          ),
-        );
+      if (context.mounted) {
+        context.showMessage(context.l10n.couldNotOpenPreviewTryAgain);
+      }
     }
   }
 

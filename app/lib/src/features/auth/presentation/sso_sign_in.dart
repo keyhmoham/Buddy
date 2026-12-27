@@ -4,8 +4,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../design/widgets/page_app_bar.dart';
 import '../../../data/providers.dart';
+import '../../../design/widgets/page_app_bar.dart';
 
 /// Single sign-on with the organization's identity provider (OIDC).
 ///
@@ -46,7 +46,7 @@ Future<void> signInWithSso(BuildContext context, String email) async {
   }
   if (!_inAppWebView) {
     await launchUrl(url, mode: LaunchMode.externalApplication);
-    throw context.l10n.finishSigningInInYourBrowser;
+    throw appL10n.finishSigningInInYourBrowser;
   }
   if (!context.mounted) return;
   final done = await Navigator.of(context).push<Uri>(

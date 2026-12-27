@@ -5,7 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../data/services/bale_pay_gateway.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -18,7 +20,6 @@ import '../../../design/widgets/sky_ui.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../../../domain/models/bale_pay.dart';
 import '../../../domain/models/gateway_exception.dart';
-import '../../../design/theme/shapes.dart';
 
 /// Opens the Bale checkout. [onCredited] runs once the credits are in the
 /// wallet, so the wallet behind it can reload.
@@ -177,16 +178,14 @@ class _BalePayPanelState extends State<BalePayPanel> {
     if (!mounted) return;
     setState(() => _opened = ok);
     if (!ok) {
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(context.l10n.couldNotOpenBaleCopyThe)),
-      );
+      context.showMessage(context.l10n.couldNotOpenBaleCopyThe);
     }
   }
 
   Future<void> _copy(String text, String what) async {
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(inLanguage('$what copied', '$what کپی شد'))));
+    context.showMessage(inLanguage('$what copied', '$what کپی شد'));
   }
 
   void _again() {

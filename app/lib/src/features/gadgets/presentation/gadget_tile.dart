@@ -14,7 +14,7 @@ import 'gadgets.dart';
 
 class GadgetSectionLabel extends StatelessWidget {
   const GadgetSectionLabel(
-      {required this.icon, required this.label, required this.hint});
+      {super.key, required this.icon, required this.label, required this.hint});
 
   final IconData icon;
   final String label;
@@ -45,7 +45,7 @@ class GadgetSectionLabel extends StatelessWidget {
 /// One gadget: its mark, name and where it lives, its state on screen, a
 /// primary action (show / minimise / open) and a menu.
 class GadgetTile extends StatelessWidget {
-  const GadgetTile({
+  const GadgetTile({super.key, 
     required this.gadget,
     required this.mode,
     required this.mine,
@@ -235,7 +235,7 @@ class _Meta extends StatelessWidget {
 
 class Notice extends StatelessWidget {
   const Notice(
-      {required this.icon, required this.title, required this.body, this.action});
+      {super.key, required this.icon, required this.title, required this.body, this.action});
 
   final IconData icon;
   final String title;

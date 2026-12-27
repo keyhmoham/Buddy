@@ -102,7 +102,7 @@ class PlatformFrontendInfo {
   /// The Elpian program's path in the app.
   final String entry;
 
-  /// The gateway path: /v1/platforms/<slug>/app/.
+  /// The gateway path: `/v1/platforms/<slug>/app/`.
   final String url;
 
   bool get isWeb => ui == 'web';

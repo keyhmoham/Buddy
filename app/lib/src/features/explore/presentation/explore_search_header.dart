@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/inline_text.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_sheet.dart';
@@ -11,7 +12,6 @@ import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/soft_search_field.dart';
 import '../../messengers/presentation/found/network_results.dart';
 import 'explore_search.dart';
-import '../../../design/customization/app_style.dart';
 
 /// What stays at the top of Explore: the field, and while something is being
 /// searched the filter, Cancel, and the tabs under them.

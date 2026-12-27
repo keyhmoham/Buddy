@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/l10n/when.dart';
+import '../../../data/providers.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
@@ -19,8 +21,6 @@ import '../../conversation/presentation/widgets/attachment_bubble.dart';
 import '../../posts/domain/feed_post_mapper.dart';
 import '../../posts/presentation/feed_post_card.dart';
 import 'profile/entity_profile.dart';
-import '../../../core/l10n/when.dart';
-import '../../../data/providers.dart';
 
 /// A post found by search, in full as the feed shows it; liking it here
 /// likes it.
@@ -77,7 +77,7 @@ class _SearchPostCardState extends ConsumerState<SearchPostCard> {
 /// play button, audio with its waveform, a picture or GIF, a link or a
 /// document; with its name and when it was shared.
 class SearchMediaCard extends ConsumerWidget {
-  const SearchMediaCard({required this.file,});
+  const SearchMediaCard({super.key, required this.file,});
   final UploadedFile file;
 
   @override
@@ -162,7 +162,7 @@ class SearchMediaCard extends ConsumerWidget {
 
 /// One search result as a compact row: its icon, name and a line about it.
 class SearchResultCard extends StatelessWidget {
-  const SearchResultCard({
+  const SearchResultCard({super.key, 
     required this.section,
     required this.title,
     this.subtitle,
@@ -285,7 +285,7 @@ class SearchResultCard extends StatelessWidget {
 
 /// A post found by the feed's search, rendered in full.
 class PostPreview extends StatelessWidget {
-  const PostPreview({required this.post});
+  const PostPreview({super.key, required this.post});
   final SocialPost post;
   @override
   Widget build(BuildContext context) {

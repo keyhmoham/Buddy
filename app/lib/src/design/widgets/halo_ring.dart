@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+
+import '../customization/app_style.dart';
 import '../customization/props/props.dart';
 import '../theme/halo_ring_cache.dart';
 import '../theme/theme_chrome.dart';
 import '../tokens/theme_roles.dart';
-import '../customization/app_style.dart';
 
 /// The ring round an avatar, where the theme has one: a line, or the colours
 /// of who it is. Stroke only, never a filled disc behind the picture.

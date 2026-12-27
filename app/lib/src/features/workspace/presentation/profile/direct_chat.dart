@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../data/providers.dart';
 import '../../../../domain/models/chat_summary.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../../../../shared/profile/profile_model.dart';
 import '../../../../shared/profile/profile_page.dart';
-import '../../../../data/providers.dart';
 
 /// Opens (or starts) the direct chat with [peer], a person or an agent, in
 /// place of their profile: over whatever the profile was opened from.

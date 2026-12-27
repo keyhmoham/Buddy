@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../data/providers.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
@@ -17,7 +18,6 @@ import 'admin_page_content.dart';
 import 'admin_sections.dart';
 import 'admin_widgets.dart';
 import 'llm_providers_tab.dart';
-import '../../../data/providers.dart';
 
 /// Complete platform administration console. Its hierarchy mirrors the web
 /// console and every card talks to the backend action used by that page.
@@ -433,7 +433,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                         padding: context.insets(EdgeInsets.symmetric(
                           horizontal: width < 600 ? 16 : 28,
                         )),
-                        child: LlmProvidersTab(
+                        child: const LlmProvidersTab(
                         ),
                       )
                     : AdminPageContent(

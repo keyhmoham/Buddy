@@ -3,10 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
+import '../../../data/providers.dart';
+import '../../../data/repositories/my_bots.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/skeleton.dart';
@@ -19,13 +24,8 @@ import '../../tools/presentation/tool_screen.dart';
 import 'agent_chat_sheet.dart';
 import 'agent_create_form.dart';
 import 'agent_profile_form.dart';
-import '../../../design/customization/app_style.dart';
-import '../../../design/widgets/page_metrics.dart';
 import 'agent_status.dart';
 import 'bot_work.dart';
-import '../../../data/repositories/my_bots.dart';
-import '../../../data/providers.dart';
-import '../../../data/repositories/my_bots.dart';
 
 /// The agents and apps the signed-in person created, as the body of the Bots
 /// tab of the Store page. They stay editable after they were created.
@@ -62,13 +62,6 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
     ref.read(myBotsProvider.notifier),
   );
 
-  void _say(String words) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(words)));
-  }
-
   /// Runs [change] and says how it went; null from it says nothing.
   Future<void> _do(
     Future<String?> Function() change, {
@@ -76,9 +69,9 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
   }) async {
     try {
       final done = await change();
-      if (done != null) _say(done);
+      if (done != null) say(done);
     } catch (e) {
-      _say(failed(e));
+      say(failed(e));
     }
   }
 
@@ -88,7 +81,7 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
       final value = await what();
       return mounted ? value : null;
     } catch (e) {
-      _say(appL10n.couldNotLoad2(e));
+      say(appL10n.couldNotLoad2(e));
       return null;
     }
   }
@@ -148,7 +141,7 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
     if (!bot.isUnifiedTool) return _editProfile(bot);
     final tool = await _read(() => _work.toolOf(bot));
     if (tool == null || !mounted) return;
-    if (!tool.editable) return _say(context.l10n.onlyTheAppSOwnerCan);
+    if (!tool.editable) return say(context.l10n.onlyTheAppSOwnerCan);
     final changes = await showEditToolForm(context, tool);
     if (changes == null) return;
     await _do(failed: appL10n.saveFailed, () async {
@@ -199,7 +192,7 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
   Future<void> _openTool(Bot bot) async {
     final navigator = Navigator.of(context);
     final home = ref.read(sessionProvider).session?.homeSpaceId ?? '';
-    if (home.isEmpty) return _say(context.l10n.openTheAppFromAWorkspace);
+    if (home.isEmpty) return say(context.l10n.openTheAppFromAWorkspace);
     await _do(failed: appL10n.couldNotOpen, () async {
       await _work.bringTo(home, bot);
       await navigator.push(

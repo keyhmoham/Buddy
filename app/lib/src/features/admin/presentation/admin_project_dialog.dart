@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -12,6 +13,8 @@ import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../shared/widgets/avatar.dart';
+import 'admin_calls.dart';
 import 'admin_cards.dart';
 import 'admin_charts.dart';
 import 'admin_editors.dart';
@@ -19,12 +22,9 @@ import 'admin_format.dart';
 import 'admin_table.dart';
 import 'admin_tone.dart';
 import 'admin_widgets.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../shared/widgets/avatar.dart';
-import 'admin_calls.dart';
 
 class ProjectDialog extends StatefulWidget {
-  const ProjectDialog({
+  const ProjectDialog({super.key, 
     required this.project,
     required this.onAction,
     required this.loadDetail,

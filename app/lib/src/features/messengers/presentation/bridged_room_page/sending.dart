@@ -27,7 +27,7 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
     }
     final note = inlineText(context, 'This message is too far back to scroll to, or was deleted since.', 'این پیام خیلی قدیمی‌تر از آن است که بتوان به آن رفت، یا پس از آن حذف شده است.');
     final chat = _chat;
-    if (chat == null || (m.body.isEmpty && m.media == null)) return _snack(note);
+    if (chat == null || (m.body.isEmpty && m.media == null)) return say(note);
     await showAppSheet<void>(
       context,
       FoundPostSheet(
@@ -84,7 +84,7 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
     try {
       await widget.repo.sendRich(chat.id, 'location', lat: p.lat, lng: p.lng, name: p.name, address: p.address);
     } catch (e) {
-      _snack(_errorText(e));
+      say(_errorText(e));
     }
   }
 
@@ -96,7 +96,7 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
     try {
       await widget.repo.sendRich(chat.id, 'contact', name: c.name, phone: c.phone);
     } catch (e) {
-      _snack(_errorText(e));
+      say(_errorText(e));
     }
   }
 
@@ -106,7 +106,7 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
     try {
       await widget.repo.setDisappear(chat.id, s);
     } catch (e) {
-      _snack(_errorText(e));
+      say(_errorText(e));
     }
   }
 
@@ -131,10 +131,10 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
         _actions.pending.remove(f.id);
       }
       if (body.isNotEmpty && !captioned) await widget.repo.send(chat.id, body, replyTo: reply, silent: silent, scheduleAt: at);
-      if (at > 0) _snack(context.l10n.scheduledFor(MaterialLocalizations.of(context).formatShortDate(DateTime.fromMillisecondsSinceEpoch(at)) + ' ' + TimeOfDay.fromDateTime(DateTime.fromMillisecondsSinceEpoch(at)).format(context)));
+      if (at > 0 && mounted) say(context.l10n.scheduledFor('${MaterialLocalizations.of(context).formatShortDate(DateTime.fromMillisecondsSinceEpoch(at))} ${TimeOfDay.fromDateTime(DateTime.fromMillisecondsSinceEpoch(at)).format(context)}'));
       _drafts.remove(widget.chatId);
     } catch (e) {
-      _snack(_errorText(e));
+      say(_errorText(e));
       rethrow;
     }
   }
@@ -143,7 +143,7 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
     try {
       await widget.repo.send(widget.chatId, body, editOf: m.id);
     } catch (e) {
-      _snack(_errorText(e));
+      say(_errorText(e));
       rethrow;
     }
   }
@@ -152,7 +152,7 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
     try {
       await widget.repo.deleteMessage(widget.chatId, m.id);
     } catch (e) {
-      _snack(_errorText(e));
+      say(_errorText(e));
     }
   }
 
@@ -164,7 +164,7 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
     try {
       await widget.repo.startPoll(chat.id, question: draft.question, answers: draft.answers, maxSelections: draft.multiple ? draft.answers.length : 1, hidden: draft.hidden);
     } on GatewayException catch (e) {
-      _snack(e.message);
+      say(e.message);
     }
   }
 
@@ -190,7 +190,7 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
           await _openUrl(url);
         case PluginCopy(:final text, :final toast):
           await Clipboard.setData(ClipboardData(text: text));
-          _snack(toast.isEmpty ? context.l10n.copied : toast);
+          say(toast.isEmpty ? appL10n.copied : toast);
         case PluginDialog():
           if (chat.caps.poll) await _newPoll();
         case PluginReact(:final message, :final key):
@@ -198,7 +198,7 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
           if (target != null) await _actions.react(roomMessageOf(target), key);
       }
     } catch (e) {
-      _snack(_errorText(e));
+      say(_errorText(e));
     }
   }
 
@@ -206,7 +206,7 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
     try {
       await widget.repo.send(widget.chatId, text);
     } on GatewayException catch (e) {
-      _snack(e.message);
+      say(e.message);
     }
   }
 }

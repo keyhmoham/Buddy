@@ -54,9 +54,9 @@ final invitationsProvider = AsyncNotifierProvider.autoDispose<Invitations, List<
 class Invitations extends AsyncNotifier<List<Invitation>> {
   @override
   Future<List<Invitation>> build() {
-    ref.watch(accountIdProvider);
-    final heard = ref.watch(liveProvider).listen(const LiveInterest({'invitations'}), (_) => ref.invalidateSelf());
-    ref.onDispose(heard.cancel);
+    ref
+      ..watch(accountIdProvider)
+      ..follow(const {'invitations'});
     return ref.watch(buddyServiceProvider).fetchInvitations();
   }
 

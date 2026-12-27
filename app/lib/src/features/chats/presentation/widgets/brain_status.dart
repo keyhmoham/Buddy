@@ -6,10 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/live/live_event.dart';
 import '../../../../core/live/live_reader.dart';
+import '../../../../data/providers.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../domain/models/mcp_directory.dart';
 import '../../../tools/presentation/connect/mcp_login_card.dart';
-import '../../../../data/providers.dart';
 
 /// What the person's own chat with Decillion waits for.
 typedef BrainStatus = ({bool thinking, List<LoginCard> logins});

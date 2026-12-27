@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
@@ -9,10 +10,9 @@ import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_time_fields.dart';
 import '../../../domain/models/bot.dart';
 import 'routine_time_text.dart';
-import '../../../design/theme/shapes.dart';
 
 class RoutineFormDialog extends StatefulWidget {
-  const RoutineFormDialog({this.existing, required this.agents});
+  const RoutineFormDialog({super.key, this.existing, required this.agents});
   final Map<String, dynamic>? existing;
   final Future<List<Bot>> agents;
 

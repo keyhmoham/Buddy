@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../../core/l10n/l10n.dart';
-import '../../design/tokens/app_icons.dart';
 import '../../core/utils/capitalized.dart';
+import '../../design/tokens/app_icons.dart';
 
 enum BackendFieldType {
   text,

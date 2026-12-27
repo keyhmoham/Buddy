@@ -30,9 +30,3 @@ List<String> typingNames(List<String> raw, BridgedChat chat, String unknown) {
   }
   return out;
 }
-
-/// What to call the sender of [m] in a place that has no member map (message details).
-String senderLabel(BridgedMessage m, BridgedChat? chat, String unknown) {
-  if (m.sender.name.isNotEmpty) return m.sender.name;
-  return chat != null && chat.kind == 'dm' && chat.title.isNotEmpty ? chat.title : unknown;
-}

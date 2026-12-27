@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../domain/documents.dart';
-import '../../../design/theme/shapes.dart';
 
 /// A text document as a page of paper: headings, paragraphs, lists and
 /// tables, with their bold, italic and underline.
@@ -328,7 +328,7 @@ class SlidesView extends StatelessWidget {
       child: ListView.separated(
         padding: context.insets(const EdgeInsets.all(18)),
         itemCount: slides.length,
-        separatorBuilder: (_, __) => SizedBox(height: context.space(18)),
+        separatorBuilder: (_, _) => SizedBox(height: context.space(18)),
         itemBuilder: (context, i) {
           final s = slides[i];
           return Column(
@@ -411,7 +411,7 @@ class ArchiveListView extends StatelessWidget {
     return ListView.separated(
       padding: context.insets(const EdgeInsets.all(12)),
       itemCount: items.length + 1,
-      separatorBuilder: (_, __) => const Divider(height: 1),
+      separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (context, i) {
         if (i == 0) {
           return Padding(

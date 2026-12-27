@@ -6,7 +6,7 @@ import '../../../design/widgets/app_form.dart';
 /// The name and description of a bot that has no form of its own (a tool
 /// made before tools had one form).
 class ProfileForm extends StatefulWidget {
-  const ProfileForm({required this.name, required this.description});
+  const ProfileForm({super.key, required this.name, required this.description});
 
   final String name;
   final String description;

@@ -5,13 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/l10n/l10n.dart';
 import '../core/platform/platform_mode.dart';
+import '../data/providers.dart';
 import '../design/theme/style_context.dart';
 import '../design/tokens/app_icons.dart';
 import '../design/widgets/skeleton.dart';
 import '../features/desk/presentation/web_page_view.dart';
 import '../features/tools/presentation/elpian_app/elpian_app_view.dart';
 import 'app_shell.dart';
-import '../data/providers.dart';
 
 /// Home of a platform's client ([PlatformMode]): the frontend the
 /// platform's organization published — an app the agents of a space built —
@@ -145,7 +145,7 @@ class _PlatformHomeState extends ConsumerState<PlatformHome>
 
   void _openWorkspace() {
     Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => AppShell(),
+      builder: (_) => const AppShell(),
     ));
   }
 
@@ -261,7 +261,7 @@ class _PlatformHomeState extends ConsumerState<PlatformHome>
     final frontend = info.frontend;
     if (frontend == null) {
       // Nothing published yet: the platform's regular workspace.
-      return AppShell();
+      return const AppShell();
     }
     if (!_awake) return _wakingScreen(info);
     return Scaffold(

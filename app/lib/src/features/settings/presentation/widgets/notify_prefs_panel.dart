@@ -2,14 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../design/theme/style_context.dart';
+import '../../../../core/utils/context_extensions.dart';
+import '../../../../data/repositories/notify_prefs.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/widgets/panel_header.dart';
-import '../../../../design/widgets/panel_scaffold.dart';
 import '../../../../design/widgets/quiet_list.dart';
 import '../../../../design/widgets/settings_kit.dart';
-import '../../../../design/widgets/skeleton.dart';
-import '../../../../data/providers.dart';
+import '../../../../design/widgets/settings_read.dart';
 
 const _categories = [
   ('rooms', 'Rooms', 'Messages in project rooms', AppIcons.messagesSquare),
@@ -18,170 +16,50 @@ const _categories = [
   ('invites', 'Invites', 'Project invitations', AppIcons.mail),
 ];
 
-class NotifyPrefsPanel extends ConsumerStatefulWidget {
-  const NotifyPrefsPanel({
-    super.key,
-    this.embedded = false,
-  });
-
-  /// Draw the switches in the settings page instead of a floating panel.
-  final bool embedded;
+/// The kinds of notification, in the settings page.
+class NotifyPrefsPanel extends ConsumerWidget {
+  const NotifyPrefsPanel({super.key});
 
   @override
-  ConsumerState<NotifyPrefsPanel> createState() => _NotifyPrefsPanelState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final read = ref.watch(notifyPrefsProvider);
+    final prefs = read.value;
+    final spaces = prefs?.mutedSpaces.length ?? 0;
+    final peers = prefs?.mutedPeers.length ?? 0;
 
-class _NotifyPrefsPanelState extends ConsumerState<NotifyPrefsPanel> {
-  bool _loading = true;
-  String? _error;
-  final Map<String, bool> _cats = {for (final c in _categories) c.$1: true};
-  int _mutedSpaces = 0;
-  int _mutedPeers = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final got = await ref.read(buddyServiceProvider).notifyPrefs();
-      if (!mounted) return;
-      final cats = got['categories'];
-      setState(() {
-        if (cats is Map) {
-          for (final c in _categories) {
-            _cats[c.$1] = cats[c.$1] != false;
-          }
-        }
-        _mutedSpaces = (got['muted_spaces'] is List)
-            ? (got['muted_spaces'] as List).length
-            : 0;
-        _mutedPeers = (got['muted_peers'] is List)
-            ? (got['muted_peers'] as List).length
-            : 0;
-        _loading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = '$e';
-        _loading = false;
-      });
+    Future<void> set(String kind, bool on) async {
+      try {
+        await ref.read(notifyPrefsProvider.notifier).setKind(kind, on: on);
+      } catch (e) {
+        if (context.mounted) context.showMessage(context.l10n.couldNotSave2(e));
+      }
     }
-  }
 
-  Future<void> _toggle(String category, bool enabled) async {
-    final previous = _cats[category] ?? true;
-    setState(() => _cats[category] = enabled);
-    try {
-      await ref.read(buddyServiceProvider).notifySet(
-        category: category,
-        enabled: enabled,
-      );
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _cats[category] = previous);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.couldNotSave2(e))));
-    }
-  }
-
-  Widget _embeddedBody() {
-    final muted = _mutedSpaces + _mutedPeers;
-    return SettingsRefreshHook(
-      onRefresh: _load,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (_error != null) SettingsError(_error!, onRetry: _load),
-          SettingsGroup(
-            caption: context.l10n.pushNotifications,
-            children: _loading
-                ? const [SettingsLoading()]
-                : [
-                    for (final c in _categories)
-                      QuietSwitchTile(
-                        icon: c.$4,
-                        label: context.l10n.data(c.$2),
-                        subtitle: context.l10n.data(c.$3),
-                        value: _cats[c.$1] ?? true,
-                        onChanged: (v) => _toggle(c.$1, v),
-                      ),
-                  ],
-            footer: _loading
-                ? null
-                : muted == 0
-                ? context.l10n.muteAChatOrRoomFrom
-                : context.l10n.roomsAndChatsAreMutedUnmute(_mutedSpaces, _mutedPeers),
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (widget.embedded) return _embeddedBody();
-    final scheme = Theme.of(context).colorScheme;
-    final body = _loading
-        ? Padding(
-            padding: context.insets(const EdgeInsets.symmetric(vertical: 24)),
-            child: const Center(child: CircularProgressIndicator()),
-          )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (_error != null)
-                Padding(
-                  padding: context.insets(const EdgeInsets.all(12)),
-                  child: Text(_error!, style: TextStyle(color: scheme.error)),
-                ),
-              QuietList(
-                children: [
-                  for (final c in _categories)
+    return SettingsRead(
+      read: read,
+      onRefresh: () => ref.refresh(notifyPrefsProvider.future),
+      children: [
+        SettingsGroup(
+          caption: context.l10n.pushNotifications,
+          footer: prefs == null
+              ? null
+              : spaces + peers == 0
+              ? context.l10n.muteAChatOrRoomFrom
+              : context.l10n.roomsAndChatsAreMutedUnmute(spaces, peers),
+          children: prefs == null
+              ? const [SettingsLoading()]
+              : [
+                  for (final (kind, label, about, icon) in _categories)
                     QuietSwitchTile(
-                      icon: c.$4,
-                      label: context.l10n.data(c.$2),
-                      subtitle: context.l10n.data(c.$3),
-                      value: _cats[c.$1] ?? true,
-                      onChanged: (v) => _toggle(c.$1, v),
+                      icon: icon,
+                      label: context.l10n.data(label),
+                      subtitle: context.l10n.data(about),
+                      value: !prefs.off.contains(kind),
+                      onChanged: (on) => set(kind, on),
                     ),
                 ],
-              ),
-              SizedBox(height: context.space(16)),
-              QuietList(
-                children: [
-                  QuietTile(
-                    icon: AppIcons.volumeX,
-                    label: context.l10n.mutedChatsAndRooms,
-                    subtitle: _mutedSpaces + _mutedPeers == 0
-                        ? context.l10n.muteAChatOrRoomFrom2
-                        : context.l10n.roomsAndChatsAreMutedUnmute(_mutedSpaces, _mutedPeers),
-                    trailing: const SizedBox.shrink(),
-                  ),
-                ],
-              ),
-            ],
-          );
-    return PanelScaffold(
-      header: PanelHeader(
-        title: context.l10n.notifications,
-        subtitle: context.l10n.whatBuddyMayAlertYouAbout,
-        icon: AppIcons.bell,
-      ),
-      body: _loading
-          ? const SkeletonPage()
-          : ListView(
-              padding: context.insets(const EdgeInsets.fromLTRB(8, 4, 8, 28)),
-              children: [body],
-            ),
+        ),
+      ],
     );
   }
 }

@@ -8,8 +8,8 @@ import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../../design/widgets/app_menu.dart';
 import '../../design/widgets/chat_parts.dart';
-import 'floating_app_bar_layout.dart';
 import 'avatar.dart';
+import 'floating_app_bar_layout.dart';
 
 /// Icon buttons inside the short pill: the theme's 48px target would force
 /// the bar taller than the avatar. Shape / ink follow the active pack.

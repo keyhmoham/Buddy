@@ -6,13 +6,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_roles.dart';
 import '../../design/tokens/theme_surface.dart';
 import 'palette.dart';
 import 'values.dart';
-import '../../design/theme/shapes.dart';
 
 /// Children in equal-width columns: as many as fit at [minColumnWidth]
 /// (capped by [maxColumns]), or exactly [columns].

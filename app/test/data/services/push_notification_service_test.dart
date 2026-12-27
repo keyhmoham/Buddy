@@ -1,6 +1,6 @@
 import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/data/services/push_notification_service.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
+import 'package:buddy/src/data/services/push_notification_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

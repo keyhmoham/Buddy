@@ -3,14 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/utils/context_extensions.dart';
+import '../../data/providers.dart';
+import '../../design/customization/app_style.dart';
 import '../../design/theme/theme_chrome.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/widgets/app_menu.dart';
-import '../../design/widgets/quiet_list.dart';
 import '../../design/widgets/corner_clip.dart';
+import '../../design/widgets/quiet_list.dart';
 import 'avatar.dart';
-import '../../design/customization/app_style.dart';
-import '../../data/providers.dart';
 
 /// The largest picture taken as an avatar.
 const int maxAvatarBytes = 5 * 1024 * 1024;
@@ -84,13 +85,6 @@ class _AvatarEditorState extends ConsumerState<AvatarEditor> {
     if (old.avatar != widget.avatar) _avatar = widget.avatar;
   }
 
-  void _say(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.maybeOf(
-      context,
-    )?.showSnackBar(SnackBar(content: Text(message)));
-  }
-
   Future<void> _change() async {
     final choice = await showAppPicker<String>(
       context: context,
@@ -129,16 +123,16 @@ class _AvatarEditorState extends ConsumerState<AvatarEditor> {
     try {
       picked = await openFile(acceptedTypeGroups: _avatarTypes);
     } catch (e) {
-      _say(context.l10n.thePictureCouldNotBeOpened(e));
+      say(appL10n.thePictureCouldNotBeOpened(e));
       return;
     }
     if (picked == null || !mounted) return;
     setState(() => _busy = true);
     try {
       final bytes = await picked.readAsBytes();
-      if (bytes.isEmpty) throw FormatException(context.l10n.theFileIsEmpty);
+      if (bytes.isEmpty) throw FormatException(appL10n.theFileIsEmpty);
       if (bytes.length > maxAvatarBytes) {
-        _say(context.l10n.isLargerThan5Mb(picked.name));
+        say(appL10n.isLargerThan5Mb(picked.name));
         return;
       }
       final mime = picked.mimeType?.startsWith('image/') == true
@@ -151,7 +145,7 @@ class _AvatarEditorState extends ConsumerState<AvatarEditor> {
       );
       await _save(id);
     } catch (e) {
-      _say(context.l10n.theCouldNotBeChanged(widget.subject, e));
+      say(appL10n.theCouldNotBeChanged(widget.subject, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -163,13 +157,13 @@ class _AvatarEditorState extends ConsumerState<AvatarEditor> {
       await widget.onChanged(fileId);
       if (!mounted) return;
       setState(() => _avatar = fileId);
-      _say(
+      say(
         fileId.isEmpty
             ? context.l10n.theWasRemoved(widget.subject)
             : context.l10n.theWasChanged(widget.subject),
       );
     } catch (e) {
-      _say(context.l10n.theCouldNotBeChanged(widget.subject, e));
+      say(context.l10n.theCouldNotBeChanged(widget.subject, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

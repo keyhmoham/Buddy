@@ -3,24 +3,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
+import '../../../data/providers.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/customization/default_theme_packs.dart';
 import '../../../design/customization/theme_pack.dart';
+import '../../../design/customization/theme_pack_codec.dart';
 import '../../../design/customization/theme_pack_controller.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/page_app_bar.dart';
+import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/bot.dart';
 import 'studio/theme_studio_screen.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../design/customization/theme_pack_codec.dart';
-import '../../../design/customization/app_style.dart';
-import '../../../design/widgets/page_metrics.dart';
-import '../../../data/providers.dart';
 
 /// Discover / apply installable theme packs (builtins + marketplace).
 class ThemesStoreScreen extends ConsumerStatefulWidget {
@@ -311,10 +311,11 @@ Future<void> applyBuiltinThemePack(
   final packs = ThemePackScope.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
+  final service = context.read(buddyServiceProvider);
   await packs.applyBuiltin(pack.id);
   // Drop the account-level store apply so login cannot restore it.
   try {
-    await context.read(buddyServiceProvider).uninstallActiveTheme();
+    await service.uninstallActiveTheme();
   } catch (_) {}
   messenger.showSnackBar(
     SnackBar(content: Text(l10n.applied(l10n.dataLoose(pack.meta.name)))),
@@ -330,8 +331,9 @@ Future<void> installThemeListingAndApply(
   final l10n = context.l10n;
   final packs = ThemePackScope.of(context);
   try {
-    await context.read(buddyServiceProvider).installThemeListing(listing.id);
-    final active = await context.read(buddyServiceProvider).fetchActiveTheme();
+    final service = context.read(buddyServiceProvider);
+    await service.installThemeListing(listing.id);
+    final active = await service.fetchActiveTheme();
     if (active != null) {
       await packs.syncFromServer(
         next: ThemePackCodec.decode(active.packJson),

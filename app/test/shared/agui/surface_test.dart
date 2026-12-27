@@ -34,7 +34,7 @@ Here is a snapshot
       ],
     });
     expect(props['type'], 'bar');
-    expect(props['data'], isA<List>());
+    expect(props['data'], isA<List<dynamic>>());
   });
 
   test('callout props map tone and content', () {
@@ -52,7 +52,7 @@ Here is a snapshot
       MaterialApp(
         home: Scaffold(
           body: AgUiSurfaceView(
-            surface: AgUiSurface(
+            surface: const AgUiSurface(
               root: {
                 'c': 'Column',
                 'children': [
@@ -84,7 +84,7 @@ Here is a snapshot
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
+      const MaterialApp(
         home: Scaffold(
           body: AgUiSurfaceView(
             surface: AgUiSurface(
@@ -134,7 +134,7 @@ Here is a snapshot
         home: Scaffold(
           body: ListView(
             children: [
-              DataGrid(
+              const DataGrid(
                 props: {
                   'title': 'Rasht today — full forecast details',
                   'columns': ['Time', 'Temp', 'Conditions'],
@@ -144,7 +144,7 @@ Here is a snapshot
                   ],
                 },
               ),
-              AgUiSurfaceView(
+              const AgUiSurfaceView(
                 surface: AgUiSurface(
                   root: {
                     'c': 'Card',
@@ -185,7 +185,7 @@ Here is a snapshot
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
+      const MaterialApp(
         home: Scaffold(
           body: AgUiSurfaceView(
             surface: AgUiSurface(
@@ -231,7 +231,7 @@ Here is a snapshot
 
   testWidgets('a facts card shows each label and value', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      const MaterialApp(
         home: Scaffold(
           body: AgUiSurfaceView(
             surface: AgUiSurface(
@@ -288,12 +288,12 @@ Here is a snapshot
   test('a card that brings its frame is not titled twice', () {
     expect(visibleTitle(AgUiSurface.question('Pick one')), '');
     expect(
-      visibleTitle(AgUiSurface(title: 'Sales', root: {'c': 'Column'})),
+      visibleTitle(const AgUiSurface(title: 'Sales', root: {'c': 'Column'})),
       'Sales',
     );
     expect(
       visibleTitle(
-        AgUiSurface(
+        const AgUiSurface(
           title: 'sales',
           root: {
             'c': 'Card',
@@ -368,7 +368,7 @@ Here is a snapshot
         home: Scaffold(
           body: AgUiSurfaceView(
             messageId: 'm2',
-            surface: AgUiSurface(
+            surface: const AgUiSurface(
               root: {
                 'c': 'Choices',
                 'p': {
@@ -392,7 +392,7 @@ Here is a snapshot
 
   testWidgets('an unknown part shows its words, not an error', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      const MaterialApp(
         home: Scaffold(
           body: AgUiSurfaceView(
             surface: AgUiSurface(
@@ -417,7 +417,7 @@ Here is a snapshot
 
   testWidgets('a row of stats shares the width', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      const MaterialApp(
         home: Scaffold(
           body: SizedBox(
             width: 400,

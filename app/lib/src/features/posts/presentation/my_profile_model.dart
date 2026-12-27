@@ -1,5 +1,5 @@
-import '../../../data/services/session.dart';
 import '../../../data/services/buddy_service.dart';
+import '../../../data/services/session.dart';
 import '../../../shared/profile/profile_model.dart';
 import 'author_posts.dart';
 

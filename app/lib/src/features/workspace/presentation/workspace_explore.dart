@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
@@ -17,9 +18,8 @@ import '../../../domain/models/post.dart';
 import '../../../domain/models/uploaded_file.dart';
 import '../../../shared/navigation/app_routes.dart';
 import 'profile/entity_profile.dart';
-import 'workspace_search_cards.dart';
-import '../../../design/theme/shapes.dart';
 import 'workspace_search.dart';
+import 'workspace_search_cards.dart';
 
 /// The Explore panel's key: where its search, sections and results are (for
 /// tests and anything that needs to tell it from the page under it).

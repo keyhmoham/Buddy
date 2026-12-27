@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
+import '../../../data/providers.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/customization/feature_slots.dart';
 import '../../../design/customization/props/color_props.dart';
 import '../../../design/customization/props/layout_props.dart';
@@ -17,6 +20,7 @@ import '../../../design/theme/theme_chrome.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/docked_panel.dart';
 import '../../../design/widgets/glow_painter.dart';
+import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/workspace_panel_motion.dart';
 import '../../../domain/models/chat_summary.dart';
@@ -25,6 +29,7 @@ import '../../../shared/theme_slots/theme_slot_host.dart';
 import '../../../shared/widgets/floating_app_bar_layout.dart';
 import '../../../shared/widgets/notifications_menu.dart';
 import '../../../shared/widgets/workspace_header.dart';
+import '../../assistant/presentation/today.dart';
 import '../../chats/presentation/chat_page.dart';
 import '../../chats/presentation/messenger_panel.dart';
 import '../../desk/presentation/widgets_library.dart';
@@ -34,13 +39,9 @@ import '../../explore/presentation/explore_search.dart';
 import '../../explore/presentation/explore_search_header.dart';
 import '../../messengers/presentation/bridged_chat_view.dart';
 import '../../settings/presentation/profile_menu.dart';
+import 'following_feed.dart';
 import 'following_page.dart';
 import 'home_tab_bar.dart';
-import 'following_feed.dart';
-import '../../../design/customization/app_style.dart';
-import '../../../design/widgets/page_metrics.dart';
-import '../../../data/providers.dart';
-import '../../assistant/presentation/today.dart';
 
 /// Landing page. On a wide screen the feed sits to the left of Buddy
 /// (chat + desk), which fills the right side. On a phone a floating pill
@@ -239,13 +240,7 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen>
         await _loadBuddy();
         if (!mounted) return;
         if (_buddyChat == null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                context.l10n.couldNotOpenDecillionAssistant3('$_buddyError'),
-              ),
-            ),
-          );
+          context.showMessage(context.l10n.couldNotOpenDecillionAssistant3('$_buddyError'));
           return;
         }
       }
@@ -690,7 +685,7 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen>
   /// The posts of the people, agents and spaces the person follows.
   Future<void> _openFollowing() => showPageOrDock(
     context,
-    (_) => PlaceAccent(ColorProps.feed, child: const FollowingPage()),
+    (_) => const PlaceAccent(ColorProps.feed, child: FollowingPage()),
   );
 }
 

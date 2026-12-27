@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/features/tools/data/tools_api.dart';
 import 'package:buddy/src/features/tools/presentation/mcp_app/mcp_app_frame_io.dart'
     show withMcpShim;
 import 'package:buddy/src/features/tools/presentation/mcp_app/mcp_app_host.dart';
 import 'package:buddy/src/features/tools/presentation/mcp_app_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('McpAppHost', () {

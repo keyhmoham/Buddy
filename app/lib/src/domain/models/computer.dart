@@ -125,7 +125,7 @@ class ComputerDesktop {
   }
 }
 
-/// The proxy a preview gateway path (/v1/proxy/<id>/…) goes through.
+/// The proxy a preview gateway path (`/v1/proxy/<id>/…`) goes through.
 String? proxyIdOf(String page) =>
     RegExp(r'^/v1/proxy/([0-9a-fA-F]{32})/').firstMatch(page)?.group(1);
 
@@ -165,7 +165,7 @@ class PublishedPreview {
   final String title;
   final int port;
 
-  /// The gateway path: /v1/proxy/<id>/.
+  /// The gateway path: `/v1/proxy/<id>/`.
   final String page;
 
   /// preview, desktop (the Computer tab's) or tool (an installed app's).

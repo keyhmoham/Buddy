@@ -6,11 +6,13 @@ import 'package:flutter/services.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../shared/widgets/avatar.dart';
 import 'admin_cards.dart';
 import 'admin_charts.dart';
 import 'admin_editors.dart';
@@ -19,8 +21,6 @@ import 'admin_page_host.dart';
 import 'admin_table.dart';
 import 'admin_tone.dart';
 import 'admin_widgets.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../shared/widgets/avatar.dart';
 
 Widget talentPage(AdminPageHostState host) {
   final response = asJsonMap(host.widget.results['users.accounts_list']);
@@ -493,7 +493,7 @@ Widget talentRequestsPage(AdminPageHostState host) {
                       '${k['prefix']}',
                       '${k['last4']}',
                       '${integer(k['requests'])}',
-                      '${adminDate(k['last_used_at'])}',
+                      adminDate(k['last_used_at']),
                     ),
                   ),
                   actions: [

@@ -1,26 +1,25 @@
 import 'dart:convert';
 
 import 'package:archive/archive.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:buddy/src/core/network/api_client.dart';
+import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:buddy/src/features/desk/data/desk_api.dart';
 import 'package:buddy/src/features/desk/domain/desk_models.dart';
 import 'package:buddy/src/features/desk/presentation/desk_controller.dart';
 import 'package:buddy/src/features/files/data/workspace_files.dart';
 import 'package:buddy/src/features/files/domain/documents.dart';
-import 'package:buddy/src/shared/files/file_types.dart';
 import 'package:buddy/src/features/files/presentation/code_view.dart';
 import 'package:buddy/src/features/files/presentation/document_views.dart';
 import 'package:buddy/src/features/files/presentation/file_tree.dart';
 import 'package:buddy/src/features/files/presentation/file_viewer.dart';
+import 'package:buddy/src/shared/files/file_types.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../fake_buddy_service.dart';
-
 import '../../navigation.dart';
 import '../../support/test_app.dart';
 

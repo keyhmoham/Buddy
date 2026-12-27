@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_colors.dart';
 import '../../../../design/tokens/app_icons.dart';
@@ -14,7 +15,6 @@ import '../../../../design/widgets/panel_scaffold.dart';
 import '../../../../domain/models/room_work.dart';
 import '../../../../shared/agui/agui.dart';
 import '../room_work.dart';
-import '../../../../design/theme/shapes.dart';
 
 /// Above the composer, only when the room's agents need the person: the
 /// answers to the question an agent asked (AG-UI Question — same HITL widgets

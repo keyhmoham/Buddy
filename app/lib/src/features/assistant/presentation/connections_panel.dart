@@ -8,20 +8,14 @@ import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/settings_kit.dart';
+import '../data/assistant_reads.dart';
 import 'assistant_common.dart';
-import '../../../data/providers.dart';
 
 /// Where the person reaches their assistant and what it does on its own:
 /// Slack, Teams and SMS, background research and the morning brief. Accounts
 /// like Google are apps: they are added and connected in Apps.
 class ConnectionsPanel extends StatelessWidget {
-  const ConnectionsPanel({
-    super.key,
-    this.embedded = false,
-  });
-
-  /// Draw the channels in the settings page instead of their own screen.
-  final bool embedded;
+  const ConnectionsPanel({super.key});
 
   static const _channelNames = {
     'telegram': 'Telegram',
@@ -30,123 +24,20 @@ class ConnectionsPanel extends StatelessWidget {
     'twilio': 'SMS',
   };
 
-  Future<Map<String, dynamic>> _load(BuildContext context) async {
-    final service = context.read(buddyServiceProvider);
-    Future<Map<String, dynamic>> safe(String ns, String action) => service
-        .invokeAction(ns, action)
-        .then(asJsonMap)
-        .catchError((_) => <String, dynamic>{'missing': true});
-    final results = await Future.wait([
-      safe('google', 'status'),
-      safe('channels', 'status'),
-      safe('proactive', 'settings_get'),
-    ]);
-    return {
-      'google': results[0],
-      'channels': results[1],
-      'proactive': results[2],
-    };
-  }
-
   @override
   Widget build(BuildContext context) => LoadedPanel(
     title: context.l10n.connections,
-    embedded: embedded,
-    load: () => _load(context),
-    build: (context, data, reload) {
-      final channels = asJsonMap(data['channels']);
-      final settings = asJsonMap(asJsonMap(data['proactive'])['settings']);
-      if (embedded) {
-        return _embeddedBody(context, channels, settings, reload);
-      }
-      final children = <Widget>[
-        PanelSection(
-          title: context.l10n.gmailCalendarAndOtherAccounts,
-          children: [
-            Text(
-              context.l10n.accountsAreAppsAddGoogleOr,
-            ),
-          ],
-        ),
-        if (channels['missing'] != true) _channels(context, channels, reload),
-        if (settings.isNotEmpty) _proactive(context, settings, reload),
-        SizedBox(height: context.space(32)),
-      ];
-      return ListView(children: children);
-    },
+    embedded: true,
+    read: connectionsProvider,
+    body: (context, data, reload) => _body(
+      context,
+      asJsonMap(data['channels']),
+      asJsonMap(asJsonMap(data['proactive'])['settings']),
+      reload,
+    ),
   );
 
-  Widget _channels(
-    BuildContext context,
-    Map<String, dynamic> c,
-    Future<void> Function() reload,
-  ) {
-    final offered = asJsonMap(c['offered']);
-    final bindings = jsonList(c['bindings']);
-    final available = _channelNames.keys
-        .where((k) => offered[k] == true)
-        .toList();
-    return PanelSection(
-      title: context.l10n.telegramSlackTeamsAndSms,
-      subtitle:
-          context.l10n.talkToYourAgentsAnswerApprovals,
-      children: [
-        if (available.isEmpty)
-          Text(
-            context.l10n.noneSetUpOnThisNode,
-          ),
-        for (final b in bindings)
-          AppSwitchTile(
-            contentPadding: EdgeInsets.zero,
-            secondary: const Icon(AppIcons.messagesSquare),
-            title: Text(
-              '${_channelNames[b['provider']] ?? b['provider']} · ${'${b['name'] ?? ''}'.isNotEmpty ? b['name'] : b['external']}',
-            ),
-            subtitle: Text(context.l10n.sendMeBriefsAndFinishedTasks),
-            value: b['notify'] == true,
-            onChanged: (v) async {
-              final out = await runAction(
-                context,
-                'channels',
-                'binding_set',
-                {'id': b['id'], 'notify': v},
-              );
-              if (out != null) await reload();
-            },
-          ),
-        for (final b in bindings)
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton(
-              onPressed: () async {
-                final out = await runAction(
-                  context,
-                  'channels',
-                  'unlink',
-                  {'id': b['id']},
-                  appL10n.data('Unlinked'),
-                );
-                if (out != null) await reload();
-              },
-              child: Text(
-                context.l10n.unlink("${_channelNames[b['provider']] ?? b['provider']}"),
-              ),
-            ),
-          ),
-        if (available.isNotEmpty)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: OutlinedButton.icon(
-              icon: const Icon(AppIcons.link),
-              label: Text(context.l10n.linkAnAccount),
-              onPressed: () => _linkAccount(context, available, reload),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _embeddedBody(
+  Widget _body(
     BuildContext context,
     Map<String, dynamic> channels,
     Map<String, dynamic> proactive,
@@ -323,68 +214,5 @@ class ConnectionsPanel extends StatelessWidget {
       ),
     );
     await reload();
-  }
-
-  Widget _proactive(
-    BuildContext context,
-    Map<String, dynamic> s,
-    Future<void> Function() reload,
-  ) {
-    Future<void> save(Map<String, dynamic> change) async {
-      final out =
-          await runAction(context, 'proactive', 'settings_set', {
-            'research': s['research'] == true,
-            'interval_hours': s['interval_hours'] ?? 6,
-            ...change,
-          });
-      if (out != null) await reload();
-    }
-
-    final hours = (s['interval_hours'] as num?)?.toInt() ?? 6;
-    return PanelSection(
-      title: context.l10n.onItsOwn,
-      subtitle:
-          context.l10n.whatYourAssistantDoesWhileYou2,
-      children: [
-        AppSwitchTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(context.l10n.morningBrief),
-          subtitle: Text(
-            context.l10n.onceADayWhatNeedsYou2,
-          ),
-          value: s['brief_off'] != true,
-          onChanged: (v) => save({'brief_off': !v}),
-        ),
-        AppSwitchTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(context.l10n.backgroundResearch),
-          subtitle: Text(
-            context.l10n.everyHoursLookForThingsWorth(hours),
-          ),
-          value: s['research'] == true,
-          onChanged: (v) => save({'research': v}),
-        ),
-        if (s['research'] == true)
-          Wrap(
-            spacing: context.space(6),
-            children: [
-              for (final h in const [3, 6, 12, 24])
-                ChoiceChip(
-                  label: Text('${h}h'),
-                  selected: hours == h,
-                  onSelected: (_) => save({'interval_hours': h}),
-                ),
-            ],
-          ),
-        if ('${s['last_result'] ?? ''}'.isNotEmpty)
-          Padding(
-            padding: context.insets(const EdgeInsets.only(top: 8)),
-            child: Text(
-              context.l10n.lastLook("${s['last_result']}"),
-              style: TextStyle(fontSize: context.text.small),
-            ),
-          ),
-      ],
-    );
   }
 }

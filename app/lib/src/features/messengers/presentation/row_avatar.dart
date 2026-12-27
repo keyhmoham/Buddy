@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/network/cached_image.dart';
+import '../../../design/widgets/page_metrics.dart';
 import '../../../shared/widgets/avatar.dart';
 import 'network_mark.dart';
-import '../../../design/widgets/page_metrics.dart';
 
 /// The picture at the start of a row, with the badge of its messenger at the
 /// corner. Without a picture it is the first letter of [name].

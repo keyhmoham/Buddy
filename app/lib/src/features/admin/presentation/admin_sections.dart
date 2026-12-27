@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'admin_trust_pages.dart';
+
 import '../../../design/tokens/app_icons.dart';
 import 'admin_ai_email_pages.dart';
+import 'admin_trust_pages.dart';
 
 class AdminCall {
   const AdminCall(this.namespace, this.action, [this.body = const {}]);

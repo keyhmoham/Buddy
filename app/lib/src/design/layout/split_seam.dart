@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../customization/app_style.dart';
+import '../theme/shapes.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/theme_surface.dart';
-import '../theme/shapes.dart';
-import '../customization/app_style.dart';
 
 /// The handle on the line between two panes: a hairline with a grip pill
 /// centered vertically on it.
@@ -15,7 +15,7 @@ class Seam extends StatefulWidget {
   /// How far an arrow key moves it.
   static const double keyStep = 16;
 
-  const Seam({
+  const Seam({super.key, 
     required this.quiet,
     required this.onNear,
     required this.onTap,
@@ -206,7 +206,7 @@ class SeamButton extends StatelessWidget {
 /// The hide and swap buttons, stacked above and below the grip so the grip
 /// itself stays centered on the line.
 class SeamActions extends StatelessWidget {
-  const SeamActions({
+  const SeamActions({super.key, 
     required this.sideLeading,
     required this.label,
     this.onHide,

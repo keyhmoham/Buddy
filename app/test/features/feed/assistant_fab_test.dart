@@ -1,8 +1,8 @@
-import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/design/customization/feature_slots.dart';
+import 'package:buddy/src/design/theme/app_theme.dart';
+import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
 
 void main() {
   testWidgets('the assistant is a round button beside the tab pill', (

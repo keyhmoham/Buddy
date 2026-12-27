@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/theme_roles.dart';
 import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/corner_clip.dart';
 import 'app_widgets.dart';
 import 'charts/viz_canvas.dart';
 import 'values.dart';
-import '../../design/widgets/corner_clip.dart';
-import '../../design/theme/shapes.dart';
 
 /// A carousel: slides (the children, or `items: [{image, title, subtitle}]`)
 /// that swipe, peek at their neighbours, autoplay and show dots.
@@ -55,7 +55,7 @@ class _KitCarouselState extends State<KitCarousel> {
     final img = asText(m['image'] ?? m['src'] ?? m['url']);
     return Stack(fit: StackFit.expand, children: [
       if (img.isNotEmpty)
-        Image.network(img, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: context.surfaceColor(SurfaceRole.inset)))
+        Image.network(img, fit: BoxFit.cover, errorBuilder: (_, _, _) => Container(color: context.surfaceColor(SurfaceRole.inset)))
       else
         Container(color: ThemeRoles.wellFill(context)),
       if (m['title'] != null || m['subtitle'] != null)

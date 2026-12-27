@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:buddy/src/design/widgets/skeleton.dart';
+import 'package:buddy/src/features/admin/presentation/admin_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/features/admin/presentation/admin_screen.dart';
-import 'package:buddy/src/design/widgets/skeleton.dart';
 
 import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
@@ -50,7 +50,7 @@ void main() {
     final service = _LiveService()
       ..responses['admin.node_stats'] = _nodeStats(3)
       ..responses['admin.telemetry'] = _telemetry('first reading');
-    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
+    await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(
         home: AdminScreen())));
     await tester.pump();
     (tester.state(find.byType(AdminScreen)) as dynamic)
@@ -89,7 +89,7 @@ void main() {
 
     final service = _FailingService()
       ..responses['admin.node_stats'] = _nodeStats(3);
-    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
+    await tester.pumpWidget(TestApp(service).wrap(const MaterialApp(
         home: AdminScreen())));
     await tester.pump();
     (tester.state(find.byType(AdminScreen)) as dynamic)

@@ -1,7 +1,7 @@
+import 'package:buddy/src/domain/models/bot.dart';
 import 'package:buddy/src/shared/pet/pet.dart';
 import 'package:buddy/src/shared/pet/pet_look.dart';
 import 'package:buddy/src/shared/widgets/bot_avatar.dart';
-import 'package:buddy/src/domain/models/bot.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/utils/context_extensions.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_icons.dart';
@@ -110,7 +111,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
                   url: _url,
                   headers: widget.headers,
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => Icon(AppIcons.imageOff,
+                  errorBuilder: (_, _, _) => Icon(AppIcons.imageOff,
                       color: Colors.white54, size: context.iconSize(64))),
         ),
       );
@@ -229,9 +230,8 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
     if (!context.mounted) return;
     final saved = await saveBytes(widget.file.name, bytes);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(saved.isEmpty
+    context.showMessage(saved.isEmpty
             ? context.l10n.downloadedBrowser(widget.file.name)
-            : context.l10n.downloaded2(widget.file.name, saved))));
+            : context.l10n.downloaded2(widget.file.name, saved));
   }
 }

@@ -8,17 +8,17 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/corner_clip.dart';
+import '../../design/widgets/surface_box.dart';
 import 'app_widgets.dart' show KitOn;
 import 'palette.dart';
 import 'qr_encoder.dart';
 import 'structured_views.dart' show CodeBlock;
 import 'values.dart';
-import '../../design/widgets/corner_clip.dart';
-import '../../design/theme/shapes.dart';
-import '../../design/widgets/surface_box.dart';
 
 // ── inline markdown ─────────────────────────────────────────────────────────
 
@@ -166,7 +166,7 @@ class _KitMarkdownState extends State<KitMarkdown> {
         flush();
         blocks.add(CornerClip(
           corners: context.corners(16),
-          child: Image.network(img.group(2)!, fit: BoxFit.cover, semanticLabel: img.group(1), errorBuilder: (_, __, ___) => Text(img.group(1)!, style: body.copyWith(color: s.onSurfaceVariant))),
+          child: Image.network(img.group(2)!, fit: BoxFit.cover, semanticLabel: img.group(1), errorBuilder: (_, _, _) => Text(img.group(1)!, style: body.copyWith(color: s.onSurfaceVariant))),
         ));
         continue;
       }

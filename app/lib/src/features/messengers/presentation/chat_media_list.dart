@@ -11,11 +11,11 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/app_spacing.dart';
+import '../../../design/widgets/corner_clip.dart';
 import '../../../domain/models/gateway_exception.dart';
 import '../../../domain/models/messenger.dart';
 import '../../../domain/models/messenger_message.dart';
 import 'chat/media_view.dart';
-import '../../../design/widgets/corner_clip.dart';
 
 /// One drawer tab's worth of what a chat has shared: the node's kinds that belong to the tab (for example audio then voice),
 /// read page by page in that order. Nothing is stored: the node reads the chat's history from its network each time.
@@ -299,7 +299,7 @@ class LibraryTile extends StatelessWidget {
                     ? Image(
                         image: cachedNetworkImage(s.data!, cacheWidth: 240),
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Icon(
+                        errorBuilder: (_, _, _) => Icon(
                           AppIcons.imageOff,
                           color: scheme.onSurfaceVariant,
                         ),

@@ -3,10 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/context_extensions.dart';
+import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_colors.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/theme_surface.dart';
+import '../../../../design/widgets/corner_clip.dart';
 import '../../../../domain/models/uploaded_file.dart';
 import '../../../../shared/media/audio_bubble.dart';
 import '../../../../shared/media/download_helper.dart';
@@ -14,8 +17,6 @@ import '../../../../shared/media/media_preview_screen.dart';
 import '../../../../shared/media/video_bubble.dart';
 import '../../../../shared/widgets/network_content_image.dart';
 import 'shared_file_viewer.dart';
-import '../../../../design/widgets/corner_clip.dart';
-import '../../../../design/theme/shapes.dart';
 
 /// Renders a single attached file inside a chat bubble, adapting to its type:
 /// images/gifs inline preview, videos/audio inline players (with graceful
@@ -281,7 +282,7 @@ class AttachmentBubble extends StatelessWidget {
                     url: _url,
                     headers: headers,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
+                    errorBuilder: (_, _, _) => Container(
                       color: context.surfaceColor(SurfaceRole.inset),
                       alignment: Alignment.center,
                       child: Icon(AppIcons.imageOff,
@@ -362,7 +363,7 @@ class AttachmentBubble extends StatelessWidget {
                         url: _url,
                         headers: headers,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
+                        errorBuilder: (_, _, _) => Container(
                           color: context.surfaceColor(SurfaceRole.inset),
                           alignment: Alignment.center,
                           child: Icon(AppIcons.imageOff, color: scheme.onSurfaceVariant),
@@ -537,10 +538,9 @@ class AttachmentBubble extends StatelessWidget {
       if (!context.mounted) return;
       final saved = await saveBytes(file.name, bytes);
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(saved.isEmpty
+      context.showMessage(saved.isEmpty
               ? context.l10n.couldNotSave(file.name)
-              : context.l10n.downloaded2(file.name, saved))));
+              : context.l10n.downloaded2(file.name, saved));
       if (saved.isNotEmpty) {
         try {
           await launchUrl(Uri.file(saved),
@@ -549,8 +549,7 @@ class AttachmentBubble extends StatelessWidget {
       }
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(context.l10n.downloadFailed(e))));
+      context.showMessage(context.l10n.downloadFailed(e));
     }
   }
 }
@@ -600,7 +599,7 @@ class _NaturalAspectState extends State<_NaturalAspect> {
         if (mounted) setState(() => _aspect = a);
       }
       _detach();
-    }, onError: (_, __) => _detach());
+    }, onError: (_, _) => _detach());
     _stream = stream;
     _listener = listener;
     stream.addListener(listener);

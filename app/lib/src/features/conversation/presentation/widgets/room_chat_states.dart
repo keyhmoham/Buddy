@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/customization/app_style.dart';
+import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
 import '../../../../design/tokens/theme_roles.dart';
-import '../../../../design/theme/shapes.dart';
-import '../../../../design/customization/app_style.dart';
 
 /// The conversation could not be read: why, and a way to ask again.
 class MessagesFailed extends StatelessWidget {
-  const MessagesFailed({required this.reason, this.onRetry});
+  const MessagesFailed({super.key, required this.reason, this.onRetry});
 
   final String reason;
   final VoidCallback? onRetry;
@@ -51,7 +51,7 @@ class MessagesFailed extends StatelessWidget {
 }
 
 class NoMessages extends StatelessWidget {
-  const NoMessages();
+  const NoMessages({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +95,7 @@ class NoMessages extends StatelessWidget {
 
 /// Compact "edited · time" affordance; opens the message's earlier wording.
 class EditedLabel extends StatelessWidget {
-  const EditedLabel({required this.time, required this.color, this.onTap});
+  const EditedLabel({super.key, required this.time, required this.color, this.onTap});
 
   final String time;
   final Color color;
@@ -140,7 +140,7 @@ class EditedLabel extends StatelessWidget {
 
 /// Marks an agent beside its name.
 class AiTag extends StatelessWidget {
-  const AiTag();
+  const AiTag({super.key});
 
   @override
   Widget build(BuildContext context) {

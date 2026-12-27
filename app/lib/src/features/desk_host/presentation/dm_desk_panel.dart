@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../data/providers.dart';
 import '../../../design/customization/props/color_props.dart';
 import '../../../design/theme/place_accent.dart';
 import '../../../design/theme/style_context.dart';
@@ -24,7 +25,6 @@ import '../../tools/presentation/elpian_app/elpian_app_view.dart';
 import '../../tools/presentation/mcp_app_view.dart';
 import '../../tools/presentation/runtime/tool_media.dart';
 import '../../tools/presentation/tool_frontend_view.dart';
-import '../../../data/providers.dart';
 
 /// Desk surface for a direct chat (per-participant layout from the node).
 class DmDeskPanel extends StatelessWidget {

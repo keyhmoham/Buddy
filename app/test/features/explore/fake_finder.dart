@@ -1,10 +1,10 @@
 import 'package:buddy/src/data/services/messenger_api.dart';
+import 'package:buddy/src/domain/models/gateway_exception.dart';
 import 'package:buddy/src/domain/models/messenger_find.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
 
 import '../messengers/fakes.dart';
-import 'package:buddy/src/domain/models/messenger_message.dart';
-import 'package:buddy/src/domain/models/messenger_login.dart';
-import 'package:buddy/src/domain/models/gateway_exception.dart';
 
 /// A gateway that can be searched: it answers what a test set for `platform/kind` and records what was asked.
 class FakeFinderApi extends FakeMessengerApi implements MessengerFinder, ChatSearcher {

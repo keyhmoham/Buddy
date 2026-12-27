@@ -6,15 +6,15 @@ import '../../../core/utils/billing_units.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../domain/models/bot.dart';
 import '../../../shared/widgets/bot_avatar.dart';
-import '../../../design/widgets/page_metrics.dart';
 
 /// Something published: a tap tells all about it, Get adds it to a space.
 class ListingRow extends StatelessWidget {
-  const ListingRow({required this.listing, required this.onGet});
+  const ListingRow({super.key, required this.listing, required this.onGet});
 
   final MarketListing listing;
   final VoidCallback onGet;

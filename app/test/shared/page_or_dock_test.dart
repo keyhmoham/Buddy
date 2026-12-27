@@ -1,6 +1,6 @@
+import 'package:buddy/src/design/widgets/docked_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/design/widgets/docked_panel.dart';
 
 void main() {
   Future<double> openedWidth(WidgetTester tester, Size size) async {
@@ -13,7 +13,7 @@ void main() {
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
-              onPressed: () => showPageOrDock(
+              onPressed: () => showPageOrDock<void>(
                 context,
                 (_) => Scaffold(
                   appBar: AppBar(leading: const BackButton(), title: const Text('Agents')),

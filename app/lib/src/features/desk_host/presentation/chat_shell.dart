@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
+import '../../../data/providers.dart';
 import '../../../design/layout/app_layout.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/layout/feature_visibility.dart';
@@ -17,7 +19,6 @@ import '../../desk/presentation/desk_controller.dart';
 import '../../gadgets/presentation/gadgets_overlay.dart';
 import '../../workspace/presentation/workspace_library_flyout.dart';
 import 'deferred_desk_panel.dart';
-import '../../../data/providers.dart';
 
 /// What a host can ask of the shell.
 class ChatShellController {
@@ -184,7 +185,7 @@ class _ChatShellState extends ConsumerState<ChatShell> {
             visualDensity: VisualDensity.compact,
             onPressed: () {
               FeatureVisibility.hide(FeatureVisibility.desk, _deskKey, _desk.state.version);
-              ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(context.l10n.hiddenUntilSomethingNew)));
+              context.showMessage(context.l10n.hiddenUntilSomethingNew);
             },
             icon: const Icon(AppIcons.eyeOff),
           ),

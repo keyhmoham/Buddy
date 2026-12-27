@@ -1,6 +1,6 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/shared/rich_text/rich_post_parser.dart';
 import 'package:buddy/src/shared/rich_text/rich_post_blocks.dart';
+import 'package:buddy/src/shared/rich_text/rich_post_parser.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('parses headings, bold, links and lists', () {

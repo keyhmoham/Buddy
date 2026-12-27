@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/live/live_event.dart';
 import '../../../data/providers.dart';
 import '../../../domain/models/room_message.dart';
 
@@ -10,11 +9,9 @@ final requestsProvider = AsyncNotifierProvider.autoDispose<Requests, List<Packet
 class Requests extends AsyncNotifier<List<Packet>> {
   @override
   Future<List<Packet>> build() {
-    ref.watch(accountIdProvider);
-    final heard = ref
-        .watch(liveProvider)
-        .listen(const LiveInterest({'requests'}), (_) => ref.invalidateSelf(), unheard: const Duration(seconds: 15));
-    ref.onDispose(heard.cancel);
+    ref
+      ..watch(accountIdProvider)
+      ..follow(const {'requests'}, unheard: const Duration(seconds: 15));
     return ref.watch(buddyServiceProvider).fetchPendingRequests();
   }
 

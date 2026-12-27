@@ -5,9 +5,10 @@ import 'dart:io';
 
 import 'package:buddy/src/core/l10n/l10n.dart';
 import 'package:buddy/src/core/network/session_store.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/theme/app_settings.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
+import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:buddy/src/features/routines/presentation/routines_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,7 +16,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../fake_buddy_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import '../support/test_app.dart';
 
 final _shots = Platform.environment['ROUTINES_SHOTS'];
@@ -101,7 +101,7 @@ void main() {
               ),
               textTheme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)).textTheme.apply(fontFamily: fa ? 'Vazirmatn' : null),
             ),
-            home: Scaffold(
+            home: const Scaffold(
               body: RoutinesPanel(spaceId: FakeBuddyService.atlasId,
                 roomId: 'room-1',
                 roomName: 'General',

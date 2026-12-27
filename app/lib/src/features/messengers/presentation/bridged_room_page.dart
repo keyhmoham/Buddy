@@ -8,9 +8,11 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../data/local_messenger/room_sync.dart' show isLocalChat;
 import '../../../data/messenger_plugins/plugin_contract.dart';
 import '../../../data/messenger_plugins/plugin_host.dart';
+import '../../../data/providers.dart';
 import '../../../data/repositories/agent_overlay_repository.dart';
 import '../../../data/repositories/messenger_repository.dart';
 import '../../../data/services/messenger_api.dart';
@@ -24,6 +26,7 @@ import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../domain/models/bot.dart';
+import '../../../domain/models/found_at.dart';
 import '../../../domain/models/gateway_exception.dart';
 import '../../../domain/models/messenger.dart';
 import '../../../domain/models/messenger_find.dart';
@@ -51,16 +54,14 @@ import 'chat/room_adapter.dart';
 import 'chat_clear.dart';
 import 'chat_media_list.dart';
 import 'chat_search_screen.dart';
+import 'found/found_page.dart';
 import 'found/found_sheets.dart';
 import 'found/messenger_links.dart';
 import 'found/network_search.dart';
-import 'profile/group_profile.dart';
 import 'mini_app/mini_app_page.dart';
 import 'mini_app/telegram_links.dart';
 import 'profile/chat_profile.dart';
-import '../../../domain/models/found_at.dart';
-import 'found/found_page.dart';
-import '../../../data/providers.dart';
+import 'profile/group_profile.dart';
 
 part 'bridged_room_page/agents.dart';
 part 'bridged_room_page/bots.dart';
@@ -160,7 +161,7 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
         return;
       }
     } catch (e) {
-      _snack(_errorText(e));
+      say(_errorText(e));
     } finally {
       if (mounted) setState(() => _joining = false);
     }
@@ -256,11 +257,6 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
   }
 
   @override
-  void _snack(String text) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
-  }
-
   @override
   String _errorText(Object e) => e is GatewayException ? e.message : '$e';
 
@@ -278,10 +274,10 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
       try {
         chat = await widget.api.chat(chatId);
       } on GatewayException catch (e) {
-        _snack(e.message);
+        say(e.message);
         return;
       }
-      if (chat == null) return _snack(inlineText(context, 'The chat was made, but is not here yet. Try again in a moment.', 'گفتگو ساخته شد ولی هنوز نرسیده است. کمی بعد دوباره امتحان کنید.'));
+      if (chat == null) return say(inLanguage('The chat was made, but is not here yet. Try again in a moment.', 'گفتگو ساخته شد ولی هنوز نرسیده است. کمی بعد دوباره امتحان کنید.'));
       widget.repo.visit(Visit(chat));
     }
     if (!mounted) return;
@@ -298,10 +294,10 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
         await widget.repo.setChatPrefs(chat.id, muted: !chat.muted);
       } else if (what == 'clear') {
         final said = await clearBridgedChat(context, widget.repo, chat, _platformName);
-        if (said != null) _snack(said);
+        if (said != null) say(said);
       }
     } catch (e) {
-      _snack(_errorText(e));
+      say(_errorText(e));
     }
   }
 

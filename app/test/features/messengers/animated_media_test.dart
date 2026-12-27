@@ -1,10 +1,10 @@
+import 'package:buddy/src/domain/models/messenger_message.dart';
 import 'package:buddy/src/features/messengers/presentation/chat/animated_media.dart';
 import 'package:buddy/src/features/messengers/presentation/chat/media_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
-import 'package:buddy/src/domain/models/messenger_message.dart';
 
 BridgedMessage _m(String kind, BridgedMedia media) => BridgedMessage(
       id: 'm1',

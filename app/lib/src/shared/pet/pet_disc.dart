@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../design/theme/theme_chrome.dart';
+import '../../design/widgets/corner_clip.dart';
 import 'pet.dart';
 import 'pet_look.dart';
-import '../../design/widgets/corner_clip.dart';
 
 /// A creature someone made, as an avatar: a soft disc in its colour with the
 /// creature on it. Still in lists, alive when large (the Expo client's

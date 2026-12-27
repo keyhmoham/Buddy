@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../data/providers.dart';
 import '../../../design/theme/pack_switch.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -13,11 +15,9 @@ import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/status_tag.dart';
 import '../../../domain/models/llm_provider.dart';
+import '../../../shared/widgets/avatar.dart';
 import 'admin_cards.dart';
 import 'admin_widgets.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../shared/widgets/avatar.dart';
-import '../../../data/providers.dart';
 
 /// Admin panel section managing the node's LLM providers: API keys (owned by
 /// the admin's account), the models agents can choose as their backbone and the

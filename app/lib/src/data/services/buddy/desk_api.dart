@@ -1,24 +1,12 @@
 import 'dart:async';
 
+import '../../../domain/models/bot_entity_keys.dart';
 import '../../../domain/models/room_message.dart';
 import 'agents_api.dart';
 import 'buddy_api.dart';
-import '../../../domain/models/bot_entity_keys.dart';
 
 /// The desk of a room.
 mixin DeskApi on BuddyApi, AgentsApi {
-  /// Run a widget action against an app's backend VM. The action is sent as
-  /// a static ask request and the backend reply is returned.
-  Future<String> widgetAction(String spaceId, String botId, String op,
-      [Map<String, dynamic> args = const {}]) async {
-    final resp = await client.call('spaces', 'widget_action', body: {
-      'space': spaceId,
-      'bot': botId,
-      'op': op,
-      if (args.isNotEmpty) 'args': args,
-    });
-    return ((resp.body as Map?)?['reply'] as String?) ?? '';
-  }
 
   /// Fire-and-forget packet to a user or bot.
   Future<String> sendPacket(String toId, String body,

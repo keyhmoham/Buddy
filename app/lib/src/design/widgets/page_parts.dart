@@ -2,13 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../customization/app_style.dart';
 import '../customization/props/props.dart';
 import '../theme/theme_chrome.dart';
 import 'glass_surface.dart';
+import 'page_metrics.dart';
 import 'page_tiles.dart';
 import 'row_parts.dart';
-import '../customization/app_style.dart';
-import 'page_metrics.dart';
 
 /// The top of a tab: its name, and at most three round buttons.
 class PageTop extends StatelessWidget {

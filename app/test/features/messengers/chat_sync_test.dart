@@ -1,10 +1,10 @@
-import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
+import 'package:buddy/src/domain/models/messenger.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
-import 'package:buddy/src/domain/models/messenger_login.dart';
 
 /// Every network the gateway runs a bridge for.
 const _networks = ['whatsapp', 'telegram', 'signal', 'discord', 'slack', 'facebook', 'instagram', 'gmessages', 'gvoice', 'twitter', 'linkedin', 'bluesky', 'zulip', 'irc'];

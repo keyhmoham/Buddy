@@ -26,7 +26,7 @@ mixin _RoomChatVoiceMessage on _RoomChatBase {
     } catch (e) {
       await recorder.dispose();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      context.showMessage('$e');
       return;
     }
     if (!mounted) {
@@ -50,13 +50,8 @@ mixin _RoomChatVoiceMessage on _RoomChatBase {
       if (!mounted) return;
       if (!voiceLongEnough(file.durationMs)) {
         await _cancelVoiceMessage();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context.l10n.thatWasTooShortTapThe,
-            ),
-          ),
-        );
+        if (!mounted) return;
+        context.showMessage(appL10n.thatWasTooShortTapThe);
         return;
       }
       setState(() {
@@ -66,9 +61,7 @@ mixin _RoomChatVoiceMessage on _RoomChatBase {
     } catch (e) {
       await _cancelVoiceMessage();
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.recordFailed(e))));
+      context.showMessage(context.l10n.recordFailed(e));
     }
   }
 
@@ -99,9 +92,7 @@ mixin _RoomChatVoiceMessage on _RoomChatBase {
         file = await recorder.stop();
       } catch (e) {
         if (!mounted) return;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.recordFailed(e))));
+        context.showMessage(context.l10n.recordFailed(e));
         return;
       }
     }
@@ -109,13 +100,7 @@ mixin _RoomChatVoiceMessage on _RoomChatBase {
     if (!voiceLongEnough(file.durationMs)) {
       await _cancelVoiceMessage();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            context.l10n.thatWasTooShortTapThe,
-          ),
-        ),
-      );
+      context.showMessage(context.l10n.thatWasTooShortTapThe);
       return;
     }
     setState(() {
@@ -148,9 +133,7 @@ mixin _RoomChatVoiceMessage on _RoomChatBase {
       setState(() => _replyTo = null);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.voiceSendFailed(e))));
+      context.showMessage(context.l10n.voiceSendFailed(e));
     } finally {
       if (mounted) setState(() => _sending = false);
     }

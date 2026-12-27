@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/capitalized.dart';
+import '../../../../data/providers.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/page_metrics.dart';
@@ -19,8 +21,6 @@ import '../../../tools/presentation/connect/mcp_connect_dialog.dart';
 import '../workspace_format.dart';
 import 'bot_profile_model.dart';
 import 'direct_chat.dart';
-import '../../../../core/utils/capitalized.dart';
-import '../../../../data/providers.dart';
 
 /// An agent or an app.
 class BotProfilePage extends StatelessWidget {

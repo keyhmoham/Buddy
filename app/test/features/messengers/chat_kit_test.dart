@@ -1,9 +1,9 @@
+import 'package:buddy/src/domain/models/messenger_message.dart';
 import 'package:buddy/src/features/messengers/presentation/plugins/chat_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'themed.dart';
-import 'package:buddy/src/domain/models/messenger_message.dart';
 
 const answers = [
   PollAnswer(id: 'a', text: 'Pizza', votes: 3),
@@ -91,7 +91,7 @@ void main() {
   testWidgets('a node of a type nobody knows draws a small error and leaves the rest alone', (tester) async {
     await tester.pumpWidget(host(PluginNodeView(
       node: {'type': 'Column', 'children': [{'type': 'NoSuchWidget'}, {'type': 'ChatTag', 'props': {'text': 'Still here'}}]},
-      onEvent: (_, __) {},
+      onEvent: (_, _) {},
     )));
     await tester.pump();
     expect(find.text('Still here'), findsOneWidget);

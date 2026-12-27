@@ -23,7 +23,7 @@ String statusLabel(String status) => switch (status) {
 /// Uses a finite breathe animation (not [AnimationController.repeat]) so
 /// widget tests that call [WidgetTester.pumpAndSettle] can complete.
 class LiveDot extends StatefulWidget {
-  const LiveDot({required this.color, this.size = 7});
+  const LiveDot({super.key, required this.color, this.size = 7});
 
   final Color color;
   final double size;

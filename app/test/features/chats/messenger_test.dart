@@ -1,23 +1,23 @@
-import 'package:buddy/src/core/live/live_event.dart';
 import 'dart:async';
 
 import 'package:buddy/src/app/app_shell.dart';
+import 'package:buddy/src/core/live/live_event.dart';
 import 'package:buddy/src/design/tokens/app_icons.dart';
+import 'package:buddy/src/domain/models/bot.dart';
+import 'package:buddy/src/domain/models/chat_summary.dart';
+import 'package:buddy/src/domain/models/room_message.dart';
+import 'package:buddy/src/features/chats/presentation/chat_page.dart';
+import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
 import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
+import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
+import 'package:buddy/src/features/workspace/presentation/workspace_screen.dart';
+import 'package:buddy/src/shared/navigation/app_routes.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:buddy/src/domain/models/bot.dart';
-import 'package:buddy/src/features/workspace/presentation/workspace_screen.dart';
-import 'package:buddy/src/features/chats/presentation/chat_page.dart';
-import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
 
 import '../../fake_buddy_service.dart';
-import 'package:buddy/src/shared/navigation/app_routes.dart';
-import 'package:buddy/src/domain/models/chat_summary.dart';
-import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
 import '../../support/test_app.dart';
 
 Future<void> openAtlas(WidgetTester tester) async {
@@ -302,7 +302,7 @@ void main() {
   }
 
   bool shareScrollable(Finder a, Finder b) {
-    final scrollsOf = (Finder target) =>
+    FinderResult<Element> scrollsOf(Finder target) =>
         find.ancestor(of: target, matching: find.byType(Scrollable)).evaluate();
     final shared = scrollsOf(a).toSet().intersection(scrollsOf(b).toSet());
     return shared.isNotEmpty;

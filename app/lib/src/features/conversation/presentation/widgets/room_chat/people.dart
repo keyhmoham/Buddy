@@ -11,8 +11,9 @@ mixin _RoomChatPeople on _RoomChatBase {
       if ((m.agentId.isNotEmpty &&
               (b.id == m.agentId || b.accountId == m.agentId)) ||
           b.id == m.senderId ||
-          b.accountId == m.senderId)
+          b.accountId == m.senderId) {
         return b.avatar;
+      }
     }
     return '';
   }
@@ -63,8 +64,9 @@ mixin _RoomChatPeople on _RoomChatBase {
       if ((m.agentId.isNotEmpty &&
               (b.id == m.agentId || b.accountId == m.agentId)) ||
           b.id == m.senderId ||
-          b.accountId == m.senderId)
+          b.accountId == m.senderId) {
         return b;
+      }
     }
     return null;
   }

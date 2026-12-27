@@ -1,14 +1,14 @@
+import 'package:buddy/src/design/customization/app_style.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/customization/design_styles.dart';
 import 'package:buddy/src/design/customization/feature_slots.dart';
 import 'package:buddy/src/design/customization/props/props.dart';
 import 'package:buddy/src/design/customization/theme_pack.dart';
+import 'package:buddy/src/design/customization/theme_pack_codec.dart';
 import 'package:buddy/src/design/standards/contrast.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/design/customization/theme_pack_codec.dart';
-import 'package:buddy/src/design/customization/app_style.dart';
 
 void main() {
   test('the first theme is the design of the app: it changes nothing', () {

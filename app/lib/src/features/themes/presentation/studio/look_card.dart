@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../design/customization/app_style.dart';
 import '../../../../design/customization/props/props.dart';
 import '../../../../design/customization/theme_pack.dart';
-import '../../../../design/theme/style_context.dart';
 import '../../../../design/theme/shapes.dart';
+import '../../../../design/theme/style_context.dart';
 
 /// Look cards, as many beside each other as fit.
 class LookGrid extends StatelessWidget {

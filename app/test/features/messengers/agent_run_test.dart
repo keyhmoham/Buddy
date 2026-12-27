@@ -1,10 +1,10 @@
-import 'package:buddy/src/core/live/live_connection.dart';
 import 'dart:typed_data';
 
-import 'package:buddy/src/shared/agui/agui.dart';
+import 'package:buddy/src/core/live/live_connection.dart';
 import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
 import 'package:buddy/src/features/messengers/presentation/agent_reply.dart';
 import 'package:buddy/src/features/messengers/presentation/agent_widgets.dart';
+import 'package:buddy/src/shared/agui/agui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

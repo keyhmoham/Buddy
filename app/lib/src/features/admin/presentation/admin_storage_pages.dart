@@ -8,14 +8,14 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_dialog.dart';
+import '../../../shared/widgets/avatar.dart';
 import 'admin_cards.dart';
 import 'admin_charts.dart';
 import 'admin_format.dart';
 import 'admin_page_host.dart';
+import 'admin_people_pages.dart';
 import 'admin_table.dart';
 import 'admin_widgets.dart';
-import '../../../shared/widgets/avatar.dart';
-import 'admin_people_pages.dart';
 
 Widget sandboxesPage(AdminPageHostState host) {
   final response = asJsonMap(host.widget.results['spaces.admin_sandboxes']);

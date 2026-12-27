@@ -1,23 +1,22 @@
-import 'package:buddy/src/core/live/live_event.dart';
-
 import 'package:buddy/src/app/app_shell.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/features/explore/presentation/explore_results.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
-import 'package:buddy/src/features/workspace/presentation/workspace_screen.dart';
-import 'package:buddy/src/features/chats/presentation/chat_page.dart';
+import 'package:buddy/src/core/live/live_event.dart';
 import 'package:buddy/src/design/layout/app_layout.dart';
-import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
+import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:buddy/src/design/widgets/glass_surface.dart';
-
-import 'fake_buddy_service.dart';
 import 'package:buddy/src/domain/models/room_message.dart';
+import 'package:buddy/src/features/chats/presentation/chat_page.dart';
+import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
+import 'package:buddy/src/features/explore/presentation/explore_results.dart';
 import 'package:buddy/src/features/explore/presentation/explore_search_header.dart';
 import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
+import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
+import 'package:buddy/src/features/workspace/presentation/workspace_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fake_buddy_service.dart';
 import 'support/test_app.dart';
 
 void main() {

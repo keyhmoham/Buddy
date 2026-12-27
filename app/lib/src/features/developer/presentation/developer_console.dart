@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../data/providers.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
@@ -16,16 +19,14 @@ import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/sky_ui.dart';
 import '../../../design/widgets/soft_card.dart';
+import '../data/developer_reads.dart';
 import 'developer_computers.dart';
-import 'developer_format.dart';
 import 'developer_keys.dart';
 import 'developer_pages.dart';
 import 'developer_parts.dart';
 import 'developer_platform.dart';
 import 'developer_playground.dart';
 import 'developer_workflows.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../data/providers.dart';
 
 /// The developer console: the person's organizations and, for the one
 /// picked, its API keys, usage, request logs, models, team, computers,
@@ -99,19 +100,9 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
     ]),
   ];
 
-  List<Json> _orgs = const [];
-  List<Json> _invites = const [];
-  String _org = 'personal';
-  bool _loading = true;
-  String? _error;
+  String _picked = 'personal';
   int _section = 0;
   int _page = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadOrgs();
-  }
 
   void _select(int section, int page) {
     setState(() {
@@ -122,26 +113,14 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
 
   _DevPage get _currentPage => _sections[_section].pages[_page];
 
-  Future<void> _loadOrgs() async {
-    try {
-      final r = await ref.read(buddyServiceProvider).developer('orgs_list');
-      if (!mounted) return;
-      setState(() {
-        _orgs = asJsonMaps(r['orgs']);
-        _invites = asJsonMaps(r['invites']);
-        if (!_orgs.any((o) => '${o['id']}' == _org)) _org = 'personal';
-        _loading = false;
-        _error = null;
-      });
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _error = '$e';
-        });
-      }
-    }
-  }
+  Json get _known => ref.watch(developerOrgsProvider).value ?? const {};
+  List<Json> get _orgs => asJsonMaps(_known['orgs']);
+  List<Json> get _invites => asJsonMaps(_known['invites']);
+
+  /// The organization shown: the person's own when the one they picked is gone.
+  String get _org => _orgs.any((o) => '${o['id']}' == _picked) ? _picked : 'personal';
+
+  void _readOrgs() => ref.invalidate(developerOrgsProvider);
 
   Json get _current =>
       _orgs.firstWhere((o) => '${o['id']}' == _org, orElse: () => const {});
@@ -153,10 +132,11 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
     try {
       final r = await ref.read(buddyServiceProvider)
           .developer('org_create', {'name': name.trim()});
-      _org = '${asJsonMap(r['org'])['id']}';
-      await _loadOrgs();
+      if (!mounted) return;
+      setState(() => _picked = '${asJsonMap(r['org'])['id']}');
+      _readOrgs();
     } catch (e) {
-      if (mounted) snack(context, '$e');
+      say('$e');
     }
   }
 
@@ -164,9 +144,9 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
     try {
       await ref.read(buddyServiceProvider).developer(
           'invite_respond', {'org': invite['org'], 'accept': accept});
-      await _loadOrgs();
+      if (mounted) _readOrgs();
     } catch (e) {
-      if (mounted) snack(context, '$e');
+      say('$e');
     }
   }
 
@@ -178,7 +158,7 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
           org: org,
           personal: personal,
           role: role,
-          onOrgsChanged: _loadOrgs),
+          onOrgsChanged: _readOrgs),
       ('0', '1') =>
         Keys(key: ValueKey('keys$org'), org: org),
       ('0', '2') => Team(
@@ -189,7 +169,7 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
         Usage(key: ValueKey('usage$org'), org: org),
       ('1', '1') =>
         Logs(key: ValueKey('logs$org'), org: org),
-      ('2', '0') => Models(),
+      ('2', '0') => const Models(),
       ('2', '1') => Playground(
           key: ValueKey('play$org'), org: org),
       ('3', '0') => Computers(
@@ -199,7 +179,7 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
       ('4', '0') => Platforms(
           key: ValueKey('platforms$org'),
           org: org),
-      ('4', '1') => Platform(),
+      ('4', '1') => const Platform(),
       ('4', '2') => Workflows(
           key: ValueKey('workflows$org'), org: org),
       _ => const SizedBox.shrink(),
@@ -216,7 +196,7 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
           if (v == '+') {
             _createOrg();
           } else if (v != null) {
-            setState(() => _org = v);
+            setState(() => _picked = v);
           }
         },
         items: [
@@ -273,13 +253,16 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
     final scheme = Theme.of(context).colorScheme;
     final wide = MediaQuery.sizeOf(context).width >= 980;
     final page = _currentPage;
-    final body = _loading
+    final orgs = ref.watch(developerOrgsProvider);
+    final loading = !orgs.hasValue && orgs.isLoading;
+    final failed = !orgs.hasValue && !orgs.isLoading;
+    final body = loading
         ? const SkeletonPage()
-        : _error != null
+        : failed
             ? Center(
                 child: Padding(
                     padding: context.insets(const EdgeInsets.all(AppSpacing.xl)),
-                    child: Text(context.l10n.couldNotLoad3('$_error'),
+                    child: Text(context.l10n.couldNotLoad3('${orgs.error}'),
                         textAlign: TextAlign.center)))
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -376,9 +359,9 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
                   ),
                 ),
               ),
-              if (!_loading && _error == null) _invitesBanner(scheme),
+              if (!loading && !failed) _invitesBanner(scheme),
               Expanded(
-                child: _loading || _error != null
+                child: loading || failed
                     ? body
                     : _pageBody(org, personal),
               ),

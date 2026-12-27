@@ -88,7 +88,7 @@ mixin SpacesApi on BuddyApi, AuthApi {
       if (name != null && name.isNotEmpty) 'name': name,
       if (description != null && description.isNotEmpty)
         'description': description,
-      if (public != null) 'public': public,
+      'public': ?public,
     });
   }
 

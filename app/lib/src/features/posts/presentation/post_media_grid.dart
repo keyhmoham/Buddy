@@ -3,17 +3,17 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/corner_clip.dart';
 import '../../../domain/models/uploaded_file.dart';
 import '../../../shared/media/media_preview_screen.dart';
 import '../../../shared/media/play_badge.dart';
 import '../../../shared/widgets/network_content_image.dart';
 import '../../conversation/presentation/widgets/shared_file_viewer.dart';
-import '../../../design/widgets/corner_clip.dart';
-import '../../../design/theme/shapes.dart';
 
 /// A post's images, GIFs and videos: one fills the width, more sit in a
 /// two-column grid (at most four shown, the rest counted on the last tile).
@@ -82,7 +82,7 @@ class PostMediaGrid extends StatelessWidget {
             url: url,
             headers: headers,
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => ColoredBox(
+            errorBuilder: (_, _, _) => ColoredBox(
                 color: context.surfaceColor(SurfaceRole.inset),
                 child: Icon(AppIcons.imageOff,
                     color: scheme.onSurfaceVariant)))

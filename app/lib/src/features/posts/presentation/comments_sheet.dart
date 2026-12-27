@@ -5,7 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
+import '../../../data/providers.dart';
 import '../../../design/layout/breakpoints.dart';
+import '../../../design/theme/halo_ring_cache.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
@@ -15,16 +19,13 @@ import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../domain/models/feed_post.dart';
 import '../../../domain/models/post.dart';
-import '../../../domain/models/profile.dart';
 import '../../../shared/rich_text/rich_post_preview.dart';
 import '../../../shared/widgets/avatar.dart';
 import 'comment_states.dart';
 import 'comment_tile.dart';
+import 'comments.dart';
 import 'post_actions.dart';
 import 'share_post_parts.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../design/theme/halo_ring_cache.dart';
-import '../../../data/providers.dart';
 
 /// Opens the comments of [post]: a centered modal on wide screens and a
 /// bottom sheet on phones. Readers like, reply to and report comments, their
@@ -70,30 +71,19 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
   final _focus = FocusNode();
   final _scroll = ScrollController();
 
-  List<SocialPost> _comments = const [];
-  bool _loading = true;
-  String? _error;
   bool _sending = false;
 
-  /// Ids of comments whose like, or deletion, is on its way to the server.
-  final _liking = <String>{};
+  /// Ids of comments whose deletion is on its way to the node.
   final _deleting = <String>{};
 
-  /// The signed-in reader's profile, for their picture and name.
-  UserProfile? _myProfile;
-
-  String get _me =>
-      ref.read(sessionProvider).session?.accountId ?? '';
-  String get _myHandle =>
-      ref.read(sessionProvider).session?.handle ?? '';
+  String get _me => ref.read(accountIdProvider);
   String get _postId => widget.post.serverId ?? '';
+  Comments get _does => ref.read(commentsProvider(_postId).notifier);
 
   @override
   void initState() {
     super.initState();
     _input.addListener(() => setState(() {}));
-    _load();
-    _loadMe();
   }
 
   @override
@@ -104,88 +94,14 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     super.dispose();
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+  Future<void> _refresh() async {
     try {
-      final list = await ref.read(buddyServiceProvider).fetchComments(_postId);
-      if (!mounted) return;
-      setState(() {
-        _comments = list;
-        _loading = false;
-      });
-      widget.onCount?.call(list.length);
-      unawaited(_resolveAuthors());
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _error = '$e';
-      });
-    }
-  }
-
-  Future<void> _loadMe() async {
-    if (_me.isEmpty) return;
-    try {
-      final me = await ref.read(buddyServiceProvider).fetchUserProfile(_me);
-      if (!mounted) return;
-      setState(() => _myProfile = me);
-      unawaited(_resolveAuthors());
+      ref.invalidate(commentsProvider(_postId));
+      await ref.read(commentsProvider(_postId).future);
     } catch (_) {
-      // The composer keeps the letter.
+      // The page says it.
     }
   }
-
-  /// Profiles fetched for comment authors the server sent without a name.
-  final _authors = <String, Future<UserProfile?>>{};
-
-  /// Fills in the name, handle and picture of every comment whose author
-  /// came without them, fetching each author's profile once.
-  Future<void> _resolveAuthors() async {
-    final missing = {
-      for (final c in _comments)
-        if ((c.authorName.isEmpty && c.authorHandle.isEmpty) ||
-            (c.authorAvatar.isEmpty && c.authorId == _me))
-          c.authorId,
-    }..remove('');
-    if (missing.isEmpty) return;
-    final service = ref.read(buddyServiceProvider);
-    final found = <String, UserProfile>{};
-    await Future.wait([
-      for (final id in missing)
-        (_authors[id] ??= id == _me && _myProfile != null
-                ? Future.value(_myProfile)
-                : service
-                      .fetchUserProfile(id)
-                      .then<UserProfile?>((p) => p)
-                      .catchError((_) => null))
-            .then((p) {
-              // A failed fetch is tried again the next time.
-              if (p == null) _authors.remove(id);
-              if (p != null) found[id] = p;
-            }),
-    ]);
-    if (!mounted || found.isEmpty) return;
-    setState(() {
-      _comments = [
-        for (final c in _comments)
-          if (found[c.authorId] case final p?) _withAuthor(c, p) else c,
-      ];
-    });
-  }
-
-  static SocialPost _withAuthor(SocialPost c, UserProfile p) => c.copyWith(
-    authorName: c.authorName.isNotEmpty ? c.authorName : p.name,
-    authorHandle: c.authorHandle.isNotEmpty ? c.authorHandle : p.handle,
-    authorAvatar: c.authorAvatar.isNotEmpty ? c.authorAvatar : p.avatar,
-  );
-
-  void _snack(String message) => ScaffoldMessenger.maybeOf(
-    context,
-  )?.showSnackBar(SnackBar(content: Text(message)));
 
   void _scrollToEnd() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!_scroll.hasClients) return;
@@ -201,33 +117,14 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     if (body.isEmpty || _sending || _postId.isEmpty) return;
     setState(() => _sending = true);
     try {
-      final id = await ref.read(buddyServiceProvider).commentPost(_postId, body);
+      await _does.add(body);
       if (!mounted) return;
       _input.clear();
-      setState(() {
-        _sending = false;
-        _comments = [
-          ..._comments,
-          SocialPost(
-            id: id,
-            authorId: _me,
-            parentId: _postId,
-            authorName: _myProfile?.name ?? _myHandle,
-            authorHandle: _myProfile?.handle ?? _myHandle,
-            authorAvatar: _myProfile?.avatar ?? '',
-            body: body,
-            createdAt: DateTime.now(),
-          ),
-        ];
-      });
-      widget.onCount?.call(_comments.length);
       _scrollToEnd();
-      // Signs it with the reader's profile if that had not loaded yet.
-      unawaited(_resolveAuthors());
     } catch (e) {
-      if (!mounted) return;
-      setState(() => _sending = false);
-      _snack(context.l10n.couldNotPostYourComment(e));
+      say(appL10n.couldNotPostYourComment(e));
+    } finally {
+      if (mounted) setState(() => _sending = false);
     }
   }
 
@@ -246,35 +143,6 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
       );
     }
     _focus.requestFocus();
-  }
-
-  void _replace(String id, SocialPost Function(SocialPost) change) =>
-      setState(() {
-        _comments = [for (final c in _comments) c.id == id ? change(c) : c];
-      });
-
-  Future<void> _toggleLike(SocialPost c) async {
-    if (_liking.contains(c.id)) return;
-    final liked = c.likedByMe;
-    _liking.add(c.id);
-    _replace(
-      c.id,
-      (p) => p.withLike(
-        likes: liked ? (p.likes > 0 ? p.likes - 1 : 0) : p.likes + 1,
-        likedByMe: !liked,
-      ),
-    );
-    try {
-      if (liked) {
-        await ref.read(buddyServiceProvider).unlikePost(c.id);
-      } else {
-        await ref.read(buddyServiceProvider).likePost(c.id);
-      }
-    } catch (_) {
-      if (mounted) _replace(c.id, (_) => c);
-    } finally {
-      _liking.remove(c.id);
-    }
   }
 
   Future<void> _delete(SocialPost c) async {
@@ -303,17 +171,11 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     if (ok != true || !mounted) return;
     setState(() => _deleting.add(c.id));
     try {
-      await ref.read(buddyServiceProvider).deletePost(c.id);
-      if (!mounted) return;
-      setState(() {
-        _deleting.remove(c.id);
-        _comments = _comments.where((p) => p.id != c.id).toList();
-      });
-      widget.onCount?.call(_comments.length);
+      await _does.delete(c);
     } catch (e) {
-      if (!mounted) return;
-      setState(() => _deleting.remove(c.id));
-      _snack(context.l10n.couldNotDeleteTheComment(e));
+      say(appL10n.couldNotDeleteTheComment(e));
+    } finally {
+      if (mounted) setState(() => _deleting.remove(c.id));
     }
   }
 
@@ -321,27 +183,28 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     final report = await showReportPostDialog(context);
     if (report == null) return;
     try {
-      await ref.read(buddyServiceProvider).reportPost(
-        c.id,
-        reason: report.reason,
-        note: report.note,
-      );
-      _snack(context.l10n.thanksTheAdminsWillReviewThis);
+      await _does.report(c, reason: report.reason, note: report.note);
+      say(appL10n.thanksTheAdminsWillReviewThis);
     } catch (e) {
-      _snack(context.l10n.couldNotReportTheComment(e));
+      say(appL10n.couldNotReportTheComment(e));
     }
   }
 
   Future<void> _copy(SocialPost c) async {
     await Clipboard.setData(ClipboardData(text: markupPlainText(c.body)));
-    _snack(context.l10n.commentCopied);
+    say(appL10n.commentCopied);
   }
-
-  bool get _loaded => !_loading && _error == null;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final read = ref.watch(commentsProvider(_postId));
+    ref.listen(commentsProvider(_postId), (before, now) {
+      final count = now.value?.length;
+      if (count != null && count != before?.value?.length) {
+        widget.onCount?.call(count);
+      }
+    });
     // Sheet / adaptive dialog host paints the glass; keep the body clear.
     final inSheet =
         widget.inBottomSheet || AppSheetScope.inSheetOf(context);
@@ -349,15 +212,15 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
       color: Colors.transparent,
       child: Column(
         children: [
-          _header(scheme, inSheet: inSheet),
-          Expanded(child: _body(scheme)),
+          _header(scheme, read.value?.length, inSheet: inSheet),
+          Expanded(child: _body(read)),
           _composer(scheme),
         ],
       ),
     );
   }
 
-  Widget _header(ColorScheme scheme, {required bool inSheet}) => Padding(
+  Widget _header(ColorScheme scheme, int? count, {required bool inSheet}) => Padding(
     // Sheet chrome already has a drag handle; tighten the title inset.
     padding: context.insetsDirectional(EdgeInsetsDirectional.fromSTEB(20, inSheet ? 4 : 12, 8, 4)),
     child: Row(
@@ -369,9 +232,9 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
         SizedBox(width: context.space(8)),
         AnimatedSwitcher(
           duration: context.motion(180),
-          child: _loaded
+          child: count != null
               ? Container(
-                  key: ValueKey(_comments.length),
+                  key: ValueKey(count),
                   padding: context.insets(const EdgeInsets.symmetric(
                     horizontal: 8,
                     vertical: 2,
@@ -381,7 +244,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
                     shape: context.style.shapeOf(context.corners(99)),
                   ),
                   child: Text(
-                    '${_comments.length}',
+                    '$count',
                     style: TextStyle(
                       fontSize: context.text.small,
                       fontWeight: context.weight(700),
@@ -401,12 +264,13 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     ),
   );
 
-  Widget _body(ColorScheme scheme) {
+  Widget _body(AsyncValue<List<SocialPost>> read) {
     final preview = Padding(
       padding: context.insets(const EdgeInsets.fromLTRB(16, 4, 16, 8)),
       child: SharePostPreview(post: widget.post),
     );
-    if (_loading) {
+    final comments = read.value;
+    if (comments == null && read.isLoading) {
       return ListView(
         physics: const NeverScrollableScrollPhysics(),
         children: [
@@ -415,7 +279,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
         ],
       );
     }
-    if (_error != null) {
+    if (comments == null) {
       return ListView(
         children: [
           preview,
@@ -424,7 +288,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
             title: context.l10n.commentsCouldNotBeLoaded,
             text: context.l10n.checkYourConnectionAndTryAgain,
             action: FilledButton.tonalIcon(
-              onPressed: _load,
+              onPressed: _refresh,
               icon: Icon(AppIcons.refreshCw, size: context.iconSize(18)),
               label: Text(context.l10n.retry),
             ),
@@ -432,7 +296,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
         ],
       );
     }
-    if (_comments.isEmpty) {
+    if (comments.isEmpty) {
       return ListView(
         children: [
           preview,
@@ -449,14 +313,14 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
       );
     }
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: _refresh,
       child: ListView.builder(
         controller: _scroll,
         padding: context.insets(const EdgeInsets.only(bottom: 12)),
-        itemCount: _comments.length + 1,
+        itemCount: comments.length + 1,
         itemBuilder: (context, i) {
           if (i == 0) return preview;
-          final c = _comments[i - 1];
+          final c = comments[i - 1];
           return CommentTile(
             key: ValueKey(c.id),
             comment: c,
@@ -465,7 +329,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
             busy: _deleting.contains(c.id),
             headers: ref.read(buddyServiceProvider).authHeaders(),
             resolveUrl: ref.read(buddyServiceProvider).resolveContentUrl,
-            onLike: () => _toggleLike(c),
+            onLike: () => _does.toggleLike(c),
             onReply: () => _replyTo(c),
             onCopy: () => _copy(c),
             onDelete: () => _delete(c),
@@ -495,7 +359,14 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
           children: [
             Padding(
               padding: context.insets(const EdgeInsets.only(bottom: 4)),
-              child: AppAvatar(_myProfile?.name ?? _myHandle, size: 36, avatar: ref.read(sessionProvider).avatar, identity: HaloRingCache.person(_me)),
+              child: AppAvatar(
+                ref.watch(accountProvider(_me)).value?.name ??
+                    ref.watch(sessionProvider).session?.handle ??
+                    '',
+                size: 36,
+                avatar: ref.watch(sessionProvider).avatar,
+                identity: HaloRingCache.person(_me),
+              ),
             ),
             SizedBox(width: context.space(10)),
             Expanded(

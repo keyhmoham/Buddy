@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../design/tokens/theme_surface.dart';
 import '../../../design/theme/theme_chrome.dart';
+import '../../../design/tokens/theme_surface.dart';
 
 /// A placeholder comment shown while the comments load.
 class CommentSkeleton extends StatelessWidget {
-  const CommentSkeleton({required this.wide});
+  const CommentSkeleton({super.key, required this.wide});
   final bool wide;
 
   @override
@@ -54,7 +54,7 @@ class CommentSkeleton extends StatelessWidget {
 }
 
 class EmptyState extends StatelessWidget {
-  const EmptyState({
+  const EmptyState({super.key, 
     required this.icon,
     required this.title,
     required this.text,

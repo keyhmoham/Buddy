@@ -53,12 +53,13 @@ class ChatPatternPainter extends CustomPainter {
             Offset(scale, -scale * .5),
             paint,
           );
-          for (var x = -1; x <= 1; x++)
+          for (var x = -1; x <= 1; x++) {
             canvas.drawCircle(
               Offset(x * scale * .65, x.isEven ? -2 : 4),
               2.2,
               paint,
             );
+          }
           break;
         case 2:
           final path = Path()
@@ -70,7 +71,7 @@ class ChatPatternPainter extends CustomPainter {
           canvas.drawPath(path, paint);
           break;
         case 3:
-          for (var bar = 0; bar < 3; bar++)
+          for (var bar = 0; bar < 3; bar++) {
             canvas.drawRRect(
               RRect.fromRectAndRadius(
                 Rect.fromLTWH(
@@ -83,6 +84,7 @@ class ChatPatternPainter extends CustomPainter {
               ),
               paint,
             );
+          }
           break;
         default:
           canvas.drawCircle(Offset.zero, scale, paint);

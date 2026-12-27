@@ -7,12 +7,16 @@ import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/when.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../data/providers.dart';
+import '../../../design/customization/app_style.dart';
+import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/docked_panel.dart';
 import '../../../design/widgets/page_app_bar.dart';
+import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/row_parts.dart';
@@ -20,10 +24,6 @@ import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import 'assistant_common.dart';
 import 'today.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../design/customization/app_style.dart';
-import '../../../design/widgets/page_metrics.dart';
-import '../../../data/providers.dart';
 
 /// Opens the day and its tasks: a page on phones, a panel at the side on
 /// wider screens.
@@ -31,7 +31,7 @@ Future<void> showTasksPanel(
   BuildContext context,
 ) => showPageOrDock(
   context,
-  (_) => TasksPanel(),
+  (_) => const TasksPanel(),
   barrierLabel: context.l10n.closeTasks,
 );
 

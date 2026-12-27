@@ -1,5 +1,5 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/core/network/node_config.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   // The tests run on the VM, not the web: there is no page origin to be "same" as.

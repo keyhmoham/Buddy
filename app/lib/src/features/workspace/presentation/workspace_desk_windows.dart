@@ -1,35 +1,35 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../data/providers.dart';
 import '../../../design/customization/props/color_props.dart';
 import '../../../design/theme/place_accent.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../elpian/core/media.dart' show ElpianMediaScope;
-import '../../../shared/files/file_types.dart';
-import '../../desk/presentation/desk_controller.dart';
-import '../../desk/presentation/floating_desk.dart';
-import '../../tools/presentation/runtime/tool_media.dart';
-import '../../tools/data/tools_api.dart';
-import '../../../shared/elpian/frontend_presentation.dart';
-import '../../conversation/presentation/widgets/shared_file_viewer.dart';
-import '../../computer/presentation/preview_view.dart';
-import '../../computer/presentation/computer_session.dart';
 import '../../../domain/models/tool_models.dart';
-import '../../files/presentation/file_viewer.dart';
-import '../../tools/presentation/tool_frontend_view.dart';
-import '../../tools/presentation/mcp_app_view.dart';
-import '../../desk/presentation/desk_report_view.dart';
-import '../../desk/domain/desk_models.dart';
-import '../../tools/presentation/elpian_app/elpian_app_view.dart';
+import '../../../elpian/core/media.dart' show ElpianMediaScope;
+import '../../../shared/elpian/frontend_presentation.dart';
+import '../../../shared/files/file_types.dart';
 import '../../../shared/ui_kit/compact_summary.dart';
-import '../../../data/providers.dart';
+import '../../computer/presentation/computer_session.dart';
+import '../../computer/presentation/preview_view.dart';
+import '../../conversation/presentation/widgets/shared_file_viewer.dart';
+import '../../desk/domain/desk_models.dart';
+import '../../desk/presentation/desk_controller.dart';
+import '../../desk/presentation/desk_report_view.dart';
+import '../../desk/presentation/floating_desk.dart';
+import '../../files/presentation/file_viewer.dart';
+import '../../tools/data/tools_api.dart';
+import '../../tools/presentation/elpian_app/elpian_app_view.dart';
+import '../../tools/presentation/mcp_app_view.dart';
+import '../../tools/presentation/runtime/tool_media.dart';
+import '../../tools/presentation/tool_frontend_view.dart';
 
 /// A pinned result shown with a tool's app: the app runs once the pin is
 /// opened, not in the preview.
 /// A pinned web page: it loads when opened, not in the preview.
 class WebPinPreview extends StatelessWidget {
-  const WebPinPreview({required this.title});
+  const WebPinPreview({super.key, required this.title});
   final String title;
 
   @override
@@ -58,7 +58,7 @@ class WebPinPreview extends StatelessWidget {
 /// A workspace file's icon, name and folder: a pinned file, or a file
 /// window as a phone-board widget.
 class FilePreview extends StatelessWidget {
-  const FilePreview({required this.path});
+  const FilePreview({super.key, required this.path});
   final String path;
 
   @override
@@ -99,7 +99,7 @@ class FilePreview extends StatelessWidget {
 }
 
 class AppPinPreview extends StatelessWidget {
-  const AppPinPreview({required this.name});
+  const AppPinPreview({super.key, required this.name});
   final String name;
 
   @override
@@ -126,7 +126,7 @@ class AppPinPreview extends StatelessWidget {
 }
 
 class MachineFace extends StatelessWidget {
-  const MachineFace({required this.pointer});
+  const MachineFace({super.key, required this.pointer});
   final Offset pointer;
   @override
   Widget build(BuildContext context) {
@@ -173,7 +173,7 @@ class MachineFace extends StatelessWidget {
 /// Empty space does not take taps. Only windows opened from the widget grid,
 /// the library, or an agent are shown; the grid itself stays in the desk pane.
 class DeskFloatLayer extends StatelessWidget {
-  const DeskFloatLayer({
+  const DeskFloatLayer({super.key, 
     required this.controller,
     required this.spaceId,
     required this.roomId,
@@ -209,7 +209,7 @@ class DeskFloatLayer extends StatelessWidget {
 /// Hosts [DeskFloatLayer] on the root overlay for as long as this widget
 /// is mounted (the desktop pane layout).
 class DeskWindowPortal extends StatefulWidget {
-  const DeskWindowPortal({required this.layer, required this.child});
+  const DeskWindowPortal({super.key, required this.layer, required this.child});
 
   final Widget layer;
   final Widget child;

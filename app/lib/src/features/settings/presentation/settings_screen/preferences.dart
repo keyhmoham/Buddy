@@ -73,9 +73,7 @@ mixin _SettingsScreenPreferences on _SettingsScreenBase {
       }
       await _measureCache();
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.localCacheCleared)));
+      context.showMessage(context.l10n.localCacheCleared);
     } catch (_) {}
   }
 

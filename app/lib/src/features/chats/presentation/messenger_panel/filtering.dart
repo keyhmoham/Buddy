@@ -85,8 +85,9 @@ mixin _ChatListFiltering on _ChatListBase {
       if (chat.isBuddy || chat.home) continue;
       for (final f in ChatFilter.values) {
         if (!_inFilter(f, chat)) continue;
-        if (chat.direct || countedSpaces[f]!.add(chat.spaceId))
+        if (chat.direct || countedSpaces[f]!.add(chat.spaceId)) {
           counts[f] = counts[f]! + 1;
+        }
       }
       if (!_inFilter(_filter, chat)) continue;
       if (!_inNetwork(chat)) continue;
@@ -95,8 +96,9 @@ mixin _ChatListFiltering on _ChatListBase {
         continue;
       }
       if (!_chatMatches(chat, q) &&
-          !(q.isEmpty || chat.spaceName.toLowerCase().contains(q)))
+          !(q.isEmpty || chat.spaceName.toLowerCase().contains(q))) {
         continue;
+      }
       final existing = roomsBySpace[chat.spaceId];
       if (existing == null) {
         final entry = SpaceEntry(chat.spaceId)..rooms.add(chat);

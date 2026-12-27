@@ -288,12 +288,13 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
   Widget _invitations() {
     final response = asJsonMap(widget.results['spaces.invitations_list']);
     final rows = asJsonMaps(response['invitations']);
-    if (rows.isEmpty)
+    if (rows.isEmpty) {
       return AdminEmptyState(
         context.l10n.noInvitations,
         context.l10n.newProjectInvitationsWillAppearHere,
         icon: AppIcons.mailCheck,
       );
+    }
     return Column(
       children: [
         for (final invite in rows)
@@ -314,7 +315,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
                           style: TextStyle(fontWeight: context.weight(700)),
                         ),
                         Text(
-                          context.l10n.invitedByWhoOnDate('${invite['inviter_handle'] ?? asJsonMap(invite['inviter'])['handle'] ?? context.l10n.aTeammate}', '${accountDate(invite['created_at'])}'),
+                          context.l10n.invitedByWhoOnDate('${invite['inviter_handle'] ?? asJsonMap(invite['inviter'])['handle'] ?? context.l10n.aTeammate}', accountDate(invite['created_at'])),
                           style: TextStyle(
                             fontSize: context.text.small,
                             color: Theme.of(

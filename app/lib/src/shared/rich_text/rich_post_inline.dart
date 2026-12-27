@@ -5,9 +5,9 @@ import '../../core/l10n/l10n.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/corner_clip.dart';
 import '../widgets/network_content_image.dart';
 import 'rich_post_blocks.dart';
-import '../../design/widgets/corner_clip.dart';
 
 /// Builds a rich [TextSpan] from inline tokens.
 InlineSpan inline(
@@ -113,7 +113,7 @@ InlineSpan _tokenSpan(
                   headers: headers,
                   width: 220,
                   fit: BoxFit.fitWidth,
-                  errorBuilder: (_, __, ___) => mediaFallback(
+                  errorBuilder: (_, _, _) => mediaFallback(
                       AppIcons.image, context.l10n.image2(raw))),
             ),
           ));
