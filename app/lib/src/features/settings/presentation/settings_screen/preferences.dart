@@ -36,7 +36,7 @@ mixin _SettingsScreenPreferences on _SettingsScreenBase {
       message: context.l10n.savedDraftsAndCachedDataOn,
       action: context.l10n.clearCache,
     );
-    if (!ok) return;
+    if (!ok || !mounted) return;
     await ref.read(deviceCacheProvider.notifier).clear();
     say(appL10n.localCacheCleared);
   }

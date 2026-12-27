@@ -84,7 +84,7 @@ class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
       context: context,
       builder: (_) => _ThreadTitleDialog(initial: thread.title),
     );
-    if (title == null || title.trim().isEmpty) return;
+    if (title == null || title.trim().isEmpty || !mounted) return;
     try {
       await ref.read(buddyServiceProvider).renameRoomThread(thread.id, title.trim());
       if (mounted) ref.invalidate(_read);
@@ -111,7 +111,7 @@ class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
         ],
       ),
     );
-    if (ok != true) return;
+    if (ok != true || !mounted) return;
     try {
       await ref.read(buddyServiceProvider).deleteRoomThread(thread.id);
       if (!mounted) return;

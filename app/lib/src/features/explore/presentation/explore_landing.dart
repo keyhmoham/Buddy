@@ -279,7 +279,7 @@ class TodayCard extends ConsumerWidget {
           borderRadius: context.corners(AppShape.inner),
           onTap: () async {
             await showTasksPanel(context);
-            await ref.read(todayProvider.notifier).load();
+            if (context.mounted) await ref.read(todayProvider.notifier).load();
           },
           child: Padding(
             padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 12)),

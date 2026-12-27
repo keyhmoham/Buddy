@@ -72,6 +72,7 @@ class _NewChatPageState extends ConsumerState<NewChatPage> {
         final bots = await service
             .searchBots(q, kind: 'agent', limit: 12)
             .catchError((_) => <Map<String, dynamic>>[]);
+        if (!mounted) return;
         final me = ref.read(sessionProvider).session?.accountId;
         final mine = {for (final b in _agentsOf(ref.read(myBotsProvider))) b.id};
         final onNetworks = await _searchNetworks(q);

@@ -82,8 +82,10 @@ class _AddAppDialogState extends ConsumerState<AddAppDialog> {
   /// runs with each person's own account. A cancelled sign-in takes the app
   /// back out, so the space only gets apps the person finished adding.
   Future<void> _attach(String botId, String name, String auth) async {
+    // Taken now: the app is taken back out even when this sheet is gone.
+    final service = ref.read(buddyServiceProvider);
     setState(() => _step = inLanguage('Adding $name…', 'افزودن $name…'));
-    await ref.read(buddyServiceProvider).addBotToSpace(widget.spaceId, botId);
+    await service.addBotToSpace(widget.spaceId, botId);
     if (!mounted) return;
     setState(() => _step = null);
     if (personalApp(auth)) {
@@ -91,7 +93,7 @@ class _AddAppDialogState extends ConsumerState<AddAppDialog> {
           botId: botId, spaceId: widget.spaceId, name: name);
       if (!connected) {
         try {
-          await ref.read(buddyServiceProvider).removeBotFromSpace(widget.spaceId, botId);
+          await service.removeBotFromSpace(widget.spaceId, botId);
         } catch (_) {
           // It is still in the space; let the caller show it.
           _added = true;

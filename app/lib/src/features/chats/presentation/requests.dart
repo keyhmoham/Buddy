@@ -17,6 +17,6 @@ class Requests extends AsyncNotifier<List<Packet>> {
 
   Future<void> answer(Packet request, String body) async {
     await ref.read(buddyServiceProvider).respondToAsk(request.id, body);
-    ref.invalidateSelf();
+    if (ref.mounted) ref.invalidateSelf();
   }
 }

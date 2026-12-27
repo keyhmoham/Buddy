@@ -42,11 +42,12 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
   }
 
   Future<void> _edit([LlmProvider? provider]) async {
+    final kinds = ref.read(llmProvidersProvider).value?.kinds ?? const <LlmKind>[];
     final saved = await showAppDialog<bool>(
       context: context,
-      builder: (_) => _ProviderDialog(kinds: ref.read(llmProvidersProvider).value?.kinds ?? const [], provider: provider),
+      builder: (_) => _ProviderDialog(kinds: kinds, provider: provider),
     );
-    if (saved == true) await _refresh();
+    if (saved == true && mounted) await _refresh();
   }
 
   Future<void> _delete(LlmProvider p) async {
@@ -66,7 +67,7 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
         ],
       ),
     );
-    if (ok != true) return;
+    if (ok != true || !mounted) return;
     try {
       await ref.read(buddyServiceProvider).adminDeleteLlmProvider(p.id);
       await _refresh();

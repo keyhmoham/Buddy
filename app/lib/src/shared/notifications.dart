@@ -63,6 +63,6 @@ class Invitations extends AsyncNotifier<List<Invitation>> {
   /// Goes into the space, or not. The invitation is gone either way.
   Future<void> answer(Invitation invitation, {required bool accept}) async {
     await ref.read(buddyServiceProvider).answerInvitation(invitation.id, accept: accept);
-    ref.invalidateSelf();
+    if (ref.mounted) ref.invalidateSelf();
   }
 }

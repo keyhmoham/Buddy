@@ -127,6 +127,7 @@ class _AvatarEditorState extends ConsumerState<AvatarEditor> {
       return;
     }
     if (picked == null || !mounted) return;
+    final service = ref.read(buddyServiceProvider);
     setState(() => _busy = true);
     try {
       final bytes = await picked.readAsBytes();
@@ -138,12 +139,12 @@ class _AvatarEditorState extends ConsumerState<AvatarEditor> {
       final mime = picked.mimeType?.startsWith('image/') == true
           ? picked.mimeType!
           : _mimeOf(picked.name);
-      final id = await ref.read(buddyServiceProvider).uploadAvatar(
+      final id = await service.uploadAvatar(
         name: picked.name,
         mime: mime,
         bytes: bytes,
       );
-      await _save(id);
+      if (mounted) await _save(id);
     } catch (e) {
       say(appL10n.theCouldNotBeChanged(widget.subject, e));
     } finally {

@@ -62,13 +62,15 @@ class _DevicesPanelState extends ConsumerState<DevicesPanel> {
   Future<void> _refresh() => ref.refresh(_devicesProvider.future);
 
   Future<void> _revoke({DeviceSession? session, bool others = false}) async {
+    // Signing this device out must not depend on the panel being open.
+    final signedIn = ref.read(sessionProvider.notifier);
     setState(() => _busy = true);
     try {
       await ref
           .read(buddyServiceProvider)
           .sessionRevoke(session: session?.id, others: others);
       if (session?.current ?? false) {
-        await ref.read(sessionProvider.notifier).logout();
+        await signedIn.logout();
         if (mounted) await Navigator.of(context).maybePop();
         return;
       }

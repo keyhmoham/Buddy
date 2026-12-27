@@ -128,7 +128,7 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
   Future<void> _createOrg() async {
     final name = await ask(context, context.l10n.newOrganization, context.l10n.name,
         hint: context.l10n.acmeLabs, action: context.l10n.create);
-    if (name == null || name.trim().isEmpty) return;
+    if (name == null || name.trim().isEmpty || !mounted) return;
     try {
       final r = await ref.read(buddyServiceProvider)
           .developer('org_create', {'name': name.trim()});

@@ -109,14 +109,15 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
   Future<void> _edit() async {
     final id = post.serverId;
     if (id == null) return;
+    final service = ref.read(buddyServiceProvider);
     final body = await showPostEditor(context,
         initial: post.body, title: context.l10n.editPost, publishLabel: context.l10n.save);
     if (body == null || body.trim().isEmpty || body.trim() == post.body) {
       return;
     }
-    setState(() => _busy = true);
+    if (mounted) setState(() => _busy = true);
     try {
-      await ref.read(buddyServiceProvider).updatePost(id, body.trim());
+      await service.updatePost(id, body.trim());
       widget.onEdited?.call(body.trim());
       say(appL10n.postUpdated);
     } catch (e) {
@@ -128,10 +129,11 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
 
   Future<void> _delete() async {
     final id = post.serverId;
+    final service = ref.read(buddyServiceProvider);
     if (id == null || !await confirmDeletePost(context)) return;
-    setState(() => _busy = true);
+    if (mounted) setState(() => _busy = true);
     try {
-      await ref.read(buddyServiceProvider).deletePost(id);
+      await service.deletePost(id);
       widget.onDeleted?.call();
       say(appL10n.postDeleted);
     } catch (e) {
@@ -144,11 +146,11 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
   Future<void> _report() async {
     final id = post.serverId;
     if (id == null) return;
+    final service = ref.read(buddyServiceProvider);
     final report = await showReportPostDialog(context);
     if (report == null) return;
     try {
-      await ref.read(buddyServiceProvider)
-          .reportPost(id, reason: report.reason, note: report.note);
+      await service.reportPost(id, reason: report.reason, note: report.note);
       say(appL10n.thanksTheAdminsWillReviewThis2);
     } catch (e) {
       say(appL10n.couldNotReportThePost(e));

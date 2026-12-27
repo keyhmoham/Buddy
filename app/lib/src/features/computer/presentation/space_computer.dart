@@ -132,7 +132,7 @@ class Previews extends AsyncNotifier<List<PublishedPreview>> {
 
   Future<PublishedPreview> publish(int port, {String title = ''}) async {
     final published = await ref.read(buddyServiceProvider).publishPreview(space, port, title: title);
-    ref.invalidateSelf();
+    if (ref.mounted) ref.invalidateSelf();
     return published;
   }
 

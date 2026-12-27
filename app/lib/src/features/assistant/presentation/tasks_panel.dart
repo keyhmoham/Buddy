@@ -408,7 +408,7 @@ class SuggestionBanner extends ConsumerWidget {
     if (task.isEmpty) return const SizedBox.shrink();
     Future<void> answer(String action) async {
       final done = await runAction(context, 'proactive', action, {'id': task['id']});
-      if (done != null) ref.invalidate(suggestionProvider);
+      if (done != null && context.mounted) ref.invalidate(suggestionProvider);
     }
 
     return Material(
