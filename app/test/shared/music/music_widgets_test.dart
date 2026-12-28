@@ -124,7 +124,7 @@ void main() {
     engine.at(const Duration(seconds: 7));
     await tester.pump();
     expect(find.text('0:07'), findsOneWidget);
-    expect(find.text('-3:00'), findsOneWidget, reason: 'the length the sender gave, until the file says its own');
+    expect(find.text('3:07'), findsOneWidget, reason: 'the length the sender gave, until the file says its own');
 
     await container.read(musicPlayerProvider.notifier).close();
     await tester.pumpAndSettle();

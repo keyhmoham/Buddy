@@ -8,7 +8,8 @@ import '../../core/l10n/l10n.dart';
 import '../../design/customization/app_style.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/chat_parts.dart';
+import '../../design/widgets/corner_clip.dart';
 import '../../design/widgets/page_metrics.dart';
 import '../navigation/app_routes.dart';
 import 'music_cover.dart';
@@ -59,10 +60,14 @@ class MusicPlayerHost extends ConsumerWidget {
   }
 }
 
-/// The track that plays, with play and pause, its progress as a line under it, and a button that ends the music.
-/// Tapping it opens the full player.
+/// The track that plays, as one floating island like the bars of the pages: its cover, its name and who made it, a
+/// round play and pause button and a close button, with the track's progress as a line along the island's bottom
+/// edge. Tapping the name opens the full player.
 class MusicMiniBar extends ConsumerWidget {
   const MusicMiniBar({super.key});
+
+  /// The island's height, and the space over it and beside it.
+  static const _height = 56.0, _top = 4.0, _side = 12.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -72,97 +77,112 @@ class MusicMiniBar extends ConsumerWidget {
     final player = ref.read(musicPlayerProvider.notifier);
     final palette = context.palette;
     final tap = context.metrics.tap;
-    return Material(
-      color: context.surfaceColor(SurfaceRole.overlay),
-      child: Padding(
-        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
+    final play = tap - context.space(8);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(_side, MediaQuery.paddingOf(context).top + _top, _side, 0),
+      child: SizedBox(
+        height: _height,
+        child: ChatIsland(
+          child: Material(
+            type: MaterialType.transparency,
+            child: Stack(
               children: [
-                SizedBox(
-                  width: tap,
-                  height: tap,
-                  child: IconButton(
-                    onPressed: player.toggle,
-                    icon: state.loading
-                        ? SizedBox.square(
-                            dimension: context.iconSize(20),
-                            child: const CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Icon(
-                            state.failed
-                                ? AppIcons.refreshCw
-                                : state.playing
-                                ? AppIcons.pause
-                                : AppIcons.play,
-                            color: palette.accent,
-                          ),
-                  ),
-                ),
-                Expanded(
-                  child: Semantics(
-                    button: true,
-                    label: inlineText(context, 'Open the music player', 'باز کردن پخش‌کننده موسیقی'),
-                    child: InkWell(
-                      onTap: () => openMusicPlayer(appNavigatorKey.currentContext ?? context),
-                      child: SizedBox(
-                        height: tap,
-                        child: Row(
-                          children: [
-                            MusicCover(name: track.title, size: context.space(32), corner: context.space(8)),
-                            SizedBox(width: context.space(10)),
-                            Expanded(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    track.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: context.text.label,
-                                      fontWeight: context.weight(700),
-                                      color: palette.ink,
-                                    ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        button: true,
+                        label: inlineText(context, 'Open the music player', 'باز کردن پخش\u200cکننده موسیقی'),
+                        child: InkWell(
+                          onTap: () => openMusicPlayer(appNavigatorKey.currentContext ?? context),
+                          child: Padding(
+                            padding: EdgeInsetsDirectional.only(start: context.space(8)),
+                            child: Row(
+                              children: [
+                                MusicCover(
+                                  name: track.title,
+                                  size: _height - 2 * context.space(8),
+                                  corner: context.space(10),
+                                ),
+                                SizedBox(width: context.space(10)),
+                                Expanded(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        track.title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: context.text.body,
+                                          fontWeight: context.weight(700),
+                                          color: palette.ink,
+                                        ),
+                                      ),
+                                      if (track.subtitle.isNotEmpty || state.failed)
+                                        Text(
+                                          state.failed ? context.l10n.cannotPlayHere : track.subtitle,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(fontSize: context.text.small, color: palette.secondary),
+                                        ),
+                                    ],
                                   ),
-                                  if (track.subtitle.isNotEmpty)
-                                    Text(
-                                      state.failed ? context.l10n.cannotPlayHere : track.subtitle,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(fontSize: context.text.small, color: palette.secondary),
-                                    ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                    SizedBox(
+                      width: play,
+                      height: play,
+                      child: IconButton.filled(
+                        onPressed: player.toggle,
+                        style: IconButton.styleFrom(
+                          backgroundColor: palette.accent,
+                          foregroundColor: Colors.white,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        icon: state.loading
+                            ? SizedBox.square(
+                                dimension: context.iconSize(18),
+                                child: const CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                              )
+                            : Icon(
+                                state.failed
+                                    ? AppIcons.refreshCw
+                                    : state.playing
+                                    ? AppIcons.pause
+                                    : AppIcons.play,
+                                size: context.iconSize(20),
+                              ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: tap,
+                      height: tap,
+                      child: IconButton(
+                        onPressed: player.close,
+                        icon: Icon(AppIcons.close, color: palette.secondary, size: context.iconSize(20)),
+                      ),
+                    ),
+                    SizedBox(width: context.space(4)),
+                  ],
                 ),
-                SizedBox(
-                  width: tap,
-                  height: tap,
-                  child: IconButton(
-                    onPressed: player.close,
-                    icon: Icon(AppIcons.close, color: palette.secondary, size: context.iconSize(20)),
-                  ),
-                ),
+                const Positioned(left: _side + 4, right: _side + 4, bottom: 4, child: _Progress()),
               ],
             ),
-            const _Progress(),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// A thin line along the bottom of the bar: how much of the track has played.
+/// A line along the island's bottom: the part of the track that has played, from the start edge.
 class _Progress extends ConsumerWidget {
   const _Progress();
 
@@ -170,10 +190,24 @@ class _Progress extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final length = ref.watch(musicPlayerProvider.select((s) => s.length));
     final at = ref.watch(musicPositionProvider).value ?? Duration.zero;
-    return LinearProgressIndicator(
-      minHeight: 2,
-      value: length <= Duration.zero ? 0 : (at.inMilliseconds / length.inMilliseconds).clamp(0.0, 1.0),
-      backgroundColor: context.palette.divider,
+    final done = length <= Duration.zero ? 0.0 : (at.inMilliseconds / length.inMilliseconds).clamp(0.0, 1.0);
+    // One track with one fill, rounded, so nothing of it stands apart.
+    return CornerClip(
+      corners: BorderRadius.circular(2),
+      child: SizedBox(
+        height: 3,
+        child: ColoredBox(
+          color: context.palette.divider,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FractionallySizedBox(
+              widthFactor: done,
+              heightFactor: 1,
+              child: ColoredBox(color: context.palette.accent),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
