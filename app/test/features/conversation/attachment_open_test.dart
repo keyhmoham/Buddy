@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:buddy/src/domain/models/uploaded_file.dart';
 import 'package:buddy/src/features/conversation/presentation/widgets/attachment_bubble.dart';
+import 'package:buddy/src/features/conversation/presentation/widgets/shared_file_viewer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -38,6 +39,31 @@ void main() {
     expect(reads, 1);
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.text('Release notes', findRichText: true), findsOneWidget);
+    expect(find.byTooltip('Download'), findsWidgets);
+  });
+
+  testWidgets('a photo not sent yet opens in the same shared viewer, from its own bytes', (tester) async {
+    final png = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    );
+    final file = UploadedFile(id: '', name: 'new.png', mime: 'image/png', size: png.length, bytes: png);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: AttachmentBubble(
+              file: file,
+              headers: const {},
+              resolveUrl: (_) => '',
+              fetchBytes: (_) async => throw StateError('not stored yet'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(AttachmentBubble));
+    await tester.pumpAndSettle();
+    expect(find.byType(SharedFileViewer), findsOneWidget);
     expect(find.byTooltip('Download'), findsWidgets);
   });
 }

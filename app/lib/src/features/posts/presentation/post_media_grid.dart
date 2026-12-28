@@ -10,7 +10,6 @@ import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/corner_clip.dart';
 import '../../../domain/models/uploaded_file.dart';
-import '../../../shared/media/media_preview_screen.dart';
 import '../../../shared/media/play_badge.dart';
 import '../../../shared/widgets/network_content_image.dart';
 import '../../conversation/presentation/widgets/shared_file_viewer.dart';
@@ -96,15 +95,8 @@ class PostMediaGrid extends StatelessWidget {
       button: true,
       label: file.isVideo ? context.l10n.playVideo : context.l10n.openImage,
       child: InkWell(
-        // A video plays in the player (a desk window or a sheet); an
-        // image opens full screen.
-        onTap: () => file.isVideo
-            ? openSharedFile(context, file: file, url: url, headers: headers, download: download)
-            : Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => MediaPreviewScreen(file: file, headers: headers, url: url, onDownload: download),
-                ),
-              ),
+        // Every file opens in the one viewer (a desk window, a panel or a sheet).
+        onTap: () => openSharedFile(context, file: file, url: url, headers: headers, download: download),
         child: Stack(
           fit: StackFit.expand,
           children: [

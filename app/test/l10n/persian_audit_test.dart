@@ -497,10 +497,10 @@ void main() {
 
   final interactions = <String, (Widget Function(), Future<void> Function(WidgetTester))>{
     'market apps tab': (() => const MarketScreen(), (t) => tapT(t, 'Apps')),
-    'market create': (
+    'market publish': (
       () => const MarketScreen(),
       (t) async {
-        await t.tap(find.byTooltip(tt('Create')));
+        await t.tap(find.byTooltip(tt('Publish')));
         await settle(t);
       },
     ),

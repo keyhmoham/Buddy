@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/network/cached_image.dart';
 import '../../design/theme/halo_ring_cache.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../domain/models/bot.dart';
@@ -35,7 +36,7 @@ class ChatAvatar extends StatelessWidget {
       return AppAvatar(
         chat.title,
         size: size,
-        image: chat.imageUrl.isEmpty ? null : NetworkImage(chat.imageUrl),
+        image: chat.imageUrl.isEmpty ? null : cachedNetworkImage(chat.imageUrl, cacheWidth: (size * 3).round()),
         identity: HaloRingCache.person(chat.roomId),
       );
     }

@@ -6,6 +6,7 @@ import '../domain/models/chat_summary.dart';
 import '../domain/models/uploaded_file.dart';
 import '../features/chats/presentation/chat_page.dart' as chats;
 import '../features/conversation/presentation/widgets/shared_file_viewer.dart' as files;
+import '../features/music/presentation/music_library_page.dart' as music;
 import '../features/settings/presentation/profile_menu.dart' as settings;
 import '../features/workspace/presentation/workspace_entry.dart' as workspace;
 import '../shared/navigation/app_routes.dart';
@@ -16,6 +17,9 @@ class AppRouter extends AppRoutes {
 
   @override
   Future<void> openChat(BuildContext context, ChatSummary chat) => chats.showChat(context, chat);
+
+  @override
+  Future<void> openMusicLibrary(BuildContext context) => music.openMusicLibrary(context);
 
   @override
   Future<void> openAccountProfile(BuildContext context, {required String accountId, String handle = ''}) =>

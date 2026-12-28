@@ -9,7 +9,7 @@ import '../../../../design/tokens/theme_surface.dart';
 import '../../../../design/widgets/corner_clip.dart';
 import '../../../../domain/models/messenger_find.dart';
 import '../../../../domain/models/messenger_message.dart';
-import '../chat/media_view.dart' show showImageViewer, showVideoViewer;
+import '../../../../shared/media/open_media.dart';
 import '../chat/message_text.dart';
 import '../row_avatar.dart';
 import 'found_sheets.dart';
@@ -238,7 +238,7 @@ class FoundPostMedia extends StatelessWidget {
       image: true,
       label: m.name,
       child: GestureDetector(
-        onTap: () => showImageViewer(context, url, title: m.name),
+        onTap: () => openMediaUrl(context, url: url, name: m.name, mime: m.mime, size: m.size),
         child: FoundPicture(url: url, cacheWidth: 1000),
       ),
     );
@@ -249,7 +249,7 @@ class FoundPostMedia extends StatelessWidget {
     label: inlineText(context, 'Play the video', 'پخش ویدیو'),
     child: GestureDetector(
       key: const ValueKey('found-video'),
-      onTap: () => showVideoViewer(context, api.mediaUrl(m.url) ?? ''),
+      onTap: () => openMediaUrl(context, url: api.mediaUrl(m.url) ?? '', name: m.name, mime: m.mime, size: m.size),
       child: SizedBox(
         width: width,
         height: _heightOf(m, width),

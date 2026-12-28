@@ -45,8 +45,8 @@ class _LoopingClipState extends State<LoopingClip> {
 
   Future<void> _open() async {
     try {
-      // A clip is small: it is kept on this device after the first time and played from there.
-      final file = await localMedia(widget.url, maxBytes: 32 << 20);
+      // Streamed the first time, so that it starts at once, and kept in the background: after that it plays from this device.
+      final file = await localMedia(widget.url, maxBytes: 32 << 20, wait: false);
       final options = VideoPlayerOptions(mixWithOthers: true);
       final c = file != null
           ? VideoPlayerController.file(file, videoPlayerOptions: options)

@@ -13,9 +13,9 @@ import '../../../../design/widgets/corner_clip.dart';
 import '../../../../domain/models/uploaded_file.dart';
 import '../../../../shared/media/audio_bubble.dart';
 import '../../../../shared/media/download_helper.dart';
-import '../../../../shared/media/media_preview_screen.dart';
 import '../../../../shared/media/video_bubble.dart';
 import '../../../../shared/widgets/network_content_image.dart';
+import 'room_music_card.dart';
 import 'shared_file_viewer.dart';
 
 /// Renders a single attached file inside a chat bubble, adapting to its type:
@@ -135,20 +135,28 @@ class AttachmentBubble extends StatelessWidget {
     }
     if (file.isPlayableAudio) {
       if (_audioSupported) {
-        final player = AudioBubble(
+        // Music goes to the app's one player; a voice note plays where it stands.
+        if (file.isMusic) {
+          return RoomMusicCard(
+            file: file,
+            url: _url,
+            urlOf: (f) => resolveUrl?.call(f) ?? f.contentUrl,
+            headers: headers,
+            mine: mine,
+            width: (maxWidth - 60).clamp(120.0, 260.0),
+          );
+        }
+        return AudioBubble(
           url: _url,
           headers: headers,
           mime: file.mime,
           durationLabel: file.durationMs > 0 ? _fmtMs(file.durationMs) : file.humanSize,
           mine: mine,
-          voice: _voiceNote,
+          voice: true,
           seed: file.id.isEmpty ? _url : file.id,
           waveform: file.waveform.isEmpty ? null : file.waveform,
           width: (maxWidth - 60).clamp(120.0, 260.0),
         );
-        // A voice note is just its player; a track also names itself.
-        if (_voiceNote) return player;
-        return _audioCard(context, player);
       }
       return _fallbackMediaCard(context, AppIcons.audioLines, context.l10n.audio(file.humanSize));
     }
@@ -156,12 +164,6 @@ class AttachmentBubble extends StatelessWidget {
     // Documents and everything else.
     return _document(context, scheme);
   }
-
-  /// A recording (voice_….webm, an ogg/opus note) rather than a track.
-  bool get _voiceNote =>
-      file.voice ||
-      file.name.toLowerCase().contains('voice') ||
-      const ['ogg', 'opus', 'amr', 'webm'].contains(file.extension);
 
   static String _fmtMs(int ms) => appDigits(_fmtMsText(ms));
 
@@ -175,43 +177,6 @@ class AttachmentBubble extends StatelessWidget {
       file.mime.contains('html') ||
       file.mime.contains('url') ||
       const ['url', 'webloc', 'htm', 'html'].contains(file.extension);
-
-  /// An audio track: its name over the player, on a card.
-  Widget _audioCard(BuildContext context, Widget player) {
-    final scheme = Theme.of(context).colorScheme;
-    final fg = mine ? scheme.onPrimaryContainer : scheme.onSurface;
-    return Container(
-      padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(10, 10, 12, 10)),
-      decoration: ShapeDecoration(
-        color: mine ? scheme.onPrimaryContainer.withValues(alpha: .08) : context.surfaceColor(SurfaceRole.inset),
-        shape: context.style.shapeOf(context.corners(16)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(AppIcons.music, size: context.iconSize(14), color: fg),
-              SizedBox(width: context.space(5)),
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: maxWidth - 40),
-                child: Text(
-                  file.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(700), color: fg),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: context.space(8)),
-          player,
-        ],
-      ),
-    );
-  }
 
   /// A link: a page's globe, its name and where it opens.
   Widget _link(BuildContext context, ColorScheme scheme) {
@@ -346,16 +311,9 @@ class AttachmentBubble extends StatelessWidget {
       ],
     );
     return GestureDetector(
-      // A stored photo opens like the workspace's own: a card window on the
-      // desk on wide screens, else a bottom sheet. One only in memory (not
-      // sent yet) opens full screen.
-      onTap: () => file.id.isEmpty && file.bytes != null
-          ? Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => MediaPreviewScreen(file: file, headers: headers, bytes: file.bytes, url: _url),
-              ),
-            )
-          : openSharedFile(context, file: file, url: _url, headers: headers, download: fetchBytes),
+      // A photo opens like the workspace's own: a card window on the
+      // desk on wide screens, else a bottom sheet (one not sent yet too).
+      onTap: () => openSharedFile(context, file: file, url: _url, headers: headers, download: fetchBytes),
       child: child,
     );
   }
@@ -414,13 +372,7 @@ class AttachmentBubble extends StatelessWidget {
       ),
     );
     final key = file.id.isNotEmpty ? file.id : _url;
-    final tap = file.id.isEmpty && file.bytes != null
-        ? () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => MediaPreviewScreen(file: file, headers: headers, bytes: file.bytes, url: _url),
-            ),
-          )
-        : () => openSharedFile(context, file: file, url: _url, headers: headers, download: fetchBytes);
+    void tap() => openSharedFile(context, file: file, url: _url, headers: headers, download: fetchBytes);
     return GestureDetector(
       onTap: tap,
       child: _NaturalAspect(

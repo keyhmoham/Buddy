@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/network/cached_image.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../core/utils/file_ids.dart';
 import '../../../../data/providers.dart';
@@ -24,6 +25,7 @@ import '../../../computer/presentation/computer_view.dart' show computerSheetBre
 import '../../../desk/presentation/desk_controller.dart';
 import '../../../files/data/file_reads.dart';
 import '../../../files/presentation/file_viewer.dart';
+import 'room_music_card.dart';
 
 /// Opens a shared file (a video, a photo, a document) to play or read: as a
 /// card window on the desk when a desk is on screen beside it (wide
@@ -88,8 +90,14 @@ class SharedFileViewer extends StatelessWidget {
   final bool showHeader;
   final VoidCallback? onClose;
 
+  /// How the bytes are read to save or open the file: the bytes it already holds (one not sent yet), else the given reader.
+  Future<Uint8List> Function(UploadedFile file)? get _read {
+    final bytes = file.bytes;
+    return bytes != null ? (_) async => bytes : download;
+  }
+
   Future<void> _save(BuildContext context) async {
-    final get = download;
+    final get = _read;
     if (get == null) return;
     final messenger = context.messenger;
     try {
@@ -102,7 +110,7 @@ class SharedFileViewer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final get = download;
+    final get = _read;
     // Documents, books, PDFs, sheets, slides, code: the workspace's own
     // viewer, reading the shared file's bytes.
     if (!file.isVideo && !file.isImage && !file.isPlayableAudio && get != null) {
@@ -178,7 +186,7 @@ class SharedFileViewer extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (download != null)
+                  if (_read != null)
                     IconButton(
                       tooltip: context.l10n.download,
                       onPressed: () => _save(context),
@@ -205,9 +213,13 @@ class SharedFileViewer extends StatelessWidget {
         child: InteractiveViewer(
           maxScale: 6,
           child: Center(
-            child: Image.network(
-              url,
-              headers: headers,
+            // A messenger's picture carries its access in the address: it is read through the app's cache and retries.
+            child: Image(
+              image: file.bytes != null
+                  ? MemoryImage(file.bytes!)
+                  : headers.isEmpty
+                  ? cachedNetworkImage(url)
+                  : NetworkImage(url, headers: headers),
               fit: BoxFit.contain,
               errorBuilder: (_, _, _) => Icon(AppIcons.imageOff, color: Colors.white54, size: context.iconSize(56)),
             ),
@@ -232,15 +244,26 @@ class SharedFileViewer extends StatelessWidget {
                 style: TextStyle(fontWeight: context.weight(700)),
               ),
               SizedBox(height: context.space(16)),
-              AudioBubble(
-                url: url,
-                headers: headers,
-                mime: file.mime,
-                durationLabel: file.humanSize,
-                voice: file.isVoice,
-                seed: file.id.isEmpty ? url : file.id,
-                width: 220,
-              ),
+              if (file.isMusic)
+                // Music plays in the app's one player, which stays open when this window is closed.
+                RoomMusicCard(
+                  file: file,
+                  url: url,
+                  urlOf: (f) => f.contentUrl,
+                  headers: headers,
+                  mine: false,
+                  width: 220,
+                )
+              else
+                AudioBubble(
+                  url: url,
+                  headers: headers,
+                  mime: file.mime,
+                  durationLabel: file.humanSize,
+                  voice: file.isVoice,
+                  seed: file.id.isEmpty ? url : file.id,
+                  width: 220,
+                ),
             ],
           ),
         ),
@@ -258,7 +281,7 @@ class SharedFileViewer extends StatelessWidget {
             [file.mime, file.humanSize].where((s) => s.isNotEmpty).join(' · '),
             style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
           ),
-          if (download != null) ...[
+          if (_read != null) ...[
             SizedBox(height: context.space(16)),
             FilledButton.icon(
               onPressed: () => _save(context),

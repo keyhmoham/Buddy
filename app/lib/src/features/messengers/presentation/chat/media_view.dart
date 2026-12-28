@@ -2,7 +2,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/cached_image.dart';
@@ -18,9 +17,10 @@ import '../../../../design/tokens/theme_surface.dart';
 import '../../../../design/widgets/corner_clip.dart';
 import '../../../../domain/models/messenger_message.dart';
 import '../../../../shared/media/audio_bubble.dart';
-import '../../../../shared/media/media_players.dart';
+import '../../../../shared/media/open_media.dart';
 import '../../../../shared/media/video_bubble.dart';
 import 'animated_media.dart';
+import 'messenger_music_card.dart';
 
 bool get _audioSupported {
   if (kIsWeb) return true;
@@ -164,7 +164,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
       fit: sticker ? BoxFit.contain : BoxFit.cover,
       radius: sticker ? 0 : (widget.radius ?? context.corner(8)),
       fallback: _video(context, m),
-      onTap: sticker ? null : () => showVideoViewer(context, url),
+      onTap: sticker ? null : () => openMediaUrl(context, url: url, name: m.name, mime: m.mime, size: m.size),
     );
   }
 
@@ -197,15 +197,17 @@ class _MessageMediaViewState extends State<MessageMediaView> {
   );
 
   Widget _audio(BuildContext context, BridgedMedia m) {
-    final label = m.durationMs > 0 ? durationLabel(m.durationMs) : sizeLabel(m.size);
     if (!_audioSupported) return _file(context, m, Theme.of(context).colorScheme);
+    // Music goes to the app's one player; a voice note plays where it stands.
+    if (!m.voice) return MessengerMusicCard(api: widget.api, message: widget.message);
+    final label = m.durationMs > 0 ? durationLabel(m.durationMs) : sizeLabel(m.size);
     return AudioBubble(
       url: _url,
       headers: const {},
       mime: m.mime,
       durationLabel: label,
       mine: widget.message.sender.me,
-      voice: m.voice,
+      voice: true,
       seed: widget.message.id,
     );
   }
@@ -234,11 +236,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
     return InkWell(
       key: ValueKey('file-${widget.message.id}'),
       customBorder: context.style.shape(AppSpacing.sm),
-      onTap: () async {
-        final url = _url;
-        final uri = Uri.tryParse(url);
-        if (uri != null) await launchUrl(uri, mode: LaunchMode.externalApplication);
-      },
+      onTap: () => openMediaUrl(context, url: _url, name: m.name, mime: m.mime, size: m.size),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 260),
         child: Padding(
@@ -288,59 +286,8 @@ class _MessageMediaViewState extends State<MessageMediaView> {
     );
   }
 
-  void _open(BuildContext context, String url, BridgedMedia m) => showImageViewer(context, url, title: m.name);
-}
-
-/// A picture full screen, over whatever is showing: the one viewer, whether it was opened from a chat or from the drawer's grid.
-void showImageViewer(BuildContext context, String url, {String title = ''}) {
-  Navigator.of(context).push(
-    PageRouteBuilder<void>(
-      opaque: false,
-      barrierColor: Colors.black87,
-      pageBuilder: (_, _, _) => ImageViewer(url: url, title: title),
-      transitionsBuilder: (_, a, _, c) => FadeTransition(opacity: a, child: c),
-    ),
-  );
-}
-
-/// A video or GIF full screen, over whatever is showing, playing at once with its own controls: the same one step a photo has, with no card to tap first.
-void showVideoViewer(BuildContext context, String url) {
-  Navigator.of(context).push(
-    PageRouteBuilder<void>(
-      opaque: true,
-      barrierColor: Colors.black,
-      pageBuilder: (_, _, _) => VideoViewer(url: url),
-      transitionsBuilder: (_, a, _, c) => FadeTransition(opacity: a, child: c),
-    ),
-  );
-}
-
-/// The full-screen video page: the player and a close button.
-class VideoViewer extends StatelessWidget {
-  const VideoViewer({super.key, required this.url});
-  final String url;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Colors.black,
-    body: Stack(
-      children: [
-        Positioned.fill(
-          child: SafeArea(child: NetworkVideoPlayer(url: url)),
-        ),
-        PositionedDirectional(
-          top: MediaQuery.paddingOf(context).top + 4,
-          start: 4,
-          child: IconButton(
-            tooltip: context.l10n.close,
-            color: Colors.white,
-            icon: const Icon(AppIcons.close),
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-        ),
-      ],
-    ),
-  );
+  void _open(BuildContext context, String url, BridgedMedia m) =>
+      openMediaUrl(context, url: url, name: m.name, mime: m.mime, size: m.size);
 }
 
 class _Pill extends StatelessWidget {
@@ -361,45 +308,6 @@ class _Pill extends StatelessWidget {
           style: TextStyle(color: Colors.white, fontSize: context.text.small),
         ),
       ],
-    ),
-  );
-}
-
-/// A photo full screen: pinch to zoom, tap or swipe away.
-class ImageViewer extends StatelessWidget {
-  const ImageViewer({super.key, required this.url, this.title = ''});
-  final String url;
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Colors.transparent,
-    appBar: AppBar(
-      toolbarHeight: kToolbarHeight,
-      backgroundColor: Colors.transparent,
-      foregroundColor: Colors.white,
-      elevation: 0,
-      title: Text(title, style: TextStyle(fontSize: context.text.body)),
-      leading: IconButton(
-        tooltip: context.l10n.close,
-        icon: const Icon(AppIcons.close),
-        onPressed: () => Navigator.of(context).pop(),
-      ),
-    ),
-    body: Dismissible(
-      key: const ValueKey('viewer'),
-      direction: DismissDirection.vertical,
-      onDismissed: (_) => Navigator.of(context).pop(),
-      child: Center(
-        child: InteractiveViewer(
-          maxScale: 6,
-          child: Image(
-            image: cachedNetworkImage(url),
-            fit: BoxFit.contain,
-            errorBuilder: (c, e, s) => Icon(AppIcons.imageOff, color: Colors.white54, size: context.iconSize(48)),
-          ),
-        ),
-      ),
     ),
   );
 }
