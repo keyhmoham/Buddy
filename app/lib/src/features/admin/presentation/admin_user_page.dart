@@ -1,40 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/app_tag.dart';
+import '../../../design/widgets/quiet_list.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_charts.dart';
+import '../../../shared/console/console_table.dart';
+import '../../../shared/console/console_text.dart';
+import '../../../shared/console/console_tone.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../data/admin_reads.dart';
 import 'admin_calls.dart';
-import 'admin_cards.dart';
-import 'admin_charts.dart';
 import 'admin_editors.dart';
 import 'admin_format.dart';
-import 'admin_table.dart';
-import 'admin_tone.dart';
-import 'admin_widgets.dart';
 
-class UserDialog extends ConsumerStatefulWidget {
-  const UserDialog({
-    super.key,
-    required this.account,
-    required this.onAction,
-    required this.onEdit,
-    this.initialTab = 0,
-  });
+class UserPage extends ConsumerStatefulWidget {
+  const UserPage({super.key, required this.account, required this.onAction, required this.onEdit, this.initialTab = 0});
   final Map<String, dynamic> account;
   final AdminAction onAction;
   final VoidCallback onEdit;
   final int initialTab;
   @override
-  ConsumerState<UserDialog> createState() => _UserDialogState();
+  ConsumerState<UserPage> createState() => _UserPageState();
 }
 
-class _UserDialogState extends ConsumerState<UserDialog> {
+class _UserPageState extends ConsumerState<UserPage> {
   late int tab = widget.initialTab;
 
   late final _money = adminFinanceProvider('${widget.account['id']}');
@@ -47,13 +45,13 @@ class _UserDialogState extends ConsumerState<UserDialog> {
     final name = displayName(a);
     return DetailFrame(
       title: name,
-      subtitle: '@${a['handle']} · ${a['email'] ?? ''}',
+      subtitle: '${atName(a['handle'])} · ${a['email'] ?? ''}',
       avatar: AppAvatar(name, size: 44, avatar: avatarOf(a)),
-      tabs: const [
-        ('Summary', AppIcons.layoutDashboard),
-        ('Purchases', AppIcons.shoppingBag),
-        ('Wallet', AppIcons.wallet),
-        ('Profile & access', AppIcons.userRoundCog),
+      tabs: [
+        (context.l10n.adminSummary, AppIcons.layoutDashboard),
+        (context.l10n.purchases, AppIcons.shoppingBag),
+        (context.l10n.wallet, AppIcons.wallet),
+        (context.l10n.profileAndAccess, AppIcons.userRoundCog),
       ],
       tab: tab,
       onTab: (value) => setState(() => tab = value),
@@ -65,12 +63,7 @@ class _UserDialogState extends ConsumerState<UserDialog> {
             widget.onAction('users', 'account_delete', {'account': a['id'], '_name': name});
           }
         },
-        itemBuilder: (_) => [
-          PopupMenuItem(
-            value: 'delete',
-            child: ListTile(leading: const Icon(AppIcons.trash2), title: AdminText(context.l10n.deleteUser)),
-          ),
-        ],
+        itemBuilder: (_) => [menuItem('delete', AppIcons.trash2, context.l10n.deleteUser, danger: true)],
       ),
       child: switch (tab) {
         0 => _summary(),
@@ -83,35 +76,35 @@ class _UserDialogState extends ConsumerState<UserDialog> {
 
   Widget _summary() {
     final m = asJsonMap(finance['summary']).isNotEmpty ? asJsonMap(finance['summary']) : finance;
-    final palette = adminPalette(context);
+    final palette = chartPalette(context);
     final kinds = asJsonMaps(m['by_kind'] ?? finance['by_kind']);
     final projects = asJsonMaps(m['projects'] ?? finance['projects']);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AdminGrid(
+        ConsoleGrid(
           children: [
-            AdminStatCard(
+            ConsoleFigure(
               label: context.l10n.balance,
               value: money(m['balance']),
               icon: AppIcons.wallet,
               hint: '${credits(m['balance'])}${asJsonNum(m['locked']) > 0 ? ' · ${credits(m['locked'])} locked' : ''}',
             ),
-            AdminStatCard(
+            ConsoleFigure(
               label: context.l10n.bought,
               value: money(m['bought']),
               icon: AppIcons.shoppingBag,
               tone: AppColors.successOf(context),
-              hint: context.l10n.packs("${m['bought_count'] ?? 0}", credits(m['bought'])),
+              hint: context.l10n.packs(asJsonNum(m['bought_count']).round(), credits(m['bought'])),
             ),
-            AdminStatCard(
+            ConsoleFigure(
               label: context.l10n.addedByAdmin,
               value: money(m['granted']),
               icon: AppIcons.gift,
               tone: AppColors.cyanOf(context),
               hint: credits(m['granted']),
             ),
-            AdminStatCard(
+            ConsoleFigure(
               label: context.l10n.spent,
               value: money(m['spent']),
               icon: AppIcons.trendingDown,
@@ -121,22 +114,21 @@ class _UserDialogState extends ConsumerState<UserDialog> {
           ],
         ),
         SizedBox(height: context.space(16)),
-        AdminGrid(
+        ConsoleGrid(
           maxColumns: 2,
           minTileWidth: 340,
           children: [
-            AdminSectionCard(
+            ConsoleSection(
               title: context.l10n.whatWasSpentOn,
-              icon: AppIcons.chartPie,
-              child: AdminDonutPanel(
+              child: DonutPanel(
                 size: 132,
                 center: money(m['spent']),
                 caption: 'spent',
                 emptyLabel: context.l10n.nothingSpent,
                 slices: [
                   for (final (i, row) in kinds.indexed)
-                    AdminChartSlice(
-                      '${row['kind'] ?? row['label']}',
+                    ChartSlice(
+                      wordOf(context, row['kind'] ?? row['label']),
                       asJsonNum(row['amount'] ?? row['spent']),
                       palette[i % palette.length],
                       display: money(row['amount'] ?? row['spent']),
@@ -144,15 +136,14 @@ class _UserDialogState extends ConsumerState<UserDialog> {
                 ],
               ),
             ),
-            AdminSectionCard(
+            ConsoleSection(
               title: context.l10n.spentPerProject,
-              icon: AppIcons.folder,
-              child: AdminBarList(
+              child: BarList(
                 maxItems: 5,
                 empty: context.l10n.noProjectSpendingYet,
                 items: [
                   for (final row in projects)
-                    AdminChartSlice(
+                    ChartSlice(
                       '${row['name'] ?? row['space_name'] ?? row['space_id']}',
                       asJsonNum(row['spent']),
                       palette[1],
@@ -169,22 +160,22 @@ class _UserDialogState extends ConsumerState<UserDialog> {
 
   Widget _purchases() {
     final rows = asJsonMaps(finance['purchases']);
-    return AdminDataTable(
+    return ConsoleTable(
       empty: context.l10n.noPurchasesForThisUser,
       columns: [
-        AdminTableColumn(context.l10n.purchased, width: 160),
-        AdminTableColumn(context.l10n.product, width: 220),
-        AdminTableColumn(context.l10n.amount, width: 120, align: TextAlign.end),
-        AdminTableColumn(context.l10n.status, width: 130),
-        AdminTableColumn(context.l10n.transaction, width: 240),
+        ConsoleColumn(context.l10n.purchased, width: 160),
+        ConsoleColumn(context.l10n.product, width: 220),
+        ConsoleColumn(context.l10n.amount, width: 120, align: TextAlign.end),
+        ConsoleColumn(context.l10n.status, width: 130),
+        ConsoleColumn(context.l10n.transaction, width: 240),
       ],
       rows: [
         for (final p in rows)
           [
-            AdminText(adminDate(p['created_at'])),
-            AdminText('${p['product_id'] ?? 'Credit pack'}'),
-            AdminText(money(p['amount'] ?? p['listed_amount']), textAlign: TextAlign.end),
-            AdminStatusPill('${p['status'] ?? 'credited'}'),
+            ConsoleText(adminDate(p['created_at'])),
+            ConsoleText('${p['product_id'] ?? 'Credit pack'}'),
+            ConsoleText(money(p['amount'] ?? p['listed_amount']), textAlign: TextAlign.end),
+            ConsoleStatus('${p['status'] ?? 'credited'}'),
             SelectableText('${p['transaction_id'] ?? p['id']}'),
           ],
       ],
@@ -193,30 +184,30 @@ class _UserDialogState extends ConsumerState<UserDialog> {
 
   Widget _wallet() {
     final rows = asJsonMaps(finance['ledger'] ?? finance['entries']);
-    return AdminDataTable(
+    return ConsoleTable(
       empty: context.l10n.noWalletActivity,
       columns: [
-        AdminTableColumn(context.l10n.when, width: 160),
-        AdminTableColumn(context.l10n.description, width: 320),
-        AdminTableColumn(context.l10n.kind, width: 130),
-        AdminTableColumn(context.l10n.amount, width: 130, align: TextAlign.end),
-        AdminTableColumn(context.l10n.balance, width: 130, align: TextAlign.end),
+        ConsoleColumn(context.l10n.when, width: 160),
+        ConsoleColumn(context.l10n.description, width: 320),
+        ConsoleColumn(context.l10n.kind, width: 130),
+        ConsoleColumn(context.l10n.amount, width: 130, align: TextAlign.end),
+        ConsoleColumn(context.l10n.balance, width: 130, align: TextAlign.end),
       ],
       rows: [
         for (final e in rows)
           [
-            AdminText(adminDate(e['created_at'])),
-            AdminText('${e['description'] ?? e['reason'] ?? e['kind']}'),
-            AdminPageContentTag('${e['kind'] ?? e['type']}'),
-            AdminText(
+            ConsoleText(adminDate(e['created_at'])),
+            ConsoleText('${e['description'] ?? e['reason'] ?? e['kind']}'),
+            AppTag(wordOf(context, e['kind'] ?? e['type'])),
+            ConsoleText(
               credits(e['amount']),
               textAlign: TextAlign.end,
               style: TextStyle(
                 fontWeight: context.weight(700),
-                color: asJsonNum(e['amount']) < 0 ? AppColors.dangerOf(context) : AppColors.successOf(context),
+                color: asJsonNum(e['amount']) < 0 ? context.palette.ink : context.palette.accentText,
               ),
             ),
-            AdminText(credits(e['balance']), textAlign: TextAlign.end),
+            ConsoleText(credits(e['balance']), textAlign: TextAlign.end),
           ],
       ],
     );
@@ -229,51 +220,46 @@ class _UserDialogState extends ConsumerState<UserDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AdminSectionCard(
+        ConsoleSection(
           title: context.l10n.profile,
-          icon: AppIcons.idCard,
           trailing: FilledButton.tonalIcon(
             onPressed: widget.onEdit,
             icon: Icon(AppIcons.pencil, size: context.iconSize(18)),
-            label: AdminText(context.l10n.edit),
+            label: ConsoleText(context.l10n.edit),
           ),
           child: Column(
             children: [
-              AdminKeyValue(context.l10n.name, name),
-              AdminKeyValue(context.l10n.username, '@${a['handle']}'),
-              AdminKeyValue(context.l10n.email, '${a['email'] ?? '—'}'),
-              AdminKeyValue(
+              ConsoleFact(context.l10n.name, name),
+              ConsoleFact(context.l10n.username, atName(a['handle'])),
+              ConsoleFact(context.l10n.email, '${a['email'] ?? '—'}'),
+              ConsoleFact(
                 context.l10n.role,
-                a['is_admin'] == true || '${a['role']}' == 'admin' ? 'Administrator' : 'Member',
+                a['is_admin'] == true || '${a['role']}' == 'admin' ? context.l10n.administrator : context.l10n.member,
               ),
-              AdminKeyValue(context.l10n.joined, adminDate(a['created_at'])),
-              AdminKeyValue(context.l10n.userId, '${a['id']}', mono: true),
+              ConsoleFact(context.l10n.joined, adminDate(a['created_at'])),
+              ConsoleFact(context.l10n.userId, '${a['id']}', mono: true),
             ],
           ),
         ),
         SizedBox(height: context.space(16)),
-        AdminGrid(
-          maxColumns: 3,
-          minTileWidth: 220,
+        QuietList(
           children: [
-            ActionTile(
+            QuietTile(
               icon: disabled ? AppIcons.lockOpen : AppIcons.blocked,
-              title: disabled ? context.l10n.allowSignIn : context.l10n.blockSignIn,
+              label: disabled ? context.l10n.allowSignIn : context.l10n.blockSignIn,
               subtitle: disabled ? context.l10n.currentlyBlocked : context.l10n.dataAndWalletAreKept,
-              tone: disabled ? AppColors.successOf(context) : AppColors.dangerOf(context),
               onTap: widget.onEdit,
             ),
-            ActionTile(
+            QuietTile(
               icon: AppIcons.rectangleEllipsis,
-              title: context.l10n.setNewPassword,
+              label: context.l10n.setNewPassword,
               subtitle: context.l10n.replaceTheirSignInPassword,
               onTap: () => widget.onAction('users', 'account_password', {'account': a['id'], '_name': name}),
             ),
-            ActionTile(
+            QuietTile(
               icon: AppIcons.creditCard,
-              title: context.l10n.grantCredits,
+              label: context.l10n.grantCredits,
               subtitle: context.l10n.addCreditsToTheirWallet,
-              tone: AppColors.successOf(context),
               onTap: () => widget.onAction('finance', 'wallet_mint', {'target': a['id'], '_name': name}),
             ),
           ],

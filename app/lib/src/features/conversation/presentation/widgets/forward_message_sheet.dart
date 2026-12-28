@@ -5,15 +5,21 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../data/providers.dart';
 import '../../../../data/repositories/my_places.dart';
-import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
-import '../../../../design/tokens/theme_roles.dart';
 import '../../../../design/tokens/theme_surface.dart';
+import '../../../../design/widgets/app_text_field.dart';
 import '../../../../design/widgets/overlay_panels.dart';
+import '../../../../design/widgets/page_metrics.dart';
+import '../../../../design/widgets/page_parts.dart';
+import '../../../../design/widgets/panel_empty.dart';
+import '../../../../design/widgets/panel_header.dart';
+import '../../../../design/widgets/row_parts.dart';
+import '../../../../design/widgets/settings_kit.dart';
 import '../../../../design/widgets/sheet_body.dart';
 import '../../../../design/widgets/skeleton.dart';
+import '../../../../design/widgets/soft_search_field.dart';
 import '../../../../domain/models/chat_summary.dart';
 import '../../../../domain/models/room_message.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
@@ -141,7 +147,6 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
   @override
   Widget build(BuildContext context) {
     final read = ref.watch(directChatsProvider);
-    final scheme = Theme.of(context).colorScheme;
     final chats = _visible;
     // The adaptive panel hosting this body paints the surface.
     return Material(
@@ -151,32 +156,8 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 18, 12, 8)),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          context.l10n.forwardTo,
-                          style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
-                        ),
-                        SizedBox(height: context.space(2)),
-                        Text(
-                          context.l10n.directChatsAndProjectRoomsYou,
-                          style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: context.l10n.close,
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(AppIcons.close),
-                  ),
-                ],
-              ),
+              padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 8, 16, 4)),
+              child: PanelHeader(title: context.l10n.forwardTo, onClose: () => Navigator.pop(context)),
             ),
             Padding(
               padding: context.insets(const EdgeInsets.fromLTRB(16, 4, 16, 10)),
@@ -189,21 +170,11 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
             ),
             Padding(
               padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 8)),
-              child: TextField(
+              child: SoftSearchField(
                 controller: _query,
                 onChanged: (_) => setState(() {}),
                 textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  isDense: true,
-                  prefixIcon: Icon(AppIcons.search, size: context.iconSize(20)),
-                  hintText: context.l10n.searchChats,
-                  filled: true,
-                  fillColor: context.surfaceColor(SurfaceRole.inset),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
+                hintText: context.l10n.searchChats,
               ),
             ),
           ],
@@ -215,95 +186,69 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
               )
             : read.hasError && !read.hasValue
             ? Center(
-                child: Padding(
-                  padding: context.insets(const EdgeInsets.all(24)),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(AppIcons.cloudOff, size: context.iconSize(36), color: scheme.onSurfaceVariant),
-                      SizedBox(height: context.space(10)),
-                      Text(context.l10n.chatsCouldNotBeLoaded, style: TextStyle(fontWeight: context.weight(700))),
-                      SizedBox(height: context.space(8)),
-                      TextButton(
-                        onPressed: () => ref.invalidate(directChatsProvider),
-                        child: Text(context.l10n.tryAgain),
-                      ),
-                    ],
-                  ),
+                child: SettingsError(
+                  context.l10n.chatsCouldNotBeLoaded,
+                  onRetry: () => ref.invalidate(directChatsProvider),
                 ),
               )
             : chats.isEmpty
-            ? Center(
-                child: Padding(
-                  padding: context.insets(const EdgeInsets.all(28)),
-                  child: Text(
-                    _q.isEmpty ? context.l10n.noOtherChatsToForwardTo : context.l10n.noChatMatches(_query.text.trim()),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: context.text.body, color: scheme.onSurfaceVariant),
-                  ),
-                ),
+            ? PanelEmpty(
+                icon: AppIcons.chat,
+                title: _q.isEmpty
+                    ? context.l10n.noOtherChatsToForwardTo
+                    : context.l10n.noChatMatches(_query.text.trim()),
+                message: '',
               )
-            : ListView.builder(
-                padding: context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 12)),
-                itemCount: chats.length,
-                itemBuilder: (context, i) {
-                  final c = chats[i];
-                  final on = _selected.contains(c.key);
-                  return _ChatRow(
-                    chat: c,
-                    selected: on,
-                    userId: ref.read(sessionProvider).session?.accountId ?? '',
-                    onTap: () => setState(() {
-                      if (!_selected.remove(c.key)) {
-                        _selected.add(c.key);
-                      }
-                    }),
-                  );
-                },
+            : CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 12)),
+                    sliver: SliverListCard(
+                      itemCount: chats.length,
+                      itemBuilder: (context, i) {
+                        final c = chats[i];
+                        return _ChatRow(
+                          chat: c,
+                          selected: _selected.contains(c.key),
+                          userId: ref.read(sessionProvider).session?.accountId ?? '',
+                          onTap: () => setState(() {
+                            if (!_selected.remove(c.key)) _selected.add(c.key);
+                          }),
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
-        bottom: _bottomBar(scheme),
+        bottom: _bottomBar(),
       ),
     );
   }
 
-  Widget _bottomBar(ColorScheme scheme) => Container(
+  Widget _bottomBar() => Padding(
     padding: context.insets(const EdgeInsets.fromLTRB(16, 10, 16, 14)),
-    decoration: BoxDecoration(
-      border: Border(top: BorderSide(color: scheme.outlineVariant.withValues(alpha: .5))),
-    ),
     child: Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (_selected.isNotEmpty) ...[
-          TextField(
+          AppTextField(
             controller: _note,
-            minLines: 1,
+            hint: context.l10n.addAMessageOptional,
             maxLines: 3,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              isDense: true,
-              prefixIcon: const Icon(AppIcons.chat),
-              hintText: context.l10n.addAMessageOptional,
-            ),
+            capitals: TextCapitalization.sentences,
           ),
           SizedBox(height: context.space(10)),
         ],
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                _selected.isEmpty ? context.l10n.pickOneOrMoreChats : '${_selected.length} selected',
-                style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
-              ),
-            ),
-            FilledButton.icon(
-              onPressed: _selected.isEmpty || _sending ? null : _send,
-              icon: _sending
-                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                  : Icon(AppIcons.forwardTo, size: context.iconSize(18)),
-              label: Text(_sending ? context.l10n.sending : context.l10n.forward),
-            ),
-          ],
+        FilledButton(
+          onPressed: _selected.isEmpty || _sending ? null : _send,
+          child: Text(
+            _sending
+                ? context.l10n.sending
+                : _selected.isEmpty
+                ? context.l10n.pickOneOrMoreChats
+                : localDigits(context, '${context.l10n.forward} · ${_selected.length}'),
+          ),
         ),
       ],
     ),
@@ -390,7 +335,6 @@ class _ChatRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final subtitle = chat.saved
         ? context.l10n.yourAssistant
         : chat.direct
@@ -400,51 +344,14 @@ class _ChatRow extends StatelessWidget {
               ? '@${chat.peer!.handle}'
               : context.l10n.directChat
         : context.l10n.room(chat.spaceName);
-    return Material(
-      color: selected ? ThemeRoles.selectedFill(context) : Colors.transparent,
-      shape: context.style.shapeOf(context.corners(16)),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
+    return Semantics(
+      checked: selected,
+      child: AppRow(
+        title: chat.title,
+        leading: ChatAvatar(chat: chat, size: 44),
+        subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppRow.subtitleStyle(context)),
+        end: RowTick(on: selected),
         onTap: onTap,
-        child: Padding(
-          padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 7)),
-          child: Row(
-            children: [
-              ChatAvatar(chat: chat, size: 40),
-              SizedBox(width: context.space(12)),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      chat.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontWeight: context.weight(700)),
-                    ),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                    ),
-                  ],
-                ),
-              ),
-              AnimatedContainer(
-                duration: context.motion(160),
-                width: 24,
-                height: 24,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: selected ? scheme.primary : Colors.transparent,
-                  border: Border.all(width: 2, color: selected ? scheme.primary : scheme.outline),
-                ),
-                child: selected ? Icon(AppIcons.check, size: context.iconSize(14), color: scheme.onPrimary) : null,
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

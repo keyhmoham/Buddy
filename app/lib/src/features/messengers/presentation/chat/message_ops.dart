@@ -5,7 +5,12 @@ import '../../../../data/repositories/messenger_repository.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_sheet.dart';
+import '../../../../design/widgets/page_parts.dart';
+import '../../../../design/widgets/panel_empty.dart';
+import '../../../../design/widgets/row_parts.dart';
+import '../../../../design/widgets/settings_kit.dart';
 import '../../../../design/widgets/sheet_body.dart';
+import '../../../../design/widgets/soft_search_field.dart';
 import '../../../../domain/models/messenger.dart';
 import '../network_mark.dart';
 
@@ -67,35 +72,47 @@ Future<BridgedChat?> pickForwardTarget(BuildContext context, MessengerRepository
           for (final c in targets)
             if (q.isEmpty || c.title.toLowerCase().contains(q.toLowerCase())) c,
         ];
-        return SafeArea(
-          child: SizedBox(
-            height: MediaQuery.sizeOf(context).height * .7,
-            child: SheetBody(
-              top: Padding(
-                padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 8)),
-                child: TextField(
+        return SheetBody(
+          top: Padding(
+            padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 8)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SheetTitle(context.l10n.forwardTo),
+                SoftSearchField(
                   key: const ValueKey('forward-search'),
-                  decoration: const InputDecoration(prefixIcon: Icon(AppIcons.search), isDense: true),
+                  hintText: context.l10n.searchChats,
                   onChanged: (v) => set(() => q = v),
                 ),
-              ),
-              body: ListView(
-                children: [
-                  for (final c in shown)
-                    ListTile(
-                      key: ValueKey('forward-to-${c.id}'),
-                      leading: NetworkMark(network: c.platform, size: 28),
-                      title: Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      onTap: () => Navigator.pop(context, c),
-                    ),
-                ],
-              ),
+              ],
             ),
           ),
+          body: shown.isEmpty
+              ? PanelEmpty(
+                  icon: AppIcons.chat,
+                  title: q.isEmpty ? context.l10n.noOtherChatsToForwardTo : context.l10n.noChatMatches(q),
+                  message: '',
+                )
+              : ListView(
+                  padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 24)),
+                  children: [
+                    ListCard(
+                      children: [
+                        for (final c in shown)
+                          AppRow(
+                            key: ValueKey('forward-to-${c.id}'),
+                            title: c.title,
+                            leading: NetworkMark(network: c.platform, size: 40),
+                            onTap: () => Navigator.pop(context, c),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
         );
       },
     ),
-    fullScreen: false,
+    heightFactor: .8,
   );
 }
 
@@ -111,31 +128,10 @@ Future<int?> pickDisappear(BuildContext context, BridgedCaps caps, int current) 
   }
 
   final options = [0, for (final ms in caps.disappearingMs) ms ~/ 1000];
-  return showAppSheet<int>(
+  return showSettingsChoice<int>(
     context,
-    Builder(
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: context.insets(const EdgeInsets.only(bottom: 8)),
-              child: Text(
-                context.l10n.disappearingMessages,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: context.weight(700)),
-              ),
-            ),
-            for (final s in options)
-              ListTile(
-                key: ValueKey('ttl-$s'),
-                title: Text(label(s)),
-                trailing: s == current ? const Icon(AppIcons.check) : null,
-                onTap: () => Navigator.pop(context, s),
-              ),
-          ],
-        ),
-      ),
-    ),
-    fullScreen: false,
+    title: context.l10n.disappearingMessages,
+    value: current,
+    choices: [for (final s in options) AppChoice(s, label(s))],
   );
 }

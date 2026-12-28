@@ -43,40 +43,28 @@ mixin _ChatListActions on _ChatListBase {
   @override
   Future<void> _chatMenu(ChatSummary chat, {Offset? at, BuildContext? anchor}) async {
     final repo = ref.read(messengersProvider);
-    final picked = await showAppPicker<String>(
-      context: context,
-      anchor: anchor,
-      anchorPoint: at,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: Icon(chat.pinned ? AppIcons.pinFilled : AppIcons.pin),
-              title: Text(chat.pinned ? context.l10n.unpin : context.l10n.pinToTop),
-              onTap: () => Navigator.pop(context, 'pin'),
-            ),
-            ListTile(
-              leading: Icon(chat.muted ? AppIcons.bellRing : AppIcons.bellOff),
-              title: Text(chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat),
-              onTap: () => Navigator.pop(context, 'mute'),
-            ),
-            if (chat.isBridged)
-              ListTile(
-                leading: const Icon(AppIcons.messageSquareCheck),
-                title: Text(context.l10n.markAsRead),
-                onTap: () => Navigator.pop(context, 'read'),
-              ),
-            if (chat.direct && !chat.isBridged)
-              ListTile(
-                leading: const Icon(AppIcons.trash2),
-                title: Text(context.l10n.deleteChatForMe),
-                onTap: () => Navigator.pop(context, 'clear'),
-              ),
-            SizedBox(height: context.space(8)),
-          ],
+    final picked = await showActions<String>(
+      context,
+      [
+        (
+          value: 'pin',
+          icon: chat.pinned ? AppIcons.pinFilled : AppIcons.pin,
+          label: chat.pinned ? context.l10n.unpin : context.l10n.pinToTop,
+          danger: false,
         ),
-      ),
+        (
+          value: 'mute',
+          icon: chat.muted ? AppIcons.bellRing : AppIcons.bellOff,
+          label: chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat,
+          danger: false,
+        ),
+        if (chat.isBridged)
+          (value: 'read', icon: AppIcons.messageSquareCheck, label: context.l10n.markAsRead, danger: false),
+        if (chat.direct && !chat.isBridged)
+          (value: 'clear', icon: AppIcons.trash2, label: context.l10n.deleteChatForMe, danger: true),
+      ],
+      anchor: anchor,
+      at: at,
     );
     if (picked == null || !mounted) return;
     try {
@@ -98,7 +86,7 @@ mixin _ChatListActions on _ChatListBase {
       };
     } catch (e) {
       if (!mounted) return;
-      context.showMessage(context.l10n.couldNotChangeIt(e));
+      context.showMessage(context.l10n.couldNotChangeIt(errorText(e)));
     }
   }
 
@@ -120,7 +108,7 @@ mixin _ChatListActions on _ChatListBase {
       await _open(chat);
     } catch (e) {
       if (!mounted) return;
-      context.showMessage(context.l10n.couldNotStartChat(e));
+      context.showMessage(context.l10n.couldNotStartChat(errorText(e)));
     }
   }
 
@@ -132,7 +120,7 @@ mixin _ChatListActions on _ChatListBase {
       return true;
     } catch (e) {
       if (mounted) {
-        context.showMessage(context.l10n.createFailed(e));
+        context.showMessage(context.l10n.createFailed(errorText(e)));
       }
       return false;
     }
@@ -162,18 +150,8 @@ mixin _ChatListActions on _ChatListBase {
       context: fabContext,
       position: RelativeRect.fromRect(Rect.fromPoints(topLeft, bottomRight), Offset.zero & overlay.size),
       items: [
-        PopupMenuItem(
-          value: 'space',
-          child: ListTile(
-            dense: true,
-            leading: const Icon(AppIcons.userRoundPlus),
-            title: Text(context.l10n.newRoomOrGroup),
-          ),
-        ),
-        PopupMenuItem(
-          value: 'chat',
-          child: ListTile(dense: true, leading: const Icon(AppIcons.compose), title: Text(context.l10n.newChat)),
-        ),
+        menuItem('space', AppIcons.userRoundPlus, context.l10n.newRoomOrGroup),
+        menuItem('chat', AppIcons.compose, context.l10n.newChat),
       ],
     );
     if (!mounted || picked == null) return;

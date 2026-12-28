@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../fake_buddy_service.dart';
 import 'fakes.dart';
 import 'themed.dart';
+import '../../support/find_parts.dart';
 
 const _card =
     '{"version":"decillion.surface/v1","title":"Invoice","root":{"c":"Card","p":{"title":"Invoice 7","content":"Due on Friday"}}}';
@@ -269,7 +270,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Ask an agent'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ActionChip, 'Summarise'));
+      await tester.tap(chipNamed('Summarise'));
       await tester.pump();
       await tester.tap(find.widgetWithText(FilledButton, 'Ask'));
       await tester.pumpAndSettle();

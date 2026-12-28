@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/style_context.dart';
-import 'sky_ui.dart';
+import 'row_parts.dart';
 import 'soft_card.dart';
 
 /// Slim metric cell used across account, settings, and panel strips:
@@ -24,7 +24,7 @@ class FleetMetric extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          EyebrowLabel(label, color: scheme.onSurfaceVariant),
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppRow.subtitleStyle(context)),
           SizedBox(height: context.space(3)),
           Row(
             children: [
@@ -36,7 +36,6 @@ class FleetMetric extends StatelessWidget {
                   style: TextStyle(
                     fontSize: context.text.heading,
                     height: 1.1,
-                    letterSpacing: -.4,
                     fontWeight: context.weight(700),
                     color: live ? accent : scheme.onSurface,
                   ),

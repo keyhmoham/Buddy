@@ -8,7 +8,11 @@ import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/adaptive_sheet.dart';
+import '../../../../design/widgets/app_dialog.dart';
+import '../../../../design/widgets/app_form.dart';
+import '../../../../design/widgets/app_menu.dart';
 import '../../../../design/widgets/corner_clip.dart';
+import '../../../../design/widgets/page_parts.dart';
 import 'mini_app_frame.dart';
 import 'mini_app_state.dart';
 import 'telegram_launch.dart';
@@ -38,18 +42,11 @@ Future<void> showMiniApp(
   final size = MediaQuery.sizeOf(context);
   if (size.width >= 720) {
     // A wide screen gets a centred window like Telegram Desktop's.
-    await showDialog<void>(
-      context: context,
+    await showAppDialog<void>(
+      context,
+      MiniAppPage(title: title, signedUrl: signedUrl, openExternal: external),
+      maxWidth: 440,
       barrierDismissible: false,
-      builder: (_) => Dialog(
-        clipBehavior: Clip.antiAlias,
-        insetPadding: context.insets(const EdgeInsets.all(24)),
-        child: SizedBox(
-          width: 440,
-          height: size.height - 48 < 820 ? size.height - 48 : 820,
-          child: MiniAppPage(title: title, signedUrl: signedUrl, openExternal: external),
-        ),
-      ),
     );
     return;
   }
@@ -212,22 +209,34 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
             'cancel' => m.cancelButtonLabel,
             _ => context.l10n.close,
           };
-    return showDialog<String>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: popup.title.isEmpty ? null : Text(popup.title),
-        content: Text(popup.message),
-        actions: [
-          for (final b in popup.buttons)
-            TextButton(
-              style: b.type == 'destructive'
-                  ? TextButton.styleFrom(foregroundColor: Theme.of(c).colorScheme.error)
-                  : null,
-              onPressed: () => Navigator.pop(c, b.id),
-              child: Text(label(b)),
-            ),
-        ],
+    return showAppForm<String>(
+      context,
+      Builder(
+        builder: (context) => Padding(
+          padding: context.insets(const EdgeInsets.fromLTRB(16, 4, 16, 16)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Flexible(
+                child: SingleChildScrollView(
+                  child: SheetTitle(popup.title.isEmpty ? widget.title : popup.title, text: popup.message),
+                ),
+              ),
+              for (final (i, b) in popup.buttons.indexed) ...[
+                if (i > 0) SizedBox(height: context.space(4)),
+                WideButton(
+                  label: label(b),
+                  quiet: i > 0,
+                  danger: b.type == 'destructive',
+                  onPressed: () => Navigator.pop(context, b.id),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
+      maxWidth: 440,
     );
   }
 
@@ -244,18 +253,14 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
   Future<void> _askClose() async {
     if (_state.closeConfirm) {
       final m = MaterialLocalizations.of(context);
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (c) => AlertDialog(
-          title: Text(widget.title),
-          content: Text(context.l10n.youHaveUnsavedChanges),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(m.cancelButtonLabel)),
-            TextButton(onPressed: () => Navigator.pop(c, true), child: Text(context.l10n.leave)),
-          ],
-        ),
+      final ok = await askFirst(
+        context,
+        title: widget.title,
+        text: context.l10n.youHaveUnsavedChanges,
+        action: context.l10n.leave,
+        cancel: m.cancelButtonLabel,
       );
-      if (ok != true) return;
+      if (!ok) return;
     }
     close();
   }
@@ -350,7 +355,9 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
                 ),
                 title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis),
                 actions: [
-                  PopupMenuButton<String>(
+                  AppPopupMenuButton<String>(
+                    tooltip: context.l10n.more,
+                    icon: Icon(AppIcons.more, size: context.iconSize(20)),
                     onSelected: (v) {
                       switch (v) {
                         case 'settings':
@@ -362,13 +369,9 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
                       }
                     },
                     itemBuilder: (_) => [
-                      if (_state.settingsVisible)
-                        PopupMenuItem(
-                          value: 'settings',
-                          child: Text(MaterialLocalizations.of(context).moreButtonTooltip),
-                        ),
-                      PopupMenuItem(value: 'reload', child: Text(context.l10n.reload)),
-                      PopupMenuItem(value: 'browser', child: Text(context.l10n.openInBrowser)),
+                      if (_state.settingsVisible) menuItem('settings', AppIcons.settings, context.l10n.settings),
+                      menuItem('reload', AppIcons.refreshCw, context.l10n.reload),
+                      menuItem('browser', AppIcons.externalLink, context.l10n.openInBrowser),
                     ],
                   ),
                 ],

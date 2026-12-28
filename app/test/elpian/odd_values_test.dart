@@ -11,11 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final spec =
-      jsonDecode(
-            File('test/elpian/fixtures/prop_names.json').readAsStringSync(),
-          )
-          as Map<String, dynamic>;
+  final spec = jsonDecode(File('test/elpian/fixtures/prop_names.json').readAsStringSync()) as Map<String, dynamic>;
   final types = (spec['types'] as Map).cast<String, dynamic>();
   final style = (spec['style'] as List).cast<String>();
   const values = <Object>[
@@ -38,10 +34,7 @@ void main() {
         }
       : node;
 
-  Future<List<String>> sweep(
-    WidgetTester tester,
-    Iterable<(String, Map<String, dynamic>)> cases,
-  ) async {
+  Future<List<String>> sweep(WidgetTester tester, Iterable<(String, Map<String, dynamic>)> cases) async {
     final engine = kitEngine();
     final failures = <String>[];
     final errors = <String>[];
@@ -68,12 +61,9 @@ void main() {
         // Overflow stripes and a flex style off a Flex are layout notes the
         // validator reports, not crashes.
         errors.removeWhere(
-          (e) =>
-              e.contains('RenderFlex overflowed') ||
-              e.contains('Incorrect use of ParentDataWidget'),
+          (e) => e.contains('RenderFlex overflowed') || e.contains('Incorrect use of ParentDataWidget'),
         );
-        if (errors.isNotEmpty)
-          failures.add('$label: ${errors.first.split('\n').first}');
+        if (errors.isNotEmpty) failures.add('$label: ${errors.first.split('\n').first}');
       }
     } finally {
       FlutterError.onError = onError;
@@ -129,20 +119,13 @@ void main() {
     expect(failures, isEmpty, reason: failures.join('\n'));
   }, timeout: const Timeout(Duration(minutes: 10)));
 
-  testWidgets('the reported case: Text overflow "ellipsis" draws, ellipsized', (
-    tester,
-  ) async {
+  testWidgets('the reported case: Text overflow "ellipsis" draws, ellipsized', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: kitEngine().renderFromJson({
             'type': 'Text',
-            'props': {
-              'text': 'A long title',
-              'overflow': 'ellipsis',
-              'maxLines': '1',
-              'softWrap': 'false',
-            },
+            'props': {'text': 'A long title', 'overflow': 'ellipsis', 'maxLines': '1', 'softWrap': 'false'},
           }),
         ),
       ),

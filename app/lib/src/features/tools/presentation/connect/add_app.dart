@@ -4,31 +4,40 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../data/providers.dart';
 import '../../../../data/repositories/my_places.dart';
-import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/theme_roles.dart';
 import '../../../../design/widgets/app_form.dart';
+import '../../../../design/widgets/app_text_field.dart';
+import '../../../../design/widgets/page_parts.dart';
+import '../../../../design/widgets/panel_header.dart';
+import '../../../../design/widgets/quiet_list.dart';
+import '../../../../design/widgets/settings_kit.dart';
 import '../../../../design/widgets/skeleton.dart';
+import '../../../../design/widgets/soft_search_field.dart';
+import '../../../../domain/models/mcp_directory.dart';
 import '../../../../shared/widgets/bot_avatar.dart';
 import '../../data/app_catalog.dart';
-import 'mcp_connect_dialog.dart';
+import 'app_to_add.dart';
+import 'mcp_connect_form.dart';
 import 'mcp_directory_view.dart';
 import 'mcp_sign_in.dart';
 
-/// Adds an app to the space [spaceId]: one from the node's catalog, one the
-/// person made, or an MCP server the person names by its address. An app that runs with each person's own
-/// account asks them to sign in right after it is added. Returns whether
-/// something was added. Opens as a dialog on wide screens and a bottom sheet
-/// on phones, like the app's other forms.
-Future<bool> showAddApp(BuildContext context, {required String spaceId}) async =>
-    await showAppForm<bool>(context, AddAppDialog(spaceId: spaceId)) == true;
+/// Adds an app to the space [spaceId]: one of this node, one the person made,
+/// one of the directory, or one by its address. An app that runs with each
+/// person's own account asks them to sign in right after it is added. Returns
+/// whether something was added, however the sheet was closed.
+Future<bool> showAddApp(BuildContext context, {required String spaceId}) async {
+  var added = false;
+  await showAppForm<void>(context, AddAppSheet(spaceId: spaceId, onAdded: () => added = true));
+  return added;
+}
 
 /// Why a server could not be added, in words a person can act on.
 String mcpAddFailure(Object error) {
-  final text = '$error';
+  final text = errorText(error);
   if (RegExp(r'HTTP 404').hasMatch(text)) {
     return appL10n.thatAddressAnsweredNotFoundCheck;
   }
@@ -47,282 +56,266 @@ String mcpAddFailure(Object error) {
   return mcpSignInMessage(error);
 }
 
-class AddAppDialog extends ConsumerStatefulWidget {
-  const AddAppDialog({super.key, required this.spaceId});
+class AddAppSheet extends ConsumerStatefulWidget {
+  const AddAppSheet({super.key, required this.spaceId, required this.onAdded});
   final String spaceId;
+  final VoidCallback onAdded;
 
   @override
-  ConsumerState<AddAppDialog> createState() => _AddAppDialogState();
+  ConsumerState<AddAppSheet> createState() => _AddAppSheetState();
 }
 
-class _AddAppDialogState extends ConsumerState<AddAppDialog> {
-  final _name = TextEditingController();
-  final _url = TextEditingController();
-  String? _busy; // what is being added, by id ('custom' for a new server)
-  String? _step;
-  String? _error;
-  bool _added = false;
+class _AddAppSheetState extends ConsumerState<AddAppSheet> {
+  final _search = TextEditingController();
+  Timer? _typing;
+  String _words = '';
+
+  /// The app being added, by its id.
+  String? _busy;
+
+  /// Why an app was not added, said on its row.
+  final _problems = <String, String>{};
 
   @override
   void dispose() {
-    _name.dispose();
-    _url.dispose();
+    _typing?.cancel();
+    _search.dispose();
     super.dispose();
+  }
+
+  void _typed(String raw) {
+    _typing?.cancel();
+    _typing = Timer(const Duration(milliseconds: 350), () {
+      if (mounted) setState(() => _words = searchTerm(raw));
+    });
   }
 
   /// Adds the app to the space, then asks for the person's sign-in when it
   /// runs with each person's own account. A cancelled sign-in takes the app
   /// back out, so the space only gets apps the person finished adding.
-  Future<void> _attach(String botId, String name, String auth) async {
+  Future<void> _add(CatalogApp app) async {
     // Taken now: the app is taken back out even when this sheet is gone.
     final service = ref.read(buddyServiceProvider);
-    setState(() => _step = inLanguage('Adding $name…', 'افزودن $name…'));
-    await service.addBotToSpace(widget.spaceId, botId);
-    if (!mounted) return;
-    setState(() => _step = null);
-    if (personalApp(auth)) {
-      final connected = await connectMcpTool(context, botId: botId, spaceId: widget.spaceId, name: name);
-      if (!connected) {
-        try {
-          await service.removeBotFromSpace(widget.spaceId, botId);
-        } catch (_) {
-          // It is still in the space; let the caller show it.
-          _added = true;
-          rethrow;
-        }
-        if (mounted) {
-          setState(() {
-            _busy = null;
-            _error = context.l10n.signInWasCancelledSoWas(name);
-          });
-        }
-        return;
-      }
-    }
-    _added = true;
-    if (mounted) Navigator.of(context).pop(true);
-  }
-
-  Future<void> _addFromCatalog(CatalogApp t) async {
+    final name = _nameOf(app);
     setState(() {
-      _busy = t.id;
-      _error = null;
+      _busy = app.id;
+      _problems.remove(app.id);
     });
+    String? problem;
     try {
-      await _attach(t.id, t.name.isEmpty ? appL10n.data('this app') : t.name, t.auth);
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _busy = null;
-          _step = null;
-          _error = mcpAddFailure(e);
+      await service.addBotToSpace(widget.spaceId, app.id);
+      if (!mounted) return;
+      if (personalApp(app.auth) && !await connectMcpTool(context, botId: app.id, spaceId: widget.spaceId, name: name)) {
+        problem = appL10n.signInWasCancelledSoWas(name);
+        await service.removeBotFromSpace(widget.spaceId, app.id).catchError((_) {
+          // It is still in the space; let the caller show it.
+          widget.onAdded();
         });
       }
+    } catch (e) {
+      problem = mcpAddFailure(e);
     }
+    if (problem == null) widget.onAdded();
+    if (!mounted) return;
+    if (problem == null) return Navigator.pop(context);
+    setState(() {
+      _busy = null;
+      _problems[app.id] = problem!;
+    });
   }
 
-  /// Adds a server by its address: the node asks it what it wants of the
-  /// person first (open, a sign-in page, or a key), records it and adds it
-  /// to the space. A server that is down, or is not MCP, is told at once.
-  Future<void> _addServer() async {
-    final url = _url.text.trim();
-    var name = _name.text.trim();
-    if (!RegExp(r'^https?://', caseSensitive: false).hasMatch(url)) {
-      setState(() => _error = appL10n.data('Paste the server’s https address.'));
+  Future<void> _addByAddress() async {
+    final added = await showAppForm<bool>(
+      context,
+      _AddressForm(spaceId: widget.spaceId, onAdded: widget.onAdded),
+      maxWidth: 460,
+    );
+    if (added == true && mounted) Navigator.pop(context);
+  }
+
+  static String _nameOf(CatalogApp app) => app.name.isEmpty ? app.id : app.name;
+
+  @override
+  Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
+    return SingleChildScrollView(
+      padding: context.insets(EdgeInsets.fromLTRB(16, compact ? 0 : 16, 16, 16)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 4)),
+            child: PanelHeader(
+              title: context.l10n.addAnApp,
+              subtitle: context.l10n.appsGiveThisSpaceSAgents,
+              onClose: () => Navigator.pop(context),
+            ),
+          ),
+          SizedBox(height: context.space(12)),
+          SoftSearchField(controller: _search, hintText: context.l10n.searchApps, onChanged: _typed),
+          ..._here(context),
+          McpDirectoryView(
+            spaceId: widget.spaceId,
+            words: _words,
+            installed: ref.watch(installedServersProvider(widget.spaceId)).value ?? const {},
+            onInstalled: () {
+              widget.onAdded();
+              ref.invalidate(spaceBotsProvider(widget.spaceId));
+            },
+          ),
+          SectionTitle(context.l10n.notListed),
+          ListCard(
+            children: [
+              QuietTile(
+                icon: AppIcons.link,
+                label: context.l10n.addByAddress,
+                subtitle: context.l10n.pasteTheAddressItsMakerGives,
+                onTap: _busy == null ? _addByAddress : null,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The apps that are here already, with nothing to install.
+  List<Widget> _here(BuildContext context) {
+    final read = ref.watch(appCatalogProvider(widget.spaceId));
+    final apps = read.value;
+    if (apps == null) {
+      return [
+        SectionTitle(context.l10n.onThisNode),
+        if (read.error case final error? when !read.isLoading)
+          SettingsError(mcpSignInMessage(error), onRetry: () => ref.invalidate(appCatalogProvider(widget.spaceId)))
+        else
+          const SkeletonList(itemCount: 3, padding: EdgeInsets.zero),
+      ];
+    }
+    final words = _words.toLowerCase();
+    final shown = [
+      for (final app in apps)
+        if (_nameOf(app).toLowerCase().contains(words)) app,
+    ];
+    if (shown.isEmpty) return const [];
+    return [
+      SectionTitle(context.l10n.onThisNode),
+      ListCard(
+        children: [
+          for (final app in shown)
+            AppToAdd(
+              name: _nameOf(app),
+              picture: BotAvatar.fromFields(id: app.id, name: _nameOf(app), kind: 'tool', avatar: app.avatar, size: 44),
+              about: personalApp(app.auth) ? context.l10n.signInWithYourOwnAccount : context.l10n.readyToUse,
+              problem: _problems[app.id] ?? '',
+              busy: _busy == app.id,
+              onAdd: _busy == null ? () => _add(app) : null,
+            ),
+        ],
+      ),
+    ];
+  }
+}
+
+/// Adds an app by its address. The node asks it what it wants of the person
+/// first (nothing, a sign-in page, or a key), records it and adds it to the
+/// space. One that is down, or is no app, is told at once.
+class _AddressForm extends ConsumerStatefulWidget {
+  const _AddressForm({required this.spaceId, required this.onAdded});
+  final String spaceId;
+  final VoidCallback onAdded;
+
+  @override
+  ConsumerState<_AddressForm> createState() => _AddressFormState();
+}
+
+class _AddressFormState extends ConsumerState<_AddressForm> {
+  final _name = TextEditingController();
+  final _address = TextEditingController();
+  bool _busy = false;
+  String _problem = '';
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _address.dispose();
+    super.dispose();
+  }
+
+  Future<void> _add() async {
+    final address = _address.text.trim();
+    if (!RegExp(r'^https?://', caseSensitive: false).hasMatch(address)) {
+      setState(() => _problem = appL10n.data('Paste the server’s https address.'));
       return;
     }
-    if (name.isEmpty) name = Uri.tryParse(url)?.host ?? context.l10n.myApp;
+    final typed = _name.text.trim();
     setState(() {
-      _busy = 'custom';
-      _error = null;
-      _step = context.l10n.checkingTheServer;
+      _busy = true;
+      _problem = '';
     });
     try {
-      final res = await ref.read(buddyServiceProvider).mcpInstall(spaceId: widget.spaceId, url: url, name: name);
-      _added = true;
+      final app = await ref
+          .read(buddyServiceProvider)
+          .mcpInstall(
+            spaceId: widget.spaceId,
+            url: address,
+            name: typed.isEmpty ? Uri.tryParse(address)?.host ?? appL10n.myApp : typed,
+          );
+      widget.onAdded();
       if (!mounted) return;
-      setState(() => _step = null);
-      final next = res.next;
-      if (next.kind != 'done') {
-        final connected = await connectMcpTool(
-          context,
-          botId: res.botId,
-          spaceId: widget.spaceId,
-          name: res.name,
-          credential: next.credential,
-          startWithKey: next.kind == 'token',
-        );
-        if (!connected) {
-          if (mounted) {
-            setState(() {
-              _busy = null;
-              _error = context.l10n.wasAddedSignInToIt(res.name);
-            });
-          }
-          return;
-        }
-      }
-      if (mounted) Navigator.of(context).pop(true);
+      final next = app.next;
+      final done =
+          next.kind == 'done' ||
+          await connectMcpTool(
+            context,
+            botId: app.botId,
+            spaceId: widget.spaceId,
+            name: app.name,
+            credential: next.credential,
+            startWithKey: next.kind == 'token',
+          );
+      if (!mounted) return;
+      if (done) return Navigator.pop(context, true);
+      setState(() {
+        _busy = false;
+        _problem = context.l10n.wasAddedSignInToIt(app.name);
+      });
     } catch (e) {
-      if (mounted) {
-        setState(() {
-          _busy = null;
-          _step = null;
-          _error = mcpAddFailure(e);
-        });
-      }
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _problem = mcpAddFailure(e);
+      });
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final busy = _busy != null;
-    final catalog = ref.watch(appCatalogProvider(widget.spaceId));
-    final compact = MediaQuery.sizeOf(context).width < 600;
-    final close = TextButton(
-      onPressed: busy ? null : () => Navigator.of(context).pop(_added),
-      child: Text(context.l10n.close),
-    );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Flexible(
-          child: SingleChildScrollView(
-            padding: context.insets(EdgeInsets.fromLTRB(24, compact ? 4 : 24, 24, 8)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: ShapeDecoration(
-                        color: ThemeRoles.wellFill(context),
-                        shape: context.style.shape(context.corner(16)),
-                      ),
-                      child: Icon(AppIcons.puzzle, color: ThemeRoles.wellInk(context), size: context.iconSize(22)),
-                    ),
-                    SizedBox(width: context.space(12)),
-                    Expanded(
-                      child: Text(
-                        context.l10n.addAnApp,
-                        style: TextStyle(
-                          fontSize: context.text.heading,
-                          height: 1.15,
-                          letterSpacing: -.3,
-                          fontWeight: context.weight(700),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: context.space(8)),
-                Text(
-                  context.l10n.appsGiveThisSpaceSAgents,
-                  style: TextStyle(fontSize: context.text.label, height: 1.4, color: scheme.onSurfaceVariant),
-                ),
-                SizedBox(height: context.space(14)),
-                McpDirectoryView(
-                  spaceId: widget.spaceId,
-                  installed: ref.watch(installedServersProvider(widget.spaceId)).value ?? const {},
-                  onInstalled: () {
-                    _added = true;
-                    ref.invalidate(spaceBotsProvider(widget.spaceId));
-                  },
-                ),
-                const Divider(height: 28),
-                Text(context.l10n.onThisNode, style: TextStyle(fontWeight: context.weight(700))),
-                SizedBox(height: context.space(6)),
-                if (!catalog.hasValue && catalog.isLoading)
-                  const SkeletonList(itemCount: 3, padding: EdgeInsets.zero)
-                else if (catalog.error case final error? when !catalog.hasValue)
-                  Text(mcpSignInMessage(error), style: TextStyle(color: scheme.error))
-                else if (catalog.requireValue.isEmpty)
-                  Text(context.l10n.everyAvailableAppIsAlreadyHere, style: TextStyle(color: scheme.onSurfaceVariant))
-                else
-                  for (final t in catalog.requireValue)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: BotAvatar.fromFields(
-                        id: t.id,
-                        name: t.name.isEmpty ? t.id : t.name,
-                        kind: 'tool',
-                        avatar: t.avatar,
-                        size: 28,
-                      ),
-                      title: Text(t.name.isEmpty ? t.id : t.name),
-                      subtitle: Text(
-                        personalApp(t.auth) ? context.l10n.signInWithYourOwnAccount : context.l10n.readyToUse,
-                      ),
-                      trailing: _busy == t.id
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                          : FilledButton.tonal(
-                              onPressed: busy ? null : () => _addFromCatalog(t),
-                              child: Text(context.l10n.add2),
-                            ),
-                    ),
-                const Divider(height: 28),
-                Text(context.l10n.orConnectAnMcpServerBy, style: TextStyle(fontWeight: context.weight(700))),
-                SizedBox(height: context.space(10)),
-                TextField(
-                  controller: _name,
-                  enabled: !busy,
-                  decoration: InputDecoration(
-                    labelText: context.l10n.name,
-                    hintText: 'GitHub',
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-                SizedBox(height: context.space(10)),
-                TextField(
-                  controller: _url,
-                  enabled: !busy,
-                  keyboardType: TextInputType.url,
-                  onSubmitted: (_) => busy ? null : _addServer(),
-                  decoration: InputDecoration(
-                    labelText: context.l10n.serverAddress,
-                    hintText: 'https://example.com/mcp',
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-                SizedBox(height: context.space(10)),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: FilledButton.icon(
-                    onPressed: busy ? null : _addServer,
-                    icon: _busy == 'custom'
-                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(AppIcons.link),
-                    label: Text(context.l10n.addServer),
-                  ),
-                ),
-                if (_step != null) ...[
-                  SizedBox(height: context.space(8)),
-                  Text(_step!, style: TextStyle(color: scheme.onSurfaceVariant)),
-                ],
-                if (_error != null) ...[
-                  SizedBox(height: context.space(8)),
-                  Text(_error!, style: TextStyle(color: scheme.error)),
-                ],
-                if (compact) ...[
-                  const Divider(height: 28),
-                  Align(alignment: AlignmentDirectional.centerEnd, child: close),
-                ],
-              ],
-            ),
-          ),
-        ),
-        // A sheet closes with a pull as well, so there its row is not kept in sight.
-        if (!compact) ...[
-          const Divider(height: 1),
-          Padding(
-            padding: context.insets(const EdgeInsets.fromLTRB(24, 10, 24, 14)),
-            child: Align(alignment: AlignmentDirectional.centerEnd, heightFactor: 1, child: close),
-          ),
-        ],
-      ],
-    );
-  }
+  Widget build(BuildContext context) => AppFormFrame(
+    title: context.l10n.addByAddress,
+    submit: context.l10n.addApp,
+    busy: _busy,
+    error: _problem,
+    onSubmit: _add,
+    children: [
+      AppTextField(
+        controller: _address,
+        label: context.l10n.serverAddress,
+        hint: 'https://example.com/mcp',
+        help: context.l10n.pasteTheAddressItsMakerGives,
+        code: true,
+        autofocus: true,
+        enabled: !_busy,
+        keyboard: TextInputType.url,
+        action: TextInputAction.next,
+      ),
+      AppTextField(
+        controller: _name,
+        label: context.l10n.nameOptional,
+        hint: 'GitHub',
+        enabled: !_busy,
+        onSubmitted: (_) => _add(),
+      ),
+    ],
+  );
 }

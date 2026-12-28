@@ -4,6 +4,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/theme_surface.dart';
+import '../../../../design/widgets/app_menu.dart';
 import '../../domain/desk_board.dart';
 import 'board_palette.dart';
 
@@ -30,6 +31,15 @@ IconData shapeIcon(String shape) => switch (shape) {
   'triangle' => AppIcons.triangle,
   'hexagon' => AppIcons.hexagon,
   _ => AppIcons.square,
+};
+
+String shapeName(String shape) => switch (shape) {
+  'round' => inLanguage('Rounded box', 'جعبه‌ی گرد'),
+  'ellipse' => inLanguage('Ellipse', 'بیضی'),
+  'diamond' => inLanguage('Diamond', 'لوزی'),
+  'triangle' => inLanguage('Triangle', 'مثلث'),
+  'hexagon' => inLanguage('Hexagon', 'شش‌ضلعی'),
+  _ => inLanguage('Box', 'جعبه'),
 };
 
 /// A coloured dot of the palette.
@@ -65,7 +75,7 @@ class BoardColorMenu extends StatelessWidget {
   final String tooltip;
 
   @override
-  Widget build(BuildContext context) => PopupMenuButton<String>(
+  Widget build(BuildContext context) => AppPopupMenuButton<String>(
     tooltip: tooltip,
     onSelected: onSelected,
     padding: EdgeInsets.zero,
@@ -171,7 +181,7 @@ class BoardToolbar extends StatelessWidget {
           children: [
             for (final t in BoardTool.values)
               if (t == BoardTool.shape)
-                PopupMenuButton<String>(
+                AppPopupMenuButton<String>(
                   key: const ValueKey('board-tool-shape'),
                   tooltip: context.l10n.shape2(t.key),
                   onSelected: (s) {
@@ -179,17 +189,7 @@ class BoardToolbar extends StatelessWidget {
                     onTool(BoardTool.shape);
                   },
                   itemBuilder: (_) => [
-                    for (final s in DeskBoardVocabulary.shapes)
-                      PopupMenuItem(
-                        value: s,
-                        child: Row(
-                          children: [
-                            Icon(shapeIcon(s), size: context.iconSize(20)),
-                            SizedBox(width: context.space(12)),
-                            Text(s[0].toUpperCase() + s.substring(1)),
-                          ],
-                        ),
-                      ),
+                    for (final s in DeskBoardVocabulary.shapes) menuItem(s, shapeIcon(s), shapeName(s)),
                   ],
                   child: Container(
                     width: 36,
@@ -268,21 +268,11 @@ class BoardContextBar extends StatelessWidget {
               onSelected: (c) => onChange((i) => i.copyWith(color: c)),
             ),
             if (one != null && one.isShape) ...[
-              PopupMenuButton<String>(
+              AppPopupMenuButton<String>(
                 tooltip: context.l10n.shape,
                 onSelected: (s) => onChange((i) => i.copyWith(shape: s)),
                 itemBuilder: (_) => [
-                  for (final s in DeskBoardVocabulary.shapes)
-                    PopupMenuItem(
-                      value: s,
-                      child: Row(
-                        children: [
-                          Icon(shapeIcon(s), size: context.iconSize(20)),
-                          SizedBox(width: context.space(12)),
-                          Text(s),
-                        ],
-                      ),
-                    ),
+                  for (final s in DeskBoardVocabulary.shapes) menuItem(s, shapeIcon(s), shapeName(s)),
                 ],
                 child: Padding(
                   padding: context.insets(const EdgeInsets.all(8)),

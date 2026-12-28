@@ -1,5 +1,3 @@
-import '../../core/l10n/l10n.dart';
-
 /// Thrown for an error answer of the node's messenger actions (or of the payments gateway). [source] is `bridge` when the
 /// network's own bridge said it: its [code] then tells a person why (a wrong
 /// phone number, a bad code).
@@ -14,5 +12,5 @@ class GatewayException implements Exception {
   bool get isUnavailable => status == 0 || status == 404 || status >= 502;
 
   @override
-  String toString() => appL10n.gatewayexception(status, code, message);
+  String toString() => message;
 }

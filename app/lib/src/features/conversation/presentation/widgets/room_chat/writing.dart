@@ -58,44 +58,9 @@ mixin _RoomChatWriting on _RoomChatBase {
       context.showMessage(context.l10n.noAgentsInThisWorkspaceTo);
       return;
     }
-    showAppPicker<Bot>(
-      context: context,
-      anchor: anchor,
-      showDragHandle: false,
-      builder: (context) => SafeArea(
-        child: SizedBox(
-          height: 360,
-          child: Column(
-            children: [
-              Padding(
-                padding: context.insets(const EdgeInsets.all(16)),
-                child: Text(
-                  context.l10n.mentionAnAgent,
-                  style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
-                ),
-              ),
-              Expanded(
-                child: ListView.separated(
-                  itemCount: agents.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (context, i) {
-                    final b = agents[i];
-                    final already = _mentions.contains(b.id);
-                    return ListTile(
-                      leading: BotAvatar(bot: b, size: 28),
-                      title: Text(b.name, style: TextStyle(fontSize: context.text.label)),
-                      subtitle: Text(b.kind, style: TextStyle(fontSize: context.text.small)),
-                      trailing: Icon(already ? AppIcons.circleCheck : AppIcons.circlePlus),
-                      onTap: () => Navigator.pop(context, b),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ).then((b) {
+    pickBot(context, title: context.l10n.mentionAnAgent, bots: agents, chosen: _mentions.toSet(), anchor: anchor).then((
+      b,
+    ) {
       if (b == null || !mounted) return;
       setState(() {
         _mentions.add(b.id);
@@ -139,19 +104,9 @@ mixin _RoomChatWriting on _RoomChatBase {
 
   @override
   Future<void> _sendOptions() async {
-    final key = await showAppPicker<String>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final (icon, label, value) in widget.sendMenu)
-              ListTile(leading: Icon(icon), title: Text(label), onTap: () => Navigator.pop(context, value)),
-            SizedBox(height: context.space(8)),
-          ],
-        ),
-      ),
-    );
+    final key = await showActions<String>(context, [
+      for (final (icon, label, value) in widget.sendMenu) (value: value, icon: icon, label: label, danger: false),
+    ]);
     if (key == null || !mounted) return;
     final go = await widget.onSendOption?.call(key) ?? false;
     if (go && mounted) await _submit(input.text);

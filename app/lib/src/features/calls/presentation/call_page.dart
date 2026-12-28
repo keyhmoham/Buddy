@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -59,7 +60,7 @@ class CallPage extends ConsumerWidget {
       try {
         await does.hangUp();
       } catch (e) {
-        if (context.mounted) context.showMessage('$e');
+        if (context.mounted) context.showMessage(errorText(e));
       }
       if (context.mounted) await Navigator.of(context).maybePop();
     }
@@ -210,7 +211,7 @@ Future<void> startDirectCall(
     if (call != null && context.mounted) await CallPage.open(context, call.calling(peerLabel));
   } catch (e) {
     if (context.mounted) {
-      context.showMessage(context.l10n.callFailed(e));
+      context.showMessage(context.l10n.callFailed(errorText(e)));
     }
   }
 }

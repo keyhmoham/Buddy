@@ -7,8 +7,7 @@ import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../data/repositories/messenger_repository.dart';
 import '../../../../data/services/messenger_api.dart';
-import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/widgets/app_form.dart' show confirmAppAction;
+import '../../../../design/widgets/app_form.dart' show askFirst;
 import '../../../../design/widgets/app_sheet.dart';
 import '../../../../domain/models/found_at.dart';
 import '../../../../domain/models/gateway_exception.dart';
@@ -179,17 +178,16 @@ class FoundActions {
   Future<void> act(BuildContext context, FoundAt f, String act) async {
     if (!_canAct(context, f)) return;
     if (act == FoundActs.delete) {
-      final sure = await confirmAppAction(
+      final sure = await askFirst(
         context,
-        icon: AppIcons.trash2,
         title: inlineText(context, 'Delete this post?', 'این پست حذف شود؟'),
-        message: inlineText(
+        text: inlineText(
           context,
           'It is deleted on ${networkName(f.source.platform)} too, and cannot be brought back.',
           'از ${networkName(f.source.platform)} هم حذف می‌شود و برنمی‌گردد.',
         ),
         action: inlineText(context, 'Delete', 'حذف'),
-        destructive: true,
+        forGood: true,
       );
       if (!sure) return;
     }
@@ -224,15 +222,11 @@ class FoundActions {
   bool _canAct(BuildContext context, FoundAt f) {
     if (f.source.login.isNotEmpty) return true;
     final net = networkName(f.source.platform);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          inlineText(context, 'Connect your $net account to do that.', 'برای این کار حساب $net خود را وصل کنید.'),
-        ),
-        action: SnackBarAction(
-          label: inlineText(context, 'Connect', 'اتصال'),
-          onPressed: () => context.mounted ? unawaited(AppRoutes.current.openMessengerSettings(context)) : null,
-        ),
+    context.showMessage(
+      inlineText(context, 'Connect your $net account to do that.', 'برای این کار حساب $net خود را وصل کنید.'),
+      action: (
+        label: inlineText(context, 'Connect', 'اتصال'),
+        onPressed: () => context.mounted ? unawaited(AppRoutes.current.openMessengerSettings(context)) : null,
       ),
     );
     return false;
@@ -383,62 +377,34 @@ class FoundActions {
   /// A message this device keeps: its chat opens.
   Future<void> openKept(BuildContext context, KeptMessage k) => _openChat(context, k.chatId, at: k.message);
 
-  Future<bool> _sure(BuildContext context, Found h) async =>
-      await showDialog<bool>(
-        context: context,
-        builder: (c) => AlertDialog(
-          icon: const Icon(AppIcons.shieldAlert),
-          title: Text(
-            h.warning == 'fake'
-                ? inlineText(c, 'Marked as fake', 'با برچسب جعلی')
-                : inlineText(c, 'Marked as a scam', 'با برچسب کلاهبرداری'),
-          ),
-          content: Text(
-            inlineText(
-              c,
-              'The network warns people about “${h.title}”. Do not send it money or codes.',
-              'این شبکه درباره‌ی «${h.title}» هشدار داده است. برای آن پول یا کد نفرستید.',
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(inlineText(c, 'Go back', 'بازگشت'))),
-            TextButton(
-              onPressed: () => Navigator.pop(c, true),
-              child: Text(inlineText(c, 'Open anyway', 'با این حال باز شود')),
-            ),
-          ],
-        ),
-      ) ??
-      false;
+  Future<bool> _sure(BuildContext context, Found h) => askFirst(
+    context,
+    title: h.warning == 'fake'
+        ? inlineText(context, 'Marked as fake', 'با برچسب جعلی')
+        : inlineText(context, 'Marked as a scam', 'با برچسب کلاهبرداری'),
+    text: inlineText(
+      context,
+      'The network warns people about “${h.title}”. Do not send it money or codes.',
+      'این شبکه درباره‌ی «${h.title}» هشدار داده است. برای آن پول یا کد نفرستید.',
+    ),
+    action: inlineText(context, 'Open anyway', 'با این حال باز شود'),
+    cancel: inlineText(context, 'Go back', 'بازگشت'),
+  );
 
   static void say(BuildContext context, String text) => context.showMessage(text);
 }
 
 /// Asks before a search is paid for. The price is Telegram's, for this one search.
-Future<bool> confirmStars(BuildContext context, FindSlot slot) async =>
-    await showDialog<bool>(
-      context: context,
-      builder: (c) {
-        final n = slot.quota?.stars ?? 0;
-        final net = networkName(slot.source.platform);
-        return AlertDialog(
-          icon: const Icon(AppIcons.starFilled),
-          title: Text(inlineText(c, 'Pay $n Stars for this search?', 'برای این جستجو $n استار پرداخت شود؟')),
-          content: Text(
-            inlineText(
-              c,
-              'Your free searches for today are used up. $net takes $n Stars from your own balance there, for “${slot.query}” only.',
-              'جستجوهای رایگان امروز تمام شده است. $net برای «${slot.query}» یک بار $n استار از موجودی خودتان کم می‌کند.',
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(inlineText(c, 'Cancel', 'انصراف'))),
-            FilledButton(
-              onPressed: () => Navigator.pop(c, true),
-              child: Text(inlineText(c, 'Pay $n Stars', 'پرداخت $n استار')),
-            ),
-          ],
-        );
-      },
-    ) ??
-    false;
+Future<bool> confirmStars(BuildContext context, FindSlot slot) {
+  final n = slot.quota?.stars ?? 0, net = networkName(slot.source.platform);
+  return askFirst(
+    context,
+    title: inlineText(context, 'Pay $n Stars for this search?', 'برای این جستجو $n استار پرداخت شود؟'),
+    text: inlineText(
+      context,
+      'Your free searches for today are used up. $net takes $n Stars from your own balance there, for “${slot.query}” only.',
+      'جستجوهای رایگان امروز تمام شده است. $net برای «${slot.query}» یک بار $n استار از موجودی خودتان کم می‌کند.',
+    ),
+    action: inlineText(context, 'Pay $n Stars', 'پرداخت $n استار'),
+  );
+}

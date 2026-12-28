@@ -13,6 +13,7 @@ import '../../../../design/customization/props/text_props.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/theme/telegram_chat_style.dart';
 import '../../../../design/tokens/app_icons.dart';
+import '../../../../design/widgets/app_form.dart';
 import '../../../../design/widgets/page_metrics.dart';
 import '../../../../domain/models/chat_summary.dart';
 import '../../../../domain/models/messenger.dart';
@@ -22,7 +23,6 @@ import '../../../../domain/models/reaction_choices.dart';
 import '../../../../domain/models/room_message.dart';
 import '../../../../domain/models/uploaded_file.dart';
 import '../../../../shared/widgets/chat_avatar.dart';
-import '../../../assistant/presentation/assistant_common.dart' show askText;
 import '../../../conversation/presentation/room_chat_actions.dart';
 import '../../../conversation/presentation/widgets/body_framing.dart';
 import '../plugins/chat_kit.dart';
@@ -320,9 +320,9 @@ class BridgedChatActions extends RoomChatActions {
           await repo.forward(chatId, [b.id], to.id);
           onForwarded?.call(to.title);
         case 'thread':
-          final name = await askText(context, context.l10n.threadName, initial: _threadName(b.body));
-          if (name == null || name.trim().isEmpty) return;
-          final id = await repo.startThread(chatId, b.id, name.trim());
+          final name = await askText(context, title: context.l10n.threadName, initial: _threadName(b.body));
+          if (name == null) return;
+          final id = await repo.startThread(chatId, b.id, name);
           if (id.isNotEmpty) onThreadStarted?.call(id);
         case 'pin' || 'unpin':
           await repo.pinMessage(chatId, b.id, on: key == 'pin');

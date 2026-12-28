@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../data/services/bale_pay_gateway.dart';
@@ -13,10 +14,10 @@ import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/panel_header.dart';
 import '../../../design/widgets/panel_scaffold.dart';
 import '../../../design/widgets/quiet_list.dart';
-import '../../../design/widgets/sky_ui.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../../../domain/models/bale_pay.dart';
 import '../../../domain/models/gateway_exception.dart';
@@ -205,7 +206,6 @@ class _BalePayPanelState extends State<BalePayPanel> {
     return PanelScaffold(
       compact: compact,
       header: PanelHeader(
-        icon: AppIcons.wallet,
         title: context.l10n.buyCreditsWithBale,
         subtitle: context.l10n.payInBaleAndTheCredits,
         onClose: () => Navigator.pop(context),
@@ -222,8 +222,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
   List<Widget> _packs(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return [
-      EyebrowLabel(context.l10n.chooseAPack),
-      SizedBox(height: context.space(AppSpacing.sm)),
+      SectionTitle(context.l10n.chooseAPack),
       QuietList(
         children: [
           for (final p in widget.info.packs)
@@ -245,7 +244,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
       SizedBox(height: context.space(AppSpacing.md)),
       Text(
         context.l10n.youWillBeTakenToBaleChat(
-          widget.info.bot.isEmpty ? context.l10n.baleBotName : '@${widget.info.bot}',
+          widget.info.bot.isEmpty ? context.l10n.baleBotName : atName(widget.info.bot),
         ),
         style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant, height: 1.4),
       ),
@@ -334,9 +333,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
       ),
       if (_error != null) ...[SizedBox(height: context.space(AppSpacing.sm)), _Notice(_error!, error: true)],
       if (_status == BalePayStatus.pending) ...[
-        SizedBox(height: context.space(AppSpacing.md)),
-        EyebrowLabel(context.l10n.yourCode),
-        const SizedBox(height: AppSpacing.xs + 2),
+        SectionTitle(context.l10n.yourCode),
         SoftCard(
           padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm + 2)),
           child: Row(
@@ -365,7 +362,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
         Text(
           context.l10n.oneTimeCodeSendOnlyTo(
             p.expiresAt == null ? '' : context.l10n.validUntilClock(_clock(p.expiresAt!)),
-            c.bot.isEmpty ? context.l10n.theBot : '@${c.bot}',
+            c.bot.isEmpty ? context.l10n.theBot : atName(c.bot),
           ),
           style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant, height: 1.4),
         ),

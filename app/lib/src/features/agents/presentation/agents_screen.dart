@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../data/repositories/my_bots.dart';
 import '../../../design/customization/app_style.dart';
@@ -76,7 +77,7 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
       final value = await what();
       return mounted ? value : null;
     } catch (e) {
-      say(appL10n.couldNotLoad2(e));
+      say(appL10n.couldNotLoad2(errorText(e)));
       return null;
     }
   }
@@ -149,11 +150,13 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
     });
   }
 
-  Future<void> _lifecycle(Bot bot, String op) =>
-      _do(failed: (e) => inLanguage('$op failed: $e', '${appL10n.dataLoose(op)} انجام نشد: $e'), () async {
-        await _work.run(bot, op);
-        return null;
-      });
+  Future<void> _lifecycle(Bot bot, String op) => _do(
+    failed: (e) => inLanguage('$op failed: ${errorText(e)}', '${appL10n.dataLoose(op)} انجام نشد: ${errorText(e)}'),
+    () async {
+      await _work.run(bot, op);
+      return null;
+    },
+  );
 
   void _openApp(Bot bot) {
     if (bot.isUnifiedTool) {
@@ -272,7 +275,7 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
             NothingHere(
               icon: AppIcons.warning,
               title: inlineText(context, 'Your agents and apps did not load', 'عامل‌ها و برنامه‌های شما بارگیری نشد'),
-              text: '$error',
+              text: errorText(error),
               below: Center(
                 child: RowButton(label: l.tryAgain, onPressed: ref.read(myBotsProvider.notifier).refresh),
               ),

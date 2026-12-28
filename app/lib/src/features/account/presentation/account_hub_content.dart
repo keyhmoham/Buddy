@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/customization/props/shape_props.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/theme_chrome.dart';
@@ -10,16 +12,19 @@ import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/app_spacing.dart';
+import '../../../design/widgets/app_tag.dart';
 import '../../../design/widgets/fleet_metric.dart';
+import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/quiet_list.dart';
+import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/settings_kit.dart';
-import '../../../design/widgets/sky_ui.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../../../domain/models/bale_pay.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_rows.dart';
+import '../../../shared/console/console_table.dart';
+import '../../../shared/console/console_text.dart';
 import '../../../shared/widgets/avatar.dart';
-import '../../admin/presentation/admin_cards.dart';
-import '../../admin/presentation/admin_table.dart';
-import '../../admin/presentation/admin_widgets.dart';
 import '../domain/account_area.dart';
 import 'account_format.dart';
 

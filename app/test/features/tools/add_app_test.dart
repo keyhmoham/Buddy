@@ -1,11 +1,13 @@
 import 'package:buddy/src/domain/models/bot.dart';
 import 'package:buddy/src/domain/models/mcp_directory.dart';
 import 'package:buddy/src/features/tools/presentation/connect/add_app.dart';
+import 'package:buddy/src/design/widgets/row_parts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
+import '../../support/find_parts.dart';
 
 /// A node with one catalog app that needs each person's account, and a
 /// server that only answers once it is registered for per-person sign-in.
@@ -97,7 +99,7 @@ Future<void> _pumpDialogs(WidgetTester tester) async {
 /// Taps the n-th "Add" of the node's catalog (the dialog scrolls: the
 /// directory above it pushes the list down).
 Future<void> _tapAdd(WidgetTester tester, int n) async {
-  final button = find.widgetWithText(FilledButton, 'Add').at(n);
+  final button = find.widgetWithText(RowButton, 'Add').at(n);
   await tester.ensureVisible(button);
   await tester.pumpAndSettle();
   await tester.tap(button);
@@ -151,7 +153,7 @@ void main() {
     expect(find.text('Add an app'), findsOneWidget);
     expect(find.textContaining('Sign-in was cancelled'), findsOneWidget);
 
-    await tester.tap(find.text('Close'));
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(await result, isFalse);
   });
@@ -159,8 +161,8 @@ void main() {
   testWidgets('the person\'s own apps can be added too, once each', (tester) async {
     final service = _Service();
     await _open(tester, service);
-    expect(find.widgetWithText(ListTile, 'My Chart'), findsOneWidget);
-    expect(find.widgetWithText(ListTile, 'GitHub'), findsOneWidget);
+    expect(find.widgetWithText(AppRow, 'My Chart'), findsOneWidget);
+    expect(find.widgetWithText(AppRow, 'GitHub'), findsOneWidget);
     expect(find.text('Helper'), findsNothing);
     await _tapAdd(tester, 2);
     await tester.pumpAndSettle();
@@ -182,10 +184,12 @@ void main() {
   ) async {
     final service = _Service();
     await _open(tester, service);
-    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Linear');
-    await tester.enterText(find.widgetWithText(TextField, 'Server address'), 'https://mcp.linear.app/mcp');
-    await tester.ensureVisible(find.text('Add server'));
-    await tester.tap(find.text('Add server'));
+    await tester.tap(find.text('Add by address'));
+    await tester.pumpAndSettle();
+    await tester.enterText(fieldNamed('Name (optional)'), 'Linear');
+    await tester.enterText(fieldNamed('App address'), 'https://mcp.linear.app/mcp');
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Add app'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Add app'));
     await _pumpDialogs(tester);
 
     // One call: the node asks the server what it wants, records it and adds it.

@@ -2,24 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../data/providers.dart';
 import '../../../design/layout/breakpoints.dart';
-import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/theme_roles.dart';
-import '../../../design/tokens/theme_surface.dart';
-import '../../../design/widgets/page_parts.dart';
+import '../../../shared/console/console_frame.dart';
+import '../../../shared/console/console_text.dart';
 import '../../tools/presentation/connect/mcp_sign_in.dart';
 import '../data/admin_answers.dart';
 import '../domain/admin_call.dart';
 import 'admin_forms.dart';
-import 'admin_navigation.dart';
 import 'admin_page_content.dart';
+import 'admin_search.dart';
 import 'admin_sections.dart';
-import 'admin_widgets.dart';
 import 'llm_providers_tab.dart';
 
 /// Complete platform administration console. Its hierarchy mirrors the web
@@ -53,9 +50,6 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
       page = nextPage;
     });
   }
-
-  static String _errorText(Object error) =>
-      '$error'.replaceFirst(RegExp(r'^(Exception|BuddyException|ApiException):\s*'), '');
 
   static int _importCount(Object? value, String key) {
     final v = value is Map ? value[key] : null;
@@ -111,7 +105,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
       tell(summary ?? adminActionDone(call.namespace, call.action));
       await refresh(afterChange: true);
     } catch (error) {
-      tell(_errorText(error));
+      tell(errorText(error));
     }
   }
 
@@ -157,7 +151,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
       }
       return value;
     } catch (error) {
-      tell(_errorText(error));
+      tell(errorText(error));
       rethrow;
     }
   }
@@ -187,188 +181,64 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
 
   Widget _shell() => Builder(
     builder: (context) {
-      final scheme = Theme.of(context).colorScheme;
       final data = _answers == null ? const AdminPageData() : ref.watch(_answers!);
       final width = MediaQuery.sizeOf(context).width;
       final compact = width < Breakpoints.expanded;
       final actions = [
         IconButton(tooltip: context.l10n.search2, onPressed: openSearch, icon: const Icon(AppIcons.search)),
-        IconButton(
-          tooltip: context.l10n.refresh,
-          onPressed: current.standalone ? null : refresh,
-          icon: const Icon(AppIcons.refreshCw),
-        ),
+        // On a phone the pages are pulled to read them again.
+        if (!compact)
+          IconButton(
+            tooltip: context.l10n.refresh,
+            onPressed: current.standalone ? null : refresh,
+            icon: const Icon(AppIcons.refreshCw),
+          ),
       ];
-      final content = Column(
-        children: [
-          // On compact screens the app bar carries the title and actions.
-          if (!compact)
-            Padding(
-              padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(28, 22, 20, 14)),
-              child: Row(
-                children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: ShapeDecoration(
-                      color: ThemeRoles.wellFill(context),
-                      shape: context.style.shape(context.corner(20)),
-                    ),
-                    child: Icon(
-                      current.selectedIcon,
-                      color: ThemeRoles.selectedInk(context),
-                      size: context.iconSize(26),
-                    ),
-                  ),
-                  SizedBox(width: context.space(16)),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AdminText(
-                          context.l10n.data(adminSections[section].label),
-                          style: SectionTitle.styleOf(context),
-                        ),
-                        AdminText(
-                          context.l10n.data(current.label),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 30,
-                            height: 1.15,
-                            letterSpacing: -.6,
-                            fontWeight: context.weight(700),
-                          ),
-                        ),
-                        AdminText(
-                          context.l10n.data(current.hint),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                  ),
-                  ...actions,
-                  SizedBox(width: context.space(4)),
-                  IconButton.filledTonal(
-                    tooltip: context.l10n.closeAdminConsole,
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(AppIcons.close),
-                  ),
-                ],
-              ),
-            )
-          else
-            SizedBox(height: context.space(8)),
-          Expanded(
-            child: AnimatedSwitcher(
-              duration: context.motion(280),
-              switchInCurve: Curves.easeOutCubic,
-              transitionBuilder: (child, animation) => FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween(begin: const Offset(0, .02), end: Offset.zero).animate(animation),
-                  child: child,
-                ),
-              ),
-              child: KeyedSubtree(
-                key: ValueKey(current.label),
-                child: current.custom != null
-                    ? current.custom!()
-                    : current.providers
-                    ? Padding(
-                        padding: context.insets(EdgeInsets.symmetric(horizontal: width < 600 ? 16 : 28)),
-                        child: const LlmProvidersTab(),
-                      )
-                    : AdminPageContent(
-                        key: ValueKey(current.label),
-                        page: current.label,
-                        results: data.results,
-                        loading: data.loading,
-                        onRefresh: refresh,
-                        onLiveRefresh: () => refresh(background: true),
-                        onAction: (namespace, action, body) => runAction(AdminCall(namespace, action, body)),
-                        onDirectAction: runDirectAction,
-                        onNavigate: navigateToLabel,
-                        onQuery: ref.read(_answers!.notifier).ask,
-                        oauthRedirectUri: McpSignIn(ref.read(buddyServiceProvider)).redirectUri,
-                      ),
-              ),
-            ),
-          ),
+      return ConsoleFrame(
+        name: context.l10n.adminConsole,
+        groups: [
+          for (final s in adminSections)
+            (label: s.label, pages: [for (final p in s.pages) (label: p.label, icon: p.icon)]),
         ],
-      );
-
-      if (compact) {
-        return Scaffold(
-          backgroundColor: context.surfaceColor(SurfaceRole.page),
-          drawer: Navigation(
-            selectedSection: section,
-            selectedPage: page,
-            onSelect: (s, p) {
-              Navigator.pop(context);
-              select(s, p);
-            },
-          ),
-          appBar: AppBar(
-            toolbarHeight: kToolbarHeight,
-            backgroundColor: context.surfaceColor(SurfaceRole.page),
-            surfaceTintColor: Colors.transparent,
-            titleSpacing: 0,
-            title: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AdminText(
-                  context.l10n.data(current.label),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700), letterSpacing: -.3),
-                ),
-                AdminText(
-                  context.l10n.data(current.hint),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                ),
-              ],
+        selected: (section, page),
+        onSelect: select,
+        title: context.l10n.data(current.label),
+        hint: context.l10n.data(current.hint),
+        closeLabel: context.l10n.closeAdminConsole,
+        onClose: () => Navigator.pop(context),
+        actions: actions,
+        child: AnimatedSwitcher(
+          duration: context.motion(280),
+          switchInCurve: Curves.easeOutCubic,
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween(begin: const Offset(0, .02), end: Offset.zero).animate(animation),
+              child: child,
             ),
-            actions: [
-              ...actions,
-              IconButton(
-                tooltip: context.l10n.closeAdminConsole,
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(AppIcons.close),
-              ),
-            ],
           ),
-          body: content,
-        );
-      }
-      return Scaffold(
-        backgroundColor: context.surfaceColor(SurfaceRole.page),
-        body: SafeArea(
-          child: Row(
-            children: [
-              SizedBox(
-                width: 288,
-                child: Navigation(permanent: true, selectedSection: section, selectedPage: page, onSelect: select),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(0, 10, 10, 10)),
-                  child: Material(
-                    color: context.surfaceColor(SurfaceRole.card),
-                    clipBehavior: Clip.antiAlias,
-                    shape: context.style.shape(
-                      AppShape.innerOf(context) + 4,
-                      side: context.surfaceEdge(SurfaceRole.card),
-                    ),
-                    child: content,
+          child: KeyedSubtree(
+            key: ValueKey(current.label),
+            child: current.custom != null
+                ? current.custom!()
+                : current.providers
+                ? Padding(
+                    padding: context.insets(EdgeInsets.symmetric(horizontal: width < 600 ? 16 : 28)),
+                    child: const LlmProvidersTab(),
+                  )
+                : AdminPageContent(
+                    key: ValueKey(current.label),
+                    page: current.label,
+                    results: data.results,
+                    loading: data.loading,
+                    onRefresh: refresh,
+                    onLiveRefresh: () => refresh(background: true),
+                    onAction: (namespace, action, body) => runAction(AdminCall(namespace, action, body)),
+                    onDirectAction: runDirectAction,
+                    onNavigate: navigateToLabel,
+                    onQuery: ref.read(_answers!.notifier).ask,
+                    oauthRedirectUri: McpSignIn(ref.read(buddyServiceProvider)).redirectUri,
                   ),
-                ),
-              ),
-            ],
           ),
         ),
       );

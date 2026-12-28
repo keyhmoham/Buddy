@@ -55,11 +55,8 @@ void main() {
 
       unawaited(pickDisappear(ctx, const BridgedCaps(setDisappear: true, disappearingMs: [86400000]), 0));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('ttl-86400')), findsOneWidget);
-      expect(
-        find.ancestor(of: find.byKey(const ValueKey('ttl-86400')), matching: find.byType(GlassSurface)),
-        findsOneWidget,
-      );
+      expect(find.text('After 24 hours'), findsOneWidget);
+      expect(find.ancestor(of: find.text('After 24 hours'), matching: find.byType(GlassSurface)), findsWidgets);
       Navigator.of(ctx, rootNavigator: true).pop();
       await tester.pumpAndSettle();
       repo.dispose();

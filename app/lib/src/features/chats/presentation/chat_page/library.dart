@@ -20,7 +20,7 @@ mixin _ChatPageLibrary on _ChatPageBase {
       _does.helpersChanged();
     } catch (e) {
       if (!mounted) return;
-      context.showMessage(context.l10n.couldNotAdd(e));
+      context.showMessage(context.l10n.couldNotAdd(errorText(e)));
     }
   }
 
@@ -35,7 +35,7 @@ mixin _ChatPageLibrary on _ChatPageBase {
       await _does.removeBot(bot);
     } catch (e) {
       if (!mounted) return;
-      context.showMessage(context.l10n.couldNotRemove2(e));
+      context.showMessage(context.l10n.couldNotRemove2(errorText(e)));
     }
   }
 

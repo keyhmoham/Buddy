@@ -33,21 +33,6 @@ extension BuddyThemeX on BuildContext {
     iconSize: this.iconSize(iconSize),
     shape: style.shape(style(ShapeProps.button)),
   );
-
-  /// Behind an icon that stands at the start of a row or a section.
-  Decoration iconWellDecoration({Color? accent, double size = 46}) {
-    final a = accent ?? palette.accent;
-    return ShapeDecoration(
-      color: a.withValues(alpha: .12),
-      shape: style.shape((size * style(ShapeProps.iconTile)).roundToDouble()),
-    );
-  }
-
-  /// Behind a word that says what state something is in.
-  Decoration metaChipDecoration({Color? accent}) => ShapeDecoration(
-    color: (accent ?? palette.secondary).withValues(alpha: .1),
-    shape: style.shape(style(ShapeProps.chip)),
-  );
 }
 
 abstract final class ThemeChrome {

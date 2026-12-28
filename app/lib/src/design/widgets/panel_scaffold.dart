@@ -31,7 +31,8 @@ class PanelScaffold extends StatelessWidget {
         top: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            header,
+            // In line with the names of the sections.
+            Padding(padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 4)), child: header),
             if (toolbar != null) ...[const SizedBox(height: AppSpacing.sm + 2), toolbar!],
             SizedBox(height: context.space(AppSpacing.sm)),
           ],

@@ -57,7 +57,7 @@ mixin _RoomChatAgentWork on _RoomChatBase {
       await _workDoes?.answer(q, answer);
     } catch (e) {
       if (mounted) {
-        context.showMessage(context.l10n.couldNotAnswer(e));
+        context.showMessage(context.l10n.couldNotAnswer(errorText(e)));
       }
     }
   }
@@ -170,40 +170,14 @@ mixin _RoomChatAgentWork on _RoomChatBase {
 
     if (compact) {
       return [
-        PopupMenuButton<VoidCallback>(
+        AppPopupMenuButton<VoidCallback>(
           tooltip: context.l10n.roomActions,
           icon: Icon(AppIcons.moreHorizontal, size: context.iconSize(20)),
           onSelected: (run) => run(),
           itemBuilder: (_) => [
-            if (threads)
-              PopupMenuItem(
-                value: () => unawaited(openThreads()),
-                child: ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(AppIcons.messagesSquare, size: context.iconSize(18)),
-                  title: Text(threadsLabel),
-                ),
-              ),
-            PopupMenuItem(
-              value: openWork ?? () {},
-              enabled: openWork != null,
-              child: ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(AppIcons.history, size: context.iconSize(18)),
-                title: Text(context.l10n.work),
-              ),
-            ),
-            PopupMenuItem(
-              value: openRoutines,
-              child: ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(AppIcons.clock, size: context.iconSize(18)),
-                title: Text(context.l10n.routines),
-              ),
-            ),
+            if (threads) menuItem(() => unawaited(openThreads()), AppIcons.messagesSquare, threadsLabel),
+            if (openWork != null) menuItem(openWork, AppIcons.history, context.l10n.work),
+            menuItem(openRoutines, AppIcons.clock, context.l10n.routines),
           ],
         ),
       ];

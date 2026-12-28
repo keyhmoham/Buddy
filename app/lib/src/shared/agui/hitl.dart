@@ -5,7 +5,8 @@ import '../../core/l10n/l10n.dart';
 import '../../data/providers.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/app_inputs.dart';
+import '../../design/widgets/app_text_field.dart';
 import 'card_frame.dart';
 
 /// Shared human-in-the-loop controls for AG-UI chat (and RoomWorkNeeds).
@@ -159,27 +160,6 @@ class _AgUiReplyChipsState extends State<AgUiReplyChips> {
   }
 }
 
-InputDecoration _fieldLook(BuildContext context, {String hint = '', String? label, Widget? suffix}) {
-  final scheme = Theme.of(context).colorScheme;
-  final radius = context.corners(12);
-  OutlineInputBorder border(Color color) => OutlineInputBorder(
-    borderRadius: radius,
-    borderSide: BorderSide(color: color),
-  );
-  return InputDecoration(
-    isDense: true,
-    filled: true,
-    fillColor: context.surfaceColor(SurfaceRole.inset),
-    hintText: hint.isEmpty ? null : hint,
-    labelText: label,
-    suffixIcon: suffix,
-    border: border(scheme.outlineVariant),
-    enabledBorder: border(scheme.outlineVariant),
-    focusedBorder: border(scheme.primary),
-    contentPadding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 11)),
-  );
-}
-
 /// Question with optional choices and a free-text field.
 class AgUiQuestion extends ConsumerStatefulWidget {
   const AgUiQuestion({
@@ -242,14 +222,10 @@ class _AgUiQuestionState extends ConsumerState<AgUiQuestion> with _AnsweredOnce 
           Row(
             children: [
               Expanded(
-                child: TextField(
+                child: AppTextField(
                   controller: _ctrl,
-                  style: TextStyle(fontSize: context.text.label),
-                  textInputAction: TextInputAction.send,
-                  decoration: _fieldLook(
-                    context,
-                    hint: widget.options.isEmpty ? context.l10n.yourAnswer : context.l10n.orWriteAnAnswer,
-                  ),
+                  action: TextInputAction.send,
+                  hint: widget.options.isEmpty ? context.l10n.yourAnswer : context.l10n.orWriteAnAnswer,
                   onSubmitted: _send,
                 ),
               ),
@@ -363,7 +339,7 @@ class _AgUiConfirmState extends ConsumerState<AgUiConfirm> with _AnsweredOnce {
               ),
               OutlinedButton(
                 onPressed: widget.onReply == null ? null : () => _say(widget.cancelLabel, false),
-                child: Text(widget.cancelLabel),
+                child: Text(context.l10n.data(widget.cancelLabel)),
               ),
             ],
           ),
@@ -426,6 +402,8 @@ List<AgUiField> agUiFormFields(dynamic raw) {
     final kind = text(f['type']).toLowerCase();
     final type = options.isNotEmpty
         ? 'select'
+        : const <String>['boolean', 'bool', 'switch'].contains(kind)
+        ? 'checkbox'
         : const <String>['password', 'textarea', 'number', 'email', 'checkbox'].contains(kind)
         ? kind
         : 'text';
@@ -514,38 +492,22 @@ class _AgUiFormState extends ConsumerState<AgUiForm> with _AnsweredOnce {
     widget.onReply!(reply, meta: {'kind': 'form', 'values': values});
   }
 
+  /// A star marks what the form cannot go without.
+  static String _label(AgUiField f) => f.required ? '${f.label} *' : f.label;
+
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final locked = answer != null || widget.onReply == null;
     return AgUiCard(
       icon: AppIcons.notebookPen,
       title: widget.title.isEmpty ? context.l10n.aFewDetails : widget.title,
       children: [
         for (final f in _fields)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text.rich(
-                TextSpan(
-                  text: f.label,
-                  children: [
-                    if (f.required)
-                      TextSpan(
-                        text: ' *',
-                        style: TextStyle(color: scheme.error),
-                      ),
-                  ],
-                ),
-                style: TextStyle(
-                  fontSize: context.text.label,
-                  fontWeight: context.weight(600),
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-              SizedBox(height: context.space(6)),
-              if (f.type == 'select')
+          if (f.type == 'select')
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppFieldLabel(_label(f)),
                 Wrap(
                   spacing: context.space(8),
                   runSpacing: context.space(8),
@@ -561,36 +523,31 @@ class _AgUiFormState extends ConsumerState<AgUiForm> with _AnsweredOnce {
                         onTap: locked ? null : () => setState(() => _picked[f.key] = o),
                       ),
                   ],
-                )
-              else if (f.type == 'checkbox')
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  value: _picked[f.key] == 'Yes',
-                  title: Text(f.placeholder.isEmpty ? f.label : f.placeholder),
-                  onChanged: locked ? null : (v) => setState(() => _picked[f.key] = v == true ? 'Yes' : ''),
-                )
-              else
-                TextField(
-                  controller: _ctrls[f.key],
-                  enabled: !locked,
-                  obscureText: f.type == 'password',
-                  keyboardType: f.type == 'number'
-                      ? TextInputType.number
-                      : f.type == 'email'
-                      ? TextInputType.emailAddress
-                      : f.type == 'textarea'
-                      ? TextInputType.multiline
-                      : TextInputType.text,
-                  minLines: f.type == 'textarea' ? 3 : 1,
-                  maxLines: f.type == 'textarea' ? 6 : 1,
-                  style: TextStyle(fontSize: context.text.label),
-                  decoration: _fieldLook(context, hint: f.placeholder),
-                  onChanged: (_) => setState(() {}),
                 ),
-            ],
-          ),
+              ],
+            )
+          else if (f.type == 'checkbox')
+            AppCheckRow(
+              label: f.placeholder.isEmpty ? _label(f) : f.placeholder,
+              value: _picked[f.key] == 'Yes',
+              onChanged: locked ? null : (v) => setState(() => _picked[f.key] = v ? 'Yes' : ''),
+            )
+          else
+            AppTextField(
+              controller: _ctrls[f.key],
+              label: _label(f),
+              hint: f.placeholder,
+              enabled: !locked,
+              obscure: f.type == 'password',
+              keyboard: switch (f.type) {
+                'number' => TextInputType.number,
+                'email' => TextInputType.emailAddress,
+                _ => null,
+              },
+              lines: f.type == 'textarea' ? 3 : 1,
+              maxLines: f.type == 'textarea' ? 6 : 1,
+              onChanged: (_) => setState(() {}),
+            ),
         if (answer != null)
           AgUiAnswered(prefix: context.l10n.sent)
         else

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../customization/app_style.dart';
 import '../customization/props/props.dart';
 import '../theme/theme_chrome.dart';
+import 'app_chip.dart';
 import 'glass_surface.dart';
 import 'page_metrics.dart';
 import 'page_tiles.dart';
@@ -167,6 +168,7 @@ class ListCard extends StatelessWidget {
     final gap = context.space(context.style(SpaceProps.between));
     final apart = look == ListLook.apart;
     final rows = Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (i, c) in children.indexed) ...[
@@ -234,52 +236,13 @@ class ChoiceChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     return SizedBox(
       height: 44,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: labels.length,
         separatorBuilder: (_, _) => SizedBox(width: context.space(8)),
-        itemBuilder: (context, i) {
-          final on = i == selected;
-          return Semantics(
-            button: true,
-            selected: on,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => onSelected(i),
-              child: Center(
-                child: Container(
-                  height: 32,
-                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 12)),
-                  decoration: ShapeDecoration(
-                    color: on
-                        ? p.soft
-                        : context.style(ShapeProps.chipLine) > 0
-                        ? null
-                        : p.ask,
-                    shape: context.style.shape(
-                      context.style(ShapeProps.chip),
-                      side: context.style.line(ShapeProps.chipLine, color: on ? p.soft : p.outline),
-                    ),
-                  ),
-                  child: Center(
-                    widthFactor: 1,
-                    child: Text(
-                      labels[i],
-                      style: TextStyle(
-                        fontSize: context.text.label,
-                        fontWeight: on ? context.weight(700) : FontWeight.w400,
-                        color: on ? p.onSoft : p.ink,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
+        itemBuilder: (context, i) => AppChip(label: labels[i], selected: i == selected, onTap: () => onSelected(i)),
       ),
     );
   }
@@ -305,7 +268,14 @@ class SheetTitle extends StatelessWidget {
 
 /// The button at the end of a sheet or a page, as wide as it.
 class WideButton extends StatelessWidget {
-  const WideButton({super.key, required this.label, required this.onPressed, this.icon, this.quiet = false});
+  const WideButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.quiet = false,
+    this.danger = false,
+  });
   final String label;
   final IconData? icon;
   final VoidCallback? onPressed;
@@ -313,13 +283,20 @@ class WideButton extends StatelessWidget {
   /// The second choice: no fill.
   final bool quiet;
 
+  /// Takes something away.
+  final bool danger;
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final style = TextButton.styleFrom(
       minimumSize: Size.fromHeight(math.max(48, context.style(SizeProps.button))),
       backgroundColor: quiet ? null : p.soft,
-      foregroundColor: quiet ? p.ink : p.onSoft,
+      foregroundColor: danger
+          ? p.danger
+          : quiet
+          ? p.ink
+          : p.onSoft,
       shape: context.style.shape(context.style(ShapeProps.button), side: context.style.line(ShapeProps.buttonLine)),
       textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: context.text.body),
     );

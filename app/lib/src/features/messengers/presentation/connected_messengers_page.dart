@@ -74,13 +74,12 @@ class _MessengersPanelState extends State<MessengersPanel> {
   }
 
   Future<void> _disconnect(MessengerPlatform p, MessengerLogin l) async {
-    final sure = await confirmAppAction(
+    final sure = await askFirst(
       context,
-      icon: AppIcons.unlink,
       title: context.l10n.disconnect(l.label),
-      message: context.l10n.itsChatsStopAppearingInYour(p.name, p.name),
+      text: context.l10n.itsChatsStopAppearingInYour(p.name, p.name),
       action: context.l10n.disconnect2,
-      destructive: true,
+      danger: true,
     );
     if (!sure || !mounted) return;
     try {
@@ -92,19 +91,52 @@ class _MessengersPanelState extends State<MessengersPanel> {
     }
   }
 
+  Future<void> _setAgentsOutside(MessengerPlatform p, MessengerLogin l, {required bool on}) async {
+    if (on) {
+      final sure = await askFirst(
+        context,
+        title: inlineText(context, 'Agents in the ${p.name} app', 'عامل‌ها در برنامه‌ی ${p.name}'),
+        text: inlineText(
+          context,
+          'Write @ and an agent’s name in the ${p.name} app, and it answers in that chat, where everyone can read it. '
+              'The account then stays connected all the time, which can raise the risk of ${p.name} restricting it.',
+          'در برنامه‌ی ${p.name} علامت @ و نام یک عامل را بنویسید تا در همان گفتگو پاسخ دهد؛ همه‌ی افراد گفتگو پاسخ را می‌بینند. '
+              'حساب شما همیشه متصل می‌ماند و این کار احتمال محدود شدن آن از طرف ${p.name} را بیشتر می‌کند.',
+        ),
+        action: inlineText(context, 'Turn on', 'فعال کردن'),
+      );
+      if (!sure || !mounted) return;
+    }
+    try {
+      await widget.api.setAgentsOutside(p.id, l.id, on: on);
+      await widget.repo.refreshPlatforms();
+    } on GatewayException catch (e) {
+      if (mounted) context.showMessage(e.message);
+    }
+  }
+
   /// One account of the person's: how it stands, and what can be done about it.
   Widget _account(MessengerPlatform p, MessengerLogin l, {required bool local}) {
     final again = l.needsAttention && (local || p.canLogin);
-    final name = l.label == p.name ? '' : l.label;
+    final agents = l.agentsOutside;
     return Builder(
       builder: (context) {
         Future<void> menu(BuildContext anchor) async {
           final v = await showButtonMenu<String>(anchor, [
             if (again) menuItem('reconnect', AppIcons.logIn, context.l10n.signInAgain),
+            if (agents != null)
+              menuItem(
+                'agents',
+                AppIcons.bot,
+                agents
+                    ? inlineText(context, 'Turn off agents in the ${p.name} app', 'غیرفعال کردن عامل‌ها در ${p.name}')
+                    : inlineText(context, 'Turn on agents in the ${p.name} app', 'فعال کردن عامل‌ها در ${p.name}'),
+              ),
             menuItem('disconnect', AppIcons.unlink, context.l10n.disconnect2, danger: true),
           ]);
           if (v == 'disconnect') await _disconnect(p, l);
           if (v == 'reconnect') await _connect(p, local: local);
+          if (v == 'agents') await _setAgentsOutside(p, l, on: agents != true);
         }
 
         return NetworkTile(
@@ -113,7 +145,13 @@ class _MessengersPanelState extends State<MessengersPanel> {
           title: p.name,
           state: l.needsAttention ? inlineText(context, 'Sign in again', 'ورود دوباره لازم است') : loginStateLabel(l),
           alert: l.needsAttention,
-          subtitle: local && l.needsAttention && p.error.isNotEmpty ? p.error : name,
+          subtitle: local && l.needsAttention && p.error.isNotEmpty
+              ? p.error
+              : [
+                  if (l.label != p.name) l.label,
+                  if (agents == true)
+                    inlineText(context, 'agents answer in its app', 'عامل‌ها در برنامه‌ی آن پاسخ می‌دهند'),
+                ].join(' · '),
           onTap: () => unawaited(menu(context)),
           trailing: again
               ? RowButton(

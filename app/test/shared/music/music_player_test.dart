@@ -1,5 +1,4 @@
 import 'package:buddy/src/data/providers.dart';
-import 'package:buddy/src/shared/music/music_engine.dart';
 import 'package:buddy/src/shared/music/music_player.dart';
 import 'package:buddy/src/shared/music/music_track.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

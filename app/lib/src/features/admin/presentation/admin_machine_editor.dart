@@ -12,10 +12,11 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_amount_field.dart';
 import '../../../design/widgets/app_inputs.dart';
-import 'admin_cards.dart';
-import 'admin_charts.dart';
+import '../../../design/widgets/settings_kit.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_charts.dart';
+import '../../../shared/console/console_text.dart';
 import 'admin_model_editors.dart';
-import 'admin_widgets.dart';
 
 class MachineEditor extends StatefulWidget {
   const MachineEditor({super.key, required this.settings, required this.onSave});
@@ -101,8 +102,8 @@ class _MachineEditorState extends State<MachineEditor> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AdminText(label, style: TextStyle(fontWeight: context.weight(700))),
-          AdminText(
+          ConsoleText(label, style: TextStyle(fontWeight: context.weight(700))),
+          ConsoleText(
             context.l10n.reserveBilledCeiling(
               reserve == null ? appL10n.data('auto') : _size(reserve, unit),
               _size(billed, unit),
@@ -111,14 +112,14 @@ class _MachineEditorState extends State<MachineEditor> {
             style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
           ),
           SizedBox(height: context.space(8)),
-          AdminStackedBar(
+          StackedBar(
             legend: false,
             height: 14,
             slices: [
-              AdminChartSlice(context.l10n.reserve, reserve ?? billed * .25, AppColors.successOf(context)),
-              AdminChartSlice(context.l10n.billed, billed - (reserve ?? billed * .25), scheme.primary),
-              AdminChartSlice(context.l10n.burst, (max ?? billed * 2) - billed, AppColors.cyanOf(context)),
-              AdminChartSlice('', top - (max ?? billed * 2) + .0001, context.surfaceColor(SurfaceRole.inset)),
+              ChartSlice(context.l10n.reserve, reserve ?? billed * .25, AppColors.successOf(context)),
+              ChartSlice(context.l10n.billed, billed - (reserve ?? billed * .25), scheme.primary),
+              ChartSlice(context.l10n.burst, (max ?? billed * 2) - billed, AppColors.cyanOf(context)),
+              ChartSlice('', top - (max ?? billed * 2) + .0001, context.surfaceColor(SurfaceRole.inset)),
             ],
           ),
         ],
@@ -131,9 +132,8 @@ class _MachineEditorState extends State<MachineEditor> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SaveBar(dirty: dirty, busy: busy, onSave: save, onReset: () => setState(() => values = _initial())),
-          AdminSectionCard(
+          ConsoleSection(
             title: context.l10n.atAGlance,
-            icon: AppIcons.chartNoAxesCombined,
             subtitle: context.l10n.fromTheIdleReserveThroughThe,
             child: Column(
               children: [
@@ -159,7 +159,7 @@ class _MachineEditorState extends State<MachineEditor> {
                             decoration: ShapeDecoration(color: color, shape: context.style.shapeOf(context.corners(3))),
                           ),
                           SizedBox(width: context.space(6)),
-                          AdminText(label, style: TextStyle(fontSize: context.text.small)),
+                          ConsoleText(label, style: TextStyle(fontSize: context.text.small)),
                         ],
                       ),
                   ],
@@ -168,9 +168,8 @@ class _MachineEditorState extends State<MachineEditor> {
             ),
           ),
           SizedBox(height: context.space(16)),
-          AdminSectionCard(
+          ConsoleSection(
             title: context.l10n.billedSize,
-            icon: AppIcons.cpu,
             subtitle: context.l10n.whatAProjectSComputerIs,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -196,9 +195,8 @@ class _MachineEditorState extends State<MachineEditor> {
             ),
           ),
           SizedBox(height: context.space(16)),
-          AdminSectionCard(
+          ConsoleSection(
             title: context.l10n.idleReserve,
-            icon: AppIcons.moon,
             subtitle: context.l10n.theShareGuaranteedAndBilledWhile,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -210,9 +208,8 @@ class _MachineEditorState extends State<MachineEditor> {
             ),
           ),
           SizedBox(height: context.space(16)),
-          AdminSectionCard(
+          ConsoleSection(
             title: context.l10n.ceiling,
-            icon: AppIcons.arrowUpToLine,
             subtitle: context.l10n.theMostABusyComputerCan,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -224,9 +221,8 @@ class _MachineEditorState extends State<MachineEditor> {
             ),
           ),
           SizedBox(height: context.space(16)),
-          AdminSectionCard(
+          ConsoleSection(
             title: context.l10n.timeLimits,
-            icon: AppIcons.timer,
             subtitle: context.l10n.whenAnIdleComputerIsStopped,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

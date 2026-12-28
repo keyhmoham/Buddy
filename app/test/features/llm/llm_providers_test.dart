@@ -1,7 +1,6 @@
 import 'package:buddy/src/core/network/api_client.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
 import 'package:buddy/src/domain/models/llm_provider.dart';
-import 'package:buddy/src/features/admin/presentation/admin_widgets.dart';
 import 'package:buddy/src/features/admin/presentation/llm_providers_tab.dart';
 import 'package:buddy/src/features/agents/presentation/agent_create_form.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
+import '../../support/find_parts.dart';
 
 const _openai = LlmProvider(
   id: 'p-openai',
@@ -130,14 +130,14 @@ void main() {
     expect(find.textContaining(r'$0.001 input'), findsOneWidget);
 
     // Switch to Anthropic: the model chips follow the provider.
-    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Anthropic'));
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Anthropic'));
+    await tester.ensureVisible(chipNamed('Anthropic'));
+    await tester.tap(chipNamed('Anthropic'));
     await tester.pumpAndSettle();
     expect(find.text('claude-sonnet-5-5'), findsOneWidget);
     expect(find.textContaining(r'$0.015 output'), findsOneWidget);
 
-    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Nova');
-    await tester.enterText(find.widgetWithText(TextField, 'Instructions'), 'Stay careful.');
+    await tester.enterText(fieldNamed('Name'), 'Nova');
+    await tester.enterText(fieldNamed('Instructions'), 'Stay careful.');
     await tester.ensureVisible(find.widgetWithText(FilledButton, 'Create'));
     await tester.tap(find.widgetWithText(FilledButton, 'Create'));
     await tester.pumpAndSettle();
@@ -173,18 +173,19 @@ void main() {
     expect(find.text('OpenAI'), findsOneWidget);
     expect(find.text('Default'), findsOneWidget);
     // The provider card lists how many models it serves.
-    expect(find.descendant(of: find.byType(AdminKeyValue), matching: find.text('2')), findsOneWidget);
-    expect(find.textContaining('set under Models'), findsOneWidget);
+    expect(find.textContaining('2 models'), findsOneWidget);
 
     await tester.tap(find.text('Add provider'));
     await tester.pumpAndSettle();
     // Picking a kind fills its preset name and endpoint.
-    await tester.tap(find.widgetWithText(ChoiceChip, 'xAI Grok'));
+    await tester.tap(find.text('Provider'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'API key'), 'xai-secret');
-    await tester.enterText(find.widgetWithText(TextField, 'Model id'), 'grok-5');
-    await tester.enterText(find.widgetWithText(TextField, 'Input price'), '2000');
-    await tester.enterText(find.widgetWithText(TextField, 'Output price'), '8000');
+    await tester.tap(find.text('xAI Grok'));
+    await tester.pumpAndSettle();
+    await tester.enterText(fieldNamed('API key'), 'xai-secret');
+    await tester.enterText(fieldNamed('Model id'), 'grok-5');
+    await tester.enterText(fieldNamed('Input price'), '2000');
+    await tester.enterText(fieldNamed('Output price'), '8000');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 

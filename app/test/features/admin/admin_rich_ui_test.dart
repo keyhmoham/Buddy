@@ -2,10 +2,10 @@ import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/features/account/domain/account_area.dart';
 import 'package:buddy/src/features/account/presentation/account_hub_content.dart';
-import 'package:buddy/src/features/admin/presentation/admin_charts.dart';
+import 'package:buddy/src/shared/console/console_charts.dart';
 import 'package:buddy/src/features/admin/presentation/admin_page_content.dart';
-import 'package:buddy/src/features/admin/presentation/admin_table.dart';
-import 'package:buddy/src/features/admin/presentation/admin_tone.dart';
+import 'package:buddy/src/shared/console/console_table.dart';
+import 'package:buddy/src/shared/console/console_tone.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,10 +58,10 @@ void main() {
 
     expect(find.text('Accounts'), findsOneWidget);
     expect(find.text('Search name, handle, email, or user id'), findsOneWidget);
-    expect(find.descendant(of: find.byType(AdminDataTable), matching: find.text('Ada Lovelace')), findsOneWidget);
-    // Status filters are chips with counts, not a dropdown.
+    expect(find.descendant(of: find.byType(ConsoleTable), matching: find.text('Ada Lovelace')), findsOneWidget);
+    // Status filters are tabs with counts, not a dropdown.
     expect(find.byType(DropdownButton<String>), findsNothing);
-    expect(find.widgetWithText(ChoiceChip, 'Everyone'), findsOneWidget);
+    expect(find.textContaining('Everyone'), findsOneWidget);
     expect(find.text('Email'), findsOneWidget);
     expect(find.text('Balance'), findsOneWidget);
   });
@@ -137,7 +137,7 @@ void main() {
     expect(find.text('Income'), findsOneWidget);
     expect(find.text('Customer spend'), findsOneWidget);
     expect(find.text('What customers spent it on'), findsOneWidget);
-    expect(find.byType(AdminDonutChart), findsOneWidget);
+    expect(find.byType(DonutChart), findsOneWidget);
     expect(find.text('LLM tokens'), findsOneWidget);
     expect(find.textContaining('Balanced'), findsOneWidget);
   });
@@ -195,14 +195,14 @@ void main() {
           theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
           home: Builder(
             builder: (context) {
-              palette = adminPalette(context);
+              palette = chartPalette(context);
               return const SizedBox();
             },
           ),
         ),
       ),
     );
-    expect(palette, hasLength(adminPaletteSize));
-    expect(palette.toSet(), hasLength(adminPaletteSize));
+    expect(palette, hasLength(chartPaletteSize));
+    expect(palette.toSet(), hasLength(chartPaletteSize));
   });
 }

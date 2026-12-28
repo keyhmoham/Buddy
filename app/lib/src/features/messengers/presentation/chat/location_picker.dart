@@ -12,6 +12,8 @@ import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
+import '../../../../design/widgets/page_tiles.dart';
+import '../../../../design/widgets/row_parts.dart';
 import 'device_location.dart';
 
 export '../../../../core/map/geocoder.dart' show MapPlace;
@@ -504,7 +506,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
             subtitle: selectedSub,
             onTap: _moving ? null : _sendSelected,
           ),
-          Divider(height: 1, indent: 72, color: scheme.outlineVariant),
+          const RowLine(),
           _row(
             context,
             key: const ValueKey('place-send-here'),
@@ -624,18 +626,20 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
             : ListView.separated(
                 padding: context.insets(const EdgeInsets.only(top: 8)),
                 itemCount: _results.length,
-                separatorBuilder: (_, _) => Divider(height: 1, indent: 72, color: scheme.outlineVariant),
+                separatorBuilder: (_, _) => const RowLine(),
                 itemBuilder: (context, i) {
                   final r = _results[i];
-                  return ListTile(
+                  return AppRow(
                     key: ValueKey('place-result-$i'),
-                    leading: CircleAvatar(
-                      backgroundColor: scheme.surfaceContainerHighest,
-                      child: Icon(AppIcons.mapPin, color: scheme.onSurfaceVariant),
-                    ),
-                    title: Text(r.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    title: r.title,
+                    leading: const IconTile(AppIcons.mapPin),
                     subtitle: r.name.isNotEmpty && r.address.isNotEmpty
-                        ? Text(r.address, maxLines: 2, overflow: TextOverflow.ellipsis)
+                        ? Text(
+                            r.address,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppRow.subtitleStyle(context),
+                          )
                         : null,
                     onTap: () => _pickResult(r),
                   );

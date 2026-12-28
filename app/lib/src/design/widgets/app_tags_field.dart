@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/l10n.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
-import 'app_inputs.dart';
+import 'app_chip.dart';
+import 'app_text_field.dart';
 
 /// A list of short values entered one at a time and shown as removable
 /// chips, instead of a comma-separated text box.
@@ -57,41 +58,29 @@ class _AppTagsFieldState extends State<AppTagsField> {
         if (widget.values.isNotEmpty) ...[
           Wrap(
             spacing: context.space(8),
-            runSpacing: context.space(8),
             children: [
               for (final v in widget.values)
-                InputChip(label: Text(v), onDeleted: () => widget.onChanged([...widget.values]..remove(v))),
+                AppChip(label: v, onRemove: () => widget.onChanged([...widget.values]..remove(v))),
             ],
           ),
           SizedBox(height: context.space(10)),
         ],
-        TextField(
+        AppTextField(
           controller: input,
           onSubmitted: _add,
-          textInputAction: TextInputAction.done,
-          decoration: InputDecoration(
-            isDense: true,
-            hintText: context.l10n.typeAndPressEnter,
-            suffixIcon: IconButton(
-              tooltip: context.l10n.add2,
-              onPressed: () => _add(input.text),
-              icon: const Icon(AppIcons.plus),
-            ),
+          action: TextInputAction.done,
+          hint: context.l10n.typeAndPressEnter,
+          end: IconButton(
+            tooltip: context.l10n.add2,
+            onPressed: () => _add(input.text),
+            icon: Icon(AppIcons.plus, size: context.iconSize(20)),
           ),
         ),
         if (offered.isNotEmpty) ...[
           SizedBox(height: context.space(10)),
           Wrap(
             spacing: context.space(8),
-            runSpacing: context.space(8),
-            children: [
-              for (final s in offered)
-                ActionChip(
-                  avatar: Icon(AppIcons.plus, size: context.iconSize(16)),
-                  label: Text(s),
-                  onPressed: () => _add(s),
-                ),
-            ],
+            children: [for (final s in offered) AppChip(label: s, icon: AppIcons.plus, onTap: () => _add(s))],
           ),
         ],
       ],

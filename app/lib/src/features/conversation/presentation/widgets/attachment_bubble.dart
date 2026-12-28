@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_colors.dart';
@@ -541,7 +542,7 @@ class AttachmentBubble extends StatelessWidget {
       }
     } catch (e) {
       if (!context.mounted) return;
-      context.showMessage(context.l10n.downloadFailed(e));
+      context.showMessage(context.l10n.downloadFailed(errorText(e)));
     }
   }
 }

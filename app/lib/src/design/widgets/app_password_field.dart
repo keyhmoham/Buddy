@@ -9,6 +9,7 @@ import '../theme/style_context.dart';
 import '../tokens/app_colors.dart';
 import '../tokens/app_icons.dart';
 import 'app_inputs.dart';
+import 'app_text_field.dart';
 
 /// A password entry with a generator, a copy button and a strength meter.
 class AppPasswordField extends StatefulWidget {
@@ -21,8 +22,6 @@ class AppPasswordField extends StatefulWidget {
 }
 
 class _AppPasswordFieldState extends State<AppPasswordField> {
-  bool obscure = true;
-
   @override
   void initState() {
     super.initState();
@@ -41,7 +40,6 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
     const chars = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789-_!@#%';
     final random = math.Random.secure();
     widget.controller.text = List.generate(18, (_) => chars[random.nextInt(chars.length)]).join();
-    setState(() => obscure = false);
   }
 
   static (double, String, Color) strength(String value, [BuildContext? context]) {
@@ -75,32 +73,12 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TextFormField(
+        AppTextField(
           controller: widget.controller,
-          obscureText: obscure,
-          autofillHints: const [AutofillHints.newPassword],
+          label: widget.label,
+          obscure: true,
+          autofill: const [AutofillHints.newPassword],
           validator: (v) => (v ?? '').length < 8 ? context.l10n.useAtLeast8Characters : null,
-          decoration: InputDecoration(
-            labelText: widget.label,
-            prefixIcon: const Icon(AppIcons.lock),
-            suffixIcon: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  tooltip: obscure ? context.l10n.showLabel : context.l10n.hideLabel,
-                  onPressed: () => setState(() => obscure = !obscure),
-                  icon: Icon(obscure ? AppIcons.eye : AppIcons.eyeOff),
-                ),
-                IconButton(
-                  tooltip: context.l10n.copy,
-                  onPressed: widget.controller.text.isEmpty
-                      ? null
-                      : () => Clipboard.setData(ClipboardData(text: widget.controller.text)),
-                  icon: const Icon(AppIcons.copy),
-                ),
-              ],
-            ),
-          ),
         ),
         SizedBox(height: context.space(10)),
         AppMeter(value: value, color: color, height: 6),
@@ -113,11 +91,13 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
                 style: TextStyle(fontSize: context.text.small, color: color, fontWeight: context.weight(700)),
               ),
             ),
-            TextButton.icon(
-              onPressed: _generate,
-              icon: Icon(AppIcons.spark, size: context.iconSize(18)),
-              label: Text(context.l10n.generateStrongPassword),
-            ),
+            if (widget.controller.text.isNotEmpty)
+              IconButton(
+                tooltip: context.l10n.copy,
+                onPressed: () => Clipboard.setData(ClipboardData(text: widget.controller.text)),
+                icon: Icon(AppIcons.copy, size: context.iconSize(20)),
+              ),
+            TextButton(onPressed: _generate, child: Text(context.l10n.generateStrongPassword)),
           ],
         ),
       ],

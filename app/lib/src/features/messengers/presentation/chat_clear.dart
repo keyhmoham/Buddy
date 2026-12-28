@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../data/repositories/messenger_repository.dart';
-import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../domain/models/messenger.dart';
 
@@ -21,14 +20,7 @@ Future<String?> clearBridgedChat(
     'removes' => l.clearChatRemoves(platformName),
     _ => l.clearChatHides(platformName),
   };
-  final ok = await confirmAppAction(
-    context,
-    icon: AppIcons.brushCleaning,
-    title: l.clearChatHere,
-    message: message,
-    action: l.clearAction,
-    destructive: true,
-  );
+  final ok = await askFirst(context, title: l.clearChatHere, text: message, action: l.clearAction, forGood: true);
   if (!ok || !context.mounted) return null;
   final r = await repo.clearChat(chat.id);
   if (!context.mounted) return null;

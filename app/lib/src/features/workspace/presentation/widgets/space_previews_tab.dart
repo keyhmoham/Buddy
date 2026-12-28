@@ -6,11 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/widgets/app_dialog.dart';
+import '../../../../design/widgets/app_form.dart';
 import '../../../../design/widgets/app_menu.dart';
+import '../../../../design/widgets/app_text_field.dart';
+import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/panel_empty.dart';
+import '../../../../design/widgets/row_parts.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../domain/models/computer.dart';
 import '../../../computer/presentation/preview_thumbnail.dart';
@@ -34,31 +38,27 @@ class _SpacePreviewsTabState extends ConsumerState<SpacePreviewsTab> {
   void _open(PublishedPreview p) => openPreview(context, spaceId: widget.spaceId, page: p.page, title: p.title);
 
   Future<void> _publish() async {
-    final published = await showAppDialog<PublishedPreview>(
-      context: context,
-      builder: (_) => _PublishDialog(spaceId: widget.spaceId),
+    final published = await showAppForm<PublishedPreview>(
+      context,
+      _PublishForm(spaceId: widget.spaceId),
+      maxWidth: 460,
     );
-    if (published != null && mounted) context.showMessage('${published.title} published');
+    if (published != null && mounted) context.showMessage(context.l10n.isPublished(published.title));
   }
 
   Future<void> _remove(PublishedPreview p) async {
-    final ok = await showAppDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        icon: const Icon(AppIcons.unlink),
-        title: Text(context.l10n.remove5(p.title)),
-        content: Text(context.l10n.itsLinkStopsWorkingTheApp),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(context.l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(context.l10n.remove)),
-        ],
-      ),
+    final ok = await askFirst(
+      context,
+      title: context.l10n.remove5(p.title),
+      text: context.l10n.itsLinkStopsWorkingTheApp,
+      action: context.l10n.remove,
+      danger: true,
     );
-    if (ok != true || !mounted) return;
+    if (!ok || !mounted) return;
     try {
       await ref.read(_previews.notifier).remove(p);
     } catch (e) {
-      if (mounted) context.showMessage(context.l10n.removeFailed(e));
+      if (mounted) context.showMessage(context.l10n.removeFailed(errorText(e)));
     }
   }
 
@@ -70,11 +70,7 @@ class _SpacePreviewsTabState extends ConsumerState<SpacePreviewsTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FilledButton.tonalIcon(
-          onPressed: _publish,
-          icon: Icon(AppIcons.link, size: context.iconSize(17)),
-          label: Text(context.l10n.publishAPort),
-        ),
+        WideButton(label: context.l10n.publishAPort, icon: AppIcons.link, quiet: true, onPressed: _publish),
         SizedBox(height: context.space(10)),
         Expanded(
           child: listed.isLoading && !listed.hasValue
@@ -120,7 +116,6 @@ class _PreviewCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
     final corners = ThemeChrome.cardCorners(context);
     return Material(
       color: ThemeChrome.cardFillColor(context),
@@ -147,23 +142,13 @@ class _PreviewCard extends ConsumerWidget {
                           preview.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(700)),
+                          style: AppRow.titleStyle(context),
                         ),
-                        Text(
-                          context.l10n.port(preview.port),
-                          style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                        ),
+                        Text(context.l10n.port(preview.port), style: AppRow.subtitleStyle(context)),
                       ],
                     ),
                   ),
-                  FilledButton.tonal(
-                    onPressed: onOpen,
-                    style: FilledButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                      padding: context.insets(const EdgeInsets.symmetric(horizontal: 14)),
-                    ),
-                    child: Text(context.l10n.open),
-                  ),
+                  RowButton(label: context.l10n.open, onPressed: onOpen),
                   AppPopupMenuButton<String>(
                     tooltip: context.l10n.more,
                     iconSize: context.iconSize(19),
@@ -173,22 +158,8 @@ class _PreviewCard extends ConsumerWidget {
                       _ => onRemove(),
                     },
                     itemBuilder: (_) => [
-                      PopupMenuItem(
-                        value: 'copy',
-                        child: ListTile(
-                          dense: true,
-                          leading: const Icon(AppIcons.link),
-                          title: Text(context.l10n.copyLink),
-                        ),
-                      ),
-                      PopupMenuItem(
-                        value: 'remove',
-                        child: ListTile(
-                          dense: true,
-                          leading: const Icon(AppIcons.unlink),
-                          title: Text(context.l10n.remove),
-                        ),
-                      ),
+                      menuItem('copy', AppIcons.link, context.l10n.copyLink),
+                      menuItem('remove', AppIcons.unlink, context.l10n.remove),
                     ],
                   ),
                 ],
@@ -202,14 +173,14 @@ class _PreviewCard extends ConsumerWidget {
 }
 
 /// Publishes a port of the computer: what is served there gets a link.
-class _PublishDialog extends ConsumerStatefulWidget {
-  const _PublishDialog({required this.spaceId});
+class _PublishForm extends ConsumerStatefulWidget {
+  const _PublishForm({required this.spaceId});
   final String spaceId;
   @override
-  ConsumerState<_PublishDialog> createState() => _PublishDialogState();
+  ConsumerState<_PublishForm> createState() => _PublishFormState();
 }
 
-class _PublishDialogState extends ConsumerState<_PublishDialog> {
+class _PublishFormState extends ConsumerState<_PublishForm> {
   final _port = TextEditingController();
   final _name = TextEditingController();
   bool _busy = false;
@@ -241,55 +212,35 @@ class _PublishDialogState extends ConsumerState<_PublishDialog> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = '$e';
+          _error = errorText(e);
         });
       }
     }
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    icon: const Icon(AppIcons.link),
-    title: Text(context.l10n.publishAPort),
-    content: SizedBox(
-      width: 340,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(context.l10n.givesWhatAnAppServesOn, style: TextStyle(fontSize: context.text.label)),
-          SizedBox(height: context.space(14)),
-          TextField(
-            controller: _port,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(labelText: context.l10n.port2, hintText: '3000'),
-            onSubmitted: (_) => _submit(),
-          ),
-          SizedBox(height: context.space(10)),
-          TextField(
-            controller: _name,
-            decoration: InputDecoration(labelText: context.l10n.nameOptional, hintText: context.l10n.myApp),
-            onSubmitted: (_) => _submit(),
-          ),
-          if (_error != null) ...[
-            SizedBox(height: context.space(10)),
-            Text(
-              _error!,
-              style: TextStyle(fontSize: context.text.small, color: Theme.of(context).colorScheme.error),
-            ),
-          ],
-        ],
+  Widget build(BuildContext context) => AppFormFrame(
+    title: context.l10n.publishAPort,
+    subtitle: context.l10n.givesWhatAnAppServesOn,
+    submit: context.l10n.publish,
+    busy: _busy,
+    error: _error ?? '',
+    onSubmit: _submit,
+    children: [
+      AppTextField(
+        controller: _port,
+        label: context.l10n.port2,
+        hint: '3000',
+        autofocus: true,
+        keyboard: TextInputType.number,
+        formatters: [FilteringTextInputFormatter.digitsOnly],
+        onSubmitted: (_) => _submit(),
       ),
-    ),
-    actions: [
-      TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: Text(context.l10n.cancel)),
-      FilledButton(
-        onPressed: _busy ? null : _submit,
-        child: _busy
-            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-            : Text(context.l10n.publish),
+      AppTextField(
+        controller: _name,
+        label: context.l10n.nameOptional,
+        hint: context.l10n.myApp,
+        onSubmitted: (_) => _submit(),
       ),
     ],
   );

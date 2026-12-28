@@ -1,11 +1,13 @@
 import 'package:buddy/src/domain/models/bot.dart';
 import 'package:buddy/src/domain/models/llm_provider.dart';
 import 'package:buddy/src/features/agents/presentation/agents_screen.dart';
+import 'package:buddy/src/design/widgets/app_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
+import '../../support/find_parts.dart';
 
 const _provider = LlmProvider(
   id: 'p-openai',
@@ -103,7 +105,10 @@ void main() {
     expect(find.widgetWithText(TextField, 'Nova Helper'), findsOneWidget);
     expect(find.widgetWithText(TextField, 'Scan the market.'), findsOneWidget);
     expect(find.text('gpt-5.4-mini'), findsWidgets);
-    final research = tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Research'));
+    await tester.ensureVisible(find.text('More settings'));
+    await tester.tap(find.text('More settings'));
+    await tester.pumpAndSettle();
+    final research = tester.widget<AppChip>(chipNamed('Research'));
     expect(research.selected, isTrue);
   });
 

@@ -14,6 +14,7 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/widgets/app_form.dart';
+import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/profile_parts.dart';
 import '../../../design/widgets/row_parts.dart';
@@ -101,7 +102,7 @@ class _MyProfileState extends ConsumerState<MyProfile> {
         onChanged: m.setAvatar,
       ),
       name: m.name,
-      status: '\u200E@${m.handle}',
+      status: atName(m.handle),
       actions: [
         ProfileCommands.edit(context, m.busy ? null : _edit),
         ProfileCommands.share(context, l10n.onBuddy(m.name, m.handle), about: m.bio),
@@ -118,7 +119,7 @@ class _MyProfileState extends ConsumerState<MyProfile> {
           ProfilePlace.facts,
           ProfileFacts([
             fact(m.posts?.length, l10n.posts),
-            fact(m.bots, l10n.bots),
+            fact(m.bots, l10n.agents),
             fact(m.credits, l10n.credits),
             fact(m.spaces, l10n.spaces),
           ]),
@@ -203,21 +204,12 @@ class _EditFormState extends State<_EditForm> {
 
   @override
   Widget build(BuildContext context) => AppFormFrame(
-    icon: AppIcons.pencil,
     title: context.l10n.editProfile,
     submit: context.l10n.save,
     onSubmit: () => Navigator.pop<_Edit>(context, (name: _name.text.trim(), bio: _bio.text.trim())),
     children: [
-      TextField(
-        controller: _name,
-        autofocus: true,
-        decoration: InputDecoration(labelText: context.l10n.displayName),
-      ),
-      TextField(
-        controller: _bio,
-        maxLines: 3,
-        decoration: InputDecoration(labelText: context.l10n.bio),
-      ),
+      AppTextField(controller: _name, label: context.l10n.displayName, autofocus: true),
+      AppTextField(controller: _bio, label: context.l10n.bio, lines: 3),
     ],
   );
 }

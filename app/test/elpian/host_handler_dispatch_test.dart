@@ -12,8 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// `time.*`, `random.*`, `task.*`, `host.*` — so a mini app calling
 /// `time.now()` was quietly told the time was 0.
 void main() {
-  Map<String, dynamic> reply(String raw) =>
-      jsonDecode(raw) as Map<String, dynamic>;
+  Map<String, dynamic> reply(String raw) => jsonDecode(raw) as Map<String, dynamic>;
 
   group('unserviced host APIs', () {
     test('an advertised but unimplemented API replies with a typed null', () {
@@ -21,11 +20,7 @@ void main() {
 
       for (final api in ['time.now', 'net.fetch', 'fs.read', 'random.next']) {
         final r = reply(handler.handleHostCall(api, '{}'));
-        expect(
-          r['type'],
-          'null',
-          reason: '$api should report that nothing is listening',
-        );
+        expect(r['type'], 'null', reason: '$api should report that nothing is listening');
         expect(r['data']['value'], isNull);
       }
     });
@@ -38,23 +33,13 @@ void main() {
 
     test('the host is told which surface a guest reached for', () {
       final seen = <String, bool>{};
-      final handler = HostHandler(
-        onUnservicedApi: (api, advertised) => seen[api] = advertised,
-      );
+      final handler = HostHandler(onUnservicedApi: (api, advertised) => seen[api] = advertised);
 
       handler.handleHostCall('time.now', '{}');
       handler.handleHostCall('not.a.real.api', '{}');
 
-      expect(
-        seen['time.now'],
-        isTrue,
-        reason: 'time.now is advertised by the VM, just not wired up here',
-      );
-      expect(
-        seen['not.a.real.api'],
-        isFalse,
-        reason: 'nothing advertises this name',
-      );
+      expect(seen['time.now'], isTrue, reason: 'time.now is advertised by the VM, just not wired up here');
+      expect(seen['not.a.real.api'], isFalse, reason: 'nothing advertises this name');
     });
 
     test('serviced APIs are unaffected', () {

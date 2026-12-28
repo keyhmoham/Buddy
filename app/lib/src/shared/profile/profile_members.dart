@@ -5,10 +5,10 @@ import '../../core/l10n/l10n.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/widgets/app_menu.dart';
+import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/page_metrics.dart';
 import '../../design/widgets/page_parts.dart';
 import '../../design/widgets/row_parts.dart';
-import '../../design/widgets/sky_ui.dart';
 import '../../design/widgets/soft_search_field.dart';
 import 'profile_view.dart';
 
@@ -128,7 +128,7 @@ class _Row extends StatelessWidget {
       leading: m.avatar,
       title: m.me ? inlineText(context, '${m.name} (you)', '${m.name} (شما)') : m.name,
       subtitle: m.pending ? Text(context.l10n.invited, style: AppRow.subtitleStyle(context)) : null,
-      mark: m.role.isEmpty ? null : SoftMetaChip(label: m.role),
+      mark: m.role.isEmpty ? null : AppTag(m.role),
       end: menu == null
           ? null
           : Builder(

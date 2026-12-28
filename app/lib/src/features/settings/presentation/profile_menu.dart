@@ -10,6 +10,7 @@ import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/deferred_loader.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../design/customization/feature_slots.dart';
 import '../../../design/customization/props/color_props.dart';
@@ -22,13 +23,13 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/app_tag.dart';
 import '../../../design/widgets/docked_panel.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/settings_kit.dart' show shortAccountId;
-import '../../../design/widgets/sky_ui.dart';
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
 import '../../../shared/widgets/avatar_editor.dart';
@@ -127,7 +128,9 @@ class _YouSettingsTabState extends State<YouSettingsTab> {
       return Padding(
         padding: EdgeInsets.only(top: widget.topInset),
         child: Center(
-          child: _error == null ? const CircularProgressIndicator() : Text(context.l10n.couldnTOpen(_error!)),
+          child: _error == null
+              ? const CircularProgressIndicator()
+              : Text(context.l10n.couldnTOpen(errorText(_error!))),
         ),
       );
     }
@@ -275,7 +278,7 @@ Future<void> dispatchProfileAction(BuildContext context, AccountAction action) a
         await session.logout();
     }
   } catch (e) {
-    if (at.mounted) at.showMessage(appL10n.couldnTOpen(e));
+    if (at.mounted) at.showMessage(appL10n.couldnTOpen(errorText(e)));
   }
 }
 
@@ -345,7 +348,7 @@ class ProfileMenuBody extends ConsumerWidget {
                 ),
                 title: '@$handle',
                 titleDirection: TextDirection.ltr,
-                mark: showAdmin ? SoftMetaChip(label: context.l10n.admin) : null,
+                mark: showAdmin ? AppTag(context.l10n.admin) : null,
                 subtitle: Text(
                   session == null ? context.l10n.signedOut : shortAccountId(session.accountId),
                   style: AppRow.subtitleStyle(context),

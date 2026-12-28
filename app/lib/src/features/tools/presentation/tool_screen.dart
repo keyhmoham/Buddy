@@ -4,12 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_tag.dart';
 import '../../../design/widgets/page_app_bar.dart';
-import '../../../design/widgets/status_tag.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/tool_models.dart';
 import '../data/tool_reads.dart';
-import 'connect/mcp_connect_dialog.dart';
+import 'connect/mcp_connect_form.dart';
 import 'tool_frontend_view.dart';
 
 /// A tool opened full screen in a space: its frontend and what its backend is.
@@ -60,9 +60,9 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
         title: Text(_payload?.title.isNotEmpty == true ? _payload!.title : widget.bot.name),
         actions: [
           if (info != null) ...[
-            StatusTag(info.mode.label, Theme.of(context).colorScheme.primary),
+            AppTag(info.mode.label, color: Theme.of(context).colorScheme.primary),
             SizedBox(width: context.space(6)),
-            if (info.hasFrontend) StatusTag(info.frontendMode.label, Theme.of(context).colorScheme.tertiary),
+            if (info.hasFrontend) AppTag(info.frontendMode.label, color: Theme.of(context).colorScheme.tertiary),
           ],
           if (connected != null)
             IconButton(

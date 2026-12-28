@@ -5,6 +5,7 @@ import 'package:buddy/src/features/tools/presentation/connect/mcp_sign_in.dart';
 import 'package:buddy/src/shared/agui/governance_cards.dart';
 import 'package:buddy/src/shared/agui/surface.dart';
 import 'package:buddy/src/shared/agui/surface_view.dart';
+import 'package:buddy/src/design/widgets/row_parts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,12 +29,12 @@ void main() {
       expect(authLabel('oauth2'), 'Sign in');
       expect(authLabel('api_key'), 'API key');
       expect(authLabel('basic'), 'Login');
-      expect(authLabel('none'), 'Open');
+      expect(authLabel('none'), 'No sign-in');
       expect(authLabel('weird'), '');
     });
 
     test('a row\'s small print counts tools and warns of a silent server', () {
-      expect(GlamaConnector.fromJson(_conn('a/b', auth: 'none', tools: 1)).summary, '1 tool · Open');
+      expect(GlamaConnector.fromJson(_conn('a/b', auth: 'none', tools: 1)).summary, '1 tool · No sign-in');
       expect(
         GlamaConnector.fromJson(_conn('a/b', tools: 12, extra: {'healthy': false})).summary,
         '12 tools · Sign in · Not answering lately',
@@ -54,7 +55,7 @@ void main() {
         GlamaFilter(key: 'auth:none', name: 'No auth'),
         GlamaFilter(key: 'auth:new_kind', name: 'New kind'),
       ]);
-      expect(filters.map((f) => f.label), ['All', 'Sign in', 'Open', 'New kind']);
+      expect(filters.map((f) => f.label), ['All', 'Sign in', 'No sign-in', 'New kind']);
       expect(filters[1].attributes, ['auth:oauth2']);
       expect(authFilters(const []).single.id, 'all');
     });
@@ -175,10 +176,10 @@ void main() {
       expect(find.text('MCP data from Glama'), findsOneWidget);
       expect(find.text('View on Glama'), findsNWidgets(2));
       expect(find.text('Sign in'), findsWidgets); // the filter and the row's small print
-      expect(find.text('Added'), findsOneWidget); // acme/old is already here
+      expect(find.bySemanticsLabel(RegExp('Added')), findsOneWidget); // acme/old is already here
       expect(find.text('Promoted'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+      await tester.tap(find.widgetWithText(RowButton, 'Add'));
       await tester.pumpAndSettle();
       expect(service.installed, [
         {'space': 'space-1', 'key': 'acme/thing'},
@@ -188,7 +189,7 @@ void main() {
       expect(installed, greaterThan(0));
     });
 
-    testWidgets('a node without the directory says so', (tester) async {
+    testWidgets('a node without the directory offers nothing of it', (tester) async {
       final service = _Directory()..enabled = false;
       await tester.pumpWidget(
         TestApp(service).wrap(
@@ -200,7 +201,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.textContaining('not set up on this node'), findsOneWidget);
+      expect(find.byType(Text), findsNothing);
       expect(find.text('MCP data from Glama'), findsNothing);
     });
 
@@ -219,7 +220,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Add').first);
+      await tester.tap(find.widgetWithText(RowButton, 'Add').first);
       await tester.pumpAndSettle();
       expect(find.textContaining('could not be reached'), findsOneWidget);
       expect(sign.connected, isEmpty);

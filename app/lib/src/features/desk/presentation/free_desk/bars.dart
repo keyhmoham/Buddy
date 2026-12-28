@@ -89,11 +89,11 @@ mixin _FreeDeskBars on _FreeDeskBase {
             left: 0,
             right: 0,
             child: Center(
-              child: ActionChip(
+              child: AppChip(
                 key: const ValueKey('board-new-offscreen'),
-                avatar: Icon(AppIcons.spark, size: context.iconSize(16)),
-                label: Text(narrow ? context.l10n.newOutOfViewShow : context.l10n.newOnTheBoardOutOf),
-                onPressed: _fit,
+                label: narrow ? context.l10n.newOutOfViewShow : context.l10n.newOnTheBoardOutOf,
+                icon: AppIcons.spark,
+                onTap: _fit,
               ),
             ),
           )
@@ -160,7 +160,7 @@ mixin _FreeDeskBars on _FreeDeskBase {
   Widget _appsMenu(List<DeskWindow> shown) {
     final all = c.state.windows;
     final pins = c.state.pins;
-    return PopupMenuButton<Object>(
+    return AppPopupMenuButton<Object>(
       key: const ValueKey('board-apps'),
       tooltip: context.l10n.appsOnThisBoard,
       icon: Icon(AppIcons.miniApps, size: context.iconSize(20), color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -176,34 +176,10 @@ mixin _FreeDeskBars on _FreeDeskBase {
       itemBuilder: (_) => [
         if (all.isEmpty && pins.isEmpty)
           PopupMenuItem<Object>(enabled: false, child: Text(context.l10n.noAppsYetAskAnAgent)),
-        for (final w in all)
-          PopupMenuItem<Object>(
-            value: w,
-            child: Row(
-              children: [
-                Icon(c.isMinimized(w.id) ? AppIcons.appWindow : AppIcons.appWindow, size: context.iconSize(18)),
-                SizedBox(width: context.space(10)),
-                Flexible(child: Text(w.label.isEmpty ? context.l10n.window : w.label, overflow: TextOverflow.ellipsis)),
-              ],
-            ),
-          ),
+        for (final w in all) menuItem<Object>(w, AppIcons.appWindow, w.label.isEmpty ? context.l10n.window : w.label),
         if (pins.isNotEmpty) const PopupMenuDivider(),
         for (final p in pins)
-          PopupMenuItem<Object>(
-            value: p,
-            child: Row(
-              children: [
-                Icon(AppIcons.pin, size: context.iconSize(18)),
-                SizedBox(width: context.space(10)),
-                Flexible(
-                  child: Text(
-                    context.l10n.openNamed(p.label.isEmpty ? context.l10n.pinnedApp : p.label),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          menuItem<Object>(p, AppIcons.pin, context.l10n.openNamed(p.label.isEmpty ? context.l10n.pinnedApp : p.label)),
       ],
     );
   }

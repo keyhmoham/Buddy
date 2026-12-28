@@ -12,7 +12,7 @@ abstract class _BridgedRoomPageBase extends ConsumerState<BridgedRoomPage> {
     repo: widget.repo,
     api: widget.api,
     chatId: widget.chatId,
-    onError: (e) => say(_errorText(e)),
+    onError: (e) => say(errorText(e)),
     onForwarded: (t) => say(context.l10n.forwardedTo(t)),
     onThreadStarted: _openThread,
   );
@@ -61,6 +61,5 @@ abstract class _BridgedRoomPageBase extends ConsumerState<BridgedRoomPage> {
   Future<String> Function()? get _join;
   String get _platformName;
   Future<bool> _openHere(Uri u);
-  String _errorText(Object e);
   Future<void> _openUrl(Uri u);
 }

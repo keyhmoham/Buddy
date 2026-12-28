@@ -5,9 +5,10 @@ import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_surfaces.dart';
+import '../../../design/widgets/app_tag.dart';
+import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/sheet_body.dart';
-import '../../../design/widgets/sky_ui.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../domain/desk_models.dart';
 import 'compact_board.dart';
@@ -224,8 +225,7 @@ class WindowSheet extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (pinned)
-                      SoftMetaChip(label: context.l10n.pinned, icon: AppIcons.pinFilled, accent: scheme.primary),
+                    if (pinned) AppTag(context.l10n.pinned, icon: AppIcons.pinFilled, color: scheme.primary),
                     IconButton(
                       tooltip: pinned ? context.l10n.unpin : context.l10n.pinToThePinnedDesk,
                       onPressed: () => controller.togglePin(w),
@@ -308,10 +308,6 @@ class _WidgetMenuState extends State<WidgetMenu> {
     final text = Theme.of(context).textTheme;
     final maxH = MediaQuery.sizeOf(context).height * .72;
     final subtitle = [if (widget.window.argsSummary.isNotEmpty) widget.window.argsSummary].join('  ·  ');
-    Widget label(String title) => Padding(
-      padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.xs)),
-      child: EyebrowLabel(title),
-    );
     return Padding(
       padding: EdgeInsets.fromLTRB(
         context.space(AppSpacing.md) + context.space(4),
@@ -350,7 +346,7 @@ class _WidgetMenuState extends State<WidgetMenu> {
                       ],
                     ),
                   ),
-                  SoftMetaChip(label: context.l10n.data(_sizeLabels[_size] ?? _size)),
+                  AppTag(context.l10n.data(_sizeLabels[_size] ?? _size)),
                 ],
               ),
             ),
@@ -360,14 +356,14 @@ class _WidgetMenuState extends State<WidgetMenu> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    label(context.l10n.size),
+                    AppFieldLabel(context.l10n.size),
                     SegmentedChoice<String>(
                       choices: {for (final s in DeskCompact.sizes) s: context.l10n.data(_sizeLabels[s]!)},
                       value: _size,
                       onChanged: (v) => _set(size: v),
                     ),
                     SizedBox(height: context.space(AppSpacing.md)),
-                    label(context.l10n.shape),
+                    AppFieldLabel(context.l10n.shape),
                     SizedBox(
                       height: 76,
                       child: ListView.separated(

@@ -4,14 +4,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_amount_field.dart';
+import '../../../design/widgets/app_chip.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/app_text_field.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/quiet_list.dart';
+import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/llm_provider.dart';
+import '../../../shared/pet/pet.dart';
 import '../../../shared/pet/pet_creator.dart';
 import '../../../shared/pet/pet_look.dart';
 import '../data/agent_reads.dart';
@@ -146,6 +155,7 @@ class _CreateBotDialogState extends ConsumerState<_CreateBotDialog> {
   // Its creature: a new agent starts with one already waiting (a first look,
   // not an empty form); an edited one keeps what it has until it is changed.
   late PetLook look = randomPetLook();
+  bool _more = false;
   bool lookChanged = false;
 
   // Resources.
@@ -250,7 +260,6 @@ class _CreateBotDialogState extends ConsumerState<_CreateBotDialog> {
 
   @override
   Widget build(BuildContext context) => AppFormFrame(
-    icon: editing ? AppIcons.pencil : AppIcons.bot,
     title: editing ? context.l10n.editAgent : context.l10n.createAgent,
     subtitle: editing ? context.l10n.changesApplyToItsNextConversation : context.l10n.anAssistantThatWorksInYour,
     submit: editing ? context.l10n.saveChanges : context.l10n.create,
@@ -263,29 +272,67 @@ class _CreateBotDialogState extends ConsumerState<_CreateBotDialog> {
       Navigator.pop(context, result);
     },
     children: [
-      PetCreator(
-        value: look,
-        onChanged: (next) => setState(() {
-          look = next;
-          lookChanged = true;
-        }),
-      ),
       _field(context, context.l10n.name, name, hint: context.l10n.eGNovaHelper, autofocus: true),
       _field(context, context.l10n.description, description, hint: context.l10n.whatDoesItDo, maxLines: 2),
-      ..._agentFields(context),
-      _resourcesFields(context),
+      _field(
+        context,
+        context.l10n.instructions,
+        instructions,
+        hint: context.l10n.describeTheAgentSRoleGoals,
+        maxLines: 5,
+      ),
+      ..._llmFields(context),
+      ListCard(
+        children: [
+          AppRow(
+            title: context.l10n.itsLook,
+            leading: Pet(size: 44, look: look),
+            end: const RowArrow(),
+            onTap: _changeLook,
+          ),
+          QuietTile(
+            icon: AppIcons.settings,
+            label: context.l10n.moreSettings,
+            subtitle: context.l10n.stepsAbilitiesAndItsComputer,
+            trailing: Icon(
+              _more ? AppIcons.chevronUp : AppIcons.chevronDown,
+              size: context.iconSize(20),
+              color: context.palette.muted,
+            ),
+            onTap: () => setState(() => _more = !_more),
+          ),
+        ],
+      ),
+      if (_more) ...[..._workFields(context), _resourcesFields(context)],
     ],
   );
 
-  List<Widget> _agentFields(BuildContext context) => [
-    _field(
-      context,
-      context.l10n.instructions,
-      instructions,
-      hint: context.l10n.describeTheAgentSRoleGoals,
-      maxLines: 5,
+  /// The creature that stands for it, made in a sheet of its own.
+  Future<void> _changeLook() => showAppForm<void>(
+    context,
+    StatefulBuilder(
+      builder: (context, redraw) => AppFormFrame(
+        title: context.l10n.itsLook,
+        submit: context.l10n.done,
+        cancels: false,
+        onSubmit: () => Navigator.pop(context),
+        children: [
+          PetCreator(
+            value: look,
+            onChanged: (next) => redraw(
+              () => setState(() {
+                look = next;
+                lookChanged = true;
+              }),
+            ),
+          ),
+        ],
+      ),
     ),
-    ..._llmFields(context),
+    maxWidth: 520,
+  );
+
+  List<Widget> _workFields(BuildContext context) => [
     AppAmountField(
       label: context.l10n.stepsPerTask,
       hint: context.l10n.howManyToolCallsAndReplies,
@@ -318,7 +365,6 @@ class _CreateBotDialogState extends ConsumerState<_CreateBotDialog> {
         AppFieldLabel(context.l10n.capabilities),
         Wrap(
           spacing: context.space(8),
-          runSpacing: context.space(8),
           children: [
             for (final (label, icon) in [
               ..._capabilityPool,
@@ -326,16 +372,12 @@ class _CreateBotDialogState extends ConsumerState<_CreateBotDialog> {
               for (final c in capabilities)
                 if (!_capabilityPool.any((p) => p.$1 == c)) (c, AppIcons.puzzle),
             ])
-              FilterChip(
-                avatar: Icon(icon, size: context.iconSize(17)),
-                label: Text(context.l10n.data(label)),
+              AppChip(
+                label: context.l10n.data(label),
+                icon: icon,
                 selected: capabilities.contains(label),
-                onSelected: (sel) => setState(() {
-                  if (sel) {
-                    capabilities.add(label);
-                  } else {
-                    capabilities.remove(label);
-                  }
+                onTap: () => setState(() {
+                  if (!capabilities.remove(label)) capabilities.add(label);
                 }),
               ),
           ],
@@ -362,7 +404,7 @@ class _CreateBotDialogState extends ConsumerState<_CreateBotDialog> {
           ),
           child: Text(
             read.hasError
-                ? context.l10n.couldNotLoadLlmModels('${read.error}')
+                ? context.l10n.couldNotLoadLlmModels(errorText(read.error!))
                 : context.l10n.noLlmProviderIsConfiguredOn,
             style: TextStyle(fontSize: context.text.label),
           ),
@@ -441,12 +483,13 @@ class _CreateBotDialogState extends ConsumerState<_CreateBotDialog> {
     int maxLines = 1,
     bool autofocus = false,
     bool mono = false,
-  }) => TextField(
+  }) => AppTextField(
     controller: controller,
-    autofocus: autofocus,
-    minLines: maxLines > 1 ? 2 : 1,
+    label: label,
+    hint: hint,
+    code: mono,
+    lines: maxLines > 1 ? 2 : 1,
     maxLines: maxLines,
-    style: mono ? TextStyle(fontFamily: 'monospace', fontSize: context.text.label) : null,
-    decoration: InputDecoration(labelText: label, hintText: hint, alignLabelWithHint: maxLines > 1),
+    autofocus: autofocus,
   );
 }

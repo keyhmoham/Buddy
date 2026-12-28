@@ -1,7 +1,7 @@
 import 'package:buddy/src/domain/models/bot.dart';
 import 'package:buddy/src/domain/models/mcp_directory.dart';
 import 'package:buddy/src/features/tools/data/tools_api.dart';
-import 'package:buddy/src/features/tools/presentation/connect/mcp_connect_dialog.dart';
+import 'package:buddy/src/features/tools/presentation/connect/mcp_connect_form.dart';
 import 'package:buddy/src/features/tools/presentation/connect/mcp_sign_in.dart';
 import 'package:buddy/src/features/tools/presentation/tool_frontend_view.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
+import '../../support/find_parts.dart';
 
 /// Plays the node's side of an MCP sign-in.
 class _Service extends FakeBuddyService {
@@ -131,10 +132,10 @@ void main() {
 
     await tester.tap(find.text('Sign in with Linear'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('needs an OAuth client you create'), findsOneWidget);
+    expect(find.textContaining('asks you to register an app with it first'), findsOneWidget);
     expect(find.textContaining('/oauth.html'), findsOneWidget);
 
-    await tester.enterText(find.widgetWithText(TextField, 'Client id'), 'client-123');
+    await tester.enterText(fieldNamed('Client id'), 'client-123');
     await tester.ensureVisible(find.text('Sign in with Linear'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sign in with Linear'));
@@ -161,9 +162,9 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Use a key or token instead'));
+    await tester.tap(find.text('Use a key instead'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Token'), ' secret-token ');
+    await tester.enterText(fieldNamed('Token'), ' secret-token ');
     await tester.tap(find.widgetWithText(FilledButton, 'Connect'));
     await tester.pumpAndSettle();
     expect(service.tokens.single['token'], 'secret-token');
@@ -191,10 +192,10 @@ void main() {
     await tester.tap(find.text('Sign in with Keyed'));
     await tester.pumpAndSettle();
     // The node said there is no sign-in page: the key field takes its place.
-    expect(find.widgetWithText(TextField, 'API key'), findsOneWidget);
-    expect(find.widgetWithText(TextField, 'Header (optional)'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextField, 'API key'), 'k-123');
-    await tester.enterText(find.widgetWithText(TextField, 'Header (optional)'), 'X-Api-Key');
+    expect(fieldNamed('API key'), findsOneWidget);
+    expect(fieldNamed('Header (optional)'), findsOneWidget);
+    await tester.enterText(fieldNamed('API key'), 'k-123');
+    await tester.enterText(fieldNamed('Header (optional)'), 'X-Api-Key');
     await tester.tap(find.widgetWithText(FilledButton, 'Connect'));
     await tester.pumpAndSettle();
     expect(service.tokens.single, {

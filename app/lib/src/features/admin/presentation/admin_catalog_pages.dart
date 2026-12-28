@@ -2,22 +2,25 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/app_dialog.dart';
-import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/app_form.dart';
+import '../../../design/widgets/copy_box.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_charts.dart';
+import '../../../shared/console/console_rows.dart';
+import '../../../shared/console/console_table.dart';
+import '../../../shared/console/console_text.dart';
+import '../../../shared/console/console_tone.dart';
 import '../../../shared/widgets/avatar.dart';
-import 'admin_cards.dart';
-import 'admin_charts.dart';
 import 'admin_editors.dart';
 import 'admin_format.dart';
 import 'admin_page_host.dart';
-import 'admin_table.dart';
-import 'admin_tone.dart';
-import 'admin_widgets.dart';
 
 Widget agentsPage(AdminPageHostState host) {
   final bots = asJsonMaps(
@@ -40,108 +43,83 @@ Widget agentsPage(AdminPageHostState host) {
     final key = '${b['model'] ?? 'Platform default'}';
     models[key] = (models[key] ?? 0) + 1;
   }
-  final palette = adminPalette(host.context);
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      host.toolbar(
-        AdminText(
-          host.context.l10n.agentsOnThisNode(bots.length),
-          style: TextStyle(fontSize: host.context.text.body, fontWeight: host.context.weight(700)),
+  final palette = chartPalette(host.context);
+  return host.listPage(
+    overview: ConsoleGrid(
+      maxColumns: 2,
+      minTileWidth: 340,
+      children: [
+        ConsoleSection(
+          title: host.context.l10n.marketplace,
+          child: DonutPanel(
+            size: 132,
+            center: '${bots.length}',
+            caption: 'agents',
+            slices: [
+              ChartSlice(host.context.l10n.listed, count('approved').toDouble(), AppColors.successOf(host.context)),
+              ChartSlice(host.context.l10n.inReview, count('pending').toDouble(), AppColors.warningOf(host.context)),
+              ChartSlice(host.context.l10n.denied, count('denied').toDouble(), AppColors.dangerOf(host.context)),
+              ChartSlice(host.context.l10n.unlisted, count('unlisted').toDouble(), palette.first),
+            ],
+          ),
         ),
-        [
-          OutlinedButton.icon(
-            onPressed: () => host.widget.onAction('bots', 'agent_import_samples', const <String, dynamic>{}),
-            icon: Icon(AppIcons.download, size: host.context.iconSize(18)),
-            label: AdminText(host.context.l10n.importCatalogue),
+        ConsoleSection(
+          title: host.context.l10n.backboneModels,
+          child: BarList(
+            maxItems: 4,
+            empty: host.context.l10n.noAgentsYet,
+            items: [
+              for (final (i, e) in models.entries.indexed)
+                ChartSlice(
+                  e.key,
+                  e.value,
+                  palette[(i + 1) % palette.length],
+                  display: '${e.value.round()} ${e.value == 1 ? 'agent' : 'agents'}',
+                ),
+            ],
           ),
-          FilledButton.icon(
-            onPressed: () => host.widget.onAction('bots', 'bot_create', {'kind': 'agent'}),
-            icon: Icon(AppIcons.plus, size: host.context.iconSize(18)),
-            label: AdminText(host.context.l10n.addAgent),
+        ),
+      ],
+    ),
+    children: [
+      host.searchBar(
+        host.context.l10n.searchAgentNameHandleOwnerModel,
+        actions: [
+          PageAction(
+            host.context.l10n.importCatalogue,
+            AppIcons.download,
+            () => host.widget.onAction('bots', 'agent_import_samples', const <String, dynamic>{}),
+          ),
+          PageAction(
+            host.context.l10n.addAgent,
+            AppIcons.plus,
+            () => host.widget.onAction('bots', 'bot_create', {'kind': 'agent'}),
+            main: true,
           ),
         ],
-      ),
-      SizedBox(height: host.context.space(16)),
-      AdminGrid(
-        maxColumns: 2,
-        minTileWidth: 340,
-        children: [
-          AdminSectionCard(
-            title: host.context.l10n.marketplace,
-            icon: AppIcons.store,
-            child: AdminDonutPanel(
-              size: 132,
-              center: '${bots.length}',
-              caption: 'agents',
-              slices: [
-                AdminChartSlice(
-                  host.context.l10n.listed,
-                  count('approved').toDouble(),
-                  AppColors.successOf(host.context),
-                ),
-                AdminChartSlice(
-                  host.context.l10n.inReview,
-                  count('pending').toDouble(),
-                  AppColors.warningOf(host.context),
-                ),
-                AdminChartSlice(host.context.l10n.denied, count('denied').toDouble(), AppColors.dangerOf(host.context)),
-                AdminChartSlice(host.context.l10n.unlisted, count('unlisted').toDouble(), palette.first),
-              ],
-            ),
-          ),
-          AdminSectionCard(
-            title: host.context.l10n.backboneModels,
-            icon: AppIcons.brain,
-            child: AdminBarList(
-              maxItems: 4,
-              empty: host.context.l10n.noAgentsYet,
-              items: [
-                for (final (i, e) in models.entries.indexed)
-                  AdminChartSlice(
-                    e.key,
-                    e.value,
-                    palette[(i + 1) % palette.length],
-                    display: '${e.value.round()} ${e.value == 1 ? 'agent' : 'agents'}',
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-      SizedBox(height: host.context.space(18)),
-      AdminSearchField(
-        controller: host.search,
-        hint: host.context.l10n.searchAgentNameHandleOwnerModel,
-        onChanged: (_) => host.update(() {}),
       ),
       SizedBox(height: host.context.space(12)),
-      AdminFilterChips<String>(
+      ConsoleFilters<String>(
         selected: host.filter,
         onSelected: (v) => host.update(() => host.filter = v),
         options: [
-          AdminFilterOption('all', host.context.l10n.all, count: bots.length),
-          AdminFilterOption(
-            'pending',
-            host.context.l10n.review,
-            count: count('pending'),
-            icon: AppIcons.messageSquareText,
-          ),
-          AdminFilterOption('approved', host.context.l10n.listed, count: count('approved'), icon: AppIcons.store),
-          AdminFilterOption('denied', host.context.l10n.denied, count: count('denied'), icon: AppIcons.blocked),
-          AdminFilterOption('unlisted', host.context.l10n.unlisted, count: count('unlisted'), icon: AppIcons.eyeOff),
+          ConsoleFilter('all', host.context.l10n.all, count: bots.length),
+          ConsoleFilter('pending', host.context.l10n.review, count: count('pending'), icon: AppIcons.messageSquareText),
+          ConsoleFilter('approved', host.context.l10n.listed, count: count('approved'), icon: AppIcons.store),
+          ConsoleFilter('denied', host.context.l10n.denied, count: count('denied'), icon: AppIcons.blocked),
+          ConsoleFilter('unlisted', host.context.l10n.unlisted, count: count('unlisted'), icon: AppIcons.eyeOff),
         ],
       ),
       SizedBox(height: host.context.space(14)),
-      AdminDataTable(
+      ConsoleTable(
         empty: bots.isEmpty ? host.context.l10n.noAgentsHaveBeenCreatedOn : host.context.l10n.noAgentsMatchThisSearchOr,
         columns: [
-          AdminTableColumn(host.context.l10n.agent, width: 240),
-          AdminTableColumn(host.context.l10n.owner, width: 140),
-          AdminTableColumn(host.context.l10n.backbone, width: 200),
-          AdminTableColumn(host.context.l10n.rate, width: 110, align: TextAlign.end),
-          AdminTableColumn(host.context.l10n.listing, width: 120),
-          AdminTableColumn(host.context.l10n.actions, width: 220, align: TextAlign.end),
+          ConsoleColumn(host.context.l10n.agent, width: 240),
+          ConsoleColumn(host.context.l10n.owner, width: 140),
+          ConsoleColumn(host.context.l10n.backbone, width: 200),
+          ConsoleColumn(host.context.l10n.rate, width: 110, align: TextAlign.end),
+          ConsoleColumn(host.context.l10n.listing, width: 120),
+          ConsoleColumn(host.context.l10n.actions, width: 172, align: TextAlign.end),
         ],
         rows: [for (final b in rows) agentRow(host, b, byBot['${b['id']}'])],
       ),
@@ -153,66 +131,58 @@ List<Widget> agentRow(AdminPageHostState host, Map<String, dynamic> b, Map<Strin
   final status = '${listing?['status'] ?? 'unlisted'}';
   final name = '${b['name'] ?? b['handle'] ?? 'Agent'}';
   return [
-    host.personCell(name, '@${b['handle'] ?? shortId(b['id'])}', icon: AppIcons.bot, avatar: avatarOf(b)),
-    AdminText('@${b['owner_handle'] ?? shortId(b['owner_id'])}'),
+    host.personCell(name, atName(b['handle'] ?? shortId(b['id'])), icon: AppIcons.bot, avatar: avatarOf(b)),
+    ConsoleText(atName(b['owner_handle'] ?? shortId(b['owner_id']))),
     primaryCell('${b['model'] ?? 'Default'}', '${b['provider'] ?? 'platform'}'),
-    AdminText(perMinute(b['per_minute'] ?? asJsonMap(b['cost'])['per_minute']), textAlign: TextAlign.end),
-    AdminStatusPill(status == 'approved' ? 'listed' : status),
-    Wrap(
-      alignment: WrapAlignment.end,
-      spacing: host.context.space(4),
-      children: [
-        IconButton(
-          tooltip: host.context.l10n.editAgent,
-          onPressed: () => host.widget.onAction('bots', 'bot_edit', {
-            'bot': b['id'],
-            'name': b['name'],
-            'instructions': b['instructions'],
-            'provider': b['provider'],
-            'model': b['model'],
-            'cost': b['cost'] ?? {if (b['per_minute'] != null) 'per_minute': b['per_minute']},
-            '_kind': 'agent',
-          }),
-          icon: Icon(AppIcons.pencil, size: host.context.iconSize(18)),
+    ConsoleText(perMinute(b['per_minute'] ?? asJsonMap(b['cost'])['per_minute']), textAlign: TextAlign.end),
+    ConsoleStatus(status == 'approved' ? 'listed' : status),
+    RowActions([
+      RowAction(
+        host.context.l10n.editAgent,
+        AppIcons.pencil,
+        () => host.widget.onAction('bots', 'bot_edit', {
+          'bot': b['id'],
+          'name': b['name'],
+          'instructions': b['instructions'],
+          'provider': b['provider'],
+          'model': b['model'],
+          'cost': b['cost'] ?? {if (b['per_minute'] != null) 'per_minute': b['per_minute']},
+          '_kind': 'agent',
+        }),
+      ),
+      if (status == 'pending') ...[
+        RowAction(
+          host.context.l10n.approveListing,
+          AppIcons.check,
+          () => host.widget.onDirectAction('market', 'approve', {'listing': listing?['id'], 'bot': b['id']}),
+          first: true,
         ),
-        if (status == 'pending') ...[
-          IconButton.filledTonal(
-            tooltip: host.context.l10n.approveListing,
-            onPressed: () =>
-                host.widget.onDirectAction('market', 'approve', {'listing': listing?['id'], 'bot': b['id']}),
-            icon: Icon(AppIcons.check, size: host.context.iconSize(18), color: AppColors.successOf(host.context)),
-          ),
-          IconButton(
-            tooltip: host.context.l10n.denyListing,
-            onPressed: () =>
-                host.widget.onAction('market', 'deny', {'listing': listing?['id'], 'bot': b['id'], '_name': name}),
-            icon: Icon(AppIcons.blocked, size: host.context.iconSize(18), color: AppColors.dangerOf(host.context)),
-          ),
-        ] else
-          IconButton(
-            tooltip: status == 'unlisted' ? host.context.l10n.listInMarket : host.context.l10n.unlist,
-            onPressed: () => status == 'unlisted'
-                ? host.widget.onAction('market', 'publish', {
-                    'bot': b['id'],
-                    'type': 'agent',
-                    'name': b['name'],
-                    'description': b['description'],
-                  })
-                : host.widget.onDirectAction('market', 'unpublish', {'listing': listing?['id']}),
-            icon: Icon(status == 'unlisted' ? AppIcons.store : AppIcons.eyeOff, size: host.context.iconSize(18)),
-          ),
-        AppPopupMenuButton<String>(
-          tooltip: host.context.l10n.more,
-          onSelected: (_) => host.widget.onAction('bots', 'bot_delete', {'bot': b['id'], '_name': name}),
-          itemBuilder: (_) => [
-            PopupMenuItem(
-              value: 'delete',
-              child: ListTile(leading: const Icon(AppIcons.trash2), title: AdminText(host.context.l10n.deleteAgent)),
-            ),
-          ],
+        RowAction(
+          host.context.l10n.denyListing,
+          AppIcons.blocked,
+          () => host.widget.onAction('market', 'deny', {'listing': listing?['id'], 'bot': b['id'], '_name': name}),
+          danger: true,
         ),
-      ],
-    ),
+      ] else
+        RowAction(
+          status == 'unlisted' ? host.context.l10n.listInMarket : host.context.l10n.unlist,
+          status == 'unlisted' ? AppIcons.store : AppIcons.eyeOff,
+          () => status == 'unlisted'
+              ? host.widget.onAction('market', 'publish', {
+                  'bot': b['id'],
+                  'type': 'agent',
+                  'name': b['name'],
+                  'description': b['description'],
+                })
+              : host.widget.onDirectAction('market', 'unpublish', {'listing': listing?['id']}),
+        ),
+      RowAction(
+        host.context.l10n.deleteAgent,
+        AppIcons.trash2,
+        () => host.widget.onAction('bots', 'bot_delete', {'bot': b['id'], '_name': name}),
+        danger: true,
+      ),
+    ]),
   ];
 }
 
@@ -242,16 +212,16 @@ Widget appsPage(AdminPageHostState host) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      AdminGrid(
+      ConsoleGrid(
         children: [
-          AdminStatCard(label: host.context.l10n.apps, value: '${bots.length}', icon: AppIcons.layoutGrid),
-          AdminStatCard(
+          ConsoleFigure(label: host.context.l10n.apps, value: '${bots.length}', icon: AppIcons.layoutGrid),
+          ConsoleFigure(
             label: host.context.l10n.fromMcpServers,
             value: '${bots.where(isServer).length}',
             icon: AppIcons.hub,
             tone: AppColors.cyanOf(host.context),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: directory['enabled'] == false
                 ? host.context.l10n.mcpDirectoryOff
                 : host.context.l10n.fromTheMcpDirectory,
@@ -259,7 +229,7 @@ Widget appsPage(AdminPageHostState host) {
             icon: AppIcons.search,
             tone: AppColors.cyanOf(host.context),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.inTheCatalog,
             value: '${bots.where((b) => listedIds.contains('${b['id']}')).length}',
             icon: AppIcons.store,
@@ -269,17 +239,14 @@ Widget appsPage(AdminPageHostState host) {
         ],
       ),
       SizedBox(height: host.context.space(18)),
-      host.toolbar(
-        AdminSearchField(
-          controller: host.search,
-          hint: host.context.l10n.searchApps,
-          onChanged: (_) => host.update(() {}),
-        ),
-        [
-          FilledButton.icon(
-            onPressed: () => host.widget.onAction('tools', 'mcp_register', const {}),
-            icon: Icon(AppIcons.plus, size: host.context.iconSize(18)),
-            label: AdminText(host.context.l10n.addAnApp),
+      host.searchBar(
+        host.context.l10n.searchApps,
+        actions: [
+          PageAction(
+            host.context.l10n.addAnApp,
+            AppIcons.plus,
+            () => host.widget.onAction('tools', 'mcp_register', const {}),
+            main: true,
           ),
         ],
       ),
@@ -296,99 +263,83 @@ Widget appSection(
   List<Map<String, dynamic>> listings,
   bool Function(Map<String, dynamic>) isServer,
 ) {
-  return AdminSectionCard(
+  return ConsoleList(
     title: title,
-    icon: AppIcons.layoutGrid,
-    padding: host.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
-    child: rows.isEmpty
-        ? AdminEmptyState(
-            host.context.l10n.noApps,
-            host.search.text.isEmpty
-                ? host.context.l10n.peopleAddAppsFromTheMcp
-                : host.context.l10n.noAppsMatchYourSearch,
-            icon: AppIcons.layoutGrid,
-          )
-        : Column(
-            children: [
-              for (final b in rows)
-                Builder(
-                  builder: (context) {
-                    final server = isServer(b);
-                    final listing = listings.cast<Map<String, dynamic>?>().firstWhere(
-                      (l) => '${l?['bot_id'] ?? l?['bot']}' == '${b['id']}',
-                      orElse: () => null,
-                    );
-                    final listed = listing != null && '${listing['status']}' != 'unlisted';
-                    final name = '${b['name'] ?? b['handle'] ?? b['id']}';
-                    return host.adaptiveTile(
-                      leading: AppAvatar(
-                        name,
-                        size: 40,
-                        avatar: avatarOf(b),
-                        icon: server ? AppIcons.hub : AppIcons.layoutGrid,
-                      ),
-                      title: AdminText(name, style: TextStyle(fontWeight: context.weight(700))),
-                      subtitle: AdminText(
-                        [
-                          server ? context.l10n.mcpServer : 'app',
-                          '${b['url'] ?? asJsonMap(b['descriptor'])['url'] ?? ''}',
-                          perMinute(b['per_minute'] ?? asJsonMap(b['cost'])['per_minute']),
-                        ].where((v) => v.isNotEmpty && v != '—').join(' · '),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      actions: [
-                        AdminStatusPill(listed ? 'listed' : '${b['status'] ?? 'unlisted'}'),
-                        IconButton(
-                          tooltip: context.l10n.edit,
-                          onPressed: () => server
-                              ? host.widget.onAction('tools', 'mcp_update', {
-                                  'bot': b['id'],
-                                  'name': b['name'],
-                                  'url': b['url'] ?? asJsonMap(b['descriptor'])['url'],
-                                  'auth': b['auth'] ?? asJsonMap(b['descriptor'])['auth'],
-                                })
-                              : host.widget.onAction('bots', 'bot_edit', {
-                                  'bot': b['id'],
-                                  'name': b['name'],
-                                  'cost': b['cost'] ?? {if (b['per_minute'] != null) 'per_minute': b['per_minute']},
-                                  '_kind': '${b['kind'] ?? 'tool'}',
-                                }),
-                          icon: Icon(AppIcons.pencil, size: context.iconSize(18)),
-                        ),
-                        if (server)
-                          IconButton(
-                            tooltip: context.l10n.signInClient,
-                            onPressed: () => mcpClient(host, b, name),
-                            icon: Icon(AppIcons.keyRound, size: context.iconSize(18)),
-                          ),
-                        IconButton(
-                          tooltip: listed ? context.l10n.unlist : context.l10n.list,
-                          onPressed: () => listed
-                              ? host.widget.onDirectAction('market', 'unpublish', {'listing': listing['id']})
-                              : host.widget.onAction('market', 'publish', {
-                                  'bot': b['id'],
-                                  'type': '${b['kind'] ?? 'tool'}',
-                                  'name': b['name'],
-                                  'description': b['description'],
-                                }),
-                          icon: Icon(listed ? AppIcons.eyeOff : AppIcons.store, size: context.iconSize(18)),
-                        ),
-                        IconButton(
-                          tooltip: context.l10n.delete2,
-                          onPressed: () => host.widget.onAction(
-                            server ? 'tools' : 'bots',
-                            server ? 'mcp_delete' : 'bot_delete',
-                            {'bot': b['id'], '_name': name},
-                          ),
-                          icon: Icon(AppIcons.trash2, size: context.iconSize(18)),
-                        ),
-                      ],
-                    );
-                  },
+    rows: [
+      for (final b in rows)
+        Builder(
+          builder: (context) {
+            final server = isServer(b);
+            final listing = listings.cast<Map<String, dynamic>?>().firstWhere(
+              (l) => '${l?['bot_id'] ?? l?['bot']}' == '${b['id']}',
+              orElse: () => null,
+            );
+            final listed = listing != null && '${listing['status']}' != 'unlisted';
+            final name = '${b['name'] ?? b['handle'] ?? b['id']}';
+            return ConsoleRow(
+              leading: AppAvatar(
+                name,
+                size: 40,
+                avatar: avatarOf(b),
+                icon: server ? AppIcons.hub : AppIcons.layoutGrid,
+              ),
+              title: name,
+              subtitle: [
+                server ? context.l10n.mcpServer : 'app',
+                '${b['url'] ?? asJsonMap(b['descriptor'])['url'] ?? ''}',
+                perMinute(b['per_minute'] ?? asJsonMap(b['cost'])['per_minute']),
+              ].where((v) => v.isNotEmpty && v != '—').join(' · '),
+              status: listed ? 'listed' : '${b['status'] ?? 'unlisted'}',
+              actions: [
+                RowAction(
+                  context.l10n.edit,
+                  AppIcons.pencil,
+                  () => server
+                      ? host.widget.onAction('tools', 'mcp_update', {
+                          'bot': b['id'],
+                          'name': b['name'],
+                          'url': b['url'] ?? asJsonMap(b['descriptor'])['url'],
+                          'auth': b['auth'] ?? asJsonMap(b['descriptor'])['auth'],
+                        })
+                      : host.widget.onAction('bots', 'bot_edit', {
+                          'bot': b['id'],
+                          'name': b['name'],
+                          'cost': b['cost'] ?? {if (b['per_minute'] != null) 'per_minute': b['per_minute']},
+                          '_kind': '${b['kind'] ?? 'tool'}',
+                        }),
                 ),
-            ],
-          ),
+                if (server) RowAction(context.l10n.signInClient, AppIcons.keyRound, () => mcpClient(host, b, name)),
+                RowAction(
+                  listed ? context.l10n.unlist : context.l10n.list,
+                  listed ? AppIcons.eyeOff : AppIcons.store,
+                  () => listed
+                      ? host.widget.onDirectAction('market', 'unpublish', {'listing': listing['id']})
+                      : host.widget.onAction('market', 'publish', {
+                          'bot': b['id'],
+                          'type': '${b['kind'] ?? 'tool'}',
+                          'name': b['name'],
+                          'description': b['description'],
+                        }),
+                ),
+                RowAction(
+                  context.l10n.delete2,
+                  AppIcons.trash2,
+                  () => host.widget.onAction(server ? 'tools' : 'bots', server ? 'mcp_delete' : 'bot_delete', {
+                    'bot': b['id'],
+                    '_name': name,
+                  }),
+                  danger: true,
+                ),
+              ],
+            );
+          },
+        ),
+    ],
+    empty: host.context.l10n.noApps,
+    emptyText: host.search.text.isEmpty
+        ? host.context.l10n.peopleAddAppsFromTheMcp
+        : host.context.l10n.noAppsMatchYourSearch,
+    emptyIcon: AppIcons.layoutGrid,
   );
 }
 
@@ -401,85 +352,56 @@ Future<void> mcpClient(AdminPageHostState host, Map<String, dynamic> server, Str
   }
   if (!host.mounted) return;
   final s = asJsonMap(saved);
-  final fields = {
-    for (final k in const [
-      'client_id',
-      'client_secret',
-      'authorization_endpoint',
-      'token_endpoint',
-      'scopes',
-      'params',
-    ])
-      k: TextEditingController(text: k == 'client_secret' ? '' : '${s[k] ?? ''}'),
-  };
-  const labels = {
-    'client_id': 'Client id',
-    'client_secret': 'Client secret',
-    'authorization_endpoint': 'Authorization endpoint (optional)',
-    'token_endpoint': 'Token endpoint (optional)',
-    'scopes': 'Scopes (optional)',
-    'params': 'Extra sign-in parameters (optional, name=value&…)',
-  };
-  final body = await showAppDialog<Map<String, dynamic>>(
-    context: host.context,
-    builder: (context) => AlertDialog(
-      icon: const Icon(AppIcons.keyRound),
-      title: AdminText(context.l10n.signInClientFor(name)),
-      content: SizedBox(
-        width: 520,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AdminText(context.l10n.forAProviderThatWillNot),
-              if (host.widget.oauthRedirectUri.isNotEmpty) ...[
-                SizedBox(height: context.space(12)),
-                AdminKeyValue(context.l10n.redirectAddress, host.widget.oauthRedirectUri, mono: true),
-              ],
-              SizedBox(height: context.space(8)),
-              for (final e in fields.entries) ...[
-                TextField(
-                  controller: e.value,
-                  obscureText: e.key == 'client_secret',
-                  decoration: InputDecoration(
-                    labelText: labels[e.key],
-                    hintText: e.key == 'client_secret' && s['has_secret'] == true
-                        ? context.l10n.savedTypeANewOneTo
-                        : null,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-                SizedBox(height: context.space(10)),
-              ],
-            ],
+  const extras = [
+    ('authorization_endpoint', 'Authorization endpoint (optional)'),
+    ('token_endpoint', 'Token endpoint (optional)'),
+    ('scopes', 'Scopes (optional)'),
+    ('params', 'Extra sign-in parameters (optional, name=value&…)'),
+  ];
+  final l10n = host.context.l10n;
+  var remove = false;
+  final typed = await askTexts(
+    host.context,
+    title: l10n.signInClientFor(name),
+    text: l10n.forAProviderThatWillNot,
+    above: [
+      if (host.widget.oauthRedirectUri.isNotEmpty) CopyBox(host.widget.oauthRedirectUri, label: l10n.redirectAddress),
+      if ('${s['client_id'] ?? ''}'.isNotEmpty)
+        Builder(
+          builder: (context) => WideButton(
+            label: l10n.removeClient,
+            icon: AppIcons.trash2,
+            quiet: true,
+            danger: true,
+            onPressed: () {
+              remove = true;
+              Navigator.pop(context);
+            },
           ),
         ),
+    ],
+    fields: [
+      AskField(l10n.clientId, initial: '${s['client_id'] ?? ''}', code: true),
+      AskField(
+        l10n.clientSecret,
+        hint: s['has_secret'] == true ? l10n.savedTypeANewOneTo : '',
+        obscure: true,
+        optional: true,
       ),
-      actions: [
-        if ('${s['client_id'] ?? ''}'.isNotEmpty)
-          TextButton(
-            onPressed: () => Navigator.pop(context, {'bot': server['id'], 'client_id': ''}),
-            child: AdminText(context.l10n.removeClient),
-          ),
-        TextButton(onPressed: () => Navigator.pop(context), child: AdminText(context.l10n.cancel)),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, {
-            'bot': server['id'],
-            for (final e in fields.entries)
-              if (e.key != 'client_secret' || e.value.text.trim().isNotEmpty) e.key: e.value.text.trim(),
-          }),
-          child: AdminText(context.l10n.save),
-        ),
-      ],
-    ),
+      for (final (key, label) in extras)
+        AskField(l10n.data(label), initial: '${s[key] ?? ''}', code: true, optional: true),
+    ],
   );
-  for (final c in fields.values) {
-    c.dispose();
-  }
-  if (body == null) return;
+  if (typed == null && !remove) return;
   try {
-    await host.widget.onDirectAction('tools', 'mcp_oauth_set', body);
+    await host.widget.onDirectAction('tools', 'mcp_oauth_set', {
+      'bot': server['id'],
+      'client_id': typed?.first ?? '',
+      if (typed != null) ...{
+        if (typed[1].isNotEmpty) 'client_secret': typed[1],
+        for (final (i, e) in extras.indexed) e.$1: typed[i + 2],
+      },
+    });
   } catch (_) {
     // The console reports the error.
   }

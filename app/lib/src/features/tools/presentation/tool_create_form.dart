@@ -11,7 +11,8 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
-import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/app_text_field.dart';
+import '../../../design/widgets/settings_kit.dart';
 import '../../../domain/models/tool_models.dart';
 import '../../../domain/models/tool_templates.dart';
 
@@ -252,7 +253,6 @@ class _ToolFormState extends State<_ToolForm> {
 
   @override
   Widget build(BuildContext context) => AppFormFrame(
-    icon: editing ? AppIcons.pencil : AppIcons.miniApps,
     title: editing ? context.l10n.editApp : context.l10n.createApp,
     subtitle: editing
         ? context.l10n.changeItsNameDescriptionBackendProgram
@@ -275,7 +275,6 @@ class _ToolFormState extends State<_ToolForm> {
     children: [
       _field(context.l10n.name, name, hint: context.l10n.eGWeatherDesk, autofocus: true),
       _field(context.l10n.description, description, hint: context.l10n.whatItDoesAgentsReadThis, maxLines: 2),
-      _Section(context.l10n.backend),
       if (editing)
         ..._editedBackendFields(context)
       else ...[
@@ -306,7 +305,6 @@ class _ToolFormState extends State<_ToolForm> {
         ),
         ..._backendFields(context),
       ],
-      _Section(context.l10n.frontend),
       AppSegmentedField<FrontendMode>(
         label: context.l10n.whatPeopleSee,
         value: frontendMode,
@@ -529,12 +527,7 @@ class _ToolFormState extends State<_ToolForm> {
           ],
         ),
       ),
-      TextField(
-        controller: controller,
-        minLines: 6,
-        maxLines: 14,
-        style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label),
-      ),
+      AppTextField(controller: controller, code: true, lines: 6, maxLines: 14),
     ],
   );
 
@@ -545,29 +538,13 @@ class _ToolFormState extends State<_ToolForm> {
     int maxLines = 1,
     bool autofocus = false,
     bool obscure = false,
-  }) => TextField(
+  }) => AppTextField(
     controller: controller,
-    autofocus: autofocus,
-    obscureText: obscure,
-    minLines: maxLines > 1 ? 2 : 1,
+    label: label,
+    hint: hint,
+    lines: maxLines > 1 ? 2 : 1,
     maxLines: obscure ? 1 : maxLines,
-    decoration: InputDecoration(labelText: label, hintText: hint),
-  );
-}
-
-class _Section extends StatelessWidget {
-  const _Section(this.title);
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: context.insets(const EdgeInsets.only(top: 6)),
-    child: Row(
-      children: [
-        Text(title, style: SectionTitle.styleOf(context)),
-        SizedBox(width: context.space(10)),
-        const Expanded(child: Divider()),
-      ],
-    ),
+    autofocus: autofocus,
+    obscure: obscure,
   );
 }

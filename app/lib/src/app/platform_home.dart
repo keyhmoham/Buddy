@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/l10n/l10n.dart';
 import '../core/platform/platform_mode.dart';
+import '../core/utils/error_text.dart';
 import '../data/providers.dart';
 import '../design/theme/style_context.dart';
 import '../design/tokens/app_icons.dart';
+import '../design/widgets/app_menu.dart';
 import '../design/widgets/skeleton.dart';
 import '../features/desk/presentation/web_page_view.dart';
 import '../features/tools/presentation/elpian_app/elpian_app_view.dart';
@@ -102,7 +104,7 @@ class _PlatformHomeState extends ConsumerState<PlatformHome> with WidgetsBinding
         await Future<void>.delayed(Duration(milliseconds: ms.clamp(500, 10000)));
       } catch (e) {
         if (++failures >= 5) {
-          if (mounted) setState(() => _wakeError = '$e');
+          if (mounted) setState(() => _wakeError = errorText(e));
           return false;
         }
         await Future<void>.delayed(Duration(seconds: 2 * failures));
@@ -125,7 +127,7 @@ class _PlatformHomeState extends ConsumerState<PlatformHome> with WidgetsBinding
 
   Future<void> _signOut() => ref.read(sessionProvider.notifier).logout();
 
-  Widget _menu() => PopupMenuButton<String>(
+  Widget _menu() => AppPopupMenuButton<String>(
     key: const ValueKey('platform-menu'),
     tooltip: context.l10n.menu,
     icon: const Icon(AppIcons.more),
@@ -140,18 +142,9 @@ class _PlatformHomeState extends ConsumerState<PlatformHome> with WidgetsBinding
       }
     },
     itemBuilder: (_) => [
-      PopupMenuItem(
-        value: 'reload',
-        child: ListTile(leading: const Icon(AppIcons.refreshCw), title: Text(context.l10n.reload)),
-      ),
-      PopupMenuItem(
-        value: 'workspace',
-        child: ListTile(leading: const Icon(AppIcons.layoutDashboard), title: Text(context.l10n.workspace)),
-      ),
-      PopupMenuItem(
-        value: 'signout',
-        child: ListTile(leading: const Icon(AppIcons.logOut), title: Text(context.l10n.signOut)),
-      ),
+      menuItem('reload', AppIcons.refreshCw, context.l10n.reload),
+      menuItem('workspace', AppIcons.layoutDashboard, context.l10n.workspace),
+      menuItem('signout', AppIcons.logOut, context.l10n.signOut),
     ],
   );
 
@@ -222,7 +215,7 @@ class _PlatformHomeState extends ConsumerState<PlatformHome> with WidgetsBinding
                   SizedBox(height: context.space(12)),
                   Text(context.l10n.thisPlatformCouldNotBeReached, style: Theme.of(context).textTheme.titleMedium),
                   SizedBox(height: context.space(4)),
-                  Text('${read.error}', textAlign: TextAlign.center),
+                  Text(errorText(read.error!), textAlign: TextAlign.center),
                   SizedBox(height: context.space(16)),
                   FilledButton.icon(
                     onPressed: _reload,

@@ -6,8 +6,11 @@ import '../../../data/repositories/agent_overlay_repository.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
+import '../../../design/widgets/app_chip.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/app_text_field.dart';
+import '../../../design/widgets/settings_kit.dart';
 import 'agent_reply.dart';
 import 'reply_blocks.dart';
 
@@ -84,7 +87,6 @@ class _AskSheetState extends State<_AskSheet> {
   @override
   Widget build(BuildContext context) {
     return AppFormFrame(
-      icon: AppIcons.spark,
       title: context.l10n.askAnAgent,
       subtitle: onlyYouNotice(widget.platformName),
       submit: context.l10n.ask,
@@ -96,37 +98,32 @@ class _AskSheetState extends State<_AskSheet> {
             if (widget.selectedCount != null)
               Padding(
                 padding: context.insets(const EdgeInsets.only(bottom: 10)),
-                child: Chip(
-                  avatar: Icon(AppIcons.check, size: context.iconSize(16)),
-                  label: Text(
-                    widget.selectedCount == 1
-                        ? context.l10n.aboutTheMessageYouChose
-                        : context.l10n.aboutCountMessages('${widget.selectedCount}'),
-                  ),
+                child: AppChip(
+                  label: widget.selectedCount == 1
+                      ? context.l10n.aboutTheMessageYouChose
+                      : context.l10n.aboutCountMessages('${widget.selectedCount}'),
+                  icon: AppIcons.check,
                 ),
               ),
-            Wrap(
-              spacing: context.space(8),
-              runSpacing: context.space(4),
+            AppChips(
               children: [
                 for (final q in quickAsks)
-                  ActionChip(
-                    label: Text(context.l10n.data(q.$1)),
-                    onPressed: () => setState(() => _text.text = context.l10n.data(q.$2)),
+                  AppChip(
+                    label: context.l10n.data(q.$1),
+                    onTap: () => setState(() => _text.text = context.l10n.data(q.$2)),
                   ),
               ],
             ),
-            SizedBox(height: context.space(14)),
-            AppFieldLabel(context.l10n.whatShouldItDo),
-            TextField(
-              controller: _text,
-              minLines: 2,
-              maxLines: 6,
-              autofocus: true,
-              textInputAction: TextInputAction.newline,
-              decoration: InputDecoration(hintText: context.l10n.askAnythingAboutThisConversation),
-            ),
           ],
+        ),
+        AppTextField(
+          controller: _text,
+          label: context.l10n.whatShouldItDo,
+          hint: context.l10n.askAnythingAboutThisConversation,
+          lines: 2,
+          maxLines: 6,
+          autofocus: true,
+          capitals: TextCapitalization.sentences,
         ),
         if (widget.agents.length > 1)
           AppChoiceField<String>(
@@ -200,11 +197,10 @@ class _AgentExchangeCardState extends State<AgentExchangeCard> {
   }
 
   Future<void> _confirmSend(String text) async {
-    final ok = await confirmAppAction(
+    final ok = await askFirst(
       context,
-      icon: AppIcons.send,
       title: context.l10n.sendToAsYou(widget.platformName),
-      message: context.l10n.thisWillBeSentNowAnd(text),
+      text: context.l10n.thisWillBeSentNowAnd(text),
       action: context.l10n.send,
     );
     if (ok) await widget.onSendAsMe(text);
@@ -326,16 +322,13 @@ class _AgentExchangeCardState extends State<AgentExchangeCard> {
       if (e.options.isNotEmpty)
         Wrap(
           spacing: context.space(8),
-          children: [for (final o in e.options) ActionChip(label: Text(o), onPressed: () => widget.onAnswer(o))],
+          children: [for (final o in e.options) AppChip(label: o, onTap: () => widget.onAnswer(o))],
         )
       else
         Row(
           children: [
             Expanded(
-              child: TextField(
-                controller: _answer,
-                decoration: InputDecoration(isDense: true, hintText: context.l10n.yourAnswer),
-              ),
+              child: AppTextField(controller: _answer, hint: context.l10n.yourAnswer),
             ),
             IconButton(
               tooltip: context.l10n.answer3,

@@ -2,23 +2,30 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../data/providers.dart';
 import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/app_icons.dart';
+import '../../../../design/widgets/app_tag.dart';
+import '../../../../design/widgets/page_parts.dart';
+import '../../../../design/widgets/row_parts.dart';
 import '../../../../design/widgets/segmented_tab_bar.dart';
+import '../../../../design/widgets/settings_kit.dart';
+import '../../../../design/widgets/skeleton.dart';
 import '../../../../domain/models/mcp_directory.dart';
-import '../../../../shared/widgets/avatar.dart';
+import '../../../../shared/links/external_link.dart';
 import '../../data/app_catalog.dart';
-import 'mcp_connect_dialog.dart';
+import 'app_to_add.dart';
+import 'mcp_connect_form.dart';
+import 'mcp_server_sheet.dart';
 import 'mcp_sign_in.dart';
 import 'oauth_window.dart';
 
 /// Why adding a server failed, in words a person can act on.
 String mcpInstallFailure(Object error) {
-  final text = '$error';
+  final text = errorText(error);
   if (RegExp(r'could not be reached|having trouble|not answering', caseSensitive: false).hasMatch(text)) {
     return mcpSignInMessage(error);
   }
@@ -26,30 +33,6 @@ String mcpInstallFailure(Object error) {
     return appL10n.thatAppAnsweredButNotAs;
   }
   return mcpSignInMessage(error);
-}
-
-/// A link out of the app (Glama's licence asks that listings are linked).
-class ExternalLink extends StatelessWidget {
-  const ExternalLink({super.key, required this.url, required this.label});
-  final String url;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return InkWell(
-      onTap: () {
-        final uri = Uri.tryParse(url);
-        if (uri != null && uri.hasScheme) {
-          unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
-        }
-      },
-      child: Text(
-        label,
-        style: TextStyle(fontSize: context.text.small, color: scheme.primary),
-      ),
-    );
-  }
 }
 
 /// Browse the Glama directory of MCP servers and add one to a space with one
@@ -61,9 +44,13 @@ class McpDirectoryView extends ConsumerStatefulWidget {
     required this.spaceId,
     required this.installed,
     required this.onInstalled,
+    this.words = '',
     this.sign,
   });
   final String spaceId;
+
+  /// What to look for; all of it when empty.
+  final String words;
 
   /// Keys of the directory servers this space already has.
   final Set<String> installed;
@@ -79,40 +66,27 @@ class McpDirectoryView extends ConsumerStatefulWidget {
 }
 
 class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
-  final _search = TextEditingController();
-  Timer? _debounce;
   String _filter = 'all';
-  String _term = '';
-  String? _open; // the server whose detail is open
   String? _busy;
-  String? _message;
+
+  /// Why a server was not added, or not signed in to, said on its row.
+  final _problems = <String, String>{};
   final _added = <String>{};
 
   McpSignIn get _sign => widget.sign ?? McpSignIn(ref.read(buddyServiceProvider));
 
-  @override
-  void dispose() {
-    _debounce?.cancel();
-    _search.dispose();
-    super.dispose();
-  }
+  bool _has(GlamaConnector c) => widget.installed.contains(c.key) || _added.contains(c.key);
 
-  void _typed(String raw) {
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 350), () {
-      final term = searchTerm(raw);
-      if (mounted && term != _term) setState(() => _term = term);
-    });
+  Future<void> _open(GlamaConnector c) async {
+    if (await showDirectoryServer(context, c, added: _has(c)) && mounted) await _add(c);
   }
-
-  void _toggle(GlamaConnector c) => setState(() => _open = _open == c.key ? null : c.key);
 
   /// Adds the server, then signs the person in when it wants that. The
   /// sign-in window opens in this very tap, before anything is awaited.
   Future<void> _add(GlamaConnector c) async {
     setState(() {
       _busy = c.key;
-      _message = null;
+      _problems.remove(c.key);
     });
     final window = c.auth == 'oauth2' ? OAuthWindow.open() : null;
     try {
@@ -142,7 +116,7 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
         } catch (e) {
           if (mounted) {
             setState(
-              () => _message = inLanguage(
+              () => _problems[c.key] = inLanguage(
                 '${res.name} was added, but signing in did not finish: ${mcpSignInMessage(e)}',
                 '${res.name} افزوده شد، ولی ورود کامل نشد: ${mcpSignInMessage(e)}',
               ),
@@ -165,7 +139,7 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
       widget.onInstalled();
     } catch (e) {
       window?.close();
-      if (mounted) setState(() => _message = mcpInstallFailure(e));
+      if (mounted) setState(() => _problems[c.key] = mcpInstallFailure(e));
     } finally {
       if (mounted) setState(() => _busy = null);
     }
@@ -173,266 +147,86 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     final directory = ref.watch(directoryFiltersProvider);
-    if (directory.isLoading && !directory.hasValue) {
-      return Padding(
-        padding: context.insets(const EdgeInsets.symmetric(vertical: 16)),
-        child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-      );
-    }
     final attributes = directory.value;
-    if (attributes == null) {
-      return Text(
-        directory.hasError ? context.l10n.theMcpDirectoryCouldNotBe : context.l10n.theMcpDirectoryIsNotSet,
-        style: TextStyle(color: scheme.onSurfaceVariant),
-      );
-    }
-    final filters = authFilters(attributes);
-    final asked = directoryProvider((words: _term, filter: _filter));
-    final found = ref.watch(asked);
-    final pages = found.value;
+    // A node without the directory offers its own apps and an address.
+    if (attributes == null && !directory.isLoading && !directory.hasError) return const SizedBox.shrink();
+    final filters = authFilters(attributes ?? const []);
+    final asked = directoryProvider((words: widget.words, filter: _filter));
+    final found = attributes == null ? null : ref.watch(asked);
+    final pages = found?.value;
     final rows = mergePages(pages?.items ?? const []);
-    final message = _message ?? (pages?.moreError == null ? null : mcpSignInMessage(pages!.moreError!));
+    final failed = directory.error ?? found?.error ?? pages?.moreError;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(
-          controller: _search,
-          onChanged: _typed,
-          textInputAction: TextInputAction.search,
-          decoration: InputDecoration(
-            prefixIcon: const Icon(AppIcons.search),
-            hintText: context.l10n.searchApps,
-            isDense: true,
-          ),
-        ),
+        SectionTitle(l10n.fromTheDirectory),
         if (filters.length > 1) ...[
-          SizedBox(height: context.space(12)),
           SegmentedTabBar(
+            compact: true,
             labels: [for (final f in filters) f.label],
             selectedIndex: filters.indexWhere((f) => f.id == _filter),
-            compact: true,
-            width: double.infinity,
             onTap: (i) => setState(() => _filter = filters[i].id),
           ),
+          SizedBox(height: context.space(8)),
         ],
-        SizedBox(height: context.space(10)),
-        if (found.isLoading)
+        if (rows.isNotEmpty)
+          ListCard(children: [for (final c in rows) _row(context, c)])
+        else if (directory.isLoading || (found?.isLoading ?? false))
+          const SkeletonList(itemCount: 4, padding: EdgeInsets.zero)
+        else if (failed == null)
+          SettingsEmpty(
+            icon: AppIcons.search,
+            title: widget.words.isEmpty ? l10n.nothingIsListedForThisFilter : l10n.noMatchingAppsTryADifferent,
+          ),
+        if (failed != null)
+          SettingsError(
+            directory.hasError ? l10n.theMcpDirectoryCouldNotBe : mcpSignInMessage(failed),
+            onRetry: () => ref
+              ..invalidate(directoryFiltersProvider)
+              ..invalidate(asked),
+          ),
+        if (pages != null && pages.hasMore) ...[
+          SizedBox(height: context.space(8)),
+          WideButton(label: l10n.showMore, onPressed: pages.loadingMore ? null : ref.read(asked.notifier).more),
+        ],
+        // Glama's licence: a visible credit on every screen that shows its data.
+        if (attributes != null)
           Padding(
-            padding: context.insets(const EdgeInsets.symmetric(vertical: 16)),
-            child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-          )
-        else if (found.error case final error?)
-          Row(
-            children: [
-              Expanded(
-                child: Text(mcpSignInMessage(error), style: TextStyle(color: scheme.error)),
-              ),
-              TextButton(onPressed: () => ref.invalidate(asked), child: Text(context.l10n.tryAgain)),
-            ],
-          )
-        else if (rows.isEmpty)
-          Padding(
-            padding: context.insets(const EdgeInsets.symmetric(vertical: 12)),
-            child: Text(
-              _term.isEmpty ? context.l10n.nothingIsListedForThisFilter : context.l10n.noMatchingAppsTryADifferent,
-              style: TextStyle(color: scheme.onSurfaceVariant),
-            ),
-          )
-        else
-          for (final c in rows) _row(context, c),
-        if (pages != null && pages.hasMore)
-          Center(
-            child: TextButton(
-              onPressed: pages.loadingMore ? null : ref.read(asked.notifier).more,
-              child: pages.loadingMore
-                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(context.l10n.showMore),
+            padding: context.insets(const EdgeInsets.only(top: 4)),
+            child: Center(
+              child: ExternalLink(url: glamaCredit.url, label: glamaCredit.text),
             ),
           ),
-        if (message != null) ...[
-          SizedBox(height: context.space(6)),
-          Text(message, style: TextStyle(color: scheme.error)),
-        ],
-        SizedBox(height: context.space(6)),
-        // Glama's licence: a visible credit on every screen that shows its data.
-        Center(
-          child: ExternalLink(url: glamaCredit.url, label: glamaCredit.text),
-        ),
       ],
     );
   }
 
-  Widget _tag(BuildContext context, String text, {bool warn = false}) {
-    final scheme = Theme.of(context).colorScheme;
-    final ink = warn ? scheme.error : scheme.onSurfaceVariant;
-    return Container(
-      padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 3)),
-      decoration: ShapeDecoration(
-        color: (warn ? scheme.error : scheme.onSurface).withValues(alpha: .08),
-        shape: context.style.shapeOf(context.corners(20)),
+  Widget _row(BuildContext context, GlamaConnector c) => AppToAdd(
+    name: c.name,
+    picture: DirectoryPicture(c),
+    mark: c.boosted ? AppTag(context.l10n.promoted) : null,
+    about: c.description,
+    // Glama's licence: a link to each server's listing.
+    below: Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: c.summary),
+          if (c.summary.isNotEmpty) const TextSpan(text: ' · '),
+          WidgetSpan(
+            alignment: PlaceholderAlignment.baseline,
+            baseline: TextBaseline.alphabetic,
+            child: ExternalLink(url: c.glamaUrl, label: context.l10n.viewOnGlama),
+          ),
+        ],
       ),
-      child: Text(
-        text,
-        style: TextStyle(fontSize: context.text.small, color: ink),
-      ),
-    );
-  }
-
-  Widget _row(BuildContext context, GlamaConnector c) {
-    final scheme = Theme.of(context).colorScheme;
-    final has = widget.installed.contains(c.key) || _added.contains(c.key);
-    final open = _open == c.key;
-    // The row already says what it can when there is no more to be had.
-    final detail = open ? ref.watch(directoryServerProvider(c.key)).value ?? c : c;
-    final tools = toolPreview(detail.tools);
-    final action = _busy == c.key
-        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-        : has
-        ? Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(AppIcons.check, size: context.iconSize(16), color: scheme.primary),
-              SizedBox(width: context.space(4)),
-              Text(
-                context.l10n.added2,
-                style: TextStyle(color: scheme.primary, fontWeight: context.weight(700)),
-              ),
-            ],
-          )
-        : FilledButton(
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(0, 38),
-              padding: context.insets(const EdgeInsets.symmetric(horizontal: 18)),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            onPressed: _busy != null ? null : () => _add(c),
-            child: Text(context.l10n.add2),
-          );
-    return Padding(
-      padding: context.insets(const EdgeInsets.only(bottom: 10)),
-      child: Material(
-        color: ThemeChrome.cardFillColor(context),
-        shape: context.style.shapeOf(ThemeChrome.cardCorners(context)),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            InkWell(
-              onTap: () => _toggle(c),
-              child: Padding(
-                padding: context.insets(const EdgeInsets.fromLTRB(14, 14, 14, 12)),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        AppAvatar(c.name, size: 40, image: c.thumbnail.isEmpty ? null : NetworkImage(c.thumbnail)),
-                        SizedBox(width: context.space(12)),
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  c.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700)),
-                                ),
-                              ),
-                              if (c.boosted) ...[
-                                SizedBox(width: context.space(8)),
-                                Text(
-                                  context.l10n.promoted,
-                                  style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                        SizedBox(width: context.space(8)),
-                        action,
-                      ],
-                    ),
-                    if (c.description.isNotEmpty) ...[
-                      SizedBox(height: context.space(8)),
-                      Text(
-                        c.description,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: context.text.label, height: 1.35, color: scheme.onSurfaceVariant),
-                      ),
-                    ],
-                    SizedBox(height: context.space(10)),
-                    Wrap(
-                      spacing: context.space(6),
-                      runSpacing: context.space(6),
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (c.toolCount > 0) _tag(context, context.l10n.toolsCount(c.toolCount)),
-                        if (authLabel(c.auth).isNotEmpty) _tag(context, authLabel(c.auth)),
-                        if (c.healthy == false) _tag(context, appL10n.notAnsweringLately, warn: true),
-                        ExternalLink(url: c.glamaUrl, label: context.l10n.viewOnGlama),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            if (open)
-              Container(
-                width: double.infinity,
-                padding: context.insets(const EdgeInsets.fromLTRB(14, 12, 14, 14)),
-                decoration: BoxDecoration(
-                  border: Border(top: BorderSide(color: scheme.outlineVariant.withValues(alpha: .5))),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(authSentence(c.auth), style: TextStyle(fontSize: context.text.label, height: 1.4)),
-                    if (tools.shown.isNotEmpty) ...[
-                      SizedBox(height: context.space(10)),
-                      Text(context.l10n.whatItCanDo, style: TextStyle(fontWeight: context.weight(700))),
-                      SizedBox(height: context.space(4)),
-                      for (final t in tools.shown)
-                        Padding(
-                          padding: context.insets(const EdgeInsets.only(bottom: 2)),
-                          child: Text(
-                            '${t.label}${t.description.isEmpty ? '' : ' — ${t.description}'}',
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                          ),
-                        ),
-                      if (tools.more > 0)
-                        Text(
-                          context.l10n.andMore(tools.more),
-                          style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                        ),
-                    ],
-                    SizedBox(height: context.space(10)),
-                    Wrap(
-                      spacing: context.space(14),
-                      runSpacing: context.space(4),
-                      children: [
-                        if (c.qualityLabel.isNotEmpty)
-                          Text(
-                            context.l10n.toolQuality(c.qualityLabel),
-                            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                          ),
-                        if (detail.repository.isNotEmpty)
-                          ExternalLink(url: detail.repository, label: context.l10n.source),
-                        if (detail.docs.isNotEmpty) ExternalLink(url: detail.docs, label: context.l10n.docs),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
+      style: AppRow.subtitleStyle(context).copyWith(fontSize: context.text.small),
+    ),
+    problem: _problems[c.key] ?? '',
+    busy: _busy == c.key,
+    added: _has(c),
+    onAdd: _busy == null ? () => _add(c) : null,
+    onTap: () => _open(c),
+  );
 }

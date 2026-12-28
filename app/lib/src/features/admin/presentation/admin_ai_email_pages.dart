@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_form.dart';
+import '../../../design/widgets/copy_box.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_rows.dart';
+import '../../../shared/console/console_table.dart';
+import '../../../shared/console/console_text.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../data/admin_reads.dart';
-import 'admin_cards.dart';
-import 'admin_table.dart';
-import 'admin_widgets.dart';
 
 /// Admin: what people asked their Buddy / chat assistant.
 Widget adminAILogPage() => const _Padded(_AILogPage());
@@ -57,20 +61,14 @@ class _AILogPageState extends ConsumerState<_AILogPage> {
   }
 
   void _open(Map<String, dynamic> r) {
-    showAppDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: AdminText(context.l10n.aiLogEntry),
-        content: SizedBox(
-          width: 520,
-          child: SingleChildScrollView(
-            child: SelectableText(
-              context.l10n.promptAnswer("${r['prompt'] ?? ''}", "${r['answer'] ?? r['result'] ?? ''}"),
-            ),
-          ),
-        ),
-        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: AdminText(context.l10n.close))],
-      ),
+    showNote(
+      context,
+      title: context.l10n.aiLogEntry,
+      maxWidth: 680,
+      children: [
+        CopyBox('${r['prompt'] ?? ''}', label: context.l10n.prompt, code: false),
+        CopyBox('${r['answer'] ?? r['result'] ?? ''}', label: context.l10n.answer3, code: false),
+      ],
     );
   }
 
@@ -81,7 +79,7 @@ class _AILogPageState extends ConsumerState<_AILogPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AdminSearchField(
+        ConsoleSearchField(
           controller: _q,
           hint: context.l10n.searchPromptOrAnswer,
           onChanged: (_) => setState(() {}),
@@ -95,17 +93,16 @@ class _AILogPageState extends ConsumerState<_AILogPage> {
         if (read.isLoading && rows.isEmpty)
           const SkeletonList(itemCount: 5)
         else if (read.error case final error?)
-          AdminEmptyState(context.l10n.couldNotLoadAiLog, '$error', icon: AppIcons.cloudOff)
+          ConsoleEmpty(context.l10n.couldNotLoadAiLog, errorText(error), icon: AppIcons.cloudOff)
         else if (rows.isEmpty)
-          AdminEmptyState(
+          ConsoleEmpty(
             context.l10n.noAiLogRows,
             context.l10n.questionsPeopleAskTheirBuddyAppear,
             icon: AppIcons.scrollText,
           )
         else
-          AdminSectionCard(
+          ConsoleSection(
             title: context.l10n.recentAiActivity,
-            icon: AppIcons.scrollText,
             subtitle: context.l10n.mostRecentEntries(rows.length),
             trailing: IconButton(
               tooltip: context.l10n.refresh,
@@ -115,23 +112,15 @@ class _AILogPageState extends ConsumerState<_AILogPage> {
             child: Column(
               children: [
                 for (final r in rows)
-                  ListTile(
-                    contentPadding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
+                  ConsoleRow(
                     leading: AppAvatar('${r['handle'] ?? r['kind'] ?? 'AI'}', size: 36, icon: AppIcons.spark),
-                    title: AdminText(
-                      '${r['prompt'] ?? r['plan'] ?? 'Ask'}',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontWeight: context.weight(700)),
-                    ),
-                    subtitle: AdminText(
-                      [
-                        if ('${r['handle'] ?? ''}'.isNotEmpty) '@${r['handle']}',
-                        if ('${r['kind'] ?? ''}'.isNotEmpty) '${r['kind']}',
-                        if ('${r['created_at'] ?? ''}'.isNotEmpty) '${r['created_at']}',
-                      ].join(' · '),
-                    ),
-                    trailing: AdminStatusPill('${r['status'] ?? ''}'),
+                    title: '${r['prompt'] ?? r['plan'] ?? 'Ask'}',
+                    subtitle: [
+                      if ('${r['handle'] ?? ''}'.isNotEmpty) atName(r['handle']),
+                      if ('${r['kind'] ?? ''}'.isNotEmpty) '${r['kind']}',
+                      if ('${r['created_at'] ?? ''}'.isNotEmpty) '${r['created_at']}',
+                    ].join(' · '),
+                    status: '${r['status'] ?? ''}',
                     onTap: () => _open(r),
                   ),
               ],
@@ -154,24 +143,9 @@ class _EmailTemplatesPageState extends ConsumerState<_EmailTemplatesPage> {
       final res = await ref.read(buddyServiceProvider).emailPreview(key);
       if (!mounted) return;
       final body = '${res['subject'] ?? key}\n\n${res['html'] ?? res['text'] ?? res['body'] ?? res}';
-      await showAppDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: AdminText(title),
-          content: SizedBox(
-            width: 560,
-            child: SingleChildScrollView(
-              child: SelectableText(
-                body,
-                style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small),
-              ),
-            ),
-          ),
-          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: AdminText(context.l10n.close))],
-        ),
-      );
+      await showNote(context, title: context.l10n.data(title), maxWidth: 680, children: [CopyBox(body)]);
     } catch (e) {
-      tell('$e');
+      tell(errorText(e));
     }
   }
 
@@ -180,46 +154,32 @@ class _EmailTemplatesPageState extends ConsumerState<_EmailTemplatesPage> {
     final read = ref.watch(emailTemplatesProvider);
     if (read.isLoading) return const SkeletonList(itemCount: 4);
     if (!read.hasValue) {
-      return AdminEmptyState(context.l10n.couldNotLoadTemplates, '${read.error}', icon: AppIcons.cloudOff);
+      return ConsoleEmpty(context.l10n.couldNotLoadTemplates, errorText(read.error!), icon: AppIcons.cloudOff);
     }
     final templates = read.requireValue;
-    return AdminSectionCard(
+    return ConsoleList(
       title: context.l10n.emailTemplates,
-      icon: AppIcons.mail,
       subtitle: context.l10n.siteEmailsTheNodeMaySend,
       trailing: IconButton(
         tooltip: context.l10n.refresh,
         onPressed: () => ref.invalidate(emailTemplatesProvider),
         icon: const Icon(AppIcons.refreshCw),
       ),
-      child: templates.isEmpty
-          ? AdminEmptyState(
-              context.l10n.noTemplatesConfigured,
-              context.l10n.whenTheNodeRegistersSiteEmails,
-              icon: AppIcons.mail,
-            )
-          : Column(
-              children: [
-                for (final t in templates)
-                  ListTile(
-                    contentPadding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
-                    leading: AppAvatar('${t['name'] ?? t['key'] ?? 'Email'}', size: 36, icon: AppIcons.mailCheck),
-                    title: AdminText(
-                      '${t['name'] ?? t['key'] ?? 'Email'}',
-                      style: TextStyle(fontWeight: context.weight(700)),
-                    ),
-                    subtitle: AdminText(
-                      '${t['description'] ?? (t['content'] is Map ? (t['content'] as Map)['subject'] : '')}',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    trailing: FilledButton.tonal(
-                      onPressed: () => _previewTemplate('${t['key'] ?? ''}', '${t['name'] ?? t['key'] ?? 'Preview'}'),
-                      child: AdminText(context.l10n.preview),
-                    ),
-                  ),
-              ],
+      rows: [
+        for (final t in templates)
+          ConsoleRow(
+            leading: AppAvatar('${t['name'] ?? t['key'] ?? 'Email'}', size: 36, icon: AppIcons.mailCheck),
+            title: '${t['name'] ?? t['key'] ?? 'Email'}',
+            subtitle: '${t['description'] ?? (t['content'] is Map ? (t['content'] as Map)['subject'] : '')}',
+            end: FilledButton.tonal(
+              onPressed: () => _previewTemplate('${t['key'] ?? ''}', '${t['name'] ?? t['key'] ?? 'Preview'}'),
+              child: ConsoleText(context.l10n.preview),
             ),
+          ),
+      ],
+      empty: context.l10n.noTemplatesConfigured,
+      emptyText: context.l10n.whenTheNodeRegistersSiteEmails,
+      emptyIcon: AppIcons.mail,
     );
   }
 }

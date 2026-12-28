@@ -74,7 +74,7 @@ void main() {
     expect(find.text('Create a post'), findsOneWidget);
     expect(find.byType(BottomSheet), findsOneWidget);
     // A phone switches between designing and previewing.
-    expect(find.byTooltip('Preview'), findsOneWidget);
+    expect(find.text('Preview'), findsOneWidget);
   });
 
   testWidgets('the designer builds a post from blocks, without markdown', (tester) async {
@@ -121,6 +121,8 @@ void main() {
 
     // The chart is edited point by point and the table cell by cell.
     expect(find.widgetWithText(TextField, 'Label'), findsNWidgets(2));
+    await tester.drag(find.text('Add point'), const Offset(0, -400));
+    await tester.pumpAndSettle();
     expect(find.widgetWithText(TextField, 'Notes'), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextField, '100'), '120');
     await tester.pumpAndSettle();

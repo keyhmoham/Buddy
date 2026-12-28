@@ -5,9 +5,14 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/cached_image.dart';
 import '../../../../data/services/messenger_api.dart';
 import '../../../../design/theme/style_context.dart';
-import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
+import '../../../../design/widgets/app_chip.dart';
 import '../../../../design/widgets/app_form.dart';
+import '../../../../design/widgets/app_text_field.dart';
+import '../../../../design/widgets/page_parts.dart';
+import '../../../../design/widgets/row_parts.dart';
+import '../../../../design/widgets/skeleton.dart';
+import '../../../../design/widgets/soft_search_field.dart';
 import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger_group.dart';
 import '../../../../domain/models/messenger_login.dart';
@@ -140,7 +145,6 @@ class _PeoplePickerState extends ConsumerState<PeoplePicker> {
     ];
     final hint = widget.platform.startChat.hint;
     return AppFormFrame(
-      icon: AppIcons.userRoundPlus,
       title: context.l10n.data(widget.title),
       subtitle: context.l10n.peopleOn(widget.platform.name),
       submit: _picked.isEmpty
@@ -154,56 +158,36 @@ class _PeoplePickerState extends ConsumerState<PeoplePicker> {
             Row(
               children: [
                 Expanded(
-                  child: TextField(
+                  child: SoftSearchField(
                     key: const ValueKey('people-query'),
                     controller: _query,
                     autofocus: true,
                     textInputAction: TextInputAction.search,
                     onSubmitted: (_) => _find(),
-                    decoration: InputDecoration(
-                      hintText: hint.isEmpty ? context.l10n.namePhoneNumberOrUsername : hint,
-                      prefixIcon: const Icon(AppIcons.search),
-                    ),
+                    hintText: hint.isEmpty ? context.l10n.namePhoneNumberOrUsername : hint,
                   ),
                 ),
                 SizedBox(width: context.space(AppSpacing.xs)),
-                FilledButton.tonal(
+                RowButton(
                   key: const ValueKey('people-find'),
-                  onPressed: q.isEmpty || _finding ? null : _find,
-                  child: _finding
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : Text(context.l10n.find),
+                  label: context.l10n.find,
+                  busy: _finding,
+                  onPressed: q.isEmpty ? null : _find,
                 ),
               ],
             ),
-            if (_error.isNotEmpty)
-              Padding(
-                padding: context.insets(const EdgeInsets.only(top: AppSpacing.xs)),
-                child: Text(
-                  _error,
-                  key: const ValueKey('people-error'),
-                  style: TextStyle(color: scheme.error, fontSize: context.text.label),
-                ),
-              ),
+            if (_error.isNotEmpty) FormProblem(_error, key: const ValueKey('people-error')),
           ],
         ),
         if (_picked.isNotEmpty)
-          Wrap(
-            spacing: context.space(AppSpacing.xs),
-            runSpacing: context.space(AppSpacing.xs),
+          AppChips(
             children: [
               for (final p in _picked.values)
-                InputChip(key: ValueKey('picked-${p.id}'), label: Text(p.label), onDeleted: () => _toggle(p)),
+                AppChip(key: ValueKey('picked-${p.id}'), label: p.label, onRemove: () => _toggle(p)),
             ],
           ),
         if (_found.isNotEmpty) _section(context, context.l10n.found, _found),
-        if (read.isLoading)
-          Center(
-            child: Padding(
-              padding: context.insets(const EdgeInsets.all(AppSpacing.sm)),
-              child: const CircularProgressIndicator(strokeWidth: 2),
-            ),
-          ),
+        if (read.isLoading) const SkeletonList(itemCount: 4, padding: EdgeInsets.zero),
         if (shownContacts.isNotEmpty) _section(context, context.l10n.contacts, shownContacts.take(60).toList()),
         if (!read.isLoading && contacts.isEmpty && _found.isEmpty && _error.isEmpty)
           Text(
@@ -214,38 +198,35 @@ class _PeoplePickerState extends ConsumerState<PeoplePicker> {
     );
   }
 
-  Widget _section(BuildContext context, String title, List<PersonRef> people) {
-    final scheme = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: context.insets(const EdgeInsets.only(bottom: 4)),
-          child: Text(
-            title,
-            style: TextStyle(
-              color: scheme.onSurfaceVariant,
-              fontWeight: context.weight(700),
-              fontSize: context.text.label,
+  Widget _section(BuildContext context, String title, List<PersonRef> people) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      AppFieldLabel(title),
+      ListCard(
+        children: [
+          for (final p in people)
+            Semantics(
+              checked: _picked.containsKey(p.id),
+              child: AppRow(
+                key: ValueKey('person-${p.id}'),
+                title: p.label,
+                leading: AppAvatar(p.label, size: 44, image: p.avatar.isEmpty ? null : _image(p.avatar)),
+                subtitle: p.identifiers.isEmpty
+                    ? null
+                    : Text(
+                        p.identifiers.first,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppRow.subtitleStyle(context),
+                      ),
+                end: RowTick(on: _picked.containsKey(p.id)),
+                onTap: () => _toggle(p),
+              ),
             ),
-          ),
-        ),
-        for (final p in people)
-          CheckboxListTile(
-            key: ValueKey('person-${p.id}'),
-            contentPadding: EdgeInsets.zero,
-            value: _picked.containsKey(p.id),
-            onChanged: (_) => _toggle(p),
-            controlAffinity: ListTileControlAffinity.trailing,
-            secondary: AppAvatar(p.label, size: 36, image: p.avatar.isEmpty ? null : _image(p.avatar)),
-            title: Text(p.label, maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: p.identifiers.isEmpty
-                ? null
-                : Text(p.identifiers.first, maxLines: 1, overflow: TextOverflow.ellipsis),
-          ),
-      ],
-    );
-  }
+        ],
+      ),
+    ],
+  );
 
   ImageProvider? _image(String rel) {
     final url = widget.api.mediaUrl(rel);

@@ -8,24 +8,23 @@ import '../../../../design/customization/props/shape_props.dart';
 import '../../../../design/standards/rule.dart';
 import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
-import '../../../../design/widgets/app_dialog.dart';
+import '../../../../design/widgets/app_form.dart';
+import '../../../../design/widgets/app_text_field.dart';
 
 /// Asks for a colour by its code or from a few to start with.
-Future<Color?> pickColor(BuildContext context, ColorProp prop, Color now) => showAppDialog<Color>(
-  context: context,
-  builder: (_) => _ColorDialog(prop: prop, now: now),
-);
+Future<Color?> pickColor(BuildContext context, ColorProp prop, Color now) =>
+    showAppForm<Color>(context, _ColorForm(prop: prop, now: now), maxWidth: 440);
 
-class _ColorDialog extends StatefulWidget {
-  const _ColorDialog({required this.prop, required this.now});
+class _ColorForm extends StatefulWidget {
+  const _ColorForm({required this.prop, required this.now});
   final ColorProp prop;
   final Color now;
 
   @override
-  State<_ColorDialog> createState() => _ColorDialogState();
+  State<_ColorForm> createState() => _ColorFormState();
 }
 
-class _ColorDialogState extends State<_ColorDialog> {
+class _ColorFormState extends State<_ColorForm> {
   late HSVColor _color = HSVColor.fromColor(widget.now);
   late final _hex = TextEditingController(text: colorToHex(widget.now));
 
@@ -57,45 +56,38 @@ class _ColorDialogState extends State<_ColorDialog> {
         ),
       ],
     );
-    return AlertDialog(
-      title: Text(widget.prop.label),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              height: 56,
-              decoration: ShapeDecoration(
-                color: color,
-                shape: context.style.shape(
-                  context.style(ShapeProps.control),
-                  side: BorderSide(color: context.palette.outline),
-                ),
-              ),
+    return AppFormFrame(
+      title: widget.prop.label,
+      submit: context.l10n.apply,
+      onSubmit: () => Navigator.pop(context, color),
+      children: [
+        Container(
+          height: 56,
+          decoration: ShapeDecoration(
+            color: color,
+            shape: context.style.shape(
+              context.style(ShapeProps.control),
+              side: BorderSide(color: context.palette.outline),
             ),
-            SizedBox(height: context.space(8)),
+          ),
+        ),
+        Column(
+          children: [
             slide('Hue', 'رنگ', _color.hue, 360, _color.withHue),
             slide('Strength', 'غلظت', _color.saturation, 1, _color.withSaturation),
             slide('Brightness', 'روشنایی', _color.value, 1, _color.withValue),
             if (clear) slide('Opacity', 'پوشانندگی', _color.alpha, 1, _color.withAlpha),
-            SizedBox(height: context.space(8)),
-            TextField(
-              controller: _hex,
-              textDirection: TextDirection.ltr,
-              decoration: InputDecoration(labelText: context.l10n.hexColour, hintText: '#RRGGBB'),
-              onChanged: (raw) {
-                if (ColorRule.parseHex(raw) case final c?) {
-                  setState(() => _color = HSVColor.fromColor(c));
-                }
-              },
-            ),
           ],
         ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
-        FilledButton(onPressed: () => Navigator.pop(context, color), child: Text(context.l10n.apply)),
+        AppTextField(
+          controller: _hex,
+          label: context.l10n.hexColour,
+          hint: '#RRGGBB',
+          code: true,
+          onChanged: (raw) {
+            if (ColorRule.parseHex(raw) case final c?) setState(() => _color = HSVColor.fromColor(c));
+          },
+        ),
       ],
     );
   }

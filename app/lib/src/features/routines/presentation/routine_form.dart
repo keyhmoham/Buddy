@@ -9,20 +9,22 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/app_time_fields.dart';
+import '../../../design/widgets/settings_kit.dart';
 import '../../../domain/models/bot.dart';
 import 'routine_time_text.dart';
 
-class RoutineFormDialog extends ConsumerStatefulWidget {
-  const RoutineFormDialog({super.key, this.existing, required this.space});
+class RoutineForm extends ConsumerStatefulWidget {
+  const RoutineForm({super.key, this.existing, required this.space});
   final Map<String, dynamic>? existing;
   final String space;
 
   @override
-  ConsumerState<RoutineFormDialog> createState() => _RoutineFormDialogState();
+  ConsumerState<RoutineForm> createState() => _RoutineFormState();
 }
 
-class _RoutineFormDialogState extends ConsumerState<RoutineFormDialog> {
+class _RoutineFormState extends ConsumerState<RoutineForm> {
   late final name = TextEditingController(text: widget.existing?['name'] as String? ?? '');
   late final task = TextEditingController(text: widget.existing?['task'] as String? ?? '');
   late int delay = (widget.existing?['delay_sec'] as num?)?.toInt() ?? 300;
@@ -57,7 +59,6 @@ class _RoutineFormDialogState extends ConsumerState<RoutineFormDialog> {
     ];
     final known = agents.any((a) => a.id == target);
     return AppFormFrame(
-      icon: editing ? AppIcons.calendarCog : AppIcons.alarmClockPlus,
       title: editing ? context.l10n.editRoutine : context.l10n.newRoutine,
       subtitle: context.l10n.aTaskThatRunsByItself,
       submit: editing ? context.l10n.save : context.l10n.createRoutine,
@@ -72,14 +73,7 @@ class _RoutineFormDialogState extends ConsumerState<RoutineFormDialog> {
               'interval_sec': type == 'periodic' ? interval : 0,
             }),
       children: [
-        TextField(
-          controller: name,
-          decoration: InputDecoration(
-            labelText: context.l10n.name,
-            hintText: context.l10n.eGMorningScan,
-            prefixIcon: const Icon(AppIcons.pencilLine),
-          ),
-        ),
+        AppTextField(controller: name, label: context.l10n.name, hint: context.l10n.eGMorningScan),
         AppSegmentedField<String>(
           label: context.l10n.when,
           value: type,
@@ -119,16 +113,7 @@ class _RoutineFormDialogState extends ConsumerState<RoutineFormDialog> {
             if (target.isNotEmpty && !known) AppChoice(target, context.l10n.currentAgent, icon: AppIcons.bot),
           ],
         ),
-        TextField(
-          controller: task,
-          minLines: 3,
-          maxLines: 6,
-          decoration: InputDecoration(
-            labelText: context.l10n.task,
-            hintText: context.l10n.whatShouldTheRoutineDo,
-            alignLabelWithHint: true,
-          ),
-        ),
+        AppTextField(controller: task, label: context.l10n.task, hint: context.l10n.whatShouldTheRoutineDo, lines: 3),
         Container(
           width: double.infinity,
           padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 12)),

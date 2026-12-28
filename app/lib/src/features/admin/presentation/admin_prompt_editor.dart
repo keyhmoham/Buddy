@@ -2,14 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import 'admin_cards.dart';
+import '../../../design/widgets/app_chip.dart';
+import '../../../design/widgets/app_text_field.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_text.dart';
 import 'admin_model_editors.dart';
-import 'admin_widgets.dart';
 
 class PromptEditor extends StatefulWidget {
   const PromptEditor({super.key, required this.value, required this.onSave});
@@ -23,13 +26,24 @@ class _PromptEditorState extends State<PromptEditor> {
   late final TextEditingController controller;
   bool busy = false;
   static const limit = 20000;
-  static const snippets = {
-    'Reply in the user’s language': 'Always answer in the user’s language.',
-    'No invented facts': 'Never invent facts, figures or dates; say when you are not sure.',
-    'Cite sources': 'Cite the source of every figure you use.',
-    'Ask before spending': 'Ask before any action that spends more than 100 credits.',
-    'Be concise': 'Keep answers short and lead with the conclusion.',
-  };
+
+  /// What can be added with a tap: its name, and the rule for the agents.
+  static List<(String, String)> snippets(BuildContext context) => [
+    (
+      inlineText(context, 'Reply in the user’s language', 'پاسخ به زبان کاربر'),
+      'Always answer in the user’s language.',
+    ),
+    (
+      inlineText(context, 'No invented facts', 'بدون اطلاعات ساختگی'),
+      'Never invent facts, figures or dates; say when you are not sure.',
+    ),
+    (inlineText(context, 'Cite sources', 'ذکر منبع'), 'Cite the source of every figure you use.'),
+    (
+      inlineText(context, 'Ask before spending', 'پرسیدن پیش از خرج'),
+      'Ask before any action that spends more than 100 credits.',
+    ),
+    (inlineText(context, 'Be concise', 'کوتاه بودن'), 'Keep answers short and lead with the conclusion.'),
+  ];
 
   @override
   void initState() {
@@ -76,11 +90,11 @@ class _PromptEditorState extends State<PromptEditor> {
               }
             },
           ),
-          AdminGrid(
+          ConsoleGrid(
             maxColumns: 3,
             minTileWidth: 200,
             children: [
-              AdminStatCard(
+              ConsoleFigure(
                 label: context.l10n.length,
                 value: '$length',
                 hint: context.l10n.ofCharacters(limit),
@@ -88,14 +102,14 @@ class _PromptEditorState extends State<PromptEditor> {
                 progress: length / limit,
                 tone: over ? AppColors.dangerOf(context) : null,
               ),
-              AdminStatCard(
+              ConsoleFigure(
                 label: context.l10n.tokensPerTurn,
                 value: '≈$tokens',
                 hint: context.l10n.paidOnEveryAgentTurn,
                 icon: AppIcons.coins,
                 tone: tokens > 1500 ? AppColors.warningOf(context) : AppColors.successOf(context),
               ),
-              AdminStatCard(
+              ConsoleFigure(
                 label: context.l10n.rules,
                 value: '${controller.text.split('\n').where((l) => l.trim().isNotEmpty).length}',
                 hint: context.l10n.nonEmptyLines,
@@ -105,41 +119,32 @@ class _PromptEditorState extends State<PromptEditor> {
             ],
           ),
           SizedBox(height: context.space(16)),
-          AdminSectionCard(
+          ConsoleSection(
             title: context.l10n.platformRules,
-            icon: AppIcons.fileText,
             subtitle: context.l10n.addedToEveryAgentSInstructions,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AdminText(context.l10n.quickAdd, style: _labelStyle(context)),
+                ConsoleText(context.l10n.quickAdd, style: _labelStyle(context)),
                 SizedBox(height: context.space(8)),
                 Wrap(
                   spacing: context.space(8),
-                  runSpacing: context.space(8),
                   children: [
-                    for (final e in snippets.entries)
-                      ActionChip(
-                        avatar: Icon(
-                          controller.text.contains(e.value) ? AppIcons.check : AppIcons.plus,
-                          size: context.iconSize(18),
-                        ),
-                        label: AdminText(e.key),
-                        onPressed: controller.text.contains(e.value) ? null : () => _insert(e.value),
+                    for (final (name, rule) in snippets(context))
+                      AppChip(
+                        label: name,
+                        icon: controller.text.contains(rule) ? AppIcons.check : AppIcons.plus,
+                        onTap: controller.text.contains(rule) ? null : () => _insert(rule),
                       ),
                   ],
                 ),
                 SizedBox(height: context.space(16)),
-                TextField(
+                AppTextField(
                   controller: controller,
-                  minLines: 10,
+                  hint: context.l10n.alwaysAnswerInTheUserS2,
+                  error: over ? context.l10n.overTheCharacterLimit(limit) : null,
+                  lines: 10,
                   maxLines: 24,
-                  style: const TextStyle(height: 1.5),
-                  decoration: InputDecoration(
-                    hintText: context.l10n.alwaysAnswerInTheUserS2,
-                    errorText: over ? context.l10n.overTheCharacterLimit(limit) : null,
-                    alignLabelWithHint: true,
-                  ),
                 ),
               ],
             ),

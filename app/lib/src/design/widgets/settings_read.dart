@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/utils/error_text.dart';
 import 'settings_kit.dart';
 
 /// Rows of the settings made of something that was [read]: why it could not
@@ -25,7 +26,7 @@ class SettingsRead extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (read.error case final error? when !read.isLoading) SettingsError('$error', onRetry: _refresh),
+        if (read.error case final error? when !read.isLoading) SettingsError(errorText(error), onRetry: _refresh),
         ...children,
       ],
     ),

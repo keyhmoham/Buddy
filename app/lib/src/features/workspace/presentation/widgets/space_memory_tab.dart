@@ -6,14 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
-import '../../../../data/providers.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/widgets/app_dialog.dart';
+import '../../../../design/widgets/app_form.dart';
+import '../../../../design/widgets/page_parts.dart';
+import '../../../../design/widgets/row_parts.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../domain/models/bot.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
-import '../../../../shared/widgets/bot_avatar.dart';
 import '../../data/space_notes.dart';
 
 /// The agent team's memory: the shared AGENTS.md every agent reads, and
@@ -73,7 +74,7 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
       await ref.read(_notes.notifier).save(_text.text);
       if (mounted) context.showMessage(context.l10n.memorySaved);
     } catch (e) {
-      if (mounted) context.showMessage(context.l10n.saveFailed(e));
+      if (mounted) context.showMessage(context.l10n.saveFailed(errorText(e)));
     }
     if (mounted) {
       setState(() {
@@ -91,18 +92,15 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
   Future<void> _choose(String agent) async {
     if (agent == _agent) return;
     if (_dirty) {
-      final leave = await showAppDialog<bool>(
-        context: context,
-        builder: (dialog) => AlertDialog(
-          title: Text(context.l10n.discardYourChanges),
-          content: Text(context.l10n.theseNotesHaveChangesThatAre),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(context.l10n.keepEditing)),
-            FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(context.l10n.discard)),
-          ],
-        ),
+      final leave = await askFirst(
+        context,
+        title: context.l10n.discardYourChanges,
+        text: context.l10n.theseNotesHaveChangesThatAre,
+        action: context.l10n.discard,
+        cancel: context.l10n.keepEditing,
+        danger: true,
       );
-      if (leave != true || !mounted) return;
+      if (!leave || !mounted) return;
     }
     setState(() {
       _agent = agent;
@@ -136,25 +134,10 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
           ),
           if (widget.agents.isNotEmpty) ...[
             SizedBox(height: context.space(10)),
-            Wrap(
-              spacing: context.space(6),
-              runSpacing: context.space(6),
-              children: [
-                _WhoseChip(
-                  label: context.l10n.shared,
-                  icon: AppIcons.usersRound,
-                  selected: _agent.isEmpty,
-                  onTap: () => _choose(''),
-                ),
-                for (final a in widget.agents)
-                  _WhoseChip(
-                    label: a.name,
-                    bot: a,
-                    userId: ref.read(sessionProvider).session?.accountId ?? '',
-                    selected: a.id == _agent,
-                    onTap: () => _choose(a.id),
-                  ),
-              ],
+            ChoiceChips(
+              labels: [context.l10n.shared, for (final a in widget.agents) a.name],
+              selected: 1 + widget.agents.indexWhere((a) => a.id == _agent),
+              onSelected: (i) => _choose(i == 0 ? '' : widget.agents[i - 1].id),
             ),
           ],
           SizedBox(height: context.space(10)),
@@ -205,8 +188,7 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
                         ),
                         IconButton(
                           tooltip: _preview ? context.l10n.edit : context.l10n.preview,
-                          visualDensity: VisualDensity.compact,
-                          iconSize: context.iconSize(18),
+                          iconSize: context.iconSize(20),
                           isSelected: _preview,
                           onPressed: loading ? null : () => setState(() => _preview = !_preview),
                           icon: const Icon(AppIcons.eye),
@@ -215,7 +197,7 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
                       ],
                     ),
                   ),
-                  Divider(height: 1, color: scheme.outlineVariant.withValues(alpha: .5)),
+                  const RowLine(inset: 0),
                   Expanded(
                     child: loading
                         ? Padding(
@@ -254,60 +236,26 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
               ),
             ),
           ),
-          SizedBox(height: context.space(10)),
-          Row(
-            children: [
-              if (_dirty) ...[
-                TextButton(onPressed: _saving ? null : _discard, child: Text(context.l10n.discard)),
-                SizedBox(width: context.space(6)),
-              ],
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: _dirty && !_saving ? _save : null,
-                  icon: _saving
-                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                      : Icon(_dirty ? AppIcons.save : AppIcons.check, size: context.iconSize(17)),
-                  label: Text(_dirty ? context.l10n.save : context.l10n.saved),
-                ),
+          if (_dirty || _saving)
+            Padding(
+              padding: context.insets(const EdgeInsets.only(top: 12)),
+              child: Row(
+                spacing: context.space(8),
+                children: [
+                  Expanded(
+                    child: WideButton(label: context.l10n.discard, quiet: true, onPressed: _saving ? null : _discard),
+                  ),
+                  Expanded(
+                    child: WideButton(
+                      label: _saving ? context.l10n.saving : context.l10n.save,
+                      onPressed: _saving ? null : _save,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
         ],
       ),
-    );
-  }
-}
-
-class _WhoseChip extends StatelessWidget {
-  const _WhoseChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.icon,
-    this.bot,
-    this.userId = '',
-  });
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final IconData? icon;
-  final Bot? bot;
-  final String userId;
-
-  @override
-  Widget build(BuildContext context) {
-    return ChoiceChip(
-      selected: selected,
-      onSelected: (_) => onTap(),
-      showCheckmark: false,
-      visualDensity: VisualDensity.compact,
-      labelStyle: TextStyle(fontSize: context.text.small),
-      avatar: icon != null
-          ? Icon(icon, size: context.iconSize(16))
-          : bot != null
-          ? BotAvatar(bot: bot!, size: 20)
-          : null,
-      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
   }
 }

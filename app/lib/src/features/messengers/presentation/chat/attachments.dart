@@ -7,7 +7,9 @@ import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/widgets/app_form.dart';
-import '../../../../design/widgets/app_inputs.dart';
+import '../../../../design/widgets/app_text_field.dart';
+import '../../../../design/widgets/page_parts.dart';
+import '../../../../design/widgets/quiet_list.dart';
 import '../../../../domain/models/messenger.dart';
 
 /// A file the person chose to send.
@@ -102,7 +104,6 @@ class _PollFormState extends State<_PollForm> {
     final maxLen = caps.pollOptionMaxLength > 0 ? caps.pollOptionMaxLength : null;
     final dup = _answers.length != _answers.toSet().length;
     return AppFormFrame(
-      icon: AppIcons.chartBar,
       title: context.l10n.newPoll,
       subtitle: context.l10n.peopleInTheChatCanVote,
       submit: context.l10n.sendPoll,
@@ -118,13 +119,13 @@ class _PollFormState extends State<_PollForm> {
             )
           : null,
       children: [
-        TextField(
+        AppTextField(
           key: const ValueKey('poll-question'),
           controller: _question,
+          label: context.l10n.question,
           onChanged: (_) => setState(() {}),
-          textCapitalization: TextCapitalization.sentences,
+          capitals: TextCapitalization.sentences,
           maxLength: 255,
-          decoration: InputDecoration(labelText: context.l10n.question),
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,13 +136,12 @@ class _PollFormState extends State<_PollForm> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: TextField(
+                      child: AppTextField(
                         key: ValueKey('poll-option-$i'),
                         controller: _options[i],
+                        label: context.l10n.option(i + 1),
                         onChanged: (_) => setState(() {}),
                         maxLength: maxLen,
-                        buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
-                        decoration: InputDecoration(labelText: context.l10n.option(i + 1)),
                       ),
                     ),
                     if (_options.length > 2)
@@ -167,24 +167,23 @@ class _PollFormState extends State<_PollForm> {
               ),
           ],
         ),
-        Column(
-          children: [
-            if (!caps.pollMultipleOnly)
-              AppSwitchTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.l10n.allowSeveralAnswers),
-                value: _multiple,
-                onChanged: (v) => setState(() => _multiple = v),
-              ),
-            if (caps.pollHiddenVotes)
-              AppSwitchTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.l10n.hideResultsUntilThePollEnds),
-                value: _hidden,
-                onChanged: (v) => setState(() => _hidden = v),
-              ),
-          ],
-        ),
+        if (!caps.pollMultipleOnly || caps.pollHiddenVotes)
+          ListCard(
+            children: [
+              if (!caps.pollMultipleOnly)
+                QuietSwitchTile(
+                  label: context.l10n.allowSeveralAnswers,
+                  value: _multiple,
+                  onChanged: (v) => setState(() => _multiple = v),
+                ),
+              if (caps.pollHiddenVotes)
+                QuietSwitchTile(
+                  label: context.l10n.hideResultsUntilThePollEnds,
+                  value: _hidden,
+                  onChanged: (v) => setState(() => _hidden = v),
+                ),
+            ],
+          ),
       ],
     );
   }

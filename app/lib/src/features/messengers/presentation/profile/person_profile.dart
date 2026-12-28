@@ -52,7 +52,7 @@ class PersonProfilePage extends StatelessWidget {
       ),
       name: p.name.isEmpty ? network : p.name,
       status: [
-        if (p.username.isNotEmpty) '\u200E@${p.username}',
+        if (p.username.isNotEmpty) atName(p.username),
         if (seen.isNotEmpty) seen else if (p.bot) inlineText(context, 'bot', 'ربات'),
       ].join(' · '),
       online: p.presence?.online ?? false,

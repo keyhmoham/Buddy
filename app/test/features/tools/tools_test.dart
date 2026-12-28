@@ -7,6 +7,7 @@ import 'package:buddy/src/features/tools/presentation/runtime/tool_frontend_host
 import 'package:buddy/src/features/tools/presentation/tool_create_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/find_parts.dart';
 
 /// Records node actions and answers them from [replies].
 class _Node {
@@ -224,9 +225,9 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    expect(find.text('Backend'), findsOneWidget);
-    expect(find.text('Frontend'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Greeter');
+    expect(find.text('Where it runs'), findsOneWidget);
+    expect(find.text('What people see'), findsOneWidget);
+    await tester.enterText(fieldNamed('Name'), 'Greeter');
     await tester.tap(find.text('Create'));
     await tester.pumpAndSettle();
     expect(draft, isNotNull);
@@ -314,7 +315,7 @@ void main() {
         expect(find.text('askHost("render", "{}");'), findsOneWidget);
         // Where it runs is shown, not offered.
         expect(find.text('Where it runs'), findsNothing);
-        await tester.enterText(find.widgetWithText(TextField, 'Description'), 'Greets people');
+        await tester.enterText(fieldNamed('Description'), 'Greets people');
         await tester.enterText(
           find.widgetWithText(TextField, 'function tools() { return []; }'),
           'function tools() { return [1]; }',
@@ -356,8 +357,8 @@ void main() {
       );
       final result = await edit(tester, external, () async {
         expect(find.text('Backend program'), findsNothing);
-        await tester.enterText(find.widgetWithText(TextField, 'MCP server URL'), 'https://new.dev/mcp');
-        await tester.enterText(find.widgetWithText(TextField, 'New access token (optional)'), 'secret');
+        await tester.enterText(fieldNamed('MCP server URL'), 'https://new.dev/mcp');
+        await tester.enterText(fieldNamed('New access token (optional)'), 'secret');
       });
       expect(result!.toJson(), {'url': 'https://new.dev/mcp', 'token': 'secret'});
     });

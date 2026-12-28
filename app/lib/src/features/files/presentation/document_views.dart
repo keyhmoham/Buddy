@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/app_chip.dart';
+import '../../../design/widgets/row_parts.dart';
 import '../domain/documents.dart';
 
 /// A text document as a page of paper: headings, paragraphs, lists and
@@ -243,15 +246,9 @@ class _SpreadsheetViewState extends State<SpreadsheetView> {
             child: Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: context.space(6),
-              runSpacing: context.space(4),
               children: [
                 for (final (i, s) in widget.sheets.indexed)
-                  ChoiceChip(
-                    visualDensity: VisualDensity.compact,
-                    label: Text(s.name),
-                    selected: i == _sheet,
-                    onSelected: (_) => setState(() => _sheet = i),
-                  ),
+                  AppChip(label: s.name, selected: i == _sheet, onTap: () => setState(() => _sheet = i)),
                 if (sheet.rows.length > _maxRows)
                   Padding(
                     padding: context.insets(const EdgeInsets.symmetric(horizontal: 4)),
@@ -362,7 +359,7 @@ class ArchiveListView extends StatelessWidget {
     return ListView.separated(
       padding: context.insets(const EdgeInsets.all(12)),
       itemCount: items.length + 1,
-      separatorBuilder: (_, _) => const Divider(height: 1),
+      separatorBuilder: (_, _) => const RowLine(inset: 0),
       itemBuilder: (context, i) {
         if (i == 0) {
           return Padding(
@@ -374,19 +371,15 @@ class ArchiveListView extends StatelessWidget {
           );
         }
         final it = items[i - 1];
-        return ListTile(
-          dense: true,
-          leading: Icon(it.isDirectory ? AppIcons.folder : AppIcons.file, size: context.iconSize(18)),
-          title: Text(
-            it.name,
-            style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small),
+        return AppRow(
+          title: it.name,
+          leading: Icon(
+            it.isDirectory ? AppIcons.folder : AppIcons.file,
+            size: context.iconSize(20),
+            color: context.palette.muted,
           ),
-          trailing: it.isDirectory
-              ? null
-              : Text(
-                  size(it.size),
-                  style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                ),
+          minHeight: 44,
+          end: it.isDirectory ? null : Text(size(it.size), style: AppRow.subtitleStyle(context)),
         );
       },
     );

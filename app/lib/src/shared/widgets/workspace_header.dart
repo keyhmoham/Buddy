@@ -204,19 +204,7 @@ class WorkspaceHeader extends StatelessWidget {
           iconSize: context.iconSize(20),
           padding: EdgeInsets.zero,
           onSelected: (a) => a.onTap(),
-          itemBuilder: (_) => [
-            for (final a in menuActions)
-              PopupMenuItem<MenuAction>(
-                value: a,
-                child: Row(
-                  children: [
-                    a.icon,
-                    SizedBox(width: context.space(12)),
-                    Flexible(child: Text(a.label)),
-                  ],
-                ),
-              ),
-          ],
+          itemBuilder: (_) => [for (final a in menuActions) actionItem<MenuAction>(a)],
         ),
       if (!compact && onOpenProfile != null) ...[
         if (onOpenWidgetsLibrary != null) SizedBox(width: context.space(4)),
@@ -237,12 +225,11 @@ class WorkspaceHeader extends StatelessWidget {
     ];
     final centerItems = <Widget>[
       Text(
-        'BUDDY',
+        'Buddy',
         maxLines: 1,
         style: TextStyle(
           fontSize: compact ? context.text.label : context.text.body,
           fontWeight: context.weight(700),
-          letterSpacing: 1.4,
           color: Theme.of(context).colorScheme.onSurface,
         ),
       ),
@@ -402,19 +389,7 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
                     tooltip: MaterialLocalizations.of(context).showMenuTooltip,
                     icon: const Icon(AppIcons.more),
                     onSelected: (a) => a.onTap(),
-                    itemBuilder: (_) => [
-                      for (final a in menuActions)
-                        PopupMenuItem<MenuAction>(
-                          value: a,
-                          child: Row(
-                            children: [
-                              a.icon,
-                              SizedBox(width: context.space(12)),
-                              Flexible(child: Text(a.label)),
-                            ],
-                          ),
-                        ),
-                    ],
+                    itemBuilder: (_) => [for (final a in menuActions) actionItem<MenuAction>(a)],
                   ),
                 if (onOpenProfile != null)
                   Builder(

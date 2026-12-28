@@ -10,9 +10,11 @@ import '../../../../design/standards/rule.dart';
 import '../../../../design/theme/pack_switch.dart';
 import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/widgets/app_dialog.dart';
+import '../../../../design/widgets/app_chip.dart';
+import '../../../../design/widgets/app_form.dart';
+import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/row_parts.dart';
-import 'color_dialog.dart';
+import 'color_form.dart';
 import 'theme_studio_model.dart';
 
 /// Edits one prop of the theme, in whatever way its kind asks for, and says
@@ -107,33 +109,25 @@ String allowedBy(Prop<Object?> prop) => switch (prop.rule) {
 /// Says what the standards allow for [prop], why, and where that is written.
 Future<void> showStandard(BuildContext context, Prop<Object?> prop) {
   final source = prop.rule.source;
-  return showAppDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(prop.label),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: context.space(8),
-        children: [
-          Text(allowedBy(prop)),
-          Text(prop.rule.why, textDirection: TextDirection.ltr),
-          Text(
-            source.title,
-            textDirection: TextDirection.ltr,
-            style: TextStyle(color: context.palette.muted),
-          ),
-        ],
-      ),
-      actions: [
-        if (source.url.isNotEmpty)
-          TextButton(
-            onPressed: () => launchUrl(Uri.parse(source.url), mode: LaunchMode.externalApplication),
-            child: Text(inLanguage('Read it', 'خواندن متن')),
-          ),
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.close)),
-      ],
-    ),
+  return showNote(
+    context,
+    title: prop.label,
+    text: allowedBy(prop),
+    children: [
+      Text(prop.rule.why, textDirection: TextDirection.ltr),
+      if (source.url.isEmpty)
+        Text(
+          source.title,
+          textDirection: TextDirection.ltr,
+          style: TextStyle(color: context.palette.muted),
+        )
+      else
+        WideButton(
+          label: source.title,
+          icon: AppIcons.externalLink,
+          onPressed: () => launchUrl(Uri.parse(source.url), mode: LaunchMode.externalApplication),
+        ),
+    ],
   );
 }
 
@@ -176,10 +170,10 @@ class _NumberEditor extends StatelessWidget {
         if (rule.also.firstOrNull case final n?)
           Padding(
             padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 8)),
-            child: ChoiceChip(
-              label: Text(numberLabel(rule, n)),
+            child: AppChip(
+              label: numberLabel(rule, n),
               selected: special,
-              onSelected: (on) => model.set(prop, on ? n : rule.max),
+              onTap: () => model.set(prop, special ? rule.max : n),
             ),
           ),
       ],
@@ -197,10 +191,9 @@ class _ChoiceEditor<E extends Enum> extends StatelessWidget {
     final value = model.style<Object?>(prop);
     return Wrap(
       spacing: context.space(8),
-      runSpacing: context.space(4),
       children: [
         for (final v in prop.values)
-          ChoiceChip(label: Text(prop.nameOf(v)), selected: v == value, onSelected: (_) => model.set<Object?>(prop, v)),
+          AppChip(label: prop.nameOf(v), selected: v == value, onTap: () => model.set<Object?>(prop, v)),
       ],
     );
   }

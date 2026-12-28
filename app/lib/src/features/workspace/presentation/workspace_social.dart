@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/paged.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/theme/style_context.dart';
@@ -48,7 +49,7 @@ class _SocialFeedState extends ConsumerState<SocialFeed> {
       await ref.read(_posts.notifier).publish(text.trim());
       if (mounted) context.showMessage(context.l10n.postedToThisWorkspace);
     } catch (e) {
-      if (mounted) context.showMessage(context.l10n.postFailed(e));
+      if (mounted) context.showMessage(context.l10n.postFailed(errorText(e)));
     } finally {
       if (mounted) setState(() => _publishing = false);
     }

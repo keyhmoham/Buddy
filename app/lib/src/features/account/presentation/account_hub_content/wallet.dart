@@ -3,7 +3,6 @@ part of '../account_hub_content.dart';
 /// Wallet.
 mixin _AccountHubContentWallet on _AccountHubContentBase {
   Widget _walletGroups() {
-    final scheme = Theme.of(context).colorScheme;
     final account = asJsonMap(widget.results['finance.account']);
     final wallet = asJsonMap(widget.results['finance.wallet_get']);
     final activity = asJsonMaps(account['transactions']);
@@ -54,7 +53,7 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
               subtitle: pending.isEmpty
                   ? context.l10n.askTheNodeAdminForFree
                   : context.l10n.yourRequestIsWaitingForReview,
-              trailing: pending.isEmpty ? null : SettingsPill(context.l10n.pending),
+              trailing: pending.isEmpty ? null : AppTag(context.l10n.pending),
               onTap: pending.isEmpty ? () => widget.onAction('finance', 'credit_request', const {}) : null,
             ),
           ],
@@ -77,13 +76,13 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
                       label: '${e['description'] ?? ''}'.isEmpty ? context.l10n.walletEntry : '${e['description']}',
                       subtitle: [
                         accountDate(e['created_at']),
-                        if (e['grant_status'] == 'expired') 'expired',
+                        if (e['grant_status'] == 'expired') context.l10n.expired,
                       ].join(' · '),
                       trailing: Text(
                         signedCredits(e['amount']),
                         style: TextStyle(
                           fontWeight: context.weight(700),
-                          color: asJsonNum(e['amount']) >= 0 ? AppColors.successOf(context) : scheme.onSurface,
+                          color: asJsonNum(e['amount']) >= 0 ? context.palette.accentText : context.palette.ink,
                         ),
                       ),
                     ),
@@ -194,14 +193,13 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
         ),
         if (active.isNotEmpty) ...[
           SizedBox(height: context.space(18)),
-          AdminSectionCard(
+          ConsoleSection(
             title: context.l10n.creditsThatExpire,
-            icon: AppIcons.hourglass,
             subtitle: context.l10n.grantedCreditsAreUsedFirstAnd,
             child: Column(
               children: [
                 for (final g in active)
-                  AdminKeyValue(
+                  ConsoleFact(
                     '${g['base_description'] ?? appL10n.data('Granted credits')} · ${signedCredits(g['amount'])}',
                     'expires ${accountDate(g['expires_at'])}',
                   ),
@@ -212,85 +210,58 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
         SizedBox(height: context.space(18)),
         _creditRequests(),
         SizedBox(height: context.space(18)),
-        Row(
-          children: [
-            Expanded(child: EyebrowLabel(context.l10n.walletActivity)),
-            if (widget.balePay.canBuy && widget.onBalePay != null) ...[
-              FilledButton.icon(
-                key: const Key('wallet-bale-pay-wide'),
-                onPressed: widget.onBalePay,
-                icon: Icon(AppIcons.banknote, size: context.iconSize(17)),
-                label: Text(context.l10n.buyWithBale),
-              ),
-              SizedBox(width: context.space(8)),
-            ],
-            FilledButton.icon(
-              onPressed: () => widget.onAction('finance', 'purchase_confirm', const {}),
-              icon: Icon(AppIcons.creditCard, size: context.iconSize(17)),
-              label: Text(context.l10n.addCredits),
+        ConsoleTitle(
+          context.l10n.walletActivity,
+          trailing: PageActions([
+            if (widget.balePay.canBuy && widget.onBalePay != null)
+              PageAction(context.l10n.buyWithBale, AppIcons.banknote, widget.onBalePay),
+            PageAction(
+              context.l10n.addCredits,
+              AppIcons.creditCard,
+              () => widget.onAction('finance', 'purchase_confirm', const {}),
+              main: true,
             ),
-          ],
+          ]),
         ),
-        SizedBox(height: context.space(9)),
-        AdminDataTable(
+        ConsoleTable(
           empty: context.l10n.noWalletActivityYet2,
           columns: [
-            AdminTableColumn(context.l10n.when, width: 170),
-            AdminTableColumn(context.l10n.description, width: 340),
-            AdminTableColumn(context.l10n.type, width: 130),
-            AdminTableColumn(context.l10n.amount, width: 130, align: TextAlign.end),
+            ConsoleColumn(context.l10n.when, width: 170),
+            ConsoleColumn(context.l10n.description, width: 340),
+            ConsoleColumn(context.l10n.type, width: 130),
+            ConsoleColumn(context.l10n.amount, width: 130, align: TextAlign.end),
           ],
           rows: [
             for (final e in activity)
               [
                 Text(accountDate(e['created_at'])),
                 Text('${e['description'] ?? ''}'.isEmpty ? context.l10n.walletEntry : '${e['description']}'),
-                AdminStatusPill(e['grant_status'] == 'expired' ? 'expired' : '${e['type'] ?? 'entry'}'),
+                ConsoleStatus(e['grant_status'] == 'expired' ? 'expired' : '${e['type'] ?? 'entry'}'),
                 Text(signedCredits(e['amount']), textAlign: TextAlign.end),
               ],
           ],
         ),
         if (purchases.isNotEmpty) ...[
           SizedBox(height: context.space(18)),
-          SoftCard(
-            padding: context.insets(
-              const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.md, AppSpacing.sm, AppSpacing.md),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                EyebrowLabel(context.l10n.purchases),
-                SizedBox(height: context.space(AppSpacing.sm)),
-                QuietList(
-                  children: [
-                    for (final p in purchases)
-                      QuietTile(
-                        icon: AppIcons.receiptText,
-                        label: '${p['product_id'] ?? p['product'] ?? appL10n.data('Credit pack')}',
-                        subtitle: accountDate(p['created_at']),
-                        trailing: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              credits(p['amount'] ?? p['credits']),
-                              style: TextStyle(fontWeight: context.weight(700)),
-                            ),
-                            AdminStatusPill('${p['status'] ?? 'credited'}'),
-                          ],
-                        ),
-                      ),
-                  ],
+          ConsoleList(
+            title: context.l10n.purchases,
+            empty: '',
+            rows: [
+              for (final p in purchases)
+                ConsoleRow(
+                  leading: const IconTile(AppIcons.receiptText),
+                  title: '${p['product_id'] ?? p['product'] ?? appL10n.data('Credit pack')}',
+                  subtitle: accountDate(p['created_at']),
+                  status: '${p['status'] ?? 'credited'}',
+                  end: Text(credits(p['amount'] ?? p['credits']), style: AppRow.titleStyle(context)),
                 ),
-              ],
-            ),
+            ],
           ),
         ],
         // Usage is melted into the wallet so spend and balance live together.
         if (widget.results.containsKey('usage.projects')) ...[
           SizedBox(height: context.space(28)),
-          EyebrowLabel(context.l10n.usage),
-          SizedBox(height: context.space(12)),
+          ConsoleTitle(context.l10n.usage),
           _usage(),
         ],
       ],
@@ -336,16 +307,16 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
           ],
         ),
         SizedBox(height: context.space(18)),
-        AdminDataTable(
+        ConsoleTable(
           empty: context.l10n.noProjectUsageYet2,
           columns: [
-            AdminTableColumn(context.l10n.project, width: 260),
-            AdminTableColumn(context.l10n.agent, width: 120, align: TextAlign.end),
-            AdminTableColumn(context.l10n.compute, width: 120, align: TextAlign.end),
-            AdminTableColumn(context.l10n.apps, width: 120, align: TextAlign.end),
-            AdminTableColumn(context.l10n.models, width: 120, align: TextAlign.end),
-            AdminTableColumn(context.l10n.total, width: 130, align: TextAlign.end),
-            AdminTableColumn(context.l10n.details, width: 130, align: TextAlign.end),
+            ConsoleColumn(context.l10n.project, width: 260),
+            ConsoleColumn(context.l10n.agent, width: 120, align: TextAlign.end),
+            ConsoleColumn(context.l10n.compute, width: 120, align: TextAlign.end),
+            ConsoleColumn(context.l10n.apps, width: 120, align: TextAlign.end),
+            ConsoleColumn(context.l10n.models, width: 120, align: TextAlign.end),
+            ConsoleColumn(context.l10n.total, width: 130, align: TextAlign.end),
+            ConsoleColumn(context.l10n.details, width: 130, align: TextAlign.end),
           ],
           rows: [
             for (final p in rows)
@@ -370,14 +341,14 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
   Widget _creditRequests() {
     final requests = asJsonMaps(asJsonMap(widget.results['finance.credit_requests_mine'])['requests']);
     final pending = requests.where((r) => '${r['status']}' == 'pending').toList();
-    return AdminSectionCard(
+    return ConsoleSection(
       title: context.l10n.complimentaryCredits,
       subtitle: pending.isEmpty ? context.l10n.askTheNodeAdminForFree2 : context.l10n.youHaveARequestWaitingFor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (final r in pending.take(3))
-            AdminKeyValue('${r['reason'] ?? 'Credit request'}', 'pending · ${accountDate(r['created_at'])}'),
+            ConsoleFact('${r['reason'] ?? 'Credit request'}', 'pending · ${accountDate(r['created_at'])}'),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: OutlinedButton.icon(

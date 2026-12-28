@@ -9,16 +9,16 @@ import '../../../../core/utils/capitalized.dart';
 import '../../../../data/providers.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
+import '../../../../design/widgets/app_tag.dart';
 import '../../../../design/widgets/page_metrics.dart';
 import '../../../../design/widgets/profile_parts.dart';
-import '../../../../design/widgets/sky_ui.dart';
 import '../../../../domain/models/profile.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../../../../shared/profile/profile_commands.dart';
 import '../../../../shared/profile/profile_page.dart';
 import '../../../../shared/profile/profile_view.dart';
 import '../../../../shared/widgets/bot_avatar.dart';
-import '../../../tools/presentation/connect/mcp_connect_dialog.dart';
+import '../../../tools/presentation/connect/mcp_connect_form.dart';
 import '../workspace_format.dart';
 import 'bot_profile_model.dart';
 import 'direct_chat.dart';
@@ -105,7 +105,7 @@ class BotProfilePage extends ConsumerWidget {
         ProfileRow(
           icon: AppIcons.person,
           label: context.l10n.owner,
-          value: '\u200E@${b.ownerHandle}',
+          value: atName(b.ownerHandle),
           onTap: b.ownerId.isEmpty
               ? null
               : () => unawaited(
@@ -162,7 +162,7 @@ class BotProfilePage extends ConsumerWidget {
               child: Wrap(
                 spacing: context.space(8),
                 runSpacing: context.space(8),
-                children: [for (final key in b.entities) SoftMetaChip(label: key)],
+                children: [for (final key in b.entities) AppTag(key)],
               ),
             ),
           ],

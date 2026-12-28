@@ -4,7 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../data/providers.dart';
-import '../../../../design/widgets/app_dialog.dart';
+import '../../../../design/widgets/app_form.dart';
 import '../../../computer/presentation/proxy_webview.dart';
 import '../../../desk/presentation/desk_controller.dart';
 import '../../../desk/presentation/web/web_page_frame.dart';
@@ -24,18 +24,17 @@ Future<void> openWorkspaceLink(BuildContext context, String link) async {
         !uri.hasFragment) {
       final file = await service.fetchFile(uri.host);
       if (!context.mounted) return;
-      await showAppDialog<void>(
-        context: context,
-        builder: (_) => AlertDialog(
-          title: Text(context.l10n.deliveredFile),
-          content: AttachmentBubble(
+      await showNote(
+        context,
+        title: context.l10n.deliveredFile,
+        children: [
+          AttachmentBubble(
             file: file,
             headers: service.authHeaders(),
             resolveUrl: (file) => service.fileContentUrl(file.id),
             fetchBytes: (file) => service.downloadFile(file.id),
           ),
-          actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.close))],
-        ),
+        ],
       );
       return;
     }

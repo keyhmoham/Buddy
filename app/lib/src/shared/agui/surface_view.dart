@@ -204,11 +204,10 @@ class AgUiSurfaceView extends StatelessWidget {
                   Padding(
                     padding: context.insets(const EdgeInsets.only(bottom: 4)),
                     child: Text(
-                      '${props['title']}'.toUpperCase(),
+                      '${props['title']}',
                       style: TextStyle(
                         fontWeight: context.weight(700),
                         fontSize: context.text.small,
-                        letterSpacing: .7,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),

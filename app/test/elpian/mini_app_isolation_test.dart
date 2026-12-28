@@ -23,11 +23,7 @@ void main() {
       a.registry.register('custom', (node, children) => const SizedBox());
 
       expect(a.registry.has('custom'), isTrue);
-      expect(
-        b.registry.has('custom'),
-        isFalse,
-        reason: 'one mini app must not be able to define widgets for another',
-      );
+      expect(b.registry.has('custom'), isFalse, reason: 'one mini app must not be able to define widgets for another');
     });
 
     test('two mini apps do not share stylesheets', () {
@@ -36,10 +32,7 @@ void main() {
 
       a.stylesheets.global.addRule('.card', {'color': '#ff0000'});
 
-      expect(
-        a.stylesheets.getComputedStyleMap(tagName: 'div', classes: ['card']),
-        isNotEmpty,
-      );
+      expect(a.stylesheets.getComputedStyleMap(tagName: 'div', classes: ['card']), isNotEmpty);
       expect(
         b.stylesheets.getComputedStyleMap(tagName: 'div', classes: ['card']),
         isEmpty,
@@ -59,11 +52,7 @@ void main() {
       a.events.dispatchChange('field', 'secret');
 
       expect(sawInA, isNotNull);
-      expect(
-        sawInB,
-        isNull,
-        reason: "a global handler must not receive another app's events",
-      );
+      expect(sawInB, isNull, reason: "a global handler must not receive another app's events");
 
       a.events.globalEventHandler = null;
       b.events.globalEventHandler = null;
@@ -80,11 +69,7 @@ void main() {
 
       expect(a.canvasContexts.get(a.scopeId('main')), isNotNull);
       expect(b.canvasContexts.get(b.scopeId('main')), isNull);
-      expect(
-        a.canvasContexts.get(b.scopeId('main')),
-        isNull,
-        reason: 'namespacing keeps a collision inside one app',
-      );
+      expect(a.canvasContexts.get(b.scopeId('main')), isNull, reason: 'namespacing keeps a collision inside one app');
     });
 
     test('an engine renders against its own services', () {
@@ -100,18 +85,9 @@ void main() {
         ],
       });
 
+      expect(services.stylesheets.getComputedStyleMap(tagName: 'div', classes: ['tinted']), isNotEmpty);
       expect(
-        services.stylesheets.getComputedStyleMap(
-          tagName: 'div',
-          classes: ['tinted'],
-        ),
-        isNotEmpty,
-      );
-      expect(
-        ElpianServices.shared.stylesheets.getComputedStyleMap(
-          tagName: 'div',
-          classes: ['tinted'],
-        ),
+        ElpianServices.shared.stylesheets.getComputedStyleMap(tagName: 'div', classes: ['tinted']),
         isEmpty,
         reason: 'a scoped engine must not write into the shared set',
       );
@@ -122,18 +98,12 @@ void main() {
       // singletons, or every existing embedder breaks.
       expect(ElpianEngine().services, same(ElpianServices.shared));
       expect(ElpianServices.shared.events, same(ed.EventDispatcher.shared));
-      expect(
-        ElpianServices.shared.stylesheets,
-        same(GlobalStylesheetManager.shared),
-      );
+      expect(ElpianServices.shared.stylesheets, same(GlobalStylesheetManager.shared));
     });
 
     test('a scope is restored even when a render throws', () {
       final services = ElpianServices(appId: 'app-a');
-      expect(
-        () => services.runScoped(() => throw StateError('render blew up')),
-        throwsStateError,
-      );
+      expect(() => services.runScoped(() => throw StateError('render blew up')), throwsStateError);
       expect(
         ElpianServices.current,
         same(ElpianServices.shared),
@@ -146,11 +116,7 @@ void main() {
     const manifest = MiniAppManifest(
       id: 'weather',
       name: 'Weather',
-      requestedCapabilities: {
-        ElpianCapability.render,
-        ElpianCapability.network,
-        ElpianCapability.storage,
-      },
+      requestedCapabilities: {ElpianCapability.render, ElpianCapability.network, ElpianCapability.storage},
     );
 
     test('an app gets no more than it was granted', () {
@@ -158,20 +124,13 @@ void main() {
 
       expect(policy.capabilities, contains(ElpianCapability.render));
       expect(policy.capabilities, isNot(contains(ElpianCapability.network)));
-      expect(
-        policy.deniedRequests,
-        containsAll([ElpianCapability.network, ElpianCapability.storage]),
-      );
+      expect(policy.deniedRequests, containsAll([ElpianCapability.network, ElpianCapability.storage]));
     });
 
     test('an app gets no more than it asked for', () {
       // Least privilege: a generous grant does not silently widen an app that
       // only asked to draw itself.
-      const modest = MiniAppManifest(
-        id: 'clock',
-        name: 'Clock',
-        requestedCapabilities: {ElpianCapability.render},
-      );
+      const modest = MiniAppManifest(id: 'clock', name: 'Clock', requestedCapabilities: {ElpianCapability.render});
       final policy = MiniAppPolicy.resolve(modest, MiniAppGrant.trusted);
 
       expect(policy.capabilities, {ElpianCapability.render});
@@ -191,10 +150,7 @@ void main() {
       const greedy = MiniAppManifest(
         id: 'greedy',
         name: 'Greedy',
-        requestedLimits: ElpianLimits(
-          maxInstructions: 999999999,
-          maxMemoryBytes: 1024,
-        ),
+        requestedLimits: ElpianLimits(maxInstructions: 999999999, maxMemoryBytes: 1024),
       );
       final policy = MiniAppPolicy.resolve(greedy, MiniAppGrant.untrusted);
 
@@ -203,11 +159,7 @@ void main() {
         ElpianLimits.sandboxed.maxInstructions,
         reason: 'the grant is tighter here',
       );
-      expect(
-        policy.limits.maxMemoryBytes,
-        1024,
-        reason: 'the request is tighter here',
-      );
+      expect(policy.limits.maxMemoryBytes, 1024, reason: 'the request is tighter here');
     });
 
     test('an API allowlist narrows further than a capability', () {
@@ -216,11 +168,7 @@ void main() {
         limits: ElpianLimits.sandboxed,
         allowedApis: {'net.fetch'},
       );
-      const netApp = MiniAppManifest(
-        id: 'net',
-        name: 'Net',
-        requestedCapabilities: {ElpianCapability.network},
-      );
+      const netApp = MiniAppManifest(id: 'net', name: 'Net', requestedCapabilities: {ElpianCapability.network});
       final policy = MiniAppPolicy.resolve(netApp, grant);
 
       expect(policy.allowsApi('net.fetch', ElpianCapability.network), isTrue);
@@ -239,18 +187,9 @@ void main() {
         requestedCapabilities: {ElpianCapability.vmManage},
       );
 
+      expect(MiniAppPolicy.resolve(wantsChildren, MiniAppGrant.trusted).mayHostChildren, isTrue);
       expect(
-        MiniAppPolicy.resolve(
-          wantsChildren,
-          MiniAppGrant.trusted,
-        ).mayHostChildren,
-        isTrue,
-      );
-      expect(
-        MiniAppPolicy.resolve(
-          wantsChildren,
-          MiniAppGrant.untrusted,
-        ).mayHostChildren,
+        MiniAppPolicy.resolve(wantsChildren, MiniAppGrant.untrusted).mayHostChildren,
         isFalse,
         reason: 'an untrusted app may not spend the parent budget on children',
       );
@@ -270,10 +209,7 @@ void main() {
     test('a manifest that could forge a namespace is rejected', () {
       const forger = MiniAppManifest(id: 'a::b', name: 'Forger');
       expect(forger.validate(), isNotNull);
-      expect(
-        const MiniAppManifest(id: '', name: 'Nameless').validate(),
-        isNotNull,
-      );
+      expect(const MiniAppManifest(id: '', name: 'Nameless').validate(), isNotNull);
       expect(const MiniAppManifest(id: 'ok', name: 'Fine').validate(), isNull);
     });
 
@@ -290,11 +226,9 @@ void main() {
         'name': 'Future',
         'requestedCapabilities': ['render', 'quantum_entanglement'],
       });
-      expect(
-        parsed.requestedCapabilities,
-        {ElpianCapability.render},
-        reason: 'dropping can only narrow, which is the safe direction',
-      );
+      expect(parsed.requestedCapabilities, {
+        ElpianCapability.render,
+      }, reason: 'dropping can only narrow, which is the safe direction');
     });
   });
 }

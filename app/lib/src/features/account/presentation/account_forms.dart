@@ -10,6 +10,8 @@ import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_password_field.dart';
 import '../../../design/widgets/app_tags_field.dart';
+import '../../../design/widgets/app_text_field.dart';
+import '../../../design/widgets/settings_kit.dart';
 import '../../../shared/widgets/backend_action_ui.dart';
 
 /// Opens the purpose-built form for an account action, falling back to the
@@ -95,7 +97,6 @@ class _ProfileFormState extends State<_ProfileForm> {
 
   @override
   Widget build(BuildContext context) => AppFormFrame(
-    icon: AppIcons.person,
     title: context.l10n.editProfile,
     subtitle: context.l10n.howPeopleSeeYouAcrossBuddy,
     submit: context.l10n.saveProfile,
@@ -104,30 +105,20 @@ class _ProfileFormState extends State<_ProfileForm> {
       Row(
         children: [
           Expanded(
-            child: TextField(
-              controller: first,
-              decoration: InputDecoration(labelText: context.l10n.firstName),
-            ),
+            child: AppTextField(controller: first, label: context.l10n.firstName),
           ),
           SizedBox(width: context.space(12)),
           Expanded(
-            child: TextField(
-              controller: last,
-              decoration: InputDecoration(labelText: context.l10n.lastName),
-            ),
+            child: AppTextField(controller: last, label: context.l10n.lastName),
           ),
         ],
       ),
-      TextField(
+      AppTextField(
         controller: bio,
-        minLines: 3,
-        maxLines: 6,
+        label: context.l10n.bio,
+        hint: context.l10n.whatYouDoAndWhatYou,
+        lines: 3,
         maxLength: 280,
-        decoration: InputDecoration(
-          labelText: context.l10n.bio,
-          hintText: context.l10n.whatYouDoAndWhatYou,
-          alignLabelWithHint: true,
-        ),
       ),
       AppSwitchCard(
         icon: AppIcons.idCard,
@@ -185,7 +176,6 @@ class _IdentityFormState extends State<_IdentityForm> {
   @override
   Widget build(BuildContext context) => AppFormFrame(
     formKey: formKey,
-    icon: AppIcons.at,
     title: context.l10n.signInIdentity,
     subtitle: context.l10n.yourUsernameIsYourPublicHandle,
     submit: context.l10n.save,
@@ -199,17 +189,17 @@ class _IdentityFormState extends State<_IdentityForm> {
       Navigator.pop(context, body);
     },
     children: [
-      TextFormField(
+      AppTextField(
         controller: handle,
-        decoration: InputDecoration(labelText: context.l10n.username, prefixIcon: const Icon(AppIcons.at)),
+        label: context.l10n.username,
         validator: (v) => RegExp(r'^@?[A-Za-z0-9_.-]{2,}$').hasMatch((v ?? '').trim())
             ? null
             : context.l10n.lettersNumbersDotsDashesAndUnderscores,
       ),
-      TextFormField(
+      AppTextField(
         controller: email,
-        keyboardType: TextInputType.emailAddress,
-        decoration: InputDecoration(labelText: context.l10n.email, prefixIcon: const Icon(AppIcons.mail)),
+        label: context.l10n.email,
+        keyboard: TextInputType.emailAddress,
         validator: (v) {
           final t = (v ?? '').trim();
           return t.isNotEmpty && !RegExp(r'^\S+@\S+\.\S+$').hasMatch(t) ? context.l10n.enterAValidEmailAddress : null;
@@ -229,7 +219,6 @@ class _PasswordFormState extends State<_PasswordForm> {
   final formKey = GlobalKey<FormState>();
   final current = TextEditingController();
   final next = TextEditingController();
-  bool showCurrent = false;
 
   @override
   void dispose() {
@@ -241,7 +230,6 @@ class _PasswordFormState extends State<_PasswordForm> {
   @override
   Widget build(BuildContext context) => AppFormFrame(
     formKey: formKey,
-    icon: AppIcons.rectangleEllipsis,
     title: context.l10n.changePassword,
     subtitle: context.l10n.otherDevicesStaySignedInUntil,
     submit: context.l10n.changePassword,
@@ -250,18 +238,11 @@ class _PasswordFormState extends State<_PasswordForm> {
       Navigator.pop(context, {'current_password': current.text, 'password': next.text});
     },
     children: [
-      TextFormField(
+      AppTextField(
         controller: current,
-        obscureText: !showCurrent,
-        autofillHints: const [AutofillHints.password],
-        decoration: InputDecoration(
-          labelText: context.l10n.currentPassword,
-          prefixIcon: const Icon(AppIcons.lockOpen),
-          suffixIcon: IconButton(
-            onPressed: () => setState(() => showCurrent = !showCurrent),
-            icon: Icon(showCurrent ? AppIcons.eyeOff : AppIcons.eye),
-          ),
-        ),
+        label: context.l10n.currentPassword,
+        obscure: true,
+        autofill: const [AutofillHints.password],
         validator: (v) => (v ?? '').isEmpty ? context.l10n.enterYourCurrentPassword : null,
       ),
       AppPasswordField(controller: next),
@@ -315,7 +296,6 @@ class _PayoutRequestFormState extends State<_PayoutRequestForm> {
     final max = available > 0 ? available : 10000.0;
     return AppFormFrame(
       formKey: formKey,
-      icon: AppIcons.arrowUpRight,
       title: context.l10n.requestAPayout,
       subtitle: context.l10n.theAmountIsReservedUntilAn,
       submit: context.l10n.requestCredits(compactDecimal(credits)),
@@ -361,43 +341,27 @@ class _PayoutRequestFormState extends State<_PayoutRequestForm> {
         if (method == 'bank')
           Column(
             children: [
-              TextFormField(
-                controller: holder,
-                validator: required,
-                decoration: InputDecoration(
-                  labelText: context.l10n.accountHolder,
-                  prefixIcon: const Icon(AppIcons.person),
-                ),
-              ),
+              AppTextField(controller: holder, label: context.l10n.accountHolder, validator: required),
               SizedBox(height: context.space(12)),
-              TextFormField(
+              AppTextField(
                 controller: iban,
+                label: 'IBAN',
+                hint: context.l10n.de89370400440532013000,
                 validator: (v) => RegExp(r'^[A-Za-z]{2}[0-9]{2}[A-Za-z0-9 ]{10,}$').hasMatch((v ?? '').trim())
                     ? null
                     : context.l10n.enterAValidIban,
-                decoration: InputDecoration(
-                  labelText: 'IBAN',
-                  hintText: context.l10n.de89370400440532013000,
-                  prefixIcon: const Icon(AppIcons.hash),
-                ),
               ),
               SizedBox(height: context.space(12)),
-              TextFormField(
-                controller: swift,
-                decoration: InputDecoration(
-                  labelText: context.l10n.swiftBicOptional,
-                  prefixIcon: const Icon(AppIcons.globe),
-                ),
-              ),
+              AppTextField(controller: swift, label: context.l10n.swiftBicOptional),
             ],
           )
         else if (method == 'paypal')
-          TextFormField(
+          AppTextField(
             controller: paypal,
-            keyboardType: TextInputType.emailAddress,
+            label: context.l10n.paypalEmail,
+            keyboard: TextInputType.emailAddress,
             validator: (v) =>
                 RegExp(r'^\S+@\S+\.\S+$').hasMatch((v ?? '').trim()) ? null : context.l10n.enterYourPaypalEmail,
-            decoration: InputDecoration(labelText: context.l10n.paypalEmail, prefixIcon: const Icon(AppIcons.mail)),
           )
         else
           Column(
@@ -415,14 +379,7 @@ class _PayoutRequestFormState extends State<_PayoutRequestForm> {
                 ],
               ),
               SizedBox(height: context.space(14)),
-              TextFormField(
-                controller: wallet,
-                validator: required,
-                decoration: InputDecoration(
-                  labelText: context.l10n.walletAddress,
-                  prefixIcon: const Icon(AppIcons.wallet),
-                ),
-              ),
+              AppTextField(controller: wallet, label: context.l10n.walletAddress, validator: required),
             ],
           ),
       ],

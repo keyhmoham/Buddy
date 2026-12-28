@@ -4,6 +4,8 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_pairs_editor.dart';
+import '../../../design/widgets/app_text_field.dart';
+import '../../../design/widgets/settings_kit.dart';
 
 class McpForm extends StatefulWidget {
   const McpForm({super.key, required this.initial, required this.editing});
@@ -21,7 +23,6 @@ class _McpFormState extends State<McpForm> {
   late String auth = '${widget.initial['auth'] ?? ''}' == 'user' ? 'user' : '';
   Map<String, String> headers = const {};
   bool listed = true;
-  bool obscure = true;
 
   @override
   void dispose() {
@@ -48,30 +49,23 @@ class _McpFormState extends State<McpForm> {
   Widget build(BuildContext context) {
     return AppFormFrame(
       formKey: formKey,
-      icon: AppIcons.hub,
       title: widget.editing ? context.l10n.edit5(name.text.isEmpty ? 'app' : name.text) : context.l10n.addAnApp,
       subtitle: context.l10n.anAppServedByAnMcp,
       submit: widget.editing ? context.l10n.save : context.l10n.addApp,
       onSubmit: submit,
       children: [
         if (!widget.editing)
-          TextFormField(
+          AppTextField(
             controller: name,
-            decoration: InputDecoration(
-              labelText: context.l10n.name,
-              hintText: context.l10n.marketData,
-              prefixIcon: const Icon(AppIcons.tag),
-            ),
+            label: context.l10n.name,
+            hint: context.l10n.marketData,
             validator: (v) => (v ?? '').trim().isEmpty ? context.l10n.giveItAName : null,
           ),
-        TextFormField(
+        AppTextField(
           controller: url,
-          keyboardType: TextInputType.url,
-          decoration: InputDecoration(
-            labelText: context.l10n.serverUrl,
-            hintText: 'https://mcp.example.com/sse',
-            prefixIcon: const Icon(AppIcons.link),
-          ),
+          label: context.l10n.serverUrl,
+          hint: 'https://mcp.example.com/sse',
+          keyboard: TextInputType.url,
           validator: (v) {
             final uri = Uri.tryParse((v ?? '').trim());
             return uri == null || !(uri.scheme == 'https' || uri.scheme == 'http') || uri.host.isEmpty
@@ -99,20 +93,11 @@ class _McpFormState extends State<McpForm> {
           ],
         ),
         if (auth.isEmpty) ...[
-          TextField(
+          AppTextField(
             controller: token,
-            obscureText: obscure,
-            decoration: InputDecoration(
-              labelText: widget.editing ? context.l10n.newAccessToken : context.l10n.accessToken,
-              helperText: widget.editing
-                  ? context.l10n.leaveEmptyToKeepTheCurrent
-                  : context.l10n.sentAsABearerTokenOptional,
-              prefixIcon: const Icon(AppIcons.keyRound),
-              suffixIcon: IconButton(
-                onPressed: () => setState(() => obscure = !obscure),
-                icon: Icon(obscure ? AppIcons.eye : AppIcons.eyeOff),
-              ),
-            ),
+            label: widget.editing ? context.l10n.newAccessToken : context.l10n.accessToken,
+            help: widget.editing ? context.l10n.leaveEmptyToKeepTheCurrent : context.l10n.sentAsABearerTokenOptional,
+            obscure: true,
           ),
           AppPairsEditor(
             label: context.l10n.extraHeaders,

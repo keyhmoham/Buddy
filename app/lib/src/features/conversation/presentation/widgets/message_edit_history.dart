@@ -2,15 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/l10n/when.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../data/providers.dart';
-import '../../../../design/theme/shapes.dart';
+import '../../../../design/customization/app_style.dart';
 import '../../../../design/theme/style_context.dart';
-import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_shape.dart';
-import '../../../../design/tokens/theme_roles.dart';
-import '../../../../design/tokens/theme_surface.dart';
+import '../../../../design/widgets/app_tag.dart';
+import '../../../../design/widgets/glass_surface.dart';
 import '../../../../design/widgets/overlay_panels.dart';
-import '../../../../design/widgets/sheet_body.dart';
+import '../../../../design/widgets/panel_header.dart';
+import '../../../../design/widgets/panel_scaffold.dart';
+import '../../../../design/widgets/row_parts.dart';
+import '../../../../design/widgets/settings_kit.dart';
 import '../../../../domain/models/room_message.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
 import '../../data/room_reads.dart';
@@ -35,184 +38,83 @@ class _MessageEditHistorySheet extends ConsumerStatefulWidget {
 
 class _MessageEditHistorySheetState extends ConsumerState<_MessageEditHistorySheet> {
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final maxHeight = MediaQuery.sizeOf(context).height * 0.72;
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        child: Padding(
-          padding: context.insets(const EdgeInsets.fromLTRB(20, 0, 20, 20)),
-          child: SheetBody(
-            top: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  context.l10n.editHistory,
-                  style: TextStyle(
-                    fontSize: context.text.heading,
-                    fontWeight: context.weight(700),
-                    color: scheme.onSurface,
-                  ),
-                ),
-                SizedBox(height: context.space(4)),
-                Text(
-                  context.l10n.earlierWordingOfThisMessageNewest,
-                  style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
-                ),
-                SizedBox(height: context.space(16)),
-              ],
-            ),
-            body: _body(scheme),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => PanelScaffold(
+    header: PanelHeader(
+      title: context.l10n.editHistory,
+      subtitle: context.l10n.earlierWordingOfThisMessageNewest,
+      onClose: () => Navigator.maybePop(context),
+    ),
+    body: _body(),
+  );
 
-  Widget _body(ColorScheme scheme) {
+  Widget _body() {
     final read = ref.watch(messageEditsProvider(widget.message.id));
-    if (read.isLoading) {
-      return const Center(child: SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2.5)));
-    }
+    if (read.isLoading) return const SettingsLoading();
     if (!read.hasValue) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(AppIcons.clock, size: context.iconSize(36), color: scheme.onSurfaceVariant),
-            SizedBox(height: context.space(10)),
-            Text(
-              context.l10n.couldNotLoadEditHistory,
-              style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700), color: scheme.onSurface),
-            ),
-            SizedBox(height: context.space(6)),
-            TextButton(
-              onPressed: () => ref.invalidate(messageEditsProvider(widget.message.id)),
-              child: Text(context.l10n.tryAgain),
-            ),
-          ],
+      return SingleChildScrollView(
+        child: SettingsError(
+          errorText(read.error!),
+          onRetry: () => ref.invalidate(messageEditsProvider(widget.message.id)),
         ),
       );
     }
     final history = read.requireValue;
-    final headers = ref.read(buddyServiceProvider).authHeaders();
+    final now = history.current, unread = now.at.millisecondsSinceEpoch == 0;
     return ListView(
       children: [
-        _versionCard(
-          scheme: scheme,
-          label: context.l10n.current,
-          body: history.current.body.isEmpty ? widget.message.body : history.current.body,
-          at: history.current.at.isAtSameMomentAs(DateTime.fromMillisecondsSinceEpoch(0))
-              ? (widget.message.editedAt ?? widget.message.createdAt)
-              : history.current.at,
+        _version(
+          context.l10n.current,
+          now.body.isEmpty ? widget.message.body : now.body,
+          unread ? widget.message.editedAt ?? widget.message.createdAt : now.at,
           current: true,
-          headers: headers,
         ),
-        for (var i = 0; i < history.previous.length; i++) ...[
-          SizedBox(height: context.space(10)),
-          _versionCard(
-            scheme: scheme,
-            label: i == history.previous.length - 1 ? context.l10n.original : context.l10n.earlier,
-            body: history.previous[i].body,
-            at: history.previous[i].at,
-            current: false,
-            headers: headers,
+        for (final (i, before) in history.previous.indexed) ...[
+          SizedBox(height: context.space(8)),
+          _version(
+            i == history.previous.length - 1 ? context.l10n.original : context.l10n.earlier,
+            before.body,
+            before.at,
           ),
         ],
         if (history.previous.isEmpty)
           Padding(
-            padding: context.insets(const EdgeInsets.only(top: 18)),
+            padding: context.insets(const EdgeInsets.only(top: 16)),
             child: Text(
               context.l10n.noEarlierWordingIsKeptFor,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
+              style: AppRow.subtitleStyle(context),
             ),
           ),
       ],
     );
   }
 
-  Widget _versionCard({
-    required ColorScheme scheme,
-    required String label,
-    required String body,
-    required DateTime at,
-    required bool current,
-    required Map<String, String> headers,
-  }) {
-    return AnimatedContainer(
-      duration: context.motion(180),
-      padding: context.insets(const EdgeInsets.fromLTRB(14, 12, 14, 12)),
-      decoration: ShapeDecoration(
-        color: current ? ThemeRoles.selectedFill(context) : context.surfaceColor(SurfaceRole.inset),
-        shape: context.style.shape(
-          AppShape.innerOf(context),
-          side: BorderSide(
-            color: current ? scheme.primary.withValues(alpha: 0.28) : scheme.outlineVariant.withValues(alpha: 0.35),
-          ),
+  Widget _version(String label, String body, DateTime at, {bool current = false}) {
+    final p = context.palette, service = ref.read(buddyServiceProvider);
+    return GlassSurface(
+      child: Padding(
+        padding: context.insets(const EdgeInsets.all(16)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                AppTag(label, color: current ? null : p.muted),
+                const Spacer(),
+                Text(whenOf(context, at), style: AppRow.subtitleStyle(context)),
+              ],
+            ),
+            SizedBox(height: context.space(10)),
+            if (body.trim().isEmpty)
+              Text(context.l10n.emptyMessage, style: AppRow.subtitleStyle(context))
+            else
+              DefaultTextStyle.merge(
+                style: TextStyle(fontSize: context.text.body, height: 1.4, color: p.ink),
+                child: RichPostContent(body, headers: service.authHeaders(), resolveUrl: service.resolveContentUrl),
+              ),
+          ],
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 3)),
-                decoration: ShapeDecoration(
-                  color: current ? scheme.primary.withValues(alpha: 0.14) : scheme.onSurface.withValues(alpha: 0.06),
-                  shape: context.style.shapeOf(context.corners(999)),
-                ),
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: context.text.small,
-                    fontWeight: context.weight(700),
-                    letterSpacing: 0.2,
-                    color: current ? scheme.primary : scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              const Spacer(),
-              Text(
-                _formatWhen(at),
-                style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-              ),
-            ],
-          ),
-          SizedBox(height: context.space(10)),
-          if (body.trim().isEmpty)
-            Text(
-              '(empty)',
-              style: TextStyle(
-                fontSize: context.text.body,
-                fontStyle: FontStyle.italic,
-                color: scheme.onSurfaceVariant,
-              ),
-            )
-          else
-            DefaultTextStyle.merge(
-              style: TextStyle(fontSize: context.text.body, height: 1.4, color: scheme.onSurface),
-              child: RichPostContent(
-                body,
-                headers: headers,
-                resolveUrl: ref.read(buddyServiceProvider).resolveContentUrl,
-              ),
-            ),
-        ],
-      ),
     );
-  }
-
-  static String _formatWhen(DateTime at) => appDigits(_formatWhenText(at));
-
-  static String _formatWhenText(DateTime at) {
-    final local = at.toLocal();
-    final now = DateTime.now();
-    final sameDay = local.year == now.year && local.month == now.month && local.day == now.day;
-    final time = '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
-    if (sameDay) return time;
-    return '${local.day}/${local.month}/${local.year} · $time';
   }
 }

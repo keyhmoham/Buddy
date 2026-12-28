@@ -19,7 +19,7 @@ class ApiException implements Exception {
   final int status;
 
   @override
-  String toString() => appL10n.apiexception(status, code, message);
+  String toString() => message;
 }
 
 /// Typed response envelope returned by every namespace/action call.

@@ -19,7 +19,7 @@ enum AccountArea {
   ),
   wallet(
     'Wallet',
-    'Balance, activity, top-ups and project usage',
+    'Your credits, and where they went',
     [
       AccountCall('finance', 'account'),
       AccountCall('finance', 'wallet_get'),
@@ -29,7 +29,7 @@ enum AccountArea {
     ],
     {'wallet'},
   ),
-  usage('Usage', 'Project spend, events and model token accounting', [AccountCall('usage', 'projects')], {'wallet'}),
+  usage('Usage', 'What each space has spent', [AccountCall('usage', 'projects')], {'wallet'}),
   account('Account', 'Sign-in identity, password and account controls', [
     AccountCall('auth', 'me'),
     AccountCall('auth', 'config'),

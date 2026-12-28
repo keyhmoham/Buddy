@@ -47,4 +47,62 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     repo.dispose();
   });
+
+  Future<(FakeMessengerApi, MessengerRepository)> panelWith(WidgetTester tester, bool? agentsOutside) async {
+    tester.view.physicalSize = const Size(900, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final api = FakeMessengerApi()
+      ..platformList = [
+        MessengerPlatform(
+          id: 'telegram',
+          name: 'Telegram',
+          state: 'up',
+          support: 'supported',
+          logins: [MessengerLogin(id: 'L1', name: 'Ann', state: 'CONNECTED', agentsOutside: agentsOutside)],
+        ),
+      ];
+    final repo = MessengerRepository(api);
+    addTearDown(repo.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: MessengersPanel(repo: repo, api: api),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('login-telegram-L1')));
+    await tester.pumpAndSettle();
+    return (api, repo);
+  }
+
+  testWidgets('agents are turned on for the messenger’s own app only after the person reads what it means', (
+    tester,
+  ) async {
+    final (api, _) = await panelWith(tester, false);
+    await tester.tap(find.text('Turn on agents in the Telegram app'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('stays connected all the time'), findsOneWidget);
+    expect(api.agentsOutside, isEmpty);
+    await tester.tap(find.text('Turn on'));
+    await tester.pumpAndSettle();
+    expect(api.agentsOutside, ['telegram:L1:true']);
+  });
+
+  testWidgets('an account whose agents answer outside says so, and one tap turns it off', (tester) async {
+    final (api, _) = await panelWith(tester, true);
+    expect(find.textContaining('agents answer in its app', findRichText: true), findsWidgets);
+    await tester.tap(find.text('Turn off agents in the Telegram app'));
+    await tester.pumpAndSettle();
+    expect(api.agentsOutside, ['telegram:L1:false']);
+  });
+
+  testWidgets('an account that cannot have agents outside is not offered them', (tester) async {
+    await panelWith(tester, null);
+    expect(find.text('Disconnect'), findsOneWidget);
+    expect(find.textContaining('agents in the'), findsNothing);
+  });
 }

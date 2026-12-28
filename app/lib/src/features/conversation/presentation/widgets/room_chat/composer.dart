@@ -149,15 +149,12 @@ mixin _RoomChatComposer on _RoomChatBase {
                   alignment: AlignmentDirectional.centerStart,
                   child: Wrap(
                     spacing: context.space(6),
-                    runSpacing: context.space(4),
                     children: [
                       for (final id in _mentions)
-                        InputChip(
-                          visualDensity: VisualDensity.compact,
-                          shape: const StadiumBorder(),
-                          avatar: Icon(AppIcons.bot, size: context.iconSize(16)),
-                          label: Text('@${_mentionNames[id] ?? id}', style: TextStyle(fontSize: context.text.small)),
-                          onDeleted: () => _removeMention(id),
+                        AppChip(
+                          label: '@${_mentionNames[id] ?? id}',
+                          icon: AppIcons.bot,
+                          onRemove: () => _removeMention(id),
                         ),
                     ],
                   ),

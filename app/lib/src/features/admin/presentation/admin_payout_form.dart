@@ -6,6 +6,8 @@ import '../../../core/utils/json_read.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/app_text_field.dart';
+import '../../../design/widgets/settings_kit.dart';
 
 class PayoutForm extends StatefulWidget {
   const PayoutForm({super.key, required this.initial});
@@ -41,7 +43,6 @@ class _PayoutFormState extends State<PayoutForm> {
     final name = '${widget.initial['_name'] ?? ''}';
     final paid = status == 'paid';
     return AppFormFrame(
-      icon: paid ? AppIcons.badgeDollarSign : AppIcons.ban,
       destructive: !paid,
       title:
           '${amount == null ? 'Payout' : formatLedgerUsd(asJsonNum(amount))}'
@@ -72,14 +73,11 @@ class _PayoutFormState extends State<PayoutForm> {
           ],
         ),
         if (paid)
-          TextField(
+          AppTextField(
             controller: reference,
+            label: context.l10n.transferReference,
+            help: context.l10n.theConfirmationNumberFromYourBank,
             onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: context.l10n.transferReference,
-              helperText: context.l10n.theConfirmationNumberFromYourBank,
-              prefixIcon: const Icon(AppIcons.receiptText),
-            ),
           )
         else ...[
           AppChoiceField<String>(
@@ -89,14 +87,10 @@ class _PayoutFormState extends State<PayoutForm> {
             value: reason,
             onChanged: (v) => setState(() => reason = v),
           ),
-          TextField(
+          AppTextField(
             controller: note,
-            minLines: 2,
-            maxLines: 4,
-            decoration: InputDecoration(
-              labelText: reason == 'Other' ? context.l10n.reason : context.l10n.noteOptional,
-              alignLabelWithHint: true,
-            ),
+            label: reason == 'Other' ? context.l10n.reason : context.l10n.noteOptional,
+            lines: 2,
           ),
         ],
       ],

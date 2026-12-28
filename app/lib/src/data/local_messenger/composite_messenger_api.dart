@@ -179,6 +179,10 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, Messe
   }
 
   @override
+  Future<void> setAgentsOutside(String platform, String loginId, {required bool on}) =>
+      node.setAgentsOutside(platform, loginId, on: on);
+
+  @override
   Future<PlatformSync> syncPlatform(String platform) => node.syncPlatform(platform);
 
   // ── chats ──

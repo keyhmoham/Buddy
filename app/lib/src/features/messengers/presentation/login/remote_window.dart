@@ -5,10 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../data/services/remote_browser.dart';
 import '../../../../data/services/remote_link.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/theme_surface.dart';
+import '../../../../design/widgets/app_text_field.dart';
 import '../../../../design/widgets/corner_clip.dart';
 import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger_login.dart';
@@ -105,7 +107,7 @@ class _RemoteWindowState extends State<RemoteWindow> {
       _channel = ch;
       _sub = ch.stream.listen(
         _onData,
-        onError: (Object e) => _lost(why: '$e'),
+        onError: (Object e) => _lost(why: errorText(e)),
         onDone: _lost,
       );
       // A socket the proxy or the node refuses (a wrong Origin, no WebSocket upgrade through a proxy) fails here, not on the stream.
@@ -346,9 +348,8 @@ class _RemoteWindowState extends State<RemoteWindow> {
                 autocorrect: false,
                 enableSuggestions: false,
                 decoration: InputDecoration(
-                  isDense: true,
                   hintText: context.l10n.remoteTypeHint,
-                  border: const OutlineInputBorder(),
+                  fillColor: AppTextField.fillOf(context),
                 ),
                 onChanged: (t) {
                   if (t.isNotEmpty) _send(textMessage(t));

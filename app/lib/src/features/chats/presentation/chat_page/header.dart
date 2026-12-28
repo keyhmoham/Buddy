@@ -50,52 +50,18 @@ mixin _ChatPageHeader on _ChatPageBase {
       }
     },
     itemBuilder: (context) => [
-      if (_talk.withAi)
-        PopupMenuItem(
-          value: 'voice',
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(AppIcons.audioLines),
-            title: Text(context.l10n.voiceCall),
-          ),
-        ),
+      if (_talk.withAi) menuItem('voice', AppIcons.audioLines, context.l10n.voiceCall),
       // The assistant (an AI chat) cannot be pinned; one pinned before keeps the row so it can be unpinned.
       if (!_talk.withAi || chat.pinned)
-        PopupMenuItem(
-          value: 'pin',
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(chat.pinned ? AppIcons.pinFilled : AppIcons.pin),
-            title: Text(chat.pinned ? context.l10n.unpinChat : context.l10n.pinChat),
-          ),
+        menuItem(
+          'pin',
+          chat.pinned ? AppIcons.pinFilled : AppIcons.pin,
+          chat.pinned ? context.l10n.unpinChat : context.l10n.pinChat,
         ),
-      if (chat.direct)
-        PopupMenuItem(
-          value: 'clear',
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(AppIcons.trash2),
-            title: Text(context.l10n.deleteChatForMe),
-          ),
-        ),
+      if (chat.direct) menuItem('clear', AppIcons.trash2, context.l10n.deleteChatForMe, danger: true),
       if (chat.direct && !chat.saved)
-        PopupMenuItem(
-          value: 'block',
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(AppIcons.blocked),
-            title: Text(chat.blocked ? context.l10n.unblock : context.l10n.block2),
-          ),
-        ),
-      if (!chat.saved)
-        PopupMenuItem(
-          value: 'report',
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(AppIcons.flag),
-            title: Text(context.l10n.reportChat),
-          ),
-        ),
+        menuItem('block', AppIcons.blocked, chat.blocked ? context.l10n.unblock : context.l10n.block2),
+      if (!chat.saved) menuItem('report', AppIcons.flag, context.l10n.reportChat),
     ],
   );
 

@@ -12,6 +12,7 @@ import '../../core/utils/capitalized.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/widgets/corner_clip.dart';
+import '../../design/widgets/soft_search_field.dart';
 import 'charts/chart_spec.dart';
 import 'charts/polar_charts.dart';
 import 'data_widgets.dart';
@@ -348,13 +349,8 @@ class _DataGridState extends State<DataGrid> {
             if (searchable)
               Padding(
                 padding: context.insets(const EdgeInsets.only(bottom: 8)),
-                child: TextField(
-                  decoration: InputDecoration(
-                    isDense: true,
-                    prefixIcon: Icon(AppIcons.search, size: context.iconSize(18)),
-                    hintText: '${props['searchHint'] ?? 'Search'}',
-                    border: const OutlineInputBorder(),
-                  ),
+                child: SoftSearchField(
+                  hintText: '${props['searchHint'] ?? context.l10n.search}',
                   onChanged: (v) => setState(() {
                     _query = v.trim();
                     _page = 0;

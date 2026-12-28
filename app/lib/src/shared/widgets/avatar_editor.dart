@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/utils/context_extensions.dart';
+import '../../core/utils/error_text.dart';
 import '../../data/providers.dart';
 import '../../design/customization/app_style.dart';
 import '../../design/theme/theme_chrome.dart';
@@ -121,7 +122,7 @@ class _AvatarEditorState extends ConsumerState<AvatarEditor> {
     try {
       picked = await openFile(acceptedTypeGroups: _avatarTypes);
     } catch (e) {
-      say(appL10n.thePictureCouldNotBeOpened(e));
+      say(appL10n.thePictureCouldNotBeOpened(errorText(e)));
       return;
     }
     if (picked == null || !mounted) return;
@@ -138,7 +139,7 @@ class _AvatarEditorState extends ConsumerState<AvatarEditor> {
       final id = await service.uploadAvatar(name: picked.name, mime: mime, bytes: bytes);
       if (mounted) await _save(id);
     } catch (e) {
-      say(appL10n.theCouldNotBeChanged(widget.subject, e));
+      say(appL10n.theCouldNotBeChanged(widget.subject, errorText(e)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -152,7 +153,7 @@ class _AvatarEditorState extends ConsumerState<AvatarEditor> {
       setState(() => _avatar = fileId);
       say(fileId.isEmpty ? context.l10n.theWasRemoved(widget.subject) : context.l10n.theWasChanged(widget.subject));
     } catch (e) {
-      say(context.l10n.theCouldNotBeChanged(widget.subject, e));
+      say(context.l10n.theCouldNotBeChanged(widget.subject, errorText(e)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

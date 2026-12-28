@@ -8,7 +8,6 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../data/providers.dart';
 import '../../../../design/theme/halo_ring_cache.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/widgets/app_dialog.dart';
 import '../../../../design/widgets/app_form.dart';
 import '../../../../design/widgets/profile_parts.dart';
 import '../../../../design/widgets/quiet_list.dart';
@@ -24,7 +23,7 @@ import '../../../../shared/widgets/avatar.dart';
 import '../../../../shared/widgets/avatar_editor.dart';
 import '../../../../shared/widgets/backend_action_ui.dart';
 import '../../../../shared/widgets/bot_avatar.dart';
-import '../../../conversation/presentation/widgets/new_room_dialog.dart';
+import '../../../conversation/presentation/widgets/new_room_form.dart';
 import 'space_forms.dart';
 import 'space_profile_model.dart';
 import 'space_rooms.dart';
@@ -147,7 +146,7 @@ class SpaceProfilePage extends ConsumerWidget {
         ProfileRow(
           icon: AppIcons.person,
           label: context.l10n.owner,
-          value: '\u200E@${s.ownerHandle}',
+          value: atName(s.ownerHandle),
           onTap: s.ownerId.isEmpty ? null : () => _openAccount(context, s.ownerId, s.ownerHandle),
         ),
     ],
@@ -296,7 +295,7 @@ class SpaceProfilePage extends ConsumerWidget {
   }
 
   Future<void> _addRoom(BuildContext context, SpaceProfileModel model) async {
-    final room = await showAppDialog<NewRoom>(context: context, builder: (_) => const NewRoomDialog());
+    final room = await askNewRoom(context);
     if (room == null || !context.mounted) return;
     await context.change(model, () async {
       await model.addRoom(room);
@@ -307,13 +306,12 @@ class SpaceProfilePage extends ConsumerWidget {
 
   Future<void> _deleteRoom(BuildContext context, SpaceProfileModel model, WorkspaceRoom room) async {
     final l10n = context.l10n;
-    final sure = await confirmAppAction(
+    final sure = await askFirst(
       context,
-      icon: AppIcons.warning,
       title: l10n.delete5(room.name),
-      message: l10n.thisDeletesTheRoomAndIts,
+      text: l10n.thisDeletesTheRoomAndIts,
       action: l10n.deleteRoom,
-      destructive: true,
+      forGood: true,
     );
     if (!sure || !context.mounted) return;
     await context.change(model, () async {
@@ -325,13 +323,12 @@ class SpaceProfilePage extends ConsumerWidget {
 
   Future<void> _removeMember(BuildContext context, SpaceProfileModel model, SpaceMember m) async {
     final l10n = context.l10n;
-    final sure = await confirmAppAction(
+    final sure = await askFirst(
       context,
-      icon: AppIcons.warning,
       title: l10n.remove4(m.handle),
-      message: l10n.theyWillLoseAccessToAnd(model.space!.name),
+      text: l10n.theyWillLoseAccessToAnd(model.space!.name),
       action: l10n.removeMember,
-      destructive: true,
+      danger: true,
     );
     if (!sure || !context.mounted) return;
     await context.change(model, () async {
@@ -366,14 +363,7 @@ class SpaceProfilePage extends ConsumerWidget {
     required String done,
     required String Function(Object) failed,
   }) async {
-    final sure = await confirmAppAction(
-      context,
-      icon: AppIcons.warning,
-      title: title,
-      message: message,
-      action: action,
-      destructive: true,
-    );
+    final sure = await askFirst(context, title: title, text: message, action: action, forGood: true);
     if (!sure || !context.mounted) return;
     final gone = await context.change(model, () async {
       await change();

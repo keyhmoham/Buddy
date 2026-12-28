@@ -1,6 +1,7 @@
 import 'package:buddy/src/shared/widgets/backend_action_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/find_parts.dart';
 
 void main() {
   testWidgets('action form validates and converts typed fields', (tester) async {
@@ -26,7 +27,7 @@ void main() {
 
     // The amount is picked with a preset chip, not typed.
     await tester.enterText(find.byType(TextFormField).first, 'account-1');
-    await tester.tap(find.widgetWithText(ChoiceChip, '500'));
+    await tester.tap(chipNamed('500'));
     await tester.pump();
     await tester.ensureVisible(find.widgetWithText(FilledButton, 'Save'));
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
@@ -62,7 +63,7 @@ void main() {
     expect(find.text('Project'), findsNothing);
     // Choices are chips, intervals are durations.
     await tester.tap(find.text('Periodic'));
-    await tester.enterText(find.widgetWithText(TextFormField, 'Task'), 'Summarise the news');
+    await tester.enterText(fieldNamed('Task'), 'Summarise the news');
     await tester.ensureVisible(find.text('1 hour').last);
     await tester.tap(find.text('1 hour').last);
     await tester.pump();

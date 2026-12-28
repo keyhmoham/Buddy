@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/paged.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -195,7 +196,7 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
           NothingHere(
             icon: AppIcons.warning,
             title: inlineText(context, 'The Store did not load', 'فروشگاه بارگیری نشد'),
-            text: '$error',
+            text: errorText(error!),
             below: Center(
               child: RowButton(label: l.tryAgain, onPressed: _refresh),
             ),

@@ -126,24 +126,13 @@ mixin _FreeDeskMaking on _FreeDeskBase {
 
   @override
   Future<void> _editLabel(DeskItem arrow) async {
-    final controller = TextEditingController(text: arrow.text);
-    final text = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(context.l10n.arrowLabel),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: InputDecoration(hintText: context.l10n.whatTheArrowMeans),
-          onSubmitted: (v) => Navigator.pop(context, v),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(context.l10n.save)),
-        ],
-      ),
+    final text = await askText(
+      context,
+      title: context.l10n.arrowLabel,
+      hint: context.l10n.whatTheArrowMeans,
+      initial: arrow.text,
+      optional: true,
     );
-    controller.dispose();
     if (text == null || !mounted) return;
     final cur = c.itemById(arrow.id);
     if (cur != null && cur.text != text) await c.updateItem(cur.copyWith(text: text));

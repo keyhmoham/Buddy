@@ -20,7 +20,7 @@ String authLabel(String auth) => switch (auth) {
   'oauth2' => appL10n.signIn,
   'api_key' => appL10n.apiKey,
   'basic' => appL10n.login,
-  'none' => appL10n.open,
+  'none' => appL10n.noSignIn,
   _ => '',
 };
 
@@ -160,7 +160,7 @@ List<({String id, String label, List<String> attributes})> authFilters(List<Glam
   String short(GlamaFilter a) {
     final key = a.key.substring('auth:'.length);
     return switch (key) {
-      'none' => appL10n.directoryFilterOpen,
+      'none' => appL10n.noSignIn,
       'oauth2' => appL10n.signIn,
       'api_key' => appL10n.apiKey,
       'basic' => appL10n.login,

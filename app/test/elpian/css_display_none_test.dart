@@ -70,29 +70,22 @@ void main() {
     expect(find.text('VISIBLE'), findsOneWidget);
   });
 
-  testWidgets(
-    'display:none from a matching @media rule hides; non-matching shows',
-    (tester) async {
-      final mgr = GlobalStylesheetManager.shared;
-      final mobile = CSSStylesheet();
-      mobile.addRule('.desktop-only', {'display': 'none !important'});
-      mgr.addMediaQuery('(max-width: 820px)', mobile);
+  testWidgets('display:none from a matching @media rule hides; non-matching shows', (tester) async {
+    final mgr = GlobalStylesheetManager.shared;
+    final mobile = CSSStylesheet();
+    mobile.addRule('.desktop-only', {'display': 'none !important'});
+    mgr.addMediaQuery('(max-width: 820px)', mobile);
 
-      // Narrow viewport → rule matches → hidden.
-      CSSParser.viewportOverride = const Size(400, 900);
-      final engine = ElpianEngine();
-      await tester.pumpWidget(
-        MaterialApp(home: Scaffold(body: engine.renderFromJson(_tree()))),
-      );
-      expect(find.text('DESKTOP'), findsNothing);
-      expect(find.text('ALWAYS'), findsOneWidget);
+    // Narrow viewport → rule matches → hidden.
+    CSSParser.viewportOverride = const Size(400, 900);
+    final engine = ElpianEngine();
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: engine.renderFromJson(_tree()))));
+    expect(find.text('DESKTOP'), findsNothing);
+    expect(find.text('ALWAYS'), findsOneWidget);
 
-      // Wide viewport → rule does not match → visible.
-      CSSParser.viewportOverride = const Size(1366, 900);
-      await tester.pumpWidget(
-        MaterialApp(home: Scaffold(body: engine.renderFromJson(_tree()))),
-      );
-      expect(find.text('DESKTOP'), findsOneWidget);
-    },
-  );
+    // Wide viewport → rule does not match → visible.
+    CSSParser.viewportOverride = const Size(1366, 900);
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: engine.renderFromJson(_tree()))));
+    expect(find.text('DESKTOP'), findsOneWidget);
+  });
 }

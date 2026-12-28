@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/l10n.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
-import 'app_inputs.dart';
+import 'app_text_field.dart';
+import 'page_parts.dart';
 
 /// Rows of name/value pairs (HTTP headers, environment variables).
 class AppPairsEditor extends StatefulWidget {
@@ -66,22 +67,19 @@ class _AppPairsEditorState extends State<AppPairsEditor> {
             child: Row(
               children: [
                 Expanded(
-                  child: TextField(
-                    controller: rows[i].$1,
-                    onChanged: (_) => _emit(),
-                    decoration: InputDecoration(isDense: true, hintText: widget.keyHint),
-                  ),
+                  child: AppTextField(controller: rows[i].$1, hint: widget.keyHint, onChanged: (_) => _emit()),
                 ),
                 SizedBox(width: context.space(8)),
                 Expanded(
-                  child: TextField(
+                  child: AppTextField(
                     controller: rows[i].$2,
-                    obscureText: widget.obscureValues,
+                    hint: widget.valueHint,
+                    obscure: widget.obscureValues,
                     onChanged: (_) => _emit(),
-                    decoration: InputDecoration(isDense: true, hintText: widget.valueHint),
                   ),
                 ),
-                IconButton(
+                RoundAction(
+                  icon: AppIcons.circleMinus,
                   tooltip: context.l10n.remove,
                   onPressed: () {
                     final (k, v) = rows.removeAt(i);
@@ -90,7 +88,6 @@ class _AppPairsEditorState extends State<AppPairsEditor> {
                     setState(() {});
                     _emit();
                   },
-                  icon: const Icon(AppIcons.circleMinus),
                 ),
               ],
             ),

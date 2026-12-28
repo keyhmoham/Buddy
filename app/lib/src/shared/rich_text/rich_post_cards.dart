@@ -47,12 +47,7 @@ class CalloutCard extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(
-              fontSize: context.text.small,
-              fontWeight: context.weight(700),
-              letterSpacing: 0.4,
-              color: color,
-            ),
+            style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(700), color: color),
           ),
           for (final line in lines)
             Padding(

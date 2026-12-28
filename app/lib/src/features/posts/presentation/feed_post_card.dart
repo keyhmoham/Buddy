@@ -7,6 +7,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/when.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/counts.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../design/theme/halo_ring_cache.dart';
 import '../../../design/theme/theme_chrome.dart';
@@ -16,10 +17,9 @@ import '../../../design/tokens/app_surfaces.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_menu.dart';
-import '../../../design/widgets/mini_tag.dart';
+import '../../../design/widgets/app_tag.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/row_parts.dart';
-import '../../../design/widgets/sky_ui.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../../../design/widgets/spark_painter.dart';
 import '../../../domain/models/feed_post.dart';
@@ -29,6 +29,7 @@ import '../../../shared/rich_text/rich_post_cards.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
 import '../../../shared/rich_text/rich_post_preview.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../../../shared/widgets/report_form.dart';
 import 'comments_sheet.dart';
 import 'post_actions.dart';
 import 'post_media_grid.dart';
@@ -118,7 +119,7 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
       widget.onEdited?.call(body.trim());
       say(appL10n.postUpdated);
     } catch (e) {
-      say(appL10n.couldNotUpdateThePost(e));
+      say(appL10n.couldNotUpdateThePost(errorText(e)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -134,7 +135,7 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
       widget.onDeleted?.call();
       say(appL10n.postDeleted);
     } catch (e) {
-      say(appL10n.couldNotDeleteThePost(e));
+      say(appL10n.couldNotDeleteThePost(errorText(e)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -144,13 +145,13 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
     final id = post.serverId;
     if (id == null) return;
     final service = ref.read(buddyServiceProvider);
-    final report = await showReportPostDialog(context);
+    final report = await askPostReport(context);
     if (report == null) return;
     try {
       await service.reportPost(id, reason: report.reason, note: report.note);
       say(appL10n.thanksTheAdminsWillReviewThis2);
     } catch (e) {
-      say(appL10n.couldNotReportThePost(e));
+      say(appL10n.couldNotReportThePost(errorText(e)));
     }
   }
 
@@ -221,7 +222,7 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
                       ),
                     ),
                   ),
-                  if (post.pinned) SoftMetaChip(label: context.l10n.pinned, icon: AppIcons.pinFilled),
+                  if (post.pinned) AppTag(context.l10n.pinned, icon: AppIcons.pinFilled),
                   _menu(scheme, server),
                 ],
               ),
@@ -269,7 +270,7 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
                     fit: StackFit.expand,
                     children: [
                       CustomPaint(painter: SparkPainter(accent), child: const SizedBox.expand()),
-                      Positioned(left: 12, top: 10, child: MiniTag(post.coin ?? 'CHART', accent)),
+                      Positioned(left: 12, top: 10, child: AppTag(post.coin ?? 'CHART', color: accent)),
                     ],
                   ),
                 ),
@@ -280,7 +281,7 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
                   spacing: context.space(6),
                   runSpacing: context.space(6),
                   crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [if (post.workspace != null) SoftMetaChip(label: post.workspace!)],
+                  children: [if (post.workspace != null) AppTag(post.workspace!)],
                 ),
               ],
               const SizedBox(height: AppSpacing.sm - 2),
@@ -331,14 +332,8 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
   }
 
   Widget _menu(ColorScheme scheme, bool server) {
-    PopupMenuItem<String> item(String value, IconData icon, String label, {Color? color}) => PopupMenuItem(
-      value: value,
-      child: ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: Icon(icon, color: color),
-        title: Text(label, style: TextStyle(color: color)),
-      ),
-    );
+    PopupMenuItem<String> item(String value, IconData icon, String label, {Color? color}) =>
+        menuItem(value, icon, label);
     return AppPopupMenuButton<String>(
       tooltip: context.l10n.more,
       enabled: !_busy,

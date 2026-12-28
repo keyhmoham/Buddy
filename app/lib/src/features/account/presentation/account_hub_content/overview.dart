@@ -15,11 +15,11 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
         SettingsGroup(
           caption: context.l10n.identity,
           children: [
-            SettingsInfoRow(label: context.l10n.username, value: '@${me['handle'] ?? '—'}'),
+            SettingsInfoRow(label: context.l10n.username, value: atName(me['handle'] ?? '—')),
             SettingsInfoRow(label: context.l10n.email, value: '${me['email'] ?? ''}'),
             SettingsInfoRow(
               label: context.l10n.emailStatus,
-              trailing: SettingsPill(
+              trailing: AppTag(
                 verified ? context.l10n.verified : context.l10n.notVerified,
                 icon: verified ? AppIcons.circleCheck : AppIcons.circleAlert,
                 color: verified ? AppColors.successOf(context) : AppColors.warningOf(context),
@@ -162,7 +162,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          EyebrowLabel(context.l10n.availableBalance),
+          Text(context.l10n.availableBalance, style: AppRow.subtitleStyle(context)),
           const SizedBox(height: AppSpacing.xs + 2),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -178,7 +178,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
                       children: [
                         TextSpan(
                           text: balance == null ? '—' : groupDigits(whole),
-                          style: TextStyle(fontSize: 38, fontWeight: context.weight(700), letterSpacing: -1),
+                          style: TextStyle(fontSize: 38, fontWeight: context.weight(700)),
                         ),
                         if (fraction.isNotEmpty)
                           TextSpan(
@@ -262,7 +262,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
     final response = asJsonMap(widget.results['spaces.invitations_list']);
     final rows = asJsonMaps(response['invitations']);
     if (rows.isEmpty) {
-      return AdminEmptyState(
+      return ConsoleEmpty(
         context.l10n.noInvitations,
         context.l10n.newProjectInvitationsWillAppearHere,
         icon: AppIcons.mailCheck,
@@ -327,17 +327,17 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AdminSectionCard(
+        ConsoleSection(
           title: context.l10n.signInIdentity,
           child: Column(
             children: [
-              AdminKeyValue(context.l10n.username, '@${me['handle'] ?? '—'}'),
-              AdminKeyValue(context.l10n.email, '${me['email'] ?? '—'}'),
-              AdminKeyValue(
+              ConsoleFact(context.l10n.username, atName(me['handle'] ?? '—')),
+              ConsoleFact(context.l10n.email, '${me['email'] ?? '—'}'),
+              ConsoleFact(
                 context.l10n.emailStatus,
                 me['email_verified'] == true ? appL10n.data('Verified') : appL10n.data('Not verified'),
               ),
-              AdminKeyValue(context.l10n.authentication, asJsonList(config['providers']).join(', ')),
+              ConsoleFact(context.l10n.authentication, asJsonList(config['providers']).join(', ')),
               if (me['email_verified'] != true)
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
@@ -350,7 +350,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
           ),
         ),
         SizedBox(height: context.space(18)),
-        AdminSectionCard(
+        ConsoleSection(
           title: context.l10n.profileAndPassword,
           child: Wrap(
             spacing: context.space(8),
@@ -375,7 +375,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
         ),
         if (widget.notificationsSupported) ...[
           SizedBox(height: context.space(18)),
-          AdminSectionCard(
+          ConsoleSection(
             title: context.l10n.notifications,
             subtitle: context.l10n.keepProjectInvitationsDirectMessagesAnd,
             child: Wrap(
@@ -391,7 +391,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
           ),
         ],
         SizedBox(height: context.space(18)),
-        AdminSectionCard(
+        ConsoleSection(
           title: context.l10n.dangerZone,
           subtitle: context.l10n.permanentlyDeleteYourIdentityProjectsOwned,
           child: Align(

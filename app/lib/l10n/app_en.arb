@@ -282,7 +282,6 @@
   "publishYourFirstSignalAbove": "Publish your first signal above.",
   "edit": "Edit",
   "posts": "Posts",
-  "bots": "Bots",
   "credits": "Credits",
   "workspaces": "Workspaces",
   "displayName": "Display name",
@@ -438,7 +437,6 @@
   "outputPrice": "Output price",
   "removeModel": "Remove model",
   "addModel": "Add model",
-  "imageGenerationOptional": "Image generation (optional)",
   "imageModel": "Image model",
   "eGGptImage1": "e.g. gpt-image-1",
   "creditsImage": "Credits / image",
@@ -520,7 +518,6 @@
   "bearerTokenShownOnceTheOld": "Bearer token (shown once; the old one stops working)",
   "done": "Done",
   "organizationName": "Organization name",
-  "emailDomainsCommaSeparated": "Email domains (comma separated)",
   "directoryScim20": "Directory (SCIM 2.0)",
   "yourIdentityProviderCreatesUpdatesAnd": "Your identity provider creates, updates and offboards people here. Offboarding disables the account, ends its sessions, revokes its connections and stops its computers.",
   "newToken": "New token",
@@ -663,14 +660,6 @@
   "inEffect": "In effect",
   "partlyInEffect": "Partly in effect",
   "notInEffect": "Not in effect",
-  "agentsOnThisNode": "{count} agents on this node",
-  "@agentsOnThisNode": {
-    "placeholders": {
-      "count": {
-        "type": "num"
-      }
-    }
-  },
   "importCatalogue": "Import catalogue",
   "addAgent": "Add agent",
   "marketplace": "Marketplace",
@@ -1107,10 +1096,12 @@
   "refresh": "Refresh",
   "balance": "Balance",
   "bought": "Bought",
-  "packs": "{value} packs · {credits}",
+  "packs": "{value, plural, one{1 pack} other{{value} packs}} · {credits}",
   "@packs": {
     "placeholders": {
-      "value": {},
+      "value": {
+        "type": "int"
+      },
       "credits": {}
     }
   },
@@ -1333,7 +1324,7 @@
   "whereItEndedUp": "Where it ended up",
   "platformLlm": "Platform LLM",
   "platformCompute": "Platform compute",
-  "platformBots": "Platform bots",
+  "platformBots": "Platform agents",
   "unspentCreditsUsersHold": "Unspent credits users hold",
   "computersProviderBillVsWhatYou": "Computers: provider bill vs what you charged",
   "customersCharged": "Customers charged",
@@ -1543,13 +1534,6 @@
   "editedSince": "Edited since",
   "removePost": "Remove post",
   "aiLogEntry": "AI log entry",
-  "promptAnswer": "Prompt:\n{value}\n\nAnswer:\n{value2}",
-  "@promptAnswer": {
-    "placeholders": {
-      "value": {},
-      "value2": {}
-    }
-  },
   "searchPromptOrAnswer": "Search prompt or answer",
   "search2": "Search",
   "couldNotLoadAiLog": "Could not load AI log",
@@ -1882,7 +1866,7 @@
     }
   },
   "capabilities": "Capabilities",
-  "couldNotLoadLlmModels": "Could not load LLM models: {catalogError}",
+  "couldNotLoadLlmModels": "Could not load the models: {catalogError}",
   "@couldNotLoadLlmModels": {
     "placeholders": {
       "catalogError": {}
@@ -1994,7 +1978,6 @@
     }
   },
   "signInOrCreateYourAccount": "Sign in or create your account",
-  "yourFederatedAgenticWorkspace": "Your federated agentic workspace",
   "handleOrEmail": "Handle or email",
   "handle": "Handle",
   "inviteCode": "Invite code",
@@ -2019,7 +2002,6 @@
     }
   },
   "minimise": "Minimise",
-  "reopenFromGadgets": "Reopen from Gadgets",
   "openAsPage": "Open as page",
   "move": "Move {name}",
   "@move": {
@@ -2050,7 +2032,6 @@
   "universal": "Universal",
   "yourAccountEverywhere": "Your account · everywhere",
   "thisWorkspace": "This workspace",
-  "sharedWithItsMembers": "Shared with its members",
   "madeForYouInCreatorMode": "Made for you in Creator mode",
   "onScreenMinimised": "{open} on screen · {docked} minimised",
   "@onScreenMinimised": {
@@ -2114,7 +2095,6 @@
   "installAWholeProductFromOne": "Install a whole product from one JSON document",
   "newOrganization": "New organization",
   "acmeLabs": "Acme Labs",
-  "newOrganization2": "+ New organization",
   "invitedYouToAs": "{invitedBy} invited you to {name} as {role}.",
   "@invitedYouToAs": {
     "placeholders": {
@@ -2124,14 +2104,6 @@
     }
   },
   "join": "Join",
-  "couldNotLoad3": "Could not load: {error}",
-  "@couldNotLoad3": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "keysModelsAndThePlatformCollection": "Keys, models and the platform collection",
-  "buildOnThisNode": "Build on this node",
   "renamePlatform": "Rename platform",
   "newSignUpsToStopAnd": "New sign-ups to @{slug} stop and its frontend goes away. Accounts, spaces and agents already on it stay.",
   "@newSignUpsToStopAnd": {
@@ -2159,20 +2131,18 @@
   "takeTheFrontendDown": "Take the frontend down?",
   "thePlatformSPeopleWillNo": "The platform''s people will no longer be able to open it.",
   "frontend": "Frontend",
-  "publishAnAppTheAgentsOf": "Publish an app the agents of one of your spaces built — Elpian or web, with its own backend — as what this platform''s people open. Its server and page keep using that space''s agents and apps.",
+  "publishAnAppTheAgentsOf": "Publish an app your agents built in one of your spaces. It is what this platform''s people open.",
   "publishAnotherApp": "Publish another app",
   "webApp": "Web app",
-  "elpianAppRunsNativelyInBuddy": "Elpian app · runs natively in Buddy clients",
   "copyAddress": "Copy address",
-  "inTheLoop": "In the loop",
   "thisAppUsesNoAgentsOr": "This app uses no agents or apps of its space.",
-  "peopleOfThisPlatformReachOnly": "People of this platform reach only these. Their use runs as the person who published the frontend and is billed to them.",
+  "peopleOfThisPlatformReachOnly": "People of this platform reach only these. What they use is billed to whoever published the frontend.",
   "androidApp": "Android app",
   "buildAgain": "Build again",
-  "aLightweightAppOfThisPlatform": "A lightweight app of this platform: the Elpian engine and its frontend, nothing else of Buddy. People sign in with their platform accounts, and opening it wakes the platform''s computer wherever they are.",
+  "aLightweightAppOfThisPlatform": "A small app with only this platform in it. People sign in with the accounts they have here.",
   "n3dScenesGodotEngine": "3D scenes (Godot engine)",
-  "theNextBuildCarriesTheGodot": "The next build carries the Godot engine: Scene3D runs live. The app is much larger (arm64 only).",
-  "offAScene3dShowsItsPlaceholder": "Off: a Scene3D shows its placeholder and the app stays small.",
+  "theNextBuildCarriesTheGodot": "The next build can show 3D scenes. The app gets much larger.",
+  "offAScene3dShowsItsPlaceholder": "Off: 3D scenes show a picture instead, and the app stays small.",
   "mb": "{value} MB · {appId}",
   "@mb": {
     "placeholders": {
@@ -2200,9 +2170,9 @@
   "acme": "Acme",
   "next": "Next",
   "urlSlug": "URL slug",
-  "eachPlatformIsAnIsolatedProduct": "Each platform is an isolated product of this organization, with its own accounts, spaces, agents and frontend.",
+  "eachPlatformIsAnIsolatedProduct": "Each platform is a product of its own, with its own accounts, spaces, agents and frontend.",
   "noPlatformYet": "No platform yet",
-  "createAnIsolatedProductEnvironmentFor": "Create an isolated product environment for this organization (it can have several). Its users, spaces and agents stay private unless the node admin bridges it to main Buddy. Auth (password, Google, Apple) is the same system — pass the platform slug when signing people up.",
+  "createAnIsolatedProductEnvironmentFor": "A platform is a product of your own on this node. Its people, spaces and agents stay apart from everyone else’s.",
   "rename": "Rename",
   "agentsApps": "Agents & apps",
   "bridgedToMainBuddyYourUsers": "Bridged to main Buddy: your users and Buddy users can see each other.",
@@ -2214,10 +2184,10 @@
     }
   },
   "localUsers": "Local users",
-  "noPlatformLocalAccountsYetThey": "No platform-local accounts yet. They appear when people sign up with this platform slug.",
-  "platformCollection": "Platform collection",
-  "everyNonAdminProductActionOn": "Every non-admin product action on this node — the same surface the Buddy client uses — callable with a developer key that has Platform access.",
-  "actionsAcrossNamespacesNodeAdministrationAdm": "{count} actions across {count2} namespaces. Node administration (admin.*, admin_*, and the developer console namespace) stays off this door.",
+  "noPlatformLocalAccountsYetThey": "They appear when people sign up on this platform.",
+  "platformCollection": "Calling it",
+  "everyNonAdminProductActionOn": "Everything the app itself can do on this node, called with a key that has access to the platform API.",
+  "actionsAcrossNamespacesNodeAdministrationAdm": "{count} actions in {count2} groups. Node administration is not among them.",
   "@actionsAcrossNamespacesNodeAdministrationAdm": {
     "placeholders": {
       "count": {},
@@ -2226,7 +2196,7 @@
       }
     }
   },
-  "searchNamespaceOrAction": "Search namespace or action",
+  "searchNamespaceOrAction": "Search actions",
   "noActionsMatch": "No actions match.",
   "copyPath": "Copy path",
   "addFunds": "Add funds",
@@ -2238,7 +2208,7 @@
   "itsKeysStopWorkingAndIts": "Its keys stop working and its balance returns to you.",
   "callingTheApi": "Calling the API",
   "copyBaseUrl": "Copy base URL",
-  "platformPostV1PlatformNamespaceAction": "Platform: POST /v1/platform/'{'namespace'}'/'{'action'}' with the same key to drive spaces, bots, tools, desk, messenger, finance, themes and the rest of the product (everything except node administration). Grant the key Platform access under API keys.",
+  "platformPostV1PlatformNamespaceAction": "POST /v1/platform/'{'namespace'}'/'{'action'}' with the same key reaches everything in the app except node administration. The key needs access to the platform API.",
   "yourOwnWallet": "Your own wallet",
   "thisOrganization": "This organization",
   "ofACap": "of a {usd} cap",
@@ -2247,7 +2217,6 @@
       "usd": {}
     }
   },
-  "noCap": "No cap",
   "requestsFailed2": "{count} requests · {count2} failed",
   "@requestsFailed2": {
     "placeholders": {
@@ -2264,7 +2233,6 @@
     }
   },
   "newKey": "New key",
-  "noKeysYetMakeOneTo": "No keys yet. Make one to call the API.",
   "thisMonthRequestsLastUsed": "{usd} this month · {count} requests · last used {date}",
   "@thisMonthRequestsLastUsed": {
     "placeholders": {
@@ -2273,10 +2241,8 @@
       "date": {}
     }
   },
-  "keyOptions": "Key options",
   "callsWithItStopWorkingAt": "Calls with it stop working at once.",
   "itIsRemovedWithItsHistory": "It is removed with its history.",
-  "platform2": "Platform…",
   "copyYourKeyNow": "Copy your key now",
   "itIsShownOnlyThisOnce2": "It is shown only this once.",
   "modelCalls": "Model calls",
@@ -2292,14 +2258,6 @@
     "placeholders": {
       "count": {},
       "count2": {}
-    }
-  },
-  "lastDays": "Last {days} days",
-  "@lastDays": {
-    "placeholders": {
-      "days": {
-        "type": "num"
-      }
     }
   },
   "inOut": "in / out",
@@ -2322,7 +2280,7 @@
   "tryAModel": "Try a model",
   "noLanguageModelIsOfferedYet": "No language model is offered yet.",
   "message2": "Message",
-  "chargedToThisOrganizationLikeAny": "Charged to this organization like any API call.",
+  "chargedToThisOrganizationLikeAny": "Charged to this organization like any call.",
   "inOutMs": "{count} in · {count2} out · {usd} · {latencyMs} ms",
   "@inOutMs": {
     "placeholders": {
@@ -2348,17 +2306,16 @@
     }
   },
   "newComputer": "New computer",
-  "linuxMachinesYourCodeDrivesThrough": "Linux machines your code drives through the API. A running one is billed by the minute and stops after {value} idle minutes.",
+  "linuxMachinesYourCodeDrivesThrough": "Linux machines your code runs through the API. A running one is billed by the minute and stops after {value} idle minutes.",
   "@linuxMachinesYourCodeDrivesThrough": {
     "placeholders": {
       "value": {}
     }
   },
   "noComputersYet": "No computers yet.",
-  "vcpuGbMin": "{status} · {compactDecimal} vCPU · {value} GB · {image} · {compactDecimal2} min",
+  "vcpuGbMin": "{compactDecimal} vCPU · {value} GB · {image} · {compactDecimal2} min",
   "@vcpuGbMin": {
     "placeholders": {
-      "status": {},
       "compactDecimal": {},
       "value": {},
       "image": {},
@@ -2383,7 +2340,7 @@
     }
   },
   "largestFile": "Largest file",
-  "filesYourCodeUploadsThroughThe": "Files your code uploads through the API (/v1/files) show up here.",
+  "filesYourCodeUploadsThroughThe": "Files your code uploads through the API show up here.",
   "deleteFile": "Delete file",
   "theFileIsRemovedForGood": "The file is removed for good.",
   "inviteSomeone": "Invite someone",
@@ -2394,9 +2351,8 @@
     }
   },
   "yourPersonalOrganization": "Your personal organization",
-  "itIsYoursAloneAndUses": "It is yours alone and uses your own balance. Create an organization from the menu above to work with others and keep a separate balance.",
+  "itIsYoursAloneAndUses": "It is yours alone and uses your own balance. Create an organization to work with others and keep a separate balance.",
   "invite": "Invite",
-  "memberOptions": "Member options",
   "make": "Make {r}",
   "@make": {
     "placeholders": {
@@ -2406,7 +2362,6 @@
   "leave": "Leave",
   "editHistory": "Edit history",
   "earlierWordingOfThisMessageNewest": "Earlier wording of this message, newest change first.",
-  "couldNotLoadEditHistory": "Could not load edit history",
   "current": "Current",
   "original": "Original",
   "earlier": "Earlier",
@@ -2474,7 +2429,6 @@
     }
   },
   "forwardTo": "Forward to…",
-  "directChatsAndProjectRoomsYou": "Direct chats and project rooms you can write in.",
   "searchChats": "Search chats",
   "chatsCouldNotBeLoaded": "Chats could not be loaded",
   "noOtherChatsToForwardTo": "No other chats to forward to yet.",
@@ -2734,12 +2688,6 @@
   },
   "agentContribution": "Agent contribution",
   "noOutput": "(no output)",
-  "downloadedBrowser": "Downloaded {name} (browser)",
-  "@downloadedBrowser": {
-    "placeholders": {
-      "name": {}
-    }
-  },
   "couldNotLoadThreads": "Could not load threads: {e}",
   "@couldNotLoadThreads": {
     "placeholders": {
@@ -2762,7 +2710,6 @@
   "eachThreadHasItsOwnHistory": "Each thread has its own history and agent context.",
   "newThread": "New thread",
   "theRoomSMainConversation": "The room''s main conversation",
-  "noOtherThreadsYetOpenOne": "No other threads yet. Open one to start a separate conversation without the room''s history.",
   "threadOptions": "Thread options",
   "deleteThread": "Delete thread",
   "renameThread": "Rename thread",
@@ -3264,8 +3211,8 @@
   "permanentlyDeleteYourIdentityProjectsOwned": "Permanently delete your identity, projects owned only by you, and wallet access.",
   "invitations": "Invitations",
   "projectInvitationsWaitingForYou": "Project invitations waiting for you",
-  "balanceActivityTopUpsAndProject": "Balance, activity, top-ups and project usage",
-  "projectSpendEventsAndModelToken": "Project spend, events and model token accounting",
+  "balanceActivityTopUpsAndProject": "Your credits, and where they went",
+  "projectSpendEventsAndModelToken": "What each space has spent",
   "signInIdentityPasswordAndAccount": "Sign-in identity, password and account controls",
   "notifications2": "Notifications {value}",
   "@notifications2": {
@@ -3412,7 +3359,6 @@
     }
   },
   "wakeAndContinue": "Wake and continue",
-  "giveItAName2": "Give it a name.",
   "aNameCannotContainASlash": "A name cannot contain a slash.",
   "thatNameIsReserved": "That name is reserved.",
   "theFolderAndEverythingInIt": "The folder and everything in it are deleted for everyone in this space.",
@@ -3774,7 +3720,6 @@
   "dictate": "Dictate",
   "stopAndWriteItDown": "Stop and write it down",
   "test": "Test",
-  "gmailCalendarAndOtherAccounts": "Gmail, Calendar and other accounts",
   "accountsAreAppsAddGoogleOr": "Accounts are apps: add Google (or another app) to a project from its Apps, and connect your own account there. Connecting Google adds it to your home project.",
   "telegramSlackTeamsAndSms": "Telegram, Slack, Teams and SMS",
   "talkToYourAgentsWhereYouAre": "Talk to your agents and get your brief where you already are.",
@@ -3816,7 +3761,6 @@
   "sharedFolders": "Shared folders",
   "fromYourProjects": "From your projects",
   "shareAFolderOfAProject": "Share a folder of a project''s computer with your agents in every project. It stays on that computer; they read it, or change it if you allow writing.",
-  "nothingSharedYet": "Nothing shared yet.",
   "read": "Read",
   "readAndWrite": "Read and write",
   "stopSharing": "Stop sharing",
@@ -3969,13 +3913,6 @@
   "postsOfThePeopleYouFollow": "Posts of the people you follow and your spaces",
   "yourDirectChatsByWhoThey": "Your direct chats, by who they are with",
   "fromTheMarket": "From the market",
-  "discoverAcrossThePlatform": "Discover across the platform",
-  "resultsFromWorkspace": "Results from {workspace} workspace",
-  "@resultsFromWorkspace": {
-    "placeholders": {
-      "workspace": {}
-    }
-  },
   "noMatchingResults": "No matching results",
   "tryAnotherQueryOrClearFilters": "Try another query or clear filters.",
   "personOnBuddy": "Person on Buddy",
@@ -4202,7 +4139,6 @@
     }
   },
   "newRoutine": "New routine",
-  "couldNotLoadRoutines": "Could not load routines",
   "noRoutinesYet": "No routines yet",
   "scheduleADelayedOrPeriodicTask": "Schedule a delayed or periodic task: it fires by itself, passes to an agent, or runs inline.",
   "createFirstRoutine": "Create first routine",
@@ -4218,7 +4154,7 @@
       "value": {}
     }
   },
-  "nextRun": "Next run · ",
+  "nextRun": "Next run",
   "untitledRoutine": "Untitled routine",
   "every": "Every {fmtDur}",
   "@every": {
@@ -4232,7 +4168,6 @@
       "fmtDur": {}
     }
   },
-  "runsInline": "Runs inline",
   "agent2": "Agent {target}",
   "@agent2": {
     "placeholders": {
@@ -4249,14 +4184,6 @@
   "@last": {
     "placeholders": {
       "fmtRel": {}
-    }
-  },
-  "untilNextRun": "{round}% until next run",
-  "@untilNextRun": {
-    "placeholders": {
-      "round": {
-        "type": "num"
-      }
     }
   },
   "routineActions": "Routine actions",
@@ -4602,21 +4529,17 @@
       "name": {}
     }
   },
-  "checkingTheServer": "Checking the server…",
   "wasAddedSignInToIt": "{name} was added. Sign in to it from the space’s apps to use it.",
   "@wasAddedSignInToIt": {
     "placeholders": {
       "name": {}
     }
   },
-  "appsGiveThisSpaceSAgents": "Apps give this space’s agents and people new abilities. Search the directory, and one that runs with your own account asks you to sign in at its own website, once.",
+  "appsGiveThisSpaceSAgents": "Give the agents and people here new abilities.",
   "onThisNode": "On this node",
-  "everyAvailableAppIsAlreadyHere": "Every available app is already here.",
   "signInWithYourOwnAccount": "Sign in with your own account",
   "readyToUse": "Ready to use",
-  "orConnectAnMcpServerBy": "Or connect an MCP server by its address",
-  "serverAddress": "Server address",
-  "addServer": "Add server",
+  "serverAddress": "App address",
   "connectYour": "Connect your {label}",
   "@connectYour": {
     "placeholders": {
@@ -4647,8 +4570,12 @@
       "name": {}
     }
   },
-  "thisProviderNeedsAnOauthClient": "This provider needs an OAuth client you create. Give it this redirect address, then paste the client id.",
-  "copyRedirectAddress": "Copy redirect address",
+  "thisProviderNeedsAnOauthClient": "{name} asks you to register an app with it first. Give it this return address, then paste the client id it shows you.",
+  "@thisProviderNeedsAnOauthClient": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "clientSecretIfItHasOne": "Client secret (if it has one)",
   "signInWith": "Sign in with {name}",
   "@signInWith": {
@@ -4656,7 +4583,7 @@
       "name": {}
     }
   },
-  "useAKeyOrTokenInstead": "Use a key or token instead",
+  "useAKeyOrTokenInstead": "Use a key instead",
   "useTheLoginGaveYou": "Use the login {name} gave you.",
   "@useTheLoginGaveYou": {
     "placeholders": {
@@ -4666,7 +4593,6 @@
   "thisAppHasNoSignIn": "This app has no sign-in page: it takes a key from its settings.",
   "itIsCheckedWithTheApp": "It is checked with the app, then kept encrypted on the node, for your account only.",
   "headerOptional": "Header (optional)",
-  "authorization": "Authorization",
   "checking": "Checking…",
   "signInInstead": "Sign in instead",
   "notNow": "Not now",
@@ -4700,8 +4626,7 @@
   "thisProviderNeedsAnOauthClient2": "This provider needs an OAuth client you create.",
   "theProvider": "the provider",
   "thatAppAnsweredButNotAs": "That app answered, but not as an MCP server. It may have moved: try another.",
-  "theMcpDirectoryCouldNotBe": "The MCP directory could not be reached just now.",
-  "theMcpDirectoryIsNotSet": "The MCP directory is not set up on this node yet. An administrator adds a Glama API key. You can still connect an app by its address below.",
+  "theMcpDirectoryCouldNotBe": "The app directory could not be reached just now.",
   "nothingIsListedForThisFilter": "Nothing is listed for this filter.",
   "noMatchingAppsTryADifferent": "No matching apps. Try a different word, or connect the app by its address below.",
   "showMore": "Show more",
@@ -4714,12 +4639,6 @@
       "more": {
         "type": "num"
       }
-    }
-  },
-  "toolQuality": "Tool quality {qualityLabel}",
-  "@toolQuality": {
-    "placeholders": {
-      "qualityLabel": {}
     }
   },
   "login": "Login",
@@ -4738,7 +4657,6 @@
   "hair": "Hair",
   "accent": "Accent",
   "decillionAssistant": "Decillion assistant",
-  "couldNotLoadSpaces": "Could not load spaces",
   "toolbox": "Toolbox",
   "noSpacesYet": "No spaces yet",
   "place": "Place",
@@ -4815,12 +4733,10 @@
   "strikethrough": "Strikethrough",
   "inlineCode": "Inline code",
   "mention": "Mention",
-  "selectTextThenFormatIt": "Select text, then format it",
   "plainText": "Plain text",
   "writeSomething": "Write something…",
   "heading": "Heading",
   "aQuoteWorthSharing": "A quote worth sharing",
-  "removeBlock": "Remove block",
   "blockActions": "Block actions",
   "moveUp": "Move up",
   "moveDown": "Move down",
@@ -4956,7 +4872,6 @@
   },
   "aPost3": "a post",
   "forwardedFrom2": "Forwarded from ",
-  "closeReport": "Close report",
   "reportedTheAdminsWillTakeA": "Reported. The admins will take a look.",
   "couldNotReport": "Could not report: {e}",
   "@couldNotReport": {
@@ -4966,7 +4881,6 @@
   },
   "theNodeSAdminsWillSee": "The node''s admins will see the latest messages of this chat.",
   "theNodeSAdminsWillSee2": "The node''s admins will see this message and the ones before it.",
-  "anythingToAddOptional": "Anything to add (optional)",
   "reportThisChat": "Report this chat",
   "reportThisMessage": "Report this message",
   "chatsList": "chats list",
@@ -5169,7 +5083,7 @@
   "browseAgentsThenAddOneTo": "Browse agents, then add one to a workspace or a direct chat.",
   "couldnTLoadMoreTapTo": "Couldn''t load more. Tap to retry",
   "addToASpace": "Add to a space",
-  "chooseWhereShouldLiveAWorkspace": "Choose where {listingName} should live — a workspace or a direct chat.",
+  "chooseWhereShouldLiveAWorkspace": "Choose where {listingName} goes: a workspace or a direct chat.",
   "@chooseWhereShouldLiveAWorkspace": {
     "placeholders": {
       "listingName": {}
@@ -5178,12 +5092,12 @@
   "createAWorkspaceOrOpenA": "Create a workspace or open a direct chat, then add from here.",
   "directChats": "Direct chats",
   "publishToTheMarket": "Publish to the market",
-  "pickOneOfYourBotsAnd": "Pick one of your bots and set how it is listed.",
-  "youHaveNoBotsYetCreate": "You have no bots yet. Create an agent or app first.",
+  "pickOneOfYourBotsAnd": "Pick one of your agents or apps and set how it is listed.",
+  "youHaveNoBotsYetCreate": "You have no agents or apps yet. Create one first.",
   "bot": "Bot",
   "youHaveNoAgentsYet": "You have no agents yet.",
   "youHaveNoAppsYet": "You have no apps yet.",
-  "leaveEmptyToUseTheBot": "Leave empty to use the bot’s name.",
+  "leaveEmptyToUseTheBot": "Leave empty to use its own name.",
   "freeToAddUsageIsStill2": "Free to add; usage is still billed.",
   "applied": "Applied “{name}”",
   "@applied": {
@@ -5218,14 +5132,6 @@
       "chatId": {}
     }
   },
-  "gatewayexception": "GatewayException({status}, {code}): {message}",
-  "@gatewayexception": {
-    "placeholders": {
-      "status": {},
-      "code": {},
-      "message": {}
-    }
-  },
   "conversation": "Conversation",
   "managedElpianVm": "Managed · Elpian VM",
   "managedQuickjs": "Managed · QuickJS",
@@ -5242,14 +5148,6 @@
       "year": {},
       "value": {},
       "value2": {}
-    }
-  },
-  "apiexception": "ApiException({status}, {code}): {message}",
-  "@apiexception": {
-    "placeholders": {
-      "status": {},
-      "code": {},
-      "message": {}
     }
   },
   "theServerDidNotAnswerIn": "The server did not answer in time",
@@ -5504,13 +5402,7 @@
     }
   },
   "pinnedApp": "pinned app",
-  "modelsOpenAiCompatibleCalls": "Models: OpenAI-compatible Bearer calls to /v1/chat/completions, /v1/embeddings, /v1/images/generations, /v1/models and more{host}.",
-  "@modelsOpenAiCompatibleCalls": {
-    "placeholders": {
-      "host": {}
-    }
-  },
-  "onYourNodesDeveloperHost": " on your node''s developer host",
+  "modelsOpenAiCompatibleCalls": "Calls in the OpenAI format: /v1/chat/completions, /v1/embeddings, /v1/images/generations, /v1/models and more.",
   "logStatusLine": "Status {status} · {latency} ms · {cost}",
   "@logStatusLine": {
     "placeholders": {
@@ -5537,12 +5429,6 @@
     "placeholders": {
       "key": {},
       "date": {}
-    }
-  },
-  "logErrorLine": "Error {error}",
-  "@logErrorLine": {
-    "placeholders": {
-      "error": {}
     }
   },
   "logRequestTitle": "Request",
@@ -5906,14 +5792,6 @@
       "e": {}
     }
   },
-  "countFound": "{count} found",
-  "@countFound": {
-    "placeholders": {
-      "count": {
-        "type": "num"
-      }
-    }
-  },
   "n00000600": "00:00 – 06:00",
   "n100": "100",
   "n200": "200",
@@ -5936,14 +5814,6 @@
   "whoMayVideoCallYou": "Who may video-call you",
   "whoMayVoiceCallYou": "Who may voice-call you",
   "credits2": "credits",
-  "roomsTag": "{count} ROOMS",
-  "@roomsTag": {
-    "placeholders": {
-      "count": {
-        "type": "num"
-      }
-    }
-  },
   "pinned2": "Pinned",
   "recent": "Recent",
   "room3": "ROOM",
@@ -6240,7 +6110,6 @@
       }
     }
   },
-  "directoryFilterOpen": "Open",
   "locTitle": "Send location",
   "locSendSelected": "Send selected location",
   "locSendCurrent": "Send my current location",
@@ -6297,5 +6166,203 @@
   "hideDesk": "Hide desk",
   "hideRoutines": "Hide routines",
   "hideWork": "Hide work",
-  "hiddenUntilSomethingNew": "Hidden until something new is added. Ask an agent in the chat to bring it back."
+  "hiddenUntilSomethingNew": "Hidden until something new is added. Ask an agent in the chat to bring it back.",
+  "somethingWentWrong": "Something went wrong. Try again.",
+  "addOrganization": "Add an organization",
+  "editOrganization": "Edit the organization",
+  "weSentACodeTo": "We sent a code to {email}. Type it here with the password you want.",
+  "@weSentACodeTo": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "enterANumberFrom": "Enter a number from {least} up.",
+  "@enterANumberFrom": {
+    "placeholders": {
+      "least": {}
+    }
+  },
+  "thatIsNoPhoneNumber": "That is not a phone number.",
+  "iconOptional": "Icon (optional)",
+  "colorOptional": "Colour (optional)",
+  "sendItAgain": "Send it again",
+  "sendAgainIn": "Send again in {seconds} s",
+  "@sendAgainIn": {
+    "placeholders": {
+      "seconds": {}
+    }
+  },
+  "returnAddress": "Return address",
+  "isPublished": "{name} is published.",
+  "@isPublished": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "output": "Output",
+  "cpu": "Processor",
+  "whatItMayDo": "What it may do",
+  "asTheNodeAllows": "As this server allows",
+  "writingWorkflows": "Writing workflows",
+  "prompt": "Question",
+  "markupPercent": "Markup (%)",
+  "useLatinLettersOrDigits": "Use letters a to z or digits.",
+  "imageModelOptional": "Image model (optional)",
+  "steps": "Steps",
+  "noStepsRan": "No steps ran.",
+  "rolledBack": "Rolled back",
+  "log": "Log",
+  "cancelling": "Cancelling…",
+  "cancelRun": "Cancel the run",
+  "createdUpdatedUnchanged": "{created} created, {updated} updated, {unchanged} unchanged",
+  "@createdUpdatedUnchanged": {
+    "placeholders": {
+      "created": {},
+      "updated": {},
+      "unchanged": {}
+    }
+  },
+  "fromTheDirectory": "From the directory",
+  "notListed": "Not listed?",
+  "addByAddress": "Add by address",
+  "pasteTheAddressItsMakerGives": "Paste the address its maker gives you.",
+  "quality": "Quality",
+  "whatAgentsMayDoWithIt": "What agents may do with it.",
+  "nothingForNow": "Nothing for now",
+  "itsLook": "Its look",
+  "moreSettings": "More settings",
+  "stepsAbilitiesAndItsComputer": "Steps, abilities and its computer",
+  "choose": "Choose",
+  "noWorkYet": "No work yet",
+  "developerYourKeys": "Your keys",
+  "developerYourComputers": "Your computers",
+  "developerBaseAddress": "Address",
+  "developerFilesCount": "{count} files",
+  "@developerFilesCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "developerFailedCount": "{count} failed",
+  "@developerFailedCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "developerSpendByDay": "Spend by day",
+  "developerFirstKeyHint": "Make one to call the API from your code.",
+  "developerNoKeys": "No keys yet",
+  "developerNoFiles": "No files yet",
+  "developerNoUsers": "No accounts yet",
+  "developerKeyOnPlatform": "on {name}",
+  "@developerKeyOnPlatform": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "developerContext": "{count} context",
+  "@developerContext": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "developerUses": "uses {names}",
+  "@developerUses": {
+    "placeholders": {
+      "names": {}
+    }
+  },
+  "developerYouName": "{name} (you)",
+  "@developerYouName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "developerPeriodDays": "{days} days",
+  "@developerPeriodDays": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "developerSwitchOrganization": "Switch organization",
+  "workflowInstaller": "Installer",
+  "workflowInstallerAbout": "One document that sets up a whole product: platform, keys, spaces, agents and apps. Running it again changes only what differs.",
+  "workflowOpenFile": "Open file",
+  "workflowGuide": "Writing guide",
+  "workflowTemplate": "Start from a template",
+  "workflowDocument": "Workflow (JSON)",
+  "workflowInputs": "Inputs (JSON object)",
+  "workflowSecret": "Secret {name}",
+  "@workflowSecret": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "workflowSecretRequired": "Secret {name} (required)",
+  "@workflowSecretRequired": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "workflowSecretHelp": "Never stored, and hidden in the report of the run.",
+  "workflowValidate": "Validate",
+  "workflowPlanning": "Planning…",
+  "workflowRunAsk": "Run this workflow?",
+  "workflowRunText": "It acts as you: it can change spaces, agents, apps, keys and platforms, and spend from the wallet. Plan it first to see what it would do.",
+  "workflowValid": "Valid: {name} · {steps} steps · {assets} assets",
+  "@workflowValid": {
+    "placeholders": {
+      "name": {},
+      "steps": {},
+      "assets": {}
+    }
+  },
+  "workflowEmpty": "Write or open a workflow first.",
+  "workflowNotObject": "A workflow is a JSON object.",
+  "workflowNotJson": "Not valid JSON: {why}",
+  "@workflowNotJson": {
+    "placeholders": {
+      "why": {}
+    }
+  },
+  "workflowNoRuns": "No runs yet",
+  "workflowNoRunsText": "Plan or run a workflow above.",
+  "workflowRuns": "Runs",
+  "workflowByKey": "by an API key",
+  "developerNoFrontend": "Nothing published yet",
+  "developerSetCap": "No cap · tap to set one",
+  "addABlock": "Add a block",
+  "whatBuddyIsFor": "Your chats, your work and your agents in one place",
+  "emptyMessage": "No text",
+  "noKey": "No key",
+  "countModels": "{count, plural, =1{1 model} other{{count} models}}",
+  "@countModels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countOn": "{count} on",
+  "@countOn": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "noSignIn": "No sign-in",
+  "productivity": "Productivity",
+  "categoryData": "Data",
+  "business": "Business",
+  "education": "Education",
+  "legal": "Legal",
+  "supportCategory": "Support",
+  "builtIn": "Built-in",
+  "adminSummary": "Summary",
+  "profileAndAccess": "Profile & access",
+  "revoked": "Revoked",
+  "itsPassword": "Its password",
+  "fromTheAppsSettings": "From the app’s settings",
+  "aTokenFromTheApp": "A token from the app",
+  "accessTokenShort": "Token",
+  "developerRole": "Developer"
 }

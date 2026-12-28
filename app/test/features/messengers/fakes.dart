@@ -152,6 +152,12 @@ class FakeMessengerApi implements MessengerApi {
   @override
   Future<void> logout(String platform, String loginId) async => loggedOut.add('$platform:$loginId');
 
+  final agentsOutside = <String>[];
+
+  @override
+  Future<void> setAgentsOutside(String platform, String loginId, {required bool on}) async =>
+      agentsOutside.add('$platform:$loginId:$on');
+
   /// What each network's sync answers, in order (the last one repeats); empty: settled with the chats it has.
   final Map<String, List<PlatformSync>> syncScript = {};
   final syncCalls = <String>[];

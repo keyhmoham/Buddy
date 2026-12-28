@@ -2,11 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/customization/app_style.dart';
+import '../../design/customization/props/shape_props.dart';
 import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/app_chip.dart';
 import '../../design/widgets/app_menu.dart';
+import '../../design/widgets/glass_surface.dart';
+import '../../design/widgets/page_parts.dart';
+import '../../design/widgets/row_parts.dart';
+import '../../design/widgets/settings_kit.dart';
 import 'markup_block_editors.dart';
 import 'markup_document.dart';
 import 'markup_text_controller.dart';
@@ -40,7 +47,7 @@ class BlockCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final p = context.palette;
     return Padding(
       padding: context.insets(const EdgeInsets.only(bottom: 8)),
       child: Focus(
@@ -49,59 +56,55 @@ class BlockCard extends StatelessWidget {
         onFocusChange: (has) {
           if (has) onFocus(null);
         },
-        child: AnimatedContainer(
-          duration: context.motion(160),
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
           decoration: ShapeDecoration(
-            color: context.surfaceColor(SurfaceRole.insetSoft),
-            shape: context.style.shapeOf(
-              context.corners(16),
-              side: BorderSide(
-                color: active ? scheme.primary.withValues(alpha: .7) : scheme.outlineVariant.withValues(alpha: .45),
-                width: active ? 1.5 : 1,
-              ),
+            shape: context.style.shape(
+              context.style(ShapeProps.card),
+              side: active ? BorderSide(color: p.accent, width: 1.5) : BorderSide.none,
             ),
           ),
-          padding: context.insets(const EdgeInsets.fromLTRB(6, 4, 6, 10)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  ReorderableDragStartListener(
-                    index: index,
-                    child: MouseRegion(
-                      cursor: SystemMouseCursors.grab,
-                      child: Padding(
-                        padding: context.insets(const EdgeInsets.all(6)),
-                        child: Icon(AppIcons.gripVertical, size: context.iconSize(18), color: scheme.outline),
+          child: GlassSurface(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    ReorderableDragStartListener(
+                      index: index,
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.grab,
+                        child: SizedBox(
+                          width: 36,
+                          height: 44,
+                          child: Icon(AppIcons.gripVertical, size: context.iconSize(18), color: p.muted),
+                        ),
                       ),
                     ),
-                  ),
-                  Icon(block.kind.icon, size: context.iconSize(16), color: scheme.primary),
-                  SizedBox(width: context.space(6)),
-                  Text(
-                    block.kind.label,
-                    style: TextStyle(
-                      fontSize: context.text.small,
-                      fontWeight: context.weight(700),
-                      color: scheme.onSurfaceVariant,
+                    Text(
+                      block.kind.label,
+                      style: TextStyle(
+                        fontSize: context.text.small,
+                        fontWeight: context.weight(600),
+                        color: p.secondary,
+                      ),
                     ),
-                  ),
-                  SizedBox(width: context.space(8)),
-                  Expanded(child: _headerControls(context, scheme)),
-                  _BlockMenu(
-                    first: first,
-                    last: last,
-                    kind: block.kind,
-                    onRemove: onRemove,
-                    onDuplicate: onDuplicate,
-                    onMove: onMove,
-                    onConvert: onConvert,
-                  ),
-                ],
-              ),
-              Padding(padding: context.insets(const EdgeInsets.fromLTRB(8, 2, 8, 0)), child: _editor(context, scheme)),
-            ],
+                    SizedBox(width: context.space(12)),
+                    Expanded(child: _headerControls(context)),
+                    _BlockMenu(
+                      first: first,
+                      last: last,
+                      kind: block.kind,
+                      onRemove: onRemove,
+                      onDuplicate: onDuplicate,
+                      onMove: onMove,
+                      onConvert: onConvert,
+                    ),
+                  ],
+                ),
+                Padding(padding: context.insets(const EdgeInsets.fromLTRB(12, 0, 12, 12)), child: _editor(context)),
+              ],
+            ),
           ),
         ),
       ),
@@ -109,25 +112,14 @@ class BlockCard extends StatelessWidget {
   }
 
   /// Controls that belong in the block's header: a heading's level, a
-  /// list's kind, a chart's type, a code block's language.
-  Widget _headerControls(BuildContext context, ColorScheme scheme) {
-    Widget chips<T>(List<(T, String)> options, T selected, ValueChanged<T> on) => Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Wrap(
-        spacing: context.space(4),
-        runSpacing: context.space(4),
-        children: [
-          for (final (value, label) in options)
-            ChoiceChip(
-              label: Text(label, style: TextStyle(fontSize: context.text.small)),
-              selected: value == selected,
-              showCheckmark: false,
-              visualDensity: VisualDensity.compact,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              onSelected: (_) => on(value),
-            ),
-        ],
-      ),
+  /// chart's type, a code block's language.
+  Widget _headerControls(BuildContext context) {
+    Widget chips<T>(List<(T, String)> options, T selected, ValueChanged<T> on) => Wrap(
+      spacing: context.space(6),
+      children: [
+        for (final (value, label) in options)
+          AppChip(label: label, selected: value == selected, onTap: () => on(value)),
+      ],
     );
     switch (block.kind) {
       case DesignKind.heading:
@@ -135,9 +127,6 @@ class BlockCard extends StatelessWidget {
           block.level = v;
           onChanged();
         });
-      case DesignKind.bullets:
-      case DesignKind.numbers:
-        return chips([(DesignKind.bullets, '• Bullets'), (DesignKind.numbers, '1. Numbers')], block.kind, onConvert);
       case DesignKind.chart:
         return chips([('bar', appL10n.data('Bars')), ('line', appL10n.data('Line'))], block.chartType, (v) {
           block.chartType = v;
@@ -146,20 +135,12 @@ class BlockCard extends StatelessWidget {
       case DesignKind.code:
         return Align(
           alignment: AlignmentDirectional.centerStart,
-          child: DropdownButton<String>(
-            value: designCodeLanguages.contains(block.language) ? block.language : '',
-            isDense: true,
-            underline: const SizedBox.shrink(),
-            borderRadius: context.corners(12),
-            style: TextStyle(fontSize: context.text.small, color: scheme.onSurface),
-            items: [
-              for (final l in designCodeLanguages)
-                DropdownMenuItem(value: l, child: Text(l.isEmpty ? context.l10n.plainText : l)),
-            ],
-            onChanged: (v) {
-              block.language = v ?? '';
-              onChanged();
-            },
+          child: Builder(
+            builder: (context) => AppChip(
+              label: block.language.isEmpty ? context.l10n.plainText : block.language,
+              icon: AppIcons.chevronsUpDown,
+              onTap: () => _pickLanguage(context),
+            ),
           ),
         );
       default:
@@ -167,7 +148,20 @@ class BlockCard extends StatelessWidget {
     }
   }
 
-  Widget _editor(BuildContext context, ColorScheme scheme) {
+  Future<void> _pickLanguage(BuildContext context) async {
+    final language = await showSettingsChoice(
+      context,
+      title: context.l10n.languageTitle,
+      value: block.language,
+      choices: [for (final l in designCodeLanguages) AppChoice(l, l.isEmpty ? context.l10n.plainText : l)],
+    );
+    if (language == null) return;
+    block.language = language;
+    onChanged();
+  }
+
+  Widget _editor(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     InputDecoration plain(String hint) => InputDecoration(
       hintText: hint,
       isDense: true,
@@ -212,9 +206,9 @@ class BlockCard extends StatelessWidget {
           maxLines: 2,
           style: TextStyle(
             fontSize: switch (block.level) {
-              1 => 22.0,
-              2 => 19.0,
-              _ => 16.5,
+              1 => context.text.title,
+              2 => context.text.heading,
+              _ => context.text.body,
             },
             fontWeight: context.weight(700),
             height: 1.25,
@@ -266,7 +260,7 @@ class BlockCard extends StatelessWidget {
               maxLines: 14,
               style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label, height: 1.45),
               decoration: plain(
-                block.kind == DesignKind.code ? appL10n.data('// Paste or write code') : context.l10n.markup,
+                block.kind == DesignKind.code ? appL10n.data('// Paste or write code') : context.l10n.customMarkup,
               ),
             ),
           ),
@@ -284,7 +278,7 @@ class BlockCard extends StatelessWidget {
       case DesignKind.divider:
         return Padding(
           padding: context.insets(const EdgeInsets.symmetric(vertical: 8)),
-          child: Divider(height: 1, color: scheme.outlineVariant.withValues(alpha: .8)),
+          child: const RowLine(inset: 0),
         );
     }
   }
@@ -308,23 +302,7 @@ class _BlockMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    PopupMenuItem<VoidCallback> item(
-      IconData icon,
-      String label,
-      VoidCallback on, {
-      bool enabled = true,
-      Color? color,
-    }) => PopupMenuItem(
-      value: on,
-      enabled: enabled,
-      child: ListTile(
-        dense: true,
-        contentPadding: EdgeInsets.zero,
-        leading: Icon(icon, size: context.iconSize(20), color: color),
-        title: Text(label, style: TextStyle(color: color)),
-      ),
-    );
+    final l = context.l10n;
     final turnInto = [
       if (kind.isText || kind.isList)
         for (final k in [
@@ -336,32 +314,16 @@ class _BlockMenu extends StatelessWidget {
         ])
           if (k != kind) k,
     ];
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton(
-          tooltip: context.l10n.removeBlock,
-          visualDensity: VisualDensity.compact,
-          iconSize: context.iconSize(18),
-          onPressed: onRemove,
-          icon: Icon(AppIcons.trash2, color: scheme.outline),
-        ),
-        AppPopupMenuButton<VoidCallback>(
-          tooltip: context.l10n.blockActions,
-          icon: Icon(AppIcons.more, size: context.iconSize(18), color: scheme.outline),
-          onSelected: (on) => on(),
-          itemBuilder: (_) => [
-            item(AppIcons.arrowUp, context.l10n.moveUp, () => onMove(-1), enabled: !first),
-            item(AppIcons.arrowDown, context.l10n.moveDown, () => onMove(1), enabled: !last),
-            item(AppIcons.copy, context.l10n.duplicate, onDuplicate),
-            if (turnInto.isNotEmpty) ...[
-              const PopupMenuDivider(),
-              for (final k in turnInto) item(k.icon, context.l10n.turnInto(k.label.toLowerCase()), () => onConvert(k)),
-            ],
-            const PopupMenuDivider(),
-            item(AppIcons.trash2, context.l10n.remove, onRemove, color: scheme.error),
-          ],
-        ),
+    return AppPopupMenuButton<VoidCallback>(
+      tooltip: l.blockActions,
+      icon: Icon(AppIcons.more, size: context.iconSize(18), color: context.palette.muted),
+      onSelected: (on) => on(),
+      itemBuilder: (_) => [
+        if (!first) menuItem(() => onMove(-1), AppIcons.arrowUp, l.moveUp),
+        if (!last) menuItem(() => onMove(1), AppIcons.arrowDown, l.moveDown),
+        menuItem(onDuplicate, AppIcons.copy, l.duplicate),
+        for (final k in turnInto) menuItem(() => onConvert(k), k.icon, l.turnInto(k.label.toLowerCase())),
+        menuItem(onRemove, AppIcons.trash2, l.remove, danger: true),
       ],
     );
   }
@@ -481,12 +443,11 @@ class _ListEditorState extends State<_ListEditor> {
                   ),
                 ),
               ),
-              IconButton(
+              RoundAction(
+                icon: AppIcons.close,
                 tooltip: context.l10n.removeItem,
-                visualDensity: VisualDensity.compact,
-                iconSize: context.iconSize(16),
+                iconSize: 16,
                 onPressed: () => _remove(i),
-                icon: Icon(AppIcons.close, color: scheme.outline),
               ),
             ],
           ),

@@ -3,13 +3,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/inline_text.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../core/utils/format_bytes.dart';
+import '../../../../core/utils/text_direction.dart';
 import '../../../../design/customization/app_style.dart';
 import '../../../../design/theme/pack_switch.dart';
 import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
+import '../../../../design/widgets/app_form.dart';
 import '../../../../design/widgets/corner_clip.dart';
 import '../../../../design/widgets/page_metrics.dart';
 import '../../../../design/widgets/page_parts.dart';
@@ -76,32 +79,20 @@ String sourcesLine(BuildContext context, List<FindSource> on) {
 }
 
 /// Asks before a search the network may hold against the account.
-Future<bool> _agreeToRisk(BuildContext context, FindSource s) async =>
-    await showDialog<bool>(
-      context: context,
-      builder: (c) {
-        final net = networkName(s.platform);
-        return AlertDialog(
-          icon: const Icon(AppIcons.shield),
-          title: Text(inlineText(c, 'Search $net from here?', 'از اینجا در $net جستجو شود؟')),
-          content: Text(
-            inlineText(
-              c,
-              '$net does not allow other apps to search with your account, and may limit or suspend it. Turn this on only if you accept that.',
-              '$net اجازه نمی‌دهد برنامه‌های دیگر با حساب شما جستجو کنند و ممکن است حساب را محدود یا مسدود کند. فقط اگر این را می‌پذیرید روشن کنید.',
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: Text(inlineText(c, 'Leave it off', 'خاموش بماند')),
-            ),
-            TextButton(onPressed: () => Navigator.pop(c, true), child: Text(inlineText(c, 'Turn on', 'روشن شود'))),
-          ],
-        );
-      },
-    ) ??
-    false;
+Future<bool> _agreeToRisk(BuildContext context, FindSource s) {
+  final net = networkName(s.platform);
+  return askFirst(
+    context,
+    title: inlineText(context, 'Search $net from here?', 'از اینجا در $net جستجو شود؟'),
+    text: inlineText(
+      context,
+      '$net does not allow other apps to search with your account, and may limit or suspend it. Turn this on only if you accept that.',
+      '$net اجازه نمی‌دهد برنامه‌های دیگر با حساب شما جستجو کنند و ممکن است حساب را محدود یا مسدود کند. فقط اگر این را می‌پذیرید روشن کنید.',
+    ),
+    action: inlineText(context, 'Turn on', 'روشن شود'),
+    cancel: inlineText(context, 'Leave it off', 'خاموش بماند'),
+  );
+}
 
 /// Which networks are searched and for what, with the risky searches apart.
 class SourcesSheet extends StatelessWidget {
@@ -539,7 +530,7 @@ class FindFailures extends StatelessWidget {
                       )
                     : (s.error.trim().isEmpty
                           ? inlineText(context, '$net did not answer.', '$net پاسخ نداد.')
-                          : '$net: ${s.error}');
+                          : '$net: ${errorText(s.error)}');
                 return Padding(
                   padding: context.insets(const EdgeInsets.symmetric(vertical: 2, horizontal: 4)),
                   child: Row(

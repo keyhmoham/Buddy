@@ -77,7 +77,7 @@ void main() {
       expect(result, isNull);
       await tester.tap(find.byKey(const ValueKey('contact-2')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('contact-confirm')));
+      await tester.tap(find.widgetWithText(FilledButton, 'Send'));
       await tester.pumpAndSettle();
       expect((result!.name, result!.phone), ('Bob', '+1 555 123 4567'));
     });
@@ -115,16 +115,13 @@ void main() {
       await tester.enterText(find.byKey(const ValueKey('contact-name')), 'Zed');
       await tester.enterText(find.byKey(const ValueKey('contact-phone')), '12');
       await tester.pump();
-      expect(
-        tester.widget<FilledButton>(find.byKey(const ValueKey('contact-send'))).onPressed,
-        isNull,
-        reason: 'a too short number',
-      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Send'));
+      await tester.pumpAndSettle();
+      expect(result, isNull, reason: 'a too short number');
+      expect(find.text('That is not a phone number.'), findsOneWidget);
       await tester.enterText(find.byKey(const ValueKey('contact-phone')), '+44 20 7946 0958');
       await tester.pump();
-      await tester.tap(find.byKey(const ValueKey('contact-send')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('contact-confirm')));
+      await tester.tap(find.widgetWithText(FilledButton, 'Send'));
       await tester.pumpAndSettle();
       expect((result!.name, result!.phone), ('Zed', '+44 20 7946 0958'));
     });

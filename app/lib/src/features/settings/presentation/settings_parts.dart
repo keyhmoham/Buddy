@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../data/providers.dart';
 import '../../../design/customization/app_style.dart';
@@ -8,10 +9,10 @@ import '../../../design/customization/theme_pack.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/app_tag.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/row_parts.dart';
-import '../../../design/widgets/sky_ui.dart';
 import '../../../shared/widgets/avatar.dart';
 
 /// Rebuilds a row with the messengers it counts.
@@ -48,7 +49,7 @@ class AccountCard extends ConsumerWidget {
           subtitle: handle.isEmpty
               ? null
               : Text(
-                  '\u200E@$handle',
+                  atName(handle),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppRow.subtitleStyle(context),
@@ -77,7 +78,7 @@ class LinkTile extends StatelessWidget implements SubtitledRow {
     label: label,
     subtitle: subtitle,
     onTap: onTap,
-    trailing: onTap == null ? SoftMetaChip(label: context.l10n.soon, accent: context.palette.secondary) : null,
+    trailing: onTap == null ? AppTag(context.l10n.soon, color: context.palette.secondary) : null,
   );
 }
 

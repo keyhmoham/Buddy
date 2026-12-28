@@ -8,6 +8,7 @@ import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_spacing.dart';
 import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/app_text_field.dart';
 import 'pet.dart';
 import 'pet_labels.dart';
 import 'pet_look.dart';
@@ -54,13 +55,7 @@ class _PetCreatorState extends State<PetCreator> {
       (PetMood.sleeping, l.petMoodSleepy),
     ];
 
-    Widget label(String text) => Padding(
-      padding: context.insets(const EdgeInsets.only(top: AppSpacing.xxs)),
-      child: Text(
-        text,
-        style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(500), color: scheme.onSurfaceVariant),
-      ),
-    );
+    Widget label(String text) => AppFieldLabel(text);
 
     Widget option({
       required String group,
@@ -124,7 +119,6 @@ class _PetCreatorState extends State<PetCreator> {
                       style: TextStyle(
                         fontSize: context.text.small,
                         fontWeight: context.weight(700),
-                        letterSpacing: .3,
                         color: scheme.onPrimary,
                       ),
                     ),

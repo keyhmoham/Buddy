@@ -315,16 +315,16 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     await pumpViewer(tester, service, 'site/index.html');
     expect(find.byType(CodeView), findsOneWidget);
-    expect(find.byTooltip('Preview'), findsNothing);
+    expect(find.byTooltip('Source'), findsNothing);
     expect(find.textContaining('<h1>Hi</h1>', findRichText: true), findsWidgets);
     debugDefaultTargetPlatformOverride = null;
     // Where they can, it opens rendered, its source a toggle away.
     await pumpViewer(tester, service, 'site/index.html');
-    expect(find.byTooltip('Preview'), findsOneWidget);
     expect(find.byType(CodeView), findsNothing);
     await tester.tap(find.byTooltip('Source'));
     await tester.pumpAndSettle();
     expect(find.byType(CodeView), findsOneWidget);
+    expect(find.byTooltip('Preview'), findsOneWidget);
 
     await pumpViewer(tester, service, 'blob.bin');
     expect(find.textContaining('Binary file'), findsOneWidget);
@@ -386,6 +386,7 @@ void main() {
     await tester.tap(find.text('New folder'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'notes');
+    await tester.pump();
     await tester.tap(find.text('Create'));
     await tester.pumpAndSettle();
     expect(service.changes, ['mkdir notes']);
@@ -398,6 +399,7 @@ void main() {
     await tester.tap(find.text('New file'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'todo.md');
+    await tester.pump();
     await tester.tap(find.text('Create'));
     await tester.pumpAndSettle();
     expect(service.changes.last, 'write notes/todo.md');
@@ -410,6 +412,7 @@ void main() {
     await tester.tap(find.text('Rename'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'plan.md');
+    await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Rename'));
     await tester.pumpAndSettle();
     expect(service.changes.last, 'move notes/todo.md notes/plan.md');

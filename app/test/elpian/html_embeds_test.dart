@@ -6,11 +6,9 @@ import 'package:buddy/src/elpian/html_widgets/html_object.dart';
 import 'package:buddy/src/elpian/models/elpian_node.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-ElpianNode area(String shape, String coords) =>
-    ElpianNode(type: 'area', props: {'shape': shape, 'coords': coords});
+ElpianNode area(String shape, String coords) => ElpianNode(type: 'area', props: {'shape': shape, 'coords': coords});
 
-ElpianNode param(String name, String value) =>
-    ElpianNode(type: 'param', props: {'name': name, 'value': value});
+ElpianNode param(String name, String value) => ElpianNode(type: 'param', props: {'name': name, 'value': value});
 
 void main() {
   group('image map regions', () {
@@ -58,31 +56,14 @@ void main() {
         props: {'data': 'https://e.com/x.pdf'},
         children: [param('a b', '1&2'), param('c', '3')],
       );
-      expect(
-        HtmlObject.withParams(node, 'https://e.com/x.pdf'),
-        'https://e.com/x.pdf?a+b=1%262&c=3',
-      );
-      final withQuery = ElpianNode(
-        type: 'object',
-        props: {},
-        children: [param('k', 'v')],
-      );
-      expect(
-        HtmlObject.withParams(withQuery, 'https://e.com/x?q=1'),
-        'https://e.com/x?q=1&k=v',
-      );
+      expect(HtmlObject.withParams(node, 'https://e.com/x.pdf'), 'https://e.com/x.pdf?a+b=1%262&c=3');
+      final withQuery = ElpianNode(type: 'object', props: {}, children: [param('k', 'v')]);
+      expect(HtmlObject.withParams(withQuery, 'https://e.com/x?q=1'), 'https://e.com/x?q=1&k=v');
     });
 
     test('images take no params', () {
-      final node = ElpianNode(
-        type: 'object',
-        props: {'type': 'image/png'},
-        children: [param('k', 'v')],
-      );
-      expect(
-        HtmlObject.withParams(node, 'https://e.com/x.png'),
-        'https://e.com/x.png',
-      );
+      final node = ElpianNode(type: 'object', props: {'type': 'image/png'}, children: [param('k', 'v')]);
+      expect(HtmlObject.withParams(node, 'https://e.com/x.png'), 'https://e.com/x.png');
     });
   });
 }

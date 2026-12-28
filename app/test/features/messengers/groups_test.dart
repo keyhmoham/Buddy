@@ -11,6 +11,8 @@ import 'package:buddy/src/features/messengers/presentation/chat/attachments.dart
 import 'package:buddy/src/features/messengers/presentation/groups/new_group_page.dart';
 import 'package:buddy/src/features/messengers/presentation/groups/people_picker.dart';
 import 'package:buddy/src/features/messengers/presentation/profile/group_profile.dart';
+import 'package:buddy/src/design/widgets/app_text_field.dart';
+import 'package:buddy/src/design/widgets/row_parts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -126,7 +128,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('people-find')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(CheckboxListTile).first);
+      await tester.tap(find.byType(RowTick).first);
       await tester.pump();
       await tester.tap(find.widgetWithText(FilledButton, 'Add 1'));
       await tester.pumpAndSettle();
@@ -146,7 +148,7 @@ void main() {
       // The name's limit is the bridge's: the field stops at it.
       await tester.enterText(find.byKey(const ValueKey('group-name')), 'x' * 40);
       await tester.pump();
-      expect(tester.widget<TextField>(find.byKey(const ValueKey('group-name'))).controller!.text.length, 20);
+      expect(tester.widget<AppTextField>(find.byKey(const ValueKey('group-name'))).controller!.text.length, 20);
       await close(tester);
     });
 

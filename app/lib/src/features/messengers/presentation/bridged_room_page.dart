@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/local_messenger/room_sync.dart' show isLocalChat;
 import '../../../data/messenger_plugins/plugin_contract.dart';
 import '../../../data/messenger_plugins/plugin_host.dart';
@@ -23,6 +24,7 @@ import '../../../design/theme/place_accent.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
+import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/page_app_bar.dart';
@@ -41,7 +43,7 @@ import '../../conversation/presentation/widgets/room_chat.dart';
 import '../../conversation/presentation/widgets/room_chat_chrome.dart';
 import '../../desk_host/presentation/chat_shell.dart';
 import '../../tools/presentation/connect/add_app.dart';
-import '../../tools/presentation/connect/mcp_connect_dialog.dart';
+import '../../tools/presentation/connect/mcp_connect_form.dart';
 import '../../workspace/presentation/workspace_library.dart';
 import '../data/drafts.dart';
 import 'agent_reply.dart';
@@ -156,7 +158,7 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
         return;
       }
     } catch (e) {
-      say(_errorText(e));
+      say(errorText(e));
     } finally {
       if (mounted) setState(() => _joining = false);
     }
@@ -255,10 +257,6 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
     }
   }
 
-  @override
-  @override
-  String _errorText(Object e) => e is GatewayException ? e.message : '$e';
-
   /// The profile of the chat, or of one person seen in it ([userId]); a group's page also manages the group.
   Future<void> _openProfile(BridgedChat chat, {String userId = ''}) async {
     final r = await openChatProfile(
@@ -308,7 +306,7 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
         if (said != null) say(said);
       }
     } catch (e) {
-      say(_errorText(e));
+      say(errorText(e));
     }
   }
 
@@ -526,30 +524,23 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
       if (v == 'ttl') unawaited(_setDisappear(chat));
     },
     itemBuilder: (context) {
-      Widget row(IconData icon, String text) =>
-          ListTile(contentPadding: EdgeInsets.zero, leading: Icon(icon), title: Text(text));
       return [
-        PopupMenuItem(value: 'search', child: row(AppIcons.search, inlineText(context, 'Search', 'جستجو'))),
-        PopupMenuItem(
-          value: 'pin',
-          child: row(
-            chat.pinned ? AppIcons.pinFilled : AppIcons.pin,
-            chat.pinned ? context.l10n.unpinChat : context.l10n.pinChat,
-          ),
+        menuItem('search', AppIcons.search, inlineText(context, 'Search', 'جستجو')),
+        menuItem(
+          'pin',
+          chat.pinned ? AppIcons.pinFilled : AppIcons.pin,
+          chat.pinned ? context.l10n.unpinChat : context.l10n.pinChat,
         ),
-        PopupMenuItem(
-          value: 'mute',
-          child: row(
-            chat.muted ? AppIcons.bellRing : AppIcons.bellOff,
-            chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat,
-          ),
+        menuItem(
+          'mute',
+          chat.muted ? AppIcons.bellRing : AppIcons.bellOff,
+          chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat,
         ),
-        PopupMenuItem(value: 'clear', child: row(AppIcons.trash2, context.l10n.clearChatHere)),
-        if (chat.caps.setDisappear)
-          PopupMenuItem(value: 'ttl', child: row(AppIcons.timer, context.l10n.disappearingMessages)),
-        if (_agent != null) PopupMenuItem(value: 'ask', child: row(AppIcons.spark, context.l10n.askAnAgent)),
+        menuItem('clear', AppIcons.trash2, context.l10n.clearChatHere, danger: true),
+        if (chat.caps.setDisappear) menuItem('ttl', AppIcons.timer, context.l10n.disappearingMessages),
+        if (_agent != null) menuItem('ask', AppIcons.spark, context.l10n.askAnAgent),
         if (_agent?.exchanges.isNotEmpty ?? false)
-          PopupMenuItem(value: 'forget', child: row(AppIcons.brushCleaning, context.l10n.clearWhatIAskedAgentsHere)),
+          menuItem('forget', AppIcons.brushCleaning, context.l10n.clearWhatIAskedAgentsHere),
       ];
     },
   );

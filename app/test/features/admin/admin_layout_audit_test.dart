@@ -3,8 +3,9 @@ import 'dart:io';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/design/tokens/app_icons.dart';
+import 'package:buddy/src/features/admin/presentation/admin_editors.dart';
 import 'package:buddy/src/features/admin/presentation/admin_screen.dart';
-import 'package:buddy/src/features/admin/presentation/admin_table.dart';
+import 'package:buddy/src/shared/console/console_table.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -116,12 +117,15 @@ void main() {
     }
   }
 
+  /// An action of a page: a button with its name, on a phone only its icon.
+  Finder action(String name) => find.text(name).evaluate().isEmpty ? find.byTooltip(name) : find.text(name);
+
   for (final size in sizes.entries) {
     final dialogs = <String, (String, Future<void> Function(WidgetTester))>{
       'user dialog': (
         'Users',
         (t) async {
-          final row = find.descendant(of: find.byType(AdminDataTable), matching: find.text('Ada Lovelace'));
+          final row = find.descendant(of: find.byType(ConsoleTable), matching: find.text('Ada Lovelace'));
           await t.ensureVisible(row.first);
           await t.pump();
           await t.tap(row.first);
@@ -131,7 +135,7 @@ void main() {
       'project dialog': (
         'Projects',
         (t) async {
-          final row = find.descendant(of: find.byType(AdminDataTable), matching: find.textContaining('A project with'));
+          final row = find.descendant(of: find.byType(ConsoleTable), matching: find.textContaining('A project with'));
           await t.ensureVisible(row.first);
           await t.pump();
           await t.tap(row.first);
@@ -141,7 +145,7 @@ void main() {
       'model editor': (
         'Models',
         (t) async {
-          await t.tap(find.text('Add model'));
+          await t.tap(action('Add model'));
           await settle(t);
           expect(find.text('What this model is for'), findsOneWidget);
         },
@@ -149,7 +153,7 @@ void main() {
       'provider editor': (
         'Providers',
         (t) async {
-          await t.tap(find.text('Add provider'));
+          await t.tap(action('Add provider'));
           await settle(t);
           expect(find.text('Add LLM provider'), findsOneWidget);
         },
@@ -173,7 +177,7 @@ void main() {
                   '${tab.replaceAll(RegExp(r'[^A-Za-z]+'), '_')}',
               interact: () async {
                 await open(tester);
-                final segment = find.descendant(of: find.byType(Dialog), matching: find.text(tab));
+                final segment = find.descendant(of: find.byType(DetailFrame), matching: find.text(tab));
                 await tester.ensureVisible(segment.last);
                 await tester.tap(segment.last);
                 await settle(tester);

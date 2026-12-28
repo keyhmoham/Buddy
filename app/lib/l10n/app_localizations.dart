@@ -1262,12 +1262,6 @@ abstract class AppLocalizations {
   /// **'Posts'**
   String get posts;
 
-  /// No description provided for @bots.
-  ///
-  /// In en, this message translates to:
-  /// **'Bots'**
-  String get bots;
-
   /// No description provided for @credits.
   ///
   /// In en, this message translates to:
@@ -1916,12 +1910,6 @@ abstract class AppLocalizations {
   /// **'Add model'**
   String get addModel;
 
-  /// No description provided for @imageGenerationOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'Image generation (optional)'**
-  String get imageGenerationOptional;
-
   /// No description provided for @imageModel.
   ///
   /// In en, this message translates to:
@@ -2287,12 +2275,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Organization name'**
   String get organizationName;
-
-  /// No description provided for @emailDomainsCommaSeparated.
-  ///
-  /// In en, this message translates to:
-  /// **'Email domains (comma separated)'**
-  String get emailDomainsCommaSeparated;
 
   /// No description provided for @directoryScim20.
   ///
@@ -2821,12 +2803,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not in effect'**
   String get notInEffect;
-
-  /// No description provided for @agentsOnThisNode.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} agents on this node'**
-  String agentsOnThisNode(num count);
 
   /// No description provided for @importCatalogue.
   ///
@@ -4379,8 +4355,8 @@ abstract class AppLocalizations {
   /// No description provided for @packs.
   ///
   /// In en, this message translates to:
-  /// **'{value} packs · {credits}'**
-  String packs(Object value, Object credits);
+  /// **'{value, plural, one{1 pack} other{{value} packs}} · {credits}'**
+  String packs(int value, Object credits);
 
   /// No description provided for @addedByAdmin.
   ///
@@ -5141,7 +5117,7 @@ abstract class AppLocalizations {
   /// No description provided for @platformBots.
   ///
   /// In en, this message translates to:
-  /// **'Platform bots'**
+  /// **'Platform agents'**
   String get platformBots;
 
   /// No description provided for @unspentCreditsUsersHold.
@@ -5845,12 +5821,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI log entry'**
   String get aiLogEntry;
-
-  /// No description provided for @promptAnswer.
-  ///
-  /// In en, this message translates to:
-  /// **'Prompt:\n{value}\n\nAnswer:\n{value2}'**
-  String promptAnswer(Object value, Object value2);
 
   /// No description provided for @searchPromptOrAnswer.
   ///
@@ -7337,7 +7307,7 @@ abstract class AppLocalizations {
   /// No description provided for @couldNotLoadLlmModels.
   ///
   /// In en, this message translates to:
-  /// **'Could not load LLM models: {catalogError}'**
+  /// **'Could not load the models: {catalogError}'**
   String couldNotLoadLlmModels(Object catalogError);
 
   /// No description provided for @noLlmProviderIsConfiguredOn.
@@ -7640,12 +7610,6 @@ abstract class AppLocalizations {
   /// **'Sign in or create your account'**
   String get signInOrCreateYourAccount;
 
-  /// No description provided for @yourFederatedAgenticWorkspace.
-  ///
-  /// In en, this message translates to:
-  /// **'Your federated agentic workspace'**
-  String get yourFederatedAgenticWorkspace;
-
   /// No description provided for @handleOrEmail.
   ///
   /// In en, this message translates to:
@@ -7730,12 +7694,6 @@ abstract class AppLocalizations {
   /// **'Minimise'**
   String get minimise;
 
-  /// No description provided for @reopenFromGadgets.
-  ///
-  /// In en, this message translates to:
-  /// **'Reopen from Gadgets'**
-  String get reopenFromGadgets;
-
   /// No description provided for @openAsPage.
   ///
   /// In en, this message translates to:
@@ -7819,12 +7777,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This workspace'**
   String get thisWorkspace;
-
-  /// No description provided for @sharedWithItsMembers.
-  ///
-  /// In en, this message translates to:
-  /// **'Shared with its members'**
-  String get sharedWithItsMembers;
 
   /// No description provided for @madeForYouInCreatorMode.
   ///
@@ -8144,12 +8096,6 @@ abstract class AppLocalizations {
   /// **'Acme Labs'**
   String get acmeLabs;
 
-  /// No description provided for @newOrganization2.
-  ///
-  /// In en, this message translates to:
-  /// **'+ New organization'**
-  String get newOrganization2;
-
   /// No description provided for @invitedYouToAs.
   ///
   /// In en, this message translates to:
@@ -8161,24 +8107,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Join'**
   String get join;
-
-  /// No description provided for @couldNotLoad3.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load: {error}'**
-  String couldNotLoad3(Object error);
-
-  /// No description provided for @keysModelsAndThePlatformCollection.
-  ///
-  /// In en, this message translates to:
-  /// **'Keys, models and the platform collection'**
-  String get keysModelsAndThePlatformCollection;
-
-  /// No description provided for @buildOnThisNode.
-  ///
-  /// In en, this message translates to:
-  /// **'Build on this node'**
-  String get buildOnThisNode;
 
   /// No description provided for @renamePlatform.
   ///
@@ -8249,7 +8177,7 @@ abstract class AppLocalizations {
   /// No description provided for @publishAnAppTheAgentsOf.
   ///
   /// In en, this message translates to:
-  /// **'Publish an app the agents of one of your spaces built — Elpian or web, with its own backend — as what this platform\'\'s people open. Its server and page keep using that space\'\'s agents and apps.'**
+  /// **'Publish an app your agents built in one of your spaces. It is what this platform\'\'s people open.'**
   String get publishAnAppTheAgentsOf;
 
   /// No description provided for @publishAnotherApp.
@@ -8264,23 +8192,11 @@ abstract class AppLocalizations {
   /// **'Web app'**
   String get webApp;
 
-  /// No description provided for @elpianAppRunsNativelyInBuddy.
-  ///
-  /// In en, this message translates to:
-  /// **'Elpian app · runs natively in Buddy clients'**
-  String get elpianAppRunsNativelyInBuddy;
-
   /// No description provided for @copyAddress.
   ///
   /// In en, this message translates to:
   /// **'Copy address'**
   String get copyAddress;
-
-  /// No description provided for @inTheLoop.
-  ///
-  /// In en, this message translates to:
-  /// **'In the loop'**
-  String get inTheLoop;
 
   /// No description provided for @thisAppUsesNoAgentsOr.
   ///
@@ -8291,7 +8207,7 @@ abstract class AppLocalizations {
   /// No description provided for @peopleOfThisPlatformReachOnly.
   ///
   /// In en, this message translates to:
-  /// **'People of this platform reach only these. Their use runs as the person who published the frontend and is billed to them.'**
+  /// **'People of this platform reach only these. What they use is billed to whoever published the frontend.'**
   String get peopleOfThisPlatformReachOnly;
 
   /// No description provided for @androidApp.
@@ -8309,7 +8225,7 @@ abstract class AppLocalizations {
   /// No description provided for @aLightweightAppOfThisPlatform.
   ///
   /// In en, this message translates to:
-  /// **'A lightweight app of this platform: the Elpian engine and its frontend, nothing else of Buddy. People sign in with their platform accounts, and opening it wakes the platform\'\'s computer wherever they are.'**
+  /// **'A small app with only this platform in it. People sign in with the accounts they have here.'**
   String get aLightweightAppOfThisPlatform;
 
   /// No description provided for @n3dScenesGodotEngine.
@@ -8321,13 +8237,13 @@ abstract class AppLocalizations {
   /// No description provided for @theNextBuildCarriesTheGodot.
   ///
   /// In en, this message translates to:
-  /// **'The next build carries the Godot engine: Scene3D runs live. The app is much larger (arm64 only).'**
+  /// **'The next build can show 3D scenes. The app gets much larger.'**
   String get theNextBuildCarriesTheGodot;
 
   /// No description provided for @offAScene3dShowsItsPlaceholder.
   ///
   /// In en, this message translates to:
-  /// **'Off: a Scene3D shows its placeholder and the app stays small.'**
+  /// **'Off: 3D scenes show a picture instead, and the app stays small.'**
   String get offAScene3dShowsItsPlaceholder;
 
   /// No description provided for @mb.
@@ -8393,7 +8309,7 @@ abstract class AppLocalizations {
   /// No description provided for @eachPlatformIsAnIsolatedProduct.
   ///
   /// In en, this message translates to:
-  /// **'Each platform is an isolated product of this organization, with its own accounts, spaces, agents and frontend.'**
+  /// **'Each platform is a product of its own, with its own accounts, spaces, agents and frontend.'**
   String get eachPlatformIsAnIsolatedProduct;
 
   /// No description provided for @noPlatformYet.
@@ -8405,7 +8321,7 @@ abstract class AppLocalizations {
   /// No description provided for @createAnIsolatedProductEnvironmentFor.
   ///
   /// In en, this message translates to:
-  /// **'Create an isolated product environment for this organization (it can have several). Its users, spaces and agents stay private unless the node admin bridges it to main Buddy. Auth (password, Google, Apple) is the same system — pass the platform slug when signing people up.'**
+  /// **'A platform is a product of your own on this node. Its people, spaces and agents stay apart from everyone else’s.'**
   String get createAnIsolatedProductEnvironmentFor;
 
   /// No description provided for @rename.
@@ -8447,31 +8363,31 @@ abstract class AppLocalizations {
   /// No description provided for @noPlatformLocalAccountsYetThey.
   ///
   /// In en, this message translates to:
-  /// **'No platform-local accounts yet. They appear when people sign up with this platform slug.'**
+  /// **'They appear when people sign up on this platform.'**
   String get noPlatformLocalAccountsYetThey;
 
   /// No description provided for @platformCollection.
   ///
   /// In en, this message translates to:
-  /// **'Platform collection'**
+  /// **'Calling it'**
   String get platformCollection;
 
   /// No description provided for @everyNonAdminProductActionOn.
   ///
   /// In en, this message translates to:
-  /// **'Every non-admin product action on this node — the same surface the Buddy client uses — callable with a developer key that has Platform access.'**
+  /// **'Everything the app itself can do on this node, called with a key that has access to the platform API.'**
   String get everyNonAdminProductActionOn;
 
   /// No description provided for @actionsAcrossNamespacesNodeAdministrationAdm.
   ///
   /// In en, this message translates to:
-  /// **'{count} actions across {count2} namespaces. Node administration (admin.*, admin_*, and the developer console namespace) stays off this door.'**
+  /// **'{count} actions in {count2} groups. Node administration is not among them.'**
   String actionsAcrossNamespacesNodeAdministrationAdm(Object count, num count2);
 
   /// No description provided for @searchNamespaceOrAction.
   ///
   /// In en, this message translates to:
-  /// **'Search namespace or action'**
+  /// **'Search actions'**
   String get searchNamespaceOrAction;
 
   /// No description provided for @noActionsMatch.
@@ -8543,7 +8459,7 @@ abstract class AppLocalizations {
   /// No description provided for @platformPostV1PlatformNamespaceAction.
   ///
   /// In en, this message translates to:
-  /// **'Platform: POST /v1/platform/\'{\'namespace\'}\'/\'{\'action\'}\' with the same key to drive spaces, bots, tools, desk, messenger, finance, themes and the rest of the product (everything except node administration). Grant the key Platform access under API keys.'**
+  /// **'POST /v1/platform/\'{\'namespace\'}\'/\'{\'action\'}\' with the same key reaches everything in the app except node administration. The key needs access to the platform API.'**
   String get platformPostV1PlatformNamespaceAction;
 
   /// No description provided for @yourOwnWallet.
@@ -8563,12 +8479,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'of a {usd} cap'**
   String ofACap(Object usd);
-
-  /// No description provided for @noCap.
-  ///
-  /// In en, this message translates to:
-  /// **'No cap'**
-  String get noCap;
 
   /// No description provided for @requestsFailed2.
   ///
@@ -8600,23 +8510,11 @@ abstract class AppLocalizations {
   /// **'New key'**
   String get newKey;
 
-  /// No description provided for @noKeysYetMakeOneTo.
-  ///
-  /// In en, this message translates to:
-  /// **'No keys yet. Make one to call the API.'**
-  String get noKeysYetMakeOneTo;
-
   /// No description provided for @thisMonthRequestsLastUsed.
   ///
   /// In en, this message translates to:
   /// **'{usd} this month · {count} requests · last used {date}'**
   String thisMonthRequestsLastUsed(Object usd, Object count, Object date);
-
-  /// No description provided for @keyOptions.
-  ///
-  /// In en, this message translates to:
-  /// **'Key options'**
-  String get keyOptions;
 
   /// No description provided for @callsWithItStopWorkingAt.
   ///
@@ -8629,12 +8527,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It is removed with its history.'**
   String get itIsRemovedWithItsHistory;
-
-  /// No description provided for @platform2.
-  ///
-  /// In en, this message translates to:
-  /// **'Platform…'**
-  String get platform2;
 
   /// No description provided for @copyYourKeyNow.
   ///
@@ -8701,12 +8593,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} requests · {count2} tokens'**
   String requestsTokens(Object count, Object count2);
-
-  /// No description provided for @lastDays.
-  ///
-  /// In en, this message translates to:
-  /// **'Last {days} days'**
-  String lastDays(num days);
 
   /// No description provided for @inOut.
   ///
@@ -8783,7 +8669,7 @@ abstract class AppLocalizations {
   /// No description provided for @chargedToThisOrganizationLikeAny.
   ///
   /// In en, this message translates to:
-  /// **'Charged to this organization like any API call.'**
+  /// **'Charged to this organization like any call.'**
   String get chargedToThisOrganizationLikeAny;
 
   /// No description provided for @inOutMs.
@@ -8825,7 +8711,7 @@ abstract class AppLocalizations {
   /// No description provided for @linuxMachinesYourCodeDrivesThrough.
   ///
   /// In en, this message translates to:
-  /// **'Linux machines your code drives through the API. A running one is billed by the minute and stops after {value} idle minutes.'**
+  /// **'Linux machines your code runs through the API. A running one is billed by the minute and stops after {value} idle minutes.'**
   String linuxMachinesYourCodeDrivesThrough(Object value);
 
   /// No description provided for @noComputersYet.
@@ -8837,8 +8723,8 @@ abstract class AppLocalizations {
   /// No description provided for @vcpuGbMin.
   ///
   /// In en, this message translates to:
-  /// **'{status} · {compactDecimal} vCPU · {value} GB · {image} · {compactDecimal2} min'**
-  String vcpuGbMin(Object status, Object compactDecimal, Object value, Object image, Object compactDecimal2);
+  /// **'{compactDecimal} vCPU · {value} GB · {image} · {compactDecimal2} min'**
+  String vcpuGbMin(Object compactDecimal, Object value, Object image, Object compactDecimal2);
 
   /// No description provided for @runACommand.
   ///
@@ -8891,7 +8777,7 @@ abstract class AppLocalizations {
   /// No description provided for @filesYourCodeUploadsThroughThe.
   ///
   /// In en, this message translates to:
-  /// **'Files your code uploads through the API (/v1/files) show up here.'**
+  /// **'Files your code uploads through the API show up here.'**
   String get filesYourCodeUploadsThroughThe;
 
   /// No description provided for @deleteFile.
@@ -8927,7 +8813,7 @@ abstract class AppLocalizations {
   /// No description provided for @itIsYoursAloneAndUses.
   ///
   /// In en, this message translates to:
-  /// **'It is yours alone and uses your own balance. Create an organization from the menu above to work with others and keep a separate balance.'**
+  /// **'It is yours alone and uses your own balance. Create an organization to work with others and keep a separate balance.'**
   String get itIsYoursAloneAndUses;
 
   /// No description provided for @invite.
@@ -8935,12 +8821,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invite'**
   String get invite;
-
-  /// No description provided for @memberOptions.
-  ///
-  /// In en, this message translates to:
-  /// **'Member options'**
-  String get memberOptions;
 
   /// No description provided for @make.
   ///
@@ -8965,12 +8845,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Earlier wording of this message, newest change first.'**
   String get earlierWordingOfThisMessageNewest;
-
-  /// No description provided for @couldNotLoadEditHistory.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load edit history'**
-  String get couldNotLoadEditHistory;
 
   /// No description provided for @current.
   ///
@@ -9145,12 +9019,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Forward to…'**
   String get forwardTo;
-
-  /// No description provided for @directChatsAndProjectRoomsYou.
-  ///
-  /// In en, this message translates to:
-  /// **'Direct chats and project rooms you can write in.'**
-  String get directChatsAndProjectRoomsYou;
 
   /// No description provided for @searchChats.
   ///
@@ -9740,12 +9608,6 @@ abstract class AppLocalizations {
   /// **'(no output)'**
   String get noOutput;
 
-  /// No description provided for @downloadedBrowser.
-  ///
-  /// In en, this message translates to:
-  /// **'Downloaded {name} (browser)'**
-  String downloadedBrowser(Object name);
-
   /// No description provided for @couldNotLoadThreads.
   ///
   /// In en, this message translates to:
@@ -9787,12 +9649,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The room\'\'s main conversation'**
   String get theRoomSMainConversation;
-
-  /// No description provided for @noOtherThreadsYetOpenOne.
-  ///
-  /// In en, this message translates to:
-  /// **'No other threads yet. Open one to start a separate conversation without the room\'\'s history.'**
-  String get noOtherThreadsYetOpenOne;
 
   /// No description provided for @threadOptions.
   ///
@@ -11387,13 +11243,13 @@ abstract class AppLocalizations {
   /// No description provided for @balanceActivityTopUpsAndProject.
   ///
   /// In en, this message translates to:
-  /// **'Balance, activity, top-ups and project usage'**
+  /// **'Your credits, and where they went'**
   String get balanceActivityTopUpsAndProject;
 
   /// No description provided for @projectSpendEventsAndModelToken.
   ///
   /// In en, this message translates to:
-  /// **'Project spend, events and model token accounting'**
+  /// **'What each space has spent'**
   String get projectSpendEventsAndModelToken;
 
   /// No description provided for @signInIdentityPasswordAndAccount.
@@ -11899,12 +11755,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wake and continue'**
   String get wakeAndContinue;
-
-  /// No description provided for @giveItAName2.
-  ///
-  /// In en, this message translates to:
-  /// **'Give it a name.'**
-  String get giveItAName2;
 
   /// No description provided for @aNameCannotContainASlash.
   ///
@@ -13190,12 +13040,6 @@ abstract class AppLocalizations {
   /// **'Test'**
   String get test;
 
-  /// No description provided for @gmailCalendarAndOtherAccounts.
-  ///
-  /// In en, this message translates to:
-  /// **'Gmail, Calendar and other accounts'**
-  String get gmailCalendarAndOtherAccounts;
-
   /// No description provided for @accountsAreAppsAddGoogleOr.
   ///
   /// In en, this message translates to:
@@ -13345,12 +13189,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share a folder of a project\'\'s computer with your agents in every project. It stays on that computer; they read it, or change it if you allow writing.'**
   String get shareAFolderOfAProject;
-
-  /// No description provided for @nothingSharedYet.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing shared yet.'**
-  String get nothingSharedYet;
 
   /// No description provided for @read.
   ///
@@ -13873,18 +13711,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'From the market'**
   String get fromTheMarket;
-
-  /// No description provided for @discoverAcrossThePlatform.
-  ///
-  /// In en, this message translates to:
-  /// **'Discover across the platform'**
-  String get discoverAcrossThePlatform;
-
-  /// No description provided for @resultsFromWorkspace.
-  ///
-  /// In en, this message translates to:
-  /// **'Results from {workspace} workspace'**
-  String resultsFromWorkspace(Object workspace);
 
   /// No description provided for @noMatchingResults.
   ///
@@ -14420,12 +14246,6 @@ abstract class AppLocalizations {
   /// **'New routine'**
   String get newRoutine;
 
-  /// No description provided for @couldNotLoadRoutines.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load routines'**
-  String get couldNotLoadRoutines;
-
   /// No description provided for @noRoutinesYet.
   ///
   /// In en, this message translates to:
@@ -14459,7 +14279,7 @@ abstract class AppLocalizations {
   /// No description provided for @nextRun.
   ///
   /// In en, this message translates to:
-  /// **'Next run · '**
+  /// **'Next run'**
   String get nextRun;
 
   /// No description provided for @untitledRoutine.
@@ -14480,12 +14300,6 @@ abstract class AppLocalizations {
   /// **'Once, after {fmtDur}'**
   String onceAfter(Object fmtDur);
 
-  /// No description provided for @runsInline.
-  ///
-  /// In en, this message translates to:
-  /// **'Runs inline'**
-  String get runsInline;
-
   /// No description provided for @agent2.
   ///
   /// In en, this message translates to:
@@ -14503,12 +14317,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last {fmtRel}'**
   String last(Object fmtRel);
-
-  /// No description provided for @untilNextRun.
-  ///
-  /// In en, this message translates to:
-  /// **'{round}% until next run'**
-  String untilNextRun(num round);
 
   /// No description provided for @routineActions.
   ///
@@ -15644,12 +15452,6 @@ abstract class AppLocalizations {
   /// **'Sign-in was cancelled, so {name} was not added.'**
   String signInWasCancelledSoWas(Object name);
 
-  /// No description provided for @checkingTheServer.
-  ///
-  /// In en, this message translates to:
-  /// **'Checking the server…'**
-  String get checkingTheServer;
-
   /// No description provided for @wasAddedSignInToIt.
   ///
   /// In en, this message translates to:
@@ -15659,7 +15461,7 @@ abstract class AppLocalizations {
   /// No description provided for @appsGiveThisSpaceSAgents.
   ///
   /// In en, this message translates to:
-  /// **'Apps give this space’s agents and people new abilities. Search the directory, and one that runs with your own account asks you to sign in at its own website, once.'**
+  /// **'Give the agents and people here new abilities.'**
   String get appsGiveThisSpaceSAgents;
 
   /// No description provided for @onThisNode.
@@ -15667,12 +15469,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On this node'**
   String get onThisNode;
-
-  /// No description provided for @everyAvailableAppIsAlreadyHere.
-  ///
-  /// In en, this message translates to:
-  /// **'Every available app is already here.'**
-  String get everyAvailableAppIsAlreadyHere;
 
   /// No description provided for @signInWithYourOwnAccount.
   ///
@@ -15686,23 +15482,11 @@ abstract class AppLocalizations {
   /// **'Ready to use'**
   String get readyToUse;
 
-  /// No description provided for @orConnectAnMcpServerBy.
-  ///
-  /// In en, this message translates to:
-  /// **'Or connect an MCP server by its address'**
-  String get orConnectAnMcpServerBy;
-
   /// No description provided for @serverAddress.
   ///
   /// In en, this message translates to:
-  /// **'Server address'**
+  /// **'App address'**
   String get serverAddress;
-
-  /// No description provided for @addServer.
-  ///
-  /// In en, this message translates to:
-  /// **'Add server'**
-  String get addServer;
 
   /// No description provided for @connectYour.
   ///
@@ -15737,14 +15521,8 @@ abstract class AppLocalizations {
   /// No description provided for @thisProviderNeedsAnOauthClient.
   ///
   /// In en, this message translates to:
-  /// **'This provider needs an OAuth client you create. Give it this redirect address, then paste the client id.'**
-  String get thisProviderNeedsAnOauthClient;
-
-  /// No description provided for @copyRedirectAddress.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy redirect address'**
-  String get copyRedirectAddress;
+  /// **'{name} asks you to register an app with it first. Give it this return address, then paste the client id it shows you.'**
+  String thisProviderNeedsAnOauthClient(Object name);
 
   /// No description provided for @clientSecretIfItHasOne.
   ///
@@ -15761,7 +15539,7 @@ abstract class AppLocalizations {
   /// No description provided for @useAKeyOrTokenInstead.
   ///
   /// In en, this message translates to:
-  /// **'Use a key or token instead'**
+  /// **'Use a key instead'**
   String get useAKeyOrTokenInstead;
 
   /// No description provided for @useTheLoginGaveYou.
@@ -15787,12 +15565,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Header (optional)'**
   String get headerOptional;
-
-  /// No description provided for @authorization.
-  ///
-  /// In en, this message translates to:
-  /// **'Authorization'**
-  String get authorization;
 
   /// No description provided for @checking.
   ///
@@ -15875,14 +15647,8 @@ abstract class AppLocalizations {
   /// No description provided for @theMcpDirectoryCouldNotBe.
   ///
   /// In en, this message translates to:
-  /// **'The MCP directory could not be reached just now.'**
+  /// **'The app directory could not be reached just now.'**
   String get theMcpDirectoryCouldNotBe;
-
-  /// No description provided for @theMcpDirectoryIsNotSet.
-  ///
-  /// In en, this message translates to:
-  /// **'The MCP directory is not set up on this node yet. An administrator adds a Glama API key. You can still connect an app by its address below.'**
-  String get theMcpDirectoryIsNotSet;
 
   /// No description provided for @nothingIsListedForThisFilter.
   ///
@@ -15925,12 +15691,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'and {more} more'**
   String andMore(num more);
-
-  /// No description provided for @toolQuality.
-  ///
-  /// In en, this message translates to:
-  /// **'Tool quality {qualityLabel}'**
-  String toolQuality(Object qualityLabel);
 
   /// No description provided for @login.
   ///
@@ -16027,12 +15787,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Decillion assistant'**
   String get decillionAssistant;
-
-  /// No description provided for @couldNotLoadSpaces.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load spaces'**
-  String get couldNotLoadSpaces;
 
   /// No description provided for @toolbox.
   ///
@@ -16328,12 +16082,6 @@ abstract class AppLocalizations {
   /// **'Mention'**
   String get mention;
 
-  /// No description provided for @selectTextThenFormatIt.
-  ///
-  /// In en, this message translates to:
-  /// **'Select text, then format it'**
-  String get selectTextThenFormatIt;
-
   /// No description provided for @plainText.
   ///
   /// In en, this message translates to:
@@ -16357,12 +16105,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A quote worth sharing'**
   String get aQuoteWorthSharing;
-
-  /// No description provided for @removeBlock.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove block'**
-  String get removeBlock;
 
   /// No description provided for @blockActions.
   ///
@@ -16814,12 +16556,6 @@ abstract class AppLocalizations {
   /// **'Forwarded from '**
   String get forwardedFrom2;
 
-  /// No description provided for @closeReport.
-  ///
-  /// In en, this message translates to:
-  /// **'Close report'**
-  String get closeReport;
-
   /// No description provided for @reportedTheAdminsWillTakeA.
   ///
   /// In en, this message translates to:
@@ -16843,12 +16579,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The node\'\'s admins will see this message and the ones before it.'**
   String get theNodeSAdminsWillSee2;
-
-  /// No description provided for @anythingToAddOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'Anything to add (optional)'**
-  String get anythingToAddOptional;
 
   /// No description provided for @reportThisChat.
   ///
@@ -17435,7 +17165,7 @@ abstract class AppLocalizations {
   /// No description provided for @chooseWhereShouldLiveAWorkspace.
   ///
   /// In en, this message translates to:
-  /// **'Choose where {listingName} should live — a workspace or a direct chat.'**
+  /// **'Choose where {listingName} goes: a workspace or a direct chat.'**
   String chooseWhereShouldLiveAWorkspace(Object listingName);
 
   /// No description provided for @createAWorkspaceOrOpenA.
@@ -17459,13 +17189,13 @@ abstract class AppLocalizations {
   /// No description provided for @pickOneOfYourBotsAnd.
   ///
   /// In en, this message translates to:
-  /// **'Pick one of your bots and set how it is listed.'**
+  /// **'Pick one of your agents or apps and set how it is listed.'**
   String get pickOneOfYourBotsAnd;
 
   /// No description provided for @youHaveNoBotsYetCreate.
   ///
   /// In en, this message translates to:
-  /// **'You have no bots yet. Create an agent or app first.'**
+  /// **'You have no agents or apps yet. Create one first.'**
   String get youHaveNoBotsYetCreate;
 
   /// No description provided for @bot.
@@ -17489,7 +17219,7 @@ abstract class AppLocalizations {
   /// No description provided for @leaveEmptyToUseTheBot.
   ///
   /// In en, this message translates to:
-  /// **'Leave empty to use the bot’s name.'**
+  /// **'Leave empty to use its own name.'**
   String get leaveEmptyToUseTheBot;
 
   /// No description provided for @freeToAddUsageIsStill2.
@@ -17539,12 +17269,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'messenger:{platform}:{chatId}'**
   String messenger2(Object platform, Object chatId);
-
-  /// No description provided for @gatewayexception.
-  ///
-  /// In en, this message translates to:
-  /// **'GatewayException({status}, {code}): {message}'**
-  String gatewayexception(Object status, Object code, Object message);
 
   /// No description provided for @conversation.
   ///
@@ -17611,12 +17335,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Seen {year}-{value}-{value2}'**
   String seen2(Object year, Object value, Object value2);
-
-  /// No description provided for @apiexception.
-  ///
-  /// In en, this message translates to:
-  /// **'ApiException({status}, {code}): {message}'**
-  String apiexception(Object status, Object code, Object message);
 
   /// No description provided for @theServerDidNotAnswerIn.
   ///
@@ -18221,14 +17939,8 @@ abstract class AppLocalizations {
   /// No description provided for @modelsOpenAiCompatibleCalls.
   ///
   /// In en, this message translates to:
-  /// **'Models: OpenAI-compatible Bearer calls to /v1/chat/completions, /v1/embeddings, /v1/images/generations, /v1/models and more{host}.'**
-  String modelsOpenAiCompatibleCalls(Object host);
-
-  /// No description provided for @onYourNodesDeveloperHost.
-  ///
-  /// In en, this message translates to:
-  /// **' on your node\'\'s developer host'**
-  String get onYourNodesDeveloperHost;
+  /// **'Calls in the OpenAI format: /v1/chat/completions, /v1/embeddings, /v1/images/generations, /v1/models and more.'**
+  String get modelsOpenAiCompatibleCalls;
 
   /// No description provided for @logStatusLine.
   ///
@@ -18253,12 +17965,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Key {key} · {date}'**
   String logKeyLine(Object key, Object date);
-
-  /// No description provided for @logErrorLine.
-  ///
-  /// In en, this message translates to:
-  /// **'Error {error}'**
-  String logErrorLine(Object error);
 
   /// No description provided for @logRequestTitle.
   ///
@@ -19076,12 +18782,6 @@ abstract class AppLocalizations {
   /// **'Could not delete: {e}'**
   String couldNotDeleteThread(Object e);
 
-  /// No description provided for @countFound.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} found'**
-  String countFound(num count);
-
   /// No description provided for @n00000600.
   ///
   /// In en, this message translates to:
@@ -19213,12 +18913,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'credits'**
   String get credits2;
-
-  /// No description provided for @roomsTag.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} ROOMS'**
-  String roomsTag(num count);
 
   /// No description provided for @pinned2.
   ///
@@ -20366,12 +20060,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 tool} other{{count} tools}}'**
   String toolsCount(int count);
 
-  /// No description provided for @directoryFilterOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
-  String get directoryFilterOpen;
-
   /// No description provided for @locTitle.
   ///
   /// In en, this message translates to:
@@ -20587,6 +20275,618 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hidden until something new is added. Ask an agent in the chat to bring it back.'**
   String get hiddenUntilSomethingNew;
+
+  /// No description provided for @somethingWentWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get somethingWentWrong;
+
+  /// No description provided for @addOrganization.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an organization'**
+  String get addOrganization;
+
+  /// No description provided for @editOrganization.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the organization'**
+  String get editOrganization;
+
+  /// No description provided for @weSentACodeTo.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a code to {email}. Type it here with the password you want.'**
+  String weSentACodeTo(Object email);
+
+  /// No description provided for @enterANumberFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from {least} up.'**
+  String enterANumberFrom(Object least);
+
+  /// No description provided for @thatIsNoPhoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a phone number.'**
+  String get thatIsNoPhoneNumber;
+
+  /// No description provided for @iconOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon (optional)'**
+  String get iconOptional;
+
+  /// No description provided for @colorOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour (optional)'**
+  String get colorOptional;
+
+  /// No description provided for @sendItAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Send it again'**
+  String get sendItAgain;
+
+  /// No description provided for @sendAgainIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again in {seconds} s'**
+  String sendAgainIn(Object seconds);
+
+  /// No description provided for @returnAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Return address'**
+  String get returnAddress;
+
+  /// No description provided for @isPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is published.'**
+  String isPublished(Object name);
+
+  /// No description provided for @output.
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get output;
+
+  /// No description provided for @cpu.
+  ///
+  /// In en, this message translates to:
+  /// **'Processor'**
+  String get cpu;
+
+  /// No description provided for @whatItMayDo.
+  ///
+  /// In en, this message translates to:
+  /// **'What it may do'**
+  String get whatItMayDo;
+
+  /// No description provided for @asTheNodeAllows.
+  ///
+  /// In en, this message translates to:
+  /// **'As this server allows'**
+  String get asTheNodeAllows;
+
+  /// No description provided for @writingWorkflows.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing workflows'**
+  String get writingWorkflows;
+
+  /// No description provided for @prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get prompt;
+
+  /// No description provided for @markupPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Markup (%)'**
+  String get markupPercent;
+
+  /// No description provided for @useLatinLettersOrDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Use letters a to z or digits.'**
+  String get useLatinLettersOrDigits;
+
+  /// No description provided for @imageModelOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Image model (optional)'**
+  String get imageModelOptional;
+
+  /// No description provided for @steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get steps;
+
+  /// No description provided for @noStepsRan.
+  ///
+  /// In en, this message translates to:
+  /// **'No steps ran.'**
+  String get noStepsRan;
+
+  /// No description provided for @rolledBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Rolled back'**
+  String get rolledBack;
+
+  /// No description provided for @log.
+  ///
+  /// In en, this message translates to:
+  /// **'Log'**
+  String get log;
+
+  /// No description provided for @cancelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling…'**
+  String get cancelling;
+
+  /// No description provided for @cancelRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the run'**
+  String get cancelRun;
+
+  /// No description provided for @createdUpdatedUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{created} created, {updated} updated, {unchanged} unchanged'**
+  String createdUpdatedUnchanged(Object created, Object updated, Object unchanged);
+
+  /// No description provided for @fromTheDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'From the directory'**
+  String get fromTheDirectory;
+
+  /// No description provided for @notListed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not listed?'**
+  String get notListed;
+
+  /// No description provided for @addByAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Add by address'**
+  String get addByAddress;
+
+  /// No description provided for @pasteTheAddressItsMakerGives.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the address its maker gives you.'**
+  String get pasteTheAddressItsMakerGives;
+
+  /// No description provided for @quality.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality'**
+  String get quality;
+
+  /// No description provided for @whatAgentsMayDoWithIt.
+  ///
+  /// In en, this message translates to:
+  /// **'What agents may do with it.'**
+  String get whatAgentsMayDoWithIt;
+
+  /// No description provided for @nothingForNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing for now'**
+  String get nothingForNow;
+
+  /// No description provided for @itsLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Its look'**
+  String get itsLook;
+
+  /// No description provided for @moreSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'More settings'**
+  String get moreSettings;
+
+  /// No description provided for @stepsAbilitiesAndItsComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps, abilities and its computer'**
+  String get stepsAbilitiesAndItsComputer;
+
+  /// No description provided for @choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get choose;
+
+  /// No description provided for @noWorkYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No work yet'**
+  String get noWorkYet;
+
+  /// No description provided for @developerYourKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Your keys'**
+  String get developerYourKeys;
+
+  /// No description provided for @developerYourComputers.
+  ///
+  /// In en, this message translates to:
+  /// **'Your computers'**
+  String get developerYourComputers;
+
+  /// No description provided for @developerBaseAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get developerBaseAddress;
+
+  /// No description provided for @developerFilesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} files'**
+  String developerFilesCount(Object count);
+
+  /// No description provided for @developerFailedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} failed'**
+  String developerFailedCount(Object count);
+
+  /// No description provided for @developerSpendByDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend by day'**
+  String get developerSpendByDay;
+
+  /// No description provided for @developerFirstKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Make one to call the API from your code.'**
+  String get developerFirstKeyHint;
+
+  /// No description provided for @developerNoKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'No keys yet'**
+  String get developerNoKeys;
+
+  /// No description provided for @developerNoFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'No files yet'**
+  String get developerNoFiles;
+
+  /// No description provided for @developerNoUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts yet'**
+  String get developerNoUsers;
+
+  /// No description provided for @developerKeyOnPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'on {name}'**
+  String developerKeyOnPlatform(Object name);
+
+  /// No description provided for @developerContext.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} context'**
+  String developerContext(Object count);
+
+  /// No description provided for @developerUses.
+  ///
+  /// In en, this message translates to:
+  /// **'uses {names}'**
+  String developerUses(Object names);
+
+  /// No description provided for @developerYouName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (you)'**
+  String developerYouName(Object name);
+
+  /// No description provided for @developerPeriodDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String developerPeriodDays(Object days);
+
+  /// No description provided for @developerSwitchOrganization.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch organization'**
+  String get developerSwitchOrganization;
+
+  /// No description provided for @workflowInstaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Installer'**
+  String get workflowInstaller;
+
+  /// No description provided for @workflowInstallerAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'One document that sets up a whole product: platform, keys, spaces, agents and apps. Running it again changes only what differs.'**
+  String get workflowInstallerAbout;
+
+  /// No description provided for @workflowOpenFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open file'**
+  String get workflowOpenFile;
+
+  /// No description provided for @workflowGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing guide'**
+  String get workflowGuide;
+
+  /// No description provided for @workflowTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from a template'**
+  String get workflowTemplate;
+
+  /// No description provided for @workflowDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow (JSON)'**
+  String get workflowDocument;
+
+  /// No description provided for @workflowInputs.
+  ///
+  /// In en, this message translates to:
+  /// **'Inputs (JSON object)'**
+  String get workflowInputs;
+
+  /// No description provided for @workflowSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret {name}'**
+  String workflowSecret(Object name);
+
+  /// No description provided for @workflowSecretRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret {name} (required)'**
+  String workflowSecretRequired(Object name);
+
+  /// No description provided for @workflowSecretHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Never stored, and hidden in the report of the run.'**
+  String get workflowSecretHelp;
+
+  /// No description provided for @workflowValidate.
+  ///
+  /// In en, this message translates to:
+  /// **'Validate'**
+  String get workflowValidate;
+
+  /// No description provided for @workflowPlanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning…'**
+  String get workflowPlanning;
+
+  /// No description provided for @workflowRunAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Run this workflow?'**
+  String get workflowRunAsk;
+
+  /// No description provided for @workflowRunText.
+  ///
+  /// In en, this message translates to:
+  /// **'It acts as you: it can change spaces, agents, apps, keys and platforms, and spend from the wallet. Plan it first to see what it would do.'**
+  String get workflowRunText;
+
+  /// No description provided for @workflowValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid: {name} · {steps} steps · {assets} assets'**
+  String workflowValid(Object name, Object steps, Object assets);
+
+  /// No description provided for @workflowEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write or open a workflow first.'**
+  String get workflowEmpty;
+
+  /// No description provided for @workflowNotObject.
+  ///
+  /// In en, this message translates to:
+  /// **'A workflow is a JSON object.'**
+  String get workflowNotObject;
+
+  /// No description provided for @workflowNotJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Not valid JSON: {why}'**
+  String workflowNotJson(Object why);
+
+  /// No description provided for @workflowNoRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'No runs yet'**
+  String get workflowNoRuns;
+
+  /// No description provided for @workflowNoRunsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan or run a workflow above.'**
+  String get workflowNoRunsText;
+
+  /// No description provided for @workflowRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs'**
+  String get workflowRuns;
+
+  /// No description provided for @workflowByKey.
+  ///
+  /// In en, this message translates to:
+  /// **'by an API key'**
+  String get workflowByKey;
+
+  /// No description provided for @developerNoFrontend.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing published yet'**
+  String get developerNoFrontend;
+
+  /// No description provided for @developerSetCap.
+  ///
+  /// In en, this message translates to:
+  /// **'No cap · tap to set one'**
+  String get developerSetCap;
+
+  /// No description provided for @addABlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a block'**
+  String get addABlock;
+
+  /// No description provided for @whatBuddyIsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chats, your work and your agents in one place'**
+  String get whatBuddyIsFor;
+
+  /// No description provided for @emptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No text'**
+  String get emptyMessage;
+
+  /// No description provided for @noKey.
+  ///
+  /// In en, this message translates to:
+  /// **'No key'**
+  String get noKey;
+
+  /// No description provided for @countModels.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 model} other{{count} models}}'**
+  String countModels(int count);
+
+  /// No description provided for @countOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on'**
+  String countOn(Object count);
+
+  /// No description provided for @noSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'No sign-in'**
+  String get noSignIn;
+
+  /// No description provided for @productivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Productivity'**
+  String get productivity;
+
+  /// No description provided for @categoryData.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get categoryData;
+
+  /// No description provided for @business.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get business;
+
+  /// No description provided for @education.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get education;
+
+  /// No description provided for @legal.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal'**
+  String get legal;
+
+  /// No description provided for @supportCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get supportCategory;
+
+  /// No description provided for @builtIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in'**
+  String get builtIn;
+
+  /// No description provided for @adminSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get adminSummary;
+
+  /// No description provided for @profileAndAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile & access'**
+  String get profileAndAccess;
+
+  /// No description provided for @revoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked'**
+  String get revoked;
+
+  /// No description provided for @itsPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Its password'**
+  String get itsPassword;
+
+  /// No description provided for @fromTheAppsSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'From the app’s settings'**
+  String get fromTheAppsSettings;
+
+  /// No description provided for @aTokenFromTheApp.
+  ///
+  /// In en, this message translates to:
+  /// **'A token from the app'**
+  String get aTokenFromTheApp;
+
+  /// No description provided for @accessTokenShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Token'**
+  String get accessTokenShort;
+
+  /// No description provided for @developerRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get developerRole;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

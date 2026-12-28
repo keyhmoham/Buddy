@@ -12,10 +12,15 @@ import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/near_end.dart';
 import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/page_metrics.dart';
+import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/panel_empty.dart';
+import '../../../design/widgets/panel_header.dart';
+import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/sheet_body.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../design/widgets/soft_search_field.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/post.dart';
 import '../../../domain/models/uploaded_file.dart';
@@ -115,36 +120,24 @@ class _SearchPanelState extends State<SearchPanel> with SingleTickerProviderStat
           );
     final inSheet = AppSheetScope.inBottomSheetOf(context);
     return Padding(
-      padding: context.insets(EdgeInsets.fromLTRB(compact ? 14 : 24, 18, compact ? 14 : 24, 12)),
+      padding: context.insets(EdgeInsets.fromLTRB(compact ? 16 : 24, inSheet ? 4 : 18, compact ? 16 : 24, 12)),
       child: SheetBody(
         top: Column(
           children: [
-            Row(
-              children: [
-                Icon(AppIcons.search, size: context.iconSize(30)),
-                SizedBox(width: context.space(12)),
-                Expanded(
-                  child: Text(
-                    widget.feed
-                        ? context.l10n.explore
-                        : compact
-                        ? context.l10n.discover
-                        : context.l10n.searchDiscover,
-                    style: TextStyle(fontSize: context.text.title, fontWeight: context.weight(700)),
-                  ),
-                ),
-                IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(AppIcons.close)),
-              ],
+            PanelHeader(
+              title: widget.feed
+                  ? context.l10n.explore
+                  : compact
+                  ? context.l10n.discover
+                  : context.l10n.searchDiscover,
+              onClose: inSheet ? null : () => Navigator.pop(context),
             ),
-            SizedBox(height: context.space(18)),
-            TextField(
+            SizedBox(height: context.space(12)),
+            SoftSearchField(
               controller: searchField,
               autofocus: true,
               onChanged: (value) => setState(() => query = value),
-              decoration: InputDecoration(
-                prefixIcon: const Icon(AppIcons.search),
-                hintText: _local ? context.l10n.search3(widget.workspace) : context.l10n.searchAllOfBuddy,
-              ),
+              hintText: _local ? context.l10n.search3(widget.workspace) : context.l10n.searchAllOfBuddy,
             ),
             SizedBox(height: context.space(9)),
             _SearchSectionNav(
@@ -260,7 +253,7 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
     'Posts' => appL10n.postsOfThePeopleYouFollow,
     'Chats' => appL10n.yourDirectChatsByWhoThey,
     'Agents' || 'Apps' => appL10n.fromTheMarket,
-    _ => appL10n.discoverAcrossThePlatform,
+    _ => appL10n.data(section),
   };
 
   @override
@@ -272,47 +265,21 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
     final rows = items.where((h) => h.payload is! SocialPost && h.payload is! UploadedFile).toList();
     return Column(
       children: [
-        Padding(
-          padding: context.insets(const EdgeInsets.fromLTRB(2, 14, 2, 10)),
-          child: Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: ShapeDecoration(
-                  color: context.surfaceColor(SurfaceRole.inset),
-                  shape: context.style.shapeOf(context.corners(12)),
-                ),
-                child: Icon(sectionIcon(section), size: context.iconSize(19)),
+        SizedBox(height: context.space(16)),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                widget.feed ? _feedScope(section) : context.l10n.data(section),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: SectionTitle.styleOf(context),
               ),
-              SizedBox(width: context.space(10)),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.l10n.data(section),
-                      style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
-                    ),
-                    Text(
-                      widget.feed
-                          ? _feedScope(section)
-                          : widget.global
-                          ? context.l10n.discoverAcrossThePlatform
-                          : context.l10n.resultsFromWorkspace(widget.workspace),
-                      style: TextStyle(fontSize: context.text.small),
-                    ),
-                  ],
-                ),
-              ),
-              if (count != null)
-                Chip(
-                  avatar: Icon(AppIcons.spark, size: context.iconSize(13)),
-                  label: Text(context.l10n.countFound(count), style: TextStyle(fontSize: context.text.small)),
-                ),
-            ],
-          ),
+            ),
+            if (count != null && count > 0) Text(localDigits(context, '$count'), style: AppRow.subtitleStyle(context)),
+          ],
         ),
+        SizedBox(height: context.space(8)),
         Expanded(
           child: Builder(
             builder: (context) {

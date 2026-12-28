@@ -1,11 +1,18 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/error_text.dart';
+import '../../../design/widgets/app_form.dart';
+import '../../../design/widgets/app_text_field.dart';
+import '../../../design/widgets/page_metrics.dart';
+import '../../../design/widgets/page_parts.dart';
 
 /// Takes the emailed code: stays open on a wrong code (the reason shown under
 /// the field) and can ask for a new one after a short wait.
-class VerifyCodeDialog extends StatefulWidget {
-  const VerifyCodeDialog({
+class VerifyCodeForm extends StatefulWidget {
+  const VerifyCodeForm({
     super.key,
     required this.email,
     required this.initialDelivery,
@@ -19,10 +26,10 @@ class VerifyCodeDialog extends StatefulWidget {
   final Future<void> Function(String code) verify;
 
   @override
-  State<VerifyCodeDialog> createState() => _VerifyCodeDialogState();
+  State<VerifyCodeForm> createState() => _VerifyCodeFormState();
 }
 
-class _VerifyCodeDialogState extends State<VerifyCodeDialog> {
+class _VerifyCodeFormState extends State<VerifyCodeForm> {
   static const _cooldown = 60;
   final _code = TextEditingController();
   late String _delivery = widget.initialDelivery;
@@ -71,7 +78,7 @@ class _VerifyCodeDialogState extends State<VerifyCodeDialog> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = context.l10n.verificationFailed(error);
+          _error = context.l10n.verificationFailed(errorText(error));
         });
       }
     }
@@ -88,40 +95,33 @@ class _VerifyCodeDialogState extends State<VerifyCodeDialog> {
       setState(() => _delivery = delivery);
       _startWait();
     } catch (error) {
-      if (mounted) _error = context.l10n.verificationFailed(error);
+      if (mounted) _error = context.l10n.verificationFailed(errorText(error));
     }
     if (mounted) setState(() => _busy = false);
   }
 
   @override
-  Widget build(BuildContext context) {
-    final fa = Localizations.localeOf(context).languageCode == 'fa';
-    return AlertDialog(
-      title: Text(context.l10n.verifyEmail),
-      content: TextField(
+  Widget build(BuildContext context) => AppFormFrame(
+    title: context.l10n.verifyEmail,
+    subtitle: _delivery == 'log' ? context.l10n.n6DigitCodeAskTheNode : context.l10n.n6DigitCodeSentTo(widget.email),
+    submit: context.l10n.continueLabel2,
+    busy: _busy,
+    onSubmit: _submit,
+    children: [
+      AppTextField(
         controller: _code,
+        label: context.l10n.code,
+        error: _error,
         autofocus: true,
-        keyboardType: TextInputType.number,
-        autofillHints: const [AutofillHints.oneTimeCode],
+        keyboard: TextInputType.number,
+        autofill: const [AutofillHints.oneTimeCode],
         onSubmitted: (_) => _submit(),
-        decoration: InputDecoration(
-          labelText: _delivery == 'log'
-              ? context.l10n.n6DigitCodeAskTheNode
-              : context.l10n.n6DigitCodeSentTo(widget.email),
-          errorText: _error,
-          errorMaxLines: 4,
-        ),
       ),
-      actions: [
-        TextButton(
-          onPressed: _busy || _wait > 0 ? null : _resend,
-          child: Text(
-            _wait > 0 ? (fa ? 'ارسال دوباره (${_wait}s)' : 'Resend (${_wait}s)') : (fa ? 'ارسال دوباره' : 'Resend'),
-          ),
-        ),
-        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
-        FilledButton(onPressed: _busy ? null : _submit, child: Text(context.l10n.continueLabel2)),
-      ],
-    );
-  }
+      WideButton(
+        quiet: true,
+        label: _wait > 0 ? context.l10n.sendAgainIn(localDigits(context, '$_wait')) : context.l10n.sendItAgain,
+        onPressed: _busy || _wait > 0 ? null : _resend,
+      ),
+    ],
+  );
 }

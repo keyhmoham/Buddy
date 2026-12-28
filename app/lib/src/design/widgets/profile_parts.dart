@@ -7,12 +7,12 @@ import '../customization/app_style.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/app_shape.dart';
+import 'app_tag.dart';
 import 'glass_surface.dart';
 import 'page_metrics.dart';
 import 'page_parts.dart';
 import 'page_tiles.dart';
 import 'row_parts.dart';
-import 'sky_ui.dart' show SoftMetaChip;
 
 /// The picture at the top of a profile.
 const profileAvatarSize = 96.0;
@@ -87,7 +87,7 @@ class ProfileHero extends StatelessWidget {
         if (warning.isNotEmpty)
           Padding(
             padding: context.insets(const EdgeInsets.only(top: 8)),
-            child: SoftMetaChip(key: const ValueKey('profile-warning'), label: warning, accent: p.danger),
+            child: AppTag(warning, key: const ValueKey('profile-warning'), color: p.danger),
           ),
       ],
     );

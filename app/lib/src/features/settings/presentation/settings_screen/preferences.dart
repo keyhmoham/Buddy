@@ -23,17 +23,16 @@ mixin _SettingsScreenPreferences on _SettingsScreenBase {
     try {
       await ref.read(myPreferencesProvider.notifier).choose(key, value);
     } catch (e) {
-      say(appL10n.saveFailed(e));
+      say(appL10n.saveFailed(errorText(e)));
     }
   }
 
   @override
   Future<void> _confirmClearCache() async {
-    final ok = await confirmAppAction(
+    final ok = await askFirst(
       context,
-      icon: AppIcons.brushCleaning,
       title: context.l10n.clearLocalCache,
-      message: context.l10n.savedDraftsAndCachedDataOn,
+      text: context.l10n.savedDraftsAndCachedDataOn,
       action: context.l10n.clearCache,
     );
     if (!ok || !mounted) return;

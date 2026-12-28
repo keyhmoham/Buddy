@@ -5,10 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../core/utils/json_read.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/widgets/app_dialog.dart';
+import '../../../../design/widgets/app_form.dart';
 import '../../../../domain/models/computer.dart';
 import '../../../computer/presentation/computer_monitor.dart';
 import '../../../computer/presentation/computer_view.dart';
@@ -36,24 +37,19 @@ class _SpaceComputerTabState extends ConsumerState<SpaceComputerTab> {
     try {
       await action();
     } catch (e) {
-      if (mounted) context.showMessage('$failed: $e');
+      if (mounted) context.showMessage('$failed: ${errorText(e)}');
     }
   }
 
   Future<void> _replace() async {
-    final ok = await showAppDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        icon: const Icon(AppIcons.rotateCcw),
-        title: Text(context.l10n.replaceTheComputer),
-        content: Text(context.l10n.itIsRebuiltFromTheLatest),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(context.l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(context.l10n.replace)),
-        ],
-      ),
+    final ok = await askFirst(
+      context,
+      title: context.l10n.replaceTheComputer,
+      text: context.l10n.itIsRebuiltFromTheLatest,
+      action: context.l10n.replace,
+      danger: true,
     );
-    if (ok == true) await _do(_does.replace, appL10n.data('Replace failed'));
+    if (ok) await _do(_does.replace, appL10n.data('Replace failed'));
   }
 
   void _open() => openComputer(context, widget.spaceId);

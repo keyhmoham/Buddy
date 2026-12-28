@@ -630,9 +630,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get posts => 'پست‌ها';
 
   @override
-  String get bots => 'ربات‌ها';
-
-  @override
   String get credits => 'اعتبار';
 
   @override
@@ -980,9 +977,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get addModel => 'افزودن مدل';
 
   @override
-  String get imageGenerationOptional => 'ساخت تصویر (اختیاری)';
-
-  @override
   String get imageModel => 'مدل تصویر';
 
   @override
@@ -1181,9 +1175,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get organizationName => 'نام سازمان';
-
-  @override
-  String get emailDomainsCommaSeparated => 'دامنه‌های ایمیل (جداشده با ویرگول)';
 
   @override
   String get directoryScim20 => 'دایرکتوری (SCIM 2.0)';
@@ -1498,14 +1489,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get notInEffect => 'در حال اجرا نیست';
-
-  @override
-  String agentsOnThisNode(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '$countString عامل روی این گره';
-  }
 
   @override
   String get importCatalogue => 'وارد کردن فهرست';
@@ -2390,7 +2373,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get bought => 'خریداری‌شده';
 
   @override
-  String packs(Object value, Object credits) {
+  String packs(int value, Object credits) {
     return '$value بسته · $credits';
   }
 
@@ -2827,7 +2810,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get platformCompute => 'محاسبات پلتفرم';
 
   @override
-  String get platformBots => 'ربات‌های پلتفرم';
+  String get platformBots => 'عامل‌های پلتفرم';
 
   @override
   String get unspentCreditsUsersHold => 'اعتبار مصرف‌نشده‌ای که کاربران دارند';
@@ -3235,11 +3218,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get aiLogEntry => 'ردیف گزارش هوش مصنوعی';
-
-  @override
-  String promptAnswer(Object value, Object value2) {
-    return 'پرسش:\n$value\n\nپاسخ:\n$value2';
-  }
 
   @override
   String get searchPromptOrAnswer => 'جستجوی پرسش یا پاسخ';
@@ -4032,7 +4010,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String couldNotLoadLlmModels(Object catalogError) {
-    return 'مدل‌های LLM بارگیری نشدند: $catalogError';
+    return 'مدل‌ها بارگیری نشدند: $catalogError';
   }
 
   @override
@@ -4209,9 +4187,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get signInOrCreateYourAccount => 'وارد شوید یا حساب خود را بسازید';
 
   @override
-  String get yourFederatedAgenticWorkspace => 'فضای کاری عامل‌محور فدره‌شده‌ی شما';
-
-  @override
   String get handleOrEmail => 'شناسه یا ایمیل';
 
   @override
@@ -4256,9 +4231,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get minimise => 'کوچک‌سازی';
-
-  @override
-  String get reopenFromGadgets => 'بازگشایی از ابزارک‌ها';
 
   @override
   String get openAsPage => 'باز کردن به‌صورت صفحه';
@@ -4308,9 +4280,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get thisWorkspace => 'این فضای کاری';
-
-  @override
-  String get sharedWithItsMembers => 'با اعضایش به اشتراک گذاشته شده';
 
   @override
   String get madeForYouInCreatorMode => 'ساخته‌شده برای شما در حالت سازنده';
@@ -4480,26 +4449,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get acmeLabs => 'Acme Labs';
 
   @override
-  String get newOrganization2 => '+ سازمان تازه';
-
-  @override
   String invitedYouToAs(Object invitedBy, Object name, Object role) {
     return '$invitedBy شما را به $name با نقش $role دعوت کرد.';
   }
 
   @override
   String get join => 'پیوستن';
-
-  @override
-  String couldNotLoad3(Object error) {
-    return 'بارگیری نشد: $error';
-  }
-
-  @override
-  String get keysModelsAndThePlatformCollection => 'کلیدها، مدل‌ها و مجموعه‌ی پلتفرم';
-
-  @override
-  String get buildOnThisNode => 'ساخت روی این گره';
 
   @override
   String get renamePlatform => 'تغییر نام پلتفرم';
@@ -4544,7 +4499,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get publishAnAppTheAgentsOf =>
-      'برنامه‌ای را که عامل‌های یکی از فضاهایتان ساخته‌اند — Elpian یا وب، با بک‌اند خودش — به‌عنوان چیزی که افراد این پلتفرم باز می‌کنند منتشر کنید. سرور و صفحه‌اش همچنان از عامل‌ها و برنامه‌های همان فضا استفاده می‌کنند.';
+      'برنامه‌ای را که عامل‌هایتان در یکی از فضاها ساخته‌اند منتشر کنید. کاربران این پلتفرم همان را باز می‌کنند.';
 
   @override
   String get publishAnotherApp => 'انتشار برنامه‌ی دیگر';
@@ -4553,20 +4508,14 @@ class AppLocalizationsFa extends AppLocalizations {
   String get webApp => 'برنامه‌ی وب';
 
   @override
-  String get elpianAppRunsNativelyInBuddy => 'برنامه‌ی Elpian · به‌صورت بومی در کلاینت‌های بادی اجرا می‌شود';
-
-  @override
   String get copyAddress => 'کپی نشانی';
-
-  @override
-  String get inTheLoop => 'در جریان کار';
 
   @override
   String get thisAppUsesNoAgentsOr => 'این برنامه از هیچ عامل یا برنامه‌ای از فضایش استفاده نمی‌کند.';
 
   @override
   String get peopleOfThisPlatformReachOnly =>
-      'افراد این پلتفرم فقط به این‌ها دسترسی دارند. استفاده‌ی آن‌ها به‌نام کسی که رابط را منتشر کرده اجرا می‌شود و هزینه‌اش از او کسر می‌شود.';
+      'کاربران این پلتفرم فقط به همین‌ها دسترسی دارند. هزینه‌ی استفاده با کسی است که نما را منتشر کرده.';
 
   @override
   String get androidApp => 'برنامه‌ی اندروید';
@@ -4576,17 +4525,16 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get aLightweightAppOfThisPlatform =>
-      'یک برنامه‌ی سبک از این پلتفرم: موتور Elpian و رابط آن، و هیچ چیز دیگری از بادی. افراد با حساب‌های پلتفرم خود وارد می‌شوند و باز کردنش رایانه‌ی پلتفرم را هر کجا که باشند بیدار می‌کند.';
+      'برنامه‌ای کوچک که فقط همین پلتفرم در آن است. کاربران با حساب همین‌جا وارد می‌شوند.';
 
   @override
   String get n3dScenesGodotEngine => 'صحنه‌های سه‌بعدی (موتور Godot)';
 
   @override
-  String get theNextBuildCarriesTheGodot =>
-      'ساخت بعدی موتور Godot را دارد: Scene3D زنده اجرا می‌شود. برنامه بسیار بزرگ‌تر است (فقط arm64).';
+  String get theNextBuildCarriesTheGodot => 'ساخت بعدی صحنه‌های سه‌بعدی را نشان می‌دهد. حجم برنامه بسیار بیشتر می‌شود.';
 
   @override
-  String get offAScene3dShowsItsPlaceholder => 'خاموش: Scene3D جایگزینش را نشان می‌دهد و برنامه کوچک می‌ماند.';
+  String get offAScene3dShowsItsPlaceholder => 'خاموش: به‌جای صحنه‌ی سه‌بعدی یک تصویر می‌آید و برنامه کوچک می‌ماند.';
 
   @override
   String mb(Object value, Object appId) {
@@ -4625,15 +4573,14 @@ class AppLocalizationsFa extends AppLocalizations {
   String get urlSlug => 'شناسه‌ی نشانی';
 
   @override
-  String get eachPlatformIsAnIsolatedProduct =>
-      'هر پلتفرم یک محصول مجزا از این سازمان است، با حساب‌ها، فضاها، عامل‌ها و رابط خودش.';
+  String get eachPlatformIsAnIsolatedProduct => 'هر پلتفرم محصولی جداست، با حساب‌ها، فضاها، عامل‌ها و نمای خودش.';
 
   @override
   String get noPlatformYet => 'هنوز پلتفرمی نیست';
 
   @override
   String get createAnIsolatedProductEnvironmentFor =>
-      'یک محیط محصول مجزا برای این سازمان بسازید (می‌تواند چندتا داشته باشد). کاربران، فضاها و عامل‌هایش خصوصی می‌مانند، مگر اینکه مدیر گره آن را به بادی اصلی پل کند. احراز هویت (رمز عبور، Google، Apple) همان سامانه است — هنگام ثبت‌نام افراد، شناسه‌ی پلتفرم را بدهید.';
+      'پلتفرم محصول خودتان روی این گره است. کاربران، فضاها و عامل‌هایش از بقیه جدا می‌مانند.';
 
   @override
   String get rename => 'تغییر نام';
@@ -4657,26 +4604,25 @@ class AppLocalizationsFa extends AppLocalizations {
   String get localUsers => 'کاربران محلی';
 
   @override
-  String get noPlatformLocalAccountsYetThey =>
-      'هنوز حساب محلی پلتفرم نیست. وقتی افراد با شناسه‌ی این پلتفرم ثبت‌نام کنند ظاهر می‌شوند.';
+  String get noPlatformLocalAccountsYetThey => 'وقتی کسی در این پلتفرم ثبت‌نام کند اینجا می‌آید.';
 
   @override
-  String get platformCollection => 'مجموعه‌ی پلتفرم';
+  String get platformCollection => 'فراخوانی آن';
 
   @override
   String get everyNonAdminProductActionOn =>
-      'هر کنش محصولی غیرمدیریتی در این گره — همان سطحی که کلاینت بادی استفاده می‌کند — با کلید توسعه‌دهنده‌ای که دسترسی پلتفرم دارد قابل فراخوانی است.';
+      'هر کاری که خود برنامه روی این گره می‌کند، با کلیدی که به API پلتفرم دسترسی دارد.';
 
   @override
   String actionsAcrossNamespacesNodeAdministrationAdm(Object count, num count2) {
     final intl.NumberFormat count2NumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String count2String = count2NumberFormat.format(count2);
 
-    return '$count کنش در $count2String فضای نام. مدیریت گره (admin.*، admin_* و فضای نام کنسول توسعه‌دهنده) از این درگاه بیرون می‌ماند.';
+    return '$count کنش در $count2String گروه. مدیریت گره در میان آن‌ها نیست.';
   }
 
   @override
-  String get searchNamespaceOrAction => 'جستجوی فضای نام یا کنش';
+  String get searchNamespaceOrAction => 'جستجوی کنش‌ها';
 
   @override
   String get noActionsMatch => 'هیچ کنشی مطابقت ندارد.';
@@ -4713,7 +4659,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get platformPostV1PlatformNamespaceAction =>
-      'پلتفرم: POST /v1/platform/{namespace}/{action} با همین کلید برای کنترل فضاها، ربات‌ها، ابزارها، میز کار، پیام‌رسان، امور مالی، پوسته‌ها و بقیه‌ی محصول (همه‌چیز به‌جز مدیریت گره). در بخش کلیدهای API به کلید دسترسی «پلتفرم» بدهید.';
+      'POST /v1/platform/{namespace}/{action} با همان کلید به همه‌ی برنامه می‌رسد، جز مدیریت گره. کلید باید به API پلتفرم دسترسی داشته باشد.';
 
   @override
   String get yourOwnWallet => 'کیف پول خودتان';
@@ -4725,9 +4671,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String ofACap(Object usd) {
     return 'از سقف $usd';
   }
-
-  @override
-  String get noCap => 'بدون سقف';
 
   @override
   String requestsFailed2(Object count, Object count2) {
@@ -4749,24 +4692,15 @@ class AppLocalizationsFa extends AppLocalizations {
   String get newKey => 'کلید تازه';
 
   @override
-  String get noKeysYetMakeOneTo => 'هنوز کلیدی نیست. برای فراخوانی API یکی بسازید.';
-
-  @override
   String thisMonthRequestsLastUsed(Object usd, Object count, Object date) {
     return '$usd در این ماه · $count درخواست · آخرین استفاده $date';
   }
-
-  @override
-  String get keyOptions => 'گزینه‌های کلید';
 
   @override
   String get callsWithItStopWorkingAt => 'فراخوانی‌ها با آن بی‌درنگ از کار می‌افتند.';
 
   @override
   String get itIsRemovedWithItsHistory => 'همراه با تاریخچه‌اش حذف می‌شود.';
-
-  @override
-  String get platform2 => 'پلتفرم…';
 
   @override
   String get copyYourKeyNow => 'همین حالا کلید خود را کپی کنید';
@@ -4801,14 +4735,6 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String requestsTokens(Object count, Object count2) {
     return '$count درخواست · $count2 توکن';
-  }
-
-  @override
-  String lastDays(num days) {
-    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(localeName);
-    final String daysString = daysNumberFormat.format(days);
-
-    return '$daysString روز گذشته';
   }
 
   @override
@@ -4850,7 +4776,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get message2 => 'پیام';
 
   @override
-  String get chargedToThisOrganizationLikeAny => 'مانند هر فراخوانی API از این سازمان هزینه گرفته می‌شود.';
+  String get chargedToThisOrganizationLikeAny => 'مثل هر فراخوانی دیگر از موجودی همین سازمان کم می‌شود.';
 
   @override
   String inOutMs(Object count, Object count2, Object usd, Object latencyMs) {
@@ -4878,15 +4804,15 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String linuxMachinesYourCodeDrivesThrough(Object value) {
-    return 'ماشین‌های لینوکسی که کد شما از طریق API کنترل می‌کند. ماشین در حال اجرا دقیقه‌ای حساب می‌شود و پس از $value دقیقه بیکاری متوقف می‌شود.';
+    return 'ماشین‌های لینوکسی که کد شما از راه API اداره می‌کند. هزینه‌ی روشن بودن دقیقه‌ای است و پس از $value دقیقه بیکاری خاموش می‌شوند.';
   }
 
   @override
   String get noComputersYet => 'هنوز رایانه‌ای نیست.';
 
   @override
-  String vcpuGbMin(Object status, Object compactDecimal, Object value, Object image, Object compactDecimal2) {
-    return '$status · $compactDecimal vCPU · $value گیگابایت · $image · $compactDecimal2 دقیقه';
+  String vcpuGbMin(Object compactDecimal, Object value, Object image, Object compactDecimal2) {
+    return '$compactDecimal vCPU · $value گیگابایت · $image · $compactDecimal2 دقیقه';
   }
 
   @override
@@ -4918,8 +4844,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get largestFile => 'بزرگ‌ترین فایل';
 
   @override
-  String get filesYourCodeUploadsThroughThe =>
-      'فایل‌هایی که کد شما از طریق API (/v1/files) بارگذاری می‌کند اینجا نمایش داده می‌شوند.';
+  String get filesYourCodeUploadsThroughThe => 'فایل‌هایی که کد شما از راه API می‌فرستد، اینجا می‌آیند.';
 
   @override
   String get deleteFile => 'حذف فایل';
@@ -4940,13 +4865,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get itIsYoursAloneAndUses =>
-      'فقط مال شماست و از اعتبار خودتان استفاده می‌کند. برای کار با دیگران و داشتن اعتبار جداگانه، از منوی بالا یک سازمان بسازید.';
+      'فقط برای خودتان است و از موجودی خودتان خرج می‌کند. برای کار با دیگران و موجودی جدا، یک سازمان بسازید.';
 
   @override
   String get invite => 'دعوت';
-
-  @override
-  String get memberOptions => 'گزینه‌های عضو';
 
   @override
   String make(Object r) {
@@ -4961,9 +4883,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get earlierWordingOfThisMessageNewest => 'عبارت‌های قبلی این پیام، تازه‌ترین تغییر در ابتدا.';
-
-  @override
-  String get couldNotLoadEditHistory => 'تاریخچه‌ی ویرایش بارگیری نشد';
 
   @override
   String get current => 'فعلی';
@@ -5071,9 +4990,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get forwardTo => 'بازارسال به…';
-
-  @override
-  String get directChatsAndProjectRoomsYou => 'گفتگوهای مستقیم و اتاق‌های پروژه‌ای که می‌توانید در آن‌ها بنویسید.';
 
   @override
   String get searchChats => 'جستجوی گفتگوها';
@@ -5443,11 +5359,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get noOutput => '(بدون خروجی)';
 
   @override
-  String downloadedBrowser(Object name) {
-    return '$name دانلود شد (مرورگر)';
-  }
-
-  @override
   String couldNotLoadThreads(Object e) {
     return 'رشته‌ها بارگیری نشدند: $e';
   }
@@ -5474,10 +5385,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get theRoomSMainConversation => 'گفتگوی اصلی اتاق';
-
-  @override
-  String get noOtherThreadsYetOpenOne =>
-      'هنوز رشته‌ی دیگری نیست. یکی باز کنید تا گفتگویی جدا و بدون تاریخچه‌ی اتاق شروع شود.';
 
   @override
   String get threadOptions => 'گزینه‌های رشته';
@@ -6404,10 +6311,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get projectInvitationsWaitingForYou => 'دعوت‌نامه‌های پروژه که منتظر شما هستند';
 
   @override
-  String get balanceActivityTopUpsAndProject => 'اعتبار، فعالیت، شارژها و مصرف پروژه';
+  String get balanceActivityTopUpsAndProject => 'اعتبار شما و جایی که خرج شده';
 
   @override
-  String get projectSpendEventsAndModelToken => 'هزینه‌ی پروژه، رویدادها و حسابداری توکن مدل';
+  String get projectSpendEventsAndModelToken => 'هر فضا چقدر خرج کرده است';
 
   @override
   String get signInIdentityPasswordAndAccount => 'هویت ورود، رمز عبور و کنترل‌های حساب';
@@ -6688,9 +6595,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get wakeAndContinue => 'بیدار کن و ادامه بده';
-
-  @override
-  String get giveItAName2 => 'برایش یک نام بگذارید.';
 
   @override
   String get aNameCannotContainASlash => 'نام نمی‌تواند اسلش داشته باشد.';
@@ -7414,9 +7318,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get test => 'آزمایش';
 
   @override
-  String get gmailCalendarAndOtherAccounts => 'Gmail، تقویم و حساب‌های دیگر';
-
-  @override
   String get accountsAreAppsAddGoogleOr =>
       'حساب‌ها همان برنامه‌ها هستند: گوگل (یا برنامه‌ی دیگر) را از بخش برنامه‌های یک پروژه به آن اضافه کنید و همان‌جا حساب خودتان را وصل کنید. وصل کردن گوگل آن را به پروژه‌ی خانه‌ی شما می‌افزاید.';
 
@@ -7498,9 +7399,6 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get shareAFolderOfAProject =>
       'پوشه‌ای از رایانه‌ی یک پروژه را با عامل‌هایتان در همه‌ی پروژه‌ها به اشتراک بگذارید. روی همان رایانه می‌ماند؛ آن‌ها آن را می‌خوانند، یا اگر اجازه‌ی نوشتن بدهید تغییرش می‌دهند.';
-
-  @override
-  String get nothingSharedYet => 'هنوز چیزی به اشتراک گذاشته نشده است.';
 
   @override
   String get read => 'خواندن';
@@ -7795,14 +7693,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get fromTheMarket => 'از بازار';
-
-  @override
-  String get discoverAcrossThePlatform => 'کشف در سراسر پلتفرم';
-
-  @override
-  String resultsFromWorkspace(Object workspace) {
-    return 'نتایج از فضای کاری $workspace';
-  }
 
   @override
   String get noMatchingResults => 'نتیجه‌ی مطابقی نیست';
@@ -8136,9 +8026,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get newRoutine => 'روال تازه';
 
   @override
-  String get couldNotLoadRoutines => 'روال‌ها بارگیری نشدند';
-
-  @override
   String get noRoutinesYet => 'هنوز روالی نیست';
 
   @override
@@ -8159,7 +8046,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get nextRun => 'اجرای بعدی · ';
+  String get nextRun => 'اجرای بعدی';
 
   @override
   String get untitledRoutine => 'روال بدون عنوان';
@@ -8175,9 +8062,6 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get runsInline => 'درون‌خطی اجرا می‌شود';
-
-  @override
   String agent2(Object target) {
     return 'عامل $target';
   }
@@ -8190,14 +8074,6 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String last(Object fmtRel) {
     return 'آخرین $fmtRel';
-  }
-
-  @override
-  String untilNextRun(num round) {
-    final intl.NumberFormat roundNumberFormat = intl.NumberFormat.decimalPattern(localeName);
-    final String roundString = roundNumberFormat.format(round);
-
-    return '$roundString٪ تا اجرای بعدی';
   }
 
   @override
@@ -8858,22 +8734,15 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get checkingTheServer => 'در حال بررسی سرور…';
-
-  @override
   String wasAddedSignInToIt(Object name) {
     return '$name افزوده شد. برای استفاده، از برنامه‌های فضا وارد آن شوید.';
   }
 
   @override
-  String get appsGiveThisSpaceSAgents =>
-      'برنامه‌ها به عامل‌ها و افراد این فضا توانایی‌های تازه می‌دهند. در فهرست جستجو کنید؛ برنامه‌ای که با حساب خودتان اجرا می‌شود یک بار از شما می‌خواهد در وب‌سایت خودش وارد شوید.';
+  String get appsGiveThisSpaceSAgents => 'توانایی‌های تازه برای عامل‌ها و آدم‌های اینجا.';
 
   @override
   String get onThisNode => 'روی این گره';
-
-  @override
-  String get everyAvailableAppIsAlreadyHere => 'همه‌ی برنامه‌های موجود از قبل اینجا هستند.';
 
   @override
   String get signInWithYourOwnAccount => 'ورود با حساب خودتان';
@@ -8882,13 +8751,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get readyToUse => 'آماده‌ی استفاده';
 
   @override
-  String get orConnectAnMcpServerBy => 'یا با نشانی یک سرور MCP وصل کنید';
-
-  @override
-  String get serverAddress => 'نشانی سرور';
-
-  @override
-  String get addServer => 'افزودن سرور';
+  String get serverAddress => 'نشانی برنامه';
 
   @override
   String connectYour(Object label) {
@@ -8916,11 +8779,9 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get thisProviderNeedsAnOauthClient =>
-      'این ارائه‌دهنده به یک کلاینت OAuth نیاز دارد که خودتان می‌سازید. این نشانی تغییر مسیر را به آن بدهید، سپس شناسه‌ی کلاینت را جایگذاری کنید.';
-
-  @override
-  String get copyRedirectAddress => 'کپی نشانی تغییر مسیر';
+  String thisProviderNeedsAnOauthClient(Object name) {
+    return '$name می‌خواهد نخست یک برنامه نزد آن ثبت کنید. این نشانی بازگشت را به آن بدهید و شناسه‌ای را که نشان می‌دهد اینجا بگذارید.';
+  }
 
   @override
   String get clientSecretIfItHasOne => 'رمز کلاینت (اگر دارد)';
@@ -8931,7 +8792,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get useAKeyOrTokenInstead => 'به‌جای آن از کلید یا توکن استفاده کنید';
+  String get useAKeyOrTokenInstead => 'استفاده از کلید';
 
   @override
   String useTheLoginGaveYou(Object name) {
@@ -8947,9 +8808,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get headerOptional => 'سرایند (اختیاری)';
-
-  @override
-  String get authorization => 'مجوز';
 
   @override
   String get checking => 'در حال بررسی…';
@@ -9000,11 +8858,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'آن برنامه پاسخ داد، اما نه به‌عنوان سرور MCP. شاید جابه‌جا شده باشد: دیگری را امتحان کنید.';
 
   @override
-  String get theMcpDirectoryCouldNotBe => 'اکنون به فهرست MCP دسترسی پیدا نشد.';
-
-  @override
-  String get theMcpDirectoryIsNotSet =>
-      'فهرست MCP هنوز روی این گره برپا نشده است. یک مدیر کلید API Glama را اضافه می‌کند. همچنان می‌توانید برنامه را با نشانی‌اش در پایین وصل کنید.';
+  String get theMcpDirectoryCouldNotBe => 'فهرست برنامه‌ها همین حالا در دسترس نیست.';
 
   @override
   String get nothingIsListedForThisFilter => 'برای این فیلتر چیزی فهرست نشده است.';
@@ -9031,11 +8885,6 @@ class AppLocalizationsFa extends AppLocalizations {
     final String moreString = moreNumberFormat.format(more);
 
     return 'و $moreString مورد دیگر';
-  }
-
-  @override
-  String toolQuality(Object qualityLabel) {
-    return 'کیفیت ابزار $qualityLabel';
   }
 
   @override
@@ -9085,9 +8934,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get decillionAssistant => 'دستیار Decillion';
-
-  @override
-  String get couldNotLoadSpaces => 'فضاها بارگیری نشدند';
 
   @override
   String get toolbox => 'جعبه‌ابزار';
@@ -9251,9 +9097,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get mention => 'اشاره';
 
   @override
-  String get selectTextThenFormatIt => 'متن را انتخاب کنید، سپس قالب‌بندی کنید';
-
-  @override
   String get plainText => 'متن ساده';
 
   @override
@@ -9264,9 +9107,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get aQuoteWorthSharing => 'نقل‌قولی که ارزش اشتراک‌گذاری دارد';
-
-  @override
-  String get removeBlock => 'حذف بلوک';
 
   @override
   String get blockActions => 'کنش‌های بلوک';
@@ -9528,9 +9368,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get forwardedFrom2 => 'بازارسال از ';
 
   @override
-  String get closeReport => 'بستن گزارش';
-
-  @override
   String get reportedTheAdminsWillTakeA => 'گزارش شد. مدیران بررسی خواهند کرد.';
 
   @override
@@ -9543,9 +9380,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get theNodeSAdminsWillSee2 => 'مدیران گره این پیام و پیام‌های پیش از آن را خواهند دید.';
-
-  @override
-  String get anythingToAddOptional => 'چیزی برای افزودن (اختیاری)';
 
   @override
   String get reportThisChat => 'گزارش این گفتگو';
@@ -9884,7 +9718,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String chooseWhereShouldLiveAWorkspace(Object listingName) {
-    return 'انتخاب کنید $listingName کجا باشد — یک فضای کاری یا یک گفتگوی مستقیم.';
+    return 'انتخاب کنید $listingName کجا برود: یک فضای کاری یا یک گفتگوی خصوصی.';
   }
 
   @override
@@ -9897,10 +9731,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get publishToTheMarket => 'انتشار در بازار';
 
   @override
-  String get pickOneOfYourBotsAnd => 'یکی از ربات‌هایتان را برگزینید و نحوه‌ی فهرست شدنش را تعیین کنید.';
+  String get pickOneOfYourBotsAnd => 'یکی از عامل‌ها یا برنامه‌هایتان را انتخاب کنید و بگویید چگونه فهرست شود.';
 
   @override
-  String get youHaveNoBotsYetCreate => 'هنوز رباتی ندارید. ابتدا یک عامل یا برنامه بسازید.';
+  String get youHaveNoBotsYetCreate => 'هنوز عامل یا برنامه‌ای ندارید. اول یکی بسازید.';
 
   @override
   String get bot => 'ربات';
@@ -9912,7 +9746,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get youHaveNoAppsYet => 'هنوز برنامه‌ای ندارید.';
 
   @override
-  String get leaveEmptyToUseTheBot => 'برای استفاده از نام ربات خالی بگذارید.';
+  String get leaveEmptyToUseTheBot => 'خالی بگذارید تا نام خودش بیاید.';
 
   @override
   String get freeToAddUsageIsStill2 => 'افزودنش رایگان است؛ مصرف همچنان هزینه دارد.';
@@ -9949,11 +9783,6 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String gatewayexception(Object status, Object code, Object message) {
-    return 'GatewayException($status, $code): $message';
-  }
-
-  @override
   String get conversation => 'گفتگو';
 
   @override
@@ -9986,11 +9815,6 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String seen2(Object year, Object value, Object value2) {
     return 'آخرین بازدید $year-$value-$value2';
-  }
-
-  @override
-  String apiexception(Object status, Object code, Object message) {
-    return 'ApiException($status, $code): $message';
   }
 
   @override
@@ -10355,12 +10179,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get pinnedApp => 'برنامه‌ی سنجاق‌شده';
 
   @override
-  String modelsOpenAiCompatibleCalls(Object host) {
-    return 'مدل‌ها: فراخوانی‌های Bearer سازگار با OpenAI به /v1/chat/completions، /v1/embeddings، /v1/images/generations، /v1/models و بیشتر$host.';
-  }
-
-  @override
-  String get onYourNodesDeveloperHost => ' روی میزبان توسعه‌دهنده‌ی گره شما';
+  String get modelsOpenAiCompatibleCalls =>
+      'فراخوانی‌ها به قالب OpenAI: ‎/v1/chat/completions، ‎/v1/embeddings، ‎/v1/images/generations، ‎/v1/models و بیشتر.';
 
   @override
   String logStatusLine(Object status, Object latency, Object cost) {
@@ -10380,11 +10200,6 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String logKeyLine(Object key, Object date) {
     return 'کلید $key · $date';
-  }
-
-  @override
-  String logErrorLine(Object error) {
-    return 'خطا $error';
   }
 
   @override
@@ -10926,14 +10741,6 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String countFound(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '$countString یافت شد';
-  }
-
-  @override
   String get n00000600 => '۰۰:۰۰ – ۰۶:۰۰';
 
   @override
@@ -10998,14 +10805,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get credits2 => 'اعتبار';
-
-  @override
-  String roomsTag(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '$countString اتاق';
-  }
 
   @override
   String get pinned2 => 'سنجاق‌شده';
@@ -11631,9 +11430,6 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get directoryFilterOpen => 'بدون ورود';
-
-  @override
   String get locTitle => 'ارسال مکان';
 
   @override
@@ -11747,4 +11543,348 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get hiddenUntilSomethingNew =>
       'تا افزودن مورد تازه پنهان می‌ماند. برای بازگرداندنش از یک عامل در گفتگو بخواهید.';
+
+  @override
+  String get somethingWentWrong => 'مشکلی پیش آمد. دوباره امتحان کنید.';
+
+  @override
+  String get addOrganization => 'افزودن سازمان';
+
+  @override
+  String get editOrganization => 'ویرایش سازمان';
+
+  @override
+  String weSentACodeTo(Object email) {
+    return 'کدی به $email فرستادیم. آن را همراه رمز تازه‌ی خود اینجا بنویسید.';
+  }
+
+  @override
+  String enterANumberFrom(Object least) {
+    return 'عددی از $least به بالا بنویسید.';
+  }
+
+  @override
+  String get thatIsNoPhoneNumber => 'این شماره‌ی تلفن نیست.';
+
+  @override
+  String get iconOptional => 'نماد (اختیاری)';
+
+  @override
+  String get colorOptional => 'رنگ (اختیاری)';
+
+  @override
+  String get sendItAgain => 'ارسال دوباره';
+
+  @override
+  String sendAgainIn(Object seconds) {
+    return 'ارسال دوباره تا $seconds ثانیه‌ی دیگر';
+  }
+
+  @override
+  String get returnAddress => 'نشانی بازگشت';
+
+  @override
+  String isPublished(Object name) {
+    return '$name منتشر شد.';
+  }
+
+  @override
+  String get output => 'خروجی';
+
+  @override
+  String get cpu => 'پردازنده';
+
+  @override
+  String get whatItMayDo => 'چه کارهایی می‌تواند بکند';
+
+  @override
+  String get asTheNodeAllows => 'تا جایی که سرور اجازه دهد';
+
+  @override
+  String get writingWorkflows => 'نوشتن گردش کار';
+
+  @override
+  String get prompt => 'پرسش';
+
+  @override
+  String get markupPercent => 'سود افزوده (٪)';
+
+  @override
+  String get useLatinLettersOrDigits => 'از حرف‌های انگلیسی یا رقم استفاده کنید.';
+
+  @override
+  String get imageModelOptional => 'مدل تصویر (اختیاری)';
+
+  @override
+  String get steps => 'مرحله‌ها';
+
+  @override
+  String get noStepsRan => 'هیچ مرحله‌ای اجرا نشد.';
+
+  @override
+  String get rolledBack => 'برگردانده شد';
+
+  @override
+  String get log => 'گزارش';
+
+  @override
+  String get cancelling => 'در حال لغو…';
+
+  @override
+  String get cancelRun => 'لغو اجرا';
+
+  @override
+  String createdUpdatedUnchanged(Object created, Object updated, Object unchanged) {
+    return '$created ساخته شد، $updated تغییر کرد، $unchanged بدون تغییر';
+  }
+
+  @override
+  String get fromTheDirectory => 'از فهرست برنامه‌ها';
+
+  @override
+  String get notListed => 'در فهرست نیست؟';
+
+  @override
+  String get addByAddress => 'افزودن با نشانی';
+
+  @override
+  String get pasteTheAddressItsMakerGives => 'نشانی‌ای را که سازنده‌اش می‌دهد بگذارید.';
+
+  @override
+  String get quality => 'کیفیت';
+
+  @override
+  String get whatAgentsMayDoWithIt => 'عامل‌ها با آن چه می‌توانند بکنند.';
+
+  @override
+  String get nothingForNow => 'فعلاً هیچ';
+
+  @override
+  String get itsLook => 'ظاهرش';
+
+  @override
+  String get moreSettings => 'تنظیمات بیشتر';
+
+  @override
+  String get stepsAbilitiesAndItsComputer => 'گام‌ها، توانایی‌ها و رایانه‌اش';
+
+  @override
+  String get choose => 'انتخاب';
+
+  @override
+  String get noWorkYet => 'هنوز کاری نیست';
+
+  @override
+  String get developerYourKeys => 'کلیدهای شما';
+
+  @override
+  String get developerYourComputers => 'رایانه‌های شما';
+
+  @override
+  String get developerBaseAddress => 'نشانی';
+
+  @override
+  String developerFilesCount(Object count) {
+    return '$count فایل';
+  }
+
+  @override
+  String developerFailedCount(Object count) {
+    return '$count ناموفق';
+  }
+
+  @override
+  String get developerSpendByDay => 'هزینه‌ی هر روز';
+
+  @override
+  String get developerFirstKeyHint => 'برای فراخوانی API از کد خودتان یکی بسازید.';
+
+  @override
+  String get developerNoKeys => 'هنوز کلیدی نیست';
+
+  @override
+  String get developerNoFiles => 'هنوز فایلی نیست';
+
+  @override
+  String get developerNoUsers => 'هنوز حسابی نیست';
+
+  @override
+  String developerKeyOnPlatform(Object name) {
+    return 'روی $name';
+  }
+
+  @override
+  String developerContext(Object count) {
+    return 'بافت $count';
+  }
+
+  @override
+  String developerUses(Object names) {
+    return 'از $names استفاده می‌کند';
+  }
+
+  @override
+  String developerYouName(Object name) {
+    return '$name (شما)';
+  }
+
+  @override
+  String developerPeriodDays(Object days) {
+    return '$days روز';
+  }
+
+  @override
+  String get developerSwitchOrganization => 'تغییر سازمان';
+
+  @override
+  String get workflowInstaller => 'نصب‌کننده';
+
+  @override
+  String get workflowInstallerAbout =>
+      'یک سند که کل یک محصول را برپا می‌کند: پلتفرم، کلیدها، فضاها، عامل‌ها و برنامه‌ها. اجرای دوباره فقط تفاوت‌ها را عوض می‌کند.';
+
+  @override
+  String get workflowOpenFile => 'باز کردن فایل';
+
+  @override
+  String get workflowGuide => 'راهنمای نوشتن';
+
+  @override
+  String get workflowTemplate => 'شروع از یک نمونه';
+
+  @override
+  String get workflowDocument => 'گردش کار (JSON)';
+
+  @override
+  String get workflowInputs => 'ورودی‌ها (شیء JSON)';
+
+  @override
+  String workflowSecret(Object name) {
+    return 'رمز $name';
+  }
+
+  @override
+  String workflowSecretRequired(Object name) {
+    return 'رمز $name (لازم)';
+  }
+
+  @override
+  String get workflowSecretHelp => 'ذخیره نمی‌شود و در گزارش اجرا پنهان است.';
+
+  @override
+  String get workflowValidate => 'بررسی';
+
+  @override
+  String get workflowPlanning => 'در حال طرح‌ریزی…';
+
+  @override
+  String get workflowRunAsk => 'این گردش کار اجرا شود؟';
+
+  @override
+  String get workflowRunText =>
+      'به نام شما کار می‌کند: می‌تواند فضاها، عامل‌ها، برنامه‌ها، کلیدها و پلتفرم‌ها را عوض کند و از کیف پول خرج کند. اول طرح را ببینید تا بدانید چه می‌کند.';
+
+  @override
+  String workflowValid(Object name, Object steps, Object assets) {
+    return 'درست است: $name · $steps مرحله · $assets دارایی';
+  }
+
+  @override
+  String get workflowEmpty => 'اول یک گردش کار بنویسید یا باز کنید.';
+
+  @override
+  String get workflowNotObject => 'گردش کار باید یک شیء JSON باشد.';
+
+  @override
+  String workflowNotJson(Object why) {
+    return 'JSON درستی نیست: $why';
+  }
+
+  @override
+  String get workflowNoRuns => 'هنوز اجرایی نیست';
+
+  @override
+  String get workflowNoRunsText => 'بالا یک گردش کار را طرح‌ریزی یا اجرا کنید.';
+
+  @override
+  String get workflowRuns => 'اجراها';
+
+  @override
+  String get workflowByKey => 'با کلید API';
+
+  @override
+  String get developerNoFrontend => 'هنوز چیزی منتشر نشده';
+
+  @override
+  String get developerSetCap => 'بدون سقف · برای تعیین بزنید';
+
+  @override
+  String get addABlock => 'افزودن بخش';
+
+  @override
+  String get whatBuddyIsFor => 'گفتگوها، کارها و عامل‌های شما، همه در یک جا';
+
+  @override
+  String get emptyMessage => 'بدون متن';
+
+  @override
+  String get noKey => 'بدون کلید';
+
+  @override
+  String countModels(int count) {
+    return '$count مدل';
+  }
+
+  @override
+  String countOn(Object count) {
+    return '$count روشن';
+  }
+
+  @override
+  String get noSignIn => 'بدون ورود';
+
+  @override
+  String get productivity => 'بهره‌وری';
+
+  @override
+  String get categoryData => 'داده';
+
+  @override
+  String get business => 'کسب‌وکار';
+
+  @override
+  String get education => 'آموزش';
+
+  @override
+  String get legal => 'حقوقی';
+
+  @override
+  String get supportCategory => 'پشتیبانی';
+
+  @override
+  String get builtIn => 'از پیش آماده';
+
+  @override
+  String get adminSummary => 'خلاصه';
+
+  @override
+  String get profileAndAccess => 'نمایه و دسترسی';
+
+  @override
+  String get revoked => 'باطل‌شده';
+
+  @override
+  String get itsPassword => 'رمز عبور آن';
+
+  @override
+  String get fromTheAppsSettings => 'از تنظیمات برنامه';
+
+  @override
+  String get aTokenFromTheApp => 'توکنی از برنامه';
+
+  @override
+  String get accessTokenShort => 'توکن';
+
+  @override
+  String get developerRole => 'توسعه‌دهنده';
 }

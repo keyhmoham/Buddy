@@ -7,7 +7,7 @@ import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/panel_empty.dart';
-import '../../../design/widgets/sky_ui.dart';
+import '../../../design/widgets/panel_header.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../domain/desk_models.dart';
 import 'desk_controller.dart';
@@ -58,11 +58,9 @@ class PinnedDesk extends StatelessWidget {
                       AppSpacing.xs,
                     ),
                   ),
-                  child: SkySectionHeader(
-                    icon: AppIcons.layoutDashboard,
+                  child: PanelHeader(
                     title: context.l10n.pinnedDesk,
                     subtitle: context.l10n.windowsYouPinnedReadyToOpen,
-                    dense: true,
                     onClose: () => controller.setPinnedOpen(false),
                   ),
                 ),

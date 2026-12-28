@@ -31,7 +31,7 @@ void main() {
   );
 
   final prompts = <String, (String anchor, Future<void> Function(BuildContext, FakeMessengerApi) open)>{
-    'login': ('Connect', (c, api) => showLoginFlow(c, api, platform)),
+    'login': ('How do you want to connect?', (c, api) => showLoginFlow(c, api, platform)),
     'ask an agent': (
       'Ask an agent',
       (c, api) => showAskAgentSheet(

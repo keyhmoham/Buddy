@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../core/network/api_client.dart';
 import '../../core/network/node_address.dart';
 import '../../core/network/program_requests.dart';
 import '../../data/services/buddy_service.dart';
@@ -123,15 +124,7 @@ class ThemeElpianHost {
       final resp = await service.client.call(namespace, action, body: map, requestTimeout: timeout);
       return {'ok': true, 'status': resp.status, 'data': resp.body};
     } catch (e) {
-      final message = '$e';
-      final status = message.contains('401')
-          ? 401
-          : message.contains('403')
-          ? 403
-          : message.contains('404')
-          ? 404
-          : 500;
-      return {'ok': false, 'status': status, 'error': message};
+      return {'ok': false, 'status': e is ApiException ? e.status : 500, 'error': '$e'};
     }
   }
 

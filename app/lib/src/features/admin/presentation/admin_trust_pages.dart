@@ -6,17 +6,17 @@ import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
-import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/glass_surface.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_text.dart';
 import '../../assistant/presentation/assistant_common.dart';
 import '../data/admin_reads.dart';
-import 'admin_cards.dart';
 import 'admin_channels_page.dart';
 import 'admin_directory_page.dart';
 import 'admin_sso_page.dart';
 import 'admin_trust_parts.dart';
-import 'admin_widgets.dart';
 
 /// The admin console's host access, connection and enterprise pages. Each is
 /// self-contained: it loads its own settings and saves them with the node's
@@ -61,18 +61,13 @@ class _HostAccessAdminState extends AdminSettingsFormState<_HostAccessAdmin> {
 
   Future<void> _set(bool on) async {
     if (on) {
-      final sure = await showAppDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: AdminText(context.l10n.letAgentsUsePeopleSOwn),
-          content: AdminText(context.l10n.peopleCouldConnectTheirOwnComputer),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: AdminText(context.l10n.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: AdminText(context.l10n.turnOn)),
-          ],
-        ),
+      final sure = await askFirst(
+        context,
+        title: context.l10n.letAgentsUsePeopleSOwn,
+        text: context.l10n.peopleCouldConnectTheirOwnComputer,
+        action: context.l10n.turnOn,
       );
-      if (sure != true) return;
+      if (!sure) return;
     }
     await call('hostaccess', 'admin_set', {
       'host_enabled': on,
@@ -86,9 +81,8 @@ class _HostAccessAdminState extends AdminSettingsFormState<_HostAccessAdmin> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AdminSectionCard(
+        ConsoleSection(
           title: context.l10n.hostAccess,
-          icon: AppIcons.monitor,
           subtitle: context.l10n.byDefaultAgentsWorkOnlyOn,
           child: Column(
             children: [
@@ -137,11 +131,10 @@ class _GoogleAdminState extends AdminSettingsFormState<_GoogleAdmin> {
   }
 
   @override
-  Widget body(Map<String, dynamic> d) => AdminSectionCard(
+  Widget body(Map<String, dynamic> d) => ConsoleSection(
     title: 'Google',
-    icon: AppIcons.mail,
     subtitle: context.l10n.peopleConnectTheirGmailAndCalendar,
-    trailing: enabled ? const AdminStatusPill('live') : const AdminStatusPill('disabled'),
+    trailing: enabled ? const ConsoleStatus('live') : const ConsoleStatus('disabled'),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -153,7 +146,7 @@ class _GoogleAdminState extends AdminSettingsFormState<_GoogleAdmin> {
               borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
               child: Padding(
                 padding: context.insets(const EdgeInsets.all(12)),
-                child: AdminText(
+                child: ConsoleText(
                   context.l10n.talkingToAFakeGoogleDecillion,
                   style: TextStyle(fontSize: context.text.label),
                 ),
@@ -176,7 +169,7 @@ class _GoogleAdminState extends AdminSettingsFormState<_GoogleAdmin> {
           secret,
           context.l10n.clientSecret,
           secret: true,
-          help: d['has_secret'] == true ? context.l10n.savedLeaveEmptyToKeepIt : null,
+          help: d['has_secret'] == true ? context.l10n.savedLeaveEmptyToKeepIt : '',
         ),
         Align(
           alignment: AlignmentDirectional.centerStart,
@@ -187,7 +180,7 @@ class _GoogleAdminState extends AdminSettingsFormState<_GoogleAdmin> {
               if (secret.text.isNotEmpty) 'client_secret': secret.text,
             }, 'Saved').then((_) => secret.clear()),
             icon: Icon(AppIcons.save, size: context.iconSize(18)),
-            label: AdminText(context.l10n.saveGoogle),
+            label: ConsoleText(context.l10n.saveGoogle),
           ),
         ),
       ],

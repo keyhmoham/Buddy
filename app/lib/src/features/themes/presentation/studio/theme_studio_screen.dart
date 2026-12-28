@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../data/providers.dart';
 import '../../../../design/customization/app_style.dart';
 import '../../../../design/customization/theme_pack_codec.dart';
@@ -86,7 +87,7 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
       await _model.done();
       if (mounted) Navigator.pop(context);
     } catch (e) {
-      if (mounted) _model.error = '$e';
+      if (mounted) _model.error = errorText(e);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

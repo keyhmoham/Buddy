@@ -19,7 +19,7 @@ mixin _BridgedRoomPageLibrary on _BridgedRoomPageBase {
       }
       _helpersChanged(space);
     } catch (e) {
-      say(appL10n.couldNotAdd(e));
+      say(appL10n.couldNotAdd(errorText(e)));
     }
   }
 
@@ -30,7 +30,7 @@ mixin _BridgedRoomPageLibrary on _BridgedRoomPageBase {
       await ref.read(buddyServiceProvider).removeBotFromSpace(space, bot.id);
       _helpersChanged(space);
     } catch (e) {
-      say(appL10n.couldNotRemove2(e));
+      say(appL10n.couldNotRemove2(errorText(e)));
     }
   }
 

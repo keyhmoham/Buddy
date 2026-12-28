@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/customization/app_style.dart';
 import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_menu.dart';
 import '../../../../design/widgets/app_sheet.dart';
+import '../../../../design/widgets/app_text_field.dart';
+import '../../../../design/widgets/row_parts.dart';
 import '../../../../design/widgets/sheet_body.dart';
+import '../../../../design/widgets/soft_search_field.dart';
 import 'phone_countries.dart';
 
 /// A phone number box with a country menu beside it (flag, name, calling code). The person types the national
@@ -33,48 +37,42 @@ class PhoneNumberField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Builder(
-          builder: (anchor) => InkWell(
-            key: const ValueKey('phone-country'),
-            customBorder: context.style.shapeOf(context.corners(12)),
-            onTap: () async {
-              final picked = await showAppPicker<PhoneCountry>(
-                context: context,
-                anchor: anchor,
-                isScrollControlled: true,
-                maxHeight: 460,
-                builder: (_) => _CountryList(selected: country),
-              );
-              if (picked != null) onCountry(picked);
-            },
-            child: Container(
-              height: 52,
-              padding: context.insets(const EdgeInsets.symmetric(horizontal: 10)),
-              decoration: ShapeDecoration(
-                shape: context.style.shapeOf(
-                  context.corners(12),
-                  side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+          builder: (anchor) => IntrinsicWidth(
+            child: InkWell(
+              key: const ValueKey('phone-country'),
+              customBorder: context.style.shapeOf(context.corners(12)),
+              onTap: () async {
+                final picked = await showAppPicker<PhoneCountry>(
+                  context: context,
+                  anchor: anchor,
+                  isScrollControlled: true,
+                  maxHeight: 460,
+                  builder: (_) => _CountryList(selected: country),
+                );
+                if (picked != null) onCountry(picked);
+              },
+              child: InputDecorator(
+                decoration: InputDecoration(fillColor: AppTextField.fillOf(context)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(country.flag, style: TextStyle(fontSize: context.text.body)),
+                    SizedBox(width: context.space(6)),
+                    Text(country.dialLabel, style: TextStyle(fontSize: context.text.body, height: 1.45)),
+                    Icon(AppIcons.chevronDown, size: context.iconSize(18), color: context.palette.muted),
+                  ],
                 ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(country.flag, style: TextStyle(fontSize: context.text.heading)),
-                  SizedBox(width: context.space(6)),
-                  Text(country.dialLabel, style: TextStyle(fontSize: context.text.body)),
-                  const Icon(AppIcons.chevronDown),
-                ],
               ),
             ),
           ),
         ),
         SizedBox(width: context.space(8)),
         Expanded(
-          child: TextFormField(
+          child: AppTextField(
             controller: controller,
-            keyboardType: TextInputType.phone,
-            autocorrect: false,
-            enableSuggestions: false,
-            decoration: InputDecoration(hintText: placeholder),
+            hint: placeholder,
+            code: true,
+            keyboard: TextInputType.phone,
             validator: validator,
           ),
         ),
@@ -105,23 +103,23 @@ class _CountryListState extends State<_CountryList> {
       child: SheetBody(
         top: Padding(
           padding: context.insets(const EdgeInsets.fromLTRB(12, 8, 12, 4)),
-          child: TextField(
-            autofocus: false,
-            decoration: InputDecoration(prefixIcon: const Icon(AppIcons.search), hintText: appL10n.data('Search')),
-            onChanged: (v) => setState(() => _q = v),
-          ),
+          child: SoftSearchField(hintText: appL10n.data('Search'), onChanged: (v) => setState(() => _q = v)),
         ),
         body: ListView.builder(
           itemCount: shown.length,
           itemBuilder: (_, i) {
             final c = shown[i];
-            return ListTile(
+            return AppRow(
               key: ValueKey('country-${c.iso}'),
-              dense: true,
+              title: c.name,
               leading: Text(c.flag, style: TextStyle(fontSize: context.text.title)),
-              title: Text(c.name),
-              trailing: Text(c.dialLabel),
-              selected: c == widget.selected,
+              minHeight: 52,
+              end: Text(
+                c.dialLabel,
+                style: AppRow.subtitleStyle(
+                  context,
+                ).copyWith(color: c == widget.selected ? context.palette.accentText : null),
+              ),
               onTap: () => Navigator.of(context).pop(c),
             );
           },

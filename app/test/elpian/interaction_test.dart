@@ -24,11 +24,7 @@ class Routed {
   final events = <ElpianEvent>[];
 }
 
-Future<void> pumpApp(
-  WidgetTester tester,
-  Widget child, {
-  Size size = const Size(400, 800),
-}) async {
+Future<void> pumpApp(WidgetTester tester, Widget child, {Size size = const Size(400, 800)}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -115,9 +111,7 @@ void main() {
     expect(json['velocity'], 5);
   });
 
-  testWidgets('a keyed node keeps its events when its parent changes', (
-    tester,
-  ) async {
+  testWidgets('a keyed node keeps its events when its parent changes', (tester) async {
     final app = Routed(kitEngine());
     Map<String, dynamic> tree(String parent) => {
       'type': parent,
@@ -142,10 +136,7 @@ void main() {
     await pumpApp(
       tester,
       Scaffold(
-        body: ValueListenableBuilder(
-          valueListenable: state,
-          builder: (_, t, _) => app.engine.renderFromJson(t),
-        ),
+        body: ValueListenableBuilder(valueListenable: state, builder: (_, t, _) => app.engine.renderFromJson(t)),
       ),
     );
     // A new parent type: Flutter builds a new subtree and disposes the old
@@ -157,9 +148,7 @@ void main() {
     expect(app.calls, ['go']);
   });
 
-  testWidgets('drawing on a canvas in a scrolling page draws, not scrolls', (
-    tester,
-  ) async {
+  testWidgets('drawing on a canvas in a scrolling page draws, not scrolls', (tester) async {
     final app = Routed(kitEngine());
     await pumpApp(
       tester,
@@ -177,11 +166,7 @@ void main() {
               'type': 'Canvas',
               'key': 'board',
               'props': {'height': 300, 'backgroundColor': '#ffffff'},
-              'events': {
-                'dragstart': 'penDown',
-                'drag': 'penMove',
-                'dragend': 'penUp',
-              },
+              'events': {'dragstart': 'penDown', 'drag': 'penMove', 'dragend': 'penUp'},
             },
             {
               'type': 'SizedBox',
@@ -198,11 +183,7 @@ void main() {
     // A vertical stroke: exactly what a scroll view takes for itself.
     await tester.dragFrom(tester.getCenter(board), const Offset(0, -120));
     await tester.pump();
-    expect(
-      tester.getTopLeft(board),
-      before,
-      reason: 'the page must not scroll',
-    );
+    expect(tester.getTopLeft(board), before, reason: 'the page must not scroll');
     expect(app.calls.first, 'penDown');
     expect(app.calls, contains('penMove'));
     expect(app.calls.last, 'penUp');
@@ -213,9 +194,7 @@ void main() {
     expect(local.dy, inInclusiveRange(0, 300));
   });
 
-  testWidgets('pointer events on a canvas in a scroll keep the page still', (
-    tester,
-  ) async {
+  testWidgets('pointer events on a canvas in a scroll keep the page still', (tester) async {
     final app = Routed(kitEngine());
     await pumpApp(
       tester,
@@ -227,11 +206,7 @@ void main() {
               'type': 'Canvas',
               'key': 'board',
               'props': {'height': 400},
-              'events': {
-                'pointerdown': 'down',
-                'pointermove': 'move',
-                'pointerup': 'up',
-              },
+              'events': {'pointerdown': 'down', 'pointermove': 'move', 'pointerup': 'up'},
             },
             {
               'type': 'SizedBox',
@@ -252,11 +227,7 @@ void main() {
     }
     await g.up();
     await tester.pump();
-    expect(
-      tester.getTopLeft(board),
-      before,
-      reason: 'the page must not scroll',
-    );
+    expect(tester.getTopLeft(board), before, reason: 'the page must not scroll');
     expect(app.calls.first, 'down');
     expect(app.calls.where((c) => c == 'move').length, greaterThan(3));
     expect(app.calls.last, 'up');
@@ -271,11 +242,7 @@ void main() {
           'type': 'Container',
           'key': 'map',
           'props': {
-            'style': {
-              'width': 300,
-              'height': 300,
-              'backgroundColor': '#eeeeee',
-            },
+            'style': {'width': 300, 'height': 300, 'backgroundColor': '#eeeeee'},
           },
           'events': {'scalestart': 'zoomStart', 'scaleupdate': 'zoom'},
         }),
@@ -296,9 +263,7 @@ void main() {
     expect(app.calls, contains('zoom'));
   });
 
-  testWidgets('a tap on a button inside a tappable card runs only the button', (
-    tester,
-  ) async {
+  testWidgets('a tap on a button inside a tappable card runs only the button', (tester) async {
     final app = Routed(kitEngine());
     await pumpApp(
       tester,
@@ -324,9 +289,7 @@ void main() {
     await tester.tap(find.text('Delete'));
     await tester.pump();
     expect(app.calls, ['deleteRow']);
-    await tester.tapAt(
-      tester.getTopLeft(find.byKey(const ValueKey('row'))) + const Offset(4, 4),
-    );
+    await tester.tapAt(tester.getTopLeft(find.byKey(const ValueKey('row'))) + const Offset(4, 4));
     await tester.pump(const Duration(milliseconds: 400));
     expect(app.calls, ['deleteRow', 'openRow']);
   });
@@ -343,11 +306,7 @@ void main() {
               'type': 'Container',
               'key': 'board',
               'props': {
-                'style': {
-                  'width': 400,
-                  'height': 600,
-                  'backgroundColor': '#ffffff',
-                },
+                'style': {'width': 400, 'height': 600, 'backgroundColor': '#ffffff'},
               },
               'events': {'drag': 'pan', 'dragstart': 'panStart'},
             },
@@ -374,9 +333,7 @@ void main() {
     expect(app.calls, ['undo']);
   });
 
-  testWidgets('a horizontal swipe on a node in a vertical list is a swipe', (
-    tester,
-  ) async {
+  testWidgets('a horizontal swipe on a node in a vertical list is a swipe', (tester) async {
     final app = Routed(kitEngine());
     await pumpApp(
       tester,
@@ -402,26 +359,17 @@ void main() {
         }),
       ),
     );
-    await tester.fling(
-      find.byKey(const ValueKey('card')),
-      const Offset(-200, 0),
-      1000,
-    );
+    await tester.fling(find.byKey(const ValueKey('card')), const Offset(-200, 0), 1000);
     await tester.pumpAndSettle();
     expect(app.calls, ['next']);
     // A vertical drag on it still scrolls the page.
     final before = tester.getTopLeft(find.byKey(const ValueKey('card')));
     await tester.drag(find.byKey(const ValueKey('card')), const Offset(0, -60));
     await tester.pumpAndSettle();
-    expect(
-      tester.getTopLeft(find.byKey(const ValueKey('card'))).dy,
-      lessThan(before.dy),
-    );
+    expect(tester.getTopLeft(find.byKey(const ValueKey('card'))).dy, lessThan(before.dy));
   });
 
-  testWidgets('a fixed screen fills a phone: the canvas takes the free space', (
-    tester,
-  ) async {
+  testWidgets('a fixed screen fills a phone: the canvas takes the free space', (tester) async {
     final app = Routed(kitEngine());
     final errors = <String>[];
     final old = FlutterError.onError;
@@ -449,10 +397,7 @@ void main() {
                     'children': [
                       {
                         'type': 'Text',
-                        'props': {
-                          'text': 'Whiteboard',
-                          'variant': 'headlineSmall',
-                        },
+                        'props': {'text': 'Whiteboard', 'variant': 'headlineSmall'},
                       },
                     ],
                   },
@@ -470,12 +415,7 @@ void main() {
                   {
                     'type': 'Canvas',
                     'key': 'board',
-                    'events': {
-                      'dragstart': 'down',
-                      'drag': 'move',
-                      'dragend': 'up',
-                      'resize': 'size',
-                    },
+                    'events': {'dragstart': 'down', 'drag': 'move', 'dragend': 'up', 'resize': 'size'},
                   },
                 ],
               },
@@ -495,14 +435,9 @@ void main() {
     final size = app.events.firstWhere((e) => e.type == 'resize');
     expect(size.data, {'width': 360.0, 'height': board.height});
     // Strokes arrive in the canvas's own coordinates.
-    await tester.dragFrom(
-      board.topLeft + const Offset(30, 40),
-      const Offset(50, 60),
-    );
+    await tester.dragFrom(board.topLeft + const Offset(30, 40), const Offset(50, 60));
     await tester.pump();
-    final down =
-        app.events.firstWhere((e) => e.type == 'dragstart')
-            as ElpianPointerEvent;
+    final down = app.events.firstWhere((e) => e.type == 'dragstart') as ElpianPointerEvent;
     expect(down.localPosition, const Offset(30, 40));
     await tester.tap(find.byKey(const ValueKey('undo')));
     await tester.pump(const Duration(milliseconds: 300));

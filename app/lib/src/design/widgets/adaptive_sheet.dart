@@ -65,6 +65,7 @@ Future<T?> showAdaptiveSheet<T>(
   bool aboveKeyboard = false,
   bool isDismissible = true,
   Color? barrierColor,
+  double maxWidth = double.infinity,
 }) => showModalBottomSheet<T>(
   context: context,
   // A sheet belongs to the whole screen, never to the pane or tab that opened
@@ -81,7 +82,7 @@ Future<T?> showAdaptiveSheet<T>(
   enableDrag: false,
   isDismissible: isDismissible,
   barrierColor: barrierColor,
-  constraints: const BoxConstraints(),
+  constraints: BoxConstraints(maxWidth: maxWidth),
   builder: (_) => AdaptiveSheet(
     body: body,
     surface: surface,

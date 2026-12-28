@@ -6,7 +6,7 @@ import '../../../../core/l10n/inline_text.dart';
 import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/widgets/app_sheet.dart';
+import '../../../../design/widgets/action_list.dart';
 import '../../../../domain/models/found_at.dart';
 import '../../../../domain/models/messenger_find.dart';
 import 'found_actions.dart';
@@ -28,7 +28,15 @@ class FoundPostBar extends StatelessWidget {
     if (done || !can.contains(FoundActs.quote) || found.source.login.isEmpty) {
       return actions.act(context, found, FoundActs.repost);
     }
-    final pick = await showAppSheet<String>(context, const _RepostSheet());
+    final pick = await showActions<String>(context, [
+      (value: FoundActs.repost, icon: AppIcons.repeat, label: inlineText(context, 'Repost', 'بازنشر'), danger: false),
+      (
+        value: FoundActs.quote,
+        icon: AppIcons.quote,
+        label: inlineText(context, 'Quote with your own words', 'نقل با نوشته‌ی خودتان'),
+        danger: false,
+      ),
+    ]);
     if (pick == null || !context.mounted) return;
     pick == FoundActs.quote ? await _reply(context, quote: true) : await actions.act(context, found, FoundActs.repost);
   }
@@ -138,28 +146,4 @@ class FoundPostBar extends StatelessWidget {
       ),
     );
   }
-}
-
-class _RepostSheet extends StatelessWidget {
-  const _RepostSheet();
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 16)),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ListTile(
-          leading: const Icon(AppIcons.repeat),
-          title: Text(inlineText(context, 'Repost', 'بازنشر')),
-          onTap: () => Navigator.of(context).pop(FoundActs.repost),
-        ),
-        ListTile(
-          leading: const Icon(AppIcons.quote),
-          title: Text(inlineText(context, 'Quote with your own words', 'نقل با نوشته‌ی خودتان')),
-          onTap: () => Navigator.of(context).pop(FoundActs.quote),
-        ),
-      ],
-    ),
-  );
 }

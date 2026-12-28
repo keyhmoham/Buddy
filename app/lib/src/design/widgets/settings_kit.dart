@@ -6,7 +6,6 @@ import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/app_shape.dart';
 import '../tokens/app_spacing.dart';
-import 'app_inputs.dart' show AppChoice;
 import 'app_menu.dart';
 import 'glass_surface.dart';
 import 'page_metrics.dart';
@@ -15,7 +14,6 @@ import 'page_tiles.dart';
 import 'panel_empty.dart';
 import 'quiet_list.dart';
 import 'row_parts.dart';
-import 'sky_ui.dart';
 
 /// The settings vocabulary: captioned groups of rows, picker rows that open
 /// a sheet, key/value rows, empty and error states, and one pull-to-refresh
@@ -204,6 +202,15 @@ class SettingsChoiceRow<T> extends StatelessWidget {
   }
 }
 
+/// One option of a chip or segment picker.
+class AppChoice<T> {
+  const AppChoice(this.value, this.label, {this.icon, this.hint});
+  final T value;
+  final String label;
+  final IconData? icon;
+  final String? hint;
+}
+
 /// Lists [choices] with the current one checked; resolves to the tapped
 /// value, or null when dismissed.
 ///
@@ -213,7 +220,7 @@ Future<T?> showSettingsChoice<T>(
   BuildContext context, {
   required String title,
   required List<AppChoice<T>> choices,
-  required T value,
+  required T? value,
   String? hint,
 }) => showAppPicker<T>(
   context: context,
@@ -227,25 +234,43 @@ Future<T?> showSettingsChoice<T>(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SheetTitle(title, text: hint ?? ''),
-          QuietList(
-            children: [
-              for (final c in choices)
-                QuietTile(
-                  icon: c.icon,
-                  label: c.label,
-                  subtitle: c.hint,
-                  trailing: c.value == value
-                      ? Icon(AppIcons.check, size: context.iconSize(20), color: context.palette.accentText)
-                      : const SizedBox.shrink(),
-                  onTap: () => Navigator.of(context).pop(c.value),
-                ),
-            ],
-          ),
+          AppChoiceList<T>(choices: choices, value: value, onChanged: (v) => Navigator.of(context).pop(v)),
         ],
       ),
     ),
   ),
 );
+
+/// One of a few things, each on a row of its own with what it means; the one
+/// chosen has a tick.
+class AppChoiceList<T> extends StatelessWidget {
+  const AppChoiceList({super.key, required this.choices, required this.value, required this.onChanged});
+  final List<AppChoice<T>> choices;
+  final T? value;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) => QuietList(
+    // Without icons the lines begin where the words do.
+    inset: choices.any((c) => c.icon != null) ? null : 12,
+    children: [
+      for (final c in choices)
+        Semantics(
+          inMutuallyExclusiveGroup: true,
+          selected: c.value == value,
+          child: QuietTile(
+            icon: c.icon,
+            label: c.label,
+            subtitle: c.hint,
+            trailing: c.value == value
+                ? Icon(AppIcons.check, size: context.iconSize(20), color: context.palette.accentText)
+                : const SizedBox.shrink(),
+            onTap: () => onChanged(c.value),
+          ),
+        ),
+    ],
+  );
+}
 
 /// Centred icon, title and message for a group with nothing to show.
 class SettingsEmpty extends StatelessWidget {
@@ -293,17 +318,6 @@ class SettingsError extends StatelessWidget {
       ],
     ),
   );
-}
-
-/// A coloured pill for a status such as "Verified" or "This device".
-class SettingsPill extends StatelessWidget {
-  const SettingsPill(this.label, {super.key, this.color, this.icon});
-  final String label;
-  final Color? color;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) => SoftMetaChip(label: label, icon: icon, accent: color);
 }
 
 // ---------------------------------------------------------------- refresh

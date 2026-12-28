@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
-import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/app_dialog.dart';
-import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/app_form.dart';
+import '../../../design/widgets/copy_box.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/settings_kit.dart';
 import '../data/assistant_reads.dart';
@@ -34,7 +33,6 @@ class ConnectionsPanel extends StatelessWidget {
     Map<String, dynamic> proactive,
     Future<void> Function() reload,
   ) {
-    final scheme = Theme.of(context).colorScheme;
     final offered = asJsonMap(channels['offered']);
     final bindings = jsonList(channels['bindings']);
     final available = _channelNames.keys.where((k) => offered[k] == true).toList();
@@ -54,13 +52,7 @@ class ConnectionsPanel extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SettingsCard(
-          caption: context.l10n.gmailCalendarAndOtherAccounts,
-          child: Text(
-            context.l10n.accountsAreAppsAddGoogleOr,
-            style: TextStyle(height: 1.45, color: scheme.onSurfaceVariant),
-          ),
-        ),
+        SettingsFooter(context.l10n.accountsAreAppsAddGoogleOr),
         if (hasChannels)
           SettingsGroup(
             caption: context.l10n.telegramSlackTeamsAndSms,
@@ -147,35 +139,18 @@ class ConnectionsPanel extends StatelessWidget {
   Future<void> _linkAccount(BuildContext context, List<String> available, Future<void> Function() reload) async {
     final out = await runAction(context, 'channels', 'link_code');
     if (out == null || !context.mounted) return;
-    await showAppDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(context.l10n.linkAnAccount),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              context.l10n.sendThisToTheBuddyApp(
-                available.map((k) => _channelNames[k]).join(', '),
-                "${out['expires_in_minutes'] ?? 10}",
-              ),
-            ),
-            SizedBox(height: context.space(12)),
-            SelectableText(
-              '${out['send']}',
-              style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700), letterSpacing: 1),
-            ),
-            if ('${out['url'] ?? ''}'.isNotEmpty) ...[
-              SizedBox(height: context.space(12)),
-              Text(context.l10n.orForTelegramOpenThisLink),
-              SizedBox(height: context.space(4)),
-              SelectableText('${out['url']}'),
-            ],
-          ],
-        ),
-        actions: [FilledButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.done))],
+    final link = '${out['url'] ?? ''}';
+    await showNote(
+      context,
+      title: context.l10n.linkAnAccount,
+      text: context.l10n.sendThisToTheBuddyApp(
+        available.map((k) => _channelNames[k]).join(', '),
+        "${out['expires_in_minutes'] ?? 10}",
       ),
+      children: [
+        CopyBox('${out['send']}'),
+        if (link.isNotEmpty) CopyBox(link, label: context.l10n.orForTelegramOpenThisLink),
+      ],
     );
     await reload();
   }

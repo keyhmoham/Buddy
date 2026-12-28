@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+
 import '../../../design/tokens/app_icons.dart';
 
-bool active(dynamic status) => status == 'running' || status == 'cancelling';
+bool runActive(dynamic status) => status == 'running' || status == 'cancelling';
 
-IconData statusIcon(String status) => switch (status) {
+/// How a run or one of its steps went, as a picture. Its colour is the one of
+/// its word everywhere else, see `statusTone`.
+IconData runIcon(String status) => switch (status) {
   'succeeded' => AppIcons.circleCheck,
   'planned' => AppIcons.clipboardCheck,
   'reused' => AppIcons.rotateCcw,
@@ -14,13 +17,3 @@ IconData statusIcon(String status) => switch (status) {
   'running' || 'cancelling' => AppIcons.timer,
   _ => AppIcons.circle,
 };
-
-Color statusColor(BuildContext context, String status) {
-  final scheme = Theme.of(context).colorScheme;
-  return switch (status) {
-    'succeeded' || 'planned' || 'reused' => Colors.green.shade600,
-    'failed' || 'interrupted' || 'rolled_back' => scheme.error,
-    'running' || 'cancelling' => scheme.primary,
-    _ => scheme.onSurfaceVariant,
-  };
-}

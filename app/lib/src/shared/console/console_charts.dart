@@ -2,17 +2,18 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../core/l10n/l10n.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../design/theme/style_context.dart';
-import '../../../design/tokens/app_colors.dart';
-import '../../../design/tokens/theme_surface.dart';
-import '../../../design/widgets/app_inputs.dart';
-import '../../../design/widgets/corner_clip.dart';
-import 'admin_widgets.dart';
+import '../../core/l10n/l10n.dart';
+import '../../design/customization/app_style.dart';
+import '../../design/theme/shapes.dart';
+import '../../design/theme/style_context.dart';
+import '../../design/tokens/app_colors.dart';
+import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/app_inputs.dart';
+import '../../design/widgets/corner_clip.dart';
+import 'console_text.dart';
 
-class AdminLiveChart extends StatelessWidget {
-  const AdminLiveChart({
+class LiveChart extends StatelessWidget {
+  const LiveChart({
     super.key,
     required this.label,
     required this.value,
@@ -56,12 +57,7 @@ class AdminLiveChart extends StatelessWidget {
               ),
               Text(
                 context.l10n.dataLoose(value),
-                style: TextStyle(
-                  color: tone,
-                  fontSize: context.text.title,
-                  letterSpacing: -.5,
-                  fontWeight: context.weight(700),
-                ),
+                style: TextStyle(color: tone, fontSize: context.text.title, fontWeight: context.weight(700)),
               ),
             ],
           ),
@@ -155,8 +151,8 @@ class _LineChartPainter extends CustomPainter {
 }
 
 /// A labelled share of a chart.
-class AdminChartSlice {
-  const AdminChartSlice(this.label, this.value, this.color, {this.display});
+class ChartSlice {
+  const ChartSlice(this.label, this.value, this.color, {this.display});
   final String label;
   final double value;
   final Color color;
@@ -167,16 +163,9 @@ class AdminChartSlice {
 
 /// A ring chart with a figure in its centre. Segments sweep in on first
 /// paint and glide to new proportions when the data changes.
-class AdminDonutChart extends StatelessWidget {
-  const AdminDonutChart({
-    super.key,
-    required this.slices,
-    this.center,
-    this.caption,
-    this.size = 168,
-    this.thickness = 22,
-  });
-  final List<AdminChartSlice> slices;
+class DonutChart extends StatelessWidget {
+  const DonutChart({super.key, required this.slices, this.center, this.caption, this.size = 168, this.thickness = 22});
+  final List<ChartSlice> slices;
   final String? center;
   final String? caption;
   final double size;
@@ -213,12 +202,7 @@ class AdminDonutChart extends StatelessWidget {
                   FittedBox(
                     child: Text(
                       context.l10n.dataLoose(center!),
-                      style: TextStyle(
-                        fontSize: size * .17,
-                        letterSpacing: -.5,
-                        fontWeight: context.weight(700),
-                        color: scheme.onSurface,
-                      ),
+                      style: TextStyle(fontSize: size * .17, fontWeight: context.weight(700), color: scheme.onSurface),
                     ),
                   ),
                 if (caption != null)
@@ -246,7 +230,7 @@ class _DonutPainter extends CustomPainter {
     required this.track,
     required this.thickness,
   });
-  final List<AdminChartSlice> slices;
+  final List<ChartSlice> slices;
   final double total;
   final double progress;
   final Color track;
@@ -287,9 +271,9 @@ class _DonutPainter extends CustomPainter {
 }
 
 /// The colour key for a chart, with each value and its share.
-class AdminLegend extends StatelessWidget {
-  const AdminLegend({super.key, required this.slices, this.showShare = true});
-  final List<AdminChartSlice> slices;
+class ChartLegend extends StatelessWidget {
+  const ChartLegend({super.key, required this.slices, this.showShare = true});
+  final List<ChartSlice> slices;
   final bool showShare;
 
   @override
@@ -340,9 +324,10 @@ class AdminLegend extends StatelessWidget {
   }
 }
 
-/// A donut beside its legend; stacks them on narrow widths.
-class AdminDonutPanel extends StatelessWidget {
-  const AdminDonutPanel({
+/// How a whole divides: a donut beside its legend, or on narrow widths, where
+/// a donut takes half the screen, the total over one divided bar.
+class DonutPanel extends StatelessWidget {
+  const DonutPanel({
     super.key,
     required this.slices,
     this.center,
@@ -350,7 +335,7 @@ class AdminDonutPanel extends StatelessWidget {
     this.size = 156,
     this.emptyLabel = 'No data yet',
   });
-  final List<AdminChartSlice> slices;
+  final List<ChartSlice> slices;
   final String? center;
   final String? caption;
   final double size;
@@ -358,25 +343,48 @@ class AdminDonutPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasData = slices.any((s) => s.value > 0);
-    final donut = AdminDonutChart(slices: slices, center: center, caption: hasData ? caption : emptyLabel, size: size);
-    final legend = AdminLegend(slices: slices);
+    final says = slices.any((s) => s.value > 0) ? caption : emptyLabel;
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth < 380) {
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              donut,
-              SizedBox(height: context.space(14)),
-              legend,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  if (center != null) ...[
+                    Text(
+                      context.l10n.dataLoose(center!),
+                      style: TextStyle(
+                        fontSize: context.text.title,
+                        height: 1.2,
+                        fontWeight: context.weight(700),
+                        color: context.palette.ink,
+                      ),
+                    ),
+                    SizedBox(width: context.space(6)),
+                  ],
+                  if (says != null)
+                    Flexible(
+                      child: Text(
+                        context.l10n.dataLoose(says),
+                        style: TextStyle(fontSize: context.text.label, color: context.palette.secondary),
+                      ),
+                    ),
+                ],
+              ),
+              SizedBox(height: context.space(10)),
+              StackedBar(slices: slices, height: 10),
             ],
           );
         }
         return Row(
           children: [
-            donut,
+            DonutChart(slices: slices, center: center, caption: says, size: size),
             SizedBox(width: context.space(24)),
-            Expanded(child: legend),
+            Expanded(child: ChartLegend(slices: slices)),
           ],
         );
       },
@@ -385,9 +393,9 @@ class AdminDonutPanel extends StatelessWidget {
 }
 
 /// Ranked horizontal bars, largest first.
-class AdminBarList extends StatelessWidget {
-  const AdminBarList({super.key, required this.items, this.maxItems = 6, this.empty = 'Nothing to rank yet.'});
-  final List<AdminChartSlice> items;
+class BarList extends StatelessWidget {
+  const BarList({super.key, required this.items, this.maxItems = 6, this.empty = 'Nothing to rank yet.'});
+  final List<ChartSlice> items;
   final int maxItems;
   final String empty;
 
@@ -433,7 +441,7 @@ class AdminBarList extends StatelessWidget {
                   ],
                 ),
                 SizedBox(height: context.space(6)),
-                AppMeter(value: item.value / top, color: item.color, height: 10),
+                AppMeter(value: item.value / top, color: item.color, height: 6),
               ],
             ),
           ),
@@ -443,9 +451,9 @@ class AdminBarList extends StatelessWidget {
 }
 
 /// One proportional bar split into coloured parts, with a legend.
-class AdminStackedBar extends StatelessWidget {
-  const AdminStackedBar({super.key, required this.slices, this.height = 16, this.legend = true});
-  final List<AdminChartSlice> slices;
+class StackedBar extends StatelessWidget {
+  const StackedBar({super.key, required this.slices, this.height = 16, this.legend = true});
+  final List<ChartSlice> slices;
   final double height;
   final bool legend;
 
@@ -504,13 +512,20 @@ class AdminStackedBar extends StatelessWidget {
                     decoration: ShapeDecoration(color: s.color, shape: context.style.shapeOf(context.corners(3))),
                   ),
                   SizedBox(width: context.space(6)),
-                  Text(
-                    '${context.l10n.dataLoose(s.label)} ',
-                    style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                  ),
-                  Text(
-                    context.l10n.dataLoose(s.display ?? plain(s.value)),
-                    style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(700)),
+                  Flexible(
+                    child: Text.rich(
+                      TextSpan(
+                        text: '${context.l10n.dataLoose(s.label)} ',
+                        style: TextStyle(color: scheme.onSurfaceVariant),
+                        children: [
+                          TextSpan(
+                            text: context.l10n.dataLoose(s.display ?? plain(s.value)),
+                            style: TextStyle(color: scheme.onSurface, fontWeight: context.weight(700)),
+                          ),
+                        ],
+                      ),
+                      style: TextStyle(fontSize: context.text.small),
+                    ),
                   ),
                 ],
               ),
@@ -522,8 +537,8 @@ class AdminStackedBar extends StatelessWidget {
 }
 
 /// A 270° arc gauge for a ratio such as usage or a health score.
-class AdminGauge extends StatelessWidget {
-  const AdminGauge({
+class ChartGauge extends StatelessWidget {
+  const ChartGauge({
     super.key,
     required this.value,
     required this.label,
@@ -577,12 +592,7 @@ class AdminGauge extends StatelessWidget {
                 FittedBox(
                   child: Text(
                     context.l10n.dataLoose(display ?? '${(v * 100).round()}%'),
-                    style: TextStyle(
-                      fontSize: size * .2,
-                      letterSpacing: -.5,
-                      fontWeight: context.weight(700),
-                      color: scheme.onSurface,
-                    ),
+                    style: TextStyle(fontSize: size * .2, fontWeight: context.weight(700), color: scheme.onSurface),
                   ),
                 ),
                 Text(
@@ -629,81 +639,79 @@ class _GaugePainter extends CustomPainter {
   bool shouldRepaint(covariant _GaugePainter old) => old.value != value || old.color != color || old.track != track;
 }
 
-/// One bar of an [AdminColumnChart], split into stacked parts.
-class AdminColumn {
-  const AdminColumn(this.label, this.parts);
+/// One bar of an [ColumnChart], split into stacked parts.
+class ChartColumn {
+  const ChartColumn(this.label, this.parts);
   final String label;
-  final List<AdminChartSlice> parts;
+  final List<ChartSlice> parts;
   double get total => parts.fold(0, (sum, p) => sum + math.max(0, p.value));
 }
 
-/// Vertical stacked columns, for counts over time.
-class AdminColumnChart extends StatelessWidget {
-  const AdminColumnChart({super.key, required this.columns, this.height = 120});
-  final List<AdminColumn> columns;
+/// Vertical stacked columns, for amounts over time. Their labels stand under the
+/// first, the middle and the last one.
+class ColumnChart extends StatelessWidget {
+  const ColumnChart({super.key, required this.columns, this.height = 120});
+  final List<ChartColumn> columns;
   final double height;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final top = columns.fold<double>(0, (m, c) => math.max(m, c.total));
-    return SizedBox(
-      height: height + 22,
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: context.motion(700),
-        curve: context.motionCurve,
-        builder: (context, t, _) => Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (var i = 0; i < columns.length; i++)
-              Expanded(
-                child: Padding(
-                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 2)),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Tooltip(
-                        message:
-                            '${columns[i].label}: ${columns[i].parts.map((p) => '${p.label} ${plain(p.value)}').join(', ')}',
-                        child: Container(
-                          height: math.max(4, top <= 0 ? 4 : columns[i].total / top * height * t),
-                          clipBehavior: Clip.antiAlias,
-                          decoration: ShapeDecoration(
-                            color: context.surfaceColor(SurfaceRole.inset),
-                            shape: context.style.shapeOf(context.corners(6)),
-                          ),
-                          child: Column(
-                            children: [
-                              for (final part in columns[i].parts.reversed)
-                                if (part.value > 0)
-                                  Expanded(
-                                    flex: math.max(1, part.value.round()),
-                                    child: Container(color: part.color),
-                                  ),
-                            ],
-                          ),
+    final many = columns.length > 31;
+    final label = TextStyle(fontSize: context.text.small, color: context.palette.secondary);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: height,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: context.motion(700),
+            curve: context.motionCurve,
+            builder: (context, t, _) => Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final column in columns)
+                  Expanded(
+                    child: Tooltip(
+                      message:
+                          '${column.label}: ${column.parts.map((p) => [if (column.parts.length > 1) p.label, p.display ?? plain(p.value)].join(' ')).join(', ')}',
+                      child: Container(
+                        margin: context.insets(EdgeInsets.symmetric(horizontal: many ? .5 : 1.5)),
+                        height: math.max(3, top <= 0 ? 3 : column.total / top * height * t),
+                        clipBehavior: Clip.antiAlias,
+                        decoration: ShapeDecoration(
+                          color: context.surfaceColor(SurfaceRole.inset),
+                          shape: context.style.shapeOf(context.corners(many ? 2 : 4)),
+                        ),
+                        child: Column(
+                          children: [
+                            for (final part in column.parts.reversed)
+                              if (part.value > 0)
+                                Expanded(
+                                  flex: math.max(1, (part.value / column.total * 1000).round()),
+                                  child: SizedBox.expand(child: ColoredBox(color: part.color)),
+                                ),
+                          ],
                         ),
                       ),
-                      SizedBox(height: context.space(6)),
-                      SizedBox(
-                        height: 16,
-                        child: (i == 0 || i == columns.length - 1 || i == columns.length ~/ 2)
-                            ? FittedBox(
-                                child: Text(
-                                  context.l10n.dataLoose(columns[i].label),
-                                  style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                                ),
-                              )
-                            : null,
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-          ],
+              ],
+            ),
+          ),
         ),
-      ),
+        if (columns.length > 1) ...[
+          SizedBox(height: context.space(6)),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              for (final column in {columns.first, columns[columns.length ~/ 2], columns.last})
+                Text(context.l10n.dataLoose(column.label), style: label),
+            ],
+          ),
+        ],
+      ],
     );
   }
 }

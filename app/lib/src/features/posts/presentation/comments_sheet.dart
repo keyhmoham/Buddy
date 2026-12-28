@@ -6,25 +6,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/halo_ring_cache.dart';
-import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/theme_roles.dart';
-import '../../../design/tokens/theme_surface.dart';
-import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/page_metrics.dart';
+import '../../../design/widgets/panel_header.dart';
 import '../../../domain/models/feed_post.dart';
 import '../../../domain/models/post.dart';
 import '../../../shared/rich_text/rich_post_preview.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../../../shared/widgets/report_form.dart';
 import 'comment_states.dart';
 import 'comment_tile.dart';
 import 'comments.dart';
-import 'post_actions.dart';
 import 'share_post_parts.dart';
 
 /// Opens the comments of [post]: a centered modal on wide screens and a
@@ -110,7 +111,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
       _input.clear();
       _scrollToEnd();
     } catch (e) {
-      say(appL10n.couldNotPostYourComment(e));
+      say(appL10n.couldNotPostYourComment(errorText(e)));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -132,44 +133,32 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
   }
 
   Future<void> _delete(SocialPost c) async {
-    final ok = await showAppDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        icon: const Icon(AppIcons.trash2),
-        title: Text(context.l10n.deleteThisComment),
-        content: Text(context.l10n.itIsRemovedForEveryone),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-              foregroundColor: Theme.of(context).colorScheme.onError,
-            ),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(context.l10n.delete2),
-          ),
-        ],
-      ),
+    final ok = await askFirst(
+      context,
+      title: context.l10n.deleteThisComment,
+      text: context.l10n.itIsRemovedForEveryone,
+      action: context.l10n.delete2,
+      danger: true,
     );
-    if (ok != true || !mounted) return;
+    if (!ok || !mounted) return;
     setState(() => _deleting.add(c.id));
     try {
       await _does.delete(c);
     } catch (e) {
-      say(appL10n.couldNotDeleteTheComment(e));
+      say(appL10n.couldNotDeleteTheComment(errorText(e)));
     } finally {
       if (mounted) setState(() => _deleting.remove(c.id));
     }
   }
 
   Future<void> _report(SocialPost c) async {
-    final report = await showReportPostDialog(context);
+    final report = await askPostReport(context);
     if (report == null) return;
     try {
       await _does.report(c, reason: report.reason, note: report.note);
       say(appL10n.thanksTheAdminsWillReviewThis);
     } catch (e) {
-      say(appL10n.couldNotReportTheComment(e));
+      say(appL10n.couldNotReportTheComment(errorText(e)));
     }
   }
 
@@ -180,7 +169,6 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final read = ref.watch(commentsProvider(_postId));
     ref.listen(commentsProvider(_postId), (before, now) {
       final count = now.value?.length;
@@ -190,7 +178,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     });
     // Sheet / adaptive dialog host paints the glass; keep the body clear.
     final inSheet = widget.inBottomSheet || AppSheetScope.inSheetOf(context);
-    final header = _header(scheme, read.value?.length, inSheet: inSheet);
+    final header = _header(read.value?.length, inSheet: inSheet);
     // In a bottom sheet the title scrolls away with the comments.
     final scrolls = AppSheetScope.inBottomSheetOf(context);
     return Material(
@@ -199,50 +187,20 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
         children: [
           if (!scrolls) header,
           Expanded(child: _body(read, top: scrolls ? header : null)),
-          _composer(scheme),
+          _composer(),
         ],
       ),
     );
   }
 
-  Widget _header(ColorScheme scheme, int? count, {required bool inSheet}) => Padding(
-    // Sheet chrome already has a drag handle; tighten the title inset.
-    padding: context.insetsDirectional(EdgeInsetsDirectional.fromSTEB(20, inSheet ? 4 : 12, 8, 4)),
-    child: Row(
-      children: [
-        Text(
-          context.l10n.comments,
-          style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
-        ),
-        SizedBox(width: context.space(8)),
-        AnimatedSwitcher(
-          duration: context.motion(180),
-          child: count != null
-              ? Container(
-                  key: ValueKey(count),
-                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 2)),
-                  decoration: ShapeDecoration(
-                    color: ThemeRoles.selectedFill(context),
-                    shape: context.style.shapeOf(context.corners(99)),
-                  ),
-                  child: Text(
-                    '$count',
-                    style: TextStyle(
-                      fontSize: context.text.small,
-                      fontWeight: context.weight(700),
-                      color: scheme.primary,
-                    ),
-                  ),
-                )
-              : const SizedBox.shrink(),
-        ),
-        const Spacer(),
-        IconButton(
-          tooltip: context.l10n.close,
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(AppIcons.close),
-        ),
-      ],
+  Widget _header(int? count, {required bool inSheet}) => Padding(
+    // A sheet already has its handle above.
+    padding: context.insetsDirectional(EdgeInsetsDirectional.fromSTEB(20, inSheet ? 4 : 12, 16, 8)),
+    child: PanelHeader(
+      title: count == null || count == 0
+          ? context.l10n.comments
+          : '${context.l10n.comments} · ${localDigits(context, '$count')}',
+      onClose: () => Navigator.maybePop(context),
     ),
   );
 
@@ -326,13 +284,10 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     );
   }
 
-  Widget _composer(ColorScheme scheme) {
+  Widget _composer() {
     final canSend = _input.text.trim().isNotEmpty && !_sending;
-    return Container(
-      padding: context.insets(const EdgeInsets.fromLTRB(12, 10, 12, 12)),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: scheme.outlineVariant.withValues(alpha: .5))),
-      ),
+    return Padding(
+      padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 16, 12)),
       child: SafeArea(
         top: false,
         child: Row(
@@ -349,28 +304,15 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
             ),
             SizedBox(width: context.space(10)),
             Expanded(
-              child: TextField(
+              child: AppTextField(
                 controller: _input,
                 focusNode: _focus,
                 enabled: _me.isNotEmpty && _postId.isNotEmpty,
-                minLines: 1,
                 maxLines: 5,
-                textCapitalization: TextCapitalization.sentences,
-                textInputAction: TextInputAction.send,
+                capitals: TextCapitalization.sentences,
+                action: TextInputAction.send,
                 onSubmitted: (_) => _send(),
-                decoration: InputDecoration(
-                  isDense: true,
-                  hintText: _me.isEmpty ? context.l10n.signInToComment : context.l10n.addAComment,
-                  filled: true,
-                  fillColor: context.surfaceColor(SurfaceRole.inset),
-                  contentPadding: context.insets(const EdgeInsets.symmetric(horizontal: 16, vertical: 11)),
-                  border: OutlineInputBorder(borderRadius: context.corners(28), borderSide: BorderSide.none),
-                  enabledBorder: OutlineInputBorder(borderRadius: context.corners(28), borderSide: BorderSide.none),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: context.corners(28),
-                    borderSide: BorderSide(color: scheme.primary, width: 1.4),
-                  ),
-                ),
+                hint: _me.isEmpty ? context.l10n.signInToComment : context.l10n.addAComment,
               ),
             ),
             SizedBox(width: context.space(8)),

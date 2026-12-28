@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/deferred_loader.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../design/customization/theme_ui_spec.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_colors.dart';
@@ -33,7 +34,7 @@ class CallOverlay extends ConsumerWidget {
       if (call != null && context.mounted) await call_page.CallPage.open(context, call, incoming: true);
     } catch (e) {
       if (context.mounted) {
-        context.showMessage(context.l10n.couldNotAnswer(e));
+        context.showMessage(context.l10n.couldNotAnswer(errorText(e)));
       }
     }
   }

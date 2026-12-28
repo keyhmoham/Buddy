@@ -8,6 +8,7 @@ import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/deferred_loader.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../data/repositories/my_places.dart';
 import '../../../design/customization/props/color_props.dart';
@@ -18,7 +19,7 @@ import '../../../design/layout/split_pane.dart';
 import '../../../design/theme/place_accent.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/floating_chat_header.dart';
 import '../../../design/widgets/glass_surface.dart';
@@ -32,7 +33,7 @@ import '../../../shared/pet/decillion_look.dart';
 import '../../../shared/pet/pet.dart';
 import '../../../shared/widgets/bot_avatar.dart';
 import '../../../shared/widgets/chat_avatar.dart';
-import '../../../shared/widgets/report_dialog.dart';
+import '../../../shared/widgets/report_form.dart';
 import '../../calls/presentation/call_page.dart' deferred as call_page;
 import '../../conversation/presentation/conversation.dart';
 import '../../conversation/presentation/widgets/room_chat.dart';
@@ -43,7 +44,7 @@ import '../../desk_host/presentation/deferred_desk_panel.dart';
 import '../../gadgets/presentation/gadgets_overlay.dart';
 import '../../messengers/presentation/bridged_chat_view.dart';
 import '../../tools/presentation/connect/add_app.dart';
-import '../../tools/presentation/connect/mcp_connect_dialog.dart';
+import '../../tools/presentation/connect/mcp_connect_form.dart';
 import '../../voice/live/live_voice_backend.dart';
 import '../../voice/live/live_voice_controller.dart';
 import '../../voice/live/live_voice_model.dart';
@@ -90,7 +91,7 @@ Future<ChatSummary?> openAssistantChat(BuildContext context) async {
     return await app.read(assistantChatProvider.future);
   } catch (e) {
     if (context.mounted) {
-      context.showMessage(context.l10n.couldNotOpenDecillionAssistant3('$e'));
+      context.showMessage(context.l10n.couldNotOpenDecillionAssistant3(errorText(e)));
     }
     return null;
   }

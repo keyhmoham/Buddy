@@ -73,7 +73,7 @@ List<Widget> profileInfoRows(BuildContext context, BridgedProfile p, {required v
       ProfileRow(
         key: const ValueKey('profile-username'),
         label: t('Username', 'نام کاربری'),
-        value: '\u200E@${p.username}',
+        value: atName(p.username),
         icon: AppIcons.at,
       ),
     if (p.phone.isNotEmpty)

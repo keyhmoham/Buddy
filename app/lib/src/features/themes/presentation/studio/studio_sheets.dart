@@ -8,8 +8,8 @@ import '../../../../design/theme/pack_switch.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_form.dart';
-import '../../../../design/widgets/app_inputs.dart';
 import '../../../../design/widgets/app_sheet.dart';
+import '../../../../design/widgets/app_text_field.dart';
 import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/row_parts.dart';
 import 'prop_editor.dart';
@@ -102,11 +102,9 @@ class _FinishState extends State<_Finish> {
     padding: context.insets(const EdgeInsets.fromLTRB(20, 8, 20, 24)),
     children: [
       SheetTitle(context.l10n.saveTheme),
-      AppFieldLabel(context.l10n.name),
-      TextField(key: const ValueKey('studio-name'), controller: _name),
-      SizedBox(height: context.space(8)),
-      AppFieldLabel(context.l10n.description),
-      TextField(controller: _about, maxLines: 2),
+      AppTextField(key: const ValueKey('studio-name'), controller: _name, label: context.l10n.name),
+      SizedBox(height: context.space(12)),
+      AppTextField(controller: _about, label: context.l10n.description, lines: 2),
       SizedBox(height: context.space(12)),
       ListCard(
         children: [
@@ -171,12 +169,7 @@ class _ThemeFileState extends State<_ThemeFile> {
       padding: context.insets(const EdgeInsets.fromLTRB(20, 8, 20, 24)),
       children: [
         SheetTitle(inLanguage('Theme file', 'فایل پوسته')),
-        TextField(
-          controller: _file,
-          maxLines: 14,
-          textDirection: TextDirection.ltr,
-          style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small, height: 1.35),
-        ),
+        AppTextField(controller: _file, lines: 14, maxLines: 14, code: true),
         if (widget.model.error case final error?)
           Padding(
             padding: context.insets(const EdgeInsets.only(top: 8)),

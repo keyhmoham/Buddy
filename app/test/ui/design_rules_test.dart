@@ -128,7 +128,7 @@ void main() {
       find(
         RegExp(r'(?<![A-Za-z])(?:Cupertino)?Icons\.(\w+)'),
         // The marks of other companies.
-        (m) => !const {'apple', 'android_rounded', 'g_mobiledata_rounded'}.contains(m[1]),
+        (m) => !const {'apple', 'g_mobiledata_rounded'}.contains(m[1]),
       ),
       isEmpty,
       reason: 'use AppIcons',
@@ -153,13 +153,66 @@ void main() {
           if (!key.startsWith('@') &&
               value is String &&
               // The Kashi theme's tags.
-              !const {'agent3', 'room3', 'roomsTag'}.contains(key) &&
+              !const {'agent3', 'room3'}.contains(key) &&
               RegExp(r'^[A-Z]{4,}( [A-Z]+)*$').hasMatch(value))
             key,
       ],
       isEmpty,
       reason: 'write it as a sentence',
     );
+  });
+
+  // Each of these was drawn in its own way on some page, so every kind of them
+  // has one part now, which every theme can change.
+  for (final (names, use, except) in <(String, String, List<String>)>[
+    ('AlertDialog|SimpleDialog|showDialog', 'askFirst, askText or showAppForm', []),
+    (
+      'ListTile|SwitchListTile|CheckboxListTile|RadioListTile|ExpansionTile|Card',
+      'AppRow, QuietTile, QuietSwitchTile, AppCheckRow or ConsoleFold in a ListCard',
+      [],
+    ),
+    ('Chip|ChoiceChip|FilterChip|ActionChip|InputChip', 'AppChip to press, AppTag to read', []),
+    ('DropdownButton|DropdownButtonFormField|DropdownMenu', 'SettingsChoiceRow or AppChoiceField', []),
+    ('SegmentedButton|ToggleButtons', 'SegmentedTabBar', []),
+    ('TabBar', 'SegmentedTabBar', ['design/widgets/segmented_tab_bar.dart']),
+    ('PopupMenuButton|showMenu', 'AppPopupMenuButton, showActions or showAppMenu', []),
+    ('OutlineInputBorder|UnderlineInputBorder', 'AppTextField', ['design/theme/material_theme.dart']),
+    ('DataTable|Stepper', 'ConsoleTable', []),
+  ]) {
+    test('no page draws its own ${names.split('|').first}', () {
+      expect(
+        find(RegExp('(?<![A-Za-z_.])(?:$names)(?:<[^>]*>+)?\\('), (_) => true, except: except),
+        isEmpty,
+        reason: 'use $use',
+      );
+    });
+  }
+
+  test('a field has its name above it', () {
+    expect(find(RegExp(r'\blabelText:'), (_) => true), isEmpty, reason: 'use AppTextField(label: …)');
+  });
+
+  test('what went wrong is said in words', () {
+    expect(
+      find(
+        RegExp(
+          r"""(?:(?:title|text|body|message|subtitle|error): |Text\(|say\(|showMessage\()'[^']*\$\{?(?:e|error|err|\w+\.error)\b(?!\[)""",
+        ),
+        (_) => true,
+      ),
+      isEmpty,
+      reason: 'use errorText(e): nobody can read the name of an exception',
+    );
+  });
+
+  test('the web app waits for no font from another server', () {
+    // Without a family of this name the web engine fetches Roboto from
+    // fonts.gstatic.com before it draws the first frame.
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    expect(pubspec, contains('- family: Roboto\n'));
+    for (final m in RegExp(r'- asset: (assets/fonts/Roboto\S+)').allMatches(pubspec)) {
+      expect(File(m[1]!).existsSync(), isTrue, reason: m[1]);
+    }
   });
 
   test('sheets open in one way', () {
@@ -183,14 +236,4 @@ String _ownArguments(String text, int start) {
     if (')]}'.contains(c) && --depth == 0) break;
   }
   return own.toString();
-
-  test('the web app waits for no font from another server', () {
-    // Without a family of this name the web engine fetches Roboto from
-    // fonts.gstatic.com before it draws the first frame.
-    final pubspec = File('pubspec.yaml').readAsStringSync();
-    expect(pubspec, contains('- family: Roboto\n'));
-    for (final m in RegExp(r'- asset: (assets/fonts/Roboto\S+)').allMatches(pubspec)) {
-      expect(File(m[1]!).existsSync(), isTrue, reason: m[1]);
-    }
-  });
 }

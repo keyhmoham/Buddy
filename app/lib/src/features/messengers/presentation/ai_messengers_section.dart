@@ -245,7 +245,6 @@ class _AiMessengerSheetState extends State<AiMessengerSheet> {
     }
 
     return AppFormFrame(
-      icon: AppIcons.spark,
       title: ai.name,
       subtitle: '${words.routeName}. ${words.tagline}.',
       submit: submit,

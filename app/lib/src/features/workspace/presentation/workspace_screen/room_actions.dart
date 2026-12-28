@@ -64,13 +64,13 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
 
   @override
   Future<void> _createRoom() async {
-    final room = await showAppDialog<NewRoom>(context: context, builder: (_) => const NewRoomDialog());
+    final room = await askNewRoom(context);
     if (room == null || !mounted) return;
     try {
       await _does.createRoom(name: room.name, purpose: room.purpose, icon: room.icon, color: room.color);
     } catch (e) {
       if (!mounted) return;
-      context.showMessage(context.l10n.createRoomFailed(e));
+      context.showMessage(context.l10n.createRoomFailed(errorText(e)));
     }
   }
 

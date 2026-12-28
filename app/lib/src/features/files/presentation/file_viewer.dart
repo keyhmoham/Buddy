@@ -12,7 +12,7 @@ import '../../../data/providers.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../shared/files/file_types.dart';
@@ -33,6 +33,7 @@ Future<void> showWorkspaceFileSheet(BuildContext context, {required String space
         builder: (sheet) => WorkspaceFileViewer(spaceId: spaceId, path: path, onClose: () => Navigator.of(sheet).pop()),
       ),
       heightFactor: .94,
+      maxWidth: double.infinity,
     );
 
 /// A file of the space's workspace, shown as what it is: highlighted code,
@@ -93,18 +94,15 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
 
   Future<void> _stopEditing() async {
     if (_dirty) {
-      final discard = await showAppDialog<bool>(
-        context: context,
-        builder: (dialog) => AlertDialog(
-          title: Text(context.l10n.discardYourChanges),
-          content: Text(context.l10n.hasChangesThatAreNotSaved(_name)),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(context.l10n.keepEditing)),
-            FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(context.l10n.discard)),
-          ],
-        ),
+      final discard = await askFirst(
+        context,
+        title: context.l10n.discardYourChanges,
+        text: context.l10n.hasChangesThatAreNotSaved(_name),
+        action: context.l10n.discard,
+        cancel: context.l10n.keepEditing,
+        danger: true,
       );
-      if (discard != true || !mounted) return;
+      if (!discard || !mounted) return;
     }
     setState(() {
       _editor?.dispose();
@@ -308,23 +306,11 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
                 icon: Icon(AppIcons.pencil, size: context.iconSize(18)),
               ),
             if (bytes != null && _renderable.contains(kind))
-              SegmentedButton<bool>(
-                showSelectedIcon: false,
-                style: const ButtonStyle(visualDensity: VisualDensity.compact),
-                segments: [
-                  ButtonSegment(
-                    value: false,
-                    tooltip: context.l10n.preview,
-                    icon: Icon(AppIcons.eye, size: context.iconSize(16)),
-                  ),
-                  ButtonSegment(
-                    value: true,
-                    tooltip: context.l10n.source,
-                    icon: Icon(AppIcons.code, size: context.iconSize(16)),
-                  ),
-                ],
-                selected: {_source},
-                onSelectionChanged: (v) => setState(() => _source = v.first),
+              IconButton(
+                tooltip: _source ? context.l10n.preview : context.l10n.source,
+                visualDensity: VisualDensity.compact,
+                onPressed: () => setState(() => _source = !_source),
+                icon: Icon(_source ? AppIcons.eye : AppIcons.code, size: context.iconSize(18)),
               ),
             if (bytes != null && _textual.contains(kind))
               IconButton(

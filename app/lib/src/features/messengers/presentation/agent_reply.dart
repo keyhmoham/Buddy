@@ -11,6 +11,7 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/app_chip.dart';
 import '../../../domain/models/mcp_directory.dart' show LoginCard;
 import '../../../shared/agui/agui.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
@@ -296,7 +297,6 @@ class AgentFiles extends StatelessWidget {
     if (service == null || ids.isEmpty) return const SizedBox.shrink();
     return Wrap(
       spacing: context.space(AppSpacing.xs),
-      runSpacing: context.space(AppSpacing.xxs),
       children: [for (final id in ids.take(12)) _FileChip(key: ValueKey('file-$id'), id: id, host: host)],
     );
   }
@@ -310,10 +310,10 @@ class _FileChip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final name = ref.watch(uploadedFileProvider(id)).value?.name ?? '';
-    return ActionChip(
-      avatar: Icon(AppIcons.file, size: context.iconSize(16)),
-      label: Text(name.isEmpty ? context.l10n.file : name, overflow: TextOverflow.ellipsis),
-      onPressed: () => unawaited(host.openLink(context, 'attachment://$id')),
+    return AppChip(
+      label: name.isEmpty ? context.l10n.file : name,
+      icon: AppIcons.file,
+      onTap: () => unawaited(host.openLink(context, 'attachment://$id')),
     );
   }
 }

@@ -118,24 +118,10 @@ class _FloatingGadgetState extends ConsumerState<_FloatingGadget> {
       context: context,
       position: RelativeRect.fromLTRB(local.dx, local.dy, size.width - local.dx, size.height - local.dy),
       items: [
-        PopupMenuItem(
-          value: 'minimise',
-          child: ListTile(
-            dense: true,
-            leading: const Icon(AppIcons.minus),
-            title: Text(context.l10n.minimise),
-            subtitle: Text(context.l10n.reopenFromGadgets),
-          ),
-        ),
-        PopupMenuItem(
-          value: 'page',
-          child: ListTile(dense: true, leading: const Icon(AppIcons.maximize2), title: Text(context.l10n.openAsPage)),
-        ),
+        menuItem('minimise', AppIcons.minus, context.l10n.minimise),
+        menuItem('page', AppIcons.maximize2, context.l10n.openAsPage),
         const PopupMenuDivider(),
-        PopupMenuItem(
-          value: 'close',
-          child: ListTile(dense: true, leading: const Icon(AppIcons.close), title: Text(context.l10n.close)),
-        ),
+        menuItem('close', AppIcons.close, context.l10n.close),
       ],
     );
     if (!mounted || choice == null) return;

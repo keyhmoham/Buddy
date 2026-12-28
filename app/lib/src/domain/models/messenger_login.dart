@@ -20,6 +20,7 @@ class MessengerLogin {
     this.phone = '',
     this.email = '',
     this.username = '',
+    this.agentsOutside,
   });
   final String id;
   final String name;
@@ -30,6 +31,9 @@ class MessengerLogin {
   final String phone;
   final String email;
   final String username;
+
+  /// Whether agents answer what the person writes in the messenger's own app. Null: they cannot on this account.
+  final bool? agentsOutside;
 
   bool get connected => state == 'CONNECTED';
   bool get needsAttention => state == 'BAD_CREDENTIALS' || state == 'UNKNOWN_ERROR' || state == 'LOGGED_OUT';
@@ -45,6 +49,7 @@ class MessengerLogin {
     phone: messengerStr(j['phone']),
     email: messengerStr(j['email']),
     username: messengerStr(j['username']),
+    agentsOutside: j['agents_outside'] is bool ? j['agents_outside'] as bool : null,
   );
 }
 
