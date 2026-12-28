@@ -9,7 +9,8 @@ import '../../core/utils/format_clock.dart';
 import '../../design/customization/app_style.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/widgets/page_app_bar.dart';
+import '../../design/widgets/app_chip.dart';
+import '../../design/widgets/floating_chat_header.dart';
 import '../../design/widgets/page_metrics.dart';
 import 'music_cover.dart';
 import 'music_player.dart';
@@ -62,34 +63,38 @@ class _MusicPlayerPageState extends ConsumerState<MusicPlayerPage> {
     final player = ref.read(musicPlayerProvider.notifier);
     final palette = context.palette;
     return Scaffold(
-      appBar: PageAppBar(
-        leading: IconButton(
-          tooltip: inlineText(context, 'Close', 'بستن'),
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(AppIcons.chevronDown),
-        ),
-        title: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              inlineText(context, 'Playing from', 'در حال پخش از'),
-              style: TextStyle(fontSize: context.text.small, color: palette.secondary),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(FloatingChatPill.height),
+        child: SafeArea(
+          bottom: false,
+          child: FloatingChatPill(
+            start: IconButton(
+              tooltip: inlineText(context, 'Close', 'بستن'),
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: const Icon(AppIcons.chevronDown),
             ),
-            Text(
-              state.sourceTitle.isEmpty ? inlineText(context, 'Music', 'موسیقی') : state.sourceTitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(700)),
+            end: IconButton(
+              tooltip: context.l10n.queue,
+              onPressed: () => unawaited(showMusicQueue(context)),
+              icon: const Icon(AppIcons.listMusic),
             ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: context.l10n.queue,
-            onPressed: () => unawaited(showMusicQueue(context)),
-            icon: const Icon(AppIcons.listMusic),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  inlineText(context, 'Playing from', 'در حال پخش از'),
+                  style: TextStyle(fontSize: context.text.small, color: palette.secondary),
+                ),
+                Text(
+                  state.sourceTitle.isEmpty ? inlineText(context, 'Music', 'موسیقی') : state.sourceTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(700)),
+                ),
+              ],
+            ),
           ),
-        ],
+        ),
       ),
       body: LayoutBuilder(
         builder: (context, box) => SingleChildScrollView(
@@ -133,15 +138,30 @@ class _MusicPlayerPageState extends ConsumerState<MusicPlayerPage> {
                       ),
                     ],
                     SizedBox(height: context.space(20)),
-                    const _SeekBar(),
+                    // Playback controls and the seek bar keep their direction in every language.
+                    const Directionality(textDirection: TextDirection.ltr, child: _SeekBar()),
                     SizedBox(height: context.space(8)),
-                    _Controls(state: state, player: player),
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: _Controls(state: state, player: player),
+                    ),
                     SizedBox(height: context.space(12)),
-                    Align(
-                      child: TextButton(
-                        onPressed: () =>
-                            unawaited(player.setSpeed(_speeds[(_speeds.indexOf(state.speed) + 1) % _speeds.length])),
-                        child: Text(appDigits('${state.speed}×')),
+                    Center(
+                      child: AppChips(
+                        children: [
+                          AppChip(
+                            icon: AppIcons.zap,
+                            label: appDigits('${state.speed}×'),
+                            onTap: () => unawaited(
+                              player.setSpeed(_speeds[(_speeds.indexOf(state.speed) + 1) % _speeds.length]),
+                            ),
+                          ),
+                          AppChip(
+                            icon: AppIcons.listMusic,
+                            label: context.l10n.queue,
+                            onTap: () => unawaited(showMusicQueue(context)),
+                          ),
+                        ],
                       ),
                     ),
                     SizedBox(height: context.space(16)),
@@ -181,14 +201,25 @@ class _SeekBarState extends ConsumerState<_SeekBar> {
     );
     return Column(
       children: [
-        Slider(
-          value: total <= 0 ? 0 : shown,
-          max: total <= 0 ? 1 : total,
-          onChanged: total <= 0 ? null : (v) => setState(() => _drag = v),
-          onChangeEnd: (v) {
-            unawaited(ref.read(musicPlayerProvider.notifier).seek(Duration(milliseconds: v.round())));
-            setState(() => _drag = null);
-          },
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            trackHeight: 4,
+            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6, elevation: 0, pressedElevation: 0),
+            overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+            activeTrackColor: context.palette.accent,
+            inactiveTrackColor: context.palette.divider,
+            thumbColor: context.palette.accent,
+            trackShape: const RoundedRectSliderTrackShape(),
+          ),
+          child: Slider(
+            value: total <= 0 ? 0 : shown,
+            max: total <= 0 ? 1 : total,
+            onChanged: total <= 0 ? null : (v) => setState(() => _drag = v),
+            onChangeEnd: (v) {
+              unawaited(ref.read(musicPlayerProvider.notifier).seek(Duration(milliseconds: v.round())));
+              setState(() => _drag = null);
+            },
+          ),
         ),
         Padding(
           padding: context.insets(const EdgeInsets.symmetric(horizontal: 16)),
@@ -196,10 +227,7 @@ class _SeekBarState extends ConsumerState<_SeekBar> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(appDigits(clockOf(Duration(milliseconds: shown.round()))), style: style),
-              Text(
-                total <= 0 ? '' : appDigits('-${clockOf(Duration(milliseconds: (total - shown).round()))}'),
-                style: style,
-              ),
+              Text(total <= 0 ? '' : appDigits(clockOf(length)), style: style),
             ],
           ),
         ),
@@ -235,6 +263,7 @@ class _Controls extends StatelessWidget {
           icon: const Icon(AppIcons.skipBack),
         ),
         IconButton.filled(
+          style: IconButton.styleFrom(backgroundColor: palette.accent, foregroundColor: Colors.white),
           tooltip: state.playing ? context.l10n.pause : context.l10n.play,
           iconSize: big,
           padding: context.insets(const EdgeInsets.all(16)),
