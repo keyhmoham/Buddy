@@ -9,6 +9,7 @@ import '../../core/utils/format_clock.dart';
 import '../../design/customization/app_style.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
+import '../../design/widgets/app_chip.dart';
 import '../../design/widgets/floating_chat_header.dart';
 import '../../design/widgets/page_metrics.dart';
 import 'music_cover.dart';
@@ -145,22 +146,23 @@ class _MusicPlayerPageState extends ConsumerState<MusicPlayerPage> {
                       child: _Controls(state: state, player: player),
                     ),
                     SizedBox(height: context.space(12)),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        ActionChip(
-                          avatar: const Icon(AppIcons.zap),
-                          label: Text(appDigits('${state.speed}×')),
-                          onPressed: () =>
-                              unawaited(player.setSpeed(_speeds[(_speeds.indexOf(state.speed) + 1) % _speeds.length])),
-                        ),
-                        SizedBox(width: context.space(8)),
-                        ActionChip(
-                          avatar: const Icon(AppIcons.listMusic),
-                          label: Text(context.l10n.queue),
-                          onPressed: () => unawaited(showMusicQueue(context)),
-                        ),
-                      ],
+                    Center(
+                      child: AppChips(
+                        children: [
+                          AppChip(
+                            icon: AppIcons.zap,
+                            label: appDigits('${state.speed}×'),
+                            onTap: () => unawaited(
+                              player.setSpeed(_speeds[(_speeds.indexOf(state.speed) + 1) % _speeds.length]),
+                            ),
+                          ),
+                          AppChip(
+                            icon: AppIcons.listMusic,
+                            label: context.l10n.queue,
+                            onTap: () => unawaited(showMusicQueue(context)),
+                          ),
+                        ],
+                      ),
                     ),
                     SizedBox(height: context.space(16)),
                   ],
