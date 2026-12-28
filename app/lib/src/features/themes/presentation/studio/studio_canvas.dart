@@ -9,7 +9,7 @@ import '../../../../design/tokens/app_icons.dart';
 import 'studio_scenes.dart';
 import 'theme_studio_model.dart';
 
-/// The app as the theme draws it, always in sight: light on one side and dark
+/// The app as the theme draws it: light on one side and dark
 /// on the other, with a handle between them, or one of the two alone.
 class StudioCanvas extends StatelessWidget {
   const StudioCanvas({
@@ -29,6 +29,17 @@ class StudioCanvas extends StatelessWidget {
 
   /// Shows the theme it started from instead.
   final bool before;
+
+  /// A swipe that has reached the end of the picture goes on in the sheet
+  /// around it, so the picture is never in the way of the tools.
+  bool _passOn(BuildContext context, OverscrollNotification swipe) {
+    final around = Scrollable.maybeOf(context, axis: Axis.vertical)?.position;
+    if (around == null) return false;
+    final to = (around.pixels + swipe.overscroll).clamp(around.minScrollExtent, around.maxScrollExtent);
+    if (to == around.pixels) return false;
+    around.jumpTo(to);
+    return true;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,26 +65,31 @@ class StudioCanvas extends StatelessWidget {
             children: [
               ScrollConfiguration(
                 behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-                child: SingleChildScrollView(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: box.hasBoundedHeight ? box.maxHeight : 0),
-                    child: only != null
-                        ? picture(only)
-                        : Stack(
-                            children: [
-                              picture(Brightness.light),
-                              Positioned.fill(
-                                child: ClipRect(
-                                  clipper: _From(split),
-                                  child: OverflowBox(
-                                    alignment: Alignment.topCenter,
-                                    maxHeight: double.infinity,
-                                    child: picture(Brightness.dark),
+                child: NotificationListener<OverscrollNotification>(
+                  onNotification: (n) => _passOn(context, n),
+                  child: SingleChildScrollView(
+                    primary: false,
+                    physics: const ClampingScrollPhysics(),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: box.hasBoundedHeight ? box.maxHeight : 0),
+                      child: only != null
+                          ? picture(only)
+                          : Stack(
+                              children: [
+                                picture(Brightness.light),
+                                Positioned.fill(
+                                  child: ClipRect(
+                                    clipper: _From(split),
+                                    child: OverflowBox(
+                                      alignment: Alignment.topCenter,
+                                      maxHeight: double.infinity,
+                                      child: picture(Brightness.dark),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
+                              ],
+                            ),
+                    ),
                   ),
                 ),
               ),

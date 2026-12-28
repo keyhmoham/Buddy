@@ -14,6 +14,7 @@ import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/panel_header.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
+import '../../../design/widgets/sheet_body.dart';
 import '../../../design/widgets/skeleton.dart';
 import 'routine_card.dart';
 import 'routine_form_dialog.dart';
@@ -196,109 +197,110 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
     final hasRoutines = !loading && _routines.isNotEmpty;
     return Padding(
       padding: EdgeInsets.fromLTRB(gutter, compact ? context.space(16) : context.space(22), gutter, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PanelHeader(
-            icon: AppIcons.clock,
-            title: context.l10n.routines,
-            subtitle: context.l10n.scheduledTask(widget.roomName, count, count == 1 ? '' : 's'),
-            onClose: () => Navigator.pop(context),
-            inlineActions: true,
-            actions: [
-              IconButton(tooltip: context.l10n.refresh, onPressed: _refresh, icon: const Icon(AppIcons.refreshCw)),
-              if (widget.onHide != null)
-                IconButton(
-                  tooltip: context.l10n.hideRoutines,
-                  onPressed: () {
-                    widget.onHide!();
-                    Navigator.pop(context);
-                  },
-                  icon: const Icon(AppIcons.eyeOff),
-                ),
-              if (hasRoutines)
-                IconButton.filled(
-                  tooltip: context.l10n.newRoutine,
-                  onPressed: _create,
-                  icon: const Icon(AppIcons.plus),
-                ),
-            ],
-          ),
-          SizedBox(height: context.space(14)),
-          if (hasRoutines)
-            SegmentedTabBar(
-              alignment: AlignmentDirectional.centerStart,
-              compact: compact,
-              width: 620,
-              selectedIndex: _filter,
-              onTap: (i) => setState(() => _filter = i),
-              labels: [for (final f in _filters) _filterLabel(f, scheme)],
-              icons: const [
-                AppIcons.inbox,
-                AppIcons.zap,
-                AppIcons.circlePause,
-                AppIcons.circleCheck,
-                AppIcons.circleAlert,
+      child: SheetBody(
+        top: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PanelHeader(
+              icon: AppIcons.clock,
+              title: context.l10n.routines,
+              subtitle: context.l10n.scheduledTask(widget.roomName, count, count == 1 ? '' : 's'),
+              onClose: () => Navigator.pop(context),
+              inlineActions: true,
+              actions: [
+                IconButton(tooltip: context.l10n.refresh, onPressed: _refresh, icon: const Icon(AppIcons.refreshCw)),
+                if (widget.onHide != null)
+                  IconButton(
+                    tooltip: context.l10n.hideRoutines,
+                    onPressed: () {
+                      widget.onHide!();
+                      Navigator.pop(context);
+                    },
+                    icon: const Icon(AppIcons.eyeOff),
+                  ),
+                if (hasRoutines)
+                  IconButton.filled(
+                    tooltip: context.l10n.newRoutine,
+                    onPressed: _create,
+                    icon: const Icon(AppIcons.plus),
+                  ),
               ],
             ),
-          SizedBox(height: context.space(8)),
-          Expanded(
-            child: loading
-                ? const SkeletonList(item: SkeletonCard(mediaHeight: 0), spacing: 10)
-                : !read.hasValue
-                ? _Empty(
-                    icon: AppIcons.cloudOff,
-                    title: context.l10n.couldNotLoadRoutines,
-                    body: '${read.error}',
-                    action: FilledButton.icon(
-                      onPressed: _refresh,
-                      icon: Icon(AppIcons.refreshCw, size: context.iconSize(18)),
-                      label: Text(context.l10n.retry),
-                    ),
-                  )
-                : _routines.isEmpty
-                ? _Empty(
-                    icon: AppIcons.clock,
-                    title: context.l10n.noRoutinesYet,
-                    body: context.l10n.scheduleADelayedOrPeriodicTask,
-                    action: FilledButton.icon(
-                      onPressed: _create,
-                      icon: Icon(AppIcons.plus, size: context.iconSize(18)),
-                      label: Text(context.l10n.createFirstRoutine),
-                    ),
-                  )
-                : shown.isEmpty
-                ? _Empty(
-                    icon: statusStyle(context, _filters[_filter], scheme).$3,
-                    title: context.l10n.noRoutines(_filters[_filter]),
-                    body: context.l10n.routinesShowUpHereWhenThey(_filters[_filter]),
-                  )
-                : RefreshIndicator(
-                    onRefresh: _refresh,
-                    child: ListView.separated(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: context.insets(const EdgeInsets.only(top: 4, bottom: 24)),
-                      itemCount: shown.length,
-                      separatorBuilder: (_, _) => SizedBox(height: context.space(8)),
-                      itemBuilder: (context, i) => RoutineCard(
-                        routine: shown[i],
-                        now: now,
-                        onEdit: () => _edit(shown[i]),
-                        onToggle: () => _toggle(shown[i]),
-                        onDelete: () => _delete(shown[i]),
-                      ),
-                    ),
-                  ),
-          ),
-          if (next != null)
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: context.insets(const EdgeInsets.only(top: 8, bottom: 12)),
-                child: _NextRunBanner(routine: next, now: now, onTap: () => _edit(next)),
+            SizedBox(height: context.space(14)),
+            if (hasRoutines)
+              SegmentedTabBar(
+                alignment: AlignmentDirectional.centerStart,
+                compact: compact,
+                width: 620,
+                selectedIndex: _filter,
+                onTap: (i) => setState(() => _filter = i),
+                labels: [for (final f in _filters) _filterLabel(f, scheme)],
+                icons: const [
+                  AppIcons.inbox,
+                  AppIcons.zap,
+                  AppIcons.circlePause,
+                  AppIcons.circleCheck,
+                  AppIcons.circleAlert,
+                ],
               ),
-            ),
-        ],
+            SizedBox(height: context.space(8)),
+          ],
+        ),
+        body: loading
+            ? const SkeletonList(item: SkeletonCard(mediaHeight: 0), spacing: 10)
+            : !read.hasValue
+            ? _Empty(
+                icon: AppIcons.cloudOff,
+                title: context.l10n.couldNotLoadRoutines,
+                body: '${read.error}',
+                action: FilledButton.icon(
+                  onPressed: _refresh,
+                  icon: Icon(AppIcons.refreshCw, size: context.iconSize(18)),
+                  label: Text(context.l10n.retry),
+                ),
+              )
+            : _routines.isEmpty
+            ? _Empty(
+                icon: AppIcons.clock,
+                title: context.l10n.noRoutinesYet,
+                body: context.l10n.scheduleADelayedOrPeriodicTask,
+                action: FilledButton.icon(
+                  onPressed: _create,
+                  icon: Icon(AppIcons.plus, size: context.iconSize(18)),
+                  label: Text(context.l10n.createFirstRoutine),
+                ),
+              )
+            : shown.isEmpty
+            ? _Empty(
+                icon: statusStyle(context, _filters[_filter], scheme).$3,
+                title: context.l10n.noRoutines(_filters[_filter]),
+                body: context.l10n.routinesShowUpHereWhenThey(_filters[_filter]),
+              )
+            : RefreshIndicator(
+                onRefresh: _refresh,
+                child: ListView.separated(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: context.insets(const EdgeInsets.only(top: 4, bottom: 24)),
+                  itemCount: shown.length,
+                  separatorBuilder: (_, _) => SizedBox(height: context.space(8)),
+                  itemBuilder: (context, i) => RoutineCard(
+                    routine: shown[i],
+                    now: now,
+                    onEdit: () => _edit(shown[i]),
+                    onToggle: () => _toggle(shown[i]),
+                    onDelete: () => _delete(shown[i]),
+                  ),
+                ),
+              ),
+        bottom: next == null
+            ? null
+            : SafeArea(
+                top: false,
+                child: Padding(
+                  padding: context.insets(const EdgeInsets.only(top: 8, bottom: 12)),
+                  child: _NextRunBanner(routine: next, now: now, onTap: () => _edit(next)),
+                ),
+              ),
       ),
     );
   }

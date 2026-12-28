@@ -18,13 +18,22 @@ import 'glass_surface.dart';
 /// `inBottomSheet` flag) so the sheet owns the frost and the body stays
 /// transparent.
 class AppSheetScope extends InheritedWidget {
-  const AppSheetScope({super.key, required super.child});
+  const AppSheetScope({super.key, this.docked = false, required super.child});
+
+  /// A full-height panel at the side of a wide window, which paints its own
+  /// glass as a sheet does but has room for a top that stays.
+  final bool docked;
 
   /// Whether [context] sits inside a [showAppSheet] glass host.
   static bool inSheetOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<AppSheetScope>() != null;
 
+  /// Whether [context] sits inside a bottom sheet, where what stands around a
+  /// list scrolls with it.
+  static bool inBottomSheetOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppSheetScope>()?.docked == false;
+
   @override
-  bool updateShouldNotify(covariant AppSheetScope oldWidget) => false;
+  bool updateShouldNotify(covariant AppSheetScope oldWidget) => docked != oldWidget.docked;
 }
 
 /// Drag handle painted *inside* [GlassSurface] so it never sits on clear
@@ -275,7 +284,8 @@ class _SheetScrollBehavior extends MaterialScrollBehavior {
 ///
 /// [heightFactor] marks a sheet as always expandable (it used to fix the
 /// height to that share of the screen) and opens it at that share of the
-/// screen, never lower than 2/3. [isScrollControlled] is accepted for
+/// screen, never lower than 2/3. The content ends above the keyboard, unless
+/// [aboveKeyboard] is off because it makes room itself. [isScrollControlled] is accepted for
 /// existing callers.
 Future<T?> showAppSheet<T>(
   BuildContext context,
@@ -284,10 +294,12 @@ Future<T?> showAppSheet<T>(
   bool isScrollControlled = false,
   bool showDragHandle = true,
   bool fullScreen = true,
+  bool aboveKeyboard = true,
 }) => showAdaptiveSheet<T>(
   context,
   cornerRadius: context.style(ShapeProps.sheet),
   alwaysExpandable: heightFactor != null,
+  aboveKeyboard: aboveKeyboard,
   initialExtent: fullScreen ? 1 : (heightFactor ?? 1),
   handle: showDragHandle ? const _AppSheetDragHandle(key: ValueKey('app-sheet-handle')) : null,
   surface: (context, radius, content) =>

@@ -9,6 +9,7 @@ import '../../../data/repositories/my_places.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/sheet_body.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/feed_post.dart';
@@ -163,160 +164,154 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
     final showPublic = _q.isEmpty || context.l10n.publicFeed.contains(_q);
     return Material(
       color: Colors.transparent,
-      child: Column(
-        children: [
-          Padding(
-            padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 14, 8, 4)),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    context.l10n.sharePost,
-                    style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
-                  ),
+      child: SheetBody(
+        top: Padding(
+          padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 14, 8, 4)),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  context.l10n.sharePost,
+                  style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
                 ),
-                IconButton(
-                  tooltip: context.l10n.close,
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(AppIcons.close),
-                ),
-              ],
-            ),
+              ),
+              IconButton(
+                tooltip: context.l10n.close,
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(AppIcons.close),
+              ),
+            ],
           ),
-          Expanded(
-            child: CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: context.insets(const EdgeInsets.fromLTRB(16, 4, 16, 0)),
-                  sliver: SliverList.list(
+        ),
+        body: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: context.insets(const EdgeInsets.fromLTRB(16, 4, 16, 0)),
+              sliver: SliverList.list(
+                children: [
+                  SharePostPreview(post: post),
+                  SizedBox(height: context.space(14)),
+                  Row(
                     children: [
-                      SharePostPreview(post: post),
-                      SizedBox(height: context.space(14)),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Builder(
-                              builder: (context) => QuickAction(
-                                icon: AppIcons.share,
-                                label: context.l10n.shareVia,
-                                onTap: () => sharePostExternally(context, post),
-                              ),
-                            ),
+                      Expanded(
+                        child: Builder(
+                          builder: (context) => QuickAction(
+                            icon: AppIcons.share,
+                            label: context.l10n.shareVia,
+                            onTap: () => sharePostExternally(context, post),
                           ),
-                          SizedBox(width: context.space(8)),
-                          Expanded(
-                            child: QuickAction(icon: AppIcons.copy, label: context.l10n.copyText, onTap: _copy),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: context.space(16)),
-                      TextField(
-                        controller: _query,
-                        onChanged: (_) => setState(() {}),
-                        decoration: InputDecoration(
-                          isDense: true,
-                          prefixIcon: const Icon(AppIcons.search),
-                          hintText: context.l10n.searchSpacesAndChats,
-                          suffixIcon: _query.text.isEmpty
-                              ? null
-                              : IconButton(
-                                  tooltip: context.l10n.clear,
-                                  onPressed: () => setState(_query.clear),
-                                  icon: Icon(AppIcons.close, size: context.iconSize(18)),
-                                ),
                         ),
                       ),
-                      SizedBox(height: context.space(16)),
-                      ShareSectionLabel(context.l10n.repostToAFeed),
-                      SizedBox(height: context.space(8)),
+                      SizedBox(width: context.space(8)),
+                      Expanded(
+                        child: QuickAction(icon: AppIcons.copy, label: context.l10n.copyText, onTap: _copy),
+                      ),
                     ],
                   ),
-                ),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: context.insets(const EdgeInsets.symmetric(horizontal: 12)),
-                    child: loading && _spaces.isEmpty
-                        ? Skeleton(
-                            child: Wrap(
-                              spacing: context.space(8),
-                              runSpacing: context.space(8),
-                              children: [
-                                for (var i = 0; i < 6; i++)
-                                  SizedBox(
-                                    width: 76,
-                                    child: Column(
-                                      children: [
-                                        SizedBox(height: context.space(4)),
-                                        const SkeletonCircle(size: 52),
-                                        SizedBox(height: context.space(8)),
-                                        const SkeletonLine(width: 48, height: 9),
-                                      ],
-                                    ),
-                                  ),
-                              ],
+                  SizedBox(height: context.space(16)),
+                  TextField(
+                    controller: _query,
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      prefixIcon: const Icon(AppIcons.search),
+                      hintText: context.l10n.searchSpacesAndChats,
+                      suffixIcon: _query.text.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: context.l10n.clear,
+                              onPressed: () => setState(_query.clear),
+                              icon: Icon(AppIcons.close, size: context.iconSize(18)),
                             ),
-                          )
-                        : Wrap(
-                            spacing: context.space(8),
-                            runSpacing: context.space(8),
-                            children: [
-                              if (showPublic)
-                                FeedTarget(
-                                  label: context.l10n.publicFeed2,
-                                  selected: _feeds.contains(_publicFeed),
-                                  onTap: () => setState(() => _toggle(_feeds, _publicFeed)),
-                                  child: AppAvatar(context.l10n.publicFeed2, size: 52, icon: AppIcons.globe),
-                                ),
-                              for (final s in spaces)
-                                FeedTarget(
-                                  label: s.name,
-                                  selected: _feeds.contains(s.id),
-                                  onTap: () => setState(() => _toggle(_feeds, s.id)),
-                                  child: AppAvatar(s.name.isEmpty ? '#' : s.name, size: 52, avatar: s.avatar),
-                                ),
-                            ],
-                          ),
-                  ),
-                ),
-                SliverPadding(
-                  padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 8)),
-                  sliver: SliverToBoxAdapter(child: ShareSectionLabel(context.l10n.sendToAChat)),
-                ),
-                if (failed && _chats.isEmpty)
-                  SliverToBoxAdapter(
-                    child: Note(icon: AppIcons.cloudOff, text: context.l10n.yourChatsCouldNotBeLoaded),
-                  )
-                else if (!loading && chats.isEmpty)
-                  SliverToBoxAdapter(
-                    child: Note(
-                      icon: AppIcons.messagesSquare,
-                      text: _q.isEmpty
-                          ? context.l10n.noChatsToSendToYet
-                          : context.l10n.noChatMatches(_query.text.trim()),
-                    ),
-                  )
-                else
-                  SliverPadding(
-                    padding: context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 12)),
-                    sliver: SliverList.builder(
-                      itemCount: chats.length,
-                      itemBuilder: (context, i) {
-                        final c = chats[i];
-                        final on = _chatKeys.contains(c.key);
-                        return ChatTarget(
-                          chat: c,
-                          selected: on,
-                          userId: ref.read(sessionProvider).session?.accountId ?? '',
-                          onTap: () => setState(() => _toggle(_chatKeys, c.key)),
-                        );
-                      },
                     ),
                   ),
-              ],
+                  SizedBox(height: context.space(16)),
+                  ShareSectionLabel(context.l10n.repostToAFeed),
+                  SizedBox(height: context.space(8)),
+                ],
+              ),
             ),
-          ),
-          _bottomBar(scheme),
-        ],
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: context.insets(const EdgeInsets.symmetric(horizontal: 12)),
+                child: loading && _spaces.isEmpty
+                    ? Skeleton(
+                        child: Wrap(
+                          spacing: context.space(8),
+                          runSpacing: context.space(8),
+                          children: [
+                            for (var i = 0; i < 6; i++)
+                              SizedBox(
+                                width: 76,
+                                child: Column(
+                                  children: [
+                                    SizedBox(height: context.space(4)),
+                                    const SkeletonCircle(size: 52),
+                                    SizedBox(height: context.space(8)),
+                                    const SkeletonLine(width: 48, height: 9),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      )
+                    : Wrap(
+                        spacing: context.space(8),
+                        runSpacing: context.space(8),
+                        children: [
+                          if (showPublic)
+                            FeedTarget(
+                              label: context.l10n.publicFeed2,
+                              selected: _feeds.contains(_publicFeed),
+                              onTap: () => setState(() => _toggle(_feeds, _publicFeed)),
+                              child: AppAvatar(context.l10n.publicFeed2, size: 52, icon: AppIcons.globe),
+                            ),
+                          for (final s in spaces)
+                            FeedTarget(
+                              label: s.name,
+                              selected: _feeds.contains(s.id),
+                              onTap: () => setState(() => _toggle(_feeds, s.id)),
+                              child: AppAvatar(s.name.isEmpty ? '#' : s.name, size: 52, avatar: s.avatar),
+                            ),
+                        ],
+                      ),
+              ),
+            ),
+            SliverPadding(
+              padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 8)),
+              sliver: SliverToBoxAdapter(child: ShareSectionLabel(context.l10n.sendToAChat)),
+            ),
+            if (failed && _chats.isEmpty)
+              SliverToBoxAdapter(
+                child: Note(icon: AppIcons.cloudOff, text: context.l10n.yourChatsCouldNotBeLoaded),
+              )
+            else if (!loading && chats.isEmpty)
+              SliverToBoxAdapter(
+                child: Note(
+                  icon: AppIcons.messagesSquare,
+                  text: _q.isEmpty ? context.l10n.noChatsToSendToYet : context.l10n.noChatMatches(_query.text.trim()),
+                ),
+              )
+            else
+              SliverPadding(
+                padding: context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 12)),
+                sliver: SliverList.builder(
+                  itemCount: chats.length,
+                  itemBuilder: (context, i) {
+                    final c = chats[i];
+                    final on = _chatKeys.contains(c.key);
+                    return ChatTarget(
+                      chat: c,
+                      selected: on,
+                      userId: ref.read(sessionProvider).session?.accountId ?? '',
+                      onTap: () => setState(() => _toggle(_chatKeys, c.key)),
+                    );
+                  },
+                ),
+              ),
+          ],
+        ),
+        bottom: _bottomBar(scheme),
       ),
     );
   }

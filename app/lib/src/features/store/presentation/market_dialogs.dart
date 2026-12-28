@@ -20,6 +20,7 @@ import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/panel_empty.dart';
+import '../../../design/widgets/sheet_body.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
@@ -66,36 +67,38 @@ class _AddToDialogState extends ConsumerState<_AddToDialog> {
       color: Colors.transparent,
       child: Padding(
         padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 16, 8, 12)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    context.l10n.addToASpace,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.titleLarge?.copyWith(fontWeight: context.weight(700), letterSpacing: -.3),
+        child: SheetBody(
+          top: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      context.l10n.addToASpace,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleLarge?.copyWith(fontWeight: context.weight(700), letterSpacing: -.3),
+                    ),
                   ),
-                ),
-                IconButton(
-                  tooltip: context.l10n.close,
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(AppIcons.close),
-                ),
-              ],
-            ),
-            Padding(
-              padding: context.insetsDirectional(const EdgeInsetsDirectional.only(end: 12)),
-              child: Text(
-                context.l10n.chooseWhereShouldLiveAWorkspace(widget.listingName),
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                  IconButton(
+                    tooltip: context.l10n.close,
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(AppIcons.close),
+                  ),
+                ],
               ),
-            ),
-            SizedBox(height: context.space(12)),
-            Expanded(child: _body(scheme)),
-          ],
+              Padding(
+                padding: context.insetsDirectional(const EdgeInsetsDirectional.only(end: 12)),
+                child: Text(
+                  context.l10n.chooseWhereShouldLiveAWorkspace(widget.listingName),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                ),
+              ),
+              SizedBox(height: context.space(12)),
+            ],
+          ),
+          body: _body(scheme),
         ),
       ),
     );

@@ -24,6 +24,10 @@ every theme, and `test/l10n/persian_audit_test.dart` draws them in Persian.
 * **Opening something**: a choice in a menu, a task in a sheet, a thing of its
   own on a page. `showAppSheet` is a sheet on a phone and a panel on a desktop,
   and the only way to open one ✓.
+* **A sheet belongs to its content.** On a phone the title, search and tabs
+  scroll away with the list; only the main button (or the field to write in)
+  stays. `SheetBody` and `PanelScaffold` do that, and keep the top still where
+  there is room.
 
 ## Sizes
 

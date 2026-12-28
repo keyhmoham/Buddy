@@ -142,4 +142,33 @@ void main() {
     expect(service.sent.single.room, 'a1');
     expect(service.sent.single.body, contains('Forwarded from **Sam**'));
   });
+
+  testWidgets('a long message leaves the chats in reach on a phone', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final message = _msg(body: List.filled(30, 'A long paragraph of a long message.').join('\n\n'));
+    await tester.pumpWidget(
+      TestApp(_Service()).wrap(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showForwardMessageSheet(context, message: message, fromName: 'Maya'),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 6 && find.text('Maya Chen').hitTestable().evaluate().isEmpty; i++) {
+      await tester.dragFrom(const Offset(180, 450), const Offset(0, -350));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('Maya Chen').hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.text('1 selected').hitTestable(), findsOneWidget);
+    expect(find.text('Forward').hitTestable(), findsOneWidget);
+  });
 }

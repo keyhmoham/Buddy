@@ -11,6 +11,7 @@ import '../../design/tokens/theme_surface.dart';
 import '../../design/widgets/app_dialog.dart';
 import '../../design/widgets/overlay_panels.dart';
 import '../../design/widgets/page_parts.dart';
+import '../../design/widgets/sheet_body.dart';
 import 'markup_bars.dart';
 import 'markup_blocks.dart';
 import 'markup_document.dart';
@@ -281,51 +282,60 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
           },
           child: Padding(
             padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 12)),
-            child: Column(
-              children: [
-                _header(wide, box.maxWidth < 520),
-                SizedBox(height: context.space(10)),
-                if (mode != _Mode.preview) ...[Palette(onAdd: _add), SizedBox(height: context.space(8))],
-                if (mode == _Mode.design)
-                  AnimatedSwitcher(
-                    duration: context.motion(150),
-                    child: _activeText == null
-                        ? const SizedBox(width: double.infinity)
-                        : Container(
-                            alignment: AlignmentDirectional.centerStart,
-                            padding: context.insets(const EdgeInsets.only(bottom: 8)),
-                            child: FormatBar(controller: _activeText!, onLink: _insertLink),
-                          ),
-                  ),
-                Expanded(
-                  child: wide && mode != _Mode.markdown
-                      ? Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(flex: 6, child: editor),
-                            SizedBox(width: context.space(14)),
-                            Expanded(
-                              flex: 5,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Padding(
-                                    padding: context.insetsDirectional(
-                                      const EdgeInsetsDirectional.only(start: 4, bottom: 6),
-                                    ),
-                                    child: Text(context.l10n.livePreview, style: SectionTitle.styleOf(context)),
-                                  ),
-                                  Expanded(child: _Preview(markup: _markup)),
-                                ],
-                              ),
+            child: SheetBody(
+              top: Column(
+                children: [
+                  _header(wide, box.maxWidth < 520),
+                  SizedBox(height: context.space(10)),
+                  if (mode != _Mode.preview) ...[Palette(onAdd: _add), SizedBox(height: context.space(8))],
+                ],
+              ),
+              // The bar that formats what is being written stays in reach.
+              body: Column(
+                children: [
+                  if (mode == _Mode.design)
+                    AnimatedSwitcher(
+                      duration: context.motion(150),
+                      child: _activeText == null
+                          ? const SizedBox(width: double.infinity)
+                          : Container(
+                              alignment: AlignmentDirectional.centerStart,
+                              padding: context.insets(const EdgeInsets.only(bottom: 8)),
+                              child: FormatBar(controller: _activeText!, onLink: _insertLink),
                             ),
-                          ],
-                        )
-                      : editor,
-                ),
-                SizedBox(height: context.space(10)),
-                _footer(scheme, box.maxWidth < 520),
-              ],
+                    ),
+                  Expanded(
+                    child: wide && mode != _Mode.markdown
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(flex: 6, child: editor),
+                              SizedBox(width: context.space(14)),
+                              Expanded(
+                                flex: 5,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: context.insetsDirectional(
+                                        const EdgeInsetsDirectional.only(start: 4, bottom: 6),
+                                      ),
+                                      child: Text(context.l10n.livePreview, style: SectionTitle.styleOf(context)),
+                                    ),
+                                    Expanded(child: _Preview(markup: _markup)),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          )
+                        : editor,
+                  ),
+                ],
+              ),
+              bottom: Padding(
+                padding: context.insets(const EdgeInsets.only(top: 10)),
+                child: _footer(scheme, box.maxWidth < 520),
+              ),
             ),
           ),
         );

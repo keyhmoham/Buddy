@@ -190,12 +190,15 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     });
     // Sheet / adaptive dialog host paints the glass; keep the body clear.
     final inSheet = widget.inBottomSheet || AppSheetScope.inSheetOf(context);
+    final header = _header(scheme, read.value?.length, inSheet: inSheet);
+    // In a bottom sheet the title scrolls away with the comments.
+    final scrolls = AppSheetScope.inBottomSheetOf(context);
     return Material(
       color: Colors.transparent,
       child: Column(
         children: [
-          _header(scheme, read.value?.length, inSheet: inSheet),
-          Expanded(child: _body(read)),
+          if (!scrolls) header,
+          Expanded(child: _body(read, top: scrolls ? header : null)),
           _composer(scheme),
         ],
       ),
@@ -243,10 +246,17 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     ),
   );
 
-  Widget _body(AsyncValue<List<SocialPost>> read) {
-    final preview = Padding(
-      padding: context.insets(const EdgeInsets.fromLTRB(16, 4, 16, 8)),
-      child: SharePostPreview(post: widget.post),
+  /// The post and its comments, under [top] when that scrolls with them.
+  Widget _body(AsyncValue<List<SocialPost>> read, {Widget? top}) {
+    final preview = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ?top,
+        Padding(
+          padding: context.insets(const EdgeInsets.fromLTRB(16, 4, 16, 8)),
+          child: SharePostPreview(post: widget.post),
+        ),
+      ],
     );
     final comments = read.value;
     if (comments == null && read.isLoading) {
@@ -317,17 +327,9 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
   }
 
   Widget _composer(ColorScheme scheme) {
-    // A bottom sheet stays above the keyboard itself; a dialog already does.
-    final inSheet = ModalRoute.of(context) is ModalBottomSheetRoute;
-    final keyboard = inSheet ? MediaQuery.viewInsetsOf(context).bottom : 0.0;
     final canSend = _input.text.trim().isNotEmpty && !_sending;
     return Container(
-      padding: EdgeInsets.fromLTRB(
-        context.space(12),
-        context.space(10),
-        context.space(12),
-        context.space(12) + keyboard,
-      ),
+      padding: context.insets(const EdgeInsets.fromLTRB(12, 10, 12, 12)),
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: scheme.outlineVariant.withValues(alpha: .5))),
       ),

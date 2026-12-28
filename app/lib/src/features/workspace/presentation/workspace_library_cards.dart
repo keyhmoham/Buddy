@@ -11,6 +11,7 @@ import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/sheet_body.dart';
 import '../../../domain/models/bot.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/bot_avatar.dart';
@@ -278,23 +279,19 @@ class AddBotTile extends StatelessWidget {
       builder: (context) => SafeArea(
         child: SizedBox(
           height: 420,
-          child: Column(
-            children: [
-              Padding(
-                padding: context.insets(const EdgeInsets.all(16)),
-                child: Text(
-                  context.l10n.add3(label),
-                  style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
-                ),
+          child: SheetBody(
+            top: Padding(
+              padding: context.insets(const EdgeInsets.all(16)),
+              child: Text(
+                context.l10n.add3(label),
+                style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
               ),
-              Expanded(
-                child: ListView.separated(
-                  itemCount: candidates.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (context, i) => _Candidate(candidates[i]),
-                ),
-              ),
-            ],
+            ),
+            body: ListView.separated(
+              itemCount: candidates.length,
+              separatorBuilder: (_, _) => const Divider(height: 1),
+              itemBuilder: (context, i) => _Candidate(candidates[i]),
+            ),
           ),
         ),
       ),

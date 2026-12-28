@@ -205,6 +205,7 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen> with Ticker
         // header down still puts it away.
         showDragHandle: false,
         heightFactor: 1,
+        aboveKeyboard: false,
       );
     } finally {
       _assistantOpen = false;

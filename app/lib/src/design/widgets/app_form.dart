@@ -13,14 +13,7 @@ import 'page_parts.dart';
 /// elsewhere, and returns what the form pops with.
 Future<T?> showAppForm<T>(BuildContext context, Widget form) {
   if (MediaQuery.sizeOf(context).width < 600) {
-    return showAppSheet<T>(
-      context,
-      Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-        child: form,
-      ),
-      isScrollControlled: true,
-    );
+    return showAppSheet<T>(context, form, isScrollControlled: true);
   }
   return showAppDialog<T>(
     context: context,

@@ -10,6 +10,7 @@ import '../../../../design/tokens/app_shape.dart';
 import '../../../../design/tokens/theme_roles.dart';
 import '../../../../design/tokens/theme_surface.dart';
 import '../../../../design/widgets/overlay_panels.dart';
+import '../../../../design/widgets/sheet_body.dart';
 import '../../../../domain/models/room_message.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
 import '../../data/room_reads.dart';
@@ -42,25 +43,27 @@ class _MessageEditHistorySheetState extends ConsumerState<_MessageEditHistoryShe
         constraints: BoxConstraints(maxHeight: maxHeight),
         child: Padding(
           padding: context.insets(const EdgeInsets.fromLTRB(20, 0, 20, 20)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                context.l10n.editHistory,
-                style: TextStyle(
-                  fontSize: context.text.heading,
-                  fontWeight: context.weight(700),
-                  color: scheme.onSurface,
+          child: SheetBody(
+            top: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  context.l10n.editHistory,
+                  style: TextStyle(
+                    fontSize: context.text.heading,
+                    fontWeight: context.weight(700),
+                    color: scheme.onSurface,
+                  ),
                 ),
-              ),
-              SizedBox(height: context.space(4)),
-              Text(
-                context.l10n.earlierWordingOfThisMessageNewest,
-                style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
-              ),
-              SizedBox(height: context.space(16)),
-              Expanded(child: _body(scheme)),
-            ],
+                SizedBox(height: context.space(4)),
+                Text(
+                  context.l10n.earlierWordingOfThisMessageNewest,
+                  style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
+                ),
+                SizedBox(height: context.space(16)),
+              ],
+            ),
+            body: _body(scheme),
           ),
         ),
       ),

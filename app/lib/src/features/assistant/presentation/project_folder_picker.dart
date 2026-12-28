@@ -5,6 +5,8 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/sheet_body.dart';
 import '../data/assistant_reads.dart';
 import 'assistant_common.dart';
 
@@ -38,49 +40,58 @@ class _ProjectFolderPickerState extends ConsumerState<ProjectFolderPicker> {
     final scheme = Theme.of(context).colorScheme;
     final parts = path.isEmpty ? <String>[] : path.split('/');
     final media = MediaQuery.of(context);
-    final height = (media.size.height * .6).clamp(320.0, 560.0);
+    // In a sheet the folders get what the screen has.
+    final height = AppSheetScope.inBottomSheetOf(context)
+        ? media.size.height * .8
+        : (media.size.height * .6).clamp(320.0, 560.0);
     return SafeArea(
       top: false,
       child: SizedBox(
         height: height,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 8, 8, 0)),
-              child: Row(
-                children: [
-                  Expanded(child: Text(l10n.attachAProjectFolder, style: Theme.of(context).textTheme.titleLarge)),
-                  IconButton(
-                    tooltip: l10n.cancel,
-                    icon: const Icon(AppIcons.close),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(
-              height: 44,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: context.insets(const EdgeInsets.symmetric(horizontal: 16)),
-                children: [
-                  _crumb(l10n.workspaceFolder, parts.isEmpty, () => _open('')),
-                  for (var i = 0; i < parts.length; i++) ...[
-                    Icon(
-                      Directionality.of(context) == TextDirection.rtl ? AppIcons.chevronBack : AppIcons.chevronForward,
-                      size: context.iconSize(18),
-                      color: scheme.onSurfaceVariant,
+        child: SheetBody(
+          top: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 8, 8, 0)),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(l10n.attachAProjectFolder, style: Theme.of(context).textTheme.titleLarge)),
+                    IconButton(
+                      tooltip: l10n.cancel,
+                      icon: const Icon(AppIcons.close),
+                      onPressed: () => Navigator.pop(context),
                     ),
-                    _crumb(parts[i], i == parts.length - 1, () => _open(parts.sublist(0, i + 1).join('/'))),
                   ],
-                ],
+                ),
               ),
-            ),
-            SizedBox(height: 2, child: loading ? const LinearProgressIndicator() : null),
-            Expanded(child: _folders(folders, () => ref.invalidate(here))),
-            const Divider(height: 1),
-            Padding(
+              SizedBox(
+                height: 44,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 16)),
+                  children: [
+                    _crumb(l10n.workspaceFolder, parts.isEmpty, () => _open('')),
+                    for (var i = 0; i < parts.length; i++) ...[
+                      Icon(
+                        Directionality.of(context) == TextDirection.rtl
+                            ? AppIcons.chevronBack
+                            : AppIcons.chevronForward,
+                        size: context.iconSize(18),
+                        color: scheme.onSurfaceVariant,
+                      ),
+                      _crumb(parts[i], i == parts.length - 1, () => _open(parts.sublist(0, i + 1).join('/'))),
+                    ],
+                  ],
+                ),
+              ),
+              SizedBox(height: 2, child: loading ? const LinearProgressIndicator() : null),
+            ],
+          ),
+          body: _folders(folders, () => ref.invalidate(here)),
+          bottom: DecoratedBox(
+            decoration: BoxDecoration(border: Border(top: Divider.createBorderSide(context))),
+            child: Padding(
               padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 12)),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -108,7 +119,7 @@ class _ProjectFolderPickerState extends ConsumerState<ProjectFolderPicker> {
                 ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
