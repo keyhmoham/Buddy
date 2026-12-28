@@ -8,13 +8,13 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/copy_box.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_rows.dart';
+import '../../../shared/console/console_text.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../assistant/presentation/assistant_common.dart';
 import '../data/admin_reads.dart';
-import 'admin_cards.dart';
-import 'admin_rows.dart';
 import 'admin_trust_parts.dart';
-import 'admin_widgets.dart';
 
 class DirectoryAdmin extends AdminSettingsForm {
   const DirectoryAdmin({super.key});
@@ -94,13 +94,13 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AdminSectionCard(
+        ConsoleSection(
           title: context.l10n.directoryScim20,
           subtitle: context.l10n.yourIdentityProviderCreatesUpdatesAnd,
           trailing: OutlinedButton.icon(
             onPressed: _newToken,
             icon: Icon(AppIcons.keyRound, size: context.iconSize(18)),
-            label: AdminText(context.l10n.newToken),
+            label: ConsoleText(context.l10n.newToken),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -108,7 +108,7 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
               copyable(context, context.l10n.baseUrl, '${d['scim_base_url'] ?? ''}'),
               Padding(
                 padding: context.insets(const EdgeInsets.only(bottom: 12)),
-                child: AdminStatusPill(d['scim_configured'] == true ? 'active' : context.l10n.needsSetup),
+                child: ConsoleStatus(d['scim_configured'] == true ? 'active' : context.l10n.needsSetup),
               ),
               adminField(
                 adminGroups,
@@ -119,17 +119,17 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
           ),
         ),
         SizedBox(height: context.space(16)),
-        AdminList(
+        ConsoleList(
           title: context.l10n.organizations,
           subtitle: context.l10n.peopleArePlacedInTheirOrganization,
           trailing: TextButton.icon(
             onPressed: _org,
             icon: Icon(AppIcons.plus, size: context.iconSize(18)),
-            label: AdminText(context.l10n.add2),
+            label: ConsoleText(context.l10n.add2),
           ),
           rows: [
             for (final o in orgs)
-              AdminRow(
+              ConsoleRow(
                 leading: AppAvatar('${o['name'] ?? 'Org'}', size: 36, icon: AppIcons.building2),
                 title: '${o['name']}',
                 subtitle: jsonStrings(o['domains']).join(', '),
@@ -149,7 +149,7 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
           emptyIcon: AppIcons.building2,
         ),
         SizedBox(height: context.space(16)),
-        AdminSectionCard(
+        ConsoleSection(
           title: context.l10n.workloadIdentitySpiffe,
           subtitle: context.l10n.theAgentRuntimeProvesWhoIt,
           child: Column(
@@ -177,19 +177,19 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
                     'spiffe_required': spiffeRequired,
                   }, 'Saved'),
                   icon: Icon(AppIcons.save, size: context.iconSize(18)),
-                  label: AdminText(context.l10n.saveDirectorySettings),
+                  label: ConsoleText(context.l10n.saveDirectorySettings),
                 ),
               ),
             ],
           ),
         ),
         SizedBox(height: context.space(16)),
-        AdminList(
+        ConsoleList(
           title: context.l10n.peopleFromTheDirectory,
           subtitle: context.l10n.provisionedAccounts(people.length),
           rows: [
             for (final p in people)
-              AdminRow(
+              ConsoleRow(
                 leading: AppAvatar(
                   '${p['user_name'] ?? p['email'] ?? 'User'}',
                   size: 36,
@@ -211,9 +211,9 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
                             await call('enterprise', 'deprovision', {'account': p['id']}, 'Offboarded');
                           }
                         },
-                        child: AdminText(context.l10n.offboard2),
+                        child: ConsoleText(context.l10n.offboard2),
                       )
-                    : const AdminStatusPill('disabled'),
+                    : const ConsoleStatus('disabled'),
               ),
           ],
           empty: context.l10n.noDirectoryPeopleYet,

@@ -18,10 +18,10 @@ import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/status_tag.dart';
 import '../../../domain/models/llm_provider.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_text.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../data/admin_reads.dart';
-import 'admin_cards.dart';
-import 'admin_widgets.dart';
 
 /// Admin panel section managing the node's LLM providers: API keys (owned by
 /// the admin's account), the models agents can choose as their backbone and the
@@ -94,9 +94,7 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
     final read = ref.watch(llmProvidersProvider);
     if (read.isLoading && !read.hasValue) return const SkeletonList();
     if (!read.hasValue) {
-      return Center(
-        child: AdminEmptyState(context.l10n.couldNotLoadProviders, '${read.error}', icon: AppIcons.cloudOff),
-      );
+      return Center(child: ConsoleEmpty(context.l10n.couldNotLoadProviders, '${read.error}', icon: AppIcons.cloudOff));
     }
     final providers = read.requireValue.providers;
     final enabled = providers.where((p) => p.enabled).length;
@@ -105,23 +103,23 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
     return ListView(
       padding: context.insets(const EdgeInsets.only(top: 8, bottom: 48)),
       children: [
-        AdminGrid(
+        ConsoleGrid(
           children: [
-            AdminStatCard(
+            ConsoleFigure(
               label: context.l10n.providers,
               value: '${providers.length}',
               icon: AppIcons.hub,
               hint: '$enabled enabled',
               progress: providers.isEmpty ? 0 : enabled / providers.length,
             ),
-            AdminStatCard(
+            ConsoleFigure(
               label: context.l10n.models,
               value: '$models',
               icon: AppIcons.brain,
               tone: AppColors.cyanOf(context),
               hint: context.l10n.pricesAreSetUnderModels,
             ),
-            AdminStatCard(
+            ConsoleFigure(
               label: context.l10n.missingKeys,
               value: '$missing',
               icon: AppIcons.keyRound,
@@ -133,14 +131,14 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
         SizedBox(height: context.space(18)),
         LayoutBuilder(
           builder: (context, constraints) {
-            final text = AdminText(
+            final text = ConsoleText(
               context.l10n.agentsRunOnTheseProvidersToken,
               style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
             );
             final add = FilledButton.icon(
               onPressed: () => _edit(),
               icon: Icon(AppIcons.plus, size: context.iconSize(18)),
-              label: AdminText(context.l10n.addProvider),
+              label: ConsoleText(context.l10n.addProvider),
             );
             if (constraints.maxWidth < 560) {
               return Column(
@@ -163,9 +161,9 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
         ),
         SizedBox(height: context.space(14)),
         if (providers.isEmpty)
-          AdminEmptyState(context.l10n.noProvidersYet, context.l10n.agentsNeedAnEnabledProviderWith, icon: AppIcons.hub)
+          ConsoleEmpty(context.l10n.noProvidersYet, context.l10n.agentsNeedAnEnabledProviderWith, icon: AppIcons.hub)
         else
-          AdminGrid(maxColumns: 2, minTileWidth: 360, children: [for (final p in providers) _card(p)]),
+          ConsoleGrid(maxColumns: 2, minTileWidth: 360, children: [for (final p in providers) _card(p)]),
       ],
     );
   }
@@ -187,13 +185,13 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      AdminText(
+                      ConsoleText(
                         p.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
                       ),
-                      AdminText(
+                      ConsoleText(
                         p.kind,
                         style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                       ),
@@ -208,18 +206,18 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
               ],
             ),
             SizedBox(height: context.space(14)),
-            AdminKeyValue(context.l10n.endpoint, p.baseUrl.isEmpty ? 'Default for the kind' : p.baseUrl),
+            ConsoleFact(context.l10n.endpoint, p.baseUrl.isEmpty ? 'Default for the kind' : p.baseUrl),
             Row(
               children: [
                 Expanded(
-                  child: AdminText(
+                  child: ConsoleText(
                     context.l10n.apiKey,
                     style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
                   ),
                 ),
-                AdminStatusPill(p.hasKey ? 'ok' : 'error'),
+                ConsoleStatus(p.hasKey ? 'ok' : 'error'),
                 SizedBox(width: context.space(8)),
-                AdminText(
+                ConsoleText(
                   p.hasKey ? (p.keyPreview.isEmpty ? 'Set' : p.keyPreview) : context.l10n.missing,
                   style: TextStyle(
                     fontSize: context.text.label,
@@ -230,7 +228,7 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
               ],
             ),
             SizedBox(height: context.space(4)),
-            AdminKeyValue(context.l10n.models, '${p.models.length}'),
+            ConsoleFact(context.l10n.models, '${p.models.length}'),
             SizedBox(height: context.space(4)),
             Row(
               children: [
@@ -238,7 +236,7 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
                   TextButton.icon(
                     onPressed: p.enabled ? () => _quick(p, isDefault: true) : null,
                     icon: Icon(AppIcons.star, size: context.iconSize(18)),
-                    label: AdminText(context.l10n.makeDefault),
+                    label: ConsoleText(context.l10n.makeDefault),
                   ),
                 const Spacer(),
                 IconButton(

@@ -11,16 +11,15 @@ import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
-import 'admin_cards.dart';
-import 'admin_charts.dart';
-import 'admin_editors.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_charts.dart';
+import '../../../shared/console/console_rows.dart';
+import '../../../shared/console/console_table.dart';
+import '../../../shared/console/console_text.dart';
+import '../../../shared/console/console_tone.dart';
 import 'admin_format.dart';
 import 'admin_model_editors.dart';
 import 'admin_page_host.dart';
-import 'admin_rows.dart';
-import 'admin_table.dart';
-import 'admin_tone.dart';
-import 'admin_widgets.dart';
 
 Widget modelsPage(AdminPageHostState host) {
   final response = asJsonMap(host.widget.results['llm.llm_providers_list']).isNotEmpty
@@ -44,7 +43,7 @@ Widget modelsPage(AdminPageHostState host) {
     };
     return matches && (q.isEmpty || '${provider['name']} ${m['id']} ${m['name']}'.toLowerCase().contains(q));
   }).toList();
-  final palette = adminPalette(host.context);
+  final palette = chartPalette(host.context);
   final purposeColor = {for (var i = 0; i < modelKinds.length; i++) modelKinds[i].$2: palette[i % palette.length]};
   final present = [
     for (final k in modelKinds)
@@ -54,19 +53,19 @@ Widget modelsPage(AdminPageHostState host) {
   final disabled = models.where((m) => m['disabled'] == true).length;
   final vercel = providers.where((p) => '${p['kind']}' == 'vercel').toList();
   return host.listPage(
-    overview: AdminGrid(
+    overview: ConsoleGrid(
       maxColumns: 2,
       minTileWidth: 340,
       children: [
-        AdminSectionCard(
+        ConsoleSection(
           title: host.context.l10n.modelsByPurpose,
-          child: AdminDonutPanel(
+          child: DonutPanel(
             size: 132,
             center: '${models.length}',
             caption: 'models',
             slices: [
               for (final purpose in present)
-                AdminChartSlice(
+                ChartSlice(
                   purpose,
                   models.where((m) => modelPurpose(m) == purpose).length.toDouble(),
                   purposeColor[purpose]!,
@@ -74,14 +73,14 @@ Widget modelsPage(AdminPageHostState host) {
             ],
           ),
         ),
-        AdminSectionCard(
+        ConsoleSection(
           title: host.context.l10n.outputPricePer1mTokens,
-          child: AdminBarList(
+          child: BarList(
             maxItems: 5,
             empty: host.context.l10n.noPricedModelsYet,
             items: [
               for (final m in models)
-                AdminChartSlice(
+                ChartSlice(
                   '${m['name'] ?? m['id']}',
                   asJsonNum(m['output_price']),
                   purposeColor[modelPurpose(m)]!,
@@ -107,31 +106,31 @@ Widget modelsPage(AdminPageHostState host) {
         ],
       ),
       SizedBox(height: host.context.space(12)),
-      AdminFilterChips<String>(
+      ConsoleFilters<String>(
         selected: host.filter,
         onSelected: (v) => host.update(() => host.filter = v),
         options: [
-          AdminFilterOption('all', host.context.l10n.all, count: models.length),
+          ConsoleFilter('all', host.context.l10n.all, count: models.length),
           for (final purpose in present)
-            AdminFilterOption(
+            ConsoleFilter(
               purpose.toLowerCase(),
               purpose,
               count: models.where((m) => modelPurpose(m) == purpose).length,
             ),
-          if (unpriced > 0) AdminFilterOption('unpriced', host.context.l10n.needsAPrice, count: unpriced),
-          if (disabled > 0) AdminFilterOption('disabled', host.context.l10n.disabled, count: disabled),
-          for (final p in providers) AdminFilterOption('${p['id']}', '${p['name']}', icon: AppIcons.hub),
+          if (unpriced > 0) ConsoleFilter('unpriced', host.context.l10n.needsAPrice, count: unpriced),
+          if (disabled > 0) ConsoleFilter('disabled', host.context.l10n.disabled, count: disabled),
+          for (final p in providers) ConsoleFilter('${p['id']}', '${p['name']}', icon: AppIcons.hub),
         ],
       ),
       SizedBox(height: host.context.space(14)),
-      AdminDataTable(
+      ConsoleTable(
         empty: providers.isEmpty ? host.context.l10n.addAProviderFirstThenAdd : host.context.l10n.noModelsMatch,
         columns: [
-          AdminTableColumn(host.context.l10n.provider, width: 180),
-          AdminTableColumn(host.context.l10n.model, width: 260),
-          AdminTableColumn(host.context.l10n.purpose, width: 130),
-          AdminTableColumn(host.context.l10n.price, width: 260, align: TextAlign.end),
-          AdminTableColumn(host.context.l10n.actions, width: 170, align: TextAlign.end),
+          ConsoleColumn(host.context.l10n.provider, width: 180),
+          ConsoleColumn(host.context.l10n.model, width: 260),
+          ConsoleColumn(host.context.l10n.purpose, width: 130),
+          ConsoleColumn(host.context.l10n.price, width: 260, align: TextAlign.end),
+          ConsoleColumn(host.context.l10n.actions, width: 170, align: TextAlign.end),
         ],
         rows: [
           for (final m in shown)
@@ -167,8 +166,8 @@ Widget modelsPage(AdminPageHostState host) {
                         : 'from ${m['source']}, priced by hand',
                 ].join(' · '),
               ),
-              AdminPageContentTag(modelPurpose(m), color: purposeColor[modelPurpose(m)]),
-              AdminText(
+              ConsoleTag(modelPurpose(m), color: purposeColor[modelPurpose(m)]),
+              ConsoleText(
                 modelPriceText(m),
                 textAlign: TextAlign.end,
                 style: m['unpriced'] == true
@@ -250,13 +249,14 @@ Future<void> importVercel(AdminPageHostState host, List<Map<String, dynamic>> ve
       ),
     ),
     children: [
-      if (skipped.isNotEmpty) AdminText(l10n.skippedList(skipped.entries.map((e) => '${e.value} ${e.key}').join(', '))),
+      if (skipped.isNotEmpty)
+        ConsoleText(l10n.skippedList(skipped.entries.map((e) => '${e.value} ${e.key}').join(', '))),
       if (needPrice.isNotEmpty)
-        AdminText(
+        ConsoleText(
           l10n.needAPriceBeforeTheyAre(needPrice.length, some(needPrice), ''),
           style: TextStyle(color: AppColors.warningOf(host.context)),
         ),
-      if (gone.isNotEmpty) AdminText(l10n.importedBeforeAreNoLongerListed(gone.length, some(gone), '')),
+      if (gone.isNotEmpty) ConsoleText(l10n.importedBeforeAreNoLongerListed(gone.length, some(gone), '')),
     ],
   );
 }
@@ -308,7 +308,7 @@ Widget decisionPage(AdminPageHostState host) {
       children: [
         settingStatus(host, setting),
         SizedBox(height: host.context.space(16)),
-        AdminSectionCard(
+        ConsoleSection(
           title: host.context.l10n.fastDecisionModel,
           subtitle: host.context.l10n.appSelectionRoutingProgressAndCompletion,
           child: Column(
@@ -374,7 +374,7 @@ Widget imageModelPage(AdminPageHostState host) {
       children: [
         settingStatus(host, setting),
         SizedBox(height: host.context.space(16)),
-        AdminSectionCard(
+        ConsoleSection(
           title: host.context.l10n.imageModel,
           subtitle: host.context.l10n.agentsMakeImagesThroughThePlatform,
           child: Column(
@@ -507,7 +507,7 @@ Widget memoryModelsPage(AdminPageHostState host) {
           confirm: true,
         ),
         SizedBox(height: host.context.space(14)),
-        AdminText(host.context.l10n.projectsPayForMemoryTokenUse, style: host.muted()),
+        ConsoleText(host.context.l10n.projectsPayForMemoryTokenUse, style: host.muted()),
       ],
     ),
   );
@@ -544,10 +544,10 @@ Widget memorySlot(
     await host.widget.onDirectAction('llm', 'llm_memory_set', body);
   }
 
-  return AdminSectionCard(
+  return ConsoleSection(
     title: title,
     subtitle: hint,
-    trailing: active == null ? null : AdminStatusPill(active == true ? 'active' : 'off'),
+    trailing: active == null ? null : ConsoleStatus(active == true ? 'active' : 'off'),
     child: modelPicker(
       host,
       slot: providerKey,
@@ -593,7 +593,7 @@ Widget settingStatus(AdminPageHostState host, Map<String, dynamic> setting) {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AdminText(
+              ConsoleText(
                 active
                     ? host.context.l10n.inEffect
                     : partly
@@ -602,7 +602,7 @@ Widget settingStatus(AdminPageHostState host, Map<String, dynamic> setting) {
                 style: TextStyle(fontSize: host.context.text.lead, fontWeight: host.context.weight(700)),
               ),
               SizedBox(height: host.context.space(2)),
-              AdminText('${setting['status'] ?? 'No status from the node.'}', style: host.muted()),
+              ConsoleText('${setting['status'] ?? 'No status from the node.'}', style: host.muted()),
             ],
           ),
         ),

@@ -2,18 +2,18 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../core/l10n/l10n.dart';
-import '../../../design/customization/app_style.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../design/theme/style_context.dart';
-import '../../../design/tokens/app_colors.dart';
-import '../../../design/tokens/theme_surface.dart';
-import '../../../design/widgets/app_inputs.dart';
-import '../../../design/widgets/corner_clip.dart';
-import 'admin_widgets.dart';
+import '../../core/l10n/l10n.dart';
+import '../../design/customization/app_style.dart';
+import '../../design/theme/shapes.dart';
+import '../../design/theme/style_context.dart';
+import '../../design/tokens/app_colors.dart';
+import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/app_inputs.dart';
+import '../../design/widgets/corner_clip.dart';
+import 'console_text.dart';
 
-class AdminLiveChart extends StatelessWidget {
-  const AdminLiveChart({
+class LiveChart extends StatelessWidget {
+  const LiveChart({
     super.key,
     required this.label,
     required this.value,
@@ -156,8 +156,8 @@ class _LineChartPainter extends CustomPainter {
 }
 
 /// A labelled share of a chart.
-class AdminChartSlice {
-  const AdminChartSlice(this.label, this.value, this.color, {this.display});
+class ChartSlice {
+  const ChartSlice(this.label, this.value, this.color, {this.display});
   final String label;
   final double value;
   final Color color;
@@ -168,16 +168,9 @@ class AdminChartSlice {
 
 /// A ring chart with a figure in its centre. Segments sweep in on first
 /// paint and glide to new proportions when the data changes.
-class AdminDonutChart extends StatelessWidget {
-  const AdminDonutChart({
-    super.key,
-    required this.slices,
-    this.center,
-    this.caption,
-    this.size = 168,
-    this.thickness = 22,
-  });
-  final List<AdminChartSlice> slices;
+class DonutChart extends StatelessWidget {
+  const DonutChart({super.key, required this.slices, this.center, this.caption, this.size = 168, this.thickness = 22});
+  final List<ChartSlice> slices;
   final String? center;
   final String? caption;
   final double size;
@@ -247,7 +240,7 @@ class _DonutPainter extends CustomPainter {
     required this.track,
     required this.thickness,
   });
-  final List<AdminChartSlice> slices;
+  final List<ChartSlice> slices;
   final double total;
   final double progress;
   final Color track;
@@ -288,9 +281,9 @@ class _DonutPainter extends CustomPainter {
 }
 
 /// The colour key for a chart, with each value and its share.
-class AdminLegend extends StatelessWidget {
-  const AdminLegend({super.key, required this.slices, this.showShare = true});
-  final List<AdminChartSlice> slices;
+class ChartLegend extends StatelessWidget {
+  const ChartLegend({super.key, required this.slices, this.showShare = true});
+  final List<ChartSlice> slices;
   final bool showShare;
 
   @override
@@ -343,8 +336,8 @@ class AdminLegend extends StatelessWidget {
 
 /// How a whole divides: a donut beside its legend, or on narrow widths, where
 /// a donut takes half the screen, the total over one divided bar.
-class AdminDonutPanel extends StatelessWidget {
-  const AdminDonutPanel({
+class DonutPanel extends StatelessWidget {
+  const DonutPanel({
     super.key,
     required this.slices,
     this.center,
@@ -352,7 +345,7 @@ class AdminDonutPanel extends StatelessWidget {
     this.size = 156,
     this.emptyLabel = 'No data yet',
   });
-  final List<AdminChartSlice> slices;
+  final List<ChartSlice> slices;
   final String? center;
   final String? caption;
   final double size;
@@ -393,15 +386,15 @@ class AdminDonutPanel extends StatelessWidget {
                 ],
               ),
               SizedBox(height: context.space(10)),
-              AdminStackedBar(slices: slices, height: 10),
+              StackedBar(slices: slices, height: 10),
             ],
           );
         }
         return Row(
           children: [
-            AdminDonutChart(slices: slices, center: center, caption: says, size: size),
+            DonutChart(slices: slices, center: center, caption: says, size: size),
             SizedBox(width: context.space(24)),
-            Expanded(child: AdminLegend(slices: slices)),
+            Expanded(child: ChartLegend(slices: slices)),
           ],
         );
       },
@@ -410,9 +403,9 @@ class AdminDonutPanel extends StatelessWidget {
 }
 
 /// Ranked horizontal bars, largest first.
-class AdminBarList extends StatelessWidget {
-  const AdminBarList({super.key, required this.items, this.maxItems = 6, this.empty = 'Nothing to rank yet.'});
-  final List<AdminChartSlice> items;
+class BarList extends StatelessWidget {
+  const BarList({super.key, required this.items, this.maxItems = 6, this.empty = 'Nothing to rank yet.'});
+  final List<ChartSlice> items;
   final int maxItems;
   final String empty;
 
@@ -468,9 +461,9 @@ class AdminBarList extends StatelessWidget {
 }
 
 /// One proportional bar split into coloured parts, with a legend.
-class AdminStackedBar extends StatelessWidget {
-  const AdminStackedBar({super.key, required this.slices, this.height = 16, this.legend = true});
-  final List<AdminChartSlice> slices;
+class StackedBar extends StatelessWidget {
+  const StackedBar({super.key, required this.slices, this.height = 16, this.legend = true});
+  final List<ChartSlice> slices;
   final double height;
   final bool legend;
 
@@ -547,8 +540,8 @@ class AdminStackedBar extends StatelessWidget {
 }
 
 /// A 270° arc gauge for a ratio such as usage or a health score.
-class AdminGauge extends StatelessWidget {
-  const AdminGauge({
+class ChartGauge extends StatelessWidget {
+  const ChartGauge({
     super.key,
     required this.value,
     required this.label,
@@ -654,18 +647,18 @@ class _GaugePainter extends CustomPainter {
   bool shouldRepaint(covariant _GaugePainter old) => old.value != value || old.color != color || old.track != track;
 }
 
-/// One bar of an [AdminColumnChart], split into stacked parts.
-class AdminColumn {
-  const AdminColumn(this.label, this.parts);
+/// One bar of an [ColumnChart], split into stacked parts.
+class ChartColumn {
+  const ChartColumn(this.label, this.parts);
   final String label;
-  final List<AdminChartSlice> parts;
+  final List<ChartSlice> parts;
   double get total => parts.fold(0, (sum, p) => sum + math.max(0, p.value));
 }
 
 /// Vertical stacked columns, for counts over time.
-class AdminColumnChart extends StatelessWidget {
-  const AdminColumnChart({super.key, required this.columns, this.height = 120});
-  final List<AdminColumn> columns;
+class ColumnChart extends StatelessWidget {
+  const ColumnChart({super.key, required this.columns, this.height = 120});
+  final List<ChartColumn> columns;
   final double height;
 
   @override

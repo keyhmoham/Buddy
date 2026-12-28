@@ -6,21 +6,17 @@ import '../../../core/utils/error_text.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../data/providers.dart';
 import '../../../design/layout/breakpoints.dart';
-import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/theme_surface.dart';
-import '../../../design/widgets/page_app_bar.dart';
-import '../../../design/widgets/panel_header.dart';
+import '../../../shared/console/console_frame.dart';
+import '../../../shared/console/console_text.dart';
 import '../../tools/presentation/connect/mcp_sign_in.dart';
 import '../data/admin_answers.dart';
 import '../domain/admin_call.dart';
 import 'admin_forms.dart';
-import 'admin_navigation.dart';
 import 'admin_page_content.dart';
+import 'admin_search.dart';
 import 'admin_sections.dart';
-import 'admin_widgets.dart';
 import 'llm_providers_tab.dart';
 
 /// Complete platform administration console. Its hierarchy mirrors the web
@@ -198,114 +194,51 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
             icon: const Icon(AppIcons.refreshCw),
           ),
       ];
-      final content = Column(
-        children: [
-          // On compact screens the app bar carries the title and actions.
-          if (!compact)
-            Padding(
-              padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(28, 20, 20, 12)),
-              child: PanelHeader(
-                title: context.l10n.data(current.label),
-                subtitle: context.l10n.data(current.hint),
-                actions: actions,
-                onClose: () => Navigator.pop(context),
-              ),
-            ),
-          Expanded(
-            child: AnimatedSwitcher(
-              duration: context.motion(280),
-              switchInCurve: Curves.easeOutCubic,
-              transitionBuilder: (child, animation) => FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween(begin: const Offset(0, .02), end: Offset.zero).animate(animation),
-                  child: child,
-                ),
-              ),
-              child: KeyedSubtree(
-                key: ValueKey(current.label),
-                child: current.custom != null
-                    ? current.custom!()
-                    : current.providers
-                    ? Padding(
-                        padding: context.insets(EdgeInsets.symmetric(horizontal: width < 600 ? 16 : 28)),
-                        child: const LlmProvidersTab(),
-                      )
-                    : AdminPageContent(
-                        key: ValueKey(current.label),
-                        page: current.label,
-                        results: data.results,
-                        loading: data.loading,
-                        onRefresh: refresh,
-                        onLiveRefresh: () => refresh(background: true),
-                        onAction: (namespace, action, body) => runAction(AdminCall(namespace, action, body)),
-                        onDirectAction: runDirectAction,
-                        onNavigate: navigateToLabel,
-                        onQuery: ref.read(_answers!.notifier).ask,
-                        oauthRedirectUri: McpSignIn(ref.read(buddyServiceProvider)).redirectUri,
-                      ),
-              ),
-            ),
-          ),
+      return ConsoleFrame(
+        name: context.l10n.adminConsole,
+        groups: [
+          for (final s in adminSections)
+            (label: s.label, pages: [for (final p in s.pages) (label: p.label, icon: p.icon)]),
         ],
-      );
-
-      if (compact) {
-        return Scaffold(
-          backgroundColor: context.surfaceColor(SurfaceRole.page),
-          drawer: Navigation(
-            selectedSection: section,
-            selectedPage: page,
-            onSelect: (s, p) {
-              Navigator.pop(context);
-              select(s, p);
-            },
-          ),
-          appBar: PageAppBar(
-            leading: Builder(
-              builder: (context) => IconButton(
-                tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
-                onPressed: () => Scaffold.of(context).openDrawer(),
-                icon: const Icon(AppIcons.menu),
-              ),
+        selected: (section, page),
+        onSelect: select,
+        title: context.l10n.data(current.label),
+        hint: context.l10n.data(current.hint),
+        closeLabel: context.l10n.closeAdminConsole,
+        onClose: () => Navigator.pop(context),
+        actions: actions,
+        child: AnimatedSwitcher(
+          duration: context.motion(280),
+          switchInCurve: Curves.easeOutCubic,
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween(begin: const Offset(0, .02), end: Offset.zero).animate(animation),
+              child: child,
             ),
-            title: Text(context.l10n.data(current.label)),
-            actions: [
-              ...actions,
-              IconButton(
-                tooltip: context.l10n.closeAdminConsole,
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(AppIcons.close),
-              ),
-            ],
           ),
-          body: content,
-        );
-      }
-      return Scaffold(
-        backgroundColor: context.surfaceColor(SurfaceRole.page),
-        body: SafeArea(
-          child: Row(
-            children: [
-              SizedBox(
-                width: 288,
-                child: Navigation(permanent: true, selectedSection: section, selectedPage: page, onSelect: select),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(0, 10, 10, 10)),
-                  child: Material(
-                    color: context.surfaceColor(SurfaceRole.card),
-                    clipBehavior: Clip.antiAlias,
-                    shape: context.style.shape(
-                      AppShape.innerOf(context) + 4,
-                      side: context.surfaceEdge(SurfaceRole.card),
-                    ),
-                    child: content,
+          child: KeyedSubtree(
+            key: ValueKey(current.label),
+            child: current.custom != null
+                ? current.custom!()
+                : current.providers
+                ? Padding(
+                    padding: context.insets(EdgeInsets.symmetric(horizontal: width < 600 ? 16 : 28)),
+                    child: const LlmProvidersTab(),
+                  )
+                : AdminPageContent(
+                    key: ValueKey(current.label),
+                    page: current.label,
+                    results: data.results,
+                    loading: data.loading,
+                    onRefresh: refresh,
+                    onLiveRefresh: () => refresh(background: true),
+                    onAction: (namespace, action, body) => runAction(AdminCall(namespace, action, body)),
+                    onDirectAction: runDirectAction,
+                    onNavigate: navigateToLabel,
+                    onQuery: ref.read(_answers!.notifier).ask,
+                    oauthRedirectUri: McpSignIn(ref.read(buddyServiceProvider)).redirectUri,
                   ),
-                ),
-              ),
-            ],
           ),
         ),
       );

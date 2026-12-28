@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/l10n/l10n.dart';
-import '../../../design/customization/app_style.dart';
-import '../../../design/layout/breakpoints.dart';
-import '../../../design/theme/style_context.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/action_list.dart';
-import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/row_parts.dart';
-import 'admin_cards.dart';
-import 'admin_widgets.dart';
+import '../../core/l10n/l10n.dart';
+import '../../design/customization/app_style.dart';
+import '../../design/layout/breakpoints.dart';
+import '../../design/theme/style_context.dart';
+import '../../design/tokens/app_icons.dart';
+import '../../design/widgets/action_list.dart';
+import '../../design/widgets/page_parts.dart';
+import '../../design/widgets/row_parts.dart';
+import 'console_cards.dart';
+import 'console_text.dart';
 
 /// One thing an administrator can do with a row.
 class RowAction {
@@ -23,8 +23,9 @@ class RowAction {
   final bool first;
 }
 
-/// What can be done with a row: buttons where there is room for them, one menu
-/// on a phone. What cannot be undone is always in the menu.
+/// What can be done with a row: the first two as buttons where there is room for
+/// them, the rest in a menu, and all of it there on a phone. What cannot be
+/// undone is always in the menu.
 class RowActions extends StatelessWidget {
   const RowActions(this.actions, {super.key});
   final List<RowAction> actions;
@@ -33,9 +34,10 @@ class RowActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final phone = MediaQuery.sizeOf(context).width < Breakpoints.compact;
     final alone = actions.length == 1;
+    var inline = 2;
     final shown = [
       for (final a in actions)
-        if (alone || a.first || (!phone && !a.danger)) a,
+        if (alone || a.first || (!phone && !a.danger && inline-- > 0)) a,
     ];
     final rest = [
       for (final a in actions)
@@ -78,8 +80,8 @@ class RowActions extends StatelessWidget {
 
 /// One thing of the node in a list: its picture, its name, how it is doing,
 /// what is known of it and what can be done with it.
-class AdminRow extends StatelessWidget {
-  const AdminRow({
+class ConsoleRow extends StatelessWidget {
+  const ConsoleRow({
     super.key,
     this.leading,
     required this.title,
@@ -112,14 +114,14 @@ class AdminRow extends StatelessWidget {
     final says = context.l10n.dataLoose(subtitle);
     final lines = [
       // On a phone the name needs the width, so how it is doing goes under it.
-      if (phone && status.isNotEmpty) AdminStatusText(status),
+      if (phone && status.isNotEmpty) ConsoleStatusText(status),
       if (says.isNotEmpty)
         copyable
             ? SelectableText(says, style: style)
             : Text(says, maxLines: 2, overflow: TextOverflow.ellipsis, style: style),
     ];
     final ends = [
-      if (!phone && status.isNotEmpty) AdminStatusPill(status),
+      if (!phone && status.isNotEmpty) ConsoleStatus(status),
       ?end,
       if (actions.isNotEmpty) RowActions(actions),
     ];
@@ -144,8 +146,8 @@ class AdminRow extends StatelessWidget {
 }
 
 /// A row that opens to show the rest of what is known, in place.
-class AdminFold extends StatefulWidget {
-  const AdminFold({
+class ConsoleFold extends StatefulWidget {
+  const ConsoleFold({
     super.key,
     this.leading,
     required this.title,
@@ -164,10 +166,10 @@ class AdminFold extends StatefulWidget {
   final List<Widget> children;
 
   @override
-  State<AdminFold> createState() => _AdminFoldState();
+  State<ConsoleFold> createState() => _ConsoleFoldState();
 }
 
-class _AdminFoldState extends State<AdminFold> {
+class _ConsoleFoldState extends State<ConsoleFold> {
   late bool _open = widget.open;
 
   @override
@@ -176,7 +178,7 @@ class _AdminFoldState extends State<AdminFold> {
     children: [
       Semantics(
         expanded: _open,
-        child: AdminRow(
+        child: ConsoleRow(
           leading: widget.leading,
           title: widget.title,
           titleLines: 2,
@@ -207,8 +209,8 @@ class _AdminFoldState extends State<AdminFold> {
 
 /// What can be decided about something that is open: full width on a phone, the
 /// main one first; beside each other at the end elsewhere, the main one last.
-class AdminChoices extends StatelessWidget {
-  const AdminChoices(this.buttons, {super.key});
+class ConsoleChoices extends StatelessWidget {
+  const ConsoleChoices(this.buttons, {super.key});
   final List<Widget> buttons;
 
   @override
@@ -222,8 +224,8 @@ class AdminChoices extends StatelessWidget {
 }
 
 /// Rows of the node under their name, or what to say when there are none.
-class AdminList extends StatelessWidget {
-  const AdminList({
+class ConsoleList extends StatelessWidget {
+  const ConsoleList({
     super.key,
     required this.title,
     this.subtitle,
@@ -245,8 +247,8 @@ class AdminList extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      AdminSectionTitle(title, subtitle: subtitle, trailing: trailing),
-      ListCard(children: rows.isEmpty ? [AdminEmptyState(empty, emptyText, icon: emptyIcon)] : rows),
+      ConsoleTitle(title, subtitle: subtitle, trailing: trailing),
+      ListCard(children: rows.isEmpty ? [ConsoleEmpty(empty, emptyText, icon: emptyIcon)] : rows),
     ],
   );
 }

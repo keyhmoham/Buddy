@@ -11,17 +11,17 @@ import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_charts.dart';
+import '../../../shared/console/console_rows.dart';
+import '../../../shared/console/console_table.dart';
+import '../../../shared/console/console_text.dart';
+import '../../../shared/console/console_tone.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../data/admin_reads.dart';
 import 'admin_calls.dart';
-import 'admin_cards.dart';
-import 'admin_charts.dart';
 import 'admin_editors.dart';
 import 'admin_format.dart';
-import 'admin_rows.dart';
-import 'admin_table.dart';
-import 'admin_tone.dart';
-import 'admin_widgets.dart';
 
 class ProjectDialog extends ConsumerStatefulWidget {
   const ProjectDialog({super.key, required this.project, required this.onAction});
@@ -104,28 +104,28 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AdminGrid(
+        ConsoleGrid(
           children: [
-            AdminStatCard(
+            ConsoleFigure(
               label: context.l10n.machine,
               value: '${machine['state'] ?? 'none'}',
               hint: '${machine['provider'] ?? ''}',
               icon: AppIcons.monitor,
-              tone: adminToneColor(context, adminTone('${machine['state'] ?? 'none'}')),
+              tone: statusColor(context, statusTone('${machine['state'] ?? 'none'}')),
             ),
-            AdminStatCard(
+            ConsoleFigure(
               label: context.l10n.agents,
               value: '${detail['agents'] ?? asJsonList(detail['workers']).length}',
               icon: AppIcons.bot,
               tone: AppColors.cyanOf(context),
             ),
-            AdminStatCard(
+            ConsoleFigure(
               label: context.l10n.rooms,
               value: '${asJsonList(detail['rooms']).length}',
               icon: AppIcons.messagesSquare,
               tone: AppColors.successOf(context),
             ),
-            AdminStatCard(
+            ConsoleFigure(
               label: context.l10n.budget,
               value: asJsonNum(cap) == 0 ? context.l10n.noLimit2 : credits(cap),
               hint: context.l10n.spent2(credits(spent)),
@@ -136,14 +136,14 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
           ],
         ),
         SizedBox(height: context.space(16)),
-        AdminSectionCard(
+        ConsoleSection(
           title: context.l10n.project,
           child: Column(
             children: [
-              AdminKeyValue(context.l10n.owner, owner(detail)),
-              AdminKeyValue(context.l10n.created, adminDate(detail['created_at'])),
-              AdminKeyValue(context.l10n.updated2, adminDate(detail['updated_at'])),
-              AdminKeyValue(context.l10n.projectId2, '${detail['id']}', mono: true),
+              ConsoleFact(context.l10n.owner, owner(detail)),
+              ConsoleFact(context.l10n.created, adminDate(detail['created_at'])),
+              ConsoleFact(context.l10n.updated2, adminDate(detail['updated_at'])),
+              ConsoleFact(context.l10n.projectId2, '${detail['id']}', mono: true),
             ],
           ),
         ),
@@ -163,14 +163,14 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AdminSectionCard(
+        ConsoleSection(
           title: context.l10n.computer,
-          trailing: AdminStatusPill('${machine['state'] ?? 'none'}'),
+          trailing: ConsoleStatus('${machine['state'] ?? 'none'}'),
           child: Column(
             children: [
-              AdminKeyValue(context.l10n.providerId2, '${machine['id'] ?? machine['sandbox_id'] ?? ''}', mono: true),
-              AdminKeyValue(context.l10n.started, adminDate(machine['started_at'])),
-              AdminKeyValue(context.l10n.lastActive, adminDate(machine['last_active_at'])),
+              ConsoleFact(context.l10n.providerId2, '${machine['id'] ?? machine['sandbox_id'] ?? ''}', mono: true),
+              ConsoleFact(context.l10n.started, adminDate(machine['started_at'])),
+              ConsoleFact(context.l10n.lastActive, adminDate(machine['last_active_at'])),
             ],
           ),
         ),
@@ -196,25 +196,25 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AdminSectionCard(
+        ConsoleSection(
           title: context.l10n.budgetAndSpend,
           trailing: FilledButton.tonalIcon(
             onPressed: () => _setBudget(id),
             icon: Icon(AppIcons.pencil, size: context.iconSize(18)),
-            label: AdminText(context.l10n.setBudget),
+            label: ConsoleText(context.l10n.setBudget),
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final gauge = AdminGauge(
+              final gauge = ChartGauge(
                 value: limit == 0 ? 0 : used / limit,
                 label: limit == 0 ? context.l10n.noLimit : context.l10n.ofBudget,
                 display: limit == 0 ? '∞' : null,
               );
               final facts = Column(
                 children: [
-                  AdminKeyValue(context.l10n.budgetCap, limit == 0 ? 'No limit' : credits(cap)),
-                  AdminKeyValue(context.l10n.spent, credits(spent)),
-                  AdminKeyValue(
+                  ConsoleFact(context.l10n.budgetCap, limit == 0 ? 'No limit' : credits(cap)),
+                  ConsoleFact(context.l10n.spent, credits(spent)),
+                  ConsoleFact(
                     context.l10n.remaining,
                     limit == 0 ? '—' : credits(budget['remaining'] ?? (limit - used)),
                   ),
@@ -243,12 +243,12 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
     );
   }
 
-  Widget _files() => AdminDataTable(
+  Widget _files() => ConsoleTable(
     empty: context.l10n.noProjectFiles,
     columns: [
-      AdminTableColumn(context.l10n.path, width: 420),
-      AdminTableColumn(context.l10n.size, width: 120, align: TextAlign.end),
-      AdminTableColumn(context.l10n.modified, width: 160),
+      ConsoleColumn(context.l10n.path, width: 420),
+      ConsoleColumn(context.l10n.size, width: 120, align: TextAlign.end),
+      ConsoleColumn(context.l10n.modified, width: 160),
     ],
     rows: [
       for (final f in ref.watch(adminFilesProvider(_id)).value ?? const <Map<String, dynamic>>[])
@@ -260,11 +260,11 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
                 size: context.iconSize(18),
               ),
               SizedBox(width: context.space(8)),
-              Expanded(child: AdminText('${f['path'] ?? f['name']}')),
+              Expanded(child: ConsoleText('${f['path'] ?? f['name']}')),
             ],
           ),
-          AdminText(bytes(f['size']), textAlign: TextAlign.end),
-          AdminText(adminDate(f['modified_at'] ?? f['updated_at'])),
+          ConsoleText(bytes(f['size']), textAlign: TextAlign.end),
+          ConsoleText(adminDate(f['modified_at'] ?? f['updated_at'])),
         ],
     ],
   );
@@ -273,7 +273,7 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
     final log = read.value;
     if (log == null) {
       if (read.isLoading) return const SkeletonList(itemCount: 4);
-      return AdminEmptyState('Could not load', '${read.error}', icon: AppIcons.cloudOff);
+      return ConsoleEmpty('Could not load', '${read.error}', icon: AppIcons.cloudOff);
     }
     final scheme = Theme.of(context).colorScheme;
     final runs = asJsonMaps(log['runs']);
@@ -295,17 +295,17 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
 
     Widget heading(String text) => Padding(
       padding: context.insets(const EdgeInsets.fromLTRB(4, 18, 4, 8)),
-      child: AdminText(text, style: SectionTitle.styleOf(context)),
+      child: ConsoleText(text, style: SectionTitle.styleOf(context)),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         heading(inlineText(context, 'Runs', 'اجراها')),
         if (runs.isEmpty)
-          AdminEmptyState(context.l10n.noRuns, context.l10n.agentWorkInThisProjectShows, icon: AppIcons.receiptText)
+          ConsoleEmpty(context.l10n.noRuns, context.l10n.agentWorkInThisProjectShows, icon: AppIcons.receiptText)
         else
           for (final run in runs)
-            AdminFold(
+            ConsoleFold(
               title: [
                 stringList(run['agents']).isNotEmpty ? stringList(run['agents']).join(', ') : context.l10n.run,
                 if ('${run['actor'] ?? ''}'.isNotEmpty) context.l10n.by("${run['actor']}"),
@@ -314,10 +314,10 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
                   '${adminDate(run['created_at'])}${took(run)} · ${'${run['prompt'] ?? ''}'.replaceAll('\n', ' ')}',
               status: '${run['status'] ?? '—'}',
               children: [
-                if ('${run['error'] ?? ''}'.isNotEmpty) AdminKeyValue(context.l10n.error, '${run['error']}'),
+                if ('${run['error'] ?? ''}'.isNotEmpty) ConsoleFact(context.l10n.error, '${run['error']}'),
                 if (asJsonMaps(run['spans']).isNotEmpty) ...[
                   SizedBox(height: context.space(6)),
-                  AdminText(
+                  ConsoleText(
                     context.l10n.whereTheTimeWent,
                     style: TextStyle(
                       fontSize: context.text.small,
@@ -326,7 +326,7 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
                     ),
                   ),
                   for (final s in asJsonMaps(run['spans']))
-                    AdminKeyValue(
+                    ConsoleFact(
                       '${s['name']}',
                       '${ms(s['ms'])}${'${s['detail'] ?? ''}'.isEmpty ? '' : ' · ${s['detail']}'}',
                     ),
@@ -338,7 +338,7 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        AdminText(
+                        ConsoleText(
                           '${e['sender'] ?? '—'} · ${e['kind'] == '' || e['kind'] == null ? 'message' : e['kind']} · ${adminDate(e['created_at'])}',
                           style: TextStyle(
                             fontSize: context.text.small,
@@ -360,22 +360,22 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
               ],
             ),
         heading(context.l10n.meteredUsage),
-        AdminDataTable(
+        ConsoleTable(
           empty: context.l10n.noMeteredUsage,
           columns: [
-            AdminTableColumn(context.l10n.time, width: 150),
-            AdminTableColumn(context.l10n.agent, width: 150),
-            AdminTableColumn(context.l10n.model, width: 200),
-            AdminTableColumn(context.l10n.usage, width: 320),
-            AdminTableColumn(context.l10n.cost, width: 100, align: TextAlign.end),
+            ConsoleColumn(context.l10n.time, width: 150),
+            ConsoleColumn(context.l10n.agent, width: 150),
+            ConsoleColumn(context.l10n.model, width: 200),
+            ConsoleColumn(context.l10n.usage, width: 320),
+            ConsoleColumn(context.l10n.cost, width: 100, align: TextAlign.end),
           ],
           rows: [
             for (final u in usage)
               [
-                AdminText(adminDate(u['created_at'])),
-                AdminText('${u['bot_name'] ?? '—'}'),
+                ConsoleText(adminDate(u['created_at'])),
+                ConsoleText('${u['bot_name'] ?? '—'}'),
                 primaryCell('${u['model'] ?? '—'}', '${u['provider'] ?? ''}'),
-                AdminText(
+                ConsoleText(
                   [
                     if ('${u['summary'] ?? ''}'.isNotEmpty) '${u['summary']}',
                     if (integer(u['decision_in']) + integer(u['decision_out']) > 0)
@@ -384,33 +384,33 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
                       '${integer(u['image_count'])} image(s)${'${u['image_model'] ?? ''}'.isEmpty ? '' : ' with ${u['image_model']}'}',
                   ].join(' · '),
                 ),
-                AdminText(money(u['cost']), textAlign: TextAlign.end),
+                ConsoleText(money(u['cost']), textAlign: TextAlign.end),
               ],
           ],
         ),
         heading(inlineText(context, 'Memory', 'حافظه')),
         Padding(
           padding: context.insets(const EdgeInsets.fromLTRB(4, 0, 4, 8)),
-          child: AdminText(
+          child: ConsoleText(
             context.l10n.theAgentsMemoryIsChargedTo,
             style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
           ),
         ),
-        AdminDataTable(
+        ConsoleTable(
           empty: context.l10n.noMemoryChargesYet,
           columns: [
-            AdminTableColumn(context.l10n.time, width: 150),
-            AdminTableColumn(context.l10n.tokens, width: 140, align: TextAlign.end),
-            AdminTableColumn(context.l10n.ofWhichInput, width: 140, align: TextAlign.end),
-            AdminTableColumn(context.l10n.cost, width: 100, align: TextAlign.end),
+            ConsoleColumn(context.l10n.time, width: 150),
+            ConsoleColumn(context.l10n.tokens, width: 140, align: TextAlign.end),
+            ConsoleColumn(context.l10n.ofWhichInput, width: 140, align: TextAlign.end),
+            ConsoleColumn(context.l10n.cost, width: 100, align: TextAlign.end),
           ],
           rows: [
             for (final m in memory)
               [
-                AdminText(adminDate(m['created_at'])),
-                AdminText(compact(m['tokens']), textAlign: TextAlign.end),
-                AdminText(compact(m['tokens_in']), textAlign: TextAlign.end),
-                AdminText(money(m['cost']), textAlign: TextAlign.end),
+                ConsoleText(adminDate(m['created_at'])),
+                ConsoleText(compact(m['tokens']), textAlign: TextAlign.end),
+                ConsoleText(compact(m['tokens_in']), textAlign: TextAlign.end),
+                ConsoleText(money(m['cost']), textAlign: TextAlign.end),
               ],
           ],
         ),
@@ -423,12 +423,12 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
     if (asJsonMap(detail['owner']).isNotEmpty) {
       people.insert(0, {...asJsonMap(detail['owner']), 'role': 'owner'});
     }
-    return AdminDataTable(
+    return ConsoleTable(
       empty: context.l10n.noPeopleAttachedToThisProject,
       columns: [
-        AdminTableColumn(context.l10n.person, width: 260),
-        AdminTableColumn(context.l10n.role, width: 150),
-        AdminTableColumn(context.l10n.joined, width: 160),
+        ConsoleColumn(context.l10n.person, width: 260),
+        ConsoleColumn(context.l10n.role, width: 150),
+        ConsoleColumn(context.l10n.joined, width: 160),
       ],
       rows: [
         for (final p in people)
@@ -440,8 +440,8 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
                 Expanded(child: primaryCell(displayName(p), '@${p['handle'] ?? shortId(p['id'])}')),
               ],
             ),
-            AdminPageContentTag('${p['role'] ?? 'member'}'),
-            AdminText(adminDate(p['created_at'] ?? p['joined_at'])),
+            ConsoleTag('${p['role'] ?? 'member'}'),
+            ConsoleText(adminDate(p['created_at'] ?? p['joined_at'])),
           ],
       ],
     );

@@ -17,11 +17,11 @@ import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/settings_kit.dart';
-import 'admin_cards.dart';
-import 'admin_charts.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_charts.dart';
+import '../../../shared/console/console_text.dart';
+import '../../../shared/console/console_tone.dart';
 import 'admin_format.dart';
-import 'admin_tone.dart';
-import 'admin_widgets.dart';
 
 class ModelForm extends StatefulWidget {
   const ModelForm({super.key, required this.providers, required this.provider, required this.onSave, this.model});
@@ -379,7 +379,7 @@ class SaveBar extends StatelessWidget {
                   Icon(AppIcons.notebookPen, color: scheme.onInverseSurface),
                   SizedBox(width: context.space(10)),
                   Expanded(
-                    child: AdminText(
+                    child: ConsoleText(
                       message,
                       style: TextStyle(color: scheme.onInverseSurface, fontWeight: context.weight(600)),
                     ),
@@ -387,7 +387,7 @@ class SaveBar extends StatelessWidget {
                   TextButton(
                     onPressed: busy ? null : onReset,
                     style: TextButton.styleFrom(foregroundColor: scheme.inversePrimary),
-                    child: AdminText(context.l10n.reset),
+                    child: ConsoleText(context.l10n.reset),
                   ),
                   SizedBox(width: context.space(4)),
                   FilledButton.icon(
@@ -395,7 +395,7 @@ class SaveBar extends StatelessWidget {
                     icon: busy
                         ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                         : Icon(AppIcons.save, size: context.iconSize(18)),
-                    label: AdminText(busy ? context.l10n.saving : context.l10n.save),
+                    label: ConsoleText(busy ? context.l10n.saving : context.l10n.save),
                   ),
                 ],
               ),
@@ -509,21 +509,21 @@ class _PricingEditorState extends State<PricingEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = adminPalette(context);
+    final palette = chartPalette(context);
     final hourly = [
-      AdminChartSlice(
+      ChartSlice(
         context.l10n.agentTime,
         values['agent_per_minute']! * 60,
         palette[0],
         display: '\$${(values['agent_per_minute']! * 60).toStringAsFixed(2)}',
       ),
-      AdminChartSlice(
+      ChartSlice(
         context.l10n.projectComputer,
         values['sandbox.per_minute']! * 60,
         palette[1],
         display: '\$${(values['sandbox.per_minute']! * 60).toStringAsFixed(2)}',
       ),
-      AdminChartSlice(
+      ChartSlice(
         context.l10n.apps,
         values['tool.per_minute']! * 60,
         palette[3],
@@ -536,23 +536,23 @@ class _PricingEditorState extends State<PricingEditor> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SaveBar(dirty: dirty, busy: busy, onSave: save, onReset: () => setState(() => values = _initial())),
-          AdminSectionCard(
+          ConsoleSection(
             title: context.l10n.anHourOfBusyWorkCosts,
             subtitle: context.l10n.agentTimeItsProjectComputerAnd,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AdminText(
+                ConsoleText(
                   '\$${hourly.fold<double>(0, (sum, s) => sum + s.value).toStringAsFixed(2)}',
                   style: TextStyle(fontSize: 34, letterSpacing: -.8, fontWeight: context.weight(700)),
                 ),
                 SizedBox(height: context.space(12)),
-                AdminStackedBar(slices: hourly, height: 18),
+                StackedBar(slices: hourly, height: 18),
               ],
             ),
           ),
           SizedBox(height: context.space(16)),
-          AdminSectionCard(
+          ConsoleSection(
             title: context.l10n.baseRates,
             subtitle: context.l10n.whatUsersPayPerMinute,
             child: Column(
@@ -571,7 +571,7 @@ class _PricingEditorState extends State<PricingEditor> {
             ),
           ),
           SizedBox(height: context.space(16)),
-          AdminSectionCard(
+          ConsoleSection(
             title: context.l10n.developerStorage,
             subtitle: context.l10n.whatADeveloperApiOrganizationPays,
             child: AppAmountField(
@@ -588,7 +588,7 @@ class _PricingEditorState extends State<PricingEditor> {
             ),
           ),
           SizedBox(height: context.space(16)),
-          AdminSectionCard(
+          ConsoleSection(
             title: context.l10n.modelTokens,
             subtitle: context.l10n.inputAndOutputPricesAreSet,
             child: Align(
@@ -596,7 +596,7 @@ class _PricingEditorState extends State<PricingEditor> {
               child: FilledButton.tonalIcon(
                 onPressed: widget.onModels,
                 icon: Icon(AppIcons.externalLink, size: context.iconSize(18)),
-                label: AdminText(context.l10n.editModelPrices),
+                label: ConsoleText(context.l10n.editModelPrices),
               ),
             ),
           ),
@@ -610,7 +610,7 @@ class _PricingEditorState extends State<PricingEditor> {
           ),
           if (advanced) ...[
             SizedBox(height: context.space(16)),
-            AdminSectionCard(
+            ConsoleSection(
               title: context.l10n.projectComputer,
               subtitle: context.l10n.extraCreditsPerMinutePerUnit,
               child: Column(
@@ -624,7 +624,7 @@ class _PricingEditorState extends State<PricingEditor> {
               ),
             ),
             SizedBox(height: context.space(16)),
-            AdminSectionCard(
+            ConsoleSection(
               title: context.l10n.apps,
               subtitle: context.l10n.extraCreditsPerMinutePerUnit,
               child: Column(

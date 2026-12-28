@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../shared/console/console_text.dart';
 import 'admin_ai_pages.dart';
 import 'admin_calls.dart';
 import 'admin_catalog_pages.dart';
@@ -17,7 +18,6 @@ import 'admin_settings_pages.dart';
 import 'admin_storage_pages.dart';
 import 'admin_talent_pages.dart';
 import 'admin_voice_page.dart';
-import 'admin_widgets.dart';
 
 /// Purpose-built content for every route in the admin console. The page name
 /// maps one-to-one to the original Expo route; only the surrounding shell is
@@ -102,6 +102,6 @@ class AdminPageContent extends StatelessWidget {
     'Settings · Agentic engine' => agenticEnginePage(host),
     'Settings · Agent instructions' => agentInstructionsPage(host),
     'Settings · Categories' => categoriesPage(host),
-    _ => AdminEmptyState(host.context.l10n.pageUnavailable, host.context.l10n.thisAdminRouteHasNoVisual),
+    _ => ConsoleEmpty(host.context.l10n.pageUnavailable, host.context.l10n.thisAdminRouteHasNoVisual),
   };
 }

@@ -6,10 +6,10 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_text_field.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_text.dart';
 import 'admin_ai_pages.dart';
-import 'admin_cards.dart';
 import 'admin_page_host.dart';
-import 'admin_widgets.dart';
 
 Widget voicePage(AdminPageHostState host) {
   final setting = asJsonMap(host.widget.results['llm.llm_voice_get']);
@@ -20,10 +20,10 @@ Widget voicePage(AdminPageHostState host) {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AdminSectionCard(
+        ConsoleSection(
           title: host.context.l10n.liveVoice,
           subtitle: host.context.l10n.powersTalkOnTheHomeDecillion,
-          child: AdminText(
+          child: ConsoleText(
             providers.isEmpty
                 ? host.context.l10n.noEnabledLlmProviderWithAn
                 : host.context.l10n.eachRoleNeedsAModelMarked,
@@ -100,14 +100,14 @@ Widget voiceRoleCard(
     return asJsonMaps(byRole[role]);
   }
 
-  return AdminSectionCard(
+  return ConsoleSection(
     title: title,
     subtitle: subtitle,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (status.isNotEmpty) ...[
-          AdminText(
+          ConsoleText(
             status,
             style: Theme.of(host.context).textTheme.bodySmall?.copyWith(
               color: active

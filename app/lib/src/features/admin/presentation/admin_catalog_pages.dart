@@ -10,16 +10,16 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/copy_box.dart';
 import '../../../design/widgets/page_parts.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_charts.dart';
+import '../../../shared/console/console_rows.dart';
+import '../../../shared/console/console_table.dart';
+import '../../../shared/console/console_text.dart';
+import '../../../shared/console/console_tone.dart';
 import '../../../shared/widgets/avatar.dart';
-import 'admin_cards.dart';
-import 'admin_charts.dart';
 import 'admin_editors.dart';
 import 'admin_format.dart';
 import 'admin_page_host.dart';
-import 'admin_rows.dart';
-import 'admin_table.dart';
-import 'admin_tone.dart';
-import 'admin_widgets.dart';
 
 Widget agentsPage(AdminPageHostState host) {
   final bots = asJsonMaps(
@@ -42,42 +42,34 @@ Widget agentsPage(AdminPageHostState host) {
     final key = '${b['model'] ?? 'Platform default'}';
     models[key] = (models[key] ?? 0) + 1;
   }
-  final palette = adminPalette(host.context);
+  final palette = chartPalette(host.context);
   return host.listPage(
-    overview: AdminGrid(
+    overview: ConsoleGrid(
       maxColumns: 2,
       minTileWidth: 340,
       children: [
-        AdminSectionCard(
+        ConsoleSection(
           title: host.context.l10n.marketplace,
-          child: AdminDonutPanel(
+          child: DonutPanel(
             size: 132,
             center: '${bots.length}',
             caption: 'agents',
             slices: [
-              AdminChartSlice(
-                host.context.l10n.listed,
-                count('approved').toDouble(),
-                AppColors.successOf(host.context),
-              ),
-              AdminChartSlice(
-                host.context.l10n.inReview,
-                count('pending').toDouble(),
-                AppColors.warningOf(host.context),
-              ),
-              AdminChartSlice(host.context.l10n.denied, count('denied').toDouble(), AppColors.dangerOf(host.context)),
-              AdminChartSlice(host.context.l10n.unlisted, count('unlisted').toDouble(), palette.first),
+              ChartSlice(host.context.l10n.listed, count('approved').toDouble(), AppColors.successOf(host.context)),
+              ChartSlice(host.context.l10n.inReview, count('pending').toDouble(), AppColors.warningOf(host.context)),
+              ChartSlice(host.context.l10n.denied, count('denied').toDouble(), AppColors.dangerOf(host.context)),
+              ChartSlice(host.context.l10n.unlisted, count('unlisted').toDouble(), palette.first),
             ],
           ),
         ),
-        AdminSectionCard(
+        ConsoleSection(
           title: host.context.l10n.backboneModels,
-          child: AdminBarList(
+          child: BarList(
             maxItems: 4,
             empty: host.context.l10n.noAgentsYet,
             items: [
               for (final (i, e) in models.entries.indexed)
-                AdminChartSlice(
+                ChartSlice(
                   e.key,
                   e.value,
                   palette[(i + 1) % palette.length],
@@ -106,32 +98,27 @@ Widget agentsPage(AdminPageHostState host) {
         ],
       ),
       SizedBox(height: host.context.space(12)),
-      AdminFilterChips<String>(
+      ConsoleFilters<String>(
         selected: host.filter,
         onSelected: (v) => host.update(() => host.filter = v),
         options: [
-          AdminFilterOption('all', host.context.l10n.all, count: bots.length),
-          AdminFilterOption(
-            'pending',
-            host.context.l10n.review,
-            count: count('pending'),
-            icon: AppIcons.messageSquareText,
-          ),
-          AdminFilterOption('approved', host.context.l10n.listed, count: count('approved'), icon: AppIcons.store),
-          AdminFilterOption('denied', host.context.l10n.denied, count: count('denied'), icon: AppIcons.blocked),
-          AdminFilterOption('unlisted', host.context.l10n.unlisted, count: count('unlisted'), icon: AppIcons.eyeOff),
+          ConsoleFilter('all', host.context.l10n.all, count: bots.length),
+          ConsoleFilter('pending', host.context.l10n.review, count: count('pending'), icon: AppIcons.messageSquareText),
+          ConsoleFilter('approved', host.context.l10n.listed, count: count('approved'), icon: AppIcons.store),
+          ConsoleFilter('denied', host.context.l10n.denied, count: count('denied'), icon: AppIcons.blocked),
+          ConsoleFilter('unlisted', host.context.l10n.unlisted, count: count('unlisted'), icon: AppIcons.eyeOff),
         ],
       ),
       SizedBox(height: host.context.space(14)),
-      AdminDataTable(
+      ConsoleTable(
         empty: bots.isEmpty ? host.context.l10n.noAgentsHaveBeenCreatedOn : host.context.l10n.noAgentsMatchThisSearchOr,
         columns: [
-          AdminTableColumn(host.context.l10n.agent, width: 240),
-          AdminTableColumn(host.context.l10n.owner, width: 140),
-          AdminTableColumn(host.context.l10n.backbone, width: 200),
-          AdminTableColumn(host.context.l10n.rate, width: 110, align: TextAlign.end),
-          AdminTableColumn(host.context.l10n.listing, width: 120),
-          AdminTableColumn(host.context.l10n.actions, width: 220, align: TextAlign.end),
+          ConsoleColumn(host.context.l10n.agent, width: 240),
+          ConsoleColumn(host.context.l10n.owner, width: 140),
+          ConsoleColumn(host.context.l10n.backbone, width: 200),
+          ConsoleColumn(host.context.l10n.rate, width: 110, align: TextAlign.end),
+          ConsoleColumn(host.context.l10n.listing, width: 120),
+          ConsoleColumn(host.context.l10n.actions, width: 172, align: TextAlign.end),
         ],
         rows: [for (final b in rows) agentRow(host, b, byBot['${b['id']}'])],
       ),
@@ -144,10 +131,10 @@ List<Widget> agentRow(AdminPageHostState host, Map<String, dynamic> b, Map<Strin
   final name = '${b['name'] ?? b['handle'] ?? 'Agent'}';
   return [
     host.personCell(name, '@${b['handle'] ?? shortId(b['id'])}', icon: AppIcons.bot, avatar: avatarOf(b)),
-    AdminText('@${b['owner_handle'] ?? shortId(b['owner_id'])}'),
+    ConsoleText('@${b['owner_handle'] ?? shortId(b['owner_id'])}'),
     primaryCell('${b['model'] ?? 'Default'}', '${b['provider'] ?? 'platform'}'),
-    AdminText(perMinute(b['per_minute'] ?? asJsonMap(b['cost'])['per_minute']), textAlign: TextAlign.end),
-    AdminStatusPill(status == 'approved' ? 'listed' : status),
+    ConsoleText(perMinute(b['per_minute'] ?? asJsonMap(b['cost'])['per_minute']), textAlign: TextAlign.end),
+    ConsoleStatus(status == 'approved' ? 'listed' : status),
     RowActions([
       RowAction(
         host.context.l10n.editAgent,
@@ -224,16 +211,16 @@ Widget appsPage(AdminPageHostState host) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      AdminGrid(
+      ConsoleGrid(
         children: [
-          AdminStatCard(label: host.context.l10n.apps, value: '${bots.length}', icon: AppIcons.layoutGrid),
-          AdminStatCard(
+          ConsoleFigure(label: host.context.l10n.apps, value: '${bots.length}', icon: AppIcons.layoutGrid),
+          ConsoleFigure(
             label: host.context.l10n.fromMcpServers,
             value: '${bots.where(isServer).length}',
             icon: AppIcons.hub,
             tone: AppColors.cyanOf(host.context),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: directory['enabled'] == false
                 ? host.context.l10n.mcpDirectoryOff
                 : host.context.l10n.fromTheMcpDirectory,
@@ -241,7 +228,7 @@ Widget appsPage(AdminPageHostState host) {
             icon: AppIcons.search,
             tone: AppColors.cyanOf(host.context),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.inTheCatalog,
             value: '${bots.where((b) => listedIds.contains('${b['id']}')).length}',
             icon: AppIcons.store,
@@ -275,7 +262,7 @@ Widget appSection(
   List<Map<String, dynamic>> listings,
   bool Function(Map<String, dynamic>) isServer,
 ) {
-  return AdminList(
+  return ConsoleList(
     title: title,
     rows: [
       for (final b in rows)
@@ -288,7 +275,7 @@ Widget appSection(
             );
             final listed = listing != null && '${listing['status']}' != 'unlisted';
             final name = '${b['name'] ?? b['handle'] ?? b['id']}';
-            return AdminRow(
+            return ConsoleRow(
               leading: AppAvatar(
                 name,
                 size: 40,

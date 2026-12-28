@@ -11,16 +11,16 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/copy_box.dart';
 import '../../../design/widgets/row_parts.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_charts.dart';
+import '../../../shared/console/console_rows.dart';
+import '../../../shared/console/console_table.dart';
+import '../../../shared/console/console_text.dart';
+import '../../../shared/console/console_tone.dart';
 import '../../../shared/widgets/avatar.dart';
-import 'admin_cards.dart';
-import 'admin_charts.dart';
 import 'admin_editors.dart';
 import 'admin_format.dart';
 import 'admin_page_host.dart';
-import 'admin_rows.dart';
-import 'admin_table.dart';
-import 'admin_tone.dart';
-import 'admin_widgets.dart';
 
 Widget talentPage(AdminPageHostState host) {
   final response = asJsonMap(host.widget.results['users.accounts_list']);
@@ -52,41 +52,32 @@ Widget talentPage(AdminPageHostState host) {
       skills[skill] = (skills[skill] ?? 0) + 1;
     }
   }
-  final palette = adminPalette(host.context);
+  final palette = chartPalette(host.context);
   return host.listPage(
-    overview: AdminGrid(
+    overview: ConsoleGrid(
       maxColumns: 2,
       minTileWidth: 340,
       children: [
-        AdminSectionCard(
+        ConsoleSection(
           title: host.context.l10n.reviewStatus,
-          child: AdminDonutPanel(
+          child: DonutPanel(
             size: 132,
             center: '${all.length}',
             caption: 'people',
             slices: [
-              AdminChartSlice(
-                host.context.l10n.pending,
-                count('pending').toDouble(),
-                AppColors.warningOf(host.context),
-              ),
-              AdminChartSlice(
-                host.context.l10n.approved,
-                count('approved').toDouble(),
-                AppColors.successOf(host.context),
-              ),
-              AdminChartSlice(host.context.l10n.denied, count('rejected').toDouble(), AppColors.dangerOf(host.context)),
+              ChartSlice(host.context.l10n.pending, count('pending').toDouble(), AppColors.warningOf(host.context)),
+              ChartSlice(host.context.l10n.approved, count('approved').toDouble(), AppColors.successOf(host.context)),
+              ChartSlice(host.context.l10n.denied, count('rejected').toDouble(), AppColors.dangerOf(host.context)),
             ],
           ),
         ),
-        AdminSectionCard(
+        ConsoleSection(
           title: host.context.l10n.mostOfferedSkills,
-          child: AdminBarList(
+          child: BarList(
             maxItems: 4,
             empty: host.context.l10n.nobodyListsSkillsYet,
             items: [
-              for (final e in skills.entries)
-                AdminChartSlice(e.key, e.value, palette[2], display: '${e.value.round()}'),
+              for (final e in skills.entries) ChartSlice(e.key, e.value, palette[2], display: '${e.value.round()}'),
             ],
           ),
         ),
@@ -95,32 +86,27 @@ Widget talentPage(AdminPageHostState host) {
     children: [
       host.searchBar(host.context.l10n.searchNameUsernameOrSkills),
       SizedBox(height: host.context.space(12)),
-      AdminFilterChips<String>(
+      ConsoleFilters<String>(
         selected: host.filter,
         onSelected: (v) => host.update(() => host.filter = v),
         options: [
-          AdminFilterOption('pending', host.context.l10n.pending, count: count('pending'), icon: AppIcons.hourglass),
-          AdminFilterOption(
-            'approved',
-            host.context.l10n.approved,
-            count: count('approved'),
-            icon: AppIcons.badgeCheck,
-          ),
-          AdminFilterOption('rejected', host.context.l10n.denied, count: count('rejected'), icon: AppIcons.blocked),
-          AdminFilterOption('all', host.context.l10n.all, count: all.length),
+          ConsoleFilter('pending', host.context.l10n.pending, count: count('pending'), icon: AppIcons.hourglass),
+          ConsoleFilter('approved', host.context.l10n.approved, count: count('approved'), icon: AppIcons.badgeCheck),
+          ConsoleFilter('rejected', host.context.l10n.denied, count: count('rejected'), icon: AppIcons.blocked),
+          ConsoleFilter('all', host.context.l10n.all, count: all.length),
         ],
       ),
       SizedBox(height: host.context.space(14)),
-      AdminDataTable(
+      ConsoleTable(
         empty: all.isEmpty
             ? host.context.l10n.noHireableTalentMatchesThisStatus
             : host.context.l10n.noPeopleMatchYourSearch,
         columns: [
-          AdminTableColumn(host.context.l10n.person, width: 230),
-          AdminTableColumn(host.context.l10n.skills, width: 300),
-          AdminTableColumn(host.context.l10n.rate, width: 110, align: TextAlign.end),
-          AdminTableColumn(host.context.l10n.status, width: 110),
-          AdminTableColumn(host.context.l10n.actions, width: 200, align: TextAlign.end),
+          ConsoleColumn(host.context.l10n.person, width: 230),
+          ConsoleColumn(host.context.l10n.skills, width: 300),
+          ConsoleColumn(host.context.l10n.rate, width: 110, align: TextAlign.end),
+          ConsoleColumn(host.context.l10n.status, width: 110),
+          ConsoleColumn(host.context.l10n.actions, width: 172, align: TextAlign.end),
         ],
         rows: [
           for (final t in rows)
@@ -134,12 +120,12 @@ Widget talentPage(AdminPageHostState host) {
                 spacing: host.context.space(4),
                 runSpacing: host.context.space(4),
                 children: [
-                  for (final skill in stringList(t['skills']).take(3)) AdminPageContentTag(skill),
-                  if (stringList(t['skills']).length > 3) AdminPageContentTag('+${stringList(t['skills']).length - 3}'),
+                  for (final skill in stringList(t['skills']).take(3)) ConsoleTag(skill),
+                  if (stringList(t['skills']).length > 3) ConsoleTag('+${stringList(t['skills']).length - 3}'),
                 ],
               ),
-              AdminText(credits(t['rate'] ?? t['hourly_rate']), textAlign: TextAlign.end),
-              AdminStatusPill('${t['status'] ?? 'pending'}'),
+              ConsoleText(credits(t['rate'] ?? t['hourly_rate']), textAlign: TextAlign.end),
+              ConsoleStatus('${t['status'] ?? 'pending'}'),
               RowActions([
                 if ('${t['status']}' != 'approved')
                   RowAction(
@@ -205,24 +191,24 @@ Widget talentRequestsPage(AdminPageHostState host) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      AdminGrid(
+      ConsoleGrid(
         maxColumns: 3,
         children: [
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.openRequests,
             value: '${count('open')}',
             hint: host.context.l10n.whatPartnersReadNow,
             icon: AppIcons.briefcase,
             tone: AppColors.successOf(host.context),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.takenDown,
             value: '${count('hidden')}',
             hint: host.context.l10n.removedByAnAdmin,
             icon: AppIcons.eyeOff,
             tone: count('hidden') == 0 ? null : AppColors.warningOf(host.context),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.partnerKeys,
             value: '$activeKeys',
             hint: '${keys.length - activeKeys} revoked',
@@ -233,41 +219,37 @@ Widget talentRequestsPage(AdminPageHostState host) {
       SizedBox(height: host.context.space(18)),
       host.searchBar(host.context.l10n.searchTitleCategoryCompanyOrPoster),
       SizedBox(height: host.context.space(12)),
-      AdminFilterChips<String>(
+      ConsoleFilters<String>(
         selected: status,
         onSelected: (v) => host.update(() => host.filter = v),
         options: [
-          AdminFilterOption(
-            'all',
-            host.context.l10n.all,
-            count: all.where((r) => '${r['status']}' != 'deleted').length,
-          ),
-          AdminFilterOption('open', host.context.l10n.open, count: count('open')),
-          AdminFilterOption('closed', host.context.l10n.closed, count: count('closed')),
-          AdminFilterOption('hidden', host.context.l10n.takenDown, count: count('hidden')),
-          AdminFilterOption('deleted', host.context.l10n.deleted, count: count('deleted')),
+          ConsoleFilter('all', host.context.l10n.all, count: all.where((r) => '${r['status']}' != 'deleted').length),
+          ConsoleFilter('open', host.context.l10n.open, count: count('open')),
+          ConsoleFilter('closed', host.context.l10n.closed, count: count('closed')),
+          ConsoleFilter('hidden', host.context.l10n.takenDown, count: count('hidden')),
+          ConsoleFilter('deleted', host.context.l10n.deleted, count: count('deleted')),
         ],
       ),
       SizedBox(height: host.context.space(12)),
-      AdminList(
+      ConsoleList(
         title: host.context.l10n.requests,
         rows: [
           for (final r in rows)
-            AdminFold(
+            ConsoleFold(
               leading: AppAvatar('${r['title']}', icon: AppIcons.briefcase, size: 40),
               title: '${r['title']}',
               subtitle:
                   '${r['category']} · ${budget(r)} · @${r['owner_handle'] ?? '—'} · ${adminDate(r['created_at'])}',
               status: '${r['status']}' == 'hidden' ? 'removed' : '${r['status']}',
               children: [
-                AdminKeyValue(host.context.l10n.company, '${r['company'] ?? '—'}'),
+                ConsoleFact(host.context.l10n.company, '${r['company'] ?? '—'}'),
                 if ('${r['timeline'] ?? ''}'.isNotEmpty)
-                  AdminKeyValue(
+                  ConsoleFact(
                     host.context.l10n.timeline,
                     humanKey('${r['timeline']}'.replaceAll('lt_', 'under ')).toLowerCase(),
                   ),
                 if (stringList(r['skills']).isNotEmpty)
-                  AdminKeyValue(host.context.l10n.skills, stringList(r['skills']).join(', ')),
+                  ConsoleFact(host.context.l10n.skills, stringList(r['skills']).join(', ')),
                 SizedBox(height: host.context.space(6)),
                 KeyedSubtree(
                   key: PageStorageKey<String>('request:${r['id']}'),
@@ -284,12 +266,12 @@ Widget talentRequestsPage(AdminPageHostState host) {
                         ? OutlinedButton.icon(
                             onPressed: () => setStatus(r, 'open'),
                             icon: Icon(AppIcons.undo2, size: host.context.iconSize(18)),
-                            label: AdminText(host.context.l10n.restore),
+                            label: ConsoleText(host.context.l10n.restore),
                           )
                         : OutlinedButton.icon(
                             onPressed: () => setStatus(r, 'hidden'),
                             icon: Icon(AppIcons.eyeOff, size: host.context.iconSize(18)),
-                            label: AdminText(host.context.l10n.takeDown),
+                            label: ConsoleText(host.context.l10n.takeDown),
                           ),
                   ),
                 ],
@@ -301,7 +283,7 @@ Widget talentRequestsPage(AdminPageHostState host) {
         emptyIcon: AppIcons.briefcase,
       ),
       SizedBox(height: host.context.space(16)),
-      AdminSectionCard(
+      ConsoleSection(
         title: host.context.l10n.partnerKeys,
         subtitle: host.context.l10n.partnersReadTheOpenRequestsOn,
         child: Column(
@@ -312,17 +294,17 @@ Widget talentRequestsPage(AdminPageHostState host) {
               child: FilledButton.icon(
                 onPressed: () => createPartnerKey(host),
                 icon: Icon(AppIcons.plus, size: host.context.iconSize(18)),
-                label: AdminText(host.context.l10n.newPartnerKey),
+                label: ConsoleText(host.context.l10n.newPartnerKey),
               ),
             ),
             if (keys.isEmpty)
               Padding(
                 padding: host.context.insets(const EdgeInsets.all(12)),
-                child: AdminText(host.context.l10n.noPartnerKeysYet, style: host.muted()),
+                child: ConsoleText(host.context.l10n.noPartnerKeysYet, style: host.muted()),
               )
             else
               for (final k in keys)
-                AdminRow(
+                ConsoleRow(
                   leading: AppAvatar('${k['name']}', size: 36, icon: AppIcons.keyRound),
                   title: '${k['name']}',
                   subtitle: host.context.l10n.partnerKeyUsage(

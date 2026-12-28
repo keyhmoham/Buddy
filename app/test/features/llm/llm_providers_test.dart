@@ -1,7 +1,7 @@
 import 'package:buddy/src/core/network/api_client.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
 import 'package:buddy/src/domain/models/llm_provider.dart';
-import 'package:buddy/src/features/admin/presentation/admin_widgets.dart';
+import 'package:buddy/src/shared/console/console_text.dart';
 import 'package:buddy/src/features/admin/presentation/llm_providers_tab.dart';
 import 'package:buddy/src/features/agents/presentation/agent_create_form.dart';
 import 'package:flutter/material.dart';
@@ -173,7 +173,7 @@ void main() {
     expect(find.text('OpenAI'), findsOneWidget);
     expect(find.text('Default'), findsOneWidget);
     // The provider card lists how many models it serves.
-    expect(find.descendant(of: find.byType(AdminKeyValue), matching: find.text('2')), findsOneWidget);
+    expect(find.descendant(of: find.byType(ConsoleFact), matching: find.text('2')), findsOneWidget);
     expect(find.textContaining('set under Models'), findsOneWidget);
 
     await tester.tap(find.text('Add provider'));

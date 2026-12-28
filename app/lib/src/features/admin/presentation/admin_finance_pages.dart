@@ -10,15 +10,15 @@ import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_charts.dart';
+import '../../../shared/console/console_rows.dart';
+import '../../../shared/console/console_table.dart';
+import '../../../shared/console/console_text.dart';
+import '../../../shared/console/console_tone.dart';
 import '../../../shared/widgets/avatar.dart';
-import 'admin_cards.dart';
-import 'admin_charts.dart';
 import 'admin_format.dart';
 import 'admin_page_host.dart';
-import 'admin_rows.dart';
-import 'admin_table.dart';
-import 'admin_tone.dart';
-import 'admin_widgets.dart';
 
 void setPeriod(AdminPageHostState host, String value) {
   host.update(() => host.filter = value);
@@ -36,31 +36,26 @@ Widget financePage(AdminPageHostState host) {
   final reconcile = asJsonMap(host.widget.results['finance.reconcile']);
   final costs = asJsonMap(host.widget.results['finance.costs']);
   final providers = asJsonMap(host.widget.results['finance.provider_costs']);
-  final palette = adminPalette(host.context);
+  final palette = chartPalette(host.context);
   final components = [
-    AdminChartSlice(host.context.l10n.llmTokens, asJsonNum(charged['llm']), palette[0], display: money(charged['llm'])),
-    AdminChartSlice(
+    ChartSlice(host.context.l10n.llmTokens, asJsonNum(charged['llm']), palette[0], display: money(charged['llm'])),
+    ChartSlice(
       host.context.l10n.computers,
       asJsonNum(charged['compute']),
       palette[1],
       display: money(charged['compute']),
     ),
-    AdminChartSlice(
+    ChartSlice(
       host.context.l10n.agentTime,
       asJsonNum(charged['agent_time']),
       palette[2],
       display: money(charged['agent_time']),
     ),
-    AdminChartSlice(host.context.l10n.apps, asJsonNum(charged['tools']), palette[3], display: money(charged['tools'])),
+    ChartSlice(host.context.l10n.apps, asJsonNum(charged['tools']), palette[3], display: money(charged['tools'])),
   ];
   final destinations = [
-    AdminChartSlice(
-      host.context.l10n.creators,
-      asJsonNum(paid['creators']),
-      palette[4],
-      display: money(paid['creators']),
-    ),
-    AdminChartSlice(
+    ChartSlice(host.context.l10n.creators, asJsonNum(paid['creators']), palette[4], display: money(paid['creators'])),
+    ChartSlice(
       host.context.l10n.platform,
       asJsonNum(o['kept']),
       AppColors.successOf(host.context),
@@ -74,40 +69,40 @@ Widget financePage(AdminPageHostState host) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      AdminFilterChips<String>(
+      ConsoleFilters<String>(
         selected: host.filter == 'all' || const {'7d', '30d', '90d'}.contains(host.filter) ? host.filter : 'all',
         onSelected: (value) => setPeriod(host, value),
         options: [
-          AdminFilterOption('7d', host.context.l10n.last7Days, icon: AppIcons.calendar),
-          AdminFilterOption('30d', host.context.l10n.last30Days),
-          AdminFilterOption('90d', host.context.l10n.last90Days),
-          AdminFilterOption('all', host.context.l10n.allTime, icon: AppIcons.infinity),
+          ConsoleFilter('7d', host.context.l10n.last7Days, icon: AppIcons.calendar),
+          ConsoleFilter('30d', host.context.l10n.last30Days),
+          ConsoleFilter('90d', host.context.l10n.last90Days),
+          ConsoleFilter('all', host.context.l10n.allTime, icon: AppIcons.infinity),
         ],
       ),
       SizedBox(height: host.context.space(16)),
-      AdminGrid(
+      ConsoleGrid(
         children: [
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.income,
             value: money(income['credits_sold']),
             hint: host.context.l10n.creditPacksSoldPurchases(integer(income['purchases'])),
             icon: AppIcons.arrowDownLeft,
             tone: AppColors.successOf(host.context),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.customerSpend,
             value: money(charged['total']),
             hint: host.context.l10n.usedOnWork(credits(charged['total'])),
             icon: AppIcons.chartLine,
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.paidToCreators,
             value: money(paid['creators']),
             hint: host.context.l10n.earnedByPeopleSAgentsAnd,
             icon: AppIcons.people,
             tone: palette[4],
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.netRevenue,
             value: money(o['kept']),
             hint: host.context.l10n.keptByThePlatformBeforeProvider,
@@ -118,59 +113,54 @@ Widget financePage(AdminPageHostState host) {
         ],
       ),
       SizedBox(height: host.context.space(16)),
-      AdminGrid(
+      ConsoleGrid(
         maxColumns: 2,
         minTileWidth: 360,
         children: [
-          AdminSectionCard(
+          ConsoleSection(
             title: host.context.l10n.whatCustomersSpentItOn,
-            child: AdminDonutPanel(center: money(charged['total']), caption: 'spent', slices: components),
+            child: DonutPanel(center: money(charged['total']), caption: 'spent', slices: components),
           ),
-          AdminSectionCard(
+          ConsoleSection(
             title: host.context.l10n.whereItEndedUp,
             child: Column(
               children: [
-                AdminStackedBar(slices: destinations, height: 22),
+                StackedBar(slices: destinations, height: 22),
                 SizedBox(height: host.context.space(14)),
-                AdminKeyValue(host.context.l10n.platformLlm, money(paid['platform_llm'])),
-                AdminKeyValue(host.context.l10n.platformCompute, money(paid['platform_compute'])),
-                AdminKeyValue(host.context.l10n.platformBots, money(paid['platform_bots'])),
+                ConsoleFact(host.context.l10n.platformLlm, money(paid['platform_llm'])),
+                ConsoleFact(host.context.l10n.platformCompute, money(paid['platform_compute'])),
+                ConsoleFact(host.context.l10n.platformBots, money(paid['platform_bots'])),
                 const Divider(height: 22),
-                AdminKeyValue(host.context.l10n.unspentCreditsUsersHold, money(o['held_by_users'])),
+                ConsoleFact(host.context.l10n.unspentCreditsUsersHold, money(o['held_by_users'])),
               ],
             ),
           ),
         ],
       ),
       SizedBox(height: host.context.space(16)),
-      AdminSectionCard(
+      ConsoleSection(
         title: host.context.l10n.computersProviderBillVsWhatYou,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final margin = billed <= 0 ? 0.0 : (billed - bill) / billed;
             final bars = Column(
               children: [
-                AdminBarList(
+                BarList(
                   items: [
-                    AdminChartSlice(
+                    ChartSlice(
                       context.l10n.customersCharged,
                       billed,
                       AppColors.successOf(context),
                       display: money(billed),
                     ),
-                    AdminChartSlice(
-                      context.l10n.providerBilled,
-                      bill,
-                      AppColors.warningOf(context),
-                      display: money(bill),
-                    ),
+                    ChartSlice(context.l10n.providerBilled, bill, AppColors.warningOf(context), display: money(bill)),
                   ],
                 ),
                 for (final row in asJsonMaps(providers['by_resource']))
-                  AdminKeyValue('${row['label'] ?? row['resource']}', money(row['units'] ?? row['cost'])),
+                  ConsoleFact('${row['label'] ?? row['resource']}', money(row['units'] ?? row['cost'])),
               ],
             );
-            final gauge = AdminGauge(
+            final gauge = ChartGauge(
               value: margin.clamp(0, 1).toDouble(),
               label: 'margin',
               display: billed <= 0 ? '—' : '${(margin * 100).round()}%',
@@ -197,7 +187,7 @@ Widget financePage(AdminPageHostState host) {
         ),
       ),
       SizedBox(height: host.context.space(16)),
-      AdminSectionCard(
+      ConsoleSection(
         title: host.context.l10n.ledgerCheck,
         trailing: IconButton.filledTonal(
           tooltip: host.context.l10n.reconcileWallets,
@@ -209,10 +199,10 @@ Widget financePage(AdminPageHostState host) {
           children: [
             Row(
               children: [
-                AdminStatusPill(balanced ? 'healthy' : 'error'),
+                ConsoleStatus(balanced ? 'healthy' : 'error'),
                 SizedBox(width: host.context.space(10)),
                 Expanded(
-                  child: AdminText(
+                  child: ConsoleText(
                     balanced
                         ? host.context.l10n.balancedWalletsChecked(integer(reconcile['checked']))
                         : host.context.l10n.reconciliationInWallets(
@@ -240,7 +230,7 @@ Widget financePage(AdminPageHostState host) {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          AdminText(
+                          ConsoleText(
                             '${issue['kind']}'.replaceAll('_', ' '),
                             style: TextStyle(fontWeight: host.context.weight(700)),
                           ),
@@ -289,30 +279,30 @@ Widget purchasesPage(AdminPageHostState host) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      AdminGrid(
+      ConsoleGrid(
         children: [
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.charged,
             value: money(sumOf(charged, 'amount')),
             hint: host.context.l10n.livePurchases(charged.length),
             icon: AppIcons.circleDollarSign,
             tone: AppColors.successOf(host.context),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.sandbox,
             value: money(sumOf(sandbox, 'amount')),
             hint: host.context.l10n.testTransactions(sandbox.length),
             icon: AppIcons.flaskConical,
             tone: AppColors.cyanOf(host.context),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.pending,
             value: money(sumOf(pending, 'amount')),
             hint: '${pending.length} waiting',
             icon: AppIcons.hourglass,
             tone: pending.isEmpty ? null : AppColors.warningOf(host.context),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.reversed,
             value: money(sumOf(reversed, 'amount')),
             hint: '${reversed.length} refunds',
@@ -322,30 +312,30 @@ Widget purchasesPage(AdminPageHostState host) {
         ],
       ),
       SizedBox(height: host.context.space(16)),
-      AdminSectionCard(
+      ConsoleSection(
         title: host.context.l10n.purchasesByOutcome,
-        child: AdminStackedBar(
+        child: StackedBar(
           height: 20,
           slices: [
-            AdminChartSlice(host.context.l10n.live2, charged.length.toDouble(), AppColors.successOf(host.context)),
-            AdminChartSlice(host.context.l10n.sandbox, sandbox.length.toDouble(), AppColors.cyanOf(host.context)),
-            AdminChartSlice(host.context.l10n.pending, pending.length.toDouble(), AppColors.warningOf(host.context)),
-            AdminChartSlice(host.context.l10n.reversed, reversed.length.toDouble(), AppColors.dangerOf(host.context)),
+            ChartSlice(host.context.l10n.live2, charged.length.toDouble(), AppColors.successOf(host.context)),
+            ChartSlice(host.context.l10n.sandbox, sandbox.length.toDouble(), AppColors.cyanOf(host.context)),
+            ChartSlice(host.context.l10n.pending, pending.length.toDouble(), AppColors.warningOf(host.context)),
+            ChartSlice(host.context.l10n.reversed, reversed.length.toDouble(), AppColors.dangerOf(host.context)),
           ],
         ),
       ),
       SizedBox(height: host.context.space(18)),
       host.searchBar(host.context.l10n.searchEmailProductOrStatus),
       SizedBox(height: host.context.space(12)),
-      AdminFilterChips<String>(
+      ConsoleFilters<String>(
         selected: host.filter,
         onSelected: (v) => host.update(() => host.filter = v),
         options: [
-          AdminFilterOption('all', host.context.l10n.all, count: all.length),
-          AdminFilterOption('live', host.context.l10n.live2, count: charged.length),
-          AdminFilterOption('sandbox', host.context.l10n.sandbox, count: sandbox.length),
-          AdminFilterOption('pending', host.context.l10n.pending, count: pending.length),
-          AdminFilterOption('reversed', host.context.l10n.reversed, count: reversed.length),
+          ConsoleFilter('all', host.context.l10n.all, count: all.length),
+          ConsoleFilter('live', host.context.l10n.live2, count: charged.length),
+          ConsoleFilter('sandbox', host.context.l10n.sandbox, count: sandbox.length),
+          ConsoleFilter('pending', host.context.l10n.pending, count: pending.length),
+          ConsoleFilter('reversed', host.context.l10n.reversed, count: reversed.length),
         ],
       ),
       AnimatedSize(
@@ -365,7 +355,7 @@ Widget purchasesPage(AdminPageHostState host) {
                     Icon(AppIcons.listChecks, color: ThemeRoles.selectedInk(host.context)),
                     SizedBox(width: host.context.space(10)),
                     Expanded(
-                      child: AdminText(
+                      child: ConsoleText(
                         '${host.selected.length} selected',
                         style: TextStyle(
                           fontWeight: host.context.weight(700),
@@ -375,25 +365,25 @@ Widget purchasesPage(AdminPageHostState host) {
                     ),
                     TextButton(
                       onPressed: () => host.update(host.selected.clear),
-                      child: AdminText(host.context.l10n.clear),
+                      child: ConsoleText(host.context.l10n.clear),
                     ),
                     if (selectedLive > 0)
                       OutlinedButton(
                         onPressed: () => labelPurchases(host, selectedRows, true),
-                        child: AdminText(host.context.l10n.markSandbox(selectedLive)),
+                        child: ConsoleText(host.context.l10n.markSandbox(selectedLive)),
                       ),
                     if (selectedLive > 0 && selectedSandbox > 0) SizedBox(width: host.context.space(8)),
                     if (selectedSandbox > 0)
                       FilledButton(
                         onPressed: () => labelPurchases(host, selectedRows, false),
-                        child: AdminText(host.context.l10n.markLive(selectedSandbox)),
+                        child: ConsoleText(host.context.l10n.markLive(selectedSandbox)),
                       ),
                   ],
                 ),
               ),
       ),
       SizedBox(height: host.context.space(14)),
-      AdminDataTable(
+      ConsoleTable(
         empty: all.isEmpty ? host.context.l10n.creditPackSalesWillAppearHere : host.context.l10n.noPurchasesMatch,
         selected: (index) => host.selected.contains(rowId(rows[index])),
         onRowTap: (index) => host.update(() {
@@ -401,13 +391,13 @@ Widget purchasesPage(AdminPageHostState host) {
           host.selected.contains(id) ? host.selected.remove(id) : host.selected.add(id);
         }),
         columns: [
-          const AdminTableColumn('', width: 48),
-          AdminTableColumn(host.context.l10n.customer, width: 240),
-          AdminTableColumn(host.context.l10n.product, width: 180),
-          AdminTableColumn(host.context.l10n.amount, width: 110, align: TextAlign.end),
-          AdminTableColumn(host.context.l10n.status, width: 170),
-          AdminTableColumn(host.context.l10n.purchased, width: 150),
-          AdminTableColumn(host.context.l10n.transaction, width: 170),
+          const ConsoleColumn('', width: 48),
+          ConsoleColumn(host.context.l10n.customer, width: 240),
+          ConsoleColumn(host.context.l10n.product, width: 180),
+          ConsoleColumn(host.context.l10n.amount, width: 110, align: TextAlign.end),
+          ConsoleColumn(host.context.l10n.status, width: 170),
+          ConsoleColumn(host.context.l10n.purchased, width: 150),
+          ConsoleColumn(host.context.l10n.transaction, width: 170),
         ],
         rows: [
           for (final p in rows)
@@ -420,18 +410,18 @@ Widget purchasesPage(AdminPageHostState host) {
                 }),
               ),
               host.personCell('${p['email'] ?? p['account_handle'] ?? 'Unknown'}', shortId(p['account_id'])),
-              AdminText('${p['product_id'] ?? p['product'] ?? '—'}'),
-              AdminText(money(p['amount'] ?? p['listed_amount']), textAlign: TextAlign.end),
+              ConsoleText('${p['product_id'] ?? p['product'] ?? '—'}'),
+              ConsoleText(money(p['amount'] ?? p['listed_amount']), textAlign: TextAlign.end),
               Wrap(
                 spacing: host.context.space(5),
                 runSpacing: host.context.space(4),
                 children: [
-                  AdminStatusPill('${p['status'] ?? 'pending'}'),
-                  if (p['sandbox'] == true) const AdminStatusPill('sandbox'),
+                  ConsoleStatus('${p['status'] ?? 'pending'}'),
+                  if (p['sandbox'] == true) const ConsoleStatus('sandbox'),
                 ],
               ),
-              AdminText(adminDate(p['created_at'] ?? p['purchased_at'])),
-              AdminText(shortId(p['transaction_id'] ?? p['id'])),
+              ConsoleText(adminDate(p['created_at'] ?? p['purchased_at'])),
+              ConsoleText(shortId(p['transaction_id'] ?? p['id'])),
             ],
         ],
       ),
@@ -462,24 +452,24 @@ Widget payoutsPage(AdminPageHostState host) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      AdminGrid(
+      ConsoleGrid(
         maxColumns: 3,
         children: [
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.waitingToPay,
             value: money(sumOf(pending, 'amount')),
             hint: '${pending.length} ${pending.length == 1 ? 'request' : 'requests'}',
             icon: AppIcons.hourglass,
             tone: pending.isEmpty ? null : AppColors.warningOf(host.context),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.markedPaid,
             value: money(sumOf(paid, 'amount')),
             hint: host.context.l10n.thisQueueOnlyAlreadyResolved,
             icon: AppIcons.badgeDollarSign,
             tone: AppColors.successOf(host.context),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.returned,
             value: money(sumOf(rejected, 'amount')),
             hint: '${rejected.length} rejected',
@@ -489,12 +479,12 @@ Widget payoutsPage(AdminPageHostState host) {
         ],
       ),
       SizedBox(height: host.context.space(16)),
-      AdminList(
+      ConsoleList(
         title: host.context.l10n.queue,
         subtitle: host.context.l10n.payCreatorsExternallyThenRecordThe,
         rows: [
           for (final p in ordered)
-            AdminFold(
+            ConsoleFold(
               leading: AppAvatar('${p['handle'] ?? p['account_id'] ?? '?'}', size: 40),
               title: '${(p['handle'] ?? '').toString().isEmpty ? p['account_id'] ?? 'Creator' : '@${p['handle']}'}',
               subtitle: '${money(p['amount'])} · ${adminDate(p['created_at'])} · ${p['method'] ?? 'external'}',
@@ -502,22 +492,22 @@ Widget payoutsPage(AdminPageHostState host) {
               open: '${p['status']}' == 'pending' && identical(p, ordered.first),
               children: [
                 for (final e in asJsonMap(p['destination']).entries)
-                  AdminKeyValue(humanKey(e.key), '${e.value}', mono: true),
+                  ConsoleFact(humanKey(e.key), '${e.value}', mono: true),
                 if (p['destination'] is String)
-                  AdminKeyValue(host.context.l10n.destination, '${p['destination']}', mono: true),
-                AdminKeyValue(host.context.l10n.requestId, '${p['id'] ?? p['request_id']}', mono: true),
+                  ConsoleFact(host.context.l10n.destination, '${p['destination']}', mono: true),
+                ConsoleFact(host.context.l10n.requestId, '${p['id'] ?? p['request_id']}', mono: true),
                 if ('${p['status']}' == 'pending') ...[
                   SizedBox(height: host.context.space(8)),
-                  AdminChoices([
+                  ConsoleChoices([
                     OutlinedButton.icon(
                       onPressed: () => resolvePayout(host, p, 'rejected'),
                       icon: Icon(AppIcons.undo2, size: host.context.iconSize(18)),
-                      label: AdminText(host.context.l10n.rejectAndReturnFunds),
+                      label: ConsoleText(host.context.l10n.rejectAndReturnFunds),
                     ),
                     FilledButton.icon(
                       onPressed: () => resolvePayout(host, p, 'paid'),
                       icon: Icon(AppIcons.badgeDollarSign, size: host.context.iconSize(18)),
-                      label: AdminText(host.context.l10n.markPaid),
+                      label: ConsoleText(host.context.l10n.markPaid),
                     ),
                   ]),
                 ],

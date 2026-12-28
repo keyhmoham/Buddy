@@ -8,13 +8,13 @@ import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/quiet_list.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_rows.dart';
+import '../../../shared/console/console_text.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../assistant/presentation/assistant_common.dart';
 import '../data/admin_reads.dart';
-import 'admin_cards.dart';
-import 'admin_rows.dart';
 import 'admin_trust_parts.dart';
-import 'admin_widgets.dart';
 
 class SsoAdmin extends AdminSettingsForm {
   const SsoAdmin({super.key});
@@ -38,27 +38,27 @@ class _SsoAdminState extends AdminSettingsFormState<SsoAdmin> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AdminSectionCard(
+        ConsoleSection(
           title: context.l10n.singleSignOn,
           subtitle: context.l10n.openidConnectProvidersOktaEntraId,
           trailing: FilledButton.tonalIcon(
             onPressed: _edit,
             icon: Icon(AppIcons.plus, size: context.iconSize(18)),
-            label: AdminText(context.l10n.add2),
+            label: ConsoleText(context.l10n.add2),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               copyable(context, context.l10n.redirectUriRegisterItWithThe, '${d['redirect_uri'] ?? ''}'),
               if (providers.isEmpty)
-                AdminEmptyState(
+                ConsoleEmpty(
                   context.l10n.noProvidersYet,
                   context.l10n.addAnOpenidConnectProviderSo,
                   icon: AppIcons.shieldCheck,
                 )
               else
                 for (final p in providers)
-                  AdminRow(
+                  ConsoleRow(
                     leading: AppAvatar(
                       '${p['name'] ?? p['slug'] ?? 'SSO'}',
                       size: 36,

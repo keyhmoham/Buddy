@@ -11,18 +11,18 @@ import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/row_parts.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_charts.dart';
+import '../../../shared/console/console_rows.dart';
+import '../../../shared/console/console_table.dart';
+import '../../../shared/console/console_text.dart';
+import '../../../shared/console/console_tone.dart';
 import '../../../shared/widgets/avatar.dart';
-import 'admin_cards.dart';
-import 'admin_charts.dart';
 import 'admin_editors.dart';
 import 'admin_format.dart';
 import 'admin_page_host.dart';
 import 'admin_project_dialog.dart';
-import 'admin_rows.dart';
-import 'admin_table.dart';
-import 'admin_tone.dart';
 import 'admin_user_dialog.dart';
-import 'admin_widgets.dart';
 
 Widget overviewPage(AdminPageHostState host) {
   final scheme = Theme.of(host.context).colorScheme;
@@ -42,12 +42,12 @@ Widget overviewPage(AdminPageHostState host) {
   final fail = integer(counts['fail']);
   final warn = integer(counts['warn']);
   final ok = integer(counts['ok']);
-  final runTones = <AdminTone, int>{};
+  final runTones = <StatusTone, int>{};
   for (final r in runs) {
-    final tone = adminTone('${r['status']}');
+    final tone = statusTone('${r['status']}');
     runTones[tone] = (runTones[tone] ?? 0) + 1;
   }
-  final failedRuns = runTones[AdminTone.bad] ?? 0;
+  final failedRuns = runTones[StatusTone.bad] ?? 0;
   final needs = <({String text, String target, bool bad, IconData icon})>[
     if (fail > 0)
       (
@@ -93,14 +93,14 @@ Widget overviewPage(AdminPageHostState host) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      AdminHeroCard(
+      ConsoleSummary(
         title: needs.isEmpty
             ? host.context.l10n.allClear
             : '${needs.length} ${needs.length == 1 ? 'thing needs' : 'things need'} you',
         message: needs.isEmpty
             ? host.context.l10n.noReviewsPayoutsOrFailingChecks
             : host.context.l10n.startWithTheMostUrgentBelow,
-        visual: AdminGauge(
+        visual: ChartGauge(
           value: score,
           label: 'health',
           size: 128,
@@ -114,11 +114,11 @@ Widget overviewPage(AdminPageHostState host) {
       ),
       if (needs.isNotEmpty) ...[
         SizedBox(height: host.context.space(14)),
-        AdminList(
+        ConsoleList(
           title: host.context.l10n.needsYou,
           rows: [
             for (final item in needs)
-              AdminRow(
+              ConsoleRow(
                 leading: IconTile(item.icon, danger: item.bad, warning: !item.bad),
                 title: item.text,
                 subtitle: item.target,
@@ -130,17 +130,17 @@ Widget overviewPage(AdminPageHostState host) {
         ),
       ],
       SizedBox(height: host.context.space(22)),
-      AdminSectionTitle(host.context.l10n.platform),
-      AdminGrid(
+      ConsoleTitle(host.context.l10n.platform),
+      ConsoleGrid(
         children: [
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.users,
             value: compact(counters['users'] ?? counters['accounts']),
             hint: host.context.l10n.accountsAndWallets,
             icon: AppIcons.people,
             onTap: () => host.widget.onNavigate(host.context.l10n.users),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.projects2,
             value: compact(counters['projects'] ?? counters['spaces']),
             hint: host.context.l10n.workspacesAndMachines,
@@ -148,7 +148,7 @@ Widget overviewPage(AdminPageHostState host) {
             tone: AppColors.cyanOf(host.context),
             onTap: () => host.widget.onNavigate(host.context.l10n.projects2),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.bots,
             value: compact(counters['bots']),
             hint: host.context.l10n.agentsAndApps,
@@ -156,7 +156,7 @@ Widget overviewPage(AdminPageHostState host) {
             tone: AppColors.successOf(host.context),
             onTap: () => host.widget.onNavigate(host.context.l10n.agents),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.agentRuns,
             value: compact(counters['room_turns']),
             hint: host.context.l10n.turnsAcrossAllProjects,
@@ -167,72 +167,72 @@ Widget overviewPage(AdminPageHostState host) {
         ],
       ),
       SizedBox(height: host.context.space(22)),
-      AdminGrid(
+      ConsoleGrid(
         maxColumns: 3,
         minTileWidth: 300,
         children: [
-          AdminSectionCard(
+          ConsoleSection(
             title: host.context.l10n.deploymentChecks,
             more: host.context.l10n.open,
             onMore: () => host.widget.onNavigate(host.context.l10n.health),
-            child: AdminDonutPanel(
+            child: DonutPanel(
               size: 132,
               center: '$checks',
               caption: 'checks',
               slices: [
-                AdminChartSlice(host.context.l10n.healthy, ok.toDouble(), AppColors.successOf(host.context)),
-                AdminChartSlice(host.context.l10n.worthALook, warn.toDouble(), AppColors.warningOf(host.context)),
-                AdminChartSlice(host.context.l10n.needFixing, fail.toDouble(), AppColors.dangerOf(host.context)),
+                ChartSlice(host.context.l10n.healthy, ok.toDouble(), AppColors.successOf(host.context)),
+                ChartSlice(host.context.l10n.worthALook, warn.toDouble(), AppColors.warningOf(host.context)),
+                ChartSlice(host.context.l10n.needFixing, fail.toDouble(), AppColors.dangerOf(host.context)),
               ],
             ),
           ),
-          AdminSectionCard(
+          ConsoleSection(
             title: host.context.l10n.recentAgentRuns,
-            child: AdminDonutPanel(
+            child: DonutPanel(
               size: 132,
               center: '${runs.length}',
               caption: 'runs',
               emptyLabel: host.context.l10n.noRunsYet,
               slices: [
-                AdminChartSlice(
+                ChartSlice(
                   host.context.l10n.finished,
-                  (runTones[AdminTone.ok] ?? 0).toDouble(),
+                  (runTones[StatusTone.ok] ?? 0).toDouble(),
                   AppColors.successOf(host.context),
                 ),
-                AdminChartSlice(
+                ChartSlice(
                   host.context.l10n.inProgress,
-                  (runTones[AdminTone.warn] ?? 0).toDouble(),
+                  (runTones[StatusTone.warn] ?? 0).toDouble(),
                   AppColors.cyanOf(host.context),
                 ),
-                AdminChartSlice(host.context.l10n.failed, failedRuns.toDouble(), AppColors.dangerOf(host.context)),
-                AdminChartSlice(host.context.l10n.other, (runTones[AdminTone.neutral] ?? 0).toDouble(), scheme.outline),
+                ChartSlice(host.context.l10n.failed, failedRuns.toDouble(), AppColors.dangerOf(host.context)),
+                ChartSlice(host.context.l10n.other, (runTones[StatusTone.neutral] ?? 0).toDouble(), scheme.outline),
               ],
             ),
           ),
-          AdminSectionCard(
+          ConsoleSection(
             title: host.context.l10n.thisNode,
             more: host.context.l10n.live2,
             onMore: () => host.widget.onNavigate(host.context.l10n.nodeHost),
             child: resources.isEmpty
-                ? AdminText(host.context.l10n.noHostReadingYet, style: host.muted())
+                ? ConsoleText(host.context.l10n.noHostReadingYet, style: host.muted())
                 : Wrap(
                     alignment: WrapAlignment.spaceAround,
                     spacing: host.context.space(8),
                     runSpacing: host.context.space(8),
                     children: [
-                      AdminGauge(
+                      ChartGauge(
                         size: 96,
                         thickness: 10,
                         label: 'CPU',
                         value: (load.isEmpty ? 0 : load.first) / (cores == 0 ? 1 : cores),
                       ),
-                      AdminGauge(
+                      ChartGauge(
                         size: 96,
                         thickness: 10,
                         label: host.context.l10n.memory,
                         value: asJsonNum(resources['mem_used_percent']) / 100,
                       ),
-                      AdminGauge(
+                      ChartGauge(
                         size: 96,
                         thickness: 10,
                         label: host.context.l10n.disk,
@@ -267,33 +267,33 @@ Widget usersPage(AdminPageHostState host) {
   final disabled = accounts.where((a) => status(a) == 'disabled').length;
   final pending = accounts.where((a) => status(a) == 'pending').length;
   final adminCount = accounts.where(isAdmin).length;
-  final palette = adminPalette(host.context);
+  final palette = chartPalette(host.context);
   return host.listPage(
-    overview: AdminGrid(
+    overview: ConsoleGrid(
       maxColumns: 2,
       minTileWidth: 340,
       children: [
-        AdminSectionCard(
+        ConsoleSection(
           title: host.context.l10n.accounts,
-          child: AdminDonutPanel(
+          child: DonutPanel(
             size: 132,
             center: '${accounts.length}',
             caption: 'accounts',
             slices: [
-              AdminChartSlice(host.context.l10n.active, active.toDouble(), AppColors.successOf(host.context)),
-              AdminChartSlice(host.context.l10n.pending, pending.toDouble(), AppColors.warningOf(host.context)),
-              AdminChartSlice(host.context.l10n.disabled, disabled.toDouble(), AppColors.dangerOf(host.context)),
+              ChartSlice(host.context.l10n.active, active.toDouble(), AppColors.successOf(host.context)),
+              ChartSlice(host.context.l10n.pending, pending.toDouble(), AppColors.warningOf(host.context)),
+              ChartSlice(host.context.l10n.disabled, disabled.toDouble(), AppColors.dangerOf(host.context)),
             ],
           ),
         ),
-        AdminSectionCard(
+        ConsoleSection(
           title: host.context.l10n.largestWallets,
-          child: AdminBarList(
+          child: BarList(
             maxItems: 4,
             empty: host.context.l10n.noWalletHoldsCreditsYet,
             items: [
               for (var i = 0; i < accounts.length; i++)
-                AdminChartSlice(
+                ChartSlice(
                   displayName(accounts[i]),
                   asJsonNum(accounts[i]['balance']),
                   palette[1],
@@ -307,40 +307,40 @@ Widget usersPage(AdminPageHostState host) {
     children: [
       host.searchBar(host.context.l10n.searchNameHandleEmailOrUser),
       SizedBox(height: host.context.space(12)),
-      AdminFilterChips<String>(
+      ConsoleFilters<String>(
         selected: host.filter,
         onSelected: (v) => host.update(() => host.filter = v),
         options: [
-          AdminFilterOption('all', host.context.l10n.everyone, count: accounts.length),
-          AdminFilterOption('active', host.context.l10n.active, count: active, icon: AppIcons.circleCheck),
+          ConsoleFilter('all', host.context.l10n.everyone, count: accounts.length),
+          ConsoleFilter('active', host.context.l10n.active, count: active, icon: AppIcons.circleCheck),
           if (pending > 0)
-            AdminFilterOption('pending', host.context.l10n.pending, count: pending, icon: AppIcons.hourglass),
-          AdminFilterOption('disabled', host.context.l10n.blocked, count: disabled, icon: AppIcons.blocked),
-          AdminFilterOption('admin', host.context.l10n.admins, count: adminCount, icon: AppIcons.shield),
+            ConsoleFilter('pending', host.context.l10n.pending, count: pending, icon: AppIcons.hourglass),
+          ConsoleFilter('disabled', host.context.l10n.blocked, count: disabled, icon: AppIcons.blocked),
+          ConsoleFilter('admin', host.context.l10n.admins, count: adminCount, icon: AppIcons.shield),
         ],
       ),
       SizedBox(height: host.context.space(14)),
-      AdminDataTable(
+      ConsoleTable(
         empty: q.isEmpty ? host.context.l10n.noAccountsRegisteredYet : host.context.l10n.noUsersMatch,
         onRowTap: (index) => showUser(host, rows[index]),
         columns: [
-          AdminTableColumn(host.context.l10n.user, width: 220),
-          AdminTableColumn(host.context.l10n.email, width: 210),
-          AdminTableColumn(host.context.l10n.role, width: 100),
-          AdminTableColumn(host.context.l10n.status, width: 110),
-          AdminTableColumn(host.context.l10n.balance, width: 110, align: TextAlign.end),
-          AdminTableColumn(host.context.l10n.lastSeen2, width: 130),
-          AdminTableColumn(host.context.l10n.actions, width: 260, align: TextAlign.end),
+          ConsoleColumn(host.context.l10n.user, width: 220),
+          ConsoleColumn(host.context.l10n.email, width: 210),
+          ConsoleColumn(host.context.l10n.role, width: 100),
+          ConsoleColumn(host.context.l10n.status, width: 110),
+          ConsoleColumn(host.context.l10n.balance, width: 110, align: TextAlign.end),
+          ConsoleColumn(host.context.l10n.lastSeen2, width: 130),
+          ConsoleColumn(host.context.l10n.actions, width: 172, align: TextAlign.end),
         ],
         rows: [
           for (final a in rows)
             [
               host.personCell(displayName(a), '@${a['handle'] ?? 'unknown'}', avatar: avatarOf(a)),
-              AdminText('${a['email'] ?? '—'}'),
+              ConsoleText('${a['email'] ?? '—'}'),
               isAdmin(a) ? const RoleBadge(admin: true) : const RoleBadge(admin: false),
-              AdminStatusPill(status(a)),
-              AdminText(credits(a['balance']), textAlign: TextAlign.end),
-              AdminText(adminDate(a['last_seen'] ?? a['created_at'])),
+              ConsoleStatus(status(a)),
+              ConsoleText(credits(a['balance']), textAlign: TextAlign.end),
+              ConsoleText(adminDate(a['last_seen'] ?? a['created_at'])),
               RowActions([
                 RowAction(host.context.l10n.editProfileAndAccess, AppIcons.pencil, () => editUser(host, a)),
                 RowAction(
@@ -366,7 +366,7 @@ Widget usersPage(AdminPageHostState host) {
         ],
       ),
       SizedBox(height: host.context.space(10)),
-      AdminText(host.context.l10n.ofUsers(rows.length, accounts.length), style: host.muted()),
+      ConsoleText(host.context.l10n.ofUsers(rows.length, accounts.length), style: host.muted()),
     ],
   );
 }
@@ -411,35 +411,35 @@ Widget projectsPage(AdminPageHostState host) {
   });
   final awake = spaces.where((s) => machineState(s) == 'awake').length;
   final totalSpend = spaces.fold<double>(0, (sum, s) => sum + asJsonNum(s['spent'] ?? asJsonMap(s['usage'])['spent']));
-  final palette = adminPalette(host.context);
+  final palette = chartPalette(host.context);
   // Expo never calls spaces.admins_space_*; no admins-space card.
   return host.listPage(
-    overview: AdminGrid(
+    overview: ConsoleGrid(
       maxColumns: 2,
       minTileWidth: 340,
       children: [
-        AdminSectionCard(
+        ConsoleSection(
           title: host.context.l10n.computers,
           subtitle: host.context.l10n.awakeComputersAreBilledByThe,
-          child: AdminDonutPanel(
+          child: DonutPanel(
             size: 132,
             center: '${spaces.length}',
             caption: 'projects',
             slices: [
-              AdminChartSlice(host.context.l10n.awake, awake.toDouble(), AppColors.successOf(host.context)),
-              AdminChartSlice(host.context.l10n.asleepOrNone, (spaces.length - awake).toDouble(), palette.first),
+              ChartSlice(host.context.l10n.awake, awake.toDouble(), AppColors.successOf(host.context)),
+              ChartSlice(host.context.l10n.asleepOrNone, (spaces.length - awake).toDouble(), palette.first),
             ],
           ),
         ),
-        AdminSectionCard(
+        ConsoleSection(
           title: host.context.l10n.topSpenders,
           subtitle: host.context.l10n.totalAcrossProjects(credits(totalSpend)),
-          child: AdminBarList(
+          child: BarList(
             maxItems: 4,
             empty: host.context.l10n.noProjectHasSpentAnythingYet,
             items: [
               for (final s in spaces)
-                AdminChartSlice(
+                ChartSlice(
                   '${s['name'] ?? s['id']}',
                   asJsonNum(s['spent'] ?? asJsonMap(s['usage'])['spent']),
                   palette[1],
@@ -478,7 +478,7 @@ Widget projectsPage(AdminPageHostState host) {
                   children: [
                     Icon(icon, size: host.context.iconSize(18)),
                     SizedBox(width: host.context.space(10)),
-                    AdminText(label),
+                    ConsoleText(label),
                   ],
                 ),
               ),
@@ -486,26 +486,26 @@ Widget projectsPage(AdminPageHostState host) {
         ),
       ),
       SizedBox(height: host.context.space(12)),
-      AdminFilterChips<String>(
+      ConsoleFilters<String>(
         selected: host.filter,
         onSelected: (v) => host.update(() => host.filter = v),
         options: [
-          AdminFilterOption('all', host.context.l10n.allProjects, count: spaces.length),
-          AdminFilterOption('awake', host.context.l10n.awake, count: awake, icon: AppIcons.zap),
-          AdminFilterOption('asleep', host.context.l10n.asleep, count: spaces.length - awake, icon: AppIcons.moon),
+          ConsoleFilter('all', host.context.l10n.allProjects, count: spaces.length),
+          ConsoleFilter('awake', host.context.l10n.awake, count: awake, icon: AppIcons.zap),
+          ConsoleFilter('asleep', host.context.l10n.asleep, count: spaces.length - awake, icon: AppIcons.moon),
         ],
       ),
       SizedBox(height: host.context.space(14)),
-      AdminDataTable(
+      ConsoleTable(
         empty: spaces.isEmpty ? host.context.l10n.noProjectsCreatedYet : host.context.l10n.noProjectsMatch,
         onRowTap: (index) => showProject(host, rows[index]),
         columns: [
-          AdminTableColumn(host.context.l10n.project, width: 260),
-          AdminTableColumn(host.context.l10n.owner, width: 160),
-          AdminTableColumn(host.context.l10n.agents, width: 90, align: TextAlign.end),
-          AdminTableColumn(host.context.l10n.machine, width: 120),
-          AdminTableColumn(host.context.l10n.spend, width: 120, align: TextAlign.end),
-          AdminTableColumn(host.context.l10n.created, width: 150),
+          ConsoleColumn(host.context.l10n.project, width: 260),
+          ConsoleColumn(host.context.l10n.owner, width: 160),
+          ConsoleColumn(host.context.l10n.agents, width: 90, align: TextAlign.end),
+          ConsoleColumn(host.context.l10n.machine, width: 120),
+          ConsoleColumn(host.context.l10n.spend, width: 120, align: TextAlign.end),
+          ConsoleColumn(host.context.l10n.created, width: 150),
         ],
         rows: [
           for (final s in rows)
@@ -527,16 +527,16 @@ Widget projectsPage(AdminPageHostState host) {
                   ),
                 ],
               ),
-              AdminText(owner(s)),
-              AdminText('${s['agents'] ?? asJsonList(s['workers']).length}', textAlign: TextAlign.end),
-              AdminStatusPill(machineState(s)),
-              AdminText(credits(s['spent'] ?? asJsonMap(s['usage'])['spent']), textAlign: TextAlign.end),
-              AdminText(adminDate(s['created_at'])),
+              ConsoleText(owner(s)),
+              ConsoleText('${s['agents'] ?? asJsonList(s['workers']).length}', textAlign: TextAlign.end),
+              ConsoleStatus(machineState(s)),
+              ConsoleText(credits(s['spent'] ?? asJsonMap(s['usage'])['spent']), textAlign: TextAlign.end),
+              ConsoleText(adminDate(s['created_at'])),
             ],
         ],
       ),
       SizedBox(height: host.context.space(10)),
-      AdminText(host.context.l10n.projectsTapARowForOverview(rows.length), style: host.muted()),
+      ConsoleText(host.context.l10n.projectsTapARowForOverview(rows.length), style: host.muted()),
     ],
   );
 }

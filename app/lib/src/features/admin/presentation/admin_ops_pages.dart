@@ -9,15 +9,15 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_chip.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_charts.dart';
+import '../../../shared/console/console_rows.dart';
+import '../../../shared/console/console_table.dart';
+import '../../../shared/console/console_text.dart';
+import '../../../shared/console/console_tone.dart';
 import '../../../shared/widgets/avatar.dart';
-import 'admin_cards.dart';
-import 'admin_charts.dart';
 import 'admin_format.dart';
 import 'admin_page_host.dart';
-import 'admin_rows.dart';
-import 'admin_table.dart';
-import 'admin_tone.dart';
-import 'admin_widgets.dart';
 
 Widget liveChip(AdminPageHostState host, String period) => AppChip(
   label: host.live ? host.context.l10n.live(period) : host.context.l10n.paused,
@@ -37,14 +37,14 @@ Widget nodePage(AdminPageHostState host) {
   final load = doubleList(r['load_avg']);
   final cores = asJsonNum(r['cpu_cores'], fallback: 1);
   final memoryPercent = asJsonNum(r['mem_used_percent']);
-  final palette = adminPalette(host.context);
+  final palette = chartPalette(host.context);
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Row(
         children: [
           Expanded(
-            child: AdminText(
+            child: ConsoleText(
               '${node['id'] ?? 'This node'}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -55,21 +55,21 @@ Widget nodePage(AdminPageHostState host) {
         ],
       ),
       SizedBox(height: host.context.space(12)),
-      AdminSectionCard(
+      ConsoleSection(
         title: host.context.l10n.resources,
         child: Wrap(
           alignment: WrapAlignment.spaceAround,
           spacing: host.context.space(8),
           runSpacing: host.context.space(12),
           children: [
-            AdminGauge(
+            ChartGauge(
               label: host.context.l10n.cpuLoad,
               value: (load.isEmpty ? 0 : load.first) / (cores == 0 ? 1 : cores),
               size: 96,
               thickness: 10,
             ),
-            AdminGauge(size: 96, thickness: 10, label: host.context.l10n.memory, value: memoryPercent / 100),
-            AdminGauge(
+            ChartGauge(size: 96, thickness: 10, label: host.context.l10n.memory, value: memoryPercent / 100),
+            ChartGauge(
               size: 96,
               thickness: 10,
               label: host.context.l10n.disk,
@@ -79,22 +79,22 @@ Widget nodePage(AdminPageHostState host) {
         ),
       ),
       SizedBox(height: host.context.space(14)),
-      AdminGrid(
+      ConsoleGrid(
         children: [
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.modules,
             value: '${node['plugins'] ?? 0}',
             hint: '${node['goroutines'] ?? 0} goroutines',
             icon: AppIcons.puzzle,
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.uptime,
             value: uptime(r['host_uptime_sec']),
             hint: '${r['cpu_cores'] ?? '—'} cores',
             icon: AppIcons.timer,
             tone: AppColors.cyanOf(host.context),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.disk,
             value: '${asJsonNum(r['disk_used_percent']).round()}%',
             hint: '${bytes(r['disk_used_bytes'])} of ${bytes(r['disk_total_bytes'])}',
@@ -102,7 +102,7 @@ Widget nodePage(AdminPageHostState host) {
             progress: asJsonNum(r['disk_used_percent']) / 100,
             tone: AppColors.warningOf(host.context),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.runtime,
             value: '${node['go_version'] ?? '—'}',
             hint: host.context.l10n.process(bytes(r['process_rss_bytes'])),
@@ -116,14 +116,14 @@ Widget nodePage(AdminPageHostState host) {
         builder: (context, constraints) {
           final narrow = constraints.maxWidth < 700;
           final charts = <Widget>[
-            AdminLiveChart(
+            LiveChart(
               label: context.l10n.cpuLoad,
               samples: host.cpu,
               value: '${(host.cpu.isEmpty ? 0 : host.cpu.last).round()}%',
               subtitle: '${appL10n.data('load')} ${load.map((v) => v.toStringAsFixed(2)).join(' / ')}',
               color: AppColors.cyanOf(context),
             ),
-            AdminLiveChart(
+            LiveChart(
               label: context.l10n.memory,
               samples: host.memory,
               value: '${memoryPercent.round()}%',
@@ -155,13 +155,13 @@ Widget nodePage(AdminPageHostState host) {
         },
       ),
       SizedBox(height: host.context.space(14)),
-      AdminList(
+      ConsoleList(
         title: host.context.l10n.moduleHealth,
         rows: [
           for (final p in plugins)
-            AdminRow(
+            ConsoleRow(
               leading: Icon(
-                adminToneIcon(p['ok'] == true ? AdminTone.ok : AdminTone.bad),
+                statusIcon(p['ok'] == true ? StatusTone.ok : StatusTone.bad),
                 color: p['ok'] == true ? AppColors.successOf(host.context) : AppColors.dangerOf(host.context),
               ),
               title: '${p['name']}',
@@ -172,11 +172,11 @@ Widget nodePage(AdminPageHostState host) {
         empty: host.context.l10n.noTelemetryYet,
       ),
       SizedBox(height: host.context.space(14)),
-      AdminList(
+      ConsoleList(
         title: host.context.l10n.mesh,
         rows: [
           for (final n in nodes)
-            AdminRow(
+            ConsoleRow(
               leading: AppAvatar(
                 '${n['id']}',
                 size: 36,
@@ -216,24 +216,24 @@ Widget nodePluginsPage(AdminPageHostState host) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      AdminGrid(
+      ConsoleGrid(
         maxColumns: 3,
         minTileWidth: 180,
         children: [
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.loaded,
             value: '$loadedCount / ${plugins.length}',
             icon: AppIcons.puzzle,
             progress: plugins.isEmpty ? 0 : loadedCount / plugins.length,
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.activeAdapters,
             value: '${active.length}',
             hint: active.entries.map((e) => '${e.key}: ${e.value}').join(' · '),
             icon: AppIcons.cable,
             tone: AppColors.cyanOf(host.context),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.errors,
             value: '$errors',
             icon: AppIcons.circleAlert,
@@ -244,35 +244,35 @@ Widget nodePluginsPage(AdminPageHostState host) {
       SizedBox(height: host.context.space(18)),
       host.searchBar(host.context.l10n.searchNamespacesAndAdapters),
       SizedBox(height: host.context.space(12)),
-      AdminFilterChips<String>(
+      ConsoleFilters<String>(
         selected: host.filter,
         onSelected: (v) => host.update(() => host.filter = v),
         options: [
-          AdminFilterOption('all', host.context.l10n.all, count: plugins.length),
-          AdminFilterOption(
+          ConsoleFilter('all', host.context.l10n.all, count: plugins.length),
+          ConsoleFilter(
             'namespace',
             host.context.l10n.namespaces,
             icon: AppIcons.code,
             count: plugins.where((p) => '${p['type']}' != 'adapter').length,
           ),
-          AdminFilterOption(
+          ConsoleFilter(
             'adapter',
             host.context.l10n.adapters2,
             icon: AppIcons.cable,
             count: plugins.where((p) => '${p['type']}' == 'adapter').length,
           ),
           if (errors > 0)
-            AdminFilterOption('error', host.context.l10n.withErrors, icon: AppIcons.circleAlert, count: errors),
+            ConsoleFilter('error', host.context.l10n.withErrors, icon: AppIcons.circleAlert, count: errors),
         ],
       ),
       SizedBox(height: host.context.space(16)),
       for (final group in groups.entries) ...[
-        AdminList(
+        ConsoleList(
           title: group.key,
           empty: '',
           rows: [
             for (final p in group.value)
-              AdminRow(
+              ConsoleRow(
                 leading: AppAvatar(
                   '${p['name']}',
                   size: 36,
@@ -319,7 +319,7 @@ Widget nodePluginsPage(AdminPageHostState host) {
         SizedBox(height: host.context.space(14)),
       ],
       if (groups.isEmpty)
-        AdminEmptyState(
+        ConsoleEmpty(
           host.context.l10n.noModulesMatch,
           host.context.l10n.tryADifferentNamespaceOrAdapter,
           icon: AppIcons.puzzle,
@@ -360,14 +360,14 @@ Widget logsPage(AdminPageHostState host) {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       host.toolbar(
-        AdminFilterChips<String>(
+        ConsoleFilters<String>(
           selected: host.filter,
           onSelected: (v) => host.update(() => host.filter = v),
           options: [
-            AdminFilterOption('all', host.context.l10n.all, count: all.length),
-            AdminFilterOption('log', host.context.l10n.info, count: count('log'), icon: AppIcons.info),
-            AdminFilterOption('warn', host.context.l10n.warnings, count: count('warn'), icon: AppIcons.warning),
-            AdminFilterOption('error', host.context.l10n.errors, count: count('error'), icon: AppIcons.circleAlert),
+            ConsoleFilter('all', host.context.l10n.all, count: all.length),
+            ConsoleFilter('log', host.context.l10n.info, count: count('log'), icon: AppIcons.info),
+            ConsoleFilter('warn', host.context.l10n.warnings, count: count('warn'), icon: AppIcons.warning),
+            ConsoleFilter('error', host.context.l10n.errors, count: count('error'), icon: AppIcons.circleAlert),
           ],
         ),
         [
@@ -384,20 +384,20 @@ Widget logsPage(AdminPageHostState host) {
       ),
       if (recent.isNotEmpty) ...[
         SizedBox(height: host.context.space(14)),
-        AdminSectionCard(
+        ConsoleSection(
           title: host.context.l10n.eventsPerMinute,
-          child: AdminColumnChart(
+          child: ColumnChart(
             height: 84,
             columns: [
               for (final m in recent)
-                AdminColumn(m, [
-                  AdminChartSlice(
+                ChartColumn(m, [
+                  ChartSlice(
                     'info',
                     ((buckets[m]!['log'] ?? 0) + (buckets[m]!['debug'] ?? 0)).toDouble(),
                     scheme.primary.withValues(alpha: .55),
                   ),
-                  AdminChartSlice('warn', (buckets[m]!['warn'] ?? 0).toDouble(), AppColors.warningOf(host.context)),
-                  AdminChartSlice('error', (buckets[m]!['error'] ?? 0).toDouble(), AppColors.dangerOf(host.context)),
+                  ChartSlice('warn', (buckets[m]!['warn'] ?? 0).toDouble(), AppColors.warningOf(host.context)),
+                  ChartSlice('error', (buckets[m]!['error'] ?? 0).toDouble(), AppColors.dangerOf(host.context)),
                 ]),
             ],
           ),
@@ -406,7 +406,7 @@ Widget logsPage(AdminPageHostState host) {
       SizedBox(height: host.context.space(14)),
       host.searchBar(host.context.l10n.filterByText),
       SizedBox(height: host.context.space(14)),
-      AdminList(
+      ConsoleList(
         title: '${rows.length} lines${all.length >= 500 ? ' · showing latest' : ''}',
         empty: host.context.l10n.noLinesYetForThisFilter,
         emptyIcon: AppIcons.scrollText,
@@ -423,7 +423,7 @@ Widget logsPage(AdminPageHostState host) {
         ],
       ),
       SizedBox(height: host.context.space(8)),
-      AdminText(
+      ConsoleText(
         host.live
             ? host.context.l10n.updatedAtLive(TimeOfDay.now().format(host.context))
             : host.context.l10n.updatedAtPaused(TimeOfDay.now().format(host.context)),

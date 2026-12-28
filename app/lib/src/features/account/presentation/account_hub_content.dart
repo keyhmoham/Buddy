@@ -16,10 +16,10 @@ import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/sky_ui.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../../../domain/models/bale_pay.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_table.dart';
+import '../../../shared/console/console_text.dart';
 import '../../../shared/widgets/avatar.dart';
-import '../../admin/presentation/admin_cards.dart';
-import '../../admin/presentation/admin_table.dart';
-import '../../admin/presentation/admin_widgets.dart';
 import '../domain/account_area.dart';
 import 'account_format.dart';
 

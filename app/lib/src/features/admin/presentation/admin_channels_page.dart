@@ -7,10 +7,10 @@ import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_text.dart';
 import '../data/admin_reads.dart';
-import 'admin_cards.dart';
 import 'admin_trust_parts.dart';
-import 'admin_widgets.dart';
 
 class ChannelsAdmin extends AdminSettingsForm {
   const ChannelsAdmin({super.key});
@@ -85,7 +85,7 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AdminText(
+        ConsoleText(
           context.l10n.peopleLinkTheirChatApps,
           style: TextStyle(
             fontSize: context.text.label,
@@ -94,12 +94,12 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
           ),
         ),
         SizedBox(height: context.space(16)),
-        AdminSectionCard(
+        ConsoleSection(
           title: 'Telegram',
           trailing: asJsonMap(d['telegram'])['enabled'] == true
-              ? const AdminStatusPill('live')
-              : const AdminStatusPill('disabled'),
-          child: AdminText(
+              ? const ConsoleStatus('live')
+              : const ConsoleStatus('disabled'),
+          child: ConsoleText(
             asJsonMap(d['telegram'])['enabled'] == true
                 ? context.l10n.theBotIsSetUpIn("${asJsonMap(d['telegram'])['app_id']}")
                 : context.l10n.setDecillionTelegramBotTokenDecillion,
@@ -107,9 +107,9 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
         ),
         SizedBox(height: context.space(12)),
         for (final p in _providers.entries) ...[
-          AdminSectionCard(
+          ConsoleSection(
             title: p.value.$1,
-            trailing: (enabled[p.key] ?? false) ? const AdminStatusPill('live') : const AdminStatusPill('disabled'),
+            trailing: (enabled[p.key] ?? false) ? const ConsoleStatus('live') : const ConsoleStatus('disabled'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -157,7 +157,7 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
                       });
                     },
                     icon: Icon(AppIcons.save, size: context.iconSize(18)),
-                    label: AdminText(context.l10n.save2(p.value.$1)),
+                    label: ConsoleText(context.l10n.save2(p.value.$1)),
                   ),
                 ),
               ],
@@ -175,13 +175,9 @@ class BrokersAdmin extends StatelessWidget {
   const BrokersAdmin({super.key});
 
   @override
-  Widget build(BuildContext context) => AdminSectionCard(
+  Widget build(BuildContext context) => ConsoleSection(
     title: context.l10n.composioAndArcade,
     subtitle: context.l10n.connectorHubsBringHundredsOfApps,
-    child: AdminEmptyState(
-      context.l10n.noConnectorHubs,
-      context.l10n.presetsFromTheNodeAppearHere,
-      icon: AppIcons.puzzle,
-    ),
+    child: ConsoleEmpty(context.l10n.noConnectorHubs, context.l10n.presetsFromTheNodeAppearHere, icon: AppIcons.puzzle),
   );
 }

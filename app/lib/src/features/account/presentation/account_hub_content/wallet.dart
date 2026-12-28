@@ -194,13 +194,13 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
         ),
         if (active.isNotEmpty) ...[
           SizedBox(height: context.space(18)),
-          AdminSectionCard(
+          ConsoleSection(
             title: context.l10n.creditsThatExpire,
             subtitle: context.l10n.grantedCreditsAreUsedFirstAnd,
             child: Column(
               children: [
                 for (final g in active)
-                  AdminKeyValue(
+                  ConsoleFact(
                     '${g['base_description'] ?? appL10n.data('Granted credits')} · ${signedCredits(g['amount'])}',
                     'expires ${accountDate(g['expires_at'])}',
                   ),
@@ -231,20 +231,20 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
           ],
         ),
         SizedBox(height: context.space(9)),
-        AdminDataTable(
+        ConsoleTable(
           empty: context.l10n.noWalletActivityYet2,
           columns: [
-            AdminTableColumn(context.l10n.when, width: 170),
-            AdminTableColumn(context.l10n.description, width: 340),
-            AdminTableColumn(context.l10n.type, width: 130),
-            AdminTableColumn(context.l10n.amount, width: 130, align: TextAlign.end),
+            ConsoleColumn(context.l10n.when, width: 170),
+            ConsoleColumn(context.l10n.description, width: 340),
+            ConsoleColumn(context.l10n.type, width: 130),
+            ConsoleColumn(context.l10n.amount, width: 130, align: TextAlign.end),
           ],
           rows: [
             for (final e in activity)
               [
                 Text(accountDate(e['created_at'])),
                 Text('${e['description'] ?? ''}'.isEmpty ? context.l10n.walletEntry : '${e['description']}'),
-                AdminStatusPill(e['grant_status'] == 'expired' ? 'expired' : '${e['type'] ?? 'entry'}'),
+                ConsoleStatus(e['grant_status'] == 'expired' ? 'expired' : '${e['type'] ?? 'entry'}'),
                 Text(signedCredits(e['amount']), textAlign: TextAlign.end),
               ],
           ],
@@ -275,7 +275,7 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
                               credits(p['amount'] ?? p['credits']),
                               style: TextStyle(fontWeight: context.weight(700)),
                             ),
-                            AdminStatusPill('${p['status'] ?? 'credited'}'),
+                            ConsoleStatus('${p['status'] ?? 'credited'}'),
                           ],
                         ),
                       ),
@@ -335,16 +335,16 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
           ],
         ),
         SizedBox(height: context.space(18)),
-        AdminDataTable(
+        ConsoleTable(
           empty: context.l10n.noProjectUsageYet2,
           columns: [
-            AdminTableColumn(context.l10n.project, width: 260),
-            AdminTableColumn(context.l10n.agent, width: 120, align: TextAlign.end),
-            AdminTableColumn(context.l10n.compute, width: 120, align: TextAlign.end),
-            AdminTableColumn(context.l10n.apps, width: 120, align: TextAlign.end),
-            AdminTableColumn(context.l10n.models, width: 120, align: TextAlign.end),
-            AdminTableColumn(context.l10n.total, width: 130, align: TextAlign.end),
-            AdminTableColumn(context.l10n.details, width: 130, align: TextAlign.end),
+            ConsoleColumn(context.l10n.project, width: 260),
+            ConsoleColumn(context.l10n.agent, width: 120, align: TextAlign.end),
+            ConsoleColumn(context.l10n.compute, width: 120, align: TextAlign.end),
+            ConsoleColumn(context.l10n.apps, width: 120, align: TextAlign.end),
+            ConsoleColumn(context.l10n.models, width: 120, align: TextAlign.end),
+            ConsoleColumn(context.l10n.total, width: 130, align: TextAlign.end),
+            ConsoleColumn(context.l10n.details, width: 130, align: TextAlign.end),
           ],
           rows: [
             for (final p in rows)
@@ -369,14 +369,14 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
   Widget _creditRequests() {
     final requests = asJsonMaps(asJsonMap(widget.results['finance.credit_requests_mine'])['requests']);
     final pending = requests.where((r) => '${r['status']}' == 'pending').toList();
-    return AdminSectionCard(
+    return ConsoleSection(
       title: context.l10n.complimentaryCredits,
       subtitle: pending.isEmpty ? context.l10n.askTheNodeAdminForFree2 : context.l10n.youHaveARequestWaitingFor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (final r in pending.take(3))
-            AdminKeyValue('${r['reason'] ?? 'Credit request'}', 'pending · ${accountDate(r['created_at'])}'),
+            ConsoleFact('${r['reason'] ?? 'Credit request'}', 'pending · ${accountDate(r['created_at'])}'),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: OutlinedButton.icon(

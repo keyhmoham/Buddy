@@ -10,14 +10,14 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_chip.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/row_parts.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_charts.dart';
+import '../../../shared/console/console_rows.dart';
+import '../../../shared/console/console_text.dart';
 import '../../../shared/widgets/avatar.dart';
-import 'admin_cards.dart';
-import 'admin_charts.dart';
 import 'admin_format.dart';
 import 'admin_page_host.dart';
 import 'admin_people_pages.dart';
-import 'admin_rows.dart';
-import 'admin_widgets.dart';
 
 Widget sandboxesPage(AdminPageHostState host) {
   final response = asJsonMap(host.widget.results['spaces.admin_sandboxes']);
@@ -26,7 +26,7 @@ Widget sandboxesPage(AdminPageHostState host) {
   final stray = rows.where((r) => !mine.contains(r)).toList();
   List<Widget> rowsOf(List<Map<String, dynamic>> values) => [
     for (final row in values)
-      AdminRow(
+      ConsoleRow(
         leading: AppAvatar('${asJsonMap(row['project'])['name'] ?? row['id']}', size: 36, icon: AppIcons.monitor),
         title: '${asJsonMap(row['project'])['name'] ?? row['machine'] ?? row['name'] ?? 'Unknown machine'}',
         subtitle: host.context.l10n.started2("${row['id']}", adminDate(row['started_at'] ?? row['created_at'])),
@@ -43,27 +43,27 @@ Widget sandboxesPage(AdminPageHostState host) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      AdminGrid(
+      ConsoleGrid(
         maxColumns: 2,
         minTileWidth: 340,
         children: [
-          AdminSectionCard(
+          ConsoleSection(
             title: host.context.l10n.runningNow,
             subtitle: host.context.l10n.everyOneIsBilledByProvider(
               '${response['provider'] ?? host.context.l10n.theProvider}',
             ),
-            child: AdminDonutPanel(
+            child: DonutPanel(
               size: 132,
               center: '${rows.length}',
               caption: 'machines',
               emptyLabel: host.context.l10n.noneRunning,
               slices: [
-                AdminChartSlice(
+                ChartSlice(
                   host.context.l10n.projectsComputers,
                   mine.length.toDouble(),
                   AppColors.successOf(host.context),
                 ),
-                AdminChartSlice(
+                ChartSlice(
                   host.context.l10n.notUsedByAProject,
                   stray.length.toDouble(),
                   AppColors.warningOf(host.context),
@@ -71,7 +71,7 @@ Widget sandboxesPage(AdminPageHostState host) {
               ],
             ),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.notUsedByAProject,
             value: '${stray.length}',
             hint: stray.isEmpty
@@ -84,7 +84,7 @@ Widget sandboxesPage(AdminPageHostState host) {
       ),
       if (stray.isNotEmpty) ...[
         SizedBox(height: host.context.space(16)),
-        AdminList(
+        ConsoleList(
           title: host.context.l10n.notUsedByAProject,
           subtitle: host.context.l10n.theseRunAtTheProviderBut,
           rows: rowsOf(stray),
@@ -92,7 +92,7 @@ Widget sandboxesPage(AdminPageHostState host) {
         ),
       ],
       SizedBox(height: host.context.space(16)),
-      AdminList(
+      ConsoleList(
         title: host.context.l10n.projectsComputers,
         rows: rowsOf(mine),
         empty: host.context.l10n.noProjectComputerIsRunningRight,
@@ -129,7 +129,7 @@ Widget storagePage(AdminPageHostState host) {
   final usedAll = all.where((v) => asJsonMap(v['project']).isNotEmpty).length;
   List<Widget> rowsOf(List<Map<String, dynamic>> values) => [
     for (final v in values)
-      AdminRow(
+      ConsoleRow(
         leading: AppAvatar(
           '${asJsonMap(v['project'])['name'] ?? v['name'] ?? v['id']}',
           size: 36,
@@ -151,24 +151,24 @@ Widget storagePage(AdminPageHostState host) {
       ),
   ];
   return host.listPage(
-    overview: AdminGrid(
+    overview: ConsoleGrid(
       maxColumns: 2,
       minTileWidth: 340,
       children: [
-        AdminSectionCard(
+        ConsoleSection(
           title: host.context.l10n.volumes,
           subtitle: '${response['provider'] ?? 'Provider'} storage',
-          child: AdminDonutPanel(
+          child: DonutPanel(
             size: 132,
             center: '${all.length}',
             caption: 'volumes',
             slices: [
-              AdminChartSlice(
+              ChartSlice(
                 host.context.l10n.holdingAProjectSFiles,
                 usedAll.toDouble(),
                 AppColors.successOf(host.context),
               ),
-              AdminChartSlice(
+              ChartSlice(
                 host.context.l10n.withNoProject,
                 (all.length - usedAll).toDouble(),
                 AppColors.warningOf(host.context),
@@ -176,7 +176,7 @@ Widget storagePage(AdminPageHostState host) {
             ],
           ),
         ),
-        AdminStatCard(
+        ConsoleFigure(
           label: host.context.l10n.withNoProject,
           value: '${all.length - usedAll}',
           hint: host.context.l10n.leftFromDeletedProjectsOrNot,
@@ -188,14 +188,14 @@ Widget storagePage(AdminPageHostState host) {
     children: [
       host.searchBar(host.context.l10n.searchByProjectVolumeNameOr),
       SizedBox(height: host.context.space(16)),
-      AdminList(
+      ConsoleList(
         title: host.context.l10n.projects(used.length),
         rows: rowsOf(used),
         empty: host.context.l10n.noVolumeHoldsAProjectS,
       ),
       if (unused.isNotEmpty) ...[
         SizedBox(height: host.context.space(16)),
-        AdminList(
+        ConsoleList(
           title: host.context.l10n.noProject(unused.length),
           subtitle: host.context.l10n.nothingOnThisNodeUsesThese,
           rows: rowsOf(unused),
@@ -236,18 +236,18 @@ Widget categoriesPage(AdminPageHostState host) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      AdminGrid(
+      ConsoleGrid(
         maxColumns: 2,
         minTileWidth: 260,
         children: [
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.shownInTheMarket,
             value: '${enabled.length}',
             hint: host.context.l10n.tapACategoryBelowToTurn,
             icon: AppIcons.shapes,
             progress: (builtIn.length + custom.length) == 0 ? 0 : enabled.length / (builtIn.length + custom.length),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.custom,
             value: '${custom.length}',
             hint: host.context.l10n.addedForThisNode,
@@ -264,7 +264,7 @@ Widget categoriesPage(AdminPageHostState host) {
         ],
       ),
       SizedBox(height: host.context.space(16)),
-      AdminSectionCard(
+      ConsoleSection(
         title: 'Built-in',
         subtitle: host.context.l10n.selectedCategoriesAreOfferedWhenListing,
         child: Wrap(
@@ -282,10 +282,10 @@ Widget categoriesPage(AdminPageHostState host) {
         ),
       ),
       SizedBox(height: host.context.space(14)),
-      AdminSectionCard(
+      ConsoleSection(
         title: host.context.l10n.custom,
         child: custom.where(match).isEmpty
-            ? AdminText(
+            ? ConsoleText(
                 custom.isEmpty
                     ? host.context.l10n.noCustomCategoriesYetAddOne
                     : host.context.l10n.noCustomCategoryMatches,

@@ -4,7 +4,7 @@ import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:buddy/src/features/admin/presentation/admin_screen.dart';
-import 'package:buddy/src/features/admin/presentation/admin_table.dart';
+import 'package:buddy/src/shared/console/console_table.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -121,7 +121,7 @@ void main() {
       'user dialog': (
         'Users',
         (t) async {
-          final row = find.descendant(of: find.byType(AdminDataTable), matching: find.text('Ada Lovelace'));
+          final row = find.descendant(of: find.byType(ConsoleTable), matching: find.text('Ada Lovelace'));
           await t.ensureVisible(row.first);
           await t.pump();
           await t.tap(row.first);
@@ -131,7 +131,7 @@ void main() {
       'project dialog': (
         'Projects',
         (t) async {
-          final row = find.descendant(of: find.byType(AdminDataTable), matching: find.textContaining('A project with'));
+          final row = find.descendant(of: find.byType(ConsoleTable), matching: find.textContaining('A project with'));
           await t.ensureVisible(row.first);
           await t.pump();
           await t.tap(row.first);

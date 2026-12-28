@@ -9,9 +9,9 @@ import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_chip.dart';
 import '../../../design/widgets/app_text_field.dart';
-import 'admin_cards.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_text.dart';
 import 'admin_model_editors.dart';
-import 'admin_widgets.dart';
 
 class PromptEditor extends StatefulWidget {
   const PromptEditor({super.key, required this.value, required this.onSave});
@@ -78,11 +78,11 @@ class _PromptEditorState extends State<PromptEditor> {
               }
             },
           ),
-          AdminGrid(
+          ConsoleGrid(
             maxColumns: 3,
             minTileWidth: 200,
             children: [
-              AdminStatCard(
+              ConsoleFigure(
                 label: context.l10n.length,
                 value: '$length',
                 hint: context.l10n.ofCharacters(limit),
@@ -90,14 +90,14 @@ class _PromptEditorState extends State<PromptEditor> {
                 progress: length / limit,
                 tone: over ? AppColors.dangerOf(context) : null,
               ),
-              AdminStatCard(
+              ConsoleFigure(
                 label: context.l10n.tokensPerTurn,
                 value: '≈$tokens',
                 hint: context.l10n.paidOnEveryAgentTurn,
                 icon: AppIcons.coins,
                 tone: tokens > 1500 ? AppColors.warningOf(context) : AppColors.successOf(context),
               ),
-              AdminStatCard(
+              ConsoleFigure(
                 label: context.l10n.rules,
                 value: '${controller.text.split('\n').where((l) => l.trim().isNotEmpty).length}',
                 hint: context.l10n.nonEmptyLines,
@@ -107,13 +107,13 @@ class _PromptEditorState extends State<PromptEditor> {
             ],
           ),
           SizedBox(height: context.space(16)),
-          AdminSectionCard(
+          ConsoleSection(
             title: context.l10n.platformRules,
             subtitle: context.l10n.addedToEveryAgentSInstructions,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AdminText(context.l10n.quickAdd, style: _labelStyle(context)),
+                ConsoleText(context.l10n.quickAdd, style: _labelStyle(context)),
                 SizedBox(height: context.space(8)),
                 Wrap(
                   spacing: context.space(8),

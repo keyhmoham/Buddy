@@ -11,9 +11,9 @@ import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../shared/console/console_text.dart';
 import '../data/admin_reads.dart';
 import 'admin_calls.dart';
-import 'admin_widgets.dart';
 
 /// Creates or edits an agent (or, with a non-agent kind, a tool's name and
 /// rate). The backbone is chosen from the node's configured models.
@@ -157,7 +157,7 @@ class _AgentFormState extends ConsumerState<AgentForm> {
           loading
               ? const SkeletonField()
               : providers.isEmpty
-              ? AdminText(context.l10n.noLlmProviderIsEnabledYet, style: TextStyle(color: scheme.onSurfaceVariant))
+              ? ConsoleText(context.l10n.noLlmProviderIsEnabledYet, style: TextStyle(color: scheme.onSurfaceVariant))
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

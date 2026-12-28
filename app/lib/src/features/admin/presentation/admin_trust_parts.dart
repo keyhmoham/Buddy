@@ -8,8 +8,8 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/copy_box.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../shared/console/console_text.dart';
 import '../../assistant/presentation/assistant_common.dart';
-import 'admin_widgets.dart';
 
 class Padded extends StatelessWidget {
   const Padded(this.child, {super.key});
@@ -56,7 +56,7 @@ abstract class AdminSettingsFormState<T extends AdminSettingsForm> extends Consu
   Widget build(BuildContext context) {
     final shown = ref.watch(read);
     if (shown.error case final error? when !shown.hasValue) {
-      return AdminEmptyState(context.l10n.couldNotLoad, errorText(error), icon: AppIcons.cloudOff);
+      return ConsoleEmpty(context.l10n.couldNotLoad, errorText(error), icon: AppIcons.cloudOff);
     }
     if (!shown.hasValue) return const SkeletonList(itemCount: 4);
     return body(shown.requireValue);

@@ -9,12 +9,12 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/copy_box.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_rows.dart';
+import '../../../shared/console/console_table.dart';
+import '../../../shared/console/console_text.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../data/admin_reads.dart';
-import 'admin_cards.dart';
-import 'admin_rows.dart';
-import 'admin_table.dart';
-import 'admin_widgets.dart';
 
 /// Admin: what people asked their Buddy / chat assistant.
 Widget adminAILogPage() => const _Padded(_AILogPage());
@@ -78,7 +78,7 @@ class _AILogPageState extends ConsumerState<_AILogPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AdminSearchField(
+        ConsoleSearchField(
           controller: _q,
           hint: context.l10n.searchPromptOrAnswer,
           onChanged: (_) => setState(() {}),
@@ -92,15 +92,15 @@ class _AILogPageState extends ConsumerState<_AILogPage> {
         if (read.isLoading && rows.isEmpty)
           const SkeletonList(itemCount: 5)
         else if (read.error case final error?)
-          AdminEmptyState(context.l10n.couldNotLoadAiLog, errorText(error), icon: AppIcons.cloudOff)
+          ConsoleEmpty(context.l10n.couldNotLoadAiLog, errorText(error), icon: AppIcons.cloudOff)
         else if (rows.isEmpty)
-          AdminEmptyState(
+          ConsoleEmpty(
             context.l10n.noAiLogRows,
             context.l10n.questionsPeopleAskTheirBuddyAppear,
             icon: AppIcons.scrollText,
           )
         else
-          AdminSectionCard(
+          ConsoleSection(
             title: context.l10n.recentAiActivity,
             subtitle: context.l10n.mostRecentEntries(rows.length),
             trailing: IconButton(
@@ -111,7 +111,7 @@ class _AILogPageState extends ConsumerState<_AILogPage> {
             child: Column(
               children: [
                 for (final r in rows)
-                  AdminRow(
+                  ConsoleRow(
                     leading: AppAvatar('${r['handle'] ?? r['kind'] ?? 'AI'}', size: 36, icon: AppIcons.spark),
                     title: '${r['prompt'] ?? r['plan'] ?? 'Ask'}',
                     subtitle: [
@@ -153,10 +153,10 @@ class _EmailTemplatesPageState extends ConsumerState<_EmailTemplatesPage> {
     final read = ref.watch(emailTemplatesProvider);
     if (read.isLoading) return const SkeletonList(itemCount: 4);
     if (!read.hasValue) {
-      return AdminEmptyState(context.l10n.couldNotLoadTemplates, '${read.error}', icon: AppIcons.cloudOff);
+      return ConsoleEmpty(context.l10n.couldNotLoadTemplates, '${read.error}', icon: AppIcons.cloudOff);
     }
     final templates = read.requireValue;
-    return AdminList(
+    return ConsoleList(
       title: context.l10n.emailTemplates,
       subtitle: context.l10n.siteEmailsTheNodeMaySend,
       trailing: IconButton(
@@ -166,13 +166,13 @@ class _EmailTemplatesPageState extends ConsumerState<_EmailTemplatesPage> {
       ),
       rows: [
         for (final t in templates)
-          AdminRow(
+          ConsoleRow(
             leading: AppAvatar('${t['name'] ?? t['key'] ?? 'Email'}', size: 36, icon: AppIcons.mailCheck),
             title: '${t['name'] ?? t['key'] ?? 'Email'}',
             subtitle: '${t['description'] ?? (t['content'] is Map ? (t['content'] as Map)['subject'] : '')}',
             end: FilledButton.tonal(
               onPressed: () => _previewTemplate('${t['key'] ?? ''}', '${t['name'] ?? t['key'] ?? 'Preview'}'),
-              child: AdminText(context.l10n.preview),
+              child: ConsoleText(context.l10n.preview),
             ),
           ),
       ],

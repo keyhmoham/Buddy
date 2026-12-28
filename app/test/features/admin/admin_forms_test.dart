@@ -5,7 +5,7 @@ import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
 import 'package:buddy/src/features/admin/data/admin_reads.dart';
-import 'package:buddy/src/features/admin/presentation/admin_charts.dart';
+import 'package:buddy/src/shared/console/console_charts.dart';
 import 'package:buddy/src/features/admin/presentation/admin_forms.dart';
 import 'package:buddy/src/features/admin/presentation/admin_page_content.dart';
 import 'package:flutter/material.dart';
@@ -247,7 +247,7 @@ void main() {
     await tester.tap(find.text('All time'));
     await tester.pump();
     expect(queries['finance.overview'], isEmpty);
-    expect(find.byType(AdminDonutChart), findsOneWidget);
+    expect(find.byType(DonutChart), findsOneWidget);
   });
 
   /// Pumps one admin page with [results] and records its direct actions.

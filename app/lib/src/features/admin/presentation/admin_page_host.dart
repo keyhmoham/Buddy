@@ -12,11 +12,11 @@ import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/soft_search_field.dart';
+import '../../../shared/console/console_table.dart';
+import '../../../shared/console/console_text.dart';
 import '../../../shared/widgets/avatar.dart';
 import 'admin_calls.dart';
-import 'admin_editors.dart';
 import 'admin_format.dart';
-import 'admin_widgets.dart';
 
 /// What every page of the console shares: the answers of the node it shows,
 /// the calls it makes, its search, sort and choices, and the live refresh.
@@ -189,7 +189,7 @@ class AdminPageHostState extends State<AdminPageHost> {
                   Icon(AppIcons.cloudOff, color: Theme.of(context).colorScheme.onErrorContainer),
                   SizedBox(width: context.space(12)),
                   Expanded(
-                    child: AdminText(
+                    child: ConsoleText(
                       errors.map((e) => '${e.key}: ${asJsonMap(e.value)['error']}').join('\n'),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onErrorContainer,
@@ -263,13 +263,13 @@ class AdminPageHostState extends State<AdminPageHost> {
             FilledButton.icon(
               onPressed: a.onTap,
               icon: Icon(a.icon, size: context.iconSize(18)),
-              label: AdminText(a.label),
+              label: ConsoleText(a.label),
             )
           else
             OutlinedButton.icon(
               onPressed: a.onTap,
               icon: Icon(a.icon, size: context.iconSize(18)),
-              label: AdminText(a.label),
+              label: ConsoleText(a.label),
             ),
         ],
         if (trailing != null) ...[SizedBox(width: context.space(4)), trailing],

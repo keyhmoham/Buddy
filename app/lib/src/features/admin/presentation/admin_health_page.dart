@@ -8,12 +8,12 @@ import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/app_inputs.dart';
-import 'admin_cards.dart';
-import 'admin_charts.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_charts.dart';
+import '../../../shared/console/console_text.dart';
+import '../../../shared/console/console_tone.dart';
 import 'admin_format.dart';
 import 'admin_page_host.dart';
-import 'admin_tone.dart';
-import 'admin_widgets.dart';
 
 Widget healthPage(AdminPageHostState host) {
   final report = asJsonMap(host.widget.results['admin.health']);
@@ -36,7 +36,7 @@ Widget healthPage(AdminPageHostState host) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      AdminHeroCard(
+      ConsoleSummary(
         tone: fail > 0
             ? AppColors.dangerOf(host.context)
             : warn > 0
@@ -54,40 +54,40 @@ Widget healthPage(AdminPageHostState host) {
           FilledButton.tonalIcon(
             onPressed: host.widget.onRefresh,
             icon: Icon(AppIcons.refreshCw, size: host.context.iconSize(18)),
-            label: const AdminText('Re-check'),
+            label: const ConsoleText('Re-check'),
           ),
         ],
-        visual: AdminDonutChart(
+        visual: DonutChart(
           size: 140,
           center: total == 0 ? '—' : '${(ok / total * 100).round()}%',
           caption: 'healthy',
           slices: [
-            AdminChartSlice(host.context.l10n.healthy, ok.toDouble(), AppColors.successOf(host.context)),
-            AdminChartSlice(host.context.l10n.worthALook, warn.toDouble(), AppColors.warningOf(host.context)),
-            AdminChartSlice(host.context.l10n.needFixing, fail.toDouble(), AppColors.dangerOf(host.context)),
+            ChartSlice(host.context.l10n.healthy, ok.toDouble(), AppColors.successOf(host.context)),
+            ChartSlice(host.context.l10n.worthALook, warn.toDouble(), AppColors.warningOf(host.context)),
+            ChartSlice(host.context.l10n.needFixing, fail.toDouble(), AppColors.dangerOf(host.context)),
           ],
         ),
       ),
       SizedBox(height: host.context.space(16)),
-      AdminGrid(
+      ConsoleGrid(
         maxColumns: 3,
         minTileWidth: 180,
         children: [
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.needFixing,
             value: '$fail',
             hint: fail > 0 ? host.context.l10n.brokenOrUnsafe : host.context.l10n.nothingBroken,
             icon: AppIcons.circleX,
             tone: fail > 0 ? AppColors.dangerOf(host.context) : AppColors.successOf(host.context),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.worthALook,
             value: '$warn',
             hint: host.context.l10n.worksButSomethingIsUnset,
             icon: AppIcons.circleAlert,
             tone: warn > 0 ? AppColors.warningOf(host.context) : null,
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.healthy,
             value: '$ok',
             icon: AppIcons.circleCheck,
@@ -97,10 +97,10 @@ Widget healthPage(AdminPageHostState host) {
       ),
       SizedBox(height: host.context.space(16)),
       for (final group in groups.entries) ...[
-        AdminSectionCard(
+        ConsoleSection(
           title: group.key,
-          trailing: AdminText(
-            '${group.value.where((c) => adminTone(statusOf(c)) == AdminTone.ok).length}/${group.value.length} ok',
+          trailing: ConsoleText(
+            '${group.value.where((c) => statusTone(statusOf(c)) == StatusTone.ok).length}/${group.value.length} ok',
             style: host.muted(),
           ),
           child: Column(
@@ -108,35 +108,35 @@ Widget healthPage(AdminPageHostState host) {
               for (final c in group.value)
                 Builder(
                   builder: (context) {
-                    final tone = adminTone(statusOf(c));
-                    final color = adminToneColor(context, tone);
+                    final tone = statusTone(statusOf(c));
+                    final color = statusColor(context, tone);
                     final detail = '${c['detail'] ?? c['message'] ?? ''}';
                     final fix = '${c['fix'] ?? ''}';
                     return Container(
                       margin: context.insets(const EdgeInsets.only(top: 6)),
                       padding: context.insets(const EdgeInsets.all(12)),
                       decoration: ShapeDecoration(
-                        color: tone == AdminTone.ok ? Colors.transparent : color.withValues(alpha: .08),
+                        color: tone == StatusTone.ok ? Colors.transparent : color.withValues(alpha: .08),
                         shape: context.style.shape(AppShape.controlOf(context)),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(adminToneIcon(tone), color: color, size: context.iconSize(22)),
+                          Icon(statusIcon(tone), color: color, size: context.iconSize(22)),
                           SizedBox(width: context.space(12)),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                AdminText(
+                                ConsoleText(
                                   '${c['label'] ?? c['name'] ?? c['id']}',
                                   style: TextStyle(fontWeight: context.weight(700)),
                                 ),
                                 if (detail.isNotEmpty) ...[
                                   SizedBox(height: context.space(3)),
-                                  AdminText(detail, style: host.muted()),
+                                  ConsoleText(detail, style: host.muted()),
                                 ],
-                                if (fix.isNotEmpty && tone != AdminTone.ok) ...[
+                                if (fix.isNotEmpty && tone != StatusTone.ok) ...[
                                   SizedBox(height: context.space(8)),
                                   Container(
                                     padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 6)),
@@ -154,7 +154,7 @@ Widget healthPage(AdminPageHostState host) {
                                         ),
                                         SizedBox(width: context.space(6)),
                                         Flexible(
-                                          child: AdminText(
+                                          child: ConsoleText(
                                             'Fix: $fix',
                                             style: TextStyle(
                                               fontSize: context.text.small,
@@ -181,7 +181,7 @@ Widget healthPage(AdminPageHostState host) {
         SizedBox(height: host.context.space(14)),
       ],
       if (checks.isEmpty && pluginHealth.isEmpty)
-        AdminEmptyState(
+        ConsoleEmpty(
           host.context.l10n.noHealthReport,
           host.context.l10n.reCheckTheDeploymentToLoad,
           icon: AppIcons.activity,

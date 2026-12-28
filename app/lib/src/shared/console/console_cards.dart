@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/l10n/l10n.dart';
-import '../../../design/customization/app_style.dart';
-import '../../../design/theme/theme_chrome.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/theme_roles.dart';
-import '../../../design/widgets/app_inputs.dart';
-import '../../../design/widgets/glass_surface.dart';
-import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/row_parts.dart';
-import 'admin_tone.dart';
+import '../../core/l10n/l10n.dart';
+import '../../design/customization/app_style.dart';
+import '../../design/theme/theme_chrome.dart';
+import '../../design/tokens/app_icons.dart';
+import '../../design/tokens/theme_roles.dart';
+import '../../design/widgets/app_inputs.dart';
+import '../../design/widgets/glass_surface.dart';
+import '../../design/widgets/page_parts.dart';
+import '../../design/widgets/row_parts.dart';
+import 'console_tone.dart';
 
 /// A key figure. [progress] adds a thin meter under the value, [footer] any
 /// small visual (a sparkline, a stacked bar). [tone] colours what stands beside
 /// the figure, never the figure itself, which has to be read.
-class AdminStatCard extends StatelessWidget {
-  const AdminStatCard({
+class ConsoleFigure extends StatelessWidget {
+  const ConsoleFigure({
     super.key,
     required this.label,
     required this.value,
@@ -106,8 +106,8 @@ class AdminStatCard extends StatelessWidget {
 
 /// The name of a part of a page, what it is about, and what can be done with
 /// all of it. It stands above the part, as everywhere in the app.
-class AdminSectionTitle extends StatelessWidget {
-  const AdminSectionTitle(this.title, {super.key, this.subtitle, this.trailing, this.more, this.onMore});
+class ConsoleTitle extends StatelessWidget {
+  const ConsoleTitle(this.title, {super.key, this.subtitle, this.trailing, this.more, this.onMore});
   final String title;
   final String? subtitle;
   final Widget? trailing;
@@ -154,8 +154,8 @@ class AdminSectionTitle extends StatelessWidget {
 }
 
 /// A part of a page in its own card, under its name.
-class AdminSectionCard extends StatelessWidget {
-  const AdminSectionCard({
+class ConsoleSection extends StatelessWidget {
+  const ConsoleSection({
     super.key,
     required this.title,
     required this.child,
@@ -176,7 +176,7 @@ class AdminSectionCard extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      AdminSectionTitle(title, subtitle: subtitle, trailing: trailing, more: more, onMore: onMore),
+      ConsoleTitle(title, subtitle: subtitle, trailing: trailing, more: more, onMore: onMore),
       GlassSurface(
         child: Padding(padding: context.insets(const EdgeInsets.all(16)), child: child),
       ),
@@ -185,8 +185,8 @@ class AdminSectionCard extends StatelessWidget {
 }
 
 /// The state of the whole page in one sentence, with a chart of it at the end.
-class AdminHeroCard extends StatelessWidget {
-  const AdminHeroCard({
+class ConsoleSummary extends StatelessWidget {
+  const ConsoleSummary({
     super.key,
     required this.title,
     required this.message,
@@ -248,8 +248,8 @@ class AdminHeroCard extends StatelessWidget {
 }
 
 /// How something is doing, as words beside a dot in the colour of it.
-class AdminStatusText extends StatelessWidget {
-  const AdminStatusText(this.status, {super.key});
+class ConsoleStatusText extends StatelessWidget {
+  const ConsoleStatusText(this.status, {super.key});
   final String status;
 
   @override
@@ -262,7 +262,7 @@ class AdminStatusText extends StatelessWidget {
         Container(
           width: 7,
           height: 7,
-          decoration: BoxDecoration(color: adminToneColor(context, adminTone(word)), shape: BoxShape.circle),
+          decoration: BoxDecoration(color: statusColor(context, statusTone(word)), shape: BoxShape.circle),
         ),
         SizedBox(width: context.space(6)),
         Flexible(
@@ -283,18 +283,18 @@ class AdminStatusText extends StatelessWidget {
   }
 }
 
-/// [AdminStatusText] on its own ground, at the end of a row.
-class AdminStatusPill extends StatelessWidget {
-  const AdminStatusPill(this.status, {super.key});
+/// [ConsoleStatusText] on its own ground, at the end of a row.
+class ConsoleStatus extends StatelessWidget {
+  const ConsoleStatus(this.status, {super.key});
   final String status;
 
   @override
   Widget build(BuildContext context) => Container(
     padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(8, 3, 10, 3)),
     decoration: ShapeDecoration(
-      color: adminToneColor(context, adminTone(status)).withValues(alpha: .15),
+      color: statusColor(context, statusTone(status)).withValues(alpha: .15),
       shape: context.style.shapeOf(context.corners(999)),
     ),
-    child: AdminStatusText(status),
+    child: ConsoleStatusText(status),
   );
 }

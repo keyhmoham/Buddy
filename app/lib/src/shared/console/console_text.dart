@@ -4,19 +4,19 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/l10n/l10n.dart';
-import '../../../core/utils/context_extensions.dart';
-import '../../../core/utils/error_text.dart';
-import '../../../design/theme/shapes.dart';
-import '../../../design/theme/style_context.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/page_tiles.dart';
-import '../../../design/widgets/row_parts.dart';
-import 'admin_cards.dart';
+import '../../core/l10n/l10n.dart';
+import '../../core/utils/context_extensions.dart';
+import '../../core/utils/error_text.dart';
+import '../../design/theme/shapes.dart';
+import '../../design/theme/style_context.dart';
+import '../../design/tokens/app_icons.dart';
+import '../../design/widgets/page_tiles.dart';
+import '../../design/widgets/row_parts.dart';
+import 'console_cards.dart';
 
 /// What stands in a card that has nothing to show, and why.
-class AdminEmptyState extends StatelessWidget {
-  const AdminEmptyState(this.title, this.body, {super.key, this.icon});
+class ConsoleEmpty extends StatelessWidget {
+  const ConsoleEmpty(this.title, this.body, {super.key, this.icon});
   final String title;
   final String body;
   final IconData? icon;
@@ -39,8 +39,8 @@ class AdminEmptyState extends StatelessWidget {
   );
 }
 
-class AdminKeyValue extends StatelessWidget {
-  const AdminKeyValue(this.label, this.value, {super.key, this.mono = false, this.color});
+class ConsoleFact extends StatelessWidget {
+  const ConsoleFact(this.label, this.value, {super.key, this.mono = false, this.color});
   final String label;
   final String value;
   final bool mono;
@@ -91,11 +91,17 @@ class AdminKeyValue extends StatelessWidget {
 }
 
 /// Lays [children] out in equal columns: [maxColumns] on wide screens, fewer
-/// as the width shrinks. Key figures ([AdminStatCard]) stand two beside each
+/// as the width shrinks. Key figures ([ConsoleFigure]) stand two beside each
 /// other on a phone, all of one height, and fill their last line; anything
 /// else takes the whole width there.
-class AdminGrid extends StatelessWidget {
-  const AdminGrid({super.key, required this.children, this.maxColumns = 4, this.minTileWidth = 220, this.spacing = 12});
+class ConsoleGrid extends StatelessWidget {
+  const ConsoleGrid({
+    super.key,
+    required this.children,
+    this.maxColumns = 4,
+    this.minTileWidth = 220,
+    this.spacing = 12,
+  });
   final List<Widget> children;
   final int maxColumns;
   final double minTileWidth;
@@ -104,7 +110,7 @@ class AdminGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final figures = children.every((child) => child is AdminStatCard);
+      final figures = children.every((child) => child is ConsoleFigure);
       final min = figures ? math.min(minTileWidth, 150) : minTileWidth;
       final fit = ((constraints.maxWidth + spacing) / (min + spacing)).floor();
       final count = math.max(1, math.min(children.length, math.min(maxColumns, fit)));
@@ -147,8 +153,8 @@ String plain(double value) {
 /// `Text` for the admin console: runs the string through the loose Persian
 /// lookup so composite lines ("125 credits", "1 waiting · bank") and status
 /// words are translated, and passes everything else through unchanged.
-class AdminText extends StatelessWidget {
-  const AdminText(
+class ConsoleText extends StatelessWidget {
+  const ConsoleText(
     this.data, {
     super.key,
     this.style,
@@ -182,8 +188,8 @@ class AdminText extends StatelessWidget {
   );
 }
 
-extension AdminFeedback on State {
-  /// Says [message] in the person's language, like [AdminText] shows it.
+extension ConsoleFeedback on State {
+  /// Says [message] in the person's language, like [ConsoleText] shows it.
   void tell(String message) => say(appL10n.dataLoose(message));
 
   /// Says why something could not be read. For `ref.listen`.

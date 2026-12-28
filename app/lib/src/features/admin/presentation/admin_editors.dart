@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
-import '../../../design/customization/app_style.dart';
 import '../../../design/layout/breakpoints.dart';
-import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
@@ -12,8 +10,7 @@ import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
-import 'admin_rows.dart';
-import 'admin_widgets.dart';
+import '../../../shared/console/console_rows.dart';
 
 /// The full-screen frame of a detail view: an avatar header, tabs, and
 /// the selected tab's content.
@@ -95,7 +92,7 @@ class DetailFrame extends StatelessWidget {
                                 if (tab == 0) ...[
                                   ListCard(
                                     children: [
-                                      AdminRow(leading: avatar, title: title, subtitle: subtitle, copyable: true),
+                                      ConsoleRow(leading: avatar, title: title, subtitle: subtitle, copyable: true),
                                     ],
                                   ),
                                   SizedBox(height: context.space(16)),
@@ -115,57 +112,6 @@ class DetailFrame extends StatelessWidget {
   }
 }
 
-/// A small tonal label.
-class AdminPageContentTag extends StatelessWidget {
-  const AdminPageContentTag(this.text, {super.key, this.color, this.icon});
-  final String text;
-  final Color? color;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final tint = color ?? scheme.onSurfaceVariant;
-    return Container(
-      padding: context.insets(const EdgeInsets.symmetric(horizontal: 9, vertical: 4)),
-      decoration: ShapeDecoration(
-        color: color == null ? context.surfaceColor(SurfaceRole.inset) : tint.withValues(alpha: .15),
-        shape: context.style.shapeOf(context.corners(12)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: context.iconSize(13), color: color ?? scheme.primary),
-            SizedBox(width: context.space(4)),
-          ],
-          Flexible(
-            child: AdminText(
-              text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: context.text.small,
-                fontWeight: context.weight(700),
-                color: color ?? scheme.onSurface,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class RoleBadge extends StatelessWidget {
-  const RoleBadge({super.key, required this.admin});
-  final bool admin;
-  @override
-  Widget build(BuildContext context) => admin
-      ? AdminPageContentTag(context.l10n.admin, color: Theme.of(context).colorScheme.primary, icon: AppIcons.shield)
-      : const AdminPageContentTag('Member');
-}
-
 /// The picture of a person, project, agent or app row, as the node sends it
 /// (its avatar, a project's avatar id, a profile's or a descriptor's).
 String avatarOf(dynamic row) {
@@ -181,31 +127,3 @@ String avatarOf(dynamic row) {
   }
   return '';
 }
-
-Widget primaryCell(String primary, String secondary) => Column(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  mainAxisSize: MainAxisSize.min,
-  children: [
-    Builder(
-      builder: (context) => AdminText(
-        primary,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontWeight: context.weight(600)),
-      ),
-    ),
-    if (secondary.isNotEmpty)
-      Builder(
-        builder: (context) => AdminText(
-          secondary,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: context.text.small,
-            fontWeight: context.weight(400),
-            color: context.palette.secondary,
-          ),
-        ),
-      ),
-  ],
-);

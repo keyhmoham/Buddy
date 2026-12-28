@@ -13,13 +13,13 @@ import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_chip.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/page_parts.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_rows.dart';
+import '../../../shared/console/console_text.dart';
 import '../../../shared/widgets/avatar.dart';
-import 'admin_cards.dart';
 import 'admin_editors.dart';
 import 'admin_format.dart';
 import 'admin_page_host.dart';
-import 'admin_rows.dart';
-import 'admin_widgets.dart';
 
 Widget chatReportsPage(AdminPageHostState host) {
   final scheme = Theme.of(host.context).colorScheme;
@@ -51,10 +51,10 @@ Widget chatReportsPage(AdminPageHostState host) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      AdminGrid(
+      ConsoleGrid(
         maxColumns: 2,
         children: [
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.openReports,
             value: '$open',
             hint: open == 0
@@ -63,7 +63,7 @@ Widget chatReportsPage(AdminPageHostState host) {
             icon: AppIcons.flag,
             tone: open == 0 ? AppColors.successOf(host.context) : AppColors.warningOf(host.context),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.shown,
             value: '${reports.length}',
             hint: status == 'all' ? host.context.l10n.everyReport : host.context.l10n.reports(status),
@@ -87,12 +87,12 @@ Widget chatReportsPage(AdminPageHostState host) {
         ],
       ),
       SizedBox(height: host.context.space(12)),
-      AdminList(
+      ConsoleList(
         title: host.context.l10n.reports2,
         subtitle: host.context.l10n.eachReportCarriesACopyOf,
         rows: [
           for (final r in reports)
-            AdminFold(
+            ConsoleFold(
               leading: AppAvatar(person(r['reported']), icon: AppIcons.flag, size: 40, avatar: avatarOf(r['reported'])),
               title: '${humanKey('${r['reason'] ?? 'other'}')} · ${r['kind'] == 'message' ? 'a message' : 'a chat'}',
               subtitle: host.context.l10n.aboutBy(
@@ -102,20 +102,20 @@ Widget chatReportsPage(AdminPageHostState host) {
               ),
               status: '${r['status'] ?? 'open'}',
               children: [
-                AdminKeyValue(
+                ConsoleFact(
                   host.context.l10n.where,
                   r['direct'] == true || r['room_id'] == null ? 'Direct chat' : '${r['space_name'] ?? 'Room'}',
                 ),
-                if ('${r['note'] ?? ''}'.isNotEmpty) AdminKeyValue(host.context.l10n.note, '${r['note']}'),
+                if ('${r['note'] ?? ''}'.isNotEmpty) ConsoleFact(host.context.l10n.note, '${r['note']}'),
                 if (r['resolved_by'] != null)
-                  AdminKeyValue(
+                  ConsoleFact(
                     host.context.l10n.decidedBy,
                     '${r['resolved_by'] is Map ? person(r['resolved_by']) : 'An admin'} · ${adminDate(r['resolved_at'])}',
                   ),
                 SizedBox(height: host.context.space(8)),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: AdminText('Messages', style: SectionTitle.styleOf(host.context)),
+                  child: ConsoleText('Messages', style: SectionTitle.styleOf(host.context)),
                 ),
                 SizedBox(height: host.context.space(6)),
                 for (final m in asJsonMaps(r['evidence']))
@@ -132,7 +132,7 @@ Widget chatReportsPage(AdminPageHostState host) {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        AdminText(
+                        ConsoleText(
                           '${person(m['sender'])} · ${adminDate(m['created_at'])}${m['edited_at'] != null ? ' · edited' : ''}',
                           style: TextStyle(
                             fontSize: host.context.text.small,
@@ -154,23 +154,23 @@ Widget chatReportsPage(AdminPageHostState host) {
                     ),
                   ),
                 SizedBox(height: host.context.space(8)),
-                AdminChoices([
+                ConsoleChoices([
                   if ('${r['status']}' == 'open') ...[
                     OutlinedButton.icon(
                       onPressed: () => resolve(r, 'dismissed'),
                       icon: Icon(AppIcons.circleMinus, size: host.context.iconSize(18)),
-                      label: AdminText(host.context.l10n.dismiss),
+                      label: ConsoleText(host.context.l10n.dismiss),
                     ),
                     FilledButton.icon(
                       onPressed: () => resolve(r, 'resolved'),
                       icon: Icon(AppIcons.check, size: host.context.iconSize(18)),
-                      label: AdminText(host.context.l10n.markResolved),
+                      label: ConsoleText(host.context.l10n.markResolved),
                     ),
                   ] else
                     OutlinedButton.icon(
                       onPressed: () => resolve(r, 'open'),
                       icon: Icon(AppIcons.undo2, size: host.context.iconSize(18)),
-                      label: AdminText(host.context.l10n.reopen),
+                      label: ConsoleText(host.context.l10n.reopen),
                     ),
                 ]),
               ],
@@ -220,10 +220,10 @@ Widget postReportsPage(AdminPageHostState host) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      AdminGrid(
+      ConsoleGrid(
         maxColumns: 2,
         children: [
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.openReports,
             value: '$open',
             hint: open == 0
@@ -232,7 +232,7 @@ Widget postReportsPage(AdminPageHostState host) {
             icon: AppIcons.circleAlert,
             tone: open == 0 ? AppColors.successOf(host.context) : AppColors.warningOf(host.context),
           ),
-          AdminStatCard(
+          ConsoleFigure(
             label: host.context.l10n.shown,
             value: '${reports.length}',
             hint: status == 'all' ? host.context.l10n.everyReport : host.context.l10n.reports(status),
@@ -256,12 +256,12 @@ Widget postReportsPage(AdminPageHostState host) {
         ],
       ),
       SizedBox(height: host.context.space(12)),
-      AdminList(
+      ConsoleList(
         title: host.context.l10n.reports2,
         subtitle: host.context.l10n.eachReportCarriesACopyOf2,
         rows: [
           for (final r in reports)
-            AdminFold(
+            ConsoleFold(
               leading: AppAvatar(
                 person(r['accused']),
                 icon: AppIcons.circleAlert,
@@ -278,16 +278,16 @@ Widget postReportsPage(AdminPageHostState host) {
               ),
               status: '${r['status'] ?? 'open'}',
               children: [
-                if ('${r['note'] ?? ''}'.isNotEmpty) AdminKeyValue(host.context.l10n.note, '${r['note']}'),
+                if ('${r['note'] ?? ''}'.isNotEmpty) ConsoleFact(host.context.l10n.note, '${r['note']}'),
                 if (r['resolved_by'] != null)
-                  AdminKeyValue(
+                  ConsoleFact(
                     host.context.l10n.decidedBy,
                     '${person(r['resolved_by'])} · ${adminDate(r['resolved_at'])}',
                   ),
                 SizedBox(height: host.context.space(8)),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: AdminText(host.context.l10n.reportedPost, style: SectionTitle.styleOf(host.context)),
+                  child: ConsoleText(host.context.l10n.reportedPost, style: SectionTitle.styleOf(host.context)),
                 ),
                 SizedBox(height: host.context.space(6)),
                 Container(
@@ -304,32 +304,32 @@ Widget postReportsPage(AdminPageHostState host) {
                 ),
                 if (r['current_body'] != null && '${r['current_body']}' != '${r['body']}') ...[
                   SizedBox(height: host.context.space(6)),
-                  AdminKeyValue(host.context.l10n.editedSince, '${r['current_body']}'),
+                  ConsoleFact(host.context.l10n.editedSince, '${r['current_body']}'),
                 ],
                 SizedBox(height: host.context.space(8)),
-                AdminChoices([
+                ConsoleChoices([
                   if ('${r['status']}' == 'open') ...[
                     OutlinedButton.icon(
                       onPressed: () => resolve(r, 'dismissed'),
                       icon: Icon(AppIcons.circleMinus, size: host.context.iconSize(18)),
-                      label: AdminText(host.context.l10n.dismiss),
+                      label: ConsoleText(host.context.l10n.dismiss),
                     ),
                     if (r['deleted'] != true)
                       OutlinedButton.icon(
                         onPressed: () => resolve(r, 'resolved', remove: true),
                         icon: Icon(AppIcons.trash2, size: host.context.iconSize(18)),
-                        label: AdminText(host.context.l10n.removePost),
+                        label: ConsoleText(host.context.l10n.removePost),
                       ),
                     FilledButton.icon(
                       onPressed: () => resolve(r, 'resolved'),
                       icon: Icon(AppIcons.check, size: host.context.iconSize(18)),
-                      label: AdminText(host.context.l10n.markResolved),
+                      label: ConsoleText(host.context.l10n.markResolved),
                     ),
                   ] else
                     OutlinedButton.icon(
                       onPressed: () => resolve(r, 'open'),
                       icon: Icon(AppIcons.undo2, size: host.context.iconSize(18)),
-                      label: AdminText(host.context.l10n.reopen),
+                      label: ConsoleText(host.context.l10n.reopen),
                     ),
                 ]),
               ],

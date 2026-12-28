@@ -1,23 +1,25 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/l10n/l10n.dart';
-import '../../../design/customization/app_style.dart';
-import '../../../design/layout/breakpoints.dart';
-import '../../../design/theme/style_context.dart';
-import '../../../design/tokens/theme_roles.dart';
-import '../../../design/widgets/glass_surface.dart';
-import '../../../design/widgets/page_metrics.dart';
-import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/row_parts.dart';
-import '../../../design/widgets/soft_search_field.dart';
-import 'admin_cards.dart';
-import 'admin_editors.dart';
-import 'admin_rows.dart';
-import 'admin_widgets.dart';
+import '../../core/l10n/l10n.dart';
+import '../../design/customization/app_style.dart';
+import '../../design/layout/breakpoints.dart';
+import '../../design/theme/shapes.dart';
+import '../../design/theme/style_context.dart';
+import '../../design/tokens/app_icons.dart';
+import '../../design/tokens/theme_roles.dart';
+import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/glass_surface.dart';
+import '../../design/widgets/page_metrics.dart';
+import '../../design/widgets/page_parts.dart';
+import '../../design/widgets/row_parts.dart';
+import '../../design/widgets/soft_search_field.dart';
+import 'console_cards.dart';
+import 'console_rows.dart';
+import 'console_text.dart';
 
 /// The search of a page, with a button beside it when it has one.
-class AdminSearchField extends StatelessWidget {
-  const AdminSearchField({super.key, required this.controller, required this.hint, this.onChanged, this.trailing});
+class ConsoleSearchField extends StatelessWidget {
+  const ConsoleSearchField({super.key, required this.controller, required this.hint, this.onChanged, this.trailing});
   final TextEditingController controller;
   final String hint;
   final ValueChanged<String>? onChanged;
@@ -34,9 +36,9 @@ class AdminSearchField extends StatelessWidget {
   );
 }
 
-/// One option of an [AdminFilterChips] row.
-class AdminFilterOption<T> {
-  const AdminFilterOption(this.value, this.label, {this.count, this.icon});
+/// One option of an [ConsoleFilters] row.
+class ConsoleFilter<T> {
+  const ConsoleFilter(this.value, this.label, {this.count, this.icon});
   final T value;
   final String label;
   final int? count;
@@ -44,9 +46,9 @@ class AdminFilterOption<T> {
 }
 
 /// Which of the rows to show, with how many there are of each.
-class AdminFilterChips<T> extends StatelessWidget {
-  const AdminFilterChips({super.key, required this.options, required this.selected, required this.onSelected});
-  final List<AdminFilterOption<T>> options;
+class ConsoleFilters<T> extends StatelessWidget {
+  const ConsoleFilters({super.key, required this.options, required this.selected, required this.onSelected});
+  final List<ConsoleFilter<T>> options;
   final T selected;
   final ValueChanged<T> onSelected;
 
@@ -66,8 +68,8 @@ class AdminFilterChips<T> extends StatelessWidget {
   );
 }
 
-class AdminTableColumn {
-  const AdminTableColumn(this.label, {this.width = 150, this.align = TextAlign.start});
+class ConsoleColumn {
+  const ConsoleColumn(this.label, {this.width = 150, this.align = TextAlign.start});
   final String label;
   final double width;
   final TextAlign align;
@@ -76,8 +78,8 @@ class AdminTableColumn {
 /// Rows with several values each: a table where there is room for its columns,
 /// a list on a phone, where nobody should have to scroll sideways to read a
 /// row. [pageSize] rows are drawn at a time.
-class AdminDataTable extends StatefulWidget {
-  const AdminDataTable({
+class ConsoleTable extends StatefulWidget {
+  const ConsoleTable({
     super.key,
     required this.columns,
     required this.rows,
@@ -86,7 +88,7 @@ class AdminDataTable extends StatefulWidget {
     this.selected,
   });
 
-  final List<AdminTableColumn> columns;
+  final List<ConsoleColumn> columns;
   final List<List<Widget>> rows;
   final String empty;
   final ValueChanged<int>? onRowTap;
@@ -95,16 +97,16 @@ class AdminDataTable extends StatefulWidget {
   static const pageSize = 50;
 
   @override
-  State<AdminDataTable> createState() => _AdminDataTableState();
+  State<ConsoleTable> createState() => _ConsoleTableState();
 }
 
-class _AdminDataTableState extends State<AdminDataTable> {
+class _ConsoleTableState extends State<ConsoleTable> {
   int _pages = 1;
 
   @override
   Widget build(BuildContext context) {
-    final rows = widget.rows.take(_pages * AdminDataTable.pageSize).toList();
-    if (rows.isEmpty) return ListCard(children: [AdminEmptyState(widget.empty, '')]);
+    final rows = widget.rows.take(_pages * ConsoleTable.pageSize).toList();
+    if (rows.isEmpty) return ListCard(children: [ConsoleEmpty(widget.empty, '')]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -141,7 +143,7 @@ class _AdminDataTableState extends State<AdminDataTable> {
     // Column widths are minimums: on wide screens they grow proportionally so
     // the table fills the page; on narrow ones the table scrolls sideways.
     final scale = available > natural ? (available - sides - 1) / (natural - sides) : 1.0;
-    Widget cell(Widget child, AdminTableColumn col, {bool header = false}) => SizedBox(
+    Widget cell(Widget child, ConsoleColumn col, {bool header = false}) => SizedBox(
       width: col.width * scale,
       child: DefaultTextStyle.merge(
         style: TextStyle(
@@ -208,14 +210,14 @@ class _AdminDataTableState extends State<AdminDataTable> {
 /// line; how it is doing and the other values, each with its name, below.
 class _TableCard extends StatelessWidget {
   const _TableCard({required this.columns, required this.cells, required this.selected, this.onTap});
-  final List<AdminTableColumn> columns;
+  final List<ConsoleColumn> columns;
   final List<Widget> cells;
   final bool selected;
   final VoidCallback? onTap;
 
-  static bool _state(Widget cell) => cell is AdminStatusPill || cell is RoleBadge;
+  static bool _state(Widget cell) => cell is ConsoleStatus || cell is RoleBadge;
   static bool _act(Widget cell) => cell is RowActions || cell is RowButton;
-  static bool _empty(Widget cell) => cell is AdminText && const {'', '—'}.contains(cell.data.trim());
+  static bool _empty(Widget cell) => cell is ConsoleText && const {'', '—'}.contains(cell.data.trim());
 
   @override
   Widget build(BuildContext context) {
@@ -258,8 +260,8 @@ class _TableCard extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         for (final cell in cells)
-                          if (cell is AdminStatusPill)
-                            AdminStatusText(cell.status)
+                          if (cell is ConsoleStatus)
+                            ConsoleStatusText(cell.status)
                           else if (cell is RoleBadge && cell.admin)
                             cell,
                         for (final (label, value) in values)
@@ -291,3 +293,82 @@ class _TableCard extends StatelessWidget {
     );
   }
 }
+
+/// A small tonal label.
+class ConsoleTag extends StatelessWidget {
+  const ConsoleTag(this.text, {super.key, this.color, this.icon});
+  final String text;
+  final Color? color;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tint = color ?? scheme.onSurfaceVariant;
+    return Container(
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: 9, vertical: 4)),
+      decoration: ShapeDecoration(
+        color: color == null ? context.surfaceColor(SurfaceRole.inset) : tint.withValues(alpha: .15),
+        shape: context.style.shapeOf(context.corners(12)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: context.iconSize(13), color: color ?? scheme.primary),
+            SizedBox(width: context.space(4)),
+          ],
+          Flexible(
+            child: ConsoleText(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: context.text.small,
+                fontWeight: context.weight(700),
+                color: color ?? scheme.onSurface,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class RoleBadge extends StatelessWidget {
+  const RoleBadge({super.key, required this.admin});
+  final bool admin;
+  @override
+  Widget build(BuildContext context) => admin
+      ? ConsoleTag(context.l10n.admin, color: Theme.of(context).colorScheme.primary, icon: AppIcons.shield)
+      : const ConsoleTag('Member');
+}
+
+Widget primaryCell(String primary, String secondary) => Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    Builder(
+      builder: (context) => ConsoleText(
+        primary,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontWeight: context.weight(600)),
+      ),
+    ),
+    if (secondary.isNotEmpty)
+      Builder(
+        builder: (context) => ConsoleText(
+          secondary,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: context.text.small,
+            fontWeight: context.weight(400),
+            color: context.palette.secondary,
+          ),
+        ),
+      ),
+  ],
+);
