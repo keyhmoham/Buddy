@@ -392,6 +392,7 @@ void main() {
     await openFromRail(tester, 'You');
     expect(find.text('Wallet'), findsOneWidget);
     expect(find.text('Developer API'), findsOneWidget);
+    expect(find.text('Your agents & apps'), findsOneWidget);
     expect(find.text('Store'), findsNothing);
     expect(find.text('Hire talent'), findsNothing);
     // Messages is a workspace-desk entry, not the feed's.
@@ -402,7 +403,8 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
     await tester.pumpAndSettle();
     expect(find.descendant(of: find.bySubtype<AppBar>(), matching: find.text('Agents & apps')), findsOneWidget);
-    expect(find.byTooltip('Create'), findsOneWidget);
+    expect(find.byTooltip('Publish'), findsOneWidget);
+    expect(find.text('Bots'), findsNothing);
   });
 
   testWidgets('the phone Chats tab has a button to connect messengers', (tester) async {

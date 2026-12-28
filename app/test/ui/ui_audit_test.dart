@@ -232,7 +232,8 @@ void main() {
       await app('widgets_library', () async {
         await openProfile(tester, phone: phone);
         final row = find.text('Widgets & windows', skipOffstage: false);
-        await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
+        final hub = find.descendant(of: find.byKey(const ValueKey('settings-hub')), matching: find.byType(Scrollable));
+        await tester.scrollUntilVisible(row, 200, scrollable: hub.first);
         await tester.ensureVisible(row);
         await tester.pumpAndSettle();
         await tester.tap(row, warnIfMissed: false);
