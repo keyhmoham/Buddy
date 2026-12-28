@@ -13,7 +13,6 @@ import '../../../../design/widgets/corner_clip.dart';
 import '../../../../domain/models/uploaded_file.dart';
 import '../../../../shared/media/audio_bubble.dart';
 import '../../../../shared/media/download_helper.dart';
-import '../../../../shared/media/media_preview_screen.dart';
 import '../../../../shared/media/video_bubble.dart';
 import '../../../../shared/widgets/network_content_image.dart';
 import 'shared_file_viewer.dart';
@@ -346,16 +345,9 @@ class AttachmentBubble extends StatelessWidget {
       ],
     );
     return GestureDetector(
-      // A stored photo opens like the workspace's own: a card window on the
-      // desk on wide screens, else a bottom sheet. One only in memory (not
-      // sent yet) opens full screen.
-      onTap: () => file.id.isEmpty && file.bytes != null
-          ? Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => MediaPreviewScreen(file: file, headers: headers, bytes: file.bytes, url: _url),
-              ),
-            )
-          : openSharedFile(context, file: file, url: _url, headers: headers, download: fetchBytes),
+      // A photo opens like the workspace's own: a card window on the
+      // desk on wide screens, else a bottom sheet (one not sent yet too).
+      onTap: () => openSharedFile(context, file: file, url: _url, headers: headers, download: fetchBytes),
       child: child,
     );
   }
@@ -414,13 +406,7 @@ class AttachmentBubble extends StatelessWidget {
       ),
     );
     final key = file.id.isNotEmpty ? file.id : _url;
-    final tap = file.id.isEmpty && file.bytes != null
-        ? () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => MediaPreviewScreen(file: file, headers: headers, bytes: file.bytes, url: _url),
-            ),
-          )
-        : () => openSharedFile(context, file: file, url: _url, headers: headers, download: fetchBytes);
+    void tap() => openSharedFile(context, file: file, url: _url, headers: headers, download: fetchBytes);
     return GestureDetector(
       onTap: tap,
       child: _NaturalAspect(
