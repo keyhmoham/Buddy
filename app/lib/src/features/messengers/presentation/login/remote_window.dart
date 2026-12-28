@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../data/services/remote_browser.dart';
 import '../../../../data/services/remote_link.dart';
 import '../../../../design/theme/style_context.dart';
@@ -105,7 +106,7 @@ class _RemoteWindowState extends State<RemoteWindow> {
       _channel = ch;
       _sub = ch.stream.listen(
         _onData,
-        onError: (Object e) => _lost(why: '$e'),
+        onError: (Object e) => _lost(why: errorText(e)),
         onDone: _lost,
       );
       // A socket the proxy or the node refuses (a wrong Origin, no WebSocket upgrade through a proxy) fails here, not on the stream.

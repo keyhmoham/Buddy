@@ -3,7 +3,7 @@ import '../../../../domain/models/bot.dart';
 import '../../../../domain/models/profile.dart';
 import '../../../../domain/models/space.dart';
 import '../../../../shared/profile/profile_model.dart';
-import '../../../conversation/presentation/widgets/new_room_dialog.dart';
+import '../../../conversation/presentation/widgets/new_room_form.dart';
 import 'listed_chat.dart';
 
 /// A space: what it is, its rooms, its people and agents, what it used, and

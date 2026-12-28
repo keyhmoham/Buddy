@@ -10,7 +10,7 @@ import '../../../../design/widgets/page_tiles.dart';
 import '../../../../design/widgets/profile_parts.dart';
 import '../../../../design/widgets/row_parts.dart';
 import '../../../../domain/models/space.dart';
-import '../../../conversation/presentation/widgets/new_room_dialog.dart';
+import '../../../conversation/presentation/widgets/new_room_form.dart';
 
 /// The rooms of a space, with what the reader may do about them: a null
 /// callback leaves its control out.

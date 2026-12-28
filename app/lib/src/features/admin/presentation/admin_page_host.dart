@@ -2,14 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../design/widgets/soft_search_field.dart';
 import '../../../shared/widgets/avatar.dart';
 import 'admin_calls.dart';
 import 'admin_editors.dart';
@@ -63,6 +65,15 @@ class AdminPageHost extends StatefulWidget {
 
   @override
   State<AdminPageHost> createState() => AdminPageHostState();
+}
+
+/// Something that can be done with the whole list of a page.
+class PageAction {
+  const PageAction(this.label, this.icon, this.onTap, {this.main = false});
+  final String label;
+  final IconData icon;
+  final VoidCallback? onTap;
+  final bool main;
 }
 
 class AdminPageHostState extends State<AdminPageHost> {
@@ -196,31 +207,11 @@ class AdminPageHostState extends State<AdminPageHost> {
   }
 
   Future<bool> showConfirm(String title, String message, String action) async =>
-      await showAppDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          icon: const Icon(AppIcons.circleQuestionMark),
-          title: AdminText(title),
-          content: AdminText(message),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: AdminText(context.l10n.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: AdminText(action)),
-          ],
-        ),
-      ) ==
-      true;
-
-  Widget heading(String text) => Padding(
-    padding: context.insets(const EdgeInsets.fromLTRB(4, 0, 4, 12)),
-    child: AdminText(
-      text,
-      style: TextStyle(fontSize: context.text.heading, letterSpacing: -.2, fontWeight: context.weight(700)),
-    ),
-  );
+      await askFirst(context, title: title, text: message, action: action);
 
   Widget personCell(String name, String secondary, {IconData? icon, String avatar = ''}) => Row(
     children: [
-      AppAvatar(name, size: 34, icon: icon, avatar: avatar),
+      AppAvatar(name, size: 36, icon: icon, avatar: avatar),
       SizedBox(width: context.space(10)),
       Expanded(child: primaryCell(name, secondary)),
     ],
@@ -255,42 +246,50 @@ class AdminPageHostState extends State<AdminPageHost> {
     },
   );
 
-  /// A list row whose actions trail on wide screens and move under the text
-  /// on narrow ones, so the title keeps its width.
-  Widget adaptiveTile({
-    Widget? leading,
-    required Widget title,
-    Widget? subtitle,
-    required List<Widget> actions,
-    EdgeInsetsGeometry? contentPadding,
-  }) => LayoutBuilder(
-    builder: (context, constraints) {
-      final buttons = Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: context.space(4),
-        runSpacing: context.space(4),
-        children: actions,
-      );
-      final wide = constraints.maxWidth >= 560;
-      return ListTile(
-        contentPadding: contentPadding,
-        shape: context.style.shape(AppShape.controlOf(context)),
-        leading: leading,
-        title: title,
-        subtitle: wide || actions.isEmpty
-            ? subtitle
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ?subtitle,
-                  SizedBox(height: context.space(6)),
-                  buttons,
-                ],
-              ),
-        trailing: wide && actions.isNotEmpty ? buttons : null,
-      );
-    },
-  );
+  /// The search of a page and what can be added to its list. On a phone the
+  /// actions are round buttons beside the search, so the list stays in sight.
+  Widget searchBar(String hint, {List<PageAction> actions = const [], Widget? trailing}) {
+    final phone = MediaQuery.sizeOf(context).width < Breakpoints.compact;
+    return Row(
+      children: [
+        Expanded(
+          child: SoftSearchField(controller: search, hintText: hint, onChanged: (_) => update(() {})),
+        ),
+        for (final a in actions) ...[
+          SizedBox(width: context.space(8)),
+          if (phone)
+            RoundAction(icon: a.icon, tooltip: a.label, onPressed: a.onTap, primary: a.main)
+          else if (a.main)
+            FilledButton.icon(
+              onPressed: a.onTap,
+              icon: Icon(a.icon, size: context.iconSize(18)),
+              label: AdminText(a.label),
+            )
+          else
+            OutlinedButton.icon(
+              onPressed: a.onTap,
+              icon: Icon(a.icon, size: context.iconSize(18)),
+              label: AdminText(a.label),
+            ),
+        ],
+        if (trailing != null) ...[SizedBox(width: context.space(4)), trailing],
+      ],
+    );
+  }
+
+  /// A page about a list. On a phone the list comes first, since the filters
+  /// over it already say how many there are of each, and [overview] after it.
+  Widget listPage({required Widget overview, required List<Widget> children}) {
+    final phone = MediaQuery.sizeOf(context).width < Breakpoints.compact;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!phone) ...[overview, SizedBox(height: context.space(20))],
+        ...children,
+        if (phone) ...[SizedBox(height: context.space(24)), overview],
+      ],
+    );
+  }
 
   TextStyle muted() =>
       TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: context.text.small, height: 1.35);

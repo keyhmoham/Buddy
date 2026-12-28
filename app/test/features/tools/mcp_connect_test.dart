@@ -1,7 +1,7 @@
 import 'package:buddy/src/domain/models/bot.dart';
 import 'package:buddy/src/domain/models/mcp_directory.dart';
 import 'package:buddy/src/features/tools/data/tools_api.dart';
-import 'package:buddy/src/features/tools/presentation/connect/mcp_connect_dialog.dart';
+import 'package:buddy/src/features/tools/presentation/connect/mcp_connect_form.dart';
 import 'package:buddy/src/features/tools/presentation/connect/mcp_sign_in.dart';
 import 'package:buddy/src/features/tools/presentation/tool_frontend_view.dart';
 import 'package:flutter/material.dart';

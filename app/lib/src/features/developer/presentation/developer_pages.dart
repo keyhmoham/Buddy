@@ -7,14 +7,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
+import '../../../core/utils/capitalized.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../core/utils/format_bytes.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
-import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_chip.dart';
+import '../../../design/widgets/app_form.dart';
+import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/app_text_field.dart';
+import '../../../design/widgets/copy_box.dart';
+import '../../../design/widgets/settings_kit.dart';
 import '../data/developer_reads.dart';
 import 'developer_format.dart';
 import 'developer_parts.dart';
@@ -40,10 +47,10 @@ class _OverviewState extends DeveloperPageState<DeveloperOverview> {
   DeveloperRead get read => developerOverviewProvider(widget.org);
 
   Future<void> _fund() async {
-    final raw = await ask(
+    final raw = await askText(
       context,
-      context.l10n.addFunds,
-      context.l10n.amountInDollars,
+      title: context.l10n.addFunds,
+      label: context.l10n.amountInDollars,
       hint: '10',
       action: context.l10n.add2,
     );
@@ -54,10 +61,10 @@ class _OverviewState extends DeveloperPageState<DeveloperOverview> {
 
   Future<void> _cap() async {
     final settings = asJsonMap(data['settings']);
-    final raw = await ask(
+    final raw = await askText(
       context,
-      context.l10n.monthlySpendingCap,
-      context.l10n.dollarsAMonth0NoCap,
+      title: context.l10n.monthlySpendingCap,
+      label: context.l10n.dollarsAMonth0NoCap,
       initial: asJsonNum(settings['accountMonthlyCap']) > 0
           ? compactDecimal(ledgerToUsd(asJsonNum(settings['accountMonthlyCap'])))
           : '',
@@ -73,22 +80,23 @@ class _OverviewState extends DeveloperPageState<DeveloperOverview> {
   }
 
   Future<void> _rename() async {
-    final name = await ask(context, context.l10n.renameOrganization, context.l10n.name);
-    if (name == null || name.trim().isEmpty) return;
+    final name = await askText(context, title: context.l10n.renameOrganization, label: context.l10n.name);
+    if (name == null) return;
     try {
-      await call('org_rename', {'name': name.trim()});
+      await call('org_rename', {'name': name});
       widget.onOrgsChanged();
     } catch (e) {
-      say('$e');
+      say(errorText(e));
     }
   }
 
   Future<void> _delete() async {
-    if (!await confirm(
+    if (!await askFirst(
       context,
-      context.l10n.deleteThisOrganization,
-      context.l10n.itsKeysStopWorkingAndIts,
+      title: context.l10n.deleteThisOrganization,
+      text: context.l10n.itsKeysStopWorkingAndIts,
       action: context.l10n.delete2,
+      danger: true,
     )) {
       return;
     }
@@ -96,7 +104,7 @@ class _OverviewState extends DeveloperPageState<DeveloperOverview> {
       await call('org_delete');
       widget.onOrgsChanged();
     } catch (e) {
-      say('$e');
+      say(errorText(e));
     }
   }
 
@@ -262,10 +270,10 @@ class _UsageState extends DeveloperPageState<Usage> {
           spacing: context.space(8),
           children: [
             for (final d in const [7, 30, 90])
-              ChoiceChip(
-                label: Text('$d days'),
+              AppChip(
+                label: '$d days',
                 selected: days == d,
-                onSelected: (_) => ref.read(developerUsageDaysProvider.notifier).pick(d),
+                onTap: () => ref.read(developerUsageDaysProvider.notifier).pick(d),
               ),
           ],
         ),
@@ -343,25 +351,24 @@ class _LogsState extends DeveloperPageState<Logs> {
 
   void _open(Json l) {
     String pretty(dynamic v) => v == null ? '—' : const JsonEncoder.withIndent('  ').convert(v);
-    showAppDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text('${l['method']} ${l['path']}'),
-        content: SizedBox(
-          width: 640,
-          child: SingleChildScrollView(
-            child: SelectableText(
-              '${context.l10n.logStatusLine('${l['status']}', '${l['latencyMs']}', usd(l['cost']))}\n'
-              '${context.l10n.logModelLine('${l['model'] ?? '—'}', l['requestedModel'] != null && l['requestedModel'] != l['model'] ? context.l10n.logAskedFor('${l['requestedModel']}') : '')}\n'
-              '${context.l10n.logKeyLine('${l['keyName']}', developerDate(l['at']))}\n'
-              '${'${l['error'] ?? ''}'.isEmpty ? '' : '${context.l10n.logErrorLine('${l['error']}')}\n'}'
-              '\n${context.l10n.logRequestTitle}\n${pretty(l['request'])}\n\n${context.l10n.logResponseTitle}\n${pretty(l['response'])}',
-              style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small),
-            ),
-          ),
+    final other = l['requestedModel'] != null && l['requestedModel'] != l['model'];
+    showNote(
+      context,
+      title: '${l['method']} ${l['path']}',
+      text: [
+        context.l10n.logStatusLine('${l['status']}', '${l['latencyMs']}', usd(l['cost'])),
+        context.l10n.logModelLine(
+          '${l['model'] ?? '—'}',
+          other ? context.l10n.logAskedFor('${l['requestedModel']}') : '',
         ),
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.close))],
-      ),
+        context.l10n.logKeyLine('${l['keyName']}', developerDate(l['at'])),
+      ].join('\n'),
+      maxWidth: 680,
+      children: [
+        if ('${l['error'] ?? ''}'.isNotEmpty) CopyBox('${l['error']}', label: context.l10n.error),
+        CopyBox(pretty(l['request']), label: context.l10n.logRequestTitle),
+        CopyBox(pretty(l['response']), label: context.l10n.logResponseTitle),
+      ],
     );
   }
 
@@ -376,13 +383,10 @@ class _LogsState extends DeveloperPageState<Logs> {
         Row(
           children: [
             Expanded(
-              child: TextField(
+              child: AppTextField(
                 controller: query,
+                hint: context.l10n.searchPathModelOrKey,
                 onSubmitted: (_) => _ask((status: status, query: query.text.trim())),
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(AppIcons.search),
-                  hintText: context.l10n.searchPathModelOrKey,
-                ),
               ),
             ),
             SizedBox(width: context.space(8)),
@@ -463,11 +467,12 @@ class _StorageState extends DeveloperPageState<Storage> {
                         trailing: IconButton(
                           tooltip: context.l10n.deleteFile,
                           onPressed: () async {
-                            if (await confirm(
+                            if (await askFirst(
                               context,
-                              context.l10n.delete("${f['name']}"),
-                              context.l10n.theFileIsRemovedForGood,
+                              title: context.l10n.delete("${f['name']}"),
+                              text: context.l10n.theFileIsRemovedForGood,
                               action: context.l10n.delete2,
+                              danger: true,
                             )) {
                               await change(() => call('file_delete', {'id': f['id']}));
                             }
@@ -497,25 +502,22 @@ class _TeamState extends DeveloperPageState<Team> {
   DeveloperRead get read => developerTeamProvider(widget.org);
 
   Future<void> _invite() async {
-    final handle = await ask(
+    final handle = await askText(
       context,
-      context.l10n.inviteSomeone,
-      context.l10n.username,
+      title: context.l10n.inviteSomeone,
+      label: context.l10n.username,
       hint: 'ada',
       action: context.l10n.next,
     );
-    if (handle == null || handle.trim().isEmpty || !mounted) return;
-    final role = await showAppDialog<String>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text(context.l10n.joinsAs(handle.trim().replaceFirst('@', ''))),
-        children: [
-          for (final r in roles) SimpleDialogOption(onPressed: () => Navigator.pop(context, r), child: Text(r)),
-        ],
-      ),
+    if (handle == null || !mounted) return;
+    final role = await showSettingsChoice<String>(
+      context,
+      title: context.l10n.joinsAs(handle.replaceFirst('@', '')),
+      value: '',
+      choices: [for (final r in roles) AppChoice(r, context.l10n.data(capitalized(r)))],
     );
     if (role == null) return;
-    await change(() => call('member_invite', {'handle': handle.trim().replaceFirst('@', ''), 'role': role}));
+    await change(() => call('member_invite', {'handle': handle.replaceFirst('@', ''), 'role': role}));
   }
 
   @override

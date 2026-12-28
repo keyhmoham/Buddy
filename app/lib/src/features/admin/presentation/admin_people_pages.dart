@@ -4,13 +4,13 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
-import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_dialog.dart';
-import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/page_tiles.dart';
+import '../../../design/widgets/row_parts.dart';
 import '../../../shared/widgets/avatar.dart';
 import 'admin_cards.dart';
 import 'admin_charts.dart';
@@ -18,6 +18,7 @@ import 'admin_editors.dart';
 import 'admin_format.dart';
 import 'admin_page_host.dart';
 import 'admin_project_dialog.dart';
+import 'admin_rows.dart';
 import 'admin_table.dart';
 import 'admin_tone.dart';
 import 'admin_user_dialog.dart';
@@ -47,12 +48,12 @@ Widget overviewPage(AdminPageHostState host) {
     runTones[tone] = (runTones[tone] ?? 0) + 1;
   }
   final failedRuns = runTones[AdminTone.bad] ?? 0;
-  final needs = <({String text, String target, Color tone, IconData icon})>[
+  final needs = <({String text, String target, bool bad, IconData icon})>[
     if (fail > 0)
       (
         text: '$fail deploy ${fail == 1 ? 'check needs' : 'checks need'} fixing',
         target: 'Health',
-        tone: AppColors.dangerOf(host.context),
+        bad: true,
         icon: AppIcons.shieldAlert,
       ),
     if (pendingPayouts.isNotEmpty)
@@ -60,28 +61,28 @@ Widget overviewPage(AdminPageHostState host) {
         text:
             '${pendingPayouts.length} payout ${pendingPayouts.length == 1 ? 'request' : 'requests'} · ${money(sumOf(pendingPayouts, 'amount'))}',
         target: 'Finance · Payouts',
-        tone: AppColors.warningOf(host.context),
+        bad: false,
         icon: AppIcons.banknote,
       ),
     if (pendingListings > 0)
       (
         text: '$pendingListings marketplace ${pendingListings == 1 ? 'listing waits' : 'listings wait'} for review',
         target: 'Agents',
-        tone: AppColors.warningOf(host.context),
+        bad: false,
         icon: AppIcons.messageSquareText,
       ),
     if (failedRuns > 0)
       (
         text: '$failedRuns agent ${failedRuns == 1 ? 'run' : 'runs'} failed recently',
         target: 'Projects',
-        tone: AppColors.dangerOf(host.context),
+        bad: true,
         icon: AppIcons.circleAlert,
       ),
     if (warn > 0)
       (
         text: '$warn deployment ${warn == 1 ? 'check is' : 'checks are'} worth a look',
         target: 'Health',
-        tone: AppColors.warningOf(host.context),
+        bad: false,
         icon: AppIcons.lightbulb,
       ),
   ];
@@ -93,7 +94,6 @@ Widget overviewPage(AdminPageHostState host) {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       AdminHeroCard(
-        icon: needs.isEmpty ? AppIcons.badgeCheck : AppIcons.bellRing,
         title: needs.isEmpty
             ? host.context.l10n.allClear
             : '${needs.length} ${needs.length == 1 ? 'thing needs' : 'things need'} you',
@@ -114,35 +114,23 @@ Widget overviewPage(AdminPageHostState host) {
       ),
       if (needs.isNotEmpty) ...[
         SizedBox(height: host.context.space(14)),
-        AdminSectionCard(
+        AdminList(
           title: host.context.l10n.needsYou,
-          icon: AppIcons.inbox,
-          padding: host.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 10)),
-          child: Column(
-            children: [
-              for (final item in needs)
-                ListTile(
-                  shape: host.context.style.shape(AppShape.controlOf(host.context)),
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: ShapeDecoration(
-                      color: item.tone.withValues(alpha: .16),
-                      shape: host.context.style.shape(host.context.corner(16)),
-                    ),
-                    child: Icon(item.icon, color: item.tone, size: host.context.iconSize(21)),
-                  ),
-                  title: AdminText(item.text, style: TextStyle(fontWeight: host.context.weight(700))),
-                  subtitle: AdminText(item.target),
-                  trailing: const Icon(AppIcons.chevronForward),
-                  onTap: () => host.widget.onNavigate(item.target),
-                ),
-            ],
-          ),
+          rows: [
+            for (final item in needs)
+              AdminRow(
+                leading: IconTile(item.icon, danger: item.bad, warning: !item.bad),
+                title: item.text,
+                subtitle: item.target,
+                end: const RowArrow(),
+                onTap: () => host.widget.onNavigate(item.target),
+              ),
+          ],
+          empty: '',
         ),
       ],
       SizedBox(height: host.context.space(22)),
-      host.heading(host.context.l10n.platform),
+      AdminSectionTitle(host.context.l10n.platform),
       AdminGrid(
         children: [
           AdminStatCard(
@@ -185,11 +173,8 @@ Widget overviewPage(AdminPageHostState host) {
         children: [
           AdminSectionCard(
             title: host.context.l10n.deploymentChecks,
-            icon: AppIcons.activity,
-            trailing: TextButton(
-              onPressed: () => host.widget.onNavigate(host.context.l10n.health),
-              child: AdminText(host.context.l10n.open),
-            ),
+            more: host.context.l10n.open,
+            onMore: () => host.widget.onNavigate(host.context.l10n.health),
             child: AdminDonutPanel(
               size: 132,
               center: '$checks',
@@ -203,7 +188,6 @@ Widget overviewPage(AdminPageHostState host) {
           ),
           AdminSectionCard(
             title: host.context.l10n.recentAgentRuns,
-            icon: AppIcons.circlePlay,
             child: AdminDonutPanel(
               size: 132,
               center: '${runs.length}',
@@ -227,11 +211,8 @@ Widget overviewPage(AdminPageHostState host) {
           ),
           AdminSectionCard(
             title: host.context.l10n.thisNode,
-            icon: AppIcons.server,
-            trailing: TextButton(
-              onPressed: () => host.widget.onNavigate(host.context.l10n.nodeHost),
-              child: AdminText(host.context.l10n.live2),
-            ),
+            more: host.context.l10n.live2,
+            onMore: () => host.widget.onNavigate(host.context.l10n.nodeHost),
             child: resources.isEmpty
                 ? AdminText(host.context.l10n.noHostReadingYet, style: host.muted())
                 : Wrap(
@@ -287,52 +268,44 @@ Widget usersPage(AdminPageHostState host) {
   final pending = accounts.where((a) => status(a) == 'pending').length;
   final adminCount = accounts.where(isAdmin).length;
   final palette = adminPalette(host.context);
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
+  return host.listPage(
+    overview: AdminGrid(
+      maxColumns: 2,
+      minTileWidth: 340,
+      children: [
+        AdminSectionCard(
+          title: host.context.l10n.accounts,
+          child: AdminDonutPanel(
+            size: 132,
+            center: '${accounts.length}',
+            caption: 'accounts',
+            slices: [
+              AdminChartSlice(host.context.l10n.active, active.toDouble(), AppColors.successOf(host.context)),
+              AdminChartSlice(host.context.l10n.pending, pending.toDouble(), AppColors.warningOf(host.context)),
+              AdminChartSlice(host.context.l10n.disabled, disabled.toDouble(), AppColors.dangerOf(host.context)),
+            ],
+          ),
+        ),
+        AdminSectionCard(
+          title: host.context.l10n.largestWallets,
+          child: AdminBarList(
+            maxItems: 4,
+            empty: host.context.l10n.noWalletHoldsCreditsYet,
+            items: [
+              for (var i = 0; i < accounts.length; i++)
+                AdminChartSlice(
+                  displayName(accounts[i]),
+                  asJsonNum(accounts[i]['balance']),
+                  palette[1],
+                  display: credits(accounts[i]['balance']),
+                ),
+            ],
+          ),
+        ),
+      ],
+    ),
     children: [
-      AdminGrid(
-        maxColumns: 2,
-        minTileWidth: 340,
-        children: [
-          AdminSectionCard(
-            title: host.context.l10n.accounts,
-            icon: AppIcons.people,
-            child: AdminDonutPanel(
-              size: 132,
-              center: '${accounts.length}',
-              caption: 'accounts',
-              slices: [
-                AdminChartSlice(host.context.l10n.active, active.toDouble(), AppColors.successOf(host.context)),
-                AdminChartSlice(host.context.l10n.pending, pending.toDouble(), AppColors.warningOf(host.context)),
-                AdminChartSlice(host.context.l10n.disabled, disabled.toDouble(), AppColors.dangerOf(host.context)),
-              ],
-            ),
-          ),
-          AdminSectionCard(
-            title: host.context.l10n.largestWallets,
-            icon: AppIcons.wallet,
-            child: AdminBarList(
-              maxItems: 4,
-              empty: host.context.l10n.noWalletHoldsCreditsYet,
-              items: [
-                for (var i = 0; i < accounts.length; i++)
-                  AdminChartSlice(
-                    displayName(accounts[i]),
-                    asJsonNum(accounts[i]['balance']),
-                    palette[1],
-                    display: credits(accounts[i]['balance']),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-      SizedBox(height: host.context.space(18)),
-      AdminSearchField(
-        controller: host.search,
-        hint: host.context.l10n.searchNameHandleEmailOrUser,
-        onChanged: (_) => host.update(() {}),
-      ),
+      host.searchBar(host.context.l10n.searchNameHandleEmailOrUser),
       SizedBox(height: host.context.space(12)),
       AdminFilterChips<String>(
         selected: host.filter,
@@ -357,8 +330,7 @@ Widget usersPage(AdminPageHostState host) {
           AdminTableColumn(host.context.l10n.status, width: 110),
           AdminTableColumn(host.context.l10n.balance, width: 110, align: TextAlign.end),
           AdminTableColumn(host.context.l10n.lastSeen2, width: 130),
-          // Three 48 px icon buttons plus cell padding, on one line.
-          AdminTableColumn(host.context.l10n.actions, width: 172, align: TextAlign.end),
+          AdminTableColumn(host.context.l10n.actions, width: 260, align: TextAlign.end),
         ],
         rows: [
           for (final a in rows)
@@ -369,62 +341,27 @@ Widget usersPage(AdminPageHostState host) {
               AdminStatusPill(status(a)),
               AdminText(credits(a['balance']), textAlign: TextAlign.end),
               AdminText(adminDate(a['last_seen'] ?? a['created_at'])),
-              Wrap(
-                alignment: WrapAlignment.end,
-                spacing: host.context.space(3),
-                children: [
-                  IconButton(
-                    tooltip: host.context.l10n.editProfileAndAccess,
-                    onPressed: () => editUser(host, a),
-                    icon: Icon(AppIcons.pencil, size: host.context.iconSize(18)),
-                  ),
-                  IconButton(
-                    tooltip: host.context.l10n.grantCredits,
-                    onPressed: () =>
-                        host.widget.onAction('finance', 'wallet_mint', {'target': a['id'], '_name': displayName(a)}),
-                    icon: Icon(AppIcons.creditCard, size: host.context.iconSize(18)),
-                  ),
-                  AppPopupMenuButton<String>(
-                    tooltip: host.context.l10n.moreActions,
-                    onSelected: (value) {
-                      if (value == 'password') {
-                        host.widget.onAction('users', 'account_password', {
-                          'account': a['id'],
-                          '_name': displayName(a),
-                        });
-                      } else if (value == 'ledger') {
-                        showUser(host, a, tab: 2);
-                      } else {
-                        host.widget.onAction('users', 'account_delete', {'account': a['id'], '_name': displayName(a)});
-                      }
-                    },
-                    itemBuilder: (_) => [
-                      PopupMenuItem(
-                        value: 'password',
-                        child: ListTile(
-                          leading: const Icon(AppIcons.rectangleEllipsis),
-                          title: AdminText(host.context.l10n.setPassword),
-                        ),
-                      ),
-                      PopupMenuItem(
-                        value: 'ledger',
-                        child: ListTile(
-                          leading: const Icon(AppIcons.receiptText),
-                          title: AdminText(host.context.l10n.walletActivity),
-                        ),
-                      ),
-                      const PopupMenuDivider(),
-                      PopupMenuItem(
-                        value: 'delete',
-                        child: ListTile(
-                          leading: const Icon(AppIcons.trash2),
-                          title: AdminText(host.context.l10n.deleteAccount),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+              RowActions([
+                RowAction(host.context.l10n.editProfileAndAccess, AppIcons.pencil, () => editUser(host, a)),
+                RowAction(
+                  host.context.l10n.grantCredits,
+                  AppIcons.creditCard,
+                  () => host.widget.onAction('finance', 'wallet_mint', {'target': a['id'], '_name': displayName(a)}),
+                ),
+                RowAction(
+                  host.context.l10n.setPassword,
+                  AppIcons.rectangleEllipsis,
+                  () =>
+                      host.widget.onAction('users', 'account_password', {'account': a['id'], '_name': displayName(a)}),
+                ),
+                RowAction(host.context.l10n.walletActivity, AppIcons.receiptText, () => showUser(host, a, tab: 2)),
+                RowAction(
+                  host.context.l10n.deleteAccount,
+                  AppIcons.trash2,
+                  () => host.widget.onAction('users', 'account_delete', {'account': a['id'], '_name': displayName(a)}),
+                  danger: true,
+                ),
+              ]),
             ],
         ],
       ),
@@ -476,52 +413,46 @@ Widget projectsPage(AdminPageHostState host) {
   final totalSpend = spaces.fold<double>(0, (sum, s) => sum + asJsonNum(s['spent'] ?? asJsonMap(s['usage'])['spent']));
   final palette = adminPalette(host.context);
   // Expo never calls spaces.admins_space_*; no admins-space card.
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
+  return host.listPage(
+    overview: AdminGrid(
+      maxColumns: 2,
+      minTileWidth: 340,
+      children: [
+        AdminSectionCard(
+          title: host.context.l10n.computers,
+          subtitle: host.context.l10n.awakeComputersAreBilledByThe,
+          child: AdminDonutPanel(
+            size: 132,
+            center: '${spaces.length}',
+            caption: 'projects',
+            slices: [
+              AdminChartSlice(host.context.l10n.awake, awake.toDouble(), AppColors.successOf(host.context)),
+              AdminChartSlice(host.context.l10n.asleepOrNone, (spaces.length - awake).toDouble(), palette.first),
+            ],
+          ),
+        ),
+        AdminSectionCard(
+          title: host.context.l10n.topSpenders,
+          subtitle: host.context.l10n.totalAcrossProjects(credits(totalSpend)),
+          child: AdminBarList(
+            maxItems: 4,
+            empty: host.context.l10n.noProjectHasSpentAnythingYet,
+            items: [
+              for (final s in spaces)
+                AdminChartSlice(
+                  '${s['name'] ?? s['id']}',
+                  asJsonNum(s['spent'] ?? asJsonMap(s['usage'])['spent']),
+                  palette[1],
+                  display: credits(s['spent'] ?? asJsonMap(s['usage'])['spent']),
+                ),
+            ],
+          ),
+        ),
+      ],
+    ),
     children: [
-      AdminGrid(
-        maxColumns: 2,
-        minTileWidth: 340,
-        children: [
-          AdminSectionCard(
-            title: host.context.l10n.computers,
-            icon: AppIcons.monitor,
-            subtitle: host.context.l10n.awakeComputersAreBilledByThe,
-            child: AdminDonutPanel(
-              size: 132,
-              center: '${spaces.length}',
-              caption: 'projects',
-              slices: [
-                AdminChartSlice(host.context.l10n.awake, awake.toDouble(), AppColors.successOf(host.context)),
-                AdminChartSlice(host.context.l10n.asleepOrNone, (spaces.length - awake).toDouble(), palette.first),
-              ],
-            ),
-          ),
-          AdminSectionCard(
-            title: host.context.l10n.topSpenders,
-            icon: AppIcons.trendingUp,
-            subtitle: host.context.l10n.totalAcrossProjects(credits(totalSpend)),
-            child: AdminBarList(
-              maxItems: 4,
-              empty: host.context.l10n.noProjectHasSpentAnythingYet,
-              items: [
-                for (final s in spaces)
-                  AdminChartSlice(
-                    '${s['name'] ?? s['id']}',
-                    asJsonNum(s['spent'] ?? asJsonMap(s['usage'])['spent']),
-                    palette[1],
-                    display: credits(s['spent'] ?? asJsonMap(s['usage'])['spent']),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-      SizedBox(height: host.context.space(18)),
-      AdminSearchField(
-        controller: host.search,
-        hint: host.context.l10n.searchTitleIdOrOwnerHandle,
-        onChanged: (_) => host.update(() {}),
+      host.searchBar(
+        host.context.l10n.searchTitleIdOrOwnerHandle,
         trailing: AppPopupMenuButton<String>(
           tooltip: host.context.l10n.sortProjects,
           icon: const Icon(AppIcons.arrowUpDown),

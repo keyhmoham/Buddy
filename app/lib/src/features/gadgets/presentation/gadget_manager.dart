@@ -9,6 +9,7 @@ import '../../../core/utils/context_extensions.dart';
 import '../../../data/providers.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_chip.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../data/gadgets_api.dart';
@@ -216,12 +217,10 @@ class _GadgetManagerState extends ConsumerState<GadgetManager> {
               for (final f in _Filter.values)
                 Padding(
                   padding: context.insets(const EdgeInsets.symmetric(horizontal: 3, vertical: 4)),
-                  child: ChoiceChip(
-                    label: Text(_filterLabel(f)),
+                  child: AppChip(
+                    label: _filterLabel(f),
                     selected: _filter == f,
-                    showCheckmark: false,
-                    visualDensity: VisualDensity.compact,
-                    onSelected: (_) => setState(() => _filter = f),
+                    onTap: () => setState(() => _filter = f),
                   ),
                 ),
             ],

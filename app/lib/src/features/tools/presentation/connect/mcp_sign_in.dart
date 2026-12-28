@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../data/services/buddy_service.dart';
 import 'oauth_window.dart';
 
@@ -143,7 +144,7 @@ class McpSignIn {
 /// A sign-in failure in words a person can act on, with addresses reduced to
 /// their host.
 String mcpSignInMessage(Object error) {
-  var text = '$error'
+  var text = errorText(error)
       .replaceFirst(RegExp(r'^(Bad state|Exception|StateError):\s*'), '')
       .replaceAllMapped(RegExp(r'https?://[^\s)]+'), (m) {
         final host = Uri.tryParse(m[0]!)?.host ?? '';

@@ -2,13 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/panel_empty.dart';
+import '../../../design/widgets/panel_header.dart';
+import '../../../design/widgets/quiet_list.dart';
+import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/sheet_body.dart';
+import '../../../design/widgets/skeleton.dart';
 import '../data/assistant_reads.dart';
-import 'assistant_common.dart';
 
 /// Picks a folder of the current project's computer to attach: browse the
 /// workspace, then attach. Agents always get read and write access, so there
@@ -37,7 +44,6 @@ class _ProjectFolderPickerState extends ConsumerState<ProjectFolderPicker> {
     final here = projectFoldersProvider((space: widget.space, path: path));
     final folders = ref.watch(here);
     final loading = folders.isLoading;
-    final scheme = Theme.of(context).colorScheme;
     final parts = path.isEmpty ? <String>[] : path.split('/');
     final media = MediaQuery.of(context);
     // In a sheet the folders get what the screen has.
@@ -53,71 +59,54 @@ class _ProjectFolderPickerState extends ConsumerState<ProjectFolderPicker> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 8, 8, 0)),
-                child: Row(
-                  children: [
-                    Expanded(child: Text(l10n.attachAProjectFolder, style: Theme.of(context).textTheme.titleLarge)),
-                    IconButton(
-                      tooltip: l10n.cancel,
-                      icon: const Icon(AppIcons.close),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ],
-                ),
+                padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 8, 16, 0)),
+                child: PanelHeader(title: l10n.attachAProjectFolder, onClose: () => Navigator.pop(context)),
               ),
               SizedBox(
                 height: 44,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
-                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 16)),
+                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 12)),
                   children: [
                     _crumb(l10n.workspaceFolder, parts.isEmpty, () => _open('')),
                     for (var i = 0; i < parts.length; i++) ...[
-                      Icon(
-                        Directionality.of(context) == TextDirection.rtl
-                            ? AppIcons.chevronBack
-                            : AppIcons.chevronForward,
-                        size: context.iconSize(18),
-                        color: scheme.onSurfaceVariant,
-                      ),
+                      const RowArrow(),
                       _crumb(parts[i], i == parts.length - 1, () => _open(parts.sublist(0, i + 1).join('/'))),
                     ],
                   ],
                 ),
               ),
-              SizedBox(height: 2, child: loading ? const LinearProgressIndicator() : null),
             ],
           ),
           body: _folders(folders, () => ref.invalidate(here)),
-          bottom: DecoratedBox(
-            decoration: BoxDecoration(border: Border(top: Divider.createBorderSide(context))),
-            child: Padding(
-              padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 12)),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  FilledButton.icon(
-                    onPressed: loading
-                        ? null
-                        : () => Navigator.pop(context, {'space': widget.space, 'path': path, 'access': 'write'}),
-                    icon: const Icon(AppIcons.paperclip),
-                    label: Text(
-                      path.isEmpty ? l10n.attachTheWholeWorkspace : l10n.attachFolderNamed(parts.last),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+          bottom: Padding(
+            padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 16, 16)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (widget.onManage case final manage?) ...[
+                  WideButton(
+                    label: l10n.manageSharedFolders,
+                    quiet: true,
+                    onPressed: () {
+                      Navigator.pop(context);
+                      manage(context);
+                    },
                   ),
-                  if (widget.onManage case final manage?)
-                    TextButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        manage(context);
-                      },
-                      child: Text(l10n.manageSharedFolders),
-                    ),
+                  SizedBox(height: context.space(8)),
                 ],
-              ),
+                FilledButton(
+                  onPressed: loading
+                      ? null
+                      : () => Navigator.pop(context, {'space': widget.space, 'path': path, 'access': 'write'}),
+                  child: Text(
+                    path.isEmpty ? l10n.attachTheWholeWorkspace : l10n.attachFolderNamed(parts.last),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -148,44 +137,18 @@ class _ProjectFolderPickerState extends ConsumerState<ProjectFolderPicker> {
   Widget _folders(AsyncValue<List<String>> read, VoidCallback again) {
     final dirs = read.value ?? const <String>[];
     final failed = read.hasError && !read.isLoading;
-    final scheme = Theme.of(context).colorScheme;
-    if (failed || (dirs.isEmpty && !read.isLoading)) {
-      return Center(
-        child: Padding(
-          padding: context.insets(const EdgeInsets.all(24)),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                failed ? AppIcons.circleAlert : AppIcons.folderOpen,
-                size: context.iconSize(40),
-                color: scheme.onSurfaceVariant,
-              ),
-              SizedBox(height: context.space(8)),
-              Text(
-                failed ? errorText(read.error!) : context.l10n.noFoldersInside,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: scheme.onSurfaceVariant),
-              ),
-              if (failed) TextButton(onPressed: again, child: Text(context.l10n.retry)),
-            ],
-          ),
-        ),
-      );
-    }
+    if (failed) return Center(child: SettingsError(errorText(read.error!), onRetry: again));
+    if (read.isLoading && dirs.isEmpty) return const SkeletonList(itemCount: 5);
+    if (dirs.isEmpty) return PanelEmpty(icon: AppIcons.folderOpen, title: context.l10n.noFoldersInside, message: '');
     return ListView(
-      padding: context.insets(const EdgeInsets.symmetric(horizontal: 8)),
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: 16)),
       children: [
-        for (final d in dirs)
-          ListTile(
-            leading: Icon(AppIcons.folder, color: scheme.primary),
-            title: Text(d, maxLines: 1, overflow: TextOverflow.ellipsis),
-            trailing: Icon(
-              Directionality.of(context) == TextDirection.rtl ? AppIcons.chevronBack : AppIcons.chevronForward,
-            ),
-            shape: context.style.shape(context.corner(12)),
-            onTap: () => _open(path.isEmpty ? d : '$path/$d'),
-          ),
+        ListCard(
+          children: [
+            for (final d in dirs)
+              QuietTile(icon: AppIcons.folder, label: d, onTap: () => _open(path.isEmpty ? d : '$path/$d')),
+          ],
+        ),
       ],
     );
   }

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
-import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
+import '../../../design/widgets/app_text_field.dart';
 
 /// The name and description of a bot that has no form of its own (a tool
 /// made before tools had one form).
@@ -30,7 +30,6 @@ class _ProfileFormState extends State<ProfileForm> {
 
   @override
   Widget build(BuildContext context) => AppFormFrame(
-    icon: AppIcons.pencil,
     title: context.l10n.editApp,
     subtitle: context.l10n.itsNameAndWhatPeopleAnd,
     submit: context.l10n.saveChanges,
@@ -42,17 +41,8 @@ class _ProfileFormState extends State<ProfileForm> {
       Navigator.pop(context, (name.text.trim(), description.text.trim()));
     },
     children: [
-      TextField(
-        controller: name,
-        autofocus: true,
-        decoration: InputDecoration(labelText: context.l10n.name),
-      ),
-      TextField(
-        controller: description,
-        minLines: 2,
-        maxLines: 2,
-        decoration: InputDecoration(labelText: context.l10n.description, alignLabelWithHint: true),
-      ),
+      AppTextField(controller: name, label: context.l10n.name, autofocus: true),
+      AppTextField(controller: description, label: context.l10n.description, lines: 2, maxLines: 2),
     ],
   );
 }

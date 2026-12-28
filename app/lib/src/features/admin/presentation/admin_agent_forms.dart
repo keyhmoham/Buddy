@@ -9,6 +9,7 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_amount_field.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../data/admin_reads.dart';
 import 'admin_calls.dart';
@@ -124,44 +125,33 @@ class _AgentFormState extends ConsumerState<AgentForm> {
     final noun = agent ? 'agent' : 'app';
     return AppFormFrame(
       formKey: formKey,
-      icon: agent ? AppIcons.bot : AppIcons.wrench,
       title: widget.editing ? context.l10n.edit4(noun) : context.l10n.newLabel(noun),
       subtitle: agent ? context.l10n.itsNameHowItWorksThe : context.l10n.itsNameAndWhatItCosts,
       submit: widget.editing ? context.l10n.save : context.l10n.create2(noun),
       onSubmit: submit,
       children: [
-        TextFormField(
+        AppTextField(
           controller: name,
-          decoration: InputDecoration(
-            labelText: context.l10n.name,
-            prefixIcon: const Icon(AppIcons.tag),
-            hintText: agent ? context.l10n.researchAnalyst : null,
-          ),
+          label: context.l10n.name,
+          hint: agent ? context.l10n.researchAnalyst : '',
           validator: (v) => (v ?? '').trim().isEmpty ? context.l10n.giveItAName : null,
         ),
         if (!widget.editing)
-          TextFormField(
+          AppTextField(
             controller: description,
-            minLines: 2,
-            maxLines: 4,
-            decoration: InputDecoration(
-              labelText: context.l10n.shortDescription,
-              hintText: context.l10n.whatPeopleHireItFor,
-              alignLabelWithHint: true,
-            ),
+            label: context.l10n.shortDescription,
+            hint: context.l10n.whatPeopleHireItFor,
+            lines: 2,
           ),
         if (agent)
-          TextFormField(
+          AppTextField(
             controller: instructions,
-            minLines: 4,
+            label: context.l10n.instructions,
+            hint: context.l10n.youAreACarefulResearchAnalyst,
+            help: context.l10n.charactersItsSystemPrompt(instructions.text.length),
+            lines: 4,
             maxLines: 10,
             onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: context.l10n.instructions,
-              hintText: context.l10n.youAreACarefulResearchAnalyst,
-              helperText: context.l10n.charactersItsSystemPrompt(instructions.text.length),
-              alignLabelWithHint: true,
-            ),
           ),
         if (agent)
           loading
@@ -240,7 +230,6 @@ class _PublishFormState extends ConsumerState<PublishForm> {
     final categories = [for (final c in asJsonList(settings?['categories'])) '$c']..sort();
     final type = '${widget.initial['type'] ?? 'agent'}';
     return AppFormFrame(
-      icon: AppIcons.store,
       title: context.l10n.listInTheMarket,
       subtitle: context.l10n.howThisAppearsToPeopleBrowsing(type),
       submit: context.l10n.publish,
@@ -255,20 +244,12 @@ class _PublishFormState extends ConsumerState<PublishForm> {
               if (category.isNotEmpty) 'category': category,
             }),
       children: [
-        TextField(
-          controller: name,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(labelText: context.l10n.listingTitle, prefixIcon: const Icon(AppIcons.tag)),
-        ),
-        TextField(
+        AppTextField(controller: name, label: context.l10n.listingTitle, onChanged: (_) => setState(() {})),
+        AppTextField(
           controller: description,
-          minLines: 3,
-          maxLines: 6,
-          decoration: InputDecoration(
-            labelText: context.l10n.description,
-            hintText: context.l10n.whatItDoesAndWhoIt,
-            alignLabelWithHint: true,
-          ),
+          label: context.l10n.description,
+          hint: context.l10n.whatItDoesAndWhoIt,
+          lines: 3,
         ),
         if (categories.isNotEmpty)
           AppChoiceField<String>(
@@ -321,7 +302,6 @@ class _DenyFormState extends State<DenyForm> {
   Widget build(BuildContext context) {
     final name = '${widget.initial['_name'] ?? ''}';
     return AppFormFrame(
-      icon: AppIcons.blocked,
       destructive: true,
       title: context.l10n.denyNameQuestion(name.isEmpty ? context.l10n.thisListing : name),
       subtitle: context.l10n.theOwnerSeesWhyAndCan,
@@ -346,15 +326,11 @@ class _DenyFormState extends State<DenyForm> {
             AppChoice('Other', context.l10n.other),
           ],
         ),
-        TextField(
+        AppTextField(
           controller: note,
-          minLines: 2,
-          maxLines: 4,
+          label: reason == 'Other' ? context.l10n.reason : context.l10n.adviceForTheOwnerOptional,
+          lines: 2,
           onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            labelText: reason == 'Other' ? context.l10n.reason : context.l10n.adviceForTheOwnerOptional,
-            alignLabelWithHint: true,
-          ),
         ),
       ],
     );

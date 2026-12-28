@@ -9,6 +9,7 @@ import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_roles.dart';
 import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/app_chip.dart';
 import 'app_widgets.dart';
 import 'charts/viz_canvas.dart';
 import 'data_widgets.dart';
@@ -139,14 +140,13 @@ class KitChat extends StatelessWidget {
                 SizedBox(height: context.space(12)),
                 Wrap(
                   spacing: context.space(8),
-                  runSpacing: context.space(8),
                   alignment: WrapAlignment.end,
                   children: [
                     for (final t in asList(props['suggestions']))
-                      ActionChip(
-                        label: Text(asText(t)),
-                        avatar: Icon(AppIcons.spark, size: context.iconSize(16)),
-                        onPressed: () => fire(on, 'select', {'text': asText(t)}),
+                      AppChip(
+                        label: asText(t),
+                        icon: AppIcons.spark,
+                        onTap: () => fire(on, 'select', {'text': asText(t)}),
                       ),
                   ],
                 ),

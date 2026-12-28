@@ -133,19 +133,7 @@ class FloatingChatHeader extends StatelessWidget {
     return AppPopupMenuButton<Object?>(
       tooltip: MaterialLocalizations.of(context).showMenuTooltip,
       icon: const Icon(AppIcons.more),
-      itemBuilder: (_) => [
-        for (final a in folded)
-          PopupMenuItem<Object?>(
-            value: a,
-            child: Row(
-              children: [
-                a.icon,
-                SizedBox(width: context.space(12)),
-                Flexible(child: Text(a.label)),
-              ],
-            ),
-          ),
-      ],
+      itemBuilder: (_) => [for (final a in folded) actionItem<Object?>(a)],
       onSelected: (v) => (v as MenuAction).onTap(),
     );
   }

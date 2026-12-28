@@ -4,13 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
-import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../data/admin_reads.dart';
@@ -19,6 +18,7 @@ import 'admin_cards.dart';
 import 'admin_charts.dart';
 import 'admin_editors.dart';
 import 'admin_format.dart';
+import 'admin_rows.dart';
 import 'admin_table.dart';
 import 'admin_tone.dart';
 import 'admin_widgets.dart';
@@ -83,15 +83,9 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
           }
         },
         itemBuilder: (_) => [
-          PopupMenuItem(
-            value: 'budget',
-            child: ListTile(leading: const Icon(AppIcons.piggyBank), title: AdminText(context.l10n.setBudget)),
-          ),
+          menuItem('budget', AppIcons.piggyBank, context.l10n.setBudget),
           const PopupMenuDivider(),
-          PopupMenuItem(
-            value: 'delete',
-            child: ListTile(leading: const Icon(AppIcons.trash2), title: AdminText(context.l10n.deleteProject)),
-          ),
+          menuItem('delete', AppIcons.trash2, context.l10n.deleteProject, danger: true),
         ],
       ),
       child: switch (tab) {
@@ -144,7 +138,6 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
         SizedBox(height: context.space(16)),
         AdminSectionCard(
           title: context.l10n.project,
-          icon: AppIcons.info,
           child: Column(
             children: [
               AdminKeyValue(context.l10n.owner, owner(detail)),
@@ -172,7 +165,6 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
       children: [
         AdminSectionCard(
           title: context.l10n.computer,
-          icon: AppIcons.monitor,
           trailing: AdminStatusPill('${machine['state'] ?? 'none'}'),
           child: Column(
             children: [
@@ -183,16 +175,13 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
           ),
         ),
         SizedBox(height: context.space(16)),
-        AdminGrid(
-          minTileWidth: 200,
-          maxColumns: 5,
+        QuietList(
           children: [
             for (final (op, label, hint, icon) in ops)
-              ActionTile(
+              QuietTile(
                 icon: icon,
-                title: label,
+                label: label,
                 subtitle: hint,
-                tone: op == 'replace' || op == 'sleep' ? AppColors.warningOf(context) : null,
                 onTap: () => widget.onAction('spaces', 'computer', {'space': id, 'operation': op}),
               ),
           ],
@@ -209,7 +198,6 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
       children: [
         AdminSectionCard(
           title: context.l10n.budgetAndSpend,
-          icon: AppIcons.piggyBank,
           trailing: FilledButton.tonalIcon(
             onPressed: () => _setBudget(id),
             icon: Icon(AppIcons.pencil, size: context.iconSize(18)),
@@ -317,24 +305,14 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
           AdminEmptyState(context.l10n.noRuns, context.l10n.agentWorkInThisProjectShows, icon: AppIcons.receiptText)
         else
           for (final run in runs)
-            ExpansionTile(
-              shape: context.style.shape(AppShape.controlOf(context)),
-              collapsedShape: context.style.shape(AppShape.controlOf(context)),
-              title: AdminText(
-                [
-                  stringList(run['agents']).isNotEmpty ? stringList(run['agents']).join(', ') : context.l10n.run,
-                  if ('${run['actor'] ?? ''}'.isNotEmpty) context.l10n.by("${run['actor']}"),
-                ].join(' · '),
-                style: TextStyle(fontWeight: context.weight(700)),
-              ),
-              subtitle: AdminText(
-                '${adminDate(run['created_at'])}${took(run)} · ${'${run['prompt'] ?? ''}'.replaceAll('\n', ' ')}',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              trailing: AdminStatusPill('${run['status'] ?? '—'}'),
-              childrenPadding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 14)),
-              expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            AdminFold(
+              title: [
+                stringList(run['agents']).isNotEmpty ? stringList(run['agents']).join(', ') : context.l10n.run,
+                if ('${run['actor'] ?? ''}'.isNotEmpty) context.l10n.by("${run['actor']}"),
+              ].join(' · '),
+              subtitle:
+                  '${adminDate(run['created_at'])}${took(run)} · ${'${run['prompt'] ?? ''}'.replaceAll('\n', ' ')}',
+              status: '${run['status'] ?? '—'}',
               children: [
                 if ('${run['error'] ?? ''}'.isNotEmpty) AdminKeyValue(context.l10n.error, '${run['error']}'),
                 if (asJsonMaps(run['spans']).isNotEmpty) ...[

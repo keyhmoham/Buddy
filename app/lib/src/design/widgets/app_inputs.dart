@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/widgets/page_parts.dart';
+import '../customization/app_style.dart';
 import '../theme/pack_switch.dart';
 import '../theme/shapes.dart';
 import '../theme/style_context.dart';
+import '../tokens/app_icons.dart';
 import '../tokens/app_shape.dart';
 import '../tokens/theme_roles.dart';
 import '../tokens/theme_surface.dart';
+import 'app_chip.dart';
+import 'app_text_field.dart';
 import 'glass_surface.dart';
+import 'row_parts.dart';
 import 'segmented_tab_bar.dart';
+import 'settings_kit.dart';
 
 export '../tokens/app_shape.dart';
 
@@ -27,7 +34,7 @@ class AppFieldLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: context.insets(const EdgeInsets.only(bottom: 10)),
+      padding: context.insets(const EdgeInsets.fromLTRB(4, 0, 4, 6)),
       child: LayoutBuilder(
         builder: (context, constraints) => Row(
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -36,14 +43,7 @@ class AppFieldLabel extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: context.text.body,
-                      fontWeight: context.weight(700),
-                      color: scheme.onSurface,
-                    ),
-                  ),
+                  Text(label, style: SectionTitle.styleOf(context)),
                   if (hint != null) ...[
                     SizedBox(height: context.space(2)),
                     Text(
@@ -79,7 +79,8 @@ class AppChoice<T> {
   final String? hint;
 }
 
-/// Pick one of a few options with chips that wrap onto new lines.
+/// Picks one of some options: chips for up to six, and for more a box that
+/// shows the chosen one and opens the list.
 class AppChoiceField<T> extends StatelessWidget {
   const AppChoiceField({
     super.key,
@@ -97,40 +98,83 @@ class AppChoiceField<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final selected = choices.where((c) => c.value == value).firstOrNull;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AppFieldLabel(label, hint: hint),
-        Wrap(
-          spacing: context.space(8),
-          runSpacing: context.space(8),
-          children: [
-            for (final choice in choices)
-              ChoiceChip(
-                selected: choice.value == value,
-                avatar: choice.icon == null
-                    ? null
-                    : Icon(
-                        choice.icon,
-                        size: context.iconSize(18),
-                        color: choice.value == value ? scheme.onSecondaryContainer : scheme.onSurfaceVariant,
-                      ),
-                showCheckmark: choice.icon == null,
-                label: Text(context.l10n.dataLoose(choice.label)),
-                onSelected: (_) => onChanged(choice.value),
-              ),
-          ],
-        ),
-        if (selected?.hint != null) ...[
-          SizedBox(height: context.space(8)),
-          Text(
-            selected!.hint!,
-            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+        if (choices.length > 6)
+          _ChoiceBox<T>(label: label, hint: hint, choices: choices, value: value, onChanged: onChanged)
+        else
+          AppChips(
+            children: [
+              for (final choice in choices)
+                AppChip(
+                  label: context.l10n.dataLoose(choice.label),
+                  icon: choice.icon,
+                  selected: choice.value == value,
+                  onTap: () => onChanged(choice.value),
+                ),
+            ],
           ),
-        ],
+        if (selected?.hint != null) ...[SizedBox(height: context.space(8)), _ChoiceHint(selected!.hint!)],
       ],
+    );
+  }
+}
+
+/// What the chosen one means, in line with the name of the field.
+class _ChoiceHint extends StatelessWidget {
+  const _ChoiceHint(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: context.insets(const EdgeInsets.symmetric(horizontal: 4)),
+    child: Text(text, style: AppRow.subtitleStyle(context)),
+  );
+}
+
+/// The chosen one of many, in a box like a text field.
+class _ChoiceBox<T> extends StatelessWidget {
+  const _ChoiceBox({
+    required this.label,
+    required this.hint,
+    required this.choices,
+    required this.value,
+    required this.onChanged,
+  });
+  final String label;
+  final String? hint;
+  final List<AppChoice<T>> choices;
+  final T? value;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final chosen = choices.where((c) => c.value == value).firstOrNull;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        customBorder: context.style.shape(AppShape.controlOf(context)),
+        onTap: () async {
+          final picked = await showSettingsChoice<T>(context, title: label, hint: hint, choices: choices, value: value);
+          if (picked != null) onChanged(picked);
+        },
+        child: InputDecorator(
+          decoration: InputDecoration(
+            fillColor: AppTextField.fillOf(context),
+            suffixIcon: Icon(AppIcons.chevronDown, size: context.iconSize(20), color: p.muted),
+          ),
+          child: Text(
+            chosen == null ? context.l10n.choose : context.l10n.dataLoose(chosen.label),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: context.text.body, color: chosen == null ? p.muted : p.ink),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -153,7 +197,6 @@ class AppSegmentedField<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final selected = choices.where((c) => c.value == value).firstOrNull;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -167,13 +210,7 @@ class AppSegmentedField<T> extends StatelessWidget {
             onChanged: onChanged,
           ),
         ),
-        if (selected?.hint != null) ...[
-          SizedBox(height: context.space(8)),
-          Text(
-            selected!.hint!,
-            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-          ),
-        ],
+        if (selected?.hint != null) ...[SizedBox(height: context.space(8)), _ChoiceHint(selected!.hint!)],
       ],
     );
   }
@@ -283,17 +320,15 @@ class AppMeter extends StatelessWidget {
       tween: Tween(end: value.isFinite ? value.clamp(0.0, 1.0) : 0.0),
       duration: context.motion(650),
       curve: context.motionCurve,
-      builder: (context, v, _) => LayoutBuilder(
-        builder: (context, constraints) => Container(
-          height: height,
-          decoration: ShapeDecoration(
-            color: context.surfaceColor(SurfaceRole.inset),
-            shape: context.style.shape(height),
-          ),
-          alignment: AlignmentDirectional.centerStart,
-          child: Container(
-            width: constraints.maxWidth * v,
+      builder: (context, v, _) => Container(
+        height: height,
+        decoration: ShapeDecoration(color: context.surfaceColor(SurfaceRole.inset), shape: context.style.shape(height)),
+        alignment: AlignmentDirectional.centerStart,
+        child: FractionallySizedBox(
+          widthFactor: v,
+          child: DecoratedBox(
             decoration: ShapeDecoration(color: color ?? scheme.primary, shape: context.style.shape(height)),
+            child: const SizedBox.expand(),
           ),
         ),
       ),

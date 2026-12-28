@@ -9,10 +9,12 @@ import '../../core/utils/context_extensions.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/widgets/app_amount_field.dart';
+import '../../design/widgets/app_chip.dart';
 import '../../design/widgets/app_form.dart';
 import '../../design/widgets/app_inputs.dart';
 import '../../design/widgets/app_pairs_editor.dart';
 import '../../design/widgets/app_tags_field.dart';
+import '../../design/widgets/app_text_field.dart';
 import '../../design/widgets/app_time_fields.dart';
 import 'backend_action_fields.dart';
 
@@ -43,7 +45,6 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
   final formKey = GlobalKey<FormState>();
   late final List<Field> fields;
   bool understood = false;
-  final obscured = <String>{};
 
   String get key => '${widget.namespace}.${widget.action}';
   bool get destructive => destructiveWords.any(widget.action.contains);
@@ -54,7 +55,6 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
     final known = templates[key] ?? const <FieldTemplate>[];
     final names = <String>{...widget.initialBody.keys, ...known.map((e) => e.name)};
     fields = [for (final name in names) _make(name, known.where((item) => item.name == name).firstOrNull)];
-    obscured.addAll(fields.where((f) => f.sensitive).map((f) => f.name));
   }
 
   Field _make(String name, FieldTemplate? template) {
@@ -179,7 +179,6 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
     final visible = fields.where((f) => !f.hidden).toList();
     return AppFormFrame(
       formKey: formKey,
-      icon: destructive ? AppIcons.warning : actionIcons[widget.namespace] ?? AppIcons.filter,
       title: appL10n.data(actionTitles[key] ?? humanLabel(widget.action)),
       subtitle: switch (actionDescriptions[key] ?? (destructive ? 'This action can remove or disable data.' : null)) {
         final text? => appL10n.data(text),
@@ -276,17 +275,16 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
           AppFieldLabel(label, hint: context.l10n.runsEveryDayAtThisTime),
           Wrap(
             spacing: context.space(8),
-            runSpacing: context.space(8),
             children: [
-              ChoiceChip(
+              AppChip(
+                label: context.l10n.notDaily,
                 selected: time == null,
-                label: Text(context.l10n.notDaily),
-                onSelected: (_) => setState(() => f.value = null),
+                onTap: () => setState(() => f.value = null),
               ),
-              ActionChip(
-                avatar: Icon(AppIcons.clock, size: context.iconSize(18)),
-                label: Text(time == null ? context.l10n.pickATime : time.format(context)),
-                onPressed: () async {
+              AppChip(
+                label: time == null ? context.l10n.pickATime : time.format(context),
+                icon: AppIcons.clock,
+                onTap: () async {
                   final picked = await showTimePicker(
                     context: context,
                     initialTime: time ?? const TimeOfDay(hour: 9, minute: 0),
@@ -328,16 +326,13 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
           f.text.text = const JsonEncoder.withIndent('  ').convert(v);
         }
       }
-      return TextFormField(
+      return AppTextField(
         controller: f.text,
-        minLines: 3,
+        label: label,
+        help: f.hint ?? context.l10n.advancedJson,
+        code: true,
+        lines: 3,
         maxLines: 10,
-        style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label),
-        decoration: InputDecoration(
-          labelText: label,
-          helperText: f.hint ?? context.l10n.advancedJson,
-          alignLabelWithHint: true,
-        ),
         validator: (value) {
           final text = (value ?? '').trim();
           if (text.isEmpty) return f.required ? context.l10n.requiredLabel : null;
@@ -375,13 +370,14 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
     }
     final numeric = f.type == BackendFieldType.integer || f.type == BackendFieldType.decimal;
     final multiline = f.type == BackendFieldType.multiline;
-    final hidden = f.sensitive && obscured.contains(f.name);
-    return TextFormField(
+    return AppTextField(
       controller: f.text,
-      obscureText: hidden,
-      minLines: multiline ? 3 : 1,
-      maxLines: hidden ? 1 : (multiline ? 8 : 1),
-      keyboardType: switch (f.type) {
+      label: label,
+      hint: f.hint,
+      lines: multiline ? 3 : 1,
+      maxLines: multiline ? 8 : 1,
+      obscure: f.sensitive,
+      keyboard: switch (f.type) {
         BackendFieldType.integer => TextInputType.number,
         BackendFieldType.decimal => const TextInputType.numberWithOptions(decimal: true),
         _ =>
@@ -391,20 +387,9 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
               ? TextInputType.url
               : TextInputType.text,
       },
-      inputFormatters: numeric
+      formatters: numeric
           ? [FilteringTextInputFormatter.allow(RegExp(f.type == BackendFieldType.integer ? r'[0-9]' : r'[0-9.]'))]
           : null,
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: f.hint,
-        alignLabelWithHint: multiline,
-        suffixIcon: f.sensitive
-            ? IconButton(
-                onPressed: () => setState(() => hidden ? obscured.remove(f.name) : obscured.add(f.name)),
-                icon: Icon(hidden ? AppIcons.eye : AppIcons.eyeOff),
-              )
-            : null,
-      ),
       validator: (value) {
         final text = (value ?? '').trim();
         if (f.required && text.isEmpty) return context.l10n.requiredLabel;

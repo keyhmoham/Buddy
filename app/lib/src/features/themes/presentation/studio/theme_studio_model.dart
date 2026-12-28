@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../design/customization/app_style.dart';
 import '../../../../design/customization/default_theme_packs.dart';
 import '../../../../design/customization/design_styles.dart';
@@ -277,7 +278,7 @@ class ThemeStudioModel extends ChangeNotifier {
       }
       error = wrong;
     } catch (e) {
-      error = '$e';
+      error = errorText(e);
     }
     return false;
   }

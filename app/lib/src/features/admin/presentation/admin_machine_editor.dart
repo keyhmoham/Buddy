@@ -133,7 +133,6 @@ class _MachineEditorState extends State<MachineEditor> {
           SaveBar(dirty: dirty, busy: busy, onSave: save, onReset: () => setState(() => values = _initial())),
           AdminSectionCard(
             title: context.l10n.atAGlance,
-            icon: AppIcons.chartNoAxesCombined,
             subtitle: context.l10n.fromTheIdleReserveThroughThe,
             child: Column(
               children: [
@@ -170,7 +169,6 @@ class _MachineEditorState extends State<MachineEditor> {
           SizedBox(height: context.space(16)),
           AdminSectionCard(
             title: context.l10n.billedSize,
-            icon: AppIcons.cpu,
             subtitle: context.l10n.whatAProjectSComputerIs,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,7 +196,6 @@ class _MachineEditorState extends State<MachineEditor> {
           SizedBox(height: context.space(16)),
           AdminSectionCard(
             title: context.l10n.idleReserve,
-            icon: AppIcons.moon,
             subtitle: context.l10n.theShareGuaranteedAndBilledWhile,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,7 +209,6 @@ class _MachineEditorState extends State<MachineEditor> {
           SizedBox(height: context.space(16)),
           AdminSectionCard(
             title: context.l10n.ceiling,
-            icon: AppIcons.arrowUpToLine,
             subtitle: context.l10n.theMostABusyComputerCan,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,7 +222,6 @@ class _MachineEditorState extends State<MachineEditor> {
           SizedBox(height: context.space(16)),
           AdminSectionCard(
             title: context.l10n.timeLimits,
-            icon: AppIcons.timer,
             subtitle: context.l10n.whenAnIdleComputerIsStopped,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

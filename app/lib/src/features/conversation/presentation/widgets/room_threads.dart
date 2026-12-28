@@ -2,16 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../data/providers.dart';
-import '../../../../design/theme/shapes.dart';
-import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_shape.dart';
-import '../../../../design/tokens/theme_roles.dart';
-import '../../../../design/widgets/app_dialog.dart';
+import '../../../../design/widgets/app_form.dart';
 import '../../../../design/widgets/app_menu.dart';
-import '../../../../design/widgets/app_sheet.dart';
-import '../../../../design/widgets/overlay_panels.dart';
+import '../../../../design/widgets/page_parts.dart';
+import '../../../../design/widgets/quiet_list.dart';
+import '../../../../design/widgets/settings_kit.dart';
+import '../../../../design/widgets/skeleton.dart';
 import '../../../../domain/models/room_message.dart';
 import '../../data/room_reads.dart';
 
@@ -25,12 +24,10 @@ Future<RoomThread?> showRoomThreads(
   required String spaceId,
   required String roomId,
   required String currentId,
-}) => showAdaptivePanel<RoomThread>(
+}) => showAppForm<RoomThread>(
   context,
   RoomThreadsPanel(spaceId: spaceId, roomId: roomId, currentId: currentId),
   maxWidth: 480,
-  maxHeight: 640,
-  heightFactor: .8,
 );
 
 class RoomThreadsPanel extends ConsumerStatefulWidget {
@@ -71,33 +68,25 @@ class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
   }
 
   Future<void> _rename(RoomThread thread) async {
-    final title = await showAppDialog<String>(
-      context: context,
-      builder: (_) => _ThreadTitleDialog(initial: thread.title),
-    );
-    if (title == null || title.trim().isEmpty || !mounted) return;
+    final title = await askText(context, title: context.l10n.renameThread, initial: thread.title, maxLength: 60);
+    if (title == null || !mounted) return;
     try {
-      await ref.read(buddyServiceProvider).renameRoomThread(thread.id, title.trim());
+      await ref.read(buddyServiceProvider).renameRoomThread(thread.id, title);
       if (mounted) ref.invalidate(_read);
     } catch (e) {
-      if (mounted) setState(() => _error = context.l10n.couldNotRenameThread('$e'));
+      if (mounted) setState(() => _error = context.l10n.couldNotRenameThread(errorText(e)));
     }
   }
 
   Future<void> _delete(RoomThread thread) async {
-    final ok = await showAppDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        icon: const Icon(AppIcons.trash2),
-        title: Text(context.l10n.delete4(thread.title)),
-        content: Text(context.l10n.itsMessagesAreDeletedForEveryone),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(context.l10n.delete2)),
-        ],
-      ),
+    final ok = await askFirst(
+      context,
+      title: context.l10n.delete4(thread.title),
+      text: context.l10n.itsMessagesAreDeletedForEveryone,
+      action: context.l10n.delete2,
+      danger: true,
     );
-    if (ok != true || !mounted) return;
+    if (!ok || !mounted) return;
     try {
       await ref.read(buddyServiceProvider).deleteRoomThread(thread.id);
       if (!mounted) return;
@@ -108,197 +97,57 @@ class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
       }
       if (mounted) ref.invalidate(_read);
     } catch (e) {
-      if (mounted) setState(() => _error = context.l10n.couldNotDeleteThread('$e'));
+      if (mounted) setState(() => _error = context.l10n.couldNotDeleteThread(errorText(e)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final read = ref.watch(_read);
-    final main = read.value?.main;
-    final threads = read.value?.threads ?? const <RoomThread>[];
-    final loading = read.isLoading && !read.hasValue;
-    final error = _error ?? (read.hasError ? context.l10n.couldNotLoadThreads(read.error!) : null);
-    final top = [
-      Padding(
-        padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 18, 12, 6)),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.l10n.threads,
-                    style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
-                  ),
-                  SizedBox(height: context.space(2)),
-                  Text(
-                    context.l10n.eachThreadHasItsOwnHistory,
-                    style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                  ),
-                ],
-              ),
-            ),
-            FilledButton.tonalIcon(
-              onPressed: _busy || loading ? null : _create,
-              icon: Icon(AppIcons.messageSquarePlus, size: context.iconSize(18)),
-              label: Text(context.l10n.newThread),
-            ),
-          ],
-        ),
-      ),
-      if (error != null)
-        Padding(
-          padding: context.insets(const EdgeInsets.fromLTRB(20, 4, 20, 4)),
-          child: Text(
-            error,
-            style: TextStyle(fontSize: context.text.small, color: scheme.error),
-          ),
-        ),
-    ];
-    // A sheet scrolls as a whole; the dialog hugs its list under a top that stays.
-    final inSheet = AppSheetScope.inBottomSheetOf(context);
-    return Material(
-      color: Colors.transparent,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (!inSheet) ...top,
-          Flexible(
-            child: loading
-                ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (inSheet) ...top,
-                      Padding(
-                        padding: context.insets(const EdgeInsets.all(32)),
-                        child: const Center(child: CircularProgressIndicator()),
-                      ),
-                    ],
-                  )
-                : ListView(
-                    shrinkWrap: true,
-                    padding: context.insets(const EdgeInsets.only(bottom: 16)),
-                    children: [
-                      if (inSheet) ...top,
-                      Padding(
-                        padding: context.insets(const EdgeInsets.fromLTRB(8, 4, 8, 0)),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (main != null)
-                              _tile(
-                                main,
-                                icon: AppIcons.messagesSquare,
-                                subtitle: context.l10n.theRoomSMainConversation,
-                              ),
-                            if (threads.isNotEmpty) const Divider(height: 12),
-                            for (final t in threads) _tile(t, icon: AppIcons.chat),
-                            if (threads.isEmpty)
-                              Padding(
-                                padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 4)),
-                                child: Text(
-                                  context.l10n.noOtherThreadsYetOpenOne,
-                                  style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-          ),
-        ],
-      ),
+    final all = read.value;
+    return AppFormFrame(
+      title: context.l10n.threads,
+      subtitle: context.l10n.eachThreadHasItsOwnHistory,
+      submit: context.l10n.newThread,
+      cancels: false,
+      busy: _busy,
+      error: _error ?? '',
+      onSubmit: all == null ? null : _create,
+      children: [
+        if (all != null)
+          ListCard(
+            children: [
+              _tile(all.main, icon: AppIcons.messagesSquare, empty: context.l10n.theRoomSMainConversation),
+              for (final t in all.threads) _tile(t, icon: AppIcons.chat, empty: context.l10n.noMessagesYet),
+            ],
+          )
+        else if (read.hasError)
+          SettingsError(context.l10n.couldNotLoadThreads(read.error!), onRetry: () => ref.invalidate(_read))
+        else
+          const SkeletonList(itemCount: 3, padding: EdgeInsets.zero),
+      ],
     );
   }
 
-  Widget _tile(RoomThread t, {required IconData icon, String? subtitle}) {
-    final selected = t.id == widget.currentId;
+  Widget _tile(RoomThread t, {required IconData icon, required String empty}) {
     final preview = t.lastBody.replaceAll(RegExp(r'\s+'), ' ').trim();
-    return ListTile(
-      selected: selected,
-      selectedTileColor: ThemeRoles.selectedFill(context),
-      shape: context.style.shape(AppShape.innerOf(context)),
-      leading: Icon(icon),
-      title: Text(
-        t.title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontWeight: context.weight(700)),
-      ),
-      subtitle: Text(
-        preview.isNotEmpty ? preview : (subtitle ?? appL10n.data('No messages yet')),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+    return QuietTile(
+      icon: icon,
+      label: t.title,
+      subtitle: preview.isNotEmpty ? preview : empty,
+      selected: t.id == widget.currentId,
       trailing: t.isMain
-          ? (selected ? const Icon(AppIcons.check) : null)
+          ? const SizedBox.shrink()
           : AppPopupMenuButton<String>(
               tooltip: context.l10n.threadOptions,
               icon: const Icon(AppIcons.more),
-              onSelected: (v) {
-                if (v == 'rename') _rename(t);
-                if (v == 'delete') _delete(t);
-              },
+              onSelected: (v) => v == 'rename' ? _rename(t) : _delete(t),
               itemBuilder: (_) => [
-                PopupMenuItem(
-                  value: 'rename',
-                  child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(AppIcons.pencil),
-                    title: Text(context.l10n.rename),
-                  ),
-                ),
-                PopupMenuItem(
-                  value: 'delete',
-                  child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(AppIcons.trash2),
-                    title: Text(context.l10n.deleteThread),
-                  ),
-                ),
+                menuItem('rename', AppIcons.pencil, context.l10n.rename),
+                menuItem('delete', AppIcons.trash2, context.l10n.deleteThread, danger: true),
               ],
             ),
       onTap: () => Navigator.of(context).pop(t),
     );
   }
-}
-
-class _ThreadTitleDialog extends StatefulWidget {
-  const _ThreadTitleDialog({required this.initial});
-
-  final String initial;
-
-  @override
-  State<_ThreadTitleDialog> createState() => _ThreadTitleDialogState();
-}
-
-class _ThreadTitleDialogState extends State<_ThreadTitleDialog> {
-  late final _title = TextEditingController(text: widget.initial);
-
-  @override
-  void dispose() {
-    _title.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(context.l10n.renameThread),
-    content: TextField(
-      controller: _title,
-      autofocus: true,
-      maxLength: 60,
-      decoration: InputDecoration(labelText: context.l10n.title),
-      onSubmitted: (v) => Navigator.pop(context, v),
-    ),
-    actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
-      FilledButton(onPressed: () => Navigator.pop(context, _title.text), child: Text(context.l10n.save)),
-    ],
-  );
 }

@@ -6,9 +6,8 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/widgets/app_dialog.dart';
+import '../../../../design/widgets/app_form.dart';
 import '../../../../design/widgets/page_app_bar.dart';
 
 /// Where the provider sends the person back. The in-app web view stops at
@@ -62,37 +61,15 @@ class OAuthWindow {
 Future<String?> _inBrowser(BuildContext context, String url) async {
   await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
   if (!context.mounted) return null;
-  final controller = TextEditingController();
-  final pasted = await showAppDialog<String>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(context.l10n.finishSigningIn),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(context.l10n.signInInTheBrowserWhen),
-          SizedBox(height: context.space(12)),
-          TextField(
-            controller: controller,
-            autofocus: true,
-            decoration: InputDecoration(
-              labelText: context.l10n.addressAfterSigningIn,
-              border: const OutlineInputBorder(),
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, controller.text.trim()),
-          child: Text(context.l10n.continueLabel2),
-        ),
-      ],
-    ),
+  return askText(
+    context,
+    title: context.l10n.finishSigningIn,
+    text: context.l10n.signInInTheBrowserWhen,
+    label: context.l10n.addressAfterSigningIn,
+    action: context.l10n.continueLabel2,
+    code: true,
+    keyboard: TextInputType.url,
   );
-  controller.dispose();
-  return pasted;
 }
 
 /// The provider's sign-in page, closed with the address it redirects to.

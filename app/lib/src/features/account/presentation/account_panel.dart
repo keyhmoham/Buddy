@@ -10,6 +10,7 @@ import '../../../data/services/push_notification_service.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/panel_header.dart';
 import '../../../design/widgets/panel_scaffold.dart';
 import '../../../design/widgets/settings_kit.dart';
@@ -17,7 +18,6 @@ import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/bale_pay.dart';
 import '../data/account_reads.dart';
 import '../domain/account_area.dart';
-import 'account_area_look.dart';
 import 'account_forms.dart';
 import 'account_hub_content.dart';
 import 'bale_pay_panel.dart';
@@ -132,11 +132,10 @@ class _AccountPanelState extends ConsumerState<AccountPanel> {
     return PanelScaffold(
       compact: compact,
       header: PanelHeader(
-        icon: area.icon,
         title: area.label,
         subtitle: area.description,
         onClose: () => Navigator.pop(context),
-        actions: [IconButton(onPressed: _refresh, tooltip: context.l10n.refresh, icon: const Icon(AppIcons.refreshCw))],
+        actions: [RoundAction(icon: AppIcons.refreshCw, tooltip: context.l10n.refresh, onPressed: _refresh)],
       ),
       body: body,
     );

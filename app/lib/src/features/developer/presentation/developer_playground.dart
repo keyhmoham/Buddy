@@ -7,10 +7,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
+import '../../../design/widgets/app_chip.dart';
+import '../../../design/widgets/app_text_field.dart';
 import '../data/developer_reads.dart';
 import 'developer_format.dart';
 import 'developer_parts.dart';
@@ -55,18 +58,13 @@ class _ModelsState extends DeveloperPageState<Models> {
     return ListView(
       padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
       children: [
-        TextField(
-          controller: search,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(prefixIcon: const Icon(AppIcons.search), hintText: context.l10n.searchModels),
-        ),
+        AppTextField(controller: search, hint: context.l10n.searchModels, onChanged: (_) => setState(() {})),
         SizedBox(height: context.space(10)),
         Wrap(
           spacing: context.space(8),
-          runSpacing: context.space(8),
           children: [
             for (final t in ['all', ...types])
-              ChoiceChip(label: Text(t), selected: type == t, onSelected: (_) => setState(() => type = t)),
+              AppChip(label: t, selected: type == t, onTap: () => setState(() => type = t)),
           ],
         ),
         SizedBox(height: context.space(10)),
@@ -134,7 +132,7 @@ class _PlaygroundState extends DeveloperPageState<Playground> {
       });
       if (mounted) setState(() => result = r);
     } catch (e) {
-      say('$e');
+      say(errorText(e));
     } finally {
       if (mounted) setState(() => running = false);
     }
@@ -170,12 +168,7 @@ class _PlaygroundState extends DeveloperPageState<Playground> {
                   onChanged: (v) => setState(() => model = v ?? model),
                 ),
               SizedBox(height: context.space(12)),
-              TextField(
-                controller: prompt,
-                minLines: 3,
-                maxLines: 10,
-                decoration: InputDecoration(labelText: context.l10n.message2, border: const OutlineInputBorder()),
-              ),
+              AppTextField(controller: prompt, label: context.l10n.message2, lines: 3, maxLines: 10),
               SizedBox(height: context.space(12)),
               FilledButton.icon(
                 onPressed: running || chat.isEmpty ? null : _run,

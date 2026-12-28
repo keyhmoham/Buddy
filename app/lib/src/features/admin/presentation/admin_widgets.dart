@@ -1,53 +1,42 @@
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/theme_roles.dart';
+import '../../../design/widgets/page_tiles.dart';
+import '../../../design/widgets/row_parts.dart';
+import 'admin_cards.dart';
 
+/// What stands in a card that has nothing to show, and why.
 class AdminEmptyState extends StatelessWidget {
   const AdminEmptyState(this.title, this.body, {super.key, this.icon});
   final String title;
   final String body;
   final IconData? icon;
+
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: context.insets(const EdgeInsets.symmetric(vertical: 32, horizontal: 20)),
-      child: Center(
-        child: Column(
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: ShapeDecoration(
-                color: ThemeRoles.wellFill(context),
-                shape: context.style.shape(context.corner(28)),
-              ),
-              child: Icon(icon ?? AppIcons.inbox, size: context.iconSize(30), color: ThemeRoles.wellInk(context)),
-            ),
-            SizedBox(height: context.space(14)),
-            Text(
-              context.l10n.dataLoose(title),
-              style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
-            ),
-            SizedBox(height: context.space(4)),
-            Text(
-              context.l10n.dataLoose(body),
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
-            ),
-          ],
-        ),
+  Widget build(BuildContext context) => Padding(
+    padding: context.insets(const EdgeInsets.symmetric(vertical: 24, horizontal: 20)),
+    child: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconTile(icon ?? AppIcons.inbox, size: 44),
+          SizedBox(height: context.space(10)),
+          Text(context.l10n.dataLoose(title), textAlign: TextAlign.center, style: AppRow.titleStyle(context)),
+          if (body.isNotEmpty)
+            Text(context.l10n.dataLoose(body), textAlign: TextAlign.center, style: AppRow.subtitleStyle(context)),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }
 
 class AdminKeyValue extends StatelessWidget {
@@ -102,7 +91,9 @@ class AdminKeyValue extends StatelessWidget {
 }
 
 /// Lays [children] out in equal columns: [maxColumns] on wide screens, fewer
-/// as the width shrinks, one per row on a phone.
+/// as the width shrinks. Key figures ([AdminStatCard]) stand two beside each
+/// other on a phone, all of one height, and fill their last line; anything
+/// else takes the whole width there.
 class AdminGrid extends StatelessWidget {
   const AdminGrid({super.key, required this.children, this.maxColumns = 4, this.minTileWidth = 220, this.spacing = 12});
   final List<Widget> children;
@@ -113,12 +104,34 @@ class AdminGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final fit = ((constraints.maxWidth + spacing) / (minTileWidth + spacing)).floor();
+      final figures = children.every((child) => child is AdminStatCard);
+      final min = figures ? math.min(minTileWidth, 150) : minTileWidth;
+      final fit = ((constraints.maxWidth + spacing) / (min + spacing)).floor();
       final count = math.max(1, math.min(children.length, math.min(maxColumns, fit)));
+      if (figures) {
+        return Column(
+          children: [
+            for (final (i, line) in children.slices(count).indexed) ...[
+              if (i > 0) SizedBox(height: spacing),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, child) in line.indexed) ...[
+                      if (i > 0) SizedBox(width: spacing),
+                      Expanded(child: child),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ],
+        );
+      }
       final width = (constraints.maxWidth - spacing * (count - 1)) / count;
       return Wrap(
         spacing: spacing,
-        runSpacing: spacing,
+        runSpacing: math.max(spacing, 20),
         children: [for (final child in children) SizedBox(width: width, child: child)],
       );
     },
@@ -175,6 +188,6 @@ extension AdminFeedback on State {
 
   /// Says why something could not be read. For `ref.listen`.
   void tellFailure(Object? _, AsyncValue<Object?> read) {
-    if (read.hasError && !read.isLoading) tell('${read.error}');
+    if (read.hasError && !read.isLoading) tell(errorText(read.error!));
   }
 }

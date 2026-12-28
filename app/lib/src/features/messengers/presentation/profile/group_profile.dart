@@ -271,26 +271,24 @@ class GroupProfilePage extends StatelessWidget {
 
   Future<void> _remove(BuildContext context, GroupProfileModel model, GroupMember m) async {
     final l10n = context.l10n;
-    final ok = await confirmAppAction(
+    final ok = await askFirst(
       context,
-      icon: AppIcons.userRoundMinus,
       title: l10n.remove3(m.name),
-      message: l10n.theyWillBeTakenOutOf(_network(context, model)),
+      text: l10n.theyWillBeTakenOutOf(_network(context, model)),
       action: l10n.remove,
-      destructive: false,
+      danger: true,
     );
     if (ok && context.mounted) await _apply(context, model, () => model.remove(m), done: l10n.wasRemoved(m.name));
   }
 
   Future<void> _leave(BuildContext context, GroupProfileModel model, GroupDetails g) async {
     final l10n = context.l10n, network = _network(context, model);
-    final ok = await confirmAppAction(
+    final ok = await askFirst(
       context,
-      icon: AppIcons.logOut,
       title: l10n.leave2(g.name),
-      message: l10n.youWillLeaveTheGroupOn(network),
+      text: l10n.youWillLeaveTheGroupOn(network),
       action: l10n.leave,
-      destructive: false,
+      danger: true,
     );
     if (!ok || !context.mounted) return;
     var left = false;

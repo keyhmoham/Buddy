@@ -7,15 +7,19 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
-import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_chip.dart';
+import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/quiet_list.dart';
+import '../../../design/widgets/settings_kit.dart';
 import '../../tools/presentation/elpian_app/elpian_app_view.dart';
 import '../data/developer_reads.dart';
 import 'developer_format.dart';
@@ -44,17 +48,23 @@ class _PlatformsState extends DeveloperPageState<Platforms> {
   }
 
   Future<void> _rename(Json platform) async {
-    final name = await ask(context, context.l10n.renamePlatform, context.l10n.name, initial: '${platform['name']}');
-    if (name == null || name.trim().isEmpty) return;
-    await change(() => call('platform_rename', {'platform': '${platform['id']}', 'name': name.trim()}));
+    final name = await askText(
+      context,
+      title: context.l10n.renamePlatform,
+      label: context.l10n.name,
+      initial: '${platform['name']}',
+    );
+    if (name == null) return;
+    await change(() => call('platform_rename', {'platform': '${platform['id']}', 'name': name}));
   }
 
   Future<void> _delete(Json platform) async {
-    final ok = await confirm(
+    final ok = await askFirst(
       context,
-      context.l10n.delete("${platform['name']}"),
-      context.l10n.newSignUpsToStopAnd("${platform['slug']}"),
+      title: context.l10n.delete("${platform['name']}"),
+      text: context.l10n.newSignUpsToStopAnd("${platform['slug']}"),
       action: context.l10n.delete2,
+      danger: true,
     );
     if (!ok) return;
     await change(() async {
@@ -70,42 +80,32 @@ class _PlatformsState extends DeveloperPageState<Platforms> {
     try {
       apps = asJsonMaps((await call('platform_frontend_apps'))['apps']);
     } catch (e) {
-      say('$e');
+      say(errorText(e));
       return;
     }
     if (!mounted) return;
-    final picked = await showAppDialog<Json>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(context.l10n.publishAFrontend),
-        content: SizedBox(
-          width: 460,
-          child: apps.isEmpty
-              ? Text(context.l10n.noAppsToPublishYetIn)
-              : ListView(
-                  shrinkWrap: true,
-                  children: [
-                    for (final a in apps)
-                      QuietTile(
-                        icon: a['ui'] == 'web' ? AppIcons.appWindow : AppIcons.miniApps,
-                        label: '${a['title']}',
-                        subtitle: _frontendSubtitle(a),
-                        trailing: a['audience'] == 'platform'
-                            ? Chip(label: Text(context.l10n.builtForPlatforms))
-                            : null,
-                        onTap: () => Navigator.pop(context, a),
-                      ),
-                  ],
-                ),
-        ),
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel))],
-      ),
+    if (apps.isEmpty) {
+      return showNote(context, title: context.l10n.publishAFrontend, text: context.l10n.noAppsToPublishYetIn);
+    }
+    final picked = await showSettingsChoice<Json>(
+      context,
+      title: context.l10n.publishAFrontend,
+      value: const {},
+      choices: [
+        for (final a in apps)
+          AppChoice(
+            a,
+            '${a['title']}',
+            icon: a['ui'] == 'web' ? AppIcons.appWindow : AppIcons.miniApps,
+            hint: [_frontendSubtitle(a), if (a['audience'] == 'platform') context.l10n.builtForPlatforms].join(' · '),
+          ),
+      ],
     );
     if (picked == null || !mounted) return;
-    final ok = await confirm(
+    final ok = await askFirst(
       context,
-      context.l10n.publish2("${picked['title']}"),
-      context.l10n.thePlatformSPeopleWillOpen,
+      title: context.l10n.publish2("${picked['title']}"),
+      text: context.l10n.thePlatformSPeopleWillOpen,
       action: context.l10n.publish,
     );
     if (!ok) return;
@@ -139,11 +139,12 @@ class _PlatformsState extends DeveloperPageState<Platforms> {
   }
 
   Future<void> _unpublishFrontend() async {
-    final ok = await confirm(
+    final ok = await askFirst(
       context,
-      context.l10n.takeTheFrontendDown,
-      context.l10n.thePlatformSPeopleWillNo,
+      title: context.l10n.takeTheFrontendDown,
+      text: context.l10n.thePlatformSPeopleWillNo,
       action: context.l10n.takeDown,
+      danger: true,
     );
     if (!ok) return;
     await change(() => call('platform_frontend_unpublish', {'platform': selected}));
@@ -215,18 +216,9 @@ class _PlatformsState extends DeveloperPageState<Platforms> {
           else
             Wrap(
               spacing: context.space(AppSpacing.xs),
-              runSpacing: context.space(AppSpacing.xs),
               children: [
-                for (final a in agents)
-                  Chip(
-                    avatar: Icon(AppIcons.bot, size: context.iconSize(16)),
-                    label: Text('${a['name']}'),
-                  ),
-                for (final t in tools)
-                  Chip(
-                    avatar: Icon(AppIcons.puzzle, size: context.iconSize(16)),
-                    label: Text('${t['display_name'] ?? t['name']}'),
-                  ),
+                for (final a in agents) AppChip(label: '${a['name']}', icon: AppIcons.bot),
+                for (final t in tools) AppChip(label: '${t['display_name'] ?? t['name']}', icon: AppIcons.puzzle),
               ],
             ),
           SizedBox(height: context.space(AppSpacing.sm)),
@@ -353,18 +345,18 @@ class _PlatformsState extends DeveloperPageState<Platforms> {
   }
 
   Future<void> _create() async {
-    final name = await ask(
+    final typed = await askTexts(
       context,
-      context.l10n.newPlatform,
-      context.l10n.name,
-      hint: context.l10n.acme,
-      action: context.l10n.next,
+      title: context.l10n.newPlatform,
+      action: context.l10n.create,
+      fields: [
+        AskField(context.l10n.name, hint: context.l10n.acme),
+        AskField(context.l10n.slug, hint: 'acme', help: context.l10n.urlSlug, code: true),
+      ],
     );
-    if (name == null || name.trim().isEmpty || !mounted) return;
-    final slug = await ask(context, context.l10n.slug, context.l10n.urlSlug, hint: 'acme', action: context.l10n.create);
-    if (slug == null || slug.trim().isEmpty) return;
+    if (typed == null) return;
     await change(() async {
-      final made = await call('platform_create', {'name': name.trim(), 'slug': slug.trim()});
+      final made = await call('platform_create', {'name': typed.first, 'slug': typed.last});
       final id = asJsonMap(made['platform'])['id'];
       if (id != null) _pick('$id');
     });
@@ -391,14 +383,9 @@ class _PlatformsState extends DeveloperPageState<Platforms> {
           SizedBox(height: context.space(AppSpacing.sm)),
           Wrap(
             spacing: context.space(AppSpacing.xs),
-            runSpacing: context.space(AppSpacing.xs),
             children: [
               for (final p in platforms)
-                ChoiceChip(
-                  label: Text('${p['name']}'),
-                  selected: p['id'] == selected,
-                  onSelected: (_) => _select('${p['id']}'),
-                ),
+                AppChip(label: '${p['name']}', selected: p['id'] == selected, onTap: () => _select('${p['id']}')),
             ],
           ),
         ],
@@ -593,21 +580,13 @@ class _PlatformState extends DeveloperPageState<Platform> {
             ],
           ),
         ),
-        TextField(
-          controller: search,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            prefixIcon: const Icon(AppIcons.search),
-            hintText: context.l10n.searchNamespaceOrAction,
-          ),
-        ),
+        AppTextField(controller: search, hint: context.l10n.searchNamespaceOrAction, onChanged: (_) => setState(() {})),
         SizedBox(height: context.space(AppSpacing.sm)),
         Wrap(
           spacing: context.space(AppSpacing.xs),
-          runSpacing: context.space(AppSpacing.xs),
           children: [
             for (final t in ['all', ...names])
-              ChoiceChip(label: Text(t), selected: ns == t, onSelected: (_) => setState(() => ns = t)),
+              AppChip(label: t, selected: ns == t, onTap: () => setState(() => ns = t)),
           ],
         ),
         SizedBox(height: context.space(AppSpacing.md)),

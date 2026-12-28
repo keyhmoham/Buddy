@@ -60,7 +60,7 @@ class GlassSurface extends StatelessWidget {
           : style.shadow(SurfaceProps.cardShadow),
       onTap: onTap,
       blurs: overlay || Scrollable.maybeOf(context) == null,
-      child: child,
+      child: OnCard(!overlay, child: child),
     );
   }
 
@@ -75,6 +75,18 @@ class GlassSurface extends StatelessWidget {
         ? BorderRadius.circular(math.min(r, context.style(ShapeProps.bar)))
         : ThemeChrome.cardCorners(context);
   }
+}
+
+/// Whether something stands on a card, or on a page or sheet: a field takes the
+/// fill that can be seen there.
+class OnCard extends InheritedWidget {
+  const OnCard(this.card, {super.key, required super.child});
+  final bool card;
+
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<OnCard>()?.card ?? false;
+
+  @override
+  bool updateShouldNotify(OnCard old) => old.card != card;
 }
 
 /// A [Card] in the look of the app's surfaces.

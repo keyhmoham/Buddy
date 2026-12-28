@@ -9,11 +9,11 @@ import '../../../../core/utils/context_extensions.dart';
 import '../../../../data/providers.dart';
 import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/widgets/app_dialog.dart';
+import '../../../../design/widgets/app_chip.dart';
+import '../../../../design/widgets/app_form.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../domain/models/bot.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
-import '../../../../shared/widgets/bot_avatar.dart';
 import '../../data/space_notes.dart';
 
 /// The agent team's memory: the shared AGENTS.md every agent reads, and
@@ -91,18 +91,15 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
   Future<void> _choose(String agent) async {
     if (agent == _agent) return;
     if (_dirty) {
-      final leave = await showAppDialog<bool>(
-        context: context,
-        builder: (dialog) => AlertDialog(
-          title: Text(context.l10n.discardYourChanges),
-          content: Text(context.l10n.theseNotesHaveChangesThatAre),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(context.l10n.keepEditing)),
-            FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(context.l10n.discard)),
-          ],
-        ),
+      final leave = await askFirst(
+        context,
+        title: context.l10n.discardYourChanges,
+        text: context.l10n.theseNotesHaveChangesThatAre,
+        action: context.l10n.discard,
+        cancel: context.l10n.keepEditing,
+        danger: true,
       );
-      if (leave != true || !mounted) return;
+      if (!leave || !mounted) return;
     }
     setState(() {
       _agent = agent;
@@ -296,18 +293,6 @@ class _WhoseChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChoiceChip(
-      selected: selected,
-      onSelected: (_) => onTap(),
-      showCheckmark: false,
-      visualDensity: VisualDensity.compact,
-      labelStyle: TextStyle(fontSize: context.text.small),
-      avatar: icon != null
-          ? Icon(icon, size: context.iconSize(16))
-          : bot != null
-          ? BotAvatar(bot: bot!, size: 20)
-          : null,
-      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-    );
+    return AppChip(label: label, selected: selected, onTap: () => onTap());
   }
 }

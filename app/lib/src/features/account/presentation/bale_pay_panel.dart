@@ -205,7 +205,6 @@ class _BalePayPanelState extends State<BalePayPanel> {
     return PanelScaffold(
       compact: compact,
       header: PanelHeader(
-        icon: AppIcons.wallet,
         title: context.l10n.buyCreditsWithBale,
         subtitle: context.l10n.payInBaleAndTheCredits,
         onClose: () => Navigator.pop(context),

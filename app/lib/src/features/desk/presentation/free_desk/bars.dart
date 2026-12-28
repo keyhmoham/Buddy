@@ -89,11 +89,11 @@ mixin _FreeDeskBars on _FreeDeskBase {
             left: 0,
             right: 0,
             child: Center(
-              child: ActionChip(
+              child: AppChip(
                 key: const ValueKey('board-new-offscreen'),
-                avatar: Icon(AppIcons.spark, size: context.iconSize(16)),
-                label: Text(narrow ? context.l10n.newOutOfViewShow : context.l10n.newOnTheBoardOutOf),
-                onPressed: _fit,
+                label: narrow ? context.l10n.newOutOfViewShow : context.l10n.newOnTheBoardOutOf,
+                icon: AppIcons.spark,
+                onTap: _fit,
               ),
             ),
           )

@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -212,7 +213,7 @@ class _LivePreviewState extends ConsumerState<LivePreview> {
   }
 
   static String _short(Object e) {
-    final text = '$e';
+    final text = errorText(e);
     return text.length > 200 ? '${text.substring(0, 200)}…' : text;
   }
 

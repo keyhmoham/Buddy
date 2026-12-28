@@ -5,6 +5,8 @@ import '../../core/l10n/l10n.dart';
 import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
+import '../../design/widgets/app_chip.dart';
+import '../../design/widgets/app_text_field.dart';
 import 'markup_document.dart';
 import 'rich_post_content.dart';
 
@@ -81,21 +83,7 @@ class TableEditor extends StatelessWidget {
                             child: Row(
                               children: [
                                 Expanded(
-                                  child: TextField(
-                                    controller: cell,
-                                    style: TextStyle(
-                                      fontSize: context.text.label,
-                                      fontWeight: r == 0 ? context.weight(700) : context.weight(500),
-                                    ),
-                                    decoration: InputDecoration(
-                                      isDense: true,
-                                      border: InputBorder.none,
-                                      enabledBorder: InputBorder.none,
-                                      focusedBorder: InputBorder.none,
-                                      filled: false,
-                                      hintText: r == 0 ? context.l10n.header : '—',
-                                    ),
-                                  ),
+                                  child: AppTextField(controller: cell, hint: r == 0 ? context.l10n.header : '—'),
                                 ),
                                 if (r == 0 && cols > 1)
                                   InkWell(
@@ -239,25 +227,21 @@ class MediaEditor extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TextField(
+        AppTextField(
           controller: block.url,
+          label: '${block.kind.label} address',
+          hint: 'https://…',
+          error: url.isEmpty || valid ? null : context.l10n.enterAFullWebAddress,
           autofocus: autofocus,
-          keyboardType: TextInputType.url,
-          decoration: InputDecoration(
-            isDense: true,
-            prefixIcon: Icon(block.kind.icon, size: context.iconSize(18)),
-            labelText: '${block.kind.label} address',
-            hintText: 'https://…',
-            errorText: url.isEmpty || valid ? null : context.l10n.enterAFullWebAddress,
-            suffixIcon: IconButton(
-              tooltip: context.l10n.paste,
-              icon: Icon(AppIcons.clipboardPaste, size: context.iconSize(18)),
-              onPressed: () async {
-                final data = await Clipboard.getData(Clipboard.kTextPlain);
-                final text = data?.text?.trim() ?? '';
-                if (text.isNotEmpty) block.url.text = text;
-              },
-            ),
+          keyboard: TextInputType.url,
+          end: IconButton(
+            tooltip: context.l10n.paste,
+            icon: Icon(AppIcons.clipboardPaste, size: context.iconSize(18)),
+            onPressed: () async {
+              final data = await Clipboard.getData(Clipboard.kTextPlain);
+              final text = data?.text?.trim() ?? '';
+              if (text.isNotEmpty) block.url.text = text;
+            },
           ),
         ),
         SizedBox(height: context.space(8)),
@@ -293,15 +277,13 @@ class CardEditor extends StatelessWidget {
       children: [
         Wrap(
           spacing: context.space(6),
-          runSpacing: context.space(6),
           children: [
             for (final (kind, label, icon) in designCardKinds)
-              ChoiceChip(
-                avatar: Icon(icon, size: context.iconSize(16)),
-                label: Text(context.l10n.data(label)),
+              AppChip(
+                label: context.l10n.data(label),
+                icon: icon,
                 selected: block.cardKind == kind,
-                showCheckmark: false,
-                onSelected: (_) {
+                onTap: () {
                   block.cardKind = kind;
                   onChanged();
                 },
@@ -309,11 +291,7 @@ class CardEditor extends StatelessWidget {
           ],
         ),
         SizedBox(height: context.space(8)),
-        TextField(
-          controller: block.target,
-          autofocus: autofocus,
-          decoration: InputDecoration(isDense: true, labelText: context.l10n.about2, hintText: hint),
-        ),
+        AppTextField(controller: block.target, label: context.l10n.about2, hint: hint, autofocus: autofocus),
         if (block.target.text.trim().isNotEmpty) ...[
           SizedBox(height: context.space(8)),
           RichPostContent(block.toMarkup()),

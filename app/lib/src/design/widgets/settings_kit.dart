@@ -213,7 +213,7 @@ Future<T?> showSettingsChoice<T>(
   BuildContext context, {
   required String title,
   required List<AppChoice<T>> choices,
-  required T value,
+  required T? value,
   String? hint,
 }) => showAppPicker<T>(
   context: context,
@@ -227,25 +227,43 @@ Future<T?> showSettingsChoice<T>(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SheetTitle(title, text: hint ?? ''),
-          QuietList(
-            children: [
-              for (final c in choices)
-                QuietTile(
-                  icon: c.icon,
-                  label: c.label,
-                  subtitle: c.hint,
-                  trailing: c.value == value
-                      ? Icon(AppIcons.check, size: context.iconSize(20), color: context.palette.accentText)
-                      : const SizedBox.shrink(),
-                  onTap: () => Navigator.of(context).pop(c.value),
-                ),
-            ],
-          ),
+          AppChoiceList<T>(choices: choices, value: value, onChanged: (v) => Navigator.of(context).pop(v)),
         ],
       ),
     ),
   ),
 );
+
+/// One of a few things, each on a row of its own with what it means; the one
+/// chosen has a tick.
+class AppChoiceList<T> extends StatelessWidget {
+  const AppChoiceList({super.key, required this.choices, required this.value, required this.onChanged});
+  final List<AppChoice<T>> choices;
+  final T? value;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) => QuietList(
+    // Without icons the lines begin where the words do.
+    inset: choices.any((c) => c.icon != null) ? null : 12,
+    children: [
+      for (final c in choices)
+        Semantics(
+          inMutuallyExclusiveGroup: true,
+          selected: c.value == value,
+          child: QuietTile(
+            icon: c.icon,
+            label: c.label,
+            subtitle: c.hint,
+            trailing: c.value == value
+                ? Icon(AppIcons.check, size: context.iconSize(20), color: context.palette.accentText)
+                : const SizedBox.shrink(),
+            onTap: () => onChanged(c.value),
+          ),
+        ),
+    ],
+  );
+}
 
 /// Centred icon, title and message for a group with nothing to show.
 class SettingsEmpty extends StatelessWidget {

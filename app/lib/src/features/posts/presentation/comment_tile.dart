@@ -172,21 +172,12 @@ class CommentTile extends StatelessWidget {
       _ => null,
     },
     itemBuilder: (_) => [
-      PopupMenuItem(
-        value: 'copy',
-        child: ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(AppIcons.copy),
-          title: Text(appL10n.copyText),
-        ),
-      ),
-      PopupMenuItem(
-        value: mine ? 'delete' : 'report',
-        child: ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: Icon(mine ? AppIcons.trash2 : AppIcons.flag, color: scheme.error),
-          title: Text(mine ? appL10n.deleteComment : appL10n.reportComment, style: TextStyle(color: scheme.error)),
-        ),
+      menuItem('copy', AppIcons.copy, appL10n.copyText),
+      menuItem(
+        mine ? 'delete' : 'report',
+        mine ? AppIcons.trash2 : AppIcons.flag,
+        mine ? appL10n.deleteComment : appL10n.reportComment,
+        danger: true,
       ),
     ],
   );

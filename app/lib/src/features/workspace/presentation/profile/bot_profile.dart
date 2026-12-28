@@ -18,7 +18,7 @@ import '../../../../shared/profile/profile_commands.dart';
 import '../../../../shared/profile/profile_page.dart';
 import '../../../../shared/profile/profile_view.dart';
 import '../../../../shared/widgets/bot_avatar.dart';
-import '../../../tools/presentation/connect/mcp_connect_dialog.dart';
+import '../../../tools/presentation/connect/mcp_connect_form.dart';
 import '../workspace_format.dart';
 import 'bot_profile_model.dart';
 import 'direct_chat.dart';

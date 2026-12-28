@@ -6,6 +6,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../core/live/live_event.dart';
 import '../../../core/live/live_reader.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../data/services/buddy_service.dart';
 import '../domain/direct_call.dart';
@@ -181,7 +182,7 @@ class CallNotifier extends Notifier<OpenCall> {
   Future<void> _say(String kind, String payload) => _service.callSignal(_id, kind: kind, payload: payload);
 
   void _trouble(CallMedia media, Object e) {
-    if (ref.mounted) state = state.copyWith(media: media, trouble: '$e');
+    if (ref.mounted) state = state.copyWith(media: media, trouble: errorText(e));
   }
 
   /// The one who calls makes the offer; the other device answers it.

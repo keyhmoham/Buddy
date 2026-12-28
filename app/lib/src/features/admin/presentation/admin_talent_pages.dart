@@ -1,23 +1,23 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
 import '../../../core/utils/json_read.dart';
-import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/app_dialog.dart';
-import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/app_form.dart';
+import '../../../design/widgets/copy_box.dart';
+import '../../../design/widgets/row_parts.dart';
 import '../../../shared/widgets/avatar.dart';
 import 'admin_cards.dart';
 import 'admin_charts.dart';
 import 'admin_editors.dart';
 import 'admin_format.dart';
 import 'admin_page_host.dart';
+import 'admin_rows.dart';
 import 'admin_table.dart';
 import 'admin_tone.dart';
 import 'admin_widgets.dart';
@@ -53,59 +53,47 @@ Widget talentPage(AdminPageHostState host) {
     }
   }
   final palette = adminPalette(host.context);
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
+  return host.listPage(
+    overview: AdminGrid(
+      maxColumns: 2,
+      minTileWidth: 340,
+      children: [
+        AdminSectionCard(
+          title: host.context.l10n.reviewStatus,
+          child: AdminDonutPanel(
+            size: 132,
+            center: '${all.length}',
+            caption: 'people',
+            slices: [
+              AdminChartSlice(
+                host.context.l10n.pending,
+                count('pending').toDouble(),
+                AppColors.warningOf(host.context),
+              ),
+              AdminChartSlice(
+                host.context.l10n.approved,
+                count('approved').toDouble(),
+                AppColors.successOf(host.context),
+              ),
+              AdminChartSlice(host.context.l10n.denied, count('rejected').toDouble(), AppColors.dangerOf(host.context)),
+            ],
+          ),
+        ),
+        AdminSectionCard(
+          title: host.context.l10n.mostOfferedSkills,
+          child: AdminBarList(
+            maxItems: 4,
+            empty: host.context.l10n.nobodyListsSkillsYet,
+            items: [
+              for (final e in skills.entries)
+                AdminChartSlice(e.key, e.value, palette[2], display: '${e.value.round()}'),
+            ],
+          ),
+        ),
+      ],
+    ),
     children: [
-      AdminGrid(
-        maxColumns: 2,
-        minTileWidth: 340,
-        children: [
-          AdminSectionCard(
-            title: host.context.l10n.reviewStatus,
-            icon: AppIcons.idCard,
-            child: AdminDonutPanel(
-              size: 132,
-              center: '${all.length}',
-              caption: 'people',
-              slices: [
-                AdminChartSlice(
-                  host.context.l10n.pending,
-                  count('pending').toDouble(),
-                  AppColors.warningOf(host.context),
-                ),
-                AdminChartSlice(
-                  host.context.l10n.approved,
-                  count('approved').toDouble(),
-                  AppColors.successOf(host.context),
-                ),
-                AdminChartSlice(
-                  host.context.l10n.denied,
-                  count('rejected').toDouble(),
-                  AppColors.dangerOf(host.context),
-                ),
-              ],
-            ),
-          ),
-          AdminSectionCard(
-            title: host.context.l10n.mostOfferedSkills,
-            icon: AppIcons.brain,
-            child: AdminBarList(
-              maxItems: 4,
-              empty: host.context.l10n.nobodyListsSkillsYet,
-              items: [
-                for (final e in skills.entries)
-                  AdminChartSlice(e.key, e.value, palette[2], display: '${e.value.round()}'),
-              ],
-            ),
-          ),
-        ],
-      ),
-      SizedBox(height: host.context.space(18)),
-      AdminSearchField(
-        controller: host.search,
-        hint: host.context.l10n.searchNameUsernameOrSkills,
-        onChanged: (_) => host.update(() {}),
-      ),
+      host.searchBar(host.context.l10n.searchNameUsernameOrSkills),
       SizedBox(height: host.context.space(12)),
       AdminFilterChips<String>(
         selected: host.filter,
@@ -152,34 +140,28 @@ Widget talentPage(AdminPageHostState host) {
               ),
               AdminText(credits(t['rate'] ?? t['hourly_rate']), textAlign: TextAlign.end),
               AdminStatusPill('${t['status'] ?? 'pending'}'),
-              Wrap(
-                alignment: WrapAlignment.end,
-                spacing: host.context.space(4),
-                children: [
-                  if ('${t['status']}' != 'approved')
-                    FilledButton.tonalIcon(
-                      onPressed: () => host.widget.onDirectAction('users', 'account_update', {
-                        'account': t['id'],
-                        'profile': {'marketStatus': 'approved'},
-                      }),
-                      icon: Icon(AppIcons.check, size: host.context.iconSize(18)),
-                      label: AdminText(host.context.l10n.approve),
-                    ),
-                  if ('${t['status']}' != 'rejected')
-                    IconButton(
-                      tooltip: host.context.l10n.deny,
-                      onPressed: () => host.widget.onDirectAction('users', 'account_update', {
-                        'account': t['id'],
-                        'profile': {'marketStatus': 'rejected'},
-                      }),
-                      icon: Icon(
-                        AppIcons.blocked,
-                        size: host.context.iconSize(18),
-                        color: AppColors.dangerOf(host.context),
-                      ),
-                    ),
-                ],
-              ),
+              RowActions([
+                if ('${t['status']}' != 'approved')
+                  RowAction(
+                    host.context.l10n.approve,
+                    AppIcons.check,
+                    () => host.widget.onDirectAction('users', 'account_update', {
+                      'account': t['id'],
+                      'profile': {'marketStatus': 'approved'},
+                    }),
+                    first: true,
+                  ),
+                if ('${t['status']}' != 'rejected')
+                  RowAction(
+                    host.context.l10n.deny,
+                    AppIcons.blocked,
+                    () => host.widget.onDirectAction('users', 'account_update', {
+                      'account': t['id'],
+                      'profile': {'marketStatus': 'rejected'},
+                    }),
+                    danger: true,
+                  ),
+              ]),
             ],
         ],
       ),
@@ -249,14 +231,7 @@ Widget talentRequestsPage(AdminPageHostState host) {
         ],
       ),
       SizedBox(height: host.context.space(18)),
-      host.toolbar(
-        AdminSearchField(
-          controller: host.search,
-          hint: host.context.l10n.searchTitleCategoryCompanyOrPoster,
-          onChanged: (_) => host.update(() {}),
-        ),
-        const [],
-      ),
+      host.searchBar(host.context.l10n.searchTitleCategoryCompanyOrPoster),
       SizedBox(height: host.context.space(12)),
       AdminFilterChips<String>(
         selected: status,
@@ -274,75 +249,61 @@ Widget talentRequestsPage(AdminPageHostState host) {
         ],
       ),
       SizedBox(height: host.context.space(12)),
-      AdminSectionCard(
+      AdminList(
         title: host.context.l10n.requests,
-        icon: AppIcons.briefcase,
-        padding: host.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
-        child: rows.isEmpty
-            ? AdminEmptyState(
-                host.context.l10n.noRequests,
-                host.context.l10n.jobsPeoplePostForTalentShow,
-                icon: AppIcons.briefcase,
-              )
-            : Column(
-                children: [
-                  for (final r in rows)
-                    ExpansionTile(
-                      shape: host.context.style.shape(AppShape.controlOf(host.context)),
-                      collapsedShape: host.context.style.shape(AppShape.controlOf(host.context)),
-                      leading: AppAvatar('${r['title']}', icon: AppIcons.briefcase, size: 40),
-                      title: AdminText('${r['title']}', style: TextStyle(fontWeight: host.context.weight(700))),
-                      subtitle: AdminText(
-                        '${r['category']} · ${budget(r)} · @${r['owner_handle'] ?? '—'} · ${adminDate(r['created_at'])}',
-                      ),
-                      trailing: AdminStatusPill('${r['status']}' == 'hidden' ? 'removed' : '${r['status']}'),
-                      childrenPadding: host.context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 14)),
-                      expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AdminKeyValue(host.context.l10n.company, '${r['company'] ?? '—'}'),
-                        if ('${r['timeline'] ?? ''}'.isNotEmpty)
-                          AdminKeyValue(
-                            host.context.l10n.timeline,
-                            humanKey('${r['timeline']}'.replaceAll('lt_', 'under ')).toLowerCase(),
+        rows: [
+          for (final r in rows)
+            AdminFold(
+              leading: AppAvatar('${r['title']}', icon: AppIcons.briefcase, size: 40),
+              title: '${r['title']}',
+              subtitle:
+                  '${r['category']} · ${budget(r)} · @${r['owner_handle'] ?? '—'} · ${adminDate(r['created_at'])}',
+              status: '${r['status']}' == 'hidden' ? 'removed' : '${r['status']}',
+              children: [
+                AdminKeyValue(host.context.l10n.company, '${r['company'] ?? '—'}'),
+                if ('${r['timeline'] ?? ''}'.isNotEmpty)
+                  AdminKeyValue(
+                    host.context.l10n.timeline,
+                    humanKey('${r['timeline']}'.replaceAll('lt_', 'under ')).toLowerCase(),
+                  ),
+                if (stringList(r['skills']).isNotEmpty)
+                  AdminKeyValue(host.context.l10n.skills, stringList(r['skills']).join(', ')),
+                SizedBox(height: host.context.space(6)),
+                KeyedSubtree(
+                  key: PageStorageKey<String>('request:${r['id']}'),
+                  child: SelectableText(
+                    '${r['description'] ?? ''}',
+                    style: TextStyle(fontSize: host.context.text.label, color: scheme.onSurface),
+                  ),
+                ),
+                if ('${r['status']}' != 'deleted') ...[
+                  SizedBox(height: host.context.space(10)),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: '${r['status']}' == 'hidden'
+                        ? OutlinedButton.icon(
+                            onPressed: () => setStatus(r, 'open'),
+                            icon: Icon(AppIcons.undo2, size: host.context.iconSize(18)),
+                            label: AdminText(host.context.l10n.restore),
+                          )
+                        : OutlinedButton.icon(
+                            onPressed: () => setStatus(r, 'hidden'),
+                            icon: Icon(AppIcons.eyeOff, size: host.context.iconSize(18)),
+                            label: AdminText(host.context.l10n.takeDown),
                           ),
-                        if (stringList(r['skills']).isNotEmpty)
-                          AdminKeyValue(host.context.l10n.skills, stringList(r['skills']).join(', ')),
-                        SizedBox(height: host.context.space(6)),
-                        KeyedSubtree(
-                          key: PageStorageKey<String>('request:${r['id']}'),
-                          child: SelectableText(
-                            '${r['description'] ?? ''}',
-                            style: TextStyle(fontSize: host.context.text.label, color: scheme.onSurface),
-                          ),
-                        ),
-                        if ('${r['status']}' != 'deleted') ...[
-                          SizedBox(height: host.context.space(10)),
-                          Align(
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: '${r['status']}' == 'hidden'
-                                ? OutlinedButton.icon(
-                                    onPressed: () => setStatus(r, 'open'),
-                                    icon: Icon(AppIcons.undo2, size: host.context.iconSize(18)),
-                                    label: AdminText(host.context.l10n.restore),
-                                  )
-                                : OutlinedButton.icon(
-                                    onPressed: () => setStatus(r, 'hidden'),
-                                    icon: Icon(AppIcons.eyeOff, size: host.context.iconSize(18)),
-                                    label: AdminText(host.context.l10n.takeDown),
-                                  ),
-                          ),
-                        ],
-                      ],
-                    ),
+                  ),
                 ],
-              ),
+              ],
+            ),
+        ],
+        empty: host.context.l10n.noRequests,
+        emptyText: host.context.l10n.jobsPeoplePostForTalentShow,
+        emptyIcon: AppIcons.briefcase,
       ),
       SizedBox(height: host.context.space(16)),
       AdminSectionCard(
         title: host.context.l10n.partnerKeys,
-        icon: AppIcons.keyRound,
         subtitle: host.context.l10n.partnersReadTheOpenRequestsOn,
-        padding: host.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -361,25 +322,20 @@ Widget talentRequestsPage(AdminPageHostState host) {
               )
             else
               for (final k in keys)
-                host.adaptiveTile(
+                AdminRow(
                   leading: AppAvatar('${k['name']}', size: 36, icon: AppIcons.keyRound),
-                  title: AdminText('${k['name']}', style: TextStyle(fontWeight: host.context.weight(700))),
-                  subtitle: SelectableText(
-                    host.context.l10n.partnerKeyUsage(
-                      '${k['prefix']}',
-                      '${k['last4']}',
-                      '${integer(k['requests'])}',
-                      adminDate(k['last_used_at']),
-                    ),
+                  title: '${k['name']}',
+                  subtitle: host.context.l10n.partnerKeyUsage(
+                    '${k['prefix']}',
+                    '${k['last4']}',
+                    '${integer(k['requests'])}',
+                    adminDate(k['last_used_at']),
                   ),
-                  actions: [
-                    AdminStatusPill('${k['status']}'),
-                    if ('${k['status']}' == 'active')
-                      TextButton(
-                        onPressed: () => revokePartnerKey(host, k),
-                        child: AdminText(host.context.l10n.revoke),
-                      ),
-                  ],
+                  copyable: true,
+                  status: '${k['status']}',
+                  end: '${k['status']}' == 'active'
+                      ? RowButton(onPressed: () => revokePartnerKey(host, k), label: host.context.l10n.revoke)
+                      : null,
                 ),
           ],
         ),
@@ -389,81 +345,39 @@ Widget talentRequestsPage(AdminPageHostState host) {
 }
 
 Future<void> createPartnerKey(AdminPageHostState host) async {
-  final controller = TextEditingController();
-  final name = await showAppDialog<String>(
-    context: host.context,
-    builder: (context) => AlertDialog(
-      icon: const Icon(AppIcons.keyRound),
-      title: AdminText(context.l10n.newPartnerKey),
-      content: TextField(
-        controller: controller,
-        autofocus: true,
-        decoration: InputDecoration(
-          labelText: context.l10n.partnerName,
-          hintText: context.l10n.acmeRecruiting,
-          border: const OutlineInputBorder(),
-        ),
-        onSubmitted: (v) => Navigator.pop(context, v),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: AdminText(context.l10n.cancel)),
-        FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: AdminText(context.l10n.create)),
-      ],
-    ),
+  final name = await askText(
+    host.context,
+    title: host.context.l10n.newPartnerKey,
+    label: host.context.l10n.partnerName,
+    hint: host.context.l10n.acmeRecruiting,
+    action: host.context.l10n.create,
   );
-  controller.dispose();
-  if (name == null || name.trim().isEmpty || !host.mounted) return;
+  if (name == null || !host.mounted) return;
   dynamic result;
   try {
-    result = await host.widget.onDirectAction('talent', 'partner_key_create', {'name': name.trim()});
+    result = await host.widget.onDirectAction('talent', 'partner_key_create', {'name': name});
   } catch (_) {
     return; // The console reports the error.
   }
   final secret = '${asJsonMap(result)['secret'] ?? ''}';
   if (secret.isEmpty || !host.mounted) return;
-  await showAppDialog<void>(
-    context: host.context,
-    barrierDismissible: false,
-    builder: (context) => AlertDialog(
-      icon: const Icon(AppIcons.keyRound),
-      title: AdminText(context.l10n.copyTheKeyNow),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AdminText(context.l10n.itIsShownOnlyThisOnce),
-          SizedBox(height: context.space(12)),
-          SelectableText(
-            secret,
-            style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton.icon(
-          onPressed: () => Clipboard.setData(ClipboardData(text: secret)),
-          icon: Icon(AppIcons.copy, size: context.iconSize(18)),
-          label: AdminText(context.l10n.copy),
-        ),
-        FilledButton(onPressed: () => Navigator.pop(context), child: AdminText(context.l10n.done)),
-      ],
-    ),
+  await showNote(
+    host.context,
+    title: host.context.l10n.copyTheKeyNow,
+    text: host.context.l10n.itIsShownOnlyThisOnce,
+    children: [CopyBox(secret)],
   );
 }
 
 Future<void> revokePartnerKey(AdminPageHostState host, Map<String, dynamic> key) async {
-  final ok = await showAppDialog<bool>(
-    context: host.context,
-    builder: (context) => AlertDialog(
-      icon: const Icon(AppIcons.keyRound),
-      title: AdminText(context.l10n.revoke2("${key['name']}")),
-      content: AdminText(context.l10n.thePartnerCanNoLongerRead),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: AdminText(context.l10n.cancel)),
-        FilledButton(onPressed: () => Navigator.pop(context, true), child: AdminText(context.l10n.revoke)),
-      ],
-    ),
+  final ok = await askFirst(
+    host.context,
+    title: host.context.l10n.revoke2("${key['name']}"),
+    text: host.context.l10n.thePartnerCanNoLongerRead,
+    action: host.context.l10n.revoke,
+    danger: true,
   );
-  if (ok != true) return;
+  if (!ok) return;
   try {
     await host.widget.onDirectAction('talent', 'partner_key_revoke', {'id': key['id']});
   } catch (_) {

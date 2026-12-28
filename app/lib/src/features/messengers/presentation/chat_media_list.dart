@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/network/cached_image.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/services/messenger_api.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -13,7 +14,8 @@ import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/widgets/corner_clip.dart';
 import '../../../design/widgets/near_end.dart';
-import '../../../domain/models/gateway_exception.dart';
+import '../../../design/widgets/page_tiles.dart';
+import '../../../design/widgets/row_parts.dart';
 import '../../../domain/models/messenger.dart';
 import '../../../domain/models/messenger_message.dart';
 import '../data/network_reads.dart';
@@ -47,7 +49,7 @@ class ChatMediaList extends ConsumerWidget {
       Padding(
         padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.md)),
         child: Text(
-          error is GatewayException ? error.message : '$error',
+          errorText(error),
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
@@ -119,11 +121,12 @@ class ChatMediaList extends ConsumerWidget {
           if (i == items.length) return footer;
           final it = items[i];
           if (it.kind == 'links' || it.url.isNotEmpty && it.media == null) {
-            return ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(AppIcons.link),
-              title: Text(it.url, maxLines: 1, overflow: TextOverflow.ellipsis),
-              subtitle: it.text.isEmpty ? null : Text(it.text, maxLines: 2, overflow: TextOverflow.ellipsis),
+            return AppRow(
+              title: it.url,
+              leading: const IconTile(AppIcons.link),
+              subtitle: it.text.isEmpty
+                  ? null
+                  : Text(it.text, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppRow.subtitleStyle(context)),
               onTap: () async {
                 final u = Uri.tryParse(it.url);
                 if (u != null) await launchUrl(u, mode: LaunchMode.externalApplication);

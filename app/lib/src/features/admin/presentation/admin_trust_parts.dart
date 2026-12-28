@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/app_inputs.dart';
-import '../../../design/widgets/glass_surface.dart';
+import '../../../design/widgets/app_text_field.dart';
+import '../../../design/widgets/copy_box.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../assistant/presentation/assistant_common.dart';
 import 'admin_widgets.dart';
@@ -64,67 +63,18 @@ abstract class AdminSettingsFormState<T extends AdminSettingsForm> extends Consu
   }
 }
 
-Widget adminField(TextEditingController c, String label, {String? help, bool secret = false, int lines = 1}) => Builder(
-  builder: (context) => Padding(
-    padding: context.insets(const EdgeInsets.only(bottom: 12)),
-    child: TextField(
-      controller: c,
-      obscureText: secret,
-      minLines: secret ? 1 : lines,
-      maxLines: secret ? 1 : lines,
-      decoration: InputDecoration(labelText: label, helperText: help, alignLabelWithHint: lines > 1),
-    ),
-  ),
-);
-
-Widget copyable(BuildContext context, String label, String value) {
-  final scheme = Theme.of(context).colorScheme;
-  final text = value.trim().isEmpty ? '—' : value;
-  return Padding(
-    padding: context.insets(const EdgeInsets.only(bottom: 10)),
-    child: GlassSurface(
-      borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
-      child: Padding(
-        padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(14, 10, 6, 10)),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AdminText(
-                    label,
-                    style: TextStyle(
-                      fontSize: context.text.small,
-                      fontWeight: context.weight(700),
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                  SizedBox(height: context.space(4)),
-                  SelectableText(
-                    text,
-                    style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small, height: 1.35),
-                  ),
-                ],
-              ),
-            ),
-            if (value.trim().isNotEmpty)
-              IconButton(
-                tooltip: context.l10n.copy,
-                onPressed: () async {
-                  await Clipboard.setData(ClipboardData(text: value));
-                  if (!context.mounted) return;
-                  context.showMessage(context.l10n.copied);
-                },
-                icon: Icon(AppIcons.copy, size: context.iconSize(18)),
-              ),
-          ],
-        ),
+Widget adminField(TextEditingController c, String label, {String help = '', bool secret = false, int lines = 1}) =>
+    Builder(
+      builder: (context) => Padding(
+        padding: context.insets(const EdgeInsets.only(bottom: 16)),
+        child: AppTextField(controller: c, label: label, help: help, obscure: secret, lines: lines),
       ),
-    ),
-  );
-}
+    );
+
+Widget copyable(BuildContext context, String label, String value) => Padding(
+  padding: context.insets(const EdgeInsets.only(bottom: 16)),
+  child: CopyBox(value, label: label),
+);
 
 List<String> adminList(String text) =>
     text.split(RegExp(r'[\s,]+')).map((s) => s.trim()).where((s) => s.isNotEmpty).toList();

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
@@ -62,7 +63,7 @@ class AppFrontendScreen extends ConsumerWidget {
           Text(appL10n.data('Could not load the app'), style: TextStyle(fontWeight: context.weight(700))),
           SizedBox(height: context.space(6)),
           Text(
-            '$error',
+            errorText(error),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: context.text.small),
           ),

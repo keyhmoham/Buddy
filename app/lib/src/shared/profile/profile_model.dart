@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/utils/error_text.dart';
 import '../../domain/models/gateway_exception.dart';
 
 /// Nobody and nothing has the name a profile was opened with.
@@ -42,7 +43,7 @@ abstract class ProfileModel extends ChangeNotifier {
     } on GatewayException catch (e) {
       _error = e.message;
     } catch (e) {
-      _error = '$e';
+      _error = errorText(e);
     }
     notifyListeners();
   }

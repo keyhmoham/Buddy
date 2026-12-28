@@ -10,6 +10,8 @@ import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/app_chip.dart';
+import '../../../design/widgets/app_form.dart';
 import '../domain/desk_board.dart';
 import '../domain/desk_models.dart';
 import 'board/board_geometry.dart';
@@ -238,10 +240,7 @@ class _FreeDeskState extends _FreeDeskBase
                     Positioned(
                       top: widget.topInset + 8,
                       right: 12,
-                      child: Chip(
-                        avatar: Icon(AppIcons.cloudOff, size: context.iconSize(16), color: scheme.error),
-                        label: Text(context.l10n.deskUnavailable),
-                      ),
+                      child: AppChip(label: context.l10n.deskUnavailable, icon: AppIcons.cloudOff),
                     ),
                 ],
               ),

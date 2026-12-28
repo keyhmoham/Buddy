@@ -8,6 +8,7 @@ import '../../../../data/services/messenger_api.dart';
 import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
+import '../../../../design/widgets/app_text_field.dart';
 import '../../../../domain/models/found_at.dart';
 import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger_find.dart';
@@ -486,14 +487,14 @@ class _FoundReplySheetState extends State<FoundReplySheet> {
               ),
             ),
           SizedBox(height: context.space(12)),
-          TextField(
+          AppTextField(
             key: const ValueKey('found-reply-text'),
             controller: _text,
-            autofocus: true,
-            minLines: 3,
+            hint: inlineText(context, 'Write here', 'اینجا بنویسید'),
+            lines: 3,
             maxLines: 8,
-            textDirection: text.isEmpty ? null : textDirectionOf(text),
-            decoration: InputDecoration(hintText: inlineText(context, 'Write here', 'اینجا بنویسید')),
+            autofocus: true,
+            direction: text.isEmpty ? null : textDirectionOf(text),
           ),
           if (_error.isNotEmpty)
             Padding(

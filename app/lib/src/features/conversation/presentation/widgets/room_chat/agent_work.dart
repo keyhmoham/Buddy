@@ -175,35 +175,13 @@ mixin _RoomChatAgentWork on _RoomChatBase {
           icon: Icon(AppIcons.moreHorizontal, size: context.iconSize(20)),
           onSelected: (run) => run(),
           itemBuilder: (_) => [
-            if (threads)
-              PopupMenuItem(
-                value: () => unawaited(openThreads()),
-                child: ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(AppIcons.messagesSquare, size: context.iconSize(18)),
-                  title: Text(threadsLabel),
-                ),
-              ),
+            if (threads) menuItem(() => unawaited(openThreads()), AppIcons.messagesSquare, threadsLabel),
             PopupMenuItem(
               value: openWork ?? () {},
               enabled: openWork != null,
-              child: ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(AppIcons.history, size: context.iconSize(18)),
-                title: Text(context.l10n.work),
-              ),
+              child: menuItem(null, AppIcons.history, context.l10n.work).child,
             ),
-            PopupMenuItem(
-              value: openRoutines,
-              child: ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(AppIcons.clock, size: context.iconSize(18)),
-                title: Text(context.l10n.routines),
-              ),
-            ),
+            menuItem(openRoutines, AppIcons.clock, context.l10n.routines),
           ],
         ),
       ];

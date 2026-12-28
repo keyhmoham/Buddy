@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
@@ -321,7 +322,7 @@ class LiveDesktop extends ConsumerWidget {
   };
 
   static String _reason(Object? e) {
-    final text = '$e';
+    final text = e == null ? '' : errorText(e);
     return text.length > 180 ? '${text.substring(0, 180)}…' : text;
   }
 }

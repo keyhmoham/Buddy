@@ -1,13 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/utils/billing_units.dart';
+import '../../design/widgets/app_form.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/theme_roles.dart';
-import 'app_dialog.dart';
+import 'app_chip.dart';
 import 'app_inputs.dart';
 
 /// Picks a number with a slider, − / + steps and preset chips. The value
@@ -54,43 +55,21 @@ class AppAmountField extends StatelessWidget {
   }
 
   Future<void> _exact(BuildContext context) async {
-    final controller = TextEditingController(
-      text: value == value.roundToDouble() ? value.round().toString() : value.toStringAsFixed(decimals),
-    );
-    final result = await showAppDialog<double>(
-      context: context,
-      builder: (context) {
-        void submit() {
-          final parsed = double.tryParse(controller.text.trim().replaceAll(',', ''));
-          if (parsed == null || parsed < min) return;
-          Navigator.pop(context, parsed);
-        }
-
-        return AlertDialog(
-          icon: const Icon(AppIcons.filter),
-          title: Text(label),
-          content: TextField(
-            controller: controller,
-            autofocus: true,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-            onSubmitted: (_) => submit(),
-            decoration: InputDecoration(
-              labelText: context.l10n.exactValue,
-              suffixText: unit == null ? null : context.l10n.data(unit!),
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
-            FilledButton(onPressed: submit, child: Text(context.l10n.setLabel)),
-          ],
-        );
+    double? read(String text) => double.tryParse(text.replaceAll(',', ''));
+    final typed = await askText(
+      context,
+      title: label,
+      label: context.l10n.exactValue,
+      hint: unit == null ? '' : context.l10n.data(unit!),
+      initial: value == value.roundToDouble() ? value.round().toString() : value.toStringAsFixed(decimals),
+      action: context.l10n.setLabel,
+      keyboard: const TextInputType.numberWithOptions(decimal: true),
+      check: (text) => switch (read(text)) {
+        final v? when v >= min => null,
+        _ => context.l10n.enterANumberFrom(compactDecimal(min)),
       },
     );
-    controller.dispose();
-    if (result != null) {
-      onChanged(double.parse(result.toStringAsFixed(decimals)));
-    }
+    if (typed != null) onChanged(double.parse(read(typed)!.toStringAsFixed(decimals)));
   }
 
   @override
@@ -154,13 +133,12 @@ class AppAmountField extends StatelessWidget {
           SizedBox(height: context.space(6)),
           Wrap(
             spacing: context.space(8),
-            runSpacing: context.space(8),
             children: [
               for (final p in presets)
-                ChoiceChip(
+                AppChip(
+                  label: presetLabel?.call(p) ?? format(p),
                   selected: (p - value).abs() < step / 2,
-                  label: Text(presetLabel?.call(p) ?? format(p)),
-                  onSelected: (_) => onChanged(p),
+                  onTap: () => onChanged(p),
                 ),
             ],
           ),

@@ -3,21 +3,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/layout/breakpoints.dart';
-import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/app_form.dart';
-import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/page_tiles.dart';
+import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/panel_header.dart';
+import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
+import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/sheet_body.dart';
 import '../../../design/widgets/skeleton.dart';
-import 'routine_card.dart';
-import 'routine_form_dialog.dart';
+import '../../../design/widgets/soft_card.dart';
+import 'routine_form.dart';
+import 'routine_row.dart';
 import 'routine_time_text.dart';
 
 /// Opens the per-room routines manager as a floating panel (a bottom sheet on
@@ -78,7 +83,7 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
   }
 
   Future<void> _create() async {
-    final result = await showAppForm<Map<String, dynamic>>(context, RoutineFormDialog(space: widget.spaceId));
+    final result = await showAppForm<Map<String, dynamic>>(context, RoutineForm(space: widget.spaceId));
     if (result == null || !mounted) return;
     try {
       await ref
@@ -100,10 +105,7 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
   }
 
   Future<void> _edit(Map<String, dynamic> r) async {
-    final result = await showAppForm<Map<String, dynamic>>(
-      context,
-      RoutineFormDialog(existing: r, space: widget.spaceId),
-    );
+    final result = await showAppForm<Map<String, dynamic>>(context, RoutineForm(existing: r, space: widget.spaceId));
     if (result == null || !mounted) return;
     try {
       await ref
@@ -135,13 +137,12 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
 
   /// The workspace's agents a routine can hand its task to.
   Future<void> _delete(Map<String, dynamic> r) async {
-    final confirmed = await confirmAppAction(
+    final confirmed = await askFirst(
       context,
-      icon: AppIcons.trash2,
       title: context.l10n.delete6("${r['name'] ?? 'routine'}"),
-      message: context.l10n.itStopsFiringAndItsRun,
+      text: context.l10n.itStopsFiringAndItsRun,
       action: context.l10n.delete2,
-      destructive: true,
+      forGood: true,
     );
     if (!confirmed || !mounted) return;
     try {
@@ -177,15 +178,14 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
     return best;
   }
 
-  String _filterLabel(String filter, ColorScheme scheme) {
-    final name = filter == 'all' ? context.l10n.all : statusStyle(context, filter, scheme).$1;
+  String _filterLabel(String filter) {
+    final name = filter == 'all' ? context.l10n.all : statusName(context, filter);
     final n = _count(filter);
     return n > 0 ? '$name · $n' : name;
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final compact = MediaQuery.sizeOf(context).width < Breakpoints.compact;
     final gutter = context.space(compact ? 16 : 26);
     final read = ref.watch(routinesProvider(_of));
@@ -196,34 +196,28 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
     final count = _routines.length;
     final hasRoutines = !loading && _routines.isNotEmpty;
     return Padding(
-      padding: EdgeInsets.fromLTRB(gutter, compact ? context.space(16) : context.space(22), gutter, 0),
+      padding: EdgeInsets.fromLTRB(gutter, compact ? context.space(8) : context.space(22), gutter, 0),
       child: SheetBody(
         top: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             PanelHeader(
-              icon: AppIcons.clock,
               title: context.l10n.routines,
               subtitle: context.l10n.scheduledTask(widget.roomName, count, count == 1 ? '' : 's'),
               onClose: () => Navigator.pop(context),
-              inlineActions: true,
               actions: [
-                IconButton(tooltip: context.l10n.refresh, onPressed: _refresh, icon: const Icon(AppIcons.refreshCw)),
+                RoundAction(icon: AppIcons.refreshCw, tooltip: context.l10n.refresh, onPressed: _refresh),
                 if (widget.onHide != null)
-                  IconButton(
+                  RoundAction(
+                    icon: AppIcons.eyeOff,
                     tooltip: context.l10n.hideRoutines,
                     onPressed: () {
                       widget.onHide!();
                       Navigator.pop(context);
                     },
-                    icon: const Icon(AppIcons.eyeOff),
                   ),
                 if (hasRoutines)
-                  IconButton.filled(
-                    tooltip: context.l10n.newRoutine,
-                    onPressed: _create,
-                    icon: const Icon(AppIcons.plus),
-                  ),
+                  RoundAction(icon: AppIcons.plus, tooltip: context.l10n.newRoutine, onPressed: _create, primary: true),
               ],
             ),
             SizedBox(height: context.space(14)),
@@ -234,14 +228,7 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
                 width: 620,
                 selectedIndex: _filter,
                 onTap: (i) => setState(() => _filter = i),
-                labels: [for (final f in _filters) _filterLabel(f, scheme)],
-                icons: const [
-                  AppIcons.inbox,
-                  AppIcons.zap,
-                  AppIcons.circlePause,
-                  AppIcons.circleCheck,
-                  AppIcons.circleAlert,
-                ],
+                labels: [for (final f in _filters) _filterLabel(f)],
               ),
             SizedBox(height: context.space(8)),
           ],
@@ -249,47 +236,39 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
         body: loading
             ? const SkeletonList(item: SkeletonCard(mediaHeight: 0), spacing: 10)
             : !read.hasValue
-            ? _Empty(
-                icon: AppIcons.cloudOff,
-                title: context.l10n.couldNotLoadRoutines,
-                body: '${read.error}',
-                action: FilledButton.icon(
-                  onPressed: _refresh,
-                  icon: Icon(AppIcons.refreshCw, size: context.iconSize(18)),
-                  label: Text(context.l10n.retry),
-                ),
-              )
+            ? Center(child: SettingsError(errorText(read.error!), onRetry: _refresh))
             : _routines.isEmpty
-            ? _Empty(
+            ? NothingHere(
                 icon: AppIcons.clock,
                 title: context.l10n.noRoutinesYet,
-                body: context.l10n.scheduleADelayedOrPeriodicTask,
-                action: FilledButton.icon(
-                  onPressed: _create,
-                  icon: Icon(AppIcons.plus, size: context.iconSize(18)),
-                  label: Text(context.l10n.createFirstRoutine),
-                ),
+                text: context.l10n.scheduleADelayedOrPeriodicTask,
+                below: FilledButton(onPressed: _create, child: Text(context.l10n.createFirstRoutine)),
               )
             : shown.isEmpty
-            ? _Empty(
-                icon: statusStyle(context, _filters[_filter], scheme).$3,
+            ? PanelEmpty(
+                icon: AppIcons.clock,
                 title: context.l10n.noRoutines(_filters[_filter]),
-                body: context.l10n.routinesShowUpHereWhenThey(_filters[_filter]),
+                message: context.l10n.routinesShowUpHereWhenThey(_filters[_filter]),
               )
             : RefreshIndicator(
                 onRefresh: _refresh,
-                child: ListView.separated(
+                child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: context.insets(const EdgeInsets.only(top: 4, bottom: 24)),
-                  itemCount: shown.length,
-                  separatorBuilder: (_, _) => SizedBox(height: context.space(8)),
-                  itemBuilder: (context, i) => RoutineCard(
-                    routine: shown[i],
-                    now: now,
-                    onEdit: () => _edit(shown[i]),
-                    onToggle: () => _toggle(shown[i]),
-                    onDelete: () => _delete(shown[i]),
-                  ),
+                  children: [
+                    ListCard(
+                      children: [
+                        for (final r in shown)
+                          RoutineRow(
+                            routine: r,
+                            now: now,
+                            onEdit: () => _edit(r),
+                            onToggle: () => _toggle(r),
+                            onDelete: () => _delete(r),
+                          ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
         bottom: next == null
@@ -306,8 +285,7 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
   }
 }
 
-/// Tappable banner for the soonest upcoming run, styled like the messenger's
-/// requests banner.
+/// The routine that runs next, at the end of the panel.
 class _NextRunBanner extends StatelessWidget {
   const _NextRunBanner({required this.routine, required this.now, required this.onTap});
   final Map<String, dynamic> routine;
@@ -316,93 +294,24 @@ class _NextRunBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final name = routine['name'] as String? ?? '';
     final next = parseT(routine['next_run_at']);
-    return Material(
-      color: ThemeRoles.selectedFill(context),
-      shape: context.style.shape(AppShape.innerOf(context)),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 12)),
-          child: Row(
-            children: [
-              Icon(AppIcons.bellRing, color: scheme.primary),
-              SizedBox(width: context.space(12)),
-              Expanded(
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(text: context.l10n.nextRun),
-                      TextSpan(
-                        text: name.isEmpty ? context.l10n.untitledRoutine : name,
-                        style: TextStyle(fontWeight: context.weight(700)),
-                      ),
-                    ],
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(600)),
-                ),
-              ),
-              SizedBox(width: context.space(8)),
-              Text(
-                next == null ? '—' : fmtRel(next, now),
-                style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(700), color: scheme.primary),
-              ),
-              SizedBox(width: context.space(4)),
-              Icon(AppIcons.chevronForward, color: scheme.onSurfaceVariant),
-            ],
+    return SoftCard(
+      wash: true,
+      padding: EdgeInsets.zero,
+      child: AppRow(
+        title: name.isEmpty ? context.l10n.untitledRoutine : name,
+        leading: const IconTile(AppIcons.bellRing),
+        subtitle: Text(context.l10n.nextRun.trim(), style: AppRow.subtitleStyle(context)),
+        end: Text(
+          next == null ? '—' : fmtRel(next, now),
+          style: TextStyle(
+            fontSize: context.text.label,
+            fontWeight: context.weight(700),
+            color: context.palette.accentText,
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Centered empty / error state, matching the messenger panel's.
-class _Empty extends StatelessWidget {
-  const _Empty({required this.icon, required this.title, required this.body, this.action});
-  final IconData icon;
-  final String title;
-  final String body;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Center(
-      child: SingleChildScrollView(
-        padding: context.insets(const EdgeInsets.all(32)),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: ShapeDecoration(
-                color: ThemeRoles.wellFill(context),
-                shape: context.style.shapeOf(context.corners(AppShape.inner)),
-              ),
-              child: Icon(icon, size: context.iconSize(34), color: ThemeRoles.wellInk(context)),
-            ),
-            SizedBox(height: context.space(16)),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
-            ),
-            SizedBox(height: context.space(6)),
-            Text(
-              body,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: scheme.onSurfaceVariant),
-            ),
-            if (action != null) ...[SizedBox(height: context.space(18)), action!],
-          ],
-        ),
+        onTap: onTap,
       ),
     );
   }

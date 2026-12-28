@@ -1,0 +1,252 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/l10n/l10n.dart';
+import '../../../design/customization/app_style.dart';
+import '../../../design/layout/breakpoints.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/action_list.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/row_parts.dart';
+import 'admin_cards.dart';
+import 'admin_widgets.dart';
+
+/// One thing an administrator can do with a row.
+class RowAction {
+  const RowAction(this.label, this.icon, this.onTap, {this.danger = false, this.first = false});
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+  final bool danger;
+
+  /// What the row waits for: it keeps its own button on a phone.
+  final bool first;
+}
+
+/// What can be done with a row: buttons where there is room for them, one menu
+/// on a phone. What cannot be undone is always in the menu.
+class RowActions extends StatelessWidget {
+  const RowActions(this.actions, {super.key});
+  final List<RowAction> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final phone = MediaQuery.sizeOf(context).width < Breakpoints.compact;
+    final alone = actions.length == 1;
+    final shown = [
+      for (final a in actions)
+        if (alone || a.first || (!phone && !a.danger)) a,
+    ];
+    final rest = [
+      for (final a in actions)
+        if (!shown.contains(a)) a,
+    ];
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final a in shown)
+          IconButton(
+            tooltip: a.label,
+            onPressed: a.onTap,
+            icon: Icon(
+              a.icon,
+              size: context.iconSize(20),
+              color: a.danger
+                  ? Theme.of(context).colorScheme.error
+                  : a.first
+                  ? context.palette.accentText
+                  : context.palette.secondary,
+            ),
+          ),
+        if (rest.isNotEmpty)
+          Builder(
+            builder: (context) => IconButton(
+              tooltip: context.l10n.moreActions,
+              onPressed: () async {
+                final picked = await showActions<RowAction>(context, [
+                  for (final a in rest) (value: a, icon: a.icon, label: a.label, danger: a.danger),
+                ], anchor: context);
+                picked?.onTap();
+              },
+              icon: Icon(AppIcons.more, size: context.iconSize(20), color: context.palette.secondary),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// One thing of the node in a list: its picture, its name, how it is doing,
+/// what is known of it and what can be done with it.
+class AdminRow extends StatelessWidget {
+  const AdminRow({
+    super.key,
+    this.leading,
+    required this.title,
+    this.titleLines = 1,
+    this.subtitle = '',
+    this.copyable = false,
+    this.status = '',
+    this.actions = const [],
+    this.end,
+    this.onTap,
+  });
+  final Widget? leading;
+  final String title;
+  final int titleLines;
+  final String subtitle;
+
+  /// The second line is an address or an id, which people copy.
+  final bool copyable;
+  final String status;
+  final List<RowAction> actions;
+
+  /// A switch or a button, before the actions.
+  final Widget? end;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppRow.subtitleStyle(context);
+    final phone = MediaQuery.sizeOf(context).width < Breakpoints.compact;
+    final says = context.l10n.dataLoose(subtitle);
+    final lines = [
+      // On a phone the name needs the width, so how it is doing goes under it.
+      if (phone && status.isNotEmpty) AdminStatusText(status),
+      if (says.isNotEmpty)
+        copyable
+            ? SelectableText(says, style: style)
+            : Text(says, maxLines: 2, overflow: TextOverflow.ellipsis, style: style),
+    ];
+    final ends = [
+      if (!phone && status.isNotEmpty) AdminStatusPill(status),
+      ?end,
+      if (actions.isNotEmpty) RowActions(actions),
+    ];
+    return AppRow(
+      leading: leading,
+      title: context.l10n.dataLoose(title),
+      titleLines: titleLines,
+      subtitle: lines.isEmpty
+          ? null
+          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final line in lines) line]),
+      onTap: onTap,
+      end: ends.isEmpty
+          ? null
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final (i, e) in ends.indexed) ...[if (i > 0) SizedBox(width: context.space(6)), e],
+              ],
+            ),
+    );
+  }
+}
+
+/// A row that opens to show the rest of what is known, in place.
+class AdminFold extends StatefulWidget {
+  const AdminFold({
+    super.key,
+    this.leading,
+    required this.title,
+    this.subtitle = '',
+    this.status = '',
+    this.open = false,
+    required this.children,
+  });
+  final Widget? leading;
+  final String title;
+  final String subtitle;
+  final String status;
+
+  /// Whether it starts open.
+  final bool open;
+  final List<Widget> children;
+
+  @override
+  State<AdminFold> createState() => _AdminFoldState();
+}
+
+class _AdminFoldState extends State<AdminFold> {
+  late bool _open = widget.open;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Semantics(
+        expanded: _open,
+        child: AdminRow(
+          leading: widget.leading,
+          title: widget.title,
+          titleLines: 2,
+          subtitle: widget.subtitle,
+          status: widget.status,
+          onTap: () => setState(() => _open = !_open),
+          end: AnimatedRotation(
+            turns: _open ? .5 : 0,
+            duration: context.motion(180),
+            child: Icon(AppIcons.chevronDown, size: context.iconSize(20), color: context.palette.muted),
+          ),
+        ),
+      ),
+      AnimatedSize(
+        duration: context.motion(180),
+        curve: context.motionCurve,
+        alignment: Alignment.topCenter,
+        child: !_open
+            ? const SizedBox(width: double.infinity)
+            : Padding(
+                padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 16)),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: widget.children),
+              ),
+      ),
+    ],
+  );
+}
+
+/// What can be decided about something that is open: full width on a phone, the
+/// main one first; beside each other at the end elsewhere, the main one last.
+class AdminChoices extends StatelessWidget {
+  const AdminChoices(this.buttons, {super.key});
+  final List<Widget> buttons;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.sizeOf(context).width < Breakpoints.compact
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: context.space(8),
+          children: buttons.reversed.toList(),
+        )
+      : Wrap(alignment: WrapAlignment.end, spacing: context.space(8), runSpacing: context.space(8), children: buttons);
+}
+
+/// Rows of the node under their name, or what to say when there are none.
+class AdminList extends StatelessWidget {
+  const AdminList({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    required this.rows,
+    required this.empty,
+    this.emptyText = '',
+    this.emptyIcon,
+  });
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final List<Widget> rows;
+  final String empty;
+  final String emptyText;
+  final IconData? emptyIcon;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      AdminSectionTitle(title, subtitle: subtitle, trailing: trailing),
+      ListCard(children: rows.isEmpty ? [AdminEmptyState(empty, emptyText, icon: emptyIcon)] : rows),
+    ],
+  );
+}

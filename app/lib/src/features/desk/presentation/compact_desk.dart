@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_chip.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../elpian/core/media.dart';
@@ -330,7 +331,6 @@ class CompactDeskState extends State<CompactDesk> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final windows = _windows();
     final ends = [if (widget.layoutSwitch != null) widget.layoutSwitch!, if (widget.trailing != null) widget.trailing!];
     return Stack(
@@ -422,10 +422,7 @@ class CompactDeskState extends State<CompactDesk> {
           Positioned(
             top: widget.topInset + 8,
             right: 12,
-            child: Chip(
-              avatar: Icon(AppIcons.cloudOff, size: context.iconSize(16), color: scheme.error),
-              label: Text(context.l10n.deskUnavailable),
-            ),
+            child: AppChip(label: context.l10n.deskUnavailable, icon: AppIcons.cloudOff),
           ),
       ],
     );

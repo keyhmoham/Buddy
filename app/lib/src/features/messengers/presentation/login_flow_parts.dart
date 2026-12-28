@@ -10,6 +10,7 @@ import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
+import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../../../domain/models/messenger_login.dart';
 import 'login/login_tutorials.dart';
@@ -233,20 +234,13 @@ class _CookiesStepState extends State<CookiesStep> {
             child: Text(context.l10n.thisNetworkAlsoNeedsAScript, style: TextStyle(color: scheme.error)),
           ),
         SizedBox(height: context.space(10)),
-        TextField(
+        AppTextField(
           key: const ValueKey('cookie-paste'),
           controller: _paste,
-          minLines: 3,
-          maxLines: 6,
-          autocorrect: false,
-          enableSuggestions: false,
-          style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small),
-          decoration: InputDecoration(
-            border: const OutlineInputBorder(),
-            hintText: context.l10n.curlHttpsHCookie,
-            errorText: widget.problem,
-            errorMaxLines: 4,
-          ),
+          hint: context.l10n.curlHttpsHCookie,
+          error: widget.problem,
+          code: true,
+          lines: 3,
         ),
         SizedBox(height: context.space(6)),
         Text(context.l10n.whatYouPasteIsSentTo, style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),

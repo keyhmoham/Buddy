@@ -2,16 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../design/theme/pack_switch.dart';
-import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/theme_roles.dart';
-import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/glass_surface.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/quiet_list.dart';
+import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/status_tag.dart';
 import '../../../domain/models/llm_provider.dart';
@@ -43,26 +46,19 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
 
   Future<void> _edit([LlmProvider? provider]) async {
     final kinds = ref.read(llmProvidersProvider).value?.kinds ?? const <LlmKind>[];
-    final saved = await showAppDialog<bool>(
-      context: context,
-      builder: (_) => _ProviderDialog(kinds: kinds, provider: provider),
-    );
+    final saved = await showAppForm<bool>(context, _ProviderForm(kinds: kinds, provider: provider));
     if (saved == true && mounted) await _refresh();
   }
 
   Future<void> _delete(LlmProvider p) async {
-    final ok = await showAppDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: AdminText(context.l10n.delete(p.name)),
-        content: AdminText(context.l10n.agentsUsingThisProviderFallBack),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: AdminText(context.l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: AdminText(context.l10n.delete2)),
-        ],
-      ),
+    final ok = await askFirst(
+      context,
+      title: context.l10n.delete(p.name),
+      text: context.l10n.agentsUsingThisProviderFallBack,
+      action: context.l10n.delete2,
+      danger: true,
     );
-    if (ok != true || !mounted) return;
+    if (!ok || !mounted) return;
     try {
       await ref.read(buddyServiceProvider).adminDeleteLlmProvider(p.id);
       await _refresh();
@@ -288,15 +284,15 @@ class _ModelRow {
   }
 }
 
-class _ProviderDialog extends ConsumerStatefulWidget {
-  const _ProviderDialog({required this.kinds, this.provider});
+class _ProviderForm extends ConsumerStatefulWidget {
+  const _ProviderForm({required this.kinds, this.provider});
   final List<LlmKind> kinds;
   final LlmProvider? provider;
   @override
-  ConsumerState<_ProviderDialog> createState() => _ProviderDialogState();
+  ConsumerState<_ProviderForm> createState() => _ProviderFormState();
 }
 
-class _ProviderDialogState extends ConsumerState<_ProviderDialog> {
+class _ProviderFormState extends ConsumerState<_ProviderForm> {
   late String kind;
   late final TextEditingController name;
   late final TextEditingController baseUrl;
@@ -307,6 +303,7 @@ class _ProviderDialogState extends ConsumerState<_ProviderDialog> {
   late bool isDefault;
   late final List<_ModelRow> rows;
   bool saving = false;
+  String _problem = '';
 
   bool get editing => widget.provider != null;
 
@@ -386,11 +383,11 @@ class _ProviderDialogState extends ConsumerState<_ProviderDialog> {
     String? problem;
     if (models.isEmpty) problem = context.l10n.addAtLeastOneModel;
     if (!editing && apiKey.text.trim().isEmpty) problem = context.l10n.apiKeyRequired;
-    if (problem != null) {
-      tell(problem);
-      return;
-    }
-    setState(() => saving = true);
+    setState(() {
+      _problem = problem ?? '';
+      saving = problem == null;
+    });
+    if (problem != null) return;
     try {
       await ref
           .read(buddyServiceProvider)
@@ -409,191 +406,130 @@ class _ProviderDialogState extends ConsumerState<_ProviderDialog> {
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
-      setState(() => saving = false);
-      tell(appL10n.saveFailed(e));
+      setState(() {
+        saving = false;
+        _problem = errorText(e);
+      });
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 620, maxHeight: 780),
-        child: Padding(
-          padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(24, 22, 20, 18)),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: ShapeDecoration(
-                      color: ThemeRoles.wellFill(context),
-                      shape: context.style.shapeOf(context.corners(16)),
-                    ),
-                    child: Icon(AppIcons.hub, color: ThemeRoles.selectedInk(context)),
-                  ),
-                  SizedBox(width: context.space(14)),
-                  Expanded(
-                    child: AdminText(
-                      editing ? context.l10n.editLlmProvider : context.l10n.addLlmProvider,
-                      style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
-                    ),
-                  ),
-                  IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(AppIcons.close)),
-                ],
-              ),
-              SizedBox(height: context.space(12)),
-              Flexible(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AppChoiceField<String>(
-                        label: context.l10n.provider,
-                        value: kind,
-                        onChanged: _selectKind,
-                        choices: [
-                          for (final k in widget.kinds) AppChoice(k.kind, k.name, icon: AppIcons.hub),
-                          if (widget.kinds.every((k) => k.kind != kind)) AppChoice(kind, kind, icon: AppIcons.hub),
-                        ],
-                      ),
-                      SizedBox(height: context.space(18)),
-                      _field(context.l10n.displayName, name),
-                      SizedBox(height: context.space(10)),
-                      _field(context.l10n.baseUrlOpenaiCompatible, baseUrl, hint: 'https://…/v1'),
-                      SizedBox(height: context.space(10)),
-                      _field(
-                        context.l10n.apiKey,
-                        apiKey,
-                        obscure: true,
-                        hint: editing
-                            ? context.l10n.leaveEmptyToKeep(widget.provider!.keyPreview)
-                            : context.l10n.pasteTheProviderApiKey,
-                      ),
-                      SizedBox(height: context.space(6)),
-                      SizedBox(height: context.space(10)),
-                      AppSwitchCard(
-                        icon: AppIcons.power,
-                        title: context.l10n.enabled,
-                        subtitle: context.l10n.agentsCanRunOnThisProvider,
-                        value: enabled,
-                        onChanged: (v) => setState(() => enabled = v),
-                      ),
-                      SizedBox(height: context.space(10)),
-                      AppSwitchCard(
-                        icon: AppIcons.starFilled,
-                        title: context.l10n.defaultProvider,
-                        subtitle: context.l10n.usedByAgentsCreatedWithoutAn,
-                        value: isDefault,
-                        onChanged: (v) => setState(() => isDefault = v),
-                      ),
-                      SizedBox(height: context.space(18)),
-                      _label(context.l10n.modelsAndTokenPricesCreditsPer),
-                      for (var i = 0; i < rows.length; i++)
-                        Padding(
-                          padding: context.insets(const EdgeInsets.only(bottom: 8)),
-                          child: LayoutBuilder(
-                            builder: (context, box) {
-                              final id = _field(context.l10n.modelId, rows[i].id, hint: context.l10n.eGGpt54);
-                              final prices = [
-                                Expanded(flex: 2, child: _field(context.l10n.inputPrice, rows[i].input, number: true)),
-                                SizedBox(width: context.space(8)),
-                                Expanded(
-                                  flex: 2,
-                                  child: _field(context.l10n.outputPrice, rows[i].output, number: true),
-                                ),
-                                IconButton(
-                                  tooltip: context.l10n.removeModel,
-                                  onPressed: rows.length == 1
-                                      ? null
-                                      : () => setState(() {
-                                          rows.removeAt(i).dispose();
-                                        }),
-                                  icon: Icon(AppIcons.circleMinus, size: context.iconSize(18)),
-                                ),
-                              ];
-                              // On phones the id gets its own line.
-                              if (box.maxWidth < 440) {
-                                return Column(
-                                  children: [
-                                    id,
-                                    SizedBox(height: context.space(8)),
-                                    Row(children: prices),
-                                  ],
-                                );
-                              }
-                              return Row(
-                                children: [
-                                  Expanded(flex: 3, child: id),
-                                  SizedBox(width: context.space(8)),
-                                  ...prices,
-                                ],
-                              );
-                            },
-                          ),
-                        ),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TextButton.icon(
-                          onPressed: () => setState(() => rows.add(_ModelRow())),
-                          icon: Icon(AppIcons.plus, size: context.iconSize(18)),
-                          label: AdminText(context.l10n.addModel),
-                        ),
-                      ),
-                      SizedBox(height: context.space(8)),
-                      _label(context.l10n.imageGenerationOptional),
-                      Row(
-                        children: [
-                          Expanded(
-                            flex: 3,
-                            child: _field(context.l10n.imageModel, imageModel, hint: context.l10n.eGGptImage1),
-                          ),
-                          SizedBox(width: context.space(8)),
-                          Expanded(flex: 2, child: _field(context.l10n.creditsImage, imagePrice, number: true)),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(height: context.space(14)),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(onPressed: () => Navigator.pop(context), child: AdminText(context.l10n.cancel)),
-                  SizedBox(width: context.space(8)),
-                  FilledButton.icon(
-                    onPressed: saving ? null : _save,
-                    icon: saving
-                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                        : Icon(AppIcons.check, size: context.iconSize(18)),
-                    label: AdminText(context.l10n.save),
-                  ),
-                ],
-              ),
+  Widget build(BuildContext context) => AppFormFrame(
+    title: editing ? context.l10n.editLlmProvider : context.l10n.addLlmProvider,
+    submit: context.l10n.save,
+    busy: saving,
+    error: _problem,
+    onSubmit: _save,
+    children: [
+      ListCard(
+        children: [
+          SettingsChoiceRow<String>(
+            icon: AppIcons.hub,
+            label: context.l10n.provider,
+            value: kind,
+            onChanged: _selectKind,
+            choices: [
+              for (final k in widget.kinds) AppChoice(k.kind, k.name),
+              if (widget.kinds.every((k) => k.kind != kind)) AppChoice(kind, kind),
             ],
           ),
-        ),
+          QuietSwitchTile(
+            icon: AppIcons.power,
+            label: context.l10n.enabled,
+            subtitle: context.l10n.agentsCanRunOnThisProvider,
+            value: enabled,
+            onChanged: (v) => setState(() => enabled = v),
+          ),
+          QuietSwitchTile(
+            icon: AppIcons.star,
+            label: context.l10n.defaultProvider,
+            subtitle: context.l10n.usedByAgentsCreatedWithoutAn,
+            value: isDefault,
+            onChanged: (v) => setState(() => isDefault = v),
+          ),
+        ],
       ),
-    );
-  }
+      AppTextField(controller: name, label: context.l10n.displayName),
+      AppTextField(controller: baseUrl, label: context.l10n.baseUrlOpenaiCompatible, hint: 'https://…/v1', code: true),
+      AppTextField(
+        controller: apiKey,
+        label: context.l10n.apiKey,
+        obscure: true,
+        hint: editing
+            ? context.l10n.leaveEmptyToKeep(widget.provider!.keyPreview)
+            : context.l10n.pasteTheProviderApiKey,
+      ),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppFieldLabel(context.l10n.modelsAndTokenPricesCreditsPer),
+          for (final row in rows)
+            Padding(
+              key: ObjectKey(row),
+              padding: context.insets(const EdgeInsets.only(bottom: 12)),
+              child: _model(context, row),
+            ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () => setState(() => rows.add(_ModelRow())),
+              icon: Icon(AppIcons.plus, size: context.iconSize(18)),
+              label: Text(context.l10n.addModel),
+            ),
+          ),
+        ],
+      ),
+      AppTextField(
+        controller: imageModel,
+        label: context.l10n.imageModelOptional,
+        hint: context.l10n.eGGptImage1,
+        code: true,
+      ),
+      _price(imagePrice, context.l10n.creditsImage),
+    ],
+  );
 
-  Widget _label(String text) => Padding(
-    padding: context.insets(const EdgeInsets.only(bottom: 8)),
-    child: AdminText(
-      text,
-      style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700)),
+  /// A model on a card of its own: its id, its two prices, and a way out.
+  Widget _model(BuildContext context, _ModelRow row) => GlassSurface(
+    child: Padding(
+      padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 12)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppTextField(
+            controller: row.id,
+            label: context.l10n.modelId,
+            hint: context.l10n.eGGpt54,
+            code: true,
+            end: rows.length == 1
+                ? null
+                : RoundAction(
+                    icon: AppIcons.trash2,
+                    iconSize: 20,
+                    tooltip: context.l10n.removeModel,
+                    onPressed: () => setState(() {
+                      rows.remove(row);
+                      WidgetsBinding.instance.addPostFrameCallback((_) => row.dispose());
+                    }),
+                  ),
+          ),
+          SizedBox(height: context.space(12)),
+          Row(
+            children: [
+              Expanded(child: _price(row.input, context.l10n.inputPrice)),
+              SizedBox(width: context.space(12)),
+              Expanded(child: _price(row.output, context.l10n.outputPrice)),
+            ],
+          ),
+        ],
+      ),
     ),
   );
 
-  Widget _field(String label, TextEditingController c, {String? hint, bool obscure = false, bool number = false}) =>
-      TextField(
-        controller: c,
-        obscureText: obscure,
-        keyboardType: number ? const TextInputType.numberWithOptions(decimal: true) : null,
-        decoration: InputDecoration(labelText: label, hintText: hint),
-      );
+  Widget _price(TextEditingController c, String label) => AppTextField(
+    controller: c,
+    label: label,
+    hint: '0',
+    keyboard: const TextInputType.numberWithOptions(decimal: true),
+  );
 }

@@ -2,13 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/page_app_bar.dart';
+import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
+import 'admin_rows.dart';
 import 'admin_widgets.dart';
 
 /// The full-screen frame of a detail view: an avatar header, tabs, and
@@ -40,7 +44,6 @@ class DetailFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final narrow = MediaQuery.sizeOf(context).width < Breakpoints.compact;
     return Builder(
       builder: (context) => Dialog.fullscreen(
@@ -50,41 +53,13 @@ class DetailFrame extends StatelessWidget {
           initialIndex: tab,
           child: Scaffold(
             backgroundColor: context.surfaceColor(SurfaceRole.page),
-            appBar: AppBar(
-              backgroundColor: context.surfaceColor(SurfaceRole.page),
-              surfaceTintColor: Colors.transparent,
-              toolbarHeight: 72,
+            appBar: PageAppBar(
               leading: IconButton(
                 tooltip: context.l10n.close,
                 onPressed: () => Navigator.pop(context),
                 icon: const Icon(AppIcons.close),
               ),
-              titleSpacing: 0,
-              title: Row(
-                children: [
-                  avatar,
-                  SizedBox(width: context.space(12)),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AdminText(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
-                        ),
-                        AdminText(
-                          subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+              title: Text(title),
               actions: [
                 IconButton(tooltip: context.l10n.refresh, onPressed: onRefresh, icon: const Icon(AppIcons.refreshCw)),
                 menu,
@@ -112,7 +87,23 @@ class DetailFrame extends StatelessWidget {
                       padding: context.insets(EdgeInsets.symmetric(horizontal: narrow ? 16 : 28, vertical: 20)),
                       children: [
                         Center(
-                          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1100), child: child),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 1100),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (tab == 0) ...[
+                                  ListCard(
+                                    children: [
+                                      AdminRow(leading: avatar, title: title, subtitle: subtitle, copyable: true),
+                                    ],
+                                  ),
+                                  SizedBox(height: context.space(16)),
+                                ],
+                                child,
+                              ],
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -200,7 +191,7 @@ Widget primaryCell(String primary, String secondary) => Column(
         primary,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontWeight: context.weight(700)),
+        style: TextStyle(fontWeight: context.weight(600)),
       ),
     ),
     if (secondary.isNotEmpty)
@@ -209,7 +200,11 @@ Widget primaryCell(String primary, String secondary) => Column(
           secondary,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: context.text.small, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          style: TextStyle(
+            fontSize: context.text.small,
+            fontWeight: context.weight(400),
+            color: context.palette.secondary,
+          ),
         ),
       ),
   ],

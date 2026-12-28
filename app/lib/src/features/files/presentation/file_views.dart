@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../core/utils/format_bytes.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
@@ -159,8 +160,11 @@ class _PdfViewState extends State<PdfView> {
               onPageChanged: (page) {
                 if (page != null) setState(() => _page = page);
               },
-              errorBannerBuilder: (context, error, stack, ref) =>
-                  FileMessage(icon: AppIcons.fileText, title: context.l10n.thisPdfCouldNotBeOpened, detail: '$error'),
+              errorBannerBuilder: (context, error, stack, ref) => FileMessage(
+                icon: AppIcons.fileText,
+                title: context.l10n.thisPdfCouldNotBeOpened,
+                detail: errorText(error),
+              ),
             ),
           ),
         ),

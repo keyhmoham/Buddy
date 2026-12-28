@@ -5,12 +5,14 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/copy_box.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../assistant/presentation/assistant_common.dart';
 import '../data/admin_reads.dart';
 import 'admin_cards.dart';
+import 'admin_rows.dart';
 import 'admin_trust_parts.dart';
 import 'admin_widgets.dart';
 
@@ -51,36 +53,36 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
   Future<void> _newToken() async {
     final out = await call('enterprise', 'scim_token_new', const {});
     if (out == null || !mounted) return;
-    await showAppDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: AdminText(context.l10n.scimToken),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            copyable(context, context.l10n.baseUrl, '${out['base_url']}'),
-            copyable(context, context.l10n.bearerTokenShownOnceTheOld, '${out['token']}'),
-          ],
-        ),
-        actions: [FilledButton(onPressed: () => Navigator.pop(context), child: AdminText(context.l10n.done))],
-      ),
+    await showNote(
+      context,
+      title: context.l10n.scimToken,
+      children: [
+        CopyBox('${out['base_url']}', label: context.l10n.baseUrl),
+        CopyBox('${out['token']}', label: context.l10n.bearerTokenShownOnceTheOld),
+      ],
     );
   }
 
   Future<void> _org([Map<String, dynamic> o = const {}]) async {
-    final name = await askText(context, context.l10n.organizationName, initial: '${o['name'] ?? ''}');
-    if (name == null || name.trim().isEmpty || !mounted) return;
-    final domains = await askText(
+    final typed = await askTexts(
       context,
-      context.l10n.emailDomainsCommaSeparated,
-      initial: jsonStrings(o['domains']).join(', '),
+      title: o.isEmpty ? context.l10n.addOrganization : context.l10n.editOrganization,
+      fields: [
+        AskField(context.l10n.organizationName, initial: '${o['name'] ?? ''}'),
+        AskField(
+          context.l10n.emailDomains,
+          help: context.l10n.commaSeparated,
+          initial: jsonStrings(o['domains']).join(', '),
+          optional: true,
+          code: true,
+        ),
+      ],
     );
-    if (domains == null || !mounted) return;
+    if (typed == null || !mounted) return;
     await call('enterprise', 'organization_save', {
       if (o['id'] != null) 'id': o['id'],
-      'name': name.trim(),
-      'domains': adminList(domains),
+      'name': typed.first,
+      'domains': adminList(typed.last),
       if (o['space_id'] != null) 'space_id': o['space_id'],
     }, 'Saved');
   }
@@ -94,7 +96,6 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
       children: [
         AdminSectionCard(
           title: context.l10n.directoryScim20,
-          icon: AppIcons.arrowLeftRight,
           subtitle: context.l10n.yourIdentityProviderCreatesUpdatesAnd,
           trailing: OutlinedButton.icon(
             onPressed: _newToken,
@@ -118,43 +119,38 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
           ),
         ),
         SizedBox(height: context.space(16)),
-        AdminSectionCard(
+        AdminList(
           title: context.l10n.organizations,
-          icon: AppIcons.building2,
           subtitle: context.l10n.peopleArePlacedInTheirOrganization,
           trailing: TextButton.icon(
             onPressed: _org,
             icon: Icon(AppIcons.plus, size: context.iconSize(18)),
             label: AdminText(context.l10n.add2),
           ),
-          child: orgs.isEmpty
-              ? AdminEmptyState(
-                  context.l10n.noOrganizations,
-                  context.l10n.addOneSoPeopleLandIn,
-                  icon: AppIcons.building2,
-                )
-              : Column(
-                  children: [
-                    for (final o in orgs)
-                      ListTile(
-                        contentPadding: context.insets(const EdgeInsets.symmetric(vertical: 2)),
-                        leading: AppAvatar('${o['name'] ?? 'Org'}', size: 36, icon: AppIcons.building2),
-                        title: AdminText('${o['name']}', style: TextStyle(fontWeight: context.weight(700))),
-                        subtitle: AdminText(jsonStrings(o['domains']).join(', ')),
-                        onTap: () => _org(o),
-                        trailing: IconButton(
-                          tooltip: context.l10n.remove,
-                          icon: const Icon(AppIcons.trash2),
-                          onPressed: () => call('enterprise', 'organization_delete', {'id': o['id']}, 'Removed'),
-                        ),
-                      ),
-                  ],
-                ),
+          rows: [
+            for (final o in orgs)
+              AdminRow(
+                leading: AppAvatar('${o['name'] ?? 'Org'}', size: 36, icon: AppIcons.building2),
+                title: '${o['name']}',
+                subtitle: jsonStrings(o['domains']).join(', '),
+                actions: [
+                  RowAction(
+                    context.l10n.remove,
+                    AppIcons.trash2,
+                    () => call('enterprise', 'organization_delete', {'id': o['id']}, 'Removed'),
+                    danger: true,
+                  ),
+                ],
+                onTap: () => _org(o),
+              ),
+          ],
+          empty: context.l10n.noOrganizations,
+          emptyText: context.l10n.addOneSoPeopleLandIn,
+          emptyIcon: AppIcons.building2,
         ),
         SizedBox(height: context.space(16)),
         AdminSectionCard(
           title: context.l10n.workloadIdentitySpiffe,
-          icon: AppIcons.fingerprintPattern,
           subtitle: context.l10n.theAgentRuntimeProvesWhoIt,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -188,60 +184,41 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
           ),
         ),
         SizedBox(height: context.space(16)),
-        AdminSectionCard(
+        AdminList(
           title: context.l10n.peopleFromTheDirectory,
-          icon: AppIcons.people,
           subtitle: context.l10n.provisionedAccounts(people.length),
-          child: people.isEmpty
-              ? AdminEmptyState(
-                  context.l10n.noDirectoryPeopleYet,
-                  context.l10n.accountsAppearHereOnceYourIdentity,
-                  icon: AppIcons.userRoundX,
-                )
-              : Column(
-                  children: [
-                    for (final p in people)
-                      ListTile(
-                        contentPadding: context.insets(const EdgeInsets.symmetric(vertical: 2)),
-                        leading: AppAvatar(
-                          '${p['user_name'] ?? p['email'] ?? 'User'}',
-                          size: 36,
-                          icon: p['active'] == true ? AppIcons.person : AppIcons.userRoundX,
-                        ),
-                        title: AdminText('${p['user_name']}', style: TextStyle(fontWeight: context.weight(700))),
-                        subtitle: AdminText(
-                          [p['email'], jsonStrings(p['groups']).join(', ')].where((x) => '$x'.isNotEmpty).join(' · '),
-                        ),
-                        trailing: p['active'] == true
-                            ? TextButton(
-                                onPressed: () async {
-                                  final ok = await showAppDialog<bool>(
-                                    context: context,
-                                    builder: (context) => AlertDialog(
-                                      title: AdminText(context.l10n.offboard("${p['user_name']}")),
-                                      content: AdminText(context.l10n.disablesTheAccountNowEndsIts),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () => Navigator.pop(context, false),
-                                          child: AdminText(context.l10n.cancel),
-                                        ),
-                                        FilledButton(
-                                          onPressed: () => Navigator.pop(context, true),
-                                          child: AdminText(context.l10n.offboard2),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                  if (ok == true) {
-                                    await call('enterprise', 'deprovision', {'account': p['id']}, 'Offboarded');
-                                  }
-                                },
-                                child: AdminText(context.l10n.offboard2),
-                              )
-                            : const AdminStatusPill('disabled'),
-                      ),
-                  ],
+          rows: [
+            for (final p in people)
+              AdminRow(
+                leading: AppAvatar(
+                  '${p['user_name'] ?? p['email'] ?? 'User'}',
+                  size: 36,
+                  icon: p['active'] == true ? AppIcons.person : AppIcons.userRoundX,
                 ),
+                title: '${p['user_name']}',
+                subtitle: [p['email'], jsonStrings(p['groups']).join(', ')].where((x) => '$x'.isNotEmpty).join(' · '),
+                end: p['active'] == true
+                    ? TextButton(
+                        onPressed: () async {
+                          final ok = await askFirst(
+                            context,
+                            title: context.l10n.offboard("${p['user_name']}"),
+                            text: context.l10n.disablesTheAccountNowEndsIts,
+                            action: context.l10n.offboard2,
+                            danger: true,
+                          );
+                          if (ok) {
+                            await call('enterprise', 'deprovision', {'account': p['id']}, 'Offboarded');
+                          }
+                        },
+                        child: AdminText(context.l10n.offboard2),
+                      )
+                    : const AdminStatusPill('disabled'),
+              ),
+          ],
+          empty: context.l10n.noDirectoryPeopleYet,
+          emptyText: context.l10n.accountsAppearHereOnceYourIdentity,
+          emptyIcon: AppIcons.userRoundX,
         ),
       ],
     );

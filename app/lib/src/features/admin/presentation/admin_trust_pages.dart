@@ -6,7 +6,7 @@ import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
-import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../assistant/presentation/assistant_common.dart';
@@ -61,18 +61,13 @@ class _HostAccessAdminState extends AdminSettingsFormState<_HostAccessAdmin> {
 
   Future<void> _set(bool on) async {
     if (on) {
-      final sure = await showAppDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: AdminText(context.l10n.letAgentsUsePeopleSOwn),
-          content: AdminText(context.l10n.peopleCouldConnectTheirOwnComputer),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: AdminText(context.l10n.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: AdminText(context.l10n.turnOn)),
-          ],
-        ),
+      final sure = await askFirst(
+        context,
+        title: context.l10n.letAgentsUsePeopleSOwn,
+        text: context.l10n.peopleCouldConnectTheirOwnComputer,
+        action: context.l10n.turnOn,
       );
-      if (sure != true) return;
+      if (!sure) return;
     }
     await call('hostaccess', 'admin_set', {
       'host_enabled': on,
@@ -88,7 +83,6 @@ class _HostAccessAdminState extends AdminSettingsFormState<_HostAccessAdmin> {
       children: [
         AdminSectionCard(
           title: context.l10n.hostAccess,
-          icon: AppIcons.monitor,
           subtitle: context.l10n.byDefaultAgentsWorkOnlyOn,
           child: Column(
             children: [
@@ -139,7 +133,6 @@ class _GoogleAdminState extends AdminSettingsFormState<_GoogleAdmin> {
   @override
   Widget body(Map<String, dynamic> d) => AdminSectionCard(
     title: 'Google',
-    icon: AppIcons.mail,
     subtitle: context.l10n.peopleConnectTheirGmailAndCalendar,
     trailing: enabled ? const AdminStatusPill('live') : const AdminStatusPill('disabled'),
     child: Column(
@@ -176,7 +169,7 @@ class _GoogleAdminState extends AdminSettingsFormState<_GoogleAdmin> {
           secret,
           context.l10n.clientSecret,
           secret: true,
-          help: d['has_secret'] == true ? context.l10n.savedLeaveEmptyToKeepIt : null,
+          help: d['has_secret'] == true ? context.l10n.savedLeaveEmptyToKeepIt : '',
         ),
         Align(
           alignment: AlignmentDirectional.centerStart,

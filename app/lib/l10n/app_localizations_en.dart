@@ -8622,8 +8622,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get appsGiveThisSpaceSAgents =>
-      'Apps give this space’s agents and people new abilities. Search the directory, and one that runs with your own account asks you to sign in at its own website, once.';
+  String get appsGiveThisSpaceSAgents => 'Give the agents and people here new abilities.';
 
   @override
   String get onThisNode => 'On this node';
@@ -8641,7 +8640,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orConnectAnMcpServerBy => 'Or connect an MCP server by its address';
 
   @override
-  String get serverAddress => 'Server address';
+  String get serverAddress => 'App address';
 
   @override
   String get addServer => 'Add server';
@@ -8672,8 +8671,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get thisProviderNeedsAnOauthClient =>
-      'This provider needs an OAuth client you create. Give it this redirect address, then paste the client id.';
+  String thisProviderNeedsAnOauthClient(Object name) {
+    return '$name asks you to register an app with it first. Give it this return address, then paste the client id it shows you.';
+  }
 
   @override
   String get copyRedirectAddress => 'Copy redirect address';
@@ -8687,7 +8687,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get useAKeyOrTokenInstead => 'Use a key or token instead';
+  String get useAKeyOrTokenInstead => 'Use a key instead';
 
   @override
   String useTheLoginGaveYou(Object name) {
@@ -8755,7 +8755,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thatAppAnsweredButNotAs => 'That app answered, but not as an MCP server. It may have moved: try another.';
 
   @override
-  String get theMcpDirectoryCouldNotBe => 'The MCP directory could not be reached just now.';
+  String get theMcpDirectoryCouldNotBe => 'The app directory could not be reached just now.';
 
   @override
   String get theMcpDirectoryIsNotSet =>
@@ -9683,11 +9683,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String gatewayexception(Object status, Object code, Object message) {
-    return 'GatewayException($status, $code): $message';
-  }
-
-  @override
   String get conversation => 'Conversation';
 
   @override
@@ -9720,11 +9715,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String seen2(Object year, Object value, Object value2) {
     return 'Seen $year-$value-$value2';
-  }
-
-  @override
-  String apiexception(Object status, Object code, Object message) {
-    return 'ApiException($status, $code): $message';
   }
 
   @override
@@ -11416,4 +11406,134 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hiddenUntilSomethingNew =>
       'Hidden until something new is added. Ask an agent in the chat to bring it back.';
+
+  @override
+  String get somethingWentWrong => 'Something went wrong. Try again.';
+
+  @override
+  String get addOrganization => 'Add an organization';
+
+  @override
+  String get editOrganization => 'Edit the organization';
+
+  @override
+  String weSentACodeTo(Object email) {
+    return 'We sent a code to $email. Type it here with the password you want.';
+  }
+
+  @override
+  String enterANumberFrom(Object least) {
+    return 'Enter a number from $least up.';
+  }
+
+  @override
+  String get thatIsNoPhoneNumber => 'That is not a phone number.';
+
+  @override
+  String get iconOptional => 'Icon (optional)';
+
+  @override
+  String get colorOptional => 'Colour (optional)';
+
+  @override
+  String get sendItAgain => 'Send it again';
+
+  @override
+  String sendAgainIn(Object seconds) {
+    return 'Send again in $seconds s';
+  }
+
+  @override
+  String get returnAddress => 'Return address';
+
+  @override
+  String isPublished(Object name) {
+    return '$name is published.';
+  }
+
+  @override
+  String get output => 'Output';
+
+  @override
+  String get cpu => 'Processor';
+
+  @override
+  String get whatItMayDo => 'What it may do';
+
+  @override
+  String get asTheNodeAllows => 'As this server allows';
+
+  @override
+  String get writingWorkflows => 'Writing workflows';
+
+  @override
+  String get prompt => 'Question';
+
+  @override
+  String get markupPercent => 'Markup (%)';
+
+  @override
+  String get useLatinLettersOrDigits => 'Use letters a to z or digits.';
+
+  @override
+  String get imageModelOptional => 'Image model (optional)';
+
+  @override
+  String get steps => 'Steps';
+
+  @override
+  String get noStepsRan => 'No steps ran.';
+
+  @override
+  String get rolledBack => 'Rolled back';
+
+  @override
+  String get log => 'Log';
+
+  @override
+  String get cancelling => 'Cancelling…';
+
+  @override
+  String get cancelRun => 'Cancel the run';
+
+  @override
+  String createdUpdatedUnchanged(Object created, Object updated, Object unchanged) {
+    return '$created created, $updated updated, $unchanged unchanged';
+  }
+
+  @override
+  String get fromTheDirectory => 'From the directory';
+
+  @override
+  String get notListed => 'Not listed?';
+
+  @override
+  String get addByAddress => 'Add by address';
+
+  @override
+  String get pasteTheAddressItsMakerGives => 'Paste the address its maker gives you.';
+
+  @override
+  String get quality => 'Quality';
+
+  @override
+  String get whatAgentsMayDoWithIt => 'What agents may do with it.';
+
+  @override
+  String get nothingForNow => 'Nothing for now';
+
+  @override
+  String get itsLook => 'Its look';
+
+  @override
+  String get moreSettings => 'More settings';
+
+  @override
+  String get stepsAbilitiesAndItsComputer => 'Steps, abilities and its computer';
+
+  @override
+  String get choose => 'Choose';
+
+  @override
+  String get noWorkYet => 'No work yet';
 }

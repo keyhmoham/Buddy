@@ -14,17 +14,17 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../domain/models/feed_post.dart';
 import '../../../domain/models/post.dart';
 import '../../../shared/rich_text/rich_post_preview.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../../../shared/widgets/report_form.dart';
 import 'comment_states.dart';
 import 'comment_tile.dart';
 import 'comments.dart';
-import 'post_actions.dart';
 import 'share_post_parts.dart';
 
 /// Opens the comments of [post]: a centered modal on wide screens and a
@@ -132,26 +132,14 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
   }
 
   Future<void> _delete(SocialPost c) async {
-    final ok = await showAppDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        icon: const Icon(AppIcons.trash2),
-        title: Text(context.l10n.deleteThisComment),
-        content: Text(context.l10n.itIsRemovedForEveryone),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-              foregroundColor: Theme.of(context).colorScheme.onError,
-            ),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(context.l10n.delete2),
-          ),
-        ],
-      ),
+    final ok = await askFirst(
+      context,
+      title: context.l10n.deleteThisComment,
+      text: context.l10n.itIsRemovedForEveryone,
+      action: context.l10n.delete2,
+      danger: true,
     );
-    if (ok != true || !mounted) return;
+    if (!ok || !mounted) return;
     setState(() => _deleting.add(c.id));
     try {
       await _does.delete(c);
@@ -163,7 +151,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
   }
 
   Future<void> _report(SocialPost c) async {
-    final report = await showReportPostDialog(context);
+    final report = await askPostReport(context);
     if (report == null) return;
     try {
       await _does.report(c, reason: report.reason, note: report.note);

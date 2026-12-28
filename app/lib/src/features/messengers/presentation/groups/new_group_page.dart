@@ -12,7 +12,9 @@ import '../../../../data/services/messenger_api.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
+import '../../../../design/widgets/app_chip.dart';
 import '../../../../design/widgets/app_inputs.dart';
+import '../../../../design/widgets/app_text_field.dart';
 import '../../../../design/widgets/page_app_bar.dart';
 import '../../../../design/widgets/picture_pick.dart';
 import '../../../../domain/models/chat_summary.dart';
@@ -308,11 +310,11 @@ class _NewGroupPageState extends State<NewGroupPage> {
               whereField(),
               SizedBox(height: context.space(AppSpacing.md)),
               AppFieldLabel(context.l10n.workspaceName),
-              TextField(
+              AppTextField(
                 key: const ValueKey('room-name'),
                 controller: _name,
                 autofocus: true,
-                textCapitalization: TextCapitalization.sentences,
+                capitals: TextCapitalization.sentences,
                 onSubmitted: (_) => _createSpace(),
               ),
               SizedBox(height: context.space(AppSpacing.lg)),
@@ -377,11 +379,11 @@ class _NewGroupPageState extends State<NewGroupPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       AppFieldLabel(type.name.required ? context.l10n.name : context.l10n.nameOptional),
-                      TextField(
+                      AppTextField(
                         key: const ValueKey('group-name'),
                         controller: _name,
                         autofocus: true,
-                        textCapitalization: TextCapitalization.sentences,
+                        capitals: TextCapitalization.sentences,
                         maxLength: type.name.maxLength > 0 ? type.name.maxLength : null,
                       ),
                     ],
@@ -392,18 +394,16 @@ class _NewGroupPageState extends State<NewGroupPage> {
             if (type.topic.allowed) ...[
               SizedBox(height: context.space(AppSpacing.md)),
               AppFieldLabel(type.topic.required ? context.l10n.topic : context.l10n.topicOptional),
-              TextField(
+              AppTextField(
                 key: const ValueKey('group-topic'),
                 controller: _topic,
-                minLines: 1,
-                maxLines: 3,
                 maxLength: type.topic.maxLength > 0 ? type.topic.maxLength : null,
               ),
             ],
             if (type.username.allowed) ...[
               SizedBox(height: context.space(AppSpacing.md)),
               AppFieldLabel(type.username.required ? context.l10n.username : context.l10n.usernameOptional),
-              TextField(
+              AppTextField(
                 key: const ValueKey('group-username'),
                 controller: _username,
                 maxLength: type.username.maxLength > 0 ? type.username.maxLength : null,
@@ -441,13 +441,12 @@ class _NewGroupPageState extends State<NewGroupPage> {
             else
               Wrap(
                 spacing: context.space(AppSpacing.xs),
-                runSpacing: context.space(AppSpacing.xs),
                 children: [
                   for (final p in _people)
-                    InputChip(
+                    AppChip(
                       key: ValueKey('member-${p.id}'),
-                      label: Text(p.label),
-                      onDeleted: () => setState(() => _people.remove(p)),
+                      label: p.label,
+                      onRemove: () => setState(() => _people.remove(p)),
                     ),
                 ],
               ),

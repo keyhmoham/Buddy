@@ -38,27 +38,14 @@ mixin _RoomChatMessageActions on _RoomChatBase {
         for (final e in actionsApi.extraMessageActions(m)) (e.$1, e.$2, 'x:${e.$3}'),
     ];
     if (actions.isEmpty) return;
-    final picked = await showAppPicker<String>(
-      context: context,
+    final picked = await showActions<String>(
+      context,
+      [
+        for (final (icon, label, value) in actions)
+          (value: value, icon: icon, label: label, danger: value == 'delete' || value == 'report'),
+      ],
       anchor: anchor,
-      anchorPoint: at,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final (icon, label, value) in actions)
-              ListTile(
-                leading: Icon(
-                  icon,
-                  color: value == 'delete' || value == 'report' ? Theme.of(context).colorScheme.error : null,
-                ),
-                title: Text(label),
-                onTap: () => Navigator.pop(context, value),
-              ),
-            SizedBox(height: context.space(8)),
-          ],
-        ),
-      ),
+      at: at,
     );
     if (!mounted || picked == null) return;
     if (picked.startsWith('x:')) {
@@ -104,19 +91,14 @@ mixin _RoomChatMessageActions on _RoomChatBase {
       case 'hide':
         await _hideForMe(m);
       case 'delete':
-        final ok = await showAppDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            icon: const Icon(AppIcons.trash2),
-            title: Text(context.l10n.deleteThisMessage),
-            content: Text(context.l10n.itIsRemovedForEveryoneIn),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
-              FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(context.l10n.delete2)),
-            ],
-          ),
+        final ok = await askFirst(
+          context,
+          title: context.l10n.deleteThisMessage,
+          text: context.l10n.itIsRemovedForEveryoneIn,
+          action: context.l10n.delete2,
+          danger: true,
         );
-        if (ok == true) await widget.onDelete?.call(m);
+        if (ok) await widget.onDelete?.call(m);
       case 'report':
         await widget.onReport?.call(m);
     }

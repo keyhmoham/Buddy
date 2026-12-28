@@ -6,6 +6,7 @@ import '../../../data/repositories/agent_overlay_repository.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
+import '../../../design/widgets/app_chip.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import 'agent_reply.dart';
@@ -84,7 +85,6 @@ class _AskSheetState extends State<_AskSheet> {
   @override
   Widget build(BuildContext context) {
     return AppFormFrame(
-      icon: AppIcons.spark,
       title: context.l10n.askAnAgent,
       subtitle: onlyYouNotice(widget.platformName),
       submit: context.l10n.ask,
@@ -96,23 +96,20 @@ class _AskSheetState extends State<_AskSheet> {
             if (widget.selectedCount != null)
               Padding(
                 padding: context.insets(const EdgeInsets.only(bottom: 10)),
-                child: Chip(
-                  avatar: Icon(AppIcons.check, size: context.iconSize(16)),
-                  label: Text(
-                    widget.selectedCount == 1
-                        ? context.l10n.aboutTheMessageYouChose
-                        : context.l10n.aboutCountMessages('${widget.selectedCount}'),
-                  ),
+                child: AppChip(
+                  label: widget.selectedCount == 1
+                      ? context.l10n.aboutTheMessageYouChose
+                      : context.l10n.aboutCountMessages('${widget.selectedCount}'),
+                  icon: AppIcons.check,
                 ),
               ),
             Wrap(
               spacing: context.space(8),
-              runSpacing: context.space(4),
               children: [
                 for (final q in quickAsks)
-                  ActionChip(
-                    label: Text(context.l10n.data(q.$1)),
-                    onPressed: () => setState(() => _text.text = context.l10n.data(q.$2)),
+                  AppChip(
+                    label: context.l10n.data(q.$1),
+                    onTap: () => setState(() => _text.text = context.l10n.data(q.$2)),
                   ),
               ],
             ),
@@ -200,11 +197,10 @@ class _AgentExchangeCardState extends State<AgentExchangeCard> {
   }
 
   Future<void> _confirmSend(String text) async {
-    final ok = await confirmAppAction(
+    final ok = await askFirst(
       context,
-      icon: AppIcons.send,
       title: context.l10n.sendToAsYou(widget.platformName),
-      message: context.l10n.thisWillBeSentNowAnd(text),
+      text: context.l10n.thisWillBeSentNowAnd(text),
       action: context.l10n.send,
     );
     if (ok) await widget.onSendAsMe(text);
@@ -326,7 +322,7 @@ class _AgentExchangeCardState extends State<AgentExchangeCard> {
       if (e.options.isNotEmpty)
         Wrap(
           spacing: context.space(8),
-          children: [for (final o in e.options) ActionChip(label: Text(o), onPressed: () => widget.onAnswer(o))],
+          children: [for (final o in e.options) AppChip(label: o, onTap: () => widget.onAnswer(o))],
         )
       else
         Row(

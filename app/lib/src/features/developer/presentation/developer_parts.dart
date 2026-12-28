@@ -3,60 +3,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_spacing.dart';
-import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/sky_ui.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../data/developer_reads.dart';
-
-Future<String?> ask(
-  BuildContext context,
-  String title,
-  String label, {
-  String hint = '',
-  String action = 'Save',
-  String initial = '',
-}) async {
-  final controller = TextEditingController(text: initial);
-  final value = await showAppDialog<String>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
-      content: TextField(
-        controller: controller,
-        autofocus: true,
-        decoration: InputDecoration(labelText: label, hintText: hint, border: const OutlineInputBorder()),
-        onSubmitted: (v) => Navigator.pop(context, v),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
-        FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(context.l10n.data(action))),
-      ],
-    ),
-  );
-  controller.dispose();
-  return value;
-}
-
-Future<bool> confirm(BuildContext context, String title, String body, {String action = 'Continue'}) async {
-  final ok = await showAppDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
-      content: Text(body),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
-        FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(context.l10n.data(action))),
-      ],
-    ),
-  );
-  return ok == true;
-}
 
 /// A page of the console: made of one read, shown once that is there.
 abstract class DeveloperPage extends ConsumerStatefulWidget {
@@ -80,7 +35,7 @@ abstract class DeveloperPageState<T extends DeveloperPage> extends ConsumerState
       await ref.read(read.future);
     } catch (e) {
       // With nothing to show, the page itself says it.
-      if (mounted && ref.read(read).hasValue) say('$e');
+      if (mounted && ref.read(read).hasValue) say(errorText(e));
     }
   }
 
@@ -89,7 +44,7 @@ abstract class DeveloperPageState<T extends DeveloperPage> extends ConsumerState
     try {
       await fn();
     } catch (e) {
-      say('$e');
+      say(errorText(e));
     }
     if (mounted) await reload();
   }

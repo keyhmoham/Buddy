@@ -7,6 +7,8 @@ import '../../../design/customization/app_style.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_chip.dart';
+import '../../../design/widgets/app_text_field.dart';
 import 'admin_cards.dart';
 import 'admin_model_editors.dart';
 import 'admin_widgets.dart';
@@ -107,7 +109,6 @@ class _PromptEditorState extends State<PromptEditor> {
           SizedBox(height: context.space(16)),
           AdminSectionCard(
             title: context.l10n.platformRules,
-            icon: AppIcons.fileText,
             subtitle: context.l10n.addedToEveryAgentSInstructions,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -116,30 +117,22 @@ class _PromptEditorState extends State<PromptEditor> {
                 SizedBox(height: context.space(8)),
                 Wrap(
                   spacing: context.space(8),
-                  runSpacing: context.space(8),
                   children: [
                     for (final e in snippets.entries)
-                      ActionChip(
-                        avatar: Icon(
-                          controller.text.contains(e.value) ? AppIcons.check : AppIcons.plus,
-                          size: context.iconSize(18),
-                        ),
-                        label: AdminText(e.key),
-                        onPressed: controller.text.contains(e.value) ? null : () => _insert(e.value),
+                      AppChip(
+                        label: e.key,
+                        icon: controller.text.contains(e.value) ? AppIcons.check : AppIcons.plus,
+                        onTap: controller.text.contains(e.value) ? null : () => _insert(e.value),
                       ),
                   ],
                 ),
                 SizedBox(height: context.space(16)),
-                TextField(
+                AppTextField(
                   controller: controller,
-                  minLines: 10,
+                  hint: context.l10n.alwaysAnswerInTheUserS2,
+                  error: over ? context.l10n.overTheCharacterLimit(limit) : null,
+                  lines: 10,
                   maxLines: 24,
-                  style: const TextStyle(height: 1.5),
-                  decoration: InputDecoration(
-                    hintText: context.l10n.alwaysAnswerInTheUserS2,
-                    errorText: over ? context.l10n.overTheCharacterLimit(limit) : null,
-                    alignLabelWithHint: true,
-                  ),
                 ),
               ],
             ),

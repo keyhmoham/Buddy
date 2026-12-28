@@ -9,14 +9,15 @@ import 'docked_panel.dart';
 import 'glass_surface.dart';
 
 /// Opens [child] as a bottom sheet on compact widths and as an animated
-/// theme-styled [Dialog] bounded by [maxWidth] x [maxHeight] elsewhere.
+/// theme-styled [Dialog] bounded by [maxWidth] x [maxHeight] elsewhere. Without
+/// a [heightFactor] the sheet is as tall as its content.
 Future<T?> showAdaptivePanel<T>(
   BuildContext context,
   Widget child, {
   double maxWidth = 780,
   double maxHeight = 820,
   double breakpoint = 600,
-  double heightFactor = .94,
+  double? heightFactor = .94,
 }) {
   if (MediaQuery.sizeOf(context).width < breakpoint) {
     return showAppSheet<T>(context, child, heightFactor: heightFactor);

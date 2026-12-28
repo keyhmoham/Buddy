@@ -94,7 +94,7 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
     try {
       await widget.repo.sendRich(chat.id, 'location', lat: p.lat, lng: p.lng, name: p.name, address: p.address);
     } catch (e) {
-      say(_errorText(e));
+      say(errorText(e));
     }
   }
 
@@ -113,7 +113,7 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
     try {
       await widget.repo.sendRich(chat.id, 'contact', name: c.name, phone: c.phone);
     } catch (e) {
-      say(_errorText(e));
+      say(errorText(e));
     }
   }
 
@@ -123,7 +123,7 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
     try {
       await widget.repo.setDisappear(chat.id, s);
     } catch (e) {
-      say(_errorText(e));
+      say(errorText(e));
     }
   }
 
@@ -176,7 +176,7 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
       }
       _drafts.remove(widget.chatId);
     } catch (e) {
-      say(_errorText(e));
+      say(errorText(e));
       rethrow;
     }
   }
@@ -185,7 +185,7 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
     try {
       await widget.repo.send(widget.chatId, body, editOf: m.id);
     } catch (e) {
-      say(_errorText(e));
+      say(errorText(e));
       rethrow;
     }
   }
@@ -194,7 +194,7 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
     try {
       await widget.repo.deleteMessage(widget.chatId, m.id);
     } catch (e) {
-      say(_errorText(e));
+      say(errorText(e));
     }
   }
 
@@ -246,7 +246,7 @@ mixin _BridgedRoomPageSending on _BridgedRoomPageBase {
           if (target != null) await _actions.react(roomMessageOf(target), key);
       }
     } catch (e) {
-      say(_errorText(e));
+      say(errorText(e));
     }
   }
 

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/utils/context_extensions.dart';
+import '../../core/utils/error_text.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_shape.dart';
@@ -14,7 +15,6 @@ import '../../design/widgets/page_metrics.dart';
 import '../../design/widgets/page_parts.dart';
 import '../../design/widgets/profile_parts.dart';
 import '../../design/widgets/skeleton.dart';
-import '../../domain/models/gateway_exception.dart';
 import 'profile_model.dart';
 import 'profile_view.dart';
 
@@ -198,7 +198,7 @@ extension ProfileChanges on BuildContext {
       return true;
     } catch (e) {
       if (mounted) {
-        showMessage(failed?.call(e) ?? (e is GatewayException ? e.message : '$e'));
+        showMessage(failed?.call(e) ?? (errorText(e)));
       }
       return false;
     }

@@ -8,6 +8,7 @@ import '../../../data/providers.dart';
 import '../../../data/repositories/my_places.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/sheet_body.dart';
 import '../../../design/widgets/skeleton.dart';
@@ -209,21 +210,17 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
                     ],
                   ),
                   SizedBox(height: context.space(16)),
-                  TextField(
+                  AppTextField(
                     controller: _query,
+                    hint: context.l10n.searchSpacesAndChats,
                     onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      prefixIcon: const Icon(AppIcons.search),
-                      hintText: context.l10n.searchSpacesAndChats,
-                      suffixIcon: _query.text.isEmpty
-                          ? null
-                          : IconButton(
-                              tooltip: context.l10n.clear,
-                              onPressed: () => setState(_query.clear),
-                              icon: Icon(AppIcons.close, size: context.iconSize(18)),
-                            ),
-                    ),
+                    end: _query.text.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: context.l10n.clear,
+                            onPressed: () => setState(_query.clear),
+                            icon: Icon(AppIcons.close, size: context.iconSize(18)),
+                          ),
                   ),
                   SizedBox(height: context.space(16)),
                   ShareSectionLabel(context.l10n.repostToAFeed),
@@ -328,16 +325,10 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (_chatKeys.isNotEmpty) ...[
-            TextField(
+            AppTextField(
               controller: _message,
-              minLines: 1,
-              maxLines: 3,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                isDense: true,
-                prefixIcon: const Icon(AppIcons.chat),
-                hintText: context.l10n.addAMessageOptional,
-              ),
+              hint: context.l10n.addAMessageOptional,
+              capitals: TextCapitalization.sentences,
             ),
             SizedBox(height: context.space(10)),
           ],

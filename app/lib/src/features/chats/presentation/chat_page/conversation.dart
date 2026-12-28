@@ -34,21 +34,16 @@ mixin _ChatPageConversation on _ChatPageBase {
 
   @override
   Future<void> _clear() async {
-    final ok = await showAppDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        icon: const Icon(AppIcons.trash2),
-        title: Text(context.l10n.deleteThisChat),
-        content: Text(
-          chat.saved ? context.l10n.yourNotesWithTheDecillionAssistant : context.l10n.itIsDeletedForYouOnly(chat.title),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(context.l10n.delete2)),
-        ],
-      ),
+    final ok = await askFirst(
+      context,
+      title: context.l10n.deleteThisChat,
+      text: chat.saved
+          ? context.l10n.yourNotesWithTheDecillionAssistant
+          : context.l10n.itIsDeletedForYouOnly(chat.title),
+      action: context.l10n.delete2,
+      danger: true,
     );
-    if (ok != true) return;
+    if (!ok) return;
     try {
       await _does.clear();
       if (mounted && !widget.embedded) {
@@ -63,19 +58,14 @@ mixin _ChatPageConversation on _ChatPageBase {
   Future<void> _toggleBlock() async {
     final block = !chat.blocked;
     if (block) {
-      final ok = await showAppDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          icon: const Icon(AppIcons.blocked),
-          title: Text(context.l10n.block(chat.title)),
-          content: Text(context.l10n.neitherOfYouCanWriteIn),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(context.l10n.block2)),
-          ],
-        ),
+      final ok = await askFirst(
+        context,
+        title: context.l10n.block(chat.title),
+        text: context.l10n.neitherOfYouCanWriteIn,
+        action: context.l10n.block2,
+        danger: true,
       );
-      if (ok != true) return;
+      if (!ok) return;
     }
     try {
       await _does.block(block);

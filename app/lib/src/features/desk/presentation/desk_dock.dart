@@ -202,18 +202,12 @@ class _DockToolState extends State<_DockTool> {
       context: context,
       position: RelativeRect.fromLTRB(at.dx, at.dy - 120, at.dx, at.dy),
       items: [
-        PopupMenuItem(
-          value: 'focus',
-          child: ListTile(
-            dense: true,
-            leading: Icon(widget.selected ? AppIcons.panelsTopLeft : AppIcons.scan),
-            title: Text(widget.selected ? context.l10n.showAllWindows : context.l10n.showOnly(widget.name)),
-          ),
+        menuItem(
+          'focus',
+          widget.selected ? AppIcons.panelsTopLeft : AppIcons.scan,
+          widget.selected ? context.l10n.showAllWindows : context.l10n.showOnly(widget.name),
         ),
-        PopupMenuItem(
-          value: 'close',
-          child: ListTile(dense: true, leading: const Icon(AppIcons.close), title: Text(context.l10n.close2(windows))),
-        ),
+        menuItem('close', AppIcons.close, context.l10n.close2(windows)),
       ],
     );
     if (choice == 'focus') widget.onTap();

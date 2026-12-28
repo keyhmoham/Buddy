@@ -6,6 +6,7 @@ import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_roles.dart';
 import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/app_form.dart';
 import 'markup_document.dart';
 import 'markup_text_controller.dart';
 
@@ -119,58 +120,18 @@ class FormatBar extends StatelessWidget {
   }
 }
 
-/// Asks for a link's text and address.
-class LinkDialog extends StatefulWidget {
-  const LinkDialog({super.key, required this.label});
-  final String label;
-  @override
-  State<LinkDialog> createState() => _LinkDialogState();
-}
-
-class _LinkDialogState extends State<LinkDialog> {
-  late final _label = TextEditingController(text: widget.label);
-  final _url = TextEditingController();
-
-  @override
-  void dispose() {
-    _label.dispose();
-    _url.dispose();
-    super.dispose();
-  }
-
-  void _done() {
-    final url = _url.text.trim();
-    if (url.isEmpty) return;
-    Navigator.pop(context, (_label.text.trim(), Uri.tryParse(url)?.hasScheme ?? false ? url : 'https://$url'));
-  }
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-    icon: const Icon(AppIcons.link),
-    title: Text(context.l10n.addALink),
-    content: SizedBox(
-      width: 380,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _label,
-            decoration: InputDecoration(labelText: context.l10n.text, hintText: context.l10n.whatReadersSee),
-          ),
-          SizedBox(height: context.space(10)),
-          TextField(
-            controller: _url,
-            autofocus: true,
-            keyboardType: TextInputType.url,
-            onSubmitted: (_) => _done(),
-            decoration: InputDecoration(labelText: context.l10n.address, hintText: 'https://…'),
-          ),
-        ],
-      ),
-    ),
-    actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
-      FilledButton(onPressed: _done, child: Text(context.l10n.addLink)),
+/// Asks for a link's text and address; null when it was called off.
+Future<(String, String)?> askForLink(BuildContext context, {required String label}) async {
+  final typed = await askTexts(
+    context,
+    title: context.l10n.addALink,
+    action: context.l10n.addLink,
+    fields: [
+      AskField(context.l10n.address, hint: 'https://…', code: true, keyboard: TextInputType.url),
+      AskField(context.l10n.text, hint: context.l10n.whatReadersSee, initial: label, optional: true),
     ],
   );
+  if (typed == null) return null;
+  final [url, text] = typed;
+  return (text, Uri.tryParse(url)?.hasScheme ?? false ? url : 'https://$url');
 }

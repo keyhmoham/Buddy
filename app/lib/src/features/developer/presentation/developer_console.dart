@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../data/providers.dart';
 import '../../../design/theme/shapes.dart';
@@ -13,6 +14,7 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
@@ -23,7 +25,6 @@ import '../data/developer_reads.dart';
 import 'developer_computers.dart';
 import 'developer_keys.dart';
 import 'developer_pages.dart';
-import 'developer_parts.dart';
 import 'developer_platform.dart';
 import 'developer_playground.dart';
 import 'developer_workflows.dart';
@@ -104,21 +105,21 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
   Json get _current => _orgs.firstWhere((o) => '${o['id']}' == _org, orElse: () => const {});
 
   Future<void> _createOrg() async {
-    final name = await ask(
+    final name = await askText(
       context,
-      context.l10n.newOrganization,
-      context.l10n.name,
+      title: context.l10n.newOrganization,
+      label: context.l10n.name,
       hint: context.l10n.acmeLabs,
       action: context.l10n.create,
     );
-    if (name == null || name.trim().isEmpty || !mounted) return;
+    if (name == null || !mounted) return;
     try {
-      final r = await ref.read(buddyServiceProvider).developer('org_create', {'name': name.trim()});
+      final r = await ref.read(buddyServiceProvider).developer('org_create', {'name': name});
       if (!mounted) return;
       setState(() => _picked = '${asJsonMap(r['org'])['id']}');
       _readOrgs();
     } catch (e) {
-      say('$e');
+      say(errorText(e));
     }
   }
 
@@ -127,7 +128,7 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
       await ref.read(buddyServiceProvider).developer('invite_respond', {'org': invite['org'], 'accept': accept});
       if (mounted) _readOrgs();
     } catch (e) {
-      say('$e');
+      say(errorText(e));
     }
   }
 

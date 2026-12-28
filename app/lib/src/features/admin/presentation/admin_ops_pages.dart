@@ -3,28 +3,27 @@ import 'package:flutter/services.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/theme/pack_switch.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/app_inputs.dart';
-import '../../../design/widgets/corner_clip.dart';
+import '../../../design/widgets/app_chip.dart';
 import '../../../shared/widgets/avatar.dart';
 import 'admin_cards.dart';
 import 'admin_charts.dart';
-import 'admin_editors.dart';
 import 'admin_format.dart';
 import 'admin_page_host.dart';
+import 'admin_rows.dart';
 import 'admin_table.dart';
 import 'admin_tone.dart';
 import 'admin_widgets.dart';
 
-Widget liveChip(AdminPageHostState host, String period) => FilterChip(
+Widget liveChip(AdminPageHostState host, String period) => AppChip(
+  label: host.live ? host.context.l10n.live(period) : host.context.l10n.paused,
+  icon: host.live ? AppIcons.radio : AppIcons.pause,
   selected: host.live,
-  showCheckmark: false,
-  avatar: Icon(host.live ? AppIcons.radio : AppIcons.pause, size: host.context.iconSize(18)),
-  label: AdminText(host.live ? host.context.l10n.live(period) : host.context.l10n.paused),
-  onSelected: (value) => host.update(() => host.live = value),
+  onTap: () => host.update(() => host.live = !host.live),
 );
 
 Widget nodePage(AdminPageHostState host) {
@@ -58,18 +57,24 @@ Widget nodePage(AdminPageHostState host) {
       SizedBox(height: host.context.space(12)),
       AdminSectionCard(
         title: host.context.l10n.resources,
-        icon: AppIcons.gauge,
         child: Wrap(
           alignment: WrapAlignment.spaceAround,
-          spacing: host.context.space(12),
+          spacing: host.context.space(8),
           runSpacing: host.context.space(12),
           children: [
             AdminGauge(
               label: host.context.l10n.cpuLoad,
               value: (load.isEmpty ? 0 : load.first) / (cores == 0 ? 1 : cores),
+              size: 96,
+              thickness: 10,
             ),
-            AdminGauge(label: host.context.l10n.memory, value: memoryPercent / 100),
-            AdminGauge(label: host.context.l10n.disk, value: asJsonNum(r['disk_used_percent']) / 100),
+            AdminGauge(size: 96, thickness: 10, label: host.context.l10n.memory, value: memoryPercent / 100),
+            AdminGauge(
+              size: 96,
+              thickness: 10,
+              label: host.context.l10n.disk,
+              value: asJsonNum(r['disk_used_percent']) / 100,
+            ),
           ],
         ),
       ),
@@ -150,58 +155,40 @@ Widget nodePage(AdminPageHostState host) {
         },
       ),
       SizedBox(height: host.context.space(14)),
-      AdminSectionCard(
+      AdminList(
         title: host.context.l10n.moduleHealth,
-        icon: AppIcons.shieldPlus,
-        padding: host.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
-        child: plugins.isEmpty
-            ? Padding(
-                padding: host.context.insets(const EdgeInsets.all(12)),
-                child: AdminText(host.context.l10n.noTelemetryYet, style: host.muted()),
-              )
-            : Column(
-                children: [
-                  for (final p in plugins)
-                    ListTile(
-                      leading: Icon(
-                        adminToneIcon(p['ok'] == true ? AdminTone.ok : AdminTone.bad),
-                        color: p['ok'] == true ? AppColors.successOf(host.context) : AppColors.dangerOf(host.context),
-                      ),
-                      title: AdminText('${p['name']}', style: TextStyle(fontWeight: host.context.weight(700))),
-                      subtitle: AdminText('${p['message'] ?? ''}'),
-                      trailing: AdminStatusPill(p['ok'] == true ? 'healthy' : 'error'),
-                    ),
-                ],
+        rows: [
+          for (final p in plugins)
+            AdminRow(
+              leading: Icon(
+                adminToneIcon(p['ok'] == true ? AdminTone.ok : AdminTone.bad),
+                color: p['ok'] == true ? AppColors.successOf(host.context) : AppColors.dangerOf(host.context),
               ),
+              title: '${p['name']}',
+              subtitle: '${p['message'] ?? ''}',
+              status: p['ok'] == true ? 'healthy' : 'error',
+            ),
+        ],
+        empty: host.context.l10n.noTelemetryYet,
       ),
       SizedBox(height: host.context.space(14)),
-      AdminSectionCard(
+      AdminList(
         title: host.context.l10n.mesh,
-        icon: AppIcons.hub,
-        padding: host.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
-        child: nodes.isEmpty
-            ? Padding(
-                padding: host.context.insets(const EdgeInsets.all(12)),
-                child: AdminText(host.context.l10n.thisNodeIsNotFederatedWith, style: host.muted()),
-              )
-            : Column(
-                children: [
-                  for (final n in nodes)
-                    ListTile(
-                      leading: AppAvatar(
-                        '${n['id']}',
-                        size: 36,
-                        icon: n['is_central'] == true ? AppIcons.hub : AppIcons.server,
-                      ),
-                      title: AdminText(
-                        '${n['id']}${n['id'] == mesh['local_node'] ? ' (s node)' : ''}${n['is_central'] == true ? ' · central' : ''}',
-                        style: TextStyle(fontWeight: host.context.weight(700)),
-                      ),
-                      subtitle: AdminText(host.context.l10n.lastSeen("${n['url'] ?? ''}", adminDate(n['last_seen']))),
-                      trailing: AdminStatusPill('${n['status'] ?? 'unknown'}'),
-                    ),
-                ],
+        rows: [
+          for (final n in nodes)
+            AdminRow(
+              leading: AppAvatar(
+                '${n['id']}',
+                size: 36,
+                icon: n['is_central'] == true ? AppIcons.hub : AppIcons.server,
               ),
+              title:
+                  '${n['id']}${n['id'] == mesh['local_node'] ? ' (s node)' : ''}${n['is_central'] == true ? ' · central' : ''}',
+              subtitle: host.context.l10n.lastSeen("${n['url'] ?? ''}", adminDate(n['last_seen'])),
+              status: '${n['status'] ?? 'unknown'}',
+            ),
+        ],
+        empty: host.context.l10n.thisNodeIsNotFederatedWith,
       ),
     ],
   );
@@ -255,11 +242,7 @@ Widget nodePluginsPage(AdminPageHostState host) {
         ],
       ),
       SizedBox(height: host.context.space(18)),
-      AdminSearchField(
-        controller: host.search,
-        hint: host.context.l10n.searchNamespacesAndAdapters,
-        onChanged: (_) => host.update(() {}),
-      ),
+      host.searchBar(host.context.l10n.searchNamespacesAndAdapters),
       SizedBox(height: host.context.space(12)),
       AdminFilterChips<String>(
         selected: host.filter,
@@ -284,63 +267,54 @@ Widget nodePluginsPage(AdminPageHostState host) {
       ),
       SizedBox(height: host.context.space(16)),
       for (final group in groups.entries) ...[
-        AdminSectionCard(
+        AdminList(
           title: group.key,
-          padding: host.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
-          child: Column(
-            children: [
-              for (final p in group.value)
-                host.adaptiveTile(
-                  leading: AppAvatar(
-                    '${p['name']}',
-                    size: 36,
-                    icon: '${p['type']}' == 'adapter' ? AppIcons.cable : AppIcons.code,
-                  ),
-                  title: AdminText(
-                    '${p['name']}${p['version'] == null ? '' : '  v${p['version']}'}',
-                    style: TextStyle(fontWeight: host.context.weight(700)),
-                  ),
-                  subtitle: AdminText(
-                    [
-                      stringList(p['provides']).join(', '),
-                      p['state_changed'] == null ? '' : 'since ${adminDate(p['state_changed'])}',
-                      '${p['last_error'] ?? ''}',
-                    ].where((x) => x.isNotEmpty).join(' · '),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  actions: [
-                    if (p['category'] != null && active['${p['category']}'] == p['name'])
-                      AdminPageContentTag(host.context.l10n.active, icon: AppIcons.circleDot)
-                    else if (p['category'] != null)
-                      TextButton(
-                        onPressed: () => host.widget.onDirectAction('admin', 'plugins_set_active', {
-                          'category': p['category'],
-                          'plugin': p['name'],
-                        }),
-                        child: AdminText(host.context.l10n.makeActive),
-                      ),
-                    AdminStatusPill('${p['last_error'] == null ? p['state'] : 'error'}'),
-                    PackSwitch(
-                      value: loaded(p),
-                      onChanged: (on) async {
-                        if (!on &&
-                            !await host.showConfirm(
-                              host.context.l10n.unload("${p['name']}"),
-                              host.context.l10n.itsActionsStopAnsweringUntilIt,
-                              host.context.l10n.unload2,
-                            )) {
-                          return;
-                        }
-                        await host.widget.onDirectAction('admin', on ? 'plugins_load' : 'plugins_unload', {
-                          'name': p['name'],
-                        });
-                      },
-                    ),
-                  ],
+          empty: '',
+          rows: [
+            for (final p in group.value)
+              AdminRow(
+                leading: AppAvatar(
+                  '${p['name']}',
+                  size: 36,
+                  icon: '${p['type']}' == 'adapter' ? AppIcons.cable : AppIcons.code,
                 ),
-            ],
-          ),
+                title: '${p['name']}${p['version'] == null ? '' : '  v${p['version']}'}',
+                subtitle: [
+                  if (p['category'] != null && active['${p['category']}'] == p['name']) host.context.l10n.active,
+                  stringList(p['provides']).join(', '),
+                  p['state_changed'] == null ? '' : 'since ${adminDate(p['state_changed'])}',
+                  '${p['last_error'] ?? ''}',
+                ].where((x) => x.isNotEmpty).join(' · '),
+                status: '${p['last_error'] == null ? p['state'] : 'error'}',
+                end: PackSwitch(
+                  value: loaded(p),
+                  onChanged: (on) async {
+                    if (!on &&
+                        !await host.showConfirm(
+                          host.context.l10n.unload("${p['name']}"),
+                          host.context.l10n.itsActionsStopAnsweringUntilIt,
+                          host.context.l10n.unload2,
+                        )) {
+                      return;
+                    }
+                    await host.widget.onDirectAction('admin', on ? 'plugins_load' : 'plugins_unload', {
+                      'name': p['name'],
+                    });
+                  },
+                ),
+                actions: [
+                  if (p['category'] != null && active['${p['category']}'] != p['name'])
+                    RowAction(
+                      host.context.l10n.makeActive,
+                      AppIcons.circleDot,
+                      () => host.widget.onDirectAction('admin', 'plugins_set_active', {
+                        'category': p['category'],
+                        'plugin': p['name'],
+                      }),
+                    ),
+                ],
+              ),
+          ],
         ),
         SizedBox(height: host.context.space(14)),
       ],
@@ -398,7 +372,7 @@ Widget logsPage(AdminPageHostState host) {
         ),
         [
           liveChip(host, '3s'),
-          IconButton.filledTonal(
+          IconButton(
             tooltip: host.context.l10n.copyFilteredLog,
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: dump));
@@ -412,7 +386,6 @@ Widget logsPage(AdminPageHostState host) {
         SizedBox(height: host.context.space(14)),
         AdminSectionCard(
           title: host.context.l10n.eventsPerMinute,
-          icon: AppIcons.chartNoAxesCombined,
           child: AdminColumnChart(
             height: 84,
             columns: [
@@ -431,86 +404,23 @@ Widget logsPage(AdminPageHostState host) {
         ),
       ],
       SizedBox(height: host.context.space(14)),
-      AdminSearchField(
-        controller: host.search,
-        hint: host.context.l10n.filterByText,
-        onChanged: (_) => host.update(() {}),
-      ),
+      host.searchBar(host.context.l10n.filterByText),
       SizedBox(height: host.context.space(14)),
-      CornerClip(
-        corners: BorderRadius.circular(AppShape.innerOf(host.context) - 4),
-        child: Container(
-          height: 520,
-          color: const Color(0xFF07101C),
-          child: Column(
-            children: [
-              Container(
-                padding: host.context.insets(const EdgeInsets.fromLTRB(16, 10, 16, 10)),
-                color: const Color(0xFF0D1A2B),
-                child: Row(
-                  children: [
-                    for (final c in [
-                      AppColors.dangerOf(host.context),
-                      AppColors.warningOf(host.context),
-                      AppColors.successOf(host.context),
-                    ]) ...[
-                      Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(color: c, shape: BoxShape.circle),
-                      ),
-                      SizedBox(width: host.context.space(6)),
-                    ],
-                    SizedBox(width: host.context.space(8)),
-                    Expanded(
-                      child: AdminText(
-                        '${rows.length} lines${all.length >= 500 ? ' · showing latest' : ''}',
-                        style: TextStyle(
-                          color: Theme.of(host.context).colorScheme.onSurfaceVariant,
-                          fontSize: host.context.text.small,
-                          fontFamily: 'monospace',
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+      AdminList(
+        title: '${rows.length} lines${all.length >= 500 ? ' · showing latest' : ''}',
+        empty: host.context.l10n.noLinesYetForThisFilter,
+        emptyIcon: AppIcons.scrollText,
+        rows: [
+          if (rows.isNotEmpty)
+            SizedBox(
+              height: 520,
+              child: ListView.builder(
+                padding: host.context.insets(const EdgeInsets.symmetric(vertical: 8)),
+                itemCount: rows.length,
+                itemBuilder: (_, index) => _LogLine(rows[index]),
               ),
-              Expanded(
-                child: rows.isEmpty
-                    ? Center(
-                        child: AdminText(
-                          host.context.l10n.noLinesYetForThisFilter,
-                          style: TextStyle(color: Theme.of(host.context).colorScheme.onSurfaceVariant),
-                        ),
-                      )
-                    : ListView.builder(
-                        padding: host.context.insets(const EdgeInsets.all(14)),
-                        itemCount: rows.length,
-                        itemBuilder: (_, index) {
-                          final line = rows[index];
-                          final level = logLevel('${line['level'] ?? 'log'}');
-                          final color = level == 'error'
-                              ? AppColors.dangerOf(host.context)
-                              : level == 'warn'
-                              ? AppColors.warningOf(host.context)
-                              : level == 'debug'
-                              ? Theme.of(host.context).colorScheme.onSurfaceVariant
-                              : Theme.of(host.context).colorScheme.onSurface;
-                          return SelectableText(
-                            '${adminTime(line['time'])} ${level.toUpperCase().padRight(5)} ${line['logger'] == null ? '' : '[${line['logger']}] '}${line['message'] ?? ''}',
-                            style: TextStyle(
-                              color: color,
-                              fontFamily: 'monospace',
-                              fontSize: host.context.text.small,
-                              height: 1.55,
-                            ),
-                          );
-                        },
-                      ),
-              ),
-            ],
-          ),
-        ),
+            ),
+        ],
       ),
       SizedBox(height: host.context.space(8)),
       AdminText(
@@ -521,4 +431,46 @@ Widget logsPage(AdminPageHostState host) {
       ),
     ],
   );
+}
+
+/// One line of the log: how bad it is as a bar at its start, so that the text
+/// itself keeps the ink it is read in.
+class _LogLine extends StatelessWidget {
+  const _LogLine(this.line);
+  final Map<String, dynamic> line;
+
+  @override
+  Widget build(BuildContext context) {
+    final level = logLevel('${line['level'] ?? 'log'}');
+    final p = context.palette;
+    return Container(
+      margin: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 3)),
+      padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 10)),
+      decoration: BoxDecoration(
+        border: BorderDirectional(
+          start: BorderSide(
+            width: 3,
+            color: switch (level) {
+              'error' => p.danger,
+              'warn' => AppColors.warningOf(context),
+              _ => p.divider,
+            },
+          ),
+        ),
+      ),
+      child: SelectableText.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: '${adminTime(line['time'])} ${level.toUpperCase().padRight(5)} ',
+              style: TextStyle(color: p.secondary),
+            ),
+            TextSpan(text: '${line['logger'] == null ? '' : '[${line['logger']}] '}${line['message'] ?? ''}'),
+          ],
+        ),
+        textDirection: TextDirection.ltr,
+        style: TextStyle(color: p.ink, fontFamily: 'monospace', fontSize: context.text.small, height: 1.5),
+      ),
+    );
+  }
 }

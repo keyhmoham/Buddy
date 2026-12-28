@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/customization/app_style.dart';
 import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_colors.dart';
@@ -10,8 +11,11 @@ import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/theme_surface.dart';
 import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../design/widgets/page_parts.dart';
+import '../../../../design/widgets/panel_empty.dart';
 import '../../../../design/widgets/panel_header.dart';
 import '../../../../design/widgets/panel_scaffold.dart';
+import '../../../../design/widgets/quiet_list.dart';
+import '../../../../design/widgets/row_parts.dart';
 import '../../../../domain/models/room_work.dart';
 import '../../../../shared/agui/agui.dart';
 import '../room_work.dart';
@@ -171,55 +175,47 @@ class RoomWorkPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final work = ref.watch(roomWorkProvider(place)), does = ref.read(roomWorkProvider(place).notifier);
-    final scheme = Theme.of(context).colorScheme;
     final now = [...work.live, ...work.queued];
     final done = [
       for (final e in work.history)
         if (e.kind != 'accepted') e,
     ];
-    Widget heading(String text) => Padding(
-      padding: context.insets(const EdgeInsets.fromLTRB(8, 16, 8, 4)),
-      child: Text(text, style: SectionTitle.styleOf(context)),
-    );
     return PanelScaffold(
       header: PanelHeader(
-        icon: AppIcons.history,
         title: context.l10n.work,
         subtitle: context.l10n.whatTheRoomSAgentsAre,
-        inlineActions: true,
         actions: [
           if (onHide != null)
-            IconButton(
+            RoundAction(
+              icon: AppIcons.eyeOff,
               tooltip: context.l10n.hideWork,
               onPressed: () {
                 onHide!();
                 Navigator.of(context).maybePop();
               },
-              icon: const Icon(AppIcons.eyeOff),
             ),
         ],
         onClose: () => Navigator.of(context).maybePop(),
       ),
-      body: ListView(
-        padding: context.insets(const EdgeInsets.only(bottom: 24)),
-        children: [
-          if (now.isEmpty && done.isEmpty)
-            Padding(
-              padding: context.insets(const EdgeInsets.all(32)),
-              child: Center(
-                child: Text(
-                  context.l10n.noAgentHasWorkedInThis,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: scheme.onSurfaceVariant),
-                ),
-              ),
+      body: now.isEmpty && done.isEmpty
+          ? PanelEmpty(
+              icon: AppIcons.history,
+              title: context.l10n.noWorkYet,
+              message: context.l10n.noAgentHasWorkedInThis,
+            )
+          : ListView(
+              padding: context.insets(const EdgeInsets.only(bottom: 24)),
+              children: [
+                if (now.isNotEmpty) ...[
+                  SectionTitle(inlineText(context, 'Now', 'اکنون')),
+                  ListCard(children: [for (final r in now) _run(context, does, r)]),
+                ],
+                if (done.isNotEmpty) ...[
+                  SectionTitle(inlineText(context, 'Earlier', 'پیش از این')),
+                  ListCard(children: [for (final e in done) _entry(context, e)]),
+                ],
+              ],
             ),
-          if (now.isNotEmpty) heading(inlineText(context, 'Now', 'اکنون')),
-          for (final r in now) _run(context, does, r),
-          if (done.isNotEmpty) heading(inlineText(context, 'Earlier', 'پیش از این')),
-          for (final e in done) _entry(context, e),
-        ],
-      ),
     );
   }
 
@@ -229,57 +225,48 @@ class RoomWorkPanel extends ConsumerWidget {
       'blocked' => (AppIcons.circlePause, appL10n.data('Interrupted')),
       _ => (AppIcons.refreshCw, appL10n.data('Working')),
     };
-    return ListTile(
-      contentPadding: context.insets(const EdgeInsets.symmetric(horizontal: 8)),
-      leading: Icon(icon, color: r.blocked ? AppColors.warningOf(context) : null),
-      title: Text(r.botName, style: TextStyle(fontWeight: context.weight(700))),
-      subtitle: Text(
-        [
-          label,
-          if (r.startedAt != null) formatWorkDuration(DateTime.now().difference(r.startedAt!)),
-          if (r.prompt.isNotEmpty) _clip(r.prompt),
-        ].join(' · '),
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
+    return QuietTile(
+      icon: icon,
+      warning: r.blocked,
+      label: r.botName,
+      subtitle: [
+        label,
+        if (r.startedAt != null) formatWorkDuration(DateTime.now().difference(r.startedAt!)),
+        if (r.prompt.isNotEmpty) _clip(r.prompt),
+      ].join(' · '),
       trailing: switch (r.status) {
-        'queued' => TextButton(onPressed: () => does.stop(r), child: Text(context.l10n.remove)),
-        'blocked' => TextButton(onPressed: () => does.resume(r), child: Text(context.l10n.retry)),
+        'queued' => RowButton(onPressed: () => does.stop(r), label: context.l10n.remove),
+        'blocked' => RowButton(onPressed: () => does.resume(r), label: context.l10n.retry),
         _ => null,
       },
     );
   }
 
   Widget _entry(BuildContext context, WorkEntry e) {
-    final scheme = Theme.of(context).colorScheme;
-    final (icon, color, label) = switch (e.kind) {
-      'done' => (AppIcons.circleCheck, AppColors.successOf(context), appL10n.data('Done')),
-      'failed' => (AppIcons.circleAlert, scheme.error, appL10n.data('Failed')),
-      'cancelled' => (AppIcons.circleStop, scheme.onSurfaceVariant, appL10n.data('Stopped')),
-      _ => (AppIcons.circle, scheme.onSurfaceVariant, e.kind),
+    final (icon, label) = switch (e.kind) {
+      'done' => (AppIcons.circleCheck, appL10n.data('Done')),
+      'failed' => (AppIcons.circleAlert, appL10n.data('Failed')),
+      'cancelled' => (AppIcons.circleStop, appL10n.data('Stopped')),
+      _ => (AppIcons.circle, e.kind),
     };
-    return ListTile(
-      contentPadding: context.insets(const EdgeInsets.symmetric(horizontal: 8)),
-      leading: Icon(icon, color: color),
-      title: Text(e.botName, style: TextStyle(fontWeight: context.weight(700))),
-      subtitle: Text(
-        [
-          label,
-          if (e.durationMs > 0) formatWorkDuration(Duration(milliseconds: e.durationMs)),
-          _when(e.at),
-          if (e.prompt.isNotEmpty) _clip(e.prompt),
-          if (e.error.isNotEmpty) e.error,
-        ].join(' · '),
-        maxLines: 3,
-        overflow: TextOverflow.ellipsis,
-      ),
+    return QuietTile(
+      icon: icon,
+      warning: e.failed,
+      label: e.botName,
+      subtitle: [
+        label,
+        if (e.durationMs > 0) formatWorkDuration(Duration(milliseconds: e.durationMs)),
+        _when(e.at),
+        if (e.error.isNotEmpty) e.error,
+        if (e.prompt.isNotEmpty) _clip(e.prompt),
+      ].join(' · '),
       trailing: e.failed && onRunAgain != null && e.prompt.trim().isNotEmpty
-          ? TextButton(
+          ? RowButton(
               onPressed: () {
                 Navigator.of(context).pop();
                 onRunAgain!(e);
               },
-              child: Text(context.l10n.runAgain),
+              label: context.l10n.runAgain,
             )
           : null,
     );
@@ -332,7 +319,6 @@ class PromptCommandSuggestions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final shown = [
       for (final c in [...extra, if (showDefaults) ...promptCommands])
         if (c.command.toLowerCase().startsWith(typed.toLowerCase())) c,
@@ -345,15 +331,16 @@ class PromptCommandSuggestions extends StatelessWidget {
         padding: EdgeInsets.zero,
         children: [
           for (final c in shown)
-            ListTile(
-              dense: true,
-              visualDensity: VisualDensity.compact,
-              leading: Text(
-                c.command,
-                style: TextStyle(fontWeight: context.weight(700), color: scheme.primary, fontFamily: 'monospace'),
+            AppRow(
+              title: c.command,
+              titleColor: context.palette.accentText,
+              minHeight: 52,
+              subtitle: Text(
+                c.title.isEmpty ? c.description : '${c.title} · ${c.description}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppRow.subtitleStyle(context),
               ),
-              title: Text(c.title.isEmpty ? c.description : c.title, style: TextStyle(fontWeight: context.weight(700))),
-              subtitle: c.title.isEmpty ? null : Text(c.description, style: TextStyle(fontSize: context.text.small)),
               onTap: () => onPick(c),
             ),
         ],

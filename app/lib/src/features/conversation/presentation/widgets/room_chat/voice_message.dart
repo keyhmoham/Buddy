@@ -26,7 +26,7 @@ mixin _RoomChatVoiceMessage on _RoomChatBase {
     } catch (e) {
       await recorder.dispose();
       if (!mounted) return;
-      context.showMessage('$e');
+      context.showMessage(errorText(e));
       return;
     }
     if (!mounted) {

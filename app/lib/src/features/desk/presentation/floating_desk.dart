@@ -8,6 +8,7 @@ import '../../../design/customization/props/shape_props.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
+import '../../../design/widgets/app_chip.dart';
 import '../domain/desk_models.dart';
 import 'card_window.dart';
 import 'desk_controller.dart';
@@ -311,7 +312,6 @@ class _FloatingDeskState extends State<FloatingDesk> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return LayoutBuilder(
       builder: (context, box) {
         final viewport = box.biggest;
@@ -478,10 +478,7 @@ class _FloatingDeskState extends State<FloatingDesk> with SingleTickerProviderSt
                 Positioned(
                   top: widget.topInset + 8,
                   right: 12,
-                  child: Chip(
-                    avatar: Icon(AppIcons.cloudOff, size: context.iconSize(16), color: scheme.error),
-                    label: Text(context.l10n.deskUnavailable),
-                  ),
+                  child: AppChip(label: context.l10n.deskUnavailable, icon: AppIcons.cloudOff),
                 ),
             ],
           ),

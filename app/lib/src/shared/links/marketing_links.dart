@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../design/theme/style_context.dart';
-import '../../design/tokens/app_icons.dart';
 import '../../design/widgets/overlay_panels.dart';
 import '../../design/widgets/panel_header.dart';
 import '../../design/widgets/panel_scaffold.dart';
@@ -12,7 +11,7 @@ Future<void> showMarketingPage(BuildContext context, {required String title, req
     showFloatingPanel(
       context,
       PanelScaffold(
-        header: PanelHeader(title: title, subtitle: context.l10n.aboutBuddy, icon: AppIcons.info),
+        header: PanelHeader(title: title, subtitle: context.l10n.aboutBuddy),
         body: ListView(
           padding: context.insets(const EdgeInsets.fromLTRB(20, 8, 20, 28)),
           children: [Text(body, style: TextStyle(height: 1.45, fontSize: context.text.body))],

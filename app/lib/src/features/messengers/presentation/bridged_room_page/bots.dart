@@ -21,7 +21,7 @@ mixin _BridgedRoomPageBots on _BridgedRoomPageBase {
         try {
           await widget.repo.send(chat.id, b.text);
         } catch (e) {
-          say(_errorText(e));
+          say(errorText(e));
         }
       case 'callback' || 'webapp':
         setState(() => _pressing = b.id);
@@ -29,7 +29,7 @@ mixin _BridgedRoomPageBots on _BridgedRoomPageBase {
           final r = await widget.repo.pressButton(chat.id, m.id, b.id);
           await _showPressResult(r);
         } catch (e) {
-          say(_errorText(e));
+          say(errorText(e));
         } finally {
           if (mounted) setState(() => _pressing = '');
         }
@@ -51,13 +51,7 @@ mixin _BridgedRoomPageBots on _BridgedRoomPageBase {
     }
     if (r.text.isEmpty || !mounted) return;
     if (r.alert) {
-      await showDialog<void>(
-        context: context,
-        builder: (c) => AlertDialog(
-          content: Text(r.text),
-          actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(context.l10n.close))],
-        ),
-      );
+      await showNote(context, title: _chat?.title ?? '', text: r.text);
     } else {
       say(r.text);
     }
@@ -68,7 +62,7 @@ mixin _BridgedRoomPageBots on _BridgedRoomPageBase {
     try {
       await _showPressResult(await widget.repo.pressButton(chat.id, '', 'menu'));
     } catch (e) {
-      say(_errorText(e));
+      say(errorText(e));
     }
   }
 

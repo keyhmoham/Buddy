@@ -5,12 +5,13 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/glass_surface.dart';
-import '../../../design/widgets/sky_ui.dart';
+import '../../../design/widgets/page_parts.dart';
+import 'admin_rows.dart';
 import 'admin_sections.dart';
 import 'admin_widgets.dart';
 
-/// The console's sections as a Material 3 navigation drawer: section
-/// headings with pill-shaped destinations that fill in when selected.
+/// The pages of the console by section, in a drawer on a phone and beside the
+/// page elsewhere.
 class Navigation extends StatelessWidget {
   const Navigation({
     super.key,
@@ -26,23 +27,17 @@ class Navigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final list = ListView(
       padding: context.insets(const EdgeInsets.fromLTRB(12, 18, 12, 24)),
       children: [
         Padding(
           padding: context.insets(const EdgeInsets.fromLTRB(12, 4, 12, 8)),
-          child: SkySectionHeader(
-            icon: AppIcons.shieldUser,
-            title: 'Buddy',
-            subtitle: context.l10n.adminConsole,
-            dense: true,
-          ),
+          child: SheetTitle(context.l10n.adminConsole),
         ),
         for (var s = 0; s < adminSections.length; s++) ...[
           Padding(
             padding: context.insets(const EdgeInsets.fromLTRB(16, 18, 16, 6)),
-            child: EyebrowLabel(context.l10n.data(adminSections[s].label), color: scheme.primary),
+            child: Text(context.l10n.data(adminSections[s].label), style: SectionTitle.styleOf(context)),
           ),
           for (var p = 0; p < adminSections[s].pages.length; p++)
             _NavTile(
@@ -145,10 +140,10 @@ class AdminSearch extends SearchDelegate<(int, int)?> {
     return ListView(
       children: [
         for (final e in shown)
-          ListTile(
+          AdminRow(
             leading: Icon(e.$3.icon),
-            title: AdminText(context.l10n.data(e.$3.label)),
-            subtitle: AdminText(context.l10n.data(e.$3.hint)),
+            title: context.l10n.data(e.$3.label),
+            subtitle: context.l10n.data(e.$3.hint),
             onTap: () => close(context, (e.$1, e.$2)),
           ),
       ],

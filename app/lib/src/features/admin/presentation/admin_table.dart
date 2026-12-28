@@ -1,13 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../design/theme/shapes.dart';
+import '../../../design/customization/app_style.dart';
+import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/style_context.dart';
-import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
-import '../../../design/tokens/theme_surface.dart';
-import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/glass_surface.dart';
+import '../../../design/widgets/page_metrics.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/soft_search_field.dart';
+import 'admin_cards.dart';
+import 'admin_editors.dart';
+import 'admin_rows.dart';
+import 'admin_widgets.dart';
 
+/// The search of a page, with a button beside it when it has one.
 class AdminSearchField extends StatelessWidget {
   const AdminSearchField({super.key, required this.controller, required this.hint, this.onChanged, this.trailing});
   final TextEditingController controller;
@@ -16,47 +24,14 @@ class AdminSearchField extends StatelessWidget {
   final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        Expanded(
-          child: TextField(
-            controller: controller,
-            onChanged: onChanged,
-            decoration: InputDecoration(
-              isDense: true,
-              hintText: hint,
-              filled: true,
-              fillColor: context.surfaceColor(SurfaceRole.inset),
-              contentPadding: context.insets(const EdgeInsets.symmetric(horizontal: 20, vertical: 15)),
-              prefixIcon: Padding(
-                padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 6)),
-                child: Icon(AppIcons.search, size: context.iconSize(21)),
-              ),
-              suffixIcon: controller.text.isEmpty
-                  ? null
-                  : IconButton(
-                      tooltip: context.l10n.clear,
-                      onPressed: () {
-                        controller.clear();
-                        onChanged?.call('');
-                      },
-                      icon: Icon(AppIcons.close, size: context.iconSize(18)),
-                    ),
-              border: OutlineInputBorder(borderRadius: context.corners(999), borderSide: BorderSide.none),
-              enabledBorder: OutlineInputBorder(borderRadius: context.corners(999), borderSide: BorderSide.none),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: context.corners(999),
-                borderSide: BorderSide(color: scheme.primary, width: 2),
-              ),
-            ),
-          ),
-        ),
-        if (trailing != null) ...[SizedBox(width: context.space(10)), trailing!],
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: SoftSearchField(controller: controller, hintText: hint, onChanged: onChanged),
+      ),
+      if (trailing != null) ...[SizedBox(width: context.space(8)), trailing!],
+    ],
+  );
 }
 
 /// One option of an [AdminFilterChips] row.
@@ -68,8 +43,7 @@ class AdminFilterOption<T> {
   final IconData? icon;
 }
 
-/// A single-choice set of filter chips with optional counts. Wraps onto
-/// more rows when the chips do not fit on one line.
+/// Which of the rows to show, with how many there are of each.
 class AdminFilterChips<T> extends StatelessWidget {
   const AdminFilterChips({super.key, required this.options, required this.selected, required this.onSelected});
   final List<AdminFilterOption<T>> options;
@@ -77,53 +51,19 @@ class AdminFilterChips<T> extends StatelessWidget {
   final ValueChanged<T> onSelected;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Wrap(
-      spacing: context.space(8),
-      runSpacing: context.space(8),
-      children: [
-        for (final option in options)
-          ChoiceChip(
-            selected: option.value == selected,
-            showCheckmark: false,
-            avatar: option.icon == null
-                ? null
-                : Icon(
-                    option.icon,
-                    size: context.iconSize(17),
-                    color: option.value == selected ? scheme.onSecondaryContainer : scheme.onSurfaceVariant,
-                  ),
-            // A long label shortens instead of overflowing a narrow screen.
-            label: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: Text(context.l10n.dataLoose(option.label), maxLines: 1, overflow: TextOverflow.ellipsis),
-                ),
-                if (option.count != null) ...[
-                  SizedBox(width: context.space(6)),
-                  Container(
-                    padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 1)),
-                    decoration: ShapeDecoration(
-                      color: option.value == selected
-                          ? scheme.onSecondaryContainer.withValues(alpha: .14)
-                          : context.surfaceColor(SurfaceRole.inset),
-                      shape: context.style.shapeOf(context.corners(999)),
-                    ),
-                    child: Text(
-                      '${option.count}',
-                      style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(700)),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-            onSelected: (_) => onSelected(option.value),
-          ),
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: ChoiceChips(
+      labels: [
+        for (final o in options)
+          o.count == null
+              ? context.l10n.dataLoose(o.label)
+              : '${context.l10n.dataLoose(o.label)}  ${localDigits(context, '${o.count}')}',
       ],
-    );
-  }
+      selected: options.indexWhere((o) => o.value == selected),
+      onSelected: (i) => onSelected(options[i].value),
+    ),
+  );
 }
 
 class AdminTableColumn {
@@ -133,7 +73,10 @@ class AdminTableColumn {
   final TextAlign align;
 }
 
-class AdminDataTable extends StatelessWidget {
+/// Rows with several values each: a table where there is room for its columns,
+/// a list on a phone, where nobody should have to scroll sideways to read a
+/// row. [pageSize] rows are drawn at a time.
+class AdminDataTable extends StatefulWidget {
   const AdminDataTable({
     super.key,
     required this.columns,
@@ -149,33 +92,62 @@ class AdminDataTable extends StatelessWidget {
   final ValueChanged<int>? onRowTap;
   final bool Function(int index)? selected;
 
+  static const pageSize = 50;
+
+  @override
+  State<AdminDataTable> createState() => _AdminDataTableState();
+}
+
+class _AdminDataTableState extends State<AdminDataTable> {
+  int _pages = 1;
+
   @override
   Widget build(BuildContext context) {
+    final rows = widget.rows.take(_pages * AdminDataTable.pageSize).toList();
+    if (rows.isEmpty) return ListCard(children: [AdminEmptyState(widget.empty, '')]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LayoutBuilder(
+          builder: (context, constraints) => constraints.maxWidth < Breakpoints.compact
+              ? ListCard(
+                  inset: 16,
+                  children: [
+                    for (final (i, cells) in rows.indexed)
+                      _TableCard(
+                        columns: widget.columns,
+                        cells: cells,
+                        selected: widget.selected?.call(i) == true,
+                        onTap: widget.onRowTap == null ? null : () => widget.onRowTap!(i),
+                      ),
+                  ],
+                )
+              : _table(context, rows, constraints.maxWidth),
+        ),
+        if (rows.length < widget.rows.length) ...[
+          SizedBox(height: context.space(12)),
+          WideButton(label: context.l10n.showMore, quiet: true, onPressed: () => setState(() => _pages++)),
+        ],
+      ],
+    );
+  }
+
+  Widget _table(BuildContext context, List<List<Widget>> rows, double available) {
     final scheme = Theme.of(context).colorScheme;
     // Rows have a horizontal padding on both sides. Include it in the scroll
     // extent so fixed-width cells never overflow the row itself.
     final sides = context.space(16) * 2;
-    final natural = columns.fold<double>(sides, (sum, col) => sum + col.width);
+    final natural = widget.columns.fold<double>(sides, (sum, col) => sum + col.width);
     // Column widths are minimums: on wide screens they grow proportionally so
     // the table fills the page; on narrow ones the table scrolls sideways.
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final available = constraints.hasBoundedWidth ? constraints.maxWidth : natural;
-        final scale = available > natural ? (available - sides - 1) / (natural - sides) : 1.0;
-        final width = available > natural ? available : natural;
-        return _table(context, scheme, width, scale);
-      },
-    );
-  }
-
-  Widget _table(BuildContext context, ColorScheme scheme, double width, double scale) {
+    final scale = available > natural ? (available - sides - 1) / (natural - sides) : 1.0;
     Widget cell(Widget child, AdminTableColumn col, {bool header = false}) => SizedBox(
       width: col.width * scale,
       child: DefaultTextStyle.merge(
         style: TextStyle(
           color: header ? scheme.onSurfaceVariant : scheme.onSurface,
           fontSize: header ? context.text.small : context.text.label,
-          fontWeight: header ? context.weight(700) : context.weight(500),
+          fontWeight: header ? context.weight(600) : context.weight(500),
         ),
         textAlign: col.align,
         maxLines: 2,
@@ -190,62 +162,129 @@ class AdminDataTable extends StatelessWidget {
       ),
     );
 
-    return Material(
-      color: context.surfaceColor(SurfaceRole.card),
-      clipBehavior: Clip.antiAlias,
-      shape: context.style.shape(AppShape.innerOf(context) - 4),
+    return GlassSurface(
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: SizedBox(
-          width: width,
+          width: available > natural ? available : natural,
           child: Column(
             children: [
-              Container(
-                color: context.surfaceColor(SurfaceRole.inset),
-                padding: context.insets(const EdgeInsets.symmetric(horizontal: 16, vertical: 13)),
+              Padding(
+                padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 8)),
                 child: Row(
                   children: [
-                    for (final col in columns) cell(Text(context.l10n.dataLoose(col.label)), col, header: true),
+                    for (final col in widget.columns) cell(Text(context.l10n.dataLoose(col.label)), col, header: true),
                   ],
                 ),
               ),
-              if (rows.isEmpty)
-                SizedBox(
-                  height: 120,
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(AppIcons.inbox, size: context.iconSize(26), color: scheme.onSurfaceVariant),
-                        SizedBox(height: context.space(8)),
-                        Text(context.l10n.dataLoose(empty), style: TextStyle(color: scheme.onSurfaceVariant)),
-                      ],
-                    ),
-                  ),
-                ),
-              for (var rowIndex = 0; rowIndex < rows.length; rowIndex++)
+              for (final (index, cells) in rows.indexed) ...[
+                const RowLine(inset: 16),
                 Material(
-                  color: selected?.call(rowIndex) == true ? ThemeRoles.selectedFill(context) : Colors.transparent,
+                  color: widget.selected?.call(index) == true ? ThemeRoles.selectedFill(context) : Colors.transparent,
                   child: InkWell(
-                    onTap: onRowTap == null ? null : () => onRowTap!(rowIndex),
+                    onTap: widget.onRowTap == null ? null : () => widget.onRowTap!(index),
                     child: Container(
                       constraints: const BoxConstraints(minHeight: 60),
-                      padding: context.insets(const EdgeInsets.symmetric(horizontal: 16, vertical: 10)),
-                      decoration: BoxDecoration(
-                        border: rowIndex == 0
-                            ? null
-                            : Border(top: BorderSide(color: scheme.outlineVariant.withValues(alpha: .35))),
-                      ),
+                      padding: context.insets(const EdgeInsets.symmetric(horizontal: 16, vertical: 8)),
                       child: Row(
                         children: [
-                          for (var i = 0; i < columns.length; i++)
-                            cell(i < rows[rowIndex].length ? rows[rowIndex][i] : const SizedBox.shrink(), columns[i]),
+                          for (final (i, col) in widget.columns.indexed)
+                            cell(i < cells.length ? cells[i] : const SizedBox.shrink(), col),
                         ],
                       ),
                     ),
                   ),
                 ),
+              ],
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A row of a table on a phone: what it is and what can be done with it on one
+/// line; how it is doing and the other values, each with its name, below.
+class _TableCard extends StatelessWidget {
+  const _TableCard({required this.columns, required this.cells, required this.selected, this.onTap});
+  final List<AdminTableColumn> columns;
+  final List<Widget> cells;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  static bool _state(Widget cell) => cell is AdminStatusPill || cell is RoleBadge;
+  static bool _act(Widget cell) => cell is RowActions || cell is RowButton;
+  static bool _empty(Widget cell) => cell is AdminText && const {'', '—'}.contains(cell.data.trim());
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = context.palette.secondary;
+    // A column without a name holds what comes before the row, such as a tick.
+    final name = columns.indexWhere((c) => c.label.isNotEmpty);
+    final values = [
+      for (final (i, cell) in cells.indexed)
+        if (i > name && !_state(cell) && !_act(cell) && !_empty(cell)) (columns[i].label, cell),
+    ];
+    return Material(
+      color: selected ? ThemeRoles.selectedFill(context) : Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: context.insets(const EdgeInsets.fromLTRB(16, 10, 8, 10)),
+          child: DefaultTextStyle.merge(
+            style: TextStyle(fontSize: context.text.label, color: context.palette.ink),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 40),
+                  child: Row(
+                    children: [
+                      for (final cell in cells.take(name)) cell,
+                      Expanded(child: cells[name]),
+                      SizedBox(width: context.space(8)),
+                      for (final cell in cells)
+                        if (_act(cell)) cell,
+                    ],
+                  ),
+                ),
+                if (values.isNotEmpty || cells.any(_state))
+                  Padding(
+                    padding: context.insetsDirectional(const EdgeInsetsDirectional.only(top: 6, end: 8)),
+                    child: Wrap(
+                      spacing: context.space(16),
+                      runSpacing: context.space(4),
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        for (final cell in cells)
+                          if (cell is AdminStatusPill)
+                            AdminStatusText(cell.status)
+                          else if (cell is RoleBadge && cell.admin)
+                            cell,
+                        for (final (label, value) in values)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                context.l10n.dataLoose(label),
+                                style: TextStyle(fontSize: context.text.small, height: 1.5, color: muted),
+                              ),
+                              SizedBox(width: context.space(6)),
+                              Flexible(
+                                child: DefaultTextStyle.merge(
+                                  style: TextStyle(fontSize: context.text.small, height: 1.5),
+                                  child: value,
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

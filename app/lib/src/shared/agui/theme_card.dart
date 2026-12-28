@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/utils/error_text.dart';
 import '../../design/customization/app_style.dart';
 import '../../design/customization/assistant_theme.dart';
 import '../../design/customization/default_theme_packs.dart';
@@ -71,7 +72,7 @@ class _AgUiThemeState extends State<AgUiTheme> {
       } on FormatException catch (e) {
         _error = e.message;
       } catch (e) {
-        _error = '$e';
+        _error = errorText(e);
       }
     }
   }
@@ -123,7 +124,7 @@ class _AgUiThemeState extends State<AgUiTheme> {
     } on FormatException catch (e) {
       _error = e.message;
     } catch (e) {
-      _error = '$e';
+      _error = errorText(e);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -8866,8 +8866,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get appsGiveThisSpaceSAgents =>
-      'برنامه‌ها به عامل‌ها و افراد این فضا توانایی‌های تازه می‌دهند. در فهرست جستجو کنید؛ برنامه‌ای که با حساب خودتان اجرا می‌شود یک بار از شما می‌خواهد در وب‌سایت خودش وارد شوید.';
+  String get appsGiveThisSpaceSAgents => 'توانایی‌های تازه برای ایجنت‌ها و آدم‌های اینجا.';
 
   @override
   String get onThisNode => 'روی این گره';
@@ -8885,7 +8884,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get orConnectAnMcpServerBy => 'یا با نشانی یک سرور MCP وصل کنید';
 
   @override
-  String get serverAddress => 'نشانی سرور';
+  String get serverAddress => 'نشانی برنامه';
 
   @override
   String get addServer => 'افزودن سرور';
@@ -8916,8 +8915,9 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get thisProviderNeedsAnOauthClient =>
-      'این ارائه‌دهنده به یک کلاینت OAuth نیاز دارد که خودتان می‌سازید. این نشانی تغییر مسیر را به آن بدهید، سپس شناسه‌ی کلاینت را جایگذاری کنید.';
+  String thisProviderNeedsAnOauthClient(Object name) {
+    return '$name می‌خواهد نخست یک برنامه نزد آن ثبت کنید. این نشانی بازگشت را به آن بدهید و شناسه‌ای را که نشان می‌دهد اینجا بگذارید.';
+  }
 
   @override
   String get copyRedirectAddress => 'کپی نشانی تغییر مسیر';
@@ -8931,7 +8931,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get useAKeyOrTokenInstead => 'به‌جای آن از کلید یا توکن استفاده کنید';
+  String get useAKeyOrTokenInstead => 'استفاده از کلید';
 
   @override
   String useTheLoginGaveYou(Object name) {
@@ -9000,7 +9000,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'آن برنامه پاسخ داد، اما نه به‌عنوان سرور MCP. شاید جابه‌جا شده باشد: دیگری را امتحان کنید.';
 
   @override
-  String get theMcpDirectoryCouldNotBe => 'اکنون به فهرست MCP دسترسی پیدا نشد.';
+  String get theMcpDirectoryCouldNotBe => 'فهرست برنامه‌ها همین حالا در دسترس نیست.';
 
   @override
   String get theMcpDirectoryIsNotSet =>
@@ -9949,11 +9949,6 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String gatewayexception(Object status, Object code, Object message) {
-    return 'GatewayException($status, $code): $message';
-  }
-
-  @override
   String get conversation => 'گفتگو';
 
   @override
@@ -9986,11 +9981,6 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String seen2(Object year, Object value, Object value2) {
     return 'آخرین بازدید $year-$value-$value2';
-  }
-
-  @override
-  String apiexception(Object status, Object code, Object message) {
-    return 'ApiException($status, $code): $message';
   }
 
   @override
@@ -11747,4 +11737,134 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get hiddenUntilSomethingNew =>
       'تا افزودن مورد تازه پنهان می‌ماند. برای بازگرداندنش از یک عامل در گفتگو بخواهید.';
+
+  @override
+  String get somethingWentWrong => 'مشکلی پیش آمد. دوباره امتحان کنید.';
+
+  @override
+  String get addOrganization => 'افزودن سازمان';
+
+  @override
+  String get editOrganization => 'ویرایش سازمان';
+
+  @override
+  String weSentACodeTo(Object email) {
+    return 'کدی به $email فرستادیم. آن را همراه رمز تازه‌ی خود اینجا بنویسید.';
+  }
+
+  @override
+  String enterANumberFrom(Object least) {
+    return 'عددی از $least به بالا بنویسید.';
+  }
+
+  @override
+  String get thatIsNoPhoneNumber => 'این شماره‌ی تلفن نیست.';
+
+  @override
+  String get iconOptional => 'نماد (اختیاری)';
+
+  @override
+  String get colorOptional => 'رنگ (اختیاری)';
+
+  @override
+  String get sendItAgain => 'ارسال دوباره';
+
+  @override
+  String sendAgainIn(Object seconds) {
+    return 'ارسال دوباره تا $seconds ثانیه‌ی دیگر';
+  }
+
+  @override
+  String get returnAddress => 'نشانی بازگشت';
+
+  @override
+  String isPublished(Object name) {
+    return '$name منتشر شد.';
+  }
+
+  @override
+  String get output => 'خروجی';
+
+  @override
+  String get cpu => 'پردازنده';
+
+  @override
+  String get whatItMayDo => 'چه کارهایی می‌تواند بکند';
+
+  @override
+  String get asTheNodeAllows => 'تا جایی که سرور اجازه دهد';
+
+  @override
+  String get writingWorkflows => 'نوشتن گردش کار';
+
+  @override
+  String get prompt => 'پرسش';
+
+  @override
+  String get markupPercent => 'سود افزوده (٪)';
+
+  @override
+  String get useLatinLettersOrDigits => 'از حرف‌های انگلیسی یا رقم استفاده کنید.';
+
+  @override
+  String get imageModelOptional => 'مدل تصویر (اختیاری)';
+
+  @override
+  String get steps => 'مرحله‌ها';
+
+  @override
+  String get noStepsRan => 'هیچ مرحله‌ای اجرا نشد.';
+
+  @override
+  String get rolledBack => 'برگردانده شد';
+
+  @override
+  String get log => 'گزارش';
+
+  @override
+  String get cancelling => 'در حال لغو…';
+
+  @override
+  String get cancelRun => 'لغو اجرا';
+
+  @override
+  String createdUpdatedUnchanged(Object created, Object updated, Object unchanged) {
+    return '$created ساخته شد، $updated تغییر کرد، $unchanged بدون تغییر';
+  }
+
+  @override
+  String get fromTheDirectory => 'از فهرست برنامه‌ها';
+
+  @override
+  String get notListed => 'در فهرست نیست؟';
+
+  @override
+  String get addByAddress => 'افزودن با نشانی';
+
+  @override
+  String get pasteTheAddressItsMakerGives => 'نشانی‌ای را که سازنده‌اش می‌دهد بگذارید.';
+
+  @override
+  String get quality => 'کیفیت';
+
+  @override
+  String get whatAgentsMayDoWithIt => 'ایجنت‌ها با آن چه می‌توانند بکنند.';
+
+  @override
+  String get nothingForNow => 'فعلاً هیچ';
+
+  @override
+  String get itsLook => 'ظاهرش';
+
+  @override
+  String get moreSettings => 'تنظیمات بیشتر';
+
+  @override
+  String get stepsAbilitiesAndItsComputer => 'گام‌ها، توانایی‌ها و رایانه‌اش';
+
+  @override
+  String get choose => 'انتخاب';
+
+  @override
+  String get noWorkYet => 'هنوز کاری نیست';
 }

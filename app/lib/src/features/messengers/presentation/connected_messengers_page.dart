@@ -74,13 +74,12 @@ class _MessengersPanelState extends State<MessengersPanel> {
   }
 
   Future<void> _disconnect(MessengerPlatform p, MessengerLogin l) async {
-    final sure = await confirmAppAction(
+    final sure = await askFirst(
       context,
-      icon: AppIcons.unlink,
       title: context.l10n.disconnect(l.label),
-      message: context.l10n.itsChatsStopAppearingInYour(p.name, p.name),
+      text: context.l10n.itsChatsStopAppearingInYour(p.name, p.name),
       action: context.l10n.disconnect2,
-      destructive: true,
+      danger: true,
     );
     if (!sure || !mounted) return;
     try {

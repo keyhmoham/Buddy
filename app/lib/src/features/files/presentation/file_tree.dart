@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../core/utils/format_bytes.dart';
 import '../../../data/providers.dart';
 import '../../../design/theme/shapes.dart';
@@ -83,7 +84,7 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _errors[folder] = '$e');
+      setState(() => _errors[folder] = errorText(e));
     } finally {
       if (mounted) setState(() => _loading.remove(folder));
     }
@@ -187,18 +188,9 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
 
   /// What can be done in [folder]: make a file or folder, or upload.
   List<PopupMenuEntry<VoidCallback>> _folderItems(String folder) => [
-    PopupMenuItem(
-      value: () => _newFile(folder),
-      child: ListTile(dense: true, leading: const Icon(AppIcons.filePlus), title: Text(context.l10n.newFile)),
-    ),
-    PopupMenuItem(
-      value: () => _newFolder(folder),
-      child: ListTile(dense: true, leading: const Icon(AppIcons.folderPlus), title: Text(context.l10n.newFolder)),
-    ),
-    PopupMenuItem(
-      value: () => _upload(folder),
-      child: ListTile(dense: true, leading: const Icon(AppIcons.fileUp), title: Text(context.l10n.uploadFiles)),
-    ),
+    menuItem(() => _newFile(folder), AppIcons.filePlus, context.l10n.newFile),
+    menuItem(() => _newFolder(folder), AppIcons.folderPlus, context.l10n.newFolder),
+    menuItem(() => _upload(folder), AppIcons.fileUp, context.l10n.uploadFiles),
   ];
 
   /// The menu of a file or folder, where it was pressed.
@@ -212,18 +204,9 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
           ..._folderItems(e.path),
           const PopupMenuDivider(),
         ] else
-          PopupMenuItem(
-            value: () => widget.onOpen(e),
-            child: ListTile(dense: true, leading: const Icon(AppIcons.externalLink), title: Text(context.l10n.open)),
-          ),
-        PopupMenuItem(
-          value: () => _rename(e),
-          child: ListTile(dense: true, leading: const Icon(AppIcons.pencilLine), title: Text(context.l10n.rename)),
-        ),
-        PopupMenuItem(
-          value: () => _delete(e),
-          child: ListTile(dense: true, leading: const Icon(AppIcons.trash2), title: Text(context.l10n.delete2)),
-        ),
+          menuItem(() => widget.onOpen(e), AppIcons.externalLink, context.l10n.open),
+        menuItem(() => _rename(e), AppIcons.pencilLine, context.l10n.rename),
+        menuItem(() => _delete(e), AppIcons.trash2, context.l10n.delete2, danger: true),
       ],
     );
     chosen?.call();

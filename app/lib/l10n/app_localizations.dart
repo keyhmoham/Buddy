@@ -15659,7 +15659,7 @@ abstract class AppLocalizations {
   /// No description provided for @appsGiveThisSpaceSAgents.
   ///
   /// In en, this message translates to:
-  /// **'Apps give this space’s agents and people new abilities. Search the directory, and one that runs with your own account asks you to sign in at its own website, once.'**
+  /// **'Give the agents and people here new abilities.'**
   String get appsGiveThisSpaceSAgents;
 
   /// No description provided for @onThisNode.
@@ -15695,7 +15695,7 @@ abstract class AppLocalizations {
   /// No description provided for @serverAddress.
   ///
   /// In en, this message translates to:
-  /// **'Server address'**
+  /// **'App address'**
   String get serverAddress;
 
   /// No description provided for @addServer.
@@ -15737,8 +15737,8 @@ abstract class AppLocalizations {
   /// No description provided for @thisProviderNeedsAnOauthClient.
   ///
   /// In en, this message translates to:
-  /// **'This provider needs an OAuth client you create. Give it this redirect address, then paste the client id.'**
-  String get thisProviderNeedsAnOauthClient;
+  /// **'{name} asks you to register an app with it first. Give it this return address, then paste the client id it shows you.'**
+  String thisProviderNeedsAnOauthClient(Object name);
 
   /// No description provided for @copyRedirectAddress.
   ///
@@ -15761,7 +15761,7 @@ abstract class AppLocalizations {
   /// No description provided for @useAKeyOrTokenInstead.
   ///
   /// In en, this message translates to:
-  /// **'Use a key or token instead'**
+  /// **'Use a key instead'**
   String get useAKeyOrTokenInstead;
 
   /// No description provided for @useTheLoginGaveYou.
@@ -15875,7 +15875,7 @@ abstract class AppLocalizations {
   /// No description provided for @theMcpDirectoryCouldNotBe.
   ///
   /// In en, this message translates to:
-  /// **'The MCP directory could not be reached just now.'**
+  /// **'The app directory could not be reached just now.'**
   String get theMcpDirectoryCouldNotBe;
 
   /// No description provided for @theMcpDirectoryIsNotSet.
@@ -17540,12 +17540,6 @@ abstract class AppLocalizations {
   /// **'messenger:{platform}:{chatId}'**
   String messenger2(Object platform, Object chatId);
 
-  /// No description provided for @gatewayexception.
-  ///
-  /// In en, this message translates to:
-  /// **'GatewayException({status}, {code}): {message}'**
-  String gatewayexception(Object status, Object code, Object message);
-
   /// No description provided for @conversation.
   ///
   /// In en, this message translates to:
@@ -17611,12 +17605,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Seen {year}-{value}-{value2}'**
   String seen2(Object year, Object value, Object value2);
-
-  /// No description provided for @apiexception.
-  ///
-  /// In en, this message translates to:
-  /// **'ApiException({status}, {code}): {message}'**
-  String apiexception(Object status, Object code, Object message);
 
   /// No description provided for @theServerDidNotAnswerIn.
   ///
@@ -20587,6 +20575,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hidden until something new is added. Ask an agent in the chat to bring it back.'**
   String get hiddenUntilSomethingNew;
+
+  /// No description provided for @somethingWentWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get somethingWentWrong;
+
+  /// No description provided for @addOrganization.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an organization'**
+  String get addOrganization;
+
+  /// No description provided for @editOrganization.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the organization'**
+  String get editOrganization;
+
+  /// No description provided for @weSentACodeTo.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a code to {email}. Type it here with the password you want.'**
+  String weSentACodeTo(Object email);
+
+  /// No description provided for @enterANumberFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from {least} up.'**
+  String enterANumberFrom(Object least);
+
+  /// No description provided for @thatIsNoPhoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a phone number.'**
+  String get thatIsNoPhoneNumber;
+
+  /// No description provided for @iconOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon (optional)'**
+  String get iconOptional;
+
+  /// No description provided for @colorOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour (optional)'**
+  String get colorOptional;
+
+  /// No description provided for @sendItAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Send it again'**
+  String get sendItAgain;
+
+  /// No description provided for @sendAgainIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again in {seconds} s'**
+  String sendAgainIn(Object seconds);
+
+  /// No description provided for @returnAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Return address'**
+  String get returnAddress;
+
+  /// No description provided for @isPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is published.'**
+  String isPublished(Object name);
+
+  /// No description provided for @output.
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get output;
+
+  /// No description provided for @cpu.
+  ///
+  /// In en, this message translates to:
+  /// **'Processor'**
+  String get cpu;
+
+  /// No description provided for @whatItMayDo.
+  ///
+  /// In en, this message translates to:
+  /// **'What it may do'**
+  String get whatItMayDo;
+
+  /// No description provided for @asTheNodeAllows.
+  ///
+  /// In en, this message translates to:
+  /// **'As this server allows'**
+  String get asTheNodeAllows;
+
+  /// No description provided for @writingWorkflows.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing workflows'**
+  String get writingWorkflows;
+
+  /// No description provided for @prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get prompt;
+
+  /// No description provided for @markupPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Markup (%)'**
+  String get markupPercent;
+
+  /// No description provided for @useLatinLettersOrDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Use letters a to z or digits.'**
+  String get useLatinLettersOrDigits;
+
+  /// No description provided for @imageModelOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Image model (optional)'**
+  String get imageModelOptional;
+
+  /// No description provided for @steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get steps;
+
+  /// No description provided for @noStepsRan.
+  ///
+  /// In en, this message translates to:
+  /// **'No steps ran.'**
+  String get noStepsRan;
+
+  /// No description provided for @rolledBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Rolled back'**
+  String get rolledBack;
+
+  /// No description provided for @log.
+  ///
+  /// In en, this message translates to:
+  /// **'Log'**
+  String get log;
+
+  /// No description provided for @cancelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling…'**
+  String get cancelling;
+
+  /// No description provided for @cancelRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the run'**
+  String get cancelRun;
+
+  /// No description provided for @createdUpdatedUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{created} created, {updated} updated, {unchanged} unchanged'**
+  String createdUpdatedUnchanged(Object created, Object updated, Object unchanged);
+
+  /// No description provided for @fromTheDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'From the directory'**
+  String get fromTheDirectory;
+
+  /// No description provided for @notListed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not listed?'**
+  String get notListed;
+
+  /// No description provided for @addByAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Add by address'**
+  String get addByAddress;
+
+  /// No description provided for @pasteTheAddressItsMakerGives.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the address its maker gives you.'**
+  String get pasteTheAddressItsMakerGives;
+
+  /// No description provided for @quality.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality'**
+  String get quality;
+
+  /// No description provided for @whatAgentsMayDoWithIt.
+  ///
+  /// In en, this message translates to:
+  /// **'What agents may do with it.'**
+  String get whatAgentsMayDoWithIt;
+
+  /// No description provided for @nothingForNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing for now'**
+  String get nothingForNow;
+
+  /// No description provided for @itsLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Its look'**
+  String get itsLook;
+
+  /// No description provided for @moreSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'More settings'**
+  String get moreSettings;
+
+  /// No description provided for @stepsAbilitiesAndItsComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps, abilities and its computer'**
+  String get stepsAbilitiesAndItsComputer;
+
+  /// No description provided for @choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get choose;
+
+  /// No description provided for @noWorkYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No work yet'**
+  String get noWorkYet;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

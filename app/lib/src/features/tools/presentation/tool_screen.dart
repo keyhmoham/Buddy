@@ -9,7 +9,7 @@ import '../../../design/widgets/status_tag.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/tool_models.dart';
 import '../data/tool_reads.dart';
-import 'connect/mcp_connect_dialog.dart';
+import 'connect/mcp_connect_form.dart';
 import 'tool_frontend_view.dart';
 
 /// A tool opened full screen in a space: its frontend and what its backend is.

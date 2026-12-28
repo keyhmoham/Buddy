@@ -11,6 +11,7 @@ import '../../../../design/theme/pack_switch.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/accent_choices.dart';
+import '../../../../design/widgets/app_chip.dart';
 import '../../../../design/widgets/app_sheet.dart';
 import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/row_parts.dart';
@@ -20,7 +21,7 @@ import '../../../../design/widgets/soft_search_field.dart';
 import '../../domain/studio_part.dart';
 import '../../domain/studio_scope.dart';
 import '../../domain/theme_dial.dart';
-import 'color_dialog.dart';
+import 'color_form.dart';
 import 'feel_pad.dart';
 import 'look_card.dart';
 import 'prop_editor.dart';
@@ -150,21 +151,16 @@ class _StudioDeckState extends State<StudioDeck> {
     SizedBox(height: context.space(12)),
     Wrap(
       spacing: context.space(8),
-      runSpacing: context.space(8),
       children: [
-        ActionChip(
-          avatar: Icon(AppIcons.palette, size: context.iconSize(18)),
-          label: Text(inLanguage('Your own colour', 'رنگ دلخواه')),
-          onPressed: () async {
+        AppChip(
+          label: inLanguage('Your own colour', 'رنگ دلخواه'),
+          icon: AppIcons.palette,
+          onTap: () async {
             final picked = await pickColor(context, ColorProps.accent, _model.style.palette.accent);
             if (picked != null) _model.set(ColorProps.accent, picked);
           },
         ),
-        ActionChip(
-          avatar: Icon(AppIcons.image, size: context.iconSize(18)),
-          label: Text(inLanguage('From a picture', 'از یک تصویر')),
-          onPressed: _fromPicture,
-        ),
+        AppChip(label: inLanguage('From a picture', 'از یک تصویر'), icon: AppIcons.image, onTap: _fromPicture),
       ],
     ),
     SizedBox(height: context.space(16)),

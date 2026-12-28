@@ -42,11 +42,6 @@ Widget healthPage(AdminPageHostState host) {
             : warn > 0
             ? AppColors.warningOf(host.context)
             : AppColors.successOf(host.context),
-        icon: fail > 0
-            ? AppIcons.shieldAlert
-            : warn > 0
-            ? AppIcons.lightbulb
-            : AppIcons.badgeCheck,
         title: fail > 0
             ? '$fail ${fail == 1 ? 'check needs' : 'checks need'} fixing'
             : warn > 0
@@ -108,7 +103,6 @@ Widget healthPage(AdminPageHostState host) {
             '${group.value.where((c) => adminTone(statusOf(c)) == AdminTone.ok).length}/${group.value.length} ok',
             style: host.muted(),
           ),
-          padding: host.context.insets(const EdgeInsets.fromLTRB(12, 0, 12, 10)),
           child: Column(
             children: [
               for (final c in group.value)

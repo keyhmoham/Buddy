@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
@@ -340,7 +341,8 @@ class AdminLegend extends StatelessWidget {
   }
 }
 
-/// A donut beside its legend; stacks them on narrow widths.
+/// How a whole divides: a donut beside its legend, or on narrow widths, where
+/// a donut takes half the screen, the total over one divided bar.
 class AdminDonutPanel extends StatelessWidget {
   const AdminDonutPanel({
     super.key,
@@ -358,25 +360,48 @@ class AdminDonutPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasData = slices.any((s) => s.value > 0);
-    final donut = AdminDonutChart(slices: slices, center: center, caption: hasData ? caption : emptyLabel, size: size);
-    final legend = AdminLegend(slices: slices);
+    final says = slices.any((s) => s.value > 0) ? caption : emptyLabel;
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth < 380) {
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              donut,
-              SizedBox(height: context.space(14)),
-              legend,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  if (center != null) ...[
+                    Text(
+                      context.l10n.dataLoose(center!),
+                      style: TextStyle(
+                        fontSize: context.text.title,
+                        height: 1.2,
+                        fontWeight: context.weight(700),
+                        color: context.palette.ink,
+                      ),
+                    ),
+                    SizedBox(width: context.space(6)),
+                  ],
+                  if (says != null)
+                    Flexible(
+                      child: Text(
+                        context.l10n.dataLoose(says),
+                        style: TextStyle(fontSize: context.text.label, color: context.palette.secondary),
+                      ),
+                    ),
+                ],
+              ),
+              SizedBox(height: context.space(10)),
+              AdminStackedBar(slices: slices, height: 10),
             ],
           );
         }
         return Row(
           children: [
-            donut,
+            AdminDonutChart(slices: slices, center: center, caption: says, size: size),
             SizedBox(width: context.space(24)),
-            Expanded(child: legend),
+            Expanded(child: AdminLegend(slices: slices)),
           ],
         );
       },
@@ -433,7 +458,7 @@ class AdminBarList extends StatelessWidget {
                   ],
                 ),
                 SizedBox(height: context.space(6)),
-                AppMeter(value: item.value / top, color: item.color, height: 10),
+                AppMeter(value: item.value / top, color: item.color, height: 6),
               ],
             ),
           ),

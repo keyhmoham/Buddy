@@ -226,7 +226,7 @@ void main() {
       'data/repositories/agent_overlay_repository.dart',
       'data/services/node_messenger_api.dart',
       'features/desk/presentation/desk_controller.dart',
-      'features/developer/presentation/developer_run_dialog.dart',
+      'features/developer/presentation/developer_run_sheet.dart',
       'features/voice/live/live_voice_backend.dart',
     }, reason: 'ref.follow, or ref.keepRead in a Notifier; see docs/live.md');
   });

@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/utils/error_text.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/app_text_field.dart';
 import 'card_frame.dart';
 
 /// Calls a node action for a card (a secret, a task).
@@ -48,12 +50,6 @@ class AgUiActions extends InheritedWidget {
 
 Map<String, dynamic> _map(dynamic v) => v is Map ? Map<String, dynamic>.from(v) : <String, dynamic>{};
 
-String _error(Object e) {
-  final text = '$e';
-  final i = text.indexOf(':');
-  return i > 0 && i < 40 ? text.substring(i + 1).trim() : text;
-}
-
 Widget _note(BuildContext context, String text, {bool error = false}) => AgUiNote(text, error: error);
 
 /// A masked box for a credential an agent needs. The value goes to the
@@ -68,7 +64,6 @@ class AgUiSecret extends StatefulWidget {
 
 class _AgUiSecretState extends State<AgUiSecret> {
   final value = TextEditingController();
-  bool hidden = true;
   bool busy = false;
   String done = '';
   String error = '';
@@ -98,7 +93,7 @@ class _AgUiSecretState extends State<AgUiSecret> {
         setState(() => done = decline ? appL10n.data('Declined') : appL10n.data('Saved to the vault'));
       }
     } catch (e) {
-      if (mounted) setState(() => error = _error(e));
+      if (mounted) setState(() => error = errorText(e));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -122,24 +117,11 @@ class _AgUiSecretState extends State<AgUiSecret> {
         else if (AgUiActions.of(context) == null)
           _note(context, context.l10n.openThisConversationInTheApp)
         else ...[
-          TextField(
+          AppTextField(
             controller: value,
-            obscureText: hidden,
-            enableSuggestions: false,
-            autocorrect: false,
+            label: '${p['name'] ?? 'Secret'}',
+            obscure: true,
             onSubmitted: (_) => _send(),
-            decoration: InputDecoration(
-              isDense: true,
-              filled: true,
-              fillColor: context.surfaceColor(SurfaceRole.inset),
-              border: OutlineInputBorder(borderRadius: context.corners(12)),
-              labelText: '${p['name'] ?? 'Secret'}',
-              suffixIcon: IconButton(
-                tooltip: hidden ? context.l10n.showLabel : context.l10n.hideLabel,
-                icon: Icon(hidden ? AppIcons.eye : AppIcons.eyeOff),
-                onPressed: () => setState(() => hidden = !hidden),
-              ),
-            ),
           ),
           _note(context, context.l10n.theAgentNeverSeesItIt),
           Wrap(
@@ -211,7 +193,7 @@ class _AgUiHandoverState extends State<AgUiHandover> {
       setState(() => status = '${_map(out['handover'])['status'] ?? ''}');
       if (action == 'control_take') a.onOpenComputer?.call();
     } catch (e) {
-      if (mounted) setState(() => error = _error(e));
+      if (mounted) setState(() => error = errorText(e));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -306,7 +288,7 @@ class _AgUiSuggestionState extends State<AgUiSuggestion> {
         setState(() => done = action == 'task_start' ? appL10n.data('Started') : appL10n.data('Hidden'));
       }
     } catch (e) {
-      if (mounted) setState(() => error = _error(e));
+      if (mounted) setState(() => error = errorText(e));
     } finally {
       if (mounted) setState(() => busy = false);
     }

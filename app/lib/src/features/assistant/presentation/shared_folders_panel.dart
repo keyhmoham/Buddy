@@ -4,15 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../data/providers.dart';
-import '../../../design/theme/pack_switch.dart';
-import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/action_list.dart';
+import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_menu.dart';
-import '../../../design/widgets/glass_surface.dart';
-import '../../../design/widgets/segmented_tab_bar.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/quiet_list.dart';
+import '../../../design/widgets/settings_kit.dart';
 import '../data/assistant_reads.dart';
 import 'assistant_common.dart';
 import 'host_agent.dart';
@@ -42,26 +44,9 @@ class _SharedFoldersPanelState extends ConsumerState<SharedFoldersPanel> {
     // Here there is no current project: pick one first (skipped with one).
     var space = projectNames.keys.isEmpty ? '' : projectNames.keys.first;
     if (projectNames.length > 1) {
-      final chosen = await showAppPicker<String>(
-        context: context,
-        builder: (ctx) => SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: context.insets(const EdgeInsets.fromLTRB(20, 8, 20, 8)),
-                child: Text(context.l10n.project, style: Theme.of(ctx).textTheme.titleMedium),
-              ),
-              for (final p in projectNames.entries)
-                ListTile(
-                  leading: const Icon(AppIcons.boxes),
-                  title: Text('${p.value}'),
-                  onTap: () => Navigator.pop(ctx, p.key),
-                ),
-            ],
-          ),
-        ),
-      );
+      final chosen = await showActions<String>(context, [
+        for (final p in projectNames.entries) (value: p.key, icon: AppIcons.boxes, label: '${p.value}', danger: false),
+      ], title: context.l10n.project);
       if (chosen == null || !mounted) return;
       space = chosen;
     }
@@ -108,166 +93,151 @@ class _SharedFoldersPanelState extends ConsumerState<SharedFoldersPanel> {
     }
   }
 
+  /// Every folder of a project that agents may use: how, whether for now, and
+  /// how to stop.
+  Future<void> _folder(Map<String, dynamic> f, Future<void> Function() reload) async {
+    final chosen = await showAppForm<String>(context, _FolderSheet(folder: f), maxWidth: 440);
+    if (chosen == null || !mounted) return;
+    final out = chosen == 'stop'
+        ? await runAction(context, 'hostaccess', 'folder_unshare', {'id': f['id']}, appL10n.data('No longer shared'))
+        : await runAction(context, 'hostaccess', 'folder_set', {
+            'id': f['id'],
+            'access': chosen == 'off' ? f['access'] : chosen,
+            'enabled': chosen != 'off',
+          });
+    if (out != null) await reload();
+  }
+
   @override
   Widget build(BuildContext context) => LoadedPanel(
     title: context.l10n.sharedFolders,
     read: sharedFoldersProvider,
     body: (context, data, reload) {
-      final projectNames = asJsonMap(data['projects']);
-      final folders = jsonList(data['folders']);
+      final names = asJsonMap(data['projects']);
       final hostOn = data['host_enabled'] == true;
-      return ListView(
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PanelSection(
-            title: context.l10n.fromYourProjects,
-            subtitle: context.l10n.shareAFolderOfAProject,
+          SettingsGroup(
+            caption: context.l10n.fromYourProjects,
+            footer: context.l10n.shareAFolderOfAProject,
             children: [
-              if (folders.isEmpty) Text(context.l10n.nothingSharedYet),
-              for (final f in folders)
-                AppCard(
-                  margin: context.insets(const EdgeInsets.only(bottom: 8)),
-                  child: Padding(
-                    padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(12, 8, 4, 4)),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(AppIcons.folderSymlink),
-                            SizedBox(width: context.space(10)),
-                            Expanded(
-                              child: Text('${f['name']}', style: TextStyle(fontWeight: context.weight(700))),
-                            ),
-                            PackSwitch(
-                              value: f['enabled'] == true,
-                              onChanged: (v) async {
-                                final out = await runAction(context, 'hostaccess', 'folder_set', {
-                                  'id': f['id'],
-                                  'access': f['access'],
-                                  'enabled': v,
-                                });
-                                if (out != null) await reload();
-                              },
-                            ),
-                          ],
-                        ),
-                        Text(
-                          context.l10n.projectWorkspacePath(
-                            '${projectNames[f['space_id']] ?? context.l10n.aProject}',
-                            '${f['path']}',
-                          ),
-                          style: TextStyle(fontSize: context.text.small),
-                        ),
-                        Row(
-                          children: [
-                            SegmentedChoice<String>(
-                              choices: {'read': context.l10n.read, 'write': context.l10n.readAndWrite},
-                              value: '${f['access']}',
-                              onChanged: (v) async {
-                                final out = await runAction(context, 'hostaccess', 'folder_set', {
-                                  'id': f['id'],
-                                  'access': v,
-                                  'enabled': f['enabled'] == true,
-                                });
-                                if (out != null) await reload();
-                              },
-                            ),
-                            const Spacer(),
-                            TextButton(
-                              onPressed: () async {
-                                final out = await runAction(context, 'hostaccess', 'folder_unshare', {
-                                  'id': f['id'],
-                                }, appL10n.data('No longer shared'));
-                                if (out != null) await reload();
-                              },
-                              child: Text(context.l10n.stopSharing),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
+              for (final f in jsonList(data['folders']))
+                QuietTile(
+                  icon: AppIcons.folder,
+                  label: '${f['name']}',
+                  subtitle:
+                      '${_access(context, f)} · '
+                      '${context.l10n.projectWorkspacePath('${names[f['space_id']] ?? context.l10n.aProject}', '${f['path']}')}',
+                  onTap: () => _folder(f, reload),
                 ),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: FilledButton.icon(
-                  onPressed: projectNames.isEmpty ? null : () => _share(projectNames, reload),
-                  icon: const Icon(AppIcons.folderPlus),
-                  label: Text(context.l10n.shareAFolder),
-                ),
+              QuietTile(
+                icon: AppIcons.folderPlus,
+                label: context.l10n.shareAFolder,
+                onTap: names.isEmpty ? null : () => _share(names, reload),
               ),
             ],
           ),
-          if (hostOn && HostAgent.supported) _thisComputer(reload),
+          if (HostAgent.supported)
+            hostOn
+                ? _thisComputer(reload)
+                : SettingsGroup(
+                    caption: context.l10n.thisComputer,
+                    children: [SettingsEmpty(icon: AppIcons.monitor, title: context.l10n.agentsCannotReachPeopleSOwn)],
+                  ),
           if (hostOn) _hosts(jsonList(data['hosts']), reload),
-          if (!hostOn && HostAgent.supported)
-            PanelSection(title: context.l10n.thisComputer, children: [Text(context.l10n.agentsCannotReachPeopleSOwn)]),
-          SizedBox(height: context.space(32)),
         ],
       );
     },
   );
 
-  Widget _thisComputer(Future<void> Function() reload) => PanelSection(
-    title: context.l10n.thisComputer,
-    subtitle: context.l10n.agentsMayWorkOnThisComputer,
+  static String _access(BuildContext context, Map<String, dynamic> f) => f['enabled'] != true
+      ? context.l10n.off
+      : f['access'] == 'write'
+      ? context.l10n.readAndWrite
+      : context.l10n.read;
+
+  Widget _thisComputer(Future<void> Function() reload) => SettingsGroup(
+    caption: context.l10n.thisComputer,
+    footer: context.l10n.agentsMayWorkOnThisComputer,
     children: [
-      AppSwitchTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(context.l10n.letAgentsUseThisComputer),
+      QuietSwitchTile(
+        icon: AppIcons.monitor,
+        label: context.l10n.letAgentsUseThisComputer,
         value: agent.running,
         onChanged: busy ? null : (v) => _toggleHost(v, reload),
       ),
       for (final f in hostFolders)
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(AppIcons.folder),
-          title: Text(f),
-          trailing: IconButton(
+        QuietTile(
+          icon: AppIcons.folder,
+          label: f,
+          trailing: RoundAction(
+            icon: AppIcons.close,
             tooltip: context.l10n.stopSharing,
-            icon: const Icon(AppIcons.close),
             onPressed: busy
                 ? null
                 : () async {
                     setState(() => hostFolders = hostFolders.where((x) => x != f).toList());
-                    if (agent.running) {
-                      await _toggleHost(hostFolders.isNotEmpty, reload);
-                    }
+                    if (agent.running) await _toggleHost(hostFolders.isNotEmpty, reload);
                   },
           ),
         ),
-      Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: TextButton.icon(
-          onPressed: busy
-              ? null
-              : () async {
-                  await _addHostFolder();
-                  if (agent.running) await _toggleHost(true, reload);
-                },
-          icon: const Icon(AppIcons.folderPlus),
-          label: Text(context.l10n.shareAFolderOfThisComputer),
-        ),
+      QuietTile(
+        icon: AppIcons.folderPlus,
+        label: context.l10n.shareAFolderOfThisComputer,
+        onTap: busy
+            ? null
+            : () async {
+                await _addHostFolder();
+                if (agent.running) await _toggleHost(true, reload);
+              },
       ),
     ],
   );
 
-  Widget _hosts(List<Map<String, dynamic>> hosts, Future<void> Function() reload) => PanelSection(
-    title: context.l10n.yourComputers,
+  Widget _hosts(List<Map<String, dynamic>> hosts, Future<void> Function() reload) => SettingsGroup(
+    caption: context.l10n.yourComputers,
     children: [
-      if (hosts.isEmpty) Text(context.l10n.noneConnected),
+      if (hosts.isEmpty) SettingsEmpty(icon: AppIcons.monitor, title: context.l10n.noneConnected),
       for (final h in hosts)
-        AppSwitchTile(
-          contentPadding: EdgeInsets.zero,
-          secondary: const Icon(AppIcons.monitor),
-          title: Text('${h['name']} · ${h['platform']}'),
-          subtitle: Text(jsonStrings(h['folders']).join('\n')),
+        QuietSwitchTile(
+          icon: AppIcons.monitor,
+          label: '${h['name']} · ${h['platform']}',
+          subtitle: jsonStrings(h['folders']).join('\n'),
           value: h['enabled'] == true,
           onChanged: (v) async {
             final out = await runAction(context, 'hostaccess', 'set_enabled', {'host': h['id'], 'enabled': v});
             if (out != null) await reload();
           },
         ),
+    ],
+  );
+}
+
+/// What agents may do with one shared folder; pops 'read', 'write', 'off' or
+/// 'stop'.
+class _FolderSheet extends StatelessWidget {
+  const _FolderSheet({required this.folder});
+  final Map<String, dynamic> folder;
+
+  @override
+  Widget build(BuildContext context) => AppFormFrame(
+    title: '${folder['name']}',
+    subtitle: context.l10n.whatAgentsMayDoWithIt,
+    submit: context.l10n.stopSharing,
+    destructive: true,
+    cancels: false,
+    onSubmit: () => Navigator.pop(context, 'stop'),
+    children: [
+      AppChoiceList<String>(
+        choices: [
+          AppChoice('read', context.l10n.read),
+          AppChoice('write', context.l10n.readAndWrite),
+          AppChoice('off', context.l10n.nothingForNow),
+        ],
+        value: folder['enabled'] == true ? '${folder['access']}' : 'off',
+        onChanged: (v) => Navigator.pop(context, v),
+      ),
     ],
   );
 }

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../data/repositories/my_bots.dart';
 import '../../../data/repositories/my_places.dart';
@@ -17,6 +18,7 @@ import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_amount_field.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/panel_empty.dart';
@@ -112,7 +114,7 @@ class _AddToDialogState extends ConsumerState<_AddToDialog> {
       return const SkeletonList(itemCount: 4);
     }
     if (!(spaces.hasValue && chats.hasValue)) {
-      return PanelEmpty(icon: AppIcons.circleAlert, title: context.l10n.couldNotLoadSpaces, message: '$error');
+      return PanelEmpty(icon: AppIcons.circleAlert, title: context.l10n.couldNotLoadSpaces, message: errorText(error!));
     }
     final workspaces = _workspacesOf(spaces.requireValue);
     final directs = _directsOf(chats.requireValue);
@@ -208,7 +210,6 @@ class _PublishDialogState extends ConsumerState<PublishDialog> {
     final shown = bots.where((b) => b.kind == type).toList();
     final selected = shown.where((b) => b.id == _selectedId).firstOrNull ?? shown.firstOrNull;
     return AppFormFrame(
-      icon: AppIcons.store,
       title: context.l10n.publishToTheMarket,
       subtitle: context.l10n.pickOneOfYourBotsAnd,
       submit: context.l10n.publish,
@@ -265,20 +266,13 @@ class _PublishDialogState extends ConsumerState<PublishDialog> {
                 ),
             ],
           ),
-          TextField(
+          AppTextField(
             controller: nameController,
-            decoration: InputDecoration(
-              labelText: context.l10n.listingTitle,
-              hintText: selected?.name,
-              helperText: context.l10n.leaveEmptyToUseTheBot,
-            ),
+            label: context.l10n.listingTitle,
+            hint: selected?.name,
+            help: context.l10n.leaveEmptyToUseTheBot,
           ),
-          TextField(
-            controller: descController,
-            minLines: 2,
-            maxLines: 4,
-            decoration: InputDecoration(labelText: context.l10n.description, alignLabelWithHint: true),
-          ),
+          AppTextField(controller: descController, label: context.l10n.description, lines: 2),
           AppAmountField(
             label: context.l10n.price,
             hint: _price == 0 ? context.l10n.freeToAddUsageIsStill2 : '≈ ${formatLedgerUsd(creditsToLedger(_price))}',

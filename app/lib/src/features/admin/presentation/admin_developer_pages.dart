@@ -8,8 +8,10 @@ import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/app_dialog.dart';
-import '../../../shared/widgets/avatar.dart';
+import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/panel_header.dart';
+import '../../../design/widgets/panel_scaffold.dart';
+import '../../../design/widgets/row_parts.dart';
 import 'admin_cards.dart';
 import 'admin_editors.dart';
 import 'admin_format.dart';
@@ -66,14 +68,7 @@ Widget developerPage(AdminPageHostState host) {
         ],
       ),
       SizedBox(height: host.context.space(18)),
-      host.toolbar(
-        AdminSearchField(
-          controller: host.search,
-          hint: host.context.l10n.searchOrganizationOrOwner,
-          onChanged: (_) => host.update(() {}),
-        ),
-        const [],
-      ),
+      host.searchBar(host.context.l10n.searchOrganizationOrOwner),
       SizedBox(height: host.context.space(12)),
       AdminDataTable(
         empty: host.context.l10n.noOrganizationUsesTheDeveloperApi,
@@ -98,18 +93,16 @@ Widget developerPage(AdminPageHostState host) {
               ),
               AdminText('${integer(o['keys'])} · ${integer(o['members'])}', textAlign: TextAlign.end),
               AdminText(adminDate(o['lastAt'])),
-              TextButton(onPressed: () => showDeveloperOrg(host, o), child: AdminText(host.context.l10n.open)),
+              RowButton(onPressed: () => showDeveloperOrg(host, o), label: host.context.l10n.open),
             ],
         ],
       ),
       SizedBox(height: host.context.space(18)),
       developerPlatformsPage(host),
       SizedBox(height: host.context.space(18)),
-      AdminSectionCard(
-        title: host.context.l10n.latestRequests,
-        icon: AppIcons.receiptText,
-        padding: host.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
-        child: developerLogs(host, logs, withOrg: true),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [AdminSectionTitle(host.context.l10n.latestRequests), developerLogs(host, logs, withOrg: true)],
       ),
     ],
   );
@@ -117,44 +110,38 @@ Widget developerPage(AdminPageHostState host) {
 
 Widget developerPlatformsPage(AdminPageHostState host) {
   final platforms = asJsonMaps(asJsonMap(host.widget.results['developer.admin_platforms'])['platforms']);
-  return AdminSectionCard(
-    title: host.context.l10n.platforms,
-    icon: AppIcons.layers,
-    subtitle: host.context.l10n.isolatedByDefaultBridgingLetsThat,
-    child: platforms.isEmpty
-        ? Padding(
-            padding: host.context.insets(const EdgeInsets.symmetric(vertical: 8)),
-            child: AdminText(host.context.l10n.noPlatformsYet),
-          )
-        : AdminDataTable(
-            empty: host.context.l10n.noPlatformsYet,
-            columns: [
-              AdminTableColumn(host.context.l10n.platform, width: 220),
-              AdminTableColumn(host.context.l10n.slug, width: 140),
-              AdminTableColumn(host.context.l10n.mainBuddy, width: 160),
-              const AdminTableColumn('', width: 140, align: TextAlign.end),
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      AdminSectionTitle(host.context.l10n.platforms, subtitle: host.context.l10n.isolatedByDefaultBridgingLetsThat),
+      AdminDataTable(
+        empty: host.context.l10n.noPlatformsYet,
+        columns: [
+          AdminTableColumn(host.context.l10n.platform, width: 220),
+          AdminTableColumn(host.context.l10n.slug, width: 140),
+          AdminTableColumn(host.context.l10n.mainBuddy, width: 160),
+          const AdminTableColumn('', width: 140, align: TextAlign.end),
+        ],
+        rows: [
+          for (final p in platforms)
+            [
+              AdminText('${p['name']}'),
+              AdminText('${p['slug']}', style: const TextStyle(fontFamily: 'monospace')),
+              AdminText(p['mainAccess'] == true ? host.context.l10n.bridged : host.context.l10n.isolated),
+              RowButton(
+                onPressed: () async {
+                  await host.widget.onDirectAction('developer', 'admin_platform_access', {
+                    'platform': p['id'],
+                    'access': p['mainAccess'] != true,
+                  });
+                  await host.widget.onRefresh();
+                },
+                label: p['mainAccess'] == true ? host.context.l10n.isolate : host.context.l10n.bridgeToBuddy,
+              ),
             ],
-            rows: [
-              for (final p in platforms)
-                [
-                  AdminText('${p['name']}'),
-                  AdminText('${p['slug']}', style: const TextStyle(fontFamily: 'monospace')),
-                  AdminText(p['mainAccess'] == true ? host.context.l10n.bridged : host.context.l10n.isolated),
-                  TextButton(
-                    onPressed: () async {
-                      await host.widget.onDirectAction('developer', 'admin_platform_access', {
-                        'platform': p['id'],
-                        'access': p['mainAccess'] != true,
-                      });
-                      await host.widget.onRefresh();
-                    },
-                    child: AdminText(
-                      p['mainAccess'] == true ? host.context.l10n.isolate : host.context.l10n.bridgeToBuddy,
-                    ),
-                  ),
-                ],
-            ],
-          ),
+        ],
+      ),
+    ],
   );
 }
 
@@ -202,27 +189,20 @@ Future<void> showDeveloperOrg(AdminPageHostState host, Map<String, dynamic> org)
   final total = asJsonMap(asJsonMap(d['usage'])['total']);
   final storage = asJsonMap(d['storage']);
   final settings = asJsonMap(d['settings']);
-  await showAppDialog<void>(
-    context: host.context,
-    builder: (context) => Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 980, maxHeight: 760),
-        child: ListView(
-          padding: context.insets(const EdgeInsets.all(24)),
+  await showAdaptivePanel<void>(
+    host.context,
+    maxWidth: 980,
+    maxHeight: 760,
+    Builder(
+      builder: (context) => PanelScaffold(
+        header: PanelHeader(
+          title: '${org['name']}',
+          subtitle: '${org['id']} · @${org['owner']}',
+          onClose: () => Navigator.pop(context),
+        ),
+        body: ListView(
+          padding: context.insets(const EdgeInsets.only(bottom: 24)),
           children: [
-            Row(
-              children: [
-                AppAvatar('${org['name']}', size: 44, icon: AppIcons.building2),
-                SizedBox(width: context.space(12)),
-                Expanded(child: primaryCell('${org['name']}', '${org['id']} · @${org['owner']}')),
-                IconButton(
-                  tooltip: context.l10n.close,
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(AppIcons.close),
-                ),
-              ],
-            ),
-            SizedBox(height: context.space(16)),
             AdminGrid(
               maxColumns: 4,
               children: [
@@ -254,7 +234,7 @@ Future<void> showDeveloperOrg(AdminPageHostState host, Map<String, dynamic> org)
                 ),
               ],
             ),
-            host.heading(context.l10n.keys),
+            AdminSectionTitle(context.l10n.keys),
             AdminDataTable(
               empty: context.l10n.noKeys,
               columns: [
@@ -275,7 +255,7 @@ Future<void> showDeveloperOrg(AdminPageHostState host, Map<String, dynamic> org)
                   ],
               ],
             ),
-            host.heading(context.l10n.people),
+            AdminSectionTitle(context.l10n.people),
             AdminDataTable(
               empty: context.l10n.noMembers,
               columns: [
@@ -293,7 +273,8 @@ Future<void> showDeveloperOrg(AdminPageHostState host, Map<String, dynamic> org)
               ],
             ),
             if (asJsonMaps(d['computerList']).isNotEmpty) ...[
-              host.heading(context.l10n.computers),
+              SizedBox(height: context.space(20)),
+              AdminSectionTitle(context.l10n.computers),
               AdminDataTable(
                 empty: context.l10n.noComputers,
                 columns: [
@@ -318,7 +299,7 @@ Future<void> showDeveloperOrg(AdminPageHostState host, Map<String, dynamic> org)
                 ],
               ),
             ],
-            host.heading(context.l10n.requests),
+            AdminSectionTitle(context.l10n.requests),
             developerLogs(host, asJsonMaps(d['logs'])),
           ],
         ),

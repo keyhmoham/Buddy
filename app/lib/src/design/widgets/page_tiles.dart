@@ -11,13 +11,16 @@ import 'row_parts.dart';
 
 /// An icon on a soft square, where a row has no picture.
 class IconTile extends StatelessWidget {
-  const IconTile(this.icon, {super.key, this.size, this.iconSize = 20, this.warning = false});
+  const IconTile(this.icon, {super.key, this.size, this.iconSize = 20, this.warning = false, this.danger = false});
   final IconData icon;
 
   /// As large as the pictures of the other rows when it is not said.
   final double? size;
   final double iconSize;
   final bool warning;
+
+  /// Something is broken and waits for the person.
+  final bool danger;
 
   @override
   Widget build(BuildContext context) {
@@ -28,10 +31,22 @@ class IconTile extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: ShapeDecoration(
-        color: warning ? p.warningSoft : p.soft,
+        color: danger
+            ? p.danger.withValues(alpha: .12)
+            : warning
+            ? p.warningSoft
+            : p.soft,
         shape: context.style.shape((size * context.style(ShapeProps.iconTile)).roundToDouble()),
       ),
-      child: Icon(icon, size: context.iconSize(iconSize), color: warning ? p.onWarningSoft : p.onSoft),
+      child: Icon(
+        icon,
+        size: context.iconSize(iconSize),
+        color: danger
+            ? p.danger
+            : warning
+            ? p.onWarningSoft
+            : p.onSoft,
+      ),
     );
   }
 }

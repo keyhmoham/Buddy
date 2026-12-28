@@ -9,12 +9,11 @@ import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../design/widgets/app_dialog.dart';
-import '../../../design/widgets/app_menu.dart';
-import '../../../design/widgets/sheet_body.dart';
+import '../../../design/widgets/app_form.dart';
 import '../../../domain/models/bot.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/bot_avatar.dart';
+import '../../../shared/widgets/bot_picker.dart';
 import 'profile/entity_profile.dart';
 import 'workspace.dart';
 
@@ -263,39 +262,9 @@ class AddBotTile extends StatelessWidget {
 
   Future<void> _pick(BuildContext context) async {
     if (candidates.isEmpty) {
-      return showAppDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(context.l10n.nothingToAdd),
-          content: Text(context.l10n.noBotsOfThisTypeAre),
-          actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.data('OK')))],
-        ),
-      );
+      return showNote(context, title: context.l10n.nothingToAdd, text: context.l10n.noBotsOfThisTypeAre);
     }
-    final picked = await showAppPicker<Bot>(
-      context: context,
-      anchor: context,
-      showDragHandle: false,
-      builder: (context) => SafeArea(
-        child: SizedBox(
-          height: 420,
-          child: SheetBody(
-            top: Padding(
-              padding: context.insets(const EdgeInsets.all(16)),
-              child: Text(
-                context.l10n.add3(label),
-                style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
-              ),
-            ),
-            body: ListView.separated(
-              itemCount: candidates.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, i) => _Candidate(candidates[i]),
-            ),
-          ),
-        ),
-      ),
-    );
+    final picked = await pickBot(context, title: context.l10n.add3(label), bots: candidates, anchor: context);
     if (picked != null) onAdd(picked);
   }
 
@@ -305,19 +274,5 @@ class AddBotTile extends StatelessWidget {
     title: label,
     onTap: () => _pick(context),
     buttons: [Icon(AppIcons.plus, size: context.iconSize(18))],
-  );
-}
-
-class _Candidate extends StatelessWidget {
-  const _Candidate(this.bot);
-  final Bot bot;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    leading: BotAvatar(bot: bot, size: 32),
-    title: Text(bot.name, style: TextStyle(fontSize: context.text.label)),
-    subtitle: Text('${bot.kind} · ${bot.vmType}', style: TextStyle(fontSize: context.text.small)),
-    trailing: const Icon(AppIcons.plus),
-    onTap: () => Navigator.pop(context, bot),
   );
 }

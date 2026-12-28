@@ -7,7 +7,7 @@ import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../domain/models/mcp_directory.dart';
 import '../../data/tool_reads.dart';
-import 'mcp_connect_dialog.dart';
+import 'mcp_connect_form.dart';
 import 'mcp_directory_view.dart';
 import 'mcp_sign_in.dart';
 import 'oauth_window.dart';

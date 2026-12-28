@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/l10n.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
+import 'app_chip.dart';
 import 'app_inputs.dart';
 
 /// When something lapses: never, after a preset period, or on a picked date.
@@ -29,31 +30,26 @@ class AppExpiryField extends StatelessWidget {
         AppFieldLabel(label, hint: hint),
         Wrap(
           spacing: context.space(8),
-          runSpacing: context.space(8),
           children: [
-            ChoiceChip(
+            AppChip(
+              label: context.l10n.never,
+              icon: AppIcons.infinity,
               selected: value == null,
-              avatar: Icon(AppIcons.infinity, size: context.iconSize(18)),
-              showCheckmark: false,
-              label: Text(context.l10n.never),
-              onSelected: (_) => onChanged(null),
+              onTap: () => onChanged(null),
             ),
             for (final p in presets.entries)
-              ChoiceChip(
+              AppChip(
+                label: p.key,
                 selected: current == p.value,
-                label: Text(p.key),
-                onSelected: (_) => onChanged(DateTime(now.year, now.month, now.day).add(Duration(days: p.value))),
+                onTap: () => onChanged(DateTime(now.year, now.month, now.day).add(Duration(days: p.value))),
               ),
-            ChoiceChip(
+            AppChip(
+              label: value != null && !isPreset
+                  ? MaterialLocalizations.of(context).formatMediumDate(value!)
+                  : context.l10n.pickADate,
+              icon: AppIcons.calendar,
               selected: value != null && !isPreset,
-              avatar: Icon(AppIcons.calendar, size: context.iconSize(18)),
-              showCheckmark: false,
-              label: Text(
-                value != null && !isPreset
-                    ? MaterialLocalizations.of(context).formatMediumDate(value!)
-                    : context.l10n.pickADate,
-              ),
-              onSelected: (_) async {
+              onTap: () async {
                 final picked = await showDatePicker(
                   context: context,
                   initialDate: value ?? now.add(const Duration(days: 14)),

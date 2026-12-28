@@ -151,7 +151,6 @@ Future<T?> showAppMenu<T>({
   );
 }
 
-/// Drop-in frosted replacement for [PopupMenuButton].
 /// One row a menu takes over from a bar's icon button: its icon, its label and what it does.
 class MenuAction {
   const MenuAction({required this.icon, required this.label, required this.onTap});
@@ -191,6 +190,19 @@ PopupMenuItem<T> menuItem<T>(T value, IconData icon, String label, {bool danger 
   ),
 );
 
+/// [action] as a line of a menu.
+PopupMenuItem<T> actionItem<T>(MenuAction action) => PopupMenuItem<T>(
+  value: action as T,
+  child: Row(
+    children: [
+      action.icon,
+      Builder(builder: (context) => SizedBox(width: context.space(12))),
+      Flexible(child: Text(action.label)),
+    ],
+  ),
+);
+
+/// Drop-in frosted replacement for [PopupMenuButton].
 class AppPopupMenuButton<T> extends StatelessWidget {
   const AppPopupMenuButton({
     super.key,
@@ -240,17 +252,7 @@ class AppPopupMenuButton<T> extends StatelessWidget {
     return AppPopupMenuButton<Object?>(
       key: key,
       itemBuilder: (c) => [
-        for (final a in actions)
-          PopupMenuItem<Object?>(
-            value: a,
-            child: Row(
-              children: [
-                a.icon,
-                SizedBox(width: c.space(12)),
-                Flexible(child: Text(a.label)),
-              ],
-            ),
-          ),
+        for (final a in actions) actionItem<Object?>(a),
         const PopupMenuDivider(),
         for (final e in itemBuilder(c)) e as PopupMenuEntry<Object?>,
       ],

@@ -8,7 +8,9 @@ import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/adaptive_sheet.dart';
+import '../../../../design/widgets/app_form.dart';
 import '../../../../design/widgets/corner_clip.dart';
+import '../../../../design/widgets/page_parts.dart';
 import 'mini_app_frame.dart';
 import 'mini_app_state.dart';
 import 'telegram_launch.dart';
@@ -212,22 +214,34 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
             'cancel' => m.cancelButtonLabel,
             _ => context.l10n.close,
           };
-    return showDialog<String>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: popup.title.isEmpty ? null : Text(popup.title),
-        content: Text(popup.message),
-        actions: [
-          for (final b in popup.buttons)
-            TextButton(
-              style: b.type == 'destructive'
-                  ? TextButton.styleFrom(foregroundColor: Theme.of(c).colorScheme.error)
-                  : null,
-              onPressed: () => Navigator.pop(c, b.id),
-              child: Text(label(b)),
-            ),
-        ],
+    return showAppForm<String>(
+      context,
+      Builder(
+        builder: (context) => Padding(
+          padding: context.insets(const EdgeInsets.fromLTRB(16, 4, 16, 16)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Flexible(
+                child: SingleChildScrollView(
+                  child: SheetTitle(popup.title.isEmpty ? widget.title : popup.title, text: popup.message),
+                ),
+              ),
+              for (final (i, b) in popup.buttons.indexed) ...[
+                if (i > 0) SizedBox(height: context.space(4)),
+                WideButton(
+                  label: label(b),
+                  quiet: i > 0,
+                  danger: b.type == 'destructive',
+                  onPressed: () => Navigator.pop(context, b.id),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
+      maxWidth: 440,
     );
   }
 
@@ -244,18 +258,14 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
   Future<void> _askClose() async {
     if (_state.closeConfirm) {
       final m = MaterialLocalizations.of(context);
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (c) => AlertDialog(
-          title: Text(widget.title),
-          content: Text(context.l10n.youHaveUnsavedChanges),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(m.cancelButtonLabel)),
-            TextButton(onPressed: () => Navigator.pop(c, true), child: Text(context.l10n.leave)),
-          ],
-        ),
+      final ok = await askFirst(
+        context,
+        title: widget.title,
+        text: context.l10n.youHaveUnsavedChanges,
+        action: context.l10n.leave,
+        cancel: m.cancelButtonLabel,
       );
-      if (ok != true) return;
+      if (!ok) return;
     }
     close();
   }

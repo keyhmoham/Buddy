@@ -7,8 +7,10 @@ import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/panel_header.dart';
+import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/sheet_body.dart';
 import '../../../design/widgets/skeleton.dart';
@@ -50,26 +52,22 @@ class _WidgetsLibraryPanel extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: context.insetsDirectional(
-                EdgeInsetsDirectional.fromSTEB(compact ? 12 : 20, compact ? 8 : 16, 8, 0),
-              ),
+              padding: context.insetsDirectional(EdgeInsetsDirectional.fromSTEB(20, compact ? 8 : 16, 16, 0)),
               child: PanelHeader(
-                icon: AppIcons.miniApps,
                 title: context.l10n.widgetsWindows,
                 subtitle: context.l10n.pinnedWidgetsAndWindowsFromEvery,
                 onClose: () => Navigator.of(context).maybePop(),
                 actions: [
-                  IconButton(
+                  RoundAction(
+                    icon: AppIcons.refreshCw,
                     tooltip: context.l10n.refresh,
                     onPressed: () => ref
                       ..invalidate(mySpacesProvider)
                       ..invalidate(libraryPinsProvider),
-                    icon: const Icon(AppIcons.refreshCw),
                   ),
                 ],
               ),
             ),
-            if (read.isLoading) const LinearProgressIndicator(minHeight: 2),
           ],
         ),
         body: _body(context, read),
@@ -119,8 +117,7 @@ class _WidgetsLibraryPanel extends ConsumerWidget {
           child: TabBarView(
             controller: controller,
             children: [
-              for (final space in spaces)
-                _SpacePinsGrid(space: space, onOpenSpace: () => _openSpace(context, space.name)),
+              for (final space in spaces) _SpacePins(space: space, onOpenSpace: () => _openSpace(context, space.name)),
             ],
           ),
         ),
@@ -129,8 +126,8 @@ class _WidgetsLibraryPanel extends ConsumerWidget {
   }
 }
 
-class _SpacePinsGrid extends ConsumerWidget {
-  const _SpacePinsGrid({required this.space, required this.onOpenSpace});
+class _SpacePins extends ConsumerWidget {
+  const _SpacePins({required this.space, required this.onOpenSpace});
 
   final Workspace space;
   final VoidCallback onOpenSpace;
@@ -150,38 +147,20 @@ class _SpacePinsGrid extends ConsumerWidget {
     return CustomScrollView(
       slivers: [
         SliverPadding(
-          padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 0, 12, 8)),
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: 16)),
           sliver: SliverToBoxAdapter(
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    context.l10n.pinnedIn(pins.length, space.name),
-                    style: Theme.of(
-                      context,
-                    ).textTheme.labelLarge?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  ),
-                ),
-                TextButton.icon(
-                  onPressed: onOpenSpace,
-                  icon: Icon(AppIcons.externalLink, size: context.iconSize(16)),
-                  label: Text(context.l10n.openWorkspace),
-                ),
-              ],
+            child: SectionTitle(
+              context.l10n.pinnedIn(pins.length, space.name),
+              more: context.l10n.openWorkspace,
+              onMore: onOpenSpace,
             ),
           ),
         ),
         SliverPadding(
           padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 20)),
-          sliver: SliverGrid.builder(
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 220,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: .92,
-            ),
+          sliver: SliverListCard(
             itemCount: pins.length,
-            itemBuilder: (context, i) => _PinCard(item: pins[i], onOpen: onOpenSpace),
+            itemBuilder: (context, i) => _PinRow(item: pins[i], onOpen: onOpenSpace),
           ),
         ),
       ],
@@ -189,65 +168,26 @@ class _SpacePinsGrid extends ConsumerWidget {
   }
 }
 
-class _PinCard extends StatelessWidget {
-  const _PinCard({required this.item, required this.onOpen});
+class _PinRow extends StatelessWidget {
+  const _PinRow({required this.item, required this.onOpen});
 
   final LibraryPin item;
   final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final detail = [
       if (item.room.isNotEmpty) item.room,
       if (item.pin.argsSummary.isNotEmpty) item.pin.argsSummary,
     ].join(' · ');
-    final shape = ThemeChrome.cardShape(context);
-    return Material(
-      color: ThemeChrome.cardFillColor(context),
-      shape: shape,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        customBorder: shape,
-        onTap: onOpen,
-        child: Padding(
-          padding: context.insets(const EdgeInsets.fromLTRB(14, 14, 14, 12)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: ToolAvatar(tool: item.pin.tool, name: item.pin.name, size: 40),
-              ),
-              SizedBox(height: context.space(12)),
-              Text(
-                item.pin.label.isEmpty ? context.l10n.window : item.pin.label,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: context.weight(700), height: 1.2),
-              ),
-              if (detail.isNotEmpty) ...[
-                SizedBox(height: context.space(4)),
-                Text(
-                  detail,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                ),
-              ],
-              const Spacer(),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Icon(
-                  AppIcons.pinFilled,
-                  size: context.iconSize(16),
-                  color: scheme.primary.withValues(alpha: .85),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return AppRow(
+      title: item.pin.label.isEmpty ? context.l10n.window : item.pin.label,
+      leading: ToolAvatar(tool: item.pin.tool, name: item.pin.name, size: 44),
+      subtitle: detail.isEmpty
+          ? null
+          : Text(detail, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppRow.subtitleStyle(context)),
+      end: const RowArrow(),
+      onTap: onOpen,
     );
   }
 }

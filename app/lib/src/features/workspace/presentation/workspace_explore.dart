@@ -9,6 +9,7 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/app_chip.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/near_end.dart';
 import '../../../design/widgets/overlay_panels.dart';
@@ -305,11 +306,7 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
                   ],
                 ),
               ),
-              if (count != null)
-                Chip(
-                  avatar: Icon(AppIcons.spark, size: context.iconSize(13)),
-                  label: Text(context.l10n.countFound(count), style: TextStyle(fontSize: context.text.small)),
-                ),
+              if (count != null) AppChip(label: context.l10n.countFound(count), icon: AppIcons.spark),
             ],
           ),
         ),

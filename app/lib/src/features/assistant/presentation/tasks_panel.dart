@@ -11,6 +11,7 @@ import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
+import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/docked_panel.dart';
 import '../../../design/widgets/page_app_bar.dart';
@@ -219,9 +220,9 @@ class TaskRow extends StatelessWidget {
   }
 
   Future<void> _answer(BuildContext context) async {
-    final text = await askText(context, context.l10n.answer3, lines: 3);
-    if (text == null || text.trim().isEmpty || !context.mounted) return;
-    await _do(context, 'task_answer', {'text': text.trim()});
+    final text = await askText(context, title: context.l10n.answer3, lines: 3, action: context.l10n.send);
+    if (text == null || !context.mounted) return;
+    await _do(context, 'task_answer', {'text': text});
   }
 
   /// What can be done about it, the likeliest first.

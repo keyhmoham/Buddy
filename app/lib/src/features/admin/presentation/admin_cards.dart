@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
-import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/glass_surface.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/row_parts.dart';
 import 'admin_tone.dart';
-import 'admin_widgets.dart';
 
 /// A key figure. [progress] adds a thin meter under the value, [footer] any
-/// small visual (a sparkline, a stacked bar).
+/// small visual (a sparkline, a stacked bar). [tone] colours what stands beside
+/// the figure, never the figure itself, which has to be read.
 class AdminStatCard extends StatelessWidget {
   const AdminStatCard({
     super.key,
@@ -36,92 +38,122 @@ class AdminStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final accent = tone ?? scheme.primary;
-    final body = Padding(
-      padding: context.insets(const EdgeInsets.fromLTRB(18, 16, 18, 16)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              if (icon != null) ...[
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: ShapeDecoration(
-                    color: accent.withValues(alpha: .16),
-                    shape: context.style.shapeOf(context.corners(12)),
+    final p = context.palette;
+    final accent = tone ?? Theme.of(context).colorScheme.primary;
+    return GlassSurface(
+      onTap: onTap,
+      child: Padding(
+        padding: context.insets(const EdgeInsets.all(16)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: context.iconSize(18), color: accent),
+                  SizedBox(width: context.space(8)),
+                ],
+                Expanded(
+                  child: Text(
+                    context.l10n.dataLoose(label),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppRow.subtitleStyle(context),
                   ),
-                  child: Icon(icon, size: context.iconSize(19), color: accent),
                 ),
-                SizedBox(width: context.space(10)),
+                if (onTap != null) Icon(AppIcons.chevronForward, size: context.iconSize(16), color: p.muted),
               ],
-              Expanded(
-                child: Text(
-                  context.l10n.dataLoose(label),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: context.text.label,
-                    fontWeight: context.weight(600),
-                    color: scheme.onSurfaceVariant,
-                  ),
+            ),
+            SizedBox(height: context.space(6)),
+            // Live values cross-fade in place instead of re-rendering the card.
+            AnimatedSwitcher(
+              duration: context.motion(260),
+              layoutBuilder: (current, previous) =>
+                  Stack(alignment: AlignmentDirectional.centerStart, children: [...previous, ?current]),
+              child: Text(
+                context.l10n.dataLoose(value),
+                key: ValueKey(value),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: context.text.title,
+                  height: 1.2,
+                  color: p.ink,
+                  fontWeight: context.weight(700),
                 ),
               ),
-              if (onTap != null)
-                Icon(AppIcons.arrowUpRight, size: context.iconSize(17), color: scheme.onSurfaceVariant),
+            ),
+            if (progress != null) ...[
+              SizedBox(height: context.space(8)),
+              AppMeter(value: progress!, color: accent, height: 6),
             ],
-          ),
-          SizedBox(height: context.space(12)),
-          // Live values cross-fade in place instead of re-rendering the card.
-          AnimatedSwitcher(
-            duration: context.motion(260),
-            transitionBuilder: (child, animation) => FadeTransition(
-              opacity: animation,
-              child: SlideTransition(
-                position: Tween(
-                  begin: const Offset(0, .25),
-                  end: Offset.zero,
-                ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
-                child: child,
+            if (hint != null && hint!.isNotEmpty) ...[
+              SizedBox(height: context.space(4)),
+              Text(
+                context.l10n.dataLoose(hint!),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(height: 1.35, fontSize: context.text.small, color: p.secondary),
               ),
-            ),
-            layoutBuilder: (current, previous) =>
-                Stack(alignment: AlignmentDirectional.centerStart, children: [...previous, ?current]),
-            child: Text(
-              context.l10n.dataLoose(value),
-              key: ValueKey(value),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 30,
-                height: 1.05,
-                letterSpacing: -.6,
-                color: tone ?? scheme.onSurface,
-                fontWeight: context.weight(700),
-              ),
-            ),
-          ),
-          if (progress != null) ...[SizedBox(height: context.space(12)), AppMeter(value: progress!, color: accent)],
-          if (hint != null) ...[
-            SizedBox(height: context.space(8)),
-            Text(
-              context.l10n.dataLoose(hint!),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(height: 1.3, fontSize: context.text.small, color: scheme.onSurfaceVariant),
-            ),
+            ],
+            if (footer != null) ...[SizedBox(height: context.space(12)), footer!],
           ],
-          if (footer != null) ...[SizedBox(height: context.space(12)), footer!],
-        ],
+        ),
       ),
     );
-    return GlassSurface(borderRadius: BorderRadius.circular(AppShape.innerOf(context) + 4), onTap: onTap, child: body);
   }
 }
 
-/// A titled tonal surface grouping related content.
+/// The name of a part of a page, what it is about, and what can be done with
+/// all of it. It stands above the part, as everywhere in the app.
+class AdminSectionTitle extends StatelessWidget {
+  const AdminSectionTitle(this.title, {super.key, this.subtitle, this.trailing, this.more, this.onMore});
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+
+  /// Where the rest of it is, as words at the end of the line.
+  final String? more;
+  final VoidCallback? onMore;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: context.insets(const EdgeInsets.fromLTRB(4, 0, 4, 6)),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(header: true, child: Text(context.l10n.dataLoose(title), style: SectionTitle.styleOf(context))),
+              if (subtitle case final about? when about.isNotEmpty)
+                Text(
+                  context.l10n.dataLoose(about),
+                  style: TextStyle(color: context.palette.secondary, fontSize: context.text.small, height: 1.4),
+                ),
+            ],
+          ),
+        ),
+        if (onMore != null)
+          Semantics(
+            button: true,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onMore,
+              child: Padding(
+                padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 24)),
+                child: Text(more ?? '', style: SectionTitle.styleOf(context, color: context.palette.accentText)),
+              ),
+            ),
+          ),
+        if (trailing != null) ...[SizedBox(width: context.space(12)), trailing!],
+      ],
+    ),
+  );
+}
+
+/// A part of a page in its own card, under its name.
 class AdminSectionCard extends StatelessWidget {
   const AdminSectionCard({
     super.key,
@@ -129,87 +161,41 @@ class AdminSectionCard extends StatelessWidget {
     required this.child,
     this.subtitle,
     this.trailing,
-    this.icon,
-    this.padding,
+    this.more,
+    this.onMore,
   });
 
   final String title;
   final String? subtitle;
   final Widget? trailing;
-  final IconData? icon;
+  final String? more;
+  final VoidCallback? onMore;
   final Widget child;
-  final EdgeInsets? padding;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    // Glass Material so list tiles inside the card paint ink on the frost.
-    return GlassSurface(
-      borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 18, 14, 0)),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, size: context.iconSize(20), color: scheme.primary),
-                  SizedBox(width: context.space(10)),
-                ],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.l10n.dataLoose(title),
-                        style: TextStyle(
-                          color: scheme.onSurface,
-                          fontSize: context.text.lead,
-                          fontWeight: context.weight(700),
-                          letterSpacing: -.1,
-                        ),
-                      ),
-                      if (subtitle != null) ...[
-                        SizedBox(height: context.space(3)),
-                        Text(
-                          context.l10n.dataLoose(subtitle!),
-                          style: TextStyle(color: scheme.onSurfaceVariant, fontSize: context.text.small, height: 1.3),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                ?trailing,
-              ],
-            ),
-          ),
-          SizedBox(height: trailing == null ? context.space(10) : context.space(4)),
-          SizedBox(
-            width: double.infinity,
-            child: Padding(padding: padding ?? context.insets(const EdgeInsets.all(18)), child: child),
-          ),
-        ],
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      AdminSectionTitle(title, subtitle: subtitle, trailing: trailing, more: more, onMore: onMore),
+      GlassSurface(
+        child: Padding(padding: context.insets(const EdgeInsets.all(16)), child: child),
       ),
-    );
-  }
+    ],
+  );
 }
 
-/// A prominent banner in the primary container colour.
+/// The state of the whole page in one sentence, with a chart of it at the end.
 class AdminHeroCard extends StatelessWidget {
   const AdminHeroCard({
     super.key,
     required this.title,
     required this.message,
-    this.icon,
     this.visual,
     this.actions = const [],
     this.tone,
   });
   final String title;
   final String message;
-  final IconData? icon;
   final Widget? visual;
   final List<Widget> actions;
   final Color? tone;
@@ -219,166 +205,96 @@ class AdminHeroCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final background = tone == null
         ? ThemeRoles.selectedFill(context)
-        : Color.alphaBlend(tone!.withValues(alpha: .16), scheme.surface);
-    final foreground = tone == null ? ThemeRoles.selectedInk(context) : scheme.onSurface;
-    final text = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (icon != null) ...[
-          Icon(icon, color: foreground, size: context.iconSize(28)),
-          SizedBox(height: context.space(10)),
-        ],
-        Text(
-          context.l10n.dataLoose(title),
-          style: TextStyle(
-            color: foreground,
-            fontSize: context.text.title,
-            height: 1.1,
-            letterSpacing: -.5,
-            fontWeight: context.weight(700),
-          ),
-        ),
-        SizedBox(height: context.space(8)),
-        Text(
-          context.l10n.dataLoose(message),
-          style: TextStyle(color: foreground.withValues(alpha: .82), fontSize: context.text.body, height: 1.35),
-        ),
-        if (actions.isNotEmpty) ...[
-          SizedBox(height: context.space(16)),
-          Wrap(spacing: context.space(8), runSpacing: context.space(8), children: actions),
-        ],
-      ],
-    );
+        : Color.alphaBlend(tone!.withValues(alpha: .14), scheme.surface);
+    final ink = tone == null ? ThemeRoles.selectedInk(context) : scheme.onSurface;
     return Container(
-      padding: context.insets(const EdgeInsets.all(24)),
-      decoration: ShapeDecoration(color: background, shape: context.style.shape(AppShape.innerOf(context) + 4)),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          if (visual == null) return text;
-          if (constraints.maxWidth < 520) {
-            return Column(
+      padding: context.insets(const EdgeInsets.all(20)),
+      decoration: ShapeDecoration(color: background, shape: context.style.shape(AppShape.innerOf(context))),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                text,
-                SizedBox(height: context.space(18)),
-                visual!,
+                Text(
+                  context.l10n.dataLoose(title),
+                  style: TextStyle(
+                    color: ink,
+                    fontSize: context.text.title,
+                    height: 1.2,
+                    fontWeight: context.weight(700),
+                  ),
+                ),
+                SizedBox(height: context.space(4)),
+                Text(
+                  context.l10n.dataLoose(message),
+                  style: TextStyle(color: ink, fontSize: context.text.label, height: 1.4),
+                ),
+                if (actions.isNotEmpty) ...[
+                  SizedBox(height: context.space(12)),
+                  Wrap(spacing: context.space(8), runSpacing: context.space(8), children: actions),
+                ],
               ],
-            );
-          }
-          return Row(
-            children: [
-              Expanded(child: text),
-              SizedBox(width: context.space(24)),
-              visual!,
-            ],
-          );
-        },
+            ),
+          ),
+          if (visual != null) ...[
+            SizedBox(width: context.space(16)),
+            SizedBox.square(dimension: 104, child: FittedBox(child: visual)),
+          ],
+        ],
       ),
     );
   }
 }
 
+/// How something is doing, as words beside a dot in the colour of it.
+class AdminStatusText extends StatelessWidget {
+  const AdminStatusText(this.status, {super.key});
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final word = status.toLowerCase().trim();
+    final label = word.isEmpty ? 'unknown' : word;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(color: adminToneColor(context, adminTone(word)), shape: BoxShape.circle),
+        ),
+        SizedBox(width: context.space(6)),
+        Flexible(
+          child: Text(
+            context.l10n.dataLoose('${label[0].toUpperCase()}${label.substring(1)}'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: context.palette.ink,
+              fontSize: context.text.small,
+              height: 1.4,
+              fontWeight: context.weight(600),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// [AdminStatusText] on its own ground, at the end of a row.
 class AdminStatusPill extends StatelessWidget {
   const AdminStatusPill(this.status, {super.key});
   final String status;
 
   @override
-  Widget build(BuildContext context) {
-    final normalized = status.toLowerCase().trim();
-    final color = adminToneColor(context, adminTone(normalized));
-    final label = normalized.isEmpty ? 'unknown' : normalized;
-    return Container(
-      padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(8, 4, 10, 4)),
-      decoration: ShapeDecoration(
-        color: color.withValues(alpha: .15),
-        shape: context.style.shapeOf(context.corners(999)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 7,
-            height: 7,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          SizedBox(width: context.space(6)),
-          Flexible(
-            child: Text(
-              context.l10n.dataLoose('${label[0].toUpperCase()}${label.substring(1)}'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: color, fontSize: context.text.small, fontWeight: context.weight(700)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A round avatar with initials in a colour derived from [name], so the same
-/// person always gets the same colour.
-
-/// A large tappable action with an icon badge.
-class ActionTile extends StatelessWidget {
-  const ActionTile({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    this.tone,
-  });
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  final Color? tone;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final color = tone ?? scheme.primary;
-    return Material(
-      color: context.surfaceColor(SurfaceRole.card),
-      shape: context.style.shape(AppShape.innerOf(context) + 4),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: context.insets(const EdgeInsets.all(18)),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: ShapeDecoration(
-                  color: color.withValues(alpha: .16),
-                  shape: context.style.shape(context.corner(16)),
-                ),
-                child: Icon(icon, color: color),
-              ),
-              SizedBox(width: context.space(14)),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AdminText(title, style: TextStyle(fontWeight: context.weight(700))),
-                    SizedBox(height: context.space(2)),
-                    AdminText(
-                      subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(8, 3, 10, 3)),
+    decoration: ShapeDecoration(
+      color: adminToneColor(context, adminTone(status)).withValues(alpha: .15),
+      shape: context.style.shapeOf(context.corners(999)),
+    ),
+    child: AdminStatusText(status),
+  );
 }

@@ -196,7 +196,6 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
           SizedBox(height: context.space(18)),
           AdminSectionCard(
             title: context.l10n.creditsThatExpire,
-            icon: AppIcons.hourglass,
             subtitle: context.l10n.grantedCreditsAreUsedFirstAnd,
             child: Column(
               children: [

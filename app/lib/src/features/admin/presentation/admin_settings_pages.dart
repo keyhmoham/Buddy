@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
+import '../../../design/widgets/app_chip.dart';
 import 'admin_machine_editor.dart';
 import 'admin_model_editors.dart';
 import 'admin_page_host.dart';
@@ -36,13 +37,12 @@ Widget agenticEnginePage(AdminPageHostState host) {
       SizedBox(height: host.context.space(16)),
       Wrap(
         spacing: host.context.space(8),
-        runSpacing: host.context.space(8),
         children: [
           for (final e in engines.entries)
-            ChoiceChip(
-              label: AdminText(e.value),
+            AppChip(
+              label: e.value,
               selected: e.key == current,
-              onSelected: (_) {
+              onTap: () {
                 if (e.key != current) {
                   host.widget.onDirectAction('settings', 'update', {'agentic_engine': e.key});
                 }

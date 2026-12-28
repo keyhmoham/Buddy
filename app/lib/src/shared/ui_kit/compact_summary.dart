@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
+import '../../design/widgets/app_chip.dart';
 import '../elpian/frontend_presentation.dart';
 
 String _s(Object? v) => v == null ? '' : '$v';
@@ -285,15 +286,7 @@ class _Medium extends StatelessWidget {
             const Spacer(),
             Wrap(
               spacing: context.space(6),
-              children: [
-                for (final c in s.chips.take(3))
-                  Chip(
-                    visualDensity: VisualDensity.compact,
-                    label: Text(c.text, style: TextStyle(fontSize: context.text.small)),
-                    padding: EdgeInsets.zero,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-              ],
+              children: [for (final c in s.chips.take(3)) AppChip(label: c.text)],
             ),
           ],
         ],

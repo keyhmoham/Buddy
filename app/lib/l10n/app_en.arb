@@ -4609,13 +4609,13 @@
       "name": {}
     }
   },
-  "appsGiveThisSpaceSAgents": "Apps give this space’s agents and people new abilities. Search the directory, and one that runs with your own account asks you to sign in at its own website, once.",
+  "appsGiveThisSpaceSAgents": "Give the agents and people here new abilities.",
   "onThisNode": "On this node",
   "everyAvailableAppIsAlreadyHere": "Every available app is already here.",
   "signInWithYourOwnAccount": "Sign in with your own account",
   "readyToUse": "Ready to use",
   "orConnectAnMcpServerBy": "Or connect an MCP server by its address",
-  "serverAddress": "Server address",
+  "serverAddress": "App address",
   "addServer": "Add server",
   "connectYour": "Connect your {label}",
   "@connectYour": {
@@ -4647,7 +4647,12 @@
       "name": {}
     }
   },
-  "thisProviderNeedsAnOauthClient": "This provider needs an OAuth client you create. Give it this redirect address, then paste the client id.",
+  "thisProviderNeedsAnOauthClient": "{name} asks you to register an app with it first. Give it this return address, then paste the client id it shows you.",
+  "@thisProviderNeedsAnOauthClient": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "copyRedirectAddress": "Copy redirect address",
   "clientSecretIfItHasOne": "Client secret (if it has one)",
   "signInWith": "Sign in with {name}",
@@ -4656,7 +4661,7 @@
       "name": {}
     }
   },
-  "useAKeyOrTokenInstead": "Use a key or token instead",
+  "useAKeyOrTokenInstead": "Use a key instead",
   "useTheLoginGaveYou": "Use the login {name} gave you.",
   "@useTheLoginGaveYou": {
     "placeholders": {
@@ -4700,7 +4705,7 @@
   "thisProviderNeedsAnOauthClient2": "This provider needs an OAuth client you create.",
   "theProvider": "the provider",
   "thatAppAnsweredButNotAs": "That app answered, but not as an MCP server. It may have moved: try another.",
-  "theMcpDirectoryCouldNotBe": "The MCP directory could not be reached just now.",
+  "theMcpDirectoryCouldNotBe": "The app directory could not be reached just now.",
   "theMcpDirectoryIsNotSet": "The MCP directory is not set up on this node yet. An administrator adds a Glama API key. You can still connect an app by its address below.",
   "nothingIsListedForThisFilter": "Nothing is listed for this filter.",
   "noMatchingAppsTryADifferent": "No matching apps. Try a different word, or connect the app by its address below.",
@@ -5218,14 +5223,6 @@
       "chatId": {}
     }
   },
-  "gatewayexception": "GatewayException({status}, {code}): {message}",
-  "@gatewayexception": {
-    "placeholders": {
-      "status": {},
-      "code": {},
-      "message": {}
-    }
-  },
   "conversation": "Conversation",
   "managedElpianVm": "Managed · Elpian VM",
   "managedQuickjs": "Managed · QuickJS",
@@ -5242,14 +5239,6 @@
       "year": {},
       "value": {},
       "value2": {}
-    }
-  },
-  "apiexception": "ApiException({status}, {code}): {message}",
-  "@apiexception": {
-    "placeholders": {
-      "status": {},
-      "code": {},
-      "message": {}
     }
   },
   "theServerDidNotAnswerIn": "The server did not answer in time",
@@ -6297,5 +6286,72 @@
   "hideDesk": "Hide desk",
   "hideRoutines": "Hide routines",
   "hideWork": "Hide work",
-  "hiddenUntilSomethingNew": "Hidden until something new is added. Ask an agent in the chat to bring it back."
+  "hiddenUntilSomethingNew": "Hidden until something new is added. Ask an agent in the chat to bring it back.",
+  "somethingWentWrong": "Something went wrong. Try again.",
+  "addOrganization": "Add an organization",
+  "editOrganization": "Edit the organization",
+  "weSentACodeTo": "We sent a code to {email}. Type it here with the password you want.",
+  "@weSentACodeTo": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "enterANumberFrom": "Enter a number from {least} up.",
+  "@enterANumberFrom": {
+    "placeholders": {
+      "least": {}
+    }
+  },
+  "thatIsNoPhoneNumber": "That is not a phone number.",
+  "iconOptional": "Icon (optional)",
+  "colorOptional": "Colour (optional)",
+  "sendItAgain": "Send it again",
+  "sendAgainIn": "Send again in {seconds} s",
+  "@sendAgainIn": {
+    "placeholders": {
+      "seconds": {}
+    }
+  },
+  "returnAddress": "Return address",
+  "isPublished": "{name} is published.",
+  "@isPublished": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "output": "Output",
+  "cpu": "Processor",
+  "whatItMayDo": "What it may do",
+  "asTheNodeAllows": "As this server allows",
+  "writingWorkflows": "Writing workflows",
+  "prompt": "Question",
+  "markupPercent": "Markup (%)",
+  "useLatinLettersOrDigits": "Use letters a to z or digits.",
+  "imageModelOptional": "Image model (optional)",
+  "steps": "Steps",
+  "noStepsRan": "No steps ran.",
+  "rolledBack": "Rolled back",
+  "log": "Log",
+  "cancelling": "Cancelling…",
+  "cancelRun": "Cancel the run",
+  "createdUpdatedUnchanged": "{created} created, {updated} updated, {unchanged} unchanged",
+  "@createdUpdatedUnchanged": {
+    "placeholders": {
+      "created": {},
+      "updated": {},
+      "unchanged": {}
+    }
+  },
+  "fromTheDirectory": "From the directory",
+  "notListed": "Not listed?",
+  "addByAddress": "Add by address",
+  "pasteTheAddressItsMakerGives": "Paste the address its maker gives you.",
+  "quality": "Quality",
+  "whatAgentsMayDoWithIt": "What agents may do with it.",
+  "nothingForNow": "Nothing for now",
+  "itsLook": "Its look",
+  "moreSettings": "More settings",
+  "stepsAbilitiesAndItsComputer": "Steps, abilities and its computer",
+  "choose": "Choose",
+  "noWorkYet": "No work yet"
 }

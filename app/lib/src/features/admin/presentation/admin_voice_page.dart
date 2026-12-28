@@ -5,6 +5,7 @@ import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/app_text_field.dart';
 import 'admin_ai_pages.dart';
 import 'admin_cards.dart';
 import 'admin_page_host.dart';
@@ -21,7 +22,6 @@ Widget voicePage(AdminPageHostState host) {
       children: [
         AdminSectionCard(
           title: host.context.l10n.liveVoice,
-          icon: AppIcons.speech,
           subtitle: host.context.l10n.powersTalkOnTheHomeDecillion,
           child: AdminText(
             providers.isEmpty
@@ -102,7 +102,6 @@ Widget voiceRoleCard(
 
   return AdminSectionCard(
     title: title,
-    icon: icon,
     subtitle: subtitle,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,18 +145,14 @@ Widget voiceRoleCard(
         ),
         if (showVoiceName) ...[
           SizedBox(height: host.context.space(18)),
-          TextFormField(
+          AppTextField(
             key: ValueKey('voice-name-$role-$voice'),
             initialValue: voice,
-            textInputAction: TextInputAction.done,
-            decoration: InputDecoration(
-              labelText: host.context.l10n.voiceNameOptional,
-              hintText: host.context.l10n.afHeartAlloyPuck,
-              border: const OutlineInputBorder(),
-              helperText: host.context.l10n.pressEnterToSaveLeaveBlank,
-            ),
-            onFieldSubmitted: (value) =>
-                host.widget.onDirectAction('llm', 'llm_voice_set', body(voiceName: value.trim())),
+            label: host.context.l10n.voiceNameOptional,
+            hint: host.context.l10n.afHeartAlloyPuck,
+            help: host.context.l10n.pressEnterToSaveLeaveBlank,
+            action: TextInputAction.done,
+            onSubmitted: (value) => host.widget.onDirectAction('llm', 'llm_voice_set', body(voiceName: value.trim())),
           ),
         ],
       ],

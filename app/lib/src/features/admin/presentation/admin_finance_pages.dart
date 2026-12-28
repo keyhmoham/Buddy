@@ -15,6 +15,7 @@ import 'admin_cards.dart';
 import 'admin_charts.dart';
 import 'admin_format.dart';
 import 'admin_page_host.dart';
+import 'admin_rows.dart';
 import 'admin_table.dart';
 import 'admin_tone.dart';
 import 'admin_widgets.dart';
@@ -123,12 +124,10 @@ Widget financePage(AdminPageHostState host) {
         children: [
           AdminSectionCard(
             title: host.context.l10n.whatCustomersSpentItOn,
-            icon: AppIcons.chartPie,
             child: AdminDonutPanel(center: money(charged['total']), caption: 'spent', slices: components),
           ),
           AdminSectionCard(
             title: host.context.l10n.whereItEndedUp,
-            icon: AppIcons.split,
             child: Column(
               children: [
                 AdminStackedBar(slices: destinations, height: 22),
@@ -146,7 +145,6 @@ Widget financePage(AdminPageHostState host) {
       SizedBox(height: host.context.space(16)),
       AdminSectionCard(
         title: host.context.l10n.computersProviderBillVsWhatYou,
-        icon: AppIcons.arrowLeftRight,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final margin = billed <= 0 ? 0.0 : (billed - bill) / billed;
@@ -201,7 +199,6 @@ Widget financePage(AdminPageHostState host) {
       SizedBox(height: host.context.space(16)),
       AdminSectionCard(
         title: host.context.l10n.ledgerCheck,
-        icon: balanced ? AppIcons.badgeCheck : AppIcons.circleAlert,
         trailing: IconButton.filledTonal(
           tooltip: host.context.l10n.reconcileWallets,
           onPressed: host.widget.onRefresh,
@@ -327,7 +324,6 @@ Widget purchasesPage(AdminPageHostState host) {
       SizedBox(height: host.context.space(16)),
       AdminSectionCard(
         title: host.context.l10n.purchasesByOutcome,
-        icon: AppIcons.chartColumnStacked,
         child: AdminStackedBar(
           height: 20,
           slices: [
@@ -339,11 +335,7 @@ Widget purchasesPage(AdminPageHostState host) {
         ),
       ),
       SizedBox(height: host.context.space(18)),
-      AdminSearchField(
-        controller: host.search,
-        hint: host.context.l10n.searchEmailProductOrStatus,
-        onChanged: (_) => host.update(() {}),
-      ),
+      host.searchBar(host.context.l10n.searchEmailProductOrStatus),
       SizedBox(height: host.context.space(12)),
       AdminFilterChips<String>(
         selected: host.filter,
@@ -497,64 +489,44 @@ Widget payoutsPage(AdminPageHostState host) {
         ],
       ),
       SizedBox(height: host.context.space(16)),
-      AdminSectionCard(
+      AdminList(
         title: host.context.l10n.queue,
-        icon: AppIcons.banknote,
         subtitle: host.context.l10n.payCreatorsExternallyThenRecordThe,
-        padding: host.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
-        child: ordered.isEmpty
-            ? AdminEmptyState(
-                host.context.l10n.noPayouts,
-                host.context.l10n.creatorWithdrawalRequestsWillAppearHere,
-                icon: AppIcons.banknote,
-              )
-            : Column(
-                children: [
-                  for (final p in ordered)
-                    ExpansionTile(
-                      shape: host.context.style.shape(AppShape.controlOf(host.context)),
-                      collapsedShape: host.context.style.shape(AppShape.controlOf(host.context)),
-                      initiallyExpanded: '${p['status']}' == 'pending' && identical(p, ordered.first),
-                      leading: AppAvatar('${p['handle'] ?? p['account_id'] ?? '?'}', size: 40),
-                      title: AdminText(
-                        '${(p['handle'] ?? '').toString().isEmpty ? p['account_id'] ?? 'Creator' : '@${p['handle']}'}',
-                        style: TextStyle(fontWeight: host.context.weight(700)),
-                      ),
-                      subtitle: AdminText(
-                        '${money(p['amount'])} · ${adminDate(p['created_at'])} · ${p['method'] ?? 'external'}',
-                      ),
-                      trailing: AdminStatusPill('${p['status'] ?? 'pending'}'),
-                      childrenPadding: host.context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 14)),
-                      children: [
-                        for (final e in asJsonMap(p['destination']).entries)
-                          AdminKeyValue(humanKey(e.key), '${e.value}', mono: true),
-                        if (p['destination'] is String)
-                          AdminKeyValue(host.context.l10n.destination, '${p['destination']}', mono: true),
-                        AdminKeyValue(host.context.l10n.requestId, '${p['id'] ?? p['request_id']}', mono: true),
-                        if ('${p['status']}' == 'pending') ...[
-                          SizedBox(height: host.context.space(8)),
-                          Wrap(
-                            alignment: WrapAlignment.end,
-                            spacing: host.context.space(8),
-                            runSpacing: host.context.space(8),
-                            children: [
-                              OutlinedButton.icon(
-                                onPressed: () => resolvePayout(host, p, 'rejected'),
-                                icon: Icon(AppIcons.undo2, size: host.context.iconSize(18)),
-                                label: AdminText(host.context.l10n.rejectAndReturnFunds),
-                              ),
-                              FilledButton.icon(
-                                onPressed: () => resolvePayout(host, p, 'paid'),
-                                icon: Icon(AppIcons.badgeDollarSign, size: host.context.iconSize(18)),
-                                label: AdminText(host.context.l10n.markPaid),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ],
+        rows: [
+          for (final p in ordered)
+            AdminFold(
+              leading: AppAvatar('${p['handle'] ?? p['account_id'] ?? '?'}', size: 40),
+              title: '${(p['handle'] ?? '').toString().isEmpty ? p['account_id'] ?? 'Creator' : '@${p['handle']}'}',
+              subtitle: '${money(p['amount'])} · ${adminDate(p['created_at'])} · ${p['method'] ?? 'external'}',
+              status: '${p['status'] ?? 'pending'}',
+              open: '${p['status']}' == 'pending' && identical(p, ordered.first),
+              children: [
+                for (final e in asJsonMap(p['destination']).entries)
+                  AdminKeyValue(humanKey(e.key), '${e.value}', mono: true),
+                if (p['destination'] is String)
+                  AdminKeyValue(host.context.l10n.destination, '${p['destination']}', mono: true),
+                AdminKeyValue(host.context.l10n.requestId, '${p['id'] ?? p['request_id']}', mono: true),
+                if ('${p['status']}' == 'pending') ...[
+                  SizedBox(height: host.context.space(8)),
+                  AdminChoices([
+                    OutlinedButton.icon(
+                      onPressed: () => resolvePayout(host, p, 'rejected'),
+                      icon: Icon(AppIcons.undo2, size: host.context.iconSize(18)),
+                      label: AdminText(host.context.l10n.rejectAndReturnFunds),
                     ),
+                    FilledButton.icon(
+                      onPressed: () => resolvePayout(host, p, 'paid'),
+                      icon: Icon(AppIcons.badgeDollarSign, size: host.context.iconSize(18)),
+                      label: AdminText(host.context.l10n.markPaid),
+                    ),
+                  ]),
                 ],
-              ),
+              ],
+            ),
+        ],
+        empty: host.context.l10n.noPayouts,
+        emptyText: host.context.l10n.creatorWithdrawalRequestsWillAppearHere,
+        emptyIcon: AppIcons.banknote,
       ),
     ],
   );

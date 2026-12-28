@@ -17,7 +17,7 @@ import '../../../shared/library_presence.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
 import '../../conversation/presentation/widgets/orbit_strip.dart';
 import '../../files/presentation/file_tree.dart';
-import '../../tools/presentation/connect/mcp_connect_dialog.dart';
+import '../../tools/presentation/connect/mcp_connect_form.dart';
 import 'widgets/space_facility_tabs.dart';
 import 'widgets/space_memory_tab.dart';
 import 'widgets/space_previews_tab.dart';

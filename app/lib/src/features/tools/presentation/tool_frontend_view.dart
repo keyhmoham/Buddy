@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -13,7 +14,7 @@ import '../../../shared/elpian/frontend_presentation.dart';
 import '../../../shared/ui_kit/compact_summary.dart';
 import '../../../shared/ui_kit/kit.dart' show kitEngine;
 import '../data/tools_api.dart';
-import 'connect/mcp_connect_dialog.dart';
+import 'connect/mcp_connect_form.dart';
 import 'runtime/tool_frontend_host.dart';
 import 'runtime/tool_media.dart';
 
@@ -318,7 +319,7 @@ class _FrontendError extends StatelessWidget {
             Text(context.l10n.couldNotOpenTheApp, style: TextStyle(fontWeight: context.weight(700))),
             SizedBox(height: context.space(4)),
             Text(
-              '$error',
+              errorText(error),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
             ),

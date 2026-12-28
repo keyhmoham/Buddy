@@ -29,6 +29,7 @@ import '../../../shared/rich_text/rich_post_cards.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
 import '../../../shared/rich_text/rich_post_preview.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../../../shared/widgets/report_form.dart';
 import 'comments_sheet.dart';
 import 'post_actions.dart';
 import 'post_media_grid.dart';
@@ -144,7 +145,7 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
     final id = post.serverId;
     if (id == null) return;
     final service = ref.read(buddyServiceProvider);
-    final report = await showReportPostDialog(context);
+    final report = await askPostReport(context);
     if (report == null) return;
     try {
       await service.reportPost(id, reason: report.reason, note: report.note);
@@ -331,14 +332,8 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
   }
 
   Widget _menu(ColorScheme scheme, bool server) {
-    PopupMenuItem<String> item(String value, IconData icon, String label, {Color? color}) => PopupMenuItem(
-      value: value,
-      child: ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: Icon(icon, color: color),
-        title: Text(label, style: TextStyle(color: color)),
-      ),
-    );
+    PopupMenuItem<String> item(String value, IconData icon, String label, {Color? color}) =>
+        menuItem(value, icon, label);
     return AppPopupMenuButton<String>(
       tooltip: context.l10n.more,
       enabled: !_busy,

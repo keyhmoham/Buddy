@@ -9,6 +9,7 @@ import '../../../../design/customization/app_style.dart';
 import '../../../../design/theme/halo_ring_cache.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_form.dart';
+import '../../../../design/widgets/app_text_field.dart';
 import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/quiet_list.dart';
 import '../../../../design/widgets/row_parts.dart';
@@ -63,25 +64,22 @@ class _SpaceEditFormState extends State<SpaceEditForm> {
   Widget build(BuildContext context) {
     final l10n = context.l10n, edit = _edit;
     return AppFormFrame(
-      icon: AppIcons.pencil,
       title: l10n.workspaceSettings,
       submit: l10n.save,
       onSubmit: edit == null ? null : () => Navigator.pop(context, edit),
       children: [
-        TextField(
+        AppTextField(
           key: const ValueKey('edit-name'),
           controller: _name,
+          label: l10n.workspaceName,
           onChanged: _changed,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(labelText: l10n.workspaceName),
+          capitals: TextCapitalization.sentences,
         ),
-        TextField(
+        AppTextField(
           key: const ValueKey('edit-topic'),
           controller: _description,
+          label: l10n.description,
           onChanged: _changed,
-          minLines: 1,
-          maxLines: 4,
-          decoration: InputDecoration(labelText: l10n.description),
         ),
         ListCard(
           children: [
@@ -157,7 +155,6 @@ class _SpaceInviteFormState extends ConsumerState<SpaceInviteForm> {
   Widget build(BuildContext context) {
     final l10n = context.l10n, picked = _picked, found = _found;
     return AppFormFrame(
-      icon: AppIcons.userRoundPlus,
       title: l10n.inviteToWorkspace,
       submit: l10n.sendInvite,
       onSubmit: picked == null

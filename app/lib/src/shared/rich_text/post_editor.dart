@@ -8,7 +8,6 @@ import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
-import '../../design/widgets/app_dialog.dart';
 import '../../design/widgets/overlay_panels.dart';
 import '../../design/widgets/page_parts.dart';
 import '../../design/widgets/sheet_body.dart';
@@ -250,10 +249,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
   Future<void> _insertLink() async {
     final target = _activeText;
     if (target == null) return;
-    final link = await showAppDialog<(String, String)>(
-      context: context,
-      builder: (_) => LinkDialog(label: target.selectedText),
-    );
+    final link = await askForLink(context, label: target.selectedText);
     if (link == null) return;
     final (label, url) = link;
     target.insert('[${label.isEmpty ? url : label}]($url)');

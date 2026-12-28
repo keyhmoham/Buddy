@@ -7,6 +7,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/network/session_store.dart' show Session;
 import '../../../core/platform/platform_mode.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../data/services/federated_sign_in.dart';
 import '../../../data/services/session.dart';
@@ -16,7 +17,8 @@ import '../../../design/theme/app_settings.dart';
 import '../../../design/theme/place_accent.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_form.dart';
+import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/sky_backdrop.dart';
@@ -28,7 +30,7 @@ import '../../themes/data/session_theme_sync.dart';
 import '../data/sign_in_ways.dart';
 import 'google_sign_in_button.dart';
 import 'sso_sign_in.dart';
-import 'verify_code_dialog.dart';
+import 'verify_code_form.dart';
 
 /// Gates the whole app behind authentication. Shows the auth screen until a
 /// session exists, then the main shell.
@@ -101,7 +103,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
   final accountController = TextEditingController();
   final passwordController = TextEditingController();
   final inviteController = TextEditingController();
-  bool _obscure = true;
 
   /// How the node takes new people (`auth.config`): open, by invite code or
   /// closed, and whether a new account verifies its email before signing in.
@@ -140,12 +141,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
   }
 
   Future<void> _sso() async {
-    final email = await _textDialog(title: context.l10n.continueWithSingleSignOn, label: context.l10n.workEmail);
-    if (email == null || email.trim().isEmpty || !mounted) return;
+    final email = await _askEmail(context.l10n.continueWithSingleSignOn, context.l10n.workEmail);
+    if (email == null || !mounted) return;
     try {
-      await signInWithSso(context, email.trim());
+      await signInWithSso(context, email);
     } catch (e) {
-      say('$e');
+      say(errorText(e));
     }
   }
 
@@ -238,58 +239,48 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
     }
   }
 
-  Future<String?> _textDialog({required String title, required String label, bool obscure = false}) async {
-    final controller = TextEditingController();
-    final value = await showAppDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: TextField(
-          controller: controller,
-          obscureText: obscure,
-          autofocus: true,
-          decoration: InputDecoration(labelText: label),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text),
-            child: Text(context.l10n.continueLabel2),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
-    return value;
-  }
+  Future<String?> _askEmail(String title, String label) => askText(
+    context,
+    title: title,
+    label: label,
+    action: context.l10n.continueLabel2,
+    keyboard: TextInputType.emailAddress,
+  );
 
   Future<void> _forgotPassword() async {
-    final email = await _textDialog(title: context.l10n.resetPassword, label: context.l10n.email);
-    if (email == null || email.trim().isEmpty || !mounted) return;
+    final email = await _askEmail(context.l10n.resetPassword, context.l10n.email);
+    if (email == null || !mounted) return;
     try {
       await ref
           .read(buddyServiceProvider)
-          .invokeAction(
-            'auth',
-            'password_forgot',
-            body: {'email': email.trim(), ...PlatformMode.authField},
-            anonymous: true,
-          );
+          .invokeAction('auth', 'password_forgot', body: {'email': email, ...PlatformMode.authField}, anonymous: true);
       if (!mounted) return;
-      final code = await _textDialog(title: context.l10n.verificationCode, label: context.l10n.code);
-      if (code == null || code.trim().isEmpty || !mounted) return;
-      final password = await _textDialog(
+      final typed = await askTexts(
+        context,
         title: context.l10n.chooseANewPassword,
-        label: context.l10n.newPassword,
-        obscure: true,
+        text: context.l10n.weSentACodeTo(email),
+        action: context.l10n.setNewPassword,
+        fields: [
+          AskField(
+            context.l10n.verificationCode,
+            keyboard: TextInputType.number,
+            autofill: const [AutofillHints.oneTimeCode],
+          ),
+          AskField(
+            context.l10n.newPassword,
+            obscure: true,
+            autofill: const [AutofillHints.newPassword],
+            check: (text) => text.length < 8 ? context.l10n.useAtLeast8Characters : null,
+          ),
+        ],
       );
-      if (password == null || password.isEmpty || !mounted) return;
+      if (typed == null || !mounted) return;
       await ref
           .read(buddyServiceProvider)
           .invokeAction(
             'auth',
             'password_reset',
-            body: {'email': email.trim(), 'code': code.trim(), 'password': password, ...PlatformMode.authField},
+            body: {'email': email, 'code': typed.first, 'password': typed.last, ...PlatformMode.authField},
             anonymous: true,
           );
       if (mounted) {
@@ -308,7 +299,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
   Future<void> _verifyEmail({String? email}) async {
     email ??= emailController.text.trim().isNotEmpty
         ? emailController.text.trim()
-        : await _textDialog(title: context.l10n.verifyEmail, label: context.l10n.email);
+        : await _askEmail(context.l10n.verifyEmail, context.l10n.email);
     email = email?.trim();
     if (email == null || email.isEmpty || !mounted) return;
     final address = email;
@@ -322,9 +313,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
     }
     if (!mounted) return;
     Session? signedIn;
-    final done = await showAppDialog<bool>(
-      context: context,
-      builder: (context) => VerifyCodeDialog(
+    final done = await showAppForm<bool>(
+      context,
+      VerifyCodeForm(
         email: address,
         initialDelivery: delivery,
         resend: () => service.sendVerification(address),
@@ -332,6 +323,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
           signedIn = await service.verifyEmail(email: address, code: code, password: passwordController.text);
         },
       ),
+      maxWidth: 460,
     );
     if (done != true || !mounted) return;
     if (signedIn != null) {
@@ -418,54 +410,38 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
             ),
           SizedBox(height: context.space(20)),
           if (!_creating) ...[
-            TextField(
+            AppTextField(
               controller: accountController,
-              textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                labelText: context.l10n.handleOrEmail,
-                prefixIcon: const Icon(AppIcons.person),
-              ),
+              label: context.l10n.handleOrEmail,
+              action: TextInputAction.next,
             ),
             SizedBox(height: context.space(12)),
           ] else ...[
-            TextField(
-              controller: handleController,
-              textInputAction: TextInputAction.next,
-              decoration: InputDecoration(labelText: context.l10n.handle, prefixIcon: const Icon(AppIcons.at)),
-            ),
+            AppTextField(controller: handleController, label: context.l10n.handle, action: TextInputAction.next),
             SizedBox(height: context.space(12)),
-            TextField(
+            AppTextField(
               controller: emailController,
-              textInputAction: TextInputAction.next,
-              keyboardType: TextInputType.emailAddress,
-              decoration: InputDecoration(labelText: context.l10n.email, prefixIcon: const Icon(AppIcons.mail)),
+              label: context.l10n.email,
+              action: TextInputAction.next,
+              keyboard: TextInputType.emailAddress,
             ),
             SizedBox(height: context.space(12)),
             if (_config.inviteOnly) ...[
-              TextField(
+              AppTextField(
                 controller: inviteController,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: context.l10n.inviteCode,
-                  helperText: context.l10n.thisNodeTakesNewPeopleBy,
-                  prefixIcon: const Icon(AppIcons.keyRound),
-                ),
+                label: context.l10n.inviteCode,
+                help: context.l10n.thisNodeTakesNewPeopleBy,
+                action: TextInputAction.next,
               ),
               SizedBox(height: context.space(12)),
             ],
           ],
-          TextField(
+          AppTextField(
             controller: passwordController,
-            obscureText: _obscure,
+            label: context.l10n.password,
+            obscure: true,
+            autofill: [_creating ? AutofillHints.newPassword : AutofillHints.password],
             onSubmitted: (_) => _submit(),
-            decoration: InputDecoration(
-              labelText: context.l10n.password,
-              prefixIcon: const Icon(AppIcons.lock),
-              suffixIcon: IconButton(
-                icon: Icon(_obscure ? AppIcons.eyeOff : AppIcons.eye),
-                onPressed: () => setState(() => _obscure = !_obscure),
-              ),
-            ),
           ),
           SizedBox(height: context.space(20)),
           SizedBox(

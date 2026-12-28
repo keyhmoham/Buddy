@@ -9,6 +9,7 @@ import '../../../design/widgets/app_amount_field.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_password_field.dart';
+import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/app_time_fields.dart';
 import 'admin_calls.dart';
 
@@ -40,7 +41,6 @@ class _ConfirmFormState extends State<ConfirmForm> {
 
   @override
   Widget build(BuildContext context) => AppFormFrame(
-    icon: widget.icon,
     title: widget.title,
     subtitle: widget.message,
     destructive: widget.destructive,
@@ -127,7 +127,6 @@ class _UserFormState extends State<UserForm> {
     final name = [first.text, last.text].where((x) => x.trim().isNotEmpty);
     return AppFormFrame(
       formKey: formKey,
-      icon: AppIcons.userRoundCog,
       title: context.l10n.editName(name.isEmpty ? '@${handle.text}' : name.join(' ')),
       subtitle: context.l10n.identityRoleAndAccessOnlyWhat,
       submit: context.l10n.saveChanges,
@@ -136,34 +135,26 @@ class _UserFormState extends State<UserForm> {
         Row(
           children: [
             Expanded(
-              child: TextFormField(
-                controller: first,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(labelText: context.l10n.firstName),
-              ),
+              child: AppTextField(controller: first, label: context.l10n.firstName, onChanged: (_) => setState(() {})),
             ),
             SizedBox(width: context.space(12)),
             Expanded(
-              child: TextFormField(
-                controller: last,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(labelText: context.l10n.lastName),
-              ),
+              child: AppTextField(controller: last, label: context.l10n.lastName, onChanged: (_) => setState(() {})),
             ),
           ],
         ),
         Column(
           children: [
-            TextFormField(
+            AppTextField(
               controller: handle,
-              decoration: InputDecoration(labelText: context.l10n.username, prefixIcon: const Icon(AppIcons.at)),
+              label: context.l10n.username,
               validator: (v) => (v ?? '').trim().isEmpty ? context.l10n.aUsernameIsRequired : null,
             ),
             SizedBox(height: context.space(12)),
-            TextFormField(
+            AppTextField(
               controller: email,
-              keyboardType: TextInputType.emailAddress,
-              decoration: InputDecoration(labelText: context.l10n.email, prefixIcon: const Icon(AppIcons.mail)),
+              label: context.l10n.email,
+              keyboard: TextInputType.emailAddress,
               validator: (v) {
                 final t = (v ?? '').trim();
                 return t.isNotEmpty && !RegExp(r'^\S+@\S+\.\S+$').hasMatch(t)
@@ -252,7 +243,6 @@ class _PasswordFormState extends State<PasswordForm> {
     final name = '${widget.initial['_name'] ?? ''}';
     return AppFormFrame(
       formKey: formKey,
-      icon: AppIcons.rectangleEllipsis,
       title: context.l10n.setANewPassword,
       subtitle: context.l10n.signsInWithItFromNowOn(name.isEmpty ? context.l10n.theUser : name),
       submit: context.l10n.setPassword,
@@ -297,7 +287,6 @@ class _GrantFormState extends State<GrantForm> {
   Widget build(BuildContext context) {
     final name = '${widget.initial['_name'] ?? ''}';
     return AppFormFrame(
-      icon: AppIcons.creditCard,
       title: context.l10n.grantCredits,
       subtitle: context.l10n.addedToWalletRightAway(
         name.isEmpty ? context.l10n.thisWallet : context.l10n.namesWallet(name),
@@ -340,13 +329,10 @@ class _GrantFormState extends State<GrantForm> {
           value: reason,
           onChanged: (v) => setState(() => reason = v),
         ),
-        TextField(
+        AppTextField(
           controller: note,
+          label: reason == 'Other' ? context.l10n.describeTheReason : context.l10n.noteOptional,
           onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            labelText: reason == 'Other' ? context.l10n.describeTheReason : context.l10n.noteOptional,
-            prefixIcon: const Icon(AppIcons.textAlignStart),
-          ),
         ),
         AppExpiryField(
           label: context.l10n.expires,
@@ -374,7 +360,6 @@ class _BudgetFormState extends State<BudgetForm> {
     final spent = ledgerToCredits(asJsonNum(widget.initial['_spent']));
     final scheme = Theme.of(context).colorScheme;
     return AppFormFrame(
-      icon: AppIcons.piggyBank,
       title: context.l10n.projectBudget,
       subtitle: context.l10n.workStopsWhenTheProjectHas,
       submit: credits == 0 ? context.l10n.removeLimit : context.l10n.saveBudget,

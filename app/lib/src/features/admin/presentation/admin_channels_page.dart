@@ -96,7 +96,6 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
         SizedBox(height: context.space(16)),
         AdminSectionCard(
           title: 'Telegram',
-          icon: AppIcons.send,
           trailing: asJsonMap(d['telegram'])['enabled'] == true
               ? const AdminStatusPill('live')
               : const AdminStatusPill('disabled'),
@@ -110,7 +109,6 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
         for (final p in _providers.entries) ...[
           AdminSectionCard(
             title: p.value.$1,
-            icon: p.value.$2,
             trailing: (enabled[p.key] ?? false) ? const AdminStatusPill('live') : const AdminStatusPill('disabled'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -132,7 +130,7 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
                     secret: f.$3,
                     help: f.$3 && (asJsonMap(d[p.key])[f.$1 == 'secret' ? 'has_secret' : 'has_token'] == true)
                         ? context.l10n.savedLeaveEmptyToKeepIt
-                        : f.$4,
+                        : f.$4 ?? '',
                   ),
                 if (p.key == 'slack') ...[
                   copyable(context, context.l10n.eventSubscriptionsUrl, '$base${endpoints['slack'] ?? ''}'),
@@ -179,7 +177,6 @@ class BrokersAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AdminSectionCard(
     title: context.l10n.composioAndArcade,
-    icon: AppIcons.puzzle,
     subtitle: context.l10n.connectorHubsBringHundredsOfApps,
     child: AdminEmptyState(
       context.l10n.noConnectorHubs,

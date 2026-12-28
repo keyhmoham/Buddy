@@ -6,6 +6,7 @@ import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/app_chip.dart';
 import '../../design/widgets/app_menu.dart';
 import 'markup_block_editors.dart';
 import 'markup_document.dart';
@@ -115,17 +116,9 @@ class BlockCard extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: Wrap(
         spacing: context.space(4),
-        runSpacing: context.space(4),
         children: [
           for (final (value, label) in options)
-            ChoiceChip(
-              label: Text(label, style: TextStyle(fontSize: context.text.small)),
-              selected: value == selected,
-              showCheckmark: false,
-              visualDensity: VisualDensity.compact,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              onSelected: (_) => on(value),
-            ),
+            AppChip(label: label, selected: value == selected, onTap: () => on(value)),
         ],
       ),
     );
@@ -318,12 +311,7 @@ class _BlockMenu extends StatelessWidget {
     }) => PopupMenuItem(
       value: on,
       enabled: enabled,
-      child: ListTile(
-        dense: true,
-        contentPadding: EdgeInsets.zero,
-        leading: Icon(icon, size: context.iconSize(20), color: color),
-        title: Text(label, style: TextStyle(color: color)),
-      ),
+      child: menuItem(on, icon, label, danger: color != null).child,
     );
     final turnInto = [
       if (kind.isText || kind.isList)

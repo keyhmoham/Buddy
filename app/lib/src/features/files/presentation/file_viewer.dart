@@ -12,7 +12,7 @@ import '../../../data/providers.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../shared/files/file_types.dart';
@@ -93,18 +93,15 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
 
   Future<void> _stopEditing() async {
     if (_dirty) {
-      final discard = await showAppDialog<bool>(
-        context: context,
-        builder: (dialog) => AlertDialog(
-          title: Text(context.l10n.discardYourChanges),
-          content: Text(context.l10n.hasChangesThatAreNotSaved(_name)),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(context.l10n.keepEditing)),
-            FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(context.l10n.discard)),
-          ],
-        ),
+      final discard = await askFirst(
+        context,
+        title: context.l10n.discardYourChanges,
+        text: context.l10n.hasChangesThatAreNotSaved(_name),
+        action: context.l10n.discard,
+        cancel: context.l10n.keepEditing,
+        danger: true,
       );
-      if (discard != true || !mounted) return;
+      if (!discard || !mounted) return;
     }
     setState(() {
       _editor?.dispose();

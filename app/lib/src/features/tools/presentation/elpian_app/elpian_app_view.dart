@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/utils/error_text.dart';
 import '../../../../data/providers.dart';
 import '../../../../design/customization/app_style.dart';
 import '../../../../design/customization/props/color_props.dart';
@@ -298,7 +299,7 @@ class _AppError extends StatelessWidget {
             Text('Could not open the app', style: TextStyle(fontWeight: context.weight(800))),
             SizedBox(height: context.space(4)),
             Text(
-              '$error',
+              errorText(error),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
             ),

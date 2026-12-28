@@ -7,6 +7,7 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/quiet_list.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../data/admin_reads.dart';
 import 'admin_calls.dart';
@@ -65,12 +66,7 @@ class _UserDialogState extends ConsumerState<UserDialog> {
             widget.onAction('users', 'account_delete', {'account': a['id'], '_name': name});
           }
         },
-        itemBuilder: (_) => [
-          PopupMenuItem(
-            value: 'delete',
-            child: ListTile(leading: const Icon(AppIcons.trash2), title: AdminText(context.l10n.deleteUser)),
-          ),
-        ],
+        itemBuilder: (_) => [menuItem('delete', AppIcons.trash2, context.l10n.deleteUser, danger: true)],
       ),
       child: switch (tab) {
         0 => _summary(),
@@ -127,7 +123,6 @@ class _UserDialogState extends ConsumerState<UserDialog> {
           children: [
             AdminSectionCard(
               title: context.l10n.whatWasSpentOn,
-              icon: AppIcons.chartPie,
               child: AdminDonutPanel(
                 size: 132,
                 center: money(m['spent']),
@@ -146,7 +141,6 @@ class _UserDialogState extends ConsumerState<UserDialog> {
             ),
             AdminSectionCard(
               title: context.l10n.spentPerProject,
-              icon: AppIcons.folder,
               child: AdminBarList(
                 maxItems: 5,
                 empty: context.l10n.noProjectSpendingYet,
@@ -231,7 +225,6 @@ class _UserDialogState extends ConsumerState<UserDialog> {
       children: [
         AdminSectionCard(
           title: context.l10n.profile,
-          icon: AppIcons.idCard,
           trailing: FilledButton.tonalIcon(
             onPressed: widget.onEdit,
             icon: Icon(AppIcons.pencil, size: context.iconSize(18)),
@@ -252,28 +245,24 @@ class _UserDialogState extends ConsumerState<UserDialog> {
           ),
         ),
         SizedBox(height: context.space(16)),
-        AdminGrid(
-          maxColumns: 3,
-          minTileWidth: 220,
+        QuietList(
           children: [
-            ActionTile(
+            QuietTile(
               icon: disabled ? AppIcons.lockOpen : AppIcons.blocked,
-              title: disabled ? context.l10n.allowSignIn : context.l10n.blockSignIn,
+              label: disabled ? context.l10n.allowSignIn : context.l10n.blockSignIn,
               subtitle: disabled ? context.l10n.currentlyBlocked : context.l10n.dataAndWalletAreKept,
-              tone: disabled ? AppColors.successOf(context) : AppColors.dangerOf(context),
               onTap: widget.onEdit,
             ),
-            ActionTile(
+            QuietTile(
               icon: AppIcons.rectangleEllipsis,
-              title: context.l10n.setNewPassword,
+              label: context.l10n.setNewPassword,
               subtitle: context.l10n.replaceTheirSignInPassword,
               onTap: () => widget.onAction('users', 'account_password', {'account': a['id'], '_name': name}),
             ),
-            ActionTile(
+            QuietTile(
               icon: AppIcons.creditCard,
-              title: context.l10n.grantCredits,
+              label: context.l10n.grantCredits,
               subtitle: context.l10n.addCreditsToTheirWallet,
-              tone: AppColors.successOf(context),
               onTap: () => widget.onAction('finance', 'wallet_mint', {'target': a['id'], '_name': name}),
             ),
           ],
