@@ -114,6 +114,13 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
       FeatureSlots.settingsAgents => SettingsGroup(
         caption: context.l10n.agents,
         children: [
+          if (embedded && widget.onOpenAgents != null)
+            QuietTile(
+              icon: AppIcons.bot,
+              label: inlineText(context, 'Your agents & apps', 'عامل‌ها و برنامه‌های شما'),
+              subtitle: inlineText(context, 'Configure and control them', 'تنظیم و کنترل'),
+              onTap: widget.onOpenAgents,
+            ),
           row(
             _SettingsPane.agents,
             context.l10n.agentsActions,
