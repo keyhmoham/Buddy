@@ -8,19 +8,18 @@ import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/error_text.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../data/providers.dart';
-import '../../../design/theme/shapes.dart';
+import '../../../design/customization/app_style.dart';
+import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_spacing.dart';
-import '../../../design/tokens/theme_roles.dart';
-import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
-import '../../../design/widgets/glass_surface.dart';
-import '../../../design/widgets/segmented_tab_bar.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/page_tiles.dart';
+import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../design/widgets/sky_ui.dart';
-import '../../../design/widgets/soft_card.dart';
+import '../../../shared/console/console_frame.dart';
 import '../data/developer_reads.dart';
 import 'developer_computers.dart';
 import 'developer_keys.dart';
@@ -40,44 +39,47 @@ class DeveloperConsole extends ConsumerStatefulWidget {
   ConsumerState<DeveloperConsole> createState() => _DeveloperConsoleState();
 }
 
-class _DevPage {
-  const _DevPage(this.label, this.hint, this.icon, this.selectedIcon);
-  final String label;
-  final String hint;
-  final IconData icon;
-  final IconData selectedIcon;
-}
-
-class _DevSection {
-  const _DevSection(this.label, this.pages);
-  final String label;
-  final List<_DevPage> pages;
-}
+typedef _Page = ({String label, String hint, IconData icon});
 
 class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
-  static const _sections = [
-    _DevSection('Workspace', [
-      _DevPage('Overview', 'Balance, caps and how to call the API', AppIcons.layoutDashboard, AppIcons.layoutDashboard),
-      _DevPage('API keys', 'Secrets that call the developer host', AppIcons.keyRound, AppIcons.keyRound),
-      _DevPage('Team', 'People in this organization', AppIcons.people, AppIcons.people),
-    ]),
-    _DevSection('Metering', [
-      _DevPage('Usage', 'Spend and volume over time', AppIcons.chartLine, AppIcons.chartLine),
-      _DevPage('Logs', 'Recent requests for this organization', AppIcons.receiptText, AppIcons.receiptText),
-    ]),
-    _DevSection('Models', [
-      _DevPage('Catalog', 'Models this node offers', AppIcons.brain, AppIcons.brain),
-      _DevPage('Playground', 'Try a model against this organization', AppIcons.flaskConical, AppIcons.flaskConical),
-    ]),
-    _DevSection('Compute', [
-      _DevPage('Computers', 'Linux machines driven through the API', AppIcons.monitor, AppIcons.monitor),
-      _DevPage('Storage', 'Files uploaded through the API', AppIcons.cloud, AppIcons.cloud),
-    ]),
-    _DevSection('Build', [
-      _DevPage('Platforms', 'Your isolated product environments and their users', AppIcons.layers, AppIcons.layers),
-      _DevPage('Platform API', 'Every non-admin action for a full Buddy client', AppIcons.hub, AppIcons.hub),
-      _DevPage('Workflows', 'Install a whole product from one JSON document', AppIcons.network, AppIcons.network),
-    ]),
+  static const List<({String label, List<_Page> pages})> _sections = [
+    (
+      label: 'Workspace',
+      pages: [
+        (label: 'Overview', hint: 'Balance, caps and how to call the API', icon: AppIcons.layoutDashboard),
+        (label: 'API keys', hint: 'Secrets that call the developer host', icon: AppIcons.keyRound),
+        (label: 'Team', hint: 'People in this organization', icon: AppIcons.people),
+      ],
+    ),
+    (
+      label: 'Metering',
+      pages: [
+        (label: 'Usage', hint: 'Spend and volume over time', icon: AppIcons.chartLine),
+        (label: 'Logs', hint: 'Recent requests for this organization', icon: AppIcons.receiptText),
+      ],
+    ),
+    (
+      label: 'Models',
+      pages: [
+        (label: 'Catalog', hint: 'Models this node offers', icon: AppIcons.brain),
+        (label: 'Playground', hint: 'Try a model against this organization', icon: AppIcons.flaskConical),
+      ],
+    ),
+    (
+      label: 'Compute',
+      pages: [
+        (label: 'Computers', hint: 'Linux machines driven through the API', icon: AppIcons.monitor),
+        (label: 'Storage', hint: 'Files uploaded through the API', icon: AppIcons.cloud),
+      ],
+    ),
+    (
+      label: 'Build',
+      pages: [
+        (label: 'Platforms', hint: 'Your isolated product environments and their users', icon: AppIcons.layers),
+        (label: 'Platform API', hint: 'Every non-admin action for a full Buddy client', icon: AppIcons.hub),
+        (label: 'Workflows', hint: 'Install a whole product from one JSON document', icon: AppIcons.network),
+      ],
+    ),
   ];
 
   String _picked = 'personal';
@@ -91,7 +93,7 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
     });
   }
 
-  _DevPage get _currentPage => _sections[_section].pages[_page];
+  _Page get _currentPage => _sections[_section].pages[_page];
 
   Json get _known => ref.watch(developerOrgsProvider).value ?? const {};
   List<Json> get _orgs => asJsonMaps(_known['orgs']);
@@ -157,276 +159,95 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
     };
   }
 
-  Widget _orgPicker() {
-    if (_orgs.isEmpty) return const SizedBox.shrink();
-    return DropdownButtonHideUnderline(
-      child: DropdownButton<String>(
-        value: _org,
-        borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
-        onChanged: (v) {
-          if (v == '+') {
-            _createOrg();
-          } else if (v != null) {
-            setState(() => _picked = v);
-          }
-        },
-        items: [
-          for (final o in _orgs) DropdownMenuItem(value: '${o['id']}', child: Text('${o['name']}')),
-          DropdownMenuItem(value: '+', child: Text(context.l10n.newOrganization2)),
-        ],
-      ),
+  /// Shows another organization, or makes one.
+  Future<void> _switch() async {
+    final picked = await showSettingsChoice<String>(
+      context,
+      title: context.l10n.developerSwitchOrganization,
+      value: _org,
+      choices: [
+        for (final o in _orgs)
+          AppChoice(
+            '${o['id']}',
+            context.l10n.dataLoose('${o['name']}'),
+            hint: context.l10n.dataLoose('${o['role'] ?? ''}'),
+            icon: '${o['id']}' == 'personal' ? AppIcons.person : AppIcons.people,
+          ),
+        AppChoice('+', context.l10n.newOrganization, icon: AppIcons.plus),
+      ],
     );
+    if (picked == null || !mounted) return;
+    picked == '+' ? await _createOrg() : setState(() => _picked = picked);
   }
 
-  Widget _invitesBanner(ColorScheme scheme) {
-    if (_invites.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: context.insets(const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0)),
-      child: Column(
-        children: [
-          for (final invite in _invites)
-            Padding(
-              padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.sm)),
-              child: SoftCard(
-                wash: true,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        context.l10n.invitedYouToAs("${invite['invitedBy']}", "${invite['name']}", "${invite['role']}"),
-                        style: TextStyle(fontSize: context.text.label, color: scheme.onSurface),
-                      ),
-                    ),
-                    TextButton(onPressed: () => _respond(invite, false), child: Text(context.l10n.decline)),
-                    SizedBox(width: context.space(AppSpacing.xs)),
-                    FilledButton(onPressed: () => _respond(invite, true), child: Text(context.l10n.join)),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+  /// Whose console it is, over its menu.
+  Widget _whose(BuildContext context) => Builder(
+    builder: (context) => ListCard(
+      children: [
+        AppRow(
+          leading: IconTile(_org == 'personal' ? AppIcons.person : AppIcons.people, size: 36),
+          title: context.l10n.dataLoose('${_current['name'] ?? ''}'),
+          subtitle: Text(context.l10n.organization, style: AppRow.subtitleStyle(context)),
+          onTap: _switch,
+          end: Icon(AppIcons.chevronsUpDown, size: context.iconSize(18), color: context.palette.muted),
+        ),
+      ],
+    ),
+  );
+
+  Widget _invite(BuildContext context, Json invite) => AppRow(
+    leading: const IconTile(AppIcons.userRoundPlus),
+    title: context.l10n.invitedYouToAs("${invite['invitedBy']}", "${invite['name']}", "${invite['role']}"),
+    titleLines: 3,
+    end: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: context.l10n.decline,
+          onPressed: () => _respond(invite, false),
+          icon: Icon(AppIcons.close, size: context.iconSize(20), color: context.palette.secondary),
+        ),
+        RowButton(label: context.l10n.join, onPressed: () => _respond(invite, true)),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
-    final org = _org;
-    final personal = org == 'personal';
-    final scheme = Theme.of(context).colorScheme;
-    final wide = MediaQuery.sizeOf(context).width >= 980;
     final page = _currentPage;
     final orgs = ref.watch(developerOrgsProvider);
-    final loading = !orgs.hasValue && orgs.isLoading;
-    final failed = !orgs.hasValue && !orgs.isLoading;
-    final body = loading
-        ? const SkeletonPage()
-        : failed
-        ? Center(
-            child: Padding(
-              padding: context.insets(const EdgeInsets.all(AppSpacing.xl)),
-              child: Text(context.l10n.couldNotLoad3('${orgs.error}'), textAlign: TextAlign.center),
-            ),
-          )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _invitesBanner(scheme),
-              Expanded(child: _pageBody(org, personal)),
-            ],
-          );
-
-    Widget contentChrome(Widget child) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: context.insets(
-              const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.sm),
-            ),
-            child: SkySectionHeader(
-              icon: page.selectedIcon,
-              title: context.l10n.data(page.label),
-              subtitle: context.l10n.data(page.hint),
-              dense: wide,
-              actions: [
-                _orgPicker(),
-                if (Navigator.of(context).canPop())
-                  IconButton(
-                    tooltip: context.l10n.close,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(AppIcons.close),
-                  ),
-              ],
-            ),
-          ),
-          Expanded(child: child),
-        ],
-      );
-    }
-
-    if (!wide) {
-      final flat = [
-        for (var s = 0; s < _sections.length; s++)
-          for (var p = 0; p < _sections[s].pages.length; p++) (s, p),
-      ];
-      final selected = flat.indexWhere((e) => e.$1 == _section && e.$2 == _page).clamp(0, flat.length - 1);
-      return Scaffold(
-        backgroundColor: context.surfaceColor(SurfaceRole.page),
-        body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: context.insets(const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.sm, AppSpacing.sm, 0)),
-                child: Row(
-                  children: [
-                    if (Navigator.of(context).canPop())
-                      IconButton(
-                        tooltip: context.l10n.back,
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        icon: const Icon(AppIcons.chevronBack),
-                      ),
-                    Expanded(
-                      child: SkySectionHeader(
-                        icon: AppIcons.code,
-                        title: context.l10n.developerApi,
-                        subtitle: context.l10n.keysModelsAndThePlatformCollection,
-                        dense: true,
-                      ),
-                    ),
-                    _orgPicker(),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: context.insets(
-                  const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.xs),
-                ),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: SegmentedTabBar(
-                    alignment: AlignmentDirectional.centerStart,
-                    labels: [for (final e in flat) context.l10n.data(_sections[e.$1].pages[e.$2].label)],
-                    icons: [for (final e in flat) _sections[e.$1].pages[e.$2].icon],
-                    selectedIndex: selected,
-                    onTap: (i) {
-                      final e = flat[i];
-                      _select(e.$1, e.$2);
-                    },
-                  ),
-                ),
-              ),
-              if (!loading && !failed) _invitesBanner(scheme),
-              Expanded(child: loading || failed ? body : _pageBody(org, personal)),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return Scaffold(
-      backgroundColor: context.surfaceColor(SurfaceRole.page),
-      body: SafeArea(
-        child: Row(
-          children: [
-            SizedBox(
-              width: 288,
-              child: GlassSurface(
-                overlay: true,
-                borderRadius: BorderRadius.zero,
-                border: false,
-                child: ListView(
-                  padding: context.insets(const EdgeInsets.fromLTRB(12, 18, 12, 24)),
-                  children: [
-                    Padding(
-                      padding: context.insets(const EdgeInsets.fromLTRB(12, 4, 12, 8)),
-                      child: SkySectionHeader(
-                        icon: AppIcons.code,
-                        title: context.l10n.developerApi,
-                        subtitle: context.l10n.buildOnThisNode,
-                        dense: true,
-                      ),
-                    ),
-                    for (var s = 0; s < _sections.length; s++) ...[
-                      Padding(
-                        padding: context.insets(const EdgeInsets.fromLTRB(16, 18, 16, 6)),
-                        child: EyebrowLabel(context.l10n.data(_sections[s].label), color: scheme.primary),
-                      ),
-                      for (var p = 0; p < _sections[s].pages.length; p++)
-                        _DevNavTile(
-                          page: _sections[s].pages[p],
-                          selected: s == _section && p == _page,
-                          onTap: () => _select(s, p),
-                        ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(0, 10, 10, 10)),
-                child: Material(
-                  color: context.surfaceColor(SurfaceRole.card),
-                  clipBehavior: Clip.antiAlias,
-                  shape: context.style.shape(
-                    AppShape.innerOf(context) + 4,
-                    side: context.surfaceEdge(SurfaceRole.card),
-                  ),
-                  child: contentChrome(body),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DevNavTile extends StatelessWidget {
-  const _DevNavTile({required this.page, required this.selected, required this.onTap});
-  final _DevPage page;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final color = selected ? ThemeRoles.selectedInk(context) : scheme.onSurfaceVariant;
-    return Padding(
-      padding: context.insets(const EdgeInsets.symmetric(vertical: 1)),
-      child: Material(
-        color: selected ? ThemeRoles.selectedFill(context) : Colors.transparent,
-        shape: const StadiumBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: SizedBox(
-            height: 48,
-            child: Row(
+    final gutter = MediaQuery.sizeOf(context).width < Breakpoints.compact ? 16.0 : 32.0;
+    return ConsoleFrame(
+      name: context.l10n.developerApi,
+      groups: [
+        for (final s in _sections) (label: s.label, pages: [for (final p in s.pages) (label: p.label, icon: p.icon)]),
+      ],
+      selected: (_section, _page),
+      onSelect: _select,
+      title: context.l10n.data(page.label),
+      hint: context.l10n.data(page.hint),
+      closeLabel: context.l10n.close,
+      onClose: () => Navigator.of(context).maybePop(),
+      menuTop: _orgs.isEmpty ? null : _whose(context),
+      child: !orgs.hasValue && orgs.isLoading
+          ? const SkeletonPage()
+          : !orgs.hasValue
+          ? Padding(
+              padding: context.insets(EdgeInsets.symmetric(horizontal: gutter)),
+              child: SettingsError(errorText(orgs.error!), onRetry: _readOrgs),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(width: context.space(16)),
-                Icon(selected ? page.selectedIcon : page.icon, size: context.iconSize(22), color: color),
-                SizedBox(width: context.space(12)),
-                Expanded(
-                  child: Text(
-                    context.l10n.data(page.label),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: context.text.body,
-                      color: selected ? color : scheme.onSurface,
-                      fontWeight: selected ? context.weight(700) : context.weight(500),
-                    ),
+                // On the first page: an invitation is not about the others.
+                if (_invites.isNotEmpty && (_section, _page) == (0, 0))
+                  Padding(
+                    padding: context.insets(EdgeInsets.fromLTRB(gutter, 4, gutter, 12)),
+                    child: ListCard(children: [for (final invite in _invites) _invite(context, invite)]),
                   ),
-                ),
-                SizedBox(width: context.space(12)),
+                Expanded(child: _pageBody(_org, _org == 'personal')),
               ],
             ),
-          ),
-        ),
-      ),
     );
   }
 }

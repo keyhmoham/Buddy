@@ -9,9 +9,8 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
-import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../design/widgets/soft_search_field.dart';
+import '../../../shared/console/console_rows.dart';
 import '../../../shared/console/console_table.dart';
 import '../../../shared/console/console_text.dart';
 import '../../../shared/widgets/avatar.dart';
@@ -65,15 +64,6 @@ class AdminPageHost extends StatefulWidget {
 
   @override
   State<AdminPageHost> createState() => AdminPageHostState();
-}
-
-/// Something that can be done with the whole list of a page.
-class PageAction {
-  const PageAction(this.label, this.icon, this.onTap, {this.main = false});
-  final String label;
-  final IconData icon;
-  final VoidCallback? onTap;
-  final bool main;
 }
 
 class AdminPageHostState extends State<AdminPageHost> {
@@ -248,34 +238,14 @@ class AdminPageHostState extends State<AdminPageHost> {
 
   /// The search of a page and what can be added to its list. On a phone the
   /// actions are round buttons beside the search, so the list stays in sight.
-  Widget searchBar(String hint, {List<PageAction> actions = const [], Widget? trailing}) {
-    final phone = MediaQuery.sizeOf(context).width < Breakpoints.compact;
-    return Row(
-      children: [
-        Expanded(
-          child: SoftSearchField(controller: search, hintText: hint, onChanged: (_) => update(() {})),
-        ),
-        for (final a in actions) ...[
-          SizedBox(width: context.space(8)),
-          if (phone)
-            RoundAction(icon: a.icon, tooltip: a.label, onPressed: a.onTap, primary: a.main)
-          else if (a.main)
-            FilledButton.icon(
-              onPressed: a.onTap,
-              icon: Icon(a.icon, size: context.iconSize(18)),
-              label: ConsoleText(a.label),
-            )
-          else
-            OutlinedButton.icon(
-              onPressed: a.onTap,
-              icon: Icon(a.icon, size: context.iconSize(18)),
-              label: ConsoleText(a.label),
-            ),
-        ],
-        if (trailing != null) ...[SizedBox(width: context.space(4)), trailing],
-      ],
-    );
-  }
+  Widget searchBar(String hint, {List<PageAction> actions = const [], Widget? trailing}) => ConsoleSearchField(
+    controller: search,
+    hint: hint,
+    onChanged: (_) => update(() {}),
+    trailing: actions.isEmpty && trailing == null
+        ? null
+        : Row(mainAxisSize: MainAxisSize.min, children: [PageActions(actions), ?trailing]),
+  );
 
   /// A page about a list. On a phone the list comes first, since the filters
   /// over it already say how many there are of each, and [overview] after it.

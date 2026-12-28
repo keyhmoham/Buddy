@@ -254,7 +254,7 @@ class ConsoleStatusText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final word = status.toLowerCase().trim();
+    final word = status.toLowerCase().replaceAll('_', ' ').trim();
     final label = word.isEmpty ? 'unknown' : word;
     return Row(
       mainAxisSize: MainAxisSize.min,

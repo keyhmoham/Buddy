@@ -28,7 +28,7 @@ String formatLedgerCredits(num units, {bool exact = false}) {
 String formatLedgerUsd(num units) {
   final value = ledgerToUsd(units);
   final decimals = value.abs() > 0 && value.abs() < .01 ? 4 : 2;
-  return '\$${value.toStringAsFixed(decimals)}';
+  return '${value < 0 ? '-' : ''}\$${value.abs().toStringAsFixed(decimals)}';
 }
 
 String formatLedgerUsdPerMillion(num units) {

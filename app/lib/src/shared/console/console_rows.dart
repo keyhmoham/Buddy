@@ -11,7 +11,7 @@ import '../../design/widgets/row_parts.dart';
 import 'console_cards.dart';
 import 'console_text.dart';
 
-/// One thing an administrator can do with a row.
+/// One thing that can be done with a row.
 class RowAction {
   const RowAction(this.label, this.icon, this.onTap, {this.danger = false, this.first = false});
   final String label;
@@ -73,6 +73,48 @@ class RowActions extends StatelessWidget {
               icon: Icon(AppIcons.more, size: context.iconSize(20), color: context.palette.secondary),
             ),
           ),
+      ],
+    );
+  }
+}
+
+/// Something that can be done with the whole of a list or a page.
+class PageAction {
+  const PageAction(this.label, this.icon, this.onTap, {this.main = false});
+  final String label;
+  final IconData icon;
+  final VoidCallback? onTap;
+  final bool main;
+}
+
+/// [PageAction]s beside a search or a title: buttons with their names, round
+/// ones on a phone.
+class PageActions extends StatelessWidget {
+  const PageActions(this.actions, {super.key});
+  final List<PageAction> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final phone = MediaQuery.sizeOf(context).width < Breakpoints.compact;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: context.space(8),
+      children: [
+        for (final a in actions)
+          if (phone)
+            RoundAction(icon: a.icon, tooltip: context.l10n.dataLoose(a.label), onPressed: a.onTap, primary: a.main)
+          else if (a.main)
+            FilledButton.icon(
+              onPressed: a.onTap,
+              icon: Icon(a.icon, size: context.iconSize(18)),
+              label: ConsoleText(a.label),
+            )
+          else
+            OutlinedButton.icon(
+              onPressed: a.onTap,
+              icon: Icon(a.icon, size: context.iconSize(18)),
+              label: ConsoleText(a.label),
+            ),
       ],
     );
   }
@@ -248,7 +290,11 @@ class ConsoleList extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       ConsoleTitle(title, subtitle: subtitle, trailing: trailing),
-      ListCard(children: rows.isEmpty ? [ConsoleEmpty(empty, emptyText, icon: emptyIcon)] : rows),
+      ListCard(
+        // Without pictures the lines start where the names do.
+        inset: rows.every((r) => r is ConsoleRow && r.leading == null) ? 12 : null,
+        children: rows.isEmpty ? [ConsoleEmpty(empty, emptyText, icon: emptyIcon)] : rows,
+      ),
     ],
   );
 }

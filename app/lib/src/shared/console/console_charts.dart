@@ -655,7 +655,8 @@ class ChartColumn {
   double get total => parts.fold(0, (sum, p) => sum + math.max(0, p.value));
 }
 
-/// Vertical stacked columns, for counts over time.
+/// Vertical stacked columns, for amounts over time. Their labels stand under the
+/// first, the middle and the last one.
 class ColumnChart extends StatelessWidget {
   const ColumnChart({super.key, required this.columns, this.height = 120});
   final List<ChartColumn> columns;
@@ -663,65 +664,62 @@ class ColumnChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final top = columns.fold<double>(0, (m, c) => math.max(m, c.total));
-    return SizedBox(
-      height: height + 22,
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: context.motion(700),
-        curve: context.motionCurve,
-        builder: (context, t, _) => Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (var i = 0; i < columns.length; i++)
-              Expanded(
-                child: Padding(
-                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 2)),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Tooltip(
-                        message:
-                            '${columns[i].label}: ${columns[i].parts.map((p) => '${p.label} ${plain(p.value)}').join(', ')}',
-                        child: Container(
-                          height: math.max(4, top <= 0 ? 4 : columns[i].total / top * height * t),
-                          clipBehavior: Clip.antiAlias,
-                          decoration: ShapeDecoration(
-                            color: context.surfaceColor(SurfaceRole.inset),
-                            shape: context.style.shapeOf(context.corners(6)),
-                          ),
-                          child: Column(
-                            children: [
-                              for (final part in columns[i].parts.reversed)
-                                if (part.value > 0)
-                                  Expanded(
-                                    flex: math.max(1, part.value.round()),
-                                    child: Container(color: part.color),
-                                  ),
-                            ],
-                          ),
+    final many = columns.length > 31;
+    final label = TextStyle(fontSize: context.text.small, color: context.palette.secondary);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: height,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: context.motion(700),
+            curve: context.motionCurve,
+            builder: (context, t, _) => Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final column in columns)
+                  Expanded(
+                    child: Tooltip(
+                      message:
+                          '${column.label}: ${column.parts.map((p) => [if (column.parts.length > 1) p.label, p.display ?? plain(p.value)].join(' ')).join(', ')}',
+                      child: Container(
+                        margin: EdgeInsets.symmetric(horizontal: many ? .5 : 1.5),
+                        height: math.max(3, top <= 0 ? 3 : column.total / top * height * t),
+                        clipBehavior: Clip.antiAlias,
+                        decoration: ShapeDecoration(
+                          color: context.surfaceColor(SurfaceRole.inset),
+                          shape: context.style.shapeOf(context.corners(many ? 2 : 4)),
+                        ),
+                        child: Column(
+                          children: [
+                            for (final part in column.parts.reversed)
+                              if (part.value > 0)
+                                Expanded(
+                                  flex: math.max(1, (part.value / column.total * 1000).round()),
+                                  child: SizedBox.expand(child: ColoredBox(color: part.color)),
+                                ),
+                          ],
                         ),
                       ),
-                      SizedBox(height: context.space(6)),
-                      SizedBox(
-                        height: 16,
-                        child: (i == 0 || i == columns.length - 1 || i == columns.length ~/ 2)
-                            ? FittedBox(
-                                child: Text(
-                                  context.l10n.dataLoose(columns[i].label),
-                                  style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                                ),
-                              )
-                            : null,
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-          ],
+              ],
+            ),
+          ),
         ),
-      ),
+        if (columns.length > 1) ...[
+          SizedBox(height: context.space(6)),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              for (final column in {columns.first, columns[columns.length ~/ 2], columns.last})
+                Text(context.l10n.dataLoose(column.label), style: label),
+            ],
+          ),
+        ],
+      ],
     );
   }
 }

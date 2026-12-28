@@ -1,19 +1,25 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
+import '../../../core/utils/capitalized.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/error_text.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_spacing.dart';
-import '../../../design/widgets/app_chip.dart';
+import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_text_field.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/page_tiles.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_rows.dart';
+import '../../../shared/console/console_table.dart';
+import '../../../shared/console/console_text.dart';
 import '../data/developer_reads.dart';
 import 'developer_format.dart';
 import 'developer_parts.dart';
@@ -44,52 +50,48 @@ class _ModelsState extends DeveloperPageState<Models> {
   }
 
   @override
-  Widget content(BuildContext context) {
+  List<Widget> parts(BuildContext context) {
+    final l10n = context.l10n;
     final all = asJsonMaps(data['models']);
     final types = {for (final m in all) '${m['type']}'}.toList()..sort();
     final q = search.text.toLowerCase().trim();
-    final shown = all
-        .where(
-          (m) =>
-              (type == 'all' || m['type'] == type) &&
-              (q.isEmpty || '${m['id']} ${m['name']} ${m['creator']}'.toLowerCase().contains(q)),
-        )
-        .toList();
-    return ListView(
-      padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
-      children: [
-        AppTextField(controller: search, hint: context.l10n.searchModels, onChanged: (_) => setState(() {})),
-        SizedBox(height: context.space(10)),
-        Wrap(
-          spacing: context.space(8),
+    final shown = [
+      for (final m in all)
+        if ((type == 'all' || m['type'] == type) &&
+            (q.isEmpty || '${m['id']} ${m['name']} ${m['creator']}'.toLowerCase().contains(q)))
+          m,
+    ];
+    return [
+      DeveloperStack([
+        ConsoleSearchField(controller: search, hint: l10n.searchModels, onChanged: (_) => setState(() {})),
+        if (types.length > 1)
+          ConsoleFilters<String>(
+            options: [
+              ConsoleFilter('all', l10n.all, count: all.length),
+              for (final t in types) ConsoleFilter(t, capitalized(t), count: all.where((m) => m['type'] == t).length),
+            ],
+            selected: type,
+            onSelected: (t) => setState(() => type = t),
+          ),
+        ListCard(
           children: [
-            for (final t in ['all', ...types])
-              AppChip(label: t, selected: type == t, onTap: () => setState(() => type = t)),
+            if (shown.isEmpty) ConsoleEmpty(l10n.noModelsMatch, '', icon: AppIcons.brain),
+            for (final m in shown)
+              ConsoleRow(
+                leading: const IconTile(AppIcons.brain),
+                title: '${m['name'] ?? m['id']}',
+                subtitle: [
+                  '${m['id']}',
+                  if (asJsonNum(m['contextWindow']) > 0) l10n.developerContext(count(m['contextWindow'])),
+                  for (final e in asJsonMaps(m['endpoints']).take(1))
+                    for (final p in asJsonMaps(e['prices'])) price(p),
+                ].join(' · '),
+                actions: [copyAction(l10n.copyModelId, '${m['id']}')],
+              ),
           ],
         ),
-        SizedBox(height: context.space(10)),
-        if (shown.isEmpty) empty(context, context.l10n.noModelsMatch),
-        for (final m in shown)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text('${m['name'] ?? m['id']}'),
-            subtitle: Text(
-              [
-                '${m['id']}',
-                '${m['type']}',
-                if (asJsonNum(m['contextWindow']) > 0) '${count(m['contextWindow'])} context',
-                for (final e in asJsonMaps(m['endpoints']).take(1))
-                  for (final p in asJsonMaps(e['prices'])) price(p),
-              ].join(' · '),
-            ),
-            trailing: IconButton(
-              tooltip: context.l10n.copyModelId,
-              onPressed: () => Clipboard.setData(ClipboardData(text: '${m['id']}')),
-              icon: Icon(AppIcons.copy, size: context.iconSize(18)),
-            ),
-          ),
-      ],
-    );
+      ]),
+    ];
   }
 }
 
@@ -139,76 +141,59 @@ class _PlaygroundState extends DeveloperPageState<Playground> {
   }
 
   @override
-  Widget content(BuildContext context) {
-    final chat = asJsonMaps(data['models']).where((m) => m['type'] == 'language').toList();
-    if (model.isEmpty && chat.isNotEmpty) model = '${chat.first['id']}';
+  List<Widget> parts(BuildContext context) {
+    final l10n = context.l10n;
+    final chat = [
+      for (final m in asJsonMaps(data['models']))
+        if (m['type'] == 'language') m,
+    ];
+    if (chat.isEmpty) {
+      return [
+        ListCard(children: [ConsoleEmpty(l10n.noLanguageModelIsOfferedYet, '', icon: AppIcons.flaskConical)]),
+      ];
+    }
+    if (model.isEmpty) model = '${chat.first['id']}';
     final r = result;
-    return ListView(
-      padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
-      children: [
-        DeveloperCard(
-          title: context.l10n.tryAModel,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (chat.isEmpty)
-                empty(context, context.l10n.noLanguageModelIsOfferedYet)
-              else
-                DropdownButtonFormField<String>(
-                  initialValue: model,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: context.l10n.model, border: const OutlineInputBorder()),
-                  items: [
-                    for (final m in chat)
-                      DropdownMenuItem(
-                        value: '${m['id']}',
-                        child: Text('${m['name'] ?? m['id']}', overflow: TextOverflow.ellipsis),
-                      ),
-                  ],
-                  onChanged: (v) => setState(() => model = v ?? model),
-                ),
-              SizedBox(height: context.space(12)),
-              AppTextField(controller: prompt, label: context.l10n.message2, lines: 3, maxLines: 10),
-              SizedBox(height: context.space(12)),
-              FilledButton.icon(
-                onPressed: running || chat.isEmpty ? null : _run,
-                icon: running
-                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(AppIcons.play),
-                label: Text(context.l10n.run),
-              ),
-              SizedBox(height: context.space(6)),
-              Text(
-                context.l10n.chargedToThisOrganizationLikeAny,
-                style: TextStyle(fontSize: context.text.small, color: Theme.of(context).colorScheme.onSurfaceVariant),
-              ),
-            ],
-          ),
-        ),
-        if (r != null)
-          DeveloperCard(
-            title: '${r['model'] ?? model}',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if ('${r['error'] ?? ''}'.isNotEmpty)
-                  Text('${r['error']}', style: TextStyle(color: Theme.of(context).colorScheme.error))
-                else
-                  SelectableText('${r['text'] ?? ''}'),
-                SizedBox(height: context.space(10)),
-                Text(
-                  context.l10n.inOutMs(
-                    count(r['tokensIn']),
-                    count(r['tokensOut']),
-                    usd(r['cost']),
-                    "${r['latencyMs']}",
-                  ),
-                  style: TextStyle(fontSize: context.text.small, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                ),
-              ],
+    final failed = '${r?['error'] ?? ''}';
+    return [
+      ConsoleSection(
+        title: l10n.tryAModel,
+        subtitle: l10n.chargedToThisOrganizationLikeAny,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: context.space(16),
+          children: [
+            AppChoiceField<String>(
+              label: l10n.model,
+              choices: [for (final m in chat) AppChoice('${m['id']}', '${m['name'] ?? m['id']}')],
+              value: model,
+              onChanged: (v) => setState(() => model = v),
             ),
-          ),
-      ],
-    );
+            AppTextField(controller: prompt, label: l10n.message2, lines: 3, maxLines: 10),
+            ConsoleChoices([
+              FilledButton.icon(
+                onPressed: running ? null : _run,
+                icon: Icon(AppIcons.play, size: context.iconSize(18)),
+                label: Text(running ? l10n.running : l10n.run),
+              ),
+            ]),
+          ],
+        ),
+      ),
+      if (r != null)
+        ConsoleSection(
+          title: '${r['model'] ?? model}',
+          subtitle: l10n.inOutMs(count(r['tokensIn']), count(r['tokensOut']), usd(r['cost']), "${r['latencyMs']}"),
+          child: failed.isNotEmpty
+              ? SelectableText(
+                  failed,
+                  style: TextStyle(color: context.palette.danger, fontSize: context.text.body),
+                )
+              : SelectableText(
+                  '${r['text'] ?? ''}',
+                  style: TextStyle(color: context.palette.ink, fontSize: context.text.body, height: 1.5),
+                ),
+        ),
+    ];
   }
 }

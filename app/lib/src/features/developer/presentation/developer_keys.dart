@@ -9,16 +9,15 @@ import '../../../core/utils/capitalized.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/error_text.dart';
 import '../../../core/utils/json_read.dart';
-import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_spacing.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
-import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/copy_box.dart';
 import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/settings_kit.dart';
+import '../../../shared/console/console_rows.dart';
 import '../data/developer_reads.dart';
 import 'developer_format.dart';
 import 'developer_parts.dart';
@@ -74,80 +73,65 @@ class _KeysState extends DeveloperPageState<Keys> {
     await reload();
   }
 
+  Future<void> _revoke(Json k) async {
+    if (await askFirst(
+      context,
+      title: context.l10n.revoke2("${k['name']}"),
+      text: context.l10n.callsWithItStopWorkingAt,
+      action: context.l10n.revoke,
+      danger: true,
+    )) {
+      await change(() => call('key_revoke', {'id': k['id']}));
+    }
+  }
+
+  Future<void> _delete(Json k) async {
+    if (await askFirst(
+      context,
+      title: context.l10n.delete("${k['name']}"),
+      text: context.l10n.itIsRemovedWithItsHistory,
+      action: context.l10n.delete2,
+      danger: true,
+    )) {
+      await change(() => call('key_delete', {'id': k['id']}));
+    }
+  }
+
   @override
-  Widget content(BuildContext context) {
-    final keys = asJsonMaps(data['keys']);
-    return ListView(
-      padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
-      children: [
-        DeveloperCard(
-          title: context.l10n.apiKeys,
-          trailing: FilledButton.icon(
-            onPressed: _create,
-            icon: Icon(AppIcons.plus, size: context.iconSize(18)),
-            label: Text(context.l10n.newKey),
-          ),
-          child: keys.isEmpty
-              ? empty(context, context.l10n.noKeysYetMakeOneTo)
-              : Column(
-                  children: [
-                    for (final k in keys)
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Icon(k['status'] == 'active' ? AppIcons.keyRound : AppIcons.keyRound),
-                        title: Text('${k['name']}'),
-                        subtitle: Text(
-                          [
-                            '${k['prefix']}…${k['last4']} · ${k['status']}',
-                            if (_platformName(k['platform']).isNotEmpty) 'on ${_platformName(k['platform'])}',
-                            context.l10n.thisMonthRequestsLastUsed(
-                              usd(k['spentMonth']),
-                              count(k['requests']),
-                              developerDate(k['lastUsedAt']),
-                            ),
-                          ].join(' · '),
-                        ),
-                        trailing: AppPopupMenuButton<String>(
-                          tooltip: context.l10n.keyOptions,
-                          onSelected: (v) async {
-                            if (v == 'platform') await _bind(k);
-                            if (v == 'revoke' &&
-                                context.mounted &&
-                                await askFirst(
-                                  context,
-                                  title: context.l10n.revoke2("${k['name']}"),
-                                  text: appL10n.callsWithItStopWorkingAt,
-                                  action: appL10n.revoke,
-                                  danger: true,
-                                )) {
-                              await change(() => call('key_revoke', {'id': k['id']}));
-                            }
-                            if (v == 'delete' &&
-                                context.mounted &&
-                                await askFirst(
-                                  context,
-                                  title: context.l10n.delete("${k['name']}"),
-                                  text: context.l10n.itIsRemovedWithItsHistory,
-                                  action: context.l10n.delete2,
-                                  danger: true,
-                                )) {
-                              await change(() => call('key_delete', {'id': k['id']}));
-                            }
-                          },
-                          itemBuilder: (_) => [
-                            if (k['status'] == 'active' && _platforms.isNotEmpty)
-                              PopupMenuItem(value: 'platform', child: Text(context.l10n.platform2)),
-                            if (k['status'] == 'active')
-                              PopupMenuItem(value: 'revoke', child: Text(context.l10n.revoke)),
-                            PopupMenuItem(value: 'delete', child: Text(context.l10n.delete2)),
-                          ],
-                        ),
-                      ),
-                  ],
+  List<Widget> parts(BuildContext context) {
+    final l10n = context.l10n;
+    return [
+      ConsoleList(
+        title: l10n.developerYourKeys,
+        trailing: PageActions([PageAction(l10n.newKey, AppIcons.plus, _create, main: true)]),
+        empty: l10n.developerNoKeys,
+        emptyText: l10n.developerFirstKeyHint,
+        emptyIcon: AppIcons.keyRound,
+        rows: [
+          for (final k in asJsonMaps(data['keys']))
+            ConsoleRow(
+              leading: const IconTile(AppIcons.keyRound),
+              title: '${k['name']}',
+              status: '${k['status']}',
+              subtitle: [
+                '${k['prefix']}…${k['last4']}',
+                if (_platformName(k['platform']) case final on when on.isNotEmpty) l10n.developerKeyOnPlatform(on),
+                l10n.thisMonthRequestsLastUsed(
+                  usd(k['spentMonth']),
+                  count(k['requests']),
+                  developerDate(k['lastUsedAt']),
                 ),
-        ),
-      ],
-    );
+              ].join(' · '),
+              actions: [
+                if (k['status'] == 'active' && _platforms.isNotEmpty)
+                  RowAction(l10n.platform, AppIcons.layers, () => _bind(k)),
+                if (k['status'] == 'active') RowAction(l10n.revoke, AppIcons.ban, () => _revoke(k), danger: true),
+                RowAction(l10n.delete2, AppIcons.trash2, () => _delete(k), danger: true),
+              ],
+            ),
+        ],
+      ),
+    ];
   }
 }
 

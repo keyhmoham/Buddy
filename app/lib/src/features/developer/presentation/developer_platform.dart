@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -12,14 +11,20 @@ import '../../../core/utils/json_read.dart';
 import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_spacing.dart';
-import '../../../design/widgets/app_chip.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
-import '../../../design/widgets/app_text_field.dart';
+import '../../../design/widgets/copy_box.dart';
 import '../../../design/widgets/page_app_bar.dart';
+import '../../../design/widgets/page_metrics.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/settings_kit.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_rows.dart';
+import '../../../shared/console/console_table.dart';
+import '../../../shared/console/console_text.dart';
+import '../../../shared/widgets/avatar.dart';
 import '../../tools/presentation/elpian_app/elpian_app_view.dart';
 import '../data/developer_reads.dart';
 import 'developer_format.dart';
@@ -150,84 +155,47 @@ class _PlatformsState extends DeveloperPageState<Platforms> {
     await change(() => call('platform_frontend_unpublish', {'platform': selected}));
   }
 
-  Widget _frontendCard(BuildContext context, Json platform) {
-    final scheme = Theme.of(context).colorScheme;
+  Widget _frontendPart(BuildContext context, Json platform) {
+    final l10n = context.l10n;
     final frontend = asJsonMap(platform['frontend']);
     if (frontend.isEmpty) {
-      return DeveloperCard(
-        title: context.l10n.frontend,
-        icon: AppIcons.appWindow,
-        trailing: FilledButton.icon(
-          onPressed: _publishFrontend,
-          icon: Icon(AppIcons.upload, size: context.iconSize(18)),
-          label: Text(context.l10n.publish),
-        ),
-        child: Text(
-          context.l10n.publishAnAppTheAgentsOf,
-          style: TextStyle(color: scheme.onSurfaceVariant, height: 1.35),
-        ),
+      return ConsoleList(
+        title: l10n.frontend,
+        trailing: PageActions([PageAction(l10n.publish, AppIcons.upload, _publishFrontend, main: true)]),
+        empty: l10n.developerNoFrontend,
+        emptyText: l10n.publishAnAppTheAgentsOf,
+        emptyIcon: AppIcons.appWindow,
+        rows: const [],
       );
     }
     final wiring = asJsonMap(frontend['wiring']);
-    final agents = asJsonMaps(wiring['agents']);
-    final tools = asJsonMaps(wiring['apps']);
-    return DeveloperCard(
-      title: context.l10n.frontend,
-      icon: AppIcons.appWindow,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            tooltip: context.l10n.open,
-            onPressed: () => _openFrontend(frontend),
-            icon: const Icon(AppIcons.externalLink),
-          ),
-          IconButton(
-            tooltip: context.l10n.publishAnotherApp,
-            onPressed: _publishFrontend,
-            icon: const Icon(AppIcons.arrowLeftRight),
-          ),
-          IconButton(tooltip: context.l10n.takeDown, onPressed: _unpublishFrontend, icon: const Icon(AppIcons.eyeOff)),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          QuietTile(
-            icon: frontend['ui'] == 'web' ? AppIcons.appWindow : AppIcons.miniApps,
-            label: '${frontend['title']}',
-            subtitle: frontend['ui'] == 'web' ? context.l10n.webApp : context.l10n.elpianAppRunsNativelyInBuddy,
-            trailing: IconButton(
-              tooltip: context.l10n.copyAddress,
-              onPressed: () => Clipboard.setData(ClipboardData(text: '${frontend['url']}')),
-              icon: Icon(AppIcons.copy, size: context.iconSize(18)),
-            ),
-          ),
-          SizedBox(height: context.space(AppSpacing.xs)),
-          SelectableText(
-            '${frontend['url']}',
-            style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label, color: scheme.onSurface),
-          ),
-          SizedBox(height: context.space(AppSpacing.sm)),
-          Text(context.l10n.inTheLoop, style: Theme.of(context).textTheme.titleSmall),
-          SizedBox(height: context.space(AppSpacing.xs)),
-          if (agents.isEmpty && tools.isEmpty)
-            Text(context.l10n.thisAppUsesNoAgentsOr, style: TextStyle(color: scheme.onSurfaceVariant))
-          else
-            Wrap(
-              spacing: context.space(AppSpacing.xs),
-              children: [
-                for (final a in agents) AppChip(label: '${a['name']}', icon: AppIcons.bot),
-                for (final t in tools) AppChip(label: '${t['display_name'] ?? t['name']}', icon: AppIcons.puzzle),
-              ],
-            ),
-          SizedBox(height: context.space(AppSpacing.sm)),
-          Text(
-            context.l10n.peopleOfThisPlatformReachOnly,
-            style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant, height: 1.35),
-          ),
-        ],
-      ),
+    final used = [
+      for (final a in asJsonMaps(wiring['agents'])) '${a['name']}',
+      for (final t in asJsonMaps(wiring['apps'])) '${t['display_name'] ?? t['name']}',
+    ];
+    final web = frontend['ui'] == 'web';
+    return ConsoleList(
+      title: l10n.frontend,
+      empty: '',
+      rows: [
+        ConsoleRow(
+          leading: IconTile(web ? AppIcons.appWindow : AppIcons.miniApps),
+          title: '${frontend['title']}',
+          subtitle: '${frontend['url']}',
+          copyable: true,
+          actions: [
+            RowAction(l10n.open, AppIcons.externalLink, () => _openFrontend(frontend), first: true),
+            copyAction(l10n.copyAddress, '${frontend['url']}'),
+            RowAction(l10n.publishAnotherApp, AppIcons.arrowLeftRight, _publishFrontend),
+            RowAction(l10n.takeDown, AppIcons.eyeOff, _unpublishFrontend, danger: true),
+          ],
+        ),
+        DeveloperNote(
+          icon: AppIcons.bot,
+          title: used.isEmpty ? l10n.thisAppUsesNoAgentsOr : used.join(', '),
+          text: used.isEmpty ? '' : l10n.peopleOfThisPlatformReachOnly,
+        ),
+      ],
     );
   }
 
@@ -240,107 +208,80 @@ class _PlatformsState extends DeveloperPageState<Platforms> {
     _godot = null;
   }
 
-  /// The platform's own Android app: the lightweight Elpian client built
-  /// for its published Elpian frontend, which anyone can install.
-  Widget? _clientCard(BuildContext context, Json platform) {
+  /// The platform's own Android app: a small client built for its published
+  /// frontend, which anyone can install.
+  Widget? _clientPart(BuildContext context, Json platform) {
     final frontend = asJsonMap(platform['frontend']);
     if (frontend.isEmpty || frontend['ui'] == 'web') return null;
-    final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     final client = asJsonMap(platform['client']);
     final build = asJsonMap(data['clientBuild']);
-    final state = '${build['state'] ?? 'none'}';
     final base = ref.read(buddyServiceProvider).client.baseUrl.replaceFirst(RegExp(r'/+$'), '');
     final link = client.isEmpty ? '' : '$base${client['url']}';
-    final building = state == 'building';
+    final building = build['state'] == 'building';
+    final failed = build['state'] == 'failed';
     final godot = _godot ?? client['godot'] == true;
-    return DeveloperCard(
-      title: context.l10n.androidApp,
-      icon: Icons.android_rounded,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (building)
-            IconButton(tooltip: context.l10n.refresh, onPressed: reload, icon: const Icon(AppIcons.refreshCw)),
-          FilledButton.icon(
-            onPressed: building ? null : () => _buildClient(godot),
-            icon: Icon(AppIcons.wrench, size: context.iconSize(18)),
-            label: Text(client.isEmpty ? context.l10n.build : context.l10n.buildAgain),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            context.l10n.aLightweightAppOfThisPlatform,
-            style: TextStyle(color: scheme.onSurfaceVariant, height: 1.35),
-          ),
-          AppSwitchTile(
-            key: const ValueKey('client-godot'),
-            contentPadding: EdgeInsets.zero,
-            value: godot,
-            onChanged: building ? null : (v) => setState(() => _godot = v),
-            title: Text(context.l10n.n3dScenesGodotEngine),
-            subtitle: Text(
-              godot ? context.l10n.theNextBuildCarriesTheGodot : context.l10n.offAScene3dShowsItsPlaceholder,
-              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
-            ),
-          ),
-          SizedBox(height: context.space(AppSpacing.xs)),
-          if (client.isNotEmpty) ...[
-            QuietTile(
-              icon: AppIcons.download,
-              label: client['godot'] == true
-                  ? context.l10n.versionNumberWithGodot('${client['version']}')
-                  : context.l10n.versionNumber('${client['version']}'),
-              subtitle: context.l10n.mb(
-                ((client['size'] as num? ?? 0) / (1 << 20)).toStringAsFixed(1),
-                "${client['appId']}",
+    final log = '${build['log'] ?? ''}'.trim();
+    return ConsoleList(
+      title: l10n.androidApp,
+      subtitle: l10n.aLightweightAppOfThisPlatform,
+      trailing: PageActions([
+        if (building) PageAction(l10n.refresh, AppIcons.refreshCw, reload),
+        PageAction(
+          client.isEmpty ? l10n.build : l10n.buildAgain,
+          AppIcons.wrench,
+          building ? null : () => _buildClient(godot),
+          main: true,
+        ),
+      ]),
+      empty: '',
+      rows: [
+        if (client.isNotEmpty)
+          ConsoleRow(
+            leading: const IconTile(AppIcons.smartphone),
+            title: client['godot'] == true
+                ? l10n.versionNumberWithGodot('${client['version']}')
+                : l10n.versionNumber('${client['version']}'),
+            subtitle: l10n.mb(((client['size'] as num? ?? 0) / (1 << 20)).toStringAsFixed(1), "${client['appId']}"),
+            actions: [
+              RowAction(
+                l10n.download,
+                AppIcons.download,
+                () => launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication),
+                first: true,
               ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    tooltip: context.l10n.copyDownloadAddress,
-                    onPressed: () => Clipboard.setData(ClipboardData(text: link)),
-                    icon: Icon(AppIcons.copy, size: context.iconSize(18)),
-                  ),
-                  IconButton(
-                    tooltip: context.l10n.download,
-                    onPressed: () => launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication),
-                    icon: Icon(AppIcons.externalLink, size: context.iconSize(18)),
-                  ),
-                ],
-              ),
-            ),
-            SelectableText(
-              link,
-              style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label, color: scheme.onSurface),
-            ),
-            SizedBox(height: context.space(AppSpacing.xs)),
-          ],
-          if (building)
-            Row(
-              children: [
-                const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-                SizedBox(width: context.space(AppSpacing.xs)),
-                Expanded(
-                  child: Text(context.l10n.building("${build['version'] ?? ''}", "${build['step'] ?? 'starting'}")),
-                ),
-              ],
-            )
-          else if (state == 'failed') ...[
-            Text(context.l10n.theLastBuildFailed("${build['error'] ?? ''}"), style: TextStyle(color: scheme.error)),
-            if ('${build['log'] ?? ''}'.isNotEmpty)
-              SelectableText(
-                '${build['log']}',
-                maxLines: 8,
-                style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small, color: scheme.onSurfaceVariant),
-              ),
-          ] else if (client.isEmpty)
-            Text(context.l10n.notBuiltYet, style: TextStyle(color: scheme.onSurfaceVariant)),
-        ],
-      ),
+              copyAction(l10n.copyDownloadAddress, link),
+            ],
+          )
+        else if (!building && !failed)
+          DeveloperNote(icon: AppIcons.smartphone, title: l10n.notBuiltYet, text: ''),
+        if (building)
+          DeveloperNote(
+            icon: AppIcons.wrench,
+            title: l10n.building("${build['version'] ?? ''}", "${build['step'] ?? 'starting'}"),
+            text: '',
+            end: const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+          ),
+        if (failed)
+          DeveloperNote(
+            icon: AppIcons.circleAlert,
+            title: l10n.theLastBuildFailed("${build['error'] ?? ''}"),
+            text: '',
+          ),
+        if (failed && log.isNotEmpty)
+          Padding(
+            padding: context.insets(const EdgeInsets.all(12)),
+            child: CopyBox(log, label: l10n.log),
+          ),
+        QuietSwitchTile(
+          key: const ValueKey('client-godot'),
+          icon: AppIcons.package,
+          label: l10n.n3dScenesGodotEngine,
+          subtitle: godot ? l10n.theNextBuildCarriesTheGodot : l10n.offAScene3dShowsItsPlaceholder,
+          value: godot,
+          onChanged: building ? null : (v) => setState(() => _godot = v),
+        ),
+      ],
     );
   }
 
@@ -362,140 +303,86 @@ class _PlatformsState extends DeveloperPageState<Platforms> {
     });
   }
 
-  /// The organization's platforms, one chosen, and a way to add another.
-  Widget _picker(BuildContext context, List<Json> platforms) {
-    final scheme = Theme.of(context).colorScheme;
-    return DeveloperCard(
-      title: context.l10n.platforms,
-      icon: AppIcons.layers,
-      trailing: FilledButton.icon(
-        onPressed: _create,
-        icon: Icon(AppIcons.plus, size: context.iconSize(18)),
-        label: Text(context.l10n.newPlatform),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            context.l10n.eachPlatformIsAnIsolatedProduct,
-            style: TextStyle(color: scheme.onSurfaceVariant, height: 1.35),
-          ),
-          SizedBox(height: context.space(AppSpacing.sm)),
-          Wrap(
-            spacing: context.space(AppSpacing.xs),
-            children: [
-              for (final p in platforms)
-                AppChip(label: '${p['name']}', selected: p['id'] == selected, onTap: () => _select('${p['id']}')),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
-  Widget content(BuildContext context) {
+  List<Widget> parts(BuildContext context) {
+    final l10n = context.l10n;
     final platform = asJsonMap(data['platform']);
-    final platforms = asJsonMaps(data['platforms']);
-    final scheme = Theme.of(context).colorScheme;
     if (platform.isEmpty) {
-      return ListView(
-        padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
-        children: [
-          DeveloperCard(
-            title: context.l10n.noPlatformYet,
-            icon: AppIcons.layers,
-            trailing: FilledButton.icon(
-              onPressed: _create,
-              icon: Icon(AppIcons.plus, size: context.iconSize(18)),
-              label: Text(context.l10n.create),
-            ),
-            child: Text(
-              context.l10n.createAnIsolatedProductEnvironmentFor,
-              style: TextStyle(color: scheme.onSurfaceVariant, height: 1.35),
-            ),
-          ),
-        ],
-      );
-    }
-    final users = asJsonMaps(data['users']);
-    return ListView(
-      padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
-      children: [
-        _picker(context, platforms),
-        DeveloperCard(
-          title: '${platform['name']}',
+      return [
+        NothingHere(
           icon: AppIcons.layers,
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '@${platform['slug']}',
-                style: TextStyle(
-                  fontFamily: 'monospace',
-                  color: scheme.onSurfaceVariant,
-                  fontWeight: context.weight(600),
-                ),
-              ),
-              IconButton(
-                tooltip: context.l10n.rename,
-                onPressed: () => _rename(platform),
-                icon: Icon(AppIcons.pencil, size: context.iconSize(18)),
-              ),
-              IconButton(
-                tooltip: context.l10n.delete2,
-                onPressed: () => _delete(platform),
-                icon: Icon(AppIcons.trash2, size: context.iconSize(18)),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                spacing: context.space(24),
-                runSpacing: context.space(16),
-                children: [
-                  Figure(context.l10n.users, count(data['users'] is num ? data['users'] : users.length)),
-                  Figure(context.l10n.spaces, count(data['spaces'])),
-                  Figure(context.l10n.agentsApps, count(data['bots'])),
-                ],
-              ),
-              SizedBox(height: context.space(AppSpacing.sm)),
-              Text(
-                platform['mainAccess'] == true
-                    ? context.l10n.bridgedToMainBuddyYourUsers
-                    : context.l10n.isolatedOnlyThisPlatformSAccounts,
-                style: TextStyle(color: scheme.onSurfaceVariant, height: 1.35),
-              ),
-              SizedBox(height: context.space(AppSpacing.xs)),
-              SelectableText(
-                context.l10n.authRegisterLoginOauthWithPlatform("${platform['slug']}"),
-                style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label, color: scheme.onSurface),
-              ),
-            ],
-          ),
+          title: l10n.noPlatformYet,
+          text: l10n.createAnIsolatedProductEnvironmentFor,
+          below: WideButton(label: l10n.newPlatform, icon: AppIcons.plus, onPressed: _create),
         ),
-        _frontendCard(context, platform),
-        ?_clientCard(context, platform),
-        DeveloperCard(
-          title: context.l10n.localUsers,
-          icon: AppIcons.people,
-          child: users.isEmpty
-              ? empty(context, context.l10n.noPlatformLocalAccountsYetThey)
-              : Column(
-                  children: [
-                    for (final u in users)
-                      QuietTile(
-                        icon: AppIcons.person,
-                        label: '@${u['handle']}',
-                        subtitle: '${u['email']} · ${u['status']}',
-                      ),
-                  ],
-                ),
+      ];
+    }
+    final platforms = asJsonMaps(data['platforms']);
+    final users = asJsonMaps(data['users']);
+    return [
+      DeveloperStack([
+        ConsoleTitle(
+          l10n.platforms,
+          subtitle: l10n.eachPlatformIsAnIsolatedProduct,
+          trailing: PageActions([PageAction(l10n.newPlatform, AppIcons.plus, _create, main: true)]),
         ),
-      ],
-    );
+        if (platforms.length > 1)
+          ConsoleFilters<String>(
+            options: [for (final p in platforms) ConsoleFilter('${p['id']}', '${p['name']}')],
+            selected: selected,
+            onSelected: _select,
+          ),
+        ListCard(
+          children: [
+            ConsoleRow(
+              leading: const IconTile(AppIcons.layers),
+              title: '${platform['name']}',
+              subtitle: '@${platform['slug']}',
+              actions: [
+                RowAction(l10n.rename, AppIcons.pencil, () => _rename(platform)),
+                RowAction(l10n.delete2, AppIcons.trash2, () => _delete(platform), danger: true),
+              ],
+            ),
+            DeveloperNote(
+              icon: platform['mainAccess'] == true ? AppIcons.globe : AppIcons.shieldCheck,
+              title: platform['mainAccess'] == true
+                  ? l10n.bridgedToMainBuddyYourUsers
+                  : l10n.isolatedOnlyThisPlatformSAccounts,
+              text: l10n.authRegisterLoginOauthWithPlatform("${platform['slug']}"),
+            ),
+          ],
+        ),
+        ConsoleGrid(
+          maxColumns: 3,
+          children: [
+            ConsoleFigure(
+              icon: AppIcons.people,
+              label: l10n.users,
+              value: count(data['users'] is num ? data['users'] : users.length),
+            ),
+            ConsoleFigure(icon: AppIcons.layoutDashboard, label: l10n.spaces, value: count(data['spaces'])),
+            ConsoleFigure(icon: AppIcons.bot, label: l10n.agentsApps, value: count(data['bots'])),
+          ],
+        ),
+      ]),
+      _frontendPart(context, platform),
+      ?_clientPart(context, platform),
+      ConsoleList(
+        title: l10n.localUsers,
+        empty: l10n.developerNoUsers,
+        emptyText: l10n.noPlatformLocalAccountsYetThey,
+        emptyIcon: AppIcons.people,
+        rows: [
+          for (final u in users)
+            ConsoleRow(
+              leading: AppAvatar('${u['handle']}', size: context.metrics.avatar),
+              title: '@${u['handle']}',
+              subtitle: '${u['email']}',
+              status: '${u['status'] ?? ''}',
+            ),
+        ],
+      ),
+    ];
   }
 }
 
@@ -508,7 +395,7 @@ String _frontendSubtitle(Json a) {
   return [
     if ('${a['space_name'] ?? ''}'.isNotEmpty) '${a['space_name']}',
     a['ui'] == 'web' ? appL10n.web : 'Elpian',
-    if (names.isNotEmpty) 'uses ${names.join(', ')}',
+    if (names.isNotEmpty) appL10n.developerUses(names.join(', ')),
   ].join(' · ');
 }
 
@@ -532,91 +419,58 @@ class _PlatformState extends DeveloperPageState<Platform> {
   DeveloperRead get read => developerActionsProvider;
 
   @override
-  Widget content(BuildContext context) {
+  List<Widget> parts(BuildContext context) {
+    final l10n = context.l10n;
     final namespaces = asJsonMaps(data['namespaces']);
     final names = [for (final n in namespaces) '${n['name']}']..sort();
     final q = search.text.toLowerCase().trim();
-    final shown = namespaces.where((n) {
-      if (ns != 'all' && n['name'] != ns) return false;
-      if (q.isEmpty) return true;
-      final hay = StringBuffer('${n['name']}');
-      for (final a in asJsonMaps(n['actions'])) {
-        hay.write(' ${a['name']} ${a['summary']} ${a['path']}');
-      }
-      return hay.toString().toLowerCase().contains(q);
-    }).toList();
-    final total = namespaces.fold<int>(0, (sum, n) => sum + asJsonMaps(n['actions']).length);
-    final scheme = Theme.of(context).colorScheme;
-    return ListView(
-      padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
-      children: [
-        DeveloperCard(
-          title: context.l10n.platformCollection,
-          icon: AppIcons.hub,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                context.l10n.everyNonAdminProductActionOn,
-                style: TextStyle(color: scheme.onSurfaceVariant, height: 1.35),
-              ),
-              SizedBox(height: context.space(AppSpacing.sm)),
-              SelectableText(
-                'POST ${kDeveloperApiBase.isEmpty ? '/v1/platform' : '$kDeveloperApiBase/platform'}/{namespace}/{action}\n'
-                'Authorization: Bearer dk_live_…\n'
-                'Content-Type: application/json',
-                style: TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: context.text.label,
-                  color: scheme.onSurface,
-                  height: 1.45,
-                ),
-              ),
-              SizedBox(height: context.space(AppSpacing.sm)),
-              Text(
-                context.l10n.actionsAcrossNamespacesNodeAdministrationAdm(count(total), namespaces.length),
-                style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
-              ),
+    bool found(Json n, Json a) => q.isEmpty || '${n['name']} ${a['summary']} ${a['path']}'.toLowerCase().contains(q);
+    final shown = [
+      for (final n in namespaces)
+        if (ns == 'all' || n['name'] == ns)
+          (
+            '${n['name']}',
+            [
+              for (final a in asJsonMaps(n['actions']))
+                if (found(n, a)) a,
             ],
           ),
+    ].where((group) => group.$2.isNotEmpty).toList();
+    final total = namespaces.fold<int>(0, (sum, n) => sum + asJsonMaps(n['actions']).length);
+    return [
+      ConsoleSection(
+        title: l10n.platformCollection,
+        subtitle:
+            '${l10n.everyNonAdminProductActionOn} '
+            '${l10n.actionsAcrossNamespacesNodeAdministrationAdm(count(total), namespaces.length)}',
+        child: CopyBox(
+          'POST ${kDeveloperApiBase.isEmpty ? '/v1/platform' : '$kDeveloperApiBase/platform'}/{namespace}/{action}\n'
+          'Authorization: Bearer dk_live_…\n'
+          'Content-Type: application/json',
         ),
-        AppTextField(controller: search, hint: context.l10n.searchNamespaceOrAction, onChanged: (_) => setState(() {})),
-        SizedBox(height: context.space(AppSpacing.sm)),
-        Wrap(
-          spacing: context.space(AppSpacing.xs),
-          children: [
-            for (final t in ['all', ...names])
-              AppChip(label: t, selected: ns == t, onTap: () => setState(() => ns = t)),
+      ),
+      DeveloperStack([
+        ConsoleSearchField(controller: search, hint: l10n.searchNamespaceOrAction, onChanged: (_) => setState(() {})),
+        ConsoleFilters<String>(
+          options: [ConsoleFilter('all', l10n.all), for (final t in names) ConsoleFilter(t, t)],
+          selected: ns,
+          onSelected: (t) => setState(() => ns = t),
+        ),
+        if (shown.isEmpty) ListCard(children: [ConsoleEmpty(l10n.noActionsMatch, '', icon: AppIcons.search)]),
+      ]),
+      for (final (name, actions) in shown)
+        ConsoleList(
+          title: '$name · ${localDigits(context, '${actions.length}')}',
+          empty: '',
+          rows: [
+            for (final a in actions)
+              ConsoleRow(
+                title: '${a['name']}',
+                subtitle: [if ('${a['summary'] ?? ''}'.isNotEmpty) '${a['summary']}', '${a['path']}'].join('\n'),
+                actions: [copyAction(l10n.copyPath, '${a['path']}')],
+              ),
           ],
         ),
-        SizedBox(height: context.space(AppSpacing.md)),
-        if (shown.isEmpty) empty(context, context.l10n.noActionsMatch),
-        for (final n in shown)
-          DeveloperCard(
-            title: '${n['name']}',
-            icon: AppIcons.folderOpen,
-            trailing: Text(
-              '${asJsonMaps(n['actions']).length}',
-              style: TextStyle(fontWeight: context.weight(700), color: scheme.onSurfaceVariant),
-            ),
-            child: Column(
-              children: [
-                for (final a in asJsonMaps(n['actions']))
-                  if (q.isEmpty || '${a['name']} ${a['summary']} ${a['path']}'.toLowerCase().contains(q))
-                    QuietTile(
-                      icon: AppIcons.zap,
-                      label: '${a['name']}',
-                      subtitle: [if ('${a['summary'] ?? ''}'.isNotEmpty) '${a['summary']}', '${a['path']}'].join(' · '),
-                      trailing: IconButton(
-                        tooltip: context.l10n.copyPath,
-                        onPressed: () => Clipboard.setData(ClipboardData(text: '${a['path']}')),
-                        icon: Icon(AppIcons.copy, size: context.iconSize(18)),
-                      ),
-                    ),
-              ],
-            ),
-          ),
-      ],
-    );
+    ];
   }
 }

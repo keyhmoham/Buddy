@@ -20,9 +20,10 @@ import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/copy_box.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
+import '../../../shared/console/console_text.dart';
+import '../../../shared/console/console_tone.dart';
 import '../data/developer_reads.dart';
 import 'developer_format.dart';
-import 'developer_parts.dart';
 import 'developer_run_status.dart';
 
 /// One run: its steps, outputs and log, followed while it is going.
@@ -60,7 +61,7 @@ class _RunSheetState extends ConsumerState<RunSheet> {
   }
 
   Future<void> _read() async {
-    if (!mounted || !active(_run['status'])) return;
+    if (!mounted || !runActive(_run['status'])) return;
     try {
       final r = await ref.read(buddyServiceProvider).developer('workflow_run_get', {
         'org': widget.org,
@@ -126,9 +127,9 @@ class _RunSheetState extends ConsumerState<RunSheet> {
       submit: l10n.done,
       onSubmit: () => Navigator.pop(context),
       children: [
-        if (active(status)) const LinearProgressIndicator(),
+        if (runActive(status)) const LinearProgressIndicator(),
         if (error.isNotEmpty) CopyBox(error, label: l10n.error, code: false),
-        if (steps.isNotEmpty) group(l10n.steps, steps) else if (!active(status)) empty(context, l10n.noStepsRan),
+        if (steps.isNotEmpty) group(l10n.steps, steps) else if (!runActive(status)) ConsoleEmpty(l10n.noStepsRan, ''),
         if (rollback.isNotEmpty) group(l10n.rolledBack, rollback),
         if (outputs.isNotEmpty) CopyBox(const JsonEncoder.withIndent('  ').convert(outputs), label: l10n.output),
         if (events.isNotEmpty)
@@ -139,7 +140,7 @@ class _RunSheetState extends ConsumerState<RunSheet> {
             ].join('\n'),
             label: l10n.log,
           ),
-        if (active(status))
+        if (runActive(status))
           WideButton(
             label: _cancelling ? l10n.cancelling : l10n.cancelRun,
             quiet: true,
@@ -164,7 +165,7 @@ class _RunSheetState extends ConsumerState<RunSheet> {
       title: '${s['path']}',
       titleDirection: TextDirection.ltr,
       titleLines: 2,
-      leading: Icon(statusIcon(status), size: context.iconSize(20), color: statusColor(context, status)),
+      leading: Icon(runIcon(status), size: context.iconSize(20), color: statusColor(context, statusTone(status))),
       time: took > 0 ? '${(took / 1000).toStringAsFixed(1)}s' : '',
       subtitle: about.isEmpty && failed.isEmpty
           ? null

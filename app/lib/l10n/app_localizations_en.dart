@@ -4356,26 +4356,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get acmeLabs => 'Acme Labs';
 
   @override
-  String get newOrganization2 => '+ New organization';
-
-  @override
   String invitedYouToAs(Object invitedBy, Object name, Object role) {
     return '$invitedBy invited you to $name as $role.';
   }
 
   @override
   String get join => 'Join';
-
-  @override
-  String couldNotLoad3(Object error) {
-    return 'Could not load: $error';
-  }
-
-  @override
-  String get keysModelsAndThePlatformCollection => 'Keys, models and the platform collection';
-
-  @override
-  String get buildOnThisNode => 'Build on this node';
 
   @override
   String get renamePlatform => 'Rename platform';
@@ -4420,7 +4406,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get publishAnAppTheAgentsOf =>
-      'Publish an app the agents of one of your spaces built — Elpian or web, with its own backend — as what this platform\'s people open. Its server and page keep using that space\'s agents and apps.';
+      'Publish an app your agents built in one of your spaces. It is what this platform\'s people open.';
 
   @override
   String get publishAnotherApp => 'Publish another app';
@@ -4442,7 +4428,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get peopleOfThisPlatformReachOnly =>
-      'People of this platform reach only these. Their use runs as the person who published the frontend and is billed to them.';
+      'People of this platform reach only these. What they use is billed to whoever published the frontend.';
 
   @override
   String get androidApp => 'Android app';
@@ -4452,17 +4438,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aLightweightAppOfThisPlatform =>
-      'A lightweight app of this platform: the Elpian engine and its frontend, nothing else of Buddy. People sign in with their platform accounts, and opening it wakes the platform\'s computer wherever they are.';
+      'A small app with only this platform in it. People sign in with the accounts they have here.';
 
   @override
   String get n3dScenesGodotEngine => '3D scenes (Godot engine)';
 
   @override
-  String get theNextBuildCarriesTheGodot =>
-      'The next build carries the Godot engine: Scene3D runs live. The app is much larger (arm64 only).';
+  String get theNextBuildCarriesTheGodot => 'The next build can show 3D scenes. The app gets much larger.';
 
   @override
-  String get offAScene3dShowsItsPlaceholder => 'Off: a Scene3D shows its placeholder and the app stays small.';
+  String get offAScene3dShowsItsPlaceholder => 'Off: 3D scenes show a picture instead, and the app stays small.';
 
   @override
   String mb(Object value, Object appId) {
@@ -4502,14 +4487,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eachPlatformIsAnIsolatedProduct =>
-      'Each platform is an isolated product of this organization, with its own accounts, spaces, agents and frontend.';
+      'Each platform is a product of its own, with its own accounts, spaces, agents and frontend.';
 
   @override
   String get noPlatformYet => 'No platform yet';
 
   @override
   String get createAnIsolatedProductEnvironmentFor =>
-      'Create an isolated product environment for this organization (it can have several). Its users, spaces and agents stay private unless the node admin bridges it to main Buddy. Auth (password, Google, Apple) is the same system — pass the platform slug when signing people up.';
+      'A platform is a product of your own on this node. Its people, spaces and agents stay apart from everyone else’s.';
 
   @override
   String get rename => 'Rename';
@@ -4532,23 +4517,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get localUsers => 'Local users';
 
   @override
-  String get noPlatformLocalAccountsYetThey =>
-      'No platform-local accounts yet. They appear when people sign up with this platform slug.';
+  String get noPlatformLocalAccountsYetThey => 'They appear when people sign up on this platform.';
 
   @override
-  String get platformCollection => 'Platform collection';
+  String get platformCollection => 'Calling it';
 
   @override
   String get everyNonAdminProductActionOn =>
-      'Every non-admin product action on this node — the same surface the Buddy client uses — callable with a developer key that has Platform access.';
+      'Everything the app itself can do on this node, called with a key that has access to the platform API.';
 
   @override
   String actionsAcrossNamespacesNodeAdministrationAdm(Object count, num count2) {
-    return '$count actions across $count2 namespaces. Node administration (admin.*, admin_*, and the developer console namespace) stays off this door.';
+    return '$count actions in $count2 groups. Node administration is not among them.';
   }
 
   @override
-  String get searchNamespaceOrAction => 'Search namespace or action';
+  String get searchNamespaceOrAction => 'Search actions';
 
   @override
   String get noActionsMatch => 'No actions match.';
@@ -4585,7 +4569,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get platformPostV1PlatformNamespaceAction =>
-      'Platform: POST /v1/platform/{namespace}/{action} with the same key to drive spaces, bots, tools, desk, messenger, finance, themes and the rest of the product (everything except node administration). Grant the key Platform access under API keys.';
+      'POST /v1/platform/{namespace}/{action} with the same key reaches everything in the app except node administration. The key needs access to the platform API.';
 
   @override
   String get yourOwnWallet => 'Your own wallet';
@@ -4719,7 +4703,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get message2 => 'Message';
 
   @override
-  String get chargedToThisOrganizationLikeAny => 'Charged to this organization like any API call.';
+  String get chargedToThisOrganizationLikeAny => 'Charged to this organization like any call.';
 
   @override
   String inOutMs(Object count, Object count2, Object usd, Object latencyMs) {
@@ -4747,15 +4731,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String linuxMachinesYourCodeDrivesThrough(Object value) {
-    return 'Linux machines your code drives through the API. A running one is billed by the minute and stops after $value idle minutes.';
+    return 'Linux machines your code runs through the API. A running one is billed by the minute and stops after $value idle minutes.';
   }
 
   @override
   String get noComputersYet => 'No computers yet.';
 
   @override
-  String vcpuGbMin(Object status, Object compactDecimal, Object value, Object image, Object compactDecimal2) {
-    return '$status · $compactDecimal vCPU · $value GB · $image · $compactDecimal2 min';
+  String vcpuGbMin(Object compactDecimal, Object value, Object image, Object compactDecimal2) {
+    return '$compactDecimal vCPU · $value GB · $image · $compactDecimal2 min';
   }
 
   @override
@@ -4787,7 +4771,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get largestFile => 'Largest file';
 
   @override
-  String get filesYourCodeUploadsThroughThe => 'Files your code uploads through the API (/v1/files) show up here.';
+  String get filesYourCodeUploadsThroughThe => 'Files your code uploads through the API show up here.';
 
   @override
   String get deleteFile => 'Delete file';
@@ -4808,7 +4792,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get itIsYoursAloneAndUses =>
-      'It is yours alone and uses your own balance. Create an organization from the menu above to work with others and keep a separate balance.';
+      'It is yours alone and uses your own balance. Create an organization to work with others and keep a separate balance.';
 
   @override
   String get invite => 'Invite';
@@ -10079,12 +10063,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pinnedApp => 'pinned app';
 
   @override
-  String modelsOpenAiCompatibleCalls(Object host) {
-    return 'Models: OpenAI-compatible Bearer calls to /v1/chat/completions, /v1/embeddings, /v1/images/generations, /v1/models and more$host.';
-  }
-
-  @override
-  String get onYourNodesDeveloperHost => ' on your node\'s developer host';
+  String get modelsOpenAiCompatibleCalls =>
+      'Calls in the OpenAI format: /v1/chat/completions, /v1/embeddings, /v1/images/generations, /v1/models and more.';
 
   @override
   String logStatusLine(Object status, Object latency, Object cost) {
@@ -11536,4 +11516,148 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noWorkYet => 'No work yet';
+
+  @override
+  String get developerYourKeys => 'Your keys';
+
+  @override
+  String get developerYourComputers => 'Your computers';
+
+  @override
+  String get developerBaseAddress => 'Address';
+
+  @override
+  String developerFilesCount(Object count) {
+    return '$count files';
+  }
+
+  @override
+  String developerFailedCount(Object count) {
+    return '$count failed';
+  }
+
+  @override
+  String get developerSpendByDay => 'Spend by day';
+
+  @override
+  String get developerFirstKeyHint => 'Make one to call the API from your code.';
+
+  @override
+  String get developerNoKeys => 'No keys yet';
+
+  @override
+  String get developerNoFiles => 'No files yet';
+
+  @override
+  String get developerNoUsers => 'No accounts yet';
+
+  @override
+  String developerKeyOnPlatform(Object name) {
+    return 'on $name';
+  }
+
+  @override
+  String developerContext(Object count) {
+    return '$count context';
+  }
+
+  @override
+  String developerUses(Object names) {
+    return 'uses $names';
+  }
+
+  @override
+  String developerYouName(Object name) {
+    return '$name (you)';
+  }
+
+  @override
+  String developerPeriodDays(Object days) {
+    return '$days days';
+  }
+
+  @override
+  String get developerSwitchOrganization => 'Switch organization';
+
+  @override
+  String get workflowInstaller => 'Installer';
+
+  @override
+  String get workflowInstallerAbout =>
+      'One document that sets up a whole product: platform, keys, spaces, agents and apps. Running it again changes only what differs.';
+
+  @override
+  String get workflowOpenFile => 'Open file';
+
+  @override
+  String get workflowGuide => 'Writing guide';
+
+  @override
+  String get workflowTemplate => 'Start from a template';
+
+  @override
+  String get workflowDocument => 'Workflow (JSON)';
+
+  @override
+  String get workflowInputs => 'Inputs (JSON object)';
+
+  @override
+  String workflowSecret(Object name) {
+    return 'Secret $name';
+  }
+
+  @override
+  String workflowSecretRequired(Object name) {
+    return 'Secret $name (required)';
+  }
+
+  @override
+  String get workflowSecretHelp => 'Never stored, and hidden in the report of the run.';
+
+  @override
+  String get workflowValidate => 'Validate';
+
+  @override
+  String get workflowPlanning => 'Planning…';
+
+  @override
+  String get workflowRunAsk => 'Run this workflow?';
+
+  @override
+  String get workflowRunText =>
+      'It acts as you: it can change spaces, agents, apps, keys and platforms, and spend from the wallet. Plan it first to see what it would do.';
+
+  @override
+  String workflowValid(Object name, Object steps, Object assets) {
+    return 'Valid: $name · $steps steps · $assets assets';
+  }
+
+  @override
+  String get workflowEmpty => 'Write or open a workflow first.';
+
+  @override
+  String get workflowNotObject => 'A workflow is a JSON object.';
+
+  @override
+  String workflowNotJson(Object why) {
+    return 'Not valid JSON: $why';
+  }
+
+  @override
+  String get workflowNoRuns => 'No runs yet';
+
+  @override
+  String get workflowNoRunsText => 'Plan or run a workflow above.';
+
+  @override
+  String get workflowRuns => 'Runs';
+
+  @override
+  String get workflowByKey => 'by an API key';
+
+  @override
+  String get developerNoFrontend => 'Nothing published yet';
+
+  @override
+  String get developerSetCap => 'No cap · tap to set one';
 }

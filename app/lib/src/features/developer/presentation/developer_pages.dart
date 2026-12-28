@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
@@ -12,16 +11,22 @@ import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/error_text.dart';
 import '../../../core/utils/format_bytes.dart';
 import '../../../core/utils/json_read.dart';
-import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_spacing.dart';
-import '../../../design/widgets/app_chip.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
-import '../../../design/widgets/app_menu.dart';
-import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/copy_box.dart';
+import '../../../design/widgets/page_metrics.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/page_tiles.dart';
+import '../../../design/widgets/quiet_list.dart';
+import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/settings_kit.dart';
+import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_charts.dart';
+import '../../../shared/console/console_rows.dart';
+import '../../../shared/console/console_table.dart';
+import '../../../shared/console/console_text.dart';
+import '../../../shared/widgets/avatar.dart';
 import '../data/developer_reads.dart';
 import 'developer_format.dart';
 import 'developer_parts.dart';
@@ -109,124 +114,113 @@ class _OverviewState extends DeveloperPageState<DeveloperOverview> {
   }
 
   @override
-  Widget content(BuildContext context) {
+  List<Widget> parts(BuildContext context) {
+    final l10n = context.l10n;
     final wallet = asJsonMap(data['wallet']);
     final settings = asJsonMap(data['settings']);
     final total = asJsonMap(asJsonMap(data['usage'])['total']);
     final cap = asJsonNum(settings['accountMonthlyCap']);
-    final owner = widget.role == 'owner';
-    return ListView(
-      padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
-      children: [
-        DeveloperCard(
-          title: context.l10n.callingTheApi,
-          icon: AppIcons.link,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final spent = asJsonNum(settings['spentMonth']);
+    final entries = asJsonMaps(wallet['entries']).take(10).toList();
+    return [
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ConsoleTitle(
+            l10n.money,
+            trailing: widget.personal
+                ? null
+                : PageActions([PageAction(l10n.addFunds, AppIcons.plus, _fund, main: true)]),
+          ),
+          ConsoleGrid(
+            maxColumns: 3,
             children: [
-              if (kDeveloperApiBase.isNotEmpty) ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: SelectableText(
-                        kDeveloperApiBase,
-                        style: TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: context.text.label,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: context.l10n.copyBaseUrl,
-                      onPressed: () => Clipboard.setData(const ClipboardData(text: kDeveloperApiBase)),
-                      icon: Icon(AppIcons.copy, size: context.iconSize(18)),
-                    ),
-                  ],
-                ),
-                SizedBox(height: context.space(AppSpacing.xs)),
-              ],
-              Text(
-                context.l10n.modelsOpenAiCompatibleCalls(
-                  kDeveloperApiBase.isEmpty ? context.l10n.onYourNodesDeveloperHost : '',
-                ),
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.35),
+              ConsoleFigure(
+                icon: AppIcons.wallet,
+                label: l10n.balance,
+                value: usd(wallet['balance']),
+                hint: widget.personal ? l10n.yourOwnWallet : l10n.thisOrganization,
               ),
-              SizedBox(height: context.space(AppSpacing.sm)),
-              Text(
-                context.l10n.platformPostV1PlatformNamespaceAction,
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.35),
+              ConsoleFigure(
+                icon: AppIcons.calendar,
+                label: l10n.thisMonth2,
+                value: usd(spent),
+                hint: cap > 0 ? l10n.ofACap(usd(cap)) : l10n.developerSetCap,
+                progress: cap > 0 ? spent / cap : null,
+                onTap: _cap,
+              ),
+              ConsoleFigure(
+                icon: AppIcons.chartLine,
+                label: l10n.last30Days,
+                value: usd(total['spend']),
+                hint: l10n.requestsFailed2(count(total['requests']), count(total['errors'])),
               ),
             ],
           ),
+        ],
+      ),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ConsoleTitle(l10n.callingTheApi),
+          ListCard(
+            children: [
+              if (kDeveloperApiBase.isNotEmpty)
+                ConsoleRow(
+                  leading: const IconTile(AppIcons.link),
+                  title: l10n.developerBaseAddress,
+                  subtitle: kDeveloperApiBase,
+                  copyable: true,
+                  actions: [copyAction(l10n.copyBaseUrl, kDeveloperApiBase)],
+                ),
+              DeveloperNote(icon: AppIcons.brain, title: l10n.models, text: l10n.modelsOpenAiCompatibleCalls),
+              DeveloperNote(
+                icon: AppIcons.layers,
+                title: l10n.data('Platform API'),
+                text: l10n.platformPostV1PlatformNamespaceAction,
+              ),
+            ],
+          ),
+        ],
+      ),
+      if (entries.isNotEmpty)
+        ConsoleList(
+          title: l10n.recentMovements,
+          empty: l10n.nothingYet,
+          rows: [
+            for (final e in entries)
+              ConsoleRow(
+                title: '${e['description']}',
+                titleLines: 2,
+                subtitle: developerDate(e['at']),
+                end: _Amount(usd(e['amount'])),
+              ),
+          ],
         ),
-        DeveloperCard(
-          title: context.l10n.money,
-          icon: AppIcons.wallet,
-          trailing: Wrap(
-            spacing: context.space(8),
-            children: [
-              if (!widget.personal)
-                FilledButton.tonalIcon(
-                  onPressed: _fund,
-                  icon: Icon(AppIcons.plus, size: context.iconSize(18)),
-                  label: Text(context.l10n.addFunds),
-                ),
-              OutlinedButton(onPressed: _cap, child: Text(context.l10n.monthlyCap)),
-            ],
-          ),
-          child: Wrap(
-            spacing: context.space(24),
-            runSpacing: context.space(16),
-            children: [
-              Figure(
-                context.l10n.balance,
-                usd(wallet['balance']),
-                hint: widget.personal ? context.l10n.yourOwnWallet : context.l10n.thisOrganization,
-              ),
-              Figure(
-                context.l10n.thisMonth2,
-                usd(settings['spentMonth']),
-                hint: cap > 0 ? context.l10n.ofACap(usd(cap)) : context.l10n.noCap,
-              ),
-              Figure(
-                context.l10n.last30Days,
-                usd(total['spend']),
-                hint: context.l10n.requestsFailed2(count(total['requests']), count(total['errors'])),
-              ),
-            ],
-          ),
-        ),
-        if (asJsonMaps(wallet['entries']).isNotEmpty)
-          DeveloperCard(
-            title: context.l10n.recentMovements,
-            child: Column(
+      if (!widget.personal && widget.role == 'owner')
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ConsoleTitle(l10n.organization),
+            ListCard(
               children: [
-                for (final e in asJsonMaps(wallet['entries']).take(10))
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    title: Text('${e['description']}'),
-                    subtitle: Text(developerDate(e['at'])),
-                    trailing: Text(usd(e['amount']), style: TextStyle(fontWeight: context.weight(700))),
-                  ),
+                QuietTile(icon: AppIcons.pencil, label: l10n.rename, onTap: _rename),
+                QuietTile(icon: AppIcons.trash2, label: l10n.deleteOrganization, danger: true, onTap: _delete),
               ],
             ),
-          ),
-        if (!widget.personal && owner)
-          DeveloperCard(
-            title: context.l10n.organization,
-            child: Wrap(
-              spacing: context.space(8),
-              children: [
-                OutlinedButton(onPressed: _rename, child: Text(context.l10n.rename)),
-                OutlinedButton(onPressed: _delete, child: Text(context.l10n.deleteOrganization)),
-              ],
-            ),
-          ),
-      ],
-    );
+          ],
+        ),
+    ];
   }
+}
+
+/// Money at the end of a row.
+class _Amount extends StatelessWidget {
+  const _Amount(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(text, style: AppRow.titleStyle(context));
 }
 
 class Usage extends DeveloperPage {
@@ -239,93 +233,73 @@ class _UsageState extends DeveloperPageState<Usage> {
   @override
   DeveloperRead get read => developerUsageProvider(widget.org);
 
-  Widget _rows(String title, List<Json> rows) => DeveloperCard(
+  Widget _rows(String title, List<Json> rows) => ConsoleList(
     title: title,
-    child: rows.isEmpty
-        ? empty(context, context.l10n.nothingYet)
-        : Column(
-            children: [
-              for (final r in rows)
-                ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text('${r['name']}'),
-                  subtitle: Text(context.l10n.requestsTokens(count(r['requests']), count(r['tokens']))),
-                  trailing: Text(usd(r['spend']), style: TextStyle(fontWeight: context.weight(700))),
-                ),
-            ],
-          ),
+    empty: context.l10n.nothingYet,
+    rows: [
+      for (final r in rows)
+        ConsoleRow(
+          title: '${r['name']}',
+          subtitle: context.l10n.requestsTokens(count(r['requests']), count(r['tokens'])),
+          end: _Amount(usd(r['spend'])),
+        ),
+    ],
   );
 
   @override
-  Widget content(BuildContext context) {
+  List<Widget> parts(BuildContext context) {
+    final l10n = context.l10n;
     final days = ref.watch(developerUsageDaysProvider);
     final total = asJsonMap(data['total']);
     final points = asJsonMaps(data['days']);
-    final top = points.fold<double>(0, (m, p) => asJsonNum(p['spend']) > m ? asJsonNum(p['spend']) : m);
-    return ListView(
-      padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
-      children: [
-        Wrap(
-          spacing: context.space(8),
+    final ink = Theme.of(context).colorScheme.primary;
+    return [
+      DeveloperStack([
+        ConsoleFilters<int>(
+          options: [
+            for (final d in const [7, 30, 90]) ConsoleFilter(d, l10n.developerPeriodDays('$d')),
+          ],
+          selected: days,
+          onSelected: (d) => ref.read(developerUsageDaysProvider.notifier).pick(d),
+        ),
+        ConsoleGrid(
+          maxColumns: 3,
           children: [
-            for (final d in const [7, 30, 90])
-              AppChip(
-                label: '$d days',
-                selected: days == d,
-                onTap: () => ref.read(developerUsageDaysProvider.notifier).pick(d),
-              ),
+            ConsoleFigure(icon: AppIcons.wallet, label: l10n.spend, value: usd(total['spend'])),
+            ConsoleFigure(
+              icon: AppIcons.zap,
+              label: l10n.requests,
+              value: count(total['requests']),
+              hint: l10n.developerFailedCount(count(total['errors'])),
+            ),
+            ConsoleFigure(
+              icon: AppIcons.arrowLeftRight,
+              label: l10n.tokens,
+              value: '${count(total['tokensIn'])} / ${count(total['tokensOut'])}',
+              hint: l10n.inOut,
+            ),
           ],
         ),
-        SizedBox(height: context.space(12)),
-        DeveloperCard(
-          title: context.l10n.lastDays(days),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                spacing: context.space(24),
-                runSpacing: context.space(16),
-                children: [
-                  Figure(context.l10n.spend, usd(total['spend'])),
-                  Figure(context.l10n.requests, count(total['requests']), hint: '${count(total['errors'])} failed'),
-                  Figure(
-                    context.l10n.tokens,
-                    '${count(total['tokensIn'])} / ${count(total['tokensOut'])}',
-                    hint: context.l10n.inOut,
-                  ),
-                ],
-              ),
-              if (points.isNotEmpty) ...[
-                SizedBox(height: context.space(16)),
-                SizedBox(
-                  height: 80,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      for (final p in points)
-                        Expanded(
-                          child: Tooltip(
-                            message: '${p['day']}: ${usd(p['spend'])}',
-                            child: Container(
-                              margin: context.insets(const EdgeInsets.symmetric(horizontal: 1)),
-                              height: top == 0 ? 2 : 2 + 76 * asJsonNum(p['spend']) / top,
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
+      ]),
+      if (points.any((p) => asJsonNum(p['spend']) > 0))
+        ConsoleSection(
+          title: l10n.developerSpendByDay,
+          child: ColumnChart(
+            columns: [
+              for (final p in points)
+                ChartColumn('${p['day']}', [
+                  ChartSlice(l10n.spend, asJsonNum(p['spend']), ink, display: usd(p['spend'])),
+                ]),
             ],
           ),
         ),
-        _rows(context.l10n.byModel, asJsonMaps(data['byModel'])),
-        _rows(context.l10n.byKey, asJsonMaps(data['byKey'])),
-        _rows(context.l10n.byService, asJsonMaps(data['byService'])),
-      ],
-    );
+      for (final (title, rows) in [
+        (l10n.byModel, asJsonMaps(data['byModel'])),
+        (l10n.byKey, asJsonMaps(data['byKey'])),
+        (l10n.byService, asJsonMaps(data['byService'])),
+      ])
+        if (rows.isNotEmpty) _rows(title, rows),
+    ];
   }
 }
 
@@ -336,10 +310,12 @@ class Logs extends DeveloperPage {
 }
 
 class _LogsState extends DeveloperPageState<Logs> {
-  final query = TextEditingController();
+  late final query = TextEditingController(text: ref.read(developerLogsAskProvider).query);
+  Timer? _pause;
 
   @override
   void dispose() {
+    _pause?.cancel();
     query.dispose();
     super.dispose();
   }
@@ -372,53 +348,53 @@ class _LogsState extends DeveloperPageState<Logs> {
     );
   }
 
+  /// Asks the node once the typing pauses.
+  void _typed(String text) {
+    _pause?.cancel();
+    _pause = Timer(const Duration(milliseconds: 400), () {
+      if (mounted) _ask((status: ref.read(developerLogsAskProvider).status, query: text.trim()));
+    });
+  }
+
   @override
-  Widget content(BuildContext context) {
-    final logs = asJsonMaps(data['logs']);
+  List<Widget> parts(BuildContext context) {
+    final l10n = context.l10n;
     final status = ref.watch(developerLogsAskProvider).status;
-    final scheme = Theme.of(context).colorScheme;
-    return ListView(
-      padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
-      children: [
-        Row(
+    final logs = asJsonMaps(data['logs']);
+    return [
+      DeveloperStack([
+        ConsoleSearchField(controller: query, hint: l10n.searchPathModelOrKey, onChanged: _typed),
+        ConsoleFilters<String>(
+          options: [
+            ConsoleFilter('', l10n.all),
+            ConsoleFilter('success', l10n.succeeded),
+            ConsoleFilter('error', l10n.failed),
+          ],
+          selected: status,
+          onSelected: (v) => _ask((status: v, query: query.text.trim())),
+        ),
+        ListCard(
           children: [
-            Expanded(
-              child: AppTextField(
-                controller: query,
-                hint: context.l10n.searchPathModelOrKey,
-                onSubmitted: (_) => _ask((status: status, query: query.text.trim())),
+            if (logs.isEmpty) ConsoleEmpty(l10n.noRequestsYet, '', icon: AppIcons.receiptText),
+            for (final l in logs)
+              ConsoleRow(
+                leading: asJsonNum(l['status']) >= 400
+                    ? const IconTile(AppIcons.circleAlert, danger: true)
+                    : const IconTile(AppIcons.circleCheck),
+                title: '${l['method']} ${l['path']}',
+                subtitle: l10n.ms(
+                  developerDate(l['at']),
+                  "${l['model'] ?? '—'}",
+                  "${l['keyName']}",
+                  "${l['latencyMs']}",
+                ),
+                end: _Amount(usd(l['cost'])),
+                onTap: () => _open(l),
               ),
-            ),
-            SizedBox(width: context.space(8)),
-            DropdownButton<String>(
-              value: status,
-              onChanged: (v) => _ask((status: v ?? '', query: query.text.trim())),
-              items: [
-                DropdownMenuItem(value: '', child: Text(context.l10n.all)),
-                DropdownMenuItem(value: 'success', child: Text(context.l10n.succeeded)),
-                DropdownMenuItem(value: 'error', child: Text(context.l10n.failed)),
-              ],
-            ),
           ],
         ),
-        SizedBox(height: context.space(12)),
-        if (logs.isEmpty) empty(context, context.l10n.noRequestsYet),
-        for (final l in logs)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            onTap: () => _open(l),
-            leading: Icon(
-              asJsonNum(l['status']) >= 400 ? AppIcons.circleAlert : AppIcons.circleCheck,
-              color: asJsonNum(l['status']) >= 400 ? scheme.error : scheme.primary,
-            ),
-            title: Text('${l['method']} ${l['path']}'),
-            subtitle: Text(
-              context.l10n.ms(developerDate(l['at']), "${l['model'] ?? '—'}", "${l['keyName']}", "${l['latencyMs']}"),
-            ),
-            trailing: Text(usd(l['cost'])),
-          ),
-      ],
-    );
+      ]),
+    ];
   }
 }
 
@@ -432,59 +408,57 @@ class _StorageState extends DeveloperPageState<Storage> {
   @override
   DeveloperRead get read => developerStorageProvider(widget.org);
 
+  Future<void> _delete(Json f) async {
+    if (await askFirst(
+      context,
+      title: context.l10n.delete("${f['name']}"),
+      text: context.l10n.theFileIsRemovedForGood,
+      action: context.l10n.delete2,
+      danger: true,
+    )) {
+      await change(() => call('file_delete', {'id': f['id']}));
+    }
+  }
+
   @override
-  Widget content(BuildContext context) {
+  List<Widget> parts(BuildContext context) {
+    final l10n = context.l10n;
     final info = asJsonMap(data['info']);
-    final files = asJsonMaps(data['files']);
-    return ListView(
-      padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
-      children: [
-        DeveloperCard(
-          title: context.l10n.storage,
-          child: Wrap(
-            spacing: context.space(24),
-            runSpacing: context.space(16),
-            children: [
-              Figure(context.l10n.stored, _bytes(info['usedBytes']), hint: '${count(info['files'])} files'),
-              Figure(context.l10n.aMonth, usd(info['perMonth']), hint: context.l10n.perGb(usd(info['priceGbMonth']))),
-              Figure(context.l10n.largestFile, _bytes(info['maxFileBytes'])),
-            ],
+    return [
+      ConsoleGrid(
+        maxColumns: 3,
+        children: [
+          ConsoleFigure(
+            icon: AppIcons.cloud,
+            label: l10n.stored,
+            value: _bytes(info['usedBytes']),
+            hint: l10n.developerFilesCount(count(info['files'])),
           ),
-        ),
-        DeveloperCard(
-          title: context.l10n.files,
-          child: files.isEmpty
-              ? empty(context, context.l10n.filesYourCodeUploadsThroughThe)
-              : Column(
-                  children: [
-                    for (final f in files)
-                      ListTile(
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        leading: const Icon(AppIcons.file),
-                        title: Text('${f['name']}'),
-                        subtitle: Text('${_bytes(f['size'])} · ${f['mime']} · ${developerDate(f['createdAt'])}'),
-                        trailing: IconButton(
-                          tooltip: context.l10n.deleteFile,
-                          onPressed: () async {
-                            if (await askFirst(
-                              context,
-                              title: context.l10n.delete("${f['name']}"),
-                              text: context.l10n.theFileIsRemovedForGood,
-                              action: context.l10n.delete2,
-                              danger: true,
-                            )) {
-                              await change(() => call('file_delete', {'id': f['id']}));
-                            }
-                          },
-                          icon: const Icon(AppIcons.trash2),
-                        ),
-                      ),
-                  ],
-                ),
-        ),
-      ],
-    );
+          ConsoleFigure(
+            icon: AppIcons.wallet,
+            label: l10n.aMonth,
+            value: usd(info['perMonth']),
+            hint: l10n.perGb(usd(info['priceGbMonth'])),
+          ),
+          ConsoleFigure(icon: AppIcons.file, label: l10n.largestFile, value: _bytes(info['maxFileBytes'])),
+        ],
+      ),
+      ConsoleList(
+        title: l10n.files,
+        empty: l10n.developerNoFiles,
+        emptyText: l10n.filesYourCodeUploadsThroughThe,
+        emptyIcon: AppIcons.file,
+        rows: [
+          for (final f in asJsonMaps(data['files']))
+            ConsoleRow(
+              leading: const IconTile(AppIcons.file),
+              title: '${f['name']}',
+              subtitle: '${_bytes(f['size'])} · ${f['mime']} · ${developerDate(f['createdAt'])}',
+              actions: [RowAction(l10n.deleteFile, AppIcons.trash2, () => _delete(f), danger: true)],
+            ),
+        ],
+      ),
+    ];
   }
 }
 
@@ -520,67 +494,68 @@ class _TeamState extends DeveloperPageState<Team> {
     await change(() => call('member_invite', {'handle': handle.replaceFirst('@', ''), 'role': role}));
   }
 
-  @override
-  Widget content(BuildContext context) {
-    if (widget.personal) {
-      return ListView(
-        padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
-        children: [
-          DeveloperCard(
-            title: context.l10n.yourPersonalOrganization,
-            child: empty(context, context.l10n.itIsYoursAloneAndUses),
-          ),
-        ],
-      );
-    }
-    final members = asJsonMaps(data['members']);
-    final manage = data['role'] == 'owner' || data['role'] == 'admin';
-    return ListView(
-      padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
-      children: [
-        DeveloperCard(
-          title: context.l10n.people,
-          trailing: manage
-              ? FilledButton.icon(
-                  onPressed: _invite,
-                  icon: Icon(AppIcons.userRoundPlus, size: context.iconSize(18)),
-                  label: Text(context.l10n.invite),
-                )
-              : null,
-          child: Column(
-            children: [
-              for (final m in members)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(AppIcons.person),
-                  title: Text('${m['name'] ?? m['handle']}${m['you'] == true ? ' (you)' : ''}'),
-                  subtitle: Text('@${m['handle']} · ${m['role']} · ${m['status']}'),
-                  trailing: manage && m['role'] != 'owner'
-                      ? AppPopupMenuButton<String>(
-                          tooltip: context.l10n.memberOptions,
-                          onSelected: (v) => change(
-                            () => v == 'remove'
-                                ? call('member_remove', {'member': m['id']})
-                                : call('member_role', {'member': m['id'], 'role': v}),
-                          ),
-                          itemBuilder: (_) => [
-                            for (final r in roles)
-                              if (r != m['role']) PopupMenuItem(value: r, child: Text(context.l10n.make(r))),
-                            PopupMenuItem(value: 'remove', child: Text(context.l10n.remove)),
-                          ],
-                        )
-                      : m['you'] == true && m['role'] != 'owner'
-                      ? TextButton(
-                          onPressed: () => change(() => call('member_remove', {'member': m['id']})),
-                          child: Text(context.l10n.leave),
-                        )
-                      : null,
-                ),
-            ],
-          ),
-        ),
-      ],
+  Future<void> _role(Json m) async {
+    final role = await showSettingsChoice<String>(
+      context,
+      title: context.l10n.role,
+      hint: '${m['name'] ?? m['handle']}',
+      value: '${m['role']}',
+      choices: [for (final r in roles) AppChoice(r, context.l10n.data(capitalized(r)))],
     );
+    if (role != null && role != m['role']) await change(() => call('member_role', {'member': m['id'], 'role': role}));
+  }
+
+  Future<void> _remove(Json m) async {
+    final me = m['you'] == true;
+    if (await askFirst(
+      context,
+      title: me
+          ? context.l10n.leave2(context.l10n.thisOrganization)
+          : context.l10n.remove3('${m['name'] ?? m['handle']}'),
+      action: me ? context.l10n.leave : context.l10n.remove,
+      danger: true,
+    )) {
+      await change(() => call('member_remove', {'member': m['id']}));
+    }
+  }
+
+  @override
+  List<Widget> parts(BuildContext context) {
+    final l10n = context.l10n;
+    if (widget.personal) {
+      return [
+        ListCard(
+          children: [ConsoleEmpty(l10n.yourPersonalOrganization, l10n.itIsYoursAloneAndUses, icon: AppIcons.people)],
+        ),
+      ];
+    }
+    final manage = data['role'] == 'owner' || data['role'] == 'admin';
+    return [
+      ConsoleList(
+        title: l10n.people,
+        trailing: manage ? PageActions([PageAction(l10n.invite, AppIcons.userRoundPlus, _invite, main: true)]) : null,
+        empty: l10n.nothingYet,
+        rows: [
+          for (final m in asJsonMaps(data['members']))
+            ConsoleRow(
+              leading: AppAvatar('${m['name'] ?? m['handle']}', size: context.metrics.avatar),
+              title: m['you'] == true
+                  ? l10n.developerYouName('${m['name'] ?? m['handle']}')
+                  : '${m['name'] ?? m['handle']}',
+              subtitle: '@${m['handle']} · ${l10n.dataLoose('${m['role']}')}',
+              // Being a member is the usual state; only an open invitation is said.
+              status: m['status'] == 'active' ? '' : '${m['status'] ?? ''}',
+              actions: [
+                if (manage && m['role'] != 'owner') ...[
+                  RowAction(l10n.role, AppIcons.shieldCheck, () => _role(m)),
+                  RowAction(l10n.remove, AppIcons.userRoundMinus, () => _remove(m), danger: true),
+                ] else if (m['you'] == true && m['role'] != 'owner')
+                  RowAction(l10n.leave, AppIcons.logOut, () => _remove(m), danger: true),
+              ],
+            ),
+        ],
+      ),
+    ];
   }
 }
 

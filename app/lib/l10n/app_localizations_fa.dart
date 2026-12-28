@@ -4480,26 +4480,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get acmeLabs => 'Acme Labs';
 
   @override
-  String get newOrganization2 => '+ سازمان تازه';
-
-  @override
   String invitedYouToAs(Object invitedBy, Object name, Object role) {
     return '$invitedBy شما را به $name با نقش $role دعوت کرد.';
   }
 
   @override
   String get join => 'پیوستن';
-
-  @override
-  String couldNotLoad3(Object error) {
-    return 'بارگیری نشد: $error';
-  }
-
-  @override
-  String get keysModelsAndThePlatformCollection => 'کلیدها، مدل‌ها و مجموعه‌ی پلتفرم';
-
-  @override
-  String get buildOnThisNode => 'ساخت روی این گره';
 
   @override
   String get renamePlatform => 'تغییر نام پلتفرم';
@@ -4544,7 +4530,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get publishAnAppTheAgentsOf =>
-      'برنامه‌ای را که عامل‌های یکی از فضاهایتان ساخته‌اند — Elpian یا وب، با بک‌اند خودش — به‌عنوان چیزی که افراد این پلتفرم باز می‌کنند منتشر کنید. سرور و صفحه‌اش همچنان از عامل‌ها و برنامه‌های همان فضا استفاده می‌کنند.';
+      'برنامه‌ای را که عامل‌هایتان در یکی از فضاها ساخته‌اند منتشر کنید. کاربران این پلتفرم همان را باز می‌کنند.';
 
   @override
   String get publishAnotherApp => 'انتشار برنامه‌ی دیگر';
@@ -4566,7 +4552,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get peopleOfThisPlatformReachOnly =>
-      'افراد این پلتفرم فقط به این‌ها دسترسی دارند. استفاده‌ی آن‌ها به‌نام کسی که رابط را منتشر کرده اجرا می‌شود و هزینه‌اش از او کسر می‌شود.';
+      'کاربران این پلتفرم فقط به همین‌ها دسترسی دارند. هزینه‌ی استفاده با کسی است که نما را منتشر کرده.';
 
   @override
   String get androidApp => 'برنامه‌ی اندروید';
@@ -4576,17 +4562,16 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get aLightweightAppOfThisPlatform =>
-      'یک برنامه‌ی سبک از این پلتفرم: موتور Elpian و رابط آن، و هیچ چیز دیگری از بادی. افراد با حساب‌های پلتفرم خود وارد می‌شوند و باز کردنش رایانه‌ی پلتفرم را هر کجا که باشند بیدار می‌کند.';
+      'برنامه‌ای کوچک که فقط همین پلتفرم در آن است. کاربران با حساب همین‌جا وارد می‌شوند.';
 
   @override
   String get n3dScenesGodotEngine => 'صحنه‌های سه‌بعدی (موتور Godot)';
 
   @override
-  String get theNextBuildCarriesTheGodot =>
-      'ساخت بعدی موتور Godot را دارد: Scene3D زنده اجرا می‌شود. برنامه بسیار بزرگ‌تر است (فقط arm64).';
+  String get theNextBuildCarriesTheGodot => 'ساخت بعدی صحنه‌های سه‌بعدی را نشان می‌دهد. حجم برنامه بسیار بیشتر می‌شود.';
 
   @override
-  String get offAScene3dShowsItsPlaceholder => 'خاموش: Scene3D جایگزینش را نشان می‌دهد و برنامه کوچک می‌ماند.';
+  String get offAScene3dShowsItsPlaceholder => 'خاموش: به‌جای صحنه‌ی سه‌بعدی یک تصویر می‌آید و برنامه کوچک می‌ماند.';
 
   @override
   String mb(Object value, Object appId) {
@@ -4625,15 +4610,14 @@ class AppLocalizationsFa extends AppLocalizations {
   String get urlSlug => 'شناسه‌ی نشانی';
 
   @override
-  String get eachPlatformIsAnIsolatedProduct =>
-      'هر پلتفرم یک محصول مجزا از این سازمان است، با حساب‌ها، فضاها، عامل‌ها و رابط خودش.';
+  String get eachPlatformIsAnIsolatedProduct => 'هر پلتفرم محصولی جداست، با حساب‌ها، فضاها، عامل‌ها و نمای خودش.';
 
   @override
   String get noPlatformYet => 'هنوز پلتفرمی نیست';
 
   @override
   String get createAnIsolatedProductEnvironmentFor =>
-      'یک محیط محصول مجزا برای این سازمان بسازید (می‌تواند چندتا داشته باشد). کاربران، فضاها و عامل‌هایش خصوصی می‌مانند، مگر اینکه مدیر گره آن را به بادی اصلی پل کند. احراز هویت (رمز عبور، Google، Apple) همان سامانه است — هنگام ثبت‌نام افراد، شناسه‌ی پلتفرم را بدهید.';
+      'پلتفرم محصول خودتان روی این گره است. کاربران، فضاها و عامل‌هایش از بقیه جدا می‌مانند.';
 
   @override
   String get rename => 'تغییر نام';
@@ -4657,26 +4641,25 @@ class AppLocalizationsFa extends AppLocalizations {
   String get localUsers => 'کاربران محلی';
 
   @override
-  String get noPlatformLocalAccountsYetThey =>
-      'هنوز حساب محلی پلتفرم نیست. وقتی افراد با شناسه‌ی این پلتفرم ثبت‌نام کنند ظاهر می‌شوند.';
+  String get noPlatformLocalAccountsYetThey => 'وقتی کسی در این پلتفرم ثبت‌نام کند اینجا می‌آید.';
 
   @override
-  String get platformCollection => 'مجموعه‌ی پلتفرم';
+  String get platformCollection => 'فراخوانی آن';
 
   @override
   String get everyNonAdminProductActionOn =>
-      'هر کنش محصولی غیرمدیریتی در این گره — همان سطحی که کلاینت بادی استفاده می‌کند — با کلید توسعه‌دهنده‌ای که دسترسی پلتفرم دارد قابل فراخوانی است.';
+      'هر کاری که خود برنامه روی این گره می‌کند، با کلیدی که به API پلتفرم دسترسی دارد.';
 
   @override
   String actionsAcrossNamespacesNodeAdministrationAdm(Object count, num count2) {
     final intl.NumberFormat count2NumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String count2String = count2NumberFormat.format(count2);
 
-    return '$count کنش در $count2String فضای نام. مدیریت گره (admin.*، admin_* و فضای نام کنسول توسعه‌دهنده) از این درگاه بیرون می‌ماند.';
+    return '$count کنش در $count2String گروه. مدیریت گره در میان آن‌ها نیست.';
   }
 
   @override
-  String get searchNamespaceOrAction => 'جستجوی فضای نام یا کنش';
+  String get searchNamespaceOrAction => 'جستجوی کنش‌ها';
 
   @override
   String get noActionsMatch => 'هیچ کنشی مطابقت ندارد.';
@@ -4713,7 +4696,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get platformPostV1PlatformNamespaceAction =>
-      'پلتفرم: POST /v1/platform/{namespace}/{action} با همین کلید برای کنترل فضاها، ربات‌ها، ابزارها، میز کار، پیام‌رسان، امور مالی، پوسته‌ها و بقیه‌ی محصول (همه‌چیز به‌جز مدیریت گره). در بخش کلیدهای API به کلید دسترسی «پلتفرم» بدهید.';
+      'POST /v1/platform/{namespace}/{action} با همان کلید به همه‌ی برنامه می‌رسد، جز مدیریت گره. کلید باید به API پلتفرم دسترسی داشته باشد.';
 
   @override
   String get yourOwnWallet => 'کیف پول خودتان';
@@ -4850,7 +4833,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get message2 => 'پیام';
 
   @override
-  String get chargedToThisOrganizationLikeAny => 'مانند هر فراخوانی API از این سازمان هزینه گرفته می‌شود.';
+  String get chargedToThisOrganizationLikeAny => 'مثل هر فراخوانی دیگر از موجودی همین سازمان کم می‌شود.';
 
   @override
   String inOutMs(Object count, Object count2, Object usd, Object latencyMs) {
@@ -4878,15 +4861,15 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String linuxMachinesYourCodeDrivesThrough(Object value) {
-    return 'ماشین‌های لینوکسی که کد شما از طریق API کنترل می‌کند. ماشین در حال اجرا دقیقه‌ای حساب می‌شود و پس از $value دقیقه بیکاری متوقف می‌شود.';
+    return 'ماشین‌های لینوکسی که کد شما از راه API اداره می‌کند. هزینه‌ی روشن بودن دقیقه‌ای است و پس از $value دقیقه بیکاری خاموش می‌شوند.';
   }
 
   @override
   String get noComputersYet => 'هنوز رایانه‌ای نیست.';
 
   @override
-  String vcpuGbMin(Object status, Object compactDecimal, Object value, Object image, Object compactDecimal2) {
-    return '$status · $compactDecimal vCPU · $value گیگابایت · $image · $compactDecimal2 دقیقه';
+  String vcpuGbMin(Object compactDecimal, Object value, Object image, Object compactDecimal2) {
+    return '$compactDecimal vCPU · $value گیگابایت · $image · $compactDecimal2 دقیقه';
   }
 
   @override
@@ -4918,8 +4901,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get largestFile => 'بزرگ‌ترین فایل';
 
   @override
-  String get filesYourCodeUploadsThroughThe =>
-      'فایل‌هایی که کد شما از طریق API (/v1/files) بارگذاری می‌کند اینجا نمایش داده می‌شوند.';
+  String get filesYourCodeUploadsThroughThe => 'فایل‌هایی که کد شما از راه API می‌فرستد، اینجا می‌آیند.';
 
   @override
   String get deleteFile => 'حذف فایل';
@@ -4940,7 +4922,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get itIsYoursAloneAndUses =>
-      'فقط مال شماست و از اعتبار خودتان استفاده می‌کند. برای کار با دیگران و داشتن اعتبار جداگانه، از منوی بالا یک سازمان بسازید.';
+      'فقط برای خودتان است و از موجودی خودتان خرج می‌کند. برای کار با دیگران و موجودی جدا، یک سازمان بسازید.';
 
   @override
   String get invite => 'دعوت';
@@ -10345,12 +10327,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get pinnedApp => 'برنامه‌ی سنجاق‌شده';
 
   @override
-  String modelsOpenAiCompatibleCalls(Object host) {
-    return 'مدل‌ها: فراخوانی‌های Bearer سازگار با OpenAI به /v1/chat/completions، /v1/embeddings، /v1/images/generations، /v1/models و بیشتر$host.';
-  }
-
-  @override
-  String get onYourNodesDeveloperHost => ' روی میزبان توسعه‌دهنده‌ی گره شما';
+  String get modelsOpenAiCompatibleCalls =>
+      'فراخوانی‌ها به قالب OpenAI: ‎/v1/chat/completions، ‎/v1/embeddings، ‎/v1/images/generations، ‎/v1/models و بیشتر.';
 
   @override
   String logStatusLine(Object status, Object latency, Object cost) {
@@ -11867,4 +11845,148 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get noWorkYet => 'هنوز کاری نیست';
+
+  @override
+  String get developerYourKeys => 'کلیدهای شما';
+
+  @override
+  String get developerYourComputers => 'رایانه‌های شما';
+
+  @override
+  String get developerBaseAddress => 'نشانی';
+
+  @override
+  String developerFilesCount(Object count) {
+    return '$count فایل';
+  }
+
+  @override
+  String developerFailedCount(Object count) {
+    return '$count ناموفق';
+  }
+
+  @override
+  String get developerSpendByDay => 'هزینه‌ی هر روز';
+
+  @override
+  String get developerFirstKeyHint => 'برای فراخوانی API از کد خودتان یکی بسازید.';
+
+  @override
+  String get developerNoKeys => 'هنوز کلیدی نیست';
+
+  @override
+  String get developerNoFiles => 'هنوز فایلی نیست';
+
+  @override
+  String get developerNoUsers => 'هنوز حسابی نیست';
+
+  @override
+  String developerKeyOnPlatform(Object name) {
+    return 'روی $name';
+  }
+
+  @override
+  String developerContext(Object count) {
+    return 'بافت $count';
+  }
+
+  @override
+  String developerUses(Object names) {
+    return 'از $names استفاده می‌کند';
+  }
+
+  @override
+  String developerYouName(Object name) {
+    return '$name (شما)';
+  }
+
+  @override
+  String developerPeriodDays(Object days) {
+    return '$days روز';
+  }
+
+  @override
+  String get developerSwitchOrganization => 'تغییر سازمان';
+
+  @override
+  String get workflowInstaller => 'نصب‌کننده';
+
+  @override
+  String get workflowInstallerAbout =>
+      'یک سند که کل یک محصول را برپا می‌کند: پلتفرم، کلیدها، فضاها، عامل‌ها و برنامه‌ها. اجرای دوباره فقط تفاوت‌ها را عوض می‌کند.';
+
+  @override
+  String get workflowOpenFile => 'باز کردن فایل';
+
+  @override
+  String get workflowGuide => 'راهنمای نوشتن';
+
+  @override
+  String get workflowTemplate => 'شروع از یک نمونه';
+
+  @override
+  String get workflowDocument => 'گردش کار (JSON)';
+
+  @override
+  String get workflowInputs => 'ورودی‌ها (شیء JSON)';
+
+  @override
+  String workflowSecret(Object name) {
+    return 'رمز $name';
+  }
+
+  @override
+  String workflowSecretRequired(Object name) {
+    return 'رمز $name (لازم)';
+  }
+
+  @override
+  String get workflowSecretHelp => 'ذخیره نمی‌شود و در گزارش اجرا پنهان است.';
+
+  @override
+  String get workflowValidate => 'بررسی';
+
+  @override
+  String get workflowPlanning => 'در حال طرح‌ریزی…';
+
+  @override
+  String get workflowRunAsk => 'این گردش کار اجرا شود؟';
+
+  @override
+  String get workflowRunText =>
+      'به نام شما کار می‌کند: می‌تواند فضاها، عامل‌ها، برنامه‌ها، کلیدها و پلتفرم‌ها را عوض کند و از کیف پول خرج کند. اول طرح را ببینید تا بدانید چه می‌کند.';
+
+  @override
+  String workflowValid(Object name, Object steps, Object assets) {
+    return 'درست است: $name · $steps مرحله · $assets دارایی';
+  }
+
+  @override
+  String get workflowEmpty => 'اول یک گردش کار بنویسید یا باز کنید.';
+
+  @override
+  String get workflowNotObject => 'گردش کار باید یک شیء JSON باشد.';
+
+  @override
+  String workflowNotJson(Object why) {
+    return 'JSON درستی نیست: $why';
+  }
+
+  @override
+  String get workflowNoRuns => 'هنوز اجرایی نیست';
+
+  @override
+  String get workflowNoRunsText => 'بالا یک گردش کار را طرح‌ریزی یا اجرا کنید.';
+
+  @override
+  String get workflowRuns => 'اجراها';
+
+  @override
+  String get workflowByKey => 'با کلید API';
+
+  @override
+  String get developerNoFrontend => 'هنوز چیزی منتشر نشده';
+
+  @override
+  String get developerSetCap => 'بدون سقف · برای تعیین بزنید';
 }

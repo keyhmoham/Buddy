@@ -139,12 +139,20 @@ class _ConsoleTableState extends State<ConsoleTable> {
     // Rows have a horizontal padding on both sides. Include it in the scroll
     // extent so fixed-width cells never overflow the row itself.
     final sides = context.space(16) * 2;
-    final natural = widget.columns.fold<double>(sides, (sum, col) => sum + col.width);
-    // Column widths are minimums: on wide screens they grow proportionally so
-    // the table fills the page; on narrow ones the table scrolls sideways.
-    final scale = available > natural ? (available - sides - 1) / (natural - sides) : 1.0;
+    double sum(Iterable<ConsoleColumn> columns) => columns.fold(0, (sum, col) => sum + col.width);
+    // Buttons keep their size.
+    final still = {
+      for (final (i, col) in widget.columns.indexed)
+        if (i < rows.first.length && _TableCard._act(rows.first[i])) col,
+    };
+    final natural = sides + sum(widget.columns);
+    // The other columns share what there is: they grow to fill a wide page and
+    // give a little on a narrower one. Only past that the table scrolls sideways.
+    final share = (available - sides - sum(still) - 1) / (natural - sides - sum(still));
+    final scale = share >= .8 ? share : 1.0;
+    final width = scale == share ? available : natural;
     Widget cell(Widget child, ConsoleColumn col, {bool header = false}) => SizedBox(
-      width: col.width * scale,
+      width: still.contains(col) ? col.width : col.width * scale,
       child: DefaultTextStyle.merge(
         style: TextStyle(
           color: header ? scheme.onSurfaceVariant : scheme.onSurface,
@@ -168,7 +176,7 @@ class _ConsoleTableState extends State<ConsoleTable> {
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: SizedBox(
-          width: available > natural ? available : natural,
+          width: width,
           child: Column(
             children: [
               Padding(

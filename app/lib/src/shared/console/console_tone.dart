@@ -3,10 +3,6 @@ import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_roles.dart';
 
-/// Building blocks of the admin console, drawn in the Material 3 Expressive
-/// style: tonal surfaces instead of outlines, generous corner radii, bold
-/// display numbers and charts that ease in when their data arrives.
-
 const _ok = {
   'approved',
   'credited',
@@ -25,6 +21,7 @@ const _ok = {
   'done',
   'completed',
   'succeeded',
+  'reused',
 };
 
 const _warn = {
@@ -39,15 +36,27 @@ const _warn = {
   'asleep',
   'needs setup',
   'review',
+  'cancelling',
 };
 
-const _bad = {'denied', 'failed', 'rejected', 'reversed', 'error', 'fail', 'disabled', 'unreachable'};
+const _bad = {
+  'denied',
+  'failed',
+  'rejected',
+  'reversed',
+  'error',
+  'fail',
+  'disabled',
+  'unreachable',
+  'interrupted',
+  'rolled back',
+};
 
 /// The semantic tone of a backend status word.
 enum StatusTone { ok, warn, bad, neutral }
 
 StatusTone statusTone(String status) {
-  final s = status.toLowerCase().trim();
+  final s = status.toLowerCase().replaceAll('_', ' ').trim();
   if (_ok.contains(s)) return StatusTone.ok;
   if (_warn.contains(s)) return StatusTone.warn;
   if (_bad.contains(s)) return StatusTone.bad;

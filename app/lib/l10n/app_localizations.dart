@@ -8144,12 +8144,6 @@ abstract class AppLocalizations {
   /// **'Acme Labs'**
   String get acmeLabs;
 
-  /// No description provided for @newOrganization2.
-  ///
-  /// In en, this message translates to:
-  /// **'+ New organization'**
-  String get newOrganization2;
-
   /// No description provided for @invitedYouToAs.
   ///
   /// In en, this message translates to:
@@ -8161,24 +8155,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Join'**
   String get join;
-
-  /// No description provided for @couldNotLoad3.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load: {error}'**
-  String couldNotLoad3(Object error);
-
-  /// No description provided for @keysModelsAndThePlatformCollection.
-  ///
-  /// In en, this message translates to:
-  /// **'Keys, models and the platform collection'**
-  String get keysModelsAndThePlatformCollection;
-
-  /// No description provided for @buildOnThisNode.
-  ///
-  /// In en, this message translates to:
-  /// **'Build on this node'**
-  String get buildOnThisNode;
 
   /// No description provided for @renamePlatform.
   ///
@@ -8249,7 +8225,7 @@ abstract class AppLocalizations {
   /// No description provided for @publishAnAppTheAgentsOf.
   ///
   /// In en, this message translates to:
-  /// **'Publish an app the agents of one of your spaces built — Elpian or web, with its own backend — as what this platform\'\'s people open. Its server and page keep using that space\'\'s agents and apps.'**
+  /// **'Publish an app your agents built in one of your spaces. It is what this platform\'\'s people open.'**
   String get publishAnAppTheAgentsOf;
 
   /// No description provided for @publishAnotherApp.
@@ -8291,7 +8267,7 @@ abstract class AppLocalizations {
   /// No description provided for @peopleOfThisPlatformReachOnly.
   ///
   /// In en, this message translates to:
-  /// **'People of this platform reach only these. Their use runs as the person who published the frontend and is billed to them.'**
+  /// **'People of this platform reach only these. What they use is billed to whoever published the frontend.'**
   String get peopleOfThisPlatformReachOnly;
 
   /// No description provided for @androidApp.
@@ -8309,7 +8285,7 @@ abstract class AppLocalizations {
   /// No description provided for @aLightweightAppOfThisPlatform.
   ///
   /// In en, this message translates to:
-  /// **'A lightweight app of this platform: the Elpian engine and its frontend, nothing else of Buddy. People sign in with their platform accounts, and opening it wakes the platform\'\'s computer wherever they are.'**
+  /// **'A small app with only this platform in it. People sign in with the accounts they have here.'**
   String get aLightweightAppOfThisPlatform;
 
   /// No description provided for @n3dScenesGodotEngine.
@@ -8321,13 +8297,13 @@ abstract class AppLocalizations {
   /// No description provided for @theNextBuildCarriesTheGodot.
   ///
   /// In en, this message translates to:
-  /// **'The next build carries the Godot engine: Scene3D runs live. The app is much larger (arm64 only).'**
+  /// **'The next build can show 3D scenes. The app gets much larger.'**
   String get theNextBuildCarriesTheGodot;
 
   /// No description provided for @offAScene3dShowsItsPlaceholder.
   ///
   /// In en, this message translates to:
-  /// **'Off: a Scene3D shows its placeholder and the app stays small.'**
+  /// **'Off: 3D scenes show a picture instead, and the app stays small.'**
   String get offAScene3dShowsItsPlaceholder;
 
   /// No description provided for @mb.
@@ -8393,7 +8369,7 @@ abstract class AppLocalizations {
   /// No description provided for @eachPlatformIsAnIsolatedProduct.
   ///
   /// In en, this message translates to:
-  /// **'Each platform is an isolated product of this organization, with its own accounts, spaces, agents and frontend.'**
+  /// **'Each platform is a product of its own, with its own accounts, spaces, agents and frontend.'**
   String get eachPlatformIsAnIsolatedProduct;
 
   /// No description provided for @noPlatformYet.
@@ -8405,7 +8381,7 @@ abstract class AppLocalizations {
   /// No description provided for @createAnIsolatedProductEnvironmentFor.
   ///
   /// In en, this message translates to:
-  /// **'Create an isolated product environment for this organization (it can have several). Its users, spaces and agents stay private unless the node admin bridges it to main Buddy. Auth (password, Google, Apple) is the same system — pass the platform slug when signing people up.'**
+  /// **'A platform is a product of your own on this node. Its people, spaces and agents stay apart from everyone else’s.'**
   String get createAnIsolatedProductEnvironmentFor;
 
   /// No description provided for @rename.
@@ -8447,31 +8423,31 @@ abstract class AppLocalizations {
   /// No description provided for @noPlatformLocalAccountsYetThey.
   ///
   /// In en, this message translates to:
-  /// **'No platform-local accounts yet. They appear when people sign up with this platform slug.'**
+  /// **'They appear when people sign up on this platform.'**
   String get noPlatformLocalAccountsYetThey;
 
   /// No description provided for @platformCollection.
   ///
   /// In en, this message translates to:
-  /// **'Platform collection'**
+  /// **'Calling it'**
   String get platformCollection;
 
   /// No description provided for @everyNonAdminProductActionOn.
   ///
   /// In en, this message translates to:
-  /// **'Every non-admin product action on this node — the same surface the Buddy client uses — callable with a developer key that has Platform access.'**
+  /// **'Everything the app itself can do on this node, called with a key that has access to the platform API.'**
   String get everyNonAdminProductActionOn;
 
   /// No description provided for @actionsAcrossNamespacesNodeAdministrationAdm.
   ///
   /// In en, this message translates to:
-  /// **'{count} actions across {count2} namespaces. Node administration (admin.*, admin_*, and the developer console namespace) stays off this door.'**
+  /// **'{count} actions in {count2} groups. Node administration is not among them.'**
   String actionsAcrossNamespacesNodeAdministrationAdm(Object count, num count2);
 
   /// No description provided for @searchNamespaceOrAction.
   ///
   /// In en, this message translates to:
-  /// **'Search namespace or action'**
+  /// **'Search actions'**
   String get searchNamespaceOrAction;
 
   /// No description provided for @noActionsMatch.
@@ -8543,7 +8519,7 @@ abstract class AppLocalizations {
   /// No description provided for @platformPostV1PlatformNamespaceAction.
   ///
   /// In en, this message translates to:
-  /// **'Platform: POST /v1/platform/\'{\'namespace\'}\'/\'{\'action\'}\' with the same key to drive spaces, bots, tools, desk, messenger, finance, themes and the rest of the product (everything except node administration). Grant the key Platform access under API keys.'**
+  /// **'POST /v1/platform/\'{\'namespace\'}\'/\'{\'action\'}\' with the same key reaches everything in the app except node administration. The key needs access to the platform API.'**
   String get platformPostV1PlatformNamespaceAction;
 
   /// No description provided for @yourOwnWallet.
@@ -8783,7 +8759,7 @@ abstract class AppLocalizations {
   /// No description provided for @chargedToThisOrganizationLikeAny.
   ///
   /// In en, this message translates to:
-  /// **'Charged to this organization like any API call.'**
+  /// **'Charged to this organization like any call.'**
   String get chargedToThisOrganizationLikeAny;
 
   /// No description provided for @inOutMs.
@@ -8825,7 +8801,7 @@ abstract class AppLocalizations {
   /// No description provided for @linuxMachinesYourCodeDrivesThrough.
   ///
   /// In en, this message translates to:
-  /// **'Linux machines your code drives through the API. A running one is billed by the minute and stops after {value} idle minutes.'**
+  /// **'Linux machines your code runs through the API. A running one is billed by the minute and stops after {value} idle minutes.'**
   String linuxMachinesYourCodeDrivesThrough(Object value);
 
   /// No description provided for @noComputersYet.
@@ -8837,8 +8813,8 @@ abstract class AppLocalizations {
   /// No description provided for @vcpuGbMin.
   ///
   /// In en, this message translates to:
-  /// **'{status} · {compactDecimal} vCPU · {value} GB · {image} · {compactDecimal2} min'**
-  String vcpuGbMin(Object status, Object compactDecimal, Object value, Object image, Object compactDecimal2);
+  /// **'{compactDecimal} vCPU · {value} GB · {image} · {compactDecimal2} min'**
+  String vcpuGbMin(Object compactDecimal, Object value, Object image, Object compactDecimal2);
 
   /// No description provided for @runACommand.
   ///
@@ -8891,7 +8867,7 @@ abstract class AppLocalizations {
   /// No description provided for @filesYourCodeUploadsThroughThe.
   ///
   /// In en, this message translates to:
-  /// **'Files your code uploads through the API (/v1/files) show up here.'**
+  /// **'Files your code uploads through the API show up here.'**
   String get filesYourCodeUploadsThroughThe;
 
   /// No description provided for @deleteFile.
@@ -8927,7 +8903,7 @@ abstract class AppLocalizations {
   /// No description provided for @itIsYoursAloneAndUses.
   ///
   /// In en, this message translates to:
-  /// **'It is yours alone and uses your own balance. Create an organization from the menu above to work with others and keep a separate balance.'**
+  /// **'It is yours alone and uses your own balance. Create an organization to work with others and keep a separate balance.'**
   String get itIsYoursAloneAndUses;
 
   /// No description provided for @invite.
@@ -18209,14 +18185,8 @@ abstract class AppLocalizations {
   /// No description provided for @modelsOpenAiCompatibleCalls.
   ///
   /// In en, this message translates to:
-  /// **'Models: OpenAI-compatible Bearer calls to /v1/chat/completions, /v1/embeddings, /v1/images/generations, /v1/models and more{host}.'**
-  String modelsOpenAiCompatibleCalls(Object host);
-
-  /// No description provided for @onYourNodesDeveloperHost.
-  ///
-  /// In en, this message translates to:
-  /// **' on your node\'\'s developer host'**
-  String get onYourNodesDeveloperHost;
+  /// **'Calls in the OpenAI format: /v1/chat/completions, /v1/embeddings, /v1/images/generations, /v1/models and more.'**
+  String get modelsOpenAiCompatibleCalls;
 
   /// No description provided for @logStatusLine.
   ///
@@ -20815,6 +20785,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No work yet'**
   String get noWorkYet;
+
+  /// No description provided for @developerYourKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Your keys'**
+  String get developerYourKeys;
+
+  /// No description provided for @developerYourComputers.
+  ///
+  /// In en, this message translates to:
+  /// **'Your computers'**
+  String get developerYourComputers;
+
+  /// No description provided for @developerBaseAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get developerBaseAddress;
+
+  /// No description provided for @developerFilesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} files'**
+  String developerFilesCount(Object count);
+
+  /// No description provided for @developerFailedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} failed'**
+  String developerFailedCount(Object count);
+
+  /// No description provided for @developerSpendByDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend by day'**
+  String get developerSpendByDay;
+
+  /// No description provided for @developerFirstKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Make one to call the API from your code.'**
+  String get developerFirstKeyHint;
+
+  /// No description provided for @developerNoKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'No keys yet'**
+  String get developerNoKeys;
+
+  /// No description provided for @developerNoFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'No files yet'**
+  String get developerNoFiles;
+
+  /// No description provided for @developerNoUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts yet'**
+  String get developerNoUsers;
+
+  /// No description provided for @developerKeyOnPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'on {name}'**
+  String developerKeyOnPlatform(Object name);
+
+  /// No description provided for @developerContext.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} context'**
+  String developerContext(Object count);
+
+  /// No description provided for @developerUses.
+  ///
+  /// In en, this message translates to:
+  /// **'uses {names}'**
+  String developerUses(Object names);
+
+  /// No description provided for @developerYouName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (you)'**
+  String developerYouName(Object name);
+
+  /// No description provided for @developerPeriodDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String developerPeriodDays(Object days);
+
+  /// No description provided for @developerSwitchOrganization.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch organization'**
+  String get developerSwitchOrganization;
+
+  /// No description provided for @workflowInstaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Installer'**
+  String get workflowInstaller;
+
+  /// No description provided for @workflowInstallerAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'One document that sets up a whole product: platform, keys, spaces, agents and apps. Running it again changes only what differs.'**
+  String get workflowInstallerAbout;
+
+  /// No description provided for @workflowOpenFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open file'**
+  String get workflowOpenFile;
+
+  /// No description provided for @workflowGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing guide'**
+  String get workflowGuide;
+
+  /// No description provided for @workflowTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from a template'**
+  String get workflowTemplate;
+
+  /// No description provided for @workflowDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow (JSON)'**
+  String get workflowDocument;
+
+  /// No description provided for @workflowInputs.
+  ///
+  /// In en, this message translates to:
+  /// **'Inputs (JSON object)'**
+  String get workflowInputs;
+
+  /// No description provided for @workflowSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret {name}'**
+  String workflowSecret(Object name);
+
+  /// No description provided for @workflowSecretRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret {name} (required)'**
+  String workflowSecretRequired(Object name);
+
+  /// No description provided for @workflowSecretHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Never stored, and hidden in the report of the run.'**
+  String get workflowSecretHelp;
+
+  /// No description provided for @workflowValidate.
+  ///
+  /// In en, this message translates to:
+  /// **'Validate'**
+  String get workflowValidate;
+
+  /// No description provided for @workflowPlanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning…'**
+  String get workflowPlanning;
+
+  /// No description provided for @workflowRunAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Run this workflow?'**
+  String get workflowRunAsk;
+
+  /// No description provided for @workflowRunText.
+  ///
+  /// In en, this message translates to:
+  /// **'It acts as you: it can change spaces, agents, apps, keys and platforms, and spend from the wallet. Plan it first to see what it would do.'**
+  String get workflowRunText;
+
+  /// No description provided for @workflowValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid: {name} · {steps} steps · {assets} assets'**
+  String workflowValid(Object name, Object steps, Object assets);
+
+  /// No description provided for @workflowEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write or open a workflow first.'**
+  String get workflowEmpty;
+
+  /// No description provided for @workflowNotObject.
+  ///
+  /// In en, this message translates to:
+  /// **'A workflow is a JSON object.'**
+  String get workflowNotObject;
+
+  /// No description provided for @workflowNotJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Not valid JSON: {why}'**
+  String workflowNotJson(Object why);
+
+  /// No description provided for @workflowNoRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'No runs yet'**
+  String get workflowNoRuns;
+
+  /// No description provided for @workflowNoRunsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan or run a workflow above.'**
+  String get workflowNoRunsText;
+
+  /// No description provided for @workflowRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs'**
+  String get workflowRuns;
+
+  /// No description provided for @workflowByKey.
+  ///
+  /// In en, this message translates to:
+  /// **'by an API key'**
+  String get workflowByKey;
+
+  /// No description provided for @developerNoFrontend.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing published yet'**
+  String get developerNoFrontend;
+
+  /// No description provided for @developerSetCap.
+  ///
+  /// In en, this message translates to:
+  /// **'No cap · tap to set one'**
+  String get developerSetCap;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
