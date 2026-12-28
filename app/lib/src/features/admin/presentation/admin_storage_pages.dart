@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/capitalized.dart';
 import '../../../core/utils/json_read.dart';
@@ -140,7 +141,7 @@ Widget storagePage(AdminPageHostState host) {
         subtitle: [
           v['name'],
           v['id'],
-          'created ${adminDate(v['created_at'])}',
+          inlineText(host.context, 'created ${adminDate(v['created_at'])}', 'ایجاد ${adminDate(v['created_at'])}'),
         ].where((x) => x != null && '$x'.isNotEmpty).join(' · '),
         copyable: true,
         end: asJsonMap(v['project']).isNotEmpty
@@ -266,7 +267,7 @@ Widget categoriesPage(AdminPageHostState host) {
       ),
       SizedBox(height: host.context.space(16)),
       ConsoleSection(
-        title: 'Built-in',
+        title: host.context.l10n.builtIn,
         subtitle: host.context.l10n.selectedCategoriesAreOfferedWhenListing,
         child: Wrap(
           spacing: host.context.space(8),

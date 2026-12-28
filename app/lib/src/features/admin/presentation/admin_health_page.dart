@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/shapes.dart';
@@ -100,7 +101,11 @@ Widget healthPage(AdminPageHostState host) {
         ConsoleSection(
           title: group.key,
           trailing: ConsoleText(
-            '${group.value.where((c) => statusTone(statusOf(c)) == StatusTone.ok).length}/${group.value.length} ok',
+            inlineText(
+              host.context,
+              '${group.value.where((c) => statusTone(statusOf(c)) == StatusTone.ok).length} of ${group.value.length} healthy',
+              '${group.value.where((c) => statusTone(statusOf(c)) == StatusTone.ok).length} از ${group.value.length} سالم',
+            ),
             style: host.muted(),
           ),
           child: Column(

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
 import '../../../core/utils/json_read.dart';
@@ -83,7 +84,10 @@ Widget developerPage(AdminPageHostState host) {
         rows: [
           for (final o in shown)
             [
-              primaryCell('${o['name']}', '${o['kind'] == 'personal' ? 'personal' : 'team'} · @${o['owner'] ?? '—'}'),
+              primaryCell(
+                '${o['name']}',
+                '${o['kind'] == 'personal' ? 'personal' : 'team'} · ${atName(o['owner'] ?? '—')}',
+              ),
               ConsoleText(money(o['balance']), textAlign: TextAlign.end),
               ConsoleText(money(o['spend']), textAlign: TextAlign.end),
               ConsoleText(
@@ -192,7 +196,7 @@ Future<void> showDeveloperOrg(AdminPageHostState host, Map<String, dynamic> org)
       builder: (context) => PanelScaffold(
         header: PanelHeader(
           title: '${org['name']}',
-          subtitle: '${org['id']} · @${org['owner']}',
+          subtitle: '${org['id']} · ${atName(org['owner'])}',
           onClose: () => Navigator.pop(context),
         ),
         body: ListView(
@@ -261,7 +265,7 @@ Future<void> showDeveloperOrg(AdminPageHostState host, Map<String, dynamic> org)
               rows: [
                 for (final m in asJsonMaps(d['members']))
                   [
-                    primaryCell('${m['name'] ?? m['handle']}', '@${m['handle']}'),
+                    primaryCell('${m['name'] ?? m['handle']}', atName(m['handle'])),
                     ConsoleText('${m['role']}'),
                     ConsoleStatus('${m['status']}'),
                   ],

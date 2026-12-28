@@ -1096,10 +1096,12 @@
   "refresh": "Refresh",
   "balance": "Balance",
   "bought": "Bought",
-  "packs": "{value} packs · {credits}",
+  "packs": "{value, plural, one{1 pack} other{{value} packs}} · {credits}",
   "@packs": {
     "placeholders": {
-      "value": {},
+      "value": {
+        "type": "int"
+      },
       "credits": {}
     }
   },
@@ -4591,7 +4593,6 @@
   "thisAppHasNoSignIn": "This app has no sign-in page: it takes a key from its settings.",
   "itIsCheckedWithTheApp": "It is checked with the app, then kept encrypted on the node, for your account only.",
   "headerOptional": "Header (optional)",
-  "authorization": "Authorization",
   "checking": "Checking…",
   "signInInstead": "Sign in instead",
   "notNow": "Not now",
@@ -6348,5 +6349,20 @@
       "count": {}
     }
   },
-  "noSignIn": "No sign-in"
+  "noSignIn": "No sign-in",
+  "productivity": "Productivity",
+  "categoryData": "Data",
+  "business": "Business",
+  "education": "Education",
+  "legal": "Legal",
+  "supportCategory": "Support",
+  "builtIn": "Built-in",
+  "adminSummary": "Summary",
+  "profileAndAccess": "Profile & access",
+  "revoked": "Revoked",
+  "itsPassword": "Its password",
+  "fromTheAppsSettings": "From the app’s settings",
+  "aTokenFromTheApp": "A token from the app",
+  "accessTokenShort": "Token",
+  "developerRole": "Developer"
 }

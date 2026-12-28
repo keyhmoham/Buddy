@@ -146,7 +146,7 @@ class SpaceProfilePage extends ConsumerWidget {
         ProfileRow(
           icon: AppIcons.person,
           label: context.l10n.owner,
-          value: '\u200E@${s.ownerHandle}',
+          value: atName(s.ownerHandle),
           onTap: s.ownerId.isEmpty ? null : () => _openAccount(context, s.ownerId, s.ownerHandle),
         ),
     ],

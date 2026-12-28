@@ -301,12 +301,7 @@ class _McpConnectFormState extends State<McpConnectForm> {
         onSubmitted: (_) => _saveKey(),
       ),
       if (fields.header)
-        AppTextField(
-          controller: _header,
-          label: context.l10n.headerOptional,
-          hint: context.l10n.authorization,
-          code: true,
-        ),
+        AppTextField(controller: _header, label: context.l10n.headerOptional, hint: 'Authorization', code: true),
       if (!widget.startWithKey)
         WideButton(
           quiet: true,

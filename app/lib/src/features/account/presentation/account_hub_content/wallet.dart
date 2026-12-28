@@ -3,7 +3,6 @@ part of '../account_hub_content.dart';
 /// Wallet.
 mixin _AccountHubContentWallet on _AccountHubContentBase {
   Widget _walletGroups() {
-    final scheme = Theme.of(context).colorScheme;
     final account = asJsonMap(widget.results['finance.account']);
     final wallet = asJsonMap(widget.results['finance.wallet_get']);
     final activity = asJsonMaps(account['transactions']);
@@ -77,13 +76,13 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
                       label: '${e['description'] ?? ''}'.isEmpty ? context.l10n.walletEntry : '${e['description']}',
                       subtitle: [
                         accountDate(e['created_at']),
-                        if (e['grant_status'] == 'expired') 'expired',
+                        if (e['grant_status'] == 'expired') context.l10n.expired,
                       ].join(' · '),
                       trailing: Text(
                         signedCredits(e['amount']),
                         style: TextStyle(
                           fontWeight: context.weight(700),
-                          color: asJsonNum(e['amount']) >= 0 ? AppColors.successOf(context) : scheme.onSurface,
+                          color: asJsonNum(e['amount']) >= 0 ? context.palette.accentText : context.palette.ink,
                         ),
                       ),
                     ),

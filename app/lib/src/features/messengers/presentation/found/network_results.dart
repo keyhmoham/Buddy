@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/utils/error_text.dart';
 import '../../../../core/utils/format_bytes.dart';
+import '../../../../core/utils/text_direction.dart';
 import '../../../../design/customization/app_style.dart';
 import '../../../../design/theme/pack_switch.dart';
 import '../../../../design/theme/shapes.dart';

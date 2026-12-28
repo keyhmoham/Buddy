@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/capitalized.dart';
 import '../../../core/utils/json_read.dart';
@@ -17,6 +18,7 @@ import '../../../shared/console/console_cards.dart';
 import '../../../shared/console/console_rows.dart';
 import '../../../shared/console/console_text.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../../../shared/widgets/report_form.dart';
 import 'admin_editors.dart';
 import 'admin_format.dart';
 import 'admin_page_host.dart';
@@ -32,11 +34,11 @@ Widget chatReportsPage(AdminPageHostState host) {
     final m = asJsonMap(ref);
     final name = '${m['display_name'] ?? ''}'.trim();
     final handle = '${m['handle'] ?? ''}'.trim();
-    if (name.isNotEmpty && handle.isNotEmpty) return '$name (@$handle)';
+    if (name.isNotEmpty && handle.isNotEmpty) return '$name (${atName(handle)})';
     return name.isNotEmpty
         ? name
         : handle.isNotEmpty
-        ? '@$handle'
+        ? atName(handle)
         : host.context.l10n.unknown;
   }
 
@@ -94,7 +96,8 @@ Widget chatReportsPage(AdminPageHostState host) {
           for (final r in reports)
             ConsoleFold(
               leading: AppAvatar(person(r['reported']), icon: AppIcons.flag, size: 40, avatar: avatarOf(r['reported'])),
-              title: '${humanKey('${r['reason'] ?? 'other'}')} · ${r['kind'] == 'message' ? 'a message' : 'a chat'}',
+              title:
+                  '${reportReasonTitle(host.context, r['reason'])} · ${r['kind'] == 'message' ? inLanguage('a message', 'یک پیام') : inLanguage('a chat', 'یک گفتگو')}',
               subtitle: host.context.l10n.aboutBy(
                 person(r['reported']),
                 person(r['reporter']),
@@ -196,10 +199,10 @@ Widget postReportsPage(AdminPageHostState host) {
     final name = '${m['display_name'] ?? ''}'.trim();
     final handle = '${m['handle'] ?? ''}'.trim();
     if (name.isNotEmpty && handle.isNotEmpty && name != handle) {
-      return '$name (@$handle)';
+      return '$name (${atName(handle)})';
     }
     return handle.isNotEmpty
-        ? '@$handle'
+        ? atName(handle)
         : name.isNotEmpty
         ? name
         : host.context.l10n.unknown;
@@ -269,8 +272,8 @@ Widget postReportsPage(AdminPageHostState host) {
                 avatar: avatarOf(r['accused']),
               ),
               title: r['deleted'] == true
-                  ? host.context.l10n.reasonOnAPostRemoved(humanKey('${r['reason'] ?? 'other'}'))
-                  : host.context.l10n.reasonOnAPost(humanKey('${r['reason'] ?? 'other'}')),
+                  ? host.context.l10n.reasonOnAPostRemoved(reportReasonTitle(host.context, r['reason']))
+                  : host.context.l10n.reasonOnAPost(reportReasonTitle(host.context, r['reason'])),
               subtitle: host.context.l10n.byReportedBy(
                 person(r['accused']),
                 person(r['reporter']),

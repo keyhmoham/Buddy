@@ -48,7 +48,7 @@ class AccountProfilePage extends ConsumerWidget {
       avatar: AppAvatar(u.name, size: profileAvatarSize, avatar: u.avatar, identity: HaloRingCache.person(u.id)),
       name: u.name,
       status: [
-        '\u200E@${u.handle}',
+        atName(u.handle),
         if (u.kind != 'user') context.l10n.dataLoose(u.kind),
         if (u.status != 'active') context.l10n.dataLoose(u.status),
       ].join(' · '),

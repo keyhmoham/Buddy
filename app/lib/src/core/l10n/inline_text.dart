@@ -20,3 +20,6 @@ String shortCount(BuildContext context, int n) {
 
 /// A name or text as it reads by itself, whatever the page's direction (a Persian page shows "#flutter", not "flutter#").
 String isolated(String s) => s.isEmpty ? s : '\u2068$s\u2069';
+
+/// "@name", with the sign before the name on a Persian page too (it would show "name@").
+String atName(Object? handle) => '\u200E@${'$handle'.replaceFirst(RegExp(r'^@+'), '')}';

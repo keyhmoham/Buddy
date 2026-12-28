@@ -128,8 +128,8 @@ Widget modelsPage(AdminPageHostState host) {
       ConsoleTable(
         empty: providers.isEmpty ? host.context.l10n.addAProviderFirstThenAdd : host.context.l10n.noModelsMatch,
         columns: [
-          ConsoleColumn(host.context.l10n.provider, width: 180),
           ConsoleColumn(host.context.l10n.model, width: 260),
+          ConsoleColumn(host.context.l10n.provider, width: 180),
           ConsoleColumn(host.context.l10n.purpose, width: 130),
           ConsoleColumn(host.context.l10n.price, width: 260, align: TextAlign.end),
           ConsoleColumn(host.context.l10n.actions, width: 170, align: TextAlign.end),
@@ -137,6 +137,19 @@ Widget modelsPage(AdminPageHostState host) {
         rows: [
           for (final m in shown)
             [
+              primaryCell(
+                '${m['name'] ?? m['id']}',
+                [
+                  if (m['name'] != null) '${m['id']}',
+                  if (m['disabled'] == true) 'disabled',
+                  if ('${m['source'] ?? ''}'.isNotEmpty)
+                    m['markup'] is num
+                        ? 'from ${m['source']} +${compactDecimal(asJsonNum(m['markup']))}%'
+                        : m['unpriced'] == true
+                        ? 'from ${m['source']}'
+                        : 'from ${m['source']}, priced by hand',
+                ].join(' · '),
+              ),
               Row(
                 children: [
                   Icon(
@@ -155,25 +168,12 @@ Widget modelsPage(AdminPageHostState host) {
                   ),
                 ],
               ),
-              primaryCell(
-                '${m['name'] ?? m['id']}',
-                [
-                  if (m['name'] != null) '${m['id']}',
-                  if (m['disabled'] == true) 'disabled',
-                  if ('${m['source'] ?? ''}'.isNotEmpty)
-                    m['markup'] is num
-                        ? 'from ${m['source']} +${compactDecimal(asJsonNum(m['markup']))}%'
-                        : m['unpriced'] == true
-                        ? 'from ${m['source']}'
-                        : 'from ${m['source']}, priced by hand',
-                ].join(' · '),
-              ),
               AppTag(modelPurpose(m), color: purposeColor[modelPurpose(m)]),
               ConsoleText(
                 modelPriceText(m),
                 textAlign: TextAlign.end,
                 style: m['unpriced'] == true
-                    ? TextStyle(color: AppColors.warningOf(host.context), fontWeight: host.context.weight(700))
+                    ? TextStyle(color: AppColors.dangerOf(host.context), fontWeight: host.context.weight(700))
                     : null,
               ),
               RowActions([
@@ -256,7 +256,7 @@ Future<void> importVercel(AdminPageHostState host, List<Map<String, dynamic>> ve
       if (needPrice.isNotEmpty)
         ConsoleText(
           l10n.needAPriceBeforeTheyAre(needPrice.length, some(needPrice), ''),
-          style: TextStyle(color: AppColors.warningOf(host.context)),
+          style: TextStyle(color: AppColors.dangerOf(host.context)),
         ),
       if (gone.isNotEmpty) ConsoleText(l10n.importedBeforeAreNoLongerListed(gone.length, some(gone), '')),
     ],

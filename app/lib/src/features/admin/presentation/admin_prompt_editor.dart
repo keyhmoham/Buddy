@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/theme/style_context.dart';
@@ -25,13 +26,24 @@ class _PromptEditorState extends State<PromptEditor> {
   late final TextEditingController controller;
   bool busy = false;
   static const limit = 20000;
-  static const snippets = {
-    'Reply in the user’s language': 'Always answer in the user’s language.',
-    'No invented facts': 'Never invent facts, figures or dates; say when you are not sure.',
-    'Cite sources': 'Cite the source of every figure you use.',
-    'Ask before spending': 'Ask before any action that spends more than 100 credits.',
-    'Be concise': 'Keep answers short and lead with the conclusion.',
-  };
+
+  /// What can be added with a tap: its name, and the rule for the agents.
+  static List<(String, String)> snippets(BuildContext context) => [
+    (
+      inlineText(context, 'Reply in the user’s language', 'پاسخ به زبان کاربر'),
+      'Always answer in the user’s language.',
+    ),
+    (
+      inlineText(context, 'No invented facts', 'بدون اطلاعات ساختگی'),
+      'Never invent facts, figures or dates; say when you are not sure.',
+    ),
+    (inlineText(context, 'Cite sources', 'ذکر منبع'), 'Cite the source of every figure you use.'),
+    (
+      inlineText(context, 'Ask before spending', 'پرسیدن پیش از خرج'),
+      'Ask before any action that spends more than 100 credits.',
+    ),
+    (inlineText(context, 'Be concise', 'کوتاه بودن'), 'Keep answers short and lead with the conclusion.'),
+  ];
 
   @override
   void initState() {
@@ -118,11 +130,11 @@ class _PromptEditorState extends State<PromptEditor> {
                 Wrap(
                   spacing: context.space(8),
                   children: [
-                    for (final e in snippets.entries)
+                    for (final (name, rule) in snippets(context))
                       AppChip(
-                        label: e.key,
-                        icon: controller.text.contains(e.value) ? AppIcons.check : AppIcons.plus,
-                        onTap: controller.text.contains(e.value) ? null : () => _insert(e.value),
+                        label: name,
+                        icon: controller.text.contains(rule) ? AppIcons.check : AppIcons.plus,
+                        onTap: controller.text.contains(rule) ? null : () => _insert(rule),
                       ),
                   ],
                 ),

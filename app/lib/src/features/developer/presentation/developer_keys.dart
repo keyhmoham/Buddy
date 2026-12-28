@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
 import '../../../core/utils/capitalized.dart';
@@ -47,7 +48,7 @@ class _KeysState extends DeveloperPageState<Keys> {
       value: '${k['platform'] ?? ''}',
       choices: [
         AppChoice('', context.l10n.none),
-        for (final p in _platforms) AppChoice('${p['id']}', '${p['name']}', hint: '@${p['slug']}'),
+        for (final p in _platforms) AppChoice('${p['id']}', '${p['name']}', hint: atName(p['slug'])),
       ],
     );
     if (picked == null) return;

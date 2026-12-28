@@ -66,7 +66,7 @@ Future<void> openSharedFile(
     await showFloatingPanel(context, viewer, maxWidth: 760);
     return;
   }
-  await showAppSheet<void>(context, viewer, heightFactor: .94);
+  await showAppSheet<void>(context, viewer, heightFactor: .94, maxWidth: double.infinity);
 }
 
 /// A file shared in a chat or a post, shown as what it is: a video or audio

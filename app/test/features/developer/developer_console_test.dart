@@ -258,7 +258,7 @@ void main() {
     await tester.tap(chipNamed('Acme Shop'));
     await tester.pumpAndSettle();
     expect(service.bodies['platform_stats']!['platform'], 'pf2');
-    expect(find.text('@acme-shop'), findsOneWidget);
+    expect(find.text('\u200E@acme-shop'), findsOneWidget);
   });
 
   testWidgets('a workflow is checked, planned and run, and its run followed', (tester) async {

@@ -15,7 +15,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
         SettingsGroup(
           caption: context.l10n.identity,
           children: [
-            SettingsInfoRow(label: context.l10n.username, value: '@${me['handle'] ?? '—'}'),
+            SettingsInfoRow(label: context.l10n.username, value: atName(me['handle'] ?? '—')),
             SettingsInfoRow(label: context.l10n.email, value: '${me['email'] ?? ''}'),
             SettingsInfoRow(
               label: context.l10n.emailStatus,
@@ -331,7 +331,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
           title: context.l10n.signInIdentity,
           child: Column(
             children: [
-              ConsoleFact(context.l10n.username, '@${me['handle'] ?? '—'}'),
+              ConsoleFact(context.l10n.username, atName(me['handle'] ?? '—')),
               ConsoleFact(context.l10n.email, '${me['email'] ?? '—'}'),
               ConsoleFact(
                 context.l10n.emailStatus,

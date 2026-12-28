@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/error_text.dart';
@@ -336,7 +337,7 @@ class _PlatformsState extends DeveloperPageState<Platforms> {
             ConsoleRow(
               leading: const IconTile(AppIcons.layers),
               title: '${platform['name']}',
-              subtitle: '@${platform['slug']}',
+              subtitle: atName(platform['slug']),
               actions: [
                 RowAction(l10n.rename, AppIcons.pencil, () => _rename(platform)),
                 RowAction(l10n.delete2, AppIcons.trash2, () => _delete(platform), danger: true),
@@ -375,7 +376,7 @@ class _PlatformsState extends DeveloperPageState<Platforms> {
           for (final u in users)
             ConsoleRow(
               leading: AppAvatar('${u['handle']}', size: context.metrics.avatar),
-              title: '@${u['handle']}',
+              title: atName(u['handle']),
               subtitle: '${u['email']}',
               status: '${u['status'] ?? ''}',
             ),

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/customization/props/shape_props.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/theme_chrome.dart';

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/when.dart';
+import '../../../core/utils/text_direction.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -24,7 +25,6 @@ import '../../assistant/presentation/tasks_panel.dart';
 import '../../assistant/presentation/today.dart';
 import '../../messengers/presentation/found/found_actions.dart';
 import '../../messengers/presentation/found/found_page.dart';
-import '../../messengers/presentation/found/found_sheets.dart';
 import '../../messengers/presentation/found/network_results.dart';
 import '../../workspace/presentation/workspace_entry.dart' as entry;
 import 'channels_page.dart';

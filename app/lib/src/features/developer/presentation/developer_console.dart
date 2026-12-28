@@ -19,6 +19,7 @@ import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../shared/console/console_frame.dart';
+import '../../../shared/console/console_text.dart';
 import '../data/developer_reads.dart';
 import 'developer_computers.dart';
 import 'developer_keys.dart';
@@ -169,7 +170,7 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
           AppChoice(
             '${o['id']}',
             context.l10n.dataLoose('${o['name']}'),
-            hint: context.l10n.dataLoose('${o['role'] ?? ''}'),
+            hint: wordOf(context, o['role']),
             icon: '${o['id']}' == 'personal' ? AppIcons.person : AppIcons.people,
           ),
         AppChoice('+', context.l10n.newOrganization, icon: AppIcons.plus),
@@ -196,7 +197,7 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
 
   Widget _invite(BuildContext context, Json invite) => AppRow(
     leading: const IconTile(AppIcons.userRoundPlus),
-    title: context.l10n.invitedYouToAs("${invite['invitedBy']}", "${invite['name']}", "${invite['role']}"),
+    title: context.l10n.invitedYouToAs("${invite['invitedBy']}", "${invite['name']}", wordOf(context, invite['role'])),
     titleLines: 3,
     end: Row(
       mainAxisSize: MainAxisSize.min,

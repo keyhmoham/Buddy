@@ -62,13 +62,13 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
         icon: AppIcons.folder,
         avatar: avatarOf(detail).isNotEmpty ? avatarOf(detail) : avatarOf(widget.project),
       ),
-      tabs: const [
-        ('Overview', AppIcons.layoutDashboard),
-        ('Machine', AppIcons.monitor),
-        ('Cost', AppIcons.piggyBank),
-        ('Storage', AppIcons.folderOpen),
-        ('Logs', AppIcons.receiptText),
-        ('People', AppIcons.people),
+      tabs: [
+        (context.l10n.overview, AppIcons.layoutDashboard),
+        (context.l10n.machine, AppIcons.monitor),
+        (context.l10n.cost, AppIcons.piggyBank),
+        (context.l10n.storage, AppIcons.folderOpen),
+        (context.l10n.logs, AppIcons.receiptText),
+        (context.l10n.people, AppIcons.people),
       ],
       tab: tab,
       onTab: (value) => setState(() => tab = value),
@@ -110,7 +110,7 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
           children: [
             ConsoleFigure(
               label: context.l10n.machine,
-              value: '${machine['state'] ?? 'none'}',
+              value: wordOf(context, machine['state'] ?? 'none'),
               hint: '${machine['provider'] ?? ''}',
               icon: AppIcons.monitor,
               tone: statusColor(context, statusTone('${machine['state'] ?? 'none'}')),
@@ -155,21 +155,47 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
 
   Widget _machine(String id) {
     final machine = asJsonMap(detail['machine']);
-    const ops = [
-      ('status', 'Check state', 'Ask the provider', AppIcons.info),
-      ('provision', 'Start', 'Create or wake it', AppIcons.power),
-      ('keepalive', 'Keep awake', 'Reset the idle timer', AppIcons.coffee),
-      ('sleep', 'Sleep', 'Stop billing; keep files', AppIcons.moon),
-      ('replace', 'Replace', 'Fresh machine from the image', AppIcons.refreshCw),
+    final ops = [
+      (
+        'status',
+        inlineText(context, 'Check state', 'بررسی وضعیت'),
+        inlineText(context, 'Ask the provider', 'پرسش از ارائه‌دهنده'),
+        AppIcons.info,
+      ),
+      (
+        'provision',
+        inlineText(context, 'Start', 'شروع'),
+        inlineText(context, 'Create or wake it', 'ساختن یا بیدار کردن'),
+        AppIcons.power,
+      ),
+      (
+        'keepalive',
+        inlineText(context, 'Keep awake', 'بیدار نگه داشتن'),
+        inlineText(context, 'Reset the idle timer', 'شروع دوباره‌ی زمان بیکاری'),
+        AppIcons.coffee,
+      ),
+      (
+        'sleep',
+        inlineText(context, 'Sleep', 'خواباندن'),
+        inlineText(context, 'Stop billing; keep files', 'پایان هزینه؛ فایل‌ها می‌مانند'),
+        AppIcons.moon,
+      ),
+      (
+        'replace',
+        inlineText(context, 'Replace', 'جایگزینی'),
+        inlineText(context, 'Fresh machine from the image', 'ماشینی تازه از نسخه‌ی پایه'),
+        AppIcons.refreshCw,
+      ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ConsoleSection(
           title: context.l10n.computer,
-          trailing: ConsoleStatus('${machine['state'] ?? 'none'}'),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              ConsoleStatus('${machine['state'] ?? 'none'}'),
               ConsoleFact(context.l10n.providerId2, '${machine['id'] ?? machine['sandbox_id'] ?? ''}', mono: true),
               ConsoleFact(context.l10n.started, adminDate(machine['started_at'])),
               ConsoleFact(context.l10n.lastActive, adminDate(machine['last_active_at'])),
@@ -439,10 +465,10 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
               children: [
                 AppAvatar(displayName(p), size: 34, avatar: avatarOf(p)),
                 SizedBox(width: context.space(10)),
-                Expanded(child: primaryCell(displayName(p), '@${p['handle'] ?? shortId(p['id'])}')),
+                Expanded(child: primaryCell(displayName(p), atName(p['handle'] ?? shortId(p['id'])))),
               ],
             ),
-            AppTag('${p['role'] ?? 'member'}'),
+            AppTag(wordOf(context, p['role'] ?? 'member')),
             ConsoleText(adminDate(p['created_at'] ?? p['joined_at'])),
           ],
       ],

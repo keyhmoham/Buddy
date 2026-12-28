@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
@@ -130,8 +131,8 @@ List<Widget> agentRow(AdminPageHostState host, Map<String, dynamic> b, Map<Strin
   final status = '${listing?['status'] ?? 'unlisted'}';
   final name = '${b['name'] ?? b['handle'] ?? 'Agent'}';
   return [
-    host.personCell(name, '@${b['handle'] ?? shortId(b['id'])}', icon: AppIcons.bot, avatar: avatarOf(b)),
-    ConsoleText('@${b['owner_handle'] ?? shortId(b['owner_id'])}'),
+    host.personCell(name, atName(b['handle'] ?? shortId(b['id'])), icon: AppIcons.bot, avatar: avatarOf(b)),
+    ConsoleText(atName(b['owner_handle'] ?? shortId(b['owner_id']))),
     primaryCell('${b['model'] ?? 'Default'}', '${b['provider'] ?? 'platform'}'),
     ConsoleText(perMinute(b['per_minute'] ?? asJsonMap(b['cost'])['per_minute']), textAlign: TextAlign.end),
     ConsoleStatus(status == 'approved' ? 'listed' : status),

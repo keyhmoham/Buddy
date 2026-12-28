@@ -33,6 +33,7 @@ Future<void> showWorkspaceFileSheet(BuildContext context, {required String space
         builder: (sheet) => WorkspaceFileViewer(spaceId: spaceId, path: path, onClose: () => Navigator.of(sheet).pop()),
       ),
       heightFactor: .94,
+      maxWidth: double.infinity,
     );
 
 /// A file of the space's workspace, shown as what it is: highlighted code,

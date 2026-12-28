@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
@@ -115,7 +116,7 @@ class _AILogPageState extends ConsumerState<_AILogPage> {
                     leading: AppAvatar('${r['handle'] ?? r['kind'] ?? 'AI'}', size: 36, icon: AppIcons.spark),
                     title: '${r['prompt'] ?? r['plan'] ?? 'Ask'}',
                     subtitle: [
-                      if ('${r['handle'] ?? ''}'.isNotEmpty) '@${r['handle']}',
+                      if ('${r['handle'] ?? ''}'.isNotEmpty) atName(r['handle']),
                       if ('${r['kind'] ?? ''}'.isNotEmpty) '${r['kind']}',
                       if ('${r['created_at'] ?? ''}'.isNotEmpty) '${r['created_at']}',
                     ].join(' · '),

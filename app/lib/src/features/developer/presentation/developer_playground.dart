@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
-import '../../../core/utils/capitalized.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/error_text.dart';
 import '../../../core/utils/json_read.dart';
@@ -47,7 +47,7 @@ class _ModelsState extends DeveloperPageState<Models> {
   static String price(Json line) {
     final usd = asJsonNum(line['units']) / ledgerUnitsPerUsd;
     final text = usd >= 1 ? usd.toStringAsFixed(2) : compactDecimal(usd, decimals: 8);
-    return '${line['label']} \$$text / ${line['per']}';
+    return isolated('${line['label']} \$$text / ${line['per']}');
   }
 
   @override
@@ -69,7 +69,8 @@ class _ModelsState extends DeveloperPageState<Models> {
           ConsoleFilters<String>(
             options: [
               ConsoleFilter('all', l10n.all, count: all.length),
-              for (final t in types) ConsoleFilter(t, capitalized(t), count: all.where((m) => m['type'] == t).length),
+              for (final t in types)
+                ConsoleFilter(t, wordOf(context, t), count: all.where((m) => m['type'] == t).length),
             ],
             selected: type,
             onSelected: (t) => setState(() => type = t),

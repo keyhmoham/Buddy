@@ -4355,8 +4355,8 @@ abstract class AppLocalizations {
   /// No description provided for @packs.
   ///
   /// In en, this message translates to:
-  /// **'{value} packs · {credits}'**
-  String packs(Object value, Object credits);
+  /// **'{value, plural, one{1 pack} other{{value} packs}} · {credits}'**
+  String packs(int value, Object credits);
 
   /// No description provided for @addedByAdmin.
   ///
@@ -15566,12 +15566,6 @@ abstract class AppLocalizations {
   /// **'Header (optional)'**
   String get headerOptional;
 
-  /// No description provided for @authorization.
-  ///
-  /// In en, this message translates to:
-  /// **'Authorization'**
-  String get authorization;
-
   /// No description provided for @checking.
   ///
   /// In en, this message translates to:
@@ -20803,6 +20797,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No sign-in'**
   String get noSignIn;
+
+  /// No description provided for @productivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Productivity'**
+  String get productivity;
+
+  /// No description provided for @categoryData.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get categoryData;
+
+  /// No description provided for @business.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get business;
+
+  /// No description provided for @education.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get education;
+
+  /// No description provided for @legal.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal'**
+  String get legal;
+
+  /// No description provided for @supportCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get supportCategory;
+
+  /// No description provided for @builtIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in'**
+  String get builtIn;
+
+  /// No description provided for @adminSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get adminSummary;
+
+  /// No description provided for @profileAndAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile & access'**
+  String get profileAndAccess;
+
+  /// No description provided for @revoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked'**
+  String get revoked;
+
+  /// No description provided for @itsPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Its password'**
+  String get itsPassword;
+
+  /// No description provided for @fromTheAppsSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'From the app’s settings'**
+  String get fromTheAppsSettings;
+
+  /// No description provided for @aTokenFromTheApp.
+  ///
+  /// In en, this message translates to:
+  /// **'A token from the app'**
+  String get aTokenFromTheApp;
+
+  /// No description provided for @accessTokenShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Token'**
+  String get accessTokenShort;
+
+  /// No description provided for @developerRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get developerRole;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

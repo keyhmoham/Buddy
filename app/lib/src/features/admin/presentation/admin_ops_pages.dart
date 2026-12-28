@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/customization/app_style.dart';
@@ -282,7 +283,13 @@ Widget nodePluginsPage(AdminPageHostState host) {
                 subtitle: [
                   if (p['category'] != null && active['${p['category']}'] == p['name']) host.context.l10n.active,
                   stringList(p['provides']).join(', '),
-                  p['state_changed'] == null ? '' : 'since ${adminDate(p['state_changed'])}',
+                  p['state_changed'] == null
+                      ? ''
+                      : inlineText(
+                          host.context,
+                          'since ${adminDate(p['state_changed'])}',
+                          'از ${adminDate(p['state_changed'])}',
+                        ),
                   '${p['last_error'] ?? ''}',
                 ].where((x) => x.isNotEmpty).join(' · '),
                 status: '${p['last_error'] == null ? p['state'] : 'error'}',

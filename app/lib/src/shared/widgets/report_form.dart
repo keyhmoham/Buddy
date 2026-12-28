@@ -13,15 +13,23 @@ import '../../design/widgets/settings_kit.dart';
 typedef Report = ({String reason, String note});
 
 /// Why something can be reported, as the server names it.
+const _reportReasons = [
+  ('spam', 'Spam', 'Ads, repeated posts or misleading links', AppIcons.megaphone),
+  ('scam', 'Scam or fraud', 'Fake offers, phishing or pump-and-dump', AppIcons.shieldAlert),
+  ('harassment', 'Harassment', 'Targets or bullies someone', AppIcons.speech),
+  ('abuse', 'Hate or abuse', 'Hateful, violent or threatening', AppIcons.circleAlert),
+  ('inappropriate', 'Inappropriate', 'Sexual, graphic or otherwise unsuitable', AppIcons.eyeOff),
+  ('other', 'Something else', 'Tell the admins what is wrong', AppIcons.moreHorizontal),
+];
+
+/// The words of [reason], for whoever reads the report.
+String reportReasonTitle(BuildContext context, Object? reason) {
+  final known = _reportReasons.where((r) => r.$1 == reason).firstOrNull;
+  return context.l10n.dataLoose(known?.$2 ?? 'Other');
+}
+
 List<AppChoice<String>> _reasons(BuildContext context, {required bool post}) => [
-  for (final (reason, title, hint, icon) in const [
-    ('spam', 'Spam', 'Ads, repeated posts or misleading links', AppIcons.megaphone),
-    ('scam', 'Scam or fraud', 'Fake offers, phishing or pump-and-dump', AppIcons.shieldAlert),
-    ('harassment', 'Harassment', 'Targets or bullies someone', AppIcons.speech),
-    ('abuse', 'Hate or abuse', 'Hateful, violent or threatening', AppIcons.circleAlert),
-    ('inappropriate', 'Inappropriate', 'Sexual, graphic or otherwise unsuitable', AppIcons.eyeOff),
-    ('other', 'Something else', 'Tell the admins what is wrong', AppIcons.moreHorizontal),
-  ])
+  for (final (reason, title, hint, icon) in _reportReasons)
     // Chats do not take that reason.
     if (post || reason != 'abuse')
       AppChoice(reason, context.l10n.data(title), icon: icon, hint: context.l10n.data(hint)),

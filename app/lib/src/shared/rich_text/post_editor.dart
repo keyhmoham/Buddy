@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/utils/text_direction.dart';
 import '../../design/customization/app_style.dart';
 import '../../design/layout/breakpoints.dart';
 import '../../design/theme/shapes.dart';
@@ -408,6 +409,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
     minLines: null,
     onChanged: (_) => setState(() {}),
     textAlignVertical: TextAlignVertical.top,
+    textDirection: _raw.text.isEmpty ? null : textDirectionOf(_raw.text),
     style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label, height: 1.5),
     decoration: InputDecoration(
       hintText: context.l10n.markdownForThoseWhoPreferWriting,

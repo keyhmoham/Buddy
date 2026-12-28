@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../data/services/bale_pay_gateway.dart';
@@ -243,7 +244,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
       SizedBox(height: context.space(AppSpacing.md)),
       Text(
         context.l10n.youWillBeTakenToBaleChat(
-          widget.info.bot.isEmpty ? context.l10n.baleBotName : '@${widget.info.bot}',
+          widget.info.bot.isEmpty ? context.l10n.baleBotName : atName(widget.info.bot),
         ),
         style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant, height: 1.4),
       ),
@@ -361,7 +362,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
         Text(
           context.l10n.oneTimeCodeSendOnlyTo(
             p.expiresAt == null ? '' : context.l10n.validUntilClock(_clock(p.expiresAt!)),
-            c.bot.isEmpty ? context.l10n.theBot : '@${c.bot}',
+            c.bot.isEmpty ? context.l10n.theBot : atName(c.bot),
           ),
           style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant, height: 1.4),
         ),

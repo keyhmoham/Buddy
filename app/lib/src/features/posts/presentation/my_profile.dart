@@ -102,7 +102,7 @@ class _MyProfileState extends ConsumerState<MyProfile> {
         onChanged: m.setAvatar,
       ),
       name: m.name,
-      status: '\u200E@${m.handle}',
+      status: atName(m.handle),
       actions: [
         ProfileCommands.edit(context, m.busy ? null : _edit),
         ProfileCommands.share(context, l10n.onBuddy(m.name, m.handle), about: m.bio),

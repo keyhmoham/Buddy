@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
 import '../../../core/utils/json_read.dart';
@@ -114,7 +115,7 @@ Widget talentPage(AdminPageHostState host) {
             [
               host.personCell(
                 '${t['name'] ?? t['display_name'] ?? 'Person'}',
-                '@${t['handle'] ?? t['username'] ?? 'unknown'}',
+                atName(t['handle'] ?? t['username'] ?? 'unknown'),
                 avatar: avatarOf(t),
               ),
               Wrap(
@@ -240,7 +241,7 @@ Widget talentRequestsPage(AdminPageHostState host) {
               leading: AppAvatar('${r['title']}', icon: AppIcons.briefcase, size: 40),
               title: '${r['title']}',
               subtitle:
-                  '${r['category']} · ${budget(r)} · @${r['owner_handle'] ?? '—'} · ${adminDate(r['created_at'])}',
+                  '${r['category']} · ${budget(r)} · ${atName(r['owner_handle'] ?? '—')} · ${adminDate(r['created_at'])}',
               status: '${r['status']}' == 'hidden' ? 'removed' : '${r['status']}',
               children: [
                 ConsoleFact(host.context.l10n.company, '${r['company'] ?? '—'}'),

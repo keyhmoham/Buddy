@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
@@ -336,7 +337,7 @@ Widget usersPage(AdminPageHostState host) {
         rows: [
           for (final a in rows)
             [
-              host.personCell(displayName(a), '@${a['handle'] ?? 'unknown'}', avatar: avatarOf(a)),
+              host.personCell(displayName(a), atName(a['handle'] ?? 'unknown'), avatar: avatarOf(a)),
               ConsoleText('${a['email'] ?? '—'}'),
               isAdmin(a) ? const RoleBadge(admin: true) : const RoleBadge(admin: false),
               ConsoleStatus(status(a)),

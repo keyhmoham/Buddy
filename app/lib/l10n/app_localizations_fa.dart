@@ -2373,7 +2373,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get bought => 'خریداری‌شده';
 
   @override
-  String packs(Object value, Object credits) {
+  String packs(int value, Object credits) {
     return '$value بسته · $credits';
   }
 
@@ -8810,9 +8810,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get headerOptional => 'سرایند (اختیاری)';
 
   @override
-  String get authorization => 'مجوز';
-
-  @override
   String get checking => 'در حال بررسی…';
 
   @override
@@ -11845,4 +11842,49 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get noSignIn => 'بدون ورود';
+
+  @override
+  String get productivity => 'بهره‌وری';
+
+  @override
+  String get categoryData => 'داده';
+
+  @override
+  String get business => 'کسب‌وکار';
+
+  @override
+  String get education => 'آموزش';
+
+  @override
+  String get legal => 'حقوقی';
+
+  @override
+  String get supportCategory => 'پشتیبانی';
+
+  @override
+  String get builtIn => 'از پیش آماده';
+
+  @override
+  String get adminSummary => 'خلاصه';
+
+  @override
+  String get profileAndAccess => 'نمایه و دسترسی';
+
+  @override
+  String get revoked => 'باطل‌شده';
+
+  @override
+  String get itsPassword => 'رمز عبور آن';
+
+  @override
+  String get fromTheAppsSettings => 'از تنظیمات برنامه';
+
+  @override
+  String get aTokenFromTheApp => 'توکنی از برنامه';
+
+  @override
+  String get accessTokenShort => 'توکن';
+
+  @override
+  String get developerRole => 'توسعه‌دهنده';
 }

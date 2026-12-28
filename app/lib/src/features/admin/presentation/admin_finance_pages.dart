@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/shapes.dart';
@@ -486,7 +487,7 @@ Widget payoutsPage(AdminPageHostState host) {
           for (final p in ordered)
             ConsoleFold(
               leading: AppAvatar('${p['handle'] ?? p['account_id'] ?? '?'}', size: 40),
-              title: '${(p['handle'] ?? '').toString().isEmpty ? p['account_id'] ?? 'Creator' : '@${p['handle']}'}',
+              title: '${p['handle'] ?? ''}'.isEmpty ? '${p['account_id'] ?? 'Creator'}' : atName(p['handle']),
               subtitle: '${money(p['amount'])} · ${adminDate(p['created_at'])} · ${p['method'] ?? 'external'}',
               status: '${p['status'] ?? 'pending'}',
               open: '${p['status']}' == 'pending' && identical(p, ordered.first),

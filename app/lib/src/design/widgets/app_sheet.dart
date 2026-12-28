@@ -285,7 +285,8 @@ class _SheetScrollBehavior extends MaterialScrollBehavior {
 /// [heightFactor] marks a sheet as always expandable (it used to fix the
 /// height to that share of the screen) and opens it at that share of the
 /// screen, never lower than 2/3. The content ends above the keyboard, unless
-/// [aboveKeyboard] is off because it makes room itself. [isScrollControlled] is accepted for
+/// [aboveKeyboard] is off because it makes room itself. On a wide screen it is
+/// at most [maxWidth] wide, in the middle. [isScrollControlled] is accepted for
 /// existing callers.
 Future<T?> showAppSheet<T>(
   BuildContext context,
@@ -295,8 +296,10 @@ Future<T?> showAppSheet<T>(
   bool showDragHandle = true,
   bool fullScreen = true,
   bool aboveKeyboard = true,
+  double maxWidth = 640,
 }) => showAdaptiveSheet<T>(
   context,
+  maxWidth: maxWidth,
   cornerRadius: context.style(ShapeProps.sheet),
   alwaysExpandable: heightFactor != null,
   aboveKeyboard: aboveKeyboard,

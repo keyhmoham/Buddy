@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' as intl;
 import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/when.dart';
 import '../../../../core/network/cached_image.dart';
+import '../../../../core/utils/text_direction.dart';
 import '../../../../data/services/messenger_api.dart';
 import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
@@ -21,8 +22,6 @@ String _lang(BuildContext context) => Localizations.localeOf(context).languageCo
 String countOf(BuildContext context, int n) => intl.NumberFormat.decimalPattern(_lang(context)).format(n);
 
 String foundWhen(BuildContext context, int ts) => whenOf(context, DateTime.fromMillisecondsSinceEpoch(ts));
-
-TextDirection textDirectionOf(String s) => intl.Bidi.detectRtlDirectionality(s) ? TextDirection.rtl : TextDirection.ltr;
 
 String membersLine(BuildContext context, String kind, int n, {String platform = 'telegram'}) {
   final c = shortCount(context, n);

@@ -5,16 +5,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/utils/capitalized.dart';
 import '../../core/utils/context_extensions.dart';
 import '../../core/utils/error_text.dart';
 import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
+import '../../design/widgets/glass_surface.dart';
+import '../../design/widgets/page_parts.dart';
 import '../../design/widgets/page_tiles.dart';
 import '../../design/widgets/row_parts.dart';
 import 'console_cards.dart';
 
 /// What stands in a card that has nothing to show, and why.
+/// A word of the node as a person reads it: "rolled_back" is "Rolled back".
+String wordOf(BuildContext context, Object? word) =>
+    context.l10n.dataLoose(capitalized('${word ?? ''}'.replaceAll('_', ' ').trim()));
+
+/// Nothing to list, in the place and on the card of the list.
 class ConsoleEmpty extends StatelessWidget {
   const ConsoleEmpty(this.title, this.body, {super.key, this.icon});
   final String title;
@@ -22,7 +30,9 @@ class ConsoleEmpty extends StatelessWidget {
   final IconData? icon;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => OnCard.of(context) ? _body(context) : ListCard(children: [_body(context)]);
+
+  Widget _body(BuildContext context) => Padding(
     padding: context.insets(const EdgeInsets.symmetric(vertical: 24, horizontal: 20)),
     child: Center(
       child: Column(
@@ -39,6 +49,7 @@ class ConsoleEmpty extends StatelessWidget {
   );
 }
 
+/// One fact in a card: its name and its value. What nobody knows is left out.
 class ConsoleFact extends StatelessWidget {
   const ConsoleFact(this.label, this.value, {super.key, this.mono = false, this.color});
   final String label;
@@ -46,48 +57,50 @@ class ConsoleFact extends StatelessWidget {
   final bool mono;
   final Color? color;
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: context.insets(const EdgeInsets.symmetric(vertical: 7)),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (color != null) ...[
-          Container(
-            margin: context.insetsDirectional(const EdgeInsetsDirectional.only(top: 4, end: 10)),
-            width: 10,
-            height: 10,
-            decoration: ShapeDecoration(color: color, shape: context.style.shapeOf(context.corners(3))),
-          ),
-        ],
-        Expanded(
-          child: Text(
-            context.l10n.dataLoose(label),
-            style: TextStyle(fontSize: context.text.label, color: Theme.of(context).colorScheme.onSurfaceVariant),
-          ),
-        ),
-        SizedBox(width: context.space(16)),
-        Flexible(
-          child: Align(
-            alignment: AlignmentDirectional.centerEnd,
-            // Its own storage key: inside an ExpansionTile the text's
-            // scroll offset would otherwise share the tile's saved state.
-            child: KeyedSubtree(
-              key: PageStorageKey<String>('kv:$label'),
-              child: SelectableText(
-                value.isEmpty ? '—' : value,
-                textAlign: TextAlign.end,
-                style: TextStyle(
-                  fontSize: context.text.label,
-                  fontFamily: mono ? 'monospace' : null,
-                  fontWeight: context.weight(600),
+  Widget build(BuildContext context) => value.isEmpty || value == '—'
+      ? const SizedBox.shrink()
+      : Padding(
+          padding: context.insets(const EdgeInsets.symmetric(vertical: 7)),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (color != null) ...[
+                Container(
+                  margin: context.insetsDirectional(const EdgeInsetsDirectional.only(top: 4, end: 10)),
+                  width: 10,
+                  height: 10,
+                  decoration: ShapeDecoration(color: color, shape: context.style.shapeOf(context.corners(3))),
+                ),
+              ],
+              Expanded(
+                child: Text(
+                  context.l10n.dataLoose(label),
+                  style: TextStyle(fontSize: context.text.label, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
               ),
-            ),
+              SizedBox(width: context.space(16)),
+              Flexible(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  // Its own storage key: inside an ExpansionTile the text's
+                  // scroll offset would otherwise share the tile's saved state.
+                  child: KeyedSubtree(
+                    key: PageStorageKey<String>('kv:$label'),
+                    child: SelectableText(
+                      value,
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        fontSize: context.text.label,
+                        fontFamily: mono ? 'monospace' : null,
+                        fontWeight: context.weight(600),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
-      ],
-    ),
-  );
+        );
 }
 
 /// Lays [children] out in equal columns: [maxColumns] on wide screens, fewer

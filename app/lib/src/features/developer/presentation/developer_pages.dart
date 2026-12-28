@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
 import '../../../core/utils/capitalized.dart';
@@ -541,7 +542,7 @@ class _TeamState extends DeveloperPageState<Team> {
               title: m['you'] == true
                   ? l10n.developerYouName('${m['name'] ?? m['handle']}')
                   : '${m['name'] ?? m['handle']}',
-              subtitle: '@${m['handle']} · ${l10n.dataLoose('${m['role']}')}',
+              subtitle: '${atName(m['handle'])} · ${l10n.dataLoose(capitalized('${m['role']}'))}',
               // Being a member is the usual state; only an open invitation is said.
               status: m['status'] == 'active' ? '' : '${m['status'] ?? ''}',
               actions: [

@@ -1,3 +1,4 @@
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
 import '../../../core/utils/json_read.dart';
@@ -35,10 +36,13 @@ String perMinute(dynamic units) {
   return '${formatLedgerUsd(asJsonNum(units))}/min';
 }
 
+const _abbreviations = {'iban', 'bic', 'swift', 'id', 'url', 'ip', 'vat', 'kyc'};
+
 String humanKey(String key) {
   final words = key.replaceAll(RegExp(r'[_-]+'), ' ').trim();
   if (words.isEmpty) return key;
-  return words.length <= 4 ? words.toUpperCase() : '${words[0].toUpperCase()}${words.substring(1)}';
+  if (_abbreviations.contains(words.toLowerCase())) return words.toUpperCase();
+  return '${words[0].toUpperCase()}${words.substring(1)}';
 }
 
 String modelPrice(dynamic credits) => '\$${compactDecimal(ledgerToUsd(asJsonNum(credits)), decimals: 6)}';
@@ -88,7 +92,7 @@ String owner(Map<String, dynamic> space) {
   final owner = asJsonMap(space['owner']);
   if (owner['deleted'] == true) return appL10n.deletedAccount;
   final handle = owner['handle'] ?? space['owner_handle'];
-  return handle == null ? shortId(space['owner_id']) : '@${'$handle'.replaceFirst(RegExp(r'^@+'), '')}';
+  return handle == null ? shortId(space['owner_id']) : atName(handle);
 }
 
 String machineState(Map<String, dynamic> space) =>

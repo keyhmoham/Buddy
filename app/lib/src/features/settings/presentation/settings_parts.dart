@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../data/providers.dart';
 import '../../../design/customization/app_style.dart';
@@ -48,7 +49,7 @@ class AccountCard extends ConsumerWidget {
           subtitle: handle.isEmpty
               ? null
               : Text(
-                  '\u200E@$handle',
+                  atName(handle),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppRow.subtitleStyle(context),

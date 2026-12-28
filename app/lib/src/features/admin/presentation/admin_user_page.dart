@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -43,13 +45,13 @@ class _UserPageState extends ConsumerState<UserPage> {
     final name = displayName(a);
     return DetailFrame(
       title: name,
-      subtitle: '@${a['handle']} · ${a['email'] ?? ''}',
+      subtitle: '${atName(a['handle'])} · ${a['email'] ?? ''}',
       avatar: AppAvatar(name, size: 44, avatar: avatarOf(a)),
-      tabs: const [
-        ('Summary', AppIcons.layoutDashboard),
-        ('Purchases', AppIcons.shoppingBag),
-        ('Wallet', AppIcons.wallet),
-        ('Profile & access', AppIcons.userRoundCog),
+      tabs: [
+        (context.l10n.adminSummary, AppIcons.layoutDashboard),
+        (context.l10n.purchases, AppIcons.shoppingBag),
+        (context.l10n.wallet, AppIcons.wallet),
+        (context.l10n.profileAndAccess, AppIcons.userRoundCog),
       ],
       tab: tab,
       onTab: (value) => setState(() => tab = value),
@@ -93,7 +95,7 @@ class _UserPageState extends ConsumerState<UserPage> {
               value: money(m['bought']),
               icon: AppIcons.shoppingBag,
               tone: AppColors.successOf(context),
-              hint: context.l10n.packs("${m['bought_count'] ?? 0}", credits(m['bought'])),
+              hint: context.l10n.packs(asJsonNum(m['bought_count']).round(), credits(m['bought'])),
             ),
             ConsoleFigure(
               label: context.l10n.addedByAdmin,
@@ -126,7 +128,7 @@ class _UserPageState extends ConsumerState<UserPage> {
                 slices: [
                   for (final (i, row) in kinds.indexed)
                     ChartSlice(
-                      '${row['kind'] ?? row['label']}',
+                      wordOf(context, row['kind'] ?? row['label']),
                       asJsonNum(row['amount'] ?? row['spent']),
                       palette[i % palette.length],
                       display: money(row['amount'] ?? row['spent']),
@@ -196,13 +198,13 @@ class _UserPageState extends ConsumerState<UserPage> {
           [
             ConsoleText(adminDate(e['created_at'])),
             ConsoleText('${e['description'] ?? e['reason'] ?? e['kind']}'),
-            AppTag('${e['kind'] ?? e['type']}'),
+            AppTag(wordOf(context, e['kind'] ?? e['type'])),
             ConsoleText(
               credits(e['amount']),
               textAlign: TextAlign.end,
               style: TextStyle(
                 fontWeight: context.weight(700),
-                color: asJsonNum(e['amount']) < 0 ? AppColors.dangerOf(context) : AppColors.successOf(context),
+                color: asJsonNum(e['amount']) < 0 ? context.palette.ink : context.palette.accentText,
               ),
             ),
             ConsoleText(credits(e['balance']), textAlign: TextAlign.end),
@@ -228,11 +230,11 @@ class _UserPageState extends ConsumerState<UserPage> {
           child: Column(
             children: [
               ConsoleFact(context.l10n.name, name),
-              ConsoleFact(context.l10n.username, '@${a['handle']}'),
+              ConsoleFact(context.l10n.username, atName(a['handle'])),
               ConsoleFact(context.l10n.email, '${a['email'] ?? '—'}'),
               ConsoleFact(
                 context.l10n.role,
-                a['is_admin'] == true || '${a['role']}' == 'admin' ? 'Administrator' : 'Member',
+                a['is_admin'] == true || '${a['role']}' == 'admin' ? context.l10n.administrator : context.l10n.member,
               ),
               ConsoleFact(context.l10n.joined, adminDate(a['created_at'])),
               ConsoleFact(context.l10n.userId, '${a['id']}', mono: true),

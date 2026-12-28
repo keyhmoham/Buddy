@@ -2319,8 +2319,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bought => 'Bought';
 
   @override
-  String packs(Object value, Object credits) {
-    return '$value packs · $credits';
+  String packs(int value, Object credits) {
+    String _temp0 = intl.Intl.pluralLogic(value, locale: localeName, other: '$value packs', one: '1 pack');
+    return '$_temp0 · $credits';
   }
 
   @override
@@ -8577,9 +8578,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get headerOptional => 'Header (optional)';
 
   @override
-  String get authorization => 'Authorization';
-
-  @override
   String get checking => 'Checking…';
 
   @override
@@ -11532,4 +11530,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noSignIn => 'No sign-in';
+
+  @override
+  String get productivity => 'Productivity';
+
+  @override
+  String get categoryData => 'Data';
+
+  @override
+  String get business => 'Business';
+
+  @override
+  String get education => 'Education';
+
+  @override
+  String get legal => 'Legal';
+
+  @override
+  String get supportCategory => 'Support';
+
+  @override
+  String get builtIn => 'Built-in';
+
+  @override
+  String get adminSummary => 'Summary';
+
+  @override
+  String get profileAndAccess => 'Profile & access';
+
+  @override
+  String get revoked => 'Revoked';
+
+  @override
+  String get itsPassword => 'Its password';
+
+  @override
+  String get fromTheAppsSettings => 'From the app’s settings';
+
+  @override
+  String get aTokenFromTheApp => 'A token from the app';
+
+  @override
+  String get accessTokenShort => 'Token';
+
+  @override
+  String get developerRole => 'Developer';
 }

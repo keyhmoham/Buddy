@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../design/customization/app_style.dart';
+import '../../design/standards/contrast.dart';
 import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_roles.dart';
@@ -108,7 +111,8 @@ List<Color> chartPalette(BuildContext context) {
   }
   final hsl = HSLColor.fromColor(identity);
   for (var turn = 1; palette.length < chartPaletteSize; turn++) {
-    add(hsl.withHue((hsl.hue + turn * 360 / chartPaletteSize) % 360).toColor());
+    final turned = hsl.withHue((hsl.hue + turn * 360 / chartPaletteSize) % 360).toColor();
+    add(readableOn(context.palette.card, turned, 3));
   }
   return palette.take(chartPaletteSize).toList();
 }

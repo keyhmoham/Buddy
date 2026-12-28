@@ -105,7 +105,7 @@ class BotProfilePage extends ConsumerWidget {
         ProfileRow(
           icon: AppIcons.person,
           label: context.l10n.owner,
-          value: '\u200E@${b.ownerHandle}',
+          value: atName(b.ownerHandle),
           onTap: b.ownerId.isEmpty
               ? null
               : () => unawaited(
