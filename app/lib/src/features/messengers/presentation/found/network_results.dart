@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/inline_text.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../core/utils/format_bytes.dart';
 import '../../../../design/customization/app_style.dart';
 import '../../../../design/theme/pack_switch.dart';
@@ -528,7 +529,7 @@ class FindFailures extends StatelessWidget {
                       )
                     : (s.error.trim().isEmpty
                           ? inlineText(context, '$net did not answer.', '$net پاسخ نداد.')
-                          : '$net: ${s.error}');
+                          : '$net: ${errorText(s.error)}');
                 return Padding(
                   padding: context.insets(const EdgeInsets.symmetric(vertical: 2, horizontal: 4)),
                   child: Row(

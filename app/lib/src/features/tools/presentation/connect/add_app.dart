@@ -7,7 +7,6 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/error_text.dart';
 import '../../../../data/providers.dart';
 import '../../../../data/repositories/my_places.dart';
-import '../../../../design/customization/app_style.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_form.dart';
@@ -15,13 +14,13 @@ import '../../../../design/widgets/app_text_field.dart';
 import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/panel_header.dart';
 import '../../../../design/widgets/quiet_list.dart';
-import '../../../../design/widgets/row_parts.dart';
 import '../../../../design/widgets/settings_kit.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../design/widgets/soft_search_field.dart';
 import '../../../../domain/models/mcp_directory.dart';
 import '../../../../shared/widgets/bot_avatar.dart';
 import '../../data/app_catalog.dart';
+import 'app_to_add.dart';
 import 'mcp_connect_form.dart';
 import 'mcp_directory_view.dart';
 import 'mcp_sign_in.dart';
@@ -217,54 +216,6 @@ class _AddAppSheetState extends ConsumerState<AddAppSheet> {
       ),
     ];
   }
-}
-
-/// An app on a list of apps to add.
-class AppToAdd extends StatelessWidget {
-  const AppToAdd({
-    super.key,
-    required this.name,
-    required this.picture,
-    required this.about,
-    required this.onAdd,
-    this.below,
-    this.mark,
-    this.problem = '',
-    this.busy = false,
-    this.added = false,
-    this.onTap,
-  });
-  final String name, about, problem;
-  final Widget picture;
-  final Widget? below, mark;
-  final bool busy, added;
-  final VoidCallback? onAdd, onTap;
-
-  @override
-  Widget build(BuildContext context) => AppRow(
-    title: name,
-    leading: picture,
-    mark: mark,
-    onTap: onTap,
-    subtitle: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(about, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppRow.subtitleStyle(context)),
-        ?below,
-        if (problem.isNotEmpty)
-          Text(problem, style: AppRow.subtitleStyle(context).copyWith(color: context.palette.danger)),
-      ],
-    ),
-    end: added
-        ? Semantics(
-            label: context.l10n.added2,
-            child: SizedBox.square(
-              dimension: 44,
-              child: Icon(AppIcons.check, size: context.iconSize(20), color: context.palette.accentText),
-            ),
-          )
-        : RowButton(label: context.l10n.add2, busy: busy, onPressed: onAdd),
-  );
 }
 
 /// Adds an app by its address. The node asks it what it wants of the person

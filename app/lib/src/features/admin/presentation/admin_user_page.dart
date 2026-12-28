@@ -20,23 +20,17 @@ import 'admin_calls.dart';
 import 'admin_editors.dart';
 import 'admin_format.dart';
 
-class UserDialog extends ConsumerStatefulWidget {
-  const UserDialog({
-    super.key,
-    required this.account,
-    required this.onAction,
-    required this.onEdit,
-    this.initialTab = 0,
-  });
+class UserPage extends ConsumerStatefulWidget {
+  const UserPage({super.key, required this.account, required this.onAction, required this.onEdit, this.initialTab = 0});
   final Map<String, dynamic> account;
   final AdminAction onAction;
   final VoidCallback onEdit;
   final int initialTab;
   @override
-  ConsumerState<UserDialog> createState() => _UserDialogState();
+  ConsumerState<UserPage> createState() => _UserPageState();
 }
 
-class _UserDialogState extends ConsumerState<UserDialog> {
+class _UserPageState extends ConsumerState<UserPage> {
   late int tab = widget.initialTab;
 
   late final _money = adminFinanceProvider('${widget.account['id']}');

@@ -2,14 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/customization/app_style.dart';
 import '../../design/layout/breakpoints.dart';
 import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
-import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/action_list.dart';
+import '../../design/widgets/app_text_field.dart';
+import '../../design/widgets/glass_surface.dart';
 import '../../design/widgets/overlay_panels.dart';
+import '../../design/widgets/page_metrics.dart';
 import '../../design/widgets/page_parts.dart';
+import '../../design/widgets/panel_header.dart';
+import '../../design/widgets/segmented_tab_bar.dart';
 import '../../design/widgets/sheet_body.dart';
 import 'markup_bars.dart';
 import 'markup_blocks.dart';
@@ -256,140 +261,110 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final wide = box.maxWidth >= 980;
-        final mode = wide && _mode == _Mode.preview ? _Mode.design : _mode;
-        final editor = switch (mode) {
-          _Mode.markdown => _markdownEditor(scheme),
-          _Mode.preview => _Preview(markup: _markup),
-          _Mode.design => _designer(scheme),
-        };
-        return CallbackShortcuts(
-          bindings: {
-            const SingleActivator(LogicalKeyboardKey.keyB, control: true): () => _activeText?.toggleWrap('**', '**'),
-            const SingleActivator(LogicalKeyboardKey.keyB, meta: true): () => _activeText?.toggleWrap('**', '**'),
-            const SingleActivator(LogicalKeyboardKey.keyI, control: true): () => _activeText?.toggleWrap('*', '*'),
-            const SingleActivator(LogicalKeyboardKey.keyI, meta: true): () => _activeText?.toggleWrap('*', '*'),
-            const SingleActivator(LogicalKeyboardKey.enter, control: true): _publish,
-            const SingleActivator(LogicalKeyboardKey.enter, meta: true): _publish,
-          },
-          child: Padding(
-            padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 12)),
-            child: SheetBody(
-              top: Column(
-                children: [
-                  _header(wide, box.maxWidth < 520),
-                  SizedBox(height: context.space(10)),
-                  if (mode != _Mode.preview) ...[Palette(onAdd: _add), SizedBox(height: context.space(8))],
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final wide = box.maxWidth >= 980, narrow = box.maxWidth < 520;
+      final mode = wide && _mode == _Mode.preview ? _Mode.design : _mode;
+      final gap = SizedBox(height: context.space(12));
+      final formats = mode == _Mode.design && _activeText != null
+          ? FormatBar(controller: _activeText!, onLink: _insertLink)
+          : null;
+      final editor = switch (mode) {
+        _Mode.markdown => _markdownEditor(),
+        _Mode.preview => _Preview(markup: _markup),
+        _Mode.design => _designer(narrow),
+      };
+      return CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.keyB, control: true): () => _activeText?.toggleWrap('**', '**'),
+          const SingleActivator(LogicalKeyboardKey.keyB, meta: true): () => _activeText?.toggleWrap('**', '**'),
+          const SingleActivator(LogicalKeyboardKey.keyI, control: true): () => _activeText?.toggleWrap('*', '*'),
+          const SingleActivator(LogicalKeyboardKey.keyI, meta: true): () => _activeText?.toggleWrap('*', '*'),
+          const SingleActivator(LogicalKeyboardKey.enter, control: true): _publish,
+          const SingleActivator(LogicalKeyboardKey.enter, meta: true): _publish,
+        },
+        child: Padding(
+          padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 12)),
+          child: SheetBody(
+            top: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PanelHeader(title: context.l10n.data(widget.title), onClose: () => Navigator.pop(context)),
+                SizedBox(height: context.space(8)),
+                _modes(mode, wide),
+                gap,
+                if (!narrow && mode == _Mode.design) ...[
+                  Palette(onAdd: _add),
+                  if (formats != null) ...[SizedBox(height: context.space(4)), formats],
+                  gap,
                 ],
-              ),
-              // The bar that formats what is being written stays in reach.
-              body: Column(
+              ],
+            ),
+            body: wide && mode == _Mode.design
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(flex: 6, child: editor),
+                      SizedBox(width: context.space(16)),
+                      Expanded(
+                        flex: 5,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(context.l10n.livePreview, style: SectionTitle.styleOf(context)),
+                            SizedBox(height: context.space(6)),
+                            Expanded(child: _Preview(markup: _markup)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  )
+                : editor,
+            bottom: Padding(
+              padding: context.insets(const EdgeInsets.only(top: 8)),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (mode == _Mode.design)
-                    AnimatedSwitcher(
-                      duration: context.motion(150),
-                      child: _activeText == null
-                          ? const SizedBox(width: double.infinity)
-                          : Container(
-                              alignment: AlignmentDirectional.centerStart,
-                              padding: context.insets(const EdgeInsets.only(bottom: 8)),
-                              child: FormatBar(controller: _activeText!, onLink: _insertLink),
-                            ),
-                    ),
-                  Expanded(
-                    child: wide && mode != _Mode.markdown
-                        ? Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Expanded(flex: 6, child: editor),
-                              SizedBox(width: context.space(14)),
-                              Expanded(
-                                flex: 5,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Padding(
-                                      padding: context.insetsDirectional(
-                                        const EdgeInsetsDirectional.only(start: 4, bottom: 6),
-                                      ),
-                                      child: Text(context.l10n.livePreview, style: SectionTitle.styleOf(context)),
-                                    ),
-                                    Expanded(child: _Preview(markup: _markup)),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          )
-                        : editor,
-                  ),
+                  // On a phone, above the keyboard and under the thumb.
+                  if (narrow && formats != null) ...[formats, SizedBox(height: context.space(4))],
+                  _footer(narrow),
                 ],
-              ),
-              bottom: Padding(
-                padding: context.insets(const EdgeInsets.only(top: 10)),
-                child: _footer(scheme, box.maxWidth < 520),
               ),
             ),
           ),
-        );
-      },
+        ),
+      );
+    },
+  );
+
+  /// Designing, how it will look, and the same thing as text. A wide editor
+  /// shows the look beside the design and needs no tab for it.
+  Widget _modes(_Mode selected, bool wide) {
+    final l = context.l10n;
+    final modes = [(_Mode.design, l.design), if (!wide) (_Mode.preview, l.preview), (_Mode.markdown, l.markdown)];
+    return SegmentedTabBar(
+      key: ValueKey(modes.length),
+      labels: [for (final (_, label) in modes) label],
+      selectedIndex: modes.indexWhere((m) => m.$1 == selected),
+      onTap: (i) => _setMode(modes[i].$1),
     );
   }
 
-  Widget _header(bool wide, bool narrow) => Row(
-    children: [
-      if (!narrow) ...[Icon(AppIcons.layoutDashboard, size: context.iconSize(24)), SizedBox(width: context.space(10))],
-      Expanded(
-        child: Text(
-          context.l10n.data(widget.title),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
-        ),
-      ),
-      SegmentedButton<_Mode>(
-        showSelectedIcon: false,
-        segments: [
-          ButtonSegment(
-            value: _Mode.design,
-            icon: Icon(AppIcons.layoutDashboard, size: context.iconSize(17)),
-            tooltip: context.l10n.design,
-            label: narrow ? null : Text(context.l10n.design),
-          ),
-          if (!wide)
-            ButtonSegment(
-              value: _Mode.preview,
-              icon: Icon(AppIcons.eye, size: context.iconSize(17)),
-              tooltip: context.l10n.preview,
-              label: narrow ? null : Text(context.l10n.preview),
-            ),
-          ButtonSegment(
-            value: _Mode.markdown,
-            icon: Icon(AppIcons.code, size: context.iconSize(17)),
-            tooltip: context.l10n.markdown,
-            label: wide ? Text(context.l10n.markdown) : null,
-          ),
-        ],
-        selected: {wide && _mode == _Mode.preview ? _Mode.design : _mode},
-        onSelectionChanged: (s) => _setMode(s.first),
-        style: const ButtonStyle(visualDensity: VisualDensity.compact, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-      ),
-      SizedBox(width: context.space(4)),
-      IconButton(
-        tooltip: context.l10n.close,
-        onPressed: () => Navigator.pop(context),
-        icon: const Icon(AppIcons.close),
-      ),
-    ],
-  );
+  Future<void> _pickBlock() async {
+    final kind = await showActions(context, title: context.l10n.addABlock, [
+      for (final k in Palette.kinds) (value: k, icon: k.icon, label: k.label, danger: false),
+    ]);
+    if (kind != null && mounted) _add(kind);
+  }
 
-  Widget _designer(ColorScheme scheme) => ReorderableListView.builder(
+  Widget _designer(bool narrow) => ReorderableListView.builder(
     buildDefaultDragHandles: false,
     padding: context.insets(const EdgeInsets.only(bottom: 12)),
     itemCount: _blocks.length,
+    footer: narrow
+        ? WideButton(label: context.l10n.addABlock, icon: AppIcons.plus, quiet: true, onPressed: _pickBlock)
+        : null,
     onReorder: (from, to) => setState(() {
       final b = _blocks.removeAt(from);
       _blocks.insert(to > from ? to - 1 : to, b);
@@ -426,7 +401,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
     },
   );
 
-  Widget _markdownEditor(ColorScheme scheme) => TextField(
+  Widget _markdownEditor() => TextField(
     controller: _raw,
     expands: true,
     maxLines: null,
@@ -437,52 +412,43 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
     decoration: InputDecoration(
       hintText: context.l10n.markdownForThoseWhoPreferWriting,
       helperText: context.l10n.switchBackToDesignToEdit,
-      filled: true,
-      fillColor: context.surfaceColor(SurfaceRole.inset),
+      helperMaxLines: 2,
+      fillColor: AppTextField.fillOf(context),
     ),
   );
 
-  Widget _footer(ColorScheme scheme, bool narrow) {
-    final length = _markup.length;
-    final max = widget.maxLength;
-    final empty = _markup.isEmpty;
+  Widget _footer(bool narrow) {
+    final length = _markup.length, max = widget.maxLength;
+    final publish = length == 0 || _tooLong ? null : _publish;
+    final label = context.l10n.data(widget.publishLabel);
+    // The count is of use near the end of the room only.
+    final count = max == null || length < max * .8
+        ? null
+        : Text(
+            _tooLong ? context.l10n.overTheLimit(length - max) : localDigits(context, '$length / $max'),
+            style: TextStyle(
+              fontSize: context.text.small,
+              color: _tooLong ? Theme.of(context).colorScheme.error : context.palette.muted,
+            ),
+          );
+    if (narrow) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (count != null) ...[Center(child: count), SizedBox(height: context.space(6))],
+          WideButton(label: label, icon: widget.publishIcon, onPressed: publish),
+        ],
+      );
+    }
     return Row(
       children: [
-        if (max != null) ...[
-          SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(
-              value: (length / max).clamp(0, 1).toDouble(),
-              strokeWidth: 2.5,
-              backgroundColor: context.surfaceColor(SurfaceRole.inset),
-              color: _tooLong
-                  ? scheme.error
-                  : length > max * .9
-                  ? AppColors.warningOf(context)
-                  : scheme.primary,
-            ),
-          ),
-          SizedBox(width: context.space(8)),
-          Text(
-            _tooLong ? context.l10n.overTheLimit(length - max) : '$length / $max',
-            style: TextStyle(fontSize: context.text.small, color: _tooLong ? scheme.error : scheme.onSurfaceVariant),
-          ),
-        ] else
-          Text(
-            '${_blocks.where((b) => !b.isEmpty).length} blocks',
-            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-          ),
+        ?count,
         const Spacer(),
-        // On a phone the header's close button cancels.
-        if (!narrow) ...[
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
-          SizedBox(width: context.space(8)),
-        ],
         FilledButton.icon(
-          onPressed: empty || _tooLong ? null : _publish,
+          onPressed: publish,
           icon: Icon(widget.publishIcon, size: context.iconSize(18)),
-          label: Text(context.l10n.data(widget.publishLabel)),
+          label: Text(label),
         ),
       ],
     );
@@ -495,32 +461,22 @@ class _Preview extends StatelessWidget {
   final String markup;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      width: double.infinity,
-      decoration: context.surfaceDecoration(SurfaceRole.inset, borderRadius: context.corners(16)),
-      child: markup.isEmpty
-          ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(AppIcons.eye, size: context.iconSize(28), color: scheme.onSurfaceVariant),
-                  SizedBox(height: context.space(6)),
-                  Text(
-                    context.l10n.yourDesignShowsHereAsYou,
-                    style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                  ),
-                ],
-              ),
-            )
-          : SingleChildScrollView(
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: markup.isEmpty
+        ? NothingHere(
+            icon: AppIcons.eye,
+            title: context.l10n.nothingToShow,
+            text: context.l10n.yourDesignShowsHereAsYou,
+          )
+        : GlassSurface(
+            child: Container(
+              width: double.infinity,
               padding: context.insets(const EdgeInsets.all(16)),
               child: DefaultTextStyle.merge(
                 style: TextStyle(fontSize: context.text.body, height: 1.45),
                 child: RichPostContent(markup),
               ),
             ),
-    );
-  }
+          ),
+  );
 }

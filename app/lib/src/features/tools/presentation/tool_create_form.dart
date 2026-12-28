@@ -12,6 +12,7 @@ import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_text_field.dart';
+import '../../../design/widgets/settings_kit.dart';
 import '../../../domain/models/tool_models.dart';
 import '../../../domain/models/tool_templates.dart';
 

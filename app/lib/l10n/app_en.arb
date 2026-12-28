@@ -282,7 +282,6 @@
   "publishYourFirstSignalAbove": "Publish your first signal above.",
   "edit": "Edit",
   "posts": "Posts",
-  "bots": "Bots",
   "credits": "Credits",
   "workspaces": "Workspaces",
   "displayName": "Display name",
@@ -438,7 +437,6 @@
   "outputPrice": "Output price",
   "removeModel": "Remove model",
   "addModel": "Add model",
-  "imageGenerationOptional": "Image generation (optional)",
   "imageModel": "Image model",
   "eGGptImage1": "e.g. gpt-image-1",
   "creditsImage": "Credits / image",
@@ -520,7 +518,6 @@
   "bearerTokenShownOnceTheOld": "Bearer token (shown once; the old one stops working)",
   "done": "Done",
   "organizationName": "Organization name",
-  "emailDomainsCommaSeparated": "Email domains (comma separated)",
   "directoryScim20": "Directory (SCIM 2.0)",
   "yourIdentityProviderCreatesUpdatesAnd": "Your identity provider creates, updates and offboards people here. Offboarding disables the account, ends its sessions, revokes its connections and stops its computers.",
   "newToken": "New token",
@@ -663,14 +660,6 @@
   "inEffect": "In effect",
   "partlyInEffect": "Partly in effect",
   "notInEffect": "Not in effect",
-  "agentsOnThisNode": "{count} agents on this node",
-  "@agentsOnThisNode": {
-    "placeholders": {
-      "count": {
-        "type": "num"
-      }
-    }
-  },
   "importCatalogue": "Import catalogue",
   "addAgent": "Add agent",
   "marketplace": "Marketplace",
@@ -1333,7 +1322,7 @@
   "whereItEndedUp": "Where it ended up",
   "platformLlm": "Platform LLM",
   "platformCompute": "Platform compute",
-  "platformBots": "Platform bots",
+  "platformBots": "Platform agents",
   "unspentCreditsUsersHold": "Unspent credits users hold",
   "computersProviderBillVsWhatYou": "Computers: provider bill vs what you charged",
   "customersCharged": "Customers charged",
@@ -1543,13 +1532,6 @@
   "editedSince": "Edited since",
   "removePost": "Remove post",
   "aiLogEntry": "AI log entry",
-  "promptAnswer": "Prompt:\n{value}\n\nAnswer:\n{value2}",
-  "@promptAnswer": {
-    "placeholders": {
-      "value": {},
-      "value2": {}
-    }
-  },
   "searchPromptOrAnswer": "Search prompt or answer",
   "search2": "Search",
   "couldNotLoadAiLog": "Could not load AI log",
@@ -1994,7 +1976,6 @@
     }
   },
   "signInOrCreateYourAccount": "Sign in or create your account",
-  "yourFederatedAgenticWorkspace": "Your federated agentic workspace",
   "handleOrEmail": "Handle or email",
   "handle": "Handle",
   "inviteCode": "Invite code",
@@ -2019,7 +2000,6 @@
     }
   },
   "minimise": "Minimise",
-  "reopenFromGadgets": "Reopen from Gadgets",
   "openAsPage": "Open as page",
   "move": "Move {name}",
   "@move": {
@@ -2050,7 +2030,6 @@
   "universal": "Universal",
   "yourAccountEverywhere": "Your account · everywhere",
   "thisWorkspace": "This workspace",
-  "sharedWithItsMembers": "Shared with its members",
   "madeForYouInCreatorMode": "Made for you in Creator mode",
   "onScreenMinimised": "{open} on screen · {docked} minimised",
   "@onScreenMinimised": {
@@ -2153,9 +2132,7 @@
   "publishAnAppTheAgentsOf": "Publish an app your agents built in one of your spaces. It is what this platform''s people open.",
   "publishAnotherApp": "Publish another app",
   "webApp": "Web app",
-  "elpianAppRunsNativelyInBuddy": "Elpian app · runs natively in Buddy clients",
   "copyAddress": "Copy address",
-  "inTheLoop": "In the loop",
   "thisAppUsesNoAgentsOr": "This app uses no agents or apps of its space.",
   "peopleOfThisPlatformReachOnly": "People of this platform reach only these. What they use is billed to whoever published the frontend.",
   "androidApp": "Android app",
@@ -2238,7 +2215,6 @@
       "usd": {}
     }
   },
-  "noCap": "No cap",
   "requestsFailed2": "{count} requests · {count2} failed",
   "@requestsFailed2": {
     "placeholders": {
@@ -2255,7 +2231,6 @@
     }
   },
   "newKey": "New key",
-  "noKeysYetMakeOneTo": "No keys yet. Make one to call the API.",
   "thisMonthRequestsLastUsed": "{usd} this month · {count} requests · last used {date}",
   "@thisMonthRequestsLastUsed": {
     "placeholders": {
@@ -2264,10 +2239,8 @@
       "date": {}
     }
   },
-  "keyOptions": "Key options",
   "callsWithItStopWorkingAt": "Calls with it stop working at once.",
   "itIsRemovedWithItsHistory": "It is removed with its history.",
-  "platform2": "Platform…",
   "copyYourKeyNow": "Copy your key now",
   "itIsShownOnlyThisOnce2": "It is shown only this once.",
   "modelCalls": "Model calls",
@@ -2283,14 +2256,6 @@
     "placeholders": {
       "count": {},
       "count2": {}
-    }
-  },
-  "lastDays": "Last {days} days",
-  "@lastDays": {
-    "placeholders": {
-      "days": {
-        "type": "num"
-      }
     }
   },
   "inOut": "in / out",
@@ -2386,7 +2351,6 @@
   "yourPersonalOrganization": "Your personal organization",
   "itIsYoursAloneAndUses": "It is yours alone and uses your own balance. Create an organization to work with others and keep a separate balance.",
   "invite": "Invite",
-  "memberOptions": "Member options",
   "make": "Make {r}",
   "@make": {
     "placeholders": {
@@ -2396,7 +2360,6 @@
   "leave": "Leave",
   "editHistory": "Edit history",
   "earlierWordingOfThisMessageNewest": "Earlier wording of this message, newest change first.",
-  "couldNotLoadEditHistory": "Could not load edit history",
   "current": "Current",
   "original": "Original",
   "earlier": "Earlier",
@@ -2464,7 +2427,6 @@
     }
   },
   "forwardTo": "Forward to…",
-  "directChatsAndProjectRoomsYou": "Direct chats and project rooms you can write in.",
   "searchChats": "Search chats",
   "chatsCouldNotBeLoaded": "Chats could not be loaded",
   "noOtherChatsToForwardTo": "No other chats to forward to yet.",
@@ -2724,12 +2686,6 @@
   },
   "agentContribution": "Agent contribution",
   "noOutput": "(no output)",
-  "downloadedBrowser": "Downloaded {name} (browser)",
-  "@downloadedBrowser": {
-    "placeholders": {
-      "name": {}
-    }
-  },
   "couldNotLoadThreads": "Could not load threads: {e}",
   "@couldNotLoadThreads": {
     "placeholders": {
@@ -2752,7 +2708,6 @@
   "eachThreadHasItsOwnHistory": "Each thread has its own history and agent context.",
   "newThread": "New thread",
   "theRoomSMainConversation": "The room''s main conversation",
-  "noOtherThreadsYetOpenOne": "No other threads yet. Open one to start a separate conversation without the room''s history.",
   "threadOptions": "Thread options",
   "deleteThread": "Delete thread",
   "renameThread": "Rename thread",
@@ -3254,8 +3209,8 @@
   "permanentlyDeleteYourIdentityProjectsOwned": "Permanently delete your identity, projects owned only by you, and wallet access.",
   "invitations": "Invitations",
   "projectInvitationsWaitingForYou": "Project invitations waiting for you",
-  "balanceActivityTopUpsAndProject": "Balance, activity, top-ups and project usage",
-  "projectSpendEventsAndModelToken": "Project spend, events and model token accounting",
+  "balanceActivityTopUpsAndProject": "Your credits, and where they went",
+  "projectSpendEventsAndModelToken": "What each space has spent",
   "signInIdentityPasswordAndAccount": "Sign-in identity, password and account controls",
   "notifications2": "Notifications {value}",
   "@notifications2": {
@@ -3402,7 +3357,6 @@
     }
   },
   "wakeAndContinue": "Wake and continue",
-  "giveItAName2": "Give it a name.",
   "aNameCannotContainASlash": "A name cannot contain a slash.",
   "thatNameIsReserved": "That name is reserved.",
   "theFolderAndEverythingInIt": "The folder and everything in it are deleted for everyone in this space.",
@@ -3764,7 +3718,6 @@
   "dictate": "Dictate",
   "stopAndWriteItDown": "Stop and write it down",
   "test": "Test",
-  "gmailCalendarAndOtherAccounts": "Gmail, Calendar and other accounts",
   "accountsAreAppsAddGoogleOr": "Accounts are apps: add Google (or another app) to a project from its Apps, and connect your own account there. Connecting Google adds it to your home project.",
   "telegramSlackTeamsAndSms": "Telegram, Slack, Teams and SMS",
   "talkToYourAgentsWhereYouAre": "Talk to your agents and get your brief where you already are.",
@@ -3806,7 +3759,6 @@
   "sharedFolders": "Shared folders",
   "fromYourProjects": "From your projects",
   "shareAFolderOfAProject": "Share a folder of a project''s computer with your agents in every project. It stays on that computer; they read it, or change it if you allow writing.",
-  "nothingSharedYet": "Nothing shared yet.",
   "read": "Read",
   "readAndWrite": "Read and write",
   "stopSharing": "Stop sharing",
@@ -3959,13 +3911,6 @@
   "postsOfThePeopleYouFollow": "Posts of the people you follow and your spaces",
   "yourDirectChatsByWhoThey": "Your direct chats, by who they are with",
   "fromTheMarket": "From the market",
-  "discoverAcrossThePlatform": "Discover across the platform",
-  "resultsFromWorkspace": "Results from {workspace} workspace",
-  "@resultsFromWorkspace": {
-    "placeholders": {
-      "workspace": {}
-    }
-  },
   "noMatchingResults": "No matching results",
   "tryAnotherQueryOrClearFilters": "Try another query or clear filters.",
   "personOnBuddy": "Person on Buddy",
@@ -4192,7 +4137,6 @@
     }
   },
   "newRoutine": "New routine",
-  "couldNotLoadRoutines": "Could not load routines",
   "noRoutinesYet": "No routines yet",
   "scheduleADelayedOrPeriodicTask": "Schedule a delayed or periodic task: it fires by itself, passes to an agent, or runs inline.",
   "createFirstRoutine": "Create first routine",
@@ -4222,7 +4166,6 @@
       "fmtDur": {}
     }
   },
-  "runsInline": "Runs inline",
   "agent2": "Agent {target}",
   "@agent2": {
     "placeholders": {
@@ -4239,14 +4182,6 @@
   "@last": {
     "placeholders": {
       "fmtRel": {}
-    }
-  },
-  "untilNextRun": "{round}% until next run",
-  "@untilNextRun": {
-    "placeholders": {
-      "round": {
-        "type": "num"
-      }
     }
   },
   "routineActions": "Routine actions",
@@ -4592,7 +4527,6 @@
       "name": {}
     }
   },
-  "checkingTheServer": "Checking the server…",
   "wasAddedSignInToIt": "{name} was added. Sign in to it from the space’s apps to use it.",
   "@wasAddedSignInToIt": {
     "placeholders": {
@@ -4601,12 +4535,9 @@
   },
   "appsGiveThisSpaceSAgents": "Give the agents and people here new abilities.",
   "onThisNode": "On this node",
-  "everyAvailableAppIsAlreadyHere": "Every available app is already here.",
   "signInWithYourOwnAccount": "Sign in with your own account",
   "readyToUse": "Ready to use",
-  "orConnectAnMcpServerBy": "Or connect an MCP server by its address",
   "serverAddress": "App address",
-  "addServer": "Add server",
   "connectYour": "Connect your {label}",
   "@connectYour": {
     "placeholders": {
@@ -4643,7 +4574,6 @@
       "name": {}
     }
   },
-  "copyRedirectAddress": "Copy redirect address",
   "clientSecretIfItHasOne": "Client secret (if it has one)",
   "signInWith": "Sign in with {name}",
   "@signInWith": {
@@ -4696,7 +4626,6 @@
   "theProvider": "the provider",
   "thatAppAnsweredButNotAs": "That app answered, but not as an MCP server. It may have moved: try another.",
   "theMcpDirectoryCouldNotBe": "The app directory could not be reached just now.",
-  "theMcpDirectoryIsNotSet": "The MCP directory is not set up on this node yet. An administrator adds a Glama API key. You can still connect an app by its address below.",
   "nothingIsListedForThisFilter": "Nothing is listed for this filter.",
   "noMatchingAppsTryADifferent": "No matching apps. Try a different word, or connect the app by its address below.",
   "showMore": "Show more",
@@ -4709,12 +4638,6 @@
       "more": {
         "type": "num"
       }
-    }
-  },
-  "toolQuality": "Tool quality {qualityLabel}",
-  "@toolQuality": {
-    "placeholders": {
-      "qualityLabel": {}
     }
   },
   "login": "Login",
@@ -4733,7 +4656,6 @@
   "hair": "Hair",
   "accent": "Accent",
   "decillionAssistant": "Decillion assistant",
-  "couldNotLoadSpaces": "Could not load spaces",
   "toolbox": "Toolbox",
   "noSpacesYet": "No spaces yet",
   "place": "Place",
@@ -4810,12 +4732,10 @@
   "strikethrough": "Strikethrough",
   "inlineCode": "Inline code",
   "mention": "Mention",
-  "selectTextThenFormatIt": "Select text, then format it",
   "plainText": "Plain text",
   "writeSomething": "Write something…",
   "heading": "Heading",
   "aQuoteWorthSharing": "A quote worth sharing",
-  "removeBlock": "Remove block",
   "blockActions": "Block actions",
   "moveUp": "Move up",
   "moveDown": "Move down",
@@ -4951,7 +4871,6 @@
   },
   "aPost3": "a post",
   "forwardedFrom2": "Forwarded from ",
-  "closeReport": "Close report",
   "reportedTheAdminsWillTakeA": "Reported. The admins will take a look.",
   "couldNotReport": "Could not report: {e}",
   "@couldNotReport": {
@@ -4961,7 +4880,6 @@
   },
   "theNodeSAdminsWillSee": "The node''s admins will see the latest messages of this chat.",
   "theNodeSAdminsWillSee2": "The node''s admins will see this message and the ones before it.",
-  "anythingToAddOptional": "Anything to add (optional)",
   "reportThisChat": "Report this chat",
   "reportThisMessage": "Report this message",
   "chatsList": "chats list",
@@ -5512,12 +5430,6 @@
       "date": {}
     }
   },
-  "logErrorLine": "Error {error}",
-  "@logErrorLine": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "logRequestTitle": "Request",
   "logResponseTitle": "Response",
   "versionNumber": "Version {version}",
@@ -5879,14 +5791,6 @@
       "e": {}
     }
   },
-  "countFound": "{count} found",
-  "@countFound": {
-    "placeholders": {
-      "count": {
-        "type": "num"
-      }
-    }
-  },
   "n00000600": "00:00 – 06:00",
   "n100": "100",
   "n200": "200",
@@ -5909,14 +5813,6 @@
   "whoMayVideoCallYou": "Who may video-call you",
   "whoMayVoiceCallYou": "Who may voice-call you",
   "credits2": "credits",
-  "roomsTag": "{count} ROOMS",
-  "@roomsTag": {
-    "placeholders": {
-      "count": {
-        "type": "num"
-      }
-    }
-  },
   "pinned2": "Pinned",
   "recent": "Recent",
   "room3": "ROOM",
@@ -6434,5 +6330,24 @@
   "workflowRuns": "Runs",
   "workflowByKey": "by an API key",
   "developerNoFrontend": "Nothing published yet",
-  "developerSetCap": "No cap · tap to set one"
+  "developerSetCap": "No cap · tap to set one",
+  "addABlock": "Add a block",
+  "whatBuddyIsFor": "Your chats, your work and your agents in one place",
+  "emptyMessage": "No text",
+  "noKey": "No key",
+  "countModels": "{count, plural, =1{1 model} other{{count} models}}",
+  "@countModels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countOn": "{count} on",
+  "@countOn": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "noSignIn": "No sign-in"
 }

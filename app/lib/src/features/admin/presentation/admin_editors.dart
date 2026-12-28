@@ -42,71 +42,66 @@ class DetailFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final narrow = MediaQuery.sizeOf(context).width < Breakpoints.compact;
-    return Builder(
-      builder: (context) => Dialog.fullscreen(
+    return DefaultTabController(
+      length: tabs.length,
+      initialIndex: tab,
+      child: Scaffold(
         backgroundColor: context.surfaceColor(SurfaceRole.page),
-        child: DefaultTabController(
-          length: tabs.length,
-          initialIndex: tab,
-          child: Scaffold(
-            backgroundColor: context.surfaceColor(SurfaceRole.page),
-            appBar: PageAppBar(
-              leading: IconButton(
-                tooltip: context.l10n.close,
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(AppIcons.close),
-              ),
-              title: Text(title),
-              actions: [
-                IconButton(tooltip: context.l10n.refresh, onPressed: onRefresh, icon: const Icon(AppIcons.refreshCw)),
-                menu,
-              ],
-              bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(64),
-                child: Padding(
-                  padding: context.insets(const EdgeInsets.fromLTRB(12, 0, 12, 4)),
-                  child: SegmentedTabBar(
-                    width: 600,
-                    compact: narrow,
-                    onTap: onTab,
-                    labels: [for (final (label, _) in tabs) label],
-                    icons: [for (final (_, icon) in tabs) icon],
-                  ),
-                ),
+        appBar: PageAppBar(
+          leading: IconButton(
+            tooltip: context.l10n.close,
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(AppIcons.close),
+          ),
+          title: Text(title),
+          actions: [
+            IconButton(tooltip: context.l10n.refresh, onPressed: onRefresh, icon: const Icon(AppIcons.refreshCw)),
+            menu,
+          ],
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(64),
+            child: Padding(
+              padding: context.insets(const EdgeInsets.fromLTRB(12, 0, 12, 4)),
+              child: SegmentedTabBar(
+                width: 600,
+                compact: narrow,
+                onTap: onTab,
+                labels: [for (final (label, _) in tabs) label],
+                icons: [for (final (_, icon) in tabs) icon],
               ),
             ),
-            body: loading
-                ? const SkeletonPage()
-                : AnimatedSwitcher(
-                    duration: context.motion(220),
-                    child: ListView(
-                      key: ValueKey(tab),
-                      padding: context.insets(EdgeInsets.symmetric(horizontal: narrow ? 16 : 28, vertical: 20)),
-                      children: [
-                        Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 1100),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                if (tab == 0) ...[
-                                  ListCard(
-                                    children: [
-                                      ConsoleRow(leading: avatar, title: title, subtitle: subtitle, copyable: true),
-                                    ],
-                                  ),
-                                  SizedBox(height: context.space(16)),
-                                ],
-                                child,
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
           ),
         ),
+        body: loading
+            ? const SkeletonPage()
+            : AnimatedSwitcher(
+                duration: context.motion(220),
+                child: ListView(
+                  key: ValueKey(tab),
+                  padding: context.insets(EdgeInsets.symmetric(horizontal: narrow ? 16 : 28, vertical: 20)),
+                  children: [
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1100),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (tab == 0) ...[
+                              ListCard(
+                                children: [
+                                  ConsoleRow(leading: avatar, title: title, subtitle: subtitle, copyable: true),
+                                ],
+                              ),
+                              SizedBox(height: context.space(16)),
+                            ],
+                            child,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
       ),
     );
   }

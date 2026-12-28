@@ -150,7 +150,7 @@ class _PublishDialogState extends ConsumerState<PublishDialog> {
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
-      context.showMessage(context.l10n.publishFailed(e));
+      context.showMessage(context.l10n.publishFailed(errorText(e)));
     }
   }
 
@@ -254,7 +254,7 @@ Future<bool> addMarketListingToSpace(BuildContext context, MarketListing listing
     messenger(l10n.addedTo(listing.name, choice.title));
     return true;
   } catch (e) {
-    messenger(l10n.couldNotAdd2(listing.name, e));
+    messenger(l10n.couldNotAdd2(listing.name, errorText(e)));
     return false;
   }
 }

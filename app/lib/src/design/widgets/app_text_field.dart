@@ -7,9 +7,9 @@ import '../customization/props/props.dart';
 import '../theme/theme_chrome.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/theme_surface.dart';
-import 'app_inputs.dart';
 import 'glass_surface.dart';
 import 'page_metrics.dart';
+import 'page_parts.dart';
 
 /// The app's one field for free text: its name above it, where it stays while
 /// something is typed, and a line under it. Use [SoftSearchField] to search.
@@ -172,5 +172,52 @@ class _AppTextFieldState extends State<AppTextField> {
     );
     // A reader hears the name with the field; a button in it stays its own.
     return end == null ? MergeSemantics(child: named) : named;
+  }
+}
+
+/// A small heading above a group of controls.
+class AppFieldLabel extends StatelessWidget {
+  const AppFieldLabel(this.label, {super.key, this.hint, this.trailing});
+  final String label;
+  final String? hint;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: context.insets(const EdgeInsets.fromLTRB(4, 0, 4, 6)),
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: SectionTitle.styleOf(context)),
+                  if (hint != null) ...[
+                    SizedBox(height: context.space(2)),
+                    Text(
+                      hint!,
+                      style: TextStyle(fontSize: context.text.small, height: 1.3, color: scheme.onSurfaceVariant),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (trailing != null) ...[
+              SizedBox(width: context.space(8)),
+              // Never more than about half the row: long values shrink with
+              // an ellipsis instead of overflowing or squeezing the label.
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: constraints.maxWidth * .55),
+                child: trailing!,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }

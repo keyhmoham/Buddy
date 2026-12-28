@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../../design/widgets/page_parts.dart';
 import '../customization/app_style.dart';
 import '../theme/pack_switch.dart';
 import '../theme/shapes.dart';
@@ -22,62 +21,6 @@ export '../tokens/app_shape.dart';
 /// Input controls shared across the app. Each one picks a value by tapping
 /// (chips, segments, sliders, switches) and keeps typing for what really is
 /// free text: names, addresses, secrets.
-
-/// A small heading above a group of controls.
-class AppFieldLabel extends StatelessWidget {
-  const AppFieldLabel(this.label, {super.key, this.hint, this.trailing});
-  final String label;
-  final String? hint;
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: context.insets(const EdgeInsets.fromLTRB(4, 0, 4, 6)),
-      child: LayoutBuilder(
-        builder: (context, constraints) => Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: SectionTitle.styleOf(context)),
-                  if (hint != null) ...[
-                    SizedBox(height: context.space(2)),
-                    Text(
-                      hint!,
-                      style: TextStyle(fontSize: context.text.small, height: 1.3, color: scheme.onSurfaceVariant),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            if (trailing != null) ...[
-              SizedBox(width: context.space(8)),
-              // Never more than about half the row: long values shrink with
-              // an ellipsis instead of overflowing or squeezing the label.
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: constraints.maxWidth * .55),
-                child: trailing!,
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// One option of a chip or segment picker.
-class AppChoice<T> {
-  const AppChoice(this.value, this.label, {this.icon, this.hint});
-  final T value;
-  final String label;
-  final IconData? icon;
-  final String? hint;
-}
 
 /// Picks one of some options: chips for up to six, and for more a box that
 /// shows the chosen one and opens the list.

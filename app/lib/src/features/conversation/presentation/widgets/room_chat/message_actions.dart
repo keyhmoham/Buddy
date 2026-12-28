@@ -141,7 +141,7 @@ mixin _RoomChatMessageActions on _RoomChatBase {
       }
     } catch (e) {
       if (mounted) {
-        context.showMessage(context.l10n.couldNotReact(e));
+        context.showMessage(context.l10n.couldNotReact(errorText(e)));
       }
     }
   }
@@ -157,7 +157,7 @@ mixin _RoomChatMessageActions on _RoomChatBase {
       }
     } catch (e) {
       if (mounted) {
-        context.showMessage(context.l10n.couldNotHide(e));
+        context.showMessage(context.l10n.couldNotHide(errorText(e)));
       }
     }
   }
@@ -175,7 +175,7 @@ mixin _RoomChatMessageActions on _RoomChatBase {
       }
     } catch (e) {
       if (mounted) {
-        context.showMessage(context.l10n.couldNotKeepFiles(e));
+        context.showMessage(context.l10n.couldNotKeepFiles(errorText(e)));
       }
     }
   }

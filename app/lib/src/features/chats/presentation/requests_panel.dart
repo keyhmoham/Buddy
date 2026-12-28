@@ -39,7 +39,7 @@ class RequestsPanel extends ConsumerWidget {
       await ref.read(requestsProvider.notifier).answer(ask, body);
       messenger(l10n.answered);
     } catch (e) {
-      messenger(inLanguage('Failed: $e', 'انجام نشد: $e'));
+      messenger(errorText(e));
     }
   }
 

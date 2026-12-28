@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../core/utils/json_read.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
@@ -36,7 +37,7 @@ class _SpaceComputerTabState extends ConsumerState<SpaceComputerTab> {
     try {
       await action();
     } catch (e) {
-      if (mounted) context.showMessage('$failed: $e');
+      if (mounted) context.showMessage('$failed: ${errorText(e)}');
     }
   }
 

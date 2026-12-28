@@ -7,6 +7,7 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_text_field.dart';
+import '../../../design/widgets/settings_kit.dart';
 
 class PayoutForm extends StatefulWidget {
   const PayoutForm({super.key, required this.initial});

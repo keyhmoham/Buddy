@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/inline_text.dart' show inlineText;
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../design/customization/feature_slots.dart';
 import '../../../design/customization/props/color_props.dart';

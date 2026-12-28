@@ -57,12 +57,7 @@ class LiveChart extends StatelessWidget {
               ),
               Text(
                 context.l10n.dataLoose(value),
-                style: TextStyle(
-                  color: tone,
-                  fontSize: context.text.title,
-                  letterSpacing: -.5,
-                  fontWeight: context.weight(700),
-                ),
+                style: TextStyle(color: tone, fontSize: context.text.title, fontWeight: context.weight(700)),
               ),
             ],
           ),
@@ -207,12 +202,7 @@ class DonutChart extends StatelessWidget {
                   FittedBox(
                     child: Text(
                       context.l10n.dataLoose(center!),
-                      style: TextStyle(
-                        fontSize: size * .17,
-                        letterSpacing: -.5,
-                        fontWeight: context.weight(700),
-                        color: scheme.onSurface,
-                      ),
+                      style: TextStyle(fontSize: size * .17, fontWeight: context.weight(700), color: scheme.onSurface),
                     ),
                   ),
                 if (caption != null)
@@ -595,12 +585,7 @@ class ChartGauge extends StatelessWidget {
                 FittedBox(
                   child: Text(
                     context.l10n.dataLoose(display ?? '${(v * 100).round()}%'),
-                    style: TextStyle(
-                      fontSize: size * .2,
-                      letterSpacing: -.5,
-                      fontWeight: context.weight(700),
-                      color: scheme.onSurface,
-                    ),
+                    style: TextStyle(fontSize: size * .2, fontWeight: context.weight(700), color: scheme.onSurface),
                   ),
                 ),
                 Text(
@@ -685,7 +670,7 @@ class ColumnChart extends StatelessWidget {
                       message:
                           '${column.label}: ${column.parts.map((p) => [if (column.parts.length > 1) p.label, p.display ?? plain(p.value)].join(' ')).join(', ')}',
                       child: Container(
-                        margin: EdgeInsets.symmetric(horizontal: many ? .5 : 1.5),
+                        margin: context.insets(EdgeInsets.symmetric(horizontal: many ? .5 : 1.5)),
                         height: math.max(3, top <= 0 ? 3 : column.total / top * height * t),
                         clipBehavior: Clip.antiAlias,
                         decoration: ShapeDecoration(

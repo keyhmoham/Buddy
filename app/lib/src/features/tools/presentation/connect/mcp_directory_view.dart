@@ -2,12 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/error_text.dart';
 import '../../../../data/providers.dart';
-import '../../../../design/customization/app_style.dart';
 import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_tag.dart';
@@ -17,8 +15,9 @@ import '../../../../design/widgets/segmented_tab_bar.dart';
 import '../../../../design/widgets/settings_kit.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../domain/models/mcp_directory.dart';
+import '../../../../shared/links/external_link.dart';
 import '../../data/app_catalog.dart';
-import 'add_app.dart';
+import 'app_to_add.dart';
 import 'mcp_connect_form.dart';
 import 'mcp_server_sheet.dart';
 import 'mcp_sign_in.dart';
@@ -34,33 +33,6 @@ String mcpInstallFailure(Object error) {
     return appL10n.thatAppAnsweredButNotAs;
   }
   return mcpSignInMessage(error);
-}
-
-/// A link out of the app (Glama's licence asks that listings are linked).
-class ExternalLink extends StatelessWidget {
-  const ExternalLink({super.key, required this.url, required this.label});
-  final String url, label;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    link: true,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        final uri = Uri.tryParse(url);
-        if (uri != null && uri.hasScheme) {
-          unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
-        }
-      },
-      child: Padding(
-        padding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
-        child: Text(
-          label,
-          style: TextStyle(fontSize: context.text.small, color: context.palette.accentText),
-        ),
-      ),
-    ),
-  );
 }
 
 /// Browse the Glama directory of MCP servers and add one to a space with one

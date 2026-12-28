@@ -221,7 +221,6 @@ class OffScreen extends StatelessWidget {
                         color: Screen.text,
                         fontSize: big ? context.text.body : context.text.small,
                         fontWeight: context.weight(600),
-                        letterSpacing: .2,
                       ),
                     ),
                     if (big) ...[

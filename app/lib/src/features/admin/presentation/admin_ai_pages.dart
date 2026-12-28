@@ -12,6 +12,7 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_tag.dart';
+import '../../../design/widgets/settings_kit.dart';
 import '../../../shared/console/console_cards.dart';
 import '../../../shared/console/console_charts.dart';
 import '../../../shared/console/console_rows.dart';

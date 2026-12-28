@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
@@ -16,6 +17,7 @@ import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/llm_provider.dart';
 import '../../../shared/pet/pet.dart';
@@ -402,7 +404,7 @@ class _CreateBotDialogState extends ConsumerState<_CreateBotDialog> {
           ),
           child: Text(
             read.hasError
-                ? context.l10n.couldNotLoadLlmModels('${read.error}')
+                ? context.l10n.couldNotLoadLlmModels(errorText(read.error!))
                 : context.l10n.noLlmProviderIsConfiguredOn,
             style: TextStyle(fontSize: context.text.label),
           ),

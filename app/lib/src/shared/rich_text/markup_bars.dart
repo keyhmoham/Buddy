@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../../design/theme/shapes.dart';
-import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/theme_roles.dart';
-import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/app_chip.dart';
 import '../../design/widgets/app_form.dart';
+import '../../design/widgets/page_parts.dart';
 import 'markup_document.dart';
 import 'markup_text_controller.dart';
 
@@ -32,41 +30,15 @@ class Palette extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Wrap(
-      spacing: context.space(6),
-      runSpacing: context.space(6),
-      children: [
-        for (final k in kinds)
-          Tooltip(
-            message: context.l10n.add(k.label.toLowerCase()),
-            child: Material(
-              color: context.surfaceColor(SurfaceRole.inset),
-              shape: const StadiumBorder(),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () => onAdd(k),
-                child: Padding(
-                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 9)),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(k.icon, size: context.iconSize(17), color: scheme.primary),
-                      SizedBox(width: context.space(6)),
-                      Text(
-                        k.label,
-                        style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(600)),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => AppChips(
+    children: [
+      for (final k in kinds)
+        Tooltip(
+          message: context.l10n.add(k.label.toLowerCase()),
+          child: AppChip(label: k.label, icon: k.icon, onTap: () => onAdd(k)),
+        ),
+    ],
+  );
 }
 
 /// Bold, italic, strikethrough, code, link and mention for the text being
@@ -77,47 +49,23 @@ class FormatBar extends StatelessWidget {
   final VoidCallback onLink;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    Widget button(IconData icon, String tip, VoidCallback onTap) => IconButton(
-      tooltip: tip,
-      visualDensity: VisualDensity.compact,
-      iconSize: context.iconSize(19),
-      onPressed: onTap,
-      icon: Icon(icon),
-    );
+  Widget build(BuildContext context) => TextFieldTapRegion(
     // Inside the text fields' tap region: tapping a button keeps the field
     // focused, its selection and the phone's keyboard.
-    return TextFieldTapRegion(
-      child: Container(
-        decoration: ShapeDecoration(
-          color: ThemeRoles.wellFill(context),
-          shape: context.style.shapeOf(context.corners(16)),
-        ),
-        padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
-        child: Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 0,
-          runSpacing: 0,
-          children: [
-            button(AppIcons.bold, context.l10n.boldCtrlB, () => controller.toggleWrap('**', '**')),
-            button(AppIcons.italic, context.l10n.italicCtrlI, () => controller.toggleWrap('*', '*')),
-            button(AppIcons.strikethrough, context.l10n.strikethrough, () => controller.toggleWrap('~~', '~~')),
-            button(AppIcons.code, context.l10n.inlineCode, () => controller.toggleWrap('`', '`', placeholder: 'code')),
-            button(AppIcons.link, context.l10n.link2, onLink),
-            button(AppIcons.at, context.l10n.mention, () => controller.insert('@')),
-            Padding(
-              padding: context.insets(const EdgeInsets.symmetric(horizontal: 8)),
-              child: Text(
-                context.l10n.selectTextThenFormatIt,
-                style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+    child: Row(
+      children: [
+        for (final (icon, tip, on) in [
+          (AppIcons.bold, context.l10n.boldCtrlB, () => controller.toggleWrap('**', '**')),
+          (AppIcons.italic, context.l10n.italicCtrlI, () => controller.toggleWrap('*', '*')),
+          (AppIcons.strikethrough, context.l10n.strikethrough, () => controller.toggleWrap('~~', '~~')),
+          (AppIcons.code, context.l10n.inlineCode, () => controller.toggleWrap('`', '`', placeholder: 'code')),
+          (AppIcons.link, context.l10n.link2, onLink),
+          (AppIcons.at, context.l10n.mention, () => controller.insert('@')),
+        ])
+          RoundAction(icon: icon, tooltip: tip, onPressed: on, iconSize: 20),
+      ],
+    ),
+  );
 }
 
 /// Asks for a link's text and address; null when it was called off.

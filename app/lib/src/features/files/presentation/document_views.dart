@@ -359,7 +359,7 @@ class ArchiveListView extends StatelessWidget {
     return ListView.separated(
       padding: context.insets(const EdgeInsets.all(12)),
       itemCount: items.length + 1,
-      separatorBuilder: (_, _) => const Divider(height: 1),
+      separatorBuilder: (_, _) => const RowLine(inset: 0),
       itemBuilder: (context, i) {
         if (i == 0) {
           return Padding(

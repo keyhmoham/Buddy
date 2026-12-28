@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../data/repositories/my_places.dart';
 import '../../../design/customization/app_style.dart';
@@ -323,7 +324,7 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen> with Ticker
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(context.l10n.couldNotOpenDecillionAssistant3('${read.error}'), textAlign: TextAlign.center),
+                Text(context.l10n.couldNotOpenDecillionAssistant3(errorText(read.error!)), textAlign: TextAlign.center),
                 SizedBox(height: context.space(12)),
                 FilledButton(onPressed: () => ref.invalidate(assistantChatProvider), child: Text(context.l10n.retry)),
               ],

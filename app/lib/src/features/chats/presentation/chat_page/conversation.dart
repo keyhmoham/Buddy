@@ -6,7 +6,7 @@ mixin _ChatPageConversation on _ChatPageBase {
     try {
       await _does.send(body, mentions, attachments, replyTo: replyTo);
     } catch (e) {
-      if (mounted) say(context.l10n.sendFailed(e));
+      if (mounted) say(context.l10n.sendFailed(errorText(e)));
       rethrow;
     }
   }
@@ -15,7 +15,7 @@ mixin _ChatPageConversation on _ChatPageBase {
     try {
       await change();
     } catch (e) {
-      say(appL10n.couldNotChangeIt(e));
+      say(appL10n.couldNotChangeIt(errorText(e)));
       rethrow;
     }
   }
@@ -28,7 +28,7 @@ mixin _ChatPageConversation on _ChatPageBase {
       if (!mounted) return;
       say(pin ? context.l10n.pinnedToTheTopOfYour : context.l10n.unpinned);
     } catch (e) {
-      say(context.l10n.couldNotPin(e));
+      say(context.l10n.couldNotPin(errorText(e)));
     }
   }
 
@@ -50,7 +50,7 @@ mixin _ChatPageConversation on _ChatPageBase {
         await Navigator.of(context).maybePop();
       }
     } catch (e) {
-      say(appL10n.couldNotDeleteTheChat(e));
+      say(appL10n.couldNotDeleteTheChat(errorText(e)));
     }
   }
 
@@ -70,7 +70,7 @@ mixin _ChatPageConversation on _ChatPageBase {
     try {
       await _does.block(block);
     } catch (e) {
-      say(appL10n.couldNot(block ? 'block' : 'unblock', e));
+      say(appL10n.couldNot(block ? 'block' : 'unblock', errorText(e)));
     }
   }
 }

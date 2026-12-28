@@ -225,12 +225,11 @@ class WorkspaceHeader extends StatelessWidget {
     ];
     final centerItems = <Widget>[
       Text(
-        'BUDDY',
+        'Buddy',
         maxLines: 1,
         style: TextStyle(
           fontSize: compact ? context.text.label : context.text.body,
           fontWeight: context.weight(700),
-          letterSpacing: 1.4,
           color: Theme.of(context).colorScheme.onSurface,
         ),
       ),

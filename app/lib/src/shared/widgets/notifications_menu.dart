@@ -7,6 +7,7 @@ import '../../core/l10n/inline_text.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/l10n/when.dart';
 import '../../core/utils/context_extensions.dart';
+import '../../core/utils/error_text.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/my_places.dart';
 import '../../design/customization/app_style.dart';
@@ -108,7 +109,7 @@ class _NotificationsBodyState extends ConsumerState<_NotificationsBody> {
       await ref.read(invitationsProvider.notifier).answer(invitation, accept: accept);
     } catch (error) {
       if (mounted) {
-        context.showMessage(context.l10n.couldnTOpen(error));
+        context.showMessage(context.l10n.couldnTOpen(errorText(error)));
       }
     }
     if (mounted) setState(() => _answering = false);

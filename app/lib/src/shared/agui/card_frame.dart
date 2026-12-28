@@ -5,6 +5,10 @@ import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/app_tag.dart';
+import '../../design/widgets/glass_surface.dart';
+import '../../design/widgets/page_tiles.dart';
+import '../../design/widgets/row_parts.dart';
 
 /// How a card's state reads: the tone picks the colour of its pill.
 enum AgUiTone { info, success, warning, danger, neutral }
@@ -80,80 +84,45 @@ class AgUiCard extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final color = agUiToneColor(context, tone);
-    final statusColor = agUiToneColor(context, statusTone);
-    return Container(
-      padding: context.insets(const EdgeInsets.fromLTRB(14, 14, 14, 14)),
-      decoration: context.surfaceDecoration(SurfaceRole.card, borderRadius: context.corners(16)),
+  Widget build(BuildContext context) => GlassSurface(
+    child: Padding(
+      padding: context.insets(const EdgeInsets.all(16)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: ShapeDecoration(
-                  color: color.withValues(alpha: .14),
-                  shape: context.style.shapeOf(context.corners(10)),
-                ),
-                child: Icon(icon, size: context.iconSize(18), color: color),
+              IconTile(
+                icon,
+                size: 32,
+                iconSize: 18,
+                warning: tone == AgUiTone.warning,
+                danger: tone == AgUiTone.danger,
               ),
               SizedBox(width: context.space(10)),
               Expanded(
-                child: Padding(
-                  padding: context.insets(const EdgeInsets.only(top: 1)),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          fontWeight: context.weight(700),
-                          fontSize: context.text.body,
-                          height: 1.3,
-                          color: scheme.onSurface,
-                        ),
-                      ),
-                      if (subtitle.isNotEmpty)
-                        Padding(
-                          padding: context.insets(const EdgeInsets.only(top: 2)),
-                          child: Text(
-                            subtitle,
-                            style: TextStyle(fontSize: context.text.small, height: 1.3, color: scheme.onSurfaceVariant),
-                          ),
-                        ),
-                    ],
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(title, style: AppRow.titleStyle(context)),
+                    if (subtitle.isNotEmpty) Text(subtitle, style: AppRow.subtitleStyle(context)),
+                  ],
                 ),
               ),
               if (status.isNotEmpty) ...[
                 SizedBox(width: context.space(8)),
-                Container(
-                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 3)),
-                  decoration: ShapeDecoration(
-                    color: statusColor.withValues(alpha: .14),
-                    shape: context.style.shapeOf(context.corners(999)),
-                  ),
-                  child: Text(
-                    status,
-                    style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(700), color: statusColor),
-                  ),
-                ),
+                AppTag(status, color: agUiToneColor(context, statusTone)),
               ],
             ],
           ),
-          if (children.isNotEmpty) SizedBox(height: context.space(10)),
-          for (var i = 0; i < children.length; i++) ...[if (i > 0) SizedBox(height: context.space(8)), children[i]],
+          if (children.isNotEmpty) SizedBox(height: context.space(12)),
+          for (var i = 0; i < children.length; i++) ...[if (i > 0) SizedBox(height: context.space(12)), children[i]],
         ],
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// A line of help or an error under a card's body.

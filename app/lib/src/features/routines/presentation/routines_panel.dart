@@ -100,7 +100,7 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
           );
       await _refresh();
     } catch (e) {
-      say(appL10n.createFailed(e));
+      say(appL10n.createFailed(errorText(e)));
     }
   }
 
@@ -120,7 +120,7 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
           );
       await _refresh();
     } catch (e) {
-      say(appL10n.updateFailed(e));
+      say(appL10n.updateFailed(errorText(e)));
     }
   }
 
@@ -131,7 +131,7 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
       await ref.read(buddyServiceProvider).setRoutineStatus(id, !paused);
       await _refresh();
     } catch (e) {
-      say('${paused ? 'Resume' : 'Pause'} failed: $e');
+      say(errorText(e));
     }
   }
 
@@ -149,7 +149,7 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
       await ref.read(buddyServiceProvider).deleteRoutine(r['id'] as String? ?? '');
       await _refresh();
     } catch (e) {
-      say(appL10n.deleteFailed(e));
+      say(appL10n.deleteFailed(errorText(e)));
     }
   }
 

@@ -17,6 +17,7 @@ import '../../../../design/widgets/app_inputs.dart';
 import '../../../../design/widgets/app_text_field.dart';
 import '../../../../design/widgets/page_app_bar.dart';
 import '../../../../design/widgets/picture_pick.dart';
+import '../../../../design/widgets/settings_kit.dart';
 import '../../../../domain/models/chat_summary.dart';
 import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger.dart';

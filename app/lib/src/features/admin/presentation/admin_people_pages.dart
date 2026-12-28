@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -7,7 +9,6 @@ import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/row_parts.dart';
@@ -21,8 +22,8 @@ import '../../../shared/widgets/avatar.dart';
 import 'admin_editors.dart';
 import 'admin_format.dart';
 import 'admin_page_host.dart';
-import 'admin_project_dialog.dart';
-import 'admin_user_dialog.dart';
+import 'admin_project_page.dart';
+import 'admin_user_page.dart';
 
 Widget overviewPage(AdminPageHostState host) {
   final scheme = Theme.of(host.context).colorScheme;
@@ -149,7 +150,7 @@ Widget overviewPage(AdminPageHostState host) {
             onTap: () => host.widget.onNavigate(host.context.l10n.projects2),
           ),
           ConsoleFigure(
-            label: host.context.l10n.bots,
+            label: host.context.l10n.agents,
             value: compact(counters['bots']),
             hint: host.context.l10n.agentsAndApps,
             icon: AppIcons.bot,
@@ -541,21 +542,16 @@ Widget projectsPage(AdminPageHostState host) {
   );
 }
 
+void _open(AdminPageHostState host, Widget page) =>
+    unawaited(Navigator.of(host.context).push(MaterialPageRoute<void>(builder: (_) => page)));
+
 void showProject(AdminPageHostState host, Map<String, dynamic> project) {
-  showAppDialog<void>(
-    context: host.context,
-    builder: (context) => ProjectDialog(project: project, onAction: host.widget.onAction),
-  );
+  _open(host, ProjectPage(project: project, onAction: host.widget.onAction));
 }
 
 void showUser(AdminPageHostState host, Map<String, dynamic> account, {int tab = 0}) {
-  showAppDialog<void>(
-    context: host.context,
-    builder: (context) => UserDialog(
-      account: account,
-      initialTab: tab,
-      onAction: host.widget.onAction,
-      onEdit: () => editUser(host, account),
-    ),
+  _open(
+    host,
+    UserPage(account: account, initialTab: tab, onAction: host.widget.onAction, onEdit: () => editUser(host, account)),
   );
 }

@@ -70,7 +70,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
       await _does.createRoom(name: room.name, purpose: room.purpose, icon: room.icon, color: room.color);
     } catch (e) {
       if (!mounted) return;
-      context.showMessage(context.l10n.createRoomFailed(e));
+      context.showMessage(context.l10n.createRoomFailed(errorText(e)));
     }
   }
 

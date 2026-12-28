@@ -9,12 +9,14 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../design/widgets/app_chip.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/near_end.dart';
 import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/page_metrics.dart';
+import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/panel_header.dart';
+import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/sheet_body.dart';
 import '../../../design/widgets/skeleton.dart';
@@ -251,7 +253,7 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
     'Posts' => appL10n.postsOfThePeopleYouFollow,
     'Chats' => appL10n.yourDirectChatsByWhoThey,
     'Agents' || 'Apps' => appL10n.fromTheMarket,
-    _ => appL10n.discoverAcrossThePlatform,
+    _ => appL10n.data(section),
   };
 
   @override
@@ -263,43 +265,21 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
     final rows = items.where((h) => h.payload is! SocialPost && h.payload is! UploadedFile).toList();
     return Column(
       children: [
-        Padding(
-          padding: context.insets(const EdgeInsets.fromLTRB(2, 14, 2, 10)),
-          child: Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: ShapeDecoration(
-                  color: context.surfaceColor(SurfaceRole.inset),
-                  shape: context.style.shapeOf(context.corners(12)),
-                ),
-                child: Icon(sectionIcon(section), size: context.iconSize(19)),
+        SizedBox(height: context.space(16)),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                widget.feed ? _feedScope(section) : context.l10n.data(section),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: SectionTitle.styleOf(context),
               ),
-              SizedBox(width: context.space(10)),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.l10n.data(section),
-                      style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
-                    ),
-                    Text(
-                      widget.feed
-                          ? _feedScope(section)
-                          : widget.global
-                          ? context.l10n.discoverAcrossThePlatform
-                          : context.l10n.resultsFromWorkspace(widget.workspace),
-                      style: TextStyle(fontSize: context.text.small),
-                    ),
-                  ],
-                ),
-              ),
-              if (count != null) AppChip(label: context.l10n.countFound(count), icon: AppIcons.spark),
-            ],
-          ),
+            ),
+            if (count != null && count > 0) Text(localDigits(context, '$count'), style: AppRow.subtitleStyle(context)),
+          ],
         ),
+        SizedBox(height: context.space(8)),
         Expanded(
           child: Builder(
             builder: (context) {

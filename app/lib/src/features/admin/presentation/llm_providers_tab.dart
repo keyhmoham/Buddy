@@ -9,8 +9,6 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
-import '../../../design/widgets/app_inputs.dart';
-import '../../../design/widgets/app_tag.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/page_parts.dart';
@@ -19,6 +17,7 @@ import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/llm_provider.dart';
 import '../../../shared/console/console_cards.dart';
+import '../../../shared/console/console_rows.dart';
 import '../../../shared/console/console_text.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../data/admin_reads.dart';
@@ -40,7 +39,7 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
     try {
       await ref.read(llmProvidersProvider.future);
     } catch (e) {
-      tell(appL10n.couldNotRefresh(e));
+      tell(appL10n.couldNotRefresh(errorText(e)));
     }
   }
 
@@ -63,7 +62,7 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
       await ref.read(buddyServiceProvider).adminDeleteLlmProvider(p.id);
       await _refresh();
     } catch (e) {
-      tell(appL10n.deleteFailed(e));
+      tell(appL10n.deleteFailed(errorText(e)));
     }
   }
 
@@ -84,17 +83,18 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
           );
       await _refresh();
     } catch (error) {
-      tell(appL10n.couldNotUpdateProvider(error));
+      tell(appL10n.couldNotUpdateProvider(errorText(error)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final read = ref.watch(llmProvidersProvider);
     if (read.isLoading && !read.hasValue) return const SkeletonList();
     if (!read.hasValue) {
-      return Center(child: ConsoleEmpty(context.l10n.couldNotLoadProviders, '${read.error}', icon: AppIcons.cloudOff));
+      return Center(
+        child: ConsoleEmpty(context.l10n.couldNotLoadProviders, errorText(read.error!), icon: AppIcons.cloudOff),
+      );
     }
     final providers = read.requireValue.providers;
     final enabled = providers.where((p) => p.enabled).length;
@@ -109,7 +109,7 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
               label: context.l10n.providers,
               value: '${providers.length}',
               icon: AppIcons.hub,
-              hint: '$enabled enabled',
+              hint: context.l10n.countOn(enabled),
               progress: providers.isEmpty ? 0 : enabled / providers.length,
             ),
             ConsoleFigure(
@@ -129,131 +129,44 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
           ],
         ),
         SizedBox(height: context.space(18)),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final text = ConsoleText(
-              context.l10n.agentsRunOnTheseProvidersToken,
-              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
-            );
-            final add = FilledButton.icon(
-              onPressed: () => _edit(),
-              icon: Icon(AppIcons.plus, size: context.iconSize(18)),
-              label: ConsoleText(context.l10n.addProvider),
-            );
-            if (constraints.maxWidth < 560) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  text,
-                  SizedBox(height: context.space(10)),
-                  add,
-                ],
-              );
-            }
-            return Row(
-              children: [
-                Expanded(child: text),
-                SizedBox(width: context.space(12)),
-                add,
-              ],
-            );
-          },
+        ConsoleList(
+          title: context.l10n.providers,
+          subtitle: context.l10n.agentsRunOnTheseProvidersToken,
+          trailing: PageActions([PageAction(context.l10n.addProvider, AppIcons.plus, _edit, main: true)]),
+          empty: context.l10n.noProvidersYet,
+          emptyText: context.l10n.agentsNeedAnEnabledProviderWith,
+          emptyIcon: AppIcons.hub,
+          rows: [for (final p in providers) _row(p)],
         ),
-        SizedBox(height: context.space(14)),
-        if (providers.isEmpty)
-          ConsoleEmpty(context.l10n.noProvidersYet, context.l10n.agentsNeedAnEnabledProviderWith, icon: AppIcons.hub)
-        else
-          ConsoleGrid(maxColumns: 2, minTileWidth: 360, children: [for (final p in providers) _card(p)]),
       ],
     );
   }
 
-  Widget _card(LlmProvider p) {
-    final scheme = Theme.of(context).colorScheme;
-    return GlassSurface(
-      borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
-      child: Padding(
-        padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 18, 12, 14)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                AppAvatar(p.name, size: 44, icon: AppIcons.hub),
-                SizedBox(width: context.space(12)),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ConsoleText(
-                        p.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
-                      ),
-                      ConsoleText(
-                        p.kind,
-                        style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                      ),
-                    ],
-                  ),
-                ),
-                if (p.isDefault) AppTag(context.l10n.defaultLabel, color: AppColors.primaryOf(context)),
-                PackSwitch(
-                  value: p.enabled,
-                  onChanged: (v) => _quick(p, enabled: v),
-                ),
-              ],
-            ),
-            SizedBox(height: context.space(14)),
-            ConsoleFact(context.l10n.endpoint, p.baseUrl.isEmpty ? 'Default for the kind' : p.baseUrl),
-            Row(
-              children: [
-                Expanded(
-                  child: ConsoleText(
-                    context.l10n.apiKey,
-                    style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
-                  ),
-                ),
-                ConsoleStatus(p.hasKey ? 'ok' : 'error'),
-                SizedBox(width: context.space(8)),
-                ConsoleText(
-                  p.hasKey ? (p.keyPreview.isEmpty ? 'Set' : p.keyPreview) : context.l10n.missing,
-                  style: TextStyle(
-                    fontSize: context.text.label,
-                    fontWeight: context.weight(700),
-                    color: p.hasKey ? scheme.onSurface : AppColors.dangerOf(context),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: context.space(4)),
-            ConsoleFact(context.l10n.models, '${p.models.length}'),
-            SizedBox(height: context.space(4)),
-            Row(
-              children: [
-                if (!p.isDefault)
-                  TextButton.icon(
-                    onPressed: p.enabled ? () => _quick(p, isDefault: true) : null,
-                    icon: Icon(AppIcons.star, size: context.iconSize(18)),
-                    label: ConsoleText(context.l10n.makeDefault),
-                  ),
-                const Spacer(),
-                IconButton(
-                  tooltip: context.l10n.edit,
-                  onPressed: () => _edit(p),
-                  icon: Icon(AppIcons.pencil, size: context.iconSize(20)),
-                ),
-                IconButton(
-                  tooltip: context.l10n.delete2,
-                  onPressed: () => _delete(p),
-                  icon: Icon(AppIcons.trash2, size: context.iconSize(20)),
-                ),
-              ],
-            ),
-          ],
-        ),
+  Widget _row(LlmProvider p) {
+    final l = context.l10n;
+    return ConsoleRow(
+      leading: AppAvatar(p.name, icon: AppIcons.hub),
+      title: p.name,
+      subtitle: [
+        if (p.baseUrl.isNotEmpty) Uri.tryParse(p.baseUrl)?.host ?? p.baseUrl else p.kind,
+        l.countModels(p.models.length),
+        if (p.hasKey && p.keyPreview.isNotEmpty) p.keyPreview,
+      ].join(' · '),
+      status: !p.hasKey
+          ? 'No key'
+          : p.isDefault
+          ? 'Default'
+          : '',
+      onTap: () => _edit(p),
+      end: PackSwitch(
+        value: p.enabled,
+        onChanged: (v) => _quick(p, enabled: v),
       ),
+      actions: [
+        RowAction(l.edit, AppIcons.pencil, () => _edit(p)),
+        if (!p.isDefault && p.enabled) RowAction(l.makeDefault, AppIcons.star, () => _quick(p, isDefault: true)),
+        RowAction(l.delete2, AppIcons.trash2, () => _delete(p), danger: true),
+      ],
     );
   }
 }

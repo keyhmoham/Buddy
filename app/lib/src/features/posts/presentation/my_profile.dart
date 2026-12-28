@@ -119,7 +119,7 @@ class _MyProfileState extends ConsumerState<MyProfile> {
           ProfilePlace.facts,
           ProfileFacts([
             fact(m.posts?.length, l10n.posts),
-            fact(m.bots, l10n.bots),
+            fact(m.bots, l10n.agents),
             fact(m.credits, l10n.credits),
             fact(m.spaces, l10n.spaces),
           ]),

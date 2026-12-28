@@ -117,10 +117,18 @@ Look here before writing a new one:
 | A profile of anyone or any place | `shared/profile` ([rules](design-rules.md#profiles)) |
 | A picture of someone | `AppAvatar`, `LetterTile` |
 | A row, card, section, empty page | `design/widgets/page_parts.dart`, `row_parts.dart` |
-| A sheet, a dialog, a menu | `showAppSheet`, `showAppDialog`, `showAppMenu` |
-| What a sheet or panel holds | `SheetBody`, `PanelScaffold` |
+| A chip to press, a word to read | `AppChip` and `AppChips`, `AppTag` |
+| A field, a choice, a box to tick | `AppTextField`, `AppChoiceField` or `SettingsChoiceRow`, `AppCheckRow` |
+| A value to copy | `CopyBox` |
+| A sheet, a dialog, a menu | `showAppSheet`, `showAppDialog`, `showAppMenu` or `AppPopupMenuButton` |
+| A list of actions, a choice of one | `showActions`, `showSettingsChoice`; an agent: `pickBot` |
+| A form, a question, a warning | `showAppForm`, `askText`, `askFirst` (`design/widgets/app_form.dart`) |
+| What a sheet or panel holds | `SheetBody`, `PanelScaffold` with a `PanelHeader` |
+| A page of the developer or admin console | `shared/console` |
 | A size of a file, "5 minutes ago", 12.4K | `core/utils/format_bytes.dart`, `agoOf`, `shortCount` |
 | Telling the person something | `say(…)` in a page, `context.showMessage(…)` elsewhere |
+| What went wrong, in words | `errorText(e)` (`core/utils/error_text.dart`) |
+| A link to another site | `ExternalLink` (`shared/links`) |
 | The next page of a list | `PagedNotifier`, `NearEnd` |
 | Music in a message, a player, a queue | `shared/music` ([music.md](music.md)) |
 | Media in an app's or an agent's frontend | `SpaceMedia` (`features/tools/presentation/runtime/tool_media.dart`) |

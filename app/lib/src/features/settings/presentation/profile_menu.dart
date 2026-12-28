@@ -10,6 +10,7 @@ import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/deferred_loader.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../design/customization/feature_slots.dart';
 import '../../../design/customization/props/color_props.dart';
@@ -127,7 +128,9 @@ class _YouSettingsTabState extends State<YouSettingsTab> {
       return Padding(
         padding: EdgeInsets.only(top: widget.topInset),
         child: Center(
-          child: _error == null ? const CircularProgressIndicator() : Text(context.l10n.couldnTOpen(_error!)),
+          child: _error == null
+              ? const CircularProgressIndicator()
+              : Text(context.l10n.couldnTOpen(errorText(_error!))),
         ),
       );
     }
@@ -275,7 +278,7 @@ Future<void> dispatchProfileAction(BuildContext context, AccountAction action) a
         await session.logout();
     }
   } catch (e) {
-    if (at.mounted) at.showMessage(appL10n.couldnTOpen(e));
+    if (at.mounted) at.showMessage(appL10n.couldnTOpen(errorText(e)));
   }
 }
 

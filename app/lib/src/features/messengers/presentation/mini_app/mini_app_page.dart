@@ -8,7 +8,9 @@ import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/adaptive_sheet.dart';
+import '../../../../design/widgets/app_dialog.dart';
 import '../../../../design/widgets/app_form.dart';
+import '../../../../design/widgets/app_menu.dart';
 import '../../../../design/widgets/corner_clip.dart';
 import '../../../../design/widgets/page_parts.dart';
 import 'mini_app_frame.dart';
@@ -40,18 +42,11 @@ Future<void> showMiniApp(
   final size = MediaQuery.sizeOf(context);
   if (size.width >= 720) {
     // A wide screen gets a centred window like Telegram Desktop's.
-    await showDialog<void>(
-      context: context,
+    await showAppDialog<void>(
+      context,
+      MiniAppPage(title: title, signedUrl: signedUrl, openExternal: external),
+      maxWidth: 440,
       barrierDismissible: false,
-      builder: (_) => Dialog(
-        clipBehavior: Clip.antiAlias,
-        insetPadding: context.insets(const EdgeInsets.all(24)),
-        child: SizedBox(
-          width: 440,
-          height: size.height - 48 < 820 ? size.height - 48 : 820,
-          child: MiniAppPage(title: title, signedUrl: signedUrl, openExternal: external),
-        ),
-      ),
     );
     return;
   }
@@ -360,7 +355,9 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
                 ),
                 title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis),
                 actions: [
-                  PopupMenuButton<String>(
+                  AppPopupMenuButton<String>(
+                    tooltip: context.l10n.more,
+                    icon: Icon(AppIcons.more, size: context.iconSize(20)),
                     onSelected: (v) {
                       switch (v) {
                         case 'settings':
@@ -372,13 +369,9 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
                       }
                     },
                     itemBuilder: (_) => [
-                      if (_state.settingsVisible)
-                        PopupMenuItem(
-                          value: 'settings',
-                          child: Text(MaterialLocalizations.of(context).moreButtonTooltip),
-                        ),
-                      PopupMenuItem(value: 'reload', child: Text(context.l10n.reload)),
-                      PopupMenuItem(value: 'browser', child: Text(context.l10n.openInBrowser)),
+                      if (_state.settingsVisible) menuItem('settings', AppIcons.settings, context.l10n.settings),
+                      menuItem('reload', AppIcons.refreshCw, context.l10n.reload),
+                      menuItem('browser', AppIcons.externalLink, context.l10n.openInBrowser),
                     ],
                   ),
                 ],

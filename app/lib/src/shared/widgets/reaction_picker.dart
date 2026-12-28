@@ -6,6 +6,7 @@ import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_spacing.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../../design/widgets/sheet_body.dart';
+import '../../design/widgets/soft_search_field.dart';
 import '../../domain/models/reaction_choices.dart';
 import 'emoji_catalog.dart';
 
@@ -113,14 +114,10 @@ class _ReactionPickerState extends State<ReactionPicker> {
         top: Column(
           children: [
             if (c.any) ...[
-              TextField(
+              SoftSearchField(
                 key: const ValueKey('react-search'),
+                hintText: context.l10n.searchEmojiInEnglish,
                 onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
-                decoration: InputDecoration(
-                  isDense: true,
-                  prefixIcon: const Icon(AppIcons.search),
-                  hintText: context.l10n.searchEmojiInEnglish,
-                ),
               ),
               Row(
                 children: [

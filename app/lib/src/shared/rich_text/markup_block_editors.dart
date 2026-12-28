@@ -7,6 +7,8 @@ import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/widgets/app_chip.dart';
 import '../../design/widgets/app_text_field.dart';
+import '../../design/widgets/page_metrics.dart';
+import '../../design/widgets/page_parts.dart';
 import 'markup_document.dart';
 import 'rich_post_content.dart';
 
@@ -74,38 +76,36 @@ class TableEditor extends StatelessWidget {
                           Container(
                             width: 150,
                             decoration: BoxDecoration(
-                              border: Border(
-                                right: BorderSide(color: scheme.outlineVariant.withValues(alpha: .5)),
+                              border: BorderDirectional(
+                                end: BorderSide(color: scheme.outlineVariant.withValues(alpha: .5)),
                                 bottom: BorderSide(color: scheme.outlineVariant.withValues(alpha: .5)),
                               ),
                             ),
-                            padding: context.insets(const EdgeInsets.symmetric(horizontal: 8)),
+                            padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 12)),
                             child: Row(
                               children: [
                                 Expanded(
-                                  child: AppTextField(controller: cell, hint: r == 0 ? context.l10n.header : '—'),
+                                  child: _Cell(controller: cell, hint: r == 0 ? context.l10n.header : '', bold: r == 0),
                                 ),
                                 if (r == 0 && cols > 1)
-                                  InkWell(
-                                    onTap: () => _removeColumn(c),
-                                    child: Tooltip(
-                                      message: context.l10n.removeColumn,
-                                      child: Icon(AppIcons.close, size: context.iconSize(14), color: scheme.outline),
-                                    ),
+                                  RoundAction(
+                                    icon: AppIcons.close,
+                                    tooltip: context.l10n.removeColumn,
+                                    iconSize: 16,
+                                    onPressed: () => _removeColumn(c),
                                   ),
                               ],
                             ),
                           ),
                         SizedBox(
-                          width: 36,
+                          width: 44,
                           child: r == 0 || block.cells.length <= 2
                               ? null
-                              : IconButton(
+                              : RoundAction(
+                                  icon: AppIcons.circleMinus,
                                   tooltip: context.l10n.removeRow,
-                                  visualDensity: VisualDensity.compact,
-                                  iconSize: context.iconSize(16),
+                                  iconSize: 18,
                                   onPressed: () => _removeRow(r),
-                                  icon: Icon(AppIcons.circleMinus, color: scheme.outline),
                                 ),
                         ),
                       ],
@@ -136,6 +136,28 @@ class TableEditor extends StatelessWidget {
   }
 }
 
+/// A cell to write in, with no frame but the table's own lines.
+class _Cell extends StatelessWidget {
+  const _Cell({required this.controller, required this.hint, required this.bold});
+  final TextEditingController controller;
+  final String hint;
+  final bool bold;
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: controller,
+    style: TextStyle(fontSize: context.text.body, fontWeight: bold ? context.weight(600) : null),
+    decoration: InputDecoration(
+      hintText: hint,
+      filled: false,
+      border: InputBorder.none,
+      enabledBorder: InputBorder.none,
+      focusedBorder: InputBorder.none,
+      contentPadding: context.insets(const EdgeInsets.symmetric(vertical: 12)),
+    ),
+  );
+}
+
 /// A chart's points, each a label and a value, with the chart drawn below.
 class ChartEditor extends StatelessWidget {
   const ChartEditor({super.key, required this.block, required this.onChanged});
@@ -159,59 +181,59 @@ class ChartEditor extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    const dense = InputDecoration(isDense: true);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final (i, (label, value)) in block.points.indexed)
-          Padding(
-            padding: context.insets(const EdgeInsets.only(bottom: 6)),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: TextField(
-                    controller: label,
-                    decoration: dense.copyWith(labelText: context.l10n.label),
-                  ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      // Named once, above both columns.
+      Row(
+        children: [
+          Expanded(flex: 3, child: AppFieldLabel(context.l10n.label)),
+          SizedBox(width: context.space(8)),
+          Expanded(flex: 2, child: AppFieldLabel(context.l10n.value)),
+          SizedBox(width: context.metrics.tap),
+        ],
+      ),
+      for (final (i, (label, value)) in block.points.indexed)
+        Padding(
+          padding: context.insets(const EdgeInsets.only(bottom: 8)),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 3,
+                child: AppTextField(controller: label, hint: context.l10n.label),
+              ),
+              SizedBox(width: context.space(8)),
+              Expanded(
+                flex: 2,
+                child: AppTextField(
+                  controller: value,
+                  hint: context.l10n.value,
+                  keyboard: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                  formatters: [FilteringTextInputFormatter.allow(RegExp('[-0-9.]'))],
+                  error: value.text.trim().isEmpty || num.tryParse(value.text.trim()) != null
+                      ? null
+                      : context.l10n.notANumber,
                 ),
-                SizedBox(width: context.space(8)),
-                Expanded(
-                  flex: 2,
-                  child: TextField(
-                    controller: value,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[-0-9.]'))],
-                    decoration: dense.copyWith(
-                      labelText: context.l10n.value,
-                      errorText: value.text.trim().isEmpty || num.tryParse(value.text.trim()) != null
-                          ? null
-                          : context.l10n.notANumber,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  tooltip: context.l10n.removePoint,
-                  visualDensity: VisualDensity.compact,
-                  iconSize: context.iconSize(18),
-                  onPressed: block.points.length <= 1 ? null : () => _remove(i),
-                  icon: Icon(AppIcons.circleMinus, color: scheme.outline),
-                ),
-              ],
-            ),
+              ),
+              RoundAction(
+                icon: AppIcons.circleMinus,
+                tooltip: context.l10n.removePoint,
+                iconSize: 18,
+                onPressed: block.points.length <= 1 ? null : () => _remove(i),
+              ),
+            ],
           ),
-        TextButton.icon(
-          onPressed: _add,
-          icon: Icon(AppIcons.plus, size: context.iconSize(18)),
-          label: Text(context.l10n.addPoint),
         ),
-        SizedBox(height: context.space(4)),
-        RichPostContent(block.toMarkup()),
-      ],
-    );
-  }
+      TextButton.icon(
+        onPressed: _add,
+        icon: Icon(AppIcons.plus, size: context.iconSize(18)),
+        label: Text(context.l10n.addPoint),
+      ),
+      SizedBox(height: context.space(4)),
+      RichPostContent(block.toMarkup()),
+    ],
+  );
 }
 
 /// An image, video or audio address with its preview.
@@ -229,7 +251,7 @@ class MediaEditor extends StatelessWidget {
       children: [
         AppTextField(
           controller: block.url,
-          label: '${block.kind.label} address',
+          label: context.l10n.address,
           hint: 'https://…',
           error: url.isEmpty || valid ? null : context.l10n.enterAFullWebAddress,
           autofocus: autofocus,

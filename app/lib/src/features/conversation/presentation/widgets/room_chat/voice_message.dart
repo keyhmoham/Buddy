@@ -61,7 +61,7 @@ mixin _RoomChatVoiceMessage on _RoomChatBase {
     } catch (e) {
       await _cancelVoiceMessage();
       if (!mounted) return;
-      context.showMessage(context.l10n.recordFailed(e));
+      context.showMessage(context.l10n.recordFailed(errorText(e)));
     }
   }
 
@@ -92,7 +92,7 @@ mixin _RoomChatVoiceMessage on _RoomChatBase {
         file = await recorder.stop();
       } catch (e) {
         if (!mounted) return;
-        context.showMessage(context.l10n.recordFailed(e));
+        context.showMessage(context.l10n.recordFailed(errorText(e)));
         return;
       }
     }
@@ -131,7 +131,7 @@ mixin _RoomChatVoiceMessage on _RoomChatBase {
       setState(() => _replyTo = null);
     } catch (e) {
       if (!mounted) return;
-      context.showMessage(context.l10n.voiceSendFailed(e));
+      context.showMessage(context.l10n.voiceSendFailed(errorText(e)));
     } finally {
       if (mounted) setState(() => _sending = false);
     }

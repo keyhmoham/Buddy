@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../data/providers.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/widgets/app_inputs.dart' show AppChoice;
 import '../../../../design/widgets/settings_kit.dart';
 import '../../../../design/widgets/settings_read.dart';
 
@@ -60,7 +60,7 @@ class PrivacySettingsPanel extends ConsumerWidget {
       try {
         await ref.read(_privacyProvider.notifier).set(key, audience);
       } catch (e) {
-        if (context.mounted) context.showMessage(context.l10n.couldNotSave2(e));
+        if (context.mounted) context.showMessage(context.l10n.couldNotSave2(errorText(e)));
       }
     }
 

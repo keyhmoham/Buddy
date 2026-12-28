@@ -20,7 +20,7 @@ String authLabel(String auth) => switch (auth) {
   'oauth2' => appL10n.signIn,
   'api_key' => appL10n.apiKey,
   'basic' => appL10n.login,
-  'none' => appL10n.open,
+  'none' => appL10n.noSignIn,
   _ => '',
 };
 

@@ -14,6 +14,7 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_roles.dart';
+import '../../../design/widgets/action_list.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../shared/files/file_types.dart';
@@ -187,27 +188,27 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
   }
 
   /// What can be done in [folder]: make a file or folder, or upload.
-  List<PopupMenuEntry<VoidCallback>> _folderItems(String folder) => [
-    menuItem(() => _newFile(folder), AppIcons.filePlus, context.l10n.newFile),
-    menuItem(() => _newFolder(folder), AppIcons.folderPlus, context.l10n.newFolder),
-    menuItem(() => _upload(folder), AppIcons.fileUp, context.l10n.uploadFiles),
+  List<AppAction<VoidCallback>> _folderActions(String folder) => [
+    (value: () => _newFile(folder), icon: AppIcons.filePlus, label: context.l10n.newFile, danger: false),
+    (value: () => _newFolder(folder), icon: AppIcons.folderPlus, label: context.l10n.newFolder, danger: false),
+    (value: () => _upload(folder), icon: AppIcons.fileUp, label: context.l10n.uploadFiles, danger: false),
   ];
 
   /// The menu of a file or folder, where it was pressed.
   Future<void> _menu(WorkspaceEntry e, Offset at) async {
-    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
-    final chosen = await showMenu<VoidCallback>(
-      context: context,
-      position: RelativeRect.fromRect(at & const Size(1, 1), Offset.zero & overlay.size),
-      items: [
-        if (e.isDirectory) ...[
-          ..._folderItems(e.path),
-          const PopupMenuDivider(),
-        ] else
-          menuItem(() => widget.onOpen(e), AppIcons.externalLink, context.l10n.open),
-        menuItem(() => _rename(e), AppIcons.pencilLine, context.l10n.rename),
-        menuItem(() => _delete(e), AppIcons.trash2, context.l10n.delete2, danger: true),
+    final l = context.l10n;
+    final chosen = await showActions<VoidCallback>(
+      context,
+      [
+        if (e.isDirectory)
+          ..._folderActions(e.path)
+        else
+          (value: () => widget.onOpen(e), icon: AppIcons.externalLink, label: l.open, danger: false),
+        (value: () => _rename(e), icon: AppIcons.pencilLine, label: l.rename, danger: false),
+        (value: () => _delete(e), icon: AppIcons.trash2, label: l.delete2, danger: true),
       ],
+      title: e.name,
+      at: at,
     );
     chosen?.call();
   }
@@ -275,7 +276,9 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
               icon: Icon(AppIcons.plus, size: context.iconSize(18)),
               style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
               onSelected: (action) => action(),
-              itemBuilder: (_) => _folderItems(WorkspaceFiles.root),
+              itemBuilder: (_) => [
+                for (final a in _folderActions(WorkspaceFiles.root)) menuItem(a.value, a.icon, a.label),
+              ],
             ),
             IconButton(
               tooltip: context.l10n.collapseFolders,

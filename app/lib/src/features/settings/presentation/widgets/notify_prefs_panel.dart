@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../data/repositories/notify_prefs.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/quiet_list.dart';
@@ -31,7 +32,7 @@ class NotifyPrefsPanel extends ConsumerWidget {
       try {
         await ref.read(notifyPrefsProvider.notifier).setKind(kind, on: on);
       } catch (e) {
-        if (context.mounted) context.showMessage(context.l10n.couldNotSave2(e));
+        if (context.mounted) context.showMessage(context.l10n.couldNotSave2(errorText(e)));
       }
     }
 

@@ -10,7 +10,6 @@ import '../../../core/utils/error_text.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
-import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/copy_box.dart';
 import '../../../design/widgets/page_tiles.dart';

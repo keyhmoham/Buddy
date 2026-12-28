@@ -28,14 +28,13 @@ class AppBrand extends StatelessWidget {
         SizedBox(width: context.space(10)),
         Flexible(
           child: Text(
-            'buddy',
+            'Buddy',
             maxLines: 1,
             overflow: TextOverflow.fade,
             softWrap: false,
             style: TextStyle(
               fontSize: compact ? context.text.lead : context.text.heading,
               fontWeight: context.weight(700),
-              letterSpacing: -.6,
               color: scheme.onSurface,
             ),
           ),

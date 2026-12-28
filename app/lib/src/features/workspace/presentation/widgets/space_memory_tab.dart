@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_form.dart';
@@ -73,7 +74,7 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
       await ref.read(_notes.notifier).save(_text.text);
       if (mounted) context.showMessage(context.l10n.memorySaved);
     } catch (e) {
-      if (mounted) context.showMessage(context.l10n.saveFailed(e));
+      if (mounted) context.showMessage(context.l10n.saveFailed(errorText(e)));
     }
     if (mounted) {
       setState(() {

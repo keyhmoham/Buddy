@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../domain/models/computer.dart';
@@ -49,7 +50,7 @@ class _ComputerSessionState extends ConsumerState<ComputerSession> {
     try {
       await ref.read(_provider.notifier).wake();
     } catch (e) {
-      if (mounted) context.showMessage(context.l10n.theComputerDidNotWake(e));
+      if (mounted) context.showMessage(context.l10n.theComputerDidNotWake(errorText(e)));
     }
   }
 

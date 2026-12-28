@@ -16,6 +16,7 @@ import '../../../../design/widgets/app_sheet.dart';
 import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/row_parts.dart';
 import '../../../../design/widgets/segmented_tab_bar.dart';
+import '../../../../design/widgets/settings_kit.dart';
 import '../../../../design/widgets/sheet_body.dart';
 import '../../../../design/widgets/soft_search_field.dart';
 import '../../domain/studio_part.dart';
@@ -255,13 +256,14 @@ class _StudioDeckState extends State<StudioDeck> {
           selected: _group.index,
           onSelected: (i) => setState(() => _group = PropGroup.values[i]),
         ),
-        Row(
+        ListCard(
           children: [
-            Expanded(child: Text(inLanguage('Counts for', 'برای'), style: AppRow.subtitleStyle(context))),
-            DropdownButton<StudioScope>(
+            SettingsChoiceRow<StudioScope>(
+              icon: AppIcons.layers,
+              label: inLanguage('Counts for', 'برای'),
               value: _model.scope,
-              onChanged: (s) => _model.scope = s ?? StudioScope.all,
-              items: [for (final s in StudioScope.values) DropdownMenuItem(value: s, child: Text(s.label))],
+              onChanged: (s) => _model.scope = s,
+              choices: [for (final s in StudioScope.values) AppChoice(s, s.label)],
             ),
           ],
         ),

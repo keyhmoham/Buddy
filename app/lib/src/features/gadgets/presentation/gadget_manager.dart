@@ -6,12 +6,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/app_chip.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/panel_header.dart';
+import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/segmented_tab_bar.dart';
 import '../data/gadgets_api.dart';
 import 'gadget_tile.dart';
 import 'gadgets.dart';
@@ -96,7 +100,7 @@ class _GadgetManagerState extends ConsumerState<GadgetManager> {
       await _notifier.remove(p.id);
       messenger('${p.name} removed');
     } catch (e) {
-      messenger(appL10n.couldNotRemove(p.name, e));
+      messenger(appL10n.couldNotRemove(p.name, errorText(e)));
     }
   }
 
@@ -109,7 +113,6 @@ class _GadgetManagerState extends ConsumerState<GadgetManager> {
   @override
   Widget build(BuildContext context) {
     _gadgets = ref.watch(gadgetsProvider);
-    final scheme = Theme.of(context).colorScheme;
     final all = _gadgets.manageable;
     final universal = [
       for (final p in all)
@@ -122,114 +125,63 @@ class _GadgetManagerState extends ConsumerState<GadgetManager> {
     final open = all.where((p) => _mode(p) == GadgetMode.open).length;
     final docked = all.where((p) => _mode(p) == GadgetMode.docked).length;
 
+    final l = context.l10n;
+    final nothing = _gadgets.error != null && all.isEmpty
+        ? NothingHere(
+            icon: AppIcons.cloudOff,
+            title: l.couldNotLoadYourGadgets,
+            text: errorText(_gadgets.error!),
+            below: Center(
+              child: RowButton(label: l.retry, onPressed: () => _notifier.refresh(force: true)),
+            ),
+          )
+        : all.isEmpty && !_gadgets.loading
+        ? NothingHere(icon: AppIcons.spark, title: l.noGadgetsYet, text: l.askYourDecillionAssistantOrAn)
+        : universal.isEmpty && space.isEmpty && all.isNotEmpty
+        ? NothingHere(
+            icon: AppIcons.funnelX,
+            title: l.nothing(_filterLabel(_filter).toLowerCase()),
+            text: l.tryAnotherFilterToSeeThe,
+          )
+        : null;
     final children = <Widget>[
-      if (_gadgets.error != null && all.isEmpty)
-        Notice(
-          icon: AppIcons.cloudOff,
-          title: context.l10n.couldNotLoadYourGadgets,
-          body: '${_gadgets.error}',
-          action: FilledButton.tonal(onPressed: () => _notifier.refresh(force: true), child: Text(context.l10n.retry)),
-        )
-      else if (all.isEmpty && !_gadgets.loading)
-        Notice(icon: AppIcons.spark, title: context.l10n.noGadgetsYet, body: context.l10n.askYourDecillionAssistantOrAn)
-      else if (universal.isEmpty && space.isEmpty)
-        Notice(
-          icon: AppIcons.funnelX,
-          title: context.l10n.nothing(_filterLabel(_filter).toLowerCase()),
-          body: context.l10n.tryAnotherFilterToSeeThe,
-        ),
-      if (universal.isNotEmpty) ...[
-        GadgetSectionLabel(
-          icon: AppIcons.globe,
-          label: context.l10n.universal,
-          hint: context.l10n.yourAccountEverywhere,
-        ),
-        for (final p in universal) _tile(p),
-      ],
-      if (space.isNotEmpty) ...[
-        GadgetSectionLabel(
-          icon: AppIcons.boxes,
-          label: context.l10n.thisWorkspace,
-          hint: context.l10n.sharedWithItsMembers,
-        ),
-        for (final p in space) _tile(p),
-      ],
+      ?nothing,
+      for (final (name, gadgets) in [(l.yourAccountEverywhere, universal), (l.thisWorkspace, space)])
+        if (gadgets.isNotEmpty) ...[
+          SectionTitle(name),
+          ListCard(children: [for (final p in gadgets) _tile(p)]),
+        ],
     ];
 
     final top = [
       Padding(
-        padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(18, 14, 10, 6)),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: context.iconWellDecoration(size: 40),
-              child: Icon(AppIcons.puzzle, size: context.iconSize(20), color: scheme.primary),
+        padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 8)),
+        child: PanelHeader(
+          title: l.gadgets,
+          subtitle: all.isEmpty ? l.madeForYouInCreatorMode : l.onScreenMinimised(open, docked),
+          actions: [
+            if (open > 0) RoundAction(icon: AppIcons.minimize2, tooltip: l.minimiseAll, onPressed: _minimiseAll),
+            RoundAction(
+              icon: AppIcons.refreshCw,
+              tooltip: l.refresh,
+              onPressed: _gadgets.loading ? null : () => unawaited(_notifier.refresh(force: true)),
             ),
-            SizedBox(width: context.space(12)),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.l10n.gadgets,
-                    style: TextStyle(
-                      fontSize: context.text.heading,
-                      fontWeight: context.weight(700),
-                      letterSpacing: -.2,
-                    ),
-                  ),
-                  SizedBox(height: context.space(2)),
-                  Text(
-                    all.isEmpty ? context.l10n.madeForYouInCreatorMode : context.l10n.onScreenMinimised(open, docked),
-                    style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                  ),
-                ],
-              ),
-            ),
-            if (open > 0)
-              IconButton(
-                tooltip: context.l10n.minimiseAll,
-                onPressed: _minimiseAll,
-                icon: Icon(AppIcons.minimize2, size: context.iconSize(19)),
-              ),
-            _gadgets.loading
-                ? Padding(
-                    padding: context.insets(const EdgeInsets.all(12)),
-                    child: const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-                  )
-                : IconButton(
-                    tooltip: context.l10n.refresh,
-                    onPressed: () => unawaited(_notifier.refresh(force: true)),
-                    icon: Icon(AppIcons.refreshCw, size: context.iconSize(20)),
-                  ),
           ],
         ),
       ),
       if (all.isNotEmpty)
-        SizedBox(
-          height: 44,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: context.insets(const EdgeInsets.symmetric(horizontal: 14)),
-            children: [
-              for (final f in _Filter.values)
-                Padding(
-                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 3, vertical: 4)),
-                  child: AppChip(
-                    label: _filterLabel(f),
-                    selected: _filter == f,
-                    onTap: () => setState(() => _filter = f),
-                  ),
-                ),
-            ],
+        Padding(
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: 16)),
+          child: SegmentedTabBar(
+            labels: [for (final f in _Filter.values) _filterLabel(f)],
+            selectedIndex: _filter.index,
+            onTap: (i) => setState(() => _filter = _Filter.values[i]),
           ),
         ),
     ];
     // The sheet hugs a short list, so there the top is part of the list.
     final inSheet = AppSheetScope.inBottomSheetOf(context);
-    final side = context.space(12);
+    final side = context.space(16);
     return Material(
       type: MaterialType.transparency,
       child: Column(
@@ -276,7 +228,6 @@ class _GadgetManagerState extends ConsumerState<GadgetManager> {
           _notifier.open(p.id);
         }
       },
-      onMinimise: mode == null || mode == GadgetMode.docked ? null : () => _notifier.dock(p.id),
       onOpenPage: () => _openPage(p),
       onRemove: () => _remove(p),
     );

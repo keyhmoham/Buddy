@@ -153,7 +153,7 @@ class _EmailTemplatesPageState extends ConsumerState<_EmailTemplatesPage> {
     final read = ref.watch(emailTemplatesProvider);
     if (read.isLoading) return const SkeletonList(itemCount: 4);
     if (!read.hasValue) {
-      return ConsoleEmpty(context.l10n.couldNotLoadTemplates, '${read.error}', icon: AppIcons.cloudOff);
+      return ConsoleEmpty(context.l10n.couldNotLoadTemplates, errorText(read.error!), icon: AppIcons.cloudOff);
     }
     final templates = read.requireValue;
     return ConsoleList(

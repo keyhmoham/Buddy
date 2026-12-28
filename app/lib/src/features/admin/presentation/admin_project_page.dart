@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
@@ -24,15 +25,15 @@ import 'admin_calls.dart';
 import 'admin_editors.dart';
 import 'admin_format.dart';
 
-class ProjectDialog extends ConsumerStatefulWidget {
-  const ProjectDialog({super.key, required this.project, required this.onAction});
+class ProjectPage extends ConsumerStatefulWidget {
+  const ProjectPage({super.key, required this.project, required this.onAction});
   final Map<String, dynamic> project;
   final AdminAction onAction;
   @override
-  ConsumerState<ProjectDialog> createState() => _ProjectDialogState();
+  ConsumerState<ProjectPage> createState() => _ProjectPageState();
 }
 
-class _ProjectDialogState extends ConsumerState<ProjectDialog> {
+class _ProjectPageState extends ConsumerState<ProjectPage> {
   int tab = 0;
 
   late final String _id = '${widget.project['id'] ?? widget.project['space_id'] ?? ''}';
@@ -274,7 +275,7 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
     final log = read.value;
     if (log == null) {
       if (read.isLoading) return const SkeletonList(itemCount: 4);
-      return ConsoleEmpty('Could not load', '${read.error}', icon: AppIcons.cloudOff);
+      return ConsoleEmpty(context.l10n.couldNotLoad, errorText(read.error!), icon: AppIcons.cloudOff);
     }
     final scheme = Theme.of(context).colorScheme;
     final runs = asJsonMaps(log['runs']);

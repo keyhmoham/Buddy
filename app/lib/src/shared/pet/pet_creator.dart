@@ -8,7 +8,7 @@ import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_spacing.dart';
 import '../../design/tokens/theme_surface.dart';
-import '../../design/widgets/app_inputs.dart';
+import '../../design/widgets/app_text_field.dart';
 import 'pet.dart';
 import 'pet_labels.dart';
 import 'pet_look.dart';
@@ -119,7 +119,6 @@ class _PetCreatorState extends State<PetCreator> {
                       style: TextStyle(
                         fontSize: context.text.small,
                         fontWeight: context.weight(700),
-                        letterSpacing: .3,
                         color: scheme.onPrimary,
                       ),
                     ),

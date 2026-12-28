@@ -5,7 +5,6 @@ import 'package:flutter/rendering.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../customization/app_style.dart';
-import '../customization/props/props.dart';
 import '../theme/shapes.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
@@ -14,7 +13,6 @@ import '../tokens/app_surfaces.dart';
 import 'app_dialog.dart';
 import 'app_sheet.dart';
 import 'floating_panel_surface.dart';
-import 'glass_surface.dart';
 
 /// Opens a compact picker or action list: a bottom sheet on phones and, on
 /// desktop, a floating panel pinned to the control that opened it.
@@ -46,20 +44,10 @@ Future<T?> showAppPicker<T>({
   final resolved = _resolvePickerAnchor(anchor: anchor, anchorRect: anchorRect, anchorPoint: anchorPoint);
   if (resolved == null) {
     return showAppDialog<T>(
-      context: context,
-      frosted: false,
-      builder: (ctx) => Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        child: GlassSurface(
-          overlay: true,
-          borderRadius: BorderRadius.circular(context.style(ShapeProps.dialog)),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: maxHeight),
-            child: builder(ctx),
-          ),
-        ),
-      ),
+      context,
+      Builder(builder: builder),
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
     );
   }
 
@@ -83,8 +71,7 @@ Future<T?> showAppPicker<T>({
         child: Material(type: MaterialType.transparency, child: builder(routeContext)),
       ),
     ),
-    transitionBuilder: (routeContext, animation, _, child) =>
-        desktopFloatingPanelTransition(routeContext, animation, child),
+    transitionBuilder: (routeContext, animation, _, child) => child,
   );
 }
 
@@ -146,8 +133,7 @@ Future<T?> showAppMenu<T>({
         ),
       ),
     ),
-    transitionBuilder: (routeContext, animation, _, child) =>
-        desktopFloatingPanelTransition(routeContext, animation, child),
+    transitionBuilder: (routeContext, animation, _, child) => child,
   );
 }
 

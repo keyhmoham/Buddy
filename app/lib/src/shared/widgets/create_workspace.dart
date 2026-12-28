@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/utils/context_extensions.dart';
+import '../../core/utils/error_text.dart';
 import '../../data/providers.dart';
 import '../../design/widgets/app_form.dart';
 import '../../domain/models/space.dart';
@@ -21,7 +22,7 @@ Future<Workspace?> promptCreateWorkspace(BuildContext context) async {
     return await context.read(buddyServiceProvider).createSpace(name, '');
   } catch (e) {
     if (!context.mounted) return null;
-    context.showMessage(context.l10n.createFailed(e));
+    context.showMessage(context.l10n.createFailed(errorText(e)));
     return null;
   }
 }

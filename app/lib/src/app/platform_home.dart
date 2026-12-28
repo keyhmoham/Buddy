@@ -127,7 +127,7 @@ class _PlatformHomeState extends ConsumerState<PlatformHome> with WidgetsBinding
 
   Future<void> _signOut() => ref.read(sessionProvider.notifier).logout();
 
-  Widget _menu() => PopupMenuButton<String>(
+  Widget _menu() => AppPopupMenuButton<String>(
     key: const ValueKey('platform-menu'),
     tooltip: context.l10n.menu,
     icon: const Icon(AppIcons.more),
@@ -215,7 +215,7 @@ class _PlatformHomeState extends ConsumerState<PlatformHome> with WidgetsBinding
                   SizedBox(height: context.space(12)),
                   Text(context.l10n.thisPlatformCouldNotBeReached, style: Theme.of(context).textTheme.titleMedium),
                   SizedBox(height: context.space(4)),
-                  Text('${read.error}', textAlign: TextAlign.center),
+                  Text(errorText(read.error!), textAlign: TextAlign.center),
                   SizedBox(height: context.space(16)),
                   FilledButton.icon(
                     onPressed: _reload,

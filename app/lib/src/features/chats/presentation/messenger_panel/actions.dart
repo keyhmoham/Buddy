@@ -86,7 +86,7 @@ mixin _ChatListActions on _ChatListBase {
       };
     } catch (e) {
       if (!mounted) return;
-      context.showMessage(context.l10n.couldNotChangeIt(e));
+      context.showMessage(context.l10n.couldNotChangeIt(errorText(e)));
     }
   }
 
@@ -108,7 +108,7 @@ mixin _ChatListActions on _ChatListBase {
       await _open(chat);
     } catch (e) {
       if (!mounted) return;
-      context.showMessage(context.l10n.couldNotStartChat(e));
+      context.showMessage(context.l10n.couldNotStartChat(errorText(e)));
     }
   }
 
@@ -120,7 +120,7 @@ mixin _ChatListActions on _ChatListBase {
       return true;
     } catch (e) {
       if (mounted) {
-        context.showMessage(context.l10n.createFailed(e));
+        context.showMessage(context.l10n.createFailed(errorText(e)));
       }
       return false;
     }

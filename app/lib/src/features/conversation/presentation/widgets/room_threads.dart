@@ -61,7 +61,7 @@ class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = context.l10n.couldNotOpenAThread(e);
+          _error = context.l10n.couldNotOpenAThread(errorText(e));
         });
       }
     }
@@ -122,7 +122,7 @@ class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
             ],
           )
         else if (read.hasError)
-          SettingsError(context.l10n.couldNotLoadThreads(read.error!), onRetry: () => ref.invalidate(_read))
+          SettingsError(context.l10n.couldNotLoadThreads(errorText(read.error!)), onRetry: () => ref.invalidate(_read))
         else
           const SkeletonList(itemCount: 3, padding: EdgeInsets.zero),
       ],

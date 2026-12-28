@@ -50,6 +50,7 @@ const _bad = {
   'unreachable',
   'interrupted',
   'rolled back',
+  'no key',
 };
 
 /// The semantic tone of a backend status word.

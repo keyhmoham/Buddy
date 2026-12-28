@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
@@ -60,7 +61,7 @@ class _AgentChatSheetState extends ConsumerState<AgentChatSheet> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _messages.add({'role': 'agent', 'body': inLanguage('Error: $e', 'خطا: $e')});
+        _messages.add({'role': 'agent', 'body': errorText(e)});
         _sending = false;
       });
     }
@@ -113,11 +114,7 @@ class _AgentChatSheetState extends ConsumerState<AgentChatSheet> {
                             bot.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: context.text.lead,
-                              letterSpacing: -.3,
-                              fontWeight: context.weight(700),
-                            ),
+                            style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
                           ),
                           SizedBox(height: context.space(2)),
                           Row(

@@ -7,6 +7,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/when.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/counts.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../design/theme/halo_ring_cache.dart';
 import '../../../design/theme/theme_chrome.dart';
@@ -118,7 +119,7 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
       widget.onEdited?.call(body.trim());
       say(appL10n.postUpdated);
     } catch (e) {
-      say(appL10n.couldNotUpdateThePost(e));
+      say(appL10n.couldNotUpdateThePost(errorText(e)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -134,7 +135,7 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
       widget.onDeleted?.call();
       say(appL10n.postDeleted);
     } catch (e) {
-      say(appL10n.couldNotDeleteThePost(e));
+      say(appL10n.couldNotDeleteThePost(errorText(e)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -150,7 +151,7 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
       await service.reportPost(id, reason: report.reason, note: report.note);
       say(appL10n.thanksTheAdminsWillReviewThis2);
     } catch (e) {
-      say(appL10n.couldNotReportThePost(e));
+      say(appL10n.couldNotReportThePost(errorText(e)));
     }
   }
 

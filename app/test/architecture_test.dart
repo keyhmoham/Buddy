@@ -206,7 +206,7 @@ void main() {
       'features/messengers/presentation/login/embedded_login_view_io.dart',
       'features/tools/presentation/connect/oauth_window_web.dart',
       // Clocks on the screen: nothing is asked.
-      'features/auth/presentation/verify_code_dialog.dart',
+      'features/auth/presentation/verify_code_form.dart',
       'features/voice/live/live_voice_controller.dart',
       'features/voice/voice_recorder_bar.dart',
       'shared/ui_kit/kit_carousel.dart',
@@ -373,7 +373,6 @@ void main() {
       'core/utils/context_extensions.dart',
       // A panel shows its own messages, and one of them holds a button.
       'features/chats/presentation/messenger_panel.dart',
-      'features/messengers/presentation/found/found_actions.dart',
     }, reason: 'say, or context.showMessage');
   });
 

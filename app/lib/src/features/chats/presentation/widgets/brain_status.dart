@@ -5,6 +5,8 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/live/live_event.dart';
 import '../../../../data/providers.dart';
 import '../../../../design/theme/style_context.dart';
+import '../../../../design/widgets/glass_surface.dart';
+import '../../../../design/widgets/row_parts.dart';
 import '../../../../domain/models/mcp_directory.dart';
 import '../../../tools/presentation/connect/mcp_login_card.dart';
 
@@ -78,19 +80,18 @@ class BrainStatusBar extends ConsumerWidget {
                   child: CircularProgressIndicator(strokeWidth: 2, color: scheme.primary),
                 ),
                 SizedBox(width: context.space(10)),
-                Text(
-                  context.l10n.decillionAssistantIsThinking,
-                  style: TextStyle(fontStyle: FontStyle.italic, color: scheme.onSurfaceVariant),
-                ),
+                Text(context.l10n.decillionAssistantIsThinking, style: AppRow.subtitleStyle(context)),
               ],
             ),
           ),
         for (final login in logins)
-          Card(
-            margin: context.insets(const EdgeInsets.fromLTRB(12, 6, 12, 6)),
-            child: Padding(
-              padding: context.insets(const EdgeInsets.fromLTRB(14, 12, 14, 12)),
-              child: McpLoginCardView(key: ValueKey('login:${login.bot}'), card: login),
+          Padding(
+            padding: context.insets(const EdgeInsets.fromLTRB(12, 6, 12, 6)),
+            child: GlassSurface(
+              child: Padding(
+                padding: context.insets(const EdgeInsets.all(16)),
+                child: McpLoginCardView(key: ValueKey('login:${login.bot}'), card: login),
+              ),
             ),
           ),
       ],

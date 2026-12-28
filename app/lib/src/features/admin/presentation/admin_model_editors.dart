@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
@@ -172,7 +173,7 @@ class _ModelFormState extends State<ModelForm> {
       if (mounted) Navigator.pop(context);
     } catch (error) {
       if (!mounted) return;
-      tell(context.l10n.couldNotSaveModel(error));
+      tell(context.l10n.couldNotSaveModel(errorText(error)));
       setState(() => saving = false);
     }
   }
@@ -544,7 +545,7 @@ class _PricingEditorState extends State<PricingEditor> {
               children: [
                 ConsoleText(
                   '\$${hourly.fold<double>(0, (sum, s) => sum + s.value).toStringAsFixed(2)}',
-                  style: TextStyle(fontSize: 34, letterSpacing: -.8, fontWeight: context.weight(700)),
+                  style: TextStyle(fontSize: 34, fontWeight: context.weight(700)),
                 ),
                 SizedBox(height: context.space(12)),
                 StackedBar(slices: hourly, height: 18),

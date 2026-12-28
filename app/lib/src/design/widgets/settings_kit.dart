@@ -6,7 +6,6 @@ import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/app_shape.dart';
 import '../tokens/app_spacing.dart';
-import 'app_inputs.dart' show AppChoice;
 import 'app_menu.dart';
 import 'glass_surface.dart';
 import 'page_metrics.dart';
@@ -201,6 +200,15 @@ class SettingsChoiceRow<T> extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One option of a chip or segment picker.
+class AppChoice<T> {
+  const AppChoice(this.value, this.label, {this.icon, this.hint});
+  final T value;
+  final String label;
+  final IconData? icon;
+  final String? hint;
 }
 
 /// Lists [choices] with the current one checked; resolves to the tapped

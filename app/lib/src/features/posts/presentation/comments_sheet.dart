@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/halo_ring_cache.dart';
@@ -110,7 +111,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
       _input.clear();
       _scrollToEnd();
     } catch (e) {
-      say(appL10n.couldNotPostYourComment(e));
+      say(appL10n.couldNotPostYourComment(errorText(e)));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -144,7 +145,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     try {
       await _does.delete(c);
     } catch (e) {
-      say(appL10n.couldNotDeleteTheComment(e));
+      say(appL10n.couldNotDeleteTheComment(errorText(e)));
     } finally {
       if (mounted) setState(() => _deleting.remove(c.id));
     }
@@ -157,7 +158,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
       await _does.report(c, reason: report.reason, note: report.note);
       say(appL10n.thanksTheAdminsWillReviewThis);
     } catch (e) {
-      say(appL10n.couldNotReportTheComment(e));
+      say(appL10n.couldNotReportTheComment(errorText(e)));
     }
   }
 

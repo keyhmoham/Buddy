@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/cached_image.dart';
 import '../../../../core/utils/context_extensions.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../core/utils/file_ids.dart';
 import '../../../../data/providers.dart';
 import '../../../../design/theme/shapes.dart';
@@ -104,7 +105,7 @@ class SharedFileViewer extends StatelessWidget {
       final saved = await saveBytes(file.name, await get(file));
       messenger(saved.isEmpty ? appL10n.downloaded(file.name) : appL10n.downloaded2(file.name, saved));
     } catch (e) {
-      messenger(appL10n.downloadFailed(e));
+      messenger(appL10n.downloadFailed(errorText(e)));
     }
   }
 

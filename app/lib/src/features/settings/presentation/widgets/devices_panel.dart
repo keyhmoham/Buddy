@@ -5,6 +5,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/device_meta.dart';
 import '../../../../core/network/session_store.dart';
 import '../../../../core/utils/context_extensions.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../data/providers.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_form.dart';
@@ -61,7 +62,7 @@ class _DevicesPanelState extends ConsumerState<DevicesPanel> {
       }
       if (mounted) await _refresh();
     } catch (e) {
-      say(appL10n.couldnTUpdateDevices(e));
+      say(appL10n.couldnTUpdateDevices(errorText(e)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

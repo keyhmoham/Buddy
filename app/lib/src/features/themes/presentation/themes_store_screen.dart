@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/customization/default_theme_packs.dart';
@@ -109,7 +110,7 @@ class _ThemesStoreScreenState extends ConsumerState<ThemesStoreScreen> {
               NothingHere(
                 icon: AppIcons.warning,
                 title: context.l10n.couldNotLoadThemes,
-                text: '${published.error}',
+                text: errorText(published.error!),
                 below: Center(
                   child: RowButton(label: context.l10n.tryAgain, onPressed: _load),
                 ),
@@ -275,6 +276,6 @@ Future<void> installThemeListingAndApply(BuildContext context, MarketListing lis
     }
     messenger(l10n.themeApplied(listing.name));
   } catch (e) {
-    messenger(l10n.couldNotInstallTheme(e));
+    messenger(l10n.couldNotInstallTheme(errorText(e)));
   }
 }

@@ -5,6 +5,7 @@ import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_pairs_editor.dart';
 import '../../../design/widgets/app_text_field.dart';
+import '../../../design/widgets/settings_kit.dart';
 
 class McpForm extends StatefulWidget {
   const McpForm({super.key, required this.initial, required this.editing});

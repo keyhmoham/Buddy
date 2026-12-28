@@ -5,10 +5,12 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../data/providers.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
+import '../../../../design/widgets/page_tiles.dart';
+import '../../../../design/widgets/row_parts.dart';
 import '../../../../domain/models/mcp_directory.dart';
+import '../../../../shared/links/external_link.dart';
 import '../../data/tool_reads.dart';
 import 'mcp_connect_form.dart';
-import 'mcp_directory_view.dart';
 import 'mcp_sign_in.dart';
 import 'oauth_window.dart';
 
@@ -98,44 +100,31 @@ class _McpLoginCardViewState extends ConsumerState<McpLoginCardView> {
       children: [
         Row(
           children: [
-            Icon(connected ? AppIcons.circleCheck : AppIcons.logIn, size: context.iconSize(18), color: scheme.primary),
-            SizedBox(width: context.space(8)),
+            IconTile(connected ? AppIcons.check : AppIcons.logIn, size: 36, iconSize: 18),
+            SizedBox(width: context.space(12)),
             Expanded(
-              child: Text(title, style: TextStyle(fontWeight: context.weight(700))),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: AppRow.titleStyle(context)),
+                  if (connected)
+                    Text(context.l10n.connected, style: AppRow.subtitleStyle(context))
+                  else if (card.reason.isNotEmpty)
+                    Text(card.reason, style: AppRow.subtitleStyle(context)),
+                ],
+              ),
             ),
+            if (connected)
+              RowButton(label: context.l10n.useAnotherAccount, busy: _busy, onPressed: () => _signIn(reconnect: true)),
           ],
         ),
-        if (card.reason.isNotEmpty && !connected) ...[SizedBox(height: context.space(4)), Text(card.reason)],
-        SizedBox(height: context.space(8)),
-        if (state == LoginCardState.loading)
-          const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-        else if (connected)
-          Row(
-            children: [
-              Text(
-                context.l10n.connected,
-                style: TextStyle(fontWeight: context.weight(700), color: scheme.primary),
-              ),
-              SizedBox(width: context.space(12)),
-              InkWell(
-                onTap: _busy ? null : () => _signIn(reconnect: true),
-                child: Text(
-                  context.l10n.useAnotherAccount,
-                  style: TextStyle(
-                    fontSize: context.text.small,
-                    color: scheme.primary,
-                    decoration: TextDecoration.underline,
-                  ),
-                ),
-              ),
-            ],
-          )
-        else if (!open) ...[
-          Text(
-            context.l10n.youSignInAtSOwn(card.name),
-            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-          ),
-          SizedBox(height: context.space(8)),
+        if (state == LoginCardState.loading) ...[
+          SizedBox(height: context.space(12)),
+          const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+        ] else if (!connected && !open) ...[
+          SizedBox(height: context.space(12)),
+          Text(context.l10n.youSignInAtSOwn(card.name), style: AppRow.subtitleStyle(context)),
+          SizedBox(height: context.space(12)),
           Wrap(
             spacing: context.space(12),
             crossAxisAlignment: WrapCrossAlignment.center,

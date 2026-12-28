@@ -222,15 +222,11 @@ class FoundActions {
   bool _canAct(BuildContext context, FoundAt f) {
     if (f.source.login.isNotEmpty) return true;
     final net = networkName(f.source.platform);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          inlineText(context, 'Connect your $net account to do that.', 'برای این کار حساب $net خود را وصل کنید.'),
-        ),
-        action: SnackBarAction(
-          label: inlineText(context, 'Connect', 'اتصال'),
-          onPressed: () => context.mounted ? unawaited(AppRoutes.current.openMessengerSettings(context)) : null,
-        ),
+    context.showMessage(
+      inlineText(context, 'Connect your $net account to do that.', 'برای این کار حساب $net خود را وصل کنید.'),
+      action: (
+        label: inlineText(context, 'Connect', 'اتصال'),
+        onPressed: () => context.mounted ? unawaited(AppRoutes.current.openMessengerSettings(context)) : null,
       ),
     );
     return false;

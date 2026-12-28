@@ -506,7 +506,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
             subtitle: selectedSub,
             onTap: _moving ? null : _sendSelected,
           ),
-          Divider(height: 1, indent: 72, color: scheme.outlineVariant),
+          const RowLine(),
           _row(
             context,
             key: const ValueKey('place-send-here'),

@@ -305,23 +305,11 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
                 icon: Icon(AppIcons.pencil, size: context.iconSize(18)),
               ),
             if (bytes != null && _renderable.contains(kind))
-              SegmentedButton<bool>(
-                showSelectedIcon: false,
-                style: const ButtonStyle(visualDensity: VisualDensity.compact),
-                segments: [
-                  ButtonSegment(
-                    value: false,
-                    tooltip: context.l10n.preview,
-                    icon: Icon(AppIcons.eye, size: context.iconSize(16)),
-                  ),
-                  ButtonSegment(
-                    value: true,
-                    tooltip: context.l10n.source,
-                    icon: Icon(AppIcons.code, size: context.iconSize(16)),
-                  ),
-                ],
-                selected: {_source},
-                onSelectionChanged: (v) => setState(() => _source = v.first),
+              IconButton(
+                tooltip: _source ? context.l10n.preview : context.l10n.source,
+                visualDensity: VisualDensity.compact,
+                onPressed: () => setState(() => _source = !_source),
+                icon: Icon(_source ? AppIcons.eye : AppIcons.code, size: context.iconSize(18)),
               ),
             if (bytes != null && _textual.contains(kind))
               IconButton(

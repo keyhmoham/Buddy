@@ -9,7 +9,7 @@ import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/theme_roles.dart';
 import 'app_chip.dart';
-import 'app_inputs.dart';
+import 'app_text_field.dart';
 
 /// Picks a number with a slider, − / + steps and preset chips. The value
 /// itself is a button that opens exact entry for the rare precise figure.

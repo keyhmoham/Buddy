@@ -6,7 +6,6 @@ import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/accent_choices.dart';
 import '../../../../design/widgets/app_form.dart';
-import '../../../../design/widgets/app_inputs.dart';
 import '../../../../design/widgets/app_text_field.dart';
 
 /// A room to create: its name and, optionally, what it is for with an icon

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/page_metrics.dart';
@@ -77,7 +78,7 @@ class _VerifyCodeFormState extends State<VerifyCodeForm> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = context.l10n.verificationFailed(error);
+          _error = context.l10n.verificationFailed(errorText(error));
         });
       }
     }
@@ -94,7 +95,7 @@ class _VerifyCodeFormState extends State<VerifyCodeForm> {
       setState(() => _delivery = delivery);
       _startWait();
     } catch (error) {
-      if (mounted) _error = context.l10n.verificationFailed(error);
+      if (mounted) _error = context.l10n.verificationFailed(errorText(error));
     }
     if (mounted) setState(() => _busy = false);
   }

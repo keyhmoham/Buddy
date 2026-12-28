@@ -178,7 +178,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
                       children: [
                         TextSpan(
                           text: balance == null ? '—' : groupDigits(whole),
-                          style: TextStyle(fontSize: 38, fontWeight: context.weight(700), letterSpacing: -1),
+                          style: TextStyle(fontSize: 38, fontWeight: context.weight(700)),
                         ),
                         if (fraction.isNotEmpty)
                           TextSpan(

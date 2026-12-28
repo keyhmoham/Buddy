@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/when.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/theme/halo_ring_cache.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/app_tag.dart';
 import '../../../domain/models/post.dart';
 import '../../../shared/rich_text/post_links.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
@@ -60,7 +62,7 @@ class CommentTile extends StatelessWidget {
       duration: context.motion(160),
       opacity: busy ? .55 : 1,
       child: Padding(
-        padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(16, 6, 8, 2)),
+        padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(16, 6, 16, 2)),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -85,7 +87,7 @@ class CommentTile extends StatelessWidget {
                       width: double.infinity,
                       padding: context.insets(const EdgeInsets.fromLTRB(14, 9, 14, 11)),
                       decoration: ShapeDecoration(
-                        color: context.surfaceColor(SurfaceRole.inset),
+                        color: context.surfaceColor(SurfaceRole.card),
                         shape: context.style.shapeOf(
                           BorderRadiusDirectional.only(
                             topStart: Radius.circular(context.corner(6)),
@@ -114,10 +116,10 @@ class CommentTile extends StatelessWidget {
                               ),
                               if (byPostAuthor) ...[
                                 SizedBox(width: context.space(6)),
-                                _Badge(context.l10n.author, scheme.primary),
+                                AppTag(context.l10n.author),
                               ] else if (mine) ...[
                                 SizedBox(width: context.space(6)),
-                                _Badge(context.l10n.you, scheme.tertiary),
+                                AppTag(context.l10n.you, color: context.palette.muted),
                               ],
                               SizedBox(width: context.space(6)),
                               Text('· ${agoOf(context, comment.createdAt)}', style: muted),
@@ -221,20 +223,4 @@ class _TextAction extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Badge extends StatelessWidget {
-  const _Badge(this.text, this.color);
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 1)),
-    decoration: ShapeDecoration(color: color.withValues(alpha: .14), shape: context.style.shapeOf(context.corners(99))),
-    child: Text(
-      text,
-      style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(700), color: color),
-    ),
-  );
 }

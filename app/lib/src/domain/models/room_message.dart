@@ -219,10 +219,6 @@ class Packet {
   final String correlationId;
   final DateTime? repliedAt;
 
-  bool get isAsk => kind == 'ask';
-  bool get isAnswered => status == 'answered';
-  bool get isRequested => status == 'requested';
-
   factory Packet.fromJson(Map<String, dynamic> json) => Packet(
     id: json['id'] as String? ?? '',
     fromId: json['from_id'] as String? ?? '',

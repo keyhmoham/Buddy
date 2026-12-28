@@ -28,6 +28,31 @@ every theme, and `test/l10n/persian_audit_test.dart` draws them in Persian.
   scroll away with the list; only the main button (or the field to write in)
   stays. `SheetBody` and `PanelScaffold` do that, and keep the top still where
   there is room.
+* **No page draws its own controls** ✓. Every dialog, row, chip, choice, tab,
+  menu, field and table is one of [the parts](architecture.md#one-place-for-each-thing),
+  so a change to one changes all of them, and a theme reaches everything.
+
+## Forms
+
+* **The name of a field stands above it** ✓ and stays there while the person
+  writes; what is inside an empty field is only an example (`AppTextField`,
+  `AppChoiceField`). A name inside the field is gone when it is needed most
+  ([placeholders](https://www.nngroup.com/articles/form-design-placeholders/)).
+* **A short form is a sheet** (`showAppForm`): title, fields, one button at the
+  bottom that names what it does. One question is `askText`; a yes or no is
+  `askFirst`.
+* **What is wrong stands at the field**, or above the button when it is about the
+  whole form, and what was written stays.
+* **A choice** of two to four short things is `SegmentedTabBar`, of several at
+  once `AppChips`, of a long list `SettingsChoiceRow`, which opens a sheet.
+* What most people never change is behind "More options" (`ConsoleFold`).
+
+## Consoles
+
+The developer and admin pages use the same parts through `shared/console`:
+`ConsoleFrame` for the page, `ConsoleList` and `ConsoleRow` for what is in it,
+`ConsoleTable` only where columns are compared. A row says what it is and its
+state in one word (`AppTag`); what can be done with it is in its one menu.
 
 ## Sizes
 
@@ -59,14 +84,14 @@ hold it.
 
 ## Avatars
 
-`AppAvatar` draws every picture of a person, a bot, a space, a room or a chat,
+`AppAvatar` draws every picture of a person, an agent, a space, a room or a chat,
 `LetterTile` a letter where there is no account behind it. Without a picture
 both show the gradient of their name (`design/tokens/avatar_colors.dart`), the
 same one everywhere, in the theme's shape. No page draws one of its own.
 
 ## Profiles
 
-There is one profile, `shared/profile`, for people, bots, spaces, rooms, groups
+There is one profile, `shared/profile`, for people, agents, spaces, rooms, groups
 and channels, of Decillion and of every messenger:
 
 1. picture, name and one line of status;
@@ -84,14 +109,15 @@ into a `ProfileView`; it does not get a page or a look of its own.
 | --- | --- |
 | Loading | `Skeleton…` in the shape of what comes; a spinner only inside a button or a small group |
 | Nothing there | `NothingHere` on a page, `PanelEmpty` in a panel, `SettingsEmpty` in a group: what is missing, why, and the way on |
-| Failed | what went wrong in plain words and a way to try again; what was loaded before stays |
+| Failed | what went wrong in plain words (`errorText(e)`, never the exception ✓) and a way to try again; what was loaded before stays |
 | Changing | shown at once, taken back with a message when the server refuses |
-| Dangerous | in the danger colour, last on the page, and asked about first (`showAppDialog`) |
+| Dangerous | in the danger colour, last on the page, and asked about first (`askFirst`) |
 
 ## Words
 
 * Short, in sentence case, and about the reader: "Your messages", not "User
   messages". A button says what it does.
+* An agent is an "agent" and an app an "app". Buddy never says "bot" to a person.
 * No name of a technology, no code of an error without a sentence before it.
 * Every text exists in English and Persian ✓; see
   [localization.md](localization.md). Layouts use start and end, never left and

@@ -6,15 +6,15 @@ import '../../../../design/customization/app_style.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_form.dart';
-import '../../../../design/widgets/app_inputs.dart';
+import '../../../../design/widgets/app_text_field.dart';
 import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/quiet_list.dart';
 import '../../../../design/widgets/row_parts.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../domain/models/mcp_directory.dart';
+import '../../../../shared/links/external_link.dart';
 import '../../../../shared/widgets/avatar.dart';
 import '../../data/app_catalog.dart';
-import 'mcp_directory_view.dart';
 
 /// What a server of the directory is and does; true when the person adds it.
 Future<bool> showDirectoryServer(BuildContext context, GlamaConnector server, {required bool added}) async =>

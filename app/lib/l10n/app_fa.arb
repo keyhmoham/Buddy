@@ -195,7 +195,6 @@
   "publishYourFirstSignalAbove": "نخستین سیگنال خود را در بالا منتشر کنید.",
   "edit": "ویرایش",
   "posts": "پست‌ها",
-  "bots": "ربات‌ها",
   "credits": "اعتبار",
   "workspaces": "فضاهای کاری",
   "displayName": "نام نمایشی",
@@ -304,7 +303,6 @@
   "outputPrice": "قیمت خروجی",
   "removeModel": "حذف مدل",
   "addModel": "افزودن مدل",
-  "imageGenerationOptional": "ساخت تصویر (اختیاری)",
   "imageModel": "مدل تصویر",
   "eGGptImage1": "مثلاً gpt-image-1",
   "creditsImage": "اعتبار / تصویر",
@@ -366,7 +364,6 @@
   "bearerTokenShownOnceTheOld": "توکن Bearer (یک‌بار نمایش داده می‌شود؛ توکن قبلی از کار می‌افتد)",
   "done": "انجام شد",
   "organizationName": "نام سازمان",
-  "emailDomainsCommaSeparated": "دامنه‌های ایمیل (جداشده با ویرگول)",
   "directoryScim20": "دایرکتوری (SCIM 2.0)",
   "yourIdentityProviderCreatesUpdatesAnd": "ارائه‌دهنده‌ی هویت شما افراد را اینجا می‌سازد، به‌روز می‌کند و خارج می‌کند. خارج کردن، حساب را غیرفعال می‌کند، نشست‌ها را پایان می‌دهد، اتصال‌ها را باطل و رایانه‌ها را متوقف می‌کند.",
   "newToken": "توکن تازه",
@@ -455,7 +452,6 @@
   "inEffect": "در حال اجرا",
   "partlyInEffect": "تا حدی در حال اجرا",
   "notInEffect": "در حال اجرا نیست",
-  "agentsOnThisNode": "{count} عامل روی این گره",
   "importCatalogue": "وارد کردن فهرست",
   "addAgent": "افزودن عامل",
   "marketplace": "بازارچه",
@@ -841,7 +837,7 @@
   "whereItEndedUp": "سرانجام به کجا رسید",
   "platformLlm": "LLM پلتفرم",
   "platformCompute": "محاسبات پلتفرم",
-  "platformBots": "ربات‌های پلتفرم",
+  "platformBots": "عامل‌های پلتفرم",
   "unspentCreditsUsersHold": "اعتبار مصرف‌نشده‌ای که کاربران دارند",
   "computersProviderBillVsWhatYou": "رایانه‌ها: صورتحساب ارائه‌دهنده در برابر آنچه دریافت کرده‌اید",
   "customersCharged": "مشتریان پرداخت‌کننده",
@@ -959,7 +955,6 @@
   "editedSince": "ویرایش‌شده از آن زمان",
   "removePost": "حذف پست",
   "aiLogEntry": "ردیف گزارش هوش مصنوعی",
-  "promptAnswer": "پرسش:\n{value}\n\nپاسخ:\n{value2}",
   "searchPromptOrAnswer": "جستجوی پرسش یا پاسخ",
   "search2": "جستجو",
   "couldNotLoadAiLog": "گزارش هوش مصنوعی بارگیری نشد",
@@ -1258,7 +1253,6 @@
   "emailVerified": "ایمیل تأیید شد",
   "verificationFailed": "تأیید ناموفق بود: {error}",
   "signInOrCreateYourAccount": "وارد شوید یا حساب خود را بسازید",
-  "yourFederatedAgenticWorkspace": "فضای کاری عامل‌محور فدره‌شده‌ی شما",
   "handleOrEmail": "شناسه یا ایمیل",
   "handle": "شناسه",
   "inviteCode": "کد دعوت",
@@ -1273,7 +1267,6 @@
   "account": "حساب",
   "couldNotOpenThisArea": "باز کردن این بخش ممکن نشد: {error}",
   "minimise": "کوچک‌سازی",
-  "reopenFromGadgets": "بازگشایی از ابزارک‌ها",
   "openAsPage": "باز کردن به‌صورت صفحه",
   "move": "جابه‌جایی {name}",
   "thisGadgetHasNoAppUi": "این ابزارک پیش‌نمایش رابط برنامه ندارد.",
@@ -1288,7 +1281,6 @@
   "universal": "همگانی",
   "yourAccountEverywhere": "حساب شما · همه‌جا",
   "thisWorkspace": "این فضای کاری",
-  "sharedWithItsMembers": "با اعضایش به اشتراک گذاشته شده",
   "madeForYouInCreatorMode": "ساخته‌شده برای شما در حالت سازنده",
   "onScreenMinimised": "{open} روی صفحه · {docked} کوچک‌شده",
   "minimiseAll": "کوچک‌سازی همه",
@@ -1358,9 +1350,7 @@
   "publishAnAppTheAgentsOf": "برنامه‌ای را که عامل‌هایتان در یکی از فضاها ساخته‌اند منتشر کنید. کاربران این پلتفرم همان را باز می‌کنند.",
   "publishAnotherApp": "انتشار برنامه‌ی دیگر",
   "webApp": "برنامه‌ی وب",
-  "elpianAppRunsNativelyInBuddy": "برنامه‌ی Elpian · به‌صورت بومی در کلاینت‌های بادی اجرا می‌شود",
   "copyAddress": "کپی نشانی",
-  "inTheLoop": "در جریان کار",
   "thisAppUsesNoAgentsOr": "این برنامه از هیچ عامل یا برنامه‌ای از فضایش استفاده نمی‌کند.",
   "peopleOfThisPlatformReachOnly": "کاربران این پلتفرم فقط به همین‌ها دسترسی دارند. هزینه‌ی استفاده با کسی است که نما را منتشر کرده.",
   "androidApp": "برنامه‌ی اندروید",
@@ -1408,18 +1398,14 @@
   "yourOwnWallet": "کیف پول خودتان",
   "thisOrganization": "این سازمان",
   "ofACap": "از سقف {usd}",
-  "noCap": "بدون سقف",
   "requestsFailed2": "{count} درخواست · {count2} ناموفق",
   "recentMovements": "جابه‌جایی‌های اخیر",
   "deleteOrganization": "حذف سازمان",
   "platformOf": "پلتفرم {name}",
   "newKey": "کلید تازه",
-  "noKeysYetMakeOneTo": "هنوز کلیدی نیست. برای فراخوانی API یکی بسازید.",
   "thisMonthRequestsLastUsed": "{usd} در این ماه · {count} درخواست · آخرین استفاده {date}",
-  "keyOptions": "گزینه‌های کلید",
   "callsWithItStopWorkingAt": "فراخوانی‌ها با آن بی‌درنگ از کار می‌افتند.",
   "itIsRemovedWithItsHistory": "همراه با تاریخچه‌اش حذف می‌شود.",
-  "platform2": "پلتفرم…",
   "copyYourKeyNow": "همین حالا کلید خود را کپی کنید",
   "itIsShownOnlyThisOnce2": "فقط همین یک بار نمایش داده می‌شود.",
   "modelCalls": "فراخوانی‌های مدل",
@@ -1431,7 +1417,6 @@
   "createKey": "ساخت کلید",
   "nothingYet": "هنوز چیزی نیست.",
   "requestsTokens": "{count} درخواست · {count2} توکن",
-  "lastDays": "{days} روز گذشته",
   "inOut": "ورودی / خروجی",
   "byModel": "بر پایه‌ی مدل",
   "byKey": "بر پایه‌ی کلید",
@@ -1470,12 +1455,10 @@
   "yourPersonalOrganization": "سازمان شخصی شما",
   "itIsYoursAloneAndUses": "فقط برای خودتان است و از موجودی خودتان خرج می‌کند. برای کار با دیگران و موجودی جدا، یک سازمان بسازید.",
   "invite": "دعوت",
-  "memberOptions": "گزینه‌های عضو",
   "make": "ساخت {r}",
   "leave": "ترک",
   "editHistory": "تاریخچه‌ی ویرایش",
   "earlierWordingOfThisMessageNewest": "عبارت‌های قبلی این پیام، تازه‌ترین تغییر در ابتدا.",
-  "couldNotLoadEditHistory": "تاریخچه‌ی ویرایش بارگیری نشد",
   "current": "فعلی",
   "original": "اصلی",
   "earlier": "قبلی",
@@ -1505,7 +1488,6 @@
   "couldNotForwardTheMessage": "بازارسال پیام ممکن نشد",
   "forwardedToFailed": "به {done} بازارسال شد؛ {failed} ناموفق بود",
   "forwardTo": "بازارسال به…",
-  "directChatsAndProjectRoomsYou": "گفتگوهای مستقیم و اتاق‌های پروژه‌ای که می‌توانید در آن‌ها بنویسید.",
   "searchChats": "جستجوی گفتگوها",
   "chatsCouldNotBeLoaded": "گفتگوها بارگیری نشدند",
   "noOtherChatsToForwardTo": "هنوز گفتگوی دیگری برای بازارسال نیست.",
@@ -1604,7 +1586,6 @@
   "waiting2": "+{waiting} در انتظار",
   "agentContribution": "مشارکت عامل",
   "noOutput": "(بدون خروجی)",
-  "downloadedBrowser": "{name} دانلود شد (مرورگر)",
   "couldNotLoadThreads": "رشته‌ها بارگیری نشدند: {e}",
   "couldNotOpenAThread": "باز کردن رشته ممکن نشد: {e}",
   "delete4": "«{title}» حذف شود؟",
@@ -1612,7 +1593,6 @@
   "eachThreadHasItsOwnHistory": "هر رشته تاریخچه و زمینه‌ی عامل مخصوص خودش را دارد.",
   "newThread": "رشته‌ی تازه",
   "theRoomSMainConversation": "گفتگوی اصلی اتاق",
-  "noOtherThreadsYetOpenOne": "هنوز رشته‌ی دیگری نیست. یکی باز کنید تا گفتگویی جدا و بدون تاریخچه‌ی اتاق شروع شود.",
   "threadOptions": "گزینه‌های رشته",
   "deleteThread": "حذف رشته",
   "renameThread": "تغییر نام رشته",
@@ -1878,8 +1858,8 @@
   "permanentlyDeleteYourIdentityProjectsOwned": "هویت شما، پروژه‌هایی که فقط متعلق به شما هستند و دسترسی به کیف پول برای همیشه حذف می‌شود.",
   "invitations": "دعوت‌نامه‌ها",
   "projectInvitationsWaitingForYou": "دعوت‌نامه‌های پروژه که منتظر شما هستند",
-  "balanceActivityTopUpsAndProject": "اعتبار، فعالیت، شارژها و مصرف پروژه",
-  "projectSpendEventsAndModelToken": "هزینه‌ی پروژه، رویدادها و حسابداری توکن مدل",
+  "balanceActivityTopUpsAndProject": "اعتبار شما و جایی که خرج شده",
+  "projectSpendEventsAndModelToken": "هر فضا چقدر خرج کرده است",
   "signInIdentityPasswordAndAccount": "هویت ورود، رمز عبور و کنترل‌های حساب",
   "notifications2": "اعلان‌ها {value}",
   "notificationPermissionWasNotGranted": "اجازه‌ی اعلان داده نشد",
@@ -1964,7 +1944,6 @@
   "wakeTheComputer": "رایانه بیدار شود؟",
   "theComputerIsAsleepOtherChanges": "{message} رایانه خواب است؛ سایر تغییرات فایل‌هایش به آن نیازی ندارند.",
   "wakeAndContinue": "بیدار کن و ادامه بده",
-  "giveItAName2": "برایش یک نام بگذارید.",
   "aNameCannotContainASlash": "نام نمی‌تواند اسلش داشته باشد.",
   "thatNameIsReserved": "این نام رزرو شده است.",
   "theFolderAndEverythingInIt": "پوشه و هر چه در آن است برای همه‌ی افراد این فضا حذف می‌شود.",
@@ -2179,7 +2158,6 @@
   "dictate": "دیکته",
   "stopAndWriteItDown": "توقف و نوشتن",
   "test": "آزمایش",
-  "gmailCalendarAndOtherAccounts": "Gmail، تقویم و حساب‌های دیگر",
   "accountsAreAppsAddGoogleOr": "حساب‌ها همان برنامه‌ها هستند: گوگل (یا برنامه‌ی دیگر) را از بخش برنامه‌های یک پروژه به آن اضافه کنید و همان‌جا حساب خودتان را وصل کنید. وصل کردن گوگل آن را به پروژه‌ی خانه‌ی شما می‌افزاید.",
   "telegramSlackTeamsAndSms": "تلگرام، اسلک، تیمز و پیامک",
   "talkToYourAgentsWhereYouAre": "با عامل‌هایتان گفتگو کنید و خلاصه‌تان را همان‌جا که هستید بگیرید.",
@@ -2205,7 +2183,6 @@
   "sharedFolders": "پوشه‌های اشتراکی",
   "fromYourProjects": "از پروژه‌های شما",
   "shareAFolderOfAProject": "پوشه‌ای از رایانه‌ی یک پروژه را با عامل‌هایتان در همه‌ی پروژه‌ها به اشتراک بگذارید. روی همان رایانه می‌ماند؛ آن‌ها آن را می‌خوانند، یا اگر اجازه‌ی نوشتن بدهید تغییرش می‌دهند.",
-  "nothingSharedYet": "هنوز چیزی به اشتراک گذاشته نشده است.",
   "read": "خواندن",
   "readAndWrite": "خواندن و نوشتن",
   "stopSharing": "توقف اشتراک",
@@ -2293,8 +2270,6 @@
   "postsOfThePeopleYouFollow": "پست‌های افرادی که دنبال می‌کنید و فضاهای شما",
   "yourDirectChatsByWhoThey": "گفتگوهای مستقیم شما، بر اساس طرف مقابل",
   "fromTheMarket": "از بازار",
-  "discoverAcrossThePlatform": "کشف در سراسر پلتفرم",
-  "resultsFromWorkspace": "نتایج از فضای کاری {workspace}",
   "noMatchingResults": "نتیجه‌ی مطابقی نیست",
   "tryAnotherQueryOrClearFilters": "عبارت دیگری را امتحان کنید یا فیلترها را پاک کنید.",
   "personOnBuddy": "شخص در بادی",
@@ -2384,7 +2359,6 @@
   "itStopsFiringAndItsRun": "دیگر اجرا نمی‌شود و تاریخچه‌ی اجرایش حذف می‌شود.",
   "scheduledTask": "{roomName} · {count} کار زمان‌بندی‌شده",
   "newRoutine": "روال تازه",
-  "couldNotLoadRoutines": "روال‌ها بارگیری نشدند",
   "noRoutinesYet": "هنوز روالی نیست",
   "scheduleADelayedOrPeriodicTask": "یک کار با تأخیر یا دوره‌ای زمان‌بندی کنید: خودش اجرا می‌شود، به یک عامل می‌رسد یا درون‌خطی اجرا می‌شود.",
   "createFirstRoutine": "ساخت نخستین روال",
@@ -2394,11 +2368,9 @@
   "untitledRoutine": "روال بدون عنوان",
   "every": "هر {fmtDur}",
   "onceAfter": "یک بار، پس از {fmtDur}",
-  "runsInline": "درون‌خطی اجرا می‌شود",
   "agent2": "عامل {target}",
   "next2": "بعدی {fmtRel}",
   "last": "آخرین {fmtRel}",
-  "untilNextRun": "{round}٪ تا اجرای بعدی",
   "routineActions": "کنش‌های روال",
   "resume": "ادامه",
   "onceFromNow": "یک بار، {fmtDur} دیگر",
@@ -2588,23 +2560,18 @@
   "thatAddressAnsweredButNotAs": "آن نشانی پاسخ داد، اما نه به‌عنوان سرور MCP. بررسی کنید که نشانی نقطه‌ی پایانی MCP سرور باشد.",
   "theServerCouldNotBeReached": "از اینجا به سرور دسترسی پیدا نشد. نشانی را بررسی کنید و اینکه روی اینترنت عمومی باشد.",
   "signInWasCancelledSoWas": "ورود لغو شد، پس {name} اضافه نشد.",
-  "checkingTheServer": "در حال بررسی سرور…",
   "wasAddedSignInToIt": "{name} افزوده شد. برای استفاده، از برنامه‌های فضا وارد آن شوید.",
   "appsGiveThisSpaceSAgents": "توانایی‌های تازه برای ایجنت‌ها و آدم‌های اینجا.",
   "onThisNode": "روی این گره",
-  "everyAvailableAppIsAlreadyHere": "همه‌ی برنامه‌های موجود از قبل اینجا هستند.",
   "signInWithYourOwnAccount": "ورود با حساب خودتان",
   "readyToUse": "آماده‌ی استفاده",
-  "orConnectAnMcpServerBy": "یا با نشانی یک سرور MCP وصل کنید",
   "serverAddress": "نشانی برنامه",
-  "addServer": "افزودن سرور",
   "connectYour": "اتصال {label} شما",
   "signInToInYourBrowser": "در مرورگر خود وارد {name} شوید، سپس برگردید.",
   "reconnect2": "اتصال دوباره‌ی {name}",
   "connect3": "اتصال {name}",
   "eachPersonConnectsTheirOwnAccount": "هر فرد حساب {name} خودش را وصل می‌کند. عامل‌ها و شما سپس در این پروژه به‌نام او از آن استفاده می‌کنید.",
   "thisProviderNeedsAnOauthClient": "{name} می‌خواهد نخست یک برنامه نزد آن ثبت کنید. این نشانی بازگشت را به آن بدهید و شناسه‌ای را که نشان می‌دهد اینجا بگذارید.",
-  "copyRedirectAddress": "کپی نشانی تغییر مسیر",
   "clientSecretIfItHasOne": "رمز کلاینت (اگر دارد)",
   "signInWith": "ورود با {name}",
   "useAKeyOrTokenInstead": "استفاده از کلید",
@@ -2627,7 +2594,6 @@
   "theProvider": "ارائه‌دهنده",
   "thatAppAnsweredButNotAs": "آن برنامه پاسخ داد، اما نه به‌عنوان سرور MCP. شاید جابه‌جا شده باشد: دیگری را امتحان کنید.",
   "theMcpDirectoryCouldNotBe": "فهرست برنامه‌ها همین حالا در دسترس نیست.",
-  "theMcpDirectoryIsNotSet": "فهرست MCP هنوز روی این گره برپا نشده است. یک مدیر کلید API Glama را اضافه می‌کند. همچنان می‌توانید برنامه را با نشانی‌اش در پایین وصل کنید.",
   "nothingIsListedForThisFilter": "برای این فیلتر چیزی فهرست نشده است.",
   "noMatchingAppsTryADifferent": "برنامه‌ی مطابقی نیست. واژه‌ی دیگری را امتحان کنید یا برنامه را با نشانی‌اش در پایین وصل کنید.",
   "showMore": "نمایش بیشتر",
@@ -2635,7 +2601,6 @@
   "added2": "افزوده شد",
   "whatItCanDo": "چه کارهایی می‌تواند بکند",
   "andMore": "و {more} مورد دیگر",
-  "toolQuality": "کیفیت ابزار {qualityLabel}",
   "login": "رمز",
   "youSignInWithYourOwn": "با حساب خودتان در وب‌سایت خود برنامه وارد می‌شوید.",
   "itNeedsAnApiKeyFrom": "به کلید API از برنامه نیاز دارد. یک بار جایگذاری می‌کنید.",
@@ -2652,7 +2617,6 @@
   "hair": "مو",
   "accent": "رنگ تأکیدی",
   "decillionAssistant": "دستیار Decillion",
-  "couldNotLoadSpaces": "فضاها بارگیری نشدند",
   "toolbox": "جعبه‌ابزار",
   "noSpacesYet": "هنوز فضایی نیست",
   "place": "قرار دادن",
@@ -2702,12 +2666,10 @@
   "strikethrough": "خط‌خورده",
   "inlineCode": "کد درون‌خطی",
   "mention": "اشاره",
-  "selectTextThenFormatIt": "متن را انتخاب کنید، سپس قالب‌بندی کنید",
   "plainText": "متن ساده",
   "writeSomething": "چیزی بنویسید…",
   "heading": "عنوان",
   "aQuoteWorthSharing": "نقل‌قولی که ارزش اشتراک‌گذاری دارد",
-  "removeBlock": "حذف بلوک",
   "blockActions": "کنش‌های بلوک",
   "moveUp": "انتقال به بالا",
   "moveDown": "انتقال به پایین",
@@ -2783,12 +2745,10 @@
   "image2": "تصویر · {raw}",
   "aPost3": "یک پست",
   "forwardedFrom2": "بازارسال از ",
-  "closeReport": "بستن گزارش",
   "reportedTheAdminsWillTakeA": "گزارش شد. مدیران بررسی خواهند کرد.",
   "couldNotReport": "گزارش ممکن نشد: {e}",
   "theNodeSAdminsWillSee": "مدیران گره آخرین پیام‌های این گفتگو را خواهند دید.",
   "theNodeSAdminsWillSee2": "مدیران گره این پیام و پیام‌های پیش از آن را خواهند دید.",
-  "anythingToAddOptional": "چیزی برای افزودن (اختیاری)",
   "reportThisChat": "گزارش این گفتگو",
   "reportThisMessage": "گزارش این پیام",
   "chatsList": "فهرست گفتگوها",
@@ -3020,7 +2980,6 @@
   "logModelLine": "مدل {model}{asked}",
   "logAskedFor": " (درخواست‌شده: {model})",
   "logKeyLine": "کلید {key} · {date}",
-  "logErrorLine": "خطا {error}",
   "logRequestTitle": "درخواست",
   "logResponseTitle": "پاسخ",
   "versionNumber": "نسخه‌ی {version}",
@@ -3157,7 +3116,6 @@
   "live3": "زنده",
   "couldNotRenameThread": "تغییر نام ممکن نشد: {e}",
   "couldNotDeleteThread": "حذف ممکن نشد: {e}",
-  "countFound": "{count} یافت شد",
   "n00000600": "۰۰:۰۰ – ۰۶:۰۰",
   "n100": "۱۰۰",
   "n200": "۲۰۰",
@@ -3180,7 +3138,6 @@
   "whoMayVideoCallYou": "چه کسی می‌تواند با شما تماس تصویری بگیرد",
   "whoMayVoiceCallYou": "چه کسی می‌تواند با شما تماس صوتی بگیرد",
   "credits2": "اعتبار",
-  "roomsTag": "{count} اتاق",
   "pinned2": "سنجاق‌شده",
   "recent": "اخیر",
   "room3": "اتاق",
@@ -3465,14 +3422,6 @@
       }
     }
   },
-  "@agentsOnThisNode": {
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "@apps2": {
     "placeholders": {
       "count": {
@@ -3713,14 +3662,6 @@
       }
     }
   },
-  "@lastDays": {
-    "placeholders": {
-      "days": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "@forwardedToChats": {
     "placeholders": {
       "done": {
@@ -3936,14 +3877,6 @@
   "@scheduledTask": {
     "placeholders": {
       "count": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "@untilNextRun": {
-    "placeholders": {
-      "round": {
         "type": "num",
         "format": "decimalPattern"
       }
@@ -4197,22 +4130,6 @@
       }
     }
   },
-  "@countFound": {
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "@roomsTag": {
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "@messagesCountPlural": {
     "placeholders": {
       "count": {
@@ -4300,5 +4217,12 @@
   "workflowRuns": "اجراها",
   "workflowByKey": "با کلید API",
   "developerNoFrontend": "هنوز چیزی منتشر نشده",
-  "developerSetCap": "بدون سقف · برای تعیین بزنید"
+  "developerSetCap": "بدون سقف · برای تعیین بزنید",
+  "addABlock": "افزودن بخش",
+  "whatBuddyIsFor": "گفتگوها، کارها و عامل‌های شما، همه در یک جا",
+  "emptyMessage": "بدون متن",
+  "noKey": "بدون کلید",
+  "countModels": "{count} مدل",
+  "countOn": "{count} روشن",
+  "noSignIn": "بدون ورود"
 }

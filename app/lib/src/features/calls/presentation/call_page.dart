@@ -211,7 +211,7 @@ Future<void> startDirectCall(
     if (call != null && context.mounted) await CallPage.open(context, call.calling(peerLabel));
   } catch (e) {
     if (context.mounted) {
-      context.showMessage(context.l10n.callFailed(e));
+      context.showMessage(context.l10n.callFailed(errorText(e)));
     }
   }
 }

@@ -4,7 +4,7 @@ import '../../core/l10n/l10n.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
 import 'app_chip.dart';
-import 'app_inputs.dart';
+import 'app_text_field.dart';
 
 /// A list of short values entered one at a time and shown as removable
 /// chips, instead of a comma-separated text box.
@@ -65,18 +65,15 @@ class _AppTagsFieldState extends State<AppTagsField> {
           ),
           SizedBox(height: context.space(10)),
         ],
-        TextField(
+        AppTextField(
           controller: input,
           onSubmitted: _add,
-          textInputAction: TextInputAction.done,
-          decoration: InputDecoration(
-            isDense: true,
-            hintText: context.l10n.typeAndPressEnter,
-            suffixIcon: IconButton(
-              tooltip: context.l10n.add2,
-              onPressed: () => _add(input.text),
-              icon: const Icon(AppIcons.plus),
-            ),
+          action: TextInputAction.done,
+          hint: context.l10n.typeAndPressEnter,
+          end: IconButton(
+            tooltip: context.l10n.add2,
+            onPressed: () => _add(input.text),
+            icon: Icon(AppIcons.plus, size: context.iconSize(20)),
           ),
         ),
         if (offered.isNotEmpty) ...[

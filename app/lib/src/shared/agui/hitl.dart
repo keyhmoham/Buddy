@@ -339,7 +339,7 @@ class _AgUiConfirmState extends ConsumerState<AgUiConfirm> with _AnsweredOnce {
               ),
               OutlinedButton(
                 onPressed: widget.onReply == null ? null : () => _say(widget.cancelLabel, false),
-                child: Text(widget.cancelLabel),
+                child: Text(context.l10n.data(widget.cancelLabel)),
               ),
             ],
           ),
@@ -402,6 +402,8 @@ List<AgUiField> agUiFormFields(dynamic raw) {
     final kind = text(f['type']).toLowerCase();
     final type = options.isNotEmpty
         ? 'select'
+        : const <String>['boolean', 'bool', 'switch'].contains(kind)
+        ? 'checkbox'
         : const <String>['password', 'textarea', 'number', 'email', 'checkbox'].contains(kind)
         ? kind
         : 'text';

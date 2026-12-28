@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/widgets/app_form.dart';
-import '../../../../design/widgets/app_inputs.dart';
 import '../../../../design/widgets/app_text_field.dart';
 import '../../../../design/widgets/picture_pick.dart';
 import '../../../../domain/models/messenger_group.dart';

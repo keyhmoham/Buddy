@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../customization/props/props.dart';
 import '../theme/theme_chrome.dart';
 import '../tokens/app_spacing.dart';
+import 'glass_surface.dart';
 import 'surface_box.dart';
 
 /// A card with its content set in: quiet, or with a breath of its accent when
@@ -37,6 +38,9 @@ class SoftCard extends StatelessWidget {
     onTap: onTap,
     accent: accent,
     blurs: Scrollable.maybeOf(context) == null,
-    child: Padding(padding: padding, child: child),
+    child: OnCard(
+      true,
+      child: Padding(padding: padding, child: child),
+    ),
   );
 }

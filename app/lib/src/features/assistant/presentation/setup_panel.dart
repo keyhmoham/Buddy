@@ -56,7 +56,7 @@ class SetupPanel extends StatelessWidget {
               children: [
                 Text(
                   done ? context.l10n.allSet : context.l10n.ofReady(ready, required.length),
-                  style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700), letterSpacing: -.4),
+                  style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
                 ),
                 SizedBox(height: context.space(2)),
                 Text(

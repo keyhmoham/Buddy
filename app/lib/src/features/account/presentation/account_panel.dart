@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../data/services/push_notification_service.dart';
 import '../../../design/layout/breakpoints.dart';
@@ -77,7 +78,7 @@ class _AccountPanelState extends ConsumerState<AccountPanel> {
       await _refresh();
     } catch (error) {
       if (!mounted) return;
-      context.showMessage('${endpoint.label}: $error');
+      context.showMessage(errorText(error));
     }
   }
 
@@ -99,7 +100,7 @@ class _AccountPanelState extends ConsumerState<AccountPanel> {
       );
     } catch (error) {
       if (mounted) {
-        context.showMessage(context.l10n.notificationUpdateFailed(error));
+        context.showMessage(context.l10n.notificationUpdateFailed(errorText(error)));
       }
     }
   }

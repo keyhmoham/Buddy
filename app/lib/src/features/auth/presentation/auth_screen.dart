@@ -138,7 +138,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
     try {
       await completeSso(context, Uri.base);
     } catch (e) {
-      say(appL10n.singleSignOnFailed(e));
+      say(appL10n.singleSignOnFailed(errorText(e)));
     }
   }
 
@@ -216,7 +216,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
 
   void _providerError(Object error) {
     if (!mounted) return;
-    context.showMessage(context.l10n.googleSignInFailed(error));
+    context.showMessage(context.l10n.googleSignInFailed(errorText(error)));
   }
 
   Future<void> _googleOAuth() async {
@@ -236,7 +236,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
       }
     } catch (error) {
       if (mounted) {
-        context.showMessage(context.l10n.appleSignInFailed(error));
+        context.showMessage(context.l10n.appleSignInFailed(errorText(error)));
       }
     }
   }
@@ -290,7 +290,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
       }
     } catch (error) {
       if (mounted) {
-        context.showMessage(context.l10n.passwordResetFailed(error));
+        context.showMessage(context.l10n.passwordResetFailed(errorText(error)));
       }
     }
   }
@@ -310,7 +310,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
     try {
       delivery = await service.sendVerification(address);
     } catch (error) {
-      say(appL10n.verificationFailed(error));
+      say(appL10n.verificationFailed(errorText(error)));
       return;
     }
     if (!mounted) return;
@@ -354,31 +354,34 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const AppBrand(),
+                    // A platform has a name of its own.
+                    if (PlatformMode.active) ...[
+                      SizedBox(height: context.space(12)),
+                      Text(
+                        switch (ref.watch(platformInfoProvider).value?.name) {
+                          // The slug stands in until the node answers.
+                          null || '' => PlatformMode.slug,
+                          final name => name,
+                        },
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ],
                     SizedBox(height: context.space(8)),
                     Text(
-                      PlatformMode.active
-                          ? switch (ref.watch(platformInfoProvider).value?.name) {
-                              // The slug stands in until the node answers.
-                              null || '' => PlatformMode.slug,
-                              final name => name,
-                            }
-                          : 'Buddy',
-                      style: TextStyle(
-                        fontSize: context.text.title,
-                        height: 1.3,
-                        fontWeight: context.weight(700),
-                        color: context.palette.ink,
-                      ),
-                    ),
-                    SizedBox(height: context.space(4)),
-                    Text(
-                      PlatformMode.active
-                          ? context.l10n.signInOrCreateYourAccount
-                          : context.l10n.yourFederatedAgenticWorkspace,
+                      PlatformMode.active ? context.l10n.signInOrCreateYourAccount : context.l10n.whatBuddyIsFor,
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: context.text.body, height: 1.5, color: context.palette.secondary),
                     ),
                     SizedBox(height: context.space(28)),
+                    // A node that takes no new people offers only signing in.
+                    if (!_config.signupClosed) ...[
+                      SegmentedTabBar(
+                        controller: tabs,
+                        labels: [appL10n.data('Log in'), appL10n.data('Create account')],
+                      ),
+                      SizedBox(height: context.space(12)),
+                    ],
                     _panel(context, busy),
                     SizedBox(height: context.space(12)),
                     if (!PlatformMode.active) const MarketingLinkRow(),
@@ -400,19 +403,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
     final google = ways?.google ?? false, apple = ways?.apple ?? false;
     final companies = ref.watch(companySignInProvider).value ?? const [];
     return SoftCard(
-      elevated: true,
       padding: context.insets(const EdgeInsets.all(20)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // A node that takes no new people offers only signing in.
-          if (!_config.signupClosed)
-            SegmentedTabBar(
-              controller: tabs,
-              labels: [appL10n.data('Log in'), appL10n.data('Create account')],
-              icons: const [AppIcons.logIn, AppIcons.userRoundPlus],
-            ),
-          SizedBox(height: context.space(20)),
           if (!_creating) ...[
             AppTextField(
               controller: accountController,
@@ -458,12 +452,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
           ),
           if (!_creating)
             Align(
-              alignment: AlignmentDirectional.centerEnd,
+              alignment: Alignment.center,
               child: TextButton(onPressed: _forgotPassword, child: Text(context.l10n.forgotPassword)),
             )
           else
             Align(
-              alignment: AlignmentDirectional.centerEnd,
+              alignment: Alignment.center,
               child: TextButton(onPressed: _verifyEmail, child: Text(context.l10n.verifyEmail)),
             ),
           if (read.isLoading || google || apple || companies.isNotEmpty) ...[

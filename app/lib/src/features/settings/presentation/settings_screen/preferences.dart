@@ -23,7 +23,7 @@ mixin _SettingsScreenPreferences on _SettingsScreenBase {
     try {
       await ref.read(myPreferencesProvider.notifier).choose(key, value);
     } catch (e) {
-      say(appL10n.saveFailed(e));
+      say(appL10n.saveFailed(errorText(e)));
     }
   }
 

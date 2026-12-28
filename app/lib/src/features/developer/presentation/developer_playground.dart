@@ -16,6 +16,7 @@ import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/page_tiles.dart';
+import '../../../design/widgets/settings_kit.dart';
 import '../../../shared/console/console_cards.dart';
 import '../../../shared/console/console_rows.dart';
 import '../../../shared/console/console_table.dart';

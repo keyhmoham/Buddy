@@ -11,6 +11,7 @@ import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/app_time_fields.dart';
+import '../../../design/widgets/settings_kit.dart';
 import '../../../domain/models/bot.dart';
 import 'routine_time_text.dart';
 

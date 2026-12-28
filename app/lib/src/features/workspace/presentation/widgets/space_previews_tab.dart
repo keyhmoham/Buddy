@@ -58,7 +58,7 @@ class _SpacePreviewsTabState extends ConsumerState<SpacePreviewsTab> {
     try {
       await ref.read(_previews.notifier).remove(p);
     } catch (e) {
-      if (mounted) context.showMessage(context.l10n.removeFailed(e));
+      if (mounted) context.showMessage(context.l10n.removeFailed(errorText(e)));
     }
   }
 

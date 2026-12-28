@@ -8,7 +8,7 @@ import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/widgets/app_chip.dart';
 import '../../../../design/widgets/app_form.dart';
-import '../../../../design/widgets/app_inputs.dart';
+import '../../../../design/widgets/app_text_field.dart';
 import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/row_parts.dart';
 import '../../../../design/widgets/skeleton.dart';

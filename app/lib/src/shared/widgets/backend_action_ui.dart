@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/utils/billing_units.dart';
 import '../../core/utils/context_extensions.dart';
+import '../../core/utils/error_text.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/widgets/app_amount_field.dart';
@@ -16,6 +17,7 @@ import '../../design/widgets/app_pairs_editor.dart';
 import '../../design/widgets/app_tags_field.dart';
 import '../../design/widgets/app_text_field.dart';
 import '../../design/widgets/app_time_fields.dart';
+import '../../design/widgets/settings_kit.dart';
 import 'backend_action_fields.dart';
 
 /// Opens the standard validated action form used by every backend operation.
@@ -164,7 +166,7 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
         body[f.name] = value;
       }
     } catch (error) {
-      say(context.l10n.checkTheForm(error));
+      say(context.l10n.checkTheForm(errorText(error)));
       return;
     }
     if (missing.isNotEmpty) {
