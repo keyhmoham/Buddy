@@ -9,10 +9,12 @@ import '../../../data/providers.dart';
 import '../../../data/repositories/my_bots.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/page_app_bar.dart';
+import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/page_tiles.dart';
+import '../../../design/widgets/panel_header.dart';
+import '../../../design/widgets/panel_scaffold.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/soft_search_field.dart';
 import '../../../domain/models/bot.dart';
@@ -24,16 +26,19 @@ import '../../messengers/presentation/network_mark.dart';
 import '../../messengers/presentation/new_messenger_chat.dart';
 import '../../messengers/presentation/row_avatar.dart';
 
+/// Opens the new-chat sheet; what it pops with, or null when it was closed.
+Future<Object?> showNewChat(BuildContext context) => showAppSheet<Object>(context, const NewChatSheet());
+
 /// Picks who to start a direct chat with: a person or agent found by @handle,
-/// or one of the account's own agents. Pops with the chosen account id.
-class NewChatPage extends ConsumerStatefulWidget {
-  const NewChatPage({super.key});
+/// or one of the account's own agents. Pops with the chosen account id. Shown with [showNewChat].
+class NewChatSheet extends ConsumerStatefulWidget {
+  const NewChatSheet({super.key});
 
   @override
-  ConsumerState<NewChatPage> createState() => _NewChatPageState();
+  ConsumerState<NewChatSheet> createState() => _NewChatSheetState();
 }
 
-class _NewChatPageState extends ConsumerState<NewChatPage> {
+class _NewChatSheetState extends ConsumerState<NewChatSheet> {
   final _query = TextEditingController();
   List<AccountSummary> _results = const [];
   List<Bot> _foundAgents = const [];
@@ -176,54 +181,37 @@ class _NewChatPageState extends ConsumerState<NewChatPage> {
     );
     final nothing =
         raw.isNotEmpty && !_searching && people.isEmpty && byName.isEmpty && _foundAgents.isEmpty && agents.isEmpty;
-    return Scaffold(
-      appBar: PageAppBar(
-        title: Text(context.l10n.newChat),
-        leading: BackButton(onPressed: () => Navigator.of(context).pop()),
+    return PanelScaffold(
+      header: PanelHeader(title: context.l10n.newChat, onClose: () => Navigator.of(context).pop()),
+      toolbar: SoftSearchField(
+        controller: _query,
+        autofocus: true,
+        hintText: context.l10n.searchPeopleAndAgentsByHandle,
+        onChanged: (v) {
+          setState(() {});
+          _search(v);
+        },
+        trailing: _searching
+            ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+            : null,
       ),
-      body: Column(
+      body: ListView(
+        padding: context.insets(const EdgeInsets.only(bottom: 28)),
         children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
-            child: SoftSearchField(
-              controller: _query,
-              autofocus: true,
-              hintText: context.l10n.searchPeopleAndAgentsByHandle,
-              onChanged: (v) {
-                setState(() {});
-                _search(v);
-              },
-              trailing: _searching
-                  ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : null,
-            ),
-          ),
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(
-                context.metrics.gutter,
-                0,
-                context.metrics.gutter,
-                context.space(24) + MediaQuery.paddingOf(context).bottom,
-              ),
-              children: [
-                if (people.isNotEmpty) ...[SectionTitle(t('People', 'افراد')), ListCard(children: people)],
-                if (byName.isNotEmpty) ...[
-                  SectionTitle(t('By this name or number', 'با همین نام یا شماره')),
-                  ListCard(children: byName),
-                ],
-                if (_foundAgents.isNotEmpty) ...[
-                  SectionTitle(t('Agents', 'عامل‌ها')),
-                  ListCard(children: [..._foundAgents.map(agent)]),
-                ],
-                if (agents.isNotEmpty) ...[
-                  SectionTitle(context.l10n.yourAgents),
-                  ListCard(children: [...agents.map(agent)]),
-                ],
-                if (nothing) NothingHere(icon: AppIcons.userRoundSearch, title: context.l10n.nobodyFoundFor(raw)),
-              ],
-            ),
-          ),
+          if (people.isNotEmpty) ...[SectionTitle(t('People', 'افراد')), ListCard(children: people)],
+          if (byName.isNotEmpty) ...[
+            SectionTitle(t('By this name or number', 'با همین نام یا شماره')),
+            ListCard(children: byName),
+          ],
+          if (_foundAgents.isNotEmpty) ...[
+            SectionTitle(t('Agents', 'عامل‌ها')),
+            ListCard(children: [..._foundAgents.map(agent)]),
+          ],
+          if (agents.isNotEmpty) ...[
+            SectionTitle(context.l10n.yourAgents),
+            ListCard(children: [...agents.map(agent)]),
+          ],
+          if (nothing) NothingHere(icon: AppIcons.userRoundSearch, title: context.l10n.nobodyFoundFor(raw)),
         ],
       ),
     );

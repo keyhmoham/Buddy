@@ -16,6 +16,7 @@ import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/settings_kit.dart';
 import '../../../domain/models/gateway_exception.dart';
 import '../../../domain/models/messenger_login.dart';
+import '../data/agents_outside.dart';
 import 'ai_messengers_section.dart';
 import 'login_flow_sheet.dart';
 import 'network_tile.dart';
@@ -108,8 +109,7 @@ class _MessengersPanelState extends State<MessengersPanel> {
       if (!sure || !mounted) return;
     }
     try {
-      await widget.api.setAgentsOutside(p.id, l.id, on: on);
-      await widget.repo.refreshPlatforms();
+      await setAgentsOutside(widget.api, widget.repo, p.id, l.id, on: on);
     } on GatewayException catch (e) {
       if (mounted) context.showMessage(e.message);
     }

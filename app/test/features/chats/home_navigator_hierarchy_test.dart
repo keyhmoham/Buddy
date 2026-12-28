@@ -1,14 +1,15 @@
 import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/domain/models/messenger_group.dart';
 import 'package:buddy/src/domain/models/messenger_login.dart';
+import 'package:buddy/src/features/chats/presentation/new_chat_page.dart';
 import 'package:buddy/src/features/feed/presentation/search_feed_screen.dart';
 import 'package:buddy/src/features/messengers/presentation/groups/new_group_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/find_parts.dart';
 import '../messengers/fakes.dart';
 import '../messengers/themed.dart';
-import '../../support/find_parts.dart';
 
 /// On a phone the home screen draws its floating app bar and tab pill as
 /// siblings of the tab bodies. A route is only above them when it lives on the
@@ -70,11 +71,11 @@ void main() {
     );
   }
 
-  testWidgets('the New room or group page and its people sheet open above the home chrome', (tester) async {
+  testWidgets('the New room or group form and its people sheet open above the home chrome', (tester) async {
     await openHome(tester);
     await compose(tester, 'New room or group');
-    expect(find.byType(NewGroupPage), findsOneWidget);
-    expectOnRoot(tester, find.byType(NewGroupPage), 'the new room or group page');
+    expect(find.byType(NewGroupForm), findsOneWidget);
+    expectOnRoot(tester, find.byType(NewGroupForm), 'the new room or group form');
     // The room is the first choice; a network's group form is the next.
     await tester.tap(chipNamed('WhatsApp'));
     await tester.pump(const Duration(milliseconds: 300));
@@ -87,11 +88,11 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('the in-app New chat page opens above the home chrome', (tester) async {
+  testWidgets('the in-app New chat sheet opens above the home chrome', (tester) async {
     await openHome(tester);
     await compose(tester, 'New chat');
-    expect(find.byTooltip('Back'), findsOneWidget);
-    expectOnRoot(tester, find.byTooltip('Back'), 'the New chat page');
+    expect(find.byType(NewChatSheet), findsOneWidget);
+    expectOnRoot(tester, find.byType(NewChatSheet), 'the New chat sheet');
     await tester.pumpWidget(const SizedBox());
   });
 }

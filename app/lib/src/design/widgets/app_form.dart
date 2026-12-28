@@ -29,6 +29,7 @@ class AppFormFrame extends StatelessWidget {
     this.cancel,
     this.cancels = true,
     this.formKey,
+    this.submitKey,
   });
   final String title;
   final String? subtitle;
@@ -49,6 +50,9 @@ class AppFormFrame extends StatelessWidget {
   /// Off for something that is only read: one button is enough.
   final bool cancels;
   final GlobalKey<FormState>? formKey;
+
+  /// Of the main button, for tests.
+  final Key? submitKey;
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +96,7 @@ class AppFormFrame extends StatelessWidget {
                 ],
                 Expanded(
                   child: FilledButton(
+                    key: submitKey,
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
                       textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: context.text.body),

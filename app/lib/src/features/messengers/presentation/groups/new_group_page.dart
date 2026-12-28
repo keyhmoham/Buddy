@@ -13,10 +13,11 @@ import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/widgets/app_chip.dart';
+import '../../../../design/widgets/app_form.dart';
 import '../../../../design/widgets/app_inputs.dart';
 import '../../../../design/widgets/app_text_field.dart';
-import '../../../../design/widgets/page_app_bar.dart';
 import '../../../../design/widgets/picture_pick.dart';
+import '../../../../design/widgets/row_parts.dart';
 import '../../../../design/widgets/settings_kit.dart';
 import '../../../../domain/models/chat_summary.dart';
 import '../../../../domain/models/gateway_exception.dart';
@@ -50,7 +51,7 @@ Future<PickedAttachment?> pickGroupPicture() async {
 /// Makes a group on one of the person's connected messengers. Returns the new chat as a row of the
 /// Chats list, or null when none was made.
 ///
-/// With [onCreateSpace] the page is also where a Decillion room is made (the first choice of "where"): one form for a room
+/// With [onCreateSpace] the form is also where a Decillion room is made (the first choice of "where"): one form for a room
 /// and for a group on a network. The callback gets the name and does the creating; the page then closes with no chat.
 Future<ChatSummary?> promptNewGroup(
   BuildContext context, {
@@ -79,15 +80,14 @@ Future<ChatSummary?> promptNewGroup(
     context.showMessage(context.l10n.noneOfYourConnectedMessengersCan2);
     return null;
   }
-  final chat = await Navigator.of(context).push<BridgedChat>(
-    MaterialPageRoute(
-      builder: (_) => NewGroupPage(
-        repo: repo,
-        api: api,
-        offers: offers,
-        pickPicture: pickPicture ?? pickGroupPicture,
-        onCreateSpace: onCreateSpace,
-      ),
+  final chat = await showAppForm<BridgedChat>(
+    context,
+    NewGroupForm(
+      repo: repo,
+      api: api,
+      offers: offers,
+      pickPicture: pickPicture ?? pickGroupPicture,
+      onCreateSpace: onCreateSpace,
     ),
   );
   if (chat == null) return null;
@@ -112,8 +112,8 @@ String _timerLabelText(int ms) {
   return '$d days';
 }
 
-class NewGroupPage extends StatefulWidget {
-  const NewGroupPage({
+class NewGroupForm extends StatefulWidget {
+  const NewGroupForm({
     super.key,
     required this.repo,
     required this.api,
@@ -128,10 +128,10 @@ class NewGroupPage extends StatefulWidget {
   final Future<bool> Function(String name)? onCreateSpace;
 
   @override
-  State<NewGroupPage> createState() => _NewGroupPageState();
+  State<NewGroupForm> createState() => _NewGroupFormState();
 }
 
-class _NewGroupPageState extends State<NewGroupPage> {
+class _NewGroupFormState extends State<NewGroupForm> {
   // Room first when this page can make one; the networks follow.
   late bool _decillion = widget.onCreateSpace != null;
   late GroupOffer _offer = widget.offers.isNotEmpty
@@ -287,137 +287,129 @@ class _NewGroupPageState extends State<NewGroupPage> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final type = _type;
     final problem = _problem;
     final withRoom = widget.onCreateSpace != null;
     final multiNet = widget.offers.length > 1 || withRoom;
-    Widget whereField() => AppChoiceField<String>(
-      label: context.l10n.messenger,
-      value: _decillion ? _decillionId : _offer.platform.id,
-      choices: [
-        if (withRoom) const AppChoice(_decillionId, 'Decillion'),
-        for (final o in widget.offers) AppChoice(o.platform.id, o.platform.name),
-      ],
-      onChanged: _chooseNetwork,
-    );
+    final title = withRoom ? context.l10n.newRoomOrGroup : context.l10n.newGroup;
+    final where = multiNet
+        ? AppChoiceField<String>(
+            label: context.l10n.messenger,
+            value: _decillion ? _decillionId : _offer.platform.id,
+            choices: [
+              if (withRoom) const AppChoice(_decillionId, 'Decillion'),
+              for (final o in widget.offers) AppChoice(o.platform.id, o.platform.name),
+            ],
+            onChanged: _chooseNetwork,
+          )
+        : null;
     if (_decillion) {
-      return Scaffold(
-        appBar: PageAppBar(title: Text(context.l10n.newRoomOrGroup)),
-        body: SafeArea(
-          child: ListView(
-            padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
-            children: [
-              whereField(),
-              SizedBox(height: context.space(AppSpacing.md)),
-              AppTextField(
-                key: const ValueKey('room-name'),
-                label: context.l10n.workspaceName,
+      return AppFormFrame(
+        title: title,
+        submitKey: const ValueKey('create-room'),
+        submit: context.l10n.create,
+        busy: _busy,
+        error: _error,
+        onSubmit: _name.text.trim().isEmpty ? null : _createSpace,
+        children: [
+          ?where,
+          AppTextField(
+            key: const ValueKey('room-name'),
+            label: context.l10n.roomName,
+            controller: _name,
+            autofocus: true,
+            capitals: TextCapitalization.sentences,
+            action: TextInputAction.done,
+            onSubmitted: (_) => _createSpace(),
+          ),
+        ],
+      );
+    }
+    return AppFormFrame(
+      title: title,
+      subtitle: _offer.platform.name,
+      submitKey: const ValueKey('create-group'),
+      submit: context.l10n.createGroupOn(_offer.platform.name),
+      busy: _busy,
+      // What is still missing shows once the person has started, so an empty form is not a row of complaints.
+      error: _error.isNotEmpty
+          ? _error
+          : (problem.isNotEmpty && (_name.text.isNotEmpty || _people.isNotEmpty) ? problem : ''),
+      onSubmit: problem.isNotEmpty ? null : _create,
+      children: [
+        ?where,
+        if (_offer.platform.logins.length > 1)
+          AppChoiceField<String>(
+            label: context.l10n.account,
+            value: _login,
+            choices: [for (final l in _offer.platform.logins) AppChoice(l.id, l.label)],
+            onChanged: (v) => setState(() {
+              _login = v;
+              _people.clear();
+            }),
+          ),
+        if (_offer.types.types.length > 1)
+          AppChoiceField<String>(
+            label: context.l10n.kindOfGroup,
+            value: type.id,
+            choices: [
+              for (final t in _offer.types.types) AppChoice(t.id, t.description.isEmpty ? t.id : t.description),
+            ],
+            onChanged: (v) => setState(() => _type = _offer.types.types.firstWhere((t) => t.id == v)),
+          ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            if (type.avatar.allowed) ...[
+              PicturePick(
+                key: const ValueKey('group-picture'),
+                size: 68,
+                label: context.l10n.groupPicture,
+                picture: _picture == null ? null : MemoryImage(Uint8List.fromList(_picture!.bytes)),
+                onTap: _pickPicture,
+                onClear: _picture == null ? null : () => setState(() => _picture = null),
+              ),
+              SizedBox(width: context.space(AppSpacing.md)),
+            ],
+            Expanded(
+              child: AppTextField(
+                key: const ValueKey('group-name'),
+                label: type.name.required ? context.l10n.name : context.l10n.nameOptional,
                 controller: _name,
                 autofocus: true,
                 capitals: TextCapitalization.sentences,
-                onSubmitted: (_) => _createSpace(),
+                maxLength: type.name.maxLength > 0 ? type.name.maxLength : null,
               ),
-              SizedBox(height: context.space(AppSpacing.lg)),
-              FilledButton(
-                key: const ValueKey('create-room'),
-                onPressed: _busy || _name.text.trim().isEmpty ? null : _createSpace,
-                child: _busy
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : Text(context.l10n.create),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-    return Scaffold(
-      appBar: PageAppBar(title: Text(withRoom ? context.l10n.newRoomOrGroup : context.l10n.newGroup)),
-      body: SafeArea(
-        child: ListView(
-          padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
-          children: [
-            if (multiNet) ...[whereField(), SizedBox(height: context.space(AppSpacing.md))],
-            if (_offer.platform.logins.length > 1) ...[
-              AppChoiceField<String>(
-                label: context.l10n.account,
-                value: _login,
-                choices: [for (final l in _offer.platform.logins) AppChoice(l.id, l.label)],
-                onChanged: (v) => setState(() {
-                  _login = v;
-                  _people.clear();
-                }),
-              ),
-              SizedBox(height: context.space(AppSpacing.md)),
-            ],
-            if (_offer.types.types.length > 1) ...[
-              AppChoiceField<String>(
-                label: context.l10n.kindOfGroup,
-                value: type.id,
-                choices: [
-                  for (final t in _offer.types.types) AppChoice(t.id, t.description.isEmpty ? t.id : t.description),
-                ],
-                onChanged: (v) => setState(() => _type = _offer.types.types.firstWhere((t) => t.id == v)),
-              ),
-              SizedBox(height: context.space(AppSpacing.md)),
-            ],
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (type.avatar.allowed) ...[
-                  PicturePick(
-                    key: const ValueKey('group-picture'),
-                    size: 68,
-                    label: context.l10n.groupPicture,
-                    picture: _picture == null ? null : MemoryImage(Uint8List.fromList(_picture!.bytes)),
-                    onTap: _pickPicture,
-                    onClear: _picture == null ? null : () => setState(() => _picture = null),
-                  ),
-                  SizedBox(width: context.space(AppSpacing.md)),
-                ],
-                Expanded(
-                  child: AppTextField(
-                    key: const ValueKey('group-name'),
-                    label: type.name.required ? context.l10n.name : context.l10n.nameOptional,
-                    controller: _name,
-                    autofocus: true,
-                    capitals: TextCapitalization.sentences,
-                    maxLength: type.name.maxLength > 0 ? type.name.maxLength : null,
-                  ),
-                ),
-              ],
             ),
-            if (type.topic.allowed) ...[
-              SizedBox(height: context.space(AppSpacing.md)),
-              AppTextField(
-                key: const ValueKey('group-topic'),
-                label: type.topic.required ? context.l10n.topic : context.l10n.topicOptional,
-                controller: _topic,
-                maxLength: type.topic.maxLength > 0 ? type.topic.maxLength : null,
-              ),
+          ],
+        ),
+        if (type.topic.allowed)
+          AppTextField(
+            key: const ValueKey('group-topic'),
+            label: type.topic.required ? context.l10n.topic : context.l10n.topicOptional,
+            controller: _topic,
+            maxLength: type.topic.maxLength > 0 ? type.topic.maxLength : null,
+          ),
+        if (type.username.allowed)
+          AppTextField(
+            key: const ValueKey('group-username'),
+            label: type.username.required ? context.l10n.username : context.l10n.usernameOptional,
+            controller: _username,
+            maxLength: type.username.maxLength > 0 ? type.username.maxLength : null,
+          ),
+        if (type.disappear.allowed && type.disappear.timers.isNotEmpty)
+          AppChoiceField<int>(
+            label: context.l10n.disappearingMessages,
+            value: _disappear,
+            choices: [
+              AppChoice(0, context.l10n.off),
+              for (final t in type.disappear.timers) AppChoice(t, timerLabel(t)),
             ],
-            if (type.username.allowed) ...[
-              SizedBox(height: context.space(AppSpacing.md)),
-              AppTextField(
-                key: const ValueKey('group-username'),
-                label: type.username.required ? context.l10n.username : context.l10n.usernameOptional,
-                controller: _username,
-                maxLength: type.username.maxLength > 0 ? type.username.maxLength : null,
-              ),
-            ],
-            if (type.disappear.allowed && type.disappear.timers.isNotEmpty) ...[
-              SizedBox(height: context.space(AppSpacing.md)),
-              AppChoiceField<int>(
-                label: context.l10n.disappearingMessages,
-                value: _disappear,
-                choices: [
-                  AppChoice(0, context.l10n.off),
-                  for (final t in type.disappear.timers) AppChoice(t, timerLabel(t)),
-                ],
-                onChanged: (v) => setState(() => _disappear = v),
-              ),
-            ],
-            SizedBox(height: context.space(AppSpacing.lg)),
+            onChanged: (v) => setState(() => _disappear = v),
+          ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             Row(
               children: [
                 Expanded(child: AppFieldLabel(_peopleLabel(type.participants))),
@@ -432,11 +424,10 @@ class _NewGroupPageState extends State<NewGroupPage> {
             if (_people.isEmpty)
               Text(
                 type.participants.allowed ? context.l10n.noOneYet : context.l10n.thisKindOfGroupStartsWith,
-                style: TextStyle(color: scheme.onSurfaceVariant),
+                style: AppRow.subtitleStyle(context),
               )
             else
-              Wrap(
-                spacing: context.space(AppSpacing.xs),
+              AppChips(
                 children: [
                   for (final p in _people)
                     AppChip(
@@ -446,35 +437,9 @@ class _NewGroupPageState extends State<NewGroupPage> {
                     ),
                 ],
               ),
-            SizedBox(height: context.space(AppSpacing.lg)),
-            if (_error.isNotEmpty)
-              Padding(
-                padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.sm)),
-                child: Text(
-                  _error,
-                  key: const ValueKey('group-error'),
-                  style: TextStyle(color: scheme.error),
-                ),
-              ),
-            if (problem.isNotEmpty && (_name.text.isNotEmpty || _people.isNotEmpty))
-              Padding(
-                padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.sm)),
-                child: Text(
-                  problem,
-                  key: const ValueKey('group-problem'),
-                  style: TextStyle(color: scheme.onSurfaceVariant, fontSize: context.text.label),
-                ),
-              ),
-            FilledButton(
-              key: const ValueKey('create-group'),
-              onPressed: _busy || problem.isNotEmpty ? null : _create,
-              child: _busy
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(context.l10n.createGroupOn(_offer.platform.name)),
-            ),
           ],
         ),
-      ),
+      ],
     );
   }
 
