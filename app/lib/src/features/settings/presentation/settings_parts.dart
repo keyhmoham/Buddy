@@ -8,10 +8,10 @@ import '../../../design/customization/theme_pack.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/app_tag.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/row_parts.dart';
-import '../../../design/widgets/sky_ui.dart';
 import '../../../shared/widgets/avatar.dart';
 
 /// Rebuilds a row with the messengers it counts.
@@ -77,7 +77,7 @@ class LinkTile extends StatelessWidget implements SubtitledRow {
     label: label,
     subtitle: subtitle,
     onTap: onTap,
-    trailing: onTap == null ? SoftMetaChip(label: context.l10n.soon, accent: context.palette.secondary) : null,
+    trailing: onTap == null ? AppTag(context.l10n.soon, color: context.palette.secondary) : null,
   );
 }
 

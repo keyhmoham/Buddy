@@ -14,9 +14,11 @@ import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/near_end.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/panel_empty.dart';
+import '../../../design/widgets/panel_header.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/sheet_body.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../design/widgets/soft_search_field.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/post.dart';
 import '../../../domain/models/uploaded_file.dart';
@@ -116,36 +118,24 @@ class _SearchPanelState extends State<SearchPanel> with SingleTickerProviderStat
           );
     final inSheet = AppSheetScope.inBottomSheetOf(context);
     return Padding(
-      padding: context.insets(EdgeInsets.fromLTRB(compact ? 14 : 24, 18, compact ? 14 : 24, 12)),
+      padding: context.insets(EdgeInsets.fromLTRB(compact ? 16 : 24, inSheet ? 4 : 18, compact ? 16 : 24, 12)),
       child: SheetBody(
         top: Column(
           children: [
-            Row(
-              children: [
-                Icon(AppIcons.search, size: context.iconSize(30)),
-                SizedBox(width: context.space(12)),
-                Expanded(
-                  child: Text(
-                    widget.feed
-                        ? context.l10n.explore
-                        : compact
-                        ? context.l10n.discover
-                        : context.l10n.searchDiscover,
-                    style: TextStyle(fontSize: context.text.title, fontWeight: context.weight(700)),
-                  ),
-                ),
-                IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(AppIcons.close)),
-              ],
+            PanelHeader(
+              title: widget.feed
+                  ? context.l10n.explore
+                  : compact
+                  ? context.l10n.discover
+                  : context.l10n.searchDiscover,
+              onClose: inSheet ? null : () => Navigator.pop(context),
             ),
-            SizedBox(height: context.space(18)),
-            TextField(
+            SizedBox(height: context.space(12)),
+            SoftSearchField(
               controller: searchField,
               autofocus: true,
               onChanged: (value) => setState(() => query = value),
-              decoration: InputDecoration(
-                prefixIcon: const Icon(AppIcons.search),
-                hintText: _local ? context.l10n.search3(widget.workspace) : context.l10n.searchAllOfBuddy,
-              ),
+              hintText: _local ? context.l10n.search3(widget.workspace) : context.l10n.searchAllOfBuddy,
             ),
             SizedBox(height: context.space(9)),
             _SearchSectionNav(

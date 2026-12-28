@@ -19,7 +19,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
             SettingsInfoRow(label: context.l10n.email, value: '${me['email'] ?? ''}'),
             SettingsInfoRow(
               label: context.l10n.emailStatus,
-              trailing: SettingsPill(
+              trailing: AppTag(
                 verified ? context.l10n.verified : context.l10n.notVerified,
                 icon: verified ? AppIcons.circleCheck : AppIcons.circleAlert,
                 color: verified ? AppColors.successOf(context) : AppColors.warningOf(context),
@@ -162,7 +162,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          EyebrowLabel(context.l10n.availableBalance),
+          Text(context.l10n.availableBalance, style: AppRow.subtitleStyle(context)),
           const SizedBox(height: AppSpacing.xs + 2),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,

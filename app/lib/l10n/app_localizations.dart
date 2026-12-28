@@ -17411,7 +17411,7 @@ abstract class AppLocalizations {
   /// No description provided for @chooseWhereShouldLiveAWorkspace.
   ///
   /// In en, this message translates to:
-  /// **'Choose where {listingName} should live — a workspace or a direct chat.'**
+  /// **'Choose where {listingName} goes: a workspace or a direct chat.'**
   String chooseWhereShouldLiveAWorkspace(Object listingName);
 
   /// No description provided for @createAWorkspaceOrOpenA.
@@ -17435,13 +17435,13 @@ abstract class AppLocalizations {
   /// No description provided for @pickOneOfYourBotsAnd.
   ///
   /// In en, this message translates to:
-  /// **'Pick one of your bots and set how it is listed.'**
+  /// **'Pick one of your agents or apps and set how it is listed.'**
   String get pickOneOfYourBotsAnd;
 
   /// No description provided for @youHaveNoBotsYetCreate.
   ///
   /// In en, this message translates to:
-  /// **'You have no bots yet. Create an agent or app first.'**
+  /// **'You have no agents or apps yet. Create one first.'**
   String get youHaveNoBotsYetCreate;
 
   /// No description provided for @bot.
@@ -17465,7 +17465,7 @@ abstract class AppLocalizations {
   /// No description provided for @leaveEmptyToUseTheBot.
   ///
   /// In en, this message translates to:
-  /// **'Leave empty to use the bot’s name.'**
+  /// **'Leave empty to use its own name.'**
   String get leaveEmptyToUseTheBot;
 
   /// No description provided for @freeToAddUsageIsStill2.

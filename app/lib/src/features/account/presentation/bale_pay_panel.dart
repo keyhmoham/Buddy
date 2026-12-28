@@ -13,10 +13,10 @@ import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/panel_header.dart';
 import '../../../design/widgets/panel_scaffold.dart';
 import '../../../design/widgets/quiet_list.dart';
-import '../../../design/widgets/sky_ui.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../../../domain/models/bale_pay.dart';
 import '../../../domain/models/gateway_exception.dart';
@@ -221,8 +221,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
   List<Widget> _packs(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return [
-      EyebrowLabel(context.l10n.chooseAPack),
-      SizedBox(height: context.space(AppSpacing.sm)),
+      SectionTitle(context.l10n.chooseAPack),
       QuietList(
         children: [
           for (final p in widget.info.packs)
@@ -333,9 +332,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
       ),
       if (_error != null) ...[SizedBox(height: context.space(AppSpacing.sm)), _Notice(_error!, error: true)],
       if (_status == BalePayStatus.pending) ...[
-        SizedBox(height: context.space(AppSpacing.md)),
-        EyebrowLabel(context.l10n.yourCode),
-        const SizedBox(height: AppSpacing.xs + 2),
+        SectionTitle(context.l10n.yourCode),
         SoftCard(
           padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm + 2)),
           child: Row(

@@ -10,13 +10,13 @@ import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/app_tag.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../design/widgets/status_tag.dart';
 import '../../../domain/models/llm_provider.dart';
 import '../../../shared/console/console_cards.dart';
 import '../../../shared/console/console_text.dart';
@@ -198,7 +198,7 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
                     ],
                   ),
                 ),
-                if (p.isDefault) StatusTag(context.l10n.defaultLabel, AppColors.primaryOf(context)),
+                if (p.isDefault) AppTag(context.l10n.defaultLabel, color: AppColors.primaryOf(context)),
                 PackSwitch(
                   value: p.enabled,
                   onChanged: (v) => _quick(p, enabled: v),

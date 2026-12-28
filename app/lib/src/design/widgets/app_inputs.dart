@@ -274,6 +274,40 @@ class AppSwitchCard extends StatelessWidget {
   }
 }
 
+/// Something to agree to or to tick in a form: all of its line can be tapped.
+class AppCheckRow extends StatelessWidget {
+  const AppCheckRow({super.key, required this.label, required this.value, required this.onChanged, this.color});
+  final String label;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  /// Of the words, where it is not on the usual ground.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: InkWell(
+      customBorder: context.style.shape(AppShape.controlOf(context)),
+      onTap: onChanged == null ? null : () => onChanged!(!value),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(
+          children: [
+            Checkbox(value: value, onChanged: onChanged == null ? null : (v) => onChanged!(v ?? false)),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(fontSize: context.text.label, height: 1.4, color: color ?? context.palette.ink),
+              ),
+            ),
+            SizedBox(width: context.space(12)),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 /// A destructive confirmation: the action button stays disabled until the
 /// operator ticks that they understand.
 class AppConfirmCheck extends StatelessWidget {
@@ -283,27 +317,15 @@ class AppConfirmCheck extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: scheme.errorContainer.withValues(alpha: .45),
-      shape: context.style.shape(AppShape.innerOf(context)),
-      clipBehavior: Clip.antiAlias,
-      child: CheckboxListTile(
-        value: value,
-        onChanged: (v) => onChanged(v ?? false),
-        controlAffinity: ListTileControlAffinity.leading,
-        title: Text(
-          label,
-          style: TextStyle(
-            fontSize: context.text.label,
-            fontWeight: context.weight(600),
-            color: scheme.onErrorContainer,
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Material(
+    color: context.palette.danger.withValues(alpha: .12),
+    shape: context.style.shape(AppShape.innerOf(context)),
+    clipBehavior: Clip.antiAlias,
+    child: Padding(
+      padding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
+      child: AppCheckRow(label: label, value: value, onChanged: onChanged),
+    ),
+  );
 }
 
 /// A thin rounded progress meter that animates to [value] (0–1).
@@ -334,35 +356,4 @@ class AppMeter extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A [ListTile] that turns something on and off.
-class AppSwitchTile extends StatelessWidget {
-  const AppSwitchTile({
-    super.key,
-    required this.title,
-    required this.value,
-    required this.onChanged,
-    this.subtitle,
-    this.secondary,
-    this.contentPadding,
-  });
-  final Widget title;
-  final Widget? subtitle, secondary;
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-  final EdgeInsetsGeometry? contentPadding;
-
-  @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: ListTile(
-      contentPadding: contentPadding,
-      leading: secondary,
-      title: title,
-      subtitle: subtitle,
-      enabled: onChanged != null,
-      onTap: onChanged == null ? null : () => onChanged!(!value),
-      trailing: PackSwitch(value: value, onChanged: onChanged),
-    ),
-  );
 }

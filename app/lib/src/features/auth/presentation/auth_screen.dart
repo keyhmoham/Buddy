@@ -11,6 +11,7 @@ import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../data/services/federated_sign_in.dart';
 import '../../../data/services/session.dart';
+import '../../../design/customization/app_style.dart';
 import '../../../design/customization/props/color_props.dart';
 import '../../../design/customization/theme_pack_controller.dart';
 import '../../../design/theme/app_settings.dart';
@@ -19,6 +20,7 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_text_field.dart';
+import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/sky_backdrop.dart';
@@ -361,18 +363,20 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
                               final name => name,
                             }
                           : 'Buddy',
-                      style: Theme.of(
-                        context,
-                      ).textTheme.headlineSmall?.copyWith(fontWeight: context.weight(700), letterSpacing: -0.5),
+                      style: TextStyle(
+                        fontSize: context.text.title,
+                        height: 1.3,
+                        fontWeight: context.weight(700),
+                        color: context.palette.ink,
+                      ),
                     ),
                     SizedBox(height: context.space(4)),
                     Text(
                       PlatformMode.active
                           ? context.l10n.signInOrCreateYourAccount
                           : context.l10n.yourFederatedAgenticWorkspace,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: context.text.body, height: 1.5, color: context.palette.secondary),
                     ),
                     SizedBox(height: context.space(28)),
                     _panel(context, busy),
@@ -466,12 +470,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
             SizedBox(height: context.space(8)),
             Row(
               children: [
-                const Expanded(child: Divider()),
+                const Expanded(child: RowLine(inset: 0)),
                 Padding(
                   padding: context.insets(const EdgeInsets.symmetric(horizontal: 10)),
-                  child: Text(inLanguage('OR', 'یا')),
+                  child: Text(inLanguage('or', 'یا'), style: AppRow.subtitleStyle(context)),
                 ),
-                const Expanded(child: Divider()),
+                const Expanded(child: RowLine(inset: 0)),
               ],
             ),
             SizedBox(height: context.space(10)),

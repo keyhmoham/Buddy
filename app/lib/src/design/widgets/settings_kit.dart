@@ -15,7 +15,6 @@ import 'page_tiles.dart';
 import 'panel_empty.dart';
 import 'quiet_list.dart';
 import 'row_parts.dart';
-import 'sky_ui.dart';
 
 /// The settings vocabulary: captioned groups of rows, picker rows that open
 /// a sheet, key/value rows, empty and error states, and one pull-to-refresh
@@ -311,17 +310,6 @@ class SettingsError extends StatelessWidget {
       ],
     ),
   );
-}
-
-/// A coloured pill for a status such as "Verified" or "This device".
-class SettingsPill extends StatelessWidget {
-  const SettingsPill(this.label, {super.key, this.color, this.icon});
-  final String label;
-  final Color? color;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) => SoftMetaChip(label: label, icon: icon, accent: color);
 }
 
 // ---------------------------------------------------------------- refresh

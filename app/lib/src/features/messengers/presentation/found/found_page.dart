@@ -10,6 +10,7 @@ import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/theme_surface.dart';
+import '../../../../design/widgets/app_text_field.dart';
 import '../../../../design/widgets/corner_clip.dart';
 import '../../../../design/widgets/page_app_bar.dart';
 import '../../../../design/widgets/segmented_tab_bar.dart';
@@ -761,12 +762,12 @@ class _FirstMessageState extends State<_FirstMessage> {
     crossAxisAlignment: CrossAxisAlignment.end,
     children: [
       Expanded(
-        child: TextField(
+        child: AppTextField(
           key: const ValueKey('found-first-message'),
           controller: _text,
-          minLines: 1,
           maxLines: 5,
-          decoration: InputDecoration(hintText: inlineText(context, 'Write a first message', 'نخستین پیام را بنویسید')),
+          capitals: TextCapitalization.sentences,
+          hint: inlineText(context, 'Write a first message', 'نخستین پیام را بنویسید'),
         ),
       ),
       SizedBox(width: context.space(8)),

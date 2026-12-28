@@ -7,8 +7,9 @@ import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/widgets/app_form.dart';
-import '../../../../design/widgets/app_inputs.dart';
 import '../../../../design/widgets/app_text_field.dart';
+import '../../../../design/widgets/page_parts.dart';
+import '../../../../design/widgets/quiet_list.dart';
 import '../../../../domain/models/messenger.dart';
 
 /// A file the person chose to send.
@@ -166,24 +167,23 @@ class _PollFormState extends State<_PollForm> {
               ),
           ],
         ),
-        Column(
-          children: [
-            if (!caps.pollMultipleOnly)
-              AppSwitchTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.l10n.allowSeveralAnswers),
-                value: _multiple,
-                onChanged: (v) => setState(() => _multiple = v),
-              ),
-            if (caps.pollHiddenVotes)
-              AppSwitchTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.l10n.hideResultsUntilThePollEnds),
-                value: _hidden,
-                onChanged: (v) => setState(() => _hidden = v),
-              ),
-          ],
-        ),
+        if (!caps.pollMultipleOnly || caps.pollHiddenVotes)
+          ListCard(
+            children: [
+              if (!caps.pollMultipleOnly)
+                QuietSwitchTile(
+                  label: context.l10n.allowSeveralAnswers,
+                  value: _multiple,
+                  onChanged: (v) => setState(() => _multiple = v),
+                ),
+              if (caps.pollHiddenVotes)
+                QuietSwitchTile(
+                  label: context.l10n.hideResultsUntilThePollEnds,
+                  value: _hidden,
+                  onChanged: (v) => setState(() => _hidden = v),
+                ),
+            ],
+          ),
       ],
     );
   }

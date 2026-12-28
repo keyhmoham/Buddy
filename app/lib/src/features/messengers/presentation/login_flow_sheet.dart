@@ -15,7 +15,6 @@ import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/quiet_list.dart';
-import '../../../design/widgets/sky_ui.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../../../domain/models/gateway_exception.dart';
 import '../../../domain/models/messenger_login.dart';
@@ -217,22 +216,11 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
                     PlatformBadge(platform: widget.platform.id, size: 48),
                     SizedBox(width: context.space(14)),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          EyebrowLabel(context.l10n.connect),
-                          Text(
-                            widget.platform.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: context.text.title,
-                              height: 1.15,
-                              letterSpacing: -.4,
-                              fontWeight: context.weight(700),
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        widget.platform.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: context.text.title, height: 1.2, fontWeight: context.weight(700)),
                       ),
                     ),
                     IconButton(tooltip: context.l10n.cancel, onPressed: _cancel, icon: const Icon(AppIcons.close)),

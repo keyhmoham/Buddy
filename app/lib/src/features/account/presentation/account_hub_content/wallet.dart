@@ -54,7 +54,7 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
               subtitle: pending.isEmpty
                   ? context.l10n.askTheNodeAdminForFree
                   : context.l10n.yourRequestIsWaitingForReview,
-              trailing: pending.isEmpty ? null : SettingsPill(context.l10n.pending),
+              trailing: pending.isEmpty ? null : AppTag(context.l10n.pending),
               onTap: pending.isEmpty ? () => widget.onAction('finance', 'credit_request', const {}) : null,
             ),
           ],
@@ -211,26 +211,19 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
         SizedBox(height: context.space(18)),
         _creditRequests(),
         SizedBox(height: context.space(18)),
-        Row(
-          children: [
-            Expanded(child: EyebrowLabel(context.l10n.walletActivity)),
-            if (widget.balePay.canBuy && widget.onBalePay != null) ...[
-              FilledButton.icon(
-                key: const Key('wallet-bale-pay-wide'),
-                onPressed: widget.onBalePay,
-                icon: Icon(AppIcons.banknote, size: context.iconSize(17)),
-                label: Text(context.l10n.buyWithBale),
-              ),
-              SizedBox(width: context.space(8)),
-            ],
-            FilledButton.icon(
-              onPressed: () => widget.onAction('finance', 'purchase_confirm', const {}),
-              icon: Icon(AppIcons.creditCard, size: context.iconSize(17)),
-              label: Text(context.l10n.addCredits),
+        ConsoleTitle(
+          context.l10n.walletActivity,
+          trailing: PageActions([
+            if (widget.balePay.canBuy && widget.onBalePay != null)
+              PageAction(context.l10n.buyWithBale, AppIcons.banknote, widget.onBalePay),
+            PageAction(
+              context.l10n.addCredits,
+              AppIcons.creditCard,
+              () => widget.onAction('finance', 'purchase_confirm', const {}),
+              main: true,
             ),
-          ],
+          ]),
         ),
-        SizedBox(height: context.space(9)),
         ConsoleTable(
           empty: context.l10n.noWalletActivityYet2,
           columns: [
@@ -251,45 +244,25 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
         ),
         if (purchases.isNotEmpty) ...[
           SizedBox(height: context.space(18)),
-          SoftCard(
-            padding: context.insets(
-              const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.md, AppSpacing.sm, AppSpacing.md),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                EyebrowLabel(context.l10n.purchases),
-                SizedBox(height: context.space(AppSpacing.sm)),
-                QuietList(
-                  children: [
-                    for (final p in purchases)
-                      QuietTile(
-                        icon: AppIcons.receiptText,
-                        label: '${p['product_id'] ?? p['product'] ?? appL10n.data('Credit pack')}',
-                        subtitle: accountDate(p['created_at']),
-                        trailing: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              credits(p['amount'] ?? p['credits']),
-                              style: TextStyle(fontWeight: context.weight(700)),
-                            ),
-                            ConsoleStatus('${p['status'] ?? 'credited'}'),
-                          ],
-                        ),
-                      ),
-                  ],
+          ConsoleList(
+            title: context.l10n.purchases,
+            empty: '',
+            rows: [
+              for (final p in purchases)
+                ConsoleRow(
+                  leading: const IconTile(AppIcons.receiptText),
+                  title: '${p['product_id'] ?? p['product'] ?? appL10n.data('Credit pack')}',
+                  subtitle: accountDate(p['created_at']),
+                  status: '${p['status'] ?? 'credited'}',
+                  end: Text(credits(p['amount'] ?? p['credits']), style: AppRow.titleStyle(context)),
                 ),
-              ],
-            ),
+            ],
           ),
         ],
         // Usage is melted into the wallet so spend and balance live together.
         if (widget.results.containsKey('usage.projects')) ...[
           SizedBox(height: context.space(28)),
-          EyebrowLabel(context.l10n.usage),
-          SizedBox(height: context.space(12)),
+          ConsoleTitle(context.l10n.usage),
           _usage(),
         ],
       ],

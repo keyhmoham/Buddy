@@ -6,11 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
-import '../../../../data/providers.dart';
 import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/widgets/app_chip.dart';
 import '../../../../design/widgets/app_form.dart';
+import '../../../../design/widgets/page_parts.dart';
+import '../../../../design/widgets/row_parts.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../domain/models/bot.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
@@ -133,25 +133,10 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
           ),
           if (widget.agents.isNotEmpty) ...[
             SizedBox(height: context.space(10)),
-            Wrap(
-              spacing: context.space(6),
-              runSpacing: context.space(6),
-              children: [
-                _WhoseChip(
-                  label: context.l10n.shared,
-                  icon: AppIcons.usersRound,
-                  selected: _agent.isEmpty,
-                  onTap: () => _choose(''),
-                ),
-                for (final a in widget.agents)
-                  _WhoseChip(
-                    label: a.name,
-                    bot: a,
-                    userId: ref.read(sessionProvider).session?.accountId ?? '',
-                    selected: a.id == _agent,
-                    onTap: () => _choose(a.id),
-                  ),
-              ],
+            ChoiceChips(
+              labels: [context.l10n.shared, for (final a in widget.agents) a.name],
+              selected: 1 + widget.agents.indexWhere((a) => a.id == _agent),
+              onSelected: (i) => _choose(i == 0 ? '' : widget.agents[i - 1].id),
             ),
           ],
           SizedBox(height: context.space(10)),
@@ -202,8 +187,7 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
                         ),
                         IconButton(
                           tooltip: _preview ? context.l10n.edit : context.l10n.preview,
-                          visualDensity: VisualDensity.compact,
-                          iconSize: context.iconSize(18),
+                          iconSize: context.iconSize(20),
                           isSelected: _preview,
                           onPressed: loading ? null : () => setState(() => _preview = !_preview),
                           icon: const Icon(AppIcons.eye),
@@ -212,7 +196,7 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
                       ],
                     ),
                   ),
-                  Divider(height: 1, color: scheme.outlineVariant.withValues(alpha: .5)),
+                  const RowLine(inset: 0),
                   Expanded(
                     child: loading
                         ? Padding(
@@ -251,48 +235,26 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
               ),
             ),
           ),
-          SizedBox(height: context.space(10)),
-          Row(
-            children: [
-              if (_dirty) ...[
-                TextButton(onPressed: _saving ? null : _discard, child: Text(context.l10n.discard)),
-                SizedBox(width: context.space(6)),
-              ],
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: _dirty && !_saving ? _save : null,
-                  icon: _saving
-                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                      : Icon(_dirty ? AppIcons.save : AppIcons.check, size: context.iconSize(17)),
-                  label: Text(_dirty ? context.l10n.save : context.l10n.saved),
-                ),
+          if (_dirty || _saving)
+            Padding(
+              padding: context.insets(const EdgeInsets.only(top: 12)),
+              child: Row(
+                spacing: context.space(8),
+                children: [
+                  Expanded(
+                    child: WideButton(label: context.l10n.discard, quiet: true, onPressed: _saving ? null : _discard),
+                  ),
+                  Expanded(
+                    child: WideButton(
+                      label: _saving ? context.l10n.saving : context.l10n.save,
+                      onPressed: _saving ? null : _save,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
         ],
       ),
     );
-  }
-}
-
-class _WhoseChip extends StatelessWidget {
-  const _WhoseChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.icon,
-    this.bot,
-    this.userId = '',
-  });
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final IconData? icon;
-  final Bot? bot;
-  final String userId;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppChip(label: label, selected: selected, onTap: () => onTap());
   }
 }

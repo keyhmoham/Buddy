@@ -6,7 +6,6 @@ import '../../core/l10n/l10n.dart';
 import '../../core/utils/error_text.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/theme_surface.dart';
 import '../../design/widgets/app_text_field.dart';
 import 'card_frame.dart';
 
@@ -221,16 +220,7 @@ class _AgUiHandoverState extends State<AgUiHandover> {
         if (a == null || a.spaceId.isEmpty)
           _note(context, context.l10n.openThisProjectInTheApp)
         else if (held) ...[
-          TextField(
-            controller: note,
-            decoration: InputDecoration(
-              isDense: true,
-              filled: true,
-              fillColor: context.surfaceColor(SurfaceRole.inset),
-              border: OutlineInputBorder(borderRadius: context.corners(12)),
-              hintText: context.l10n.whatYouDidOptional,
-            ),
-          ),
+          AppTextField(controller: note, hint: context.l10n.whatYouDidOptional),
           Wrap(
             spacing: context.space(8),
             runSpacing: context.space(6),

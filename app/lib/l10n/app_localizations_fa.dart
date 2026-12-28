@@ -9866,7 +9866,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String chooseWhereShouldLiveAWorkspace(Object listingName) {
-    return 'انتخاب کنید $listingName کجا باشد — یک فضای کاری یا یک گفتگوی مستقیم.';
+    return 'انتخاب کنید $listingName کجا برود: یک فضای کاری یا یک گفتگوی خصوصی.';
   }
 
   @override
@@ -9879,10 +9879,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get publishToTheMarket => 'انتشار در بازار';
 
   @override
-  String get pickOneOfYourBotsAnd => 'یکی از ربات‌هایتان را برگزینید و نحوه‌ی فهرست شدنش را تعیین کنید.';
+  String get pickOneOfYourBotsAnd => 'یکی از عامل‌ها یا برنامه‌هایتان را انتخاب کنید و بگویید چگونه فهرست شود.';
 
   @override
-  String get youHaveNoBotsYetCreate => 'هنوز رباتی ندارید. ابتدا یک عامل یا برنامه بسازید.';
+  String get youHaveNoBotsYetCreate => 'هنوز عامل یا برنامه‌ای ندارید. اول یکی بسازید.';
 
   @override
   String get bot => 'ربات';
@@ -9894,7 +9894,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get youHaveNoAppsYet => 'هنوز برنامه‌ای ندارید.';
 
   @override
-  String get leaveEmptyToUseTheBot => 'برای استفاده از نام ربات خالی بگذارید.';
+  String get leaveEmptyToUseTheBot => 'خالی بگذارید تا نام خودش بیاید.';
 
   @override
   String get freeToAddUsageIsStill2 => 'افزودنش رایگان است؛ مصرف همچنان هزینه دارد.';

@@ -22,13 +22,13 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/app_tag.dart';
 import '../../../design/widgets/docked_panel.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/settings_kit.dart' show shortAccountId;
-import '../../../design/widgets/sky_ui.dart';
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
 import '../../../shared/widgets/avatar_editor.dart';
@@ -345,7 +345,7 @@ class ProfileMenuBody extends ConsumerWidget {
                 ),
                 title: '@$handle',
                 titleDirection: TextDirection.ltr,
-                mark: showAdmin ? SoftMetaChip(label: context.l10n.admin) : null,
+                mark: showAdmin ? AppTag(context.l10n.admin) : null,
                 subtitle: Text(
                   session == null ? context.l10n.signedOut : shortAccountId(session.accountId),
                   style: AppRow.subtitleStyle(context),

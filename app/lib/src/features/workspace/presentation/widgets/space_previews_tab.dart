@@ -12,7 +12,9 @@ import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_form.dart';
 import '../../../../design/widgets/app_menu.dart';
 import '../../../../design/widgets/app_text_field.dart';
+import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/panel_empty.dart';
+import '../../../../design/widgets/row_parts.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../domain/models/computer.dart';
 import '../../../computer/presentation/preview_thumbnail.dart';
@@ -68,11 +70,7 @@ class _SpacePreviewsTabState extends ConsumerState<SpacePreviewsTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FilledButton.tonalIcon(
-          onPressed: _publish,
-          icon: Icon(AppIcons.link, size: context.iconSize(17)),
-          label: Text(context.l10n.publishAPort),
-        ),
+        WideButton(label: context.l10n.publishAPort, icon: AppIcons.link, quiet: true, onPressed: _publish),
         SizedBox(height: context.space(10)),
         Expanded(
           child: listed.isLoading && !listed.hasValue
@@ -118,7 +116,6 @@ class _PreviewCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
     final corners = ThemeChrome.cardCorners(context);
     return Material(
       color: ThemeChrome.cardFillColor(context),
@@ -145,23 +142,13 @@ class _PreviewCard extends ConsumerWidget {
                           preview.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(700)),
+                          style: AppRow.titleStyle(context),
                         ),
-                        Text(
-                          context.l10n.port(preview.port),
-                          style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                        ),
+                        Text(context.l10n.port(preview.port), style: AppRow.subtitleStyle(context)),
                       ],
                     ),
                   ),
-                  FilledButton.tonal(
-                    onPressed: onOpen,
-                    style: FilledButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                      padding: context.insets(const EdgeInsets.symmetric(horizontal: 14)),
-                    ),
-                    child: Text(context.l10n.open),
-                  ),
+                  RowButton(label: context.l10n.open, onPressed: onOpen),
                   AppPopupMenuButton<String>(
                     tooltip: context.l10n.more,
                     iconSize: context.iconSize(19),

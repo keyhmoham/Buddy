@@ -7,6 +7,7 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/app_tag.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../shared/console/console_cards.dart';
 import '../../../shared/console/console_charts.dart';
@@ -201,7 +202,7 @@ class _UserDialogState extends ConsumerState<UserDialog> {
           [
             ConsoleText(adminDate(e['created_at'])),
             ConsoleText('${e['description'] ?? e['reason'] ?? e['kind']}'),
-            ConsoleTag('${e['kind'] ?? e['type']}'),
+            AppTag('${e['kind'] ?? e['type']}'),
             ConsoleText(
               credits(e['amount']),
               textAlign: TextAlign.end,

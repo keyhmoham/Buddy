@@ -5164,7 +5164,7 @@
   "browseAgentsThenAddOneTo": "Browse agents, then add one to a workspace or a direct chat.",
   "couldnTLoadMoreTapTo": "Couldn''t load more. Tap to retry",
   "addToASpace": "Add to a space",
-  "chooseWhereShouldLiveAWorkspace": "Choose where {listingName} should live — a workspace or a direct chat.",
+  "chooseWhereShouldLiveAWorkspace": "Choose where {listingName} goes: a workspace or a direct chat.",
   "@chooseWhereShouldLiveAWorkspace": {
     "placeholders": {
       "listingName": {}
@@ -5173,12 +5173,12 @@
   "createAWorkspaceOrOpenA": "Create a workspace or open a direct chat, then add from here.",
   "directChats": "Direct chats",
   "publishToTheMarket": "Publish to the market",
-  "pickOneOfYourBotsAnd": "Pick one of your bots and set how it is listed.",
-  "youHaveNoBotsYetCreate": "You have no bots yet. Create an agent or app first.",
+  "pickOneOfYourBotsAnd": "Pick one of your agents or apps and set how it is listed.",
+  "youHaveNoBotsYetCreate": "You have no agents or apps yet. Create one first.",
   "bot": "Bot",
   "youHaveNoAgentsYet": "You have no agents yet.",
   "youHaveNoAppsYet": "You have no apps yet.",
-  "leaveEmptyToUseTheBot": "Leave empty to use the bot’s name.",
+  "leaveEmptyToUseTheBot": "Leave empty to use its own name.",
   "freeToAddUsageIsStill2": "Free to add; usage is still billed.",
   "applied": "Applied “{name}”",
   "@applied": {

@@ -8,6 +8,7 @@ import '../../../../core/utils/context_extensions.dart';
 import '../../../../data/providers.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_form.dart';
+import '../../../../design/widgets/app_tag.dart';
 import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../design/widgets/panel_header.dart';
 import '../../../../design/widgets/panel_scaffold.dart';
@@ -161,7 +162,7 @@ class _SessionTile extends StatelessWidget {
       label: session.title,
       subtitle: session.subtitle,
       trailing: session.current
-          ? SettingsPill(context.l10n.thisDevice, color: scheme.primary)
+          ? AppTag(context.l10n.thisDevice, color: scheme.primary)
           : RowButton(label: context.l10n.signOut, onPressed: busy ? null : onSignOut),
     );
   }

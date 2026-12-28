@@ -9,6 +9,7 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
+import '../../../design/widgets/app_tag.dart';
 import '../../../design/widgets/copy_box.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../shared/console/console_cards.dart';
@@ -120,8 +121,8 @@ Widget talentPage(AdminPageHostState host) {
                 spacing: host.context.space(4),
                 runSpacing: host.context.space(4),
                 children: [
-                  for (final skill in stringList(t['skills']).take(3)) ConsoleTag(skill),
-                  if (stringList(t['skills']).length > 3) ConsoleTag('+${stringList(t['skills']).length - 3}'),
+                  for (final skill in stringList(t['skills']).take(3)) AppTag(skill),
+                  if (stringList(t['skills']).length > 3) AppTag('+${stringList(t['skills']).length - 3}'),
                 ],
               ),
               ConsoleText(credits(t['rate'] ?? t['hourly_rate']), textAlign: TextAlign.end),

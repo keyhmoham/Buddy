@@ -10,6 +10,7 @@ import '../../../../data/services/remote_browser.dart';
 import '../../../../data/services/remote_link.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/theme_surface.dart';
+import '../../../../design/widgets/app_text_field.dart';
 import '../../../../design/widgets/corner_clip.dart';
 import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger_login.dart';
@@ -347,9 +348,8 @@ class _RemoteWindowState extends State<RemoteWindow> {
                 autocorrect: false,
                 enableSuggestions: false,
                 decoration: InputDecoration(
-                  isDense: true,
                   hintText: context.l10n.remoteTypeHint,
-                  border: const OutlineInputBorder(),
+                  fillColor: AppTextField.fillOf(context),
                 ),
                 onChanged: (t) {
                   if (t.isNotEmpty) _send(textMessage(t));

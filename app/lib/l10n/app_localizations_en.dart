@@ -9602,7 +9602,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String chooseWhereShouldLiveAWorkspace(Object listingName) {
-    return 'Choose where $listingName should live — a workspace or a direct chat.';
+    return 'Choose where $listingName goes: a workspace or a direct chat.';
   }
 
   @override
@@ -9615,10 +9615,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get publishToTheMarket => 'Publish to the market';
 
   @override
-  String get pickOneOfYourBotsAnd => 'Pick one of your bots and set how it is listed.';
+  String get pickOneOfYourBotsAnd => 'Pick one of your agents or apps and set how it is listed.';
 
   @override
-  String get youHaveNoBotsYetCreate => 'You have no bots yet. Create an agent or app first.';
+  String get youHaveNoBotsYetCreate => 'You have no agents or apps yet. Create one first.';
 
   @override
   String get bot => 'Bot';
@@ -9630,7 +9630,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get youHaveNoAppsYet => 'You have no apps yet.';
 
   @override
-  String get leaveEmptyToUseTheBot => 'Leave empty to use the bot’s name.';
+  String get leaveEmptyToUseTheBot => 'Leave empty to use its own name.';
 
   @override
   String get freeToAddUsageIsStill2 => 'Free to add; usage is still billed.';

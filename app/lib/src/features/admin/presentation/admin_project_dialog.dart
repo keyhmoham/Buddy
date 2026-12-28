@@ -8,6 +8,7 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/app_tag.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/skeleton.dart';
@@ -440,7 +441,7 @@ class _ProjectDialogState extends ConsumerState<ProjectDialog> {
                 Expanded(child: primaryCell(displayName(p), '@${p['handle'] ?? shortId(p['id'])}')),
               ],
             ),
-            ConsoleTag('${p['role'] ?? 'member'}'),
+            AppTag('${p['role'] ?? 'member'}'),
             ConsoleText(adminDate(p['created_at'] ?? p['joined_at'])),
           ],
       ],

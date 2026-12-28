@@ -10,12 +10,12 @@ import '../../../../data/providers.dart';
 import '../../../../design/customization/app_style.dart';
 import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/app_icons.dart';
+import '../../../../design/widgets/app_tag.dart';
 import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/row_parts.dart';
 import '../../../../design/widgets/segmented_tab_bar.dart';
 import '../../../../design/widgets/settings_kit.dart';
 import '../../../../design/widgets/skeleton.dart';
-import '../../../../design/widgets/sky_ui.dart';
 import '../../../../domain/models/mcp_directory.dart';
 import '../../data/app_catalog.dart';
 import 'add_app.dart';
@@ -234,7 +234,7 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
   Widget _row(BuildContext context, GlamaConnector c) => AppToAdd(
     name: c.name,
     picture: DirectoryPicture(c),
-    mark: c.boosted ? SoftMetaChip(label: context.l10n.promoted) : null,
+    mark: c.boosted ? AppTag(context.l10n.promoted) : null,
     about: c.description,
     // Glama's licence: a link to each server's listing.
     below: Text.rich(

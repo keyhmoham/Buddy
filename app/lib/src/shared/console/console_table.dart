@@ -3,11 +3,10 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/l10n.dart';
 import '../../design/customization/app_style.dart';
 import '../../design/layout/breakpoints.dart';
-import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_roles.dart';
-import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/glass_surface.dart';
 import '../../design/widgets/page_metrics.dart';
 import '../../design/widgets/page_parts.dart';
@@ -302,55 +301,13 @@ class _TableCard extends StatelessWidget {
   }
 }
 
-/// A small tonal label.
-class ConsoleTag extends StatelessWidget {
-  const ConsoleTag(this.text, {super.key, this.color, this.icon});
-  final String text;
-  final Color? color;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final tint = color ?? scheme.onSurfaceVariant;
-    return Container(
-      padding: context.insets(const EdgeInsets.symmetric(horizontal: 9, vertical: 4)),
-      decoration: ShapeDecoration(
-        color: color == null ? context.surfaceColor(SurfaceRole.inset) : tint.withValues(alpha: .15),
-        shape: context.style.shapeOf(context.corners(12)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: context.iconSize(13), color: color ?? scheme.primary),
-            SizedBox(width: context.space(4)),
-          ],
-          Flexible(
-            child: ConsoleText(
-              text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: context.text.small,
-                fontWeight: context.weight(700),
-                color: color ?? scheme.onSurface,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class RoleBadge extends StatelessWidget {
   const RoleBadge({super.key, required this.admin});
   final bool admin;
   @override
   Widget build(BuildContext context) => admin
-      ? ConsoleTag(context.l10n.admin, color: Theme.of(context).colorScheme.primary, icon: AppIcons.shield)
-      : const ConsoleTag('Member');
+      ? AppTag(context.l10n.admin, color: Theme.of(context).colorScheme.primary, icon: AppIcons.shield)
+      : const AppTag('Member');
 }
 
 Widget primaryCell(String primary, String secondary) => Column(

@@ -11,6 +11,7 @@ import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/app_tag.dart';
 import '../../../shared/console/console_cards.dart';
 import '../../../shared/console/console_charts.dart';
 import '../../../shared/console/console_rows.dart';
@@ -166,7 +167,7 @@ Widget modelsPage(AdminPageHostState host) {
                         : 'from ${m['source']}, priced by hand',
                 ].join(' · '),
               ),
-              ConsoleTag(modelPurpose(m), color: purposeColor[modelPurpose(m)]),
+              AppTag(modelPurpose(m), color: purposeColor[modelPurpose(m)]),
               ConsoleText(
                 modelPriceText(m),
                 textAlign: TextAlign.end,

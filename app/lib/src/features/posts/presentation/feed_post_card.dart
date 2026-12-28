@@ -16,10 +16,9 @@ import '../../../design/tokens/app_surfaces.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_menu.dart';
-import '../../../design/widgets/mini_tag.dart';
+import '../../../design/widgets/app_tag.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/row_parts.dart';
-import '../../../design/widgets/sky_ui.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../../../design/widgets/spark_painter.dart';
 import '../../../domain/models/feed_post.dart';
@@ -222,7 +221,7 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
                       ),
                     ),
                   ),
-                  if (post.pinned) SoftMetaChip(label: context.l10n.pinned, icon: AppIcons.pinFilled),
+                  if (post.pinned) AppTag(context.l10n.pinned, icon: AppIcons.pinFilled),
                   _menu(scheme, server),
                 ],
               ),
@@ -270,7 +269,7 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
                     fit: StackFit.expand,
                     children: [
                       CustomPaint(painter: SparkPainter(accent), child: const SizedBox.expand()),
-                      Positioned(left: 12, top: 10, child: MiniTag(post.coin ?? 'CHART', accent)),
+                      Positioned(left: 12, top: 10, child: AppTag(post.coin ?? 'CHART', color: accent)),
                     ],
                   ),
                 ),
@@ -281,7 +280,7 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
                   spacing: context.space(6),
                   runSpacing: context.space(6),
                   crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [if (post.workspace != null) SoftMetaChip(label: post.workspace!)],
+                  children: [if (post.workspace != null) AppTag(post.workspace!)],
                 ),
               ],
               const SizedBox(height: AppSpacing.sm - 2),

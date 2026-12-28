@@ -9,9 +9,9 @@ import '../../../../core/utils/capitalized.dart';
 import '../../../../data/providers.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
+import '../../../../design/widgets/app_tag.dart';
 import '../../../../design/widgets/page_metrics.dart';
 import '../../../../design/widgets/profile_parts.dart';
-import '../../../../design/widgets/sky_ui.dart';
 import '../../../../domain/models/profile.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../../../../shared/profile/profile_commands.dart';
@@ -162,7 +162,7 @@ class BotProfilePage extends ConsumerWidget {
               child: Wrap(
                 spacing: context.space(8),
                 runSpacing: context.space(8),
-                children: [for (final key in b.entities) SoftMetaChip(label: key)],
+                children: [for (final key in b.entities) AppTag(key)],
               ),
             ),
           ],

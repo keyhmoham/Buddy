@@ -9,6 +9,7 @@ import '../../../design/tokens/app_spacing.dart';
 import '../../../design/widgets/app_chip.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/app_text_field.dart';
 import 'agent_reply.dart';
 import 'reply_blocks.dart';
 
@@ -103,8 +104,7 @@ class _AskSheetState extends State<_AskSheet> {
                   icon: AppIcons.check,
                 ),
               ),
-            Wrap(
-              spacing: context.space(8),
+            AppChips(
               children: [
                 for (final q in quickAsks)
                   AppChip(
@@ -113,17 +113,16 @@ class _AskSheetState extends State<_AskSheet> {
                   ),
               ],
             ),
-            SizedBox(height: context.space(14)),
-            AppFieldLabel(context.l10n.whatShouldItDo),
-            TextField(
-              controller: _text,
-              minLines: 2,
-              maxLines: 6,
-              autofocus: true,
-              textInputAction: TextInputAction.newline,
-              decoration: InputDecoration(hintText: context.l10n.askAnythingAboutThisConversation),
-            ),
           ],
+        ),
+        AppTextField(
+          controller: _text,
+          label: context.l10n.whatShouldItDo,
+          hint: context.l10n.askAnythingAboutThisConversation,
+          lines: 2,
+          maxLines: 6,
+          autofocus: true,
+          capitals: TextCapitalization.sentences,
         ),
         if (widget.agents.length > 1)
           AppChoiceField<String>(
@@ -328,10 +327,7 @@ class _AgentExchangeCardState extends State<AgentExchangeCard> {
         Row(
           children: [
             Expanded(
-              child: TextField(
-                controller: _answer,
-                decoration: InputDecoration(isDense: true, hintText: context.l10n.yourAnswer),
-              ),
+              child: AppTextField(controller: _answer, hint: context.l10n.yourAnswer),
             ),
             IconButton(
               tooltip: context.l10n.answer3,

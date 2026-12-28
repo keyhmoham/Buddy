@@ -10,19 +10,20 @@ import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../data/repositories/my_bots.dart';
 import '../../../data/repositories/my_places.dart';
-import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/theme_roles.dart';
-import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_amount_field.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/panel_empty.dart';
-import '../../../design/widgets/sheet_body.dart';
+import '../../../design/widgets/page_tiles.dart';
+import '../../../design/widgets/panel_header.dart';
+import '../../../design/widgets/panel_scaffold.dart';
+import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
@@ -63,97 +64,51 @@ class _AddToDialogState extends ConsumerState<_AddToDialog> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: Colors.transparent,
-      child: Padding(
-        padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 16, 8, 12)),
-        child: SheetBody(
-          top: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      context.l10n.addToASpace,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.titleLarge?.copyWith(fontWeight: context.weight(700), letterSpacing: -.3),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: context.l10n.close,
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(AppIcons.close),
-                  ),
-                ],
-              ),
-              Padding(
-                padding: context.insetsDirectional(const EdgeInsetsDirectional.only(end: 12)),
-                child: Text(
-                  context.l10n.chooseWhereShouldLiveAWorkspace(widget.listingName),
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-                ),
-              ),
-              SizedBox(height: context.space(12)),
-            ],
-          ),
-          body: _body(scheme),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => PanelScaffold(
+    header: PanelHeader(
+      title: context.l10n.addToASpace,
+      subtitle: context.l10n.chooseWhereShouldLiveAWorkspace(widget.listingName),
+    ),
+    body: _body(),
+  );
 
-  Widget _body(ColorScheme scheme) {
+  Widget _body() {
     final spaces = ref.watch(mySpacesProvider);
     final chats = ref.watch(directChatsProvider);
     final error = spaces.error ?? chats.error;
-    if (error == null && !(spaces.hasValue && chats.hasValue)) {
-      return const SkeletonList(itemCount: 4);
-    }
+    if (error == null && !(spaces.hasValue && chats.hasValue)) return const SkeletonList(itemCount: 4);
     if (!(spaces.hasValue && chats.hasValue)) {
-      return PanelEmpty(icon: AppIcons.circleAlert, title: context.l10n.couldNotLoadSpaces, message: errorText(error!));
+      return ListView(children: [SettingsError(errorText(error!))]);
     }
-    final workspaces = _workspacesOf(spaces.requireValue);
-    final directs = _directsOf(chats.requireValue);
-    if (workspaces.isEmpty && directs.isEmpty) {
-      return PanelEmpty(
-        icon: AppIcons.boxes,
-        title: context.l10n.noSpacesYet,
-        message: context.l10n.createAWorkspaceOrOpenA,
+    final places = [
+      (context.l10n.workspaces, AppIcons.boxes, _workspacesOf(spaces.requireValue)),
+      (context.l10n.directChats, AppIcons.messagesSquare, _directsOf(chats.requireValue)),
+    ];
+    if (places.every((p) => p.$3.isEmpty)) {
+      return ListView(
+        children: [
+          NothingHere(
+            icon: AppIcons.boxes,
+            title: context.l10n.noSpacesYet,
+            text: context.l10n.createAWorkspaceOrOpenA,
+          ),
+        ],
       );
     }
     return ListView(
+      padding: context.insets(const EdgeInsets.only(bottom: 16)),
       children: [
-        if (workspaces.isNotEmpty) ...[
-          SectionTitle(context.l10n.workspaces),
-          SizedBox(height: context.space(4)),
-          for (final space in workspaces) _choiceTile(space, scheme),
-        ],
-        if (directs.isNotEmpty) ...[
-          if (workspaces.isNotEmpty) SizedBox(height: context.space(12)),
-          SectionTitle(context.l10n.directChats),
-          SizedBox(height: context.space(4)),
-          for (final chat in directs) _choiceTile(chat, scheme),
-        ],
+        for (final (title, icon, choices) in places)
+          if (choices.isNotEmpty) ...[
+            SectionTitle(title),
+            ListCard(
+              children: [
+                for (final choice in choices)
+                  AppRow(leading: IconTile(icon), title: choice.title, onTap: () => Navigator.pop(context, choice)),
+              ],
+            ),
+          ],
       ],
-    );
-  }
-
-  Widget _choiceTile(_SpaceChoice choice, ColorScheme scheme) {
-    return ListTile(
-      contentPadding: context.insets(const EdgeInsets.symmetric(horizontal: 4)),
-      leading: Icon(choice.direct ? AppIcons.messagesSquare : AppIcons.boxes, color: scheme.primary),
-      title: Text(
-        choice.title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontWeight: context.weight(700)),
-      ),
-      subtitle: Text(choice.direct ? context.l10n.directChat : context.l10n.workspace),
-      onTap: () => Navigator.pop(context, choice),
     );
   }
 }
@@ -201,7 +156,6 @@ class _PublishDialogState extends ConsumerState<PublishDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final read = ref.watch(myBotsProvider);
     final loading = read.isLoading && !read.hasValue;
     final bots = read.value ?? const <Bot>[];
@@ -218,7 +172,7 @@ class _PublishDialogState extends ConsumerState<PublishDialog> {
         if (loading)
           const SkeletonField()
         else if (bots.isEmpty)
-          Text(context.l10n.youHaveNoBotsYetCreate, style: TextStyle(color: scheme.onSurfaceVariant))
+          Text(context.l10n.youHaveNoBotsYetCreate, style: AppRow.subtitleStyle(context))
         else ...[
           AppSegmentedField<String>(
             label: context.l10n.type,
@@ -235,34 +189,24 @@ class _PublishDialogState extends ConsumerState<PublishDialog> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppFieldLabel(context.l10n.bot),
+              AppFieldLabel(type == 'agent' ? context.l10n.agent : context.l10n.app),
               if (shown.isEmpty)
                 Text(
                   type == 'agent' ? context.l10n.youHaveNoAgentsYet : context.l10n.youHaveNoAppsYet,
-                  style: TextStyle(color: scheme.onSurfaceVariant),
-                ),
-              for (final b in shown)
-                Padding(
-                  padding: context.insets(const EdgeInsets.only(bottom: 6)),
-                  child: Material(
-                    color: selected?.id == b.id
-                        ? ThemeRoles.selectedFill(context)
-                        : context.surfaceColor(SurfaceRole.card),
-                    shape: context.style.shape(
-                      AppShape.controlOf(context),
-                      side: selected?.id == b.id
-                          ? BorderSide(color: scheme.primary.withValues(alpha: .35))
-                          : context.surfaceEdge(SurfaceRole.card),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: ListTile(
-                      onTap: () => setState(() => _selectedId = b.id),
-                      leading: BotAvatar(bot: b, size: 40),
-                      title: Text(b.name, style: TextStyle(fontWeight: context.weight(700))),
-                      subtitle: Text('${b.kindLabel} · ${b.status}'),
-                      trailing: selected?.id == b.id ? Icon(AppIcons.circleCheck, color: scheme.primary) : null,
-                    ),
-                  ),
+                  style: AppRow.subtitleStyle(context),
+                )
+              else
+                ListCard(
+                  children: [
+                    for (final b in shown)
+                      AppRow(
+                        leading: BotAvatar(bot: b, size: context.metrics.avatar),
+                        title: b.name,
+                        subtitle: Text(context.l10n.dataLoose(b.status), style: AppRow.subtitleStyle(context)),
+                        end: RowTick(on: selected?.id == b.id),
+                        onTap: () => setState(() => _selectedId = b.id),
+                      ),
+                  ],
                 ),
             ],
           ),
