@@ -21,6 +21,7 @@ import '../../../../shared/media/audio_bubble.dart';
 import '../../../../shared/media/media_players.dart';
 import '../../../../shared/media/video_bubble.dart';
 import 'animated_media.dart';
+import 'messenger_music_card.dart';
 
 bool get _audioSupported {
   if (kIsWeb) return true;
@@ -197,15 +198,17 @@ class _MessageMediaViewState extends State<MessageMediaView> {
   );
 
   Widget _audio(BuildContext context, BridgedMedia m) {
-    final label = m.durationMs > 0 ? durationLabel(m.durationMs) : sizeLabel(m.size);
     if (!_audioSupported) return _file(context, m, Theme.of(context).colorScheme);
+    // Music goes to the app's one player; a voice note plays where it stands.
+    if (!m.voice) return MessengerMusicCard(api: widget.api, message: widget.message);
+    final label = m.durationMs > 0 ? durationLabel(m.durationMs) : sizeLabel(m.size);
     return AudioBubble(
       url: _url,
       headers: const {},
       mime: m.mime,
       durationLabel: label,
       mine: widget.message.sender.me,
-      voice: m.voice,
+      voice: true,
       seed: widget.message.id,
     );
   }

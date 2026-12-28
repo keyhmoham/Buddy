@@ -6,6 +6,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/utils/format_clock.dart';
 import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
@@ -17,14 +18,7 @@ import 'play_badge.dart';
 
 export 'play_badge.dart' show PlayBadge;
 
-String _clock(Duration d) => appDigits(_clockText(d));
-
-String _clockText(Duration d) {
-  final h = d.inHours, m = d.inMinutes % 60, s = d.inSeconds % 60;
-  final mm = m.toString().padLeft(h > 0 ? 2 : 1, '0');
-  final ss = s.toString().padLeft(2, '0');
-  return h > 0 ? '$h:$mm:$ss' : '$mm:$ss';
-}
+String _clock(Duration d) => appDigits(clockOf(d));
 
 /// Play/pause, a seek bar and the time, shared by both players.
 class _Transport extends StatelessWidget {

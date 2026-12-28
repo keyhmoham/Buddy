@@ -24,6 +24,7 @@ import '../../../computer/presentation/computer_view.dart' show computerSheetBre
 import '../../../desk/presentation/desk_controller.dart';
 import '../../../files/data/file_reads.dart';
 import '../../../files/presentation/file_viewer.dart';
+import 'room_music_card.dart';
 
 /// Opens a shared file (a video, a photo, a document) to play or read: as a
 /// card window on the desk when a desk is on screen beside it (wide
@@ -232,15 +233,26 @@ class SharedFileViewer extends StatelessWidget {
                 style: TextStyle(fontWeight: context.weight(700)),
               ),
               SizedBox(height: context.space(16)),
-              AudioBubble(
-                url: url,
-                headers: headers,
-                mime: file.mime,
-                durationLabel: file.humanSize,
-                voice: file.isVoice,
-                seed: file.id.isEmpty ? url : file.id,
-                width: 220,
-              ),
+              if (file.isMusic)
+                // Music plays in the app's one player, which stays open when this window is closed.
+                RoomMusicCard(
+                  file: file,
+                  url: url,
+                  urlOf: (f) => f.contentUrl,
+                  headers: headers,
+                  mine: false,
+                  width: 220,
+                )
+              else
+                AudioBubble(
+                  url: url,
+                  headers: headers,
+                  mime: file.mime,
+                  durationLabel: file.humanSize,
+                  voice: file.isVoice,
+                  seed: file.id.isEmpty ? url : file.id,
+                  width: 220,
+                ),
             ],
           ),
         ),

@@ -71,6 +71,13 @@ class UploadedFile {
               name.toLowerCase().contains('voice_note') ||
               ['webm', 'ogg', 'opus', 'm4a', 'aac', 'wav', 'mp4', 'mp3', 'amr'].contains(extension)));
 
+  /// Music, not a recording of someone speaking: audio the player takes into its queue. Voice notes are told by
+  /// their flag, their name, or the formats phones record in.
+  bool get isMusic =>
+      isPlayableAudio && !voice && !name.toLowerCase().contains('voice') && !_recordingFormats.contains(extension);
+
+  static const _recordingFormats = ['ogg', 'opus', 'amr', 'webm'];
+
   String get extension {
     final i = name.lastIndexOf('.');
     return i >= 0 && i + 1 < name.length ? name.substring(i + 1).toLowerCase() : '';

@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/deferred_loader.dart';
@@ -131,6 +132,11 @@ class _YouSettingsTabState extends State<YouSettingsTab> {
         onOpenDeveloper: () => unawaited(dispatchProfileAction(context, AccountAction.developer)),
         onLogOut: () => unawaited(dispatchProfileAction(context, AccountAction.logout)),
         profileItems: [
+          QuietTile(
+            icon: AppIcons.music,
+            label: inlineText(context, 'Music', 'موسیقی'),
+            onTap: () => unawaited(AppRoutes.current.openMusicLibrary(context)),
+          ),
           if (widget.onOpenWidgets != null)
             QuietTile(icon: AppIcons.miniApps, label: context.l10n.widgetsWindows, onTap: widget.onOpenWidgets),
           for (final island in themeUiOf(context).islandsFor(ThemeIslandPlacement.profile))

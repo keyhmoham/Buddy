@@ -39,6 +39,7 @@ void main() {
     'workspace',
     'desk_host',
     'messengers',
+    'music',
     'explore',
     'developer',
     'settings',

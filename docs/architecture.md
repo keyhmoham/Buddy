@@ -122,6 +122,7 @@ Look here before writing a new one:
 | A size of a file, "5 minutes ago", 12.4K | `core/utils/format_bytes.dart`, `agoOf`, `shortCount` |
 | Telling the person something | `say(…)` in a page, `context.showMessage(…)` elsewhere |
 | The next page of a list | `PagedNotifier`, `NearEnd` |
+| Music in a message, a player, a queue | `shared/music` ([music.md](music.md)) |
 | Media in an app's or an agent's frontend | `SpaceMedia` (`features/tools/presentation/runtime/tool_media.dart`) |
 | Digits of the language | `localDigits(context, …)`, `appDigits(…)` |
 | Text in both languages | the `.arb` files; `inlineText` and `inLanguage` for one that is said once |

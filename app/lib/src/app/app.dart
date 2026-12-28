@@ -18,6 +18,7 @@ import '../features/auth/presentation/auth_screen.dart';
 import '../features/calls/presentation/call_overlay.dart';
 import '../features/gadgets/presentation/gadgets_overlay.dart';
 import '../features/themes/data/session_theme_sync.dart';
+import '../shared/music/music_mini_bar.dart';
 import '../shared/navigation/app_routes.dart';
 import 'app_shell.dart';
 import 'platform_home.dart' deferred as platform;
@@ -159,7 +160,9 @@ class _BuddyAppState extends ConsumerState<BuddyApp> {
               child: _DesktopSnackBarWidth(
                 child: AuthGate(
                   child: CallOverlay(
-                    child: GadgetsOverlay(navigatorKey: appNavigatorKey, child: child ?? const SizedBox.shrink()),
+                    child: MusicPlayerHost(
+                      child: GadgetsOverlay(navigatorKey: appNavigatorKey, child: child ?? const SizedBox.shrink()),
+                    ),
                   ),
                 ),
               ),

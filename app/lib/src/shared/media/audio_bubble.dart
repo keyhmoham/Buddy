@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../core/l10n/l10n.dart';
@@ -9,12 +10,13 @@ import '../../design/theme/style_context.dart';
 import '../../design/theme/telegram_chat_style.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/widgets/audio_waveform.dart';
+import '../music/music_player.dart';
 
 /// An inline playable audio/voice bubble using just_audio: a round play
 /// button, the clip's waveform filling up as it plays (tap or drag it to
 /// seek) and its time. Falls back to a passive card when the current
 /// platform cannot play network audio.
-class AudioBubble extends StatefulWidget {
+class AudioBubble extends ConsumerStatefulWidget {
   const AudioBubble({
     super.key,
     required this.url,
@@ -47,10 +49,10 @@ class AudioBubble extends StatefulWidget {
   final double width;
 
   @override
-  State<AudioBubble> createState() => _AudioBubbleState();
+  ConsumerState<AudioBubble> createState() => _AudioBubbleState();
 }
 
-class _AudioBubbleState extends State<AudioBubble> {
+class _AudioBubbleState extends ConsumerState<AudioBubble> {
   AudioPlayer? _player;
   bool _playing = false;
   bool _loading = false;
@@ -103,6 +105,8 @@ class _AudioBubbleState extends State<AudioBubble> {
     if (p.processingState == ProcessingState.completed) {
       await p.seek(Duration.zero);
     }
+    // One sound at a time: the music player gives way to a voice note.
+    unawaited(ref.read(musicPlayerProvider.notifier).pause());
     unawaited(p.play());
   }
 
@@ -147,6 +151,10 @@ class _AudioBubbleState extends State<AudioBubble> {
 
   @override
   Widget build(BuildContext context) {
+    // ...and a voice note gives way to music that starts.
+    ref.listen(musicPlayerProvider.select((m) => m.playing), (_, playing) {
+      if (playing && _playing) unawaited(_player?.pause());
+    });
     // Telegram's voice message: a 44dp round button, the track in its own two blues or greens, the length below.
     final tg = TelegramChat.of(context);
     final tint = tg.fill(widget.mine);

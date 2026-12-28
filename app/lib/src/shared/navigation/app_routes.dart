@@ -27,6 +27,9 @@ abstract class AppRoutes {
   /// A chat: beside the page, in a panel or as a page of its own.
   Future<void> openChat(BuildContext context, ChatSummary chat);
 
+  /// All the music the person sent or received.
+  Future<void> openMusicLibrary(BuildContext context);
+
   /// The profile of a person.
   Future<void> openAccountProfile(BuildContext context, {required String accountId, String handle = ''});
 
