@@ -50,7 +50,10 @@ class MusicPlayerHost extends ConsumerWidget {
           duration: context.motion(180),
           curve: context.motionCurve,
           alignment: Alignment.topCenter,
-          child: show ? const MusicMiniBar() : const SizedBox(width: double.infinity),
+          // Over the page's own colour, since nothing else is painted behind the bar.
+          child: show
+              ? ColoredBox(color: context.palette.page, child: const MusicMiniBar())
+              : const SizedBox(width: double.infinity),
         ),
         Expanded(
           child: MediaQuery.removePadding(context: context, removeTop: show, child: child),
@@ -191,19 +194,23 @@ class _Progress extends ConsumerWidget {
     final length = ref.watch(musicPlayerProvider.select((s) => s.length));
     final at = ref.watch(musicPositionProvider).value ?? Duration.zero;
     final done = length <= Duration.zero ? 0.0 : (at.inMilliseconds / length.inMilliseconds).clamp(0.0, 1.0);
-    // One track with one fill, rounded, so nothing of it stands apart.
-    return CornerClip(
-      corners: BorderRadius.circular(2),
-      child: SizedBox(
-        height: 3,
-        child: ColoredBox(
-          color: context.palette.divider,
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: FractionallySizedBox(
-              widthFactor: done,
-              heightFactor: 1,
-              child: ColoredBox(color: context.palette.accent),
+    // A progress bar is not mirrored in right-to-left languages (Material's bidirectionality guidance): it fills
+    // from the left, as the seek bar of the full player does.
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: CornerClip(
+        corners: BorderRadius.circular(2),
+        child: SizedBox(
+          height: 3,
+          child: ColoredBox(
+            color: context.palette.divider,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FractionallySizedBox(
+                widthFactor: done,
+                heightFactor: 1,
+                child: ColoredBox(color: context.palette.accent),
+              ),
             ),
           ),
         ),

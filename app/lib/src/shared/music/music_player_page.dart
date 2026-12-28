@@ -137,9 +137,13 @@ class _MusicPlayerPageState extends ConsumerState<MusicPlayerPage> {
                       ),
                     ],
                     SizedBox(height: context.space(20)),
-                    const _SeekBar(),
+                    // Playback controls and the seek bar keep their direction in every language.
+                    const Directionality(textDirection: TextDirection.ltr, child: _SeekBar()),
                     SizedBox(height: context.space(8)),
-                    _Controls(state: state, player: player),
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: _Controls(state: state, player: player),
+                    ),
                     SizedBox(height: context.space(12)),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
