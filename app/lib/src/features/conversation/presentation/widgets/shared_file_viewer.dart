@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/network/cached_image.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../core/utils/file_ids.dart';
 import '../../../../data/providers.dart';
@@ -205,9 +206,9 @@ class SharedFileViewer extends StatelessWidget {
         child: InteractiveViewer(
           maxScale: 6,
           child: Center(
-            child: Image.network(
-              url,
-              headers: headers,
+            // A messenger's picture carries its access in the address: it is read through the app's cache and retries.
+            child: Image(
+              image: headers.isEmpty ? cachedNetworkImage(url) : NetworkImage(url, headers: headers),
               fit: BoxFit.contain,
               errorBuilder: (_, _, _) => Icon(AppIcons.imageOff, color: Colors.white54, size: context.iconSize(56)),
             ),

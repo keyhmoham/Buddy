@@ -16,6 +16,7 @@ import '../../../design/widgets/near_end.dart';
 import '../../../domain/models/gateway_exception.dart';
 import '../../../domain/models/messenger.dart';
 import '../../../domain/models/messenger_message.dart';
+import '../../../shared/media/open_media.dart';
 import '../data/network_reads.dart';
 import 'chat/media_view.dart';
 
@@ -174,11 +175,7 @@ class LibraryTile extends StatelessWidget {
     if (m == null) return;
     final url = api.mediaUrl(m.url, chat: chat.id);
     if (url == null) return;
-    if (_messageKind(m) == 'video') {
-      showVideoViewer(context, url);
-    } else {
-      showImageViewer(context, url, title: m.name);
-    }
+    openMediaUrl(context, url: url, name: m.name, mime: m.mime, size: m.size);
   }
 
   @override
