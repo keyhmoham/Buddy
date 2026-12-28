@@ -9,10 +9,12 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/near_end.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
+import '../../../design/widgets/sheet_body.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/post.dart';
@@ -99,75 +101,80 @@ class _SearchPanelState extends State<SearchPanel> with SingleTickerProviderStat
         ? local
         : global;
     final selected = _local ? localSection : globalSection;
-    return Padding(
-      padding: context.insets(EdgeInsets.fromLTRB(compact ? 14 : 24, 18, compact ? 14 : 24, 12)),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Icon(AppIcons.search, size: context.iconSize(30)),
-              SizedBox(width: context.space(12)),
-              Expanded(
-                child: Text(
-                  widget.feed
-                      ? context.l10n.explore
-                      : compact
-                      ? context.l10n.discover
-                      : context.l10n.searchDiscover,
-                  style: TextStyle(fontSize: context.text.title, fontWeight: context.weight(700)),
-                ),
-              ),
-              IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(AppIcons.close)),
-            ],
-          ),
-          SizedBox(height: context.space(18)),
-          TextField(
-            controller: searchField,
-            autofocus: true,
-            onChanged: (value) => setState(() => query = value),
-            decoration: InputDecoration(
-              prefixIcon: const Icon(AppIcons.search),
-              hintText: _local ? context.l10n.search3(widget.workspace) : context.l10n.searchAllOfBuddy,
-            ),
-          ),
-          SizedBox(height: context.space(9)),
-          _SearchSectionNav(
-            sections: sections,
-            selected: selected,
-            onSelect: (value) => setState(() {
-              if (_local) {
-                localSection = value;
-              } else {
-                globalSection = value;
-              }
-            }),
-          ),
-          Expanded(
-            child: AnimatedSwitcher(
-              duration: context.motion(240),
-              child: _SearchResults(
-                key: ValueKey('${tabs.index}-$selected-$query'),
-                section: sections[selected],
-                global: !_local,
-                feed: widget.feed,
-                workspace: widget.workspace,
-                spaceId: widget.spaceId,
-                query: query,
-                onOpenSpace: widget.onOpenSpace,
-              ),
-            ),
-          ),
-          // Outside a space there is nothing to scope the search to.
-          if (!widget.feed) ...[
-            SizedBox(height: context.space(9)),
-            SegmentedTabBar(
+    // Outside a space there is nothing to scope the search to.
+    final scope = widget.feed
+        ? null
+        : Padding(
+            padding: context.insets(const EdgeInsets.only(top: 9)),
+            child: SegmentedTabBar(
               controller: tabs,
               compact: compact,
               labels: [context.l10n.inLabel(widget.workspace), context.l10n.exploreBuddy],
               icons: const [AppIcons.hub, AppIcons.search],
             ),
+          );
+    final inSheet = AppSheetScope.inBottomSheetOf(context);
+    return Padding(
+      padding: context.insets(EdgeInsets.fromLTRB(compact ? 14 : 24, 18, compact ? 14 : 24, 12)),
+      child: SheetBody(
+        top: Column(
+          children: [
+            Row(
+              children: [
+                Icon(AppIcons.search, size: context.iconSize(30)),
+                SizedBox(width: context.space(12)),
+                Expanded(
+                  child: Text(
+                    widget.feed
+                        ? context.l10n.explore
+                        : compact
+                        ? context.l10n.discover
+                        : context.l10n.searchDiscover,
+                    style: TextStyle(fontSize: context.text.title, fontWeight: context.weight(700)),
+                  ),
+                ),
+                IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(AppIcons.close)),
+              ],
+            ),
+            SizedBox(height: context.space(18)),
+            TextField(
+              controller: searchField,
+              autofocus: true,
+              onChanged: (value) => setState(() => query = value),
+              decoration: InputDecoration(
+                prefixIcon: const Icon(AppIcons.search),
+                hintText: _local ? context.l10n.search3(widget.workspace) : context.l10n.searchAllOfBuddy,
+              ),
+            ),
+            SizedBox(height: context.space(9)),
+            _SearchSectionNav(
+              sections: sections,
+              selected: selected,
+              onSelect: (value) => setState(() {
+                if (_local) {
+                  localSection = value;
+                } else {
+                  globalSection = value;
+                }
+              }),
+            ),
+            if (inSheet) ?scope,
           ],
-        ],
+        ),
+        body: AnimatedSwitcher(
+          duration: context.motion(240),
+          child: _SearchResults(
+            key: ValueKey('${tabs.index}-$selected-$query'),
+            section: sections[selected],
+            global: !_local,
+            feed: widget.feed,
+            workspace: widget.workspace,
+            spaceId: widget.spaceId,
+            query: query,
+            onOpenSpace: widget.onOpenSpace,
+          ),
+        ),
+        bottom: inSheet ? null : scope,
       ),
     );
   }

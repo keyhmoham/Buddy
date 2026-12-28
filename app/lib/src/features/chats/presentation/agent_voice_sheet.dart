@@ -4,6 +4,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_fab.dart';
+import '../../../design/widgets/sheet_body.dart';
 import '../../../domain/models/bot.dart';
 import '../../../shared/pet/decillion_look.dart';
 import '../../../shared/pet/pet.dart';
@@ -66,78 +67,80 @@ class AgentVoiceSheet extends StatelessWidget {
           child: SafeArea(
             child: Padding(
               padding: context.insets(const EdgeInsets.fromLTRB(20, 8, 20, 20)),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      const Spacer(),
-                      IconButton(
-                        tooltip: context.l10n.close,
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        icon: Icon(AppIcons.close, size: context.iconSize(20)),
+              child: SheetBody(
+                top: Column(
+                  children: [
+                    Row(
+                      children: [
+                        const Spacer(),
+                        IconButton(
+                          tooltip: context.l10n.close,
+                          onPressed: () => Navigator.of(context).maybePop(),
+                          icon: Icon(AppIcons.close, size: context.iconSize(20)),
+                        ),
+                      ],
+                    ),
+                    if (isBuddy)
+                      DecillionPet(
+                        size: 108,
+                        mood: state == LiveState.listening ? PetMood.asking : PetMood.idle,
+                        interactive: true,
+                      )
+                    else
+                      BotAvatar(
+                        bot: Bot(
+                          id: '',
+                          ownerId: '',
+                          accountId: '',
+                          name: title,
+                          kind: 'agent',
+                          vmType: '',
+                          status: '',
+                          avatar: peerAvatar,
+                        ),
+                        size: 108,
+                        mood: state == LiveState.listening ? PetMood.asking : PetMood.idle,
+                      ),
+                    SizedBox(height: context.space(14)),
+                    Text(
+                      title,
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: context.weight(700)),
+                    ),
+                    SizedBox(height: context.space(4)),
+                    Text(liveCaptions[state] ?? '', style: TextStyle(color: scheme.onSurfaceVariant)),
+                    if (voice.notice.isNotEmpty) ...[
+                      SizedBox(height: context.space(10)),
+                      Text(
+                        voice.notice,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: failed ? scheme.error : scheme.onSurfaceVariant,
+                          fontSize: context.text.label,
+                        ),
                       ),
                     ],
-                  ),
-                  if (isBuddy)
-                    DecillionPet(
-                      size: 108,
-                      mood: state == LiveState.listening ? PetMood.asking : PetMood.idle,
-                      interactive: true,
-                    )
-                  else
-                    BotAvatar(
-                      bot: Bot(
-                        id: '',
-                        ownerId: '',
-                        accountId: '',
-                        name: title,
-                        kind: 'agent',
-                        vmType: '',
-                        status: '',
-                        avatar: peerAvatar,
-                      ),
-                      size: 108,
-                      mood: state == LiveState.listening ? PetMood.asking : PetMood.idle,
-                    ),
-                  SizedBox(height: context.space(14)),
-                  Text(
-                    title,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: context.weight(700)),
-                  ),
-                  SizedBox(height: context.space(4)),
-                  Text(liveCaptions[state] ?? '', style: TextStyle(color: scheme.onSurfaceVariant)),
-                  if (voice.notice.isNotEmpty) ...[
-                    SizedBox(height: context.space(10)),
-                    Text(
-                      voice.notice,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: failed ? scheme.error : scheme.onSurfaceVariant,
-                        fontSize: context.text.label,
-                      ),
-                    ),
+                    SizedBox(height: context.space(16)),
                   ],
-                  SizedBox(height: context.space(16)),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (voice.heard.isNotEmpty)
-                            Text(appL10n.youColonText(voice.heard), style: TextStyle(fontSize: context.text.body)),
-                          if (voice.said.isNotEmpty) ...[
-                            SizedBox(height: context.space(10)),
-                            Text(
-                              '$title: ${voice.said}',
-                              style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(600)),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
+                ),
+                body: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (voice.heard.isNotEmpty)
+                        Text(appL10n.youColonText(voice.heard), style: TextStyle(fontSize: context.text.body)),
+                      if (voice.said.isNotEmpty) ...[
+                        SizedBox(height: context.space(10)),
+                        Text(
+                          '$title: ${voice.said}',
+                          style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(600)),
+                        ),
+                      ],
+                    ],
                   ),
-                  SizedBox(height: context.space(12)),
-                  Row(
+                ),
+                bottom: Padding(
+                  padding: context.insets(const EdgeInsets.only(top: 12)),
+                  child: Row(
                     children: [
                       FilledButton.tonalIcon(
                         onPressed: state == LiveState.starting ? null : voice.tap,
@@ -161,7 +164,7 @@ class AgentVoiceSheet extends StatelessWidget {
                       ),
                     ],
                   ),
-                ],
+                ),
               ),
             ),
           ),

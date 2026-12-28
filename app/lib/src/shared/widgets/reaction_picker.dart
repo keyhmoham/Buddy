@@ -5,6 +5,7 @@ import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_spacing.dart';
 import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/sheet_body.dart';
 import '../../domain/models/reaction_choices.dart';
 import 'emoji_catalog.dart';
 
@@ -108,48 +109,48 @@ class _ReactionPickerState extends State<ReactionPicker> {
     final height = (MediaQuery.sizeOf(context).height * .42).clamp(200.0, 340.0);
     return SizedBox(
       height: height,
-      child: Column(
-        children: [
-          if (c.any) ...[
-            TextField(
-              key: const ValueKey('react-search'),
-              onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
-              decoration: InputDecoration(
-                isDense: true,
-                prefixIcon: const Icon(AppIcons.search),
-                hintText: context.l10n.searchEmojiInEnglish,
+      child: SheetBody(
+        top: Column(
+          children: [
+            if (c.any) ...[
+              TextField(
+                key: const ValueKey('react-search'),
+                onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
+                decoration: InputDecoration(
+                  isDense: true,
+                  prefixIcon: const Icon(AppIcons.search),
+                  hintText: context.l10n.searchEmojiInEnglish,
+                ),
               ),
-            ),
-            Row(
-              children: [
-                for (var i = 0; i < _icons.length; i++)
-                  Expanded(
-                    child: InkResponse(
-                      key: ValueKey('react-category-$i'),
-                      onTap: () => setState(() => _category = i),
-                      child: Padding(
-                        padding: context.insets(const EdgeInsets.symmetric(vertical: AppSpacing.xs)),
-                        child: Icon(
-                          _icons[i],
-                          size: context.iconSize(20),
-                          color: i == _category && _query.isEmpty ? scheme.primary : scheme.onSurfaceVariant,
+              Row(
+                children: [
+                  for (var i = 0; i < _icons.length; i++)
+                    Expanded(
+                      child: InkResponse(
+                        key: ValueKey('react-category-$i'),
+                        onTap: () => setState(() => _category = i),
+                        child: Padding(
+                          padding: context.insets(const EdgeInsets.symmetric(vertical: AppSpacing.xs)),
+                          child: Icon(
+                            _icons[i],
+                            size: context.iconSize(20),
+                            color: i == _category && _query.isEmpty ? scheme.primary : scheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ],
-          Expanded(
-            child: GridView.builder(
-              // A new list starts at its top.
-              key: ValueKey('react-grid-$_category-$_query'),
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 52),
-              itemCount: emojis.length,
-              itemBuilder: (context, i) => _button(context, emojis[i]),
-            ),
-          ),
-        ],
+        ),
+        body: GridView.builder(
+          // A new list starts at its top.
+          key: ValueKey('react-grid-$_category-$_query'),
+          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 52),
+          itemCount: emojis.length,
+          itemBuilder: (context, i) => _button(context, emojis[i]),
+        ),
       ),
     );
   }

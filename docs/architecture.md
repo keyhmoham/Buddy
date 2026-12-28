@@ -118,6 +118,7 @@ Look here before writing a new one:
 | A picture of someone | `AppAvatar`, `LetterTile` |
 | A row, card, section, empty page | `design/widgets/page_parts.dart`, `row_parts.dart` |
 | A sheet, a dialog, a menu | `showAppSheet`, `showAppDialog`, `showAppMenu` |
+| What a sheet or panel holds | `SheetBody`, `PanelScaffold` |
 | A size of a file, "5 minutes ago", 12.4K | `core/utils/format_bytes.dart`, `agoOf`, `shortCount` |
 | Telling the person something | `say(…)` in a page, `context.showMessage(…)` elsewhere |
 | The next page of a list | `PagedNotifier`, `NearEnd` |

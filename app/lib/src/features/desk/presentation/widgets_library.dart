@@ -10,6 +10,7 @@ import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/panel_header.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
+import '../../../design/widgets/sheet_body.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/space.dart';
 import '../data/library_pins.dart';
@@ -44,32 +45,34 @@ class _WidgetsLibraryPanel extends ConsumerWidget {
     final compact = MediaQuery.sizeOf(context).width < Breakpoints.expanded;
     return Material(
       color: Colors.transparent,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: context.insetsDirectional(
-              EdgeInsetsDirectional.fromSTEB(compact ? 12 : 20, compact ? 8 : 16, 8, 0),
+      child: SheetBody(
+        top: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: context.insetsDirectional(
+                EdgeInsetsDirectional.fromSTEB(compact ? 12 : 20, compact ? 8 : 16, 8, 0),
+              ),
+              child: PanelHeader(
+                icon: AppIcons.miniApps,
+                title: context.l10n.widgetsWindows,
+                subtitle: context.l10n.pinnedWidgetsAndWindowsFromEvery,
+                onClose: () => Navigator.of(context).maybePop(),
+                actions: [
+                  IconButton(
+                    tooltip: context.l10n.refresh,
+                    onPressed: () => ref
+                      ..invalidate(mySpacesProvider)
+                      ..invalidate(libraryPinsProvider),
+                    icon: const Icon(AppIcons.refreshCw),
+                  ),
+                ],
+              ),
             ),
-            child: PanelHeader(
-              icon: AppIcons.miniApps,
-              title: context.l10n.widgetsWindows,
-              subtitle: context.l10n.pinnedWidgetsAndWindowsFromEvery,
-              onClose: () => Navigator.of(context).maybePop(),
-              actions: [
-                IconButton(
-                  tooltip: context.l10n.refresh,
-                  onPressed: () => ref
-                    ..invalidate(mySpacesProvider)
-                    ..invalidate(libraryPinsProvider),
-                  icon: const Icon(AppIcons.refreshCw),
-                ),
-              ],
-            ),
-          ),
-          if (read.isLoading) const LinearProgressIndicator(minHeight: 2),
-          Expanded(child: _body(context, read)),
-        ],
+            if (read.isLoading) const LinearProgressIndicator(minHeight: 2),
+          ],
+        ),
+        body: _body(context, read),
       ),
     );
   }
@@ -144,32 +147,33 @@ class _SpacePinsGrid extends ConsumerWidget {
         message: loading ? context.l10n.lookingThrough(space.name) : context.l10n.pinAWindowFromADesk(space.name),
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
           padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 0, 12, 8)),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  context.l10n.pinnedIn(pins.length, space.name),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelLarge?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          sliver: SliverToBoxAdapter(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    context.l10n.pinnedIn(pins.length, space.name),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.labelLarge?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  ),
                 ),
-              ),
-              TextButton.icon(
-                onPressed: onOpenSpace,
-                icon: Icon(AppIcons.externalLink, size: context.iconSize(16)),
-                label: Text(context.l10n.openWorkspace),
-              ),
-            ],
+                TextButton.icon(
+                  onPressed: onOpenSpace,
+                  icon: Icon(AppIcons.externalLink, size: context.iconSize(16)),
+                  label: Text(context.l10n.openWorkspace),
+                ),
+              ],
+            ),
           ),
         ),
-        Expanded(
-          child: GridView.builder(
-            padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 20)),
+        SliverPadding(
+          padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 20)),
+          sliver: SliverGrid.builder(
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 220,
               mainAxisSpacing: 12,
