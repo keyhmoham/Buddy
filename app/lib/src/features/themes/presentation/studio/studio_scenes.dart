@@ -102,7 +102,7 @@ class StudioPicture extends StatelessWidget {
             StudioPart.tabs,
             child: SegmentedTabBar(
               selectedIndex: 0,
-              labels: [context.l10n.all, inLanguage('People', 'افراد'), inLanguage('Agents', 'ایجنت‌ها')],
+              labels: [context.l10n.all, inLanguage('People', 'افراد'), inLanguage('Agents', 'عامل‌ها')],
             ),
           ),
           _Spot(

@@ -4010,7 +4010,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String couldNotLoadLlmModels(Object catalogError) {
-    return 'مدل‌های LLM بارگیری نشدند: $catalogError';
+    return 'مدل‌ها بارگیری نشدند: $catalogError';
   }
 
   @override
@@ -8046,7 +8046,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get nextRun => 'اجرای بعدی · ';
+  String get nextRun => 'اجرای بعدی';
 
   @override
   String get untitledRoutine => 'روال بدون عنوان';
@@ -8739,7 +8739,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get appsGiveThisSpaceSAgents => 'توانایی‌های تازه برای ایجنت‌ها و آدم‌های اینجا.';
+  String get appsGiveThisSpaceSAgents => 'توانایی‌های تازه برای عامل‌ها و آدم‌های اینجا.';
 
   @override
   String get onThisNode => 'روی این گره';
@@ -11654,7 +11654,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get quality => 'کیفیت';
 
   @override
-  String get whatAgentsMayDoWithIt => 'ایجنت‌ها با آن چه می‌توانند بکنند.';
+  String get whatAgentsMayDoWithIt => 'عامل‌ها با آن چه می‌توانند بکنند.';
 
   @override
   String get nothingForNow => 'فعلاً هیچ';

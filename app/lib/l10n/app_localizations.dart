@@ -7307,7 +7307,7 @@ abstract class AppLocalizations {
   /// No description provided for @couldNotLoadLlmModels.
   ///
   /// In en, this message translates to:
-  /// **'Could not load LLM models: {catalogError}'**
+  /// **'Could not load the models: {catalogError}'**
   String couldNotLoadLlmModels(Object catalogError);
 
   /// No description provided for @noLlmProviderIsConfiguredOn.
@@ -14279,7 +14279,7 @@ abstract class AppLocalizations {
   /// No description provided for @nextRun.
   ///
   /// In en, this message translates to:
-  /// **'Next run · '**
+  /// **'Next run'**
   String get nextRun;
 
   /// No description provided for @untitledRoutine.

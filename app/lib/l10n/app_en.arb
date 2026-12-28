@@ -1866,7 +1866,7 @@
     }
   },
   "capabilities": "Capabilities",
-  "couldNotLoadLlmModels": "Could not load LLM models: {catalogError}",
+  "couldNotLoadLlmModels": "Could not load the models: {catalogError}",
   "@couldNotLoadLlmModels": {
     "placeholders": {
       "catalogError": {}
@@ -4154,7 +4154,7 @@
       "value": {}
     }
   },
-  "nextRun": "Next run · ",
+  "nextRun": "Next run",
   "untitledRoutine": "Untitled routine",
   "every": "Every {fmtDur}",
   "@every": {

@@ -3895,7 +3895,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String couldNotLoadLlmModels(Object catalogError) {
-    return 'Could not load LLM models: $catalogError';
+    return 'Could not load the models: $catalogError';
   }
 
   @override
@@ -7835,7 +7835,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get nextRun => 'Next run · ';
+  String get nextRun => 'Next run';
 
   @override
   String get untitledRoutine => 'Untitled routine';

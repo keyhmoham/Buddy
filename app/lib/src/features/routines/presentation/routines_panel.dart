@@ -302,7 +302,7 @@ class _NextRunBanner extends StatelessWidget {
       child: AppRow(
         title: name.isEmpty ? context.l10n.untitledRoutine : name,
         leading: const IconTile(AppIcons.bellRing),
-        subtitle: Text(context.l10n.nextRun.trim(), style: AppRow.subtitleStyle(context)),
+        subtitle: Text(context.l10n.nextRun, style: AppRow.subtitleStyle(context)),
         end: Text(
           next == null ? '—' : fmtRel(next, now),
           style: TextStyle(
