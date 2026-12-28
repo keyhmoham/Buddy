@@ -272,6 +272,11 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   }
 
   @override
+  Future<void> setAgentsOutside(String platform, String loginId, {required bool on}) async {
+    await _call('login_agents', {'platform': platform, 'login': loginId, 'on': on});
+  }
+
+  @override
   Future<PlatformSync> syncPlatform(String platform) async =>
       PlatformSync.fromJson(await _call('platform_sync', {'platform': platform}, _slow));
 

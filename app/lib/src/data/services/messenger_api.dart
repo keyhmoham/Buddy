@@ -45,6 +45,9 @@ abstract class MessengerApi {
   Future<void> cancelLogin(String process);
   Future<void> logout(String platform, String loginId);
 
+  /// Lets agents answer when they are mentioned in the messenger's own app, or stops it.
+  Future<void> setAgentsOutside(String platform, String loginId, {required bool on});
+
   /// Reads a connected network's chat list into the person's chats (and says whether more
   /// are still arriving). Never writes to a chat.
   Future<PlatformSync> syncPlatform(String platform);
