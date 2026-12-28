@@ -419,7 +419,7 @@ void main() {
         ],
       },
     });
-    await tester.tap(find.textContaining('SCAM'));
+    await tester.tap(find.textContaining('Scam or fraud'));
     await tester.pumpAndSettle();
     expect(find.text('send me your password'), findsOneWidget);
     await tester.tap(find.text('Mark resolved'));
@@ -447,7 +447,7 @@ void main() {
         ],
       },
     });
-    await tester.tap(find.textContaining('SPAM'));
+    await tester.tap(find.textContaining('Spam'));
     await tester.pumpAndSettle();
     expect(find.text('buy my coin now'), findsOneWidget);
     await tester.tap(find.text('Remove post'));

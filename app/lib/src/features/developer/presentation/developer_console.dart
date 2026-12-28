@@ -197,7 +197,11 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
 
   Widget _invite(BuildContext context, Json invite) => AppRow(
     leading: const IconTile(AppIcons.userRoundPlus),
-    title: context.l10n.invitedYouToAs("${invite['invitedBy']}", "${invite['name']}", wordOf(context, invite['role'])),
+    title: context.l10n.invitedYouToAs(
+      "${invite['invitedBy']}",
+      "${invite['name']}",
+      wordOf(context, invite['role']).toLowerCase(),
+    ),
     titleLines: 3,
     end: Row(
       mainAxisSize: MainAxisSize.min,
