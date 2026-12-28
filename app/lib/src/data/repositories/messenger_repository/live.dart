@@ -111,6 +111,8 @@ mixin _MessengerLive on _MessengerBase {
       case 'bridge':
         // A login came up or went down: the accounts (and so the badges) have changed.
         unawaited(refreshPlatforms());
+        // A network that came back after the node lost it (CONNECTED) may have had news meanwhile.
+        if (e.state == 'CONNECTED') unawaited(refreshChats());
       case 'typing':
         _setTyping(e.chatId, e.typing);
     }
