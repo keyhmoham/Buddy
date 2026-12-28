@@ -138,6 +138,15 @@ class Unsupported extends StatelessWidget {
   );
 }
 
+/// Opens [url] in the person's browser, or copies it where nothing opens it.
+Future<void> openOutside(BuildContext context, String url) async {
+  final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  if (!ok) {
+    await Clipboard.setData(ClipboardData(text: url));
+    if (context.mounted) context.showMessage(context.l10n.theAddressWasCopiedOpenIt);
+  }
+}
+
 /// A network that signs in on its own web page. A web page cannot read another
 /// site's cookies, so the person signs in on that site and pastes what the
 /// browser shows for the request (the same thing mautrix's own login accepts).
@@ -169,14 +178,6 @@ class _CookiesStepState extends State<CookiesStep> {
     super.dispose();
   }
 
-  Future<void> _open(String url) async {
-    final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-    if (!ok && mounted) {
-      await Clipboard.setData(ClipboardData(text: url));
-      if (mounted) context.showMessage(context.l10n.theAddressWasCopiedOpenIt);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final c = widget.cookies;
@@ -197,7 +198,7 @@ class _CookiesStepState extends State<CookiesStep> {
           children: [
             FilledButton.tonalIcon(
               key: const ValueKey('open-signin-page'),
-              onPressed: () => _open(c.url),
+              onPressed: () => openOutside(context, c.url),
               icon: Icon(AppIcons.externalLink, size: context.iconSize(18)),
               label: Text(context.l10n.openTheSignInPage),
             ),

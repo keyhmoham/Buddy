@@ -17,14 +17,21 @@ void main() {
     expect(tutorialFor('telegram', 'Telegram', 'x.complete', 'complete'), isNull);
   });
 
-  test('the Iranian networks have a guide for their first step, in Persian too', () {
+  test('the Iranian networks have a guide for their steps, in Persian too', () {
     for (final (id, step) in [
       ('bale', 'login'), ('igap', 'phone'), ('rubika', 'phone'), ('rubika', 'bot'), ('soroush', 'login'), //
-      ('eitaa', 'phone'), ('basalam', 'login'), ('goftino', 'login'), ('gap', 'login'), ('gap', 'address'),
+      ('eitaa', 'phone'),
+      ('basalam', 'login'),
+      ('goftino', 'login'),
+      ('gap', 'login'),
+      ('gap', 'address'),
+      ('divar', 'code'), //
+      ('bale', 'phone'), ('bale', 'code'), ('bale', 'password'), //
+      ('soroush', 'phone'), ('soroush', 'code'), ('soroush', 'password'), //
     ]) {
       final t = tutorialFor(id, id, 'fi.mau.$id.$step', 'user_input');
       expect(t, isNotNull, reason: '$id $step');
-      for (final text in [t!.title, ...t.steps, t.note!]) {
+      for (final text in [t!.title, ...t.steps, ?t.note]) {
         expect(moreFa, contains(text), reason: '$id $step');
       }
     }

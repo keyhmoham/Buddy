@@ -124,7 +124,8 @@ class PlatformTraits {
     'bale': PlatformTraits(
       color: Color(0xFF00B2A9),
       short: 'BA',
-      connectHint: 'Use a bot token from @botfather in Bale. Your own Bale chats cannot be connected.',
+      connectHint:
+          'Use your phone number and the code, or a bot token. Unofficial: Bale may block accounts that use it.',
     ),
     'igap': PlatformTraits(
       color: Color(0xFFE53935),
@@ -140,7 +141,8 @@ class PlatformTraits {
     'soroush': PlatformTraits(
       color: Color(0xFF1E88E5),
       short: 'SP',
-      connectHint: 'Use a bot token from Soroush Plus. Your own Soroush Plus chats cannot be connected.',
+      connectHint:
+          'Use your phone number and the code, or a bot token. Unofficial: Soroush Plus may block accounts that use it.',
     ),
     'eitaa': PlatformTraits(
       color: Color(0xFFF57C00),
@@ -162,6 +164,11 @@ class PlatformTraits {
       color: Color(0xFF26A69A),
       short: 'GP',
       connectHint: 'Use a bot token from Gap. Your own Gap chats cannot be connected.',
+    ),
+    'divar': PlatformTraits(
+      color: Color(0xFFA62626),
+      short: 'DV',
+      connectHint: 'Allow access on Divar\'s own page. Shows the chats people start on your ads.',
     ),
     'imessage': PlatformTraits(color: Color(0xFF34C759), short: 'iM', connectHint: ''),
     'googlechat': PlatformTraits(color: Color(0xFF00AC47), short: 'GC', connectHint: ''),

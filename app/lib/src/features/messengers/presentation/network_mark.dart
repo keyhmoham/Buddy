@@ -54,6 +54,7 @@ String _nameOf(String id) => switch (id) {
   'basalam' => 'Basalam',
   'goftino' => 'Goftino',
   'gap' => 'Gap',
+  'divar' => 'Divar',
   'claudeai' => 'Claude',
   'grokbot' => 'Grok Bot',
   'dots' => 'ChatGPT Dots',

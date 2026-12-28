@@ -95,8 +95,6 @@ const moreFa = <String, String>{
       'توکنی که می‌دهد را کپی کنید (شبیه 123456:ABC-DEF... است).',
   'Paste it here and press Continue. The chats people have with that bot will appear in Decillion.':
       'اینجا بچسبانید و ادامه را بزنید. گفت‌وگوهایی که مردم با آن ربات دارند در Decillion دیده می‌شود.',
-  'This connects the bot, not your own Bale chats: Bale\'s official API is for bots only. You can revoke the token in @botfather at any time.':
-      'این فقط ربات را وصل می‌کند، نه گفت‌وگوهای شخصی شما در بله: API رسمی بله فقط برای ربات‌هاست. هر زمان بخواهید توکن را در @botfather باطل کنید.',
   'Connect iGap': 'اتصال آی‌گپ',
   'Choose the country and type your iGap phone number. For a number that is not Iranian, also type the two letters of its country (for example DE).':
       'کشور را انتخاب کنید و شماره آی‌گپ خود را بنویسید. اگر شماره ایرانی نیست، دو حرف کشورش را هم بنویسید (مثلاً DE).',
@@ -113,13 +111,48 @@ const moreFa = <String, String>{
   'Connect a Soroush Plus bot': 'اتصال ربات سروش پلاس',
   'Make a bot with Soroush Plus\'s own bot maker and copy its token (it looks like 123456:ABC-DEF...).':
       'با ربات‌ساز خود سروش پلاس یک ربات بسازید و توکنش را کپی کنید (شبیه 123456:ABC-DEF... است).',
-  'This connects the bot, not your own Soroush Plus chats.':
-      'این فقط ربات را وصل می‌کند، نه گفت‌وگوهای شخصی شما در سروش پلاس.',
   'Connect a Rubika bot': 'اتصال ربات روبیکا',
   'In Rubika, open @BotFather, make a bot and copy its token.':
       'در روبیکا @BotFather را باز کنید، یک ربات بسازید و توکنش را کپی کنید.',
   'This uses Rubika\'s official bot API. It connects the bot, not your own Rubika chats.':
       'این روش از API رسمی ربات روبیکا استفاده می‌کند. فقط ربات وصل می‌شود، نه گفت‌وگوهای شخصی شما در روبیکا.',
+  'Connect your Bale account': 'اتصال حساب بله شما',
+  'Choose the country and type the phone number of your Bale account.':
+      'کشور را انتخاب کنید و شماره تلفن حساب بله خود را بنویسید.',
+  'Bale sends you a code. Type it on the next screen, and then your two-step password, if you set one.':
+      'بله یک کد می‌فرستد. آن را در صفحه بعد بنویسید و اگر رمز دومرحله‌ای گذاشته باشید، بعد از آن رمز را.',
+  'Bale has no official API for personal accounts, so this uses the private protocol its web app uses. Bale can change it or block accounts that use it.':
+      'بله برای حساب شخصی API رسمی ندارد، پس این روش از پروتکل خصوصی برنامه وب آن استفاده می‌کند. بله می‌تواند آن را عوض کند یا حساب‌های استفاده‌کننده را مسدود کند.',
+  'Enter the Bale code': 'کد بله را وارد کنید',
+  'Open Bale where you are already logged in and look for the code there, or look for an SMS.':
+      'بله را در جایی که از قبل وارد حساب شده‌اید باز کنید و کد را آنجا ببینید، یا پیامک‌ها را نگاه کنید.',
+  'Bale two-step password': 'رمز دومرحله‌ای بله',
+  'Your Bale account has a second password. Type the one you chose when you turned it on, then press Continue.':
+      'حساب بله شما رمز دوم دارد. رمزی را که هنگام روشن کردن آن انتخاب کرده‌اید بنویسید و ادامه را بزنید.',
+  'Connect your Soroush Plus account': 'اتصال حساب سروش پلاس شما',
+  'Choose the country and type the phone number of your Soroush Plus account.':
+      'کشور را انتخاب کنید و شماره تلفن حساب سروش پلاس خود را بنویسید.',
+  'Soroush Plus sends you a code. Type it on the next screen, and then your two-step password, if you set one.':
+      'سروش پلاس یک کد می‌فرستد. آن را در صفحه بعد بنویسید و اگر رمز دومرحله‌ای گذاشته باشید، بعد از آن رمز را.',
+  'Soroush Plus has no official API for personal accounts, so this uses the private protocol its web app uses. Soroush Plus can change it or block accounts that use it.':
+      'سروش پلاس برای حساب شخصی API رسمی ندارد، پس این روش از پروتکل خصوصی برنامه وب آن استفاده می‌کند. سروش پلاس می‌تواند آن را عوض کند یا حساب‌های استفاده‌کننده را مسدود کند.',
+  'Enter the Soroush Plus code': 'کد سروش پلاس را وارد کنید',
+  'Open Soroush Plus where you are already logged in and look for the code there, or look for an SMS.':
+      'سروش پلاس را در جایی که از قبل وارد حساب شده‌اید باز کنید و کد را آنجا ببینید، یا پیامک‌ها را نگاه کنید.',
+  'Soroush Plus two-step password': 'رمز دومرحله‌ای سروش پلاس',
+  'Your Soroush Plus account has a second password. Type the one you chose when you turned it on, then press Continue.':
+      'حساب سروش پلاس شما رمز دوم دارد. رمزی را که هنگام روشن کردن آن انتخاب کرده‌اید بنویسید و ادامه را بزنید.',
+  'Connect Divar': 'اتصال دیوار',
+  'Open Divar\'s page with the button here, sign in if it asks, and allow access.':
+      'صفحه دیوار را با دکمه همین‌جا باز کنید، اگر خواست وارد شوید و اجازه دسترسی بدهید.',
+  'At the end you are shown a code. Come back here, type it and press Continue.':
+      'در پایان یک کد به شما نشان داده می‌شود. به اینجا برگردید، آن را بنویسید و ادامه را بزنید.',
+  'This shows only the chats people start on your own ads, from their next message on. Divar does not let any app read the chats you start on other people\'s ads.':
+      'فقط گفت‌وگوهایی دیده می‌شود که دیگران روی آگهی‌های خود شما شروع می‌کنند، آن هم از پیام بعدی. دیوار به هیچ برنامه‌ای اجازه خواندن گفت‌وگوهایی را که شما روی آگهی دیگران شروع کرده‌اید نمی‌دهد.',
+  'This connects the bot, not your own chats. For your own chats go back and choose Phone number. You can revoke the token in @botfather at any time.':
+      'این فقط ربات را وصل می‌کند، نه گفت‌وگوهای خودتان را. برای گفت‌وگوهای خودتان برگردید و شماره تلفن را انتخاب کنید. هر زمان بخواهید توکن را در @botfather باطل کنید.',
+  'This connects the bot, not your own chats. For your own chats go back and choose Phone number.':
+      'این فقط ربات را وصل می‌کند، نه گفت‌وگوهای خودتان را. برای گفت‌وگوهای خودتان برگردید و شماره تلفن را انتخاب کنید.',
   'Connect Eitaa': 'اتصال ایتا',
   'Choose the country and type your Eitaa phone number.': 'کشور را انتخاب کنید و شماره ایتای خود را بنویسید.',
   'Eitaa sends you a code (look in the Eitaa app too). Type it on the next screen, and then your password, if you set one.':

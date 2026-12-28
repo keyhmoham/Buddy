@@ -118,7 +118,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
     } on GatewayException catch (e) {
       if (!mounted || g != _generation) return;
       if (e.code == 'bad_input' && _step != null) {
-        // Nothing reached the network: the person fixes what they pasted and sends it again.
+        // The login goes on: the person corrects what they gave and sends it again.
         setState(() {
           _busy = false;
           _inputProblem = e.message;
@@ -370,6 +370,16 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
                 child: Text(context.l10n.signInOnThePageInstead),
               ),
             ),
+          if (step.link case final url?)
+            Padding(
+              padding: context.insets(const EdgeInsets.only(bottom: 18)),
+              child: OutlinedButton.icon(
+                key: const ValueKey('login-open-link'),
+                onPressed: () => openOutside(context, url),
+                icon: const Icon(AppIcons.externalLink),
+                label: Text(context.l10n.openPage),
+              ),
+            ),
           Form(
             key: _form,
             child: Column(
@@ -380,6 +390,11 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
               ],
             ),
           ),
+          if (_inputProblem case final problem?)
+            Padding(
+              padding: context.insets(const EdgeInsets.only(bottom: 12)),
+              child: Text(problem, style: text.bodyMedium?.copyWith(color: AppColors.dangerOf(context))),
+            ),
           SizedBox(
             width: double.infinity,
             child: FilledButton(

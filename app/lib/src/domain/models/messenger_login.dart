@@ -179,7 +179,7 @@ class LoginField {
 class LoginDisplay {
   const LoginDisplay({required this.kind, this.data = '', this.imageUrl = ''});
 
-  /// qr, emoji, code or nothing.
+  /// qr, emoji, code, link or nothing.
   final String kind;
   final String data;
   final String imageUrl;
@@ -367,6 +367,9 @@ class LoginStep {
   final String loginId;
 
   bool get done => type == 'complete';
+
+  /// The web page this step asks the person to open first, if any.
+  String? get link => display?.kind == 'link' && display!.data.startsWith('https://') ? display!.data : null;
 
   factory LoginStep.fromJson(Map<String, dynamic> j, {String platform = ''}) => LoginStep(
     processId: messengerStr(j['process_id']),

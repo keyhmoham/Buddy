@@ -86,6 +86,21 @@ const _tutorials = <String, LoginTutorial>{
     ],
     'You can revoke this app password in Bluesky at any time without changing your main password.',
   ),
+  'bale:phone': LoginTutorial(
+    'Connect your Bale account',
+    [
+      'Choose the country and type the phone number of your Bale account.',
+      'Bale sends you a code. Type it on the next screen, and then your two-step password, if you set one.',
+    ],
+    'Bale has no official API for personal accounts, so this uses the private protocol its web app uses. Bale can change it or block accounts that use it.',
+  ),
+  'bale:code': LoginTutorial('Enter the Bale code', [
+    'Open Bale where you are already logged in and look for the code there, or look for an SMS.',
+    'Type the code here and press Continue. Never share this code with anyone else.',
+  ]),
+  'bale:password': LoginTutorial('Bale two-step password', [
+    'Your Bale account has a second password. Type the one you chose when you turned it on, then press Continue.',
+  ], 'This is not your phone\'s lock code or the login code.'),
   'bale:login': LoginTutorial(
     'Connect a Bale bot',
     [
@@ -93,7 +108,7 @@ const _tutorials = <String, LoginTutorial>{
       'Copy the bot token it gives you (it looks like 123456:ABC-DEF...).',
       'Paste it here and press Continue. The chats people have with that bot will appear in Decillion.',
     ],
-    'This connects the bot, not your own Bale chats: Bale\'s official API is for bots only. You can revoke the token in @botfather at any time.',
+    'This connects the bot, not your own chats. For your own chats go back and choose Phone number. You can revoke the token in @botfather at any time.',
   ),
   'igap:phone': LoginTutorial(
     'Connect iGap',
@@ -111,14 +126,41 @@ const _tutorials = <String, LoginTutorial>{
     ],
     'Rubika has no official API for personal accounts, so this uses the private protocol its web app uses. Rubika can change it or block accounts that use it.',
   ),
-  'soroush:login': LoginTutorial('Connect a Soroush Plus bot', [
-    'Make a bot with Soroush Plus\'s own bot maker and copy its token (it looks like 123456:ABC-DEF...).',
-    'Paste it here and press Continue. The chats people have with that bot will appear in Decillion.',
-  ], 'This connects the bot, not your own Soroush Plus chats.'),
+  'soroush:phone': LoginTutorial(
+    'Connect your Soroush Plus account',
+    [
+      'Choose the country and type the phone number of your Soroush Plus account.',
+      'Soroush Plus sends you a code. Type it on the next screen, and then your two-step password, if you set one.',
+    ],
+    'Soroush Plus has no official API for personal accounts, so this uses the private protocol its web app uses. Soroush Plus can change it or block accounts that use it.',
+  ),
+  'soroush:code': LoginTutorial('Enter the Soroush Plus code', [
+    'Open Soroush Plus where you are already logged in and look for the code there, or look for an SMS.',
+    'Type the code here and press Continue. Never share this code with anyone else.',
+  ]),
+  'soroush:password': LoginTutorial('Soroush Plus two-step password', [
+    'Your Soroush Plus account has a second password. Type the one you chose when you turned it on, then press Continue.',
+  ], 'This is not your phone\'s lock code or the login code.'),
+  'soroush:login': LoginTutorial(
+    'Connect a Soroush Plus bot',
+    [
+      'Make a bot with Soroush Plus\'s own bot maker and copy its token (it looks like 123456:ABC-DEF...).',
+      'Paste it here and press Continue. The chats people have with that bot will appear in Decillion.',
+    ],
+    'This connects the bot, not your own chats. For your own chats go back and choose Phone number.',
+  ),
   'rubika:bot': LoginTutorial('Connect a Rubika bot', [
     'In Rubika, open @BotFather, make a bot and copy its token.',
     'Paste it here and press Continue. The chats people have with that bot will appear in Decillion.',
   ], 'This uses Rubika\'s official bot API. It connects the bot, not your own Rubika chats.'),
+  'divar:code': LoginTutorial(
+    'Connect Divar',
+    [
+      'Open Divar\'s page with the button here, sign in if it asks, and allow access.',
+      'At the end you are shown a code. Come back here, type it and press Continue.',
+    ],
+    'This shows only the chats people start on your own ads, from their next message on. Divar does not let any app read the chats you start on other people\'s ads.',
+  ),
   'eitaa:phone': LoginTutorial(
     'Connect Eitaa',
     [

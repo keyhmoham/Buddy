@@ -4,6 +4,7 @@ import 'package:buddy/src/features/messengers/presentation/login_flow_sheet.dart
 import 'package:buddy/src/features/messengers/presentation/platform_traits.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
@@ -236,6 +237,69 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('a wrong code is said in the form, and the login goes on', (tester) async {
+    api.steps.addAll([
+      step('user_input', fields: const [code]),
+      const GatewayException('bad_input', 'That code is not right.', status: 400, source: 'gateway'),
+      step('complete'),
+    ]);
+    await show(tester, platform('bale'));
+    await tester.enterText(find.byType(TextFormField), '11111');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('That code is not right.'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+
+    await tester.enterText(find.byType(TextFormField), '22222');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(api.loginCalls, ['start:bale:default', 'step:s1:user_input:code=11111', 'step:s1:user_input:code=22222']);
+    expect(result, isTrue);
+  });
+
+  testWidgets('a form that first needs a page of the network offers that page', (tester) async {
+    final opened = <String>[];
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'launch') opened.add((call.arguments as Map)['url'] as String);
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    const page = 'https://oauth.divar.ir/authorize?state=x';
+    api.steps.add(
+      step(
+        'user_input',
+        fields: const [code],
+        display: const LoginDisplay(kind: 'link', data: page),
+      ),
+    );
+    await show(tester, platform('divar'));
+    await tester.tap(find.byKey(const ValueKey('login-open-link')));
+    await tester.pumpAndSettle();
+    expect(opened, [page]);
+    expect(find.byType(TextFormField), findsOneWidget);
+    await tester.tap(find.byTooltip('Cancel'));
+    await tester.pumpAndSettle();
+  });
+
+  test('only a web page is offered to open', () {
+    expect(
+      step(
+        'user_input',
+        display: const LoginDisplay(kind: 'link', data: 'javascript:alert(1)'),
+      ).link,
+      isNull,
+    );
+    expect(
+      step(
+        'user_input',
+        display: const LoginDisplay(kind: 'code', data: 'https://a.b'),
+      ).link,
+      isNull,
+    );
+  });
+
   testWidgets('a platform with several ways to connect lets the person choose', (tester) async {
     api.steps.add(step('user_input', fields: const [code]));
     await show(
@@ -361,7 +425,23 @@ void main() {
   group('PlatformTraits', () {
     // Every network the gateway's registry can list (gateway/internal/platform/*.go).
     const gatewayIds = [
-      'bale', 'bluesky', 'discord', 'igap', 'rubika', 'soroush', 'eitaa', 'basalam', 'goftino', 'gap', 'facebook', 'gmessages', 'googlechat', 'gvoice', 'imessage', 'instagram', //
+      'bale',
+      'bluesky',
+      'discord',
+      'igap',
+      'rubika',
+      'soroush',
+      'eitaa',
+      'basalam',
+      'goftino',
+      'gap',
+      'divar',
+      'facebook',
+      'gmessages',
+      'googlechat',
+      'gvoice',
+      'imessage',
+      'instagram', //
       'irc', 'linkedin', 'signal', 'slack', 'telegram', 'twitter', 'whatsapp', 'zulip',
     ];
     test('the client knows every network the gateway can list', () {
