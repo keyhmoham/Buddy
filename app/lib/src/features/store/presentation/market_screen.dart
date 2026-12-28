@@ -6,11 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../data/paged.dart';
-import '../../../data/repositories/my_bots.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
-import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
@@ -19,8 +17,6 @@ import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/soft_search_field.dart';
 import '../../../domain/models/bot.dart';
-import '../../../shared/widgets/bot_avatar.dart';
-import '../../agents/presentation/agents_screen.dart';
 import '../data/market_feed.dart';
 import 'market_dialogs.dart';
 import 'market_listing_row.dart';
@@ -30,11 +26,10 @@ import 'market_listing_row.dart';
 export 'market_dialogs.dart';
 
 /// The tabs of the Store page.
-enum MarketTab { all, agents, apps, bots }
+enum MarketTab { all, agents, apps }
 
-/// Agents and apps: what others published, to add to a space, and the bots of
-/// the person's own. Publishing one of those, or making a new one, is behind
-/// the plus.
+/// Agents and apps: what others published, to add to a space. The person's
+/// own are on the You tab; publishing one of them is behind the plus.
 class MarketScreen extends ConsumerStatefulWidget {
   const MarketScreen({super.key, this.tab = MarketTab.all});
 
@@ -52,7 +47,6 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
   static const _few = 5;
   final search = TextEditingController();
   final _scroll = ScrollController();
-  final _mineKey = GlobalKey<AgentsScreenState>();
   late MarketTab _tab = widget.tab;
   Timer? _typing;
   String _query = '';
@@ -129,38 +123,13 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
     if (published == true) await _refresh();
   }
 
-  Future<void> _add(String what) async {
-    if (what == 'publish') return _publish();
-    if (_tab != MarketTab.bots) {
-      _pick(MarketTab.bots);
-      await WidgetsBinding.instance.endOfFrame;
-    }
-    await _mineKey.currentState?.create(what);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     return Scaffold(
       appBar: PageAppBar(
         title: Text(inlineText(context, 'Agents & apps', 'عامل‌ها و برنامه‌ها')),
-        actions: [
-          Builder(
-            builder: (context) => RoundAction(
-              icon: AppIcons.plus,
-              tooltip: l.create,
-              primary: true,
-              onPressed: () async {
-                final picked = await showButtonMenu<String>(context, [
-                  menuItem('agent', AppIcons.bot, inlineText(context, 'New agent', 'عامل تازه')),
-                  menuItem('tool', AppIcons.miniApps, inlineText(context, 'New app', 'برنامه‌ی تازه')),
-                  menuItem('publish', AppIcons.megaphone, l.publish),
-                ]);
-                if (picked != null && mounted) await _add(picked);
-              },
-            ),
-          ),
-        ],
+        actions: [RoundAction(icon: AppIcons.megaphone, tooltip: l.publish, primary: true, onPressed: _publish)],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -190,7 +159,7 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
                 ),
                 SizedBox(height: context.space(4)),
                 SegmentedTabBar(
-                  labels: [l.all, l.agents, l.apps, inlineText(context, 'Bots', 'ربات‌ها')],
+                  labels: [l.all, l.agents, l.apps],
                   selectedIndex: _tab.index,
                   onTap: (i) => _pick(MarketTab.values[i]),
                 ),
@@ -211,9 +180,6 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
       context.metrics.gutter,
       context.space(24) + MediaQuery.viewPaddingOf(context).bottom,
     );
-    if (_tab == MarketTab.bots) {
-      return AgentsScreen(key: _mineKey, query: search.text.trim(), padding: padding);
-    }
     final (agents, apps) = (ref.watch(_agents), ref.watch(_apps));
     final error = agents.error ?? apps.error;
     if (error == null && !(agents.hasValue && apps.hasValue)) {
@@ -248,7 +214,7 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
         return false;
       },
       child: RefreshIndicator(
-        onRefresh: () => Future.wait([_refresh(), ref.read(myBotsProvider.notifier).refresh()]),
+        onRefresh: _refresh,
         child: ListView(
           controller: _scroll,
           physics: const AlwaysScrollableScrollPhysics(),
@@ -265,15 +231,11 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
     ],
   );
 
-  /// The first tab: some of each, and the person's own.
+  /// The first tab: some of each.
   List<Widget> _everything() {
     final l = context.l10n;
     final more = inlineText(context, 'More', 'بیشتر');
     final words = _query.toLowerCase();
-    final mine = [
-      for (final b in AgentsScreen.shownOf(ref.watch(myBotsProvider).value ?? const []))
-        if (words.isEmpty || b.name.toLowerCase().contains(words)) b,
-    ];
     final parts = <Widget>[];
     if (words.isEmpty) {
       // An agent, an app, an agent: neither kind buries the other.
@@ -293,36 +255,6 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
           ..add(SectionTitle(name, more: more, onMore: items.length > _few ? () => _pick(tab) : null))
           ..add(_listings(items.take(_few)));
       }
-    }
-    if (mine.isNotEmpty) {
-      parts
-        ..add(
-          SectionTitle(
-            inlineText(context, 'Installed', 'نصب شده'),
-            more: more,
-            onMore: mine.length > _few ? () => _pick(MarketTab.bots) : null,
-          ),
-        )
-        ..add(
-          ListCard(
-            children: [
-              for (final b in mine.take(_few))
-                AppRow(
-                  leading: BotAvatar(bot: b, size: context.metrics.avatar),
-                  title: b.name,
-                  titleDirection: scriptDirectionOf(b.name),
-                  subtitle: Text(
-                    botLine(b),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppRow.subtitleStyle(context),
-                  ),
-                  end: const RowArrow(),
-                  onTap: () => _pick(MarketTab.bots),
-                ),
-            ],
-          ),
-        );
     }
     return parts.isEmpty ? [_nothing()] : parts;
   }

@@ -81,6 +81,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
     this.topInset = 0,
     this.bottomInset = 0,
     this.onOpenDeveloper,
+    this.onOpenAgents,
     this.onLogOut,
     this.profileItems = const [],
     this.paneTop,
@@ -94,6 +95,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
       topInset = 0,
       bottomInset = 0,
       onOpenDeveloper = null,
+      onOpenAgents = null,
       onLogOut = null,
       paneTop = null,
       profileItems = const [];
@@ -109,6 +111,9 @@ class SettingsScreen extends ConsumerStatefulWidget {
   /// Developer API row of the embedded hub (the console is a deferred screen
   /// owned by the profile menu).
   final VoidCallback? onOpenDeveloper;
+
+  /// Row of the embedded hub for the agents and apps the person made.
+  final VoidCallback? onOpenAgents;
 
   /// Log out row of the embedded hub.
   final VoidCallback? onLogOut;

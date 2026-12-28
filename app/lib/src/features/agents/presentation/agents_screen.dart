@@ -7,6 +7,7 @@ import '../../../core/utils/context_extensions.dart';
 import '../../../data/providers.dart';
 import '../../../data/repositories/my_bots.dart';
 import '../../../design/customization/app_style.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_menu.dart';
@@ -27,13 +28,19 @@ import 'agent_profile_form.dart';
 import 'agent_status.dart';
 import 'bot_work.dart';
 
-/// The agents and apps the signed-in person created, as the body of the Bots
-/// tab of the Store page. They stay editable after they were created.
-class AgentsScreen extends ConsumerStatefulWidget {
-  const AgentsScreen({super.key, this.query = '', this.padding});
+/// Which of the person's own creations a list shows.
+enum MineKind { all, agents, apps }
 
-  /// Only the bots with this in their name.
+/// The agents and apps the signed-in person created, as the body of the
+/// "Agents & apps" page. They stay editable after they were created.
+class AgentsScreen extends ConsumerStatefulWidget {
+  const AgentsScreen({super.key, this.query = '', this.padding, this.kind = MineKind.all});
+
+  /// Only the ones with this in their name.
   final String query;
+
+  /// Which kind it shows.
+  final MineKind kind;
 
   /// The edges of the page when null.
   final EdgeInsets? padding;
@@ -249,7 +256,9 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
     final words = widget.query.toLowerCase();
     final bots = [
       for (final b in AgentsScreen.shownOf(all))
-        if (words.isEmpty || b.name.toLowerCase().contains(words)) b,
+        if ((words.isEmpty || b.name.toLowerCase().contains(words)) &&
+            (widget.kind == MineKind.all || b.isAgent == (widget.kind == MineKind.agents)))
+          b,
     ];
     final agents = bots.where((b) => b.isAgent).toList();
     final apps = bots.where((b) => !b.isAgent).toList();
@@ -262,7 +271,7 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
           if (error != null)
             NothingHere(
               icon: AppIcons.warning,
-              title: inlineText(context, 'Your bots did not load', 'ربات‌های شما بارگیری نشد'),
+              title: inlineText(context, 'Your agents and apps did not load', 'عامل‌ها و برنامه‌های شما بارگیری نشد'),
               text: '$error',
               below: Center(
                 child: RowButton(label: l.tryAgain, onPressed: ref.read(myBotsProvider.notifier).refresh),
@@ -272,19 +281,24 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
             words.isNotEmpty
                 ? NothingHere(icon: AppIcons.search, title: inlineText(context, 'Nothing found', 'چیزی پیدا نشد'))
                 : NothingHere(
-                    icon: AppIcons.bot,
-                    title: inlineText(context, 'No bots of yours yet', 'هنوز رباتی نساخته‌اید'),
-                    text: l.spinUpAnAssistantWithIts,
+                    icon: widget.kind == MineKind.apps ? AppIcons.miniApps : AppIcons.bot,
+                    title: widget.kind == MineKind.apps
+                        ? inlineText(context, 'No apps of yours yet', 'هنوز برنامه‌ای نساخته‌اید')
+                        : inlineText(context, 'No agents of yours yet', 'هنوز عاملی نساخته‌اید'),
+                    text: widget.kind == MineKind.apps ? '' : l.spinUpAnAssistantWithIts,
                     below: Center(
                       child: RowButton(
-                        label: inlineText(context, 'New agent', 'عامل تازه'),
-                        onPressed: () => create('agent'),
+                        label: widget.kind == MineKind.apps
+                            ? inlineText(context, 'New app', 'برنامه‌ی تازه')
+                            : inlineText(context, 'New agent', 'عامل تازه'),
+                        onPressed: () => create(widget.kind == MineKind.apps ? 'tool' : 'agent'),
                       ),
                     ),
                   ),
           for (final (name, list) in [(l.agents, agents), (l.apps, apps)])
             if (error == null && list.isNotEmpty) ...[
-              SectionTitle(name),
+              // One kind on a tab of its own needs no title.
+              if (widget.kind == MineKind.all) SectionTitle(name) else SizedBox(height: context.space(8)),
               ListCard(children: [for (final b in list) _row(b)]),
             ],
         ],
@@ -293,6 +307,6 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
   }
 }
 
-/// What a bot is and how it is: "Agent · Running".
+/// What an agent or app is and how it is: "Agent · Running".
 String botLine(Bot bot) =>
     [bot.isAgent ? appL10n.agent : bot.toolModeLabel, if (bot.status.isNotEmpty) statusLabel(bot.status)].join(' · ');
