@@ -1,7 +1,10 @@
 import 'dart:typed_data';
 
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
+import 'package:buddy/src/design/widgets/app_form.dart';
+import 'package:buddy/src/design/widgets/app_text_field.dart';
 import 'package:buddy/src/design/widgets/floating_chat_header.dart';
+import 'package:buddy/src/design/widgets/row_parts.dart';
 import 'package:buddy/src/domain/models/gateway_exception.dart';
 import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/domain/models/messenger_group.dart';
@@ -11,8 +14,6 @@ import 'package:buddy/src/features/messengers/presentation/chat/attachments.dart
 import 'package:buddy/src/features/messengers/presentation/groups/new_group_page.dart';
 import 'package:buddy/src/features/messengers/presentation/groups/people_picker.dart';
 import 'package:buddy/src/features/messengers/presentation/profile/group_profile.dart';
-import 'package:buddy/src/design/widgets/app_text_field.dart';
-import 'package:buddy/src/design/widgets/row_parts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -98,16 +99,15 @@ void main() {
             home: Builder(
               builder: (context) => Scaffold(
                 body: TextButton(
-                  onPressed: () => Navigator.of(context).push<BridgedChat>(
-                    MaterialPageRoute(
-                      builder: (_) => NewGroupPage(
-                        repo: repo,
-                        api: api,
-                        offers: [
-                          GroupOffer(wa, GroupTypes(types: [type])),
-                        ],
-                        pickPicture: pick ?? () async => null,
-                      ),
+                  onPressed: () => showAppForm<BridgedChat>(
+                    context,
+                    NewGroupForm(
+                      repo: repo,
+                      api: api,
+                      offers: [
+                        GroupOffer(wa, GroupTypes(types: [type])),
+                      ],
+                      pickPicture: pick ?? () async => null,
                     ),
                   ),
                   child: const Text('new group'),
@@ -651,7 +651,7 @@ void main() {
           themedHost(
             pack,
             dark,
-            NewGroupPage(
+            NewGroupForm(
               repo: repo,
               api: api,
               offers: [

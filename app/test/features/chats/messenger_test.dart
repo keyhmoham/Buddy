@@ -8,6 +8,7 @@ import 'package:buddy/src/domain/models/chat_summary.dart';
 import 'package:buddy/src/domain/models/room_message.dart';
 import 'package:buddy/src/features/chats/presentation/chat_page.dart';
 import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
+import 'package:buddy/src/features/chats/presentation/new_chat_page.dart';
 import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
 import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
 import 'package:buddy/src/features/workspace/presentation/workspace_screen.dart';
@@ -265,7 +266,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('new chat covers the list while people and agents load', (tester) async {
+  testWidgets('new chat opens as a sheet over the list while people and agents load', (tester) async {
     await openHomeChats(tester, const Size(1440, 900));
     expect(inMessenger(find.text('Maya Chen')), findsOneWidget);
 
@@ -277,15 +278,12 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    final back = find.byTooltip('Back');
-    expect(back, findsOneWidget);
-    final scaffold = tester.widget<Scaffold>(find.ancestor(of: back, matching: find.byType(Scaffold)).first);
-    Color fillOf(Scaffold s) => s.backgroundColor ?? Theme.of(tester.element(back)).scaffoldBackgroundColor;
-    expect(fillOf(scaffold).a, 1);
+    // A sheet of the shared kind, not a page: the list stays under it.
+    expect(find.byType(NewChatSheet), findsOneWidget);
+    expect(find.byTooltip('Back'), findsNothing);
 
     await tester.pumpAndSettle();
     expect(find.text('Search people and agents by @handle'), findsOneWidget);
-    expect(fillOf(tester.widget<Scaffold>(find.ancestor(of: back, matching: find.byType(Scaffold)).first)).a, 1);
   });
 
   testWidgets('new room or group from the chats FAB opens the room form', (tester) async {

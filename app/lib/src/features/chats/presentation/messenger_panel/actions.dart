@@ -91,9 +91,7 @@ mixin _ChatListActions on _ChatListBase {
   }
 
   Future<void> _newChat() async {
-    final picked = await Navigator.of(
-      context,
-    ).push<Object>(MaterialPageRoute<Object>(builder: (_) => const NewChatPage()));
+    final picked = await showNewChat(context);
     if (picked == null || !mounted) return;
     // Someone on a connected messenger: the same list, a different way to start the chat.
     if (picked is NewChatPick) {
