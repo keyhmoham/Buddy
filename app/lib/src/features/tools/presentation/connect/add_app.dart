@@ -180,6 +180,10 @@ class _AddAppDialogState extends ConsumerState<AddAppDialog> {
     final busy = _busy != null;
     final catalog = ref.watch(appCatalogProvider(widget.spaceId));
     final compact = MediaQuery.sizeOf(context).width < 600;
+    final close = TextButton(
+      onPressed: busy ? null : () => Navigator.of(context).pop(_added),
+      child: Text(context.l10n.close),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -302,23 +306,22 @@ class _AddAppDialogState extends ConsumerState<AddAppDialog> {
                   SizedBox(height: context.space(8)),
                   Text(_error!, style: TextStyle(color: scheme.error)),
                 ],
+                if (compact) ...[
+                  const Divider(height: 28),
+                  Align(alignment: AlignmentDirectional.centerEnd, child: close),
+                ],
               ],
             ),
           ),
         ),
-        const Divider(height: 1),
-        Padding(
-          padding: context.insets(const EdgeInsets.fromLTRB(24, 10, 24, 14)),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              TextButton(
-                onPressed: busy ? null : () => Navigator.of(context).pop(_added),
-                child: Text(context.l10n.close),
-              ),
-            ],
+        // A sheet closes with a pull as well, so there its row is not kept in sight.
+        if (!compact) ...[
+          const Divider(height: 1),
+          Padding(
+            padding: context.insets(const EdgeInsets.fromLTRB(24, 10, 24, 14)),
+            child: Align(alignment: AlignmentDirectional.centerEnd, heightFactor: 1, child: close),
           ),
-        ),
+        ],
       ],
     );
   }

@@ -6,6 +6,7 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_surfaces.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
+import '../../../design/widgets/sheet_body.dart';
 import '../../../design/widgets/sky_ui.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../domain/desk_models.dart';
@@ -191,55 +192,57 @@ class WindowSheet extends StatelessWidget {
         final subtitle = [if (w.argsSummary.isNotEmpty) w.argsSummary].join('  ·  ');
         final pinned = controller.isPinned(w);
         // Host [showAppSheet] sizes the chrome; fill whatever height it gives.
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: context.insetsDirectional(
-                const EdgeInsetsDirectional.fromSTEB(AppSpacing.md + 4, 0, AppSpacing.xs, AppSpacing.xs),
-              ),
-              child: Row(
-                children: [
-                  ToolAvatar(tool: w.tool, name: w.name, size: 34),
-                  SizedBox(width: context.space(AppSpacing.sm)),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          w.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: context.weight(700)),
-                        ),
-                        if (subtitle.isNotEmpty)
+        return SheetBody(
+          top: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: context.insetsDirectional(
+                  const EdgeInsetsDirectional.fromSTEB(AppSpacing.md + 4, 0, AppSpacing.xs, AppSpacing.xs),
+                ),
+                child: Row(
+                  children: [
+                    ToolAvatar(tool: w.tool, name: w.name, size: 34),
+                    SizedBox(width: context.space(AppSpacing.sm)),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Text(
-                            subtitle,
+                            w.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: context.weight(700)),
                           ),
-                      ],
+                          if (subtitle.isNotEmpty)
+                            Text(
+                              subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                  if (pinned)
-                    SoftMetaChip(label: context.l10n.pinned, icon: AppIcons.pinFilled, accent: scheme.primary),
-                  IconButton(
-                    tooltip: pinned ? context.l10n.unpin : context.l10n.pinToThePinnedDesk,
-                    onPressed: () => controller.togglePin(w),
-                    icon: Icon(pinned ? AppIcons.pinFilled : AppIcons.pin),
-                  ),
-                  IconButton(
-                    tooltip: context.l10n.minimize,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(AppIcons.minus),
-                  ),
-                ],
+                    if (pinned)
+                      SoftMetaChip(label: context.l10n.pinned, icon: AppIcons.pinFilled, accent: scheme.primary),
+                    IconButton(
+                      tooltip: pinned ? context.l10n.unpin : context.l10n.pinToThePinnedDesk,
+                      onPressed: () => controller.togglePin(w),
+                      icon: Icon(pinned ? AppIcons.pinFilled : AppIcons.pin),
+                    ),
+                    IconButton(
+                      tooltip: context.l10n.minimize,
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      icon: const Icon(AppIcons.minus),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Divider(height: 1, color: AppSurfaces.cardBorder(scheme)),
-            Expanded(child: content(w)),
-          ],
+              Divider(height: 1, color: AppSurfaces.cardBorder(scheme)),
+            ],
+          ),
+          body: content(w),
         );
       },
     );

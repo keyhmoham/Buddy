@@ -11,6 +11,7 @@ import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/app_sheet.dart';
 import '../../../domain/models/post.dart';
 import '../../../domain/models/uploaded_file.dart';
 import '../../../shared/files/file_types.dart';
@@ -252,40 +253,46 @@ class PostPreview extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    // In a bottom sheet the title scrolls away with the post.
+    final scrolls = AppSheetScope.inBottomSheetOf(context);
+    final title = Padding(
+      padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(22, 14, 8, 4)),
+      child: Row(
+        children: [
+          Icon(AppIcons.newspaper, color: scheme.primary),
+          SizedBox(width: context.space(10)),
+          Expanded(
+            child: Text(
+              context.l10n.post,
+              style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
+            ),
+          ),
+          IconButton(
+            tooltip: context.l10n.close,
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(AppIcons.close),
+          ),
+        ],
+      ),
+    );
+    final body = Padding(
+      padding: context.insets(const EdgeInsets.fromLTRB(22, 4, 22, 22)),
+      child: DefaultTextStyle.merge(
+        style: TextStyle(fontSize: context.text.body, height: 1.45),
+        child: RichPostContent(
+          post.body,
+          headers: ref.watch(buddyServiceProvider).authHeaders(),
+          resolveUrl: ref.watch(buddyServiceProvider).resolveContentUrl,
+        ),
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(22, 14, 8, 4)),
-          child: Row(
-            children: [
-              Icon(AppIcons.newspaper, color: scheme.primary),
-              SizedBox(width: context.space(10)),
-              Expanded(
-                child: Text(
-                  context.l10n.post,
-                  style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
-                ),
-              ),
-              IconButton(
-                tooltip: context.l10n.close,
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(AppIcons.close),
-              ),
-            ],
-          ),
-        ),
+        if (!scrolls) title,
         Flexible(
           child: SingleChildScrollView(
-            padding: context.insets(const EdgeInsets.fromLTRB(22, 4, 22, 22)),
-            child: DefaultTextStyle.merge(
-              style: TextStyle(fontSize: context.text.body, height: 1.45),
-              child: RichPostContent(
-                post.body,
-                headers: ref.watch(buddyServiceProvider).authHeaders(),
-                resolveUrl: ref.watch(buddyServiceProvider).resolveContentUrl,
-              ),
-            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [if (scrolls) title, body]),
           ),
         ),
       ],

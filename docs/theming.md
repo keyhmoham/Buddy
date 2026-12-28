@@ -94,7 +94,8 @@ with its own.
 
 * **The picture** (`studio_canvas.dart`) shows real parts of the app, light and
   dark at once with a line to drag between them. Tapping a part opens only its
-  props (`domain/studio_part.dart`).
+  props (`domain/studio_part.dart`). On a phone it scrolls away with
+  the tools; undo, redo and Save stay at the bottom.
 * **Feel** moves many props together: a pad for corners and space, and sliders
   for depth, glass, voice and movement (`domain/theme_dial.dart`).
 * **Colour** has the accents, any colour, or the colour of a picture. **Style**
