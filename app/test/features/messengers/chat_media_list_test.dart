@@ -1,4 +1,5 @@
 import 'package:buddy/src/domain/models/messenger_message.dart';
+import 'package:buddy/src/features/conversation/presentation/widgets/shared_file_viewer.dart';
 import 'package:buddy/src/features/messengers/presentation/chat/media_view.dart';
 import 'package:buddy/src/features/messengers/presentation/chat_media_list.dart';
 import 'package:buddy/src/shared/media/video_bubble.dart';
@@ -142,12 +143,12 @@ void main() {
     await t.tap(find.byType(InkWell).first);
     await t.pump();
     await t.pump(const Duration(milliseconds: 400));
-    expect(find.byType(ImageViewer), findsOneWidget);
+    expect(find.byType(SharedFileViewer), findsOneWidget);
     expect(find.byType(Dialog), findsNothing);
     expect(find.byType(MessageMediaView), findsNothing);
   });
 
-  testWidgets('tapping a grid video opens the full-screen player directly, with no card to tap first', (t) async {
+  testWidgets('tapping a grid video opens the shared viewer directly, with no card to tap first', (t) async {
     final api = FakeMessengerApi();
     api.libraryPage = const LibraryPage(
       items: [
@@ -174,7 +175,7 @@ void main() {
     await t.tap(find.byType(InkWell).first);
     await t.pump();
     await t.pump(const Duration(milliseconds: 400));
-    expect(find.byType(VideoViewer), findsOneWidget);
+    expect(find.byType(SharedFileViewer), findsOneWidget);
     expect(find.byType(Dialog), findsNothing);
     expect(find.byType(VideoBubble), findsNothing);
   });

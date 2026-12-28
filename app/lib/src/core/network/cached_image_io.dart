@@ -125,8 +125,9 @@ bool _isMessengerMedia(String url) => Uri.tryParse(url)?.path.contains('/v1/mess
 /// A chat's video, sticker clip, voice message or animated sticker as a file on this device, for a player that can read one.
 ///
 /// Kept like the pictures (per account, evictable, trimmed to a budget). With [wait] the file is downloaded first when it is not
-/// there yet (for small things: stickers, GIFs, voice messages); without it, a file that is not there yet is fetched in the
-/// background for next time and null is returned so the caller streams it now (for videos, which must start at once).
+/// there yet (for animated stickers, which are drawn from the whole file); without it, a file that is not there yet is fetched
+/// in the background for next time and null is returned so the caller streams it now (for video, GIFs and audio, which must
+/// start at once).
 /// null also means: not a chat's media, larger than [maxBytes], or no usable folder.
 Future<File?> localMedia(String url, {required int maxBytes, bool wait = true}) async {
   if (!_isMessengerMedia(url)) return null;

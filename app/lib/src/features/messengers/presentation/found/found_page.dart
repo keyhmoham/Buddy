@@ -15,8 +15,8 @@ import '../../../../design/widgets/page_app_bar.dart';
 import '../../../../design/widgets/segmented_tab_bar.dart';
 import '../../../../domain/models/found_at.dart';
 import '../../../../domain/models/messenger_find.dart';
+import '../../../../shared/media/open_media.dart';
 import '../../data/found_reads.dart';
-import '../chat/media_view.dart' show showImageViewer;
 import '../chat/message_text.dart';
 import '../network_mark.dart';
 import 'found_actions.dart';
@@ -489,7 +489,7 @@ class _FoundPageScreenState extends ConsumerState<FoundPageScreen> {
             itemBuilder: (context, i) {
               final url = _api.mediaUrl(p.pictures[i].url) ?? '';
               return GestureDetector(
-                onTap: () => showImageViewer(context, url),
+                onTap: () => openMediaUrl(context, url: url, name: p.pictures[i].name, mime: p.pictures[i].mime),
                 child: CornerClip(
                   corners: context.corners(16),
                   child: SizedBox(width: 290, child: FoundPicture(url: url, cacheWidth: 900)),

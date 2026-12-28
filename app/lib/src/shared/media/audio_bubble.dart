@@ -69,8 +69,9 @@ class _AudioBubbleState extends ConsumerState<AudioBubble> {
   Future<void> _init() async {
     try {
       final player = AudioPlayer();
-      // A chat's voice message is kept on this device after the first time (other audio is streamed as before).
-      final file = await localMedia(widget.url, maxBytes: 64 << 20);
+      // A chat's audio is played from this device when it is already kept here. The first time it is streamed, so that it can
+      // start at once, and kept in the background for next time: a long recording must not be downloaded whole before it plays.
+      final file = await localMedia(widget.url, maxBytes: 64 << 20, wait: false);
       await player.setAudioSource(
         file != null ? AudioSource.file(file.path) : AudioSource.uri(Uri.parse(widget.url), headers: widget.headers),
       );

@@ -36,6 +36,7 @@ import '../../account/data/account_reads.dart';
 import '../../account/domain/account_area.dart';
 import '../../account/presentation/account_panel.dart';
 import '../../admin/presentation/admin_screen.dart' deferred as admin;
+import '../../agents/presentation/my_agents_page.dart' deferred as mine_ui;
 import '../../developer/presentation/developer_console.dart' deferred as developer;
 import 'settings_screen.dart' deferred as settings_ui;
 import 'widgets/devices_panel.dart' deferred as devices_ui;
@@ -44,6 +45,14 @@ import 'widgets/devices_panel.dart' deferred as devices_ui;
 final _developerConsole = DeferredLoader(() => developer.loadLibrary());
 final _adminConsole = DeferredLoader(() => admin.loadLibrary());
 final _settingsScreen = DeferredLoader(() => settings_ui.loadLibrary());
+final _myAgents = DeferredLoader(() => mine_ui.loadLibrary());
+
+/// Opens the agents and apps the person made, to configure and control.
+Future<void> openMyAgents(BuildContext context) async {
+  await _myAgents.ensure();
+  if (!context.mounted) return;
+  await showPageOrDock<void>(context, (_) => PlaceAccent(ColorProps.market, child: mine_ui.MyAgentsPage()));
+}
 
 /// Opens Settings on its Messengers page, where accounts are connected.
 Future<void> openMessengerSettings(BuildContext context) async {
@@ -129,6 +138,7 @@ class _YouSettingsTabState extends State<YouSettingsTab> {
         embedded: true,
         topInset: widget.topInset,
         bottomInset: widget.bottomInset,
+        onOpenAgents: () => unawaited(dispatchProfileAction(context, AccountAction.agents)),
         onOpenDeveloper: () => unawaited(dispatchProfileAction(context, AccountAction.developer)),
         onLogOut: () => unawaited(dispatchProfileAction(context, AccountAction.logout)),
         profileItems: [
@@ -154,7 +164,7 @@ class _YouSettingsTabState extends State<YouSettingsTab> {
   }
 }
 
-enum AccountAction { wallet, devices, developer, admin, settings, logout }
+enum AccountAction { wallet, agents, devices, developer, admin, settings, logout }
 
 /// Opens the profile menu. On desktop it is a small menu of the shortcuts
 /// Settings does not cover (wallet, developer API, and admin API), pinned to
@@ -215,6 +225,11 @@ class _DesktopAccountMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = <({AccountAction action, IconData icon, String label})>[
       (action: AccountAction.wallet, icon: AppIcons.wallet, label: appL10n.data('Wallet')),
+      (
+        action: AccountAction.agents,
+        icon: AppIcons.bot,
+        label: inlineText(context, 'Your agents & apps', 'عامل‌ها و برنامه‌های شما'),
+      ),
       (action: AccountAction.developer, icon: AppIcons.code, label: appL10n.data('Developer API')),
       if (showAdmin) (action: AccountAction.admin, icon: AppIcons.shieldUser, label: appL10n.data('Admin API')),
     ];
@@ -245,6 +260,8 @@ Future<void> dispatchProfileAction(BuildContext context, AccountAction action) a
     switch (action) {
       case AccountAction.wallet:
         await showAccountPanel(at, AccountArea.wallet);
+      case AccountAction.agents:
+        await openMyAgents(at);
       case AccountAction.devices:
         await _devicesPanel.ensure();
         if (at.mounted) await devices_ui.showDevicesPanel(at);

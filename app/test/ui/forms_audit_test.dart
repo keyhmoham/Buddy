@@ -83,9 +83,7 @@ void main() {
     'market_publish': (
       () => const MarketScreen(),
       (t) async {
-        await t.tap(find.byTooltip('Create'));
-        await t.pumpAndSettle();
-        await t.tap(find.text('Publish'));
+        await t.tap(find.byTooltip('Publish'));
       },
     ),
     'wallet_add_credits': (() => const AccountPanel(area: AccountArea.wallet), (t) => t.tap(find.text('Add credits'))),
