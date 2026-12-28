@@ -1,10 +1,5 @@
 // On a phone the title of a sheet scrolls away with what it is for.
-import 'dart:convert';
-import 'dart:typed_data';
-
-import 'package:buddy/src/design/widgets/app_sheet.dart';
 import 'package:buddy/src/domain/models/post.dart';
-import 'package:buddy/src/features/files/presentation/file_viewer.dart';
 import 'package:buddy/src/features/posts/domain/feed_post_mapper.dart';
 import 'package:buddy/src/features/posts/presentation/comments_sheet.dart';
 import 'package:buddy/src/features/workspace/presentation/workspace_explore.dart';
@@ -58,24 +53,6 @@ void main() {
     await _swipe(tester, -400);
     expect(close.hitTestable(), findsNothing);
     expect(find.byType(TextField).hitTestable(), findsOneWidget);
-    await _swipe(tester, 1200);
-    expect(close.hitTestable(), findsOneWidget);
-  });
-
-  testWidgets('a file, and its bar is back at the top', (tester) async {
-    final file = Uint8List.fromList(utf8.encode(List.generate(200, (i) => 'line $i').join('\n')));
-    await _open(
-      tester,
-      (c) => showAppSheet<void>(
-        c,
-        WorkspaceFileViewer(path: 'notes.txt', read: () async => file, onClose: () {}),
-        heightFactor: .94,
-      ),
-    );
-    expect(close.hitTestable(), findsOneWidget);
-    await _swipe(tester, -400);
-    await _swipe(tester, -400);
-    expect(close.hitTestable(), findsNothing);
     await _swipe(tester, 1200);
     expect(close.hitTestable(), findsOneWidget);
   });

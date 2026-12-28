@@ -240,29 +240,27 @@ class _SpreadsheetViewState extends State<SpreadsheetView> {
           Container(
             color: context.surfaceColor(SurfaceRole.inset),
             padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 4)),
-            // One row however many sheets there are, so the cells keep the height.
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                spacing: context.space(6),
-                children: [
-                  for (final (i, s) in widget.sheets.indexed)
-                    ChoiceChip(
-                      visualDensity: VisualDensity.compact,
-                      label: Text(s.name),
-                      selected: i == _sheet,
-                      onSelected: (_) => setState(() => _sheet = i),
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: context.space(6),
+              runSpacing: context.space(4),
+              children: [
+                for (final (i, s) in widget.sheets.indexed)
+                  ChoiceChip(
+                    visualDensity: VisualDensity.compact,
+                    label: Text(s.name),
+                    selected: i == _sheet,
+                    onSelected: (_) => setState(() => _sheet = i),
+                  ),
+                if (sheet.rows.length > _maxRows)
+                  Padding(
+                    padding: context.insets(const EdgeInsets.symmetric(horizontal: 4)),
+                    child: Text(
+                      context.l10n.firstOfRows(_maxRows, sheet.rows.length),
+                      style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
                     ),
-                  if (sheet.rows.length > _maxRows)
-                    Padding(
-                      padding: context.insets(const EdgeInsets.symmetric(horizontal: 4)),
-                      child: Text(
-                        context.l10n.firstOfRows(_maxRows, sheet.rows.length),
-                        style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                      ),
-                    ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
       ],
