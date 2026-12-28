@@ -111,8 +111,8 @@ void main() {
     await tester.tap(find.byIcon(AppIcons.close));
     await tester.pumpAndSettle();
     // Asked once, not forever.
-    expect(find.byType(AlertDialog), findsOneWidget);
-    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Leave')));
+    expect(find.text('You have unsaved changes'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Leave'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('frame')), findsNothing);
     expect(find.text('home'), findsOneWidget);

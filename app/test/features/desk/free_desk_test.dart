@@ -447,7 +447,7 @@ void main() {
       final (c, _) = await pump(tester);
       await tester.tap(tool('shape'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Rect'));
+      await tester.tap(find.text('Box'));
       await tester.pumpAndSettle();
       await tester.dragFrom(const Offset(100, 100), const Offset(200, 120));
       await tester.pumpAndSettle();

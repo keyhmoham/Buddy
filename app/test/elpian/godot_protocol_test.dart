@@ -64,11 +64,7 @@ void main() {
         const GRid(9),
       ]) {
         final round = unmarshal(value.toWire());
-        expect(
-          round,
-          isA<GodotValue>(),
-          reason: '${value.runtimeType} did not round-trip',
-        );
+        expect(round, isA<GodotValue>(), reason: '${value.runtimeType} did not round-trip');
         expect(
           (round as GodotValue).toWire(),
           value.toWire(),
@@ -103,11 +99,7 @@ void main() {
       final alloc = HandleAllocator();
       final handles = List.generate(5, (_) => alloc.allocate());
       expect(handles, isNot(contains(HandleAllocator.selfHandle)));
-      expect(
-        handles,
-        handles.toSet().toList(),
-        reason: 'handles must be unique',
-      );
+      expect(handles, handles.toSet().toList(), reason: 'handles must be unique');
     });
   });
 }

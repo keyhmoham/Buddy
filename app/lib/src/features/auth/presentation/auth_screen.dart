@@ -86,8 +86,47 @@ class _AuthGateState extends ConsumerState<AuthGate> {
   Widget build(BuildContext context) {
     final (ready, loggedIn) = ref.watch(sessionProvider.select((s) => (s.ready, s.isLoggedIn)));
     if (!ready) return const Scaffold(body: SafeArea(child: SkeletonPage()));
-    return loggedIn ? widget.child : const PlaceAccent(ColorProps.auth, child: AuthScreen());
+    return loggedIn ? widget.child : const _SignedOut();
   }
+}
+
+/// The sign-in page with a navigator of its own: it stands in place of the
+/// app's, and what it opens (a forgotten password, the emailed code, a company's
+/// sign-in page) needs one.
+class _SignedOut extends StatefulWidget {
+  const _SignedOut();
+
+  @override
+  State<_SignedOut> createState() => _SignedOutState();
+}
+
+class _SignedOutState extends State<_SignedOut> with WidgetsBindingObserver {
+  final _pages = GlobalKey<NavigatorState>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// The back button of the phone closes what is open here.
+  @override
+  Future<bool> didPopRoute() async => await _pages.currentState?.maybePop() ?? false;
+
+  @override
+  Widget build(BuildContext context) => PlaceAccent(
+    ColorProps.auth,
+    child: Navigator(
+      key: _pages,
+      onGenerateRoute: (settings) => MaterialPageRoute<void>(settings: settings, builder: (_) => const AuthScreen()),
+    ),
+  );
 }
 
 /// Login / register screen against the Buddy auth namespace.

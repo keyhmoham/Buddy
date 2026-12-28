@@ -253,10 +253,13 @@ class RowTick extends StatelessWidget {
   final bool on;
 
   @override
-  Widget build(BuildContext context) => Icon(
-    on ? AppIcons.circleCheck : AppIcons.circle,
-    size: context.iconSize(22),
-    color: on ? context.palette.accentText : context.palette.muted,
+  Widget build(BuildContext context) => Semantics(
+    checked: on,
+    child: Icon(
+      on ? AppIcons.circleCheck : AppIcons.circle,
+      size: context.iconSize(22),
+      color: on ? context.palette.accentText : context.palette.muted,
+    ),
   );
 }
 

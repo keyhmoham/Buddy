@@ -200,6 +200,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
       title: count == null || count == 0
           ? context.l10n.comments
           : '${context.l10n.comments} · ${localDigits(context, '$count')}',
+      onClose: () => Navigator.maybePop(context),
     ),
   );
 

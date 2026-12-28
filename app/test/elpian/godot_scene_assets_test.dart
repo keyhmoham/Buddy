@@ -8,11 +8,7 @@ import 'package:buddy/src/elpian/godot/godot_transport.dart';
 /// An engine stand-in that answers the calls the asset loader makes, so the
 /// loader's whole conversation with Godot can be checked without an engine.
 class ScriptedBinding implements GodotBinding {
-  ScriptedBinding({
-    this.cached = false,
-    this.gltfOk = true,
-    this.httpCode = 200,
-  });
+  ScriptedBinding({this.cached = false, this.gltfOk = true, this.httpCode = 200});
 
   /// Whether the asset is already in the device cache.
   bool cached;
@@ -49,10 +45,8 @@ class ScriptedBinding implements GodotBinding {
       return op[OpKey.def];
     }
     if (op.containsKey(OpKey.connect)) {
-      if (op[OpKey.connect] == 'request_completed')
-        completedCallback = op[OpKey.cb] as int;
-      if (op[OpKey.connect] == 'arena_event')
-        gameEventCallback = op[OpKey.cb] as int;
+      if (op[OpKey.connect] == 'request_completed') completedCallback = op[OpKey.cb] as int;
+      if (op[OpKey.connect] == 'arena_event') gameEventCallback = op[OpKey.cb] as int;
       return null;
     }
     switch (op[OpKey.method]) {
@@ -71,12 +65,7 @@ class ScriptedBinding implements GodotBinding {
         // The download "finishes" on the next turn.
         Future.microtask(() {
           cached = httpCode < 400;
-          onSignal?.call(completedCallback!, [
-            0,
-            httpCode,
-            <String>[],
-            <int>[],
-          ]);
+          onSignal?.call(completedCallback!, [0, httpCode, <String>[], <int>[]]);
         });
         return 0;
       case 'get_downloaded_bytes':
@@ -125,13 +114,7 @@ void main() {
     final binding = ScriptedBinding(cached: true);
     final events = <String>[];
     final controller = GodotController(binding: binding);
-    final dsl = SceneDsl(
-      controller,
-      assets: SceneAssets(
-        controller,
-        onEvent: (t, d) => events.add('$t:${d['id']}'),
-      ),
-    );
+    final dsl = SceneDsl(controller, assets: SceneAssets(controller, onEvent: (t, d) => events.add('$t:${d['id']}')));
     final scene = dsl.build({
       'nodes': [
         {
@@ -143,84 +126,57 @@ void main() {
         },
       ],
     });
-    expect(
-      scene.byId('car'),
-      isNotNull,
-      reason: 'the placeholder exists at once',
-    );
+    expect(scene.byId('car'), isNotNull, reason: 'the placeholder exists at once');
     await settle();
-    expect(
-      binding.methods(),
-      containsAllInOrder(['append_from_file', 'generate_scene', 'add_child']),
-    );
+    expect(binding.methods(), containsAllInOrder(['append_from_file', 'generate_scene', 'add_child']));
     expect(binding.httpHandle, isNull);
     expect(events, ['assetload:car']);
   });
 
-  test(
-    'a missing pack downloads, mounts, instances and starts the game',
-    () async {
-      final binding = ScriptedBinding(cached: false);
-      final events = <String, Map<String, Object?>>{};
-      final controller = GodotController(binding: binding);
-      final dsl = SceneDsl(
-        controller,
-        assets: SceneAssets(controller, onEvent: (t, d) => events[t] = d),
-      );
-      dsl.build({
-        'nodes': [
-          {
-            'type': 'pack',
-            'id': 'game',
-            'src': 'https://arena/games/arena-chess.pck',
-            'scene': 'res://arena/chess/main.tscn',
-            'version': '1.0.0',
-            'params': {'level': 4},
-          },
-        ],
-      });
-      await settle();
-      final calls = binding.methods();
-      expect(
-        calls,
-        containsAllInOrder([
-          'load_resource_pack',
-          'request',
-          'load_resource_pack',
-          'instantiate',
-          'has_signal',
-          'add_child',
-          'has_method',
-          'call_deferred',
-        ]),
-      );
-      expect(binding.created.values, contains('HTTPRequest'));
-      final download = binding.ops.firstWhere(
-        (o) =>
-            o[OpKey.props] is Map &&
-            (o[OpKey.props] as Map).containsKey('download_file'),
-      );
-      expect(
-        (download[OpKey.props] as Map)['download_file'],
-        startsWith('user://elpian_asset_'),
-      );
-      final start = binding.ops.lastWhere(
-        (o) => o[OpKey.method] == 'call_deferred',
-      );
-      expect((start[OpKey.args] as List).first, 'arena_start');
-      expect(events['assetload']?['kind'], 'pack');
-      // The game's own events reach the program, decoded.
-      binding.onSignal!(binding.gameEventCallback!, [
-        '{"type":"result","outcome":"win","score":300}',
-      ]);
-      expect(events['gameevent'], {
-        'id': 'game',
-        'type': 'result',
-        'outcome': 'win',
-        'score': 300,
-      });
-    },
-  );
+  test('a missing pack downloads, mounts, instances and starts the game', () async {
+    final binding = ScriptedBinding(cached: false);
+    final events = <String, Map<String, Object?>>{};
+    final controller = GodotController(binding: binding);
+    final dsl = SceneDsl(controller, assets: SceneAssets(controller, onEvent: (t, d) => events[t] = d));
+    dsl.build({
+      'nodes': [
+        {
+          'type': 'pack',
+          'id': 'game',
+          'src': 'https://arena/games/arena-chess.pck',
+          'scene': 'res://arena/chess/main.tscn',
+          'version': '1.0.0',
+          'params': {'level': 4},
+        },
+      ],
+    });
+    await settle();
+    final calls = binding.methods();
+    expect(
+      calls,
+      containsAllInOrder([
+        'load_resource_pack',
+        'request',
+        'load_resource_pack',
+        'instantiate',
+        'has_signal',
+        'add_child',
+        'has_method',
+        'call_deferred',
+      ]),
+    );
+    expect(binding.created.values, contains('HTTPRequest'));
+    final download = binding.ops.firstWhere(
+      (o) => o[OpKey.props] is Map && (o[OpKey.props] as Map).containsKey('download_file'),
+    );
+    expect((download[OpKey.props] as Map)['download_file'], startsWith('user://elpian_asset_'));
+    final start = binding.ops.lastWhere((o) => o[OpKey.method] == 'call_deferred');
+    expect((start[OpKey.args] as List).first, 'arena_start');
+    expect(events['assetload']?['kind'], 'pack');
+    // The game's own events reach the program, decoded.
+    binding.onSignal!(binding.gameEventCallback!, ['{"type":"result","outcome":"win","score":300}']);
+    expect(events['gameevent'], {'id': 'game', 'type': 'result', 'outcome': 'win', 'score': 300});
+  });
 
   test('a failed download is reported, not thrown', () async {
     final binding = ScriptedBinding(cached: false, httpCode: 404);
@@ -236,28 +192,14 @@ void main() {
       ),
     ).build({
       'nodes': [
-        {
-          'type': 'pack',
-          'id': 'g',
-          'src': 'https://arena/missing.pck',
-          'scene': 'res://x/main.tscn',
-          'version': 'x',
-        },
-        {
-          'type': 'pack',
-          'id': 'bad',
-          'src': 'https://arena/a.pck',
-          'scene': 'main.tscn',
-        },
+        {'type': 'pack', 'id': 'g', 'src': 'https://arena/missing.pck', 'scene': 'res://x/main.tscn', 'version': 'x'},
+        {'type': 'pack', 'id': 'bad', 'src': 'https://arena/a.pck', 'scene': 'main.tscn'},
         {'type': 'model', 'id': 'm'},
       ],
     });
     await settle();
     expect(errors.map((e) => e['id']), containsAll(['g', 'bad', 'm']));
-    expect(
-      errors.firstWhere((e) => e['id'] == 'g')['message'],
-      contains('HTTP 404'),
-    );
+    expect(errors.firstWhere((e) => e['id'] == 'g')['message'], contains('HTTP 404'));
   });
 
   test('a pack names its browser build for clients without the engine', () {
@@ -273,12 +215,7 @@ void main() {
     expect(
       Scene3D.webFallbackOf({
         'nodes': [
-          {
-            'type': 'pack',
-            'id': 'game',
-            'src': 'a.pck',
-            'scene': 'res://m.tscn',
-          },
+          {'type': 'pack', 'id': 'game', 'src': 'a.pck', 'scene': 'res://m.tscn'},
         ],
       }),
       isNull,
@@ -299,60 +236,52 @@ void main() {
     );
   });
 
-  testWidgets(
-    'without the engine, a pack with a browser build shows the game, not the placeholder',
-    (tester) async {
-      debugGodotBindingOverride = MockGodotBinding();
-      // A desktop client: the embedded page is drawn as a link card there (on
-      // phones it is a web view, which tests have no implementation of).
-      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
-      addTearDown(() => debugGodotBindingOverride = null);
-      final events = <String>[];
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scene3D(
-            initialScene: const {
-              'nodes': [
-                {
-                  'type': 'pack',
-                  'id': 'game',
-                  'src': 'https://x/a.pck',
-                  'scene': 'res://m.tscn',
-                  'web': 'https://x/games/a/web/index.html',
-                },
-              ],
-            },
-            placeholder: const Text('no engine'),
-            onEvent: (type, data) => events.add('$type:${data['kind'] ?? ''}'),
-          ),
+  testWidgets('without the engine, a pack with a browser build shows the game, not the placeholder', (tester) async {
+    debugGodotBindingOverride = MockGodotBinding();
+    // A desktop client: the embedded page is drawn as a link card there (on
+    // phones it is a web view, which tests have no implementation of).
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    addTearDown(() => debugGodotBindingOverride = null);
+    final events = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scene3D(
+          initialScene: const {
+            'nodes': [
+              {
+                'type': 'pack',
+                'id': 'game',
+                'src': 'https://x/a.pck',
+                'scene': 'res://m.tscn',
+                'web': 'https://x/games/a/web/index.html',
+              },
+            ],
+          },
+          placeholder: const Text('no engine'),
+          onEvent: (type, data) => events.add('$type:${data['kind'] ?? ''}'),
         ),
-      );
-      await tester.pump();
-      expect(find.text('no engine'), findsNothing);
-      expect(find.byType(HtmlEmbeddedContent), findsOneWidget);
-      expect(events, contains('assetload:web'));
-      // Without one it is the placeholder, as before.
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scene3D(
-            key: const ValueKey('b'),
-            initialScene: const {
-              'nodes': [
-                {
-                  'type': 'pack',
-                  'id': 'game',
-                  'src': 'https://x/a.pck',
-                  'scene': 'res://m.tscn',
-                },
-              ],
-            },
-            placeholder: const Text('no engine'),
-          ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('no engine'), findsNothing);
+    expect(find.byType(HtmlEmbeddedContent), findsOneWidget);
+    expect(events, contains('assetload:web'));
+    // Without one it is the placeholder, as before.
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scene3D(
+          key: const ValueKey('b'),
+          initialScene: const {
+            'nodes': [
+              {'type': 'pack', 'id': 'game', 'src': 'https://x/a.pck', 'scene': 'res://m.tscn'},
+            ],
+          },
+          placeholder: const Text('no engine'),
         ),
-      );
-      await tester.pump();
-      expect(find.text('no engine'), findsOneWidget);
-      debugDefaultTargetPlatformOverride = null;
-    },
-  );
+      ),
+    );
+    await tester.pump();
+    expect(find.text('no engine'), findsOneWidget);
+    debugDefaultTargetPlatformOverride = null;
+  });
 }

@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_buddy_service.dart';
+import 'support/find_parts.dart';
 import 'support/test_app.dart';
 
 void main() {
@@ -312,8 +313,8 @@ void main() {
     await tester.tap(find.text('New room or group'));
     await tester.pumpAndSettle();
 
-    final dialogField = find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField));
-    await tester.enterText(dialogField, 'New Alpha');
+    await tester.enterText(fieldNamed('Workspace name'), 'New Alpha');
+    await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Create'));
     await tester.pumpAndSettle();
 
@@ -337,8 +338,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('New room or group'));
     await tester.pumpAndSettle();
-    final dialogField = find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField));
-    await tester.enterText(dialogField, 'New Alpha');
+    await tester.enterText(fieldNamed('Workspace name'), 'New Alpha');
+    await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Create'));
     await tester.pumpAndSettle();
     expect(find.byType(RoomChat), findsNothing, reason: 'the workspace opens on its feed');
@@ -501,7 +502,7 @@ void main() {
     await tester.tap(find.text('Admin console'));
     await tester.pumpAndSettle();
     // On phones the app bar names the current admin page.
-    expect(find.text('What needs attention'), findsOneWidget);
+    expect(find.text('All clear'), findsOneWidget);
     expect(find.text('Overview'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Open navigation menu'));
@@ -675,8 +676,8 @@ void main() {
     // global AlphaBot.
     await tester.tap(find.widgetWithText(Tab, 'Agents'));
     await tester.pumpAndSettle();
-    expect(find.text('Results from Atlas Collective workspace'), findsOneWidget);
     expect(find.text('AssistBot'), findsWidgets);
+    final alphaBots = find.text('AlphaBot').evaluate().length;
 
     // Switch to the global Explore tab, Agents section → the platform agent
     // appears.
@@ -684,8 +685,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(Tab, 'Agents'));
     await tester.pumpAndSettle();
-    expect(find.text('Discover across the platform'), findsOneWidget);
-    expect(find.text('AlphaBot'), findsWidgets);
+    expect(find.text('AlphaBot').evaluate().length, greaterThan(alphaBots));
   });
 
   testWidgets('buddy logs render as collapsible sections in the room', (tester) async {

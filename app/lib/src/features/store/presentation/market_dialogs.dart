@@ -68,6 +68,7 @@ class _AddToDialogState extends ConsumerState<_AddToDialog> {
     header: PanelHeader(
       title: context.l10n.addToASpace,
       subtitle: context.l10n.chooseWhereShouldLiveAWorkspace(widget.listingName),
+      onClose: () => Navigator.maybePop(context),
     ),
     body: _body(),
   );

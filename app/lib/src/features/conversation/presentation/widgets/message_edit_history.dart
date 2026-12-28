@@ -39,7 +39,11 @@ class _MessageEditHistorySheet extends ConsumerStatefulWidget {
 class _MessageEditHistorySheetState extends ConsumerState<_MessageEditHistorySheet> {
   @override
   Widget build(BuildContext context) => PanelScaffold(
-    header: PanelHeader(title: context.l10n.editHistory, subtitle: context.l10n.earlierWordingOfThisMessageNewest),
+    header: PanelHeader(
+      title: context.l10n.editHistory,
+      subtitle: context.l10n.earlierWordingOfThisMessageNewest,
+      onClose: () => Navigator.maybePop(context),
+    ),
     body: _body(),
   );
 

@@ -12,11 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/shared/ui_kit/progress_widgets.dart';
 
 /// Renders [tree] with the kit engine in the app's theme.
-Future<void> pumpTree(
-  WidgetTester tester,
-  Map<String, dynamic> tree, {
-  ThemeData? theme,
-}) async {
+Future<void> pumpTree(WidgetTester tester, Map<String, dynamic> tree, {ThemeData? theme}) async {
   tester.view.physicalSize = const Size(900, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -25,9 +21,7 @@ Future<void> pumpTree(
     MaterialApp(
       theme: theme ?? AppTheme.light,
       home: Scaffold(
-        body: SingleChildScrollView(
-          child: Builder(builder: (_) => engine.renderFromJson(tree)),
-        ),
+        body: SingleChildScrollView(child: Builder(builder: (_) => engine.renderFromJson(tree))),
       ),
     ),
   );
@@ -49,14 +43,7 @@ Map<String, dynamic> gallery(void Function(String, ElpianEvent) on) => {
       'type': 'Text',
       'props': {'text': 'Muted', 'variant': 'bodyMedium', 'color': 'muted'},
     },
-    for (final v in [
-      'filled',
-      'tonal',
-      'outlined',
-      'text',
-      'elevated',
-      'danger',
-    ])
+    for (final v in ['filled', 'tonal', 'outlined', 'text', 'elevated', 'danger'])
       {
         'type': 'Button',
         'key': 'btn-$v',
@@ -74,12 +61,7 @@ Map<String, dynamic> gallery(void Function(String, ElpianEvent) on) => {
     {
       'type': 'IconButton',
       'key': 'fav',
-      'props': {
-        'icon': 'favorite_border',
-        'selectedIcon': 'favorite',
-        'selected': false,
-        'variant': 'tonal',
-      },
+      'props': {'icon': 'favorite_border', 'selectedIcon': 'favorite', 'selected': false, 'variant': 'tonal'},
       'events': {'tap': (ElpianEvent e) => on('fav', e)},
     },
     {
@@ -160,13 +142,7 @@ Map<String, dynamic> gallery(void Function(String, ElpianEvent) on) => {
     },
     {
       'type': 'TextField',
-      'props': {
-        'label': 'Amount',
-        'icon': 'payments',
-        'prefix': r'$',
-        'helper': 'Up to 500',
-        'variant': 'outlined',
-      },
+      'props': {'label': 'Amount', 'icon': 'payments', 'prefix': r'$', 'helper': 'Up to 500', 'variant': 'outlined'},
     },
     {
       'type': 'SearchBar',
@@ -216,19 +192,11 @@ Map<String, dynamic> gallery(void Function(String, ElpianEvent) on) => {
     },
     {
       'type': 'Callout',
-      'props': {
-        'title': 'Heads up',
-        'text': 'Quota is at 80%',
-        'severity': 'warning',
-      },
+      'props': {'title': 'Heads up', 'text': 'Quota is at 80%', 'severity': 'warning'},
     },
     {
       'type': 'Section',
-      'props': {
-        'title': 'Activity',
-        'subtitle': 'Last 7 days',
-        'icon': 'timeline',
-      },
+      'props': {'title': 'Activity', 'subtitle': 'Last 7 days', 'icon': 'timeline'},
       'children': [
         {
           'type': 'Expandable',
@@ -264,14 +232,8 @@ Map<String, dynamic> gallery(void Function(String, ElpianEvent) on) => {
 
 void main() {
   for (final dark in [false, true]) {
-    testWidgets('the M3 Expressive set renders (${dark ? 'dark' : 'light'})', (
-      tester,
-    ) async {
-      await pumpTree(
-        tester,
-        gallery((_, __) {}),
-        theme: dark ? AppTheme.dark : AppTheme.light,
-      );
+    testWidgets('the M3 Expressive set renders (${dark ? 'dark' : 'light'})', (tester) async {
+      await pumpTree(tester, gallery((_, __) {}), theme: dark ? AppTheme.dark : AppTheme.light);
       expect(tester.takeException(), isNull);
       expect(find.text('Display'), findsOneWidget);
       expect(find.byType(SegmentedButton<String>), findsOneWidget);
@@ -329,9 +291,7 @@ void main() {
     expect(taps, 0);
   });
 
-  testWidgets('the primary class does not paint a filled label invisible', (
-    tester,
-  ) async {
+  testWidgets('the primary class does not paint a filled label invisible', (tester) async {
     await pumpTree(tester, {
       'type': 'Button',
       'props': {'text': 'Go', 'className': 'primary'},
@@ -372,45 +332,31 @@ void main() {
     const c = ElpianMotion.fastSpatial;
     expect(c.transform(0), 0);
     expect(c.transform(1), 1);
-    final peak = [
-      for (var i = 1; i < 100; i++) c.transform(i / 100),
-    ].reduce((a, b) => a > b ? a : b);
+    final peak = [for (var i = 1; i < 100; i++) c.transform(i / 100)].reduce((a, b) => a > b ? a : b);
     expect(peak, greaterThan(1));
   });
 
   // The trees the reference app (appui/elpian/examples/showcase.js) renders,
   // captured from the program: what the design guide teaches must draw.
   final renders =
-      jsonDecode(
-            File(
-              'test/elpian/fixtures/showcase_renders.json',
-            ).readAsStringSync(),
-          )
-          as Map<String, dynamic>;
+      jsonDecode(File('test/elpian/fixtures/showcase_renders.json').readAsStringSync()) as Map<String, dynamic>;
   for (final screen in renders.keys) {
     for (final dark in [false, true]) {
-      testWidgets(
-        'the showcase $screen screen draws (${dark ? 'dark' : 'light'})',
-        (tester) async {
-          tester.view.physicalSize = const Size(420, 900);
-          tester.view.devicePixelRatio = 1;
-          addTearDown(tester.view.reset);
-          final engine = kitEngine();
-          await tester.pumpWidget(
-            MaterialApp(
-              theme: dark ? AppTheme.dark : AppTheme.light,
-              home: Builder(
-                builder: (_) => engine.renderFromJson(
-                  renders[screen] as Map<String, dynamic>,
-                ),
-              ),
-            ),
-          );
-          await tester.pump(const Duration(milliseconds: 600));
-          expect(tester.takeException(), isNull);
-          expect(find.byType(NavigationBar), findsOneWidget);
-        },
-      );
+      testWidgets('the showcase $screen screen draws (${dark ? 'dark' : 'light'})', (tester) async {
+        tester.view.physicalSize = const Size(420, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final engine = kitEngine();
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: dark ? AppTheme.dark : AppTheme.light,
+            home: Builder(builder: (_) => engine.renderFromJson(renders[screen] as Map<String, dynamic>)),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 600));
+        expect(tester.takeException(), isNull);
+        expect(find.byType(NavigationBar), findsOneWidget);
+      });
     }
   }
 }

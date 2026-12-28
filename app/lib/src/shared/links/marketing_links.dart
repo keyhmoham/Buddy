@@ -11,7 +11,11 @@ Future<void> showMarketingPage(BuildContext context, {required String title, req
     showFloatingPanel(
       context,
       PanelScaffold(
-        header: PanelHeader(title: title, subtitle: context.l10n.aboutBuddy),
+        header: PanelHeader(
+          title: title,
+          subtitle: context.l10n.aboutBuddy,
+          onClose: () => Navigator.maybePop(context),
+        ),
         body: ListView(
           padding: context.insets(const EdgeInsets.fromLTRB(20, 8, 20, 28)),
           children: [Text(body, style: TextStyle(height: 1.45, fontSize: context.text.body))],

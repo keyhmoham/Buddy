@@ -11433,9 +11433,6 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get directoryFilterOpen => 'بدون ورود';
-
-  @override
   String get locTitle => 'ارسال مکان';
 
   @override

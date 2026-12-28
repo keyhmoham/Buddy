@@ -245,10 +245,10 @@ void main() {
     await tester.enterText(find.byType(TextField), '/f');
     await tester.pump();
     expect(find.text('/btw'), findsNothing);
-    await tester.tap(find.text('Fresh start'));
+    await tester.tap(find.textContaining('Fresh start'));
     await tester.pump();
     expect(find.widgetWithText(TextField, '/fresh '), findsOneWidget);
-    expect(find.text('Fresh start'), findsNothing);
+    expect(find.textContaining('Fresh start'), findsNothing);
     await _close(tester);
   });
 

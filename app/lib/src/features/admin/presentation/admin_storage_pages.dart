@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/capitalized.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
@@ -232,7 +233,7 @@ Widget categoriesPage(AdminPageHostState host) {
     host.widget.onDirectAction('settings', 'update', {'categories': next});
   }
 
-  String label(String id) => id.isEmpty ? id : '${id[0].toUpperCase()}${id.substring(1).replaceAll('-', ' ')}';
+  String label(String id) => host.context.l10n.dataLoose(capitalized(id.replaceAll('-', ' ')));
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [

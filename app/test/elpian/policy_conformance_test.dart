@@ -14,8 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// the VM had it was exactly that, which is why this corpus exists.
 void main() {
   final corpusFile = File('test/elpian/fixtures/policy_corpus.json');
-  final corpus =
-      jsonDecode(corpusFile.readAsStringSync()) as Map<String, dynamic>;
+  final corpus = jsonDecode(corpusFile.readAsStringSync()) as Map<String, dynamic>;
   final cases = (corpus['cases'] as List).cast<Map<String, dynamic>>();
 
   Set<ElpianCapability> capsOf(dynamic raw) {
@@ -83,11 +82,7 @@ void main() {
       );
 
       if (expected.containsKey('mayHostChildren')) {
-        expect(
-          policy.mayHostChildren,
-          expected['mayHostChildren'],
-          reason: 'mayHostChildren',
-        );
+        expect(policy.mayHostChildren, expected['mayHostChildren'], reason: 'mayHostChildren');
       }
 
       final expectedLimits = expected['limits'];

@@ -94,7 +94,7 @@ void main() {
     await tester.tap(find.text('Maya Chen').last);
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Add a message (optional)'), 'Look');
-    await tester.tap(find.widgetWithText(FilledButton, 'Forward'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Forward · 1'));
     await tester.pumpAndSettle();
 
     expect(service.sent, hasLength(1));
@@ -135,7 +135,7 @@ void main() {
     expect(find.text('general'), findsOneWidget);
     await tester.tap(find.text('general'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Forward'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Forward · 1'));
     await tester.pumpAndSettle();
 
     expect(service.sent.single.space, FakeBuddyService.atlasId);
@@ -168,7 +168,6 @@ void main() {
     }
     await tester.tap(find.text('Maya Chen').hitTestable());
     await tester.pumpAndSettle();
-    expect(find.text('1 selected').hitTestable(), findsOneWidget);
-    expect(find.text('Forward').hitTestable(), findsOneWidget);
+    expect(find.text('Forward · 1').hitTestable(), findsOneWidget);
   });
 }

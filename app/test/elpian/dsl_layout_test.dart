@@ -17,11 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// sibling `DecillionAIOS` checkout; `ELPIAN_KIT_DIR` names it directly.
 String _kitDir() {
   const rel = 'deploy/sandbox-computer/appui/elpian';
-  final candidates = [
-    Platform.environment['ELPIAN_KIT_DIR'],
-    '../$rel',
-    '../../DecillionAIOS/$rel',
-  ];
+  final candidates = [Platform.environment['ELPIAN_KIT_DIR'], '../$rel', '../../DecillionAIOS/$rel'];
   for (final c in candidates) {
     if (c != null && File('$c/schema.mjs').existsSync()) return c;
   }
@@ -113,12 +109,7 @@ const Map<String, Map<String, dynamic>> _sample = {
   },
   'Gantt': {
     'data': [
-      {
-        'label': 't',
-        'start': '2026-01-01',
-        'end': '2026-01-09',
-        'progress': 0.5,
-      },
+      {'label': 't', 'start': '2026-01-01', 'end': '2026-01-09', 'progress': 0.5},
     ],
   },
   'BoxPlot': {
@@ -160,12 +151,7 @@ const Map<String, Map<String, dynamic>> _sample = {
       {'text': 'beta', 'value': 1},
     ],
   },
-  'PivotTable': {
-    'data': _rows,
-    'rows': 'label',
-    'columns': 'x',
-    'value': 'value',
-  },
+  'PivotTable': {'data': _rows, 'rows': 'label', 'columns': 'x', 'value': 'value'},
   'Leaderboard': {
     'data': [
       {'name': 'A', 'value': 3},
@@ -224,21 +210,11 @@ const Map<String, Map<String, dynamic>> _sample = {
 
 // Not measurable here: platform views, drag-and-drop and route transitions
 // (and CachedCanvas, which draws a host-side context only).
-const _skip = {
-  'Scene3D',
-  'scene3d',
-  'CachedCanvas',
-  'Hero',
-  'Draggable',
-  'DragTarget',
-  'Dismissible',
-};
+const _skip = {'Scene3D', 'scene3d', 'CachedCanvas', 'Hero', 'Draggable', 'DragTarget', 'Dismissible'};
 
 List<String> _list(String src, String name) {
   final m = RegExp('$name: \\[([^\\]]*)\\]').firstMatch(src)!;
-  return RegExp(
-    '"(\\w+)"',
-  ).allMatches(m.group(1)!).map((m) => m.group(1)!).toList()..sort();
+  return RegExp('"(\\w+)"').allMatches(m.group(1)!).map((m) => m.group(1)!).toList()..sort();
 }
 
 void main() {
@@ -256,12 +232,7 @@ void main() {
   final nodes = jsonDecode(File('$_kit/nodes.json').readAsStringSync());
   final types = <String>{...nodes['elpian'], ...nodes['kit']}..removeAll(_skip);
 
-  final throwsIn = <String, Set<String>>{
-    'row': {},
-    'vscroll': {},
-    'hscroll': {},
-    'parent': {},
-  };
+  final throwsIn = <String, Set<String>>{'row': {}, 'vscroll': {}, 'hscroll': {}, 'parent': {}};
 
   for (final type in types) {
     testWidgets('$type in unbounded layouts', (tester) async {
@@ -281,10 +252,7 @@ void main() {
         w = switch (where) {
           'row' => Row(children: [w]),
           'vscroll' => SingleChildScrollView(child: w),
-          _ => SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: w,
-          ),
+          _ => SingleChildScrollView(scrollDirection: Axis.horizontal, child: w),
         };
         final errors = <String>[];
         final old = FlutterError.onError;
@@ -300,9 +268,7 @@ void main() {
         FlutterError.onError = old;
         if (e != null) errors.add('$e');
         if (errors.isEmpty) continue;
-        if (errors.any(
-          (m) => m.contains('Incorrect use of ParentDataWidget'),
-        )) {
+        if (errors.any((m) => m.contains('Incorrect use of ParentDataWidget'))) {
           throwsIn['parent']!.add(type);
         } else {
           throwsIn[where]!.add(type);
@@ -313,8 +279,7 @@ void main() {
   }
 
   test('the validator knows exactly which nodes need a bound or a parent', () {
-    final width = {...throwsIn['row']!, ...throwsIn['hscroll']!}.toList()
-      ..sort();
+    final width = {...throwsIn['row']!, ...throwsIn['hscroll']!}.toList()..sort();
     final height = throwsIn['vscroll']!.toList()..sort();
     final parent = throwsIn['parent']!.toList()..sort();
     expect(width, needsWidth, reason: 'schema.mjs LAYOUT.needsWidth');
@@ -325,14 +290,8 @@ void main() {
   // What the validator calls an error really breaks (or, marked 'lenient',
   // broke on older clients and renders now); what it lets through really
   // renders (the same cases validate.test.mjs checks the verdicts of).
-  final cases =
-      (jsonDecode(
-                File(
-                  'test/elpian/fixtures/validator_cases.json',
-                ).readAsStringSync(),
-              )['cases']
-              as List)
-          .cast<Map<String, dynamic>>();
+  final cases = (jsonDecode(File('test/elpian/fixtures/validator_cases.json').readAsStringSync())['cases'] as List)
+      .cast<Map<String, dynamic>>();
   for (final c in cases) {
     testWidgets('validator case: ${c['name']} ${c['flutter']}', (tester) async {
       final errors = <String>[];
@@ -343,12 +302,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             theme: AppTheme.light,
-            home: Scaffold(
-              body: Builder(
-                builder: (_) =>
-                    engine.renderFromJson(c['tree'] as Map<String, dynamic>),
-              ),
-            ),
+            home: Scaffold(body: Builder(builder: (_) => engine.renderFromJson(c['tree'] as Map<String, dynamic>))),
           ),
         );
         await tester.pump(const Duration(milliseconds: 100));
@@ -361,14 +315,9 @@ void main() {
       if (e != null) errors.add('$e');
       // A node whose builder threw draws its inline error box instead.
       // (Only looked for when layout succeeded: a broken tree is not walkable.)
-      final boxed =
-          errors.isEmpty && find.byType(NodeErrorBox).evaluate().isNotEmpty;
+      final boxed = errors.isEmpty && find.byType(NodeErrorBox).evaluate().isNotEmpty;
       if (c['flutter'] == 'breaks') {
-        expect(
-          errors.isNotEmpty || boxed,
-          isTrue,
-          reason: 'the validator calls this an error, but it rendered',
-        );
+        expect(errors.isNotEmpty || boxed, isTrue, reason: 'the validator calls this an error, but it rendered');
       } else {
         expect(
           errors,
@@ -376,11 +325,7 @@ void main() {
           reason:
               'the validator lets this through, but it threw: ${errors.isEmpty ? '' : errors.first.split('\n').first}',
         );
-        expect(
-          boxed,
-          isFalse,
-          reason: 'the validator lets this through, but a node failed to build',
-        );
+        expect(boxed, isFalse, reason: 'the validator lets this through, but a node failed to build');
       }
     });
   }

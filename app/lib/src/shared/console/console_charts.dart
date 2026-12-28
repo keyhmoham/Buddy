@@ -512,13 +512,20 @@ class StackedBar extends StatelessWidget {
                     decoration: ShapeDecoration(color: s.color, shape: context.style.shapeOf(context.corners(3))),
                   ),
                   SizedBox(width: context.space(6)),
-                  Text(
-                    '${context.l10n.dataLoose(s.label)} ',
-                    style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                  ),
-                  Text(
-                    context.l10n.dataLoose(s.display ?? plain(s.value)),
-                    style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(700)),
+                  Flexible(
+                    child: Text.rich(
+                      TextSpan(
+                        text: '${context.l10n.dataLoose(s.label)} ',
+                        style: TextStyle(color: scheme.onSurfaceVariant),
+                        children: [
+                          TextSpan(
+                            text: context.l10n.dataLoose(s.display ?? plain(s.value)),
+                            style: TextStyle(color: scheme.onSurface, fontWeight: context.weight(700)),
+                          ),
+                        ],
+                      ),
+                      style: TextStyle(fontSize: context.text.small),
+                    ),
                   ),
                 ],
               ),

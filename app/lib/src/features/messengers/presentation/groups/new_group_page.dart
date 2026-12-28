@@ -310,9 +310,9 @@ class _NewGroupPageState extends State<NewGroupPage> {
             children: [
               whereField(),
               SizedBox(height: context.space(AppSpacing.md)),
-              AppFieldLabel(context.l10n.workspaceName),
               AppTextField(
                 key: const ValueKey('room-name'),
+                label: context.l10n.workspaceName,
                 controller: _name,
                 autofocus: true,
                 capitals: TextCapitalization.sentences,
@@ -376,36 +376,31 @@ class _NewGroupPageState extends State<NewGroupPage> {
                   SizedBox(width: context.space(AppSpacing.md)),
                 ],
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AppFieldLabel(type.name.required ? context.l10n.name : context.l10n.nameOptional),
-                      AppTextField(
-                        key: const ValueKey('group-name'),
-                        controller: _name,
-                        autofocus: true,
-                        capitals: TextCapitalization.sentences,
-                        maxLength: type.name.maxLength > 0 ? type.name.maxLength : null,
-                      ),
-                    ],
+                  child: AppTextField(
+                    key: const ValueKey('group-name'),
+                    label: type.name.required ? context.l10n.name : context.l10n.nameOptional,
+                    controller: _name,
+                    autofocus: true,
+                    capitals: TextCapitalization.sentences,
+                    maxLength: type.name.maxLength > 0 ? type.name.maxLength : null,
                   ),
                 ),
               ],
             ),
             if (type.topic.allowed) ...[
               SizedBox(height: context.space(AppSpacing.md)),
-              AppFieldLabel(type.topic.required ? context.l10n.topic : context.l10n.topicOptional),
               AppTextField(
                 key: const ValueKey('group-topic'),
+                label: type.topic.required ? context.l10n.topic : context.l10n.topicOptional,
                 controller: _topic,
                 maxLength: type.topic.maxLength > 0 ? type.topic.maxLength : null,
               ),
             ],
             if (type.username.allowed) ...[
               SizedBox(height: context.space(AppSpacing.md)),
-              AppFieldLabel(type.username.required ? context.l10n.username : context.l10n.usernameOptional),
               AppTextField(
                 key: const ValueKey('group-username'),
+                label: type.username.required ? context.l10n.username : context.l10n.usernameOptional,
                 controller: _username,
                 maxLength: type.username.maxLength > 0 ? type.username.maxLength : null,
               ),

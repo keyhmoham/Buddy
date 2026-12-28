@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'admin_fixtures.dart';
+import '../../support/find_parts.dart';
 
 /// Writes screenshots when ADMIN_SHOTS names a directory.
 final shots = Platform.environment['ADMIN_SHOTS'];
@@ -74,7 +75,7 @@ void main() {
     // No raw RFC 3339 field: expiry is chosen with chips.
     expect(find.text('Never'), findsOneWidget);
     for (final chip in ['1000', '30 days']) {
-      final finder = find.widgetWithText(ChoiceChip, chip);
+      final finder = chipNamed(chip);
       await tester.ensureVisible(finder);
       await tester.pump();
       await tester.tap(finder);
@@ -115,7 +116,7 @@ void main() {
       '_cap': 50000000,
       '_spent': 20000000,
     });
-    await tester.tap(find.widgetWithText(ChoiceChip, 'No limit'));
+    await tester.tap(chipNamed('No limit'));
     await tester.pump();
     await tester.tap(find.text('Remove limit'));
     await tester.pumpAndSettle();
@@ -166,13 +167,13 @@ void main() {
       {'kind': 'agent'},
       lookups: {'llm.llm_providers_list': fixtures['llm.llm_providers_list']},
     );
-    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Research analyst');
-    await tester.tap(find.widgetWithText(ChoiceChip, 'OpenAI production account with a long name'));
+    await tester.enterText(fieldNamed('Name'), 'Research analyst');
+    await tester.tap(chipNamed('OpenAI production account with a long name'));
     await tester.pump();
     // Decision and embedding models are not offered as an agent backbone.
-    expect(find.widgetWithText(ChoiceChip, 'gpt-5.4-mini'), findsNothing);
+    expect(chipNamed('gpt-5.4-mini'), findsNothing);
     for (final chip in ['GPT-5.4', r'$0.05']) {
-      final finder = find.widgetWithText(ChoiceChip, chip);
+      final finder = chipNamed(chip);
       await tester.ensureVisible(finder);
       await tester.pump();
       await tester.tap(finder);
@@ -193,8 +194,8 @@ void main() {
 
   testWidgets('MCP headers are edited as name and value rows', (tester) async {
     final result = await open(tester, 'tools', 'mcp_register', const {}, size: const Size(390, 844));
-    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Market data');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Server URL'), 'https://mcp.example.com/sse');
+    await tester.enterText(fieldNamed('Name'), 'Market data');
+    await tester.enterText(fieldNamed('Server URL'), 'https://mcp.example.com/sse');
     await tester.ensureVisible(find.text('Add header'));
     await tester.tap(find.text('Add header'));
     await tester.pump();
@@ -319,7 +320,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Edit model'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Display name (optional)'), 'Flux Pro');
+    await tester.enterText(fieldNamed('Display name (optional)'), 'Flux Pro');
     await tester.ensureVisible(find.text('Save'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
@@ -336,7 +337,7 @@ void main() {
     // A price typed by hand is no longer Vercel's price plus the markup.
     await tester.tap(find.byTooltip('Edit model'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, r'$ per image'), '0.05');
+    await tester.enterText(fieldNamed(r'$ per image'), '0.05');
     await tester.ensureVisible(find.text('Save'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));

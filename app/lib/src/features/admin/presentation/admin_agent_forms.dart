@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
+import '../../../core/utils/capitalized.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -259,7 +260,7 @@ class _PublishFormState extends ConsumerState<PublishForm> {
             onChanged: (v) => setState(() => category = v),
             choices: [
               AppChoice('', context.l10n.none),
-              for (final c in categories) AppChoice(c, '${c[0].toUpperCase()}${c.substring(1)}'),
+              for (final c in categories) AppChoice(c, context.l10n.dataLoose(capitalized(c))),
             ],
           ),
         AppAmountField(

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
 import '../../support/test_app.dart';
+import '../../support/find_parts.dart';
 
 class _Service extends FakeBuddyService {
   final calls = <String>[];
@@ -203,7 +204,7 @@ void main() {
     expect(find.textContaining('No keys yet'), findsOneWidget);
     await tester.tap(find.text('New key'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Server');
+    await tester.enterText(fieldNamed('Name'), 'Server');
     await tester.tap(find.text('Create key'));
     await tester.pumpAndSettle();
     expect(find.text('Copy your key now'), findsOneWidget);
@@ -227,13 +228,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Frontend'), findsOneWidget);
     // The organization has two platforms; the first is shown.
-    expect(find.widgetWithText(ChoiceChip, 'Acme Shop'), findsOneWidget);
+    expect(chipNamed('Acme Shop'), findsOneWidget);
     expect(service.bodies['platform_stats']!['platform'], 'pf1');
 
     await tester.tap(find.text('Publish'));
     await tester.pumpAndSettle();
-    expect(find.text('Built for platforms'), findsOneWidget);
-    expect(find.textContaining('uses Advisor'), findsOneWidget);
+    expect(find.textContaining('uses Advisor · Built for platforms'), findsOneWidget);
     await tester.tap(find.text('Store'));
     await tester.pumpAndSettle();
     // The confirmation's button: the last "Publish" on screen.
@@ -242,9 +242,11 @@ void main() {
     expect(service.bodies['platform_frontend_publish']!['proxy'], 'p1');
     expect(service.bodies['platform_frontend_publish']!['platform'], 'pf1');
     expect(find.text('/v1/platforms/acme/app/'), findsOneWidget);
-    expect(find.widgetWithText(Chip, 'Advisor'), findsOneWidget);
+    expect(find.text('Advisor'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Take down'));
+    await tester.tap(find.byTooltip('More actions').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Take down'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Take down').last);
     await tester.pumpAndSettle();
@@ -253,7 +255,7 @@ void main() {
     expect(find.text('/v1/platforms/acme/app/'), findsNothing);
 
     // Choosing the other platform shows it.
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Acme Shop'));
+    await tester.tap(chipNamed('Acme Shop'));
     await tester.pumpAndSettle();
     expect(service.bodies['platform_stats']!['platform'], 'pf2');
     expect(find.text('@acme-shop'), findsOneWidget);
@@ -269,7 +271,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Workflows'));
     await tester.pumpAndSettle();
-    expect(find.text('No runs yet. Plan or run a workflow above.'), findsOneWidget);
+    expect(find.text('No runs yet'), findsOneWidget);
 
     // Not JSON: told so, and nothing is sent.
     await tester.enterText(find.byKey(const ValueKey('workflow-document')), '{nope');
@@ -281,23 +283,23 @@ void main() {
     await tester.tap(find.text('Writing guide'));
     await tester.pumpAndSettle();
     expect(find.text('# Writing workflows: a guide for models'), findsOneWidget);
-    await tester.tap(find.text('Close'));
+    await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Start from a template'));
     await tester.pumpAndSettle();
     expect(service.calls, contains('workflow_validate'));
     expect(find.textContaining('Valid: my-product'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextField, 'Secret API_TOKEN (required)'), 'tok-123');
+    await tester.enterText(fieldNamed('Secret API_TOKEN (required)'), 'tok-123');
     await tester.enterText(find.byKey(const ValueKey('workflow-inputs')), '{"product": "Acme"}');
 
     await tester.tap(find.text('Plan'));
     await tester.pumpAndSettle();
     expect(service.bodies['workflow_plan']!['inputs'], {'product': 'Acme'});
     expect(service.bodies['workflow_plan']!['secrets'], {'API_TOKEN': 'tok-123'});
-    expect(find.text('my-product · planned'), findsOneWidget);
+    expect(find.textContaining('Planned · Plan'), findsOneWidget);
     expect(find.textContaining('2 created'), findsOneWidget);
-    await tester.tap(find.text('Close'));
+    await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Run'));
@@ -306,15 +308,16 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(service.bodies['workflow_run']!['async'], true);
-    expect(find.text('my-product · running'), findsOneWidget);
+    expect(find.textContaining('Running · '), findsOneWidget);
     // It ends on the node, which says so.
     service.runs[0] = {...service.runs[0], 'status': 'succeeded'};
     app.live.deliver(LiveEvent('workflow', id: '${service.runs[0]['id']}'));
     await tester.pumpAndSettle();
-    expect(find.text('my-product · succeeded'), findsOneWidget);
+    expect(find.textContaining('Succeeded · '), findsOneWidget);
     expect(find.textContaining('/v1/proxy/p1/'), findsOneWidget);
-    await tester.tap(find.text('Close'));
+    await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('succeeded · run'), findsOneWidget);
+    expect(find.text('Done'), findsNothing);
+    expect(find.text('my-product'), findsNWidgets(service.runs.length));
   });
 }

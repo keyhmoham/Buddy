@@ -20066,12 +20066,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 tool} other{{count} tools}}'**
   String toolsCount(int count);
 
-  /// No description provided for @directoryFilterOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
-  String get directoryFilterOpen;
-
   /// No description provided for @locTitle.
   ///
   /// In en, this message translates to:

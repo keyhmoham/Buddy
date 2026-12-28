@@ -346,7 +346,7 @@ class _WorkflowsState extends DeveloperPageState<Workflows> {
               status: '${r['status']}',
               subtitle: [
                 if (r['mode'] == 'plan') l10n.plan else l10n.run,
-                developerDate(r['started_at']),
+                if (r['started_at'] != null) developerDate(r['started_at']),
                 if ('${r['key'] ?? ''}'.isNotEmpty) l10n.workflowByKey,
               ].join(' · '),
               end: const RowArrow(),

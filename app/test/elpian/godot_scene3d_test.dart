@@ -86,15 +86,9 @@ void main() {
       expect(scene.byId('cam'), isNotNull);
       expect(scene.byId('ring'), isNotNull);
       expect(scene.byId('bead'), isNotNull, reason: 'children are registered');
-      expect(
-        scene.roots,
-        hasLength(4),
-        reason: 'environment + camera + one light + one node',
-      );
+      expect(scene.roots, hasLength(4), reason: 'environment + camera + one light + one node');
 
-      final created = binding.ops
-          .where((o) => o.containsKey('new'))
-          .map((o) => o['new']);
+      final created = binding.ops.where((o) => o.containsKey('new')).map((o) => o['new']);
       expect(
         created,
         containsAll(<String>[
@@ -179,14 +173,8 @@ void main() {
   });
 
   group('Scene3D widget', () {
-    testWidgets('renders the placeholder when no engine is present', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(body: Scene3D(width: 200, height: 200)),
-        ),
-      );
+    testWidgets('renders the placeholder when no engine is present', (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: Scaffold(body: Scene3D(width: 200, height: 200))));
       await tester.pumpAndSettle();
 
       // The mock binding is not live, so the widget must degrade rather than
@@ -194,9 +182,7 @@ void main() {
       expect(find.text('3D unavailable on this platform'), findsOneWidget);
     });
 
-    testWidgets('builds its initial scene and reports it through onReady', (
-      tester,
-    ) async {
+    testWidgets('builds its initial scene and reports it through onReady', (tester) async {
       GodotScene? ready;
       await tester.pumpWidget(
         MaterialApp(
@@ -219,9 +205,7 @@ void main() {
       expect(binding.ops.any((o) => o['new'] == 'BoxMesh'), isTrue);
     });
 
-    testWidgets('re-rendering with a different scene rebuilds the world', (
-      tester,
-    ) async {
+    testWidgets('re-rendering with a different scene rebuilds the world', (tester) async {
       Widget app(String shape) => MaterialApp(
         home: Scaffold(
           body: Scene3D(
@@ -247,9 +231,7 @@ void main() {
       expect(binding.ops.any((o) => o['new'] == 'SphereMesh'), isTrue);
     });
 
-    testWidgets('an unchanged scene does not rebuild the world', (
-      tester,
-    ) async {
+    testWidgets('an unchanged scene does not rebuild the world', (tester) async {
       const scene = {
         'nodes': [
           {'type': 'mesh', 'shape': 'box', 'id': 'x'},
@@ -257,9 +239,7 @@ void main() {
       };
       // A fresh but structurally identical map, as a guest would emit.
       Widget app() => MaterialApp(
-        home: Scaffold(
-          body: Scene3D(initialScene: Map<String, Object?>.from(scene)),
-        ),
+        home: Scaffold(body: Scene3D(initialScene: Map<String, Object?>.from(scene))),
       );
 
       await tester.pumpWidget(app());
@@ -276,9 +256,7 @@ void main() {
       );
     });
 
-    testWidgets('a caller-supplied controller survives widget disposal', (
-      tester,
-    ) async {
+    testWidgets('a caller-supplied controller survives widget disposal', (tester) async {
       final controller = GodotSceneController(binding: binding);
       addTearDown(controller.dispose);
 
@@ -289,18 +267,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: SizedBox())),
-      );
+      await tester.pumpWidget(const MaterialApp(home: Scaffold(body: SizedBox())));
       await tester.pumpAndSettle();
 
       // Still usable: the controller is the caller's, not the widget's.
       expect(() => controller.godot.create('Node3D'), returnsNormally);
     });
 
-    testWidgets('a clickable surface reports taps to ElpianSceneTaps', (
-      tester,
-    ) async {
+    testWidgets('a clickable surface reports taps to ElpianSceneTaps', (tester) async {
       Map<String, dynamic>? tapped;
       ElpianSceneTaps.handler = (props) => tapped = props;
       addTearDown(() => ElpianSceneTaps.handler = null);
@@ -308,12 +282,7 @@ void main() {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
-            body: Scene3D(
-              width: 200,
-              height: 200,
-              clickable: true,
-              tapProps: {'panelHref': '/buildings/12'},
-            ),
+            body: Scene3D(width: 200, height: 200, clickable: true, tapProps: {'panelHref': '/buildings/12'}),
           ),
         ),
       );
@@ -326,9 +295,7 @@ void main() {
   });
 
   group('engine registration', () {
-    testWidgets('the Scene3D tag renders through the JSON pipeline', (
-      tester,
-    ) async {
+    testWidgets('the Scene3D tag renders through the JSON pipeline', (tester) async {
       final engine = ElpianEngine();
       await tester.pumpWidget(
         MaterialApp(

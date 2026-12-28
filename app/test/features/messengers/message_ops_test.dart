@@ -227,7 +227,7 @@ void main() {
         findsOneWidget,
         reason: 'the message is the suggested name',
       );
-      await tester.tap(find.text('OK'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
       await tester.pumpAndSettle();
       expect(api.ops, [r'thread $1 Send me the invoice today']);
       await tester.pumpWidget(const SizedBox());
@@ -296,7 +296,7 @@ void main() {
       expect(find.text('No Number'), findsNothing, reason: 'a person with no phone number cannot be a contact card');
       await tester.tap(find.byKey(const ValueKey('contact-1')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('contact-confirm')));
+      await tester.tap(find.widgetWithText(FilledButton, 'Send'));
       await tester.pumpAndSettle();
       expect(api.ops.last, 'contact 0.0,0.0 Ann Lee +98 912 345 6789');
       await tester.pumpWidget(const SizedBox());
@@ -309,10 +309,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Disappearing messages'));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('ttl-0')), findsOneWidget);
-      expect(find.byKey(const ValueKey('ttl-86400')), findsOneWidget);
-      expect(find.byKey(const ValueKey('ttl-604800')), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('ttl-604800')));
+      expect(find.text('Off'), findsOneWidget);
+      expect(find.text('After 24 hours'), findsOneWidget);
+      expect(find.text('After 7 days'), findsOneWidget);
+      await tester.tap(find.text('After 7 days'));
       await tester.pumpAndSettle();
       expect(api.ops, ['ttl 604800']);
       await tester.pumpWidget(const SizedBox());

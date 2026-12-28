@@ -81,25 +81,19 @@ class _GroupEditFormState extends State<GroupEditForm> {
             ],
           ),
         if (can.rename)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AppFieldLabel(context.l10n.name),
-              AppTextField(
-                key: const ValueKey('edit-name'),
-                controller: _name,
-                onChanged: _changed,
-                capitals: TextCapitalization.sentences,
-              ),
-            ],
+          AppTextField(
+            key: const ValueKey('edit-name'),
+            label: context.l10n.name,
+            controller: _name,
+            onChanged: _changed,
+            capitals: TextCapitalization.sentences,
           ),
         if (can.topic)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AppFieldLabel(context.l10n.topic),
-              AppTextField(key: const ValueKey('edit-topic'), controller: _topic, onChanged: _changed),
-            ],
+          AppTextField(
+            key: const ValueKey('edit-topic'),
+            label: context.l10n.topic,
+            controller: _topic,
+            onChanged: _changed,
           ),
       ],
     );

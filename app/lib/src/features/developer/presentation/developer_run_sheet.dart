@@ -114,7 +114,7 @@ class _RunSheetState extends ConsumerState<RunSheet> {
         [
           l10n.dataLoose(capitalized(status.replaceAll('_', ' '))),
           if (_run['mode'] == 'plan') l10n.plan,
-          developerDate(_run['started_at']),
+          if (_run['started_at'] != null) developerDate(_run['started_at']),
         ].join(' · '),
         if (counts.isNotEmpty)
           l10n.createdUpdatedUnchanged(

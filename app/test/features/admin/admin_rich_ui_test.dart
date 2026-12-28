@@ -59,9 +59,9 @@ void main() {
     expect(find.text('Accounts'), findsOneWidget);
     expect(find.text('Search name, handle, email, or user id'), findsOneWidget);
     expect(find.descendant(of: find.byType(ConsoleTable), matching: find.text('Ada Lovelace')), findsOneWidget);
-    // Status filters are chips with counts, not a dropdown.
+    // Status filters are tabs with counts, not a dropdown.
     expect(find.byType(DropdownButton<String>), findsNothing);
-    expect(find.widgetWithText(ChoiceChip, 'Everyone'), findsOneWidget);
+    expect(find.textContaining('Everyone'), findsOneWidget);
     expect(find.text('Email'), findsOneWidget);
     expect(find.text('Balance'), findsOneWidget);
   });

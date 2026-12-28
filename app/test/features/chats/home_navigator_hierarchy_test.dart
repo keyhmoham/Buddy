@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../messengers/fakes.dart';
 import '../messengers/themed.dart';
+import '../../support/find_parts.dart';
 
 /// On a phone the home screen draws its floating app bar and tab pill as
 /// siblings of the tab bodies. A route is only above them when it lives on the
@@ -75,7 +76,7 @@ void main() {
     expect(find.byType(NewGroupPage), findsOneWidget);
     expectOnRoot(tester, find.byType(NewGroupPage), 'the new room or group page');
     // The room is the first choice; a network's group form is the next.
-    await tester.tap(find.widgetWithText(ChoiceChip, 'WhatsApp'));
+    await tester.tap(chipNamed('WhatsApp'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('Add'));
     for (var i = 0; i < 6; i++) {

@@ -133,7 +133,7 @@ void main() {
 
   testWidgets('failed load: error with retry, no add button', (t) async {
     await pumpPanel(t, 'error');
-    expect(find.text('Could not load routines'), findsOneWidget);
+    expect(find.text('Could not load'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
     expect(find.text('New routine'), findsNothing);
     expect(find.text('Create first routine'), findsNothing);
