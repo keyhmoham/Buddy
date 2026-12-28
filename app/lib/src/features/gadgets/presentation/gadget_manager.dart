@@ -10,6 +10,7 @@ import '../../../data/providers.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/app_sheet.dart';
 import '../data/gadgets_api.dart';
 import 'gadget_tile.dart';
 import 'gadgets.dart';
@@ -154,95 +155,100 @@ class _GadgetManagerState extends ConsumerState<GadgetManager> {
       ],
     ];
 
+    final top = [
+      Padding(
+        padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(18, 14, 10, 6)),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: context.iconWellDecoration(size: 40),
+              child: Icon(AppIcons.puzzle, size: context.iconSize(20), color: scheme.primary),
+            ),
+            SizedBox(width: context.space(12)),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    context.l10n.gadgets,
+                    style: TextStyle(
+                      fontSize: context.text.heading,
+                      fontWeight: context.weight(700),
+                      letterSpacing: -.2,
+                    ),
+                  ),
+                  SizedBox(height: context.space(2)),
+                  Text(
+                    all.isEmpty ? context.l10n.madeForYouInCreatorMode : context.l10n.onScreenMinimised(open, docked),
+                    style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            ),
+            if (open > 0)
+              IconButton(
+                tooltip: context.l10n.minimiseAll,
+                onPressed: _minimiseAll,
+                icon: Icon(AppIcons.minimize2, size: context.iconSize(19)),
+              ),
+            _gadgets.loading
+                ? Padding(
+                    padding: context.insets(const EdgeInsets.all(12)),
+                    child: const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                  )
+                : IconButton(
+                    tooltip: context.l10n.refresh,
+                    onPressed: () => unawaited(_notifier.refresh(force: true)),
+                    icon: Icon(AppIcons.refreshCw, size: context.iconSize(20)),
+                  ),
+          ],
+        ),
+      ),
+      if (all.isNotEmpty)
+        SizedBox(
+          height: 44,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: 14)),
+            children: [
+              for (final f in _Filter.values)
+                Padding(
+                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 3, vertical: 4)),
+                  child: ChoiceChip(
+                    label: Text(_filterLabel(f)),
+                    selected: _filter == f,
+                    showCheckmark: false,
+                    visualDensity: VisualDensity.compact,
+                    onSelected: (_) => setState(() => _filter = f),
+                  ),
+                ),
+            ],
+          ),
+        ),
+    ];
+    // The sheet hugs a short list, so there the top is part of the list.
+    final inSheet = AppSheetScope.inBottomSheetOf(context);
+    final side = context.space(12);
     return Material(
       type: MaterialType.transparency,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(18, 14, 10, 6)),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: context.iconWellDecoration(size: 40),
-                  child: Icon(AppIcons.puzzle, size: context.iconSize(20), color: scheme.primary),
-                ),
-                SizedBox(width: context.space(12)),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.l10n.gadgets,
-                        style: TextStyle(
-                          fontSize: context.text.heading,
-                          fontWeight: context.weight(700),
-                          letterSpacing: -.2,
-                        ),
-                      ),
-                      SizedBox(height: context.space(2)),
-                      Text(
-                        all.isEmpty
-                            ? context.l10n.madeForYouInCreatorMode
-                            : context.l10n.onScreenMinimised(open, docked),
-                        style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                      ),
-                    ],
-                  ),
-                ),
-                if (open > 0)
-                  IconButton(
-                    tooltip: context.l10n.minimiseAll,
-                    onPressed: _minimiseAll,
-                    icon: Icon(AppIcons.minimize2, size: context.iconSize(19)),
-                  ),
-                _gadgets.loading
-                    ? Padding(
-                        padding: context.insets(const EdgeInsets.all(12)),
-                        child: const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-                      )
-                    : IconButton(
-                        tooltip: context.l10n.refresh,
-                        onPressed: () => unawaited(_notifier.refresh(force: true)),
-                        icon: Icon(AppIcons.refreshCw, size: context.iconSize(20)),
-                      ),
-              ],
-            ),
-          ),
-          if (all.isNotEmpty)
-            SizedBox(
-              height: 44,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: context.insets(const EdgeInsets.symmetric(horizontal: 14)),
-                children: [
-                  for (final f in _Filter.values)
-                    Padding(
-                      padding: context.insets(const EdgeInsets.symmetric(horizontal: 3, vertical: 4)),
-                      child: ChoiceChip(
-                        label: Text(_filterLabel(f)),
-                        selected: _filter == f,
-                        showCheckmark: false,
-                        visualDensity: VisualDensity.compact,
-                        onSelected: (_) => setState(() => _filter = f),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+          if (!inSheet) ...top,
           Flexible(
             child: ListView(
               shrinkWrap: true,
-              padding: EdgeInsets.fromLTRB(
-                context.space(12),
-                context.space(4),
-                context.space(12),
-                context.space(16) + MediaQuery.paddingOf(context).bottom,
-              ),
-              children: children,
+              padding: EdgeInsets.only(bottom: context.space(16) + MediaQuery.paddingOf(context).bottom),
+              children: [
+                if (inSheet) ...top,
+                Padding(
+                  padding: EdgeInsets.fromLTRB(side, context.space(4), side, 0),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+                ),
+              ],
             ),
           ),
         ],

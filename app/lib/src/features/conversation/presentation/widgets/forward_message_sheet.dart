@@ -12,6 +12,7 @@ import '../../../../design/tokens/app_shape.dart';
 import '../../../../design/tokens/theme_roles.dart';
 import '../../../../design/tokens/theme_surface.dart';
 import '../../../../design/widgets/overlay_panels.dart';
+import '../../../../design/widgets/sheet_body.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../domain/models/chat_summary.dart';
 import '../../../../domain/models/room_message.dart';
@@ -145,124 +146,122 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
     // The adaptive panel hosting this body paints the surface.
     return Material(
       color: Colors.transparent,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 18, 12, 8)),
-            child: Row(
-              children: [
-                Expanded(
+      child: SheetBody(
+        top: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 18, 12, 8)),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.l10n.forwardTo,
+                          style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
+                        ),
+                        SizedBox(height: context.space(2)),
+                        Text(
+                          context.l10n.directChatsAndProjectRoomsYou,
+                          style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: context.l10n.close,
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(AppIcons.close),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: context.insets(const EdgeInsets.fromLTRB(16, 4, 16, 10)),
+              child: _Preview(
+                message: message,
+                fromName: widget.fromName,
+                headers: ref.watch(buddyServiceProvider).authHeaders(),
+                resolveUrl: ref.watch(buddyServiceProvider).resolveContentUrl,
+              ),
+            ),
+            Padding(
+              padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 8)),
+              child: TextField(
+                controller: _query,
+                onChanged: (_) => setState(() {}),
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  isDense: true,
+                  prefixIcon: Icon(AppIcons.search, size: context.iconSize(20)),
+                  hintText: context.l10n.searchChats,
+                  filled: true,
+                  fillColor: context.surfaceColor(SurfaceRole.inset),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        body: read.isLoading && !read.hasValue
+            ? Padding(
+                padding: context.insets(const EdgeInsets.all(16)),
+                child: const Column(children: [SkeletonListTile(), SkeletonListTile(), SkeletonListTile()]),
+              )
+            : read.hasError && !read.hasValue
+            ? Center(
+                child: Padding(
+                  padding: context.insets(const EdgeInsets.all(24)),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        context.l10n.forwardTo,
-                        style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
-                      ),
-                      SizedBox(height: context.space(2)),
-                      Text(
-                        context.l10n.directChatsAndProjectRoomsYou,
-                        style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
+                      Icon(AppIcons.cloudOff, size: context.iconSize(36), color: scheme.onSurfaceVariant),
+                      SizedBox(height: context.space(10)),
+                      Text(context.l10n.chatsCouldNotBeLoaded, style: TextStyle(fontWeight: context.weight(700))),
+                      SizedBox(height: context.space(8)),
+                      TextButton(
+                        onPressed: () => ref.invalidate(directChatsProvider),
+                        child: Text(context.l10n.tryAgain),
                       ),
                     ],
                   ),
                 ),
-                IconButton(
-                  tooltip: context.l10n.close,
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(AppIcons.close),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: context.insets(const EdgeInsets.fromLTRB(16, 4, 16, 10)),
-            child: _Preview(
-              message: message,
-              fromName: widget.fromName,
-              headers: ref.watch(buddyServiceProvider).authHeaders(),
-              resolveUrl: ref.watch(buddyServiceProvider).resolveContentUrl,
-            ),
-          ),
-          Padding(
-            padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 8)),
-            child: TextField(
-              controller: _query,
-              onChanged: (_) => setState(() {}),
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                isDense: true,
-                prefixIcon: Icon(AppIcons.search, size: context.iconSize(20)),
-                hintText: context.l10n.searchChats,
-                filled: true,
-                fillColor: context.surfaceColor(SurfaceRole.inset),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-          ),
-          Expanded(
-            child: read.isLoading && !read.hasValue
-                ? Padding(
-                    padding: context.insets(const EdgeInsets.all(16)),
-                    child: const Column(children: [SkeletonListTile(), SkeletonListTile(), SkeletonListTile()]),
-                  )
-                : read.hasError && !read.hasValue
-                ? Center(
-                    child: Padding(
-                      padding: context.insets(const EdgeInsets.all(24)),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(AppIcons.cloudOff, size: context.iconSize(36), color: scheme.onSurfaceVariant),
-                          SizedBox(height: context.space(10)),
-                          Text(context.l10n.chatsCouldNotBeLoaded, style: TextStyle(fontWeight: context.weight(700))),
-                          SizedBox(height: context.space(8)),
-                          TextButton(
-                            onPressed: () => ref.invalidate(directChatsProvider),
-                            child: Text(context.l10n.tryAgain),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : chats.isEmpty
-                ? Center(
-                    child: Padding(
-                      padding: context.insets(const EdgeInsets.all(28)),
-                      child: Text(
-                        _q.isEmpty
-                            ? context.l10n.noOtherChatsToForwardTo
-                            : context.l10n.noChatMatches(_query.text.trim()),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: context.text.body, color: scheme.onSurfaceVariant),
-                      ),
-                    ),
-                  )
-                : ListView.builder(
-                    padding: context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 12)),
-                    itemCount: chats.length,
-                    itemBuilder: (context, i) {
-                      final c = chats[i];
-                      final on = _selected.contains(c.key);
-                      return _ChatRow(
-                        chat: c,
-                        selected: on,
-                        userId: ref.read(sessionProvider).session?.accountId ?? '',
-                        onTap: () => setState(() {
-                          if (!_selected.remove(c.key)) {
-                            _selected.add(c.key);
-                          }
-                        }),
-                      );
-                    },
+              )
+            : chats.isEmpty
+            ? Center(
+                child: Padding(
+                  padding: context.insets(const EdgeInsets.all(28)),
+                  child: Text(
+                    _q.isEmpty ? context.l10n.noOtherChatsToForwardTo : context.l10n.noChatMatches(_query.text.trim()),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: context.text.body, color: scheme.onSurfaceVariant),
                   ),
-          ),
-          _bottomBar(scheme),
-        ],
+                ),
+              )
+            : ListView.builder(
+                padding: context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 12)),
+                itemCount: chats.length,
+                itemBuilder: (context, i) {
+                  final c = chats[i];
+                  final on = _selected.contains(c.key);
+                  return _ChatRow(
+                    chat: c,
+                    selected: on,
+                    userId: ref.read(sessionProvider).session?.accountId ?? '',
+                    onTap: () => setState(() {
+                      if (!_selected.remove(c.key)) {
+                        _selected.add(c.key);
+                      }
+                    }),
+                  );
+                },
+              ),
+        bottom: _bottomBar(scheme),
       ),
     );
   }

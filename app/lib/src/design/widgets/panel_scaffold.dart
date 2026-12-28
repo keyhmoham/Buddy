@@ -4,11 +4,12 @@ import '../layout/breakpoints.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_spacing.dart';
 import 'page_parts.dart';
+import 'sheet_body.dart';
 
 /// Shared body chrome for modal panels (My bots, Market, Requests, …).
 ///
-/// Composes a fixed [header], an optional [toolbar] (search / tabs / filters),
-/// and an expanded [body] with consistent outer padding and section gaps.
+/// Composes a [header], an optional [toolbar] (search / tabs / filters), both of
+/// which scroll away in a bottom sheet, and an expanded [body] with consistent outer padding and section gaps.
 class PanelScaffold extends StatelessWidget {
   const PanelScaffold({super.key, required this.header, required this.body, this.toolbar, this.compact});
 
@@ -26,18 +27,16 @@ class PanelScaffold extends StatelessWidget {
     final isCompact = compact ?? MediaQuery.sizeOf(context).width < Breakpoints.compact;
     return Padding(
       padding: AppSpacing.panelPadding(isCompact),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          header,
-          if (toolbar != null) ...[
-            const SizedBox(height: AppSpacing.sm + 2),
-            toolbar!,
+      child: SheetBody(
+        top: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            header,
+            if (toolbar != null) ...[const SizedBox(height: AppSpacing.sm + 2), toolbar!],
             SizedBox(height: context.space(AppSpacing.sm)),
-          ] else
-            SizedBox(height: context.space(AppSpacing.sm)),
-          Expanded(child: body),
-        ],
+          ],
+        ),
+        body: body,
       ),
     );
   }

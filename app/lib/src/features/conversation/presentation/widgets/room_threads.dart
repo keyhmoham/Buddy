@@ -10,6 +10,7 @@ import '../../../../design/tokens/app_shape.dart';
 import '../../../../design/tokens/theme_roles.dart';
 import '../../../../design/widgets/app_dialog.dart';
 import '../../../../design/widgets/app_menu.dart';
+import '../../../../design/widgets/app_sheet.dart';
 import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../domain/models/room_message.dart';
 import '../../data/room_reads.dart';
@@ -119,70 +120,94 @@ class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
     final threads = read.value?.threads ?? const <RoomThread>[];
     final loading = read.isLoading && !read.hasValue;
     final error = _error ?? (read.hasError ? context.l10n.couldNotLoadThreads(read.error!) : null);
+    final top = [
+      Padding(
+        padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 18, 12, 6)),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    context.l10n.threads,
+                    style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
+                  ),
+                  SizedBox(height: context.space(2)),
+                  Text(
+                    context.l10n.eachThreadHasItsOwnHistory,
+                    style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            ),
+            FilledButton.tonalIcon(
+              onPressed: _busy || loading ? null : _create,
+              icon: Icon(AppIcons.messageSquarePlus, size: context.iconSize(18)),
+              label: Text(context.l10n.newThread),
+            ),
+          ],
+        ),
+      ),
+      if (error != null)
+        Padding(
+          padding: context.insets(const EdgeInsets.fromLTRB(20, 4, 20, 4)),
+          child: Text(
+            error,
+            style: TextStyle(fontSize: context.text.small, color: scheme.error),
+          ),
+        ),
+    ];
+    // A sheet scrolls as a whole; the dialog hugs its list under a top that stays.
+    final inSheet = AppSheetScope.inBottomSheetOf(context);
     return Material(
       color: Colors.transparent,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 18, 12, 6)),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.l10n.threads,
-                        style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
-                      ),
-                      SizedBox(height: context.space(2)),
-                      Text(
-                        context.l10n.eachThreadHasItsOwnHistory,
-                        style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                      ),
-                    ],
-                  ),
-                ),
-                FilledButton.tonalIcon(
-                  onPressed: _busy || loading ? null : _create,
-                  icon: Icon(AppIcons.messageSquarePlus, size: context.iconSize(18)),
-                  label: Text(context.l10n.newThread),
-                ),
-              ],
-            ),
-          ),
-          if (error != null)
-            Padding(
-              padding: context.insets(const EdgeInsets.fromLTRB(20, 4, 20, 4)),
-              child: Text(
-                error,
-                style: TextStyle(fontSize: context.text.small, color: scheme.error),
-              ),
-            ),
+          if (!inSheet) ...top,
           Flexible(
             child: loading
-                ? Padding(
-                    padding: context.insets(const EdgeInsets.all(32)),
-                    child: const Center(child: CircularProgressIndicator()),
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (inSheet) ...top,
+                      Padding(
+                        padding: context.insets(const EdgeInsets.all(32)),
+                        child: const Center(child: CircularProgressIndicator()),
+                      ),
+                    ],
                   )
                 : ListView(
                     shrinkWrap: true,
-                    padding: context.insets(const EdgeInsets.fromLTRB(8, 4, 8, 16)),
+                    padding: context.insets(const EdgeInsets.only(bottom: 16)),
                     children: [
-                      if (main != null)
-                        _tile(main, icon: AppIcons.messagesSquare, subtitle: context.l10n.theRoomSMainConversation),
-                      if (threads.isNotEmpty) const Divider(height: 12),
-                      for (final t in threads) _tile(t, icon: AppIcons.chat),
-                      if (threads.isEmpty)
-                        Padding(
-                          padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 4)),
-                          child: Text(
-                            context.l10n.noOtherThreadsYetOpenOne,
-                            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                          ),
+                      if (inSheet) ...top,
+                      Padding(
+                        padding: context.insets(const EdgeInsets.fromLTRB(8, 4, 8, 0)),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (main != null)
+                              _tile(
+                                main,
+                                icon: AppIcons.messagesSquare,
+                                subtitle: context.l10n.theRoomSMainConversation,
+                              ),
+                            if (threads.isNotEmpty) const Divider(height: 12),
+                            for (final t in threads) _tile(t, icon: AppIcons.chat),
+                            if (threads.isEmpty)
+                              Padding(
+                                padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 4)),
+                                child: Text(
+                                  context.l10n.noOtherThreadsYetOpenOne,
+                                  style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+                                ),
+                              ),
+                          ],
                         ),
+                      ),
                     ],
                   ),
           ),

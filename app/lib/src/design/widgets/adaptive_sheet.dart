@@ -62,6 +62,7 @@ Future<T?> showAdaptiveSheet<T>(
   double initialExtent = 1,
   bool alwaysExpandable = false,
   bool dragFromContent = true,
+  bool aboveKeyboard = false,
   bool isDismissible = true,
   Color? barrierColor,
 }) => showModalBottomSheet<T>(
@@ -89,6 +90,7 @@ Future<T?> showAdaptiveSheet<T>(
     initialExtent: initialExtent,
     alwaysExpandable: alwaysExpandable,
     dragFromContent: dragFromContent,
+    aboveKeyboard: aboveKeyboard,
   ),
 );
 
@@ -102,6 +104,7 @@ class AdaptiveSheet extends StatefulWidget {
     this.initialExtent = 1,
     this.alwaysExpandable = false,
     this.dragFromContent = true,
+    this.aboveKeyboard = false,
   });
 
   final Widget body;
@@ -118,6 +121,10 @@ class AdaptiveSheet extends StatefulWidget {
   /// Whether touching the body drags the sheet too. Off for bodies that are
   /// touched themselves (a remote screen); then only the handle drags.
   final bool dragFromContent;
+
+  /// Whether the body ends where the keyboard begins. Off for bodies that make
+  /// room for the keyboard themselves.
+  final bool aboveKeyboard;
 
   @override
   State<AdaptiveSheet> createState() => _AdaptiveSheetState();
@@ -258,7 +265,17 @@ class _AdaptiveSheetState extends State<AdaptiveSheet> with SingleTickerProvider
     // status bar. The size is read so that a turned screen is noticed.
     MediaQuery.sizeOf(context);
     final safeTop = MediaQueryData.fromView(View.of(context)).padding.top;
-    final body = MediaQuery.removePadding(context: context, removeTop: true, child: widget.body);
+    final keyboard = widget.aboveKeyboard ? MediaQuery.viewInsetsOf(context).bottom : 0.0;
+    final body = Padding(
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: MediaQuery.removeViewInsets(
+        context: context,
+        removeBottom: widget.aboveKeyboard,
+        child: Builder(
+          builder: (context) => MediaQuery.removePadding(context: context, removeTop: true, child: widget.body),
+        ),
+      ),
+    );
     final content = AnimatedBuilder(
       animation: Listenable.merge([_pos, _expandable]),
       builder: (context, _) {
@@ -296,6 +313,7 @@ class _AdaptiveSheetState extends State<AdaptiveSheet> with SingleTickerProvider
         key: _boxKey,
         pos: _pos,
         forceExpandable: widget.alwaysExpandable,
+        keyboard: keyboard,
         onExpandable: () => _expandable.value = true,
         child: content,
       ),
@@ -326,30 +344,40 @@ class _SheetBox extends SingleChildRenderObjectWidget {
     super.key,
     required this.pos,
     required this.forceExpandable,
+    required this.keyboard,
     required this.onExpandable,
     required super.child,
   });
 
   final ValueListenable<double> pos;
   final bool forceExpandable;
+
+  /// How much of the child's height only clears the keyboard.
+  final double keyboard;
   final VoidCallback onExpandable;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderSheetBox(pos: pos, expandable: forceExpandable, onExpandable: onExpandable);
+      _RenderSheetBox(pos: pos, expandable: forceExpandable, keyboard: keyboard, onExpandable: onExpandable);
 
   @override
   void updateRenderObject(BuildContext context, _RenderSheetBox renderObject) {
     renderObject
       ..pos = pos
+      ..keyboard = keyboard
       ..onExpandable = onExpandable;
   }
 }
 
 class _RenderSheetBox extends RenderShiftedBox {
-  _RenderSheetBox({required ValueListenable<double> pos, required this.expandable, required this.onExpandable})
-    : _pos = pos,
-      super(null);
+  _RenderSheetBox({
+    required ValueListenable<double> pos,
+    required this.expandable,
+    required double keyboard,
+    required this.onExpandable,
+  }) : _pos = pos,
+       _keyboard = keyboard,
+       super(null);
 
   ValueListenable<double> _pos;
   bool expandable;
@@ -357,6 +385,13 @@ class _RenderSheetBox extends RenderShiftedBox {
   /// The height of the sheet at rest, as of the last layout.
   double restHeight = 0;
   VoidCallback onExpandable;
+
+  double _keyboard;
+  set keyboard(double value) {
+    if (_keyboard == value) return;
+    _keyboard = value;
+    markNeedsLayout();
+  }
 
   set pos(ValueListenable<double> value) {
     if (_pos == value) return;
@@ -394,7 +429,8 @@ class _RenderSheetBox extends RenderShiftedBox {
     if (!expandable) {
       child.layout(BoxConstraints(minWidth: width, maxWidth: width, maxHeight: maxH), parentUsesSize: true);
       final natural = child.size.height;
-      if (natural > kSheetDetent * maxH + .5) {
+      // Typing in a short sheet lifts it; that does not make it a tall one.
+      if (natural - _keyboard > kSheetDetent * maxH + .5) {
         expandable = true;
         SchedulerBinding.instance.addPostFrameCallback((_) => onExpandable());
       } else {
@@ -406,6 +442,8 @@ class _RenderSheetBox extends RenderShiftedBox {
     if (!resolved) {
       final extent = math.max(pos, kSheetDetent);
       height = extent * maxH;
+      // Two thirds of the screen less the keyboard would leave a strip.
+      height = math.max(height, math.min(height + _keyboard, maxH * .92));
       child.layout(BoxConstraints.tightFor(width: width, height: height));
       (child.parentData! as BoxParentData).offset = Offset(0, math.max(0, kSheetDetent - pos) * maxH);
     }

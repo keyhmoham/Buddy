@@ -15,6 +15,7 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
@@ -266,16 +267,16 @@ class _ChatListState extends _ChatListBase with _ChatListLoading, _ChatListActio
     final requests = ref.watch(requestsProvider).value?.length ?? 0;
     final d = _d;
     final shown = d.shown;
-    // Phone chats tab: header, search, filters, and rows share one scroll.
-    // The desktop rail and the floating messenger keep that chrome fixed and
+    // Phone chats tab, and the messenger in a sheet: header, search, filters, and rows share one scroll.
+    // The desktop rail and the docked messenger keep that chrome fixed and
     // scroll only the list.
     // Beside a chat (the desktop split) the header and search stay put and only the list scrolls.
     final size = MediaQuery.sizeOf(context);
     final beside = size.width >= 720 && !AppHeightClass.fromHeight(size.height).isCompact;
-    final pageScroll = widget.embedded && !dense && !beside;
+    final pageScroll = !dense && !beside && (widget.embedded || AppSheetScope.inBottomSheetOf(context));
     final top = context.metrics.barTop + widget.topContentInset;
     // Phone chats tab: clear the floating tab pill.
-    final listBottom = pageScroll ? 90 + MediaQuery.viewPaddingOf(context).bottom : 24.0;
+    final listBottom = pageScroll && widget.embedded ? 90 + MediaQuery.viewPaddingOf(context).bottom : 24.0;
     // A brand new account: nothing to list, so the messengers to connect take the place of the list,
     // and the search, badges and filter tabs (which have nothing to work on) go.
     final repo = ref.watch(messengersProvider);

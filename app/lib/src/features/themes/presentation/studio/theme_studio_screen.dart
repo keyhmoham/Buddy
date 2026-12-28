@@ -23,10 +23,11 @@ import 'theme_studio_model.dart';
 Future<void> showThemeStudio(BuildContext context) =>
     showFloatingPanel(context, const ThemeStudioScreen(), maxWidth: 1240);
 
-/// Makes a theme by touching it. The app as the theme draws it is always in
-/// sight, in light and dark at once: tap a part to change that part, or turn
-/// a few big dials for the feel of the whole. Every step can be taken back,
-/// and the standards keep each of them readable and easy to use.
+/// Makes a theme by touching it. The app as the theme draws it stands beside
+/// the tools, or over them on a phone, in light and dark at once: tap a part
+/// to change that part, or turn a few big dials for the feel of the whole.
+/// Every step can be taken back, and the standards keep each of them readable
+/// and easy to use.
 class ThemeStudioScreen extends ConsumerStatefulWidget {
   const ThemeStudioScreen({super.key});
 
@@ -98,17 +99,13 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
       listenable: _model,
       builder: (context, _) => LayoutBuilder(
         builder: (context, box) {
-          final wide = box.maxWidth >= 760;
+          if (box.maxWidth < 760) return _narrow(context, box);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _header(context),
-              if (_model.error case final error?)
-                Padding(
-                  padding: context.insets(const EdgeInsets.fromLTRB(20, 0, 20, 8)),
-                  child: Text(error, style: TextStyle(color: context.palette.danger)),
-                ),
-              Expanded(child: wide ? _wide(context, box) : _narrow(context, box)),
+              _header(context, actions: true),
+              ?_failure(context),
+              Expanded(child: _wide(context)),
             ],
           );
         },
@@ -118,7 +115,7 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
 
   // -- Bars -----------------------------------------------------------------
 
-  Widget _header(BuildContext context) => Padding(
+  Widget _header(BuildContext context, {required bool actions}) => Padding(
     padding: context.insets(const EdgeInsets.fromLTRB(8, 8, 12, 8)),
     child: Row(
       children: [
@@ -128,26 +125,39 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
           icon: const Icon(AppIcons.close),
         ),
         Expanded(child: _verdict(context)),
-        IconButton(
-          tooltip: inLanguage('Undo', 'برگرداندن'),
-          onPressed: _model.canUndo ? _model.undo : null,
-          icon: const Icon(AppIcons.undo2),
-        ),
-        IconButton(
-          tooltip: inLanguage('Redo', 'دوباره'),
-          onPressed: _model.canRedo ? _model.redo : null,
-          icon: const Icon(AppIcons.redo2),
-        ),
-        IconButton(
-          tooltip: inLanguage('Surprise me', 'غافلگیرم کن'),
-          onPressed: _model.surprise,
-          icon: const Icon(AppIcons.spark),
-        ),
-        SizedBox(width: context.space(4)),
-        FilledButton(onPressed: _busy ? null : _finish, child: Text(_busy ? context.l10n.saving : context.l10n.save)),
+        if (actions) ...[..._steps(context), SizedBox(width: context.space(4)), _saveButton(context)],
       ],
     ),
   );
+
+  List<Widget> _steps(BuildContext context) => [
+    IconButton(
+      tooltip: inLanguage('Undo', 'برگرداندن'),
+      onPressed: _model.canUndo ? _model.undo : null,
+      icon: const Icon(AppIcons.undo2),
+    ),
+    IconButton(
+      tooltip: inLanguage('Redo', 'دوباره'),
+      onPressed: _model.canRedo ? _model.redo : null,
+      icon: const Icon(AppIcons.redo2),
+    ),
+    IconButton(
+      tooltip: inLanguage('Surprise me', 'غافلگیرم کن'),
+      onPressed: _model.surprise,
+      icon: const Icon(AppIcons.spark),
+    ),
+  ];
+
+  Widget _saveButton(BuildContext context) =>
+      FilledButton(onPressed: _busy ? null : _finish, child: Text(_busy ? context.l10n.saving : context.l10n.save));
+
+  Widget? _failure(BuildContext context) => switch (_model.error) {
+    final error? => Padding(
+      padding: context.insets(const EdgeInsets.fromLTRB(20, 0, 20, 8)),
+      child: Text(error, style: TextStyle(color: context.palette.danger)),
+    ),
+    null => null,
+  };
 
   /// The name of the theme and, under it, whether it keeps the standards.
   Widget _verdict(BuildContext context) {
@@ -237,21 +247,40 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
 
   // -- Layouts --------------------------------------------------------------
 
-  /// The picture over the tools; the tools have a little more than half.
-  Widget _narrow(BuildContext context, BoxConstraints box) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Expanded(
-        flex: 12,
-        child: Padding(padding: context.insets(const EdgeInsets.symmetric(horizontal: 12)), child: _canvas(_scene)),
+  /// The picture over the tools, scrolling away with them. The steps and Save
+  /// stay, so a change can be taken back wherever it was made.
+  Widget _narrow(BuildContext context, BoxConstraints box) => StudioDeck(
+    model: _model,
+    above: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _header(context, actions: false),
+        SizedBox(
+          height: box.maxHeight * .42,
+          child: Padding(padding: context.insets(const EdgeInsets.symmetric(horizontal: 12)), child: _canvas(_scene)),
+        ),
+        Padding(padding: context.insets(const EdgeInsets.fromLTRB(12, 4, 12, 0)), child: _view(context, scenes: true)),
+      ],
+    ),
+    below: DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: context.palette.outline)),
       ),
-      Padding(padding: context.insets(const EdgeInsets.fromLTRB(12, 4, 12, 0)), child: _view(context, scenes: true)),
-      Expanded(flex: 11, child: StudioDeck(model: _model)),
-    ],
+      child: Padding(
+        padding: context.insets(const EdgeInsets.fromLTRB(8, 8, 16, 8)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ?_failure(context),
+            Row(children: [..._steps(context), const Spacer(), _saveButton(context)]),
+          ],
+        ),
+      ),
+    ),
   );
 
   /// Every page of the picture at once, the tools beside them.
-  Widget _wide(BuildContext context, BoxConstraints box) => Row(
+  Widget _wide(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Expanded(

@@ -5,6 +5,7 @@ import '../../../../data/repositories/messenger_repository.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_sheet.dart';
+import '../../../../design/widgets/sheet_body.dart';
 import '../../../../domain/models/messenger.dart';
 import '../network_mark.dart';
 
@@ -69,30 +70,26 @@ Future<BridgedChat?> pickForwardTarget(BuildContext context, MessengerRepository
         return SafeArea(
           child: SizedBox(
             height: MediaQuery.sizeOf(context).height * .7,
-            child: Column(
-              children: [
-                Padding(
-                  padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 8)),
-                  child: TextField(
-                    key: const ValueKey('forward-search'),
-                    decoration: const InputDecoration(prefixIcon: Icon(AppIcons.search), isDense: true),
-                    onChanged: (v) => set(() => q = v),
-                  ),
+            child: SheetBody(
+              top: Padding(
+                padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 8)),
+                child: TextField(
+                  key: const ValueKey('forward-search'),
+                  decoration: const InputDecoration(prefixIcon: Icon(AppIcons.search), isDense: true),
+                  onChanged: (v) => set(() => q = v),
                 ),
-                Expanded(
-                  child: ListView(
-                    children: [
-                      for (final c in shown)
-                        ListTile(
-                          key: ValueKey('forward-to-${c.id}'),
-                          leading: NetworkMark(network: c.platform, size: 28),
-                          title: Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                          onTap: () => Navigator.pop(context, c),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
+              ),
+              body: ListView(
+                children: [
+                  for (final c in shown)
+                    ListTile(
+                      key: ValueKey('forward-to-${c.id}'),
+                      leading: NetworkMark(network: c.platform, size: 28),
+                      title: Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      onTap: () => Navigator.pop(context, c),
+                    ),
+                ],
+              ),
             ),
           ),
         );

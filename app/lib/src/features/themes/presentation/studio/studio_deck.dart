@@ -11,9 +11,11 @@ import '../../../../design/theme/pack_switch.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/accent_choices.dart';
+import '../../../../design/widgets/app_sheet.dart';
 import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/row_parts.dart';
 import '../../../../design/widgets/segmented_tab_bar.dart';
+import '../../../../design/widgets/sheet_body.dart';
 import '../../../../design/widgets/soft_search_field.dart';
 import '../../domain/studio_part.dart';
 import '../../domain/studio_scope.dart';
@@ -26,11 +28,16 @@ import 'theme_studio_model.dart';
 
 enum _Tab { feel, colour, style, all }
 
-/// The tools beside the picture: a few big ones first, every prop behind the
-/// last tab, and the props of one part while that part is chosen.
+/// The tools of the studio: a few big ones first, every prop behind the last
+/// tab, and the props of one part while that part is chosen. In a bottom sheet
+/// what is [above] them scrolls away with them.
 class StudioDeck extends StatefulWidget {
-  const StudioDeck({super.key, required this.model});
+  const StudioDeck({super.key, required this.model, this.above, this.below});
   final ThemeStudioModel model;
+  final Widget? above;
+
+  /// Always in reach.
+  final Widget? below;
 
   @override
   State<StudioDeck> createState() => _StudioDeckState();
@@ -51,40 +58,47 @@ class _StudioDeckState extends State<StudioDeck> {
   @override
   Widget build(BuildContext context) {
     final part = _model.part;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 4)),
-          child: part == null
-              ? SegmentedTabBar(
-                  labels: [
-                    inLanguage('Feel', 'حس'),
-                    inLanguage('Colour', 'رنگ'),
-                    inLanguage('Style', 'سبک'),
-                    inLanguage('All', 'همه'),
-                  ],
-                  selectedIndex: _tab.index,
-                  onTap: (i) => setState(() => _tab = _Tab.values[i]),
-                )
-              : _partTitle(context, part),
-        ),
-        if (_model.scope != StudioScope.all && (part != null || _tab != _Tab.all)) _scopeNote(context),
-        Expanded(
-          child: ListView(
-            key: PageStorageKey(part ?? _tab),
-            padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 16, 24)),
-            children: part != null
-                ? [_editors(part.props)]
-                : switch (_tab) {
-                    _Tab.feel => _feel(context),
-                    _Tab.colour => _colour(context),
-                    _Tab.style => _style(context),
-                    _Tab.all => _all(context),
-                  },
+    // Tools that scrolled their tabs away start from the top again: the tabs
+    // are only in sight there.
+    final list = AppSheetScope.inBottomSheetOf(context)
+        ? ValueKey<Object>(part ?? _tab)
+        : PageStorageKey<Object>(part ?? _tab);
+    return SheetBody(
+      top: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ?widget.above,
+          Padding(
+            padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 4)),
+            child: part == null
+                ? SegmentedTabBar(
+                    labels: [
+                      inLanguage('Feel', 'حس'),
+                      inLanguage('Colour', 'رنگ'),
+                      inLanguage('Style', 'سبک'),
+                      inLanguage('All', 'همه'),
+                    ],
+                    selectedIndex: _tab.index,
+                    onTap: (i) => setState(() => _tab = _Tab.values[i]),
+                  )
+                : _partTitle(context, part),
           ),
-        ),
-      ],
+          if (_model.scope != StudioScope.all && (part != null || _tab != _Tab.all)) _scopeNote(context),
+        ],
+      ),
+      body: ListView(
+        key: list,
+        padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 16, 24)),
+        children: part != null
+            ? [_editors(part.props)]
+            : switch (_tab) {
+                _Tab.feel => _feel(context),
+                _Tab.colour => _colour(context),
+                _Tab.style => _style(context),
+                _Tab.all => _all(context),
+              },
+      ),
+      bottom: widget.below,
     );
   }
 

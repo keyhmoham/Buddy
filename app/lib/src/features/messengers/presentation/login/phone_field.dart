@@ -5,6 +5,8 @@ import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_menu.dart';
+import '../../../../design/widgets/app_sheet.dart';
+import '../../../../design/widgets/sheet_body.dart';
 import 'phone_countries.dart';
 
 /// A phone number box with a country menu beside it (flag, name, calling code). The person types the national
@@ -99,35 +101,31 @@ class _CountryListState extends State<_CountryList> {
         if (q.isEmpty || c.name.toLowerCase().contains(q) || c.iso.toLowerCase() == q || '${c.dial}'.startsWith(q)) c,
     ];
     return SizedBox(
-      height: 420,
-      child: Column(
-        children: [
-          Padding(
-            padding: context.insets(const EdgeInsets.fromLTRB(12, 8, 12, 4)),
-            child: TextField(
-              autofocus: false,
-              decoration: InputDecoration(prefixIcon: const Icon(AppIcons.search), hintText: appL10n.data('Search')),
-              onChanged: (v) => setState(() => _q = v),
-            ),
+      height: AppSheetScope.inBottomSheetOf(context) ? MediaQuery.sizeOf(context).height * .7 : 420,
+      child: SheetBody(
+        top: Padding(
+          padding: context.insets(const EdgeInsets.fromLTRB(12, 8, 12, 4)),
+          child: TextField(
+            autofocus: false,
+            decoration: InputDecoration(prefixIcon: const Icon(AppIcons.search), hintText: appL10n.data('Search')),
+            onChanged: (v) => setState(() => _q = v),
           ),
-          Expanded(
-            child: ListView.builder(
-              itemCount: shown.length,
-              itemBuilder: (_, i) {
-                final c = shown[i];
-                return ListTile(
-                  key: ValueKey('country-${c.iso}'),
-                  dense: true,
-                  leading: Text(c.flag, style: TextStyle(fontSize: context.text.title)),
-                  title: Text(c.name),
-                  trailing: Text(c.dialLabel),
-                  selected: c == widget.selected,
-                  onTap: () => Navigator.of(context).pop(c),
-                );
-              },
-            ),
-          ),
-        ],
+        ),
+        body: ListView.builder(
+          itemCount: shown.length,
+          itemBuilder: (_, i) {
+            final c = shown[i];
+            return ListTile(
+              key: ValueKey('country-${c.iso}'),
+              dense: true,
+              leading: Text(c.flag, style: TextStyle(fontSize: context.text.title)),
+              title: Text(c.name),
+              trailing: Text(c.dialLabel),
+              selected: c == widget.selected,
+              onTap: () => Navigator.of(context).pop(c),
+            );
+          },
+        ),
       ),
     );
   }

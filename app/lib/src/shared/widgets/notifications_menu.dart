@@ -20,6 +20,7 @@ import '../../design/widgets/page_parts.dart';
 import '../../design/widgets/panel_empty.dart';
 import '../../design/widgets/row_parts.dart';
 import '../../design/widgets/segmented_tab_bar.dart';
+import '../../design/widgets/sheet_body.dart';
 import '../../design/widgets/skeleton.dart';
 import '../../domain/models/app_notification.dart';
 import '../../domain/models/invitation.dart';
@@ -123,26 +124,25 @@ class _NotificationsBodyState extends ConsumerState<_NotificationsBody> {
     final invitations = ref.watch(invitationsProvider);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SheetTitle(context.l10n.notifications),
-          SegmentedTabBar(
-            labels: [context.l10n.all, appL10n.data('Invites')],
-            counts: [0, invitations.value?.length ?? 0],
-            width: double.infinity,
-            selectedIndex: _tab,
-            onTap: (i) => setState(() => _tab = i),
-          ),
-          Flexible(
-            child: IndexedStack(
-              index: _tab,
-              sizing: StackFit.expand,
-              children: [_all(context, invitations), _invites(context, invitations)],
+      child: SheetBody(
+        top: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SheetTitle(context.l10n.notifications),
+            SegmentedTabBar(
+              labels: [context.l10n.all, appL10n.data('Invites')],
+              counts: [0, invitations.value?.length ?? 0],
+              width: double.infinity,
+              selectedIndex: _tab,
+              onTap: (i) => setState(() => _tab = i),
             ),
-          ),
-        ],
+          ],
+        ),
+        // Only the open tab: two lists in one sheet would scroll together.
+        body: KeyedSubtree(
+          key: ValueKey(_tab),
+          child: _tab == 0 ? _all(context, invitations) : _invites(context, invitations),
+        ),
       ),
     );
   }

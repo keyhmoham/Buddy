@@ -94,7 +94,7 @@ Future<T?> showDockedPanel<T>({
         child: SizedBox(
           width: panelWidth,
           height: size.height,
-          child: AppSheetScope(child: builder(routeContext)),
+          child: AppSheetScope(docked: true, child: builder(routeContext)),
         ),
       );
       panel = _DrawerMotion(animation: animation, fromRight: fromRight, child: panel);

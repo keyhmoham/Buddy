@@ -8,7 +8,9 @@ import 'package:buddy/src/design/customization/props/props.dart';
 import 'package:buddy/src/design/customization/theme_changes.dart';
 import 'package:buddy/src/design/customization/theme_pack_codec.dart';
 import 'package:buddy/src/design/theme/pack_switch.dart';
+import 'package:buddy/src/design/widgets/app_sheet.dart';
 import 'package:buddy/src/design/widgets/page_parts.dart';
+import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
 import 'package:buddy/src/design/widgets/soft_search_field.dart';
 import 'package:buddy/src/features/themes/data/theme_draft_store.dart';
 import 'package:buddy/src/features/themes/domain/studio_part.dart';
@@ -236,7 +238,13 @@ void main() {
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(fakeDeps().wrap(themedHost(DefaultThemePacks.sky, false, const ThemeStudioScreen())));
+    // A phone shows it in a bottom sheet.
+    const studio = ThemeStudioScreen();
+    await tester.pumpWidget(
+      fakeDeps().wrap(
+        themedHost(DefaultThemePacks.sky, false, size.width < 600 ? const AppSheetScope(child: studio) : studio),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -302,6 +310,36 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('studio-part-close')));
     await tester.pumpAndSettle();
     expect(find.byType(FeelPad), findsOneWidget);
+  });
+
+  testWidgets('on a phone the picture scrolls away and leaves the tools the height', (tester) async {
+    await open(tester, const Size(360, 640));
+    await tester.tap(find.text('All').last);
+    await tester.pumpAndSettle();
+    final handle = find.byKey(const ValueKey('studio-split'));
+    expect(handle.hitTestable(), findsOneWidget);
+    await tester.dragFrom(const Offset(180, 560), const Offset(0, -500));
+    await tester.pumpAndSettle();
+    expect(handle.hitTestable(), findsNothing);
+    expect(find.byType(SegmentedTabBar).hitTestable(), findsNothing);
+    final lists = tester.renderObjectList<RenderBox>(find.byType(ListView));
+    expect(lists.map((l) => l.size.height).reduce(max), greaterThan(500));
+    expect(find.byTooltip('Undo').hitTestable(), findsOneWidget);
+    expect(find.text('Save').hitTestable(), findsOneWidget);
+    await tester.dragFrom(const Offset(180, 200), const Offset(0, 900));
+    await tester.pumpAndSettle();
+    expect(handle.hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('a swipe over the picture goes on to the tools', (tester) async {
+    await open(tester, const Size(360, 640));
+    final bar = find.byType(SegmentedTabBar).last;
+    final before = tester.getTopLeft(bar).dy;
+    for (var i = 0; i < 4; i++) {
+      await tester.dragFrom(const Offset(60, 240), const Offset(0, -200));
+      await tester.pumpAndSettle();
+    }
+    expect(tester.getTopLeft(bar).dy, lessThan(before - 100));
   });
 
   testWidgets('one drag on the pad moves corners and space, in one step', (tester) async {
