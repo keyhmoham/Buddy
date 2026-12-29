@@ -189,7 +189,9 @@ List<Widget> agentRow(AdminPageHostState host, Map<String, dynamic> b, Map<Strin
 Widget appsPage(AdminPageHostState host) {
   final bots = asJsonMaps(asJsonMap(host.widget.results['admin.bots_list'])['bots']).where((b) {
     final kind = '${b['kind'] ?? ''}';
-    return kind == 'tool' || kind == 'mcp';
+    // A space's sandbox computer is not an app (older nodes send no flag).
+    final sandbox = b['sandbox'] == true || '${b['name'] ?? ''}'.startsWith('sbx-');
+    return !sandbox && (kind == 'tool' || kind == 'mcp');
   }).toList();
   // Servers rooms added from the MCP directory (Glama), shared by every room
   // that has one: who is signed in to each, and whether it has a sign-in app.
