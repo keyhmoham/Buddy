@@ -206,6 +206,8 @@ Map<String, dynamic> adminFixtures() {
           'per_minute': 200,
         },
         {'id': 'tool-2', 'name': 'Chart app', 'kind': 'tool', 'description': 'Draws charts'},
+        {'id': 'sbx-1', 'name': 'sbx-0ee9e4e0e9fc9920', 'kind': 'tool', 'sandbox': true},
+        {'id': 'sbx-2', 'name': 'sbx-d256aaa23515027a', 'kind': 'tool'},
       ],
     },
     'bots.agent_samples': {'samples': <Map<String, dynamic>>[]},
