@@ -54,7 +54,7 @@ class LiveSpeaker {
     if (own != null && (useDevice?.call() ?? false)) {
       _queue.add(_Piece(onDone, Future<SpeechClip?>.value(), text: text));
     } else {
-      _queue.add(_Piece(onDone, _fetch(text)));
+      _queue.add(_Piece(onDone, _fetch(text), fallback: device == null ? null : text));
     }
     unawaited(_pump());
   }
@@ -80,7 +80,8 @@ class LiveSpeaker {
     try {
       return await fetch(text);
     } catch (e) {
-      onFailure?.call(e);
+      // With a device voice to fall back on, the piece is still said: nothing to report.
+      if (device == null) onFailure?.call(e);
       return null;
     }
   }
@@ -102,6 +103,13 @@ class LiveSpeaker {
           } catch (e) {
             onFailure?.call(e);
           }
+        } else if (clip == null && piece.fallback != null && mine == _epoch) {
+          // The node could not speak this piece (its speech service is down): the device's own voice says it instead.
+          try {
+            await device!.say(piece.fallback!);
+          } catch (e) {
+            onFailure?.call(e);
+          }
         } else if (clip != null && mine == _epoch) {
           try {
             await _player.play(clip);
@@ -118,13 +126,16 @@ class LiveSpeaker {
 }
 
 class _Piece {
-  _Piece(this.onDone, this.clip, {this.text});
+  _Piece(this.onDone, this.clip, {this.text, this.fallback});
 
   final void Function() onDone;
   final Future<SpeechClip?> clip;
 
   /// Set for a piece the device says itself.
   final String? text;
+
+  /// What the device says when the node could not speak this piece.
+  final String? fallback;
 }
 
 /// Plays clips with `just_audio`: from a temporary file on devices, a `data:`

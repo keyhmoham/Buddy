@@ -151,4 +151,29 @@ void main() {
     expect(voiceLanguageFor('Hello there', fallback: 'de-DE'), 'de-DE');
     expect(voiceLanguageFor('سلام from Buddy and others'), 'en-US');
   });
+
+  test('a piece the node cannot say is said by the device voice instead, in order', () async {
+    final player = _Player();
+    final device = _Device();
+    final failures = <Object>[];
+    final speaker = LiveSpeaker(
+      player: player,
+      device: device,
+      useDevice: () => false,
+      onFailure: failures.add,
+      fetch: (t) async {
+        if (t == 'bad') throw StateError('speech service down');
+        return _clip(t);
+      },
+    );
+    final done = <String>[];
+    speaker.speak('ok', () => done.add('ok'));
+    speaker.speak('bad', () => done.add('bad'));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(player.played, [2]);
+    expect(device.said, ['bad']);
+    expect(failures, isEmpty);
+    expect(done, ['ok', 'bad']);
+  });
 }
