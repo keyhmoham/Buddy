@@ -17,6 +17,7 @@ import '../../../shared/console/console_text.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../files/presentation/html_preview/html_preview.dart';
 import '../data/admin_reads.dart';
+import '../../../design/widgets/corner_clip.dart';
 
 /// Admin: what people asked their Buddy / chat assistant.
 Widget adminAILogPage() => const _Padded(_AILogPage());
@@ -150,10 +151,10 @@ class _EmailTemplatesPageState extends ConsumerState<_EmailTemplatesPage> {
       // the raw text only where a web view is not available.
       final children = rendered
           ? <Widget>[
-              Text(subject, style: const TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+              Text(subject, style: TextStyle(fontWeight: context.weight(600))),
+              SizedBox(height: context.space(12)),
+              CornerClip(
+                corners: context.corners(12),
                 child: SizedBox(
                   height: (MediaQuery.sizeOf(context).height * 0.6).clamp(280.0, 720.0),
                   child: htmlPreview(key: ValueKey('email-$key'), html: lockedHtml(html), locked: true),
