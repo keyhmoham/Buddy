@@ -7,8 +7,19 @@ import '../../../../design/customization/app_style.dart';
 import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/app_shape.dart';
 import '../../../../domain/models/found_at.dart';
+import '../../../../domain/models/messenger_find.dart';
 import '../../data/stories_seen.dart';
 import '../row_avatar.dart';
+
+/// What a ring is called. Stories a person keeps without naming them have no name of their own.
+String storyTitle(BuildContext context, Found h) =>
+    h.title.isEmpty ? inlineText(context, 'Stories', 'استوری‌ها') : h.title;
+
+String storiesLabel(BuildContext context, Found h, {bool fresh = false}) => h.title.isEmpty
+    ? storyTitle(context, h)
+    : fresh
+    ? inlineText(context, 'New stories of ${h.title}', 'استوری تازه‌ی ${h.title}')
+    : inlineText(context, 'Stories of ${h.title}', 'استوری ${h.title}');
 
 /// Round pictures side by side, each with a ring: in the accent while it holds something new, quiet after.
 class StoryRings extends StatelessWidget {
@@ -48,12 +59,11 @@ class StoryRings extends StatelessWidget {
         itemExtent: width,
         itemCount: rings.length,
         itemBuilder: (context, i) {
-          final f = rings[i], isNew = fresh.contains(storyKey(f));
+          final f = rings[i], isNew = fresh.contains(storyKey(f)), title = storyTitle(context, f.hit);
           return Semantics(
             button: true,
-            label: isNew
-                ? inlineText(context, 'New stories of ${f.hit.title}', 'استوری تازه‌ی ${f.hit.title}')
-                : inlineText(context, 'Stories of ${f.hit.title}', 'استوری ${f.hit.title}'),
+            label: storiesLabel(context, f.hit, fresh: isNew),
+            onTap: () => onOpen(i),
             excludeSemantics: true,
             child: InkWell(
               key: ValueKey('story-${f.hit.id}'),
@@ -65,7 +75,7 @@ class StoryRings extends StatelessWidget {
                     size: _picture,
                     fresh: isNew,
                     child: RowAvatar(
-                      name: f.hit.title,
+                      name: title,
                       url: f.hit.avatar.isEmpty ? null : api.mediaUrl(f.hit.avatar),
                       network: badges ? f.source.platform : '',
                       size: _picture,
@@ -76,8 +86,8 @@ class StoryRings extends StatelessWidget {
                     child: Padding(
                       padding: context.insets(const EdgeInsets.symmetric(horizontal: 2)),
                       child: Text(
-                        f.hit.title,
-                        textDirection: textDirectionOf(f.hit.title),
+                        title,
+                        textDirection: textDirectionOf(title),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: isNew ? name.copyWith(color: p.ink, fontWeight: context.weight(600)) : name,

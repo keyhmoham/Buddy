@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../design/theme/style_context.dart';
+import '../../../../design/widgets/near_end.dart';
 import '../../../../domain/models/messenger_find.dart';
 import '../../data/place_reads.dart';
 import '../../data/stories_seen.dart';
@@ -55,15 +56,20 @@ class _StoriesRowState extends ConsumerState<StoriesRow> {
       alignment: Alignment.topCenter,
       child: rings.isEmpty || actions == null
           ? const SizedBox(width: double.infinity)
-          : StoryRings(
-              key: const ValueKey('stories'),
-              rings: rings,
-              api: actions.search.repo.api,
-              fresh: {
-                for (final f in rings)
-                  if (isFresh(f, seen)) storyKey(f),
-              },
-              onOpen: (i) => unawaited(openStories(context, rings, i, actions)),
+          : NearEnd(
+              axis: Axis.horizontal,
+              fill: true,
+              onNear: () => unawaited(ref.read(_place.notifier).more()),
+              child: StoryRings(
+                key: const ValueKey('stories'),
+                rings: rings,
+                api: actions.search.repo.api,
+                fresh: {
+                  for (final f in rings)
+                    if (isFresh(f, seen)) storyKey(f),
+                },
+                onOpen: (i) => unawaited(openStories(context, rings, i, actions)),
+              ),
             ),
     );
   }

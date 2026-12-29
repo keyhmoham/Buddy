@@ -1,4 +1,9 @@
+import 'messenger.dart';
+import 'messenger_find.dart';
 import 'messenger_json.dart';
+import 'profile_link.dart';
+
+export 'profile_link.dart';
 
 /// Which changes to a group a network's bridge takes from this app.
 class GroupSupport {
@@ -204,12 +209,6 @@ class BridgedPresence {
   }
 }
 
-class ProfileLink {
-  const ProfileLink({required this.label, required this.url});
-  final String label;
-  final String url;
-}
-
 /// One more labelled line a network gives (a title, pronouns, a role). [key] is stable ("title", "pronouns", ...).
 class ProfileField {
   const ProfileField({required this.key, required this.label, required this.value});
@@ -254,6 +253,7 @@ class BridgedProfile {
     this.linkedChat = '',
     this.links = const [],
     this.fields = const [],
+    this.stories = const [],
     this.rich = false,
   });
   final String chatId;
@@ -298,6 +298,9 @@ class BridgedProfile {
   final String linkedChat;
   final List<ProfileLink> links;
   final List<ProfileField> fields;
+
+  /// Stories to open: the one with an author was told in the last day, the others are kept.
+  final List<Found> stories;
   final bool rich;
 
   bool get isPerson => kind == 'dm';
@@ -345,6 +348,7 @@ class BridgedProfile {
         (m) =>
             ProfileField(key: messengerStr(m['key']), label: messengerStr(m['label']), value: messengerStr(m['value'])),
       ),
+      stories: messengerList(p['stories'], Found.fromJson),
       rich: messengerBool(p['rich']),
     );
   }
@@ -419,4 +423,22 @@ class NewGroup {
       },
     );
   }
+}
+
+/// A public chat looked at before joining it.
+class FoundPeek {
+  const FoundPeek({required this.chat, this.profile, this.joined = false, this.canJoin = false, this.canRead = false});
+  final BridgedChat chat;
+  final BridgedProfile? profile;
+  final bool joined, canJoin, canRead;
+}
+
+/// Members of a group whose names hold some words.
+class MemberPage {
+  const MemberPage({this.members = const [], this.next = ''});
+  final List<GroupMember> members;
+  final String next;
+
+  factory MemberPage.fromJson(Map<String, dynamic> j) =>
+      MemberPage(members: messengerList(j['members'], GroupMember.fromJson), next: messengerStr(j['next']));
 }

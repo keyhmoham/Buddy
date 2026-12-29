@@ -13,6 +13,7 @@ import '../../../../design/widgets/app_text_field.dart';
 import '../../../../domain/models/found_at.dart';
 import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger_find.dart';
+import '../../../../domain/models/messenger_group.dart';
 import '../chat/room_adapter.dart';
 import '../network_mark.dart';
 import '../row_avatar.dart';

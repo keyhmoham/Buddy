@@ -1,6 +1,7 @@
 import 'package:buddy/src/data/services/messenger_api.dart';
 import 'package:buddy/src/domain/models/gateway_exception.dart';
 import 'package:buddy/src/domain/models/messenger_find.dart';
+import 'package:buddy/src/domain/models/messenger_group.dart';
 import 'package:buddy/src/domain/models/messenger_login.dart';
 import 'package:buddy/src/domain/models/messenger_message.dart';
 

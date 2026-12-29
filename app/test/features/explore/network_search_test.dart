@@ -7,6 +7,7 @@ import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:buddy/src/domain/models/gateway_exception.dart';
 import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/domain/models/messenger_find.dart';
+import 'package:buddy/src/domain/models/messenger_group.dart';
 import 'package:buddy/src/domain/models/messenger_message.dart';
 import 'package:buddy/src/features/explore/presentation/explore_results.dart';
 import 'package:buddy/src/features/explore/presentation/explore_search.dart';

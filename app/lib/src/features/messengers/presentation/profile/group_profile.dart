@@ -63,11 +63,13 @@ class GroupProfilePage extends StatelessWidget {
     final network = _network(context, model);
     final avatar = p?.avatar ?? '';
     return ProfileView(
-      avatar: RowAvatar(
-        name: g.name,
-        url: api.mediaUrl(avatar.isEmpty ? g.avatar : avatar) ?? api.mediaUrl(chat?.avatar ?? ''),
-        network: chat?.platform ?? '',
-        size: profileAvatarSize,
+      avatar: model.ringed(
+        RowAvatar(
+          name: g.name,
+          url: api.mediaUrl(avatar.isEmpty ? g.avatar : avatar) ?? api.mediaUrl(chat?.avatar ?? ''),
+          network: chat?.platform ?? '',
+          size: profileAvatarSize,
+        ),
       ),
       name: g.name,
       nameKey: const ValueKey('group-title'),
@@ -81,6 +83,7 @@ class GroupProfilePage extends StatelessWidget {
       ],
       menu: [if (chat != null) model.pinCommand(context)],
       modules: [
+        ...model.keptStories,
         if (rich) ...model.about(context),
         if (!rich && g.topic.isNotEmpty)
           ProfileModule(

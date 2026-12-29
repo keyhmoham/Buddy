@@ -26,29 +26,40 @@ import '../found/found_sheets.dart';
 import '../found/picture_post.dart';
 import '../on_video.dart';
 import '../row_avatar.dart';
+import 'story_rings.dart';
 
-/// Opens the stories of [rings], on the one at [at]; the others follow it.
-Future<void> openStories(BuildContext context, List<FoundAt> rings, int at, FoundActions actions) =>
-    Navigator.of(context, rootNavigator: true).push<void>(
-      PageRouteBuilder<void>(
-        opaque: false,
-        pageBuilder: (_, _, _) => StoryViewer(rings: rings, first: at, actions: actions),
-        transitionDuration: context.motion(200),
-        reverseTransitionDuration: context.motion(160),
-        transitionsBuilder: (_, a, _, child) => FadeTransition(
-          opacity: a,
-          child: ScaleTransition(scale: Tween(begin: .94, end: 1.0).animate(a), child: child),
-        ),
+/// Opens the stories of [rings], on the one at [at]; the others follow it. [atHome]: they were opened from the page of
+/// who told them, so that is where their name leads back to.
+Future<void> openStories(
+  BuildContext context,
+  List<FoundAt> rings,
+  int at,
+  FoundActions actions, {
+  bool atHome = false,
+}) async {
+  final to = await Navigator.of(context, rootNavigator: true).push<FoundAt>(
+    PageRouteBuilder<FoundAt>(
+      opaque: false,
+      pageBuilder: (_, _, _) => StoryViewer(rings: rings, first: at, actions: actions, atHome: atHome),
+      transitionDuration: context.motion(200),
+      reverseTransitionDuration: context.motion(160),
+      transitionsBuilder: (_, a, _, child) => FadeTransition(
+        opacity: a,
+        child: ScaleTransition(scale: Tween(begin: .94, end: 1.0).animate(a), child: child),
       ),
-    );
+    ),
+  );
+  if (to != null && context.mounted) await actions.go(context, to);
+}
 
 /// Stories, one after the other: a tap at the page's end goes on, at its start back; holding stops, pulling down closes.
 /// Nobody is told that they were looked at.
 class StoryViewer extends ConsumerStatefulWidget {
-  const StoryViewer({super.key, required this.rings, required this.first, required this.actions});
+  const StoryViewer({super.key, required this.rings, required this.first, required this.actions, this.atHome = false});
   final List<FoundAt> rings;
   final int first;
   final FoundActions actions;
+  final bool atHome;
 
   @override
   ConsumerState<StoryViewer> createState() => _StoryViewerState();
@@ -83,6 +94,13 @@ class _StoryViewerState extends ConsumerState<StoryViewer> {
 
   void _close() => unawaited(Navigator.maybePop(context));
 
+  /// To who told them. Someone of a messenger is met in their chat, which opens where these stories were opened.
+  void _owner(FoundAt f) {
+    if (widget.atHome) return _close();
+    if (f.hit.chatId.isNotEmpty) return Navigator.of(context).pop(f);
+    unawaited(widget.actions.openAuthor(context, f));
+  }
+
   /// To the stories of the next person, or of the one before; past the last one the page closes.
   void _person(int by) {
     final to = _at + by;
@@ -114,6 +132,7 @@ class _StoryViewerState extends ConsumerState<StoryViewer> {
         onPast: () => _person(1),
         onBefore: () => _person(-1),
         onClose: _close,
+        onOwner: () => _owner(widget.rings[i]),
       ),
     );
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -183,13 +202,14 @@ class _Teller extends ConsumerStatefulWidget {
     required this.onPast,
     required this.onBefore,
     required this.onClose,
+    required this.onOwner,
   });
   final FoundAt ring;
   final FoundActions actions;
   final bool playing;
 
   /// After the last story, and before the first.
-  final VoidCallback onPast, onBefore, onClose;
+  final VoidCallback onPast, onBefore, onClose, onOwner;
 
   @override
   ConsumerState<_Teller> createState() => _TellerState();
@@ -254,7 +274,9 @@ class _TellerState extends ConsumerState<_Teller> with SingleTickerProviderState
     final items = _items;
     if (items.isEmpty) return;
     final seen = ref.read(storiesSeenProvider)[storyKey(widget.ring)] ?? 0;
-    final next = items.indexWhere((h) => (h.message?.ts ?? 0) > seen);
+    // A network that knows which of them were seen elsewhere says so of each.
+    final told = items.any((h) => h.fresh);
+    final next = items.indexWhere((h) => (h.message?.ts ?? 0) > seen && (h.fresh || !told));
     _at = next < 0 ? 0 : next;
     if (widget.playing) unawaited(Future.microtask(_saw));
     if (mounted) setState(() {});
@@ -414,7 +436,7 @@ class _TellerState extends ConsumerState<_Teller> with SingleTickerProviderState
     final r = widget.ring, h = r.hit;
     final ts = here?.message?.ts ?? 0;
     // Kept stories have a name of their own, and nobody to go to.
-    final owner = h.author.isNotEmpty ? r : null;
+    final owner = h.author.isNotEmpty, title = storyTitle(context, h);
     return Padding(
       padding: context.insets(const EdgeInsets.fromLTRB(8, 8, 8, 0)),
       child: Column(
@@ -443,14 +465,14 @@ class _TellerState extends ConsumerState<_Teller> with SingleTickerProviderState
               Expanded(
                 child: InkWell(
                   key: const ValueKey('story-owner'),
-                  onTap: owner == null ? null : () => unawaited(widget.actions.openAuthor(context, owner)),
+                  onTap: owner ? widget.onOwner : null,
                   customBorder: context.style.shapeOf(context.corners(AppShape.control)),
                   child: Padding(
                     padding: context.insets(const EdgeInsets.all(6)),
                     child: Row(
                       children: [
                         RowAvatar(
-                          name: h.title,
+                          name: title,
                           url: h.avatar.isEmpty ? null : _api.mediaUrl(h.avatar),
                           network: r.source.platform,
                           size: 36,
@@ -458,8 +480,8 @@ class _TellerState extends ConsumerState<_Teller> with SingleTickerProviderState
                         SizedBox(width: context.space(10)),
                         Flexible(
                           child: Text(
-                            h.title,
-                            textDirection: textDirectionOf(h.title),
+                            title,
+                            textDirection: textDirectionOf(title),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(

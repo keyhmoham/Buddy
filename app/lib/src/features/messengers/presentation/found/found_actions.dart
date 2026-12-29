@@ -13,6 +13,7 @@ import '../../../../domain/models/found_at.dart';
 import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger.dart';
 import '../../../../domain/models/messenger_find.dart';
+import '../../../../domain/models/messenger_group.dart';
 import '../../../../domain/models/messenger_message.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../bridged_summary.dart';

@@ -24,8 +24,6 @@ import '../found/found_list.dart';
 import '../found/found_sheets.dart';
 import '../network_mark.dart';
 import '../row_avatar.dart';
-import '../stories/story_rings.dart';
-import '../stories/story_viewer.dart';
 import 'found_profile_model.dart';
 import 'profile_words.dart';
 
@@ -49,7 +47,7 @@ class FoundProfilePage extends StatelessWidget {
     final f = model.about, a = f.hit, p = model.page, state = model.state;
     final url = a.url.isNotEmpty ? a.url : found.hit.url;
     final name = a.title.isEmpty ? a.handle : a.title;
-    final facts = _facts(context, p), about = _about(context, model), note = _note(context, model), kept = model.kept;
+    final facts = _facts(context, p), about = _about(context, model), note = _note(context, model);
     return ProfileView(
       banner: p == null || p.banner.isEmpty ? null : FoundPicture(url: _api.mediaUrl(p.banner) ?? '', cacheWidth: 1200),
       avatar: _avatar(context, model),
@@ -78,21 +76,7 @@ class FoundProfilePage extends StatelessWidget {
       ],
       modules: [
         if (facts.isNotEmpty) ProfileModule(ProfilePlace.facts, ProfileFacts(facts)),
-        if (kept.isNotEmpty)
-          ProfileModule(
-            ProfilePlace.stories,
-            Padding(
-              padding: context.insets(const EdgeInsets.only(top: 16)),
-              child: StoryRings(
-                key: const ValueKey('profile-stories'),
-                rings: kept,
-                api: _api,
-                fresh: const {},
-                badges: false,
-                onOpen: (i) => unawaited(openStories(context, kept, i, actions)),
-              ),
-            ),
-          ),
+        if (model.stories.kept.isNotEmpty) ProfileModule(ProfilePlace.stories, model.stories.keptRow(actions)),
         if (about.isNotEmpty)
           ProfileModule(
             ProfilePlace.about,
@@ -130,23 +114,15 @@ class FoundProfilePage extends StatelessWidget {
     );
   }
 
-  /// With a ring where they told something today, which a tap opens.
   Widget _avatar(BuildContext context, FoundProfileModel model) {
-    final a = model.about.hit, today = model.today;
-    final picture = RowAvatar(
-      name: a.title.isEmpty ? a.handle : a.title,
-      url: a.avatar.isEmpty ? null : _api.mediaUrl(a.avatar),
-      network: found.source.platform,
-      size: profileAvatarSize,
-    );
-    if (today == null) return picture;
-    return Semantics(
-      button: true,
-      label: inlineText(context, 'Stories of ${a.title}', 'استوری ${a.title}'),
-      child: GestureDetector(
-        key: const ValueKey('profile-today'),
-        onTap: () => unawaited(openStories(context, [today], 0, actions)),
-        child: StoryRing(size: profileAvatarSize, fresh: model.isNew(today), child: picture),
+    final a = model.about.hit;
+    return model.stories.around(
+      actions: actions,
+      RowAvatar(
+        name: a.title.isEmpty ? a.handle : a.title,
+        url: a.avatar.isEmpty ? null : _api.mediaUrl(a.avatar),
+        network: found.source.platform,
+        size: profileAvatarSize,
       ),
     );
   }

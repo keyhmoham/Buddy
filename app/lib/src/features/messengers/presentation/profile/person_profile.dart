@@ -44,11 +44,13 @@ class PersonProfilePage extends StatelessWidget {
     final network = model.platform?.name ?? p.platform;
     final seen = presenceText(context, p.presence);
     return ProfileView(
-      avatar: RowAvatar(
-        name: p.name,
-        url: p.avatar.isEmpty ? null : api.mediaUrl(p.avatar),
-        network: p.platform,
-        size: profileAvatarSize,
+      avatar: model.ringed(
+        RowAvatar(
+          name: p.name,
+          url: p.avatar.isEmpty ? null : api.mediaUrl(p.avatar),
+          network: p.platform,
+          size: profileAvatarSize,
+        ),
       ),
       name: p.name.isEmpty ? network : p.name,
       status: [
@@ -69,6 +71,7 @@ class PersonProfilePage extends StatelessWidget {
         if (p.username.isNotEmpty) ProfileCommands.copyName(context, p.username),
       ],
       modules: [
+        ...model.keptStories,
         if (chat != null) ProfileModule(ProfilePlace.media, SharedMedia(api: api, chat: chat)),
         ...model.about(context),
         if (!p.rich)

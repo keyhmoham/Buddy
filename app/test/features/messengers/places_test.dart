@@ -1,10 +1,13 @@
 import 'dart:async';
 
+import 'package:buddy/src/app/router.dart';
 import 'package:buddy/src/core/utils/merge_feeds.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
+import 'package:buddy/src/domain/models/chat_summary.dart';
 import 'package:buddy/src/domain/models/found_at.dart';
 import 'package:buddy/src/domain/models/gateway_exception.dart';
 import 'package:buddy/src/domain/models/messenger_find.dart';
+import 'package:buddy/src/domain/models/messenger_group.dart';
 import 'package:buddy/src/domain/models/messenger_message.dart';
 import 'package:buddy/src/features/explore/presentation/explore_landing.dart';
 import 'package:buddy/src/features/explore/presentation/explore_results.dart';
@@ -19,11 +22,13 @@ import 'package:buddy/src/features/messengers/presentation/found/found_list.dart
 import 'package:buddy/src/features/messengers/presentation/found/found_tile.dart';
 import 'package:buddy/src/features/messengers/presentation/found/picture_post.dart';
 import 'package:buddy/src/features/messengers/presentation/found/place_actions.dart';
+import 'package:buddy/src/features/messengers/presentation/profile/chat_profile.dart';
 import 'package:buddy/src/features/messengers/presentation/profile/found_profile.dart';
 import 'package:buddy/src/features/messengers/presentation/reels/reel_view.dart';
 import 'package:buddy/src/features/messengers/presentation/reels/reels_page.dart';
 import 'package:buddy/src/features/messengers/presentation/stories/stories_row.dart';
 import 'package:buddy/src/features/messengers/presentation/stories/story_viewer.dart';
+import 'package:buddy/src/shared/navigation/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,6 +37,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/test_app.dart';
 import '../explore/fake_finder.dart';
+import 'fakes.dart' show chatOf;
 import 'themed.dart';
 
 const allPlaces = ['feed', 'stories', 'explore', 'reels', 'me'];
@@ -93,6 +99,15 @@ Found told(String id, int ts) => Found(
     media: photo(id),
   ),
 );
+
+/// Remembers which chats were opened.
+class _Routes extends AppRouter {
+  const _Routes(this.opened);
+  final List<String> opened;
+
+  @override
+  Future<void> openChat(BuildContext context, ChatSummary chat) async => opened.add(chat.roomId);
+}
 
 void main() {
   late FakeFinderApi api;
@@ -226,6 +241,113 @@ void main() {
       expect(find.byType(StoryViewer), findsNothing);
     });
 
+    group('of a messenger,', () {
+      Found tellerOf(String id, String name, {bool fresh = true, String chat = ''}) => Found(
+        kind: 'stories',
+        id: 'story:$id',
+        title: name,
+        author: id,
+        chatId: chat,
+        fresh: fresh,
+        at: 5000,
+        open: 'page',
+      );
+      Found item(String id, int ts, {required bool fresh}) {
+        final h = told(id, ts);
+        return Found(kind: h.kind, id: h.id, title: '', message: h.message, fresh: fresh);
+      }
+
+      setUp(() {
+        api
+          ..platformList = [
+            findPlatform('instagram', 'Instagram', pictureFinds, places: allPlaces),
+            findPlatform('telegram', 'Telegram', telegramFinds, places: const ['stories']),
+          ]
+          ..chatList = [chatOf(id: 'chat7', title: 'Sara')];
+      });
+
+      testWidgets('they stand in the same row, and more are read before its end', (t) async {
+        api.onPage = (platform, target, cursor) => switch ((platform, cursor)) {
+          ('instagram', _) => FoundPage(hits: [ring('1', 'Ann')]),
+          (_, '') => FoundPage(hits: [tellerOf('u7', 'Sara')], next: 's1'),
+          _ => FoundPage(hits: [tellerOf('u8', 'Tom')]),
+        };
+        await start(t, const StoriesRow());
+        await settle(t);
+        await settle(t);
+        for (final name in ['Ann', 'Sara', 'Tom']) {
+          expect(find.text(name), findsOneWidget);
+        }
+        expect(api.paged.where((p) => p.startsWith('telegram')).length, 2);
+      });
+
+      testWidgets('what was seen in its own app is not told again first, and a name leads to the chat', (t) async {
+        api.onPage = (platform, target, cursor) => switch (target) {
+          'place:stories' => FoundPage(hits: [if (platform == 'telegram') tellerOf('u7', 'Sara', chat: 'chat7')]),
+          _ => FoundPage(hits: [item('a', 4000, fresh: false), item('b', 5000, fresh: true)]),
+        };
+        await start(t, const StoriesRow());
+        await settle(t);
+        await t.tap(find.text('Sara'));
+        await settle(t);
+        expect(find.byKey(const ValueKey('told:b')), findsOneWidget);
+        final opened = <String>[];
+        AppRoutes.current = _Routes(opened);
+        addTearDown(() => AppRoutes.current = const AppRouter());
+        await t.tap(find.byKey(const ValueKey('story-owner')));
+        await settle(t);
+        expect(find.byType(StoryViewer), findsNothing);
+        expect(opened, ['chat7']);
+      });
+
+      testWidgets('they are on the profile too: a ring for today, and the ones that are kept', (t) async {
+        api
+          ..profiles['chat7|'] = BridgedProfile(
+            chatId: 'chat7',
+            platform: 'telegram',
+            name: 'Sara',
+            rich: true,
+            stories: [
+              tellerOf('u7', 'Sara'),
+              const Found(kind: 'stories', id: 'story:kept:u7', title: '', open: 'page'),
+              const Found(kind: 'stories', id: 'story:album:u7:3', title: 'Trips', open: 'page'),
+            ],
+          )
+          ..onPage = (_, target, _) => FoundPage(hits: [told(target, 5000)]);
+        late BuildContext page;
+        await start(
+          t,
+          Builder(
+            builder: (context) {
+              page = context;
+              return const SizedBox();
+            },
+          ),
+        );
+        unawaited(openChatProfile(page, repo: repo, api: api, chatId: 'chat7'));
+        await settle(t);
+        await settle(t);
+        expect(find.bySemanticsLabel('New stories of Sara'), findsOneWidget);
+        expect(find.text('Stories'), findsOneWidget);
+        expect(find.text('Trips'), findsOneWidget);
+        await t.tap(find.text('Trips'));
+        await settle(t);
+        expect(find.byKey(const ValueKey('told:story:album:u7:3')), findsOneWidget);
+        await t.tap(find.byKey(const ValueKey('story-close')));
+        await settle(t);
+        await t.tap(find.byKey(const ValueKey('profile-today')));
+        await settle(t);
+        expect(find.byKey(const ValueKey('told:story:u7')), findsOneWidget);
+        // Their page is right below.
+        await t.tap(find.byKey(const ValueKey('story-owner')));
+        await settle(t);
+        expect(find.byType(StoryViewer), findsNothing);
+        expect(find.text('Trips'), findsOneWidget);
+        expect(find.bySemanticsLabel('Stories of Sara'), findsOneWidget);
+        expect(t.takeException(), isNull);
+      });
+    });
+
     testWidgets('pulling the page down closes it', (t) async {
       api.pages['place:stories'] = FoundPage(hits: [ring('1', 'Ann')]);
       api.pages['story:1'] = FoundPage(hits: [told('a', 4000)]);
@@ -333,7 +455,10 @@ void main() {
 
     testWidgets('fill the panel beside a chat, however wide the window is', (t) async {
       api.pages['place:feed'] = FoundPage(hits: [shot('p1')]);
-      const panel = Align(alignment: Alignment.centerLeft, child: SizedBox(width: 560, child: FollowingPage()));
+      const panel = Align(
+        alignment: Alignment.centerLeft,
+        child: SizedBox(width: 560, child: FollowingPage()),
+      );
       await start(t, panel, size: const Size(1600, 1200));
       await settle(t);
       expect(t.getSize(find.byType(PicturePost)).width, greaterThan(500));

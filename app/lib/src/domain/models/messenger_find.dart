@@ -2,9 +2,8 @@
 /// in one shape for every network.
 library;
 
-import 'messenger.dart';
-import 'messenger_group.dart';
 import 'messenger_message.dart';
+import 'profile_link.dart';
 
 int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 String _str(Object? v) => v is String ? v : (v == null ? '' : '$v');
@@ -408,14 +407,6 @@ class FindPage {
   );
 }
 
-/// A public chat looked at before joining it.
-class FoundPeek {
-  const FoundPeek({required this.chat, this.profile, this.joined = false, this.canJoin = false, this.canRead = false});
-  final BridgedChat chat;
-  final BridgedProfile? profile;
-  final bool joined, canJoin, canRead;
-}
-
 /// A message this device keeps, found without asking anyone.
 class KeptMessage {
   const KeptMessage(this.chatId, this.message);
@@ -441,20 +432,5 @@ class ChatMatches {
     ],
     next: _str(j['next']),
     until: (j['until'] as num? ?? 0).toInt(),
-  );
-}
-
-/// Members of a group whose names hold some words.
-class MemberPage {
-  const MemberPage({this.members = const [], this.next = ''});
-  final List<GroupMember> members;
-  final String next;
-
-  factory MemberPage.fromJson(Map<String, dynamic> j) => MemberPage(
-    members: [
-      for (final m in (j['members'] as List? ?? const []))
-        if (m is Map) GroupMember.fromJson(m.cast()),
-    ],
-    next: _str(j['next']),
   );
 }
