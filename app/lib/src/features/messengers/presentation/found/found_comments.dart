@@ -16,7 +16,6 @@ import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_sheet.dart';
 import '../../../../design/widgets/app_text_field.dart';
 import '../../../../design/widgets/near_end.dart';
-import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../design/widgets/page_app_bar.dart';
 import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/panel_header.dart';
@@ -33,14 +32,9 @@ import 'found_bar.dart';
 import 'found_sheets.dart';
 import 'picture_post.dart';
 
-/// Opens the comments of a post over what is on screen.
-Future<void> showPostTalk(BuildContext context, FoundAt post, FoundActions actions) => showAdaptivePanel<void>(
-  context,
-  PostTalkView(post: post, actions: actions),
-  breakpoint: 720,
-  maxWidth: 600,
-  heightFactor: .92,
-);
+/// Opens the comments of a post: over it on a phone, beside it on a wide window, where the video goes on in sight.
+Future<void> showPostTalk(BuildContext context, FoundAt post, FoundActions actions) =>
+    showAppSheet<void>(context, PostTalkView(post: post, actions: actions), heightFactor: .92, maxWidth: 440);
 
 /// A post whose picture says it on a page of its own, with everything said under it.
 class PicturePostPage extends StatelessWidget {
