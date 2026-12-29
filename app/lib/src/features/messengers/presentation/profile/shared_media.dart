@@ -17,6 +17,7 @@ import '../../../../design/widgets/row_parts.dart';
 import '../../../../domain/models/messenger.dart';
 import '../../data/network_reads.dart';
 import '../chat_media_list.dart';
+import '../../../../design/widgets/docked_panel.dart';
 
 /// The newest pictures of a chat on its profile, with a way to all of them and
 /// to its links. Draws nothing until the network answered, and nothing when it
@@ -29,16 +30,16 @@ class SharedMedia extends ConsumerWidget {
   static const _shown = 3;
 
   void _open(BuildContext context, String title, List<String> kinds) => unawaited(
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => Scaffold(
-          appBar: PageAppBar(title: Text(title)),
-          body: Padding(
-            padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
-            child: ChatMediaList(api: api, chat: chat, kinds: kinds),
-          ),
+    showPageOrDock<void>(
+      context,
+      (_) => Scaffold(
+        appBar: PageAppBar(title: Text(title)),
+        body: Padding(
+          padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
+          child: ChatMediaList(api: api, chat: chat, kinds: kinds),
         ),
       ),
+      width: 620,
     ),
   );
 

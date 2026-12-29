@@ -17,10 +17,11 @@ import '../../../shared/music/music_cover.dart';
 import '../../../shared/music/music_player.dart';
 import '../../../shared/music/music_track.dart';
 import '../data/music_library.dart';
+import '../../../design/widgets/docked_panel.dart';
 
 /// Opens the person's music.
 Future<void> openMusicLibrary(BuildContext context) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MusicLibraryPage()));
+    showPageOrDock<void>(context, (_) => const MusicLibraryPage());
 
 /// All the music the person sent or received, in Decillion and in every messenger, newest first. A tap plays it in
 /// the app's one player, with the rest of this list as its queue.

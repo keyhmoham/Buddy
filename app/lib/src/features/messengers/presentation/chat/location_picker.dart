@@ -15,6 +15,7 @@ import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/widgets/page_tiles.dart';
 import '../../../../design/widgets/row_parts.dart';
 import 'device_location.dart';
+import '../../../../design/widgets/docked_panel.dart';
 
 export '../../../../core/map/geocoder.dart' show MapPlace;
 
@@ -28,14 +29,13 @@ Future<MapPlace?> pickLocation(
   Geocoder? geocoder,
   Future<Fix> Function()? locate,
   TileProvider? tiles,
-}) => Navigator.of(context).push<MapPlace>(
-  MaterialPageRoute(
-    builder: (_) => LocationPickerPage(
-      asLink: asLink,
-      geocoder: geocoder ?? debugGeocoder,
-      locate: locate ?? debugLocate,
-      tiles: tiles ?? debugTiles,
-    ),
+}) => showPageOrDock<MapPlace>(
+  context,
+  (_) => LocationPickerPage(
+    asLink: asLink,
+    geocoder: geocoder ?? debugGeocoder,
+    locate: locate ?? debugLocate,
+    tiles: tiles ?? debugTiles,
   ),
 );
 

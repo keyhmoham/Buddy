@@ -30,6 +30,7 @@ import '../../workspace/presentation/workspace_entry.dart' as entry;
 import 'channels_page.dart';
 import 'explore_market.dart' as market;
 import 'explore_search.dart';
+import '../../../design/widgets/docked_panel.dart';
 
 /// Explore at rest: the day, the places to go, what is popular in the person's
 /// messengers and what those they follow wrote.
@@ -93,7 +94,7 @@ class _ExploreLandingState extends State<ExploreLanding> {
   void _channels() {
     final net = widget.search.network;
     if (net == null) return widget.search.setScope(ExploreScope.channels);
-    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ChannelsPage(choices: net))));
+    unawaited(showPageOrDock<void>(context, (_) => ChannelsPage(choices: net)));
   }
 
   @override

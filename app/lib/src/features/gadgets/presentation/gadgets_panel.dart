@@ -7,6 +7,7 @@ import '../../../design/widgets/page_app_bar.dart';
 import '../../computer/presentation/preview_view.dart';
 import '../../tools/presentation/elpian_app/elpian_app_view.dart' deferred as elpian_app;
 import '../data/gadgets_api.dart';
+import '../../../design/widgets/docked_panel.dart';
 
 /// The App UI view library, loaded on first use (once).
 final _elpianApp = DeferredLoader(() => elpian_app.loadLibrary());
@@ -113,12 +114,11 @@ class _DeferredElpianAppViewState extends ConsumerState<_DeferredElpianAppView> 
 /// Opens [gadget] as a page of its own, whatever its placement.
 Future<void> openGadgetPage(BuildContext context, GadgetInfo gadget, {String spaceId = '', String roomId = ''}) {
   final view = GadgetView(gadget: gadget, spaceId: spaceId, roomId: roomId);
-  return Navigator.of(context).push<void>(
-    MaterialPageRoute(
-      builder: (context) => Scaffold(
-        appBar: PageAppBar(title: Text(gadget.name)),
-        body: SafeArea(child: view),
-      ),
+  return showPageOrDock<void>(
+    context,
+    (context) => Scaffold(
+      appBar: PageAppBar(title: Text(gadget.name)),
+      body: SafeArea(child: view),
     ),
   );
 }

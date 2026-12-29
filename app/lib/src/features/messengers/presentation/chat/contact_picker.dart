@@ -18,6 +18,7 @@ import '../../../../design/widgets/soft_search_field.dart';
 import '../../../../domain/models/messenger_group.dart';
 import '../../../../shared/widgets/avatar.dart';
 import '../../data/network_reads.dart';
+import '../../../../design/widgets/docked_panel.dart';
 
 /// A person to send as a contact card.
 class ContactShare {
@@ -45,11 +46,9 @@ Future<ContactShare?> pickContact(
   required String platformName,
   required String login,
   String how = '',
-}) => Navigator.of(context).push<ContactShare>(
-  MaterialPageRoute(
-    builder: (_) =>
-        ContactPickerPage(api: api, platformId: platformId, platformName: platformName, login: login, how: how),
-  ),
+}) => showPageOrDock<ContactShare>(
+  context,
+  (_) => ContactPickerPage(api: api, platformId: platformId, platformName: platformName, login: login, how: how),
 );
 
 class ContactPickerPage extends ConsumerStatefulWidget {

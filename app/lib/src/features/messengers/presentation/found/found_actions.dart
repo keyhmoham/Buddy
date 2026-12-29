@@ -21,6 +21,7 @@ import '../network_mark.dart';
 import 'found_sheets.dart';
 import 'messenger_links.dart';
 import 'network_search.dart';
+import '../../../../design/widgets/docked_panel.dart';
 
 /// What a tap on something found does: a post opens on its own, a chat of the person opens, a public chat is looked at
 /// first, a mini app starts, and everything else a network shows is drawn on a page of Buddy's own.
@@ -121,7 +122,7 @@ class FoundActions {
       f.hit.open == 'peek' && !f.hit.joined && f.source.login.isNotEmpty && f.hit.message == null;
 
   Future<void> _openPage(BuildContext context, FoundAt f) =>
-      Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => page(f, this)));
+      showPageOrDock<void>(context, (_) => page(f, this));
 
   /// A link in something found. One to a page Buddy can draw opens here.
   Future<void> link(BuildContext context, String url) async {

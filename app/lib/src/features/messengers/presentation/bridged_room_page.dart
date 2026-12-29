@@ -67,6 +67,7 @@ import 'mini_app/mini_app_page.dart';
 import 'mini_app/telegram_links.dart';
 import 'profile/chat_profile.dart';
 import 'profile/group_profile.dart';
+import '../../../design/widgets/docked_panel.dart';
 
 part 'bridged_room_page/agents.dart';
 part 'bridged_room_page/bots.dart';
@@ -135,7 +136,7 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
   @override
   void _openThread(String id) {
     if (!mounted || widget.repo.chat(id) == null) return;
-    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _pageOf(id))));
+    unawaited(showPageOrDock<void>(context, (_) => _pageOf(id), width: 720));
   }
 
   @override
@@ -208,10 +209,9 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
   }
 
   Future<void> _searchChat() async {
-    final m = await Navigator.of(context).push<BridgedMessage>(
-      MaterialPageRoute(
-        builder: (_) => ChatSearchScreen(repo: widget.repo, api: widget.api, chatId: widget.chatId),
-      ),
+    final m = await showPageOrDock<BridgedMessage>(
+      context,
+      (_) => ChatSearchScreen(repo: widget.repo, api: widget.api, chatId: widget.chatId),
     );
     if (m != null && mounted) await _goTo(m);
   }
@@ -292,7 +292,7 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
       widget.repo.visit(Visit(chat));
     }
     if (!mounted) return;
-    await Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => _pageOf(chatId)));
+    await showPageOrDock<void>(context, (_) => _pageOf(chatId), width: 720);
   }
 
   Future<void> _chatPref(BridgedChat chat, String what) async {
