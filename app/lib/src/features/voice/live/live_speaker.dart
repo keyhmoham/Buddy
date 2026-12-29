@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:just_audio/just_audio.dart';
 
 import '../../../elpian/core/media_file.dart';
+import 'device_voice.dart';
 
 /// Speech from the node's speech model (`users.voice_speak`): audio to play.
 class SpeechClip {
@@ -27,7 +28,13 @@ abstract class ClipPlayer {
 /// the node cannot speak is skipped (and reported), never left to stall the
 /// ones after it. A port of Decillion's `remoteSpeech.ts`.
 class LiveSpeaker {
-  LiveSpeaker({required this.fetch, required ClipPlayer player, this.onFailure}) : _player = player;
+  LiveSpeaker({required this.fetch, required ClipPlayer player, this.onFailure, this.device, this.useDevice})
+    : _player = player;
+
+  /// The device's own voice, and whether to speak with it instead of asking the node (true while no speech model of
+  /// the node is on: the device's voice is the default).
+  final DeviceVoice? device;
+  final bool Function()? useDevice;
 
   /// Asks the node to say [text]; throws when it cannot.
   final Future<SpeechClip> Function(String text) fetch;
@@ -43,7 +50,12 @@ class LiveSpeaker {
   /// Say a piece; [onDone] runs when it has been said (or was cut off, or
   /// could not be said).
   void speak(String text, void Function() onDone) {
-    _queue.add(_Piece(onDone, _fetch(text)));
+    final own = device;
+    if (own != null && (useDevice?.call() ?? false)) {
+      _queue.add(_Piece(onDone, Future<SpeechClip?>.value(), text: text));
+    } else {
+      _queue.add(_Piece(onDone, _fetch(text)));
+    }
     unawaited(_pump());
   }
 
@@ -55,12 +67,13 @@ class LiveSpeaker {
     for (final piece in dropped) {
       piece.onDone();
     }
-    await _player.stop();
+    await Future.wait([_player.stop(), if (device != null) device!.stop()]);
   }
 
   Future<void> dispose() async {
     await stop();
     await _player.dispose();
+    await device?.dispose();
   }
 
   Future<SpeechClip?> _fetch(String text) async {
@@ -82,7 +95,14 @@ class LiveSpeaker {
         final clip = await piece.clip;
         // stop() ran the onDone of what was still waiting; this piece had
         // already left the queue, so its own is run here either way.
-        if (clip != null && mine == _epoch) {
+        final said = piece.text;
+        if (said != null && mine == _epoch) {
+          try {
+            await device!.say(said);
+          } catch (e) {
+            onFailure?.call(e);
+          }
+        } else if (clip != null && mine == _epoch) {
           try {
             await _player.play(clip);
           } catch (e) {
@@ -98,10 +118,13 @@ class LiveSpeaker {
 }
 
 class _Piece {
-  _Piece(this.onDone, this.clip);
+  _Piece(this.onDone, this.clip, {this.text});
 
   final void Function() onDone;
   final Future<SpeechClip?> clip;
+
+  /// Set for a piece the device says itself.
+  final String? text;
 }
 
 /// Plays clips with `just_audio`: from a temporary file on devices, a `data:`

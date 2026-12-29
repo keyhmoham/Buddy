@@ -12,14 +12,23 @@ import 'live_voice_model.dart';
 
 /// Which voice roles the node serves (Admin → AI → Voice): true when on.
 class LiveVoiceConfig {
-  const LiveVoiceConfig({this.speech = false, this.transcription = false});
+  const LiveVoiceConfig({this.speech = false, this.transcription = false, this.deviceSpeech = false});
 
+  /// The node's speech model is on. Off is the default: Decillion then speaks with the device's own voice.
   final bool speech;
+
+  /// The node's transcription model is on (on from the start: the node's own tinyasr).
   final bool transcription;
 
-  /// Live voice needs both: it listens with the transcription model and
-  /// answers with the speech model.
-  bool get ready => speech && transcription;
+  /// The device can speak (its own text-to-speech).
+  final bool deviceSpeech;
+
+  /// Live voice listens with the node's transcription model and answers with the node's speech model when that is
+  /// on, else with the device's voice.
+  bool get ready => transcription && (speech || deviceSpeech);
+
+  LiveVoiceConfig withDevice(bool available) =>
+      LiveVoiceConfig(speech: speech, transcription: transcription, deviceSpeech: available);
 }
 
 /// What a live voice chat asks of the Decillion node. What you say becomes a

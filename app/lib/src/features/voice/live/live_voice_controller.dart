@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import '../../../core/l10n/l10n.dart';
+import 'device_voice.dart';
 import 'live_recording_session.dart';
 import 'live_speaker.dart';
 import 'live_vad.dart';
@@ -46,7 +47,7 @@ class LiveVoiceTiming {
 /// Shown where voice cannot be used because the node has no voice models on.
 const liveVoiceSetupMessage =
     'Voice is not set up on this node. Ask an admin '
-    'to enable speech and transcription under Admin → AI → Voice.';
+    'to enable transcription under Admin → AI → Voice (speech uses this device\'s own voice unless a speech model is on).';
 
 /// Talking with Decillion: it listens, what you say goes to your Decillion
 /// (or an agent) as a note — so its brain, memory, tools and your credits work
@@ -67,6 +68,7 @@ class LiveVoiceController extends ChangeNotifier {
     required this.backend,
     LiveSessionOpener? openSession,
     ClipPlayer? player,
+    DeviceVoice? deviceVoice,
     this.timing = const LiveVoiceTiming(),
     DateTime Function()? now,
   }) : _openSession = openSession ?? RecordLiveSession.open,
@@ -74,6 +76,8 @@ class LiveVoiceController extends ChangeNotifier {
     _speaker = LiveSpeaker(
       fetch: backend.speak,
       player: player ?? JustAudioClipPlayer(),
+      device: _device = deviceVoice ?? FlutterTtsVoice(),
+      useDevice: () => !(_config?.speech ?? false),
       onFailure: (_) => _notify(notice: appL10n.couldnTPlayTheSpokenAnswer),
     );
   }
@@ -84,6 +88,7 @@ class LiveVoiceController extends ChangeNotifier {
   final Vad _vad;
   final _queue = TranscribeQueue();
   late final LiveSpeaker _speaker;
+  late final DeviceVoice _device;
 
   LiveState _state = LiveState.paused;
   String _heard = '';
@@ -134,7 +139,8 @@ class LiveVoiceController extends ChangeNotifier {
   /// Ask the node which voice models it serves.
   Future<void> loadConfig() async {
     try {
-      _config = await backend.config();
+      final node = await backend.config();
+      _config = node.withDevice(await _device.available);
     } catch (_) {
       _config = const LiveVoiceConfig();
     }

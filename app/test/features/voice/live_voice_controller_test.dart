@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:buddy/src/features/voice/live/device_voice.dart';
 import 'package:buddy/src/features/voice/live/live_recording_session.dart';
 import 'package:buddy/src/features/voice/live/live_speaker.dart';
 import 'package:buddy/src/features/voice/live/live_vad.dart';
@@ -32,6 +33,25 @@ class _Player implements ClipPlayer {
 
   @override
   Future<void> play(SpeechClip clip) async => played.add(clip.audio);
+
+  @override
+  Future<void> stop() async {}
+
+  @override
+  Future<void> dispose() async {}
+}
+
+class _Device implements DeviceVoice {
+  _Device({this.canSpeak = true});
+
+  final bool canSpeak;
+  final said = <String>[];
+
+  @override
+  Future<bool> get available async => canSpeak;
+
+  @override
+  Future<void> say(String text) async => said.add(text);
 
   @override
   Future<void> stop() async {}
@@ -242,6 +262,36 @@ void main() {
     expect(voice.setupNeeded, isTrue);
     expect(voice.notice, liveVoiceSetupMessage);
     expect(voice.active, isFalse);
+    expect(mics, isEmpty);
+  });
+
+  test('with only transcription on it speaks with the device voice and never asks the node to speak', () async {
+    final device = _Device();
+    backend.voice = const LiveVoiceConfig(transcription: true);
+    voice.dispose();
+    voice = LiveVoiceController(backend: backend, player: player, deviceVoice: device, timing: _fast, openSession: openMic);
+    backend.answer = (note, look) => const LiveSnapshot(answer: LiveAnswer('Sure, I can do that.', done: true));
+
+    await voice.start();
+    expect(voice.setupNeeded, isFalse);
+    expect(voice.state, LiveState.listening);
+    await _until(() => mics.length == 1);
+    await say('book a table');
+    await _until(() => device.said.isNotEmpty, 'the device to speak');
+
+    expect(device.said.join(' '), contains('Sure'));
+    expect(backend.spoken, isEmpty);
+    expect(player.played, isEmpty);
+  });
+
+  test('with no speech anywhere (no node model, no device voice) it says it is not set up', () async {
+    backend.voice = const LiveVoiceConfig(transcription: true);
+    voice.dispose();
+    voice = LiveVoiceController(backend: backend, player: player, deviceVoice: _Device(canSpeak: false), timing: _fast, openSession: openMic);
+
+    await voice.start();
+
+    expect(voice.setupNeeded, isTrue);
     expect(mics, isEmpty);
   });
 
