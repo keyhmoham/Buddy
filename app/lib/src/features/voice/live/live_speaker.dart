@@ -2,9 +2,6 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:typed_data';
 
-import 'package:just_audio/just_audio.dart';
-
-import '../../../elpian/core/media_file.dart';
 import 'device_voice.dart';
 
 /// Speech from the node's speech model (`users.voice_speak`): audio to play.
@@ -114,7 +111,17 @@ class LiveSpeaker {
           try {
             await _player.play(clip);
           } catch (e) {
-            onFailure?.call(e);
+            // The clip would not play (a browser refusing sound, a bad file): the device voice says it instead.
+            final fallback = piece.fallback;
+            if (fallback != null && mine == _epoch) {
+              try {
+                await device!.say(fallback);
+              } catch (e) {
+                onFailure?.call(e);
+              }
+            } else {
+              onFailure?.call(e);
+            }
           }
         }
         piece.onDone();
@@ -136,34 +143,4 @@ class _Piece {
 
   /// What the device says when the node could not speak this piece.
   final String? fallback;
-}
-
-/// Plays clips with `just_audio`: from a temporary file on devices, a `data:`
-/// URI on the web.
-class JustAudioClipPlayer implements ClipPlayer {
-  final _player = AudioPlayer();
-  int _generation = 0;
-
-  @override
-  Future<void> play(SpeechClip clip) async {
-    final mine = _generation;
-    try {
-      final uri = await mediaUriForBytes(clip.audio, clip.mime);
-      if (mine != _generation) return;
-      await _player.setAudioSource(AudioSource.uri(uri));
-      if (mine != _generation) return;
-      await _player.play(); // returns once it has played to its end (or stopped)
-    } on PlayerInterruptedException {
-      // stop() cut it off.
-    }
-  }
-
-  @override
-  Future<void> stop() async {
-    _generation++;
-    await _player.stop();
-  }
-
-  @override
-  Future<void> dispose() => _player.dispose();
 }

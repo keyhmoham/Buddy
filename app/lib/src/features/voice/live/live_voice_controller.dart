@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import '../../../core/l10n/l10n.dart';
+import 'clip_player.dart';
 import 'device_voice.dart';
 import 'live_recording_session.dart';
 import 'live_speaker.dart';
@@ -75,7 +76,7 @@ class LiveVoiceController extends ChangeNotifier {
        _vad = Vad(timing.vad, now: now) {
     _speaker = LiveSpeaker(
       fetch: backend.speak,
-      player: player ?? JustAudioClipPlayer(),
+      player: player ?? createClipPlayer(),
       device: _device = deviceVoice ?? FlutterTtsVoice(),
       useDevice: () => !(_config?.speech ?? false),
       onFailure: (_) => _notify(notice: appL10n.couldnTPlayTheSpokenAnswer),

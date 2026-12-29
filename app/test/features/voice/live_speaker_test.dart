@@ -9,11 +9,13 @@ class _Player implements ClipPlayer {
   final played = <int>[];
   Completer<void>? playing;
   bool hold = false;
+  Object? failWith;
   int stops = 0;
 
   @override
   Future<void> play(SpeechClip clip) async {
     played.add(clip.audio.first);
+    if (failWith != null) throw failWith!;
     if (!hold) return;
     playing = Completer<void>();
     await playing!.future;
@@ -175,5 +177,19 @@ void main() {
     expect(device.said, ['bad']);
     expect(failures, isEmpty);
     expect(done, ['ok', 'bad']);
+  });
+
+  test('a clip that will not play is said by the device voice instead', () async {
+    final player = _Player()..failWith = StateError('sound refused');
+    final device = _Device();
+    final failures = <Object>[];
+    final speaker = LiveSpeaker(player: player, device: device, useDevice: () => false, onFailure: failures.add, fetch: (t) async => _clip(t));
+    final done = <String>[];
+    speaker.speak('hello', () => done.add('hello'));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(device.said, ['hello']);
+    expect(failures, isEmpty);
+    expect(done, ['hello']);
   });
 }
