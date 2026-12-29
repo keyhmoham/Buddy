@@ -13,6 +13,7 @@ import '../../../design/widgets/skeleton.dart';
 import '../../../shared/console/console_rows.dart';
 import '../../../shared/console/console_table.dart';
 import '../../../shared/console/console_text.dart';
+import '../../../shared/pet/pet_look.dart';
 import '../../../shared/widgets/avatar.dart';
 import 'admin_calls.dart';
 import 'admin_format.dart';
@@ -199,9 +200,17 @@ class AdminPageHostState extends State<AdminPageHost> {
   Future<bool> showConfirm(String title, String message, String action) async =>
       await askFirst(context, title: title, text: message, action: action);
 
-  Widget personCell(String name, String secondary, {IconData? icon, String avatar = ''}) => Row(
+  /// [agentId] makes it an agent's cell: its creature, a stable one when it has no avatar yet.
+  Widget personCell(String name, String secondary, {IconData? icon, String avatar = '', String? agentId}) => Row(
     children: [
-      AppAvatar(name, size: 36, icon: icon, avatar: avatar),
+      if (agentId != null)
+        AppAvatar(
+          name,
+          size: 36,
+          avatar: avatar.isNotEmpty ? avatar : (agentId.isEmpty ? '' : petLookFor(agentId).encoded),
+        )
+      else
+        AppAvatar(name, size: 36, icon: icon, avatar: avatar),
       SizedBox(width: context.space(10)),
       Expanded(child: primaryCell(name, secondary)),
     ],
