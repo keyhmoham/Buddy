@@ -91,7 +91,7 @@ void main() {
     await tester.pumpWidget(_host(const SizedBox()));
   });
 
-  testWidgets('an agent without an avatar shows its initials', (tester) async {
+  testWidgets('an agent without an avatar wears a stable creature', (tester) async {
     await tester.pumpWidget(
       _host(
         const BotAvatar(
@@ -100,7 +100,8 @@ void main() {
         ),
       ),
     );
-    expect(find.text('DA'), findsOneWidget);
-    expect(find.byType(Pet), findsNothing);
+    expect(find.byType(Pet), findsOneWidget);
+    expect(find.text('DA'), findsNothing);
+    expect(petLookFor('a2'), petLookFor('a2'));
   });
 }

@@ -35,12 +35,20 @@ class BotAvatar extends StatelessWidget {
     size: size,
   );
 
+  String get _fallback {
+    final seed = bot.id.isNotEmpty ? bot.id : (bot.accountId.isNotEmpty ? bot.accountId : bot.name);
+    return seed.isEmpty ? '' : petLookFor(seed).encoded;
+  }
+
   @override
   Widget build(BuildContext context) => AppAvatar(
     bot.name,
     size: size,
-    // An app has a picture or a sign, never a creature.
-    avatar: bot.isAgent || !isPetAvatar(bot.avatar) ? bot.avatar : '',
+    // An app has a picture or a sign, never a creature. An agent that has no
+    // avatar yet wears a creature of its own, the same everywhere.
+    avatar: bot.isAgent
+        ? (bot.avatar.trim().isEmpty ? _fallback : bot.avatar)
+        : (!isPetAvatar(bot.avatar) ? bot.avatar : ''),
     icon: bot.isAgent ? null : AppIcons.puzzle,
     letters: 2,
     identity: HaloRingCache.agent(bot.id.isNotEmpty ? bot.id : bot.accountId),

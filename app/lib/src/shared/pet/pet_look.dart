@@ -135,3 +135,22 @@ PetLook randomPetLook([PetLook? not, math.Random? random]) {
   }
   return defaultPetLook;
 }
+
+/// The creature an agent without a stored avatar wears: the same one every time
+/// for the same [seed] (its id), on every device, so a list and the open chat
+/// agree. (Dart's `hashCode` of a string is not stable between runs.)
+PetLook petLookFor(String seed) {
+  var h = 0x811c9dc5;
+  for (final unit in seed.codeUnits) {
+    h = ((h ^ unit) * 0x01000193) & 0xffffffff;
+  }
+  final rng = math.Random(h);
+  T pick<T>(List<T> list) => list[rng.nextInt(list.length)];
+  return PetLook(
+    color: pick(petColors).id,
+    topper: pick(petToppers).id,
+    eyes: pick(petEyes).id,
+    accessory: pick(petAccessories).id,
+    pattern: pick(petPatterns).id,
+  );
+}
