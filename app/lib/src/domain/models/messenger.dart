@@ -381,3 +381,11 @@ class PluginInfo {
     size: messengerInt(j['size']),
   );
 }
+
+/// The messages of a connected messenger's chat that are being forwarded: the chat they are from, and the network's own
+/// version of each, so that the node can forward them itself (inside one account) or copy them (anywhere else).
+class ForwardOrigin {
+  const ForwardOrigin({required this.chat, required this.messages});
+  final BridgedChat chat;
+  final List<BridgedMessage> messages;
+}

@@ -23,7 +23,7 @@ void main() {
   });
 
   for (final dark in [false, true]) {
-    testWidgets('the forward picker and the disappearing timer sit on the app sheet surface (dark: $dark)', (
+    testWidgets('the disappearing timer sits on the app sheet surface (dark: $dark)', (
       tester,
     ) async {
       final api = FakeMessengerApi()
@@ -43,16 +43,6 @@ void main() {
           ),
         ),
       );
-      unawaited(pickForwardTarget(ctx, repo, repo.chats.first));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('forward-search')), findsOneWidget);
-      expect(
-        find.ancestor(of: find.byKey(const ValueKey('forward-search')), matching: find.byType(GlassSurface)),
-        findsOneWidget,
-      );
-      Navigator.of(ctx, rootNavigator: true).pop();
-      await tester.pumpAndSettle();
-
       unawaited(pickDisappear(ctx, const BridgedCaps(setDisappear: true, disappearingMs: [86400000]), 0));
       await tester.pumpAndSettle();
       expect(find.text('After 24 hours'), findsOneWidget);

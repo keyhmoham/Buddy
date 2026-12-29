@@ -20,8 +20,10 @@ mixin _RoomChatMessageActions on _RoomChatBase {
     final actions = <(IconData, String, String)>[
       if (canWrite && (actionsApi?.canReplyTo(m) ?? true)) (AppIcons.reply, appL10n.data('Reply'), 'reply'),
       if (canSocial && actionsApi.canReact) (AppIcons.smilePlus, appL10n.data('React'), 'react'),
-      if ((actionsApi?.canForwardMessage(m) ?? true) && (m.body.trim().isNotEmpty || m.attachments.isNotEmpty))
+      if (actionsApi?.canForwardMessage(m) ?? (m.body.trim().isNotEmpty || m.attachments.isNotEmpty))
         (AppIcons.forwardTo, appL10n.data('Forward'), 'forward'),
+      if (actionsApi?.canForwardMessage(m) ?? (m.body.trim().isNotEmpty || m.attachments.isNotEmpty))
+        (AppIcons.checkCheck, context.l10n.select, 'select'),
       if (m.body.trim().isNotEmpty) (AppIcons.copy, appL10n.data('Copy text'), 'copy'),
       if (mine && widget.onEdit != null && canWrite && (actionsApi?.canEdit(m) ?? true) && m.body.trim().isNotEmpty)
         (AppIcons.pencil, appL10n.data('Edit'), 'edit'),
@@ -72,13 +74,14 @@ mixin _RoomChatMessageActions on _RoomChatBase {
           input.text = m.body;
         });
       case 'forward':
-        await showForwardMessageSheet(
-          context,
-          message: m,
-          fromName: _isMine(m) ? 'you' : _senderOf(m).name,
-          excludeSpaceId: widget.spaceId,
-          excludeRoomId: widget.roomId,
-        );
+        await _forward([m]);
+      case 'select':
+        setState(() {
+          _selectMode = true;
+          _picked
+            ..clear()
+            ..add(m.id);
+        });
       case 'history':
         final api = _actions;
         if (api is ServiceChatActions) {
@@ -209,6 +212,110 @@ mixin _RoomChatMessageActions on _RoomChatBase {
                 style: TextStyle(fontSize: context.text.label, height: 1.55),
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  /// Who wrote a message, as a forwarded copy names them.
+  String _forwardName(RoomMessage m) => _isMine(m) ? context.l10n.you : _senderOf(m).name;
+
+  Future<void> _forward(List<RoomMessage> messages) async {
+    final sent = await showForwardMessageSheet(
+      context,
+      messages: messages,
+      names: {for (final m in messages) m.id: _forwardName(m)},
+      origin: _actions?.forwardOrigin(messages),
+      actions: _actions,
+      excludeSpaceId: widget.spaceId,
+      excludeRoomId: widget.roomId,
+    );
+    if (sent != null && mounted && _selectMode) {
+      setState(() {
+        _selectMode = false;
+        _picked.clear();
+      });
+    }
+  }
+
+  @override
+  Widget _selectable(RoomMessage m, Widget row) {
+    if (!_selectMode || m.id.isEmpty || m.kind == 'log') return row;
+    final on = _picked.contains(m.id);
+    final scheme = Theme.of(context).colorScheme;
+    return GestureDetector(
+      key: ValueKey('select-${m.id}'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => setState(() {
+        if (!_picked.remove(m.id)) _picked.add(m.id);
+      }),
+      child: Container(
+        color: on ? scheme.primary.withValues(alpha: .12) : Colors.transparent,
+        child: Row(
+          children: [
+            Padding(
+              padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 4, end: 6)),
+              child: Icon(
+                on ? AppIcons.circleCheck : AppIcons.circle,
+                size: context.iconSize(22),
+                color: on ? scheme.primary : scheme.onSurfaceVariant,
+              ),
+            ),
+            Expanded(child: IgnorePointer(child: row)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget _selectionBar() {
+    final scheme = Theme.of(context).colorScheme;
+    final chosen = [
+      for (final m in widget.messages)
+        if (_picked.contains(m.id)) m,
+    ];
+    final api = _actions;
+    final can = chosen.isNotEmpty && chosen.every((m) => api?.canForwardMessage(m) ?? true);
+    void leave() => setState(() {
+      _selectMode = false;
+      _picked.clear();
+    });
+    return Container(
+      key: const ValueKey('selection-bar'),
+      padding: context.insets(const EdgeInsets.fromLTRB(4, 6, 12, 6)),
+      decoration: ShapeDecoration(
+        color: scheme.surfaceContainerHigh,
+        shape: context.style.shape(AppShape.innerOf(context)),
+      ),
+      child: Row(
+        children: [
+          IconButton(tooltip: context.l10n.close, onPressed: leave, icon: const Icon(AppIcons.close)),
+          Expanded(
+            child: Text(
+              localDigits(context, context.l10n.forwardSelectedCount(chosen.length)),
+              style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700)),
+            ),
+          ),
+          IconButton(
+            tooltip: context.l10n.copyText,
+            onPressed: chosen.isEmpty
+                ? null
+                : () async {
+                    final text = chosen.map((m) => m.body.trim()).where((t) => t.isNotEmpty).join('\n\n');
+                    await Clipboard.setData(ClipboardData(text: text));
+                    if (mounted) {
+                      context.showMessage(context.l10n.copied);
+                      leave();
+                    }
+                  },
+            icon: const Icon(AppIcons.copy),
+          ),
+          FilledButton.icon(
+            onPressed: can ? () => _forward(chosen) : null,
+            icon: const Icon(AppIcons.forwardTo),
+            label: Text(context.l10n.forward),
+          ),
         ],
       ),
     );

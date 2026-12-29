@@ -472,6 +472,7 @@ void main() {
 
   testWidgets('replying, editing and deleting go through the message menu', (tester) async {
     final service = await openMessenger(tester);
+
     service.roomMessages[mayaRoom] = [msg('m1', maya, 'Desk review tomorrow?', 1), msg('m2', me, 'Yes, at tem', 2)];
     await openMaya(tester);
 
@@ -502,6 +503,9 @@ void main() {
 
     // The middle of an edited short message is its "edited" label (it opens the edit history): press on the words.
     await tester.longPressAt(tester.getTopLeft(find.textContaining('Yes, at ten')) + const Offset(12, 8));
+    await tester.pumpAndSettle();
+    // The menu now lists Forward and Select too, and scrolls.
+    await tester.ensureVisible(find.text('Delete for everyone'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete for everyone'));
     await tester.pumpAndSettle();

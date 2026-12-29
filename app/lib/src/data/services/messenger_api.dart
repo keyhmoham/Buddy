@@ -121,6 +121,19 @@ abstract class MessengerApi {
 
   /// Forwards messages to another chat of the same account.
   Future<void> forward(String chatId, List<String> messageIds, String toChatId, {bool hideAuthor = false});
+
+  /// Forwards messages to several chats of any network or login: the network's own forward inside one account, a copy
+  /// (text, files, places, contacts, polls as text, led by "Forwarded from") anywhere else. One result per target.
+  Future<List<ForwardResult>> forwardMany(
+    String chatId,
+    List<String> messageIds,
+    List<String> targets, {
+    bool hideAuthor = false,
+    String comment = '',
+  });
+
+  /// Keeps a file of a chat as a file of the person's own in Decillion (so it can go into a Decillion room) and returns its id.
+  Future<String> keepMedia(String mediaUrl, {String chat = ''});
   Future<void> pinMessage(String chatId, String messageId, {required bool on});
 
   /// Starts a thread under a message; the thread is a chat of its own, and its id comes back.

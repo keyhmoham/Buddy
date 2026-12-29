@@ -324,7 +324,7 @@ mixin _RoomChatBubble on _RoomChatBase {
             : _tappableFace(m, AppAvatar(sender.name, size: 32, image: _actions?.avatarOf(m), avatar: _avatarOf(m))),
       );
     }
-    final row = Padding(
+    final plainRow = Padding(
       padding: EdgeInsets.only(top: context.space(context.style(ChatProps.gap))),
       child: Row(
         mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
@@ -353,6 +353,7 @@ mixin _RoomChatBubble on _RoomChatBase {
         ],
       ),
     );
+    final row = _selectable(m, plainRow);
     // A new day starts with its date on a round pill, as in Telegram.
     if (previous != null && _sameDay(previous.createdAt, m.createdAt)) return row;
     return Column(

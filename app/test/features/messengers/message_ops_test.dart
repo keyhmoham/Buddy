@@ -186,11 +186,11 @@ void main() {
       repo.dispose();
     });
 
-    testWidgets('the message menu forwards to another chat of the account, pins and stars', (tester) async {
+    testWidgets('the message menu forwards through the one forward sheet, pins and stars', (tester) async {
       final repo = await open(tester);
       await tester.longPress(find.textContaining('Send me the invoice today'));
       await tester.pumpAndSettle();
-      expect(find.text('Forward to another chat'), findsOneWidget);
+      expect(find.text('Forward'), findsOneWidget);
       expect(find.text('Pin message'), findsOneWidget);
       expect(find.text('Star message'), findsOneWidget);
       await tester.tap(find.text('Pin message'));
@@ -202,13 +202,22 @@ void main() {
       await tester.pumpAndSettle();
       await tester.longPress(find.textContaining('Send me the invoice today'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Forward to another chat'));
+      await tester.tap(find.text('Forward'));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('forward-to-chat1')), findsNothing, reason: 'not to the chat it is in');
       await tester.tap(find.byKey(const ValueKey('forward-to-chat2')));
       await tester.pumpAndSettle();
-      expect(api.ops.last, r'forward chat1 $1 > chat2');
-      expect(find.text('Forwarded to Project team'), findsOneWidget);
+      expect(find.byKey(const ValueKey('forward-hide-name')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('forward-hide-name')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Forward · 1'));
+      await tester.pumpAndSettle();
+      // The node does it: natively inside one account, as a copy anywhere else.
+      expect(api.manyForwards.single.chat, 'chat1');
+      expect(api.manyForwards.single.ids, [r'$1']);
+      expect(api.manyForwards.single.targets, ['chat2']);
+      expect(api.manyForwards.single.hide, isTrue);
+      expect(find.text('Forwarded'), findsWidgets);
       await tester.pumpWidget(const SizedBox());
       repo.dispose();
     });
@@ -238,7 +247,6 @@ void main() {
       final repo = await open(tester, caps: const BridgedCaps(reply: true, reaction: true));
       await tester.longPress(find.textContaining('Send me the invoice today'));
       await tester.pumpAndSettle();
-      expect(find.text('Forward to another chat'), findsNothing);
       expect(find.text('Pin message'), findsNothing);
       expect(find.text('Star message'), findsNothing);
       await tester.pumpWidget(const SizedBox());

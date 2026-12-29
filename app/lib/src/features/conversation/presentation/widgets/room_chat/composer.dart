@@ -88,6 +88,7 @@ mixin _RoomChatComposer on _RoomChatBase {
       _composerIconStyle(backgroundColor: backgroundColor, foregroundColor: foregroundColor);
 
   Widget _composer() {
+    if (_selectMode) return _selectionBar();
     final scheme = Theme.of(context).colorScheme;
     final notice = widget.composerNotice;
     if (notice != null) {
