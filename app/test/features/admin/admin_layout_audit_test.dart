@@ -241,4 +241,17 @@ void main() {
       },
     );
   });
+
+  testWidgets('Apps leaves out sandbox computers', (tester) async {
+    await pumpPage(
+      tester,
+      sizes['desktop']!,
+      'Apps',
+      adminFixtures(),
+      interact: () async {
+        expect(find.text('Chart app'), findsOneWidget);
+        expect(find.textContaining('sbx-'), findsNothing);
+      },
+    );
+  });
 }
