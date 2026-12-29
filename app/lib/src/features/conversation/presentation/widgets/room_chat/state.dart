@@ -33,6 +33,10 @@ abstract class _RoomChatBase extends ConsumerState<RoomChat> implements ChatScro
 
   bool _sending = false;
 
+  /// Choosing messages to forward or copy together: the ones ticked so far.
+  bool _selectMode = false;
+  final Set<String> _picked = {};
+
   /// In-app voice note: recording or stopped-to-preview (Decillion composer).
   VoiceMessageRecorder? _voiceRecorder;
 
@@ -118,4 +122,6 @@ abstract class _RoomChatBase extends ConsumerState<RoomChat> implements ChatScro
   List<Widget> _roomTools({required bool compact});
   void _dictated(String text);
   Widget _chatBubble(BuildContext context, RoomMessage m, {RoomMessage? previous, RoomMessage? next});
+  Widget _selectable(RoomMessage m, Widget row);
+  Widget _selectionBar();
 }

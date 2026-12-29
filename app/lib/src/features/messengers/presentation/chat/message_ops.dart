@@ -1,18 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../data/repositories/messenger_repository.dart';
-import '../../../../design/theme/style_context.dart';
-import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/widgets/app_sheet.dart';
-import '../../../../design/widgets/page_parts.dart';
-import '../../../../design/widgets/panel_empty.dart';
-import '../../../../design/widgets/row_parts.dart';
 import '../../../../design/widgets/settings_kit.dart';
-import '../../../../design/widgets/sheet_body.dart';
-import '../../../../design/widgets/soft_search_field.dart';
 import '../../../../domain/models/messenger.dart';
-import '../network_mark.dart';
 
 /// Reads a place the person typed: "35.7, 51.4", "geo:35.7,51.4" or a map link that carries the point ("@35.7,51.4", "?q=35.7,51.4",
 /// "ll=…", "mlat=…&mlon=…"). Null when there is none, or it is not on Earth.
@@ -55,65 +45,6 @@ Future<DateTime?> askScheduleTime(BuildContext context) async {
   if (t == null) return null;
   final at = DateTime(day.year, day.month, day.day, t.hour, t.minute);
   return at.isAfter(now.add(const Duration(seconds: 10))) ? at : null;
-}
-
-/// The chats a message can be forwarded to: those of the same account, newest first.
-Future<BridgedChat?> pickForwardTarget(BuildContext context, MessengerRepository repo, BridgedChat from) {
-  final targets = [
-    for (final c in repo.chats)
-      if (c.id != from.id && c.platform == from.platform && c.loginId == from.loginId && !c.blocked) c,
-  ]..sort((a, b) => b.activityAt.compareTo(a.activityAt));
-  var q = '';
-  return showAppSheet<BridgedChat>(
-    context,
-    StatefulBuilder(
-      builder: (context, set) {
-        final shown = [
-          for (final c in targets)
-            if (q.isEmpty || c.title.toLowerCase().contains(q.toLowerCase())) c,
-        ];
-        return SheetBody(
-          top: Padding(
-            padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 8)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SheetTitle(context.l10n.forwardTo),
-                SoftSearchField(
-                  key: const ValueKey('forward-search'),
-                  hintText: context.l10n.searchChats,
-                  onChanged: (v) => set(() => q = v),
-                ),
-              ],
-            ),
-          ),
-          body: shown.isEmpty
-              ? PanelEmpty(
-                  icon: AppIcons.chat,
-                  title: q.isEmpty ? context.l10n.noOtherChatsToForwardTo : context.l10n.noChatMatches(q),
-                  message: '',
-                )
-              : ListView(
-                  padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 24)),
-                  children: [
-                    ListCard(
-                      children: [
-                        for (final c in shown)
-                          AppRow(
-                            key: ValueKey('forward-to-${c.id}'),
-                            title: c.title,
-                            leading: NetworkMark(network: c.platform, size: 40),
-                            onTap: () => Navigator.pop(context, c),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-        );
-      },
-    ),
-    heightFactor: .8,
-  );
 }
 
 /// The chat's disappearing-message timer: off, or one of the network's choices (milliseconds, as the chat's caps list them).

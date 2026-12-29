@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../design/customization/app_style.dart';
@@ -25,14 +26,25 @@ class ConsoleSearchField extends StatelessWidget {
   final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(
-        child: SoftSearchField(controller: controller, hintText: hint, onChanged: onChanged),
-      ),
-      if (trailing != null) ...[SizedBox(width: context.space(8)), trailing!],
-    ],
-  );
+  Widget build(BuildContext context) {
+    final field = Expanded(
+      child: SoftSearchField(controller: controller, hintText: hint, onChanged: onChanged),
+    );
+    if (trailing == null || MediaQuery.sizeOf(context).width < Breakpoints.compact) {
+      return Row(
+        children: [
+          field,
+          if (trailing != null) ...[SizedBox(width: context.space(8)), trailing!],
+        ],
+      );
+    }
+    // Beside the field, the buttons are as tall as it is.
+    return FieldBeside(
+      spacing: context.space(8),
+      field: SoftSearchField(controller: controller, hintText: hint, onChanged: onChanged),
+      beside: trailing!,
+    );
+  }
 }
 
 /// One option of an [ConsoleFilters] row.
@@ -337,3 +349,160 @@ Widget primaryCell(String primary, String secondary) => Column(
       ),
   ],
 );
+
+/// A field that takes the width left by [beside], and [beside] as tall as the
+/// field (or taller, when it is, and the field then follows). No intrinsic
+/// sizes are asked of either.
+class FieldBeside extends RenderObjectWidget {
+  const FieldBeside({super.key, required this.spacing, required this.field, required this.beside});
+  final double spacing;
+  final Widget field, beside;
+
+  @override
+  RenderObjectElement createElement() => _FieldBesideElement(this);
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderFieldBeside(spacing);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderFieldBeside renderObject) => renderObject.spacing = spacing;
+}
+
+class _FieldBesideElement extends RenderObjectElement {
+  _FieldBesideElement(FieldBeside super.widget);
+
+  Element? _field, _beside;
+
+  @override
+  _RenderFieldBeside get renderObject => super.renderObject as _RenderFieldBeside;
+
+  @override
+  void visitChildren(ElementVisitor visitor) {
+    if (_field != null) visitor(_field!);
+    if (_beside != null) visitor(_beside!);
+  }
+
+  @override
+  void mount(Element? parent, Object? newSlot) {
+    super.mount(parent, newSlot);
+    final w = widget as FieldBeside;
+    _field = inflateWidget(w.field, #field);
+    _beside = inflateWidget(w.beside, #beside);
+  }
+
+  @override
+  void update(FieldBeside newWidget) {
+    super.update(newWidget);
+    _field = updateChild(_field, newWidget.field, #field);
+    _beside = updateChild(_beside, newWidget.beside, #beside);
+  }
+
+  @override
+  void insertRenderObjectChild(RenderBox child, Symbol slot) =>
+      slot == #field ? renderObject.field = child : renderObject.beside = child;
+
+  @override
+  void moveRenderObjectChild(RenderBox child, Object? oldSlot, Object? newSlot) {}
+
+  @override
+  void removeRenderObjectChild(RenderBox child, Symbol slot) =>
+      slot == #field ? renderObject.field = null : renderObject.beside = null;
+}
+
+class _RenderFieldBeside extends RenderBox {
+  _RenderFieldBeside(this._spacing);
+
+  double _spacing;
+  set spacing(double v) {
+    if (v == _spacing) return;
+    _spacing = v;
+    markNeedsLayout();
+  }
+
+  RenderBox? _field, _beside;
+  set field(RenderBox? v) {
+    if (_field != null) dropChild(_field!);
+    _field = v;
+    if (v != null) adoptChild(v);
+  }
+
+  set beside(RenderBox? v) {
+    if (_beside != null) dropChild(_beside!);
+    _beside = v;
+    if (v != null) adoptChild(v);
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _field?.attach(owner);
+    _beside?.attach(owner);
+  }
+
+  @override
+  void detach() {
+    super.detach();
+    _field?.detach();
+    _beside?.detach();
+  }
+
+  @override
+  void visitChildren(RenderObjectVisitor visitor) {
+    if (_field != null) visitor(_field!);
+    if (_beside != null) visitor(_beside!);
+  }
+
+  @override
+  void redepthChildren() {
+    if (_field != null) redepthChild(_field!);
+    if (_beside != null) redepthChild(_beside!);
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! BoxParentData) child.parentData = BoxParentData();
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final b = _beside!.getDryLayout(BoxConstraints(maxWidth: constraints.maxWidth));
+    final f = _field!.getDryLayout(BoxConstraints(maxWidth: constraints.maxWidth - b.width - _spacing));
+    return constraints.constrain(Size(constraints.maxWidth, f.height > b.height ? f.height : b.height));
+  }
+
+  @override
+  void performLayout() {
+    final side = _beside!;
+    final field = _field!;
+    side.layout(BoxConstraints(maxWidth: constraints.maxWidth), parentUsesSize: true);
+    final room = constraints.maxWidth - side.size.width - _spacing;
+    field.layout(BoxConstraints(minWidth: room, maxWidth: room), parentUsesSize: true);
+    final h = field.size.height > side.size.height ? field.size.height : side.size.height;
+    side.layout(BoxConstraints.tightFor(width: side.size.width, height: h));
+    field.layout(BoxConstraints.tightFor(width: room, height: h));
+    (field.parentData! as BoxParentData).offset = Offset.zero;
+    (side.parentData! as BoxParentData).offset = Offset(room + _spacing, 0);
+    size = constraints.constrain(Size(constraints.maxWidth, h));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    for (final c in [_field, _beside]) {
+      if (c != null) context.paintChild(c, offset + (c.parentData! as BoxParentData).offset);
+    }
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    for (final c in [_beside, _field]) {
+      if (c == null) continue;
+      final hit = result.addWithPaintOffset(
+        offset: (c.parentData! as BoxParentData).offset,
+        position: position,
+        hitTest: (result, transformed) => c.hitTest(result, position: transformed),
+      );
+      if (hit) return true;
+    }
+    return false;
+  }
+}

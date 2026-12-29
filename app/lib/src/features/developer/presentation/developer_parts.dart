@@ -69,7 +69,7 @@ abstract class DeveloperPageState<T extends DeveloperPage> extends ConsumerState
                 for (final (i, part) in parts(context).indexed) ...[
                   if (i > 0) SizedBox(height: context.space(24)),
                   Align(
-                    alignment: AlignmentDirectional.topStart,
+                    alignment: AlignmentDirectional.topCenter,
                     child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1040), child: part),
                   ),
                 ],

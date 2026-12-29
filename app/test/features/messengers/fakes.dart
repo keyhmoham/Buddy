@@ -330,6 +330,28 @@ class FakeMessengerApi implements MessengerApi {
   Future<void> forward(String chatId, List<String> messageIds, String toChatId, {bool hideAuthor = false}) async =>
       ops.add('forward $chatId ${messageIds.join(',')} > $toChatId');
 
+  /// Every forward to several chats: chat, ids, targets, whether the author is hidden, the comment.
+  final manyForwards = <({String chat, List<String> ids, List<String> targets, bool hide, String comment})>[];
+  final keptMedia = <String>[];
+
+  @override
+  Future<List<ForwardResult>> forwardMany(
+    String chatId,
+    List<String> messageIds,
+    List<String> targets, {
+    bool hideAuthor = false,
+    String comment = '',
+  }) async {
+    manyForwards.add((chat: chatId, ids: messageIds, targets: targets, hide: hideAuthor, comment: comment));
+    return [for (final t in targets) ForwardResult(to: t, ok: true, mode: 'copy', sent: messageIds.length)];
+  }
+
+  @override
+  Future<String> keepMedia(String mediaUrl, {String chat = ''}) async {
+    keptMedia.add(mediaUrl);
+    return 'file-${keptMedia.length}';
+  }
+
   @override
   Future<String> startThread(String chatId, String messageId, String name) async {
     ops.add('thread $messageId $name');

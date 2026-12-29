@@ -458,3 +458,27 @@ List<BridgedMessage> orderMessages(Iterable<BridgedMessage> messages) {
     });
   return [for (final i in order) list[i]];
 }
+
+/// What became of a forward to one chat, as the node tells it.
+class ForwardResult {
+  const ForwardResult({required this.to, required this.ok, this.mode = '', this.sent = 0, this.error = '', this.skipped = 0});
+  final String to;
+  final bool ok;
+
+  /// `native` (the network's own forward) or `copy` (sent again as new messages).
+  final String mode;
+  final int sent;
+  final String error;
+
+  /// How many messages a copy could not carry over (deleted, view-once, animated stickers).
+  final int skipped;
+
+  factory ForwardResult.fromJson(Map<String, dynamic> j) => ForwardResult(
+    to: messengerStr(j['to']),
+    ok: j['ok'] == true,
+    mode: messengerStr(j['mode']),
+    sent: (j['sent'] is num) ? (j['sent'] as num).toInt() : 0,
+    error: messengerStr(j['error']),
+    skipped: (j['skipped'] is List) ? (j['skipped'] as List).length : 0,
+  );
+}

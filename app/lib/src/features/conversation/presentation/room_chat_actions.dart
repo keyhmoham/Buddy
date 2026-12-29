@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/widgets.dart';
 
 import '../../../data/services/buddy_service.dart';
+import '../../../domain/models/messenger.dart';
 import '../../../domain/models/reaction_choices.dart';
 import '../../../domain/models/room_message.dart';
 import '../../../domain/models/uploaded_file.dart';
@@ -27,7 +28,10 @@ abstract class RoomChatActions {
   bool get optimisticReactions => true;
 
   /// Whether [m] can be forwarded to another chat.
-  bool canForwardMessage(RoomMessage m) => true;
+  bool canForwardMessage(RoomMessage m) => m.body.trim().isNotEmpty || m.attachments.isNotEmpty;
+
+  /// The network's own version of messages about to be forwarded, when they are a messenger chat's; null for a Decillion chat.
+  ForwardOrigin? forwardOrigin(List<RoomMessage> messages) => null;
   bool get canViewEditHistory => true;
   bool get canPickFolder => true;
 

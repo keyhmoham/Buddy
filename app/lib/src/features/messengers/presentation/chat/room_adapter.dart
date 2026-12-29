@@ -212,15 +212,12 @@ class BridgedChatActions extends RoomChatActions {
     required this.api,
     required this.chatId,
     this.onError,
-    this.onForwarded,
     this.onThreadStarted,
   });
 
   /// Told when a thread was started under a message, with the thread's chat id (the page opens it).
   final void Function(String chatId)? onThreadStarted;
 
-  /// Told when a message was forwarded (the page says so).
-  final void Function(String chatTitle)? onForwarded;
 
   final MessengerRepository repo;
   final MessengerApi api;
@@ -287,7 +284,18 @@ class BridgedChatActions extends RoomChatActions {
   @override
   bool canForwardMessage(RoomMessage m) {
     final b = _msg(m.id);
-    return b != null && b.media == null && b.poll == null && !b.redacted && b.body.trim().isNotEmpty;
+    return b != null &&
+        !b.redacted &&
+        !b.viewOnce &&
+        (b.body.trim().isNotEmpty || b.media != null || b.poll != null || b.location.isNotEmpty || b.contact != null);
+  }
+
+  @override
+  ForwardOrigin? forwardOrigin(List<RoomMessage> messages) {
+    final chat = _chat;
+    if (chat == null) return null;
+    final found = [for (final m in messages) ?_msg(m.id)];
+    return found.isEmpty ? null : ForwardOrigin(chat: chat, messages: found);
   }
 
   @override
@@ -296,7 +304,6 @@ class BridgedChatActions extends RoomChatActions {
     if (b == null || b.redacted) return const [];
     final c = _caps;
     return [
-      if (c.forward) (AppIcons.forwardTo, appL10n.forwardToChat, 'forward'),
       if (c.threadStart) (AppIcons.messagesSquare, appL10n.startThread, 'thread'),
       if (c.pinMessage)
         b.pinned ? (AppIcons.pin, appL10n.unpinMessage, 'unpin') : (AppIcons.pinFilled, appL10n.pinMessage, 'pin'),
@@ -314,11 +321,6 @@ class BridgedChatActions extends RoomChatActions {
     if (b == null || chat == null) return;
     try {
       switch (key) {
-        case 'forward':
-          final to = await pickForwardTarget(context, repo, chat);
-          if (to == null) return;
-          await repo.forward(chatId, [b.id], to.id);
-          onForwarded?.call(to.title);
         case 'thread':
           final name = await askText(context, title: context.l10n.threadName, initial: _threadName(b.body));
           if (name == null) return;

@@ -163,8 +163,12 @@ class ConsoleSection extends StatelessWidget {
     this.trailing,
     this.more,
     this.onMore,
+    this.fill = false,
   });
 
+  /// Whether the card takes all the height it is given, so cards side by side
+  /// end at the same line (set by [ConsoleGrid] when it puts them in a row).
+  final bool fill;
   final String title;
   final String? subtitle;
   final Widget? trailing;
@@ -173,15 +177,21 @@ class ConsoleSection extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      ConsoleTitle(title, subtitle: subtitle, trailing: trailing, more: more, onMore: onMore),
-      GlassSurface(
-        child: Padding(padding: context.insets(const EdgeInsets.all(16)), child: child),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final card = GlassSurface(
+      child: Padding(padding: context.insets(const EdgeInsets.all(16)), child: child),
+    );
+    Widget column(bool grow) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ConsoleTitle(title, subtitle: subtitle, trailing: trailing, more: more, onMore: onMore),
+        if (grow) Expanded(child: card) else card,
+      ],
+    );
+    if (!fill) return column(false);
+    // Measured first at its own height, then given the row's.
+    return LayoutBuilder(builder: (context, constraints) => column(constraints.hasBoundedHeight));
+  }
 }
 
 /// The state of the whole page in one sentence, with a chart of it at the end.

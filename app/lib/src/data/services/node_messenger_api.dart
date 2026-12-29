@@ -457,6 +457,34 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   }
 
   @override
+  Future<List<ForwardResult>> forwardMany(
+    String chatId,
+    List<String> messageIds,
+    List<String> targets, {
+    bool hideAuthor = false,
+    String comment = '',
+  }) async {
+    final j = await _call('forward', {
+      'chat': chatId,
+      'messages': messageIds,
+      'targets': targets,
+      if (hideAuthor) 'hide_author': true,
+      if (comment.trim().isNotEmpty) 'comment': comment.trim(),
+    }, _slow);
+    return [
+      for (final r in (j['results'] as List? ?? const []))
+        if (r is Map) ForwardResult.fromJson(r.cast()),
+    ];
+  }
+
+  @override
+  Future<String> keepMedia(String mediaUrl, {String chat = ''}) async {
+    final j = await _call('media_open', {'token': mediaUrl, if (chat.isNotEmpty) 'chat': chat}, _slow);
+    final f = j['file'];
+    return f is Map ? '${f['id'] ?? ''}' : '';
+  }
+
+  @override
   Future<String> startThread(String chatId, String messageId, String name) async {
     final j = await _call('thread_start', {'chat': chatId, 'message': messageId, 'name': name}, _slow);
     return '${j['chat'] ?? ''}';

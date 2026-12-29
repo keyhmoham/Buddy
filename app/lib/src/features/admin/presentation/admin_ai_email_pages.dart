@@ -15,7 +15,9 @@ import '../../../shared/console/console_rows.dart';
 import '../../../shared/console/console_table.dart';
 import '../../../shared/console/console_text.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../../files/presentation/html_preview/html_preview.dart';
 import '../data/admin_reads.dart';
+import '../../../design/widgets/corner_clip.dart';
 
 /// Admin: what people asked their Buddy / chat assistant.
 Widget adminAILogPage() => const _Padded(_AILogPage());
@@ -142,8 +144,25 @@ class _EmailTemplatesPageState extends ConsumerState<_EmailTemplatesPage> {
     try {
       final res = await ref.read(buddyServiceProvider).emailPreview(key);
       if (!mounted) return;
-      final body = '${res['subject'] ?? key}\n\n${res['html'] ?? res['text'] ?? res['body'] ?? res}';
-      await showNote(context, title: context.l10n.data(title), maxWidth: 680, children: [CopyBox(body)]);
+      final subject = '${res['subject'] ?? key}';
+      final html = '${res['html'] ?? ''}';
+      final rendered = html.trim().isNotEmpty && htmlPreviewSupported;
+      // Real emails are web pages: draw the HTML (locked: no network, no forms) and fall back to
+      // the raw text only where a web view is not available.
+      final children = rendered
+          ? <Widget>[
+              Text(subject, style: TextStyle(fontWeight: context.weight(600))),
+              SizedBox(height: context.space(12)),
+              CornerClip(
+                corners: context.corners(12),
+                child: SizedBox(
+                  height: (MediaQuery.sizeOf(context).height * 0.6).clamp(280.0, 720.0),
+                  child: htmlPreview(key: ValueKey('email-$key'), html: lockedHtml(html), locked: true),
+                ),
+              ),
+            ]
+          : <Widget>[CopyBox('$subject\n\n${res['text'] ?? res['body'] ?? html}')];
+      await showNote(context, title: context.l10n.data(title), maxWidth: 680, children: children);
     } catch (e) {
       tell(errorText(e));
     }
