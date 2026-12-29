@@ -7,7 +7,7 @@ import '../customization/props/props.dart';
 import '../layout/breakpoints.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_surfaces.dart';
-import 'app_sheet.dart';
+import 'app_sheet_scope.dart';
 import 'glass_surface.dart';
 
 /// Slides and fades an edge panel by its own width, in and out. [fromRight]

@@ -59,7 +59,7 @@ mixin _RoomChatMessageActions on _RoomChatBase {
           _replyTo = m;
         });
       case 'react':
-        await _pickReaction(m);
+        await _pickReaction(m, anchor: anchor, at: at);
       case 'copy':
         await Clipboard.setData(ClipboardData(text: m.body));
         if (mounted) {
@@ -104,7 +104,7 @@ mixin _RoomChatMessageActions on _RoomChatBase {
     }
   }
 
-  Future<void> _pickReaction(RoomMessage m) async {
+  Future<void> _pickReaction(RoomMessage m, {BuildContext? anchor, Offset? at}) async {
     final choices = _actions?.reactionChoices() ?? Future.value(const ReactionChoices());
     final mine = {
       for (final r in m.reactions)
@@ -113,6 +113,9 @@ mixin _RoomChatMessageActions on _RoomChatBase {
     final emoji = await showAppPicker<String>(
       context: context,
       isScrollControlled: true,
+      // On a wide window it opens at the message, like its menu.
+      anchor: anchor != null && anchor.mounted ? anchor : null,
+      anchorPoint: at,
       builder: (context) => SafeArea(
         child: Padding(
           // Above the keyboard while searching.

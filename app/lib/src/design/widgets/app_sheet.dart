@@ -8,33 +8,13 @@ import 'package:flutter/rendering.dart';
 import '../customization/props/props.dart';
 import '../theme/shapes.dart';
 import '../theme/style_context.dart';
+import '../layout/breakpoints.dart';
 import 'adaptive_sheet.dart';
+import 'app_sheet_scope.dart';
+import 'docked_panel.dart';
 import 'glass_surface.dart';
 
-/// Marks the subtree as content of [showAppSheet]'s frosted chrome.
-///
-/// Content containers that paint their own glass as a body should pass
-/// `embedded: AppSheetScope.inSheetOf(context)` (or an explicit
-/// `inBottomSheet` flag) so the sheet owns the frost and the body stays
-/// transparent.
-class AppSheetScope extends InheritedWidget {
-  const AppSheetScope({super.key, this.docked = false, required super.child});
-
-  /// A full-height panel at the side of a wide window, which paints its own
-  /// glass as a sheet does but has room for a top that stays.
-  final bool docked;
-
-  /// Whether [context] sits inside a [showAppSheet] glass host.
-  static bool inSheetOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<AppSheetScope>() != null;
-
-  /// Whether [context] sits inside a bottom sheet, where what stands around a
-  /// list scrolls with it.
-  static bool inBottomSheetOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<AppSheetScope>()?.docked == false;
-
-  @override
-  bool updateShouldNotify(covariant AppSheetScope oldWidget) => docked != oldWidget.docked;
-}
+export 'app_sheet_scope.dart';
 
 /// Drag handle painted *inside* [GlassSurface] so it never sits on clear
 /// Material chrome (Material's own handle is drawn above the builder).
@@ -297,6 +277,39 @@ Future<T?> showAppSheet<T>(
   bool fullScreen = true,
   bool aboveKeyboard = true,
   double maxWidth = 640,
+}) {
+  // A page-like sheet on a wide window is a panel beside the page, like the
+  // profile; only a sheet that is meant to fill the window (a file, the
+  // assistant) stays at the bottom.
+  final fillsWindow = maxWidth.isInfinite || !aboveKeyboard;
+  if (!fillsWindow && MediaQuery.sizeOf(context).width >= Breakpoints.expanded) {
+    return showDockedPanel<T>(
+      context: context,
+      width: math.max(440, maxWidth),
+      builder: (_) => SafeArea(
+        child: Align(alignment: Alignment.topCenter, child: _SheetScroll(child: child)),
+      ),
+    );
+  }
+  return _showBottomSheet<T>(
+    context,
+    child,
+    heightFactor: heightFactor,
+    showDragHandle: showDragHandle,
+    fullScreen: fullScreen,
+    aboveKeyboard: aboveKeyboard,
+    maxWidth: maxWidth,
+  );
+}
+
+Future<T?> _showBottomSheet<T>(
+  BuildContext context,
+  Widget child, {
+  required double? heightFactor,
+  required bool showDragHandle,
+  required bool fullScreen,
+  required bool aboveKeyboard,
+  required double maxWidth,
 }) => showAdaptiveSheet<T>(
   context,
   maxWidth: maxWidth,
