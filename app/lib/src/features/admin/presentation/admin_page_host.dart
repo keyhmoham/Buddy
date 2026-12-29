@@ -244,7 +244,13 @@ class AdminPageHostState extends State<AdminPageHost> {
     onChanged: (_) => update(() {}),
     trailing: actions.isEmpty && trailing == null
         ? null
-        : Row(mainAxisSize: MainAxisSize.min, children: [PageActions(actions), ?trailing]),
+        : LayoutBuilder(
+            builder: (context, constraints) => Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: constraints.hasBoundedHeight ? CrossAxisAlignment.stretch : CrossAxisAlignment.center,
+              children: [PageActions(actions), ?trailing],
+            ),
+          ),
   );
 
   /// A page about a list. On a phone the list comes first, since the filters

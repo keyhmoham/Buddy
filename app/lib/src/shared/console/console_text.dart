@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/l10n.dart';
@@ -120,6 +121,46 @@ class ConsoleGrid extends StatelessWidget {
   final double minTileWidth;
   final double spacing;
 
+  Widget _row(List<Widget> line, int count) {
+    final sections = line.whereType<ConsoleSection>().toList();
+    // The title lines of neighbours take the same room, drawn or not.
+    final about = sections.any((s) => (s.subtitle ?? '').isNotEmpty);
+    final lead = sections.firstOrNull;
+    Widget fitted(Widget child) {
+      if (child is ConsoleSection) {
+        return ConsoleSection(
+          title: child.title,
+          subtitle: (child.subtitle ?? '').isEmpty && about ? ' ' : child.subtitle,
+          trailing: child.trailing,
+          more: child.more,
+          onMore: child.onMore,
+          fill: true,
+          child: child.child,
+        );
+      }
+      if (child is ConsoleFigure && lead != null) {
+        return LayoutBuilder(
+          builder: (context, constraints) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Opacity(
+                opacity: 0,
+                child: ExcludeSemantics(child: ConsoleTitle(lead.title, subtitle: about ? ' ' : null)),
+              ),
+              if (constraints.hasBoundedHeight) Expanded(child: child) else child,
+            ],
+          ),
+        );
+      }
+      return child;
+    }
+
+    return EqualHeightRow(
+      spacing: spacing,
+      children: [for (var i = 0; i < count; i++) i < line.length ? fitted(line[i]) : const SizedBox.shrink()],
+    );
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
@@ -143,6 +184,18 @@ class ConsoleGrid extends StatelessWidget {
                   ],
                 ),
               ),
+            ],
+          ],
+        );
+      }
+      if (count > 1) {
+        // Cards side by side start on one line, end on one line and share the
+        // columns, also on the last row.
+        return Column(
+          children: [
+            for (final (i, line) in children.slices(count).indexed) ...[
+              if (i > 0) SizedBox(height: spacing),
+              _row(line, count),
             ],
           ],
         );
@@ -209,4 +262,74 @@ extension ConsoleFeedback on State {
   void tellFailure(Object? _, AsyncValue<Object?> read) {
     if (read.hasError && !read.isLoading) tell(errorText(read.error!));
   }
+}
+
+/// Cells of one width, side by side, all as tall as the tallest. Unlike
+/// [IntrinsicHeight] it asks no cell for intrinsic sizes (a chart that reads
+/// its width cannot give them): it lays each out once to see its height, and
+/// again at the tallest.
+class EqualHeightRow extends MultiChildRenderObjectWidget {
+  const EqualHeightRow({super.key, required this.spacing, required super.children});
+  final double spacing;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderEqualHeightRow(spacing);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderEqualHeightRow renderObject) => renderObject.spacing = spacing;
+}
+
+class _RowData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderEqualHeightRow extends RenderBox
+    with ContainerRenderObjectMixin<RenderBox, _RowData>, RenderBoxContainerDefaultsMixin<RenderBox, _RowData> {
+  _RenderEqualHeightRow(this._spacing);
+
+  double _spacing;
+  set spacing(double value) {
+    if (value == _spacing) return;
+    _spacing = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _RowData) child.parentData = _RowData();
+  }
+
+  double _cell(BoxConstraints c) => (c.maxWidth - _spacing * (childCount - 1)) / childCount;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final w = _cell(constraints);
+    var h = 0.0;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      h = math.max(h, child.getDryLayout(BoxConstraints(minWidth: w, maxWidth: w)).height);
+    }
+    return constraints.constrain(Size(constraints.maxWidth, h));
+  }
+
+  @override
+  void performLayout() {
+    final w = _cell(constraints);
+    var h = 0.0;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      child.layout(BoxConstraints(minWidth: w, maxWidth: w), parentUsesSize: true);
+      h = math.max(h, child.size.height);
+    }
+    var x = 0.0;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      child.layout(BoxConstraints.tightFor(width: w, height: h));
+      (child.parentData! as _RowData).offset = Offset(x, 0);
+      x += w + _spacing;
+    }
+    size = constraints.constrain(Size(constraints.maxWidth, h));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }

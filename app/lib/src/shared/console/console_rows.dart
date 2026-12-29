@@ -96,26 +96,32 @@ class PageActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phone = MediaQuery.sizeOf(context).width < Breakpoints.compact;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: context.space(8),
-      children: [
-        for (final a in actions)
-          if (phone)
-            RoundAction(icon: a.icon, tooltip: context.l10n.dataLoose(a.label), onPressed: a.onTap, primary: a.main)
-          else if (a.main)
-            FilledButton.icon(
-              onPressed: a.onTap,
-              icon: Icon(a.icon, size: context.iconSize(18)),
-              label: ConsoleText(a.label),
-            )
-          else
-            OutlinedButton.icon(
-              onPressed: a.onTap,
-              icon: Icon(a.icon, size: context.iconSize(18)),
-              label: ConsoleText(a.label),
-            ),
-      ],
+    // As tall as what stands beside them, once that is known.
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: !phone && constraints.hasBoundedHeight
+            ? CrossAxisAlignment.stretch
+            : CrossAxisAlignment.center,
+        spacing: context.space(8),
+        children: [
+          for (final a in actions)
+            if (phone)
+              RoundAction(icon: a.icon, tooltip: context.l10n.dataLoose(a.label), onPressed: a.onTap, primary: a.main)
+            else if (a.main)
+              FilledButton.icon(
+                onPressed: a.onTap,
+                icon: Icon(a.icon, size: context.iconSize(18)),
+                label: ConsoleText(a.label),
+              )
+            else
+              OutlinedButton.icon(
+                onPressed: a.onTap,
+                icon: Icon(a.icon, size: context.iconSize(18)),
+                label: ConsoleText(a.label),
+              ),
+        ],
+      ),
     );
   }
 }
