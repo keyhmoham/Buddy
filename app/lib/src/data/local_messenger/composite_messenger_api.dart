@@ -432,6 +432,21 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, Messe
       : node.forward(chatId, messageIds, toChatId, hideAuthor: hideAuthor);
 
   @override
+  Future<List<ForwardResult>> forwardMany(
+    String chatId,
+    List<String> messageIds,
+    List<String> targets, {
+    bool hideAuthor = false,
+    String comment = '',
+  }) => isLocalChat(chatId) || targets.any(isLocalChat)
+      ? Future.error(_nodeOnly)
+      : node.forwardMany(chatId, messageIds, targets, hideAuthor: hideAuthor, comment: comment);
+
+  @override
+  Future<String> keepMedia(String mediaUrl, {String chat = ''}) =>
+      chat.isNotEmpty && isLocalChat(chat) ? Future.error(_nodeOnly) : node.keepMedia(mediaUrl, chat: chat);
+
+  @override
   Future<String> startThread(String chatId, String messageId, String name) =>
       isLocalChat(chatId) ? Future.error(_nodeOnly) : node.startThread(chatId, messageId, name);
 

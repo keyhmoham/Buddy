@@ -4237,5 +4237,11 @@
   "fromTheAppsSettings": "از تنظیمات برنامه",
   "aTokenFromTheApp": "توکنی از برنامه",
   "accessTokenShort": "توکن",
-  "developerRole": "توسعه‌دهنده"
+  "developerRole": "توسعه‌دهنده",
+  "forwardHideName": "پنهان کردن نام فرستنده",
+  "forwardHideNameHint": "به‌عنوان پیام خودتان و بدون «بازارسال از» فرستاده می‌شود",
+  "forwardDecillionFilter": "دسیلیون",
+  "forwardSelectedCount": "{count} انتخاب شد",
+  "forwardSkippedCount": "{count, plural, other{{count} پیام منتقل نشد}}",
+  "forwardAcrossHint": "پیام‌ها به هر گفتگو در هر پیام‌رسانی می‌روند و فایل‌ها هم همراهشان هستند."
 }

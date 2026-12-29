@@ -6364,5 +6364,13 @@
   "fromTheAppsSettings": "From the app’s settings",
   "aTokenFromTheApp": "A token from the app",
   "accessTokenShort": "Token",
-  "developerRole": "Developer"
+  "developerRole": "Developer",
+  "forwardHideName": "Hide the name of the sender",
+  "forwardHideNameHint": "Sent as your own message, without “Forwarded from”",
+  "forwardDecillionFilter": "Decillion",
+  "forwardSelectedCount": "{count} selected",
+  "@forwardSelectedCount": {"placeholders": {"count": {"type": "num"}}},
+  "forwardSkippedCount": "{count, plural, =1{1 message could not be carried over} other{{count} messages could not be carried over}}",
+  "@forwardSkippedCount": {"placeholders": {"count": {"type": "num"}}},
+  "forwardAcrossHint": "Messages go to any chat, on any messenger. Files travel with them."
 }

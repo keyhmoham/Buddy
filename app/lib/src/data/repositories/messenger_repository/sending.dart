@@ -312,6 +312,24 @@ mixin _MessengerSending on _MessengerBase {
     unawaited(_syncMessages(toChatId));
   }
 
+  /// Forwards messages to several chats of any network or login. Each result says whether that chat got them.
+  Future<List<ForwardResult>> forwardMany(
+    String chatId,
+    List<String> messageIds,
+    List<String> targets, {
+    bool hideAuthor = false,
+    String comment = '',
+  }) async {
+    final out = await api.forwardMany(chatId, messageIds, targets, hideAuthor: hideAuthor, comment: comment);
+    for (final r in out) {
+      if (r.ok) unawaited(_syncMessages(r.to));
+    }
+    return out;
+  }
+
+  /// Keeps a chat's file as a Decillion file of the person's own; its id goes into a Decillion message.
+  Future<String> keepMedia(String mediaUrl, {String chat = ''}) => api.keepMedia(mediaUrl, chat: chat);
+
   /// Starts a thread under a message and makes the new chat known, so that it can be opened.
   Future<String> startThread(String chatId, String messageId, String name) async {
     final id = await api.startThread(chatId, messageId, name);

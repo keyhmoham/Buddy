@@ -13,7 +13,6 @@ abstract class _BridgedRoomPageBase extends ConsumerState<BridgedRoomPage> {
     api: widget.api,
     chatId: widget.chatId,
     onError: (e) => say(errorText(e)),
-    onForwarded: (t) => say(context.l10n.forwardedTo(t)),
     onThreadStarted: _openThread,
   );
 

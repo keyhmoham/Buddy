@@ -62,7 +62,8 @@ import 'app_localizations_fa.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -70,7 +71,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -82,15 +84,19 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('fa')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('fa'),
+  ];
 
   /// Settings: caption of the language picker.
   ///
@@ -2550,7 +2556,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{integer} added · {integer2} updated · {integer3} unchanged, at Vercel\'\'s price +{compactDecimal}%.'**
-  String addedUpdatedUnchangedAtVercelS(num integer, num integer2, num integer3, Object compactDecimal);
+  String addedUpdatedUnchangedAtVercelS(
+    num integer,
+    num integer2,
+    num integer3,
+    Object compactDecimal,
+  );
 
   /// No description provided for @needAPriceBeforeTheyAre.
   ///
@@ -2562,7 +2573,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} imported before are no longer listed by Vercel (kept, remove them if unused): {value}{value2}'**
-  String importedBeforeAreNoLongerListed(num count, Object value, Object value2);
+  String importedBeforeAreNoLongerListed(
+    num count,
+    Object value,
+    Object value2,
+  );
 
   /// No description provided for @remove2.
   ///
@@ -7320,7 +7335,10 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{formatLedgerUsdPerMillion} input · {formatLedgerUsdPerMillion2} output per 1M tokens'**
-  String inputOutputPer1mTokens(Object formatLedgerUsdPerMillion, Object formatLedgerUsdPerMillion2);
+  String inputOutputPer1mTokens(
+    Object formatLedgerUsdPerMillion,
+    Object formatLedgerUsdPerMillion2,
+  );
 
   /// No description provided for @computerSize.
   ///
@@ -8724,7 +8742,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{compactDecimal} vCPU · {value} GB · {image} · {compactDecimal2} min'**
-  String vcpuGbMin(Object compactDecimal, Object value, Object image, Object compactDecimal2);
+  String vcpuGbMin(
+    Object compactDecimal,
+    Object value,
+    Object image,
+    Object compactDecimal2,
+  );
 
   /// No description provided for @runACommand.
   ///
@@ -15072,7 +15095,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{where} — {image}:{port}{path}. To run it elsewhere or from another image, create a new app.'**
-  String toRunItElsewhereOrFrom(Object where, Object image, Object port, Object path);
+  String toRunItElsewhereOrFrom(
+    Object where,
+    Object image,
+    Object port,
+    Object path,
+  );
 
   /// No description provided for @toRunItElsewhereCreateA.
   ///
@@ -17778,7 +17806,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{prefix}…{last4} · {calls} calls · last used {date}'**
-  String partnerKeyUsage(Object prefix, Object last4, Object calls, Object date);
+  String partnerKeyUsage(
+    Object prefix,
+    Object last4,
+    Object calls,
+    Object date,
+  );
 
   /// No description provided for @vcpuAndMemory.
   ///
@@ -20442,7 +20475,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{created} created, {updated} updated, {unchanged} unchanged'**
-  String createdUpdatedUnchanged(Object created, Object updated, Object unchanged);
+  String createdUpdatedUnchanged(
+    Object created,
+    Object updated,
+    Object unchanged,
+  );
 
   /// No description provided for @fromTheDirectory.
   ///
@@ -20887,9 +20924,46 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Developer'**
   String get developerRole;
+
+  /// No description provided for @forwardHideName.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the name of the sender'**
+  String get forwardHideName;
+
+  /// No description provided for @forwardHideNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent as your own message, without “Forwarded from”'**
+  String get forwardHideNameHint;
+
+  /// No description provided for @forwardDecillionFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Decillion'**
+  String get forwardDecillionFilter;
+
+  /// No description provided for @forwardSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String forwardSelectedCount(num count);
+
+  /// No description provided for @forwardSkippedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 message could not be carried over} other{{count} messages could not be carried over}}'**
+  String forwardSkippedCount(num count);
+
+  /// No description provided for @forwardAcrossHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages go to any chat, on any messenger. Files travel with them.'**
+  String get forwardAcrossHint;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -20898,7 +20972,8 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en', 'fa'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['en', 'fa'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
