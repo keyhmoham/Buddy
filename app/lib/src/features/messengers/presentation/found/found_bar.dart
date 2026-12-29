@@ -46,46 +46,17 @@ class FoundPostBar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final deeds = actions.search.deeds;
     final can = found.hit.can;
-    Widget one(String act, IconData icon, String label, VoidCallback onTap, {bool on = false, Color? color}) {
-      final c = on ? (color ?? scheme.primary) : scheme.onSurfaceVariant;
-      final n = act == FoundActs.delete ? 0 : deeds.count(found, act);
-      return Semantics(
-        button: true,
-        toggled: act == FoundActs.like || act == FoundActs.repost ? on : null,
-        label: label,
-        child: InkWell(
+    Widget one(String act, IconData icon, String label, VoidCallback onTap, {bool on = false, Color? color}) =>
+        FoundAct(
           key: ValueKey('found-$act-${found.hit.id}'),
-          customBorder: context.style.shapeOf(context.corners(20)),
+          icon: icon,
+          label: label,
+          count: act == FoundActs.delete ? 0 : deeds.count(found, act),
+          toggles: act == FoundActs.like || act == FoundActs.repost,
+          on: on,
+          color: color,
           onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 40, minWidth: 48),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 6)),
-                  child: Icon(icon, size: context.iconSize(19), color: c),
-                ),
-                if (n > 0)
-                  Padding(
-                    padding: context.insetsDirectional(const EdgeInsetsDirectional.only(end: 6)),
-                    child: ExcludeSemantics(
-                      child: Text(
-                        shortCount(context, n),
-                        style: TextStyle(
-                          fontSize: context.text.label,
-                          fontWeight: on ? context.weight(700) : FontWeight.w400,
-                          color: c,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
+        );
 
     final liked = deeds.did(found, FoundActs.like), reposted = deeds.did(found, FoundActs.repost);
     return Padding(
@@ -135,6 +106,7 @@ class FoundPostBar extends StatelessWidget {
                 ),
               ),
             ),
+          if (can.contains(FoundActs.save)) SaveAct(found: found, actions: actions),
           if (can.contains(FoundActs.delete))
             one(
               FoundActs.delete,
@@ -144,6 +116,98 @@ class FoundPostBar extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// One thing to do with a post: its icon, and how many did it.
+class FoundAct extends StatelessWidget {
+  const FoundAct({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.count = 0,
+    this.toggles = false,
+    this.on = false,
+    this.color,
+    this.countBelow = false,
+  });
+  final IconData icon;
+  final String label;
+  final int count;
+
+  /// The number goes under the icon, so that the icons of a list stand in one line whatever their numbers.
+  final bool countBelow;
+
+  /// It can be done and taken back.
+  final bool toggles;
+  final bool on;
+
+  /// What it takes when it is done; the accent by default.
+  final Color? color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final c = on ? (color ?? scheme.primary) : scheme.onSurfaceVariant;
+    return Semantics(
+      button: true,
+      toggled: toggles ? on : null,
+      label: label,
+      child: InkWell(
+        customBorder: context.style.shapeOf(context.corners(20)),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+          child: Flex(
+            direction: countBelow ? Axis.vertical : Axis.horizontal,
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: countBelow ? MainAxisAlignment.center : MainAxisAlignment.start,
+            children: [
+              Padding(
+                padding: context.insets(const EdgeInsets.symmetric(horizontal: 6)),
+                child: Icon(icon, size: context.iconSize(20), color: c),
+              ),
+              if (count > 0)
+                Padding(
+                  padding: context.insetsDirectional(EdgeInsetsDirectional.only(end: countBelow ? 0 : 6)),
+                  child: ExcludeSemantics(
+                    child: Text(
+                      shortCount(context, count),
+                      style: TextStyle(
+                        fontSize: countBelow ? context.text.small : context.text.label,
+                        fontWeight: on ? context.weight(700) : FontWeight.w400,
+                        color: c,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Keeps a post among the person's saved ones at the network.
+class SaveAct extends StatelessWidget {
+  const SaveAct({super.key, required this.found, required this.actions});
+  final FoundAt found;
+  final FoundActions actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = actions.search.deeds.did(found, FoundActs.save);
+    return FoundAct(
+      key: ValueKey('found-save-${found.hit.id}'),
+      icon: on ? AppIcons.bookmarkFilled : AppIcons.bookmark,
+      label: inlineText(context, 'Save', 'ذخیره'),
+      toggles: true,
+      on: on,
+      onTap: () => unawaited(actions.act(context, found, FoundActs.save)),
     );
   }
 }

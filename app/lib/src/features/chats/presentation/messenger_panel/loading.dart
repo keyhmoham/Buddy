@@ -58,6 +58,7 @@ mixin _ChatListLoading on _ChatListBase {
   /// Reads both lists again (a pull on the list).
   Future<void> _refresh() async {
     unawaited(ref.read(messengersProvider)?.refreshChats());
+    unawaited(ref.read(placeProvider(Places.stories).notifier).refresh());
     await _does.refresh();
   }
 }

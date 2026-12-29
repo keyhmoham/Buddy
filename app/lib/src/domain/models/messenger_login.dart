@@ -87,6 +87,7 @@ class MessengerPlatform {
     this.error = '',
     this.onDevice = false,
     this.finds = const [],
+    this.places = const [],
   });
   final String id;
   final String name;
@@ -113,6 +114,9 @@ class MessengerPlatform {
   /// What the network can be searched for from Explore. Empty when the node cannot search it.
   final List<FindOffer> finds;
 
+  /// What it has to read besides chats ([Places]): a feed, stories, reels. Empty for a network of chats only.
+  final List<String> places;
+
   bool get isUp => state == 'up';
   bool get canLogin => isUp && flows.isNotEmpty;
 
@@ -132,6 +136,7 @@ class MessengerPlatform {
       logins: messengerList(j['logins'], (m) => MessengerLogin.fromJson(m, platform: id)),
       error: messengerStr(j['error']),
       finds: messengerList(j['finds'], FindOffer.fromJson),
+      places: [for (final p in (j['places'] as List? ?? const [])) '$p'],
     );
   }
 }

@@ -9,7 +9,9 @@ import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_shape.dart';
 import '../../design/widgets/app_menu.dart';
+import '../../design/widgets/corner_clip.dart';
 import '../../design/widgets/docked_panel.dart';
+import '../../design/widgets/near_end.dart';
 import '../../design/widgets/page_app_bar.dart';
 import '../../design/widgets/page_metrics.dart';
 import '../../design/widgets/page_parts.dart';
@@ -62,16 +64,40 @@ class _ProfilePageState<M extends ProfileModel> extends State<ProfilePage<M>> {
         body: SafeArea(
           child: view == null && _model.error.isNotEmpty
               ? _Failed(message: _model.error, onRetry: _model.load)
-              : RefreshIndicator(
-                  onRefresh: _model.load,
-                  child: ListView(
-                    padding: EdgeInsets.fromLTRB(context.metrics.gutter, 0, context.metrics.gutter, context.space(32)),
-                    children: [view == null ? const ProfileSkeleton() : ProfileContent(view)],
-                  ),
-                ),
+              : RefreshIndicator(onRefresh: _model.load, child: _scroll(context, view)),
         ),
       );
     },
+  );
+}
+
+/// The profile, and under it the long list some have.
+Widget _scroll(BuildContext context, ProfileView? view) {
+  final side = context.metrics.gutter, end = context.space(32);
+  final top = view == null ? const ProfileSkeleton() : ProfileContent(view);
+  final feed = view?.feed;
+  if (feed == null) return ListView(padding: EdgeInsets.fromLTRB(side, 0, side, end), children: [top]);
+  return NearEnd(
+    onNear: feed.onNearEnd ?? () {},
+    within: 700,
+    fill: true,
+    child: CustomScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: side),
+          sliver: SliverMainAxisGroup(
+            slivers: [
+              SliverToBoxAdapter(child: top),
+              if (feed.above != null) SliverToBoxAdapter(child: feed.above),
+              feed.sliver,
+              if (feed.below != null) SliverToBoxAdapter(child: feed.below),
+            ],
+          ),
+        ),
+        SliverToBoxAdapter(child: SizedBox(height: end)),
+      ],
+    ),
   );
 }
 
@@ -85,6 +111,14 @@ class ProfileContent extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      if (view.banner case final banner?)
+        Padding(
+          padding: context.insets(const EdgeInsets.only(bottom: 16)),
+          child: CornerClip(
+            corners: context.corners(AppShape.inner),
+            child: SizedBox(height: 120, child: banner),
+          ),
+        ),
       ProfileHero(
         avatar: view.avatar,
         name: view.name,

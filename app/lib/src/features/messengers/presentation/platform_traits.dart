@@ -16,6 +16,7 @@ class PlatformTraits {
     required this.short,
     required this.connectHint,
     this.identifierKeyboard = TextInputType.text,
+    this.picturesFirst = false,
   });
 
   final Color color;
@@ -28,6 +29,10 @@ class PlatformTraits {
 
   /// What the keyboard offers when typing who to message.
   final TextInputType identifierKeyboard;
+
+  /// Its posts are pictures and videos with a few words, not words that may have a picture: they are drawn the picture
+  /// first, and many of them stand as a grid.
+  final bool picturesFirst;
 
   static const generic = PlatformTraits(
     color: Color(0xFF607D8B),
@@ -64,6 +69,7 @@ class PlatformTraits {
       color: Color(0xFFE4405F),
       short: 'IG',
       connectHint: 'Sign in to Instagram on a computer and paste the request here.',
+      picturesFirst: true,
     ),
     'gmessages': PlatformTraits(
       color: Color(0xFF1A73E8),

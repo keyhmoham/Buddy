@@ -40,7 +40,7 @@ import '../../explore/presentation/explore_search.dart';
 import '../../explore/presentation/explore_search_header.dart';
 import '../../messengers/presentation/bridged_chat_view.dart';
 import '../../settings/presentation/profile_menu.dart';
-import 'following_feed.dart';
+import 'followed_posts.dart';
 import 'following_page.dart';
 import 'home_tab_bar.dart';
 
@@ -245,8 +245,10 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen> with Ticker
                         ColorProps.feed,
                         child: ExploreLanding(
                           search: exploreSearch,
-                          posts: ref.watch(followingFeedProvider).records,
-                          onFollowing: () => unawaited(_openFollowing()),
+                          followed: FollowedPreview(
+                            onMore: () => unawaited(_openFollowing()),
+                            shown: !phone || _mobileSlot == FeatureSlots.homeExplore,
+                          ),
                           shown: !phone || _mobileSlot == FeatureSlots.homeExplore,
                         ),
                       ),

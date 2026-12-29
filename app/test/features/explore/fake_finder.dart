@@ -102,6 +102,9 @@ class FakeFinderApi extends FakeMessengerApi implements MessengerFinder, ChatSea
   final Map<String, Object> pages = {};
   final paged = <String>[], firsts = <String>[];
 
+  /// Asked before [pages], where the answer depends on the network.
+  FoundPage? Function(String platform, String target, String cursor)? onPage;
+
   @override
   Future<FoundPage> foundPage(
     String platform,
@@ -113,7 +116,7 @@ class FakeFinderApi extends FakeMessengerApi implements MessengerFinder, ChatSea
   }) async {
     final key = [target, if (tab.isNotEmpty) tab, if (cursor.isNotEmpty) cursor].join('/');
     paged.add('$platform:$key${hitsOnly ? '/hits' : ''}');
-    final a = pages[key];
+    final a = onPage?.call(platform, target, cursor) ?? pages[key];
     if (a is Exception) throw a;
     return a as FoundPage? ?? (throw const GatewayException('not_found', 'Not found'));
   }
@@ -152,6 +155,7 @@ class FakeFinderApi extends FakeMessengerApi implements MessengerFinder, ChatSea
 
   @override
   Future<String> firstMessage(String platform, String login, String target, String text) async {
+    if (refuse != null) throw refuse!;
     firsts.add('$target:$text');
     return 'chat1';
   }
@@ -201,11 +205,18 @@ const blueskyFinds = [
 ];
 const twitterFinds = [FindOffer(kind: 'people', careful: 'account_risk')];
 
-MessengerPlatform findPlatform(String id, String name, List<FindOffer> finds, {bool login = true}) => MessengerPlatform(
+MessengerPlatform findPlatform(
+  String id,
+  String name,
+  List<FindOffer> finds, {
+  bool login = true,
+  List<String> places = const [],
+}) => MessengerPlatform(
   id: id,
   name: name,
   state: 'up',
   support: 'supported',
   finds: finds,
+  places: places,
   logins: [if (login) MessengerLogin(id: 'l-$id', name: name, state: 'CONNECTED', platform: id)],
 );

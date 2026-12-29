@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../design/layout/app_layout.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
@@ -13,12 +15,19 @@ import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/near_end.dart';
 import '../../../design/widgets/page_app_bar.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/page_tiles.dart';
+import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../domain/models/messenger_find.dart';
 import '../../../shared/rich_text/post_editor.dart';
-import '../../posts/presentation/feed_post_card.dart';
+import '../../messengers/data/place_reads.dart';
+import '../../messengers/presentation/network_mark.dart';
+import 'followed_posts.dart';
 import 'following_feed.dart';
 
-/// The Following feed as its own page: posts, load-more, and Post.
+/// Everything those the person follows posted, in Decillion and on their networks, and the way to post in Decillion.
 class FollowingPage extends ConsumerStatefulWidget {
   const FollowingPage({super.key});
 
@@ -27,14 +36,21 @@ class FollowingPage extends ConsumerStatefulWidget {
 }
 
 class _FollowingPageState extends ConsumerState<FollowingPage> {
+  static final _networks = placeProvider(Places.feed);
+
   FollowingFeedNotifier get _feed => ref.read(followingFeedProvider.notifier);
+
+  /// Whose posts are shown: everyone's, Decillion's or one network's.
+  String _only = '';
 
   @override
   void initState() {
     super.initState();
     // A fresh look at the feed, once the page is up.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(_feed.load());
+      if (!mounted) return;
+      unawaited(_feed.load());
+      unawaited(ref.read(_networks.notifier).ask());
     });
   }
 
@@ -49,7 +65,19 @@ class _FollowingPageState extends ConsumerState<FollowingPage> {
   @override
   Widget build(BuildContext context) {
     final feed = ref.watch(followingFeedProvider);
-    final pad = AppLayout.columnMargin(context, MediaQuery.sizeOf(context).width);
+    final networks = ref.watch(_networks);
+    // One tab for each network that has a feed, whatever the number of its accounts.
+    final sources = [
+      '',
+      FollowedPosts.decillion,
+      ...{for (final l in networks.lists) l.source.platform},
+    ];
+    final only = sources.contains(_only) ? _only : '';
+    final all = FollowedPosts.of(feed, networks, only: only);
+    final failed = [
+      for (final l in networks.failed)
+        if (only.isEmpty || only == l.source.platform) l,
+    ];
     return Scaffold(
       appBar: PageAppBar(
         title: Text(appL10n.data('Following')),
@@ -64,36 +92,94 @@ class _FollowingPageState extends ConsumerState<FollowingPage> {
           ),
         ],
       ),
-      body: Builder(
-        builder: (context) {
-          final posts = feed.posts;
-          if (posts.isEmpty) {
-            return _EmptyFeed(message: context.l10n.nothingHereYetFollowPeopleOr, hint: '', icon: AppIcons.feed);
-          }
-          return NearEnd(
-            onNear: () => unawaited(_feed.loadMore()),
-            child: ListView.builder(
-              padding: EdgeInsets.fromLTRB(pad, context.space(8), pad, context.space(32)),
-              itemCount: posts.length + (feed.loadingMore ? 1 : 0),
-              itemBuilder: (context, index) {
-                if (index >= posts.length) return const SkeletonPost();
-                final post = posts[index];
-                final id = post.serverId ?? '';
-                return FeedPostCard(
-                  key: ValueKey('feed-post-$id'),
-                  post: post,
-                  onToggleLike: () => _feed.toggleLike(id, post.liked),
-                  onEdited: (body) => _feed.edited(id, body),
-                  onDeleted: () => _feed.deleted(id),
-                  onShared: _feed.load,
-                );
-              },
-            ),
+      body: LayoutBuilder(
+        builder: (context, box) {
+          // The room there is: on a wide window this page is a panel beside the chat.
+          final pad = AppLayout.columnMargin(context, box.maxWidth);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (sources.length > 2)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(pad, context.space(4), pad, 0),
+                  child: SegmentedTabBar(
+                    key: const ValueKey('followed-sources'),
+                    labels: [
+                      for (final s in sources)
+                        switch (s) {
+                          '' => inlineText(context, 'All', 'همه'),
+                          FollowedPosts.decillion => 'Decillion',
+                          _ => networkName(s),
+                        },
+                    ],
+                    selectedIndex: sources.indexOf(only),
+                    onTap: (i) => setState(() => _only = sources[i]),
+                  ),
+                ),
+              Expanded(child: _posts(context, all, failed, pad)),
+            ],
           );
         },
       ),
     );
   }
+
+  Future<void> _refresh() => Future.wait([_feed.load(), ref.read(_networks.notifier).refresh()]);
+
+  Widget _posts(BuildContext context, FollowedPosts all, List<PlaceList> failed, double pad) {
+    final posts = all.posts;
+    final around = EdgeInsets.fromLTRB(pad, context.space(8), pad, context.space(32));
+    if (posts.isEmpty && failed.isEmpty) {
+      return all.waiting
+          ? ListView(padding: around, children: const [SkeletonPost(), SkeletonPost()])
+          : _EmptyFeed(message: context.l10n.nothingHereYetFollowPeopleOr, hint: '', icon: AppIcons.feed);
+    }
+    final goesOn = all.here || all.there.isNotEmpty;
+    return RefreshIndicator(
+      onRefresh: _refresh,
+      child: NearEnd(
+        onNear: () => all.more(ref),
+        within: 900,
+        child: ListView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: around,
+          itemCount: failed.length + posts.length + (goesOn ? 1 : 0),
+          itemBuilder: (context, index) {
+            if (index < failed.length) return _Failed(failed[index], onRetry: ref.read(_networks.notifier).retry);
+            final i = index - failed.length;
+            return i < posts.length ? FollowedPostCard(posts[i]) : const SkeletonPost();
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// An account whose posts could not be read; the others are there.
+class _Failed extends StatelessWidget {
+  const _Failed(this.list, {required this.onRetry});
+  final PlaceList list;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: context.insets(const EdgeInsets.only(bottom: 8)),
+    child: ListCard(
+      children: [
+        AppRow(
+          leading: const IconTile(AppIcons.cloudOff, warning: true),
+          title: inlineText(
+            context,
+            'The posts of ${list.source.name} did not load',
+            'پست‌های ${list.source.name} بارگذاری نشد',
+          ),
+          titleLines: 2,
+          subtitle: Text(errorText(list.error), style: AppRow.subtitleStyle(context)),
+          end: TextButton(onPressed: () => unawaited(onRetry()), child: Text(context.l10n.tryAgain)),
+        ),
+      ],
+    ),
+  );
 }
 
 class _EmptyFeed extends StatelessWidget {

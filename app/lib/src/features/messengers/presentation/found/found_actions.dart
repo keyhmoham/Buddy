@@ -121,8 +121,31 @@ class FoundActions {
   static bool canJoin(FoundAt f) =>
       f.hit.open == 'peek' && !f.hit.joined && f.source.login.isNotEmpty && f.hit.message == null;
 
-  Future<void> _openPage(BuildContext context, FoundAt f) =>
-      showPageOrDock<void>(context, (_) => page(f, this));
+  /// The page of [f], whatever a tap on it usually does.
+  Future<void> openPage(BuildContext context, FoundAt f) => _openPage(context, f);
+
+  /// The page of who wrote [f].
+  Future<void> openAuthor(BuildContext context, FoundAt f) async {
+    final h = f.hit;
+    if (h.author.isEmpty) return;
+    await _openPage(
+      context,
+      FoundAt(
+        f.source,
+        Found(
+          kind: FindKinds.people,
+          id: h.author,
+          title: h.title,
+          handle: h.handle,
+          avatar: h.avatar,
+          verified: h.verified,
+          open: 'page',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openPage(BuildContext context, FoundAt f) => showPageOrDock<void>(context, (_) => page(f, this));
 
   /// A link in something found. One to a page Buddy can draw opens here.
   Future<void> link(BuildContext context, String url) async {
@@ -168,6 +191,7 @@ class FoundActions {
 
   static String _kindOf(String target) => switch (target) {
     _ when target.startsWith('#') => FindKinds.tag,
+    _ when target.startsWith('post:') => FindKinds.posts,
     _ when target.contains('/app.bsky.feed.post/') => FindKinds.posts,
     _ when target.contains('/app.bsky.feed.generator/') => FindKinds.feeds,
     _ when target.contains('/app.bsky.graph.starterpack/') => FindKinds.packs,
@@ -235,7 +259,7 @@ class FoundActions {
 
   /// A chat with the person of a page. Without an account on their network, connecting one comes first.
   Future<void> write(BuildContext context, FoundAt f) async {
-    if (f.source.login.isEmpty) return AppRoutes.current.openMessengerSettings(context);
+    if (!_canAct(context, f)) return;
     try {
       final id = await _finder.startFound(f.source.platform, f.source.login, f.hit.id);
       if (context.mounted) await _openChat(context, id);

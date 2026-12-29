@@ -59,6 +59,9 @@ MessengerLink? messengerLinkOf(Uri u) {
       return u.fragment.startsWith('p/') || u.fragment.startsWith('eu/')
           ? MessengerLink('signal', LinkOpens.start, '$u')
           : null;
+    case 'instagram.com' || 'www.instagram.com':
+      final target = instagramTarget(p);
+      return target.isEmpty ? null : MessengerLink('instagram', LinkOpens.page, target);
     default:
       final target = blueskyTarget('$u');
       return target.isEmpty ? null : MessengerLink('bluesky', LinkOpens.page, target);
@@ -127,4 +130,42 @@ String blueskyTarget(String url) {
     ['hashtag', final tag] => '#$tag',
     _ => '',
   };
+}
+
+final _instagramName = RegExp(r'^[A-Za-z0-9_.]{1,30}$');
+final _instagramCode = RegExp(r'^[A-Za-z0-9_-]{5,11}$');
+
+/// Pages of the website itself, which look like names of people.
+const _instagramOwn = {
+  'about',
+  'accounts',
+  'direct',
+  'developer',
+  'explore',
+  'legal',
+  'p',
+  'reel',
+  'reels',
+  'stories',
+  'tv',
+};
+
+/// What an address of instagram.com shows, by the parts of its path, as `messenger.page` takes it; empty when it is none
+/// Buddy can draw.
+String instagramTarget(List<String> path) => switch (path) {
+  ['p' || 'reel' || 'reels' || 'tv', final code] ||
+  [_, 'p' || 'reel', final code] when _instagramCode.hasMatch(code) => 'post:${_instagramNumber(code)}',
+  ['explore', 'tags', final tag] => '#$tag',
+  [final name] when _instagramName.hasMatch(name) && !_instagramOwn.contains(name.toLowerCase()) => '@$name',
+  _ => '',
+};
+
+/// The code in a post's address is its number in base 64. It has more digits than a number of a browser keeps.
+BigInt _instagramNumber(String code) {
+  const digits = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  var n = BigInt.zero;
+  for (final c in code.split('')) {
+    n = (n << 6) + BigInt.from(digits.indexOf(c));
+  }
+  return n;
 }

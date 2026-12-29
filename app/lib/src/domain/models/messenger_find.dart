@@ -31,11 +31,26 @@ abstract final class FindKinds {
 
   /// The servers the person is in.
   static const joined = 'joined';
+
+  /// Whose stories there are, and the answers to a post, on networks that call them so.
+  static const stories = 'stories', comments = 'comments';
+}
+
+/// What a network has to read besides chats (`places` of `messenger.platforms`), each a list of its own.
+abstract final class Places {
+  static const feed = 'feed', stories = 'stories', explore = 'explore', reels = 'reels', me = 'me';
+
+  /// What `messenger.page` calls it.
+  static String target(String place) => 'place:$place';
 }
 
 /// What a person can do with something found ([Found.can]).
 abstract final class FoundActs {
   static const like = 'like', repost = 'repost', follow = 'follow', delete = 'delete', reply = 'reply', quote = 'quote';
+  static const save = 'save';
+
+  /// Only in [Found.did], beside [follow]: a private account has not answered yet.
+  static const requested = 'requested';
 }
 
 /// One kind of thing a network can be searched for (`finds` of `messenger.platforms`).
@@ -103,6 +118,9 @@ class Found {
     this.verified = false,
     this.warning = '',
     this.joined = false,
+    this.private = false,
+    this.fresh = false,
+    this.at = 0,
     this.chatId = '',
     this.open = '',
     this.url = '',
@@ -136,6 +154,15 @@ class Found {
   /// scam, fake or sensitive; empty for the rest.
   final String warning;
   final bool joined;
+
+  /// Only the people they let in see what they post, so following them is a request.
+  final bool private;
+
+  /// It holds something the person has not seen yet (stories).
+  final bool fresh;
+
+  /// When the newest thing in it was told (ms); 0 when that means nothing.
+  final int at;
   final String chatId;
 
   /// What a tap does: `chat`, `start` (a chat with it), `peek` (look before joining), `app`, `page` (Buddy draws it: [page] when it
@@ -161,7 +188,7 @@ class Found {
   final int depth;
   final FoundPage? page;
 
-  /// What the person may do with it, and which of like, repost and follow they already did ([FoundActs]).
+  /// What the person may do with it, and which of like, repost, save and follow they already did ([FoundActs]).
   final List<String> can, did;
 
   /// Set on an answer the network was paid to show: handed back when it was seen or tapped.
@@ -193,6 +220,9 @@ class Found {
     depth: deep,
   );
 
+  /// Every picture and video of a post, the first one first.
+  List<BridgedMedia> get medias => album.isNotEmpty ? album : [?message?.media];
+
   bool get sponsored => ad.isNotEmpty;
   bool get sensitive => warning == 'sensitive';
 
@@ -211,6 +241,9 @@ class Found {
     verified: j['verified'] == true,
     warning: _str(j['warning']),
     joined: j['joined'] == true,
+    private: j['private'] == true,
+    fresh: j['new'] == true,
+    at: _int(j['at']),
     chatId: _str(j['chat_id']),
     open: _str(j['open']),
     url: _str(j['url']),
@@ -252,6 +285,7 @@ class FoundPage {
     this.facts = const [],
     this.tags = const [],
     this.pictures = const [],
+    this.stories = const [],
     this.commands = const [],
     this.links = const [],
     this.tabs = const [],
@@ -274,6 +308,9 @@ class FoundPage {
   final List<String> tags;
   final List<BridgedMedia> pictures;
 
+  /// What they tell in pictures for a day, and what they kept of it: each is a page of its own.
+  final List<Found> stories;
+
   /// What an app can be told to do, with what each does.
   final List<(String, String)> commands;
   final List<ProfileLink> links;
@@ -292,7 +329,7 @@ class FoundPage {
   /// The one thing only the network itself can do, at [actUrl]: `install` or `join`.
   final String act, actUrl;
 
-  /// Why something is not here: `server_closed` or `profile_closed`.
+  /// Why something is not here: `server_closed`, `profile_closed` or `private` (posts only for the people they let in).
   final String note;
 
   factory FoundPage.fromJson(Map<String, dynamic> j) => FoundPage(
@@ -301,6 +338,7 @@ class FoundPage {
     facts: [for (final f in _maps(j['facts'])) (_str(f['key']), _int(f['value']))],
     tags: _strings(j['tags']),
     pictures: _medias(j['pictures']),
+    stories: [for (final h in _maps(j['stories'])) Found.fromJson(h)],
     commands: [for (final c in _maps(j['commands'])) (_str(c['name']), _str(c['text']))],
     links: [for (final l in _maps(j['links'])) ProfileLink(label: _str(l['label']), url: _str(l['url']))],
     tabs: _strings(j['tabs']),

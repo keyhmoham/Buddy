@@ -61,7 +61,8 @@ class NetworkSearch extends ChangeNotifier {
   static const prefsKey = 'buddy.find.sources';
 
   /// Networks asked without a first tap on their badge. The others are left to the person: they are meant to be used from
-  /// their own apps, and see every search as account activity.
+  /// their own apps, and see every search as account activity. Instagram sees it too, but searching is what people do there
+  /// all day, and the node keeps to a person's pace.
   static const _onAtFirst = {
     'telegram',
     'bluesky',
@@ -73,6 +74,7 @@ class NetworkSearch extends ChangeNotifier {
     'gvoice',
     'gmessages',
     'whatsapp',
+    'instagram',
   };
 
   /// How many questions one network is asked at the same time.

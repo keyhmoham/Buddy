@@ -20,6 +20,7 @@ class BridgedSender {
 class BridgedMedia {
   const BridgedMedia({
     required this.url,
+    this.thumb = '',
     this.mime = '',
     this.name = '',
     this.size = 0,
@@ -30,6 +31,9 @@ class BridgedMedia {
     this.gif = false,
   });
   final String url;
+
+  /// A smaller picture of it, or a video's still; empty when the network has none.
+  final String thumb;
   final String mime;
   final String name;
   final int size;
@@ -40,8 +44,18 @@ class BridgedMedia {
 
   /// A looping clip that plays by itself and silently (a GIF sent as mp4/webm).
   final bool gif;
+
+  bool get isVideo => mime.startsWith('video/');
+
+  /// The picture to show of it before it is opened: empty for a video without a still.
+  String get still => thumb.isNotEmpty ? thumb : (isVideo ? '' : url);
+
+  /// Width over height; 0 when it was not told.
+  double get shape => width > 0 && height > 0 ? width / height : 0;
+
   factory BridgedMedia.fromJson(Map<String, dynamic> j) => BridgedMedia(
     url: messengerStr(j['url']),
+    thumb: messengerStr(j['thumb']),
     mime: messengerStr(j['mime']),
     name: messengerStr(j['name']),
     size: messengerInt(j['size']),

@@ -60,23 +60,38 @@ class FoundAvatar extends StatelessWidget {
 
 /// A still picture of something found.
 class FoundPicture extends StatelessWidget {
-  const FoundPicture({super.key, required this.url, this.cacheWidth = 360});
+  const FoundPicture({super.key, required this.url, this.cacheWidth = 360, this.fit = BoxFit.cover, this.onShown});
   final String url;
   final int cacheWidth;
+  final BoxFit fit;
+
+  /// Told, more than once, when there is something to see: the picture, or that it did not come.
+  final VoidCallback? onShown;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Image(
       image: cachedNetworkImage(url, cacheWidth: cacheWidth),
-      fit: BoxFit.cover,
-      frameBuilder: (_, child, frame, now) =>
-          frame != null || now ? child : ColoredBox(color: scheme.surfaceContainerHighest),
-      errorBuilder: (_, _, _) => ColoredBox(
-        color: scheme.surfaceContainerHighest,
-        child: Icon(AppIcons.imageOff, color: scheme.onSurfaceVariant),
-      ),
+      fit: fit,
+      frameBuilder: (_, child, frame, now) {
+        if (frame == null && !now) return ColoredBox(color: scheme.surfaceContainerHighest);
+        _tell();
+        return child;
+      },
+      errorBuilder: (_, _, _) {
+        _tell();
+        return ColoredBox(
+          color: scheme.surfaceContainerHighest,
+          child: Icon(AppIcons.imageOff, color: scheme.onSurfaceVariant),
+        );
+      },
     );
+  }
+
+  /// Not while building: who hears it may rebuild.
+  void _tell() {
+    if (onShown case final told?) WidgetsBinding.instance.addPostFrameCallback((_) => told());
   }
 }
 

@@ -7,11 +7,12 @@ import 'package:buddy/src/domain/models/messenger_find.dart';
 import 'package:buddy/src/domain/models/messenger_group.dart';
 import 'package:buddy/src/domain/models/messenger_message.dart';
 import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
-import 'package:buddy/src/features/messengers/presentation/found/found_page.dart';
+import 'package:buddy/src/features/messengers/presentation/found/found_page.dart' show foundActions;
 import 'package:buddy/src/features/messengers/presentation/found/found_post.dart';
 import 'package:buddy/src/features/messengers/presentation/found/found_sheets.dart';
 import 'package:buddy/src/features/messengers/presentation/found/messenger_links.dart';
 import 'package:buddy/src/features/messengers/presentation/found/network_search.dart';
+import 'package:buddy/src/features/messengers/presentation/profile/found_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -174,12 +175,12 @@ void main() {
         ],
       );
       await open(t, annFound);
-      expect(find.byType(FoundPageScreen), findsOneWidget);
-      expect(find.textContaining('1.2K', findRichText: true), findsOneWidget);
-      expect(find.textContaining('Joined April 2023', findRichText: true), findsOneWidget);
+      expect(find.byType(FoundProfilePage), findsOneWidget);
+      expect(find.text('1.2K'), findsOneWidget);
+      expect(find.text('April 2023'), findsOneWidget);
       expect(find.text('Pinned'), findsOneWidget);
       expect(find.textContaining('Reposted by'), findsOneWidget);
-      expect(api.paged, ['bluesky:$ann']);
+      expect(api.paged.first, 'bluesky:$ann');
       await t.drag(find.byType(CustomScrollView), const Offset(0, -6000));
       await settle(t);
       expect(api.paged.last, 'bluesky:$ann/posts/n1/hits');
@@ -277,7 +278,10 @@ void main() {
     await t.tap(find.text('Try again'));
     await settle(t);
     expect(find.text('Broken'), findsNothing);
-    expect(find.text('Connect Bluesky to message'), findsOneWidget);
+    // Writing takes an account: without one, connecting it is offered.
+    await t.tap(find.byKey(const ValueKey('profile-message')));
+    await settle(t);
+    expect(find.text('Connect your Bluesky account to do that.'), findsOneWidget);
   });
 
   testWidgets('a Discord app is shown whole without asking again; only adding it leaves', (t) async {
@@ -335,11 +339,19 @@ void main() {
       ),
       platform: 'linkedin',
     );
-    await t.tap(find.byKey(const ValueKey('found-first-send')));
+    expect(find.textContaining('LinkedIn lets no other app'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('profile-message')));
     await settle(t);
-    expect(api.firsts, isEmpty);
-    await t.enterText(find.byKey(const ValueKey('found-first-message')), ' Hi Dana ');
-    await t.tap(find.byKey(const ValueKey('found-first-send')));
+    await t.enterText(find.byType(TextField), ' Hi Dana ');
+    api.refuse = const GatewayException('x', 'Not now');
+    await t.pump();
+    await t.tap(find.text('Send'));
+    await settle(t);
+    await settle(t);
+    // Refused, it is there to be sent again.
+    expect(find.text('Hi Dana'), findsOneWidget);
+    api.refuse = null;
+    await t.tap(find.text('Send'));
     await settle(t);
     await settle(t);
     expect(api.firsts, ['urn:li:fsd_profile:1:Hi Dana']);
@@ -536,7 +548,8 @@ void main() {
       hits: [post('a', 'سلام', by: 'A very long name of someone who reposted this very post')],
     );
     await open(t, annFound, locale: const Locale('fa'));
-    expect(find.text('نمایه'), findsOneWidget);
+    expect(find.text('دنبال‌کننده'), findsOneWidget);
+    expect(find.text('درباره'), findsOneWidget);
     expect(find.byType(FoundPostView), findsOneWidget);
     expect(t.takeException(), isNull);
   });

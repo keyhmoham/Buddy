@@ -254,7 +254,7 @@ void main() {
       // Made again with what they are built on.
       'messengerPluginsProvider', 'pictureProvider', 'decillionLookProvider',
       // Of the device, or the same for everyone.
-      'callMediaProvider', 'hostAgentProvider',
+      'callMediaProvider', 'hostAgentProvider', 'clipMutedProvider',
     }, reason: 'ref.watch(accountIdProvider), or autoDispose');
   });
 

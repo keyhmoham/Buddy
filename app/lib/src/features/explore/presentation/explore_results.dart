@@ -14,6 +14,7 @@ import '../../messengers/presentation/found/found_actions.dart';
 import '../../messengers/presentation/found/found_page.dart';
 import '../../messengers/presentation/found/network_results.dart';
 import '../../messengers/presentation/found/network_search.dart';
+import '../../messengers/presentation/found/picture_post.dart' show isPicturePost;
 import 'explore_result_rows.dart';
 import 'explore_search.dart';
 
@@ -388,6 +389,10 @@ class _ExploreResultsState extends State<ExploreResults> {
 
     final limit = _all ? _brief : (_shown[s.title] ?? (c.scope == ExploreScope.people ? 20 : _page));
     final shown = s.answers.take(limit).toList();
+    final pictures = [
+      for (final a in shown)
+        if (a is FoundAt && isPicturePost(a)) a,
+    ];
     final more = s.answers.length > limit;
     final paged = mine.any((x) => x.next.isNotEmpty);
     final grid = s.kinds.contains(FindKinds.media) && const {'photo', 'video', 'gif'}.contains(net!.media);
@@ -404,8 +409,18 @@ class _ExploreResultsState extends State<ExploreResults> {
         ),
       if (grid && s.answers.isNotEmpty)
         FoundMediaGrid(hits: s.answers.cast(), search: net!, onOpen: (f) => unawaited(_open(f)))
-      else if (shown.isNotEmpty)
-        ListCard(children: [for (final a in shown) _row(context, a, q)]),
+      else ...[
+        // Posts that are a picture are found by looking at them, the rest by reading.
+        if (pictures.isNotEmpty) FoundMediaGrid(hits: pictures, search: net!, onOpen: (f) => unawaited(_open(f))),
+        if (pictures.isNotEmpty && pictures.length < shown.length) SizedBox(height: context.space(8)),
+        if (pictures.length < shown.length)
+          ListCard(
+            children: [
+              for (final a in shown)
+                if (!pictures.contains(a)) _row(context, a, q),
+            ],
+          ),
+      ],
       if (!_all && ((more && !grid) || paged))
         ShowMore(
           busy: mine.any((x) => x.loadingMore),

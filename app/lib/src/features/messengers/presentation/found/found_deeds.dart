@@ -20,6 +20,11 @@ class FoundDeeds extends ChangeNotifier {
 
   bool did(FoundAt f, String act) => _now[_key(f, act)] ?? f.hit.did.contains(act);
 
+  /// Following a private account is a request until they answer it.
+  bool requested(FoundAt f) =>
+      did(f, FoundActs.follow) &&
+      (f.hit.did.contains(FoundActs.requested) || (f.hit.private && !f.hit.did.contains(FoundActs.follow)));
+
   /// The network's count, with what the person did after it was counted.
   int count(FoundAt f, String act) {
     final told = switch (act) {

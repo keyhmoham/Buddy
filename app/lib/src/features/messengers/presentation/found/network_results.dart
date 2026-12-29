@@ -21,12 +21,13 @@ import '../../../../design/widgets/row_parts.dart';
 import '../../../../domain/models/found_at.dart';
 import '../../../../domain/models/messenger_find.dart';
 import '../../../../shared/navigation/app_routes.dart';
-import '../chat/media_view.dart' show durationLabel;
 import '../network_mark.dart';
 import '../platform_traits.dart';
 import 'found_actions.dart';
 import 'found_sheets.dart';
+import 'found_tile.dart';
 import 'network_search.dart';
+import 'picture_post.dart' show MediaTag;
 
 String findKindLabel(BuildContext context, String kind, {bool popular = false}) => switch (kind) {
   FindKinds.people => inlineText(context, 'People', 'افراد'),
@@ -352,7 +353,7 @@ class _FoundRowState extends State<FoundRow> {
                     ),
                     if (video) const Center(child: PlayMark()),
                     if (h.album.length > 1)
-                      PositionedDirectional(end: 4, bottom: 4, child: _OnPicture(countOf(context, h.album.length))),
+                      PositionedDirectional(end: 4, bottom: 4, child: MediaTag(countOf(context, h.album.length))),
                   ],
                 ),
               ),
@@ -387,20 +388,6 @@ class _FoundRowState extends State<FoundRow> {
 }
 
 /// A short word over a picture's corner.
-class _OnPicture extends StatelessWidget {
-  const _OnPicture(this.text);
-  final String text;
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: context.insets(const EdgeInsets.symmetric(horizontal: 5)),
-    decoration: ShapeDecoration(color: Colors.black54, shape: context.style.shapeOf(context.corners(AppShape.control))),
-    child: Text(
-      text,
-      style: TextStyle(color: Colors.white, fontSize: context.text.small),
-    ),
-  );
-}
-
 class _Tag extends StatelessWidget {
   const _Tag(this.text, this.color);
   final String text;
@@ -623,59 +610,10 @@ class FoundMediaGrid extends StatelessWidget {
       shrinkWrap: true,
       padding: EdgeInsets.zero,
       physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: (box.maxWidth / 130).floor().clamp(3, 6),
-        mainAxisSpacing: 4,
-        crossAxisSpacing: 4,
-      ),
+      gridDelegate: foundGrid(box.maxWidth),
       itemCount: hits.length,
-      itemBuilder: (context, i) => _tile(context, hits[i]),
+      itemBuilder: (context, i) =>
+          FoundTile(found: hits[i], api: search.repo.api, badge: true, onTap: () => onOpen(hits[i])),
     ),
   );
-
-  Widget _tile(BuildContext context, FoundAt f) {
-    final scheme = Theme.of(context).colorScheme;
-    final m = f.hit.message!;
-    final media = m.media;
-    final still = media != null && media.mime.startsWith('image/');
-    final url = still ? search.repo.api.mediaUrl(media.url) : null;
-    return Semantics(
-      button: true,
-      label: '${f.hit.where} ${m.body}'.trim(),
-      child: CornerClip(
-        corners: context.corners(12),
-        child: Material(
-          color: scheme.surfaceContainerHighest,
-          child: InkWell(
-            onTap: () => onOpen(f),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                SensitiveCover(
-                  compact: true,
-                  covered: f.hit.sensitive,
-                  child: url != null
-                      ? FoundPicture(url: url)
-                      : Center(
-                          child: Icon(
-                            search.media == 'photo' ? AppIcons.image : AppIcons.circlePlay,
-                            size: context.iconSize(34),
-                            color: scheme.primary,
-                          ),
-                        ),
-                ),
-                PositionedDirectional(start: 4, bottom: 4, child: NetworkMark(network: f.source.platform, size: 16)),
-                if ((media?.durationMs ?? 0) > 0)
-                  PositionedDirectional(
-                    end: 5,
-                    bottom: 5,
-                    child: _OnPicture(localDigits(context, durationLabel(media!.durationMs))),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

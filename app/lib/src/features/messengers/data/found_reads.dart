@@ -82,14 +82,18 @@ class FoundPageReader extends Notifier<FoundPageState> {
       final page = await _ask(_hit.id);
       if (ref.mounted) state = FoundPageState.of(page);
     } on GatewayException catch (e) {
-      if (ref.mounted) state = FoundPageState(error: e.message);
+      if (ref.mounted) state = FoundPageState(page: state.page, tab: state.tab, tabs: state.tabs, error: e.message);
     }
   }
+
+  /// Reads the page again, for a pull; what is there stays until then. The tabs are asked for again too.
+  /// One that came with its answer cannot be asked for.
+  Future<void> refresh() async => _hit.page == null ? await _read() : null;
 
   /// Reads again what could not be read: the page, or the rest of its list.
   Future<void> retry() {
     if (state.error.isEmpty) return more();
-    state = const FoundPageState();
+    if (state.page == null) state = const FoundPageState();
     return _read();
   }
 

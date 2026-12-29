@@ -7,6 +7,9 @@ enum ProfilePlace {
   /// A few numbers side by side.
   facts,
 
+  /// What they tell in pictures for a day, and what they kept of it.
+  stories,
+
   /// Pictures, files and links they share with the reader.
   media,
 
@@ -39,6 +42,21 @@ class ProfileModule {
   final Widget child;
 }
 
+/// A long list at the end of a profile, drawn as it is scrolled to: what a person of a network posted.
+class ProfileFeed {
+  const ProfileFeed({required this.sliver, this.above, this.below, this.onNearEnd});
+
+  /// Over the list: the tabs of its kinds.
+  final Widget? above;
+  final Widget sliver;
+
+  /// Under it: that more is on its way, or why there is nothing.
+  final Widget? below;
+
+  /// Asks for the next page.
+  final VoidCallback? onNearEnd;
+}
+
 /// Something to do on a profile: a tile under the name, or a line of its menu.
 class ProfileCommand {
   const ProfileCommand({
@@ -65,6 +83,7 @@ class ProfileView {
   const ProfileView({
     required this.avatar,
     required this.name,
+    this.banner,
     this.nameKey = const ValueKey('profile-name'),
     this.status = '',
     this.online = false,
@@ -74,7 +93,11 @@ class ProfileView {
     this.actions = const [],
     this.menu = const [],
     this.modules = const [],
+    this.feed,
   });
+
+  /// The wide picture some have over everything.
+  final Widget? banner;
 
   /// The picture, `profileAvatarSize` wide.
   final Widget avatar;
@@ -96,6 +119,7 @@ class ProfileView {
   final List<ProfileCommand> actions;
   final List<ProfileCommand> menu;
   final List<ProfileModule> modules;
+  final ProfileFeed? feed;
 
   /// How many actions stand side by side; the rest lead the menu.
   static const tiles = 4;

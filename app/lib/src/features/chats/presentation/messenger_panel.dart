@@ -25,14 +25,17 @@ import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/messenger.dart' show BridgedChat;
+import '../../../domain/models/messenger_find.dart' show Places;
 import '../../../domain/models/space.dart';
 import '../../../shared/widgets/create_workspace.dart';
+import '../../messengers/data/place_reads.dart';
 import '../../messengers/presentation/bridged_summary.dart';
 import '../../messengers/presentation/connected_messengers_page.dart' show MessengersPanel;
 import '../../messengers/presentation/groups/new_group_page.dart';
 import '../../messengers/presentation/network_badges.dart';
 import '../../messengers/presentation/network_mark.dart';
 import '../../messengers/presentation/new_messenger_chat.dart';
+import '../../messengers/presentation/stories/stories_row.dart';
 import '../../settings/presentation/profile_menu.dart' show openMessengerSettings;
 import 'chat_list_entries.dart';
 import 'chat_list_tiles.dart';
@@ -304,6 +307,8 @@ class _ChatListState extends _ChatListBase with _ChatListLoading, _ChatListActio
         : null;
     final waiting = chats.loading || chats.error != null || shown.isEmpty;
     final filters = _filters;
+    // They lead the list, and go when the person looks for something in it. A narrow rail has no room for them.
+    final stories = dense || connectHome || _query.isNotEmpty ? null : const StoriesRow();
     final chrome = MessengerChrome(
       title: widget.embedded ? context.l10n.chats : context.l10n.messages,
       search: _search,
@@ -318,6 +323,8 @@ class _ChatListState extends _ChatListBase with _ChatListLoading, _ChatListActio
       // Only what is new in all of them: how many chats there are says nothing.
       filterCounts: [for (final f in filters) f == ChatFilter.all ? d.unreadAll : 0],
       bell: widget.bell,
+      // Where only the list scrolls they are part of it, so that they leave the room to the chats.
+      stories: pageScroll ? stories : null,
       onCompose: _composeMenu,
       onClose: widget.onClose,
       bare: connectHome,
@@ -393,6 +400,7 @@ class _ChatListState extends _ChatListBase with _ChatListLoading, _ChatListActio
                           ? CustomScrollView(
                               physics: const AlwaysScrollableScrollPhysics(),
                               slivers: [
+                                if (stories != null) SliverToBoxAdapter(child: stories),
                                 SliverPadding(
                                   padding: EdgeInsets.only(bottom: listBottom),
                                   sliver: SliverListCard(

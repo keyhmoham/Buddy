@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/when.dart';
-import '../../../core/utils/text_direction.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -18,15 +17,15 @@ import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../domain/models/found_at.dart';
 import '../../../domain/models/messenger_find.dart';
-import '../../../domain/models/post.dart';
-import '../../../shared/widgets/avatar.dart';
 import '../../assistant/presentation/assistant_common.dart';
 import '../../assistant/presentation/tasks_panel.dart';
 import '../../assistant/presentation/today.dart';
+import '../../messengers/data/place_reads.dart';
 import '../../messengers/presentation/found/found_actions.dart';
 import '../../messengers/presentation/found/found_page.dart';
 import '../../messengers/presentation/found/network_results.dart';
-import '../../workspace/presentation/workspace_entry.dart' as entry;
+import '../../messengers/presentation/found/place_actions.dart';
+import '../../messengers/presentation/reels/reels_page.dart';
 import 'channels_page.dart';
 import 'explore_market.dart' as market;
 import 'explore_search.dart';
@@ -34,30 +33,23 @@ import '../../../design/widgets/docked_panel.dart';
 
 /// Explore at rest: the day, the places to go, what is popular in the person's
 /// messengers and what those they follow wrote.
-class ExploreLanding extends StatefulWidget {
-  const ExploreLanding({
-    super.key,
-    required this.search,
-    required this.posts,
-    required this.onFollowing,
-    this.shown = true,
-  });
+class ExploreLanding extends ConsumerStatefulWidget {
+  const ExploreLanding({super.key, required this.search, required this.followed, this.shown = true});
   final ExploreSearchController search;
 
-  /// The newest posts of those the person follows.
-  final List<SocialPost> posts;
-  final VoidCallback onFollowing;
+  /// The newest posts of those the person follows. They are the feed's to draw.
+  final Widget followed;
 
   /// Whether the page is on screen: the messengers are asked for what is
   /// popular only then.
   final bool shown;
 
   @override
-  State<ExploreLanding> createState() => _ExploreLandingState();
+  ConsumerState<ExploreLanding> createState() => _ExploreLandingState();
 }
 
-class _ExploreLandingState extends State<ExploreLanding> {
-  static const _few = 3, _fewPosts = 2;
+class _ExploreLandingState extends ConsumerState<ExploreLanding> {
+  static const _few = 3;
   String? _opening;
 
   @override
@@ -102,13 +94,13 @@ class _ExploreLandingState extends State<ExploreLanding> {
     final c = widget.search;
     String t(String en, String fa) => inlineText(context, en, fa);
     final popular = c.popular;
+    final actions = ref.watch(placeActionsProvider);
     final channels = <FoundAt>[
       if (popular != null)
         for (final kind in const [FindKinds.channels, FindKinds.feeds])
           for (final f in popular.hitsOf({kind}))
             if (!f.hit.joined) f,
     ];
-    final posts = widget.posts.take(_fewPosts).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -132,38 +124,20 @@ class _ExploreLandingState extends State<ExploreLanding> {
               label: t('Themes', 'پوسته‌ها'),
               onTap: () => unawaited(market.openThemes(context)),
             ),
+            if (actions != null && ref.watch(placeSourcesProvider(Places.reels)).isNotEmpty)
+              PlaceTile(
+                key: const ValueKey('explore-reels'),
+                icon: AppIcons.clapperboard,
+                label: t('Reels', 'ریلز'),
+                onTap: () => unawaited(openReels(context, actions)),
+              ),
           ],
         ),
         if (channels.isNotEmpty) ...[
           SectionTitle(t('Popular channels', 'کانال‌های محبوب'), more: t('More', 'بیشتر'), onMore: _channels),
           ListCard(children: [for (final f in channels.take(_few)) _popularRow(foundActions(popular!), f)]),
         ],
-        SectionTitle(
-          t('From those you follow', 'از دنبال‌شده‌ها'),
-          more: t('More', 'بیشتر'),
-          onMore: widget.onFollowing,
-        ),
-        ListCard(
-          children: [
-            if (posts.isEmpty)
-              AppRow(
-                leading: const IconTile(AppIcons.feed),
-                title: t('Nothing new yet', 'هنوز چیز تازه‌ای نیست'),
-                subtitle: Text(
-                  t(
-                    'Posts of the people and spaces you follow show here.',
-                    'پست‌های کسانی که دنبال می‌کنید اینجا می‌آید.',
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppRow.subtitleStyle(context),
-                ),
-                end: const RowArrow(),
-                onTap: widget.onFollowing,
-              ),
-            for (final p in posts) _postRow(p),
-          ],
-        ),
+        widget.followed,
       ],
     );
   }
@@ -177,25 +151,9 @@ class _ExploreLandingState extends State<ExploreLanding> {
     busy: _opening == f.hit.id,
     onTap: () => unawaited(_open(actions, f)),
   );
-
-  Widget _postRow(SocialPost p) {
-    final name = postAuthor(p, inlineText(context, 'Post', 'پست'));
-    return AppRow(
-      key: ValueKey('followed-${p.id}'),
-      leading: AppAvatar(name, avatar: p.authorAvatar),
-      title: name,
-      titleDirection: textDirectionOf(name),
-      subtitle: SizedBox(
-        width: double.infinity,
-        child: markedText(context, postLine(p.body), '', maxLines: 1, style: AppRow.subtitleStyle(context)),
-      ),
-      time: agoOf(context, p.createdAt),
-      onTap: () => unawaited(entry.showExplorePost(context, p)),
-    );
-  }
 }
 
-/// Two tiles in a line, as high as the higher of them.
+/// Two tiles in a line, as high as the higher of them; the last of an odd number has the line for itself.
 class _Tiles extends StatelessWidget {
   const _Tiles({required this.children});
   final List<Widget> children;
@@ -211,7 +169,7 @@ class _Tiles extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(child: children[i]),
-              Expanded(child: children[i + 1]),
+              if (i + 1 < children.length) Expanded(child: children[i + 1]),
             ],
           ),
         ),

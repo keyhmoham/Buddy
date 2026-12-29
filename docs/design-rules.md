@@ -96,12 +96,24 @@ and channels, of Decillion and of every messenger:
 
 1. picture, name and one line of status;
 2. up to four actions, the most important first; the rest go to the menu;
-3. modules, always in the order of `ProfilePlace`: facts, media, about, rooms,
-   members, posts, details, note, leave.
+3. modules, always in the order of `ProfilePlace`: facts, stories, media, about,
+   rooms, members, posts, details, note, leave;
+4. for someone of a network, what they posted, read on as it is scrolled to
+   (`ProfileFeed`).
 
 What a network or a kind does not have is left out, not shown greyed. A new kind
 of profile is a `ProfileModel` (reads and changes) and a function that turns it
 into a `ProfileView`; it does not get a page or a look of its own.
+
+## Posts, stories and reels
+
+* A post of a network is a `NetworkPost`, whichever it is: the picture from edge
+  to edge first, or the words first. A grid of pictures is made of `FoundTile`.
+* Someone with stories has a `StoryRing`: in the accent while there is something
+  new, quiet after.
+* On a picture or video that fills the page the controls are white on a dark
+  veil (`OnVideoButton`), in every theme. That is the only place with colours of
+  its own.
 
 ## States
 

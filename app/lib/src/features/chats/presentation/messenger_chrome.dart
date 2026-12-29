@@ -26,6 +26,7 @@ class MessengerChrome extends StatelessWidget {
     required this.filterNames,
     required this.filterCounts,
     this.bell,
+    this.stories,
     this.onClose,
     this.requests = 0,
     this.onRequests,
@@ -39,6 +40,9 @@ class MessengerChrome extends StatelessWidget {
   /// Opens the messenger connection settings (a button by the compose one).
   final VoidCallback? onConnect;
   final Widget? bell;
+
+  /// Whose stories there are, between the title and the search.
+  final Widget? stories;
 
   /// Filter names, with the number each one shows (0: none).
   final List<String> filterNames;
@@ -83,6 +87,7 @@ class MessengerChrome extends StatelessWidget {
           ],
         ),
         if (!bare) ...[
+          ?stories,
           SoftSearchField(
             controller: search,
             hintText: context.l10n.searchChats,
