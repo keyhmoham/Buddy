@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:buddy/src/data/services/remote_browser.dart';
-import 'package:buddy/src/domain/models/gateway_exception.dart';
-import 'package:buddy/src/domain/models/messenger_login.dart';
-import 'package:buddy/src/features/messengers/presentation/login/remote_window.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_channel/stream_channel.dart';
+import 'package:tooti/src/data/services/remote_browser.dart';
+import 'package:tooti/src/domain/models/gateway_exception.dart';
+import 'package:tooti/src/domain/models/messenger_login.dart';
+import 'package:tooti/src/features/messengers/presentation/login/remote_window.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 // ignore_for_file: close_sinks

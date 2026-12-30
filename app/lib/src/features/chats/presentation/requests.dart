@@ -12,11 +12,11 @@ class Requests extends AsyncNotifier<List<Packet>> {
     ref
       ..watch(accountIdProvider)
       ..follow(const {'requests'}, unheard: const Duration(seconds: 15));
-    return ref.watch(buddyServiceProvider).fetchPendingRequests();
+    return ref.watch(tootiServiceProvider).fetchPendingRequests();
   }
 
   Future<void> answer(Packet request, String body) async {
-    await ref.read(buddyServiceProvider).respondToAsk(request.id, body);
+    await ref.read(tootiServiceProvider).respondToAsk(request.id, body);
     if (ref.mounted) ref.invalidateSelf();
   }
 }

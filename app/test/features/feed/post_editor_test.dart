@@ -1,7 +1,7 @@
-import 'package:buddy/src/shared/rich_text/post_editor.dart';
-import 'package:buddy/src/shared/rich_text/rich_post_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/shared/rich_text/post_editor.dart';
+import 'package:tooti/src/shared/rich_text/rich_post_content.dart';
 
 void main() {
   testWidgets('rich post content renders formatted markdown and info cards', (tester) async {

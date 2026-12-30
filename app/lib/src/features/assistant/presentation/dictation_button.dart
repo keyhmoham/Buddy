@@ -50,7 +50,7 @@ class _DictationButtonState extends State<DictationButton> {
     final messenger = context.messenger;
     try {
       if (!await _recorder.hasPermission()) {
-        messenger(appL10n.allowTheMicrophoneForBuddyTo);
+        messenger(appL10n.allowTheMicrophoneForTootiTo);
         return;
       }
       _pcm.clear();

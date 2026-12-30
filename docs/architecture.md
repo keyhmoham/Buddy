@@ -1,6 +1,6 @@
 # How the app is built
 
-Buddy follows [Flutter's guide to app architecture](https://docs.flutter.dev/app-architecture/guide):
+Tooti follows [Flutter's guide to app architecture](https://docs.flutter.dev/app-architecture/guide):
 a data side of services and repositories, a UI side of views and view models,
 and data that flows one way, from the data side to the screen. The UI side is
 split by feature, because there are many of them.
@@ -12,7 +12,7 @@ It is made of Flutter's usual parts, one for each job:
 | State, and who needs what | [Riverpod 3](https://riverpod.dev) | [State](#state) |
 | States with several fields | [freezed](https://pub.dev/packages/freezed) | the same |
 | Changes on the server | one live connection to the node | [live.md](live.md) |
-| Requests | `http`, in `BuddyApiClient` | `core/network` |
+| Requests | `http`, in `TootiApiClient` | `core/network` |
 | What is kept for offline | `sembast` | [offline-cache.md](offline-cache.md) |
 | Rules for the code | `flutter_lints`, strict types, `dart format` | `app/analysis_options.yaml` |
 
@@ -33,7 +33,7 @@ above it.
 | `design` | The design: standards, themes, tokens, the parts every page is made of. See [design-rules.md](design-rules.md) and [theming.md](theming.md) | `core` |
 | `data` | Services (one per server) and repositories (what the app knows, and keeps up to date) | `domain`, `core` |
 | `domain` | Models: plain data, no widgets | `core` |
-| `core` | Network, cache, language, storage, small helpers. Knows nothing of Buddy's own things | nothing |
+| `core` | Network, cache, language, storage, small helpers. Knows nothing of Tooti's own things | nothing |
 
 ## A feature
 

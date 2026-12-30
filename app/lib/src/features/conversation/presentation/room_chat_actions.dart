@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 
-import '../../../data/services/buddy_service.dart';
+import '../../../data/services/tooti_service.dart';
 import '../../../domain/models/messenger.dart';
 import '../../../domain/models/reaction_choices.dart';
 import '../../../domain/models/receipt.dart';
@@ -102,7 +102,7 @@ class ServiceChatActions extends RoomChatActions {
     required this.peerId,
   });
 
-  final BuddyService service;
+  final TootiService service;
   final bool direct;
   final String spaceId;
   final String roomId;

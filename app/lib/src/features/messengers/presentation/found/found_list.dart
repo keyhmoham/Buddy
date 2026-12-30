@@ -37,7 +37,7 @@ String foundTabLabel(BuildContext context, String t) => switch (t) {
   _ => t,
 };
 
-/// What a count of a found page counts; null for one Buddy has no word for.
+/// What a count of a found page counts; null for one Tooti has no word for.
 String? foundFactLabel(BuildContext context, String key) => switch (key) {
   'followers' => inlineText(context, 'followers', 'دنبال‌کننده'),
   'following' => inlineText(context, 'following', 'دنبال‌شده'),

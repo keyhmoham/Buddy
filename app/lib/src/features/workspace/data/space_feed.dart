@@ -19,19 +19,19 @@ class SpaceFeed extends PagedNotifier<SocialPost> {
   @override
   Future<({List<SocialPost> items, bool more})> read(List<SocialPost> before) async {
     final page = await ref
-        .read(buddyServiceProvider)
+        .read(tootiServiceProvider)
         .fetchFeed(spaceId: space, limit: _pageSize, offset: before.length);
     return (items: page, more: page.length >= _pageSize);
   }
 
   Future<void> publish(String text) async {
-    await ref.read(buddyServiceProvider).createPost(text, spaceId: space);
+    await ref.read(tootiServiceProvider).createPost(text, spaceId: space);
     if (ref.mounted) ref.invalidateSelf();
   }
 
   /// Likes or unlikes a post at once; a failure puts it back.
   Future<void> toggleLike(SocialPost post) async {
-    final service = ref.read(buddyServiceProvider);
+    final service = ref.read(tootiServiceProvider);
     final liked = !post.likedByMe;
     change(post.id, (p) => p.withLike(likes: post.likes + (liked ? 1 : -1), likedByMe: liked));
     try {

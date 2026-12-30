@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../data/services/tooti_service.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -31,7 +31,7 @@ class AgentRichHost {
   const AgentRichHost({this.service, this.spaceId = '', this.roomId = ''});
 
   /// The signed-in node.
-  final BuddyService? service;
+  final TootiService? service;
 
   /// The thread this reply is in (the person's hidden workspace and its room), once known: an approval
   /// card acts on it, and an Elpian program runs in it.

@@ -1,8 +1,8 @@
 import 'dart:ui';
 
-import 'package:buddy/src/design/standards/contrast.dart';
-import 'package:buddy/src/design/tokens/avatar_colors.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/standards/contrast.dart';
+import 'package:tooti/src/design/tokens/avatar_colors.dart';
 
 /// An avatar without a picture is a letter on its own colours.
 void main() {

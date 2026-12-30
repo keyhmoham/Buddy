@@ -1,15 +1,15 @@
-import 'package:buddy/src/features/desk/data/desk_api.dart';
-import 'package:buddy/src/features/desk/domain/desk_board.dart';
-import 'package:buddy/src/features/desk/domain/desk_models.dart';
-import 'package:buddy/src/features/desk/presentation/board/board_geometry.dart';
-import 'package:buddy/src/features/desk/presentation/board/board_item_view.dart';
-import 'package:buddy/src/features/desk/presentation/desk_controller.dart';
-import 'package:buddy/src/features/desk/presentation/free_desk.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/features/desk/data/desk_api.dart';
+import 'package:tooti/src/features/desk/domain/desk_board.dart';
+import 'package:tooti/src/features/desk/domain/desk_models.dart';
+import 'package:tooti/src/features/desk/presentation/board/board_geometry.dart';
+import 'package:tooti/src/features/desk/presentation/board/board_item_view.dart';
+import 'package:tooti/src/features/desk/presentation/desk_controller.dart';
+import 'package:tooti/src/features/desk/presentation/free_desk.dart';
 
 /// A node keeping one desk's windows and whiteboard items, applying ops the
 /// way spaces/desk_board.go does (without its validation).

@@ -61,8 +61,8 @@ extension StaticLabels on AppLocalizations {
     'Your credits, and where they went' => balanceActivityTopUpsAndProject,
     'Balance, caps and how to call the API' => balanceCapsAndHowToCall,
     'Bot ID (or supply listing)' => botIdOrSupplyListing,
-    'Buddy is free to start. Buy credits for agent work, models and compute. Granted and purchased credits appear in your wallet; projects spend from the balance of whoever pays for the work.' =>
-      buddyIsFreeToStartBuy,
+    'Tooti is free to start. Buy credits for agent work, models and compute. Granted and purchased credits appear in your wallet; projects spend from the balance of whoever pays for the work.' =>
+      tootiIsFreeToStartBuy,
     'Build' => build,
     'By the way' => byTheWay,
     'Callout' => callout,
@@ -146,7 +146,7 @@ extension StaticLabels on AppLocalizations {
     'Endpoints and API keys' => endpointsAndApiKeys,
     'Enterprise' => enterprise,
     'Every agent action, who started it and why' => everyAgentActionWhoStartedIt,
-    'Every non-admin action for a full Buddy client' => everyNonAdminActionForA,
+    'Every non-admin action for a full Tooti client' => everyNonAdminActionForA,
     'Everyone' => everyone,
     'Explore' => explore,
     'External' => externalLabel,

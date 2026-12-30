@@ -1,22 +1,22 @@
 import 'dart:async';
 
-import 'package:buddy/src/core/l10n/l10n.dart';
-import 'package:buddy/src/domain/models/found_at.dart';
-import 'package:buddy/src/domain/models/gateway_exception.dart';
-import 'package:buddy/src/domain/models/messenger_find.dart';
-import 'package:buddy/src/domain/models/messenger_group.dart';
-import 'package:buddy/src/domain/models/messenger_message.dart';
-import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
-import 'package:buddy/src/features/messengers/presentation/found/found_page.dart' show foundActions;
-import 'package:buddy/src/features/messengers/presentation/found/found_post.dart';
-import 'package:buddy/src/features/messengers/presentation/found/found_sheets.dart';
-import 'package:buddy/src/features/messengers/presentation/found/messenger_links.dart';
-import 'package:buddy/src/features/messengers/presentation/found/network_search.dart';
-import 'package:buddy/src/features/messengers/presentation/profile/found_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/core/l10n/l10n.dart';
+import 'package:tooti/src/domain/models/found_at.dart';
+import 'package:tooti/src/domain/models/gateway_exception.dart';
+import 'package:tooti/src/domain/models/messenger_find.dart';
+import 'package:tooti/src/domain/models/messenger_group.dart';
+import 'package:tooti/src/domain/models/messenger_message.dart';
+import 'package:tooti/src/features/messengers/presentation/bridged_room_page.dart';
+import 'package:tooti/src/features/messengers/presentation/found/found_page.dart' show foundActions;
+import 'package:tooti/src/features/messengers/presentation/found/found_post.dart';
+import 'package:tooti/src/features/messengers/presentation/found/found_sheets.dart';
+import 'package:tooti/src/features/messengers/presentation/found/messenger_links.dart';
+import 'package:tooti/src/features/messengers/presentation/found/network_search.dart';
+import 'package:tooti/src/features/messengers/presentation/profile/found_profile.dart';
 
 import '../../support/test_app.dart';
 import '../messengers/fakes.dart';
@@ -157,7 +157,7 @@ void main() {
   }
 
   testWidgets(
-    'a person opens in Buddy with their counts, tabs and posts; a tab is asked for once and more comes with the scroll',
+    'a person opens in Tooti with their counts, tabs and posts; a tab is asked for once and more comes with the scroll',
     (t) async {
       api.pages[ann] = FoundPage(
         about: annFound,
@@ -229,7 +229,7 @@ void main() {
     expect(left, isEmpty);
   });
 
-  testWidgets('a quoted post opens its own page, a web page it points to leaves Buddy', (t) async {
+  testWidgets('a quoted post opens its own page, a web page it points to leaves Tooti', (t) async {
     final main = post(
       'k1',
       'See',
@@ -327,7 +327,7 @@ void main() {
     expect(find.text('Join on Discord'), findsOneWidget);
   });
 
-  testWidgets('a LinkedIn person is written to from Buddy, and the chat opens', (t) async {
+  testWidgets('a LinkedIn person is written to from Tooti, and the chat opens', (t) async {
     await open(
       t,
       const Found(

@@ -1,13 +1,13 @@
 // The UI kit's wider collection: every chart, table and app widget renders
 // with realistic data (light and dark, phone and desk widths) and sends its
 // events.
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/elpian/elpian.dart';
-import 'package:buddy/src/shared/ui_kit/kit.dart';
-import 'package:buddy/src/shared/ui_kit/kit_calendar.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/elpian/elpian.dart';
+import 'package:tooti/src/shared/ui_kit/kit.dart';
+import 'package:tooti/src/shared/ui_kit/kit_calendar.dart';
 
 final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
 
@@ -120,7 +120,7 @@ final Map<String, Map<String, dynamic>> samples = {
       for (final (i, w) in [
         'flutter',
         'elpian',
-        'buddy',
+        'tooti',
         'charts',
         'material',
         'expressive',
@@ -233,12 +233,12 @@ final Map<String, Map<String, dynamic>> samples = {
     'items': [
       {'label': 'Home', 'icon': 'home'},
       'Projects',
-      'Buddy',
+      'Tooti',
     ],
   },
   'Markdown': {
     'text':
-        '# Release notes\n\nThis is **bold**, *italic*, `code` and a [link](https://buddy.app).\n\n'
+        '# Release notes\n\nThis is **bold**, *italic*, `code` and a [link](https://tooti.app).\n\n'
         '- one\n  - nested\n- [x] done task\n1. first\n\n> A quote\n\n```dart\nvoid main() {}\n```\n\n| Name | Value |\n|---|---|\n| a | 1 |\n\n---\n',
   },
   'LogView': {
@@ -254,7 +254,7 @@ final Map<String, Map<String, dynamic>> samples = {
     'before': 'a\nb\nc\nd\ne\nf\ng\nh\ni\nj',
     'after': 'a\nB\nc\nd\ne\nf\ng\nh\ni\nj\nk',
   },
-  'QRCode': {'data': 'https://buddy.app', 'label': 'Scan to open'},
+  'QRCode': {'data': 'https://tooti.app', 'label': 'Scan to open'},
 };
 
 Future<void> pump(WidgetTester tester, Map<String, dynamic> tree, {ThemeData? theme, double width = 420}) async {
@@ -416,7 +416,7 @@ void main() {
       return link == null;
     });
     link!.onTap!();
-    expect(got['link']?.last['href'], 'https://buddy.app');
+    expect(got['link']?.last['href'], 'https://tooti.app');
     expect(tester.takeException(), isNull);
   });
 

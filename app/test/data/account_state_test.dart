@@ -1,22 +1,22 @@
 import 'dart:async';
 
-import 'package:buddy/src/core/live/live_connection.dart';
-import 'package:buddy/src/core/live/live_event.dart';
-import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/data/providers.dart';
-import 'package:buddy/src/data/services/buddy_service.dart';
-import 'package:buddy/src/features/messengers/data/drafts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/core/live/live_connection.dart';
+import 'package:tooti/src/core/live/live_event.dart';
+import 'package:tooti/src/core/network/api_client.dart';
+import 'package:tooti/src/data/providers.dart';
+import 'package:tooti/src/data/services/tooti_service.dart';
+import 'package:tooti/src/features/messengers/data/drafts.dart';
 
-import '../fake_buddy_service.dart';
+import '../fake_tooti_service.dart';
 import '../support/test_app.dart';
 
 /// Takes its time to say who administers it.
-class _Slow extends FakeBuddyService {
+class _Slow extends FakeTootiService {
   final role = Completer<bool>();
   @override
   Future<bool> fetchIsAdmin() => role.future;
@@ -42,7 +42,7 @@ void main() {
   });
 
   test('what was typed and not sent goes with the sign-out', () async {
-    final app = TestApp(FakeBuddyService());
+    final app = TestApp(FakeTootiService());
     await pumpEventQueue();
     app.signIn();
     app.read(draftsProvider)['chat'] = 'half a thought';
@@ -57,7 +57,7 @@ void main() {
       ref.follow(const {'files'});
       return ++reads;
     });
-    final app = TestApp(FakeBuddyService());
+    final app = TestApp(FakeTootiService());
     app.container.listen(list, (_, _) {});
     await tester.pump();
     expect(reads, 1);
@@ -72,10 +72,10 @@ void main() {
 
   test('the live line hears of a request that did not reach the node', () async {
     var answer = http.Response('{}', 200);
-    final client = BuddyApiClient(baseUrl: 'https://node.example', httpClient: MockClient((_) async => answer));
+    final client = TootiApiClient(baseUrl: 'https://node.example', httpClient: MockClient((_) async => answer));
     var missed = 0;
     client.onUnreached = () => missed++;
-    final service = BuddyService(client);
+    final service = TootiService(client);
     Future<void> ask() => service.invokeAction('users', 'notifications_list').then((_) {}, onError: (_) {});
 
     await ask();
@@ -90,7 +90,7 @@ void main() {
   });
 
   test('the app connects the two', () {
-    final client = BuddyApiClient(
+    final client = TootiApiClient(
       baseUrl: 'https://node.example',
       httpClient: MockClient((_) async => http.Response('{}', 200)),
     );

@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:buddy/src/data/services/backend_capabilities.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/data/services/backend_capabilities.dart';
 
-/// The admin console sends its calls through BuddyService.invokeAction,
+/// The admin console sends its calls through TootiService.invokeAction,
 /// which refuses any action missing from the client contract before it
 /// reaches the node. Every action the console names must be listed.
 void main() {
@@ -29,7 +29,7 @@ void main() {
     expect(missing, isEmpty, reason: 'not in BackendCapabilities.actions');
   });
 
-  test('every action the app sends through BuddyService.actionMap or invokeAction is in the contract', () {
+  test('every action the app sends through TootiService.actionMap or invokeAction is in the contract', () {
     // A literal pair the contract does not list is refused on the device before it reaches the node, and most callers
     // swallow that: the feature just looks broken (a messenger chat without a room had no whiteboard to draw on).
     final call = RegExp(r"""(?:actionMap|invokeAction)\(\s*'(\w+)',\s*'(\w+)'""");

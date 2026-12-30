@@ -9,7 +9,7 @@ typedef DeveloperRead = FutureProvider<Json>;
 typedef Json = Map<String, dynamic>;
 
 extension _Developer on Ref {
-  Future<Json> call(String action, [Json body = const {}]) => watch(buddyServiceProvider).developer(action, body);
+  Future<Json> call(String action, [Json body = const {}]) => watch(tootiServiceProvider).developer(action, body);
 }
 
 /// Something a page asks for that the person can change: a period, a filter,
@@ -126,7 +126,7 @@ final developerPlatformsProvider = FutureProvider.autoDispose.family<Json, Strin
 /// Every action the node offers. The node has no list of them for
 /// developers; the administrator's is read.
 final developerActionsProvider = FutureProvider.autoDispose<Json>((ref) async {
-  final read = asJsonMap(await ref.watch(buddyServiceProvider).invokeAction('admin', 'actions_list'));
+  final read = asJsonMap(await ref.watch(tootiServiceProvider).invokeAction('admin', 'actions_list'));
   return {
     'namespaces': [
       for (final n in asJsonMaps(read['namespaces']))

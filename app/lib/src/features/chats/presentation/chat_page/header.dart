@@ -4,10 +4,10 @@ const _tabsBarHeight = 62.0;
 
 /// Header.
 mixin _ChatPageHeader on _ChatPageBase {
-  /// Opens the profile of who the chat is with. Buddy and Saved have none.
+  /// Opens the profile of who the chat is with. Tooti and Saved have none.
   VoidCallback? get _openPeer {
     final peer = chat.peer;
-    if (!chat.direct || chat.saved || chat.isBuddy || peer == null) return null;
+    if (!chat.direct || chat.saved || chat.isTooti || peer == null) return null;
     if (peer.isAgent) {
       if (peer.botId.isEmpty) return null;
       return () =>
@@ -119,7 +119,7 @@ mixin _ChatPageHeader on _ChatPageBase {
     ];
   }
 
-  /// Talks with this chat's Buddy or agent aloud: listening starts as the
+  /// Talks with this chat's Tooti or agent aloud: listening starts as the
   /// sheet opens, and closing it ends the call.
   Future<void> _openVoiceSheet() async {
     final voice = _voice;
@@ -127,7 +127,7 @@ mixin _ChatPageHeader on _ChatPageBase {
     unawaited(voice.start());
     await showFloatingPanel(
       context,
-      AgentVoiceSheet(title: chat.title, voice: voice, isBuddy: chat.isBuddy, peerAvatar: chat.peer?.avatar ?? ''),
+      AgentVoiceSheet(title: chat.title, voice: voice, isTooti: chat.isTooti, peerAvatar: chat.peer?.avatar ?? ''),
       maxWidth: 420,
       maxHeight: 640,
       barrierLabel: context.l10n.closeVoiceCall,
@@ -144,7 +144,7 @@ mixin _ChatPageHeader on _ChatPageBase {
   }
 
   String get _headerSubtitle {
-    if (chat.isBuddy) {
+    if (chat.isTooti) {
       return inlineText(context, 'Ready to help', 'آماده‌ی کمک');
     }
     final peer = chat.peer;
@@ -159,7 +159,7 @@ mixin _ChatPageHeader on _ChatPageBase {
   /// personal assistant, the agent's creature (or picture) for other AI, the
   /// other person's picture for person↔person.
   Widget _headerAvatar(double size) {
-    if (chat.isBuddy) {
+    if (chat.isTooti) {
       return DecillionPet(
         size: size,
         mood: _voice?.state == LiveState.listening

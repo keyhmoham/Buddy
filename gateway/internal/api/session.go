@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/keyhmoham/buddy/gateway/internal/identity"
+	"github.com/keyhmoham/tooti/gateway/internal/identity"
 )
 
 // GET /health — for deployment checks. It says nothing about people.

@@ -5,12 +5,12 @@ import '../../core/cache/platform_backend.dart';
 import '../../core/cache/read_cache.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/node_config.dart';
-import 'buddy_service.dart';
+import 'tooti_service.dart';
 
 /// The signed HTTP client. Reads are kept per account in an encrypted offline
 /// cache (core/cache): chats, rooms, spaces, histories, files.
-final apiClientProvider = Provider<BuddyApiClient>((ref) {
-  final client = BuddyApiClient(
+final apiClientProvider = Provider<TootiApiClient>((ref) {
+  final client = TootiApiClient(
     baseUrl: resolveApiBaseUrl(),
     cache: ReadCache(LazyCacheBackend(createPlatformBackend)),
   );
@@ -19,4 +19,4 @@ final apiClientProvider = Provider<BuddyApiClient>((ref) {
 });
 
 /// The Decillion node's actions.
-final buddyServiceProvider = Provider<BuddyService>((ref) => BuddyService(ref.watch(apiClientProvider)));
+final tootiServiceProvider = Provider<TootiService>((ref) => TootiService(ref.watch(apiClientProvider)));

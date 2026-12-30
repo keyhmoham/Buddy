@@ -29,7 +29,7 @@ class OAuthWindow {
     final popup = _window.callMethod<JSObject?>(
       'open'.toJS,
       'about:blank'.toJS,
-      'buddy-mcp-oauth'.toJS,
+      'tooti-mcp-oauth'.toJS,
       'popup=yes,width=$width,height=$height,left=${left.round()},top=${top.round()}'.toJS,
     );
     if (popup == null) {
@@ -51,7 +51,7 @@ class OAuthWindow {
     if (_closed) return Future.error(StateError(context.l10n.signInWasCancelled));
     final done = Completer<String>();
     final storage = _window.getProperty<JSObject>('localStorage'.toJS);
-    final key = 'buddy.oauth.$state';
+    final key = 'tooti.oauth.$state';
     final origin = Uri.base.origin;
     late final JSFunction listener;
     Timer? poll, timeout;
@@ -74,7 +74,7 @@ class OAuthWindow {
       final data = event.getProperty<JSAny?>('data'.toJS);
       if (data == null || !data.isA<JSObject>()) return;
       final message = data as JSObject;
-      if (message.getProperty<JSString?>('type'.toJS)?.toDart != 'buddy:oauth' ||
+      if (message.getProperty<JSString?>('type'.toJS)?.toDart != 'tooti:oauth' ||
           message.getProperty<JSString?>('state'.toJS)?.toDart != state) {
         return;
       }

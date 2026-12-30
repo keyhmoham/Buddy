@@ -126,7 +126,7 @@ class _AvatarEditorState extends ConsumerState<AvatarEditor> {
       return;
     }
     if (picked == null || !mounted) return;
-    final service = ref.read(buddyServiceProvider);
+    final service = ref.read(tootiServiceProvider);
     setState(() => _busy = true);
     try {
       final bytes = await picked.readAsBytes();

@@ -46,9 +46,9 @@ class _SearchPostCardState extends ConsumerState<SearchPostCard> {
     );
     try {
       if (liked) {
-        await ref.read(buddyServiceProvider).likePost(was.id);
+        await ref.read(tootiServiceProvider).likePost(was.id);
       } else {
-        await ref.read(buddyServiceProvider).unlikePost(was.id);
+        await ref.read(tootiServiceProvider).unlikePost(was.id);
       }
     } catch (_) {
       if (!mounted) return;
@@ -131,9 +131,9 @@ class SearchMediaCard extends ConsumerWidget {
               SizedBox(height: context.space(10)),
               AttachmentBubble(
                 file: file,
-                headers: ref.watch(buddyServiceProvider).authHeaders(),
-                resolveUrl: (f) => ref.read(buddyServiceProvider).fileContentUrl(f.id),
-                fetchBytes: (f) => ref.read(buddyServiceProvider).downloadFile(f.id),
+                headers: ref.watch(tootiServiceProvider).authHeaders(),
+                resolveUrl: (f) => ref.read(tootiServiceProvider).fileContentUrl(f.id),
+                fetchBytes: (f) => ref.read(tootiServiceProvider).downloadFile(f.id),
                 maxWidth: math.min(box.maxWidth, 520),
               ),
             ],
@@ -231,7 +231,7 @@ class SearchResultCard extends StatelessWidget {
   }
 
   String _description() => switch (section) {
-    'Users' => appL10n.personOnBuddy,
+    'Users' => appL10n.personOnTooti,
     'Agents' => appL10n.agent,
     'Apps' => appL10n.app,
     'Rooms' => appL10n.room2,
@@ -282,8 +282,8 @@ class PostPreview extends ConsumerWidget {
         style: TextStyle(fontSize: context.text.body, height: 1.45),
         child: RichPostContent(
           post.body,
-          headers: ref.watch(buddyServiceProvider).authHeaders(),
-          resolveUrl: ref.watch(buddyServiceProvider).resolveContentUrl,
+          headers: ref.watch(tootiServiceProvider).authHeaders(),
+          resolveUrl: ref.watch(tootiServiceProvider).resolveContentUrl,
         ),
       ),
     );

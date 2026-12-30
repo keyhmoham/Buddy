@@ -1,16 +1,16 @@
 import 'dart:io';
 
-import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/theme/app_settings.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/design/widgets/quiet_list.dart';
-import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/core/network/session_store.dart';
+import 'package:tooti/src/design/customization/default_theme_packs.dart';
+import 'package:tooti/src/design/theme/app_settings.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/design/widgets/quiet_list.dart';
+import 'package:tooti/src/features/settings/presentation/settings_screen.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 import '../admin/admin_fixtures.dart' show loadFonts;
 
@@ -18,7 +18,7 @@ final _shots = Platform.environment['UI_SHOTS'];
 
 /// A service whose account, wallet, channels and sessions hold
 /// real-looking rows, so the settings pages render with content.
-class _RichService extends FakeBuddyService {
+class _RichService extends FakeTootiService {
   @override
   Future<dynamic> invokeAction(
     String namespace,
@@ -155,7 +155,7 @@ void main() {
         token: 'x',
         privateKey: '',
         publicKey: '',
-        homeSpaceId: FakeBuddyService.homeId,
+        homeSpaceId: FakeTootiService.homeId,
       ),
     );
     await tester.pumpWidget(
@@ -205,7 +205,7 @@ void main() {
         token: 'x',
         privateKey: '',
         publicKey: '',
-        homeSpaceId: FakeBuddyService.homeId,
+        homeSpaceId: FakeTootiService.homeId,
       ),
     );
     await tester.pumpWidget(

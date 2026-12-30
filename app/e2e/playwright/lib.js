@@ -58,7 +58,7 @@ async function labels(page) {
 
 const LATIN = /[A-Za-z]{3,}/;
 // Words that stay Latin in Persian UI: product/protocol names and units.
-const KEEP = /^(Buddy|Decillion|Elpian|MCP|API|JSON|JS|OAuth|OpenID|Connect|Google|Apple|WhatsApp|Telegram|Signal|Slack|Teams|SMS|Docker|Godot|QR|URL|GIF|PDF|AG-UI|Markdown|IANA|HTML|CSS|SCIM|LLM|AI|Bearer|vCPU|GB|MB|ms|Vazirmatn|Flutter|Go|Postgres|Instagram|LinkedIn|Messenger|Discord|Zulip|Glama|Composio|Arcade|DeepSeek|Harness|QuickJS|VM|HTTP|HTTPS|ID|IDs|UTC|USD|EUR|GBP|JPY|SSO|MFA|FAB|Acme|Labs|Atlas|Collective)$/i;
+const KEEP = /^(Tooti|Decillion|Elpian|MCP|API|JSON|JS|OAuth|OpenID|Connect|Google|Apple|WhatsApp|Telegram|Signal|Slack|Teams|SMS|Docker|Godot|QR|URL|GIF|PDF|AG-UI|Markdown|IANA|HTML|CSS|SCIM|LLM|AI|Bearer|vCPU|GB|MB|ms|Vazirmatn|Flutter|Go|Postgres|Instagram|LinkedIn|Messenger|Discord|Zulip|Glama|Composio|Arcade|DeepSeek|Harness|QuickJS|VM|HTTP|HTTPS|ID|IDs|UTC|USD|EUR|GBP|JPY|SSO|MFA|FAB|Acme|Labs|Atlas|Collective)$/i;
 
 function englishLeft(list) {
   const bad = [];

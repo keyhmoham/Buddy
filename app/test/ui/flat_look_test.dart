@@ -1,11 +1,11 @@
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/design/widgets/app_sheet.dart';
-import 'package:buddy/src/design/widgets/glass_surface.dart';
-import 'package:buddy/src/design/widgets/page_parts.dart';
-import 'package:buddy/src/design/widgets/row_parts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/customization/default_theme_packs.dart';
+import 'package:tooti/src/design/tokens/app_icons.dart';
+import 'package:tooti/src/design/widgets/app_sheet.dart';
+import 'package:tooti/src/design/widgets/glass_surface.dart';
+import 'package:tooti/src/design/widgets/page_parts.dart';
+import 'package:tooti/src/design/widgets/row_parts.dart';
 
 import '../features/messengers/themed.dart';
 

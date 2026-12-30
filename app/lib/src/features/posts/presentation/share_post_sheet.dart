@@ -111,7 +111,7 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
     final id = post.serverId;
     if (id == null || _selected == 0 || _sending) return;
     setState(() => _sending = true);
-    final service = ref.read(buddyServiceProvider);
+    final service = ref.read(tootiServiceProvider);
     Future<bool> attempt(Future<Object?> Function() run) async {
       try {
         await run();

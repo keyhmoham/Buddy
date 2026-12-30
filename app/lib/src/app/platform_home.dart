@@ -82,7 +82,7 @@ class _PlatformHomeState extends ConsumerState<PlatformHome> with WidgetsBinding
     var failures = 0;
     while (mounted) {
       try {
-        final w = await ref.read(buddyServiceProvider).platformWake(slug);
+        final w = await ref.read(tootiServiceProvider).platformWake(slug);
         if (w['ready'] == true) {
           if (mounted) {
             setState(() {

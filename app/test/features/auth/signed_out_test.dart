@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/find_parts.dart';
 import '../../support/test_app.dart';
 
@@ -15,7 +15,7 @@ void main() {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(TestApp(FakeBuddyService()).app);
+      await tester.pumpWidget(TestApp(FakeTootiService()).app);
       await tester.pumpAndSettle();
 
       await tester.ensureVisible(find.text('Forgot password?'));

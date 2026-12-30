@@ -55,7 +55,7 @@ class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final thread = await ref.read(buddyServiceProvider).createRoomThread(widget.spaceId, widget.roomId);
+      final thread = await ref.read(tootiServiceProvider).createRoomThread(widget.spaceId, widget.roomId);
       if (mounted) Navigator.of(context).pop(thread);
     } catch (e) {
       if (mounted) {
@@ -71,7 +71,7 @@ class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
     final title = await askText(context, title: context.l10n.renameThread, initial: thread.title, maxLength: 60);
     if (title == null || !mounted) return;
     try {
-      await ref.read(buddyServiceProvider).renameRoomThread(thread.id, title);
+      await ref.read(tootiServiceProvider).renameRoomThread(thread.id, title);
       if (mounted) ref.invalidate(_read);
     } catch (e) {
       if (mounted) setState(() => _error = context.l10n.couldNotRenameThread(errorText(e)));
@@ -88,7 +88,7 @@ class _RoomThreadsPanelState extends ConsumerState<RoomThreadsPanel> {
     );
     if (!ok || !mounted) return;
     try {
-      await ref.read(buddyServiceProvider).deleteRoomThread(thread.id);
+      await ref.read(tootiServiceProvider).deleteRoomThread(thread.id);
       if (!mounted) return;
       // Deleting the open thread goes back to the main one.
       if (ref.read(_read).value?.main case final main? when thread.id == widget.currentId) {

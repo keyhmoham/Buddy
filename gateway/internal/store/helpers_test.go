@@ -7,12 +7,12 @@ import (
 )
 
 // The persistence tests need a PostgreSQL where the gateway schema may be made:
-// BUDDY_TEST_DATABASE_URL. Without one they skip.
+// TOOTI_TEST_DATABASE_URL. Without one they skip.
 func testDSN(t *testing.T) string {
 	t.Helper()
-	dsn := os.Getenv("BUDDY_TEST_DATABASE_URL")
+	dsn := os.Getenv("TOOTI_TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("needs BUDDY_TEST_DATABASE_URL, a PostgreSQL where the gateway schema may be made")
+		t.Skip("needs TOOTI_TEST_DATABASE_URL, a PostgreSQL where the gateway schema may be made")
 	}
 	return dsn
 }

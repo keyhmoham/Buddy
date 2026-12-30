@@ -16,7 +16,7 @@ import '../pet/pet_look.dart';
 /// Turns an avatar reference (a stored picture's id, its content path or a
 /// web address) into the picture to show; null when there is none.
 final pictureProvider = Provider<ImageProvider? Function(String? avatar)>((ref) {
-  final service = ref.watch(buddyServiceProvider);
+  final service = ref.watch(tootiServiceProvider);
   // A creature's look is text, not a picture (see shared/pet/pet_look.dart).
   return (avatar) =>
       avatar == null || avatar.trim().isEmpty || isPetAvatar(avatar.trim()) ? null : service.avatarImage(avatar);

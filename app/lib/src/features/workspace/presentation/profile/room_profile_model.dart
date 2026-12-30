@@ -1,4 +1,4 @@
-import '../../../../data/services/buddy_service.dart';
+import '../../../../data/services/tooti_service.dart';
 import '../../../../domain/models/profile.dart';
 import '../../../../shared/profile/profile_model.dart';
 
@@ -6,7 +6,7 @@ import '../../../../shared/profile/profile_model.dart';
 class RoomProfileModel extends ProfileModel {
   RoomProfileModel({required this.service, this.roomId = '', this.name = '', this.spaceId = ''});
 
-  final BuddyService service;
+  final TootiService service;
 
   /// Empty when only its [name] is known.
   final String roomId;

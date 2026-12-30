@@ -63,7 +63,7 @@ mixin _RoomChatBubble on _RoomChatBase {
     if (m.kind == 'tool') {
       return const SizedBox.shrink();
     }
-    // Agentic-flow content (buddy's plans, dispatches, tool/sandbox outputs)
+    // Agentic-flow content (tooti's plans, dispatches, tool/sandbox outputs)
     // renders as a collapsible log section rather than a chat bubble.
     if (m.kind == 'log') {
       return LogSection(
@@ -387,8 +387,8 @@ mixin _RoomChatBubble on _RoomChatBase {
         out.add(
           RichPostContent(
             parsed.caption,
-            headers: ref.read(buddyServiceProvider).authHeaders(),
-            resolveUrl: ref.read(buddyServiceProvider).resolveContentUrl,
+            headers: ref.read(tootiServiceProvider).authHeaders(),
+            resolveUrl: ref.read(tootiServiceProvider).resolveContentUrl,
             onLinkTap: (link) => openWorkspaceLink(context, link),
           ),
         );
@@ -423,7 +423,7 @@ mixin _RoomChatBubble on _RoomChatBase {
   /// the node and this conversation's project.
   Widget _withActions(Widget child) {
     return AgUiActions(
-      invoke: (namespace, action, body) => ref.read(buddyServiceProvider).invokeAction(namespace, action, body: body),
+      invoke: (namespace, action, body) => ref.read(tootiServiceProvider).invokeAction(namespace, action, body: body),
       spaceId: widget.spaceId,
       roomId: widget.roomId,
       onOpenTasks: () => showTasksPanel(context),

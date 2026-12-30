@@ -1,5 +1,5 @@
-import 'package:buddy/src/shared/pet/pet_look.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/shared/pet/pet_look.dart';
 
 void main() {
   group('parsePetLook', () {

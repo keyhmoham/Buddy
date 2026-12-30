@@ -7,7 +7,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import '../../../core/live/live_event.dart';
 import '../../../core/live/live_reader.dart';
 import '../../../data/providers.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../data/services/tooti_service.dart';
 import '../../../domain/models/room_work.dart';
 
 part 'room_work.freezed.dart';
@@ -73,7 +73,7 @@ class RoomWorkNotifier extends Notifier<RoomWork> {
   final RoomPlace _place;
   late LiveReader _reader;
 
-  BuddyService get _service => ref.read(buddyServiceProvider);
+  TootiService get _service => ref.read(tootiServiceProvider);
 
   @override
   RoomWork build() {
@@ -169,5 +169,5 @@ final roomRoutinesProvider = FutureProvider.family<int, RoomPlace>((ref, at) asy
   ref
     ..watch(accountIdProvider)
     ..follow(const {'routines'}, space: at.space, room: at.room);
-  return (await ref.watch(buddyServiceProvider).fetchRoutines(at.space, roomId: at.room)).length;
+  return (await ref.watch(tootiServiceProvider).fetchRoutines(at.space, roomId: at.room)).length;
 });

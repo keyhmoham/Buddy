@@ -1,4 +1,4 @@
-// Package api is the HTTP surface of Buddy's payments gateway.
+// Package api is the HTTP surface of Tooti's payments gateway.
 //
 // Messengers are no longer served here: they are a feature of the Decillion node
 // (its `messenger` action namespace), which the Flutter client calls directly. What
@@ -24,11 +24,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/keyhmoham/buddy/gateway/internal/identity"
+	"github.com/keyhmoham/tooti/gateway/internal/identity"
 )
 
 // Prefix is where the gateway is mounted.
-const Prefix = "/_buddy/v1"
+const Prefix = "/_tooti/v1"
 
 // Verifier proves a Decillion identity.
 type Verifier interface {

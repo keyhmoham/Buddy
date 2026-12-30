@@ -38,7 +38,7 @@ class AccountProfilePage extends ConsumerWidget {
     ref.watch(chatsProvider);
     return ProfilePage<AccountProfileModel>(
       create: () => AccountProfileModel(
-        service: ref.read(buddyServiceProvider),
+        service: ref.read(tootiServiceProvider),
         me: ref.read(sessionProvider).session?.accountId ?? '',
         accountId: accountId,
         handle: handle,
@@ -72,7 +72,7 @@ class AccountProfilePage extends ConsumerWidget {
           ),
         ],
         ...own.mute,
-        ProfileCommands.share(context, context.l10n.onBuddy(u.name, u.handle), about: u.bio),
+        ProfileCommands.share(context, context.l10n.onTooti(u.name, u.handle), about: u.bio),
       ],
       menu: [...own.pin, ProfileCommands.copyName(context, u.handle)],
       modules: [

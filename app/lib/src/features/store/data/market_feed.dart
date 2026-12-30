@@ -23,7 +23,7 @@ class MarketFeed extends PagedNotifier<MarketListing> {
   @override
   Future<({List<MarketListing> items, bool more})> read(List<MarketListing> before) async {
     final page = await ref
-        .read(buddyServiceProvider)
+        .read(tootiServiceProvider)
         .fetchMarket(type: ask.type, query: ask.query, limit: _pageSize, offset: before.length);
     return (items: page, more: page.length >= _pageSize);
   }

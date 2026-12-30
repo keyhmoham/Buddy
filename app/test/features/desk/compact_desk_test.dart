@@ -1,16 +1,16 @@
 // The desk on phones: windows as compact widgets on a board (packed, shaped,
 // sized, dragged), opened in full in a bottom sheet; the node keeps the
 // arrangement.
-import 'package:buddy/src/features/desk/data/desk_api.dart';
-import 'package:buddy/src/features/desk/domain/desk_models.dart';
-import 'package:buddy/src/features/desk/presentation/compact_board.dart';
-import 'package:buddy/src/features/desk/presentation/compact_desk.dart';
-import 'package:buddy/src/features/desk/presentation/compact_widget_tile.dart';
-import 'package:buddy/src/features/desk/presentation/desk_controller.dart';
-import 'package:buddy/src/shared/elpian/frontend_presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/features/desk/data/desk_api.dart';
+import 'package:tooti/src/features/desk/domain/desk_models.dart';
+import 'package:tooti/src/features/desk/presentation/compact_board.dart';
+import 'package:tooti/src/features/desk/presentation/compact_desk.dart';
+import 'package:tooti/src/features/desk/presentation/compact_widget_tile.dart';
+import 'package:tooti/src/features/desk/presentation/desk_controller.dart';
+import 'package:tooti/src/shared/elpian/frontend_presentation.dart';
 
 Map<String, dynamic> window(String id, String tool, int order, {String shape = '', String size = ''}) => {
   'id': id,

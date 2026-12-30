@@ -6,7 +6,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/live/live_connection.dart';
 import '../../../core/live/live_event.dart';
 import '../../../core/live/live_reader.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../data/services/tooti_service.dart';
 import 'live_speaker.dart';
 import 'live_voice_model.dart';
 
@@ -51,16 +51,16 @@ abstract class LiveVoiceBackend {
   Stream<LiveSnapshot> answers(String noteId);
 }
 
-/// The live voice backend of one direct chat (your own Buddy, or an agent),
+/// The live voice backend of one direct chat (your own Tooti, or an agent),
 /// over the node's `users` actions.
 class ServiceLiveVoiceBackend implements LiveVoiceBackend {
   ServiceLiveVoiceBackend(this.service, this.live, {required this.peer});
 
-  final BuddyService service;
+  final TootiService service;
   final LiveConnection live;
 
   /// The chat's peer id, as the messenger addresses it (your own id for your
-  /// personal Buddy).
+  /// personal Tooti).
   final String peer;
 
   String get _me => service.session?.accountId ?? '';

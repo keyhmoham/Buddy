@@ -35,12 +35,12 @@ class ApiResponse {
   bool get ok => status >= 200 && status < 300;
 }
 
-/// The Buddy HTTP client. Every request is Ed25519-signed with the
+/// The Tooti HTTP client. Every request is Ed25519-signed with the
 /// account's identity key and carries the session bearer token, so each action
 /// runs with the user's identity — this is what lets an app frontend call
 /// its backend "as the user".
-class BuddyApiClient {
-  BuddyApiClient({
+class TootiApiClient {
+  TootiApiClient({
     required this.baseUrl,
     Session? session,
     this.timeout = const Duration(seconds: 60),

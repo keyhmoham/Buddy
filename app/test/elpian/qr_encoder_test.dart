@@ -4,7 +4,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buddy/src/shared/ui_kit/qr_encoder.dart';
+import 'package:tooti/src/shared/ui_kit/qr_encoder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -37,7 +37,7 @@ void main() {
   }
 
   test('the code is square', () {
-    final qr = QrCode.encode('https://buddy.app/s/abc');
+    final qr = QrCode.encode('https://tooti.app/s/abc');
     expect(qr.size, qr.version * 4 + 17);
   });
 

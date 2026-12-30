@@ -3,8 +3,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buddy/src/data/services/backend_capabilities.dart';
 import 'package:http/http.dart' as http;
+import 'package:tooti/src/data/services/backend_capabilities.dart';
 
 /// Checks a Decillion node against the client's contract
 /// ([BackendCapabilities]): every action the app calls is asked for, signed

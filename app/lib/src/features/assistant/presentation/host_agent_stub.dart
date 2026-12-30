@@ -1,8 +1,8 @@
-import '../../../data/services/buddy_service.dart';
+import '../../../data/services/tooti_service.dart';
 
 /// No host agent where there is no desktop.
 class HostAgent {
-  HostAgent(BuddyService _);
+  HostAgent(TootiService _);
 
   static bool get supported => false;
   bool get running => false;

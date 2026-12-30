@@ -1,15 +1,15 @@
-import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/message_edit_history.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/room_message.dart';
+import 'package:tooti/src/features/conversation/presentation/widgets/message_edit_history.dart';
+import 'package:tooti/src/features/conversation/presentation/widgets/room_chat.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 RoomMessage _msg(String id, String body, {DateTime? editedAt}) => RoomMessage(
   id: id,
-  spaceId: FakeBuddyService.atlasId,
+  spaceId: FakeTootiService.atlasId,
   roomId: 'a1',
   senderId: '00000000000000010000000000000001',
   body: body,
@@ -19,8 +19,8 @@ RoomMessage _msg(String id, String body, {DateTime? editedAt}) => RoomMessage(
 
 void main() {
   testWidgets('edited label opens the history of earlier wording', (tester) async {
-    final service = FakeBuddyService();
-    final key = '${FakeBuddyService.atlasId}/a1';
+    final service = FakeTootiService();
+    final key = '${FakeTootiService.atlasId}/a1';
     service.roomMessages[key] = [_msg('m1', 'Final text', editedAt: DateTime.utc(2026, 3, 4, 9, 5))];
     service.messageEdits['m1'] = [
       MessageEditVersion(body: 'Second draft', at: DateTime.utc(2026, 3, 4, 9, 4)),
@@ -35,7 +35,7 @@ void main() {
               room: 'general',
               messages: service.roomMessages[key]!,
               me: '00000000000000010000000000000001',
-              spaceId: FakeBuddyService.atlasId,
+              spaceId: FakeTootiService.atlasId,
               roomId: 'a1',
               bare: true,
             ),
@@ -58,9 +58,9 @@ void main() {
   });
 
   testWidgets('showMessageEditHistory loads versions from the service', (tester) async {
-    final service = FakeBuddyService();
+    final service = FakeTootiService();
     final message = _msg('m2', 'Now', editedAt: DateTime.utc(2026, 3, 4, 10));
-    service.roomMessages['${FakeBuddyService.atlasId}/a1'] = [message];
+    service.roomMessages['${FakeTootiService.atlasId}/a1'] = [message];
     service.messageEdits['m2'] = [MessageEditVersion(body: 'Before', at: DateTime.utc(2026, 3, 4, 9))];
 
     await tester.pumpWidget(

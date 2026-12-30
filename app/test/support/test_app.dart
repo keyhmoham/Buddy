@@ -1,17 +1,17 @@
-import 'package:buddy/src/app/app.dart';
-import 'package:buddy/src/core/live/live_connection.dart';
-import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/data/providers.dart';
-import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
-import 'package:buddy/src/data/repositories/messenger_repository.dart';
-import 'package:buddy/src/data/repositories/messengers.dart';
-import 'package:buddy/src/data/services/buddy_service.dart';
-import 'package:buddy/src/data/services/messenger_api.dart';
-import 'package:buddy/src/data/services/session.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override, ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/app/app.dart';
+import 'package:tooti/src/core/live/live_connection.dart';
+import 'package:tooti/src/core/network/session_store.dart';
+import 'package:tooti/src/data/providers.dart';
+import 'package:tooti/src/data/repositories/agent_overlay_repository.dart';
+import 'package:tooti/src/data/repositories/messenger_repository.dart';
+import 'package:tooti/src/data/repositories/messengers.dart';
+import 'package:tooti/src/data/services/messenger_api.dart';
+import 'package:tooti/src/data/services/session.dart';
+import 'package:tooti/src/data/services/tooti_service.dart';
 
 /// The app's providers in a test: [service] plays the node, and there are no
 /// messengers unless some are given. It ends with the test.
@@ -26,7 +26,7 @@ class TestApp {
     container = ProviderContainer(
       retry: (_, _) => null,
       overrides: [
-        buddyServiceProvider.overrideWithValue(service),
+        tootiServiceProvider.overrideWithValue(service),
         liveProvider.overrideWithValue(live),
         sessionProvider.overrideWith(_Session.new),
         messengerApiProvider.overrideWithValue(messengerApi ?? messengers?.api),
@@ -42,7 +42,7 @@ class TestApp {
     addTearDown(container.dispose);
   }
 
-  final BuddyService service;
+  final TootiService service;
 
   /// Never connects: a test plays the node with `live.deliver`.
   final live = LiveConnection.still();
@@ -61,7 +61,7 @@ class TestApp {
   Widget wrap(Widget child) => _Providers(key: ObjectKey(container), container: container, child: child);
 
   /// The whole app.
-  Widget get app => wrap(const BuddyApp());
+  Widget get app => wrap(const TootiApp());
 }
 
 /// Ends the providers with the widgets: what a page followed stops at once, as

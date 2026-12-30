@@ -9,6 +9,7 @@ import '../../../../data/repositories/messenger_repository.dart';
 import '../../../../data/services/messenger_api.dart';
 import '../../../../design/widgets/app_form.dart' show askFirst;
 import '../../../../design/widgets/app_sheet.dart';
+import '../../../../design/widgets/docked_panel.dart';
 import '../../../../domain/models/found_at.dart';
 import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger.dart';
@@ -22,10 +23,9 @@ import '../network_mark.dart';
 import 'found_sheets.dart';
 import 'messenger_links.dart';
 import 'network_search.dart';
-import '../../../../design/widgets/docked_panel.dart';
 
 /// What a tap on something found does: a post opens on its own, a chat of the person opens, a public chat is looked at
-/// first, a mini app starts, and everything else a network shows is drawn on a page of Buddy's own.
+/// first, a mini app starts, and everything else a network shows is drawn on a page of Tooti's own.
 class FoundActions {
   const FoundActions(this.search, {required this.page});
   final NetworkSearch search;
@@ -148,7 +148,7 @@ class FoundActions {
 
   Future<void> _openPage(BuildContext context, FoundAt f) => showPageOrDock<void>(context, (_) => page(f, this));
 
-  /// A link in something found. One to a page Buddy can draw opens here.
+  /// A link in something found. One to a page Tooti can draw opens here.
   Future<void> link(BuildContext context, String url) async {
     final u = Uri.tryParse(url);
     if (u != null && await openLink(context, u)) return;
@@ -291,7 +291,7 @@ class FoundActions {
     return true;
   }
 
-  /// Leaves Buddy for a web page.
+  /// Leaves Tooti for a web page.
   Future<void> leave(BuildContext context, String url) async {
     final u = Uri.tryParse(url);
     final ok =
@@ -339,7 +339,7 @@ class FoundActions {
     var h = f.hit;
     final platform = f.source.platform, login = f.source.login;
     FoundPeek peek;
-    // What the network knew the chat by is what it is joined by: the peeked chat's own id is Buddy's, not the network's.
+    // What the network knew the chat by is what it is joined by: the peeked chat's own id is Tooti's, not the network's.
     var target = h.id;
     try {
       peek = await _finder.peekFound(platform, login, target);

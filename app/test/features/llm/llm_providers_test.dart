@@ -1,14 +1,14 @@
-import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/data/services/buddy_service.dart';
-import 'package:buddy/src/domain/models/llm_provider.dart';
-import 'package:buddy/src/features/admin/presentation/llm_providers_tab.dart';
-import 'package:buddy/src/features/agents/presentation/agent_create_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/network/api_client.dart';
+import 'package:tooti/src/data/services/tooti_service.dart';
+import 'package:tooti/src/domain/models/llm_provider.dart';
+import 'package:tooti/src/features/admin/presentation/llm_providers_tab.dart';
+import 'package:tooti/src/features/agents/presentation/agent_create_form.dart';
 
-import '../../fake_buddy_service.dart';
-import '../../support/test_app.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/find_parts.dart';
+import '../../support/test_app.dart';
 
 const _openai = LlmProvider(
   id: 'p-openai',
@@ -34,8 +34,8 @@ const _anthropic = LlmProvider(
 );
 
 /// Records the admin LLM calls instead of reaching a server.
-class _FakeLlmService extends BuddyService {
-  _FakeLlmService() : super(BuddyApiClient(baseUrl: 'http://localhost'));
+class _FakeLlmService extends TootiService {
+  _FakeLlmService() : super(TootiApiClient(baseUrl: 'http://localhost'));
 
   final saved = <Map<String, dynamic>>[];
   List<LlmProvider> providers = [_openai];
@@ -75,7 +75,7 @@ class _FakeLlmService extends BuddyService {
   }
 }
 
-class _Catalog extends FakeBuddyService {
+class _Catalog extends FakeTootiService {
   _Catalog(this.providers);
   final List<LlmProvider> providers;
 

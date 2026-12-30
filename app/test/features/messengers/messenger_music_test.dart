@@ -1,10 +1,10 @@
-import 'package:buddy/src/domain/models/messenger_message.dart';
-import 'package:buddy/src/domain/models/uploaded_file.dart';
-import 'package:buddy/src/features/conversation/data/room_music.dart';
-import 'package:buddy/src/features/messengers/data/messenger_music.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/messenger_message.dart';
+import 'package:tooti/src/domain/models/uploaded_file.dart';
+import 'package:tooti/src/features/conversation/data/room_music.dart';
+import 'package:tooti/src/features/messengers/data/messenger_music.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import 'fakes.dart';
 
 BridgedMessage _message(BridgedMedia media, {String kind = 'audio'}) =>
@@ -89,7 +89,7 @@ void main() {
     });
 
     test('a file in no room plays alone, one in a room brings the room\'s music', () async {
-      final service = FakeBuddyService();
+      final service = FakeTootiService();
       final alone = UploadedFile(id: 'f', name: 'a.mp3', mime: 'audio/mpeg', size: 1);
       expect(musicOfRoom(service, alone, urlOf: (f) => f.contentUrl, headers: const {}), isNull);
       final source = musicOfRoom(service, file('a.mp3', 'audio/mpeg'), urlOf: (f) => 'u/${f.id}', headers: const {})!;

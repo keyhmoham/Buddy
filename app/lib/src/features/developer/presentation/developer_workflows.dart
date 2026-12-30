@@ -49,20 +49,20 @@ const String kWorkflowStarter = '''{
 ''';
 
 /// The Decillion node only accepts its own names. A document opened from
-/// Buddy is rewritten in place: the format key and the toolchain names.
+/// Tooti is rewritten in place: the format key and the toolchain names.
 String decillionWorkflowDocument(String text) {
   return text
       .replaceAll(
-        'https://raw.githubusercontent.com/keyhmoham/Buddy/main/docs/workflows/workflow.schema.json',
+        'https://raw.githubusercontent.com/keyhmoham/Tooti/main/docs/workflows/workflow.schema.json',
         'https://raw.githubusercontent.com/keyhmoham/Decillion/main/docs/workflows/workflow.schema.json',
       )
-      .replaceAll('buddy_workflow', 'decillion_workflow')
-      .replaceAll('BUDDY_DEVELOPER_API_URL', 'DECILLION_DEVELOPER_API_URL')
-      .replaceAll('BUDDY_DEVELOPER_KEY', 'DECILLION_DEVELOPER_KEY')
-      .replaceAll('BUDDY_APPUI_ROOT', 'DECILLION_APPUI_ROOT')
-      .replaceAll('/opt/buddy-appui', '/opt/decillion-appui')
-      .replaceAll('buddy-elpian', 'decillion-elpian')
-      .replaceAll('buddy-appui', 'decillion-appui');
+      .replaceAll('tooti_workflow', 'decillion_workflow')
+      .replaceAll('TOOTI_DEVELOPER_API_URL', 'DECILLION_DEVELOPER_API_URL')
+      .replaceAll('TOOTI_DEVELOPER_KEY', 'DECILLION_DEVELOPER_KEY')
+      .replaceAll('TOOTI_APPUI_ROOT', 'DECILLION_APPUI_ROOT')
+      .replaceAll('/opt/tooti-appui', '/opt/decillion-appui')
+      .replaceAll('tooti-elpian', 'decillion-elpian')
+      .replaceAll('tooti-appui', 'decillion-appui');
 }
 
 String? _jsonProblem(String text) {

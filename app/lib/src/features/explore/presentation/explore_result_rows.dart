@@ -48,7 +48,7 @@ class ExploreSection {
   final List<String> kinds;
 }
 
-/// The way to ask Buddy the same words.
+/// The way to ask Tooti the same words.
 class AskRow extends StatelessWidget {
   const AskRow({super.key, required this.query, required this.onAsk});
   final String query;
@@ -76,7 +76,7 @@ class AskRow extends StatelessWidget {
                   SizedBox(width: context.space(10)),
                   Expanded(
                     child: Text(
-                      inlineText(context, 'Ask Buddy: “${isolated(query)}”', 'از بادی بپرسید: «${isolated(query)}»'),
+                      inlineText(context, 'Ask Tooti: “${isolated(query)}”', 'از طوطی بپرسید: «${isolated(query)}»'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(600), color: p.onSoft),
@@ -174,7 +174,7 @@ class KeptRow extends StatelessWidget {
   }
 }
 
-/// One of Buddy's own answers.
+/// One of Tooti's own answers.
 class HitRow extends ConsumerStatefulWidget {
   const HitRow({super.key, required this.hit, required this.query, required this.controller, this.onOpenSpace});
 
@@ -323,6 +323,6 @@ class _HitRowState extends ConsumerState<HitRow> {
   }
 }
 
-/// One answer as the page lists it, from Buddy ([ExploreHit]), from a messenger
+/// One answer as the page lists it, from Tooti ([ExploreHit]), from a messenger
 /// ([FoundAt]) or from the messages this device keeps ([KeptMessage]).
 typedef Answer = Object;

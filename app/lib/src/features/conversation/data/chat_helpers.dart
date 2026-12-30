@@ -36,7 +36,7 @@ final chatHelpersProvider = FutureProvider.autoDispose.family<ChatHelpers, Helpe
   if (of.agent case (:final id, :final botId)) {
     final peer = Addressees(ChatPeer(id: id, botId: botId, kind: 'bot'), agents);
     if (!agents.any(peer.isPeer)) {
-      add(await quietly(ref.watch(buddyServiceProvider).fetchBot(botId.isNotEmpty ? botId : id)));
+      add(await quietly(ref.watch(tootiServiceProvider).fetchBot(botId.isNotEmpty ? botId : id)));
     }
   }
   return (

@@ -123,7 +123,7 @@ class _PlatformsState extends DeveloperPageState<Platforms> {
   Future<void> _openFrontend(Json frontend) async {
     final url = '${frontend['url']}';
     if (frontend['ui'] == 'web') {
-      final base = ref.read(buddyServiceProvider).client.baseUrl.replaceFirst(RegExp(r'/+$'), '');
+      final base = ref.read(tootiServiceProvider).client.baseUrl.replaceFirst(RegExp(r'/+$'), '');
       final ok = await launchUrl(Uri.parse('$base$url'), mode: LaunchMode.externalApplication);
       if (!ok && mounted) say(context.l10n.couldNotOpen2(base, url));
       return;
@@ -216,7 +216,7 @@ class _PlatformsState extends DeveloperPageState<Platforms> {
     final l10n = context.l10n;
     final client = asJsonMap(platform['client']);
     final build = asJsonMap(data['clientBuild']);
-    final base = ref.read(buddyServiceProvider).client.baseUrl.replaceFirst(RegExp(r'/+$'), '');
+    final base = ref.read(tootiServiceProvider).client.baseUrl.replaceFirst(RegExp(r'/+$'), '');
     final link = client.isEmpty ? '' : '$base${client['url']}';
     final building = build['state'] == 'building';
     final failed = build['state'] == 'failed';
@@ -346,7 +346,7 @@ class _PlatformsState extends DeveloperPageState<Platforms> {
             DeveloperNote(
               icon: platform['mainAccess'] == true ? AppIcons.globe : AppIcons.shieldCheck,
               title: platform['mainAccess'] == true
-                  ? l10n.bridgedToMainBuddyYourUsers
+                  ? l10n.bridgedToMainTootiYourUsers
                   : l10n.isolatedOnlyThisPlatformSAccounts,
               text: l10n.authRegisterLoginOauthWithPlatform("${platform['slug']}"),
             ),

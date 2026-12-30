@@ -1,11 +1,11 @@
-import 'package:buddy/src/domain/models/messenger.dart';
-import 'package:buddy/src/domain/models/messenger_group.dart';
-import 'package:buddy/src/domain/models/messenger_login.dart';
-import 'package:buddy/src/features/chats/presentation/new_chat_page.dart';
-import 'package:buddy/src/features/feed/presentation/search_feed_screen.dart';
-import 'package:buddy/src/features/messengers/presentation/groups/new_group_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/messenger.dart';
+import 'package:tooti/src/domain/models/messenger_group.dart';
+import 'package:tooti/src/domain/models/messenger_login.dart';
+import 'package:tooti/src/features/chats/presentation/new_chat_page.dart';
+import 'package:tooti/src/features/feed/presentation/search_feed_screen.dart';
+import 'package:tooti/src/features/messengers/presentation/groups/new_group_page.dart';
 
 import '../../support/find_parts.dart';
 import '../messengers/fakes.dart';

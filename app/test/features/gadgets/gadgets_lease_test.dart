@@ -1,12 +1,12 @@
-import 'package:buddy/src/features/gadgets/presentation/gadgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/features/gadgets/presentation/gadgets.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 void main() {
   test('the newest surface decides the space; closing it hands it back', () {
-    final app = TestApp(FakeBuddyService());
+    final app = TestApp(FakeTootiService());
     final gadgets = app.read(gadgetsProvider.notifier);
     String space() => app.read(gadgetsProvider).spaceId;
 
@@ -26,7 +26,7 @@ void main() {
   });
 
   test('releasing a surface under the current one changes nothing', () {
-    final app = TestApp(FakeBuddyService());
+    final app = TestApp(FakeTootiService());
     final gadgets = app.read(gadgetsProvider.notifier);
     String space() => app.read(gadgetsProvider).spaceId;
 

@@ -1,8 +1,8 @@
-import 'package:buddy/src/features/messengers/presentation/mini_app/mini_app_state.dart';
-import 'package:buddy/src/features/messengers/presentation/mini_app/telegram_launch.dart';
-import 'package:buddy/src/features/messengers/presentation/mini_app/telegram_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/features/messengers/presentation/mini_app/mini_app_state.dart';
+import 'package:tooti/src/features/messengers/presentation/mini_app/telegram_launch.dart';
+import 'package:tooti/src/features/messengers/presentation/mini_app/telegram_links.dart';
 
 class _Host implements MiniAppHost {
   bool closed = false;

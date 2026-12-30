@@ -1,37 +1,37 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:buddy/src/app/app_shell.dart';
-import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/theme/app_settings.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/features/account/domain/account_area.dart';
-import 'package:buddy/src/features/account/presentation/account_panel.dart';
-import 'package:buddy/src/features/agents/presentation/agents_screen.dart';
-import 'package:buddy/src/features/chats/presentation/chat_page.dart';
-import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
-import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
-import 'package:buddy/src/features/routines/presentation/routines_panel.dart';
-import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
-import 'package:buddy/src/features/store/presentation/market_screen.dart';
-import 'package:buddy/src/features/themes/presentation/themes_store_screen.dart';
-import 'package:buddy/src/features/workspace/presentation/profile/account_profile.dart';
-import 'package:buddy/src/features/workspace/presentation/profile/bot_profile.dart';
-import 'package:buddy/src/features/workspace/presentation/profile/room_profile.dart';
-import 'package:buddy/src/features/workspace/presentation/profile/space_profile.dart';
-import 'package:buddy/src/features/workspace/presentation/widgets/space_facility_tabs.dart';
-import 'package:buddy/src/features/workspace/presentation/widgets/space_memory_tab.dart';
-import 'package:buddy/src/features/workspace/presentation/widgets/space_previews_tab.dart';
-import 'package:buddy/src/shared/navigation/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/app/app_shell.dart';
+import 'package:tooti/src/core/network/session_store.dart';
+import 'package:tooti/src/design/customization/default_theme_packs.dart';
+import 'package:tooti/src/design/theme/app_settings.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/design/tokens/app_icons.dart';
+import 'package:tooti/src/domain/models/room_message.dart';
+import 'package:tooti/src/features/account/domain/account_area.dart';
+import 'package:tooti/src/features/account/presentation/account_panel.dart';
+import 'package:tooti/src/features/agents/presentation/agents_screen.dart';
+import 'package:tooti/src/features/chats/presentation/chat_page.dart';
+import 'package:tooti/src/features/chats/presentation/messenger_panel.dart';
+import 'package:tooti/src/features/feed/presentation/home_tab_bar.dart';
+import 'package:tooti/src/features/routines/presentation/routines_panel.dart';
+import 'package:tooti/src/features/settings/presentation/settings_screen.dart';
+import 'package:tooti/src/features/store/presentation/market_screen.dart';
+import 'package:tooti/src/features/themes/presentation/themes_store_screen.dart';
+import 'package:tooti/src/features/workspace/presentation/profile/account_profile.dart';
+import 'package:tooti/src/features/workspace/presentation/profile/bot_profile.dart';
+import 'package:tooti/src/features/workspace/presentation/profile/room_profile.dart';
+import 'package:tooti/src/features/workspace/presentation/profile/space_profile.dart';
+import 'package:tooti/src/features/workspace/presentation/widgets/space_facility_tabs.dart';
+import 'package:tooti/src/features/workspace/presentation/widgets/space_memory_tab.dart';
+import 'package:tooti/src/features/workspace/presentation/widgets/space_previews_tab.dart';
+import 'package:tooti/src/shared/navigation/app_routes.dart';
 
-import '../fake_buddy_service.dart';
+import '../fake_tooti_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
 import '../support/test_app.dart';
 
@@ -64,7 +64,7 @@ void main() {
   });
 
   TestApp deps() {
-    final d = TestApp(FakeBuddyService());
+    final d = TestApp(FakeTootiService());
     d.signIn(
       const Session(
         accountId: 'me',
@@ -72,7 +72,7 @@ void main() {
         token: 'x',
         privateKey: '',
         publicKey: '',
-        homeSpaceId: FakeBuddyService.homeId,
+        homeSpaceId: FakeTootiService.homeId,
       ),
     );
     return d;
@@ -80,7 +80,7 @@ void main() {
 
   Future<void> seedSession() async {
     SharedPreferences.setMockInitialValues({
-      'buddy.session':
+      'tooti.session':
           '{"account_id":"00000000000000010000000000000001","handle":"test",'
           '"token":"x","private_key":"","public_key":"",'
           '"home_space_id":"00000000000000010000000000000002"}',
@@ -131,8 +131,8 @@ void main() {
     'settings': () => const SettingsScreen(),
     'messenger': () => const MessengerPanel(),
     'chat_direct': () =>
-        ChatPage(chat: FakeBuddyService().chats.firstWhere((c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false))),
-    'chat_agent': () => ChatPage(chat: FakeBuddyService().chats.firstWhere((c) => c.peer?.isAgent ?? false)),
+        ChatPage(chat: FakeTootiService().chats.firstWhere((c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false))),
+    'chat_agent': () => ChatPage(chat: FakeTootiService().chats.firstWhere((c) => c.peer?.isAgent ?? false)),
     'market': () => const MarketScreen(),
     'my_bots': () => const AgentsScreen(),
     'market_agents': () => const MarketScreen(tab: MarketTab.agents),
@@ -146,36 +146,36 @@ void main() {
             width: 210,
             height: 600,
             child: switch (tab) {
-              'computer' => const SpaceComputerTab(spaceId: FakeBuddyService.atlasId),
-              'memory' => const SpaceMemoryTab(spaceId: FakeBuddyService.atlasId),
-              _ => const SpacePreviewsTab(spaceId: FakeBuddyService.atlasId),
+              'computer' => const SpaceComputerTab(spaceId: FakeTootiService.atlasId),
+              'memory' => const SpaceMemoryTab(spaceId: FakeTootiService.atlasId),
+              _ => const SpacePreviewsTab(spaceId: FakeTootiService.atlasId),
             },
           ),
         ),
       ),
-    'space_profile': () => const SpaceProfilePage(spaceId: FakeBuddyService.atlasId),
+    'space_profile': () => const SpaceProfilePage(spaceId: FakeTootiService.atlasId),
     'room_profile': () => const RoomProfilePage(roomId: 'a1'),
     'agent_profile': () => const BotProfilePage(isAgent: true, botId: 'agent-1'),
     'account_profile': () => const AccountProfilePage(accountId: 'u1-0000-0000'),
     'routines': () => const Scaffold(
-      body: RoutinesPanel(spaceId: FakeBuddyService.atlasId, roomId: 'room-1', roomName: 'General'),
+      body: RoutinesPanel(spaceId: FakeTootiService.atlasId, roomId: 'room-1', roomName: 'General'),
     ),
   };
 
   // A fake service whose Atlas "general" room already holds a conversation.
-  FakeBuddyService roomService() {
-    final service = FakeBuddyService();
+  FakeTootiService roomService() {
+    final service = FakeTootiService();
     final t = DateTime(2026, 3, 4, 9, 30);
     RoomMessage msg(String id, String sender, String body, int minute, {String kind = 'message'}) => RoomMessage(
       id: id,
-      spaceId: FakeBuddyService.atlasId,
+      spaceId: FakeTootiService.atlasId,
       roomId: 'a1',
       senderId: sender,
       body: body,
       kind: kind,
       createdAt: t.add(Duration(minutes: minute)),
     );
-    service.roomMessages['${FakeBuddyService.atlasId}/a1'] = [
+    service.roomMessages['${FakeTootiService.atlasId}/a1'] = [
       msg('m1', '00000000000000010000000000000042', 'Morning team. The onboarding flow is ready for review.', 0),
       msg('m2', '00000000000000010000000000000001', 'Nice. @AlphaBot can you size a long with 2% risk?', 2),
       msg('m3', 'bot-alpha', 'Plan: gather feedback, draft fixes, share with the room.', 3, kind: 'log'),
@@ -196,10 +196,10 @@ void main() {
     }
 
     testWidgets('${size.key} · app flows', (tester) async {
-      Future<void> app(String name, [Future<void> Function()? interact, FakeBuddyService? service]) async {
+      Future<void> app(String name, [Future<void> Function()? interact, FakeTootiService? service]) async {
         await seedSession();
         final errors = await capture(tester, size.value, '${size.key}_$name', () async {
-          await tester.pumpWidget(TestApp(service ?? FakeBuddyService()).app);
+          await tester.pumpWidget(TestApp(service ?? FakeTootiService()).app);
           await tester.pumpAndSettle();
           await interact?.call();
           await tester.pumpAndSettle();
@@ -338,7 +338,7 @@ void main() {
       });
       SharedPreferences.setMockInitialValues({});
       final errors = await capture(tester, size.value, '${size.key}_auth', () async {
-        await tester.pumpWidget(TestApp(FakeBuddyService()).app);
+        await tester.pumpWidget(TestApp(FakeTootiService()).app);
         await tester.pumpAndSettle();
       });
       expect(errors, isEmpty, reason: 'auth');

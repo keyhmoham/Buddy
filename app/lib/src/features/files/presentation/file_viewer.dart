@@ -117,7 +117,7 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
     if (editor == null || !_dirty || _saving) return;
     setState(() => _saving = true);
     final bytes = Uint8List.fromList(utf8.encode(editor.text));
-    final files = WorkspaceFiles(ref.read(buddyServiceProvider), widget.spaceId);
+    final files = WorkspaceFiles(ref.read(tootiServiceProvider), widget.spaceId);
     final saved = await runWorkspaceChange(
       context,
       ({required wake}) => files.write(widget.path, bytes, wake: wake),
@@ -156,7 +156,7 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
       final read = widget.read;
       final bytes = read != null
           ? await read()
-          : await WorkspaceFiles(ref.read(buddyServiceProvider), widget.spaceId).read(widget.path);
+          : await WorkspaceFiles(ref.read(tootiServiceProvider), widget.spaceId).read(widget.path);
       if (mounted) setState(() => _bytes = bytes);
     } catch (e) {
       if (mounted) setState(() => _error = e);

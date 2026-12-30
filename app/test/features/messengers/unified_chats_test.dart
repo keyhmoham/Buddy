@@ -1,13 +1,13 @@
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/design/widgets/floating_chat_header.dart';
-import 'package:buddy/src/domain/models/messenger.dart';
-import 'package:buddy/src/domain/models/messenger_login.dart';
-import 'package:buddy/src/features/chats/presentation/chats_page.dart';
-import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
-import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
-import 'package:buddy/src/features/messengers/presentation/network_mark.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/tokens/app_icons.dart';
+import 'package:tooti/src/design/widgets/floating_chat_header.dart';
+import 'package:tooti/src/domain/models/messenger.dart';
+import 'package:tooti/src/domain/models/messenger_login.dart';
+import 'package:tooti/src/features/chats/presentation/chats_page.dart';
+import 'package:tooti/src/features/chats/presentation/messenger_panel.dart';
+import 'package:tooti/src/features/messengers/presentation/bridged_room_page.dart';
+import 'package:tooti/src/features/messengers/presentation/network_mark.dart';
 
 import 'fakes.dart';
 import 'themed.dart';

@@ -55,7 +55,7 @@ AppLocalizations get appL10n => lookupAppLocalizations(AppLocales.current);
 
 final AppLocalizations _englishFallback = AppLocalizationsEn();
 
-extension BuddyL10n on BuildContext {
+extension TootiL10n on BuildContext {
   /// The translated strings for the current locale. Outside a localized app
   /// (an isolated widget test, a preview) English is used rather than failing.
   AppLocalizations get l10n => Localizations.of<AppLocalizations>(this, AppLocalizations) ?? _englishFallback;

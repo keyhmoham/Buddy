@@ -64,7 +64,7 @@ class AdminAnswers extends Notifier<AdminPageData> {
 
   Future<void> _read({required bool keepOnError}) async {
     if (!ref.mounted) return;
-    final service = ref.read(buddyServiceProvider);
+    final service = ref.read(tootiServiceProvider);
     await Future.wait(
       calls.map((call) async {
         dynamic value;

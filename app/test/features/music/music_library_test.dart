@@ -1,11 +1,11 @@
 import 'dart:typed_data';
 
-import 'package:buddy/src/data/repositories/messenger_repository.dart';
-import 'package:buddy/src/domain/models/messenger_message.dart';
-import 'package:buddy/src/features/music/data/music_library.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/data/repositories/messenger_repository.dart';
+import 'package:tooti/src/domain/models/messenger_message.dart';
+import 'package:tooti/src/features/music/data/music_library.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 import '../messengers/fakes.dart';
 
@@ -27,9 +27,9 @@ void main() {
     final repo = MessengerRepository(api);
     addTearDown(repo.dispose);
     await repo.init();
-    final service = FakeBuddyService();
-    await service.uploadFile(FakeBuddyService.atlasId, name: 'room song.mp3', mime: 'audio/mpeg', bytes: Uint8List(4));
-    await service.uploadFile(FakeBuddyService.atlasId, name: 'voice_1.webm', mime: 'audio/webm', bytes: Uint8List(4));
+    final service = FakeTootiService();
+    await service.uploadFile(FakeTootiService.atlasId, name: 'room song.mp3', mime: 'audio/mpeg', bytes: Uint8List(4));
+    await service.uploadFile(FakeTootiService.atlasId, name: 'voice_1.webm', mime: 'audio/webm', bytes: Uint8List(4));
     final app = TestApp(service, messengers: repo);
     app.signIn();
 

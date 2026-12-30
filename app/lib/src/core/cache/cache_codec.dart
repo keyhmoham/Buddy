@@ -9,7 +9,7 @@ import 'package:sembast/sembast.dart';
 /// Encrypts every record the cache writes (AES-256-GCM, a fresh nonce per record, key kept in the system
 /// keychain). Sembast's codec hook is synchronous, so this uses the pure-Dart cipher's sync methods.
 SembastCodec encryptedCacheCodec(List<int> key) =>
-    SembastCodec(signature: 'buddy-cache-aes256gcm-v1', codec: _AesGcmCodec(key));
+    SembastCodec(signature: 'tooti-cache-aes256gcm-v1', codec: _AesGcmCodec(key));
 
 /// A new 256-bit key, base64.
 String newCacheKey([Random? random]) {

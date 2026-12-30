@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/network/node_address.dart';
 import '../../core/network/read_text.dart';
 import '../../data/providers.dart';
-import '../../data/services/buddy_service.dart';
+import '../../data/services/tooti_service.dart';
 import '../../design/customization/app_style.dart';
 import '../../design/customization/props/color_props.dart';
 import '../../design/customization/theme_ui_spec.dart';
@@ -118,7 +118,7 @@ class _ThemeElpianSurfaceState extends ConsumerState<ThemeElpianSurface> {
   }
 
   Future<void> _loadProgram() async {
-    final service = ref.read(buddyServiceProvider);
+    final service = ref.read(tootiServiceProvider);
     setState(() {
       _program = null;
       _error = null;
@@ -153,7 +153,7 @@ class _ThemeElpianSurfaceState extends ConsumerState<ThemeElpianSurface> {
     }
   }
 
-  Future<String> _fetchProgram(String path, BuddyService service) async {
+  Future<String> _fetchProgram(String path, TootiService service) async {
     if (path.startsWith('http://') || path.startsWith('https://')) {
       final uri = Uri.parse(path);
       return readText(uri, headers: NodeAddress.headersFor(uri, service.authHeaders()));

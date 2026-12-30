@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:buddy/src/data/local_messenger/engine.dart';
-import 'package:buddy/src/data/local_messenger/host_policy.dart';
-import 'package:buddy/src/data/local_messenger/protocol.dart';
-import 'package:buddy/src/data/local_messenger/room_sync.dart';
-import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/data/local_messenger/engine.dart';
+import 'package:tooti/src/data/local_messenger/host_policy.dart';
+import 'package:tooti/src/data/local_messenger/protocol.dart';
+import 'package:tooti/src/data/local_messenger/room_sync.dart';
+import 'package:tooti/src/domain/models/messenger.dart';
 
 import 'host_test.dart' show FakeNet, MemKv;
 

@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
-import 'package:buddy/src/design/widgets/glass_surface.dart';
-import 'package:buddy/src/domain/models/messenger_login.dart';
-import 'package:buddy/src/features/messengers/presentation/agent_widgets.dart';
-import 'package:buddy/src/features/messengers/presentation/login_flow_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/data/repositories/agent_overlay_repository.dart';
+import 'package:tooti/src/design/widgets/glass_surface.dart';
+import 'package:tooti/src/domain/models/messenger_login.dart';
+import 'package:tooti/src/features/messengers/presentation/agent_widgets.dart';
+import 'package:tooti/src/features/messengers/presentation/login_flow_sheet.dart';
 
 import 'fakes.dart';
 import 'themed.dart';
 
-/// Buddy's theme makes bare bottom sheets and dialogs transparent on purpose: a
+/// Tooti's theme makes bare bottom sheets and dialogs transparent on purpose: a
 /// sheet must be opened through the app's own helpers, which draw the glass.
 /// Opened any other way, its text sits on the page's dimmed backdrop (what a
 /// phone showed). This opens every prompt of the messenger features in every

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/inline_text.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../data/services/tooti_service.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/page_parts.dart';
@@ -14,7 +14,7 @@ import 'feed_post_card.dart';
 
 /// What the person of a profile wrote.
 mixin AuthorPosts on ProfileModel {
-  BuddyService get service;
+  TootiService get service;
 
   /// Null while they are read.
   List<SocialPost>? posts;

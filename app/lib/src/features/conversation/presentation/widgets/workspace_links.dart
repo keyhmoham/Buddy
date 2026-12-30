@@ -13,7 +13,7 @@ import 'attachment_bubble.dart';
 /// Resolve server report links through the current signed-in workspace client.
 /// Never attach credentials to an arbitrary external URL from model output.
 Future<void> openWorkspaceLink(BuildContext context, String link) async {
-  final service = context.read(buddyServiceProvider);
+  final service = context.read(tootiServiceProvider);
   try {
     final uri = Uri.tryParse(link);
     if (uri == null) throw FormatException(context.l10n.invalidLink);
@@ -68,7 +68,7 @@ WorkspacePageTarget workspacePageTarget(BuildContext context) => DeskScope.maybe
 
 /// Opens [page] (a preview gateway path, `/v1/proxy/<id>/…`) in the app.
 Future<void> openWorkspacePage(BuildContext context, String page, {required String title}) async {
-  final address = context.read(buddyServiceProvider).proxyUrl(page);
+  final address = context.read(tootiServiceProvider).proxyUrl(page);
   final target = workspacePageTarget(context);
   switch (target) {
     case WorkspacePageTarget.desk:

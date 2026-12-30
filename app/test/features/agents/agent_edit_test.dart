@@ -1,13 +1,13 @@
-import 'package:buddy/src/domain/models/bot.dart';
-import 'package:buddy/src/domain/models/llm_provider.dart';
-import 'package:buddy/src/features/agents/presentation/agents_screen.dart';
-import 'package:buddy/src/design/widgets/app_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/widgets/app_chip.dart';
+import 'package:tooti/src/domain/models/bot.dart';
+import 'package:tooti/src/domain/models/llm_provider.dart';
+import 'package:tooti/src/features/agents/presentation/agents_screen.dart';
 
-import '../../fake_buddy_service.dart';
-import '../../support/test_app.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/find_parts.dart';
+import '../../support/test_app.dart';
 
 const _provider = LlmProvider(
   id: 'p-openai',
@@ -22,7 +22,7 @@ const _provider = LlmProvider(
 
 /// One agent of the signed-in person, configured as bots.bot_detail reports
 /// it; records what bots.bot_edit is asked to change.
-class _Owner extends FakeBuddyService {
+class _Owner extends FakeTootiService {
   final edits = <Map<String, Object?>>[];
 
   @override

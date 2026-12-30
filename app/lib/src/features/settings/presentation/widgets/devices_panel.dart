@@ -24,7 +24,7 @@ Future<void> showDevicesPanel(BuildContext context) => showFloatingPanel(context
 /// Where the person is signed in. This device says what it is first, so that
 /// the others see its name.
 final _devicesProvider = FutureProvider.autoDispose<List<DeviceSession>>((ref) async {
-  final service = ref.watch(buddyServiceProvider);
+  final service = ref.watch(tootiServiceProvider);
   try {
     await service.sessionUpdate(meta: thisDeviceMeta());
   } catch (_) {
@@ -54,7 +54,7 @@ class _DevicesPanelState extends ConsumerState<DevicesPanel> {
     final signedIn = ref.read(sessionProvider.notifier);
     setState(() => _busy = true);
     try {
-      await ref.read(buddyServiceProvider).sessionRevoke(session: session?.id, others: others);
+      await ref.read(tootiServiceProvider).sessionRevoke(session: session?.id, others: others);
       if (session?.current ?? false) {
         await signedIn.logout();
         if (mounted) await Navigator.of(context).maybePop();

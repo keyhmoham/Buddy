@@ -18,7 +18,7 @@ import '../../messengers/presentation/found/picture_post.dart' show isPicturePos
 import 'explore_result_rows.dart';
 import 'explore_search.dart';
 
-/// The answers of a search: a card for each kind of thing, with Buddy's own and
+/// The answers of a search: a card for each kind of thing, with Tooti's own and
 /// the messengers' in one list.
 class ExploreResults extends StatefulWidget {
   const ExploreResults({super.key, required this.controller, required this.onAsk, this.onOpenSpace});
@@ -77,7 +77,7 @@ class _ExploreResultsState extends State<ExploreResults> {
     return [...all.where(starts), ...all.where((a) => !starts(a))];
   }
 
-  /// Buddy's answers and the messengers', taking turns.
+  /// Tooti's answers and the messengers', taking turns.
   static List<Answer> _turns(List<Answer> a, List<Answer> b) => [
     for (var i = 0; i < a.length || i < b.length; i++) ...[if (i < a.length) a[i], if (i < b.length) b[i]],
   ];

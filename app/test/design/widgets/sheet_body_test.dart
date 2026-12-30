@@ -1,13 +1,13 @@
 // What stands around a list must not take the sheet from it: on a phone the
 // top scrolls away, and the sheet ends above the keyboard.
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/design/widgets/adaptive_sheet.dart';
-import 'package:buddy/src/design/widgets/app_sheet.dart';
-import 'package:buddy/src/design/widgets/overlay_panels.dart';
-import 'package:buddy/src/design/widgets/scroll_edges.dart';
-import 'package:buddy/src/design/widgets/sheet_body.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/design/widgets/adaptive_sheet.dart';
+import 'package:tooti/src/design/widgets/app_sheet.dart';
+import 'package:tooti/src/design/widgets/overlay_panels.dart';
+import 'package:tooti/src/design/widgets/scroll_edges.dart';
+import 'package:tooti/src/design/widgets/sheet_body.dart';
 
 const _phone = Size(360, 640);
 const _keyboard = 280.0;

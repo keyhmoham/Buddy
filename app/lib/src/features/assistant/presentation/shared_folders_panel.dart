@@ -20,7 +20,7 @@ import 'host_agent.dart';
 import 'project_folder_picker.dart';
 
 /// This app's host agent for the signed-in person (one per app).
-final hostAgentProvider = Provider<HostAgent>((ref) => HostAgent(ref.watch(buddyServiceProvider)));
+final hostAgentProvider = Provider<HostAgent>((ref) => HostAgent(ref.watch(tootiServiceProvider)));
 
 /// The folders a person shares with their own agents. They come from the
 /// person's project computers: a folder of one project's workspace, which

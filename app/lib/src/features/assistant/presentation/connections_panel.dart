@@ -143,7 +143,7 @@ class ConnectionsPanel extends StatelessWidget {
     await showNote(
       context,
       title: context.l10n.linkAnAccount,
-      text: context.l10n.sendThisToTheBuddyApp(
+      text: context.l10n.sendThisToTheTootiApp(
         available.map((k) => _channelNames[k]).join(', '),
         "${out['expires_in_minutes'] ?? 10}",
       ),

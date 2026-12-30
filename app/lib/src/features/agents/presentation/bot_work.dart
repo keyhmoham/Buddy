@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/my_bots.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../data/services/tooti_service.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/tool_models.dart';
 import '../../tools/data/tools_api.dart';
@@ -10,7 +10,7 @@ import 'agent_create_form.dart';
 /// What a person does with the bots they made.
 class BotWork {
   BotWork(this._service, this._bots);
-  final BuddyService _service;
+  final TootiService _service;
   final MyBots _bots;
 
   ToolsApi get _tools => ToolsApi.of(_service);

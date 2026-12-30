@@ -1,15 +1,15 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/data/services/buddy_service.dart';
-import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/domain/models/uploaded_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:tooti/src/core/network/api_client.dart';
+import 'package:tooti/src/data/services/tooti_service.dart';
+import 'package:tooti/src/domain/models/room_message.dart';
+import 'package:tooti/src/domain/models/uploaded_file.dart';
 
-class _FileStubClient extends BuddyApiClient {
+class _FileStubClient extends TootiApiClient {
   _FileStubClient() : super(baseUrl: 'http://localhost:8080');
 
   final Map<String, dynamic> files = {};
@@ -80,7 +80,7 @@ class _FileStubClient extends BuddyApiClient {
 void main() {
   test('uploadFile stores bytes and returns metadata with content_url', () async {
     final client = _FileStubClient();
-    final service = BuddyService(client);
+    final service = TootiService(client);
 
     final f = await service.uploadFile(
       'space-1',
@@ -103,7 +103,7 @@ void main() {
 
   test('downloadFile returns decoded payload', () async {
     final client = _FileStubClient();
-    final service = BuddyService(client);
+    final service = TootiService(client);
     final f = await service.uploadFile(
       'space-1',
       name: 'notes.txt',
@@ -124,7 +124,7 @@ void main() {
 
   test('fetchFiles lists uploaded files and deleteFile removes them', () async {
     final client = _FileStubClient();
-    final service = BuddyService(client);
+    final service = TootiService(client);
     await service.uploadFile('space-1', name: 'a.png', mime: 'image/png', bytes: Uint8List.fromList([1]));
     await service.uploadFile('space-1', name: 'b.mp4', mime: 'video/mp4', bytes: Uint8List.fromList([2]));
 
@@ -138,7 +138,7 @@ void main() {
 
   test('dmFileUpload sends Decillion voice metadata on users.dm_file_upload', () async {
     final client = _FileStubClient();
-    final service = BuddyService(client);
+    final service = TootiService(client);
     final f = await service.dmFileUpload(
       'peer-1',
       name: 'voice-note.wav',
@@ -161,7 +161,7 @@ void main() {
 
   test('dmFileUpload omits voice fields for plain audio attachments', () async {
     final client = _FileStubClient();
-    final service = BuddyService(client);
+    final service = TootiService(client);
     await service.dmFileUpload('peer-1', name: 'song.mp3', mime: 'audio/mpeg', bytes: Uint8List.fromList([9]));
 
     expect(client.lastDmUpload?.containsKey('voice'), isFalse);

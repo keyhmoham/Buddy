@@ -1,13 +1,13 @@
-import 'package:buddy/l10n/app_localizations.dart';
-import 'package:buddy/src/design/widgets/app_menu.dart';
-import 'package:buddy/src/features/assistant/presentation/project_folder_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/l10n/app_localizations.dart';
+import 'package:tooti/src/design/widgets/app_menu.dart';
+import 'package:tooti/src/features/assistant/presentation/project_folder_picker.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
-class _Service extends FakeBuddyService {
+class _Service extends FakeTootiService {
   final calls = <Map<String, dynamic>>[];
 
   @override

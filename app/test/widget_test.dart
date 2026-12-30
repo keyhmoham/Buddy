@@ -1,22 +1,22 @@
-import 'package:buddy/src/app/app_shell.dart';
-import 'package:buddy/src/core/live/live_event.dart';
-import 'package:buddy/src/design/layout/app_layout.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/design/widgets/glass_surface.dart';
-import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/features/chats/presentation/chat_page.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
-import 'package:buddy/src/features/explore/presentation/explore_results.dart';
-import 'package:buddy/src/features/explore/presentation/explore_search_header.dart';
-import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
-import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
-import 'package:buddy/src/features/workspace/presentation/workspace_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/app/app_shell.dart';
+import 'package:tooti/src/core/live/live_event.dart';
+import 'package:tooti/src/design/layout/app_layout.dart';
+import 'package:tooti/src/design/tokens/app_icons.dart';
+import 'package:tooti/src/design/widgets/glass_surface.dart';
+import 'package:tooti/src/domain/models/room_message.dart';
+import 'package:tooti/src/features/chats/presentation/chat_page.dart';
+import 'package:tooti/src/features/conversation/presentation/widgets/room_chat.dart';
+import 'package:tooti/src/features/explore/presentation/explore_results.dart';
+import 'package:tooti/src/features/explore/presentation/explore_search_header.dart';
+import 'package:tooti/src/features/feed/presentation/home_tab_bar.dart';
+import 'package:tooti/src/features/settings/presentation/settings_screen.dart';
+import 'package:tooti/src/features/workspace/presentation/workspace_screen.dart';
 
-import 'fake_buddy_service.dart';
+import 'fake_tooti_service.dart';
 import 'support/find_parts.dart';
 import 'support/test_app.dart';
 
@@ -53,14 +53,14 @@ void main() {
   /// UI renders real-shaped backend data with no network.
   Future<void> seedSession() async {
     SharedPreferences.setMockInitialValues({
-      'buddy.session':
+      'tooti.session':
           '{"account_id":"00000000000000010000000000000001","handle":"test",'
           '"token":"x","private_key":"","public_key":"",'
           '"home_space_id":"00000000000000010000000000000002"}',
     });
   }
 
-  TestApp app() => TestApp(FakeBuddyService());
+  TestApp app() => TestApp(FakeTootiService());
 
   testWidgets('shows the auth screen before login', (tester) async {
     SharedPreferences.setMockInitialValues({});
@@ -71,7 +71,7 @@ void main() {
 
     expect(find.text('Log in'), findsWidgets);
     expect(find.text('Create account'), findsOneWidget);
-    expect(find.text('Buddy'), findsOneWidget);
+    expect(find.text('Tooti'), findsOneWidget);
   });
 
   testWidgets('lands on the search feed when a session exists', (tester) async {
@@ -84,9 +84,9 @@ void main() {
     expect(find.text('Global'), findsNothing);
     expect(find.text('People'), findsNothing);
     expect(find.text('Discover'), findsOneWidget);
-    expect(find.text('Search or ask Buddy'), findsOneWidget);
+    expect(find.text('Search or ask Tooti'), findsOneWidget);
 
-    // Large desktop: the feed is the supporting pane, Buddy the flexible
+    // Large desktop: the feed is the supporting pane, Tooti the flexible
     // pane on its right. Chats are a destination, not a third column.
     // Beside the feed the assistant has its chat; its desk joins it only once something is on the desk.
     expect(find.text('Decillion assistant desk'), findsNothing);
@@ -94,8 +94,8 @@ void main() {
     final feedPane = find.ancestor(of: find.text('Discover'), matching: find.byType(AppPane));
     expect(tester.getSize(feedPane.first).width, greaterThan(280));
     expect(tester.getSize(feedPane.first).width, lessThan(420));
-    final buddyPane = find.ancestor(of: find.text('Message the assistant'), matching: find.byType(AppPane));
-    expect(tester.getTopLeft(buddyPane.first).dx, greaterThan(tester.getTopLeft(feedPane.first).dx));
+    final tootiPane = find.ancestor(of: find.text('Message the assistant'), matching: find.byType(AppPane));
+    expect(tester.getTopLeft(tootiPane.first).dx, greaterThan(tester.getTopLeft(feedPane.first).dx));
     expect(find.text('Maya Chen'), findsNothing);
     expect(find.text('Open a workspace or start a new one'), findsNothing);
     expect(find.descendant(of: find.byType(AppRail), matching: find.text('Chats')), findsOneWidget);
@@ -134,7 +134,7 @@ void main() {
 
     await tester.tap(navLabel('Explore'));
     await tester.pumpAndSettle();
-    expect(find.text('Search or ask Buddy'), findsOneWidget);
+    expect(find.text('Search or ask Tooti'), findsOneWidget);
     // Under the field: what waits for the person, the places to discover, and
     // the newest of what they follow.
     expect(find.text('Discover'), findsOneWidget);
@@ -191,18 +191,18 @@ void main() {
   );
   Finder inResults(String text) => find.descendant(of: find.byType(ExploreResults), matching: find.text(text));
 
-  testWidgets('the Explore page searches Buddy in place, one scope at a time', (tester) async {
+  testWidgets('the Explore page searches Tooti in place, one scope at a time', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
-    final service = FakeBuddyService();
+    final service = FakeTootiService();
     await tester.pumpWidget(TestApp(service).app);
     await tester.pumpAndSettle();
 
     expect(find.byType(ExploreResults), findsNothing);
     await searchExplore(tester, 'a');
     expect(find.byType(ExploreResults), findsOneWidget);
-    // The Ask Buddy row leads the answers.
+    // The Ask Tooti row leads the answers.
     expect(find.byKey(const ValueKey('explore-ask-row')), findsOneWidget);
 
     await tester.tap(inScopes('People'));
@@ -294,7 +294,7 @@ void main() {
     await tester.tap(find.descendant(of: find.byType(AppRail), matching: find.text('Explore')));
     await tester.pumpAndSettle();
     expect(find.byType(WorkspaceScreen), findsNothing);
-    expect(find.text('Search or ask Buddy'), findsOneWidget);
+    expect(find.text('Search or ask Tooti'), findsOneWidget);
     expect(find.descendant(of: find.byType(ExploreSearchHeader), matching: find.text('Ask')), findsNothing);
     expect(find.descendant(of: find.byType(AppRail), matching: find.text('Chats')), findsOneWidget);
   });
@@ -436,7 +436,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Discover'), findsOneWidget);
-    expect(find.text('Search or ask Buddy'), findsOneWidget);
+    expect(find.text('Search or ask Tooti'), findsOneWidget);
     expect(find.byType(ExploreResults), findsNothing);
     // Typing turns it into the results page, with the scopes; Cancel brings
     // the resting page back.
@@ -517,7 +517,7 @@ void main() {
     await seedSession();
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(TestApp(FakeBuddyService(admin: false)).app);
+    await tester.pumpWidget(TestApp(FakeTootiService(admin: false)).app);
     await tester.pumpAndSettle();
 
     await openYouTab(tester);
@@ -548,16 +548,16 @@ void main() {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
 
-    final service = FakeBuddyService();
+    final service = FakeTootiService();
     // Seed a document attachment in the Atlas "general" room (upload + message).
     final doc = await service.uploadFile(
-      FakeBuddyService.atlasId,
+      FakeTootiService.atlasId,
       roomId: 'a1',
       name: 'quarterly-report.pdf',
       mime: 'application/pdf',
       bytes: Uint8List.fromList(List.generate(900, (i) => i % 256)),
     );
-    await service.sendRoomMessage(FakeBuddyService.atlasId, 'a1', 'See attached', attachments: [doc.id]);
+    await service.sendRoomMessage(FakeTootiService.atlasId, 'a1', 'See attached', attachments: [doc.id]);
 
     await tester.pumpWidget(TestApp(service).app);
     await tester.pumpAndSettle();
@@ -580,23 +580,23 @@ void main() {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
 
-    final service = FakeBuddyService();
+    final service = FakeTootiService();
     await service.uploadFile(
-      FakeBuddyService.atlasId,
+      FakeTootiService.atlasId,
       roomId: 'a1',
       name: 'chart.png',
       mime: 'image/png',
       bytes: Uint8List.fromList(List.generate(400, (i) => i % 256)),
     );
     await service.uploadFile(
-      FakeBuddyService.atlasId,
+      FakeTootiService.atlasId,
       roomId: 'a1',
       name: 'voice-note.mp3',
       mime: 'audio/mpeg',
       bytes: Uint8List.fromList(List.generate(300, (i) => i % 256)),
     );
     await service.uploadFile(
-      FakeBuddyService.atlasId,
+      FakeTootiService.atlasId,
       roomId: 'a1',
       name: 'notes.txt',
       mime: 'text/plain',
@@ -670,7 +670,7 @@ void main() {
     await tester.tap(find.byTooltip('Find rooms'));
     await tester.pumpAndSettle();
     expect(find.text('In Atlas Collective'), findsOneWidget);
-    expect(find.text('Explore Buddy'), findsOneWidget);
+    expect(find.text('Explore Tooti'), findsOneWidget);
 
     // In-workspace Agents section → only the space's agent (AssistBot), not the
     // global AlphaBot.
@@ -681,24 +681,24 @@ void main() {
 
     // Switch to the global Explore tab, Agents section → the platform agent
     // appears.
-    await tester.tap(find.text('Explore Buddy'));
+    await tester.tap(find.text('Explore Tooti'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(Tab, 'Agents'));
     await tester.pumpAndSettle();
     expect(find.text('AlphaBot').evaluate().length, greaterThan(alphaBots));
   });
 
-  testWidgets('buddy logs render as collapsible sections in the room', (tester) async {
+  testWidgets('tooti logs render as collapsible sections in the room', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
 
-    final service = FakeBuddyService();
+    final service = FakeTootiService();
     final now = DateTime.now();
-    service.roomMessages['${FakeBuddyService.atlasId}/a1'] = [
+    service.roomMessages['${FakeTootiService.atlasId}/a1'] = [
       RoomMessage(
         id: 'm1',
-        spaceId: FakeBuddyService.atlasId,
+        spaceId: FakeTootiService.atlasId,
         roomId: 'a1',
         senderId: '00000000000000015c00dfede113ae2e',
         body: 'Ready.',
@@ -706,7 +706,7 @@ void main() {
       ),
       RoomMessage(
         id: 'm2',
-        spaceId: FakeBuddyService.atlasId,
+        spaceId: FakeTootiService.atlasId,
         roomId: 'a1',
         senderId: '00000000000000015c00dfede113ae2e',
         body: '## Execution Plan\n1. Inspect the workspace',
@@ -734,11 +734,11 @@ void main() {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
 
-    final service = FakeBuddyService();
-    service.roomMessages['${FakeBuddyService.atlasId}/a1'] = [
+    final service = FakeTootiService();
+    service.roomMessages['${FakeTootiService.atlasId}/a1'] = [
       RoomMessage(
         id: 'm1',
-        spaceId: FakeBuddyService.atlasId,
+        spaceId: FakeTootiService.atlasId,
         roomId: 'a1',
         senderId: '00000000000000010000000000000099',
         body: 'hello',
@@ -794,11 +794,11 @@ void main() {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
 
-    final service = FakeBuddyService();
-    service.roomMessages['${FakeBuddyService.atlasId}/a1'] = [
+    final service = FakeTootiService();
+    service.roomMessages['${FakeTootiService.atlasId}/a1'] = [
       RoomMessage(
         id: 'm1',
-        spaceId: FakeBuddyService.atlasId,
+        spaceId: FakeTootiService.atlasId,
         roomId: 'a1',
         senderId: '00000000000000015c00dfede113ae2e',
         body: '🔗 **Landing Page** is now live on the gateway.\n\nOpen it: /v1/proxy/0000000000000001626f3df602aaad3d/',
@@ -819,7 +819,7 @@ void main() {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
 
-    final service = FakeBuddyService();
+    final service = FakeTootiService();
     await tester.pumpWidget(TestApp(service).app);
     await tester.pumpAndSettle();
     await openAtlas(tester);

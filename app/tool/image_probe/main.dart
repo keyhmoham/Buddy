@@ -1,8 +1,8 @@
 // A browser probe: draws N chat pictures from a node the way a chat does and reports each to the console.
 // flutter build web -t tool/image_probe/main.dart ; see tool/image_probe/run.js
 
-import 'package:buddy/src/core/network/cached_image.dart';
 import 'package:flutter/material.dart';
+import 'package:tooti/src/core/network/cached_image.dart';
 
 void main() {
   final q = Uri.base.queryParameters;

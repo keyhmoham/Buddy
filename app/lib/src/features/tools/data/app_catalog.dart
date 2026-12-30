@@ -12,7 +12,7 @@ typedef CatalogApp = ({String id, String name, String auth, String avatar});
 /// The apps of this node, and the person's own, that a space does not have.
 final appCatalogProvider = FutureProvider.autoDispose.family<List<CatalogApp>, String>((ref, space) async {
   final (catalog, here, mine) = await (
-    ref.watch(buddyServiceProvider).mcpCatalog(),
+    ref.watch(tootiServiceProvider).mcpCatalog(),
     ref.watch(spaceBotsProvider(space).future),
     // The catalog stands without the person's own apps.
     ref.watch(myBotsProvider.future).catchError((_) => const <Bot>[]),
@@ -31,13 +31,13 @@ final appCatalogProvider = FutureProvider.autoDispose.family<List<CatalogApp>, S
 /// Which servers of the directory a space already has, by their key.
 final installedServersProvider = FutureProvider.autoDispose.family<Set<String>, String>((ref, space) async {
   final here = await ref.watch(spaceBotsProvider(space).future);
-  return ref.watch(buddyServiceProvider).directoryKeysIn(space, {for (final b in here) b.id});
+  return ref.watch(tootiServiceProvider).directoryKeysIn(space, {for (final b in here) b.id});
 });
 
 /// How the directory sorts servers by sign-in, to filter by; null when this
 /// node has no directory.
 final directoryFiltersProvider = FutureProvider.autoDispose<List<GlamaFilter>?>((ref) async {
-  final service = ref.watch(buddyServiceProvider);
+  final service = ref.watch(tootiServiceProvider);
   if (!await service.glamaEnabled()) return null;
   // Filters are an extra: the search stands alone.
   return service.glamaAttributes().catchError((_) => const <GlamaFilter>[]);
@@ -57,7 +57,7 @@ class Directory extends PagedNotifier<GlamaPage> {
   @override
   Future<({List<GlamaPage> items, bool more})> read(List<GlamaPage> before) async {
     final page = await ref
-        .read(buddyServiceProvider)
+        .read(tootiServiceProvider)
         .glamaSearch(
           query: ask.words,
           attributes: [if (ask.filter != 'all') ask.filter],
@@ -69,5 +69,5 @@ class Directory extends PagedNotifier<GlamaPage> {
 
 /// One server of the directory, with its tools.
 final directoryServerProvider = FutureProvider.autoDispose.family<GlamaConnector, String>(
-  (ref, key) => ref.watch(buddyServiceProvider).glamaGet(key),
+  (ref, key) => ref.watch(tootiServiceProvider).glamaGet(key),
 );

@@ -1,12 +1,13 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:buddy/src/domain/models/tool_models.dart';
-import 'package:buddy/src/features/tools/data/tools_api.dart';
-import 'package:buddy/src/features/tools/presentation/runtime/tool_frontend_host.dart';
-import 'package:buddy/src/features/tools/presentation/tool_create_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/tool_models.dart';
+import 'package:tooti/src/features/tools/data/tools_api.dart';
+import 'package:tooti/src/features/tools/presentation/runtime/tool_frontend_host.dart';
+import 'package:tooti/src/features/tools/presentation/tool_create_form.dart';
+
 import '../../support/find_parts.dart';
 
 /// Records node actions and answers them from [replies].

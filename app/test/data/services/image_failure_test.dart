@@ -1,5 +1,5 @@
-import 'package:buddy/src/core/network/image_load_error.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/network/image_load_error.dart';
 
 void main() {
   test('a failed picture says why, without an address or token', () {

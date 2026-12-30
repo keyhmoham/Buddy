@@ -13,7 +13,7 @@ screen ask for nothing.
 ```dart
 final spaceBotsProvider = FutureProvider.autoDispose.family<List<Bot>, String>((ref, space) {
   ref.follow(const {'members'}, space: space);
-  return ref.watch(buddyServiceProvider).fetchSpaceBots(space);
+  return ref.watch(tootiServiceProvider).fetchSpaceBots(space);
 });
 ```
 
@@ -86,7 +86,7 @@ After a break the node sends what was missed; when it no longer knows, it sends
 
 A change is announced once. If the read it leads to does not reach the node (a
 dropped connection, the proxy's error page), the API client says so
-(`BuddyApiClient.onUnreached`) and the connection has everything on screen read
+(`TootiApiClient.onUnreached`) and the connection has everything on screen read
 again after 2 s, 4 s and so on, five times at most. A read that the offline cache
 answered counts too. An answer of the node itself, also a refusal, does not.
 

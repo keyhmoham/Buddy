@@ -1,10 +1,10 @@
 // A chart card in the places a chat puts one: it must draw without an exception.
 import 'dart:convert';
 
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/features/messengers/presentation/agent_reply.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/features/messengers/presentation/agent_reply.dart';
 
 String _reply(Object root) => 'Here you go\n\n```agui\n${jsonEncode({'layout': 'chat', 'root': root})}\n```\n';
 

@@ -1,9 +1,9 @@
-import 'package:buddy/l10n/app_localizations.dart';
-import 'package:buddy/src/domain/models/messenger.dart';
-import 'package:buddy/src/domain/models/reaction_choices.dart';
-import 'package:buddy/src/shared/widgets/reaction_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/l10n/app_localizations.dart';
+import 'package:tooti/src/domain/models/messenger.dart';
+import 'package:tooti/src/domain/models/reaction_choices.dart';
+import 'package:tooti/src/shared/widgets/reaction_picker.dart';
 
 void main() {
   Future<List<String>> pump(WidgetTester tester, ReactionChoices choices, {Set<String> mine = const {}}) async {

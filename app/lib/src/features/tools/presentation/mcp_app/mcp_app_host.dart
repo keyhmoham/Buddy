@@ -91,7 +91,7 @@ class McpAppHost {
         final asked = params['protocolVersion'];
         return {
           'protocolVersion': asked is String ? asked : protocolVersion,
-          'hostInfo': {'name': 'Buddy', 'version': '1.0.0'},
+          'hostInfo': {'name': 'Tooti', 'version': '1.0.0'},
           'hostCapabilities': {
             'openLinks': <String, dynamic>{},
             'serverTools': <String, dynamic>{},

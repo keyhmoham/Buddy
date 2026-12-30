@@ -12,7 +12,7 @@ import 'cache_policy.dart';
 
 /// The app's offline cache, as the API client uses it.
 ///
-/// **One cache, at the one place every request passes** (`BuddyApiClient.call`), so every screen gets it
+/// **One cache, at the one place every request passes** (`TootiApiClient.call`), so every screen gets it
 /// without being rewritten and no screen can forget it:
 ///
 ///  * a successful read named by [CachePolicy] is stored (a conversation's messages are merged into its

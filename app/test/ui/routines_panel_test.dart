@@ -3,24 +3,24 @@
 // directory to also write Persian phone screenshots.
 import 'dart:io';
 
-import 'package:buddy/src/core/l10n/l10n.dart';
-import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/theme/app_settings.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/features/routines/presentation/routines_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/l10n/l10n.dart';
+import 'package:tooti/src/core/network/session_store.dart';
+import 'package:tooti/src/design/customization/default_theme_packs.dart';
+import 'package:tooti/src/design/theme/app_settings.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/design/tokens/app_icons.dart';
+import 'package:tooti/src/features/routines/presentation/routines_panel.dart';
 
-import '../fake_buddy_service.dart';
+import '../fake_tooti_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
 import '../support/test_app.dart';
 
 final _shots = Platform.environment['ROUTINES_SHOTS'];
 
-class _Fake extends FakeBuddyService {
+class _Fake extends FakeTootiService {
   _Fake(this.mode);
   final String mode; // empty | some | error
   @override
@@ -63,7 +63,7 @@ void main() {
         token: 'x',
         privateKey: '',
         publicKey: '',
-        homeSpaceId: FakeBuddyService.homeId,
+        homeSpaceId: FakeTootiService.homeId,
       ),
     );
     t.view.physicalSize = const Size(390, 800);
@@ -94,7 +94,7 @@ void main() {
                     ).textTheme.apply(fontFamily: fa ? 'Vazirmatn' : null),
                   ),
               home: const Scaffold(
-                body: RoutinesPanel(spaceId: FakeBuddyService.atlasId, roomId: 'room-1', roomName: 'General'),
+                body: RoutinesPanel(spaceId: FakeTootiService.atlasId, roomId: 'room-1', roomName: 'General'),
               ),
             ),
           ),

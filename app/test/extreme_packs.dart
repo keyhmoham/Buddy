@@ -1,6 +1,6 @@
-import 'package:buddy/src/design/customization/props/props.dart';
-import 'package:buddy/src/design/customization/theme_pack.dart';
-import 'package:buddy/src/design/standards/rule.dart';
+import 'package:tooti/src/design/customization/props/props.dart';
+import 'package:tooti/src/design/customization/theme_pack.dart';
+import 'package:tooti/src/design/standards/rule.dart';
 
 /// Two themes that take every prop as far as its rule lets them: all numbers
 /// at their least or at their most, and every choice another one than the

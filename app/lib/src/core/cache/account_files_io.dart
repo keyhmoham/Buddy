@@ -12,7 +12,7 @@ Future<Directory> Function() temporaryStorage = getTemporaryDirectory;
 /// The pictures and files an account opened, kept outside the database: a
 /// folder per account, so that what one opened is never served to another.
 abstract final class AccountFiles {
-  static const _pictures = 'messenger_images', _opened = 'buddy_files';
+  static const _pictures = 'messenger_images', _opened = 'tooti_files';
 
   static Future<Directory> _of(String kind, String folder) async =>
       Directory('${(await temporaryStorage()).path}/$kind/$folder');

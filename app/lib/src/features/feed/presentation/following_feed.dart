@@ -5,7 +5,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../data/providers.dart';
 import '../../../data/repositories/my_places.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../data/services/tooti_service.dart';
 import '../../../domain/models/feed_post.dart';
 import '../../../domain/models/post.dart';
 import '../../posts/domain/feed_post_mapper.dart';
@@ -80,7 +80,7 @@ abstract class FollowingFeed with _$FollowingFeed {
 class FollowingFeedNotifier extends Notifier<FollowingFeed> {
   static const pageSize = 20;
 
-  BuddyService get _service => ref.read(buddyServiceProvider);
+  TootiService get _service => ref.read(tootiServiceProvider);
 
   @override
   FollowingFeed build() {

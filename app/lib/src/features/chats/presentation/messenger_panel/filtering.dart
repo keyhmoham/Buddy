@@ -74,7 +74,7 @@ mixin _ChatListFiltering on _ChatListBase {
       unreadAll += chat.unread;
       if (_inFilter(ChatFilter.personal, chat)) unreadPersonal += chat.unread;
       if (_inFilter(ChatFilter.rooms, chat)) unreadRooms += chat.unread;
-      if (chat.isBuddy || chat.home) continue;
+      if (chat.isTooti || chat.home) continue;
       for (final f in ChatFilter.values) {
         if (!_inFilter(f, chat)) continue;
         if (chat.direct || countedSpaces[f]!.add(chat.spaceId)) {
@@ -109,7 +109,7 @@ mixin _ChatListFiltering on _ChatListBase {
       counts: counts,
       badges: networkBadgesOf(chats, connected: connected),
       hasMessengers: hasMessengers,
-      noChatItems: !chats.any((c) => !c.isBuddy && !c.home),
+      noChatItems: !chats.any((c) => !c.isTooti && !c.home),
     );
   }
 

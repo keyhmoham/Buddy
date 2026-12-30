@@ -41,7 +41,7 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
       _members[spaceId] = 0;
       unawaited(() async {
         try {
-          final p = await ref.read(buddyServiceProvider).fetchSpaceProfile(spaceId);
+          final p = await ref.read(tootiServiceProvider).fetchSpaceProfile(spaceId);
           if (mounted && p.memberCount > 0) {
             setState(() => _members[spaceId] = p.memberCount);
           }
@@ -60,7 +60,7 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
     final subtitle = thread.isEmpty
         ? (roomName == name ? '' : roomName)
         : (roomName.isEmpty || roomName == name ? thread : '$roomName · $thread');
-    final image = ref.read(buddyServiceProvider).avatarImage(space?.avatar ?? '');
+    final image = ref.read(tootiServiceProvider).avatarImage(space?.avatar ?? '');
     final members = _memberCount(space?.id ?? '');
     return FloatingChatHeader(
       onTap: space == null ? null : _openSpaceProfile,
@@ -105,7 +105,7 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
           anchored: anchored,
           handle: account.session?.handle ?? '',
           accountId: account.accountId,
-          avatar: ref.read(buddyServiceProvider).avatarImage(account.avatar),
+          avatar: ref.read(tootiServiceProvider).avatarImage(account.avatar),
           onBackToFeed: widget.onBackToFeed == null ? null : _leaveToFeed,
           onGoHome: _does.goHome,
           menuActions: _open.room == null ? const [] : _roomMenu(context),

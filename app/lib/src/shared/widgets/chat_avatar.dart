@@ -29,8 +29,8 @@ class ChatAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final peer = chat.peer;
-    if (chat.isBuddy) {
-      return AppAvatar(chat.title, size: size, icon: AppIcons.spark, identity: HaloRingCache.agent('buddy'));
+    if (chat.isTooti) {
+      return AppAvatar(chat.title, size: size, icon: AppIcons.spark, identity: HaloRingCache.agent('tooti'));
     }
     if (chat.isBridged) {
       return AppAvatar(

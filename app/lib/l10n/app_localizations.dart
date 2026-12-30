@@ -2348,11 +2348,11 @@ abstract class AppLocalizations {
   /// **'Trust domain'**
   String get trustDomain;
 
-  /// No description provided for @eGBuddyInternal.
+  /// No description provided for @eGTootiInternal.
   ///
   /// In en, this message translates to:
-  /// **'e.g. buddy.internal'**
-  String get eGBuddyInternal;
+  /// **'e.g. tooti.internal'**
+  String get eGTootiInternal;
 
   /// No description provided for @jwksBundleUrl.
   ///
@@ -2678,11 +2678,11 @@ abstract class AppLocalizations {
   /// **'Speech (TTS)'**
   String get speechTts;
 
-  /// No description provided for @speaksBuddySReplyAloudMark.
+  /// No description provided for @speaksTootiSReplyAloudMark.
   ///
   /// In en, this message translates to:
-  /// **'Speaks Buddy\'\'s reply aloud. Mark a model \"Speech\" on the Models page (e.g. kokoro). Optional voice name is passed to the provider.'**
-  String get speaksBuddySReplyAloudMark;
+  /// **'Speaks Tooti\'\'s reply aloud. Mark a model \"Speech\" on the Models page (e.g. kokoro). Optional voice name is passed to the provider.'**
+  String get speaksTootiSReplyAloudMark;
 
   /// No description provided for @liveRealtime.
   ///
@@ -3029,7 +3029,7 @@ abstract class AppLocalizations {
   /// No description provided for @forAProviderThatWillNot.
   ///
   /// In en, this message translates to:
-  /// **'For a provider that will not register Buddy by itself: create an OAuth client there, then save it here. People sign in with it; its secret stays on the node.'**
+  /// **'For a provider that will not register Tooti by itself: create an OAuth client there, then save it here. People sign in with it; its secret stays on the node.'**
   String get forAProviderThatWillNot;
 
   /// No description provided for @redirectAddress.
@@ -4859,7 +4859,7 @@ abstract class AppLocalizations {
   /// No description provided for @isolatedByDefaultBridgingLetsThat.
   ///
   /// In en, this message translates to:
-  /// **'Isolated by default. Bridging lets that platform and main Buddy see each other; platforms never see each other.'**
+  /// **'Isolated by default. Bridging lets that platform and main Tooti see each other; platforms never see each other.'**
   String get isolatedByDefaultBridgingLetsThat;
 
   /// No description provided for @noPlatformsYet.
@@ -4874,11 +4874,11 @@ abstract class AppLocalizations {
   /// **'Platform'**
   String get platform;
 
-  /// No description provided for @mainBuddy.
+  /// No description provided for @mainTooti.
   ///
   /// In en, this message translates to:
-  /// **'Main Buddy'**
-  String get mainBuddy;
+  /// **'Main Tooti'**
+  String get mainTooti;
 
   /// No description provided for @bridged.
   ///
@@ -4898,11 +4898,11 @@ abstract class AppLocalizations {
   /// **'Isolate'**
   String get isolate;
 
-  /// No description provided for @bridgeToBuddy.
+  /// No description provided for @bridgeToTooti.
   ///
   /// In en, this message translates to:
-  /// **'Bridge to Buddy'**
-  String get bridgeToBuddy;
+  /// **'Bridge to Tooti'**
+  String get bridgeToTooti;
 
   /// No description provided for @noRequestsYet.
   ///
@@ -5846,11 +5846,11 @@ abstract class AppLocalizations {
   /// **'No AI log rows'**
   String get noAiLogRows;
 
-  /// No description provided for @questionsPeopleAskTheirBuddyAppear.
+  /// No description provided for @questionsPeopleAskTheirTootiAppear.
   ///
   /// In en, this message translates to:
-  /// **'Questions people ask their Buddy appear here.'**
-  String get questionsPeopleAskTheirBuddyAppear;
+  /// **'Questions people ask their Tooti appear here.'**
+  String get questionsPeopleAskTheirTootiAppear;
 
   /// No description provided for @recentAiActivity.
   ///
@@ -6398,11 +6398,11 @@ abstract class AppLocalizations {
   /// **'Suspicious'**
   String get suspicious;
 
-  /// No description provided for @payTheCreatorOutsideBuddyFirst.
+  /// No description provided for @payTheCreatorOutsideTootiFirst.
   ///
   /// In en, this message translates to:
-  /// **'Pay the creator outside Buddy first, then record the transfer here.'**
-  String get payTheCreatorOutsideBuddyFirst;
+  /// **'Pay the creator outside Tooti first, then record the transfer here.'**
+  String get payTheCreatorOutsideTootiFirst;
 
   /// No description provided for @theReservedAmountGoesBackTo.
   ///
@@ -8069,7 +8069,7 @@ abstract class AppLocalizations {
   /// No description provided for @everyNonAdminActionForA.
   ///
   /// In en, this message translates to:
-  /// **'Every non-admin action for a full Buddy client'**
+  /// **'Every non-admin action for a full Tooti client'**
   String get everyNonAdminActionForA;
 
   /// No description provided for @workflows.
@@ -8336,11 +8336,11 @@ abstract class AppLocalizations {
   /// **'Agents & apps'**
   String get agentsApps;
 
-  /// No description provided for @bridgedToMainBuddyYourUsers.
+  /// No description provided for @bridgedToMainTootiYourUsers.
   ///
   /// In en, this message translates to:
-  /// **'Bridged to main Buddy: your users and Buddy users can see each other.'**
-  String get bridgedToMainBuddyYourUsers;
+  /// **'Bridged to main Tooti: your users and Tooti users can see each other.'**
+  String get bridgedToMainTootiYourUsers;
 
   /// No description provided for @isolatedOnlyThisPlatformSAccounts.
   ///
@@ -11372,11 +11372,11 @@ abstract class AppLocalizations {
   /// **'You can close this: once Bale confirms the payment the credits are added to your wallet on their own.'**
   String get youCanCloseThisOnceBale;
 
-  /// No description provided for @howPeopleSeeYouAcrossBuddy.
+  /// No description provided for @howPeopleSeeYouAcrossTooti.
   ///
   /// In en, this message translates to:
-  /// **'How people see you across Buddy.'**
-  String get howPeopleSeeYouAcrossBuddy;
+  /// **'How people see you across Tooti.'**
+  String get howPeopleSeeYouAcrossTooti;
 
   /// No description provided for @saveProfile.
   ///
@@ -12104,11 +12104,11 @@ abstract class AppLocalizations {
   /// **'Cache {cacheSize} · {mediaQuality} media'**
   String cacheMedia(Object cacheSize, Object mediaQuality);
 
-  /// No description provided for @aboutBuddy.
+  /// No description provided for @aboutTooti.
   ///
   /// In en, this message translates to:
-  /// **'About Buddy'**
-  String get aboutBuddy;
+  /// **'About Tooti'**
+  String get aboutTooti;
 
   /// No description provided for @pricingAndHowItWorks.
   ///
@@ -12275,7 +12275,7 @@ abstract class AppLocalizations {
   /// No description provided for @useFingerprintOrFaceToOpen.
   ///
   /// In en, this message translates to:
-  /// **'Use fingerprint or face to open Buddy'**
+  /// **'Use fingerprint or face to open Tooti'**
   String get useFingerprintOrFaceToOpen;
 
   /// No description provided for @passkeysAndTwoFactor.
@@ -12296,11 +12296,11 @@ abstract class AppLocalizations {
   /// **'Share anonymous analytics'**
   String get shareAnonymousAnalytics;
 
-  /// No description provided for @helpsImproveBuddyNeverIncludesYour.
+  /// No description provided for @helpsImproveTootiNeverIncludesYour.
   ///
   /// In en, this message translates to:
-  /// **'Helps improve Buddy. Never includes your content'**
-  String get helpsImproveBuddyNeverIncludesYour;
+  /// **'Helps improve Tooti. Never includes your content'**
+  String get helpsImproveTootiNeverIncludesYour;
 
   /// No description provided for @exportYourData.
   ///
@@ -13016,11 +13016,11 @@ abstract class AppLocalizations {
   /// **'The page could not load ({value}).'**
   String thePageCouldNotLoad(Object value);
 
-  /// No description provided for @allowTheMicrophoneForBuddyTo.
+  /// No description provided for @allowTheMicrophoneForTootiTo.
   ///
   /// In en, this message translates to:
-  /// **'Allow the microphone for Buddy to dictate.'**
-  String get allowTheMicrophoneForBuddyTo;
+  /// **'Allow the microphone for Tooti to dictate.'**
+  String get allowTheMicrophoneForTootiTo;
 
   /// No description provided for @dictate.
   ///
@@ -13154,11 +13154,11 @@ abstract class AppLocalizations {
   /// **'Once a day'**
   String get onceADay;
 
-  /// No description provided for @sendThisToTheBuddyApp.
+  /// No description provided for @sendThisToTheTootiApp.
   ///
   /// In en, this message translates to:
-  /// **'Send this to the Buddy app in {value} within {value2} minutes:'**
-  String sendThisToTheBuddyApp(Object value, Object value2);
+  /// **'Send this to the Tooti app in {value} within {value2} minutes:'**
+  String sendThisToTheTootiApp(Object value, Object value2);
 
   /// No description provided for @orForTelegramOpenThisLink.
   ///
@@ -13640,11 +13640,11 @@ abstract class AppLocalizations {
   /// **'Search {workspace}…'**
   String search3(Object workspace);
 
-  /// No description provided for @searchAllOfBuddy.
+  /// No description provided for @searchAllOfTooti.
   ///
   /// In en, this message translates to:
-  /// **'Search all of Buddy…'**
-  String get searchAllOfBuddy;
+  /// **'Search all of Tooti…'**
+  String get searchAllOfTooti;
 
   /// No description provided for @inLabel.
   ///
@@ -13652,11 +13652,11 @@ abstract class AppLocalizations {
   /// **'In {workspace}'**
   String inLabel(Object workspace);
 
-  /// No description provided for @exploreBuddy.
+  /// No description provided for @exploreTooti.
   ///
   /// In en, this message translates to:
-  /// **'Explore Buddy'**
-  String get exploreBuddy;
+  /// **'Explore Tooti'**
+  String get exploreTooti;
 
   /// No description provided for @publicSpace.
   ///
@@ -13724,11 +13724,11 @@ abstract class AppLocalizations {
   /// **'Try another query or clear filters.'**
   String get tryAnotherQueryOrClearFilters;
 
-  /// No description provided for @personOnBuddy.
+  /// No description provided for @personOnTooti.
   ///
   /// In en, this message translates to:
-  /// **'Person on Buddy'**
-  String get personOnBuddy;
+  /// **'Person on Tooti'**
+  String get personOnTooti;
 
   /// No description provided for @room2.
   ///
@@ -13916,17 +13916,17 @@ abstract class AppLocalizations {
   /// **'Private'**
   String get private;
 
-  /// No description provided for @onBuddy.
+  /// No description provided for @onTooti.
   ///
   /// In en, this message translates to:
-  /// **'{name} (@{handle}) on Buddy'**
-  String onBuddy(Object name, Object handle);
+  /// **'{name} (@{handle}) on Tooti'**
+  String onTooti(Object name, Object handle);
 
-  /// No description provided for @onBuddy2.
+  /// No description provided for @onTooti2.
   ///
   /// In en, this message translates to:
-  /// **'{singular} \"{name}\" on Buddy'**
-  String onBuddy2(Object singular, Object name);
+  /// **'{singular} \"{name}\" on Tooti'**
+  String onTooti2(Object singular, Object name);
 
   /// No description provided for @sharingIsNotAvailableHereThe.
   ///
@@ -15839,8 +15839,8 @@ abstract class AppLocalizations {
   /// No description provided for @couldNotOpenDecillionAssistant3.
   ///
   /// In en, this message translates to:
-  /// **'Could not open Decillion assistant: {buddyError}'**
-  String couldNotOpenDecillionAssistant3(Object buddyError);
+  /// **'Could not open Decillion assistant: {tootiError}'**
+  String couldNotOpenDecillionAssistant3(Object tootiError);
 
   /// No description provided for @nothingHereYetFollowPeopleOr.
   ///
@@ -16211,7 +16211,7 @@ abstract class AppLocalizations {
   /// No description provided for @pasteAWebAddressOnPublish.
   ///
   /// In en, this message translates to:
-  /// **'Paste a web address. On publish it is saved on Buddy and readers load it from here, not the original link.'**
+  /// **'Paste a web address. On publish it is saved on Tooti and readers load it from here, not the original link.'**
   String get pasteAWebAddressOnPublish;
 
   /// No description provided for @agentName.
@@ -16406,17 +16406,17 @@ abstract class AppLocalizations {
   /// **'Report'**
   String get report;
 
-  /// No description provided for @onBuddy3.
+  /// No description provided for @onTooti3.
   ///
   /// In en, this message translates to:
-  /// **'{byline} on Buddy:\n\n{text}'**
-  String onBuddy3(Object byline, Object text);
+  /// **'{byline} on Tooti:\n\n{text}'**
+  String onTooti3(Object byline, Object text);
 
-  /// No description provided for @aPostOnBuddy.
+  /// No description provided for @aPostOnTooti.
   ///
   /// In en, this message translates to:
-  /// **'A post on Buddy'**
-  String get aPostOnBuddy;
+  /// **'A post on Tooti'**
+  String get aPostOnTooti;
 
   /// No description provided for @sharingIsNotAvailableHereThe2.
   ///
@@ -18374,11 +18374,11 @@ abstract class AppLocalizations {
   /// **'The desktop did not say where it is.'**
   String get theDesktopDidNotSayWhere;
 
-  /// No description provided for @buddyIsFreeToStartBuy.
+  /// No description provided for @tootiIsFreeToStartBuy.
   ///
   /// In en, this message translates to:
-  /// **'Buddy is free to start. Buy credits for agent work, models and compute. Granted and purchased credits appear in your wallet; projects spend from the balance of whoever pays for the work.'**
-  String get buddyIsFreeToStartBuy;
+  /// **'Tooti is free to start. Buy credits for agent work, models and compute. Granted and purchased credits appear in your wallet; projects spend from the balance of whoever pays for the work.'**
+  String get tootiIsFreeToStartBuy;
 
   /// No description provided for @enterTheDockerImage.
   ///
@@ -20762,11 +20762,11 @@ abstract class AppLocalizations {
   /// **'Add a block'**
   String get addABlock;
 
-  /// No description provided for @whatBuddyIsFor.
+  /// No description provided for @whatTootiIsFor.
   ///
   /// In en, this message translates to:
   /// **'Your chats, your work and your agents in one place'**
-  String get whatBuddyIsFor;
+  String get whatTootiIsFor;
 
   /// No description provided for @emptyMessage.
   ///

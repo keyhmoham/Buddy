@@ -122,7 +122,7 @@ Widget developerPlatformsPage(AdminPageHostState host) {
         columns: [
           ConsoleColumn(host.context.l10n.platform, width: 220),
           ConsoleColumn(host.context.l10n.slug, width: 140),
-          ConsoleColumn(host.context.l10n.mainBuddy, width: 160),
+          ConsoleColumn(host.context.l10n.mainTooti, width: 160),
           const ConsoleColumn('', width: 140, align: TextAlign.end),
         ],
         rows: [
@@ -139,7 +139,7 @@ Widget developerPlatformsPage(AdminPageHostState host) {
                   });
                   await host.widget.onRefresh();
                 },
-                label: p['mainAccess'] == true ? host.context.l10n.isolate : host.context.l10n.bridgeToBuddy,
+                label: p['mainAccess'] == true ? host.context.l10n.isolate : host.context.l10n.bridgeToTooti,
               ),
             ],
         ],

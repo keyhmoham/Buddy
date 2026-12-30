@@ -163,9 +163,9 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
         ],
       ),
       FeatureSlots.settingsAbout => SettingsGroup(
-        caption: 'Buddy',
+        caption: 'Tooti',
         children: [
-          row(_SettingsPane.about, context.l10n.aboutBuddy, AppIcons.info, context.l10n.pricingAndHowItWorks),
+          row(_SettingsPane.about, context.l10n.aboutTooti, AppIcons.info, context.l10n.pricingAndHowItWorks),
           if (isAdmin)
             row(
               _SettingsPane.admin,

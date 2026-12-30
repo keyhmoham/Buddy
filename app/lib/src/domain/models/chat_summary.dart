@@ -41,9 +41,9 @@ class ChatPeer {
 }
 
 /// Whether [name] is what the node calls a person's own space. Accounts made
-/// before the app was renamed from Aseman to Buddy keep "Aseman" on the node,
+/// before the app was renamed from Aseman to Tooti keep "Aseman" on the node,
 /// and still older ones "Saved Messages", so all three are recognised.
-bool isPersonalSpaceName(String name) => name == 'Buddy' || name == 'Aseman' || name == 'Saved Messages';
+bool isPersonalSpaceName(String name) => name == 'Tooti' || name == 'Aseman' || name == 'Saved Messages';
 
 /// One conversation of the messenger (`users.dm_threads` for directs, or a
 /// project room): a direct chat with a peer, or a room of one of the caller's
@@ -103,7 +103,7 @@ class ChatSummary {
   /// When the caller pinned the chat to the top of their list (null: not pinned).
   final DateTime? pinnedAt;
 
-  /// The caller's personal Buddy chat: the direct chat with themselves.
+  /// The caller's personal Tooti chat: the direct chat with themselves.
   final bool saved;
 
   /// Whether this Direct is also the caller's home workspace (personal computer).
@@ -184,11 +184,11 @@ class ChatSummary {
   /// Whether something was written in it after [time].
   bool spokeAfter(DateTime time) => updatedAt?.isAfter(time) ?? false;
 
-  /// Personal Buddy = home: flagged [saved]/[home], or a Direct whose space
-  /// is still named Buddy / legacy "Saved Messages".
-  bool get isBuddy => saved || home || (direct && isPersonalSpaceName(spaceName));
+  /// Personal Tooti = home: flagged [saved]/[home], or a Direct whose space
+  /// is still named Tooti / legacy "Saved Messages".
+  bool get isTooti => saved || home || (direct && isPersonalSpaceName(spaceName));
 
-  String get title => isBuddy
+  String get title => isTooti
       ? appL10n.decillionAssistant
       : direct
       ? (peer?.displayName ?? 'Direct chat')

@@ -11,7 +11,7 @@ typedef SignInWays = ({AuthConfig config, bool google, bool googleReady, bool ap
 
 /// The ways this node and this device both have.
 final signInWaysProvider = FutureProvider.autoDispose<SignInWays>((ref) async {
-  final config = await ref.watch(buddyServiceProvider).authConfig();
+  final config = await ref.watch(tootiServiceProvider).authConfig();
   // One that this device cannot start must not take the others with it.
   Future<bool> works(bool offered, Future<bool> Function() start) async =>
       offered && await start().catchError((_) => false);
@@ -27,13 +27,13 @@ final signInWaysProvider = FutureProvider.autoDispose<SignInWays>((ref) async {
 });
 
 /// The names of the companies whose people sign in with their own account.
-/// That is main Buddy's; a platform has its own accounts.
+/// That is main Tooti's; a platform has its own accounts.
 final companySignInProvider = FutureProvider.autoDispose<List<String>>((ref) async {
   if (PlatformMode.active) return const [];
   try {
     final out = asJsonMap(
       await ref
-          .watch(buddyServiceProvider)
+          .watch(tootiServiceProvider)
           .invokeAction('enterprise', 'sso_discover', body: {'email': ''}, anonymous: true),
     );
     return [for (final p in asJsonMaps(out['providers'])) '${p['name']}'];

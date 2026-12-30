@@ -8,12 +8,12 @@ import '../../../domain/models/room_message.dart';
 final roomThreadsProvider = FutureProvider.autoDispose
     .family<({RoomThread main, List<RoomThread> threads}), ({String space, String room})>((ref, at) {
       ref.follow(const {'rooms'}, space: at.space);
-      return ref.watch(buddyServiceProvider).fetchRoomThreads(at.space, at.room);
+      return ref.watch(tootiServiceProvider).fetchRoomThreads(at.space, at.room);
     });
 
 /// The earlier wording of an edited message, by its id.
 final messageEditsProvider = FutureProvider.autoDispose.family<MessageEditHistory, String>(
-  (ref, message) => ref.watch(buddyServiceProvider).fetchMessageEdits(message),
+  (ref, message) => ref.watch(tootiServiceProvider).fetchMessageEdits(message),
 );
 
 /// Who has seen a message, as the chat it is in answers: every chat has its own

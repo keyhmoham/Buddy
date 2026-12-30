@@ -41,7 +41,7 @@ class AgentVoiceSheet extends StatelessWidget {
     super.key,
     required this.title,
     required this.voice,
-    this.isBuddy = false,
+    this.isTooti = false,
     this.peerAvatar = '',
   });
 
@@ -49,7 +49,7 @@ class AgentVoiceSheet extends StatelessWidget {
   final LiveVoiceController voice;
 
   /// The personal assistant: Decillion's own creature.
-  final bool isBuddy;
+  final bool isTooti;
 
   /// The agent's avatar (its creature's look, or a picture's id).
   final String peerAvatar;
@@ -79,7 +79,7 @@ class AgentVoiceSheet extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (isBuddy)
+                  if (isTooti)
                     DecillionPet(
                       size: 108,
                       mood: state == LiveState.listening ? PetMood.asking : PetMood.idle,

@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 /// The app's one set of icons: 1.9 lines with round ends on a 24 grid.
 /// Arrows turn with the reading direction.
 abstract final class AppIcons {
-  static const _font = 'BuddyLines';
+  static const _font = 'TootiLines';
 
   static const aArrowDown = IconData(0xe000, fontFamily: _font);
   static const aArrowUp = IconData(0xe001, fontFamily: _font);

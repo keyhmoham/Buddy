@@ -1,19 +1,19 @@
-import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/data/services/buddy_service.dart';
-import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/domain/models/uploaded_file.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/workspace_links.dart';
-import 'package:buddy/src/shared/rich_text/rich_post_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/network/api_client.dart';
+import 'package:tooti/src/core/network/session_store.dart';
+import 'package:tooti/src/data/services/tooti_service.dart';
+import 'package:tooti/src/domain/models/room_message.dart';
+import 'package:tooti/src/domain/models/uploaded_file.dart';
+import 'package:tooti/src/features/conversation/presentation/widgets/workspace_links.dart';
+import 'package:tooti/src/shared/rich_text/rich_post_content.dart';
 
 import '../../support/test_app.dart';
 
 const fileId = '00000000000000010000000000000001';
 
-class _Files extends BuddyService {
-  _Files() : super(BuddyApiClient(baseUrl: 'https://node.example'));
+class _Files extends TootiService {
+  _Files() : super(TootiApiClient(baseUrl: 'https://node.example'));
   String? requested;
   @override
   Future<UploadedFile> fetchFile(String id, {bool withData = false}) async {

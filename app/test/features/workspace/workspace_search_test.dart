@@ -1,11 +1,11 @@
-import 'package:buddy/src/features/workspace/presentation/workspace_search.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/features/workspace/presentation/workspace_search.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 /// A space with many documents and, far behind them, a few pictures.
-class _Node extends FakeBuddyService {
+class _Node extends FakeTootiService {
   final offsets = <int>[];
   final files = [
     for (var i = 0; i < 100; i++) {'id': '$i', 'name': 'file $i', 'mime': i < 60 ? 'application/pdf' : 'image/png'},

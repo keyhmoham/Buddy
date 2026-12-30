@@ -30,7 +30,7 @@ class RoomProfilePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => ProfilePage<RoomProfileModel>(
     create: () =>
-        RoomProfileModel(service: ref.read(buddyServiceProvider), roomId: roomId, name: name, spaceId: spaceId),
+        RoomProfileModel(service: ref.read(tootiServiceProvider), roomId: roomId, name: name, spaceId: spaceId),
     view: _view,
   );
 
@@ -49,7 +49,7 @@ class RoomProfilePage extends ConsumerWidget {
             done: false,
             onTap: model.busy ? null : () => _join(context, model),
           ),
-        ProfileCommands.share(context, context.l10n.onBuddy2(context.l10n.room2, r.name), about: r.topic),
+        ProfileCommands.share(context, context.l10n.onTooti2(context.l10n.room2, r.name), about: r.topic),
       ],
       modules: [
         ProfileModule(

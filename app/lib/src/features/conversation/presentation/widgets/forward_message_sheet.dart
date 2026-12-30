@@ -177,7 +177,7 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
         note: _note.text,
         hideSender: _hideSender,
       ),
-      service: ref.read(buddyServiceProvider),
+      service: ref.read(tootiServiceProvider),
       messengers: ref.read(messengersProvider),
       actions: widget.actions,
     );
@@ -258,8 +258,8 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
                 message: message,
                 count: widget.messages.length,
                 fromName: widget.names[message.id] ?? '',
-                headers: ref.watch(buddyServiceProvider).authHeaders(),
-                resolveUrl: ref.watch(buddyServiceProvider).resolveContentUrl,
+                headers: ref.watch(tootiServiceProvider).authHeaders(),
+                resolveUrl: ref.watch(tootiServiceProvider).resolveContentUrl,
               ),
             ),
             Padding(

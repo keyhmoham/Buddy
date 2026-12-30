@@ -1,5 +1,5 @@
-import 'package:buddy/src/data/messenger_plugins/plugin_contract.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/data/messenger_plugins/plugin_contract.dart';
 
 void main() {
   group('what a plugin returns is checked before the app uses it', () {

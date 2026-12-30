@@ -1,25 +1,25 @@
 import 'dart:convert';
 
 import 'package:archive/archive.dart';
-import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/features/desk/data/desk_api.dart';
-import 'package:buddy/src/features/desk/domain/desk_models.dart';
-import 'package:buddy/src/features/desk/presentation/desk_controller.dart';
-import 'package:buddy/src/features/files/data/workspace_files.dart';
-import 'package:buddy/src/features/files/domain/documents.dart';
-import 'package:buddy/src/features/files/presentation/code_view.dart';
-import 'package:buddy/src/features/files/presentation/document_views.dart';
-import 'package:buddy/src/features/files/presentation/file_tree.dart';
-import 'package:buddy/src/features/files/presentation/file_viewer.dart';
-import 'package:buddy/src/shared/files/file_types.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/core/network/api_client.dart';
+import 'package:tooti/src/design/tokens/app_icons.dart';
+import 'package:tooti/src/features/desk/data/desk_api.dart';
+import 'package:tooti/src/features/desk/domain/desk_models.dart';
+import 'package:tooti/src/features/desk/presentation/desk_controller.dart';
+import 'package:tooti/src/features/files/data/workspace_files.dart';
+import 'package:tooti/src/features/files/domain/documents.dart';
+import 'package:tooti/src/features/files/presentation/code_view.dart';
+import 'package:tooti/src/features/files/presentation/document_views.dart';
+import 'package:tooti/src/features/files/presentation/file_tree.dart';
+import 'package:tooti/src/features/files/presentation/file_viewer.dart';
+import 'package:tooti/src/shared/files/file_types.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../navigation.dart';
 import '../../support/test_app.dart';
 
@@ -63,7 +63,7 @@ final _png = base64Decode(
 );
 
 /// Plays the node's desk: windows opened are kept and read back.
-class _DeskClient extends BuddyApiClient {
+class _DeskClient extends TootiApiClient {
   _DeskClient() : super(baseUrl: 'http://localhost:8080');
   final windows = <Map<String, dynamic>>[];
   var version = 1;
@@ -100,7 +100,7 @@ class _DeskClient extends BuddyApiClient {
 }
 
 /// A workspace with a few files, answering `spaces.sandbox_files`.
-class _Service extends FakeBuddyService {
+class _Service extends FakeTootiService {
   _Service({super.client});
   final reads = <String>[];
   final changes = <String>[];
@@ -522,7 +522,7 @@ void main() {
 
   testWidgets('on a wide screen a file opens as a card window on the desk', (tester) async {
     SharedPreferences.setMockInitialValues({
-      'buddy.session':
+      'tooti.session':
           '{"account_id":"00000000000000010000000000000001","handle":"test",'
           '"token":"x","private_key":"","public_key":"",'
           '"home_space_id":"00000000000000010000000000000002"}',
@@ -557,7 +557,7 @@ void main() {
   testWidgets('the space has a Files tab, not a Sandbox Explorer app, and on a phone '
       'a file opens in a bottom sheet', (tester) async {
     SharedPreferences.setMockInitialValues({
-      'buddy.session':
+      'tooti.session':
           '{"account_id":"00000000000000010000000000000001","handle":"test",'
           '"token":"x","private_key":"","public_key":"",'
           '"home_space_id":"00000000000000010000000000000002"}',

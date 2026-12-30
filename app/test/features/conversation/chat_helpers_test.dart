@@ -1,12 +1,12 @@
-import 'package:buddy/src/data/repositories/my_places.dart';
-import 'package:buddy/src/domain/models/bot.dart';
-import 'package:buddy/src/features/conversation/data/chat_helpers.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/data/repositories/my_places.dart';
+import 'package:tooti/src/domain/models/bot.dart';
+import 'package:tooti/src/features/conversation/data/chat_helpers.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
-class _Node extends FakeBuddyService {
+class _Node extends FakeTootiService {
   static const mine = Bot(
     id: 'own',
     ownerId: 'me',

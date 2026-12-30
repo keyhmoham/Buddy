@@ -16,7 +16,7 @@ Future<void> messageFromProfile(BuildContext context, ProfileModel model, String
   final l10n = context.l10n;
   ChatSummary? chat;
   await context.change(model, () async {
-    chat = await context.read(buddyServiceProvider).openDirect(peer);
+    chat = await context.read(tootiServiceProvider).openDirect(peer);
     return null;
   }, failed: l10n.couldNotStartChat);
   if (chat == null || !context.mounted) return;

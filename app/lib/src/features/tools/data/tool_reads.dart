@@ -12,7 +12,7 @@ final appFrontendProvider = FutureProvider.autoDispose.family<({String source, S
   ref,
   bot,
 ) async {
-  final bundle = asJsonMap(jsonDecode(await ref.watch(buddyServiceProvider).fetchBotFrontend(bot)));
+  final bundle = asJsonMap(jsonDecode(await ref.watch(tootiServiceProvider).fetchBotFrontend(bot)));
   final version = asJsonMap(bundle['manifest'])['version'];
   return (source: '${bundle['source'] ?? ''}', version: version == null ? null : '$version');
 });
@@ -22,7 +22,7 @@ final appFrontendProvider = FutureProvider.autoDispose.family<({String source, S
 final toolConnectionProvider = FutureProvider.autoDispose
     .family<({String auth, bool connected, String name}), ({String bot, String space})>((ref, of) {
       ref.follow(const {'connections'});
-      return ref.watch(buddyServiceProvider).toolConnection(of.bot, of.space);
+      return ref.watch(tootiServiceProvider).toolConnection(of.bot, of.space);
     });
 
 /// What an app is made of: its backend and its frontend.

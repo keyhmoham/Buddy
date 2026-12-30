@@ -1,9 +1,9 @@
-import 'package:buddy/src/elpian/elpian.dart';
-import 'package:buddy/src/elpian/html_widgets/html_embedded_content.dart';
+import 'package:tooti/src/elpian/elpian.dart';
+import 'package:tooti/src/elpian/html_widgets/html_embedded_content.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/elpian/godot/godot_transport.dart';
+import 'package:tooti/src/elpian/godot/godot_transport.dart';
 
 /// An engine stand-in that answers the calls the asset loader makes, so the
 /// loader's whole conversation with Godot can be checked without an engine.

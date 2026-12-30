@@ -4,7 +4,7 @@
 // records that must survive a restart and are never cached.
 //
 // The state lives in the "gateway" schema of the database named by
-// BUDDY_GATEWAY_DATABASE_URL. Every name is schema-qualified, so nothing depends
+// TOOTI_GATEWAY_DATABASE_URL. Every name is schema-qualified, so nothing depends
 // on the connection's search_path, which a connection pooler may not carry over.
 package store
 

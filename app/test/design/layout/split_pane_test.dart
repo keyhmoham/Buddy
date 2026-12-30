@@ -1,11 +1,11 @@
-import 'package:buddy/src/design/layout/pane_layout.dart';
-import 'package:buddy/src/design/layout/split_pane.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/design/layout/pane_layout.dart';
+import 'package:tooti/src/design/layout/split_pane.dart';
 
 /// Counts how many times its State was created, so a test can tell a pane
 /// that was moved from one that was rebuilt from scratch.

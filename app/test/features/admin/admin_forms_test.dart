@@ -1,19 +1,19 @@
 import 'dart:io';
 
-import 'package:buddy/src/core/utils/json_read.dart';
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
-import 'package:buddy/src/features/admin/data/admin_reads.dart';
-import 'package:buddy/src/shared/console/console_charts.dart';
-import 'package:buddy/src/features/admin/presentation/admin_forms.dart';
-import 'package:buddy/src/features/admin/presentation/admin_page_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/utils/json_read.dart';
+import 'package:tooti/src/design/customization/default_theme_packs.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/design/widgets/segmented_tab_bar.dart';
+import 'package:tooti/src/features/admin/data/admin_reads.dart';
+import 'package:tooti/src/features/admin/presentation/admin_forms.dart';
+import 'package:tooti/src/features/admin/presentation/admin_page_content.dart';
+import 'package:tooti/src/shared/console/console_charts.dart';
 
-import 'admin_fixtures.dart';
 import '../../support/find_parts.dart';
+import 'admin_fixtures.dart';
 
 /// Writes screenshots when ADMIN_SHOTS names a directory.
 final shots = Platform.environment['ADMIN_SHOTS'];

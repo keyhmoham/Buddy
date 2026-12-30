@@ -26,7 +26,7 @@ bool get _inAppWebView =>
 /// the node's message.
 Future<void> signInWithSso(BuildContext context, String email) async {
   final out = await context
-      .read(buddyServiceProvider)
+      .read(tootiServiceProvider)
       .invokeAction('enterprise', 'sso_start', body: {'email': email, 'return': '/'}, anonymous: true);
   final url = Uri.parse('${out is Map ? out['url'] : ''}');
   if (kIsWeb) {
@@ -52,7 +52,7 @@ Future<void> completeSso(BuildContext context, Uri uri) async {
   final handoff = uri.queryParameters['handoff'] ?? '';
   if (handoff.isEmpty) throw appL10n.data('The sign-in did not finish.');
   final session = context.read(sessionProvider.notifier);
-  await session.adopt(await context.read(buddyServiceProvider).ssoComplete(handoff));
+  await session.adopt(await context.read(tootiServiceProvider).ssoComplete(handoff));
 }
 
 /// On the web, the page the provider sent the person back to.

@@ -1,15 +1,15 @@
-import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/theme/app_settings.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/features/settings/presentation/profile_menu.dart';
-import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/core/network/session_store.dart';
+import 'package:tooti/src/design/customization/default_theme_packs.dart';
+import 'package:tooti/src/design/theme/app_settings.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/design/tokens/app_icons.dart';
+import 'package:tooti/src/features/settings/presentation/profile_menu.dart';
+import 'package:tooti/src/features/settings/presentation/settings_screen.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 void main() {
@@ -21,7 +21,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final d = TestApp(FakeBuddyService());
+    final d = TestApp(FakeTootiService());
     d.signIn(
       const Session(
         accountId: '00000000000000010000000000000001',
@@ -29,7 +29,7 @@ void main() {
         token: 'x',
         privateKey: '',
         publicKey: '',
-        homeSpaceId: FakeBuddyService.homeId,
+        homeSpaceId: FakeTootiService.homeId,
       ),
     );
     await tester.pumpWidget(
@@ -72,7 +72,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final d = TestApp(FakeBuddyService());
+    final d = TestApp(FakeTootiService());
     d.signIn(
       const Session(
         accountId: '00000000000000010000000000000001',
@@ -80,7 +80,7 @@ void main() {
         token: 'x',
         privateKey: '',
         publicKey: '',
-        homeSpaceId: FakeBuddyService.homeId,
+        homeSpaceId: FakeTootiService.homeId,
       ),
     );
     await tester.pumpWidget(

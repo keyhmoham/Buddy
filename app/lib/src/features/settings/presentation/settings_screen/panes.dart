@@ -301,7 +301,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
               QuietSwitchTile(
                 icon: AppIcons.chartNoAxesCombined,
                 label: context.l10n.shareAnonymousAnalytics,
-                subtitle: context.l10n.helpsImproveBuddyNeverIncludesYour,
+                subtitle: context.l10n.helpsImproveTootiNeverIncludesYour,
                 value: _chosen('analytics', false),
                 onChanged: (v) => _choose('analytics', v),
               ),

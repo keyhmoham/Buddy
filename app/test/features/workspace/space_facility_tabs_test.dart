@@ -1,18 +1,18 @@
-import 'package:buddy/src/core/live/live_event.dart';
-import 'package:buddy/src/domain/models/bot.dart';
-import 'package:buddy/src/features/workspace/presentation/widgets/space_facility_tabs.dart';
-import 'package:buddy/src/features/workspace/presentation/widgets/space_memory_tab.dart';
-import 'package:buddy/src/features/workspace/presentation/widgets/space_previews_tab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/core/live/live_event.dart';
+import 'package:tooti/src/domain/models/bot.dart';
+import 'package:tooti/src/features/workspace/presentation/widgets/space_facility_tabs.dart';
+import 'package:tooti/src/features/workspace/presentation/widgets/space_memory_tab.dart';
+import 'package:tooti/src/features/workspace/presentation/widgets/space_previews_tab.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../navigation.dart';
 import '../../support/test_app.dart';
 
 /// Answers the facility tabs' actions and records what they sent.
-class _Service extends FakeBuddyService {
+class _Service extends FakeTootiService {
   final calls = <String>[];
   final written = <String, String>{};
   final operations = <String>[];
@@ -101,7 +101,7 @@ void main() {
 
   testWidgets('the computer tab shows the computer live and its power', (tester) async {
     final service = _Service()..state = 'asleep';
-    await pumpTab(tester, TestApp(service), const SpaceComputerTab(spaceId: FakeBuddyService.atlasId));
+    await pumpTab(tester, TestApp(service), const SpaceComputerTab(spaceId: FakeTootiService.atlasId));
     // Asleep: a dark screen, and the buttons to wake, replace and open it.
     expect(find.text('Asleep'), findsWidgets);
     expect(find.text('Wake up'), findsOneWidget);
@@ -130,11 +130,11 @@ void main() {
   testWidgets('the computer follows changes made elsewhere', (tester) async {
     final service = _Service()..state = 'asleep';
     final app = TestApp(service);
-    await pumpTab(tester, app, const SpaceComputerTab(spaceId: FakeBuddyService.atlasId));
+    await pumpTab(tester, app, const SpaceComputerTab(spaceId: FakeTootiService.atlasId));
     expect(find.text('Wake up'), findsOneWidget);
     // Someone else (or an agent) wakes it, and the node says so.
     service.state = 'awake';
-    app.live.deliver(const LiveEvent('computer', space: FakeBuddyService.atlasId));
+    app.live.deliver(const LiveEvent('computer', space: FakeTootiService.atlasId));
     await tester.pumpAndSettle();
     expect(find.text('Sleep'), findsOneWidget);
     expect(service.operations, isEmpty);
@@ -145,7 +145,7 @@ void main() {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
     final service = _Service()..state = 'asleep';
-    await pumpTab(tester, TestApp(service), const SpaceComputerTab(spaceId: FakeBuddyService.atlasId));
+    await pumpTab(tester, TestApp(service), const SpaceComputerTab(spaceId: FakeTootiService.atlasId));
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsOneWidget);
@@ -166,8 +166,8 @@ void main() {
       tester,
       TestApp(service),
       SpaceMemoryTab(
-        spaceId: FakeBuddyService.atlasId,
-        agents: await service.fetchSpaceBots(FakeBuddyService.atlasId).then((b) => b.where((x) => x.isAgent).toList()),
+        spaceId: FakeTootiService.atlasId,
+        agents: await service.fetchSpaceBots(FakeTootiService.atlasId).then((b) => b.where((x) => x.isAgent).toList()),
       ),
     );
     expect(find.text('# Team notes'), findsOneWidget);
@@ -193,7 +193,7 @@ void main() {
     await pumpTab(
       tester,
       TestApp(_Service()..state = 'asleep'),
-      const SpacePreviewsTab(spaceId: FakeBuddyService.atlasId),
+      const SpacePreviewsTab(spaceId: FakeTootiService.atlasId),
     );
     expect(find.text('Publish a port'), findsOneWidget);
     expect(find.text('Port 3000'), findsWidgets);
@@ -206,7 +206,7 @@ void main() {
 
   testWidgets('the space\'s left panel holds its facilities and app sign-ins', (tester) async {
     SharedPreferences.setMockInitialValues({
-      'buddy.session':
+      'tooti.session':
           '{"account_id":"00000000000000010000000000000001","handle":"test",'
           '"token":"x","private_key":"","public_key":"",'
           '"home_space_id":"00000000000000010000000000000002"}',

@@ -27,6 +27,7 @@ import '../../../design/tokens/app_spacing.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/docked_panel.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/found_at.dart';
@@ -67,7 +68,6 @@ import 'mini_app/mini_app_page.dart';
 import 'mini_app/telegram_links.dart';
 import 'profile/chat_profile.dart';
 import 'profile/group_profile.dart';
-import '../../../design/widgets/docked_panel.dart';
 
 part 'bridged_room_page/agents.dart';
 part 'bridged_room_page/bots.dart';

@@ -48,7 +48,7 @@ typedef RoutinesOf = ({String space, String room});
 
 final routinesProvider = FutureProvider.autoDispose.family<List<Map<String, dynamic>>, RoutinesOf>((ref, of) {
   ref.follow(const {'routines'}, space: of.space);
-  return ref.watch(buddyServiceProvider).fetchRoutines(of.space, roomId: of.room);
+  return ref.watch(tootiServiceProvider).fetchRoutines(of.space, roomId: of.room);
 });
 
 class RoutinesPanel extends ConsumerStatefulWidget {
@@ -87,7 +87,7 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
     if (result == null || !mounted) return;
     try {
       await ref
-          .read(buddyServiceProvider)
+          .read(tootiServiceProvider)
           .createRoutine(
             widget.spaceId,
             roomId: widget.roomId,
@@ -109,7 +109,7 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
     if (result == null || !mounted) return;
     try {
       await ref
-          .read(buddyServiceProvider)
+          .read(tootiServiceProvider)
           .updateRoutine(
             r['id'] as String? ?? '',
             name: result['name'] as String? ?? '',
@@ -128,7 +128,7 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
     final id = r['id'] as String? ?? '';
     final paused = statusOf(r) == 'paused';
     try {
-      await ref.read(buddyServiceProvider).setRoutineStatus(id, !paused);
+      await ref.read(tootiServiceProvider).setRoutineStatus(id, !paused);
       await _refresh();
     } catch (e) {
       say(errorText(e));
@@ -146,7 +146,7 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
     );
     if (!confirmed || !mounted) return;
     try {
-      await ref.read(buddyServiceProvider).deleteRoutine(r['id'] as String? ?? '');
+      await ref.read(tootiServiceProvider).deleteRoutine(r['id'] as String? ?? '');
       await _refresh();
     } catch (e) {
       say(appL10n.deleteFailed(errorText(e)));

@@ -1,9 +1,9 @@
-import 'package:buddy/src/domain/models/messenger.dart';
-import 'package:buddy/src/domain/models/messenger_login.dart';
-import 'package:buddy/src/features/chats/presentation/chat_list_tiles.dart';
-import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/messenger.dart';
+import 'package:tooti/src/domain/models/messenger_login.dart';
+import 'package:tooti/src/features/chats/presentation/chat_list_tiles.dart';
+import 'package:tooti/src/features/chats/presentation/messenger_panel.dart';
 
 import '../../support/test_app.dart';
 import '../messengers/fakes.dart';

@@ -306,9 +306,9 @@ class SharedFileWindow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => switch (ref.watch(uploadedFileProvider(fileId))) {
     AsyncValue(value: final file?) => SharedFileViewer(
       file: file,
-      url: ref.watch(buddyServiceProvider).fileContentUrl(fileId),
-      headers: ref.watch(buddyServiceProvider).authHeaders(),
-      download: (f) => ref.read(buddyServiceProvider).downloadFile(fileId),
+      url: ref.watch(tootiServiceProvider).fileContentUrl(fileId),
+      headers: ref.watch(tootiServiceProvider).authHeaders(),
+      download: (f) => ref.read(tootiServiceProvider).downloadFile(fileId),
       showHeader: false,
     ),
     AsyncError() => Center(

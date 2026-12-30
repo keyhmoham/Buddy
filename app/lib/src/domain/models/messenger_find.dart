@@ -164,7 +164,7 @@ class Found {
   final int at;
   final String chatId;
 
-  /// What a tap does: `chat`, `start` (a chat with it), `peek` (look before joining), `app`, `page` (Buddy draws it: [page] when it
+  /// What a tap does: `chat`, `start` (a chat with it), `peek` (look before joining), `app`, `page` (Tooti draws it: [page] when it
   /// came along, else asked for by [id]) or `link`. Empty with a [message]: the message is all there is to see.
   final String open;
   final String url;
@@ -275,7 +275,7 @@ class FoundCard {
       FoundCard(url: _str(j['url']), title: _str(j['title']), text: _str(j['text']), picture: _str(j['picture']));
 }
 
-/// What a network shows of a person, a post with its answers, a feed, a list, a server or an app, for Buddy to draw itself
+/// What a network shows of a person, a post with its answers, a feed, a list, a server or an app, for Tooti to draw itself
 /// (`messenger.page`). A field with nothing in it was not told.
 class FoundPage {
   const FoundPage({

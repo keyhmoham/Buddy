@@ -10,14 +10,14 @@
 #                        Messengers need no setting of their own: the app calls them on that same node
 #                        (its `messenger` actions), which hosts Synapse and the bridges.
 #   PAYMENTS_BASE_URL    the run's input → repository variable PAYMENTS_BASE_URL → https://aseman-vuri.onrender.com
-#                        the Buddy web container, which proxies /_buddy/ to the Bale payments gateway
+#                        the Tooti web container, which proxies /_tooti/ to the Bale payments gateway
 #                        (gateway/, docs/bale-payments.md). `off`: this build has no Bale payments.
 #   DEVELOPER_API_BASE   repository variable (optional), shown in Profile → Developer API
 #   OAUTH_REDIRECT_URI   repository variable (optional), see app/README.md
 #
 # Releases: pushing a tag `v*` (or running the workflow with a `release_tag`) also
 # publishes a GitHub Release whose assets are the per-architecture APKs, each
-# downloadable on its own as buddy-<tag>-<abi>.apk, plus the .aab. Signing uses the
+# downloadable on its own as tooti-<tag>-<abi>.apk, plus the .aab. Signing uses the
 # repository secrets ANDROID_KEYSTORE_BASE64 (base64 of the .jks), ANDROID_KEYSTORE_PASSWORD,
 # ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD; when they are absent the APKs are signed
 # with the debug key (installable, but not upgradable by a later properly-signed build).
@@ -44,7 +44,7 @@ on:
         required: false
         default: https://preview.decillionai.com
       payments_base_url:
-        description: Buddy web server proxying the Bale payments gateway (/_buddy/), or off
+        description: Tooti web server proxying the Bale payments gateway (/_tooti/), or off
         required: false
         default: https://aseman-vuri.onrender.com
       release_tag:
@@ -177,7 +177,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: buddy-android-${{ github.sha }}
+          name: tooti-android-${{ github.sha }}
           path: |
             app/build/app/outputs/flutter-apk/*.apk
             app/build/app/outputs/bundle/release/*.aab
@@ -196,7 +196,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: buddy-android-${{ github.sha }}
+          name: tooti-android-${{ github.sha }}
           path: dist
 
       # Flutter names split APKs app-<abi>-release.apk; give each a name that says
@@ -206,9 +206,9 @@ jobs:
           mkdir out
           for f in $(find dist -name 'app-*-release.apk'); do
             abi=$(basename "$f" -release.apk); abi=${abi#app-}
-            cp "$f" "out/buddy-${TAG}-${abi}.apk"
+            cp "$f" "out/tooti-${TAG}-${abi}.apk"
           done
-          for f in $(find dist -name '*.aab'); do cp "$f" "out/buddy-${TAG}.aab"; done
+          for f in $(find dist -name '*.aab'); do cp "$f" "out/tooti-${TAG}.aab"; done
           ls -l out
           [ "$(ls out/*.apk | wc -l)" -ge 1 ] || { echo "::error::no APKs found"; exit 1; }
 
@@ -219,5 +219,5 @@ jobs:
             gh release upload "$TAG" out/* --clobber --repo "$GITHUB_REPOSITORY"
           else
             gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" \
-              --target "$GITHUB_SHA" --title "Buddy $TAG" --notes "$notes"
+              --target "$GITHUB_SHA" --title "Tooti $TAG" --notes "$notes"
           fi

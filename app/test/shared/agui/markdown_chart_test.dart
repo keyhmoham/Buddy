@@ -1,7 +1,7 @@
 // Charts written in markdown (:::chart and fenced blocks), including numbers that parse but cannot be drawn.
-import 'package:buddy/src/shared/rich_text/rich_post_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/shared/rich_text/rich_post_content.dart';
 
 void main() {
   final bodies = <String, String>{

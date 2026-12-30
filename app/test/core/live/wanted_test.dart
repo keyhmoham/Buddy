@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:buddy/src/core/live/wanted.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/live/wanted.dart';
 
 void main() {
   late Wanted<String, int> wanted;

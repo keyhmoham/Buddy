@@ -3,10 +3,10 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/network/session_store.dart';
-import 'buddy_service.dart';
 import 'federated_sign_in.dart';
 import 'node.dart';
 import 'push_notification_service.dart';
+import 'tooti_service.dart';
 
 part 'session.freezed.dart';
 
@@ -42,17 +42,17 @@ abstract class SessionState with _$SessionState {
 
 /// Tells the node where to reach this device while the app is closed.
 final pushNotificationsProvider = Provider<PushNotificationService>(
-  (ref) => PushNotificationService(ref.watch(buddyServiceProvider)),
+  (ref) => PushNotificationService(ref.watch(tootiServiceProvider)),
 );
 
 /// Signs people in and out.
 class SessionNotifier extends Notifier<SessionState> {
-  late BuddyService _service;
+  late TootiService _service;
   PushNotificationService get _notifications => ref.read(pushNotificationsProvider);
 
   @override
   SessionState build() {
-    _service = ref.watch(buddyServiceProvider);
+    _service = ref.watch(tootiServiceProvider);
     _restore();
     return const SessionState();
   }

@@ -1,8 +1,8 @@
 @TestOn('browser')
 library;
 
-import 'package:buddy/src/core/storage/secure_kv_web.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/storage/secure_kv_web.dart';
 
 // Run with: flutter test --platform chrome test/browser   (a real browser: WebCrypto and IndexedDB)
 void main() {

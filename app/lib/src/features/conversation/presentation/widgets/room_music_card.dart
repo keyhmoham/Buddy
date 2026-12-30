@@ -30,7 +30,7 @@ class RoomMusicCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => MusicTrackCard(
     track: musicOfFile(file, url: url, headers: headers),
-    source: musicOfRoom(ref.read(buddyServiceProvider), file, urlOf: urlOf, headers: headers),
+    source: musicOfRoom(ref.read(tootiServiceProvider), file, urlOf: urlOf, headers: headers),
     mine: mine,
     width: width,
   );

@@ -8,6 +8,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
+import '../../../data/repositories/chats.dart';
 import '../../../data/repositories/messenger_repository.dart';
 import '../../../data/repositories/messengers.dart';
 import '../../../design/customization/app_style.dart';
@@ -42,7 +43,6 @@ import '../../settings/presentation/profile_menu.dart' show openMessengerSetting
 import 'chat_list_entries.dart';
 import 'chat_list_tiles.dart';
 import 'chat_page.dart';
-import '../../../data/repositories/chats.dart';
 import 'messenger_chrome.dart';
 import 'new_chat_page.dart';
 import 'requests.dart';

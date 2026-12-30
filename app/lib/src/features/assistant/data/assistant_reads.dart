@@ -6,7 +6,7 @@ import '../../../data/repositories/my_places.dart';
 
 extension _Asks on Ref {
   Future<Map<String, dynamic>> ask(String namespace, String action, [Map<String, dynamic> body = const {}]) async =>
-      asJsonMap(await watch(buddyServiceProvider).invokeAction(namespace, action, body: body));
+      asJsonMap(await watch(tootiServiceProvider).invokeAction(namespace, action, body: body));
 }
 
 /// What the person's assistant depends on, each checked by the node now.
@@ -55,7 +55,7 @@ final projectFoldersProvider = FutureProvider.autoDispose.family<List<String>, (
 final suggestionProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
   ref.follow(const {'today'});
   final latest = await ref
-      .watch(buddyServiceProvider)
+      .watch(tootiServiceProvider)
       .invokeAction('proactive', 'suggestion_latest')
       .catchError((_) => null);
   return asJsonMap(asJsonMap(latest)['task']);

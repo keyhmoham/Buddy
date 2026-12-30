@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:buddy/src/features/assistant/presentation/dictation_button.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/features/assistant/presentation/dictation_button.dart';
 
 void main() {
   test('wav wraps 16-bit mono PCM in a RIFF header', () {

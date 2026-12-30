@@ -1,13 +1,13 @@
-import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/data/services/buddy_service.dart';
-import 'package:buddy/src/data/services/push_notification_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/core/network/api_client.dart';
+import 'package:tooti/src/data/services/push_notification_service.dart';
+import 'package:tooti/src/data/services/tooti_service.dart';
 
-class _RecordingService extends BuddyService {
-  _RecordingService() : super(BuddyApiClient(baseUrl: 'http://localhost'));
+class _RecordingService extends TootiService {
+  _RecordingService() : super(TootiApiClient(baseUrl: 'http://localhost'));
 
   final calls = <String>[];
   final bodies = <Map<String, dynamic>>[];
@@ -32,7 +32,7 @@ void main() {
   tearDown(() {
     debugDefaultTargetPlatformOverride = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('buddy/push_notifications'),
+      const MethodChannel('tooti/push_notifications'),
       null,
     );
   });
@@ -47,7 +47,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final nativeCalls = <String>[];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('buddy/push_notifications'),
+      const MethodChannel('tooti/push_notifications'),
       (call) async {
         nativeCalls.add(call.method);
         if (call.method == 'requestToken' || call.method == 'currentToken') {
@@ -76,7 +76,7 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     SharedPreferences.setMockInitialValues({});
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('buddy/push_notifications'),
+      const MethodChannel('tooti/push_notifications'),
       (call) async {
         if (call.method == 'requestToken') return 'fcm-token';
         return null;
@@ -95,7 +95,7 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     SharedPreferences.setMockInitialValues({});
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('buddy/push_notifications'),
+      const MethodChannel('tooti/push_notifications'),
       (call) async => null,
     );
     final backend = _RecordingService();

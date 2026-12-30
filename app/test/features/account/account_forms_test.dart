@@ -1,8 +1,9 @@
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/features/account/presentation/account_forms.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/customization/default_theme_packs.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/features/account/presentation/account_forms.dart';
+
 import '../../support/find_parts.dart';
 
 void main() {

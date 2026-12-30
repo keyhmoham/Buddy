@@ -47,7 +47,7 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
   final _expanded = <String>{};
   final _loading = <String>{};
 
-  WorkspaceFiles get _files => WorkspaceFiles(ref.read(buddyServiceProvider), widget.spaceId);
+  WorkspaceFiles get _files => WorkspaceFiles(ref.read(tootiServiceProvider), widget.spaceId);
 
   @override
   void initState() {

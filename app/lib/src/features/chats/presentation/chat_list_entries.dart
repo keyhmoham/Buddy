@@ -43,7 +43,7 @@ class Derived {
   final List<NetworkBadge> badges;
   final bool hasMessengers;
 
-  /// No chat of any kind (the Buddy home chat aside): no direct chat, no space, no messenger room.
+  /// No chat of any kind (the Tooti home chat aside): no direct chat, no space, no messenger room.
   final bool noChatItems;
 }
 

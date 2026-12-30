@@ -243,7 +243,7 @@ String _chatPreview(ChatSummary chat, String me) {
             : '📎 ${persianDigits('${chat.lastAttachments}')} پیوست')
       : '';
   if (text.isEmpty) {
-    if (chat.isBuddy) return appL10n.notesVoice;
+    if (chat.isTooti) return appL10n.notesVoice;
     return chat.direct ? appL10n.sayHello : appL10n.noMessagesYet;
   }
   // Kept apart, so the name and the words each read in their own direction.

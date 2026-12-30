@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:buddy/src/domain/models/uploaded_file.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/attachment_bubble.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/shared_file_viewer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/uploaded_file.dart';
+import 'package:tooti/src/features/conversation/presentation/widgets/attachment_bubble.dart';
+import 'package:tooti/src/features/conversation/presentation/widgets/shared_file_viewer.dart';
 
 void main() {
   testWidgets('a document in a chat opens in the workspace viewer, in a bottom sheet '

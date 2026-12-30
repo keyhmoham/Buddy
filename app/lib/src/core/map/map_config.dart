@@ -19,4 +19,4 @@ const String kMapCopyrightUrl = String.fromEnvironment(
 );
 
 /// Names the app to the tile server (a browser sends its own Referer; the policy asks for one that identifies the app).
-const String kMapUserAgent = 'BuddyMessenger/1.0';
+const String kMapUserAgent = 'TootiMessenger/1.0';

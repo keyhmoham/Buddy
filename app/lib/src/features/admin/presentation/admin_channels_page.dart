@@ -81,7 +81,7 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
   @override
   Widget body(Map<String, dynamic> d) {
     final endpoints = asJsonMap(d['endpoints']);
-    final base = ref.read(buddyServiceProvider).client.baseUrl;
+    final base = ref.read(tootiServiceProvider).client.baseUrl;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -1,14 +1,14 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:buddy/src/core/live/live_connection.dart';
-import 'package:buddy/src/core/live/live_event.dart';
-import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/data/services/backend_capabilities.dart';
-import 'package:buddy/src/data/services/buddy_service.dart';
-import 'package:buddy/src/features/voice/live/live_voice_backend.dart';
-import 'package:buddy/src/features/voice/live/live_voice_model.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/live/live_connection.dart';
+import 'package:tooti/src/core/live/live_event.dart';
+import 'package:tooti/src/core/network/api_client.dart';
+import 'package:tooti/src/data/services/backend_capabilities.dart';
+import 'package:tooti/src/data/services/tooti_service.dart';
+import 'package:tooti/src/features/voice/live/live_voice_backend.dart';
+import 'package:tooti/src/features/voice/live/live_voice_model.dart';
 
 class _Call {
   _Call(this.namespace, this.action, this.body, this.timeout);
@@ -19,7 +19,7 @@ class _Call {
 }
 
 /// A node that answers the voice actions as Decillion's `users` plugin does.
-class _Node extends BuddyApiClient {
+class _Node extends TootiApiClient {
   _Node() : super(baseUrl: 'http://localhost:8080');
 
   final calls = <_Call>[];
@@ -60,7 +60,7 @@ void main() {
   setUp(() {
     node = _Node();
     live = LiveConnection.still();
-    backend = ServiceLiveVoiceBackend(BuddyService(node), live, peer: 'peer');
+    backend = ServiceLiveVoiceBackend(TootiService(node), live, peer: 'peer');
   });
 
   test('every voice action the live chat calls is in the client contract', () {
@@ -105,7 +105,7 @@ void main() {
   });
 
   test('a typed message does not claim to be spoken', () async {
-    await BuddyService(node).sendDirectMessage('peer', 'typed');
+    await TootiService(node).sendDirectMessage('peer', 'typed');
     expect(node.calls.single.body.containsKey('voice'), isFalse);
   });
 

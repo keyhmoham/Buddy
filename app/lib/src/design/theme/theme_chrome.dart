@@ -14,7 +14,7 @@ export 'shapes.dart';
 export 'style_context.dart';
 
 /// Ready made pieces of the design for widgets that draw themselves.
-extension BuddyThemeX on BuildContext {
+extension TootiThemeX on BuildContext {
   /// The corners of a portrait of [size]: the same shape at every size.
   BorderRadius avatarBorderRadius(double size) =>
       BorderRadius.circular(math.max(0, (size * style(ShapeProps.avatar)).roundToDouble()));

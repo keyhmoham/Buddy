@@ -12,8 +12,8 @@ list(APPEND FLUTTER_PLUGIN_LIST
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST
-  buddy_elpian_vm
   jni
+  tooti_elpian_vm
 )
 
 set(PLUGIN_BUNDLED_LIBRARIES)

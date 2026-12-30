@@ -1,11 +1,11 @@
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/shared/console/console_cards.dart';
-import 'package:buddy/src/shared/console/console_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/customization/default_theme_packs.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/shared/console/console_cards.dart';
+import 'package:tooti/src/shared/console/console_text.dart';
 
-import '../fake_buddy_service.dart';
+import '../fake_tooti_service.dart';
 import '../support/test_app.dart';
 
 void main() {
@@ -14,7 +14,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      TestApp(FakeBuddyService()).wrap(
+      TestApp(FakeTootiService()).wrap(
         MaterialApp(
           theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light),
           home: Scaffold(

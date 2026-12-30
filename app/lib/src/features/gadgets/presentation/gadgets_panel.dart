@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/deferred_loader.dart';
+import '../../../design/widgets/docked_panel.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../computer/presentation/preview_view.dart';
 import '../../tools/presentation/elpian_app/elpian_app_view.dart' deferred as elpian_app;
 import '../data/gadgets_api.dart';
-import '../../../design/widgets/docked_panel.dart';
 
 /// The App UI view library, loaded on first use (once).
 final _elpianApp = DeferredLoader(() => elpian_app.loadLibrary());

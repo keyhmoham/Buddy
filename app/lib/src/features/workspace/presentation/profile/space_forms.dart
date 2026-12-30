@@ -140,7 +140,7 @@ class _SpaceInviteFormState extends ConsumerState<SpaceInviteForm> {
   Future<void> _search(String text) async {
     List<AccountSummary> found = const [];
     try {
-      found = await ref.read(buddyServiceProvider).searchUsers(text, limit: 8);
+      found = await ref.read(tootiServiceProvider).searchUsers(text, limit: 8);
     } catch (_) {
       // Nobody is listed; typing on asks again.
     }

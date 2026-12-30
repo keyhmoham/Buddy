@@ -1,5 +1,5 @@
-import 'package:buddy/src/features/voice/live/live_vad.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/features/voice/live/live_vad.dart';
 
 void main() {
   late DateTime clock;

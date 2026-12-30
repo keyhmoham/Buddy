@@ -1,11 +1,11 @@
-import 'package:buddy/src/design/customization/app_style.dart';
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/standards/contrast.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/design/widgets/page_app_bar.dart';
-import 'package:buddy/src/design/widgets/scroll_edges.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/customization/app_style.dart';
+import 'package:tooti/src/design/customization/default_theme_packs.dart';
+import 'package:tooti/src/design/standards/contrast.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/design/widgets/page_app_bar.dart';
+import 'package:tooti/src/design/widgets/scroll_edges.dart';
 
 const _top = Key('top'), _bottom = Key('bottom');
 

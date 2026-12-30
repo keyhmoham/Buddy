@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:buddy/src/core/network/cached_image_io.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:tooti/src/core/network/cached_image_io.dart';
 
 void main() {
   late Directory dir;

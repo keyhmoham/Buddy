@@ -1,5 +1,5 @@
-import 'package:buddy/src/core/network/node_config.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/network/node_config.dart';
 
 void main() {
   // The tests run on the VM, not the web: there is no page origin to be "same" as.
@@ -9,7 +9,7 @@ void main() {
   });
 
   test('a URL is used as given, without trailing slashes', () {
-    expect(resolvePaymentsBaseUrl(configured: 'https://buddy.example//'), 'https://buddy.example');
+    expect(resolvePaymentsBaseUrl(configured: 'https://tooti.example//'), 'https://tooti.example');
     expect(resolvePaymentsBaseUrl(configured: ' http://10.0.2.2:8480 '), 'http://10.0.2.2:8480');
   });
 

@@ -77,7 +77,7 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
     setState(() => _busy = true);
     try {
       final created = await ref
-          .read(buddyServiceProvider)
+          .read(tootiServiceProvider)
           .createTheme(
             name: pack.meta.name,
             description: pack.meta.description,

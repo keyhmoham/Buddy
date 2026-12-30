@@ -6,11 +6,10 @@ import 'dart:js_interop';
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
-
-import 'package:buddy/src/features/voice/live/clip_player_io.dart' as old;
-import 'package:buddy/src/features/voice/live/clip_player_web.dart' as fresh;
-import 'package:buddy/src/features/voice/live/live_speaker.dart';
 import 'package:http/http.dart' as http;
+import 'package:tooti/src/features/voice/live/clip_player_io.dart' as old;
+import 'package:tooti/src/features/voice/live/clip_player_web.dart' as fresh;
+import 'package:tooti/src/features/voice/live/live_speaker.dart';
 import 'package:web/web.dart' as web;
 
 Future<void> main() async {

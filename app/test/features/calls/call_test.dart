@@ -1,13 +1,13 @@
-import 'package:buddy/src/core/live/live_event.dart';
-import 'package:buddy/src/features/calls/domain/direct_call.dart';
-import 'package:buddy/src/features/calls/presentation/call.dart';
-import 'package:buddy/src/features/calls/presentation/rtc_session.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/live/live_event.dart';
+import 'package:tooti/src/features/calls/domain/direct_call.dart';
+import 'package:tooti/src/features/calls/presentation/call.dart';
+import 'package:tooti/src/features/calls/presentation/rtc_session.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
-class _Node extends FakeBuddyService {
+class _Node extends FakeTootiService {
   String state = 'ringing', said = '';
   bool rings = true;
   int asked = 0;

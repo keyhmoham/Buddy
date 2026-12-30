@@ -1,10 +1,10 @@
-import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/data/services/buddy_service.dart';
-import 'package:buddy/src/domain/models/auth_config.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/network/api_client.dart';
+import 'package:tooti/src/data/services/tooti_service.dart';
+import 'package:tooti/src/domain/models/auth_config.dart';
 
 /// Records what the app sends, and answers the way a Decillion node does.
-class _RecordingClient extends BuddyApiClient {
+class _RecordingClient extends TootiApiClient {
   _RecordingClient() : super(baseUrl: 'http://localhost:8080');
 
   final sent = <String, Map<String, dynamic>>{};
@@ -44,7 +44,7 @@ class _RecordingClient extends BuddyApiClient {
 
 void main() {
   test('reads how the node takes new people', () async {
-    final config = await BuddyService(_RecordingClient()).authConfig();
+    final config = await TootiService(_RecordingClient()).authConfig();
     expect(config.inviteOnly, isTrue);
     expect(config.signupClosed, isFalse);
     expect(config.emailVerify, isTrue);
@@ -56,7 +56,7 @@ void main() {
 
   test('a sign-up carries its invite code; without one it sends none', () async {
     final client = _RecordingClient();
-    final service = BuddyService(client);
+    final service = TootiService(client);
     await service.register(handle: 'ada', email: 'a@x.io', password: 'secret123', inviteCode: ' C0DE ');
     expect(client.sent['auth.register']!['invite_code'], 'C0DE');
     await service.register(handle: 'ada', email: 'a@x.io', password: 'secret123');
@@ -65,14 +65,14 @@ void main() {
 
   test('a first Google sign-in carries the invite code', () async {
     final client = _RecordingClient();
-    await BuddyService(client).oauth('google', 'tok', inviteCode: 'C0DE');
+    await TootiService(client).oauth('google', 'tok', inviteCode: 'C0DE');
     expect(client.sent['auth.oauth_google'], containsPair('invite_code', 'C0DE'));
     expect(client.sent['auth.oauth_google'], containsPair('id_token', 'tok'));
   });
 
   test('a verification code is sent, and says how it is delivered', () async {
     final client = _RecordingClient();
-    expect(await BuddyService(client).sendVerification('a@x.io'), 'log');
+    expect(await TootiService(client).sendVerification('a@x.io'), 'log');
     expect(client.sent['auth.send_verification'], containsPair('email', 'a@x.io'));
   });
 }

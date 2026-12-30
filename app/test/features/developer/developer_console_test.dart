@@ -1,13 +1,13 @@
-import 'package:buddy/src/core/live/live_event.dart';
-import 'package:buddy/src/features/developer/presentation/developer_console.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/live/live_event.dart';
+import 'package:tooti/src/features/developer/presentation/developer_console.dart';
 
-import '../../fake_buddy_service.dart';
-import '../../support/test_app.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/find_parts.dart';
+import '../../support/test_app.dart';
 
-class _Service extends FakeBuddyService {
+class _Service extends FakeTootiService {
   final calls = <String>[];
   final bodies = <String, Map<String, dynamic>>{};
   Map<String, dynamic>? frontend;

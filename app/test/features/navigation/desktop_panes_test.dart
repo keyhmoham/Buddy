@@ -1,18 +1,18 @@
 import 'dart:convert';
 
-import 'package:buddy/src/app/app_shell.dart';
-import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/design/layout/pane_layout.dart';
-import 'package:buddy/src/design/layout/split_pane.dart';
-import 'package:buddy/src/features/desk/presentation/compact_desk.dart';
-import 'package:buddy/src/features/desk/presentation/free_desk.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/app/app_shell.dart';
+import 'package:tooti/src/core/network/api_client.dart';
+import 'package:tooti/src/design/layout/pane_layout.dart';
+import 'package:tooti/src/design/layout/split_pane.dart';
+import 'package:tooti/src/features/desk/presentation/compact_desk.dart';
+import 'package:tooti/src/features/desk/presentation/free_desk.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 /// The desktop panes of the dashboard tabs: each pair of neighbors is joined
@@ -44,7 +44,7 @@ void main() {
 
   Future<void> openDesktop(WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({
-      'buddy.session':
+      'tooti.session':
           '{"account_id":"00000000000000010000000000000001","handle":"test",'
           '"token":"x","private_key":"","public_key":"",'
           '"home_space_id":"00000000000000010000000000000002"}',
@@ -54,8 +54,8 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       TestApp(
-        FakeBuddyService(
-          client: BuddyApiClient(
+        FakeTootiService(
+          client: TootiApiClient(
             baseUrl: 'http://node',
             // The assistant's desk has an app pinned on it, so its pane is there beside the chat.
             httpClient: MockClient((r) async {

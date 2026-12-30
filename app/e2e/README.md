@@ -1,14 +1,14 @@
 # Browser end-to-end check
 
-Runs the real Flutter web app on the in-memory fake backend (`test/fake_buddy_service.dart`)
+Runs the real Flutter web app on the in-memory fake backend (`test/fake_tooti_service.dart`)
 with Playwright and Chromium, in English and Persian.
 
 ```bash
 cd app
-flutter build web -t e2e/e2e_main.dart --no-web-resources-cdn --no-tree-shake-icons -o /tmp/buddy_e2e_web
+flutter build web -t e2e/e2e_main.dart --no-web-resources-cdn --no-tree-shake-icons -o /tmp/tooti_e2e_web
 cd e2e/playwright
-NODE_PATH=$(npm root -g) node crawl.js /tmp/buddy_e2e_web fa /tmp/buddy_e2e_shots 8099
-NODE_PATH=$(npm root -g) node crawl.js /tmp/buddy_e2e_web en /tmp/buddy_e2e_shots 8099
+NODE_PATH=$(npm root -g) node crawl.js /tmp/tooti_e2e_web fa /tmp/tooti_e2e_shots 8099
+NODE_PATH=$(npm root -g) node crawl.js /tmp/tooti_e2e_web en /tmp/tooti_e2e_shots 8099
 ```
 
 `crawl.js <webdir> <lang> <outdir> [port] [scenario-filter]` walks home, chats, store,

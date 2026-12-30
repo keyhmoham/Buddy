@@ -55,7 +55,7 @@ abstract final class DesignStyles {
 
   /// What a person reads for [name].
   static String labelOf(String name) => switch (name) {
-    'material_expressive' => inLanguage('Buddy', 'بادی'),
+    'material_expressive' => inLanguage('Tooti', 'طوطی'),
     'material' => 'Material',
     'fluent' => 'Fluent',
     'cupertino' => 'Cupertino',

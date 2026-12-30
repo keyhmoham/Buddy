@@ -7,14 +7,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/error_text.dart';
 import '../../../core/utils/json_read.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../data/services/tooti_service.dart';
 import 'assistant_common.dart';
 
 /// Runs the person's agents' calls on this computer: each path is checked
 /// against the shared folders with links resolved. Nothing is asked first.
 class HostAgent {
   HostAgent(this._service);
-  final BuddyService _service;
+  final TootiService _service;
 
   static const _hostKey = 'hostaccess.host';
   static const _foldersKey = 'hostaccess.folders';

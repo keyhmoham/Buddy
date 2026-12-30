@@ -1,18 +1,18 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/data/services/buddy_service.dart';
-import 'package:buddy/src/design/customization/app_style.dart';
-import 'package:buddy/src/elpian/vm/web_runtime_assets.dart';
-import 'package:buddy/src/shared/elpian/app_bridge.dart';
-import 'package:buddy/src/shared/elpian/app_frontend_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/network/api_client.dart';
+import 'package:tooti/src/data/services/tooti_service.dart';
+import 'package:tooti/src/design/customization/app_style.dart';
+import 'package:tooti/src/elpian/vm/web_runtime_assets.dart';
+import 'package:tooti/src/shared/elpian/app_bridge.dart';
+import 'package:tooti/src/shared/elpian/app_frontend_theme.dart';
 
 /// A service whose sandbox methods return canned values (no network).
-class _SandboxStubService extends BuddyService {
-  _SandboxStubService() : super(BuddyApiClient(baseUrl: 'http://localhost'));
+class _SandboxStubService extends TootiService {
+  _SandboxStubService() : super(TootiApiClient(baseUrl: 'http://localhost'));
 
   String lastCommand = '';
 

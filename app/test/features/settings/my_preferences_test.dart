@@ -1,12 +1,12 @@
-import 'package:buddy/src/data/repositories/notify_prefs.dart';
-import 'package:buddy/src/features/settings/data/my_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/data/repositories/notify_prefs.dart';
+import 'package:tooti/src/features/settings/data/my_preferences.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 /// Keeps what is chosen, until it is told to refuse.
-class _Node extends FakeBuddyService {
+class _Node extends FakeTootiService {
   bool refuses = false;
 
   @override

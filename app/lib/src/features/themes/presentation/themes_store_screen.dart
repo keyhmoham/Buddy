@@ -249,7 +249,7 @@ Future<void> applyBuiltinThemePack(BuildContext context, ThemePack pack) async {
   final packs = ThemePackScope.of(context);
   final messenger = context.messenger;
   final l10n = context.l10n;
-  final service = context.read(buddyServiceProvider);
+  final service = context.read(tootiServiceProvider);
   await packs.applyBuiltin(pack.id);
   // Drop the account-level store apply so login cannot restore it.
   try {
@@ -264,7 +264,7 @@ Future<void> installThemeListingAndApply(BuildContext context, MarketListing lis
   final l10n = context.l10n;
   final packs = ThemePackScope.of(context);
   try {
-    final service = context.read(buddyServiceProvider);
+    final service = context.read(tootiServiceProvider);
     await service.installThemeListing(listing.id);
     final active = await service.fetchActiveTheme();
     if (active != null) {

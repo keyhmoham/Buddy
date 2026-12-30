@@ -1,23 +1,23 @@
 #!/bin/sh
-# Writes /etc/nginx/buddy-api.conf: proxies /v1, /fed and /healthz to the
+# Writes /etc/nginx/tooti-api.conf: proxies /v1, /fed and /healthz to the
 # app's Decillion node, on the app's own origin.
 #
 # Default: https://preview.decillionai.com, or DECILLION_API_URL.
-# `./buddy.sh up --local` sets DECILLION_API_URL=http://localhost:8080 (a
+# `./tooti.sh up --local` sets DECILLION_API_URL=http://localhost:8080 (a
 # self-hosted Decillion stack on the host), which this renders as the static
-# buddy-api.local.conf instead of the template below: nginx's own `resolver`
+# tooti-api.local.conf instead of the template below: nginx's own `resolver`
 # only speaks real DNS and cannot resolve "localhost".
 #
-# Also writes /etc/nginx/buddy-ws.conf (see DECILLION_WS_URL below) and /etc/nginx/buddy-payments.conf: /_buddy/ proxied to the Bale payments
+# Also writes /etc/nginx/tooti-ws.conf (see DECILLION_WS_URL below) and /etc/nginx/tooti-payments.conf: /_tooti/ proxied to the Bale payments
 # gateway (docs/bale-payments.md), on the page's own origin (the gateway sends no
-# CORS headers). BUDDY_PAYMENTS_URL says where it is (docker compose and the
-# Render blueprint set it); unset, /_buddy/ answers 404 so the app knows at once
+# CORS headers). TOOTI_PAYMENTS_URL says where it is (docker compose and the
+# Render blueprint set it); unset, /_tooti/ answers 404 so the app knows at once
 # that this deployment has no payments. A bare host:port gets http://.
-# BUDDY_PAYMENTS_RESOLVER is the DNS server nginx asks for the gateway's name;
+# TOOTI_PAYMENTS_RESOLVER is the DNS server nginx asks for the gateway's name;
 # default: the container's own (Docker's 127.0.0.11, Render's private network).
 #
 # Run before nginx starts: the release entrypoint
-# (docker-entrypoint.d/15-buddy-web.sh) and the debug server
+# (docker-entrypoint.d/15-tooti-web.sh) and the debug server
 # (tool/debug_server.sh) both call this.
 set -eu
 
@@ -49,7 +49,7 @@ esac
 
 case "$DECILLION_API_HOST" in
   localhost|127.0.0.1)
-    cp /etc/nginx/buddy-api.local.conf /etc/nginx/buddy-api.conf
+    cp /etc/nginx/tooti-api.local.conf /etc/nginx/tooti-api.conf
     ;;
   *)
     # Public resolvers: Render has no Docker DNS at 127.0.0.11. Override with
@@ -57,8 +57,8 @@ case "$DECILLION_API_HOST" in
     DECILLION_API_RESOLVER="${DECILLION_API_RESOLVER:-1.1.1.1 8.8.8.8}"
     export DECILLION_API_URL DECILLION_API_HOST DECILLION_API_HOST_HEADER DECILLION_API_RESOLVER
     envsubst '${DECILLION_API_URL} ${DECILLION_API_HOST} ${DECILLION_API_HOST_HEADER} ${DECILLION_API_RESOLVER}' \
-      < /etc/nginx/buddy-api.decillion.template \
-      > /etc/nginx/buddy-api.conf
+      < /etc/nginx/tooti-api.decillion.template \
+      > /etc/nginx/tooti-api.conf
     ;;
 esac
 
@@ -69,7 +69,7 @@ esac
 ws="${DECILLION_WS_URL:-}"
 ws="${ws%/}"
 if [ -z "$ws" ]; then
-  echo '# DECILLION_WS_URL is not set: the sign-in window goes through DECILLION_API_URL.' > /etc/nginx/buddy-ws.conf
+  echo '# DECILLION_WS_URL is not set: the sign-in window goes through DECILLION_API_URL.' > /etc/nginx/tooti-ws.conf
 else
   case "$ws" in
     http://*|https://*) ;;
@@ -80,7 +80,7 @@ else
   esac
   ws_authority="${ws#*://}"
   ws_authority="${ws_authority%%/*}"
-  cat > /etc/nginx/buddy-ws.conf <<CONF
+  cat > /etc/nginx/tooti-ws.conf <<CONF
 # A prefix match with ^~ wins over the regex location that proxies the rest of /v1.
 location ^~ /v1/messenger/browser/ {
     proxy_pass ${ws};
@@ -100,12 +100,12 @@ location ^~ /v1/messenger/browser/ {
 CONF
 fi
 
-# The payments gateway, on the same origin under /_buddy/.
-payments="${BUDDY_PAYMENTS_URL:-}"
+# The payments gateway, on the same origin under /_tooti/.
+payments="${TOOTI_PAYMENTS_URL:-}"
 payments="${payments%/}"
 if [ -z "$payments" ]; then
-  cat > /etc/nginx/buddy-payments.conf <<'CONF'
-location ^~ /_buddy/ {
+  cat > /etc/nginx/tooti-payments.conf <<'CONF'
+location ^~ /_tooti/ {
     default_type application/json;
     return 404 '{"error":"payments are not set up on this server"}';
 }
@@ -114,22 +114,22 @@ else
   case "$payments" in
     http://*|https://*) ;;
     *://*)
-      echo "BUDDY_PAYMENTS_URL must be an http(s) URL: $payments" >&2
+      echo "TOOTI_PAYMENTS_URL must be an http(s) URL: $payments" >&2
       exit 1
       ;;
     *) payments="http://$payments" ;;
   esac
-  resolver="${BUDDY_PAYMENTS_RESOLVER:-}"
+  resolver="${TOOTI_PAYMENTS_RESOLVER:-}"
   if [ -z "$resolver" ]; then
     resolver=$(awk '/^nameserver/ && $2 !~ /:/ {print $2; exit}' /etc/resolv.conf 2>/dev/null || true)
     resolver="${resolver:-1.1.1.1 8.8.8.8}"
   fi
-  cat > /etc/nginx/buddy-payments.conf <<CONF
-location ^~ /_buddy/ {
+  cat > /etc/nginx/tooti-payments.conf <<CONF
+location ^~ /_tooti/ {
     # Resolved per request so nginx starts before the gateway does.
     resolver ${resolver} ipv6=off valid=30s;
-    set \$buddy_payments ${payments};
-    proxy_pass \$buddy_payments;
+    set \$tooti_payments ${payments};
+    proxy_pass \$tooti_payments;
     proxy_http_version 1.1;
     proxy_ssl_server_name on;
     proxy_set_header X-Real-IP \$remote_addr;

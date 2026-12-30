@@ -1,12 +1,12 @@
-import 'package:buddy/src/features/workspace/data/space_files.dart';
-import 'package:buddy/src/features/workspace/data/space_notes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/features/workspace/data/space_files.dart';
+import 'package:tooti/src/features/workspace/data/space_notes.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
-class _Node extends FakeBuddyService {
+class _Node extends FakeTootiService {
   /// What a read of the notes answers.
   Map<String, dynamic> notes = const {};
   final written = <String>[];

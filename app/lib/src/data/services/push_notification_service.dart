@@ -2,18 +2,18 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'buddy_service.dart';
+import 'tooti_service.dart';
 
 /// Coordinates the device push token (APNs on iOS, FCM on Android) with the
 /// signed-in backend account.
 class PushNotificationService {
   PushNotificationService(this.service);
 
-  static const _channel = MethodChannel('buddy/push_notifications');
-  static const _tokenKey = 'buddy.push.token';
-  static const _enabledKey = 'buddy.push.enabled';
+  static const _channel = MethodChannel('tooti/push_notifications');
+  static const _tokenKey = 'tooti.push.token';
+  static const _enabledKey = 'tooti.push.enabled';
 
-  final BuddyService service;
+  final TootiService service;
 
   static bool get supported =>
       !kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android);

@@ -30,7 +30,7 @@ class BridgedChatView extends ConsumerWidget {
       agents: ref.watch(agentApiProvider),
       platformName: networkName(chat.network),
       plugins: ref.watch(messengerPluginsProvider),
-      richHost: AgentRichHost(service: ref.watch(buddyServiceProvider)),
+      richHost: AgentRichHost(service: ref.watch(tootiServiceProvider)),
       embedded: embedded,
     );
   }

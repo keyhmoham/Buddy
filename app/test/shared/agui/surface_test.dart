@@ -1,15 +1,15 @@
-import 'package:buddy/src/data/services/session.dart';
-import 'package:buddy/src/shared/agui/agui.dart';
-import 'package:buddy/src/shared/ui_kit/data_grid.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/data/services/session.dart';
+import 'package:tooti/src/shared/agui/agui.dart';
+import 'package:tooti/src/shared/ui_kit/data_grid.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 extension on WidgetTester {
-  Future<void> pumpCard(Widget page) => pumpWidget(TestApp(FakeBuddyService()).wrap(page));
+  Future<void> pumpCard(Widget page) => pumpWidget(TestApp(FakeTootiService()).wrap(page));
 }
 
 void main() {
@@ -342,7 +342,7 @@ Here is a snapshot
 
   testWidgets('an answer survives a redraw of the list and goes with the sign-out', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    final app = TestApp(FakeBuddyService())..signIn();
+    final app = TestApp(FakeTootiService())..signIn();
     Widget page({required bool shown}) => app.wrap(
       MaterialApp(
         home: Scaffold(

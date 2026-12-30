@@ -60,7 +60,7 @@ Future<bool> reportToAdmins(
   String peer = '',
   String messageId = '',
 }) async {
-  final service = context.read(buddyServiceProvider);
+  final service = context.read(tootiServiceProvider);
   final chat = messageId.isEmpty;
   final result = await _ask(
     context,

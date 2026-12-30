@@ -98,7 +98,7 @@ class _ProfileFormState extends State<_ProfileForm> {
   @override
   Widget build(BuildContext context) => AppFormFrame(
     title: context.l10n.editProfile,
-    subtitle: context.l10n.howPeopleSeeYouAcrossBuddy,
+    subtitle: context.l10n.howPeopleSeeYouAcrossTooti,
     submit: context.l10n.saveProfile,
     onSubmit: submit,
     children: [

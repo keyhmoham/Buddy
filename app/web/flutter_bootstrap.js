@@ -71,7 +71,7 @@ async function fetchWhole(paths) {
   const work = async () => {
     for (let next; (next = wanted.shift()); ) {
       files[next.f][next.i] = await (await fetchSurely(next.url, next.size)).blob();
-      window.buddyBoot?.progress(++have / total);
+      window.tootiBoot?.progress(++have / total);
     }
   };
   await Promise.all(Array.from({ length: atOnce }, work));
@@ -117,7 +117,7 @@ async function loadPieces() {
 }
 
 const wholeFilesWait = 15000; // ms for the whole files before the pieces take over
-const troubleKey = "buddy.web.trouble";
+const troubleKey = "tooti.web.trouble";
 
 function hadTrouble() {
   try {
@@ -154,7 +154,7 @@ function watchWholeFiles() {
     try {
       await loadPieces();
     } catch (error) {
-      window.buddyBoot?.failed(error.message);
+      window.tootiBoot?.failed(error.message);
       return;
     }
   } else if (pieces["main.dart.js"]) {

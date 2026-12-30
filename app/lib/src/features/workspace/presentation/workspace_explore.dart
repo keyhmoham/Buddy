@@ -33,7 +33,7 @@ import 'workspace_search_cards.dart';
 /// tests and anything that needs to tell it from the page under it).
 const exploreKey = ValueKey('explore');
 
-/// Opens Explore from the feed: a search across Buddy with no space scope,
+/// Opens Explore from the feed: a search across Tooti with no space scope,
 /// so it has no "in this space" tab. [onOpenSpace] opens a space the user is
 /// a member of by name.
 Future<void> showExplore(BuildContext context, {String query = '', ValueChanged<String>? onOpenSpace}) =>
@@ -112,7 +112,7 @@ class _SearchPanelState extends State<SearchPanel> with SingleTickerProviderStat
         : SegmentedTabBar(
             controller: tabs,
             compact: compact,
-            labels: [context.l10n.inLabel(widget.workspace), context.l10n.exploreBuddy],
+            labels: [context.l10n.inLabel(widget.workspace), context.l10n.exploreTooti],
             icons: const [AppIcons.hub, AppIcons.search],
           );
     final inSheet = AppSheetScope.inBottomSheetOf(context);
@@ -133,7 +133,7 @@ class _SearchPanelState extends State<SearchPanel> with SingleTickerProviderStat
             controller: searchField,
             autofocus: true,
             onChanged: (value) => setState(() => query = value),
-            hintText: _local ? context.l10n.search3(widget.workspace) : context.l10n.searchAllOfBuddy,
+            hintText: _local ? context.l10n.search3(widget.workspace) : context.l10n.searchAllOfTooti,
           ),
           SizedBox(height: context.space(9)),
           _SearchSectionNav(

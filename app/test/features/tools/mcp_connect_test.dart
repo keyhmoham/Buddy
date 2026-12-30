@@ -1,18 +1,18 @@
-import 'package:buddy/src/domain/models/bot.dart';
-import 'package:buddy/src/domain/models/mcp_directory.dart';
-import 'package:buddy/src/features/tools/data/tools_api.dart';
-import 'package:buddy/src/features/tools/presentation/connect/mcp_connect_form.dart';
-import 'package:buddy/src/features/tools/presentation/connect/mcp_sign_in.dart';
-import 'package:buddy/src/features/tools/presentation/tool_frontend_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/bot.dart';
+import 'package:tooti/src/domain/models/mcp_directory.dart';
+import 'package:tooti/src/features/tools/data/tools_api.dart';
+import 'package:tooti/src/features/tools/presentation/connect/mcp_connect_form.dart';
+import 'package:tooti/src/features/tools/presentation/connect/mcp_sign_in.dart';
+import 'package:tooti/src/features/tools/presentation/tool_frontend_view.dart';
 
-import '../../fake_buddy_service.dart';
-import '../../support/test_app.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/find_parts.dart';
+import '../../support/test_app.dart';
 
 /// Plays the node's side of an MCP sign-in.
-class _Service extends FakeBuddyService {
+class _Service extends FakeTootiService {
   bool needsClient = true;
   String noPage = ''; // a credential name: the server has no sign-in page
   final started = <Map<String, String>>[];

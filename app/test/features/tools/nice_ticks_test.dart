@@ -1,5 +1,5 @@
-import 'package:buddy/src/shared/ui_kit/values.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/shared/ui_kit/values.dart';
 
 void main() {
   test('ticks cover an ordinary range', () {

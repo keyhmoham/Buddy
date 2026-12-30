@@ -1,8 +1,8 @@
 // Chart payloads an agent might send, odd ones included. None may throw; a payload
 // that cannot be drawn shows a note instead of a crashed (grey) widget.
-import 'package:buddy/src/shared/agui/agui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/shared/agui/agui.dart';
 
 Widget _host(Map<String, dynamic> chartProps, {double? width = 300}) {
   final surface = AgUiSurface(root: {'c': 'Chart', 'p': chartProps});

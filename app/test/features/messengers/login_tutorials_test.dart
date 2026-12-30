@@ -1,6 +1,6 @@
-import 'package:buddy/src/core/l10n/more_fa.dart';
-import 'package:buddy/src/features/messengers/presentation/login/login_tutorials.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/l10n/more_fa.dart';
+import 'package:tooti/src/features/messengers/presentation/login/login_tutorials.dart';
 
 void main() {
   test('network-specific, generic and none', () {

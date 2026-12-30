@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buddy/src/core/network/cached_image_io.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/network/cached_image_io.dart';
 
 // A 1x1 PNG.
 final _png = base64.decode(

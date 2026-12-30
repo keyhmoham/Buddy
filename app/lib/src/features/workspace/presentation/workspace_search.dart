@@ -5,7 +5,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../data/providers.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../data/services/tooti_service.dart';
 import '../../../domain/models/uploaded_file.dart';
 import '../../../shared/rich_text/rich_post_preview.dart';
 
@@ -24,7 +24,7 @@ class SearchHit {
   final String avatar;
 }
 
-/// What is looked for: [section] of one space, of all of Buddy ([global]), or
+/// What is looked for: [section] of one space, of all of Tooti ([global]), or
 /// of what the feed shows ([feed]).
 typedef SearchAsk = ({String section, bool global, bool feed, String spaceId, String query});
 
@@ -45,7 +45,7 @@ abstract class SearchFound with _$SearchFound {
 }
 
 /// The results of one section of a search, page by page: of one space (its
-/// people, bots, files and messages) or of all of Buddy.
+/// people, bots, files and messages) or of all of Tooti.
 final workspaceSearchProvider = NotifierProvider.autoDispose.family<WorkspaceSearch, SearchFound, SearchAsk>(
   WorkspaceSearch.new,
 );
@@ -63,7 +63,7 @@ class WorkspaceSearch extends Notifier<SearchFound> {
   /// starts.
   int _offset = 0;
 
-  BuddyService get _service => ref.read(buddyServiceProvider);
+  TootiService get _service => ref.read(tootiServiceProvider);
 
   @override
   SearchFound build() {
@@ -195,7 +195,7 @@ class WorkspaceSearch extends Notifier<SearchFound> {
     return line.length > 90 ? '${line.substring(0, 90)}…' : line;
   }
 
-  /// One page of results inside a space or across Buddy.
+  /// One page of results inside a space or across Tooti.
   Future<_Page> _fetchTitles(int offset) async {
     final q = _ask.query.trim().toLowerCase();
     final space = _ask.spaceId;

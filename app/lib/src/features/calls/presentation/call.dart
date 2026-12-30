@@ -8,7 +8,7 @@ import '../../../core/live/live_event.dart';
 import '../../../core/live/live_reader.dart';
 import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../data/services/tooti_service.dart';
 import '../domain/direct_call.dart';
 import 'rtc_session.dart';
 
@@ -43,7 +43,7 @@ class IncomingCall extends Notifier<DirectCall?> {
     return null;
   }
 
-  BuddyService get _service => ref.read(buddyServiceProvider);
+  TootiService get _service => ref.read(tootiServiceProvider);
 
   Future<void> _read() async {
     try {
@@ -112,7 +112,7 @@ class CallNotifier extends Notifier<OpenCall> {
   /// minutes.
   static const _stillHere = Duration(seconds: 15);
 
-  BuddyService get _service => ref.read(buddyServiceProvider);
+  TootiService get _service => ref.read(tootiServiceProvider);
   String get _id => _opened.call.id;
 
   @override

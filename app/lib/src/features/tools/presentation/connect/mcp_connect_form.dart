@@ -26,7 +26,7 @@ Future<bool> connectMcpTool(
   String credential = '',
   bool startWithKey = false,
 }) async {
-  final service = context.read(buddyServiceProvider);
+  final service = context.read(tootiServiceProvider);
   // A connector app (Google, a broker) connects an account of the person's
   // own, the same for every project, rather than an MCP sign-in.
   Map<String, dynamic>? account;
@@ -62,7 +62,7 @@ bool personalApp(String auth) => auth == 'user' || auth == 'account';
 /// serving it (its consent page in the browser), or at the broker's site.
 /// Returns whether it is connected.
 Future<bool> connectAppAccount(BuildContext context, Map<String, dynamic> connect, {required String name}) async {
-  final service = context.read(buddyServiceProvider);
+  final service = context.read(tootiServiceProvider);
   final ns = '${connect['namespace'] ?? ''}';
   final label = '${connect['label'] ?? 'account'}';
   if (ns.isEmpty) {
@@ -102,7 +102,7 @@ Future<bool> connectMcpToolIfNeeded(
   required String spaceId,
   required String name,
 }) async {
-  final service = context.read(buddyServiceProvider);
+  final service = context.read(tootiServiceProvider);
   try {
     final state = await service.toolConnection(botId, spaceId);
     if (!personalApp(state.auth) || state.connected) return true;

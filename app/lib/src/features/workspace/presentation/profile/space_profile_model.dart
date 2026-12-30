@@ -1,4 +1,4 @@
-import '../../../../data/services/buddy_service.dart';
+import '../../../../data/services/tooti_service.dart';
 import '../../../../domain/models/bot.dart';
 import '../../../../domain/models/profile.dart';
 import '../../../../domain/models/space.dart';
@@ -10,7 +10,7 @@ import '../../../conversation/presentation/widgets/new_room_form.dart';
 class SpaceProfileModel extends ProfileModel {
   SpaceProfileModel({required this.service, required this.me, this.spaceId = '', this.name = ''});
 
-  final BuddyService service;
+  final TootiService service;
   final String me;
 
   /// Empty when only its [name] is known.

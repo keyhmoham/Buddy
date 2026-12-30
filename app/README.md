@@ -1,8 +1,8 @@
-# Buddy Flutter client
+# Tooti Flutter client
 
-The Flutter client for the **Buddy** federated super app. Every screen is
+The Flutter client for the **Tooti** federated super app. Every screen is
 connected to a Decillion node's gateway (by default
-`https://preview.decillionai.com`, or a self-hosted one; see `../buddy.sh`
+`https://preview.decillionai.com`, or a self-hosted one; see `../tooti.sh`
 and `../render.yaml`): a federated, decentralized VM platform where users
 publish posts, build workspaces (each account gets a home workspace), deploy
 and chat with **agents**, and add **apps** — a backend (an MCP server, an
@@ -14,7 +14,7 @@ kind `tool`, served by the `tools` namespace.
 
 ```bash
 flutter pub get
-# point the app at your Buddy node:
+# point the app at your Tooti node:
 flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8080
 # android emulator default: http://10.0.2.2:8080 (set in core/network/node_config.dart)
 # optional: where the developer API answers, shown in Profile → Developer API
@@ -26,10 +26,10 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8080 \
 (`lib/src/data/services/node_messenger_api.dart`). A node with messengers off shows "not available"
 on the Messengers page.
 
-**Bale payments** (docs/bale-payments.md) are the one thing served by Buddy's own small gateway
-(`../gateway`). The web container proxies `/_buddy/` to it (`BUDDY_PAYMENTS_URL`; `../docker-compose.yml` and
+**Bale payments** (docs/bale-payments.md) are the one thing served by Tooti's own small gateway
+(`../gateway`). The web container proxies `/_tooti/` to it (`TOOTI_PAYMENTS_URL`; `../docker-compose.yml` and
 `../render.yaml` set it) and the app looks for it on its own origin by default. A native build has no
-origin of its own: give it `--dart-define=PAYMENTS_BASE_URL=https://<buddy web host>` (the Android
+origin of its own: give it `--dart-define=PAYMENTS_BASE_URL=https://<tooti web host>` (the Android
 workflow does). `PAYMENTS_BASE_URL=off` builds without Bale payments; where the gateway does not answer the
 wallet simply does not offer them.
 
@@ -50,7 +50,7 @@ runs the sign-in (OAuth 2.1 with PKCE, `tools.mcp_connect_start` /
 code back, so no token ever reaches it. On the web the page opens in a popup
 that returns to `/oauth.html`; on Android, iOS, macOS and Windows in an in-app
 web view that stops at the redirect; elsewhere in the browser, with the
-returned address pasted back. A provider that will not register Buddy needs an
+returned address pasted back. A provider that will not register Tooti needs an
 OAuth client: a person can enter one in the connect dialog, or an admin saves
 one per server (Admin → Apps → Sign-in client), created with the redirect
 address shown there. Override that address with

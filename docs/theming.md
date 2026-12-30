@@ -3,7 +3,7 @@
 Two layers, both in `app/lib/src/design`:
 
 1. **Standards** (`standards/`) say what a value may be. They know nothing of
-   Buddy, of themes or of any design language: a rule has a range or a list of
+   Tooti, of themes or of any design language: a rule has a range or a list of
    choices, a reason and the document it comes from (WCAG 2.2, Apple's and
    Google's guidelines).
 2. **Customization** (`customization/`) names everything about the design that

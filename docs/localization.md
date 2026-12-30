@@ -1,6 +1,6 @@
 # Localization (English / Persian)
 
-Buddy's Flutter app ships in **English (LTR)** and **Persian (RTL)**. The language
+Tooti's Flutter app ships in **English (LTR)** and **Persian (RTL)**. The language
 is a setting (Settings → Appearance → Language: *System default*, *English*,
 *فارسی*) and is saved with the other appearance settings. Choosing Persian flips
 the whole interface to right-to-left; choosing English flips it back. A change

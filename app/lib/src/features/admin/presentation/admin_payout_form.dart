@@ -47,7 +47,7 @@ class _PayoutFormState extends State<PayoutForm> {
       title:
           '${amount == null ? 'Payout' : formatLedgerUsd(asJsonNum(amount))}'
           '${name.isEmpty ? '' : ' to @$name'}',
-      subtitle: paid ? context.l10n.payTheCreatorOutsideBuddyFirst : context.l10n.theReservedAmountGoesBackTo,
+      subtitle: paid ? context.l10n.payTheCreatorOutsideTootiFirst : context.l10n.theReservedAmountGoesBackTo,
       submit: paid ? context.l10n.markPaid : context.l10n.rejectAndReturnFunds,
       onSubmit: paid && reference.text.trim().isEmpty
           ? null

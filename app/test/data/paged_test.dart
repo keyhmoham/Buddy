@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:buddy/src/data/paged.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/data/paged.dart';
 
 /// Answers [pages] one after another; a null page is a failure.
 class _Numbers extends PagedNotifier<int> {

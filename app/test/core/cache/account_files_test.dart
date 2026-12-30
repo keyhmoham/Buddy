@@ -1,18 +1,18 @@
 import 'dart:io';
 
-import 'package:buddy/src/core/cache/account_files_io.dart';
-import 'package:buddy/src/core/cache/account_scope.dart';
-import 'package:buddy/src/core/cache/cache_backend.dart';
-import 'package:buddy/src/core/cache/read_cache.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sembast/sembast_memory.dart';
+import 'package:tooti/src/core/cache/account_files_io.dart';
+import 'package:tooti/src/core/cache/account_scope.dart';
+import 'package:tooti/src/core/cache/cache_backend.dart';
+import 'package:tooti/src/core/cache/read_cache.dart';
 
 void main() {
   late Directory storage;
   late ReadCache cache;
 
   setUp(() {
-    storage = Directory.systemTemp.createTempSync('buddy_files');
+    storage = Directory.systemTemp.createTempSync('tooti_files');
     temporaryStorage = () async => storage;
     cache = ReadCache(SembastBackend(factory: newDatabaseFactoryMemory(), location: (n) => n));
     addTearDown(() => storage.deleteSync(recursive: true));

@@ -1,5 +1,5 @@
-import '../../../data/services/buddy_service.dart';
 import '../../../data/services/session.dart';
+import '../../../data/services/tooti_service.dart';
 import '../../../shared/profile/profile_model.dart';
 import 'author_posts.dart';
 
@@ -9,7 +9,7 @@ class MyProfileModel extends ProfileModel with AuthorPosts {
   MyProfileModel({required this.service, required this.session, required this.accountId, required this.handle});
 
   @override
-  final BuddyService service;
+  final TootiService service;
   final SessionNotifier session;
 
   String displayName = '';

@@ -1,16 +1,16 @@
 import 'dart:convert';
 
-import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/data/services/bale_pay_gateway.dart';
-import 'package:buddy/src/domain/models/bale_pay.dart';
-import 'package:buddy/src/domain/models/gateway_exception.dart';
-import 'package:buddy/src/features/account/domain/account_area.dart';
-import 'package:buddy/src/features/account/presentation/account_hub_content.dart';
-import 'package:buddy/src/features/account/presentation/bale_pay_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:tooti/src/core/network/session_store.dart';
+import 'package:tooti/src/data/services/bale_pay_gateway.dart';
+import 'package:tooti/src/domain/models/bale_pay.dart';
+import 'package:tooti/src/domain/models/gateway_exception.dart';
+import 'package:tooti/src/features/account/domain/account_area.dart';
+import 'package:tooti/src/features/account/presentation/account_hub_content.dart';
+import 'package:tooti/src/features/account/presentation/bale_pay_panel.dart';
 
 import '../messengers/fakes.dart';
 import '../messengers/themed.dart';
@@ -22,7 +22,7 @@ const packs = [
   BalePack(id: 'p500', credits: 500, priceToman: 50000),
   BalePack(id: 'p1000', credits: 1000, priceToman: 95000),
 ];
-const onSale = BalePayInfo(enabled: true, bot: 'buddybot', packs: packs);
+const onSale = BalePayInfo(enabled: true, bot: 'tootibot', packs: packs);
 
 BalePayGateway gateway(Future<http.Response> Function(http.Request) handler) {
   final session = Session(
@@ -52,11 +52,11 @@ void main() {
     test('reads what the server sells', () async {
       final gw = await _signedIn((req) async {
         expect(req.method, 'GET');
-        expect(req.url.path, '/_buddy/v1/payments/bale');
+        expect(req.url.path, '/_tooti/v1/payments/bale');
         return json(200, {
           'enabled': true,
           'currency': 'IRT',
-          'bot': 'buddybot',
+          'bot': 'tootibot',
           'packs': [
             {'id': 'p500', 'credits': 500, 'price_toman': 50000},
           ],
@@ -64,7 +64,7 @@ void main() {
       });
       final info = await gw.balePayInfo();
       expect(info.canBuy, isTrue);
-      expect(info.bot, 'buddybot');
+      expect(info.bot, 'tootibot');
       expect(info.packs.single.priceToman, 50000);
     });
 
@@ -87,7 +87,7 @@ void main() {
       late Map<String, dynamic> body;
       final gw = await _signedIn((req) async {
         expect(req.method, 'POST');
-        expect(req.url.path, '/_buddy/v1/payments/bale/checkout');
+        expect(req.url.path, '/_tooti/v1/payments/bale/checkout');
         body = (jsonDecode(req.body) as Map).cast();
         return json(201, {
           'payment': {
@@ -98,9 +98,9 @@ void main() {
             'expires_at': '2030-01-01T00:00:00Z',
           },
           'code': 'ABCD-2345',
-          'bot': 'buddybot',
-          'bot_url': 'https://ble.ir/buddybot',
-          'start_url': 'https://ble.ir/buddybot?start=ABCD2345',
+          'bot': 'tootibot',
+          'bot_url': 'https://ble.ir/tootibot',
+          'start_url': 'https://ble.ir/tootibot?start=ABCD2345',
         });
       });
       final c = await gw.balePayCheckout('p500');
@@ -112,7 +112,7 @@ void main() {
 
     test('status reads the payment and treats a word it does not know as still in progress', () async {
       final gw = await _signedIn((req) async {
-        expect(req.url.path, '/_buddy/v1/payments/bale/pay%201');
+        expect(req.url.path, '/_tooti/v1/payments/bale/pay%201');
         return json(200, {'id': 'pay 1', 'status': 'something_new', 'credits': 500, 'price_toman': 50000});
       });
       final p = await gw.balePayStatus('pay 1');
@@ -197,7 +197,7 @@ void main() {
       await t.pump();
       await t.pump();
       expect(api.baleCheckouts, ['p500']);
-      expect(opened.single.toString(), 'https://ble.ir/buddybot?start=ABCD2345');
+      expect(opened.single.toString(), 'https://ble.ir/tootibot?start=ABCD2345');
       expect(find.byKey(const Key('bale-code')), findsOneWidget);
       expect(find.text('ABCD-2345'), findsOneWidget);
       expect(find.text('Open the bot in Bale'), findsOneWidget);

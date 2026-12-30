@@ -1,6 +1,6 @@
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/customization/props/props.dart';
-import 'package:buddy/src/design/customization/theme_pack.dart';
+import 'package:tooti/src/design/customization/default_theme_packs.dart';
+import 'package:tooti/src/design/customization/props/props.dart';
+import 'package:tooti/src/design/customization/theme_pack.dart';
 
 /// A theme whose cards, bars and sheets are all glass, on a page that glows.
 final glassPack = ThemePack(

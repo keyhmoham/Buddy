@@ -68,7 +68,7 @@ class RoomMessage {
   final DateTime createdAt;
 
   /// "message" (normal conversation) or "log" (agentic-flow content rendered as
-  /// a collapsible section, e.g. buddy's plans/dispatches/tool outputs).
+  /// a collapsible section, e.g. tooti's plans/dispatches/tool outputs).
   final String kind;
 
   /// Explicitly mentioned member ids (users and agents) attached to the

@@ -1,23 +1,23 @@
 import 'dart:async';
 
-import 'package:buddy/src/core/live/live_event.dart';
-import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/data/repositories/chats.dart';
-import 'package:buddy/src/data/repositories/messenger_repository.dart';
-import 'package:buddy/src/data/repositories/read_marks.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/domain/models/chat_summary.dart';
-import 'package:buddy/src/domain/models/messenger.dart';
-import 'package:buddy/src/domain/models/receipt.dart';
-import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/features/conversation/presentation/conversation.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
-import 'package:buddy/src/features/messengers/presentation/bridged_summary.dart';
-import 'package:buddy/src/shared/widgets/message_ticks.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/live/live_event.dart';
+import 'package:tooti/src/core/network/session_store.dart';
+import 'package:tooti/src/data/repositories/chats.dart';
+import 'package:tooti/src/data/repositories/messenger_repository.dart';
+import 'package:tooti/src/data/repositories/read_marks.dart';
+import 'package:tooti/src/design/tokens/app_icons.dart';
+import 'package:tooti/src/domain/models/chat_summary.dart';
+import 'package:tooti/src/domain/models/messenger.dart';
+import 'package:tooti/src/domain/models/receipt.dart';
+import 'package:tooti/src/domain/models/room_message.dart';
+import 'package:tooti/src/features/conversation/presentation/conversation.dart';
+import 'package:tooti/src/features/conversation/presentation/widgets/room_chat.dart';
+import 'package:tooti/src/features/messengers/presentation/bridged_summary.dart';
+import 'package:tooti/src/shared/widgets/message_ticks.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 import '../messengers/fakes.dart' as net;
 
@@ -54,7 +54,7 @@ const _ada = ChatSummary(
 );
 
 /// Counts what is read, and keeps what is said to be read.
-class _Node extends FakeBuddyService {
+class _Node extends FakeTootiService {
   int reads = 0;
   RoomChatPage page = RoomChatPage(messages: [_message(1), _message(2)]);
   List<ChatSummary> direct = const [];

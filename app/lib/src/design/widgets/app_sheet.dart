@@ -6,9 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import '../customization/props/props.dart';
+import '../layout/breakpoints.dart';
 import '../theme/shapes.dart';
 import '../theme/style_context.dart';
-import '../layout/breakpoints.dart';
 import 'adaptive_sheet.dart';
 import 'app_sheet_scope.dart';
 import 'docked_panel.dart';

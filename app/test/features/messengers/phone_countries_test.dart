@@ -1,5 +1,5 @@
-import 'package:buddy/src/features/messengers/presentation/login/phone_countries.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/features/messengers/presentation/login/phone_countries.dart';
 
 void main() {
   final iran = defaultPhoneCountry;

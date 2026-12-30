@@ -27,7 +27,7 @@ import '../row_avatar.dart';
 import 'found_profile_model.dart';
 import 'profile_words.dart';
 
-/// Someone found on a network, in the profile everyone in Buddy has: their numbers, what they tell for a day, what they say
+/// Someone found on a network, in the profile everyone in Tooti has: their numbers, what they tell for a day, what they say
 /// of themselves, and what they posted. A network fills what it knows.
 class FoundProfilePage extends StatelessWidget {
   const FoundProfilePage({super.key, required this.found, required this.actions});
@@ -68,7 +68,7 @@ class FoundProfilePage extends StatelessWidget {
         if (url.isNotEmpty) ProfileCommands.share(context, url),
         if (url.isNotEmpty)
           ProfileCommand(
-            id: 'profile-leave-buddy',
+            id: 'profile-leave-tooti',
             icon: AppIcons.externalLink,
             label: inlineText(context, 'Open on $_net', 'باز کردن در $_net'),
             onTap: (context) => unawaited(actions.leave(context, url)),

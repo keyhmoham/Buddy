@@ -1,5 +1,5 @@
-import 'package:buddy/src/features/gadgets/data/gadgets_api.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/features/gadgets/data/gadgets_api.dart';
 
 /// A node that records the gadget actions it is asked and answers from
 /// [replies] (keyed `namespace.action`).

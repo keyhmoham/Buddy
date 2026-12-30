@@ -11,7 +11,7 @@ import '../../../data/providers.dart';
 import '../../../data/repositories/chats.dart';
 import '../../../data/repositories/my_places.dart';
 import '../../../data/repositories/read_marks.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../data/services/tooti_service.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/receipt.dart';
@@ -48,7 +48,7 @@ abstract class Conversation with _$Conversation {
   String get peerId => chat.peer?.id ?? chat.roomId;
 
   /// A talk with the assistant or with an agent.
-  bool get withAi => chat.isBuddy || (chat.direct && (chat.peer?.isAgent ?? false));
+  bool get withAi => chat.isTooti || (chat.direct && (chat.peer?.isAgent ?? false));
 
   /// Where how far others have read it is kept (`readMarksProvider`).
   String get readMark => chat.direct ? peerId : roomId;
@@ -56,7 +56,7 @@ abstract class Conversation with _$Conversation {
   /// What the ticks of [m], which the person wrote, are drawn from; null in
   /// their own notes, which nobody else reads.
   Receipt? receiptOf(RoomMessage m) =>
-      chat.isBuddy ? null : Receipt(chat: readMark, place: Receipt.placeAt(m.createdAt));
+      chat.isTooti ? null : Receipt(chat: readMark, place: Receipt.placeAt(m.createdAt));
 
   Addressees get addressees => Addressees(chat.peer, agents);
 }
@@ -75,7 +75,7 @@ class ConversationNotifier extends Notifier<Conversation> {
   LiveReader? _reader;
   RoomPresence? _presence;
 
-  BuddyService get _service => ref.read(buddyServiceProvider);
+  TootiService get _service => ref.read(tootiServiceProvider);
   ChatsNotifier get _chats => ref.read(chatsProvider.notifier);
   LiveConnection get _live => ref.read(liveProvider);
 

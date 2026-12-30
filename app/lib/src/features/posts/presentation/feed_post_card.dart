@@ -103,7 +103,7 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
   Future<void> _edit() async {
     final id = post.serverId;
     if (id == null) return;
-    final service = ref.read(buddyServiceProvider);
+    final service = ref.read(tootiServiceProvider);
     final body = await showPostEditor(
       context,
       initial: post.body,
@@ -127,7 +127,7 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
 
   Future<void> _delete() async {
     final id = post.serverId;
-    final service = ref.read(buddyServiceProvider);
+    final service = ref.read(tootiServiceProvider);
     if (id == null || !await confirmDeletePost(context)) return;
     if (mounted) setState(() => _busy = true);
     try {
@@ -144,7 +144,7 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
   Future<void> _report() async {
     final id = post.serverId;
     if (id == null) return;
-    final service = ref.read(buddyServiceProvider);
+    final service = ref.read(tootiServiceProvider);
     final report = await askPostReport(context);
     if (report == null) return;
     try {
@@ -246,8 +246,8 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
                       TextStyle(fontSize: context.text.body, height: 1.55),
                   child: RichPostContent(
                     post.body,
-                    headers: ref.watch(buddyServiceProvider).authHeaders(),
-                    resolveUrl: ref.watch(buddyServiceProvider).resolveContentUrl,
+                    headers: ref.watch(tootiServiceProvider).authHeaders(),
+                    resolveUrl: ref.watch(tootiServiceProvider).resolveContentUrl,
                   ),
                 ),
               ),
@@ -255,9 +255,9 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
                 SizedBox(height: context.space(AppSpacing.sm)),
                 PostMediaGrid(
                   media: post.media,
-                  resolveUrl: (f) => ref.read(buddyServiceProvider).fileContentUrl(f.id),
-                  headers: ref.watch(buddyServiceProvider).authHeaders(),
-                  download: (f) => ref.read(buddyServiceProvider).downloadFile(f.id),
+                  resolveUrl: (f) => ref.read(tootiServiceProvider).fileContentUrl(f.id),
+                  headers: ref.watch(tootiServiceProvider).authHeaders(),
+                  download: (f) => ref.read(tootiServiceProvider).downloadFile(f.id),
                 ),
               ],
               if (post.chart) ...[

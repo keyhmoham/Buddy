@@ -29,7 +29,7 @@ import 'remote_browser.dart' show windowUrl;
 class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerFinder, ChatSearcher {
   NodeMessengerApi(this._client, this._live);
 
-  final BuddyApiClient _client;
+  final TootiApiClient _client;
   final LiveConnection _live;
 
   static const _ns = 'messenger';

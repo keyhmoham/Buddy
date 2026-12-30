@@ -1,12 +1,12 @@
-import 'package:buddy/src/domain/models/post.dart';
-import 'package:buddy/src/domain/models/profile.dart';
-import 'package:buddy/src/features/posts/presentation/comments.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/post.dart';
+import 'package:tooti/src/domain/models/profile.dart';
+import 'package:tooti/src/features/posts/presentation/comments.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
-class _Node extends FakeBuddyService {
+class _Node extends FakeTootiService {
   final asked = <String>[];
   bool refuses = false;
 

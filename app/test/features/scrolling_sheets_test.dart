@@ -1,18 +1,18 @@
 // On a phone the title of a sheet scrolls away with what it is for.
-import 'package:buddy/src/domain/models/post.dart';
-import 'package:buddy/src/features/posts/domain/feed_post_mapper.dart';
-import 'package:buddy/src/features/posts/presentation/comments_sheet.dart';
-import 'package:buddy/src/features/workspace/presentation/workspace_explore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/post.dart';
+import 'package:tooti/src/features/posts/domain/feed_post_mapper.dart';
+import 'package:tooti/src/features/posts/presentation/comments_sheet.dart';
+import 'package:tooti/src/features/workspace/presentation/workspace_explore.dart';
 
-import '../fake_buddy_service.dart';
+import '../fake_tooti_service.dart';
 import '../support/test_app.dart';
 
 SocialPost _post(String id, String body) =>
     SocialPost(id: id, authorId: 'ann-ann-ann-ann', body: body, authorName: 'Ann', createdAt: DateTime(2026));
 
-class _Node extends FakeBuddyService {
+class _Node extends FakeTootiService {
   @override
   Future<List<SocialPost>> fetchComments(String postId, {int limit = 50, int offset = 0}) async => [
     for (var i = 0; i < 30; i++) _post('comment-comment-$i', 'Comment $i'),

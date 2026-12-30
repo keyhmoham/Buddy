@@ -18,7 +18,7 @@ enum LinkOpens {
   /// A person: the direct chat with them.
   start,
 
-  /// A page Buddy draws itself.
+  /// A page Tooti draws itself.
   page,
 }
 
@@ -108,7 +108,7 @@ MessengerLink? _telegram(List<String> path, Map<String, String> q) {
       : null;
 }
 
-/// What a bsky.app address shows, as `messenger.page` takes it; empty when it is none Buddy can draw.
+/// What a bsky.app address shows, as `messenger.page` takes it; empty when it is none Tooti can draw.
 String blueskyTarget(String url) {
   final u = Uri.tryParse(url);
   if (u == null || (u.host != 'bsky.app' && u.host != 'www.bsky.app')) return '';
@@ -151,7 +151,7 @@ const _instagramOwn = {
 };
 
 /// What an address of instagram.com shows, by the parts of its path, as `messenger.page` takes it; empty when it is none
-/// Buddy can draw.
+/// Tooti can draw.
 String instagramTarget(List<String> path) => switch (path) {
   ['p' || 'reel' || 'reels' || 'tv', final code] ||
   [_, 'p' || 'reel', final code] when _instagramCode.hasMatch(code) => 'post:${_instagramNumber(code)}',

@@ -1,14 +1,14 @@
-import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/domain/models/uploaded_file.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/forward_message_sheet.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/room_message.dart';
+import 'package:tooti/src/domain/models/uploaded_file.dart';
+import 'package:tooti/src/features/conversation/presentation/widgets/forward_message_sheet.dart';
+import 'package:tooti/src/features/conversation/presentation/widgets/room_chat.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
-class _Service extends FakeBuddyService {
+class _Service extends FakeTootiService {
   final sent = <({String space, String room, String body, List<String> files})>[];
 
   @override
@@ -33,14 +33,14 @@ class _Service extends FakeBuddyService {
     String replyTo = '',
     bool voice = false,
   }) {
-    sent.add((space: FakeBuddyService.directId, room: peer, body: body, files: attachments));
-    return super.sendRoomMessage(FakeBuddyService.directId, peer, body, attachments: attachments, replyTo: replyTo);
+    sent.add((space: FakeTootiService.directId, room: peer, body: body, files: attachments));
+    return super.sendRoomMessage(FakeTootiService.directId, peer, body, attachments: attachments, replyTo: replyTo);
   }
 }
 
 RoomMessage _msg({String body = 'Ship the charts', List<UploadedFile> attachments = const []}) => RoomMessage(
   id: 'm1',
-  spaceId: FakeBuddyService.atlasId,
+  spaceId: FakeTootiService.atlasId,
   roomId: 'a1',
   senderId: '00000000000000010000000000000042',
   senderName: 'Maya Chen',
@@ -72,7 +72,7 @@ void main() {
               room: 'general',
               messages: [message],
               me: '00000000000000010000000000000001',
-              spaceId: FakeBuddyService.atlasId,
+              spaceId: FakeTootiService.atlasId,
               roomId: 'a1',
               bare: true,
             ),
@@ -98,7 +98,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(service.sent, hasLength(1));
-    expect(service.sent.single.space, FakeBuddyService.directId);
+    expect(service.sent.single.space, FakeTootiService.directId);
     expect(service.sent.single.files, ['f1']);
     expect(service.sent.single.body, contains('Look'));
     expect(service.sent.single.body, contains('Forwarded from'));
@@ -118,7 +118,7 @@ void main() {
                   context,
                   message: _msg(),
                   fromName: 'Sam',
-                  excludeSpaceId: FakeBuddyService.directId,
+                  excludeSpaceId: FakeTootiService.directId,
                   excludeRoomId: 'd1',
                 ),
                 child: const Text('Open'),
@@ -138,7 +138,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Forward · 1'));
     await tester.pumpAndSettle();
 
-    expect(service.sent.single.space, FakeBuddyService.atlasId);
+    expect(service.sent.single.space, FakeTootiService.atlasId);
     expect(service.sent.single.room, 'a1');
     expect(service.sent.single.body, contains('Forwarded from **Sam**'));
   });

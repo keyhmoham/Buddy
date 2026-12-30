@@ -1,22 +1,22 @@
 import 'dart:typed_data';
 
-import 'package:buddy/src/data/repositories/messenger_repository.dart';
-import 'package:buddy/src/domain/models/chat_summary.dart';
-import 'package:buddy/src/domain/models/messenger.dart';
-import 'package:buddy/src/domain/models/messenger_message.dart';
-import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/domain/models/uploaded_file.dart';
-import 'package:buddy/src/features/conversation/forwarding/forward_dispatch.dart';
-import 'package:buddy/src/features/conversation/presentation/room_chat_actions.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/data/repositories/messenger_repository.dart';
+import 'package:tooti/src/domain/models/chat_summary.dart';
+import 'package:tooti/src/domain/models/messenger.dart';
+import 'package:tooti/src/domain/models/messenger_message.dart';
+import 'package:tooti/src/domain/models/room_message.dart';
+import 'package:tooti/src/domain/models/uploaded_file.dart';
+import 'package:tooti/src/features/conversation/forwarding/forward_dispatch.dart';
+import 'package:tooti/src/features/conversation/presentation/room_chat_actions.dart';
+import 'package:tooti/src/features/conversation/presentation/widgets/room_chat.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 import '../messengers/fakes.dart';
 
-class _Service extends FakeBuddyService {
+class _Service extends FakeTootiService {
   final sent = <({String space, String room, String body, List<String> files})>[];
 
   @override
@@ -41,7 +41,7 @@ class _Actions extends ServiceChatActions {
 }
 
 ChatSummary _room() =>
-    const ChatSummary(spaceId: FakeBuddyService.atlasId, roomId: 'a1', roomName: 'general', spaceName: 'Atlas');
+    const ChatSummary(spaceId: FakeTootiService.atlasId, roomId: 'a1', roomName: 'general', spaceName: 'Atlas');
 
 RoomMessage _roomMsg(BridgedMessage b) => RoomMessage(
   id: b.id,
@@ -199,7 +199,7 @@ void main() {
   testWidgets('Select picks several messages and forwards them together', (tester) async {
     final first = RoomMessage(
       id: 'm1',
-      spaceId: FakeBuddyService.atlasId,
+      spaceId: FakeTootiService.atlasId,
       roomId: 'a1',
       senderId: 'x',
       senderName: 'Maya Chen',
@@ -208,7 +208,7 @@ void main() {
     );
     final second = RoomMessage(
       id: 'm2',
-      spaceId: FakeBuddyService.atlasId,
+      spaceId: FakeTootiService.atlasId,
       roomId: 'a1',
       senderId: 'x',
       senderName: 'Maya Chen',
@@ -223,7 +223,7 @@ void main() {
               room: 'general',
               messages: [first, second],
               me: 'me',
-              spaceId: FakeBuddyService.atlasId,
+              spaceId: FakeTootiService.atlasId,
               roomId: 'a1',
               bare: true,
             ),

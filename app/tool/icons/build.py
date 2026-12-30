@@ -1,6 +1,6 @@
 """Draws the app's icon font and `lib/src/design/tokens/app_icons.dart`.
 
-`icons.json` holds each icon as a path on a 24 by 24 grid: Buddy's own, and
+`icons.json` holds each icon as a path on a 24 by 24 grid: Tooti's own, and
 the ones taken from Lucide (ISC licence, in assets/fonts/). All of them are
 drawn with the same 1.9 line and round ends.
 
@@ -22,7 +22,7 @@ APP = Path(__file__).resolve().parents[2]
 UNIT = 50
 EM = 24 * UNIT
 LINE = 1.9
-FAMILY = "BuddyLines"
+FAMILY = "TootiLines"
 
 icons = json.loads((Path(__file__).parent / "icons.json").read_text())
 glyphs = {".notdef": TTGlyphPen(None).glyph()}
@@ -57,7 +57,7 @@ font.setupHorizontalHeader(ascent=EM, descent=0)
 font.setupNameTable({"familyName": FAMILY, "styleName": "Regular"})
 font.setupOS2(sTypoAscender=EM, sTypoDescender=0, usWinAscent=EM, usWinDescent=0)
 font.setupPost()
-font.save(APP / "assets/fonts/BuddyLines.ttf")
+font.save(APP / "assets/fonts/TootiLines.ttf")
 
 rows = []
 for code, name in codes.items():

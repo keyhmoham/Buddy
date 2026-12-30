@@ -8,7 +8,7 @@ import '../../../core/live/live_event.dart';
 import '../../../core/live/live_reader.dart';
 import '../../../data/providers.dart';
 import '../../../data/repositories/my_places.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../data/services/tooti_service.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/room_message.dart';
@@ -71,7 +71,7 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
   /// The thread each room was left on.
   final Map<String, RoomThread> _threads = {};
 
-  BuddyService get _service => ref.read(buddyServiceProvider);
+  TootiService get _service => ref.read(tootiServiceProvider);
 
   @override
   OpenWorkspace build() {

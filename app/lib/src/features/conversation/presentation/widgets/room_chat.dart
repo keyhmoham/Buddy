@@ -278,7 +278,7 @@ class RoomChat extends ConsumerStatefulWidget {
   /// Direct (person-to-person) chat.
   final bool direct;
 
-  /// Personal Buddy chat (self-chat).
+  /// Personal Tooti chat (self-chat).
   final bool saved;
 
   /// When the list header is hidden, the host reads these to keep Work and
@@ -345,7 +345,7 @@ class RoomChatState extends _RoomChatBase
   RoomChatActions? get _actions {
     final given = widget.actions;
     if (given != null) return given;
-    final service = ref.read(buddyServiceProvider);
+    final service = ref.read(tootiServiceProvider);
     return ServiceChatActions(
       service,
       direct: widget.direct,

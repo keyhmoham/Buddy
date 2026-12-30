@@ -1,25 +1,25 @@
-# Buddy: the Flutter web client (app/Dockerfile), served by nginx, which also
+# Tooti: the Flutter web client (app/Dockerfile), served by nginx, which also
 # proxies the Decillion node's API on the same origin.
 #
-#   ./buddy.sh up                  # the same, and waits until it answers
-#   ./buddy.sh up --hot-reload     # debug mode, for work on the app itself
+#   ./tooti.sh up                  # the same, and waits until it answers
+#   ./tooti.sh up --hot-reload     # debug mode, for work on the app itself
 #   docker compose up -d --build   # the release build
 #
 # The app's API is a Decillion node: by default https://preview.decillionai.com
-# (or DECILLION_API_URL). `./buddy.sh up --local` points it at a self-hosted
+# (or DECILLION_API_URL). `./tooti.sh up --local` points it at a self-hosted
 # Decillion stack on the host's own localhost:8080 instead.
 #
 # Messengers need nothing here. Their backend (Synapse, the bridges) is a
 # feature of the Decillion node and the client calls it through the node's API.
 #
-# Selling credits through a Bale bot is the one thing Buddy still runs itself:
+# Selling credits through a Bale bot is the one thing Tooti still runs itself:
 # the `payments` service (gateway/, docs/bale-payments.md) with its own small
-# database. The web container proxies /_buddy/ to it and the client finds it
-# there on its own. It does nothing until the BUDDY_BALE_* variables are set (in
+# database. The web container proxies /_tooti/ to it and the client finds it
+# there on its own. It does nothing until the TOOTI_BALE_* variables are set (in
 # the environment or an .env file); then the wallet offers Bale. To run without
 # it: `docker compose up -d --build web`, or build the client with
 # PAYMENTS_BASE_URL=off.
-name: buddy
+name: tooti
 
 services:
   web:
@@ -29,9 +29,9 @@ services:
       args:
         # The developer API console shows where to call once a developer host is set.
         DEVELOPER_API_BASE: ${DEVELOPER_API_BASE:-${DEVELOPER_DOMAIN:+https://${DEVELOPER_DOMAIN}/v1}}
-        # Empty: the payments gateway behind this container's own /_buddy/. `off`: no Bale payments.
+        # Empty: the payments gateway behind this container's own /_tooti/. `off`: no Bale payments.
         PAYMENTS_BASE_URL: ${PAYMENTS_BASE_URL:-}
-    image: buddy/web:latest
+    image: tooti/web:latest
     restart: unless-stopped
     init: true
     environment:
@@ -41,9 +41,9 @@ services:
       # Optional: the node's own address on this server for the messenger sign-in window's WebSocket, past a CDN that drops
       # WebSockets (e.g. http://host.docker.internal:8080). Empty: it goes through DECILLION_API_URL.
       DECILLION_WS_URL: ${DECILLION_WS_URL:-}
-      # Where /_buddy/ is proxied to (Docker's own DNS knows the service name).
-      BUDDY_PAYMENTS_URL: ${BUDDY_PAYMENTS_URL:-http://payments:8480}
-    # So a literal "localhost" API (`./buddy.sh up --local`) can still be
+      # Where /_tooti/ is proxied to (Docker's own DNS knows the service name).
+      TOOTI_PAYMENTS_URL: ${TOOTI_PAYMENTS_URL:-http://payments:8480}
+    # So a literal "localhost" API (`./tooti.sh up --local`) can still be
     # reached from inside the container; see app/deploy/api.local.conf.
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -51,17 +51,17 @@ services:
       - "${WEB_PORT:-3000}:80"
 
   # A local stand-in for the database the payments gateway keeps its records in.
-  # Not used when BUDDY_GATEWAY_DATABASE_URL points elsewhere (then `docker compose up -d --no-deps web payments`).
+  # Not used when TOOTI_GATEWAY_DATABASE_URL points elsewhere (then `docker compose up -d --no-deps web payments`).
   payments-db:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_PASSWORD: ${BUDDY_DB_PASSWORD:-buddy-dev-only}
-      POSTGRES_DB: buddy
+      POSTGRES_PASSWORD: ${TOOTI_DB_PASSWORD:-tooti-dev-only}
+      POSTGRES_DB: tooti
     volumes:
       - payments-db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d buddy"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tooti"]
       interval: 3s
       timeout: 3s
       retries: 20
@@ -70,24 +70,24 @@ services:
     build:
       context: ./gateway
       dockerfile: Dockerfile
-    image: buddy/payments:latest
+    image: tooti/payments:latest
     restart: unless-stopped
     init: true
     depends_on:
       payments-db:
         condition: service_healthy
     environment:
-      BUDDY_GATEWAY_DATABASE_URL: ${BUDDY_GATEWAY_DATABASE_URL:-postgresql://postgres:${BUDDY_DB_PASSWORD:-buddy-dev-only}@payments-db:5432/buddy?sslmode=disable}
+      TOOTI_GATEWAY_DATABASE_URL: ${TOOTI_GATEWAY_DATABASE_URL:-postgresql://postgres:${TOOTI_DB_PASSWORD:-tooti-dev-only}@payments-db:5432/tooti?sslmode=disable}
       DECILLION_API_URL: ${DECILLION_API_URL:-https://preview.decillionai.com}
       # Comma-separated Decillion account ids allowed to sign in here; empty: everyone the node signs in.
-      BUDDY_ALLOWED_ACCOUNTS: ${BUDDY_ALLOWED_ACCOUNTS:-}
+      TOOTI_ALLOWED_ACCOUNTS: ${TOOTI_ALLOWED_ACCOUNTS:-}
       # Set all of the first five, or none: the gateway refuses to start half-configured.
-      BUDDY_BALE_BOT_TOKEN: ${BUDDY_BALE_BOT_TOKEN:-}
-      BUDDY_BALE_PAY_TOKEN: ${BUDDY_BALE_PAY_TOKEN:-}
-      BUDDY_BALE_DECILLION_API_KEY: ${BUDDY_BALE_DECILLION_API_KEY:-}
-      BUDDY_BALE_GIFT_CARD_CODES: ${BUDDY_BALE_GIFT_CARD_CODES:-}
-      BUDDY_BALE_TOMAN_PER_CREDIT: ${BUDDY_BALE_TOMAN_PER_CREDIT:-}
-      BUDDY_BALE_PACK_CREDITS: ${BUDDY_BALE_PACK_CREDITS:-}
+      TOOTI_BALE_BOT_TOKEN: ${TOOTI_BALE_BOT_TOKEN:-}
+      TOOTI_BALE_PAY_TOKEN: ${TOOTI_BALE_PAY_TOKEN:-}
+      TOOTI_BALE_DECILLION_API_KEY: ${TOOTI_BALE_DECILLION_API_KEY:-}
+      TOOTI_BALE_GIFT_CARD_CODES: ${TOOTI_BALE_GIFT_CARD_CODES:-}
+      TOOTI_BALE_TOMAN_PER_CREDIT: ${TOOTI_BALE_TOMAN_PER_CREDIT:-}
+      TOOTI_BALE_PACK_CREDITS: ${TOOTI_BALE_PACK_CREDITS:-}
     volumes:
       - payments-data:/data/gateway
 

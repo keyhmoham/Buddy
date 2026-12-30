@@ -1,14 +1,14 @@
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/features/account/domain/account_area.dart';
-import 'package:buddy/src/features/account/presentation/account_hub_content.dart';
-import 'package:buddy/src/shared/console/console_charts.dart';
-import 'package:buddy/src/features/admin/presentation/admin_page_content.dart';
-import 'package:buddy/src/shared/console/console_table.dart';
-import 'package:buddy/src/shared/console/console_tone.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/customization/default_theme_packs.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/features/account/domain/account_area.dart';
+import 'package:tooti/src/features/account/presentation/account_hub_content.dart';
+import 'package:tooti/src/features/admin/presentation/admin_page_content.dart';
+import 'package:tooti/src/shared/console/console_charts.dart';
+import 'package:tooti/src/shared/console/console_table.dart';
+import 'package:tooti/src/shared/console/console_tone.dart';
 
 void main() {
   Future<void> pumpWide(WidgetTester tester, Widget child) async {

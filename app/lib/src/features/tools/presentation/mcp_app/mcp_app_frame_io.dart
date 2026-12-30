@@ -29,7 +29,7 @@ bool get mcpAppFrameSupported =>
 /// parent.
 const _shim = '''
 <script>(function(){
-  var parent = { postMessage: function(m){ BuddyMcpHost.postMessage(JSON.stringify(m)); } };
+  var parent = { postMessage: function(m){ TootiMcpHost.postMessage(JSON.stringify(m)); } };
   try { window.parent = parent; } catch (e) {}
   if (window.parent !== parent) {
     try { Object.defineProperty(window, 'parent', { get: function(){ return parent; } }); } catch (e) {}
@@ -76,7 +76,7 @@ class _McpAppWebViewState extends State<_McpAppWebView> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(const Color(0x00000000))
       ..addJavaScriptChannel(
-        'BuddyMcpHost',
+        'TootiMcpHost',
         onMessageReceived: (m) {
           try {
             widget.onMessage(jsonDecode(m.message));
@@ -108,7 +108,7 @@ class _McpAppWebViewState extends State<_McpAppWebView> {
           padding: context.insets(const EdgeInsets.all(24)),
           child: Text(
             appL10n.data(
-              'This app shows its results in its own screen, which runs in the web, Android, iOS and macOS versions of Buddy.',
+              'This app shows its results in its own screen, which runs in the web, Android, iOS and macOS versions of Tooti.',
             ),
             textAlign: TextAlign.center,
           ),

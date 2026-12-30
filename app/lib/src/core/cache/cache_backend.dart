@@ -26,7 +26,7 @@ abstract class DbRegistry {
 }
 
 class PrefsDbRegistry implements DbRegistry {
-  static const _key = 'buddy.cache.dbs';
+  static const _key = 'tooti.cache.dbs';
   @override
   Future<Set<String>> load() async => ((await SharedPreferences.getInstance()).getStringList(_key) ?? const []).toSet();
   @override
@@ -63,7 +63,7 @@ class SembastBackend implements CacheBackend {
 
   /// The database name of an account: a hash, so neither the id nor the handle is on disk.
   static String nameOf(String accountId) =>
-      'buddy_cache_${sha256.convert(accountId.codeUnits).toString().substring(0, 24)}';
+      'tooti_cache_${sha256.convert(accountId.codeUnits).toString().substring(0, 24)}';
 
   @override
   Future<AccountCache> open(String accountId) async {

@@ -1,15 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/elpian/elpian.dart';
-import 'package:buddy/src/elpian/widgets/elpian_expressive.dart';
-import 'package:buddy/src/elpian/widgets/elpian_icon.dart';
-import 'package:buddy/src/elpian/widgets/elpian_material.dart';
-import 'package:buddy/src/shared/ui_kit/kit.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/elpian/elpian.dart';
+import 'package:tooti/src/elpian/widgets/elpian_expressive.dart';
+import 'package:tooti/src/elpian/widgets/elpian_icon.dart';
+import 'package:tooti/src/elpian/widgets/elpian_material.dart';
+import 'package:tooti/src/shared/ui_kit/kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/shared/ui_kit/progress_widgets.dart';
+import 'package:tooti/src/shared/ui_kit/progress_widgets.dart';
 
 /// Renders [tree] with the kit engine in the app's theme.
 Future<void> pumpTree(WidgetTester tester, Map<String, dynamic> tree, {ThemeData? theme}) async {

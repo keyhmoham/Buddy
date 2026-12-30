@@ -5,5 +5,5 @@ import '../../../domain/models/uploaded_file.dart';
 
 /// What the node knows of a file someone shared, by its id.
 final uploadedFileProvider = FutureProvider.autoDispose.family<UploadedFile, String>(
-  (ref, id) => ref.watch(buddyServiceProvider).fetchFile(id),
+  (ref, id) => ref.watch(tootiServiceProvider).fetchFile(id),
 );

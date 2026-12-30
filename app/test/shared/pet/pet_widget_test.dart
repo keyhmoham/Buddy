@@ -1,10 +1,10 @@
-import 'package:buddy/src/domain/models/bot.dart';
-import 'package:buddy/src/shared/pet/pet.dart';
-import 'package:buddy/src/shared/pet/pet_look.dart';
-import 'package:buddy/src/shared/widgets/bot_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/bot.dart';
+import 'package:tooti/src/shared/pet/pet.dart';
+import 'package:tooti/src/shared/pet/pet_look.dart';
+import 'package:tooti/src/shared/widgets/bot_avatar.dart';
 
 Widget _host(Widget child) => ProviderScope(
   child: MaterialApp(

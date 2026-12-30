@@ -1,17 +1,17 @@
-import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
-import 'package:buddy/src/data/repositories/messenger_repository.dart';
-import 'package:buddy/src/features/messengers/presentation/agent_reply.dart';
-import 'package:buddy/src/features/messengers/presentation/agent_widgets.dart';
-import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
-import 'package:buddy/src/shared/rich_text/rich_post_content.dart';
-import 'package:buddy/src/shared/rich_text/rich_post_inline.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/data/repositories/agent_overlay_repository.dart';
+import 'package:tooti/src/data/repositories/messenger_repository.dart';
+import 'package:tooti/src/features/messengers/presentation/agent_reply.dart';
+import 'package:tooti/src/features/messengers/presentation/agent_widgets.dart';
+import 'package:tooti/src/features/messengers/presentation/bridged_room_page.dart';
+import 'package:tooti/src/shared/rich_text/rich_post_content.dart';
+import 'package:tooti/src/shared/rich_text/rich_post_inline.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
+import '../../support/find_parts.dart';
 import 'fakes.dart';
 import 'themed.dart';
-import '../../support/find_parts.dart';
 
 const _card =
     '{"version":"decillion.surface/v1","title":"Invoice","root":{"c":"Card","p":{"title":"Invoice 7","content":"Due on Friday"}}}';
@@ -207,7 +207,7 @@ void main() {
     });
 
     test('the node\'s own files and pages load; an address on another site never does', () {
-      final host = AgentRichHost(service: FakeBuddyService());
+      final host = AgentRichHost(service: FakeTootiService());
       final id = 'ab12' * 8;
       expect(host.mediaUrl(id), startsWith('http://localhost:8080/v1/files/$id/content'));
       expect(host.mediaUrl('/v1/files/$id/content'), startsWith('http://localhost:8080/'));

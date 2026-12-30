@@ -9,6 +9,7 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/copy_box.dart';
+import '../../../design/widgets/corner_clip.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../shared/console/console_cards.dart';
 import '../../../shared/console/console_rows.dart';
@@ -17,9 +18,8 @@ import '../../../shared/console/console_text.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../files/presentation/html_preview/html_preview.dart';
 import '../data/admin_reads.dart';
-import '../../../design/widgets/corner_clip.dart';
 
-/// Admin: what people asked their Buddy / chat assistant.
+/// Admin: what people asked their Tooti / chat assistant.
 Widget adminAILogPage() => const _Padded(_AILogPage());
 
 /// Admin: site email templates + preview.
@@ -99,7 +99,7 @@ class _AILogPageState extends ConsumerState<_AILogPage> {
         else if (rows.isEmpty)
           ConsoleEmpty(
             context.l10n.noAiLogRows,
-            context.l10n.questionsPeopleAskTheirBuddyAppear,
+            context.l10n.questionsPeopleAskTheirTootiAppear,
             icon: AppIcons.scrollText,
           )
         else
@@ -142,7 +142,7 @@ class _EmailTemplatesPage extends ConsumerStatefulWidget {
 class _EmailTemplatesPageState extends ConsumerState<_EmailTemplatesPage> {
   Future<void> _previewTemplate(String key, String title) async {
     try {
-      final res = await ref.read(buddyServiceProvider).emailPreview(key);
+      final res = await ref.read(tootiServiceProvider).emailPreview(key);
       if (!mounted) return;
       final subject = '${res['subject'] ?? key}';
       final html = '${res['html'] ?? ''}';

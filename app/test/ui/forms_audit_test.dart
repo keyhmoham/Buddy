@@ -1,21 +1,21 @@
 import 'dart:io';
 
-import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/theme/app_settings.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/domain/models/llm_provider.dart';
-import 'package:buddy/src/features/account/domain/account_area.dart';
-import 'package:buddy/src/features/account/presentation/account_forms.dart';
-import 'package:buddy/src/features/account/presentation/account_panel.dart';
-import 'package:buddy/src/features/agents/presentation/agent_create_form.dart';
-import 'package:buddy/src/features/routines/presentation/routines_panel.dart';
-import 'package:buddy/src/features/store/presentation/market_screen.dart';
-import 'package:buddy/src/shared/widgets/backend_action_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/network/session_store.dart';
+import 'package:tooti/src/design/customization/default_theme_packs.dart';
+import 'package:tooti/src/design/theme/app_settings.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/domain/models/llm_provider.dart';
+import 'package:tooti/src/features/account/domain/account_area.dart';
+import 'package:tooti/src/features/account/presentation/account_forms.dart';
+import 'package:tooti/src/features/account/presentation/account_panel.dart';
+import 'package:tooti/src/features/agents/presentation/agent_create_form.dart';
+import 'package:tooti/src/features/routines/presentation/routines_panel.dart';
+import 'package:tooti/src/features/store/presentation/market_screen.dart';
+import 'package:tooti/src/shared/widgets/backend_action_ui.dart';
 
-import '../fake_buddy_service.dart';
+import '../fake_tooti_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
 import '../support/test_app.dart';
 
@@ -39,12 +39,12 @@ const _provider = LlmProvider(
   ],
 );
 
-class _Catalog extends FakeBuddyService {
+class _Catalog extends FakeTootiService {
   @override
   Future<List<LlmProvider>> fetchLlmCatalog() async => const [_provider];
 }
 
-class _NoRoutinesService extends FakeBuddyService {
+class _NoRoutinesService extends FakeTootiService {
   @override
   Future<List<Map<String, dynamic>>> fetchRoutines(String spaceId, {String roomId = ''}) async => [];
 }
@@ -54,7 +54,7 @@ void main() {
     if (shots != null) await loadFonts();
   });
 
-  TestApp deps([FakeBuddyService? service]) {
+  TestApp deps([FakeTootiService? service]) {
     final d = TestApp(service ?? _Catalog());
     d.signIn(
       const Session(
@@ -63,7 +63,7 @@ void main() {
         token: 'x',
         privateKey: '',
         publicKey: '',
-        homeSpaceId: FakeBuddyService.homeId,
+        homeSpaceId: FakeTootiService.homeId,
       ),
     );
     return d;
@@ -77,7 +77,7 @@ void main() {
       (t) => t.tap(find.text('open')),
     ),
     'routine_new': (
-      () => const RoutinesPanel(spaceId: FakeBuddyService.atlasId, roomId: 'room-1', roomName: 'General'),
+      () => const RoutinesPanel(spaceId: FakeTootiService.atlasId, roomId: 'room-1', roomName: 'General'),
       (t) => t.tap(find.text('Create first routine')),
     ),
     'market_publish': (

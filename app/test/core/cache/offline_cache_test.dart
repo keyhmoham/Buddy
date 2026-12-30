@@ -2,17 +2,17 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buddy/src/core/cache/account_cache.dart';
-import 'package:buddy/src/core/cache/cache_backend.dart';
-import 'package:buddy/src/core/cache/cache_codec.dart';
-import 'package:buddy/src/core/cache/read_cache.dart';
-import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/core/network/session_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sembast/sembast_io.dart';
 import 'package:sembast/sembast_memory.dart';
+import 'package:tooti/src/core/cache/account_cache.dart';
+import 'package:tooti/src/core/cache/cache_backend.dart';
+import 'package:tooti/src/core/cache/cache_codec.dart';
+import 'package:tooti/src/core/cache/read_cache.dart';
+import 'package:tooti/src/core/network/api_client.dart';
+import 'package:tooti/src/core/network/session_store.dart';
 
 Session _session(String id) => Session(accountId: id, handle: id, token: 'tok-$id', privateKey: '', publicKey: '');
 
@@ -55,7 +55,7 @@ void main() {
   late SembastBackend backend;
   late ReadCache cache;
   late _Node node;
-  late BuddyApiClient client;
+  late TootiApiClient client;
   final t0 = DateTime.utc(2026, 12, 1, 10);
 
   setUp(() {
@@ -63,7 +63,7 @@ void main() {
     backend = SembastBackend(factory: factory, location: (n) => n);
     cache = ReadCache(backend);
     node = _Node();
-    client = BuddyApiClient(baseUrl: 'http://node', httpClient: node.client, cache: cache)..session = _session('alice');
+    client = TootiApiClient(baseUrl: 'http://node', httpClient: node.client, cache: cache)..session = _session('alice');
   });
 
   test(
@@ -137,7 +137,7 @@ void main() {
     node.routes['users.call_poll'] = (_) => {'signal': 'secret'};
     node.routes['auth.config'] = (_) => {'signup': 'open'};
     await client.call('users', 'call_poll');
-    final anon = BuddyApiClient(baseUrl: 'http://node', httpClient: node.client, cache: cache);
+    final anon = TootiApiClient(baseUrl: 'http://node', httpClient: node.client, cache: cache);
     await anon.call('auth', 'config', anonymous: true);
     await _settle();
     node.offline = true;
@@ -250,7 +250,7 @@ void main() {
           limits: const CacheLimits(messagesPerChat: 5),
         ),
       );
-      final c = BuddyApiClient(baseUrl: 'http://node', httpClient: node.client, cache: small)
+      final c = TootiApiClient(baseUrl: 'http://node', httpClient: node.client, cache: small)
         ..session = _session('alice');
       history = [for (var i = 0; i < 12; i++) _msg('m$i', t0.add(Duration(minutes: i)))];
       await c.call('spaces', 'message_list', body: {'space': 's', 'room': 'r', 'limit': 12});
@@ -356,7 +356,7 @@ void main() {
           200,
         );
       });
-      final c = BuddyApiClient(baseUrl: 'http://node', httpClient: slow, cache: cache)..session = _session('alice');
+      final c = TootiApiClient(baseUrl: 'http://node', httpClient: slow, cache: cache)..session = _session('alice');
       final pending = c.call('users', 'dm_threads');
       c.session = _session('carol');
       gate.complete();
@@ -417,7 +417,7 @@ void main() {
     // "Restart": a new cache and client over the same storage, and no network at all.
     final cache2 = ReadCache(backend);
     node.offline = true;
-    final c2 = BuddyApiClient(
+    final c2 = TootiApiClient(
       baseUrl: 'http://node',
       httpClient: node.client,
       cache: cache2,
@@ -430,7 +430,7 @@ void main() {
   });
 
   test('the database on disk is encrypted and survives reopening with the key; a wrong key starts empty', () async {
-    final dir = await Directory.systemTemp.createTemp('buddy_cache_test');
+    final dir = await Directory.systemTemp.createTemp('tooti_cache_test');
     addTearDown(() => dir.delete(recursive: true));
     final key = base64.decode(newCacheKey());
     SembastBackend make(List<int> k) => SembastBackend(

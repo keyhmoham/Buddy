@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:buddy/src/core/live/live_event.dart';
-import 'package:buddy/src/data/repositories/chats.dart';
-import 'package:buddy/src/domain/models/bot.dart';
-import 'package:buddy/src/domain/models/chat_summary.dart';
-import 'package:buddy/src/features/conversation/presentation/conversation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/live/live_event.dart';
+import 'package:tooti/src/data/repositories/chats.dart';
+import 'package:tooti/src/domain/models/bot.dart';
+import 'package:tooti/src/domain/models/chat_summary.dart';
+import 'package:tooti/src/features/conversation/presentation/conversation.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 /// Counts what is asked of the node.
-class _Service extends FakeBuddyService {
+class _Service extends FakeTootiService {
   final asked = <String>[];
   bool refuses = false;
   Map<String, dynamic> prefs = const {};

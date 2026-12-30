@@ -1,11 +1,11 @@
-import 'package:buddy/src/domain/models/messenger_message.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/shared_file_viewer.dart';
-import 'package:buddy/src/features/messengers/presentation/chat/media_view.dart';
-import 'package:buddy/src/features/messengers/presentation/chat_media_list.dart';
-import 'package:buddy/src/shared/media/video_bubble.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/messenger_message.dart';
+import 'package:tooti/src/features/conversation/presentation/widgets/shared_file_viewer.dart';
+import 'package:tooti/src/features/messengers/presentation/chat/media_view.dart';
+import 'package:tooti/src/features/messengers/presentation/chat_media_list.dart';
+import 'package:tooti/src/shared/media/video_bubble.dart';
 
 import 'fakes.dart';
 

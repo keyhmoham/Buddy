@@ -6,52 +6,52 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buddy/src/app/app_shell.dart' show AppRail;
-import 'package:buddy/src/core/l10n/l10n.dart';
-import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/customization/feature_slots.dart';
-import 'package:buddy/src/design/theme/app_settings.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/design/theme/theme_chrome.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/features/account/domain/account_area.dart';
-import 'package:buddy/src/features/account/presentation/account_panel.dart';
-import 'package:buddy/src/features/admin/presentation/admin_screen.dart';
-import 'package:buddy/src/features/agents/presentation/agents_screen.dart';
-import 'package:buddy/src/features/assistant/presentation/tasks_panel.dart';
-import 'package:buddy/src/features/chats/presentation/chat_page.dart';
-import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
-import 'package:buddy/src/features/developer/presentation/developer_console.dart';
-import 'package:buddy/src/features/explore/presentation/explore_market.dart' show openMarket;
-import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
-import 'package:buddy/src/features/routines/presentation/routines_panel.dart';
-import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
-import 'package:buddy/src/features/store/presentation/market_screen.dart';
-import 'package:buddy/src/features/themes/presentation/themes_store_screen.dart';
-import 'package:buddy/src/features/workspace/presentation/profile/account_profile.dart';
-import 'package:buddy/src/features/workspace/presentation/profile/bot_profile.dart';
-import 'package:buddy/src/features/workspace/presentation/profile/room_profile.dart';
-import 'package:buddy/src/features/workspace/presentation/profile/space_profile.dart';
-import 'package:buddy/src/features/workspace/presentation/widgets/space_facility_tabs.dart';
-import 'package:buddy/src/features/workspace/presentation/widgets/space_memory_tab.dart';
-import 'package:buddy/src/features/workspace/presentation/widgets/space_previews_tab.dart';
-import 'package:buddy/src/features/workspace/presentation/workspace_screen.dart';
-import 'package:buddy/src/shared/navigation/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/app/app_shell.dart' show AppRail;
+import 'package:tooti/src/core/l10n/l10n.dart';
+import 'package:tooti/src/core/network/session_store.dart';
+import 'package:tooti/src/design/customization/default_theme_packs.dart';
+import 'package:tooti/src/design/customization/feature_slots.dart';
+import 'package:tooti/src/design/theme/app_settings.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/design/theme/theme_chrome.dart';
+import 'package:tooti/src/design/tokens/app_icons.dart';
+import 'package:tooti/src/domain/models/room_message.dart';
+import 'package:tooti/src/features/account/domain/account_area.dart';
+import 'package:tooti/src/features/account/presentation/account_panel.dart';
+import 'package:tooti/src/features/admin/presentation/admin_screen.dart';
+import 'package:tooti/src/features/agents/presentation/agents_screen.dart';
+import 'package:tooti/src/features/assistant/presentation/tasks_panel.dart';
+import 'package:tooti/src/features/chats/presentation/chat_page.dart';
+import 'package:tooti/src/features/chats/presentation/messenger_panel.dart';
+import 'package:tooti/src/features/developer/presentation/developer_console.dart';
+import 'package:tooti/src/features/explore/presentation/explore_market.dart' show openMarket;
+import 'package:tooti/src/features/feed/presentation/home_tab_bar.dart';
+import 'package:tooti/src/features/routines/presentation/routines_panel.dart';
+import 'package:tooti/src/features/settings/presentation/settings_screen.dart';
+import 'package:tooti/src/features/store/presentation/market_screen.dart';
+import 'package:tooti/src/features/themes/presentation/themes_store_screen.dart';
+import 'package:tooti/src/features/workspace/presentation/profile/account_profile.dart';
+import 'package:tooti/src/features/workspace/presentation/profile/bot_profile.dart';
+import 'package:tooti/src/features/workspace/presentation/profile/room_profile.dart';
+import 'package:tooti/src/features/workspace/presentation/profile/space_profile.dart';
+import 'package:tooti/src/features/workspace/presentation/widgets/space_facility_tabs.dart';
+import 'package:tooti/src/features/workspace/presentation/widgets/space_memory_tab.dart';
+import 'package:tooti/src/features/workspace/presentation/widgets/space_previews_tab.dart';
+import 'package:tooti/src/features/workspace/presentation/workspace_screen.dart';
+import 'package:tooti/src/shared/navigation/app_routes.dart';
 
-import '../fake_buddy_service.dart';
+import '../fake_tooti_service.dart';
 import '../features/admin/admin_fixtures.dart';
 import '../support/test_app.dart';
 
 /// Latin words that are fine in Persian UI: product, protocol and unit names,
 /// plus words that only appear in fixture data.
 const _keep =
-    r'Buddy|Decillion|Elpian|MCP|API|JSON|JS|OAuth|OpenID|Connect|Google|Apple|'
+    r'Tooti|Decillion|Elpian|MCP|API|JSON|JS|OAuth|OpenID|Connect|Google|Apple|'
     r'iOS|WhatsApp|Telegram|Signal|Slack|Teams|SMS|Docker|Godot|QR|URL|GIF|PDF|'
     r'AG-UI|Markdown|IANA|HTML|CSS|SCIM|LLM|AI|Bearer|vCPU|GB|MB|ms|Vazirmatn|'
     r'Flutter|Go|Postgres|Instagram|LinkedIn|Messenger|Discord|Zulip|Glama|'
@@ -72,7 +72,7 @@ const _dataWords =
     // Admin fixtures: server-supplied names, ids, health text and presets.
     r'gpt|Research|analyst|with|long|name|Writer|Market|data|MCP|server|Chart|'
     r'app|OpenAI|production|account|nomad|dial|tcp|refused|provider|token|'
-    r'expired|while|starting|adapter|ledger|balanced|buddy|old|space|Admin|'
+    r'expired|while|starting|adapter|ledger|balanced|tooti|old|space|Admin|'
     r'password|changed|from|default|value|node|still|accepts|Set|DECILLION|'
     r'ADMIN|PASSWORD|restart|Store|webhook|secret|Stripe|key|Reply|user’s|'
     r'language|invented|facts|Cite|sources|Ask|spending|Be|concise|Built-in|'
@@ -193,7 +193,7 @@ void main() {
   });
 
   TestApp deps() {
-    final d = TestApp(FakeBuddyService());
+    final d = TestApp(FakeTootiService());
     d.signIn(
       const Session(
         accountId: 'me',
@@ -201,7 +201,7 @@ void main() {
         token: 'x',
         privateKey: '',
         publicKey: '',
-        homeSpaceId: FakeBuddyService.homeId,
+        homeSpaceId: FakeTootiService.homeId,
       ),
     );
     return d;
@@ -258,9 +258,9 @@ void main() {
       'settings': () => const SettingsScreen(),
       'messenger': () => const MessengerPanel(),
       'chat_direct': () => ChatPage(
-        chat: FakeBuddyService().chats.firstWhere((c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false)),
+        chat: FakeTootiService().chats.firstWhere((c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false)),
       ),
-      'chat_agent': () => ChatPage(chat: FakeBuddyService().chats.firstWhere((c) => c.peer?.isAgent ?? false)),
+      'chat_agent': () => ChatPage(chat: FakeTootiService().chats.firstWhere((c) => c.peer?.isAgent ?? false)),
       'market': () => const MarketScreen(),
       'my_agents': () => const AgentsScreen(),
       'market_agents': () => const MarketScreen(tab: MarketTab.agents),
@@ -313,19 +313,19 @@ void main() {
   });
   String tt(String e) => byEnglish[e] ?? e;
 
-  FakeBuddyService roomService() {
-    final service = FakeBuddyService();
+  FakeTootiService roomService() {
+    final service = FakeTootiService();
     final t0 = DateTime(2026, 3, 4, 9, 30);
     RoomMessage msg(String id, String sender, String body, int minute, {String kind = 'message'}) => RoomMessage(
       id: id,
-      spaceId: FakeBuddyService.atlasId,
+      spaceId: FakeTootiService.atlasId,
       roomId: 'a1',
       senderId: sender,
       body: body,
       kind: kind,
       createdAt: t0.add(Duration(minutes: minute)),
     );
-    service.roomMessages['${FakeBuddyService.atlasId}/a1'] = [
+    service.roomMessages['${FakeTootiService.atlasId}/a1'] = [
       msg('m1', '00000000000000010000000000000042', 'Morning team.', 0),
       msg('m3', 'bot-alpha', 'Plan: gather feedback.', 3, kind: 'log'),
       msg('m5', '00000000000000010000000000000001', 'Perfect, thanks!', 5),
@@ -336,11 +336,11 @@ void main() {
   void seed({bool signedIn = true}) {
     SharedPreferences.setMockInitialValues({
       if (signedIn)
-        'buddy.session':
+        'tooti.session':
             '{"account_id":"00000000000000010000000000000001","handle":"test",'
             '"token":"x","private_key":"","public_key":"",'
             '"home_space_id":"00000000000000010000000000000002"}',
-      'buddy.theme': '{"locale":"fa"}',
+      'tooti.theme': '{"locale":"fa"}',
     });
   }
 
@@ -413,7 +413,7 @@ void main() {
   for (final f in flows.entries) {
     testWidgets('fa flow · ${f.key}', (t) async {
       seed();
-      final svc = f.key == 'room' ? roomService() : FakeBuddyService();
+      final svc = f.key == 'room' ? roomService() : FakeTootiService();
       await audit(t, 'flow/${f.key}', () => TestApp(svc).app, wrap: false, interact: () => f.value(t));
     });
   }
@@ -436,7 +436,7 @@ void main() {
       'Privacy & security',
       'Devices',
       'Storage & data',
-      'About Buddy',
+      'About Tooti',
     ]) {
       final f = find.text(tt(pane), skipOffstage: false);
       if (f.evaluate().isEmpty) {
@@ -459,12 +459,12 @@ void main() {
 
   // Panels that the other tests do not reach.
   final panels = <String, Widget Function()>{
-    'space_profile': () => const SpaceProfilePage(spaceId: FakeBuddyService.atlasId),
+    'space_profile': () => const SpaceProfilePage(spaceId: FakeTootiService.atlasId),
     'room_profile': () => const RoomProfilePage(roomId: 'a1'),
     'agent_profile': () => const BotProfilePage(isAgent: true, botId: 'agent-1'),
     'account_profile': () => const AccountProfilePage(accountId: 'u1-0000-0000'),
     'routines': () => const Scaffold(
-      body: RoutinesPanel(spaceId: FakeBuddyService.atlasId, roomId: 'room-1', roomName: 'General'),
+      body: RoutinesPanel(spaceId: FakeTootiService.atlasId, roomId: 'room-1', roomName: 'General'),
     ),
     for (final tab in ['computer', 'memory', 'previews'])
       'space_$tab': () => Scaffold(
@@ -473,9 +473,9 @@ void main() {
             width: 260,
             height: 600,
             child: switch (tab) {
-              'computer' => const SpaceComputerTab(spaceId: FakeBuddyService.atlasId),
-              'memory' => const SpaceMemoryTab(spaceId: FakeBuddyService.atlasId),
-              _ => const SpacePreviewsTab(spaceId: FakeBuddyService.atlasId),
+              'computer' => const SpaceComputerTab(spaceId: FakeTootiService.atlasId),
+              'memory' => const SpaceMemoryTab(spaceId: FakeTootiService.atlasId),
+              _ => const SpacePreviewsTab(spaceId: FakeTootiService.atlasId),
             },
           ),
         ),
@@ -513,7 +513,7 @@ void main() {
     ),
     'chat menu': (
       () => ChatPage(
-        chat: FakeBuddyService().chats.firstWhere((c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false)),
+        chat: FakeTootiService().chats.firstWhere((c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false)),
       ),
       (t) async {
         await t.tap(find.byTooltip(tt('Chat options')).first, warnIfMissed: false);
@@ -622,7 +622,7 @@ void main() {
         host(
           const WorkspaceScreen(
             initialWorkspace: 'Atlas Collective',
-            initialSpaceId: FakeBuddyService.atlasId,
+            initialSpaceId: FakeTootiService.atlasId,
             initialRoom: 'general',
           ),
         ),
@@ -643,7 +643,7 @@ void main() {
     t.view.devicePixelRatio = 1;
     await t.pumpWidget(
       deps().wrap(
-        host(ChatPage(chat: FakeBuddyService().chats.firstWhere((c) => c.peer?.isAgent ?? false), onBack: () {})),
+        host(ChatPage(chat: FakeTootiService().chats.firstWhere((c) => c.peer?.isAgent ?? false), onBack: () {})),
       ),
     );
     await settle(t);
@@ -664,6 +664,6 @@ void main() {
 
   testWidgets('fa signed-out auth screen', (t) async {
     seed(signedIn: false);
-    await audit(t, 'auth', () => TestApp(FakeBuddyService()).app, wrap: false);
+    await audit(t, 'auth', () => TestApp(FakeTootiService()).app, wrap: false);
   });
 }

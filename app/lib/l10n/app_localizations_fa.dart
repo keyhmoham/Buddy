@@ -1216,7 +1216,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get trustDomain => 'دامنه‌ی اعتماد';
 
   @override
-  String get eGBuddyInternal => 'مثلاً buddy.internal';
+  String get eGTootiInternal => 'مثلاً tooti.internal';
 
   @override
   String get jwksBundleUrl => 'نشانی بسته‌ی JWKS';
@@ -1421,8 +1421,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get speechTts => 'گفتار (TTS)';
 
   @override
-  String get speaksBuddySReplyAloudMark =>
-      'پاسخ بادی را با صدای بلند می‌خواند. در صفحه‌ی مدل‌ها یک مدل را «گفتار» علامت بزنید (مثلاً kokoro). نام صدا (اختیاری) به ارائه‌دهنده ارسال می‌شود.';
+  String get speaksTootiSReplyAloudMark =>
+      'پاسخ طوطی را با صدای بلند می‌خواند. در صفحه‌ی مدل‌ها یک مدل را «گفتار» علامت بزنید (مثلاً kokoro). نام صدا (اختیاری) به ارائه‌دهنده ارسال می‌شود.';
 
   @override
   String get liveRealtime => 'زنده (بلادرنگ)';
@@ -1611,7 +1611,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get forAProviderThatWillNot =>
-      'برای ارائه‌دهنده‌ای که بادی را خودش ثبت نمی‌کند: همان‌جا یک کلاینت OAuth بسازید و اینجا ذخیره کنید. مردم با آن وارد می‌شوند؛ رمز آن روی گره می‌ماند.';
+      'برای ارائه‌دهنده‌ای که طوطی را خودش ثبت نمی‌کند: همان‌جا یک کلاینت OAuth بسازید و اینجا ذخیره کنید. مردم با آن وارد می‌شوند؛ رمز آن روی گره می‌ماند.';
 
   @override
   String get redirectAddress => 'نشانی تغییر مسیر';
@@ -2663,7 +2663,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get isolatedByDefaultBridgingLetsThat =>
-      'به‌طور پیش‌فرض جداست. پل زدن اجازه می‌دهد آن پلتفرم و بادی اصلی همدیگر را ببینند؛ پلتفرم‌ها هرگز همدیگر را نمی‌بینند.';
+      'به‌طور پیش‌فرض جداست. پل زدن اجازه می‌دهد آن پلتفرم و طوطی اصلی همدیگر را ببینند؛ پلتفرم‌ها هرگز همدیگر را نمی‌بینند.';
 
   @override
   String get noPlatformsYet => 'هنوز پلتفرمی نیست.';
@@ -2672,7 +2672,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get platform => 'پلتفرم';
 
   @override
-  String get mainBuddy => 'بادی اصلی';
+  String get mainTooti => 'طوطی اصلی';
 
   @override
   String get bridged => 'پل‌شده';
@@ -2684,7 +2684,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get isolate => 'جداسازی';
 
   @override
-  String get bridgeToBuddy => 'پل به بادی';
+  String get bridgeToTooti => 'پل به طوطی';
 
   @override
   String get noRequestsYet => 'هنوز درخواستی نیست.';
@@ -3232,7 +3232,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get noAiLogRows => 'ردیفی در گزارش هوش مصنوعی نیست';
 
   @override
-  String get questionsPeopleAskTheirBuddyAppear => 'پرسش‌هایی که مردم از بادی خود می‌پرسند اینجا نمایش داده می‌شود.';
+  String get questionsPeopleAskTheirTootiAppear => 'پرسش‌هایی که مردم از طوطی خود می‌پرسند اینجا نمایش داده می‌شود.';
 
   @override
   String get recentAiActivity => 'فعالیت‌های اخیر هوش مصنوعی';
@@ -3525,8 +3525,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get suspicious => 'مشکوک';
 
   @override
-  String get payTheCreatorOutsideBuddyFirst =>
-      'ابتدا بیرون از بادی به سازنده پرداخت کنید و سپس انتقال را اینجا ثبت کنید.';
+  String get payTheCreatorOutsideTootiFirst =>
+      'ابتدا بیرون از طوطی به سازنده پرداخت کنید و سپس انتقال را اینجا ثبت کنید.';
 
   @override
   String get theReservedAmountGoesBackTo => 'مبلغ رزروشده به کیف پول سازنده برمی‌گردد.';
@@ -4434,7 +4434,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get platformApi => 'API پلتفرم';
 
   @override
-  String get everyNonAdminActionForA => 'هر کنش غیرمدیریتی برای یک کلاینت کامل بادی';
+  String get everyNonAdminActionForA => 'هر کنش غیرمدیریتی برای یک کلاینت کامل طوطی';
 
   @override
   String get workflows => 'گردش‌کارها';
@@ -4589,8 +4589,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get agentsApps => 'عامل‌ها و برنامه‌ها';
 
   @override
-  String get bridgedToMainBuddyYourUsers =>
-      'به بادی اصلی پل شده: کاربران شما و کاربران بادی می‌توانند یکدیگر را ببینند.';
+  String get bridgedToMainTootiYourUsers =>
+      'به طوطی اصلی پل شده: کاربران شما و کاربران طوطی می‌توانند یکدیگر را ببینند.';
 
   @override
   String get isolatedOnlyThisPlatformSAccounts => 'مجزا: فقط حساب‌های این پلتفرم فضاها و عامل‌های آن را می‌بینند.';
@@ -6384,7 +6384,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'می‌توانید این را ببندید: به‌محض اینکه بله پرداخت را تأیید کند، اعتبار خودکار به کیف پولتان اضافه می‌شود.';
 
   @override
-  String get howPeopleSeeYouAcrossBuddy => 'چگونگی دیده شدن شما برای دیگران در بادی.';
+  String get howPeopleSeeYouAcrossTooti => 'چگونگی دیده شدن شما برای دیگران در طوطی.';
 
   @override
   String get saveProfile => 'ذخیره‌ی نمایه';
@@ -6807,7 +6807,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get aboutBuddy => 'درباره‌ی بادی';
+  String get aboutTooti => 'درباره‌ی طوطی';
 
   @override
   String get pricingAndHowItWorks => 'قیمت‌گذاری و نحوه‌ی کار';
@@ -6891,7 +6891,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get biometricUnlock => 'بازگشایی زیستی';
 
   @override
-  String get useFingerprintOrFaceToOpen => 'برای باز کردن بادی از اثر انگشت یا چهره استفاده کنید';
+  String get useFingerprintOrFaceToOpen => 'برای باز کردن طوطی از اثر انگشت یا چهره استفاده کنید';
 
   @override
   String get passkeysAndTwoFactor => 'گذرکلید و دومرحله‌ای';
@@ -6903,7 +6903,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get shareAnonymousAnalytics => 'اشتراک تحلیل‌های ناشناس';
 
   @override
-  String get helpsImproveBuddyNeverIncludesYour => 'به بهبود بادی کمک می‌کند. هرگز شامل محتوای شما نیست';
+  String get helpsImproveTootiNeverIncludesYour => 'به بهبود طوطی کمک می‌کند. هرگز شامل محتوای شما نیست';
 
   @override
   String get exportYourData => 'برون‌بری داده‌های شما';
@@ -7306,7 +7306,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get allowTheMicrophoneForBuddyTo => 'برای دیکته کردن، دسترسی میکروفون را برای بادی مجاز کنید.';
+  String get allowTheMicrophoneForTootiTo => 'برای دیکته کردن، دسترسی میکروفون را برای طوطی مجاز کنید.';
 
   @override
   String get dictate => 'دیکته';
@@ -7380,8 +7380,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get onceADay => 'روزی یک‌بار';
 
   @override
-  String sendThisToTheBuddyApp(Object value, Object value2) {
-    return 'این را ظرف $value2 دقیقه به برنامه‌ی بادی در $value بفرستید:';
+  String sendThisToTheTootiApp(Object value, Object value2) {
+    return 'این را ظرف $value2 دقیقه به برنامه‌ی طوطی در $value بفرستید:';
   }
 
   @override
@@ -7655,7 +7655,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get searchAllOfBuddy => 'جستجو در همه‌ی بادی…';
+  String get searchAllOfTooti => 'جستجو در همه‌ی طوطی…';
 
   @override
   String inLabel(Object workspace) {
@@ -7663,7 +7663,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get exploreBuddy => 'کاوش در بادی';
+  String get exploreTooti => 'کاوش در طوطی';
 
   @override
   String get publicSpace => 'فضای عمومی';
@@ -7701,7 +7701,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get tryAnotherQueryOrClearFilters => 'عبارت دیگری را امتحان کنید یا فیلترها را پاک کنید.';
 
   @override
-  String get personOnBuddy => 'شخص در بادی';
+  String get personOnTooti => 'شخص در طوطی';
 
   @override
   String get room2 => 'اتاق';
@@ -7817,13 +7817,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get private => 'خصوصی';
 
   @override
-  String onBuddy(Object name, Object handle) {
-    return '$name (@$handle) در بادی';
+  String onTooti(Object name, Object handle) {
+    return '$name (@$handle) در طوطی';
   }
 
   @override
-  String onBuddy2(Object singular, Object name) {
-    return '$singular «$name» در بادی';
+  String onTooti2(Object singular, Object name) {
+    return '$singular «$name» در طوطی';
   }
 
   @override
@@ -8960,8 +8960,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get newPost => 'پست تازه';
 
   @override
-  String couldNotOpenDecillionAssistant3(Object buddyError) {
-    return 'باز کردن دستیار Decillion ممکن نشد: $buddyError';
+  String couldNotOpenDecillionAssistant3(Object tootiError) {
+    return 'باز کردن دستیار Decillion ممکن نشد: $tootiError';
   }
 
   @override
@@ -9168,7 +9168,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get pasteAWebAddressOnPublish =>
-      'یک نشانی وب جایگذاری کنید. هنگام انتشار روی بادی ذخیره می‌شود و خوانندگان آن را از اینجا بارگیری می‌کنند، نه از پیوند اصلی.';
+      'یک نشانی وب جایگذاری کنید. هنگام انتشار روی طوطی ذخیره می‌شود و خوانندگان آن را از اینجا بارگیری می‌کنند، نه از پیوند اصلی.';
 
   @override
   String get agentName => 'نام عامل';
@@ -9283,12 +9283,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get report => 'گزارش';
 
   @override
-  String onBuddy3(Object byline, Object text) {
-    return '$byline در بادی:\n\n$text';
+  String onTooti3(Object byline, Object text) {
+    return '$byline در طوطی:\n\n$text';
   }
 
   @override
-  String get aPostOnBuddy => 'یک پست در بادی';
+  String get aPostOnTooti => 'یک پست در طوطی';
 
   @override
   String get sharingIsNotAvailableHereThe2 => 'اشتراک‌گذاری اینجا در دسترس نیست؛ پست کپی شد';
@@ -10515,8 +10515,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get theDesktopDidNotSayWhere => 'میز کار نگفت کجاست.';
 
   @override
-  String get buddyIsFreeToStartBuy =>
-      'بادی برای شروع رایگان است. برای کار عامل‌ها، مدل‌ها و محاسبات اعتبار بخرید. اعتبار اهدایی و خریداری‌شده در کیف پول شما نمایش داده می‌شود؛ پروژه‌ها از اعتبار کسی که هزینه‌ی کار را می‌پردازد برداشت می‌کنند.';
+  String get tootiIsFreeToStartBuy =>
+      'طوطی برای شروع رایگان است. برای کار عامل‌ها، مدل‌ها و محاسبات اعتبار بخرید. اعتبار اهدایی و خریداری‌شده در کیف پول شما نمایش داده می‌شود؛ پروژه‌ها از اعتبار کسی که هزینه‌ی کار را می‌پردازد برداشت می‌کنند.';
 
   @override
   String get enterTheDockerImage => 'تصویر Docker را وارد کنید.';
@@ -11822,7 +11822,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get addABlock => 'افزودن بخش';
 
   @override
-  String get whatBuddyIsFor => 'گفتگوها، کارها و عامل‌های شما، همه در یک جا';
+  String get whatTootiIsFor => 'گفتگوها، کارها و عامل‌های شما، همه در یک جا';
 
   @override
   String get emptyMessage => 'بدون متن';

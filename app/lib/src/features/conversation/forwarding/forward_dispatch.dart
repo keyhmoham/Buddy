@@ -4,7 +4,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/error_text.dart';
 import '../../../data/local_messenger/room_sync.dart';
 import '../../../data/repositories/messenger_repository.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../data/services/tooti_service.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/messenger.dart';
 import '../../../domain/models/messenger_message.dart';
@@ -117,7 +117,7 @@ BridgedMessage? _bridged(ForwardRequest r, String id) {
 /// messages the way they take them; one place failing never stops the others.
 Future<ForwardReport> runForward(
   ForwardRequest r, {
-  required BuddyService service,
+  required TootiService service,
   required MessengerRepository? messengers,
   RoomChatActions? actions,
 }) async {

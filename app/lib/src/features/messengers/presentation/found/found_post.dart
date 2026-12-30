@@ -15,7 +15,7 @@ import '../chat/message_text.dart';
 import '../row_avatar.dart';
 import 'found_sheets.dart';
 
-/// A post of a network as Buddy draws it: who wrote it, the text with its links, every picture, the video, the web page it
+/// A post of a network as Tooti draws it: who wrote it, the text with its links, every picture, the video, the web page it
 /// points to and the post it quotes. [main] is the post its page is about: larger, and not a way to itself.
 class FoundPostView extends StatelessWidget {
   const FoundPostView({

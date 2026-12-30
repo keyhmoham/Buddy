@@ -1,7 +1,7 @@
-import 'package:buddy/src/domain/models/messenger_message.dart';
-import 'package:buddy/src/features/messengers/presentation/plugins/chat_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/messenger_message.dart';
+import 'package:tooti/src/features/messengers/presentation/plugins/chat_kit.dart';
 
 import 'themed.dart';
 

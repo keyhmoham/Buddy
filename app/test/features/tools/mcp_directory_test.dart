@@ -1,15 +1,15 @@
-import 'package:buddy/src/domain/models/mcp_directory.dart';
-import 'package:buddy/src/features/tools/presentation/connect/mcp_directory_view.dart';
-import 'package:buddy/src/features/tools/presentation/connect/mcp_login_card.dart';
-import 'package:buddy/src/features/tools/presentation/connect/mcp_sign_in.dart';
-import 'package:buddy/src/shared/agui/governance_cards.dart';
-import 'package:buddy/src/shared/agui/surface.dart';
-import 'package:buddy/src/shared/agui/surface_view.dart';
-import 'package:buddy/src/design/widgets/row_parts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/widgets/row_parts.dart';
+import 'package:tooti/src/domain/models/mcp_directory.dart';
+import 'package:tooti/src/features/tools/presentation/connect/mcp_directory_view.dart';
+import 'package:tooti/src/features/tools/presentation/connect/mcp_login_card.dart';
+import 'package:tooti/src/features/tools/presentation/connect/mcp_sign_in.dart';
+import 'package:tooti/src/shared/agui/governance_cards.dart';
+import 'package:tooti/src/shared/agui/surface.dart';
+import 'package:tooti/src/shared/agui/surface_view.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 Map<String, dynamic> _conn(String key, {String auth = 'oauth2', int tools = 3, Map<String, dynamic>? extra}) => {
@@ -320,7 +320,7 @@ void main() {
 }
 
 /// A node with a directory of two servers (one promoted, one already added).
-class _Directory extends FakeBuddyService {
+class _Directory extends FakeTootiService {
   bool enabled = true;
   bool signedIn = false;
   String installError = '';

@@ -9,7 +9,7 @@ import 'live_event.dart';
 import 'live_writers.dart';
 
 /// Opens a signed request whose answer is read while it is written
-/// (`BuddyApiClient.open`).
+/// (`TootiApiClient.open`).
 typedef LiveOpen =
     Future<http.StreamedResponse> Function(String path, Map<String, dynamic> body, {required Future<void> abort});
 

@@ -15,7 +15,7 @@ class SpaceNotes extends AsyncNotifier<String> {
 
   Future<Map<String, dynamic>> _files(String operation, [Map<String, dynamic> more = const {}]) async => asJsonMap(
     await ref
-        .read(buddyServiceProvider)
+        .read(tootiServiceProvider)
         .invokeAction(
           'spaces',
           'sandbox_files',

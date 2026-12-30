@@ -1,9 +1,9 @@
 // Image maps (`<img usemap>` + `<map>`/`<area>`) and embedded content
 // (`<embed>`, `<object>`): the logic the widgets are built on.
-import 'package:buddy/src/elpian/html_widgets/html_embed.dart';
-import 'package:buddy/src/elpian/html_widgets/html_img.dart';
-import 'package:buddy/src/elpian/html_widgets/html_object.dart';
-import 'package:buddy/src/elpian/models/elpian_node.dart';
+import 'package:tooti/src/elpian/html_widgets/html_embed.dart';
+import 'package:tooti/src/elpian/html_widgets/html_img.dart';
+import 'package:tooti/src/elpian/html_widgets/html_object.dart';
+import 'package:tooti/src/elpian/models/elpian_node.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 ElpianNode area(String shape, String coords) => ElpianNode(type: 'area', props: {'shape': shape, 'coords': coords});

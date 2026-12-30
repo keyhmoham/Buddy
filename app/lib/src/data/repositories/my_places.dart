@@ -11,7 +11,7 @@ final mySpacesProvider = FutureProvider<List<Workspace>>((ref) {
   ref
     ..watch(accountIdProvider)
     ..follow(const {'space', 'members'});
-  return ref.watch(buddyServiceProvider).fetchSpaces();
+  return ref.watch(tootiServiceProvider).fetchSpaces();
 });
 
 /// The person's direct chats, for a page that offers them to pick from. The
@@ -20,19 +20,19 @@ final directChatsProvider = FutureProvider.autoDispose<List<ChatSummary>>((ref) 
   ref
     ..watch(accountIdProvider)
     ..follow(const {'direct'});
-  return ref.watch(buddyServiceProvider).fetchChats();
+  return ref.watch(tootiServiceProvider).fetchChats();
 });
 
 /// The agents and apps of a space.
 final spaceBotsProvider = FutureProvider.autoDispose.family<List<Bot>, String>((ref, space) {
   ref.follow(const {'members'}, space: space);
-  return ref.watch(buddyServiceProvider).fetchSpaceBots(space);
+  return ref.watch(tootiServiceProvider).fetchSpaceBots(space);
 });
 
 /// The person's chat with their assistant.
 final assistantChatProvider = FutureProvider<ChatSummary>((ref) {
   ref.watch(accountIdProvider);
-  return ref.watch(buddyServiceProvider).openSaved();
+  return ref.watch(tootiServiceProvider).openSaved();
 });
 
 /// Which apps of a space each person uses with an own account, and whether
@@ -43,7 +43,7 @@ final spaceConnectionsProvider = FutureProvider.autoDispose.family<SpaceConnecti
   ref
     ..follow(const {'members'}, space: space)
     ..follow(const {'connections'});
-  return ref.watch(buddyServiceProvider).toolConnections(space);
+  return ref.watch(tootiServiceProvider).toolConnections(space);
 });
 
 /// The person's own assistant; null on a node without one.
@@ -51,5 +51,5 @@ final assistantProvider = FutureProvider<Bot?>((ref) {
   ref
     ..watch(accountIdProvider)
     ..follow(const {'bots'}, unheard: const Duration(minutes: 10));
-  return ref.watch(buddyServiceProvider).fetchDmAssistant();
+  return ref.watch(tootiServiceProvider).fetchDmAssistant();
 });

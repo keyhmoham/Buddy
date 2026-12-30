@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:buddy/src/shared/music/music_engine.dart';
-import 'package:buddy/src/shared/music/music_track.dart';
+import 'package:tooti/src/shared/music/music_engine.dart';
+import 'package:tooti/src/shared/music/music_track.dart';
 
 /// An engine that makes no sound: what it was told is in [log], and a test makes a track end with [finish].
 class FakeMusicEngine implements MusicEngine {
