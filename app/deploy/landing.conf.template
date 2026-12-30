@@ -1,0 +1,42 @@
+# The landing page on its own host names (TOOTI_LANDING_HOSTS). Rendered by docker-entrypoint.d/15-tooti-web.sh
+# only when TOOTI_LANDING_HOSTS and TOOTI_APP_URL are both set; every other host still gets the app, from default.conf.
+server {
+    listen ${PORT};
+    server_name ${TOOTI_LANDING_HOSTS};
+    absolute_redirect off;
+
+    root /usr/share/nginx/html/welcome;
+    index index.html;
+
+    gzip on;
+    gzip_comp_level 6;
+    gzip_min_length 256;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_types text/plain text/css text/javascript application/javascript application/json image/svg+xml font/ttf;
+
+    # The page itself. A request that carries a query string is an old app link (the app used to live here): send it on.
+    location = / {
+        if ($args != "") {
+            return 302 ${TOOTI_APP_URL}$request_uri;
+        }
+        add_header Cache-Control "no-cache";
+        try_files /index.html =404;
+    }
+    location = /index.html {
+        return 301 /;
+    }
+    location ~ ^/fonts/.*\.ttf$ {
+        types { font/ttf ttf; }
+        add_header Cache-Control "public, max-age=86400";
+        try_files $uri =404;
+    }
+    location ~ ^/(?:img/|favicon\.png$) {
+        add_header Cache-Control "public, max-age=86400";
+        try_files $uri =404;
+    }
+    # Anything else was an address of the app (sign-in returns, invites, /oauth.html, /sso/complete...): same path on the app's address.
+    location / {
+        return 302 ${TOOTI_APP_URL}$request_uri;
+    }
+}
