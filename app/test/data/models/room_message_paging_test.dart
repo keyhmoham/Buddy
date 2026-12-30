@@ -27,6 +27,14 @@ void main() {
     expect(merged.map((m) => m.id).toList(), ['c', 'e']);
   });
 
+  test('what a page that holds the whole chat lacks was deleted', () {
+    final held = RoomChatPage(messages: [_msg('a', t0), _msg('b', t1)]);
+    ids(RoomChatPage page) => held.withNewest(page).messages.map((m) => m.id);
+    expect(ids(RoomChatPage(messages: [_msg('b', t1)])), ['b']);
+    expect(ids(const RoomChatPage()), isEmpty);
+    expect(ids(RoomChatPage(messages: [_msg('b', t1)], hasMore: true)), ['a', 'b']);
+  });
+
   test('mergeOlderRoomMessages prepends without duplicating', () {
     final held = [_msg('c', t2), _msg('d', t3)];
     final older = [_msg('b', t1), _msg('a', t0), _msg('c', t2)];

@@ -14,6 +14,7 @@ import '../services/messenger_api.dart';
 
 part 'messenger_repository/chat_list.dart';
 part 'messenger_repository/conversation.dart';
+part 'messenger_repository/deleting.dart';
 part 'messenger_repository/live.dart';
 part 'messenger_repository/sending.dart';
 part 'messenger_repository/state.dart';
@@ -42,7 +43,7 @@ class Visit {
 
 /// The person's chats on other networks.
 class MessengerRepository extends _MessengerBase
-    with _MessengerChatList, _MessengerConversation, _MessengerSending, _MessengerLive {
+    with _MessengerChatList, _MessengerConversation, _MessengerSending, _MessengerDeleting, _MessengerLive {
   MessengerRepository(super.api, {super.syncEvery, super.syncTries, super.typingTimeout, super.onRead});
 
   /// Forgets everything held for the account that was signed in (sign-out, or another account): the chats, their

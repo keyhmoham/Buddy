@@ -21,6 +21,21 @@ class _Node extends FakeTootiService {
     peer: ChatPeer(id: peer),
   );
 
+  /// The lists of chats that were read.
+  final lists = <String>[];
+
+  @override
+  Future<List<ChatSummary>> fetchChats({String kind = '', String query = '', bool includeSaved = false}) async {
+    lists.add('direct');
+    return const [_ada];
+  }
+
+  @override
+  Future<List<ChatSummary>> fetchProjectChats() async {
+    lists.add('projects');
+    return const [_room];
+  }
+
   int reads = 0;
   List<String> typing = const [];
   String working = '';
@@ -254,5 +269,20 @@ void main() {
       expect(to.assistantNamed('@decillion, help', const []), isTrue);
       expect(to.assistantNamed('decillion helps', const []), isFalse);
     });
+  });
+
+  testWidgets('a message that is deleted here goes from the chat and from its row, also unheard', (tester) async {
+    for (final (chat, list) in [(_room, 'projects'), (_ada, 'direct')]) {
+      final (:node, :app, :talk) = await open(tester, chat);
+      node.lists.clear();
+      expect(talk().page.messages, hasLength(1));
+      node.messages = [];
+      final deleting = app.read(conversationProvider((chat: chat, thread: null)).notifier).delete(_message('1'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      await deleting;
+      expect(talk().page.messages, isEmpty);
+      expect(node.lists, [list]);
+    }
   });
 }

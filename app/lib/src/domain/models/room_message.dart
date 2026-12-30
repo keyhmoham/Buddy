@@ -343,8 +343,10 @@ class RoomChatPage {
       hasMore == other.hasMore;
 
   /// This page with the newest messages read again as [newest]. Older ones that
-  /// were scrolled to stay, and so does whether there are older ones still.
+  /// were scrolled to stay, and so does whether there are older ones still. When
+  /// [newest] is all there is, what it lacks was deleted.
   RoomChatPage withNewest(RoomChatPage newest) {
+    if (!newest.hasMore) return newest.copyWith(messages: sortRoomMessages(newest.messages));
     final all = mergeNewestRoomMessages(messages, newest.messages);
     return newest.copyWith(messages: all, hasMore: all.length > newest.messages.length ? hasMore : newest.hasMore);
   }

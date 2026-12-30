@@ -201,8 +201,8 @@ mixin _MessengerChatList on _MessengerBase {
   BridgedChat _shown(BridgedChat c) {
     final pin = _pins[c.id], muted = _mutes[c.id], read = _reads[c.id], timer = _timers[c.id];
     final sending = _echoes[c.id]?.lastOrNull?.message;
-    final last = sending != null && sending.ts >= (c.last?.ts ?? 0) ? sending : null;
-    if (pin == null && muted == null && read == null && timer == null && last == null) return c;
+    final said = _lastShown(c), last = sending != null && sending.ts >= (said?.ts ?? 0) ? sending : said;
+    if (pin == null && muted == null && read == null && timer == null && identical(last, c.last)) return c;
     return c.copyWith(
       pinned: pin == null ? null : pin > 0,
       pinnedAt: pin,
@@ -210,7 +210,11 @@ mixin _MessengerChatList on _MessengerBase {
       unread: read?.leaves(c),
       disappearAfter: timer,
       last: last,
-      activityAt: last == null ? null : max(last.ts, c.activityAt),
+      activityAt: last == null || last.id == c.last?.id
+          ? null
+          : last == sending
+          ? max(last.ts, c.activityAt)
+          : last.ts,
     );
   }
 
@@ -386,16 +390,18 @@ mixin _MessengerChatList on _MessengerBase {
   /// is counted as unread.
   @override
   void _showNewestInList(String chatId) {
-    final newest = _messages[chatId]?.lastOrNull;
+    final newest = _messages[chatId]?.where((m) => !m.redacted).lastOrNull;
     final known = _known.where((c) => c.id == chatId).firstOrNull;
     if (newest == null || known == null) return;
     final last = known.last;
-    if (last != null && newest.ts < last.ts) return;
-    _change(chatId, (c) => c.copyWith(last: newest, activityAt: max(newest.ts, c.activityAt)));
+    final gone = last?.redacted ?? false;
+    if (last != null && !gone && newest.ts < last.ts) return;
+    _change(chatId, (c) => c.copyWith(last: newest, activityAt: gone ? newest.ts : max(newest.ts, c.activityAt)));
     _showChats();
   }
 
-  /// Brings the list up to date with a message that just arrived (or changed). A chat the list does not have is read.
+  /// Brings the list up to date with a message that just arrived or changed ([_deleted] does it for one that is gone). A
+  /// chat the list does not have is read.
   @override
   void _noteInList(BridgedMessage m, {required bool isNew}) {
     final known = _known.where((c) => c.id == m.chatId).firstOrNull;
@@ -405,8 +411,8 @@ mixin _MessengerChatList on _MessengerBase {
     }
     final last = known.last;
     if (last != null && last.id == m.id) {
-      // The newest message was edited, deleted or reacted to.
-      _change(m.chatId, (c) => c.copyWith(last: m));
+      // The newest message was edited or reacted to.
+      _change(m.chatId, (c) => c.copyWith(last: _over(last, m)));
     } else if (isNew && (last == null || m.ts >= last.ts)) {
       final unread = !m.sender.me && _watching != m.chatId;
       if (unread) _reads[m.chatId]?.since++;

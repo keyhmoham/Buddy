@@ -8,7 +8,7 @@ const _reach = 10, _reachPage = 100;
 List<BridgedMessage> _merge(List<BridgedMessage> current, List<BridgedMessage> incoming) {
   final byId = {for (final m in current) m.id: m};
   for (final m in incoming) {
-    byId[m.id] = m;
+    byId[m.id] = _over(byId[m.id], m);
   }
   return orderMessages(byId.values);
 }
