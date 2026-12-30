@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tooti</title>
+<link rel="icon" href="favicon.png">
+<meta name="description" content="طوطی · Tooti: your messenger chats in one colourful app, with an assistant that helps.">
+<style>
+@font-face{font-family:'Lalezar';src:url(fonts/lalezar.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Vazirmatn';font-weight:400;src:url(fonts/vazirmatn-400.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Vazirmatn';font-weight:500;src:url(fonts/vazirmatn-500.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Vazirmatn';font-weight:700;src:url(fonts/vazirmatn-700.ttf) format('truetype');font-display:swap}
+/* Idea: a parrot repeats what it hears. Each section is one feather colour of a scarlet macaw, full width, with the parrot's branch running along the seams.
+   Layout: colour-blocked bands; hero = parrot + speech bubbles that name the networks it repeats. Real app screens sit in the bands. */
+:root{
+  --ink:#14231f; --red:#d4182f; --yellow:#ffc81f; --green:#0a7d46; --blue:#2349c9; --orange:#ff8a1c; --cyan:#12b8c8;
+  --paper:#fffdf6;
+  --display:'Lalezar','Vazirmatn',system-ui,sans-serif; --body:'Vazirmatn',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+html,body{overflow-x:clip}
+body{background:var(--ink);color:var(--ink);font:400 17px/1.9 var(--body);overflow-x:hidden}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.2;text-wrap:balance}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.band.red :focus-visible,.band.green :focus-visible,.band.blue :focus-visible,footer :focus-visible{outline-color:#fff}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.band{position:relative;padding:72px 0}
+.red{background:var(--red);color:#fff}
+.yellow{background:var(--yellow)}
+.green{background:var(--green);color:#fff}
+.blue{background:var(--blue);color:#fff}
+.orange{background:var(--orange)}
+/* top bar sits on the red hero */
+nav{position:absolute;inset:0 0 auto 0;z-index:3}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{font:400 28px/1 var(--display);text-decoration:none;color:#fff;display:flex;gap:8px;align-items:center}
+.navr{display:flex;gap:6px;align-items:center}
+.navr a{color:#fff;text-decoration:none;font-size:15px;padding:6px 12px;border-radius:12px}
+.navr a:hover{background:rgba(255,255,255,.16)}
+button.lang{font:700 14px var(--body);border:2px solid #fff;background:transparent;color:#fff;border-radius:999px;padding:3px 14px;cursor:pointer}
+button.lang:hover{background:#fff;color:#1f4fc9}
+@media(max-width:620px){.navr a{display:none}}
+/* hero */
+.hero{padding:96px 0 0;overflow:hidden}
+.hero>.wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:8px;align-items:end;min-height:640px}
+.hero .copy{padding-bottom:84px;align-self:center}
+.hero{padding-bottom:0}
+.word{font:400 clamp(120px,24vw,260px)/1 var(--display);color:#fff;display:block;margin-bottom:6px;text-shadow:6px 6px 0 var(--ink)}
+.hero h1{font-size:clamp(30px,4.4vw,50px);color:var(--yellow)}
+.hero p.lede{max-width:30em;margin-top:12px;font-size:18px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-block;text-decoration:none;font:700 17px var(--body);padding:12px 26px;border-radius:0 22px 0 22px;border:3px solid var(--ink);background:var(--yellow);color:var(--ink);box-shadow:4px 4px 0 var(--ink);transition:transform .15s,box-shadow .15s}
+.btn.o{background:transparent;color:#fff;border-color:#fff;box-shadow:none}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.btn.o:hover{box-shadow:none;background:rgba(255,255,255,.14)}
+.stage{position:relative;align-self:end;justify-self:center;width:min(470px,100%)}
+.stage:before{content:"";position:absolute;inset-inline:3% 3%;top:8%;aspect-ratio:1;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 16px rgba(255,200,31,.28)}
+.bird{display:block;width:100%;height:auto;overflow:visible;position:relative;z-index:2}
+html[dir=rtl] .bird{transform:scaleX(-1)}
+.bub{position:absolute;z-index:2;display:flex;flex-direction:column;gap:5px;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:20px 20px 20px 4px;padding:8px 14px 10px;min-width:130px;opacity:0;transform:translateY(14px) scale(.9);box-shadow:4px 4px 0 var(--ink);font-weight:700;font-size:14px;line-height:1.5}
+.bub i{display:block;height:6px;border-radius:3px;background:rgba(20,35,31,.18)}
+.bub i+i{width:60%}
+.bub b{display:flex;align-items:center;gap:7px}
+.bub b:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+html[dir=rtl] .bub{border-radius:20px 20px 4px 20px}
+/* bubbles rise from the beak (beak is top-start of the stage) */
+.b1{inset-inline-start:34%;top:-4%}
+.b2{inset-inline-start:66%;top:6%}
+.b3{inset-inline-start:0;top:12%}
+@media (prefers-reduced-motion:no-preference){
+  .bub{animation:talk 9s infinite}
+  .b2{animation-delay:3s}.b3{animation-delay:6s}
+  @keyframes talk{0%{opacity:0;transform:translateY(24px) scale(.8)}6%,26%{opacity:1;transform:none}34%,100%{opacity:0;transform:translateY(-18px) scale(.95)}}
+  .bird{animation:bob 4.5s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .lid{transform-origin:196px 205px;animation:blink 5s infinite}
+  @keyframes blink{0%,94%,100%{transform:scaleY(0)}96%,98%{transform:scaleY(1)}}
+  .marq{animation:slide 30s linear infinite}
+  @keyframes slide{to{transform:translateX(var(--d))}}
+}
+@media (prefers-reduced-motion:reduce){
+  .bub{opacity:1;transform:none}.b2,.b3{display:none}.lid{display:none}
+  .marq{flex-wrap:wrap}.btn{transition:none}html{scroll-behavior:auto}
+}
+@media(max-width:820px){
+  .hero{padding-top:84px}
+  .hero>.wrap{display:flex;flex-direction:column;align-items:stretch;min-height:0}
+  .hero .copy{display:contents}
+  .word{order:1;font-size:clamp(96px,28vw,150px)}
+  .hero h1{order:2;font-size:30px}
+  .hero .cta{order:3;margin-top:16px}
+  .stage{order:4;width:min(280px,76%);margin:84px auto 0}
+  .stage .branch.near{display:block}.hero>.branch.wide{display:none}
+  .hero p.lede{order:5;margin:28px 0 36px;font-size:17px}
+  .b1{top:-17%;inset-inline-start:30%}.b2{top:-30%;inset-inline-start:0}.b3{display:none}
+}
+/* the branch runs the full width of the page under the bird's feet */
+.branch{position:relative;z-index:1;height:34px;margin-top:-26px;width:100vw;margin-inline-start:calc(50% - 50vw);background:#5b3a22;border-top:4px solid var(--ink);border-bottom:4px solid var(--ink)}
+.branch:before,.branch:after{content:"";position:absolute;top:-30px;width:56px;height:30px;background:var(--green);border:4px solid var(--ink);border-radius:0 30px 0 30px}
+.branch:before{inset-inline-start:12%}.branch:after{inset-inline-start:76%;transform:scaleX(-1)}
+.branch.wide{position:absolute;inset:auto 0 0 0;width:auto;margin:0}
+.branch.near{display:none}
+/* networks ticker */
+.ticker{background:var(--ink);color:#fff;padding:18px 0;overflow:hidden;white-space:nowrap}
+.marq{display:inline-flex;gap:44px;font:400 30px/1 var(--display);padding-inline-start:44px;--d:-50%}
+html[dir=rtl] .marq{--d:50%}
+.marq span:nth-child(5n+1){color:var(--yellow)}.marq span:nth-child(5n+2){color:var(--cyan)}.marq span:nth-child(5n+3){color:var(--orange)}.marq span:nth-child(5n+4){color:#6be39b}.marq span:nth-child(5n){color:#fff}
+.tnote{font-size:14px;margin-top:10px;color:#cfe0d9;padding:0 20px;text-align:center;white-space:normal}
+/* sections */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.sec-h{font-size:clamp(34px,5vw,58px)}
+.sec-p{margin-top:12px;font-size:18px;max-width:30em}
+.facts{list-style:none;padding:0;margin-top:22px;display:grid;gap:16px}
+.facts li{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}
+.facts li:before{content:"";width:18px;height:18px;margin-top:9px;border-radius:0 10px 0 10px;background:currentColor;opacity:.9}
+.facts b{display:block;font-family:var(--display);font-weight:400;font-size:24px;line-height:1.4}
+.shots{position:relative;height:620px;display:flex;justify-content:center;align-items:center}
+.ph{position:absolute;width:236px;border:4px solid var(--ink);border-radius:30px;overflow:hidden;background:#fff;box-shadow:8px 8px 0 var(--ink)}
+.ph img{display:block;width:100%;height:auto}
+.shots .p1{transform:translateX(-112px) rotate(-6deg);z-index:1}
+.shots .p2{transform:translateY(-14px);z-index:3}
+.shots .p3{transform:translateX(112px) rotate(6deg);z-index:2}
+html[dir=rtl] .shots .p1{transform:translateX(112px) rotate(6deg)}
+html[dir=rtl] .shots .p3{transform:translateX(-112px) rotate(-6deg)}
+.one .ph{position:relative;margin:0 auto;width:min(300px,78%)}
+.shots.one{height:auto}
+.swatches{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.swatches i{width:46px;height:46px;border-radius:0 18px 0 18px;border:3px solid #fff;background:var(--c)}
+.ask{margin-top:22px;display:inline-flex;gap:12px;align-items:center;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.55);border-radius:0 22px 0 22px;padding:10px 18px;font-weight:700}
+@media(max-width:820px){
+  .split{grid-template-columns:1fr;gap:34px}
+  .shots{height:500px}
+  .ph{width:190px}
+  .shots .p1{transform:translateX(-84px) rotate(-6deg)}.shots .p3{transform:translateX(84px) rotate(6deg)}
+  html[dir=rtl] .shots .p1{transform:translateX(84px) rotate(6deg)}html[dir=rtl] .shots .p3{transform:translateX(-84px) rotate(-6deg)}
+  .band{padding:56px 0}
+}
+.final{text-align:center}
+.final h2{font-size:clamp(38px,7vw,78px)}
+.final p{margin:12px auto 0;max-width:30em;font-weight:500}
+.final .cta{justify-content:center}
+footer{background:var(--ink);color:#cfe0d9;padding:22px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* ---------- finish ---------- */
+.red{background:radial-gradient(120% 90% at 78% 20%,#ee3a50 0%,#d4182f 45%,#a30f26 100%)}
+.yellow{background:radial-gradient(90% 90% at 20% 0%,#ffe36a 0%,#ffc81f 60%,#ffb300 100%)}
+.green{background:radial-gradient(100% 100% at 85% 0%,#14a35a 0%,#0a7d46 55%,#075c34 100%)}
+.blue{background:radial-gradient(100% 100% at 10% 0%,#3d69f0 0%,#2349c9 55%,#17329a 100%)}
+.orange{background:radial-gradient(100% 120% at 50% 0%,#ffa23a 0%,#ff8a1c 55%,#f06a0e 100%)}
+.band{isolation:isolate;overflow:hidden}
+.deco{position:absolute;z-index:-1;pointer-events:none}
+/* feather-scale edge: the colour above hangs into each band as a row of scales */
+.band+.band:before,.ticker+.band:before{content:"";position:absolute;inset:0 0 auto 0;height:20px;z-index:1;background:radial-gradient(circle 18px at 18px 0,var(--prev,#14231f) 17px,transparent 18px) 0 0/36px 20px repeat-x}
+.ticker+.yellow{--prev:#14231f}.yellow+.green{--prev:#ffc81f}.green+.red{--prev:#0a7d46}.red+.orange{--prev:#a30f26}
+.word{text-shadow:0 5px 0 rgba(6,24,96,.6),0 22px 34px rgba(4,16,70,.4)}
+.btn{border:0;box-shadow:0 6px 0 rgba(20,35,31,.9),0 14px 24px -6px rgba(20,35,31,.45);background:linear-gradient(#ffd84a,#ffc81f)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 0 rgba(20,35,31,.9),0 18px 28px -6px rgba(20,35,31,.5)}
+.btn.o{border:2.5px solid rgba(255,255,255,.9);box-shadow:none;background:rgba(255,255,255,.08)}
+.final .btn{box-shadow:0 6px 0 rgba(20,35,31,.9)}
+.stage:before{background:radial-gradient(circle at 38% 30%,#fff3a8 0%,#ffd43a 38%,#ffb800 100%);box-shadow:0 0 0 14px rgba(255,255,255,.22),0 0 0 34px rgba(255,255,255,.10),0 40px 80px -10px rgba(4,16,70,.55)}
+.bird{filter:drop-shadow(0 14px 14px rgba(4,16,70,.4))}
+.branch{background:linear-gradient(#7a5233,#5b3a22 45%,#47291a);border-color:#3b0a13;box-shadow:0 10px 18px rgba(0,0,0,.25)}
+.branch:before,.branch:after{background:linear-gradient(135deg,#27b36a,#0a7d46);border-color:#3b0a13}
+.bub{border:0;box-shadow:0 14px 28px -8px rgba(4,16,70,.55);border-radius:22px 22px 22px 6px}
+html[dir=rtl] .bub{border-radius:22px 22px 6px 22px}
+.bub:after{content:"";position:absolute;bottom:-9px;inset-inline-start:22px;width:18px;height:18px;background:#fff;transform:rotate(45deg);border-radius:0 0 4px 0}
+.ticker{background:linear-gradient(#14231f,#0d1815)}
+.marq{font-size:32px}
+.facts li:before{background:linear-gradient(135deg,#ffffffcc,currentColor);box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.yellow .facts li:before{background:linear-gradient(135deg,#ff8a1c,#d4182f)}
+.ph{border:0;padding:9px;background:linear-gradient(160deg,#2b3b36,#0e1815);border-radius:38px;box-shadow:0 36px 60px -18px rgba(0,0,0,.55),0 0 0 1.5px rgba(255,255,255,.25) inset}
+.ph img{border-radius:29px}
+.ph:before{content:"";position:absolute;z-index:2;top:15px;left:50%;width:56px;height:7px;margin-left:-28px;border-radius:4px;background:rgba(0,0,0,.35)}
+.shots:before{content:"";position:absolute;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 70%);z-index:0}
+.yellow .shots:before{background:radial-gradient(circle,#fff6b8,rgba(255,246,184,0) 70%)}
+.sec-h{letter-spacing:0;text-shadow:0 3px 0 rgba(0,0,0,.12)}
+.yellow .sec-h{text-shadow:none}
+.swatches i{border:0;box-shadow:0 4px 0 rgba(0,0,0,.25),0 0 0 3px rgba(255,255,255,.9) inset}
+.final h2{text-shadow:0 3px 0 rgba(255,255,255,.4)}
+footer{background:#0d1815}
+@media(max-width:820px){.band+.band:before,.ticker+.band:before{height:16px;background-size:28px 16px;background-image:radial-gradient(circle 14px at 14px 0,var(--prev,#14231f) 13px,transparent 14px)}}
+.crop img{aspect-ratio:572/800;object-fit:cover;object-position:top}
+.hero.blue{background:radial-gradient(120% 90% at 78% 18%,#4aa3ff 0%,#2a6df0 42%,#173fb8 78%,#0e2a85 100%)}
+.hero .btn.o{border-color:#fff}
+</style>
+</head>
+<body>
+<header class="band blue hero" id="top">
+  <nav><div class="wrap">
+    <a class="brand" href="#top" data-en="Tooti">طوطی</a>
+    <div class="navr">
+      <a href="#inbox" data-en="Inbox">صندوق</a>
+      <a href="#assistant" data-en="Assistant">دستیار</a>
+      <a href="#themes" data-en="Themes">پوسته‌ها</a>
+      <button class="lang" id="lang" type="button" aria-label="Switch language">EN</button>
+    </div>
+  </div></nav>
+  <div class="wrap">
+    <div class="copy">
+      <span class="word" data-en="Tooti">طوطی</span>
+      <h1 data-en="Your messengers on one branch." >پیام‌رسان‌هایت روی یک شاخه.</h1>
+      <p class="lede" data-en="In Persian stories the parrot is the bird that repeats every word it hears. Tooti does that for your chats: it brings them together in one app and adds an assistant that helps.">در قصه‌های ما طوطی پرنده‌ای است که هر حرفی را می‌شنود دوباره می‌گوید. طوطی همین کار را با گفتگوهایت می‌کند: آن‌ها را در یک برنامه کنار هم می‌آورد و دستیاری هم به تو می‌دهد.</p>
+      <div class="cta">
+        <a class="btn" href="__APP_URL__" data-en="Open Tooti">باز کردن طوطی</a>
+        <a class="btn o" href="#inbox" data-en="See the app">برنامه را ببین</a>
+      </div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="bub b1" style="--c:var(--cyan)"><b>Telegram</b><i></i><i></i></div>
+      <div class="bub b2" style="--c:var(--green)"><b>WhatsApp</b><i></i><i></i></div>
+      <div class="bub b3" style="--c:var(--orange)"><b>Slack</b><i></i><i></i></div>
+      <svg class="bird" viewBox="40 80 520 590" role="img" aria-label="A scarlet macaw perched on a branch">
+        <defs>
+          <linearGradient id="gBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f04458"/><stop offset=".55" stop-color="#d4182f"/><stop offset="1" stop-color="#a50f26"/></linearGradient>
+          <radialGradient id="gHead" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ff6577"/><stop offset=".5" stop-color="#e02137"/><stop offset="1" stop-color="#b8112a"/></radialGradient>
+          <linearGradient id="gYel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe35c"/><stop offset="1" stop-color="#ffb800"/></linearGradient>
+          <linearGradient id="gCy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fdbe6"/><stop offset="1" stop-color="#0c98ad"/></linearGradient>
+          <linearGradient id="gBl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f7bff"/><stop offset="1" stop-color="#1b37a8"/></linearGradient>
+          <linearGradient id="gBeak" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6e2"/><stop offset="1" stop-color="#d9c9a4"/></linearGradient>
+          <linearGradient id="gLeg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa29e"/><stop offset="1" stop-color="#5f6762"/></linearGradient>
+        </defs>
+        <!-- tail: two long feathers with shafts, hanging behind the branch -->
+        <g stroke="#3b0a13" stroke-width="4" stroke-linejoin="round">
+          <path d="M392 548 C446 578 486 632 496 696 C440 684 398 632 366 574Z" fill="url(#gBody)"/>
+          <path d="M352 556 C380 600 384 650 366 706 C330 672 314 612 322 564Z" fill="url(#gBl)"/>
+          <path d="M318 562 C326 610 312 664 282 704 C254 660 258 604 282 564Z" fill="url(#gCy)"/>
+        </g>
+        <g stroke="#3b0a13" stroke-width="2.5" stroke-linecap="round" opacity=".5" fill="none"><path d="M400 560 C440 600 470 640 486 686"/><path d="M342 566 C364 620 366 664 360 696"/><path d="M300 572 C304 620 296 662 282 694"/></g>
+        <!-- one silhouette: outline underlay, then fills -->
+        <g fill="#3b0a13" stroke="#3b0a13" stroke-width="13" stroke-linejoin="round">
+          <path d="M250 250 C400 240 470 380 430 500 C410 570 330 596 290 556 C230 490 190 330 250 250Z"/>
+          <ellipse cx="268" cy="290" rx="74" ry="86"/><circle cx="245" cy="215" r="98"/>
+          <path d="M214 130 q-6 -34 16 -44 q4 22 -4 46Z M244 122 q4 -36 30 -40 q-2 24 -14 44Z M272 130 q18 -28 42 -22 q-10 22 -30 36Z"/>
+        </g>
+        <g>
+          <path d="M250 250 C400 240 470 380 430 500 C410 570 330 596 290 556 C230 490 190 330 250 250Z" fill="url(#gBody)"/>
+          <ellipse cx="268" cy="290" rx="74" ry="86" fill="url(#gHead)"/>
+          <circle cx="245" cy="215" r="98" fill="url(#gHead)"/>
+          <path d="M214 130 q-6 -34 16 -44 q4 22 -4 46Z M244 122 q4 -36 30 -40 q-2 24 -14 44Z M272 130 q18 -28 42 -22 q-10 22 -30 36Z" fill="#e02137"/>
+        </g>
+        <!-- chest highlight and feather scallops -->
+                <g fill="none" stroke="#8a0c20" stroke-width="3.5" stroke-linecap="round" opacity=".6">
+          <path d="M252 336 q14 10 28 0"/><path d="M284 346 q14 10 28 0"/><path d="M246 366 q14 10 28 0"/><path d="M278 378 q14 10 28 0"/><path d="M252 400 q14 10 28 0"/><path d="M286 412 q14 10 28 0"/>
+        </g>
+        <!-- wing: shoulder, yellow rows, blue flight feathers -->
+        <g stroke="#3b0a13" stroke-width="4" stroke-linejoin="round">
+          <path d="M326 338 C410 336 456 414 430 508 C400 548 336 532 314 466 C302 410 306 366 326 338Z" fill="url(#gBody)"/>
+          <path d="M334 372 C404 372 442 438 424 508 C398 536 346 522 328 470 C318 430 320 394 334 372Z" fill="url(#gYel)"/>
+          <path d="M344 428 C398 430 428 486 414 552 C388 574 346 560 332 510 C326 476 332 442 344 428Z" fill="url(#gCy)"/>
+          <path d="M352 488 C396 492 420 540 410 604 C386 626 350 612 342 566 C338 532 342 498 352 488Z" fill="url(#gBl)"/>
+        </g>
+        <g fill="none" stroke="#3b0a13" stroke-width="2.5" stroke-linecap="round" opacity=".45">
+          <path d="M350 392 q30 6 54 40"/><path d="M342 430 q36 10 58 52"/><path d="M370 520 q16 30 14 76"/><path d="M356 380 q-8 40 4 84"/>
+        </g>
+        <!-- face -->
+        <ellipse cx="206" cy="222" rx="58" ry="48" fill="#fffdf6" stroke="#3b0a13" stroke-width="4"/>
+        <g stroke="#c9526a" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".75">
+          <path d="M164 246 q10 6 20 0 m14 4 q10 6 20 0 m14 -2 q10 6 20 0"/><path d="M172 232 q8 5 16 0 m16 4 q8 5 16 0 m16 -2 q8 5 16 0"/>
+        </g>
+        <circle cx="196" cy="205" r="18" fill="#ffe35c" stroke="#3b0a13" stroke-width="4"/>
+        <circle cx="193" cy="205" r="9" fill="#14231f"/><circle cx="189" cy="200" r="3.2" fill="#fff"/>
+        <ellipse class="lid" cx="196" cy="205" rx="19" ry="19" fill="#fffdf6" stroke="#3b0a13" stroke-width="3" style="transform:scaleY(0)"/>
+        <!-- beak -->
+        <path d="M160 160 C102 148 60 200 84 264 C96 292 124 284 128 258 C130 232 146 222 172 222Z" fill="url(#gBeak)" stroke="#3b0a13" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M118 176 C100 184 90 206 92 226" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+        <path d="M128 258 C138 286 168 292 184 268 L172 222 C148 222 130 232 128 258Z" fill="#2b2f2d" stroke="#3b0a13" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M84 264 C92 276 106 278 116 270" fill="none" stroke="#3b0a13" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="124" cy="194" rx="5" ry="7" fill="#3b0a13"/>
+        <!-- legs and toes gripping the branch -->
+        <g stroke="#3b0a13" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+          <rect x="278" y="566" width="18" height="62" rx="8" fill="url(#gLeg)"/><rect x="330" y="574" width="18" height="54" rx="8" fill="url(#gLeg)"/>
+          <path d="M258 632 q0 -12 12 -12 h40 q12 0 12 12 q0 10 -12 10 h-40 q-12 0 -12 -10Z" fill="url(#gLeg)"/>
+          <path d="M312 634 q0 -12 12 -12 h40 q12 0 12 12 q0 10 -12 10 h-40 q-12 0 -12 -10Z" fill="url(#gLeg)"/>
+          <path d="M280 626 v14 M292 624 v16 M334 628 v14 M346 626 v16 M283 580 h10 M283 594 h10 M335 586 h10 M335 600 h10" fill="none" stroke-width="3" opacity=".6"/>
+        </g>
+      </svg>
+      <div class="branch near" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="branch wide" aria-hidden="true"></div>
+</header>
+<div class="ticker">
+  <div class="marq" id="marq" aria-hidden="true"></div>
+  <p class="tnote" data-en="Telegram, WhatsApp, Slack and Discord today. More networks are being tested before they are listed here.">تلگرام، واتساپ، اسلک و دیسکورد همین حالا. شبکه‌های دیگر در دست آزمایش‌اند و بعد از آزمایش اینجا اضافه می‌شوند.</p>
+</div>
+
+<section class="band yellow" id="inbox"><div class="wrap split">
+  <div>
+    <h2 class="sec-h" data-en="One inbox, every chat in its own colour">یک صندوق، هر گفتگو با رنگ خودش</h2>
+    <p class="sec-p" data-en="Add a network by signing in inside Tooti, then read and answer from one chat screen.">شبکه را با ورود از داخل خود طوطی اضافه کن و از یک صفحهٔ گفتگو بخوان و جواب بده.</p>
+    <ul class="facts">
+      <li><span><b data-en="No cookies, no tokens">بدون کوکی و توکن</b><span data-en="You sign in the way you normally do. Nothing to copy or paste." >مثل همیشه وارد می‌شوی. چیزی برای کپی و چسباندن نیست.</span></span></li>
+      <li><span><b data-en="The chat you know">گفتگویی که بلدی</b><span data-en="Replies, edits, reactions, polls, voice messages, files and link previews on every network that supports them.">پاسخ، ویرایش، واکنش، نظرسنجی، پیام صوتی، فایل و پیش‌نمایش لینک در هر شبکه‌ای که پشتیبانی کند.</span></span></li>
+      <li><span><b data-en="Search across them">جستجو در همه</b><span data-en="One search through the chats and messages of every network you added.">یک جستجو در گفتگوها و پیام‌های همهٔ شبکه‌هایی که اضافه کرده‌ای.</span></span></li>
+    </ul>
+  </div>
+  <div class="shots" aria-label="Tooti screens, shown in Persian with example chats">
+    <div class="ph p1"><img src="img/chats-dark.webp" alt="Chats list in dark theme" width="572" height="1254" loading="lazy"></div>
+    <div class="ph p2"><img src="img/chat.webp" alt="A chat with replies and a picture" width="572" height="1254"></div>
+    <div class="ph p3"><img src="img/room.webp" alt="A room with an agent answering" width="571" height="1254" loading="lazy"></div>
+  </div>
+</div></section>
+
+<section class="band green" id="assistant"><div class="wrap split">
+  <div class="shots one"><div class="ph crop"><img src="img/today.webp" alt="The Today page with tasks" width="572" height="1254" loading="lazy"></div></div>
+  <div>
+    <h2 class="sec-h" data-en="An assistant that has read the room">دستیاری که اتاق را می‌شناسد</h2>
+    <p class="sec-p" data-en="Ask Tooti to find a message, tell you what you missed, or look after something on a schedule.">از طوطی بخواه پیامی را پیدا کند، بگوید چه چیزی را از دست داده‌ای، یا کاری را طبق زمان‌بندی دنبال کند.</p>
+    <ul class="facts">
+      <li><span><b data-en="Agents in your chats">عامل‌ها در گفتگوهایت</b><span data-en="Mention an agent in a chat and it answers there.">در گفتگو یک عامل را صدا بزن؛ همان‌جا جواب می‌دهد.</span></span></li>
+      <li><span><b data-en="Routines">روتین‌ها</b><span data-en="Set a task to repeat, and see what is next in Today.">کاری را تکرارشونده کن و کارهای بعدی را در «امروز» ببین.</span></span></li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band red" id="themes"><div class="wrap split">
+  <div>
+    <h2 class="sec-h" data-en="Colourful, like the bird">رنگارنگ، مثل خود طوطی</h2>
+    <p class="sec-p" data-en="Pick a theme and an accent colour, light or dark, right to left or left to right. Or design your own in the theme studio.">یک پوسته و رنگ برگزین، روشن یا تیره، راست‌به‌چپ یا چپ‌به‌راست. یا در استودیوی پوسته خودت یکی بساز.</p>
+    <div class="swatches" aria-hidden="true"><i style="--c:#d4182f"></i><i style="--c:#ff8a1c"></i><i style="--c:#ffc81f"></i><i style="--c:#0a9d58"></i><i style="--c:#12b8c8"></i><i style="--c:#2349c9"></i></div>
+  </div>
+  <div class="shots one"><div class="ph"><img src="img/themes.webp" alt="The themes page" width="572" height="1254" loading="lazy"></div></div>
+</div></section>
+
+<section class="band orange final"><div class="wrap">
+  <h2 data-en="Give your chats a branch to sit on.">برای گفتگوهایت یک شاخه بگذار.</h2>
+  <p data-en="Open Tooti and add your first network.">طوطی را باز کن و اولین شبکه‌ات را اضافه کن.</p>
+  <div class="cta"><a class="btn" href="__APP_URL__" data-en="Open Tooti">باز کردن طوطی</a></div>
+</div></section>
+
+<footer><div class="wrap"><span data-en="Tooti · the parrot that repeats your messages">طوطی · پرنده‌ای که پیام‌هایت را تکرار می‌کند</span><span data-en="Screens are shown in Persian with example chats.">صفحه‌ها با گفتگوهای نمونه نشان داده شده‌اند.</span></div></footer>
+
+<script>
+(function(){
+
+  // decorative fronds and feathers behind the bands (generated, so they stay editable)
+  function frond(n,len,w){var h='';for(var i=0;i<n;i++){var t=(i+1)/(n+1),y=-t*len,l=w*(1-Math.abs(t-.45)*1.1);
+    h+='<ellipse cx="'+(l/2+6)+'" cy="'+y+'" rx="'+l/2+'" ry="'+(len/n*.55)+'" transform="rotate(-24 6 '+y+')"/><ellipse cx="'+(-l/2-6)+'" cy="'+y+'" rx="'+l/2+'" ry="'+(len/n*.55)+'" transform="rotate(24 -6 '+y+')"/>';}
+    return '<path d="M0 0 C-4 '+(-len*.5)+' 2 '+(-len*.8)+' 0 '+(-len)+'" stroke="currentColor" stroke-width="5" fill="none"/>'+h;}
+  function deco(host,css,color,op,rot,len,w,n){var d=document.createElement('div');d.className='deco';d.setAttribute('aria-hidden','true');d.style.cssText=css+';color:'+color+';opacity:'+op;
+    d.innerHTML='<svg width="'+(w*2+40)+'" height="'+(len+20)+'" viewBox="'+(-w-20)+' '+(-len-10)+' '+(w*2+40)+' '+(len+20)+'" fill="currentColor" style="transform:rotate('+rot+'deg);transform-origin:50% 100%;overflow:visible">'+frond(n,len,w)+'</svg>';host.appendChild(d)}
+  var hero=document.getElementById('top');
+  deco(hero,'left:-60px;bottom:40px','#0a2a7a',.4,28,520,150,9);
+  deco(hero,'right:-90px;top:60px','#0a2a7a',.35,-130,480,140,9);
+  deco(hero,'right:30%;bottom:20px','#8cc4ff',.18,-18,300,90,8);
+  var bands=document.querySelectorAll('section.band');
+  deco(bands[0],'right:-70px;bottom:-20px','#ff8a1c',.4,-24,420,120,9);
+  deco(bands[1],'left:-80px;bottom:-30px','#12b8c8',.28,26,480,130,9);
+  deco(bands[2],'right:-90px;bottom:-30px','#12b8c8',.35,-22,460,130,9);
+  deco(bands[3],'left:-60px;top:-30px','#ff7d8b',.4,160,360,100,8);
+  var nets=['Telegram','WhatsApp','Slack','Discord'],h='';
+  for(var r=0;r<2;r++)nets.forEach(function(n){h+='<span>'+n+'</span>'});
+  var m=document.getElementById('marq');m.innerHTML=h+h;
+  var els=[].slice.call(document.querySelectorAll('[data-en]'));
+  els.forEach(function(e){e.setAttribute('data-fa',e.textContent)});
+  var btn=document.getElementById('lang');
+  function set(l){
+    var d=document.documentElement;d.lang=l;d.dir=l==='fa'?'rtl':'ltr';
+    els.forEach(function(e){e.textContent=e.getAttribute('data-'+l)});
+    btn.textContent=l==='fa'?'EN':'فارسی';
+    document.title=l==='fa'?'طوطی':'Tooti';
+  }
+  btn.addEventListener('click',function(){set(document.documentElement.lang==='fa'?'en':'fa')});
+})();
+</script>
+</body>
+</html>

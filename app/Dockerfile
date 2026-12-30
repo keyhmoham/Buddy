@@ -72,4 +72,7 @@ COPY deploy/render-api-conf.sh /usr/local/bin/tooti-render-api-conf
 COPY deploy/docker-entrypoint.d/15-tooti-web.sh /docker-entrypoint.d/15-tooti-web.sh
 RUN chmod 755 /usr/local/bin/tooti-render-api-conf /docker-entrypoint.d/15-tooti-web.sh
 COPY --from=build /src/build/web /usr/share/nginx/html
+# The landing page, served at /welcome/ (deploy/nginx.conf).
+COPY landing /usr/share/nginx/html/welcome
+COPY deploy/landing.conf.template /etc/nginx/tooti-landing.template
 EXPOSE 80
