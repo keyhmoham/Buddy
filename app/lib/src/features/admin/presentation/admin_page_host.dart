@@ -13,8 +13,8 @@ import '../../../design/widgets/skeleton.dart';
 import '../../../shared/console/console_rows.dart';
 import '../../../shared/console/console_table.dart';
 import '../../../shared/console/console_text.dart';
-import '../../../shared/pet/pet_look.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../../../shared/widgets/bot_avatar.dart';
 import 'admin_calls.dart';
 import 'admin_format.dart';
 
@@ -207,7 +207,7 @@ class AdminPageHostState extends State<AdminPageHost> {
         AppAvatar(
           name,
           size: 36,
-          avatar: avatar.isNotEmpty ? avatar : (agentId.isEmpty ? '' : petLookFor(agentId).encoded),
+          avatar: avatar.isNotEmpty ? avatar : agentFallbackAvatar(name),
         )
       else
         AppAvatar(name, size: 36, icon: icon, avatar: avatar),
