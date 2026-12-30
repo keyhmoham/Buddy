@@ -27,7 +27,7 @@ mixin _RoomChatMessageActions on _RoomChatBase {
       if (m.body.trim().isNotEmpty) (AppIcons.copy, appL10n.data('Copy text'), 'copy'),
       if (mine && widget.onEdit != null && canWrite && (actionsApi?.canEdit(m) ?? true) && m.body.trim().isNotEmpty)
         (AppIcons.pencil, appL10n.data('Edit'), 'edit'),
-      if (mine && canSocial && actionsApi.canAskReaders(m)) (AppIcons.checkCheck, context.l10n.seenBy, 'readers'),
+      if (mine && canSocial && actionsApi.canAskReaders(m)) (AppIcons.eye, context.l10n.seenBy, 'readers'),
       if (m.edited && (actionsApi?.canViewEditHistory ?? true))
         (AppIcons.history, appL10n.data('Edit history'), 'history'),
       if (canSocial && actionsApi.canKeep && !mine && m.attachments.isNotEmpty)
