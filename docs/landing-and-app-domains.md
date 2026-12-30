@@ -44,5 +44,5 @@ app). Web users sign in again once. The Android app does not depend on the web a
 - Messenger sign-in windows and sign-in with a provider (`/oauth.html`, `/sso/complete`): a provider app registered with a fixed return
   address needs `https://app.tooti.site/oauth.html` (and the SSO return) added next to the old one.
 - Bale payments: the page calls `/_tooti/` on its own address, which works on the app address too; check a test purchase.
-- Anything that prints the web address for people (emails, invites) comes from the node's `DECILLION_PUBLIC_URL`; point it where you want
-  people to open the app.
+- Links the node prints for people (emails, invites) are built from the node's `DECILLION_PUBLIC_URL`. This was not traced for every
+  kind of link, so open one of each after switching and make sure it lands on the app address.
