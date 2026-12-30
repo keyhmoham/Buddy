@@ -329,6 +329,7 @@ abstract final class BackendCapabilities {
       'message_delete',
       'message_edit',
       'message_edits',
+      'message_readers',
       'message_hide',
       'message_keep',
       'message_list',

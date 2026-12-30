@@ -96,6 +96,8 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
         workingDetail: talk.page.workingDetail,
         typing: talk.page.typing,
         onTyping: does.typing,
+        receiptOf: talk.receiptOf,
+        onRead: does.markRead,
         loading: talk.waiting,
         me: ref.watch(accountIdProvider),
         spaceId: open.spaceId,

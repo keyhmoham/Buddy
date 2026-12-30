@@ -6,6 +6,7 @@ import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/cached_image.dart';
 import '../../../../core/utils/format_bytes.dart';
+import '../../../../data/local_messenger/room_sync.dart' show isLocalChat;
 import '../../../../data/messenger_plugins/plugin_contract.dart';
 import '../../../../data/repositories/messenger_repository.dart';
 import '../../../../data/services/messenger_api.dart';
@@ -20,6 +21,7 @@ import '../../../../domain/models/messenger.dart';
 import '../../../../domain/models/messenger_group.dart';
 import '../../../../domain/models/messenger_message.dart';
 import '../../../../domain/models/reaction_choices.dart';
+import '../../../../domain/models/receipt.dart';
 import '../../../../domain/models/room_message.dart';
 import '../../../../domain/models/uploaded_file.dart';
 import '../../../../shared/widgets/chat_avatar.dart';
@@ -207,17 +209,10 @@ Widget _flag(BuildContext context, IconData icon, String text, Color fg) => Row(
 /// The Decillion chat screen's actions, answered by a connected network: what the network cannot
 /// do is switched off from the chat's own capabilities, so the screen does not offer it.
 class BridgedChatActions extends RoomChatActions {
-  BridgedChatActions({
-    required this.repo,
-    required this.api,
-    required this.chatId,
-    this.onError,
-    this.onThreadStarted,
-  });
+  BridgedChatActions({required this.repo, required this.api, required this.chatId, this.onError, this.onThreadStarted});
 
   /// Told when a thread was started under a message, with the thread's chat id (the page opens it).
   final void Function(String chatId)? onThreadStarted;
-
 
   final MessengerRepository repo;
   final MessengerApi api;
@@ -417,10 +412,28 @@ class BridgedChatActions extends RoomChatActions {
   Future<Uint8List> mediaBytes(UploadedFile file) async => file.bytes ?? Uint8List(0);
 
   @override
-  ImageProvider<Object>? avatarOf(RoomMessage m) {
+  bool canAskReaders(RoomMessage m) {
     final b = _msg(m.id);
-    if (b == null || b.sender.avatar.isEmpty) return null;
-    final url = api.mediaUrl(b.sender.avatar);
+    return b != null &&
+        b.sender.me &&
+        !b.redacted &&
+        !repo.isUnconfirmed(m.id) &&
+        !isLocalChat(chatId) &&
+        _chat?.kind != 'dm' &&
+        (_caps.readReceipts || _caps.seenBy);
+  }
+
+  @override
+  Future<MessageReaders> readersOf(RoomMessage m) => api.messageReaders(_msg(m.id)!);
+
+  @override
+  ImageProvider<Object>? pictureOf(MessageReader reader) => _picture(reader.avatar);
+
+  @override
+  ImageProvider<Object>? avatarOf(RoomMessage m) => _picture(_msg(m.id)?.sender.avatar ?? '');
+
+  ImageProvider<Object>? _picture(String avatar) {
+    final url = avatar.isEmpty ? null : api.mediaUrl(avatar);
     return url == null ? null : cachedNetworkImage(url, cacheWidth: 160);
   }
 }

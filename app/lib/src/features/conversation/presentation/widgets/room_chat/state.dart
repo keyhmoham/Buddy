@@ -87,6 +87,14 @@ abstract class _RoomChatBase extends ConsumerState<RoomChat> implements ChatScro
 
   double _composerH = 0;
 
+  /// Whether the newest message is on screen, or nearly.
+  bool get _atEnd {
+    if (!_chatScroll.hasClients) return false;
+    final at = _chatScroll.position;
+    return at.hasContentDimensions && at.maxScrollExtent - at.pixels < 160;
+  }
+
+  void _tellRead();
   RoomChatActions? get _actions;
   void _typed(String _);
   void _toggleBotKeyboard();

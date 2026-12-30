@@ -8,6 +8,7 @@ import '../core/l10n/l10n.dart';
 import '../core/platform/platform_mode.dart';
 import '../core/utils/deferred_loader.dart';
 import '../data/providers.dart';
+import '../data/repositories/messengers.dart';
 import '../design/customization/theme_changes.dart';
 import '../design/customization/theme_pack_controller.dart';
 import '../design/layout/pane_layout.dart';

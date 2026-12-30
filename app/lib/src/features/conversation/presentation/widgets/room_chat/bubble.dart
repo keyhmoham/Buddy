@@ -88,7 +88,7 @@ mixin _RoomChatBubble on _RoomChatBase {
     final joinedBelow = sameRun(next);
     final time = localDigits(context, _msgTime(m.createdAt));
     final sender = _senderOf(m);
-    final seen = mine && widget.receipts && widget.peerSeenAt != null && !m.createdAt.isAfter(widget.peerSeenAt!);
+    final receipt = mine ? widget.receiptOf?.call(m) : null;
     // Every person's message sits in a bubble (yours tinted, theirs neutral);
     // what an agent writes is long-form and stays plain text on the page, under
     // its name. A direct chat has no avatars or names: it is two people.
@@ -97,7 +97,7 @@ mixin _RoomChatBubble on _RoomChatBase {
     // Telegram's own ink on its own bubbles; what an agent writes sits on the page, so it keeps the theme's.
     final fg = boxed ? tg.text(mine) : scheme.onSurface;
     final faint = boxed ? tg.time(mine) : fg.withValues(alpha: .6);
-    final bool direct = widget.receipts || widget.twoPeople;
+    final bool direct = widget.twoPeople;
     final images = m.attachments.where((f) => f.isImage && !f.isFolder).toList();
     final hasText = m.body.trim().isNotEmpty;
     // A photo (or photos) alone is the whole bubble: a thin frame, the time on the picture.
@@ -118,7 +118,7 @@ mixin _RoomChatBubble on _RoomChatBase {
         (media.isNotEmpty || (custom != null && (framing == BodyFraming.mediaOnly || framing == BodyFraming.mediaTop)));
     // The app's own design gives the time a line of its own under every message.
     // What the assistant writes is a page to read: no time under it.
-    final stampReserve = (m.edited ? 64.0 : 34.0) + (mine && widget.receipts ? 20 : 0);
+    final stampReserve = (m.edited ? 64.0 : 34.0) + (receipt != null ? 20 : 0);
     // The time sits at the end of the text it belongs to: an English message in the Persian app ends on the right, a
     // Persian one in the English app on the left, whatever the app's own direction is.
     final bodyDir = Directionality.of(context);
@@ -155,15 +155,9 @@ mixin _RoomChatBubble on _RoomChatBase {
           mainAxisSize: MainAxisSize.min,
           children: [
             label,
-            // In a direct chat, the caller's messages show whether the other side has read them.
-            if (mine && widget.receipts) ...[
+            if (receipt != null) ...[
               SizedBox(width: context.space(3)),
-              Icon(
-                seen ? AppIcons.checkCheck : AppIcons.check,
-                size: context.iconSize(15),
-                semanticLabel: seen ? context.l10n.seen : context.l10n.sent,
-                color: onPhoto ? Colors.white : (boxed ? tg.checkOut : faint),
-              ),
+              MessageTicks(receipt, color: onPhoto ? Colors.white : (boxed ? tg.checkOut : faint)),
             ],
           ],
         ),

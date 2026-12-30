@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../data/providers.dart';
+import '../../../data/repositories/messengers.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/gateway_exception.dart';
 import '../../../domain/models/messenger_login.dart';

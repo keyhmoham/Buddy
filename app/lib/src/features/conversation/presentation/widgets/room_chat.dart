@@ -38,6 +38,7 @@ import '../../../../design/widgets/surface_box.dart';
 import '../../../../domain/models/bot.dart';
 import '../../../../domain/models/mcp_directory.dart';
 import '../../../../domain/models/reaction_choices.dart';
+import '../../../../domain/models/receipt.dart';
 import '../../../../domain/models/room_message.dart';
 import '../../../../domain/models/room_work.dart';
 import '../../../../domain/models/uploaded_file.dart';
@@ -48,6 +49,7 @@ import '../../../../shared/rich_text/rich_post_content.dart';
 import '../../../../shared/widgets/avatar.dart';
 import '../../../../shared/widgets/bot_avatar.dart';
 import '../../../../shared/widgets/bot_picker.dart';
+import '../../../../shared/widgets/message_ticks.dart';
 import '../../../../shared/widgets/reaction_picker.dart';
 import '../../../assistant/presentation/assistant.dart';
 import '../../../assistant/presentation/attach_project_folder.dart';
@@ -64,6 +66,7 @@ import 'body_framing.dart';
 import 'forward_message_sheet.dart';
 import 'link_preview_card.dart';
 import 'message_edit_history.dart';
+import 'message_readers_sheet.dart';
 import 'room_chat_chrome.dart';
 import 'room_chat_drafts.dart';
 import 'room_chat_proxy_button.dart';
@@ -82,6 +85,7 @@ part 'room_chat/composer.dart';
 part 'room_chat/message_actions.dart';
 part 'room_chat/message_list.dart';
 part 'room_chat/people.dart';
+part 'room_chat/reading.dart';
 part 'room_chat/scrolling.dart';
 part 'room_chat/state.dart';
 part 'room_chat/voice_message.dart';
@@ -120,10 +124,10 @@ class RoomChat extends ConsumerStatefulWidget {
     this.onReport,
     this.onTyping,
     this.typing = const [],
-    this.receipts = false,
     this.plainAgents = false,
     this.twoPeople = false,
-    this.peerSeenAt,
+    this.receiptOf,
+    this.onRead,
     this.composerNotice,
     this.composerBar,
     this.headerActions = const [],
@@ -218,17 +222,21 @@ class RoomChat extends ConsumerStatefulWidget {
   /// Display names of the others typing now.
   final List<String> typing;
 
-  /// Whether the caller's messages show sent / seen ticks (a direct chat
-  /// with a person), and how far the other side has read (null: nothing yet).
-  final bool receipts;
-
   /// A talk with one agent: what it writes lies on the page itself, without a
   /// bubble, a face or a name. In a room an agent has a bubble like anyone.
   final bool plainAgents;
 
   /// A talk between two people: faces and names would only repeat the header.
   final bool twoPeople;
-  final DateTime? peerSeenAt;
+
+  /// What the ticks of a message the caller wrote are drawn from ([MessageTicks]).
+  /// Null, itself or its answer, where there is nobody to see it.
+  final Receipt? Function(RoomMessage message)? receiptOf;
+
+  /// Called when the caller has the end of the list before them and something
+  /// there is new since the last time: everything in the list is read. When it
+  /// fails it is called again.
+  final Future<void> Function()? onRead;
 
   /// Shown instead of the composer when no one can write (a blocked chat).
   final String? composerNotice;
@@ -321,6 +329,7 @@ class RoomChat extends ConsumerStatefulWidget {
 
 class RoomChatState extends _RoomChatBase
     with
+        _RoomChatReading,
         _RoomChatScrolling,
         _RoomChatAgentWork,
         _RoomChatWriting,
@@ -451,6 +460,7 @@ class RoomChatState extends _RoomChatBase
       if (m.senderIsAgent) _repliesFor = m.id;
       break;
     }
+    _toldUpTo(messages);
     final working = _workingIndicator();
     if (widget.flat) {
       // The list ends above the composer however tall it is (a bot's keyboard makes it taller).

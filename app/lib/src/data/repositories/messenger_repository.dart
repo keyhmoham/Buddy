@@ -43,7 +43,7 @@ class Visit {
 /// The person's chats on other networks.
 class MessengerRepository extends _MessengerBase
     with _MessengerChatList, _MessengerConversation, _MessengerSending, _MessengerLive {
-  MessengerRepository(super.api, {super.syncEvery, super.syncTries, super.typingTimeout});
+  MessengerRepository(super.api, {super.syncEvery, super.syncTries, super.typingTimeout, super.onRead});
 
   /// Forgets everything held for the account that was signed in (sign-out, or another account): the chats, their
   /// messages and the networks. Screens still open read the empty state and the next account's first read fills it.
@@ -120,7 +120,7 @@ class _Overlay {
 
 class _Echo {
   _Echo(this.message);
-  final BridgedMessage message;
+  BridgedMessage message;
   String? confirmedId;
 }
 

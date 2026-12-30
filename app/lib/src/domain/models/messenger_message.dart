@@ -1,4 +1,5 @@
 import 'messenger_json.dart';
+import 'receipt.dart';
 
 class BridgedSender {
   const BridgedSender({required this.id, required this.name, this.avatar = '', this.me = false});
@@ -295,6 +296,9 @@ class ButtonResult {
   }
 }
 
+/// A page of a chat's messages, where the one before it starts, and how far others have read the chat.
+typedef HistoryPage = ({List<BridgedMessage> messages, String next, int readMark});
+
 class BridgedMessage {
   const BridgedMessage({
     required this.id,
@@ -322,6 +326,9 @@ class BridgedMessage {
     this.expiresAt = 0,
     this.native = const {},
     this.plugin,
+    this.mark = 0,
+    this.seen = false,
+    this.sending = false,
   });
   final String id;
   final String chatId;
@@ -354,6 +361,21 @@ class BridgedMessage {
   final bool forwarded, viewOnce, pinned, starred;
   final int expiresAt;
 
+  /// Where it stands in the chat when its time is too coarse to say so (0: the time does), and whether it is known to be
+  /// seen by itself, on a network that tells of single messages.
+  final int mark;
+  final bool seen;
+
+  /// Its place against the chat's read mark.
+  int get place => mark > 0 ? mark : ts;
+
+  /// The person's, drawn at once and still on its way.
+  final bool sending;
+
+  /// What its ticks are drawn from, in a chat that [tells] who read it.
+  Receipt receipt({required bool tells}) =>
+      Receipt(chat: tells ? chatId : '', place: place, seen: seen, sending: sending);
+
   /// What the network's bridge added (fi.mau.*, com.beeper.*, org.matrix.msc*): the data a plugin draws from.
   final Map<String, dynamic> native;
 
@@ -373,6 +395,8 @@ class BridgedMessage {
     BridgedPoll? poll,
     bool? pinned,
     bool? starred,
+    bool? seen,
+    bool? sending,
   }) => BridgedMessage(
     id: id,
     chatId: chatId,
@@ -399,6 +423,9 @@ class BridgedMessage {
     expiresAt: expiresAt,
     native: native,
     plugin: plugin,
+    mark: mark,
+    seen: seen ?? this.seen,
+    sending: sending ?? this.sending,
   );
 
   factory BridgedMessage.fromJson(Map<String, dynamic> j) => BridgedMessage(
@@ -438,6 +465,8 @@ class BridgedMessage {
     pinned: messengerBool(j['pinned']),
     starred: messengerBool(j['starred']),
     expiresAt: messengerInt(j['expires_at']),
+    mark: messengerInt(j['mark']),
+    seen: messengerBool(j['seen']),
     native: j['native'] is Map ? (j['native'] as Map).cast<String, dynamic>() : const {},
     plugin: j['plugin'] is Map && (j['plugin'] as Map).isNotEmpty ? (j['plugin'] as Map).cast<String, dynamic>() : null,
   );
@@ -461,7 +490,14 @@ List<BridgedMessage> orderMessages(Iterable<BridgedMessage> messages) {
 
 /// What became of a forward to one chat, as the node tells it.
 class ForwardResult {
-  const ForwardResult({required this.to, required this.ok, this.mode = '', this.sent = 0, this.error = '', this.skipped = 0});
+  const ForwardResult({
+    required this.to,
+    required this.ok,
+    this.mode = '',
+    this.sent = 0,
+    this.error = '',
+    this.skipped = 0,
+  });
   final String to;
   final bool ok;
 

@@ -20923,6 +20923,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Messages go to any chat, on any messenger. Files travel with them.'**
   String get forwardAcrossHint;
+
+  /// No description provided for @seenBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen by'**
+  String get seenBy;
+
+  /// No description provided for @seenByNobodyYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has seen it yet.'**
+  String get seenByNobodyYet;
+
+  /// No description provided for @seenBySomeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Others may have seen it too: not everyone lets it be known.'**
+  String get seenBySomeUnknown;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

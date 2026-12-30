@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../domain/models/messenger.dart';
 import '../../../domain/models/reaction_choices.dart';
+import '../../../domain/models/receipt.dart';
 import '../../../domain/models/room_message.dart';
 import '../../../domain/models/uploaded_file.dart';
 
@@ -42,6 +43,13 @@ abstract class RoomChatActions {
   /// Per-message permissions. Defaults follow what the screen was given callbacks for.
   bool canReplyTo(RoomMessage m) => true;
   bool canEdit(RoomMessage m) => true;
+
+  /// Whether it can be asked who has read [m], which the person wrote; in a talk of two the ticks say it all.
+  bool canAskReaders(RoomMessage m) => false;
+  Future<MessageReaders> readersOf(RoomMessage m) async => const MessageReaders([], complete: false);
+
+  /// The picture of someone in [readersOf]; null when their [MessageReader.avatar] is a stored file's id, or there is none.
+  ImageProvider<Object>? pictureOf(MessageReader reader) => null;
   bool canDelete(RoomMessage m, {required bool mine, required bool moderator}) => mine || moderator;
 
   Future<void> react(RoomMessage m, String emoji);
@@ -114,6 +122,12 @@ class ServiceChatActions extends RoomChatActions {
   @override
   Future<void> react(RoomMessage m, String emoji) =>
       direct ? service.dmReact(m.id, emoji: emoji) : service.messageReact(spaceId, m.id, emoji: emoji);
+
+  @override
+  bool canAskReaders(RoomMessage m) => !direct;
+
+  @override
+  Future<MessageReaders> readersOf(RoomMessage m) => service.fetchMessageReaders(m.id);
 
   @override
   Future<void> hide(RoomMessage m) => direct ? service.dmHide(m.id) : service.messageHide(spaceId, m.id);

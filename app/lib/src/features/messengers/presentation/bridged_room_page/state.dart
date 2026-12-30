@@ -25,8 +25,6 @@ abstract class _BridgedRoomPageBase extends ConsumerState<BridgedRoomPage> {
 
   late final int _unreadAtOpen;
 
-  String _lastSeen = '';
-
   bool _prefetching = false;
 
   String _pressing = '';

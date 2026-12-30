@@ -4,6 +4,7 @@ import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/data/providers.dart';
 import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
+import 'package:buddy/src/data/repositories/messengers.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
 import 'package:buddy/src/data/services/messenger_api.dart';
 import 'package:buddy/src/data/services/session.dart';

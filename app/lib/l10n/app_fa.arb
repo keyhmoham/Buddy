@@ -4243,5 +4243,8 @@
   "forwardDecillionFilter": "دسیلیون",
   "forwardSelectedCount": "{count} انتخاب شد",
   "forwardSkippedCount": "{count, plural, other{{count} پیام منتقل نشد}}",
-  "forwardAcrossHint": "پیام‌ها به هر گفتگو در هر پیام‌رسانی می‌روند و فایل‌ها هم همراهشان هستند."
+  "forwardAcrossHint": "پیام‌ها به هر گفتگو در هر پیام‌رسانی می‌روند و فایل‌ها هم همراهشان هستند.",
+  "seenBy": "دیده‌شده توسط",
+  "seenByNobodyYet": "هنوز کسی آن را ندیده است.",
+  "seenBySomeUnknown": "شاید دیگران هم دیده باشند؛ همه اجازه نمی‌دهند این معلوم شود."
 }

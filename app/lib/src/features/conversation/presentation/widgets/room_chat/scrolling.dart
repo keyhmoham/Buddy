@@ -24,7 +24,7 @@ mixin _RoomChatScrolling on _RoomChatBase {
     // Do not overwrite a saved session with a half-restored / unloaded list.
     if (!_didRestore && _restore != null) return;
     final pos = _chatScroll.position;
-    final nearBottom = pos.maxScrollExtent - pos.pixels < 160;
+    final nearBottom = _atEnd;
     _pinToBottom = nearBottom;
     RoomChatScrollStore.save(
       spaceId ?? widget.spaceId,
@@ -36,6 +36,7 @@ mixin _RoomChatScrolling on _RoomChatBase {
   void _onScroll() {
     if (!_chatScroll.hasClients) return;
     _persistScroll();
+    _tellRead();
     if (widget.onLoadOlder == null || !widget.hasMore || widget.loadingOlder) {
       return;
     }

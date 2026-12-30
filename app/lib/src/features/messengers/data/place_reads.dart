@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/merge_feeds.dart';
-import '../../../data/providers.dart';
+import '../../../data/repositories/messengers.dart';
 import '../../../data/services/messenger_api.dart';
 import '../../../domain/models/found_at.dart';
 import '../../../domain/models/gateway_exception.dart';

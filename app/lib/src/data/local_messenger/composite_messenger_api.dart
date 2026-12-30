@@ -10,6 +10,7 @@ import '../../domain/models/messenger_group.dart';
 import '../../domain/models/messenger_login.dart';
 import '../../domain/models/messenger_message.dart';
 import '../../domain/models/reaction_choices.dart';
+import '../../domain/models/receipt.dart';
 import '../services/messenger_api.dart';
 import '../services/node_messenger_api.dart';
 import 'engine.dart';
@@ -193,7 +194,7 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, Messe
   }
 
   @override
-  Future<({List<BridgedMessage> messages, String next})?> cachedHistory(String chatId, {int limit = 40}) async {
+  Future<HistoryPage?> cachedHistory(String chatId, {int limit = 40}) async {
     if (isLocalChat(chatId)) return null;
     return node.cachedHistory(chatId, limit: limit);
   }
@@ -210,8 +211,7 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, Messe
   }
 
   @override
-  Future<({List<BridgedMessage> messages, String next})> history(String chatId, {String before = '', int limit = 40}) =>
-      isLocalChat(chatId)
+  Future<HistoryPage> history(String chatId, {String before = '', int limit = 40}) => isLocalChat(chatId)
       ? _guard(() => _local.history(chatId, before: before, limit: limit))
       : node.history(chatId, before: before, limit: limit);
 
@@ -271,6 +271,10 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, Messe
   Future<ReactionChoices> reactionChoices(String chatId) => isLocalChat(chatId)
       ? Future.error(const GatewayException('unsupported', 'A device chat answers from its caps.'))
       : node.reactionChoices(chatId);
+
+  @override
+  Future<MessageReaders> messageReaders(BridgedMessage message) =>
+      isLocalChat(message.chatId) ? throw _nodeOnly : node.messageReaders(message);
 
   @override
   Future<void> markRead(String chatId) =>

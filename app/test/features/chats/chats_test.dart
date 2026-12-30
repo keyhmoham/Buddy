@@ -49,7 +49,8 @@ class _Service extends FakeBuddyService {
       _take('pin ${chat.id} $pinned', (c) => c.copyWith(pinnedAt: pinned ? DateTime(2026) : null, clearPin: !pinned));
 
   @override
-  Future<void> markChatRead(ChatSummary chat, DateTime until) => _take('read ${chat.id}', (c) => c.copyWith(unread: 0));
+  Future<void> markChatRead(ChatSummary chat, DateTime until, {String room = ''}) =>
+      _take('read ${chat.id}', (c) => c.copyWith(unread: 0));
 
   @override
   Future<void> clearChat(String peer) => _take('delete $peer', null);

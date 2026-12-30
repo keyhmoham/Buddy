@@ -11,9 +11,11 @@ import '../../domain/models/gateway_exception.dart';
 import '../../domain/models/messenger.dart';
 import '../../domain/models/messenger_find.dart';
 import '../../domain/models/messenger_group.dart';
+import '../../domain/models/messenger_json.dart';
 import '../../domain/models/messenger_login.dart';
 import '../../domain/models/messenger_message.dart';
 import '../../domain/models/reaction_choices.dart';
+import '../../domain/models/receipt.dart';
 import 'messenger_api.dart';
 import 'remote_browser.dart' show windowUrl;
 
@@ -301,7 +303,7 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   }
 
   @override
-  Future<({List<BridgedMessage> messages, String next})?> cachedHistory(String chatId, {int limit = 40}) async {
+  Future<HistoryPage?> cachedHistory(String chatId, {int limit = 40}) async {
     final r = await _client.peek(_ns, 'history', body: {'chat': chatId, 'limit': limit});
     final j = r?.body;
     if (j is! Map) return null;
@@ -311,15 +313,12 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
           if (m is Map) BridgedMessage.fromJson(m.cast()),
       ],
       next: '${j['next'] ?? ''}',
+      readMark: messengerInt(j['read_mark']),
     );
   }
 
   @override
-  Future<({List<BridgedMessage> messages, String next})> history(
-    String chatId, {
-    String before = '',
-    int limit = 40,
-  }) async {
+  Future<HistoryPage> history(String chatId, {String before = '', int limit = 40}) async {
     final j = await _call('history', {'chat': chatId, 'limit': limit, if (before.isNotEmpty) 'before': before}, _slow);
     return (
       messages: [
@@ -327,6 +326,7 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
           if (m is Map) BridgedMessage.fromJson(m.cast()),
       ],
       next: '${j['next'] ?? ''}',
+      readMark: messengerInt(j['read_mark']),
     );
   }
 
@@ -547,6 +547,28 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   @override
   Future<void> markRead(String chatId) async {
     await _call('read', {'chat': chatId});
+  }
+
+  @override
+  Future<MessageReaders> messageReaders(BridgedMessage message) async {
+    final j = await _call('message_readers', {
+      'chat': message.chatId,
+      'event': message.id,
+      'mark': message.place,
+    }, _slow);
+    return MessageReaders([
+      for (final r in (j['readers'] as List? ?? const []))
+        if (r is Map && !messengerBool(r['me']))
+          MessageReader(
+            id: messengerStr(r['id']),
+            name: messengerStr(r['name']),
+            avatar: messengerStr(r['avatar']),
+            at: switch (messengerInt(r['at'])) {
+              final ms when ms > 0 => DateTime.fromMillisecondsSinceEpoch(ms),
+              _ => null,
+            },
+          ),
+    ], complete: j['complete'] != false);
   }
 
   @override

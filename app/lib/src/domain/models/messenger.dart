@@ -21,6 +21,7 @@ class BridgedCaps {
     this.maxText = 0,
     this.maxFileBytes = 0,
     this.readReceipts = false,
+    this.seenBy = false,
     this.typing = false,
     this.editMaxAgeSeconds = 0,
     this.editMaxCount = 0,
@@ -65,6 +66,9 @@ class BridgedCaps {
     this.noSendWhy = '',
   });
   final bool reply, edit, delete, reaction, thread, files, readReceipts, typing;
+
+  /// Who has read a message can be asked, though the network tells nothing of it by itself.
+  final bool seenBy;
   final int maxText;
   final int maxFileBytes;
 
@@ -108,6 +112,7 @@ class BridgedCaps {
       maxText: messengerInt(j['max_text']),
       maxFileBytes: messengerInt(j['max_file_bytes']),
       readReceipts: messengerBool(j['read_receipts']),
+      seenBy: messengerBool(j['seen_by']),
       typing: messengerBool(j['typing']),
       editMaxAgeSeconds: messengerInt(j['edit_max_age_s']),
       editMaxCount: messengerInt(j['edit_max_count']),
@@ -165,6 +170,7 @@ class BridgedChat {
     this.workspace = '',
     this.members = 0,
     this.unread = 0,
+    this.readMark = 0,
     this.last,
     this.activityAt = 0,
     this.request = false,
@@ -194,6 +200,9 @@ class BridgedChat {
   final String workspace;
   final int members;
   final int unread;
+
+  /// How far anyone else has read the chat, on the scale of [BridgedMessage.place]; 0 when nobody has, or nobody tells.
+  final int readMark;
   final BridgedMessage? last;
   final int activityAt;
   final bool request;
@@ -238,6 +247,7 @@ class BridgedChat {
     workspace: workspace,
     members: members,
     unread: unread ?? this.unread,
+    readMark: readMark,
     last: last ?? this.last,
     activityAt: activityAt ?? this.activityAt,
     request: request,
@@ -269,6 +279,7 @@ class BridgedChat {
     workspace: messengerStr(j['workspace']),
     members: messengerInt(j['members']),
     unread: messengerInt(j['unread']),
+    readMark: messengerInt(j['read_mark']),
     last: j['last'] is Map ? BridgedMessage.fromJson((j['last'] as Map).cast()) : null,
     activityAt: messengerInt(j['activity_at']),
     request: messengerBool(j['request']),
@@ -312,8 +323,15 @@ class GatewayEvent {
     this.count = 0,
     this.prefs,
     this.askedAt,
+    this.mark = 0,
+    this.seen = '',
   });
   final String type;
+
+  /// A `read` event: others have read the chat up to [mark], or, where the network speaks of single messages, the one
+  /// whose id is [seen].
+  final int mark;
+  final String seen;
 
   /// A `sync` event: which network's chat list it is about, whether it is `syncing` or `idle`,
   /// and how many chats the network has.
@@ -345,6 +363,8 @@ class GatewayEvent {
       platform: messengerStr(j['platform']),
       state: messengerStr(j['state']),
       count: j['count'] is num ? (j['count'] as num).toInt() : 0,
+      mark: messengerInt(j['mark']),
+      seen: messengerStr(j['seen']),
       prefs: switch (j['prefs']) {
         final Map<dynamic, dynamic> p => (
           pinned: messengerBool(p['pinned']),

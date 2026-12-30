@@ -20,6 +20,7 @@ class Workspace {
     this.lastSenderId = '',
     this.lastSenderName = '',
     this.lastAt,
+    this.lastSeen = false,
   });
 
   final String id;
@@ -60,6 +61,9 @@ class Workspace {
   final String lastSenderName;
   final DateTime? lastAt;
 
+  /// Whether anyone else has read it, when the caller wrote it.
+  final bool lastSeen;
+
   factory Workspace.fromJson(Map<String, dynamic> json) {
     final profile = json['profile'] is Map
         ? (json['profile'] as Map).cast<String, dynamic>()
@@ -92,6 +96,7 @@ class Workspace {
       lastSenderId: '${sender['id'] ?? ''}',
       lastSenderName: senderName,
       lastAt: DateTime.tryParse('${last['created_at'] ?? ''}')?.toLocal(),
+      lastSeen: last['seen'] == true,
     );
   }
 
@@ -114,6 +119,7 @@ class Workspace {
     lastSenderId: lastSenderId,
     lastSenderName: lastSenderName,
     lastAt: lastAt,
+    lastSeen: lastSeen,
   );
 }
 

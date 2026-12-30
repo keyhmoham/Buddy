@@ -11603,4 +11603,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get forwardAcrossHint => 'Messages go to any chat, on any messenger. Files travel with them.';
+
+  @override
+  String get seenBy => 'Seen by';
+
+  @override
+  String get seenByNobodyYet => 'Nobody has seen it yet.';
+
+  @override
+  String get seenBySomeUnknown => 'Others may have seen it too: not everyone lets it be known.';
 }

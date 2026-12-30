@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../data/providers.dart';
+import '../../../../data/repositories/messengers.dart';
 import '../../../../data/services/messenger_api.dart';
 import 'found_actions.dart';
 import 'found_page.dart';

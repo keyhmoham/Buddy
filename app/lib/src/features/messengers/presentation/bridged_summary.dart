@@ -26,6 +26,7 @@ ChatSummary summaryOfBridged(BridgedChat c, {String imageUrl = '', DateTime? now
     lastSenderId: last == null || !last.sender.me ? '' : '@me',
     lastSenderName: last == null ? '' : (last.sender.me ? appL10n.data('You') : last.sender.name),
     lastAttachments: 0,
+    lastReceipt: last == null || !last.sender.me || last.redacted ? null : last.receipt(tells: c.caps.readReceipts),
     updatedAt: c.activityAt > 0 ? DateTime.fromMillisecondsSinceEpoch(c.activityAt) : null,
     unread: c.unread,
     canSend: !c.blocked && !c.request,

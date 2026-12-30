@@ -11,6 +11,7 @@ import 'package:buddy/src/domain/models/messenger_group.dart';
 import 'package:buddy/src/domain/models/messenger_login.dart';
 import 'package:buddy/src/domain/models/messenger_message.dart';
 import 'package:buddy/src/domain/models/reaction_choices.dart';
+import 'package:buddy/src/domain/models/receipt.dart';
 
 BridgedMessage msg(
   String id,
@@ -68,6 +69,17 @@ class FakeMessengerApi implements MessengerApi {
   final deleted = <String>[];
   final _events = StreamController<GatewayEvent>.broadcast();
   bool failSend = false;
+
+  /// How far others have read the chats, who has read a message, and what was asked of the latter.
+  int readMark = 0;
+  MessageReaders readers = const MessageReaders([]);
+  final readersAsked = <String>[];
+
+  @override
+  Future<MessageReaders> messageReaders(BridgedMessage message) async {
+    readersAsked.add(message.id);
+    return readers;
+  }
 
   /// When set, reading a chat's messages is refused with these words.
   String? historyError;
@@ -201,15 +213,11 @@ class FakeMessengerApi implements MessengerApi {
   }
 
   @override
-  Future<({List<BridgedMessage> messages, String next})> history(
-    String chatId, {
-    String before = '',
-    int limit = 40,
-  }) async {
+  Future<HistoryPage> history(String chatId, {String before = '', int limit = 40}) async {
     await historyGate;
     final refused = historyError;
     if (refused != null) throw GatewayException('UNAVAILABLE', refused);
-    return (messages: messages[chatId] ?? const <BridgedMessage>[], next: '');
+    return (messages: messages[chatId] ?? const <BridgedMessage>[], next: '', readMark: readMark);
   }
 
   @override

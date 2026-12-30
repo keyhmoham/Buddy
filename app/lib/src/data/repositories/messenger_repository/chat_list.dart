@@ -140,6 +140,7 @@ mixin _MessengerChatList on _MessengerBase {
   /// vanishes in one read: that is a read in the middle of a sync). One missing from a network that otherwise answered goes.
   @override
   void _take(List<BridgedChat> fresh, DateTime asked) {
+    onRead?.call({for (final c in fresh) c.id: c.readMark});
     bool since(DateTime? at) => at != null && at.isAfter(asked);
     // What is there before the first answer is of the last visit: an event about a chat then does not make the rest of its
     // copy new. The answer is taken whole, and read again if something was said meanwhile.

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../data/providers.dart';
+import '../../../data/repositories/messengers.dart';
 import '../../../data/repositories/my_places.dart';
 import '../../../domain/models/space.dart';
 import '../../../domain/models/uploaded_file.dart';

@@ -8,9 +8,13 @@ abstract class _MessengerBase extends ChangeNotifier {
     this.syncEvery = const Duration(seconds: 15),
     this.syncTries = 12,
     this.typingTimeout = const Duration(seconds: 12),
+    this.onRead,
   });
 
   final MessengerApi api;
+
+  /// Told how far others have read chats, by chat, whenever the node says so (`readMarksProvider` keeps it for the ticks).
+  final void Function(Map<String, int> marks)? onRead;
 
   /// How often a network whose chats are still arriving is asked again while the feed says nothing of it, and how many times.
   final Duration syncEvery;

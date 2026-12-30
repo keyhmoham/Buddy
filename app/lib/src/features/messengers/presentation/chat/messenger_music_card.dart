@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../data/providers.dart';
+import '../../../../data/repositories/messengers.dart';
 import '../../../../data/services/messenger_api.dart';
 import '../../../../domain/models/messenger_message.dart';
 import '../../../../shared/music/music_track.dart';

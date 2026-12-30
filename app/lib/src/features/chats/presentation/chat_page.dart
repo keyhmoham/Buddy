@@ -251,7 +251,7 @@ class _ChatPageState extends _ChatPageBase
     final canPop = Navigator.of(context).canPop();
     final modal = widget.asModal;
     final embedded = widget.embedded;
-    final receipts = chat.direct && !chat.saved && !(peer?.isAgent ?? false);
+    final twoPeople = chat.direct && !chat.saved && !(peer?.isAgent ?? false);
     final topPad = MediaQuery.paddingOf(context).top + widget.topInset;
     final bottomInset = widget.bottomInset;
     final chrome = _chromeHeight;
@@ -294,8 +294,9 @@ class _ChatPageState extends _ChatPageBase
         ),
         onTyping: chat.saved ? null : _does.typing,
         typing: _talk.page.typing,
-        receipts: receipts,
-        peerSeenAt: _talk.page.peerSeenAt,
+        twoPeople: twoPeople,
+        receiptOf: _talk.receiptOf,
+        onRead: _does.markRead,
         composerNotice: chat.canSend
             ? null
             : chat.blocked

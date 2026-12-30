@@ -5,6 +5,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../domain/models/chat_summary.dart';
+import '../../../domain/models/receipt.dart';
 import '../../messengers/presentation/network_badges.dart';
 
 /// Expo Home segments: All | Rooms | Personal (saved/Decillion excluded).
@@ -101,6 +102,9 @@ class SpaceEntry extends ChatEntry {
     }
     return best;
   }
+
+  /// Whether the last message of [latest] was seen, when the person wrote it.
+  Receipt? get lastReceipt => latest.lastReceipt;
 
   /// The room whose latest message represents the space while it is folded.
   ChatSummary get latest {

@@ -14,6 +14,7 @@ import '../providers.dart';
 import '../services/buddy_service.dart';
 import 'my_bots.dart';
 import 'notify_prefs.dart';
+import 'read_marks.dart';
 
 part 'chats.freezed.dart';
 
@@ -67,7 +68,7 @@ class ChatsNotifier extends Notifier<Chats> {
   /// [ChatSummary.id]: a pin (null time: let go), up to when a chat is read,
   /// and up to when it is deleted.
   late final _pins = Wanted<String, ({DateTime? at})>(_show);
-  late final _reads = Wanted<String, DateTime>(_show);
+  late final _reads = Wanted<String, ({DateTime at, String room})>(_show);
   late final _deletes = Wanted<String, DateTime>(_show);
 
   /// When the node last agreed to something: a list asked for before that does
@@ -90,6 +91,7 @@ class ChatsNotifier extends Notifier<Chats> {
       () => _service.fetchChats(),
       (chats) => _direct = chats,
       const LiveInterest({'direct'}),
+      carried: (e) => _directRead(me, e),
     );
     _projectsReader = _keep(
       'projects',
@@ -98,6 +100,8 @@ class ChatsNotifier extends Notifier<Chats> {
       // `seen`: the person read one on another device.
       const LiveInterest({'room', 'rooms', 'space', 'members', 'work', 'seen'}),
     );
+    // Hears who read what from the moment there is a list.
+    ref.read(readMarksProvider.notifier);
     ref
       ..hear(const LiveInterest({'direct_typing'}), (e) => _typing(e.id, e.data['typing'] == true))
       ..hear(const LiveInterest({'answers'}), (e) => _working(me, e))
@@ -118,8 +122,9 @@ class ChatsNotifier extends Notifier<Chats> {
     String part,
     Future<List<ChatSummary>> Function() read,
     void Function(List<ChatSummary> chats) take,
-    LiveInterest interest,
-  ) {
+    LiveInterest interest, {
+    bool Function(LiveEvent event)? carried,
+  }) {
     late final LiveReader reader;
     return reader = ref.keepRead(
       () async {
@@ -144,6 +149,7 @@ class ChatsNotifier extends Notifier<Chats> {
       interest,
       unheard: const Duration(seconds: 8),
       rest: const Duration(seconds: 1),
+      take: carried,
     );
   }
 
@@ -196,7 +202,7 @@ class ChatsNotifier extends Notifier<Chats> {
     return chat.copyWith(
       pinnedAt: pin?.at,
       clearPin: pin != null && pin.at == null,
-      unread: read != null && !chat.spokeAfter(read) ? 0 : null,
+      unread: read != null && !chat.spokeAfter(read.at) ? 0 : null,
       muted: muted,
     );
   }
@@ -256,14 +262,30 @@ class ChatsNotifier extends Notifier<Chats> {
   Future<void> mute(ChatSummary chat, {required bool muted}) =>
       ref.read(notifyPrefsProvider.notifier).mute(chat, muted: muted);
 
-  /// Marks [chat] read up to [until], else up to its last message.
-  Future<void> markRead(ChatSummary chat, {DateTime? until}) => _ask(
+  /// Marks [chat] read up to [until], else up to its last message. In a project
+  /// [room] is the room or thread that was read, else the one last written in.
+  Future<void> markRead(ChatSummary chat, {DateTime? until, String room = ''}) => _ask(
     _reads,
     chat,
-    until ?? chat.updatedAt ?? DateTime.now(),
-    send: (until) => _service.markChatRead(chat, until),
-    change: (c, until) => c.spokeAfter(until) ? c : c.copyWith(unread: 0),
+    (at: until ?? chat.updatedAt ?? DateTime.now(), room: room.isEmpty && !chat.direct ? chat.roomId : room),
+    send: (read) => _service.markChatRead(chat, read.at, room: read.room),
+    change: (c, read) => _readUpTo(c, read.at),
   );
+
+  static ChatSummary _readUpTo(ChatSummary chat, DateTime at) => chat.spokeAfter(at) ? chat : chat.copyWith(unread: 0);
+
+  /// A direct chat was only read: by its other side, which the ticks follow by
+  /// themselves, or by the person on another device. False when that leaves
+  /// something to ask the node.
+  bool _directRead(String me, LiveEvent e) {
+    final read = directReadOf(e);
+    if (read == null) return false;
+    if (read.by != me) return true;
+    final chat = _direct.where((c) => c.peer?.id == read.peer).firstOrNull;
+    if (chat == null || chat.spokeAfter(read.at)) return false;
+    if (chat.unread > 0) _patchDirect((c) => c.id == chat.id, (c) => c.copyWith(unread: 0));
+    return true;
+  }
 
   /// Deletes a direct chat for the person only. It is back when someone writes
   /// in it again.

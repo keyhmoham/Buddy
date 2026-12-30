@@ -6372,5 +6372,8 @@
   "@forwardSelectedCount": {"placeholders": {"count": {"type": "num"}}},
   "forwardSkippedCount": "{count, plural, =1{1 message could not be carried over} other{{count} messages could not be carried over}}",
   "@forwardSkippedCount": {"placeholders": {"count": {"type": "num"}}},
-  "forwardAcrossHint": "Messages go to any chat, on any messenger. Files travel with them."
+  "forwardAcrossHint": "Messages go to any chat, on any messenger. Files travel with them.",
+  "seenBy": "Seen by",
+  "seenByNobodyYet": "Nobody has seen it yet.",
+  "seenBySomeUnknown": "Others may have seen it too: not everyone lets it be known."
 }

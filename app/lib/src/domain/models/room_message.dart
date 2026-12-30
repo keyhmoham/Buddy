@@ -298,6 +298,8 @@ class RoomChatPage {
 
   /// Display names of the others typing in the room now.
   final List<String> typing;
+
+  /// How far anyone else has read the chat; null when nobody has.
   final DateTime? peerSeenAt;
   final bool blocked;
   final bool canSend;
@@ -328,14 +330,14 @@ class RoomChatPage {
     hasMore: hasMore ?? this.hasMore,
   );
 
-  /// Whether [other] looks the same on screen.
+  /// Whether [other] looks the same on screen. How far others have read is not
+  /// asked: the ticks follow it on their own (`readMarksProvider`).
   bool sameAs(RoomChatPage other) =>
       messages.length == other.messages.length &&
       messages.indexed.every((m) => m.$2.hasSameContentAs(other.messages[m.$1])) &&
       working == other.working &&
       workingDetail == other.workingDetail &&
       typing.join('\n') == other.typing.join('\n') &&
-      peerSeenAt == other.peerSeenAt &&
       blocked == other.blocked &&
       canSend == other.canSend &&
       hasMore == other.hasMore;

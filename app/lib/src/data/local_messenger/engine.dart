@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import '../../core/l10n/l10n.dart';
 import '../../core/storage/secure_kv_store.dart';
 import '../../domain/models/messenger.dart';
+import '../../domain/models/messenger_json.dart';
 import '../../domain/models/messenger_login.dart';
 import '../../domain/models/messenger_message.dart';
 import 'broker.dart';
@@ -554,11 +555,7 @@ class LocalMessengerEngine {
     return (rec: rec, inst: inst);
   }
 
-  Future<({List<BridgedMessage> messages, String next})> history(
-    String id, {
-    String before = '',
-    int limit = 40,
-  }) async {
+  Future<HistoryPage> history(String id, {String before = '', int limit = 40}) async {
     final t = _target(id);
     final r = await t.inst.rpc.request<Map<String, dynamic>>('history', {
       'chat': t.rec.native,
@@ -571,7 +568,7 @@ class LocalMessengerEngine {
         if (((m as Map)['ts'] as num? ?? 0) > cleared)
           BridgedMessage.fromJson(_mapMessage(id, m.cast<String, dynamic>())),
     ];
-    return (messages: msgs, next: '${r['next'] ?? ''}');
+    return (messages: msgs, next: '${r['next'] ?? ''}', readMark: messengerInt(r['read_mark']));
   }
 
   Future<String> send(String chat, String text, {String replyTo = '', String editOf = '', String txn = ''}) async {

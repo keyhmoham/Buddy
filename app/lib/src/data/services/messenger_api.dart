@@ -6,6 +6,7 @@ import '../../domain/models/messenger_group.dart';
 import '../../domain/models/messenger_login.dart';
 import '../../domain/models/messenger_message.dart';
 import '../../domain/models/reaction_choices.dart';
+import '../../domain/models/receipt.dart';
 
 /// What the app asks of the person's messengers (WhatsApp, Telegram, Signal, Discord, Slack, …).
 ///
@@ -53,7 +54,7 @@ abstract class MessengerApi {
   Future<PlatformSync> syncPlatform(String platform);
 
   Future<List<BridgedChat>> chats();
-  Future<({List<BridgedMessage> messages, String next})> history(String chatId, {String before = '', int limit = 40});
+  Future<HistoryPage> history(String chatId, {String before = '', int limit = 40});
 
   /// What the chat has shared (kind: all, media, gif, audio, voice, files, docs, links), newest first, a page at a time.
   Future<LibraryPage> library(String chatId, {String kind = 'all', String before = '', int limit = 60});
@@ -72,6 +73,9 @@ abstract class MessengerApi {
   /// Which emoji the chat takes as reactions right now.
   Future<ReactionChoices> reactionChoices(String chatId);
   Future<void> markRead(String chatId);
+
+  /// Who has read a message the person wrote, in a chat whose network tells or can be asked.
+  Future<MessageReaders> messageReaders(BridgedMessage message);
 
   /// Tells the chat the person is typing (or has stopped). Best effort: a network that shows no typing ignores it.
   Future<void> typing(String chatId, {required bool on});
@@ -286,5 +290,5 @@ abstract interface class ChatSearcher {
 /// Separate from [MessengerApi] so a fake of the API need not know of it.
 abstract interface class CachedMessengerReads {
   Future<List<BridgedChat>?> cachedChats();
-  Future<({List<BridgedMessage> messages, String next})?> cachedHistory(String chatId, {int limit = 40});
+  Future<HistoryPage?> cachedHistory(String chatId, {int limit = 40});
 }

@@ -49,6 +49,29 @@ place for each kind of chat: `chatsProvider` for Decillion's own,
 `MessengerRepository` for the messengers'. The list, the open chat and the
 profiles all use it and show what it has.
 
+## Sent and seen
+
+Every chat, Decillion's own and the messengers', draws the ticks of what the
+person wrote with one widget (`MessageTicks`, `shared/widgets/message_ticks.dart`)
+from one kind of value (`Receipt`, `domain/models/receipt.dart`): a clock while it
+is on its way, one tick once it is sent, two once anyone else has seen it.
+
+* **One mark for each chat.** `readMarksProvider` (`data/repositories/read_marks.dart`)
+  keeps how far anyone else has read a chat: a room or thread by its id, a direct
+  chat by the other side's, a messenger's chat by its own. A message is seen once
+  the mark reaches its place, so a read moves one number, however many messages it
+  covers. Marks only move forward.
+* **A read draws only the ticks that turn.** A tick watches the answer for its own
+  message, not the marks. The events that carry a read (`read`; `direct` with
+  `read` in its data; a messenger's `read`) lead to no request and to no page or
+  list being built again.
+* **Never more than is known.** A chat whose network does not tell who read it has a
+  receipt with no chat, and stays at one tick. The person's own notes have none.
+* **Read means seen on screen.** `RoomChat.onRead` is called when the end of the
+  list is on screen, on the page on top, while the person uses the app. Only that
+  marks a chat read. A new kind of chat passes `receiptOf` and `onRead`, and answers
+  "Seen by" through `RoomChatActions.readersOf`.
+
 ## When it does not connect
 
 | `LiveMode` | What happened | What the app does |

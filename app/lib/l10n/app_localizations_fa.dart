@@ -11910,4 +11910,13 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get forwardAcrossHint => 'پیام‌ها به هر گفتگو در هر پیام‌رسانی می‌روند و فایل‌ها هم همراهشان هستند.';
+
+  @override
+  String get seenBy => 'دیده‌شده توسط';
+
+  @override
+  String get seenByNobodyYet => 'هنوز کسی آن را ندیده است.';
+
+  @override
+  String get seenBySomeUnknown => 'شاید دیگران هم دیده باشند؛ همه اجازه نمی‌دهند این معلوم شود.';
 }

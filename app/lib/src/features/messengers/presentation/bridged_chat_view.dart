@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../data/providers.dart';
+import '../../../data/repositories/messengers.dart';
 import '../../../domain/models/chat_summary.dart';
 import 'agent_reply.dart';
 import 'bridged_room_page.dart';

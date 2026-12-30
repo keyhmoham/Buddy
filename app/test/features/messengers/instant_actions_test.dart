@@ -98,7 +98,7 @@ class _Kept extends FakeMessengerApi implements CachedMessengerReads {
   @override
   Future<List<BridgedChat>?> cachedChats() async => _last;
   @override
-  Future<({List<BridgedMessage> messages, String next})?> cachedHistory(String chatId, {int limit = 40}) async => null;
+  Future<HistoryPage?> cachedHistory(String chatId, {int limit = 40}) async => null;
 }
 
 BridgedMessage _poll(String id) => BridgedMessage(
@@ -242,8 +242,11 @@ void main() {
     await done;
   });
 
-  test('opening a chat clears its badge at once', () async {
+  test('reading a chat clears its badge at once', () async {
     await open([msg(r'$1', 'hi')], chat: chatOf().copyWith(unread: 3));
+    // The page says so, once the newest message is on screen.
+    expect(repo.chat('chat1')!.unread, 3);
+    unawaited(repo.markRead('chat1'));
     expect(repo.chat('chat1')!.unread, 0);
     // The node was not told yet: a list it answers now still counts them.
     api.chatList = [chatOf().copyWith(unread: 3)];

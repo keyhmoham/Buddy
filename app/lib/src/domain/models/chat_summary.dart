@@ -1,4 +1,5 @@
 import '../../core/l10n/l10n.dart';
+import 'receipt.dart';
 
 /// The other side of a direct chat: a person or an agent.
 class ChatPeer {
@@ -60,6 +61,7 @@ class ChatSummary {
     this.lastSenderId = '',
     this.lastSenderName = '',
     this.lastAttachments = 0,
+    this.lastReceipt,
     this.updatedAt,
     this.unread = 0,
     this.working = false,
@@ -88,6 +90,9 @@ class ChatSummary {
   final String lastSenderId;
   final String lastSenderName;
   final int lastAttachments;
+
+  /// Whether the latest message was seen; null when the caller did not write it.
+  final Receipt? lastReceipt;
   final DateTime? updatedAt;
   final int unread;
   final bool working;
@@ -144,6 +149,7 @@ class ChatSummary {
     lastSenderId,
     lastSenderName,
     lastAttachments,
+    lastReceipt,
     updatedAt,
     unread,
     working,
@@ -210,6 +216,7 @@ class ChatSummary {
     lastSenderId: lastSenderId,
     lastSenderName: lastSenderName,
     lastAttachments: lastAttachments,
+    lastReceipt: lastReceipt,
     updatedAt: updatedAt,
     unread: unread ?? this.unread,
     working: working ?? this.working,
@@ -225,7 +232,8 @@ class ChatSummary {
     muted: muted ?? this.muted,
   );
 
-  factory ChatSummary.fromJson(Map<String, dynamic> json) {
+  /// [me] is the caller, whose own last message has a receipt.
+  factory ChatSummary.fromJson(Map<String, dynamic> json, {String me = ''}) {
     final last = json['last'] is Map ? (json['last'] as Map).cast<String, dynamic>() : const <String, dynamic>{};
     final sender = last['sender'] is Map ? (last['sender'] as Map).cast<String, dynamic>() : const <String, dynamic>{};
     final peer = json['peer'] is Map ? ChatPeer.fromJson((json['peer'] as Map).cast<String, dynamic>()) : null;
@@ -247,6 +255,10 @@ class ChatSummary {
       _ => 0,
     };
     final lastAt = DateTime.tryParse('${last['created_at'] ?? last['sent_at'] ?? json['updated_at'] ?? ''}')?.toLocal();
+    final lastSender = '${sender['id'] ?? last['from_id'] ?? ''}';
+    final peerRead = DateTime.tryParse('${json['peer_read_at'] ?? ''}');
+    final saved = json['saved'] == true || (direct && isPersonalSpaceName('${json['space_name'] ?? ''}'));
+    final home = json['home'] == true;
     return ChatSummary(
       // Expo DMs have no space/room: key the chat by peer id.
       spaceId: '${json['space_id'] ?? ''}',
@@ -257,16 +269,20 @@ class ChatSummary {
       roomName: '${json['room_name'] ?? ''}',
       peer: peer,
       lastBody: '${last['body'] ?? ''}',
-      lastSenderId: '${sender['id'] ?? last['from_id'] ?? ''}',
+      lastSenderId: lastSender,
       lastSenderName: sender.isNotEmpty ? ChatPeer.fromJson(sender).displayName : '',
       lastAttachments: lastAttachments,
+      // Nobody else reads the person's own notes.
+      lastReceipt: me.isEmpty || lastSender != me || lastAt == null || !direct || saved || home || peerId == me
+          ? null
+          : Receipt(chat: peerId, place: Receipt.placeAt(lastAt), seen: peerRead != null && !lastAt.isAfter(peerRead)),
       updatedAt: lastAt,
       unread: (json['unread'] as num?)?.toInt() ?? 0,
       working: json['working'] == true,
       role: '${json['role'] ?? ''}',
       pinnedAt: DateTime.tryParse('${json['pinned_at'] ?? ''}')?.toLocal(),
-      saved: json['saved'] == true || (direct && isPersonalSpaceName('${json['space_name'] ?? ''}')),
-      home: json['home'] == true,
+      saved: saved,
+      home: home,
       blocked: json['blocked'] == true,
       canSend: json['can_send'] != false,
       typing: json['typing'] == true || json['peer_typing'] == true,

@@ -10,8 +10,10 @@ import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
+import '../../../domain/models/receipt.dart';
 import '../../../shared/rich_text/rich_post_preview.dart';
 import '../../../shared/widgets/chat_avatar.dart';
+import '../../../shared/widgets/message_ticks.dart';
 import '../../messengers/presentation/row_avatar.dart';
 import 'chat_list_entries.dart';
 
@@ -67,16 +69,17 @@ class SpaceChatTile extends StatelessWidget {
         end: RowEnd(
           time: whenOf(context, space.updatedAt),
           count: space.unread,
-          marks: _RowMarks(muted: space.muted, pinned: space.pinnedAt != null),
+          marks: _RowMarks(receipt: space.lastReceipt, muted: space.muted, pinned: space.pinnedAt != null),
         ),
       ),
     );
   }
 }
 
-/// What stands before a chat's time: muted, pinned.
+/// What stands before a chat's time: muted, pinned, and whether the person's own last message was seen.
 class _RowMarks extends StatelessWidget {
-  const _RowMarks({this.muted = false, this.pinned = false});
+  const _RowMarks({this.receipt, this.muted = false, this.pinned = false});
+  final Receipt? receipt;
   final bool muted, pinned;
 
   @override
@@ -93,6 +96,11 @@ class _RowMarks extends StatelessWidget {
       children: [
         if (muted) mark(AppIcons.bellOff, inlineText(context, 'Muted', 'بی‌صدا')),
         if (pinned) mark(AppIcons.pin, context.l10n.pinned),
+        if (receipt case final receipt?)
+          Padding(
+            padding: context.insetsDirectional(const EdgeInsetsDirectional.only(end: 4)),
+            child: MessageTicks(receipt, color: context.palette.accentText),
+          ),
       ],
     );
   }
@@ -209,7 +217,7 @@ class ChatTile extends StatelessWidget {
         end: RowEnd(
           time: whenOf(context, chat.updatedAt),
           count: chat.unread,
-          marks: _RowMarks(muted: chat.muted, pinned: chat.pinned),
+          marks: _RowMarks(receipt: chat.lastReceipt, muted: chat.muted, pinned: chat.pinned),
         ),
       ),
     );

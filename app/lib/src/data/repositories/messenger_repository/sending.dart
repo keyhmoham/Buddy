@@ -110,11 +110,21 @@ mixin _MessengerSending on _MessengerBase {
         ts: DateTime.now().millisecondsSinceEpoch,
         replyTo: replyTo,
         poll: poll,
+        sending: true,
       ),
     );
     (_echoes[chatId] ??= []).add(echo);
     _chatsChanged();
     return echo;
+  }
+
+  /// The network took the message as [id]: it is sent, also until the node brings its own copy.
+  void _confirm(String chatId, _Echo echo, String id) {
+    echo
+      ..confirmedId = id
+      ..message = echo.message.copyWith(sending: false);
+    _settleEchoes(chatId);
+    _chatsChanged();
   }
 
   /// Takes back a message the network refused.
@@ -174,8 +184,7 @@ mixin _MessengerSending on _MessengerBase {
       rethrow;
     }
     if (echo != null) {
-      echo.confirmedId = id;
-      _settleEchoes(chatId);
+      _confirm(chatId, echo, id);
     }
     // Read the chat back at once whether or not a live feed runs: the feed's answer is the slower way to the screen.
     unawaited(_syncMessages(chatId));
@@ -276,8 +285,7 @@ mixin _MessengerSending on _MessengerBase {
       rethrow;
     }
     if (echo != null) {
-      echo.confirmedId = id;
-      _settleEchoes(chatId);
+      _confirm(chatId, echo, id);
     }
     unawaited(_syncMessages(chatId));
     return id;
@@ -360,8 +368,7 @@ mixin _MessengerSending on _MessengerBase {
       _dropEcho(chatId, echo);
       rethrow;
     }
-    echo.confirmedId = id;
-    _settleEchoes(chatId);
+    _confirm(chatId, echo, id);
     unawaited(_syncMessages(chatId));
     return id;
   }
@@ -395,8 +402,7 @@ mixin _MessengerSending on _MessengerBase {
       _dropEcho(chatId, echo);
       rethrow;
     }
-    echo.confirmedId = id;
-    _settleEchoes(chatId);
+    _confirm(chatId, echo, id);
     unawaited(_syncMessages(chatId));
     return id;
   }

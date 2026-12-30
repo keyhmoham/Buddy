@@ -111,7 +111,7 @@ mixin _MessengerConversation on _MessengerBase {
 
   bool hasOlder(String chatId) => !(_atStart.contains(chatId)) && (_older[chatId] ?? '').isNotEmpty;
 
-  /// Loads the newest messages of a chat and marks it read.
+  /// Loads the newest messages of a chat.
   @override
   Future<void> openChat(String chatId) async {
     // What the last visit kept is shown first; the node's page replaces it.
@@ -120,6 +120,7 @@ mixin _MessengerConversation on _MessengerBase {
       try {
         final kept = await (reads as CachedMessengerReads).cachedHistory(chatId, limit: 40);
         if (kept != null && kept.messages.isNotEmpty && (_messages[chatId]?.isEmpty ?? true)) {
+          onRead?.call({chatId: kept.readMark});
           _messages[chatId] = _merge(const [], kept.messages);
           _older[chatId] = kept.next;
           if (kept.next.isEmpty) _atStart.add(chatId);
@@ -129,6 +130,7 @@ mixin _MessengerConversation on _MessengerBase {
     }
     try {
       final page = await api.history(chatId, limit: 40);
+      onRead?.call({chatId: page.readMark});
       _messages[chatId] = _merge(const [], page.messages);
       _older[chatId] = page.next;
       if (page.next.isEmpty) _atStart.add(chatId);
@@ -142,7 +144,6 @@ mixin _MessengerConversation on _MessengerBase {
       _openErrors[chatId] = '';
     }
     _notify();
-    unawaited(markRead(chatId));
     unawaited(loadChatInfo(chatId));
   }
 
@@ -223,6 +224,7 @@ mixin _MessengerConversation on _MessengerBase {
   Future<void> _syncMessages(String chatId) async {
     try {
       final page = await api.history(chatId, limit: 30);
+      onRead?.call({chatId: page.readMark});
       _messages[chatId] = _merge(_messages[chatId] ?? const [], page.messages);
       _answered(chatId);
       _settleEchoes(chatId);

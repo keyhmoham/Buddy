@@ -416,7 +416,13 @@ class FakeBuddyService extends BuddyService {
   );
 
   @override
-  Future<void> markSeen(String spaceId, DateTime at) async => seen.add(spaceId);
+  Future<void> markSeen(String spaceId, DateTime at, {String room = ''}) async {
+    seen.add(spaceId);
+    seenRooms.add(room);
+  }
+
+  /// The rooms and threads that were said to be read.
+  final List<String> seenRooms = [];
 
   /// What a chat page reads besides its messages, by space id.
   final Map<String, RoomChatPage> chatState = {};
@@ -552,7 +558,7 @@ class FakeBuddyService extends BuddyService {
   }
 
   @override
-  Future<void> markDirectRead(String peer) async {
+  Future<void> markDirectRead(String peer, DateTime at) async {
     for (final chat in chats) {
       if (chat.direct && (chat.peer?.id == peer || chat.roomId == peer)) {
         seen.add(chat.spaceId);

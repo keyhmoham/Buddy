@@ -94,6 +94,10 @@ mixin _MessengerLive on _MessengerBase {
       case 'history':
         // The network brought older messages of a chat after it was shown (WhatsApp reads them from the phone).
         if (_watching == e.chatId || _messages.containsKey(e.chatId)) unawaited(_syncMessages(e.chatId));
+      case 'read':
+        // Others read the chat: only the ticks change, and they follow the mark by themselves.
+        if (e.seen.isEmpty) return onRead?.call({e.chatId: e.mark});
+        _seen(e.chatId, e.seen);
       case 'read_self':
         // The person read the chat, here or on another device: what is left is what came after.
         _change(e.chatId, (c) => c.copyWith(unread: e.count));
@@ -115,6 +119,7 @@ mixin _MessengerLive on _MessengerBase {
   /// A chat the node tells of: a new one, or one that changed. What it leaves out of a chat it does not know the messages
   /// of is no reason to blank the row.
   void _noteChat(BridgedChat c) {
+    onRead?.call({c.id: c.readMark});
     final known = _known.where((k) => k.id == c.id).firstOrNull;
     final told = c.last == null && !c.cleared && known?.last != null
         ? c.copyWith(last: known!.last, activityAt: max(c.activityAt, known.activityAt))
@@ -123,6 +128,16 @@ mixin _MessengerLive on _MessengerBase {
     if (known == null) _known = [..._known, told];
     _change(c.id, (_) => told);
     _showChats();
+  }
+
+  /// One message of the person's was seen, on a network that tells of single messages.
+  void _seen(String chatId, String id) {
+    BridgedMessage seen(BridgedMessage m) => m.id == id && !m.seen ? m.copyWith(seen: true) : m;
+    if (_messages[chatId] case final held?) _messages[chatId] = [for (final m in held) seen(m)];
+    if (_known.any((c) => c.id == chatId && c.last?.id == id)) {
+      _change(chatId, (c) => c.copyWith(last: seen(c.last!)));
+      _showChats();
+    }
   }
 
   void _setTyping(String chatId, List<String> who) {

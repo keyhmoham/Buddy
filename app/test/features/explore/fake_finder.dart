@@ -48,16 +48,12 @@ class FakeFinderApi extends FakeMessengerApi implements MessengerFinder, ChatSea
   int reads = 0;
 
   @override
-  Future<({List<BridgedMessage> messages, String next})> history(
-    String chatId, {
-    String before = '',
-    int limit = 40,
-  }) async {
+  Future<HistoryPage> history(String chatId, {String before = '', int limit = 40}) async {
     if (long.isEmpty) return super.history(chatId, before: before, limit: limit);
     reads++;
     final end = before.isEmpty ? long.length : long.indexWhere((m) => m.id == before);
     final from = end > limit ? end - limit : 0;
-    return (messages: long.sublist(from, end), next: from == 0 ? '' : long[from].id);
+    return (messages: long.sublist(from, end), next: from == 0 ? '' : long[from].id, readMark: 0);
   }
 
   @override

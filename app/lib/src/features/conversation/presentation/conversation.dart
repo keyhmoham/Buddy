@@ -10,9 +10,11 @@ import '../../../core/live/live_reader.dart';
 import '../../../data/providers.dart';
 import '../../../data/repositories/chats.dart';
 import '../../../data/repositories/my_places.dart';
+import '../../../data/repositories/read_marks.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
+import '../../../domain/models/receipt.dart';
 import '../../../domain/models/room_message.dart';
 import '../data/chat_helpers.dart';
 import '../data/room_presence.dart';
@@ -48,6 +50,14 @@ abstract class Conversation with _$Conversation {
   /// A talk with the assistant or with an agent.
   bool get withAi => chat.isBuddy || (chat.direct && (chat.peer?.isAgent ?? false));
 
+  /// Where how far others have read it is kept (`readMarksProvider`).
+  String get readMark => chat.direct ? peerId : roomId;
+
+  /// What the ticks of [m], which the person wrote, are drawn from; null in
+  /// their own notes, which nobody else reads.
+  Receipt? receiptOf(RoomMessage m) =>
+      chat.isBuddy ? null : Receipt(chat: readMark, place: Receipt.placeAt(m.createdAt));
+
   Addressees get addressees => Addressees(chat.peer, agents);
 }
 
@@ -64,7 +74,6 @@ class ConversationNotifier extends Notifier<Conversation> {
 
   LiveReader? _reader;
   RoomPresence? _presence;
-  DateTime? _seen;
 
   BuddyService get _service => ref.read(buddyServiceProvider);
   ChatsNotifier get _chats => ref.read(chatsProvider.notifier);
@@ -127,6 +136,8 @@ class ConversationNotifier extends Notifier<Conversation> {
           : LiveInterest(const {'room'}, space: chat.spaceId, room: roomId),
       _read,
       unheard: const Duration(seconds: 3),
+      // That one side read it changes no message: the ticks follow by themselves.
+      take: (e) => directReadOf(e) != null,
     );
     void show(RoomChatPage Function(RoomChatPage page) change) {
       final before = state.page, now = change(before);
@@ -145,7 +156,10 @@ class ConversationNotifier extends Notifier<Conversation> {
     try {
       final room = state.roomId;
       final kept = await _service.fromCache(_fetch);
-      if (ref.mounted && state.waiting && room == state.roomId) state = state.copyWith(page: kept, waiting: false);
+      if (ref.mounted && state.waiting && room == state.roomId) {
+        _othersRead(kept);
+        state = state.copyWith(page: kept, waiting: false);
+      }
     } catch (_) {
       // Nothing kept: the chat waits for the node.
     }
@@ -163,6 +177,7 @@ class ConversationNotifier extends Notifier<Conversation> {
     try {
       final read = await _fetch();
       if (!ref.mounted || room != state.roomId) return;
+      _othersRead(read);
       final page = state.page.withNewest(read);
       if (state.waiting || !page.sameAs(state.page)) {
         state = state.copyWith(
@@ -172,7 +187,6 @@ class ConversationNotifier extends Notifier<Conversation> {
         );
       }
       _presence?.typingWas(page.typing);
-      _markSeen(page.messages);
     } catch (_) {
       if (ref.mounted && state.waiting) state = state.copyWith(waiting: false);
     }
@@ -191,12 +205,20 @@ class ConversationNotifier extends Notifier<Conversation> {
     if (ref.mounted) state = state.copyWith(loadingOlder: false);
   }
 
-  void _markSeen(List<RoomMessage> messages) {
+  /// How far others have read, as [page] says, for the ticks.
+  void _othersRead(RoomChatPage page) {
+    if (page.peerSeenAt case final at?) {
+      ref.read(readMarksProvider.notifier).reach({state.readMark: Receipt.placeAt(at)});
+    }
+  }
+
+  /// The person has read what is shown: the chat is no longer unread, and the
+  /// others see their messages as seen.
+  Future<void> markRead() async {
+    final Conversation(:chat, :roomId, page: RoomChatPage(:messages)) = state;
     if (messages.isEmpty) return;
     final newest = messages.map((m) => m.createdAt).reduce((a, b) => a.isAfter(b) ? a : b);
-    if (_seen != null && !newest.isAfter(_seen!)) return;
-    _seen = newest;
-    unawaited(_chats.markRead(state.chat, until: newest).catchError((_) {}));
+    await _chats.markRead(chat, until: newest, room: chat.direct ? '' : roomId);
   }
 
   // ---- what the person does ----

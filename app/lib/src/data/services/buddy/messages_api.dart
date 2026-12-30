@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
+import '../../../domain/models/receipt.dart';
 import '../../../domain/models/room_message.dart';
 import '../../../domain/models/uploaded_file.dart';
 import 'buddy_api.dart';
@@ -24,7 +25,7 @@ mixin MessagesApi on BuddyApi, SpacesApi, FilesApi {
     var chats = <ChatSummary>[];
     for (final row in list.whereType<Map<dynamic, dynamic>>()) {
       try {
-        final chat = ChatSummary.fromJson(row.cast<String, dynamic>());
+        final chat = ChatSummary.fromJson(row.cast<String, dynamic>(), me: session?.accountId ?? '');
         if (includeSaved || !chat.isBuddy) chats.add(chat);
       } catch (_) {
         // Skip a bad thread — one corrupt last-message must not blank Chats.
@@ -58,6 +59,9 @@ mixin MessagesApi on BuddyApi, SpacesApi, FilesApi {
             lastBody: s.lastBody,
             lastSenderId: s.lastSenderId,
             lastSenderName: s.lastSenderName,
+            lastReceipt: s.lastAt == null || s.lastSenderId.isEmpty || s.lastSenderId != session?.accountId
+                ? null
+                : Receipt(chat: s.lastRoomId, place: Receipt.placeAt(s.lastAt!), seen: s.lastSeen),
             updatedAt: s.lastAt,
             unread: s.unread,
             working: s.working,
@@ -220,9 +224,10 @@ mixin MessagesApi on BuddyApi, SpacesApi, FilesApi {
   Future<void> setMuted(ChatSummary chat, bool muted) =>
       notifyMute(space: chat.direct ? '' : chat.id, peer: chat.direct ? chat.id : '', muted: muted);
 
-  /// Marks [chat], whatever kind it is, read up to [until].
-  Future<void> markChatRead(ChatSummary chat, DateTime until) =>
-      chat.direct ? markDirectRead(chat.id) : markSeen(chat.id, until);
+  /// Marks [chat], whatever kind it is, read up to the message of [until]; in
+  /// a project, [room] is what was read. The others see their messages as seen.
+  Future<void> markChatRead(ChatSummary chat, DateTime until, {String room = ''}) =>
+      chat.direct ? markDirectRead(chat.id, until) : markSeen(chat.id, until, room: room);
 
   /// Deletes a direct chat for the caller only (`users.dm_delete`).
   Future<void> clearChat(String peer) async {
@@ -338,14 +343,30 @@ mixin MessagesApi on BuddyApi, SpacesApi, FilesApi {
     return RoomChatPage.fromJson((resp.body as Map?)?.cast<String, dynamic>() ?? const {});
   }
 
-  /// Marks a direct conversation read (`users.dm_read`).
-  Future<void> markDirectRead(String peer) async {
-    await client.call('users', 'dm_read', body: {'peer': peer});
+  /// Marks a direct conversation read up to [at] (`users.dm_read`).
+  Future<void> markDirectRead(String peer, DateTime at) async {
+    await client.call('users', 'dm_read', body: {'peer': peer, 'at': at.toUtc().toIso8601String()});
   }
 
-  /// Marks a project read up to [at] (`spaces.seen_set`).
-  Future<void> markSeen(String spaceId, DateTime at) async {
-    await client.call('spaces', 'seen_set', body: {'space': spaceId, 'at': at.toUtc().toIso8601String()});
+  /// Marks a project read up to [at] (`spaces.seen_set`), and [room] of it: a
+  /// room or a thread. Without one nobody learns that their messages were seen.
+  Future<void> markSeen(String spaceId, DateTime at, {String room = ''}) async {
+    await client.call(
+      'spaces',
+      'seen_set',
+      body: {'space': spaceId, if (room.isNotEmpty) 'room': room, 'at': at.toUtc().toIso8601String()},
+    );
+  }
+
+  /// Who has read a message the caller wrote (`spaces.message_readers`).
+  Future<MessageReaders> fetchMessageReaders(String messageId) async {
+    final resp = await client.call('spaces', 'message_readers', body: {'message': messageId});
+    return MessageReaders([
+      for (final row in (resp.body as Map?)?['readers'] as List? ?? const [])
+        if (row is Map)
+          if (ChatPeer.fromJson(row.cast<String, dynamic>()) case final who)
+            MessageReader(id: who.id, name: who.displayName, avatar: who.avatar),
+    ]);
   }
 
   /// Changes the text of a room message the caller sent.

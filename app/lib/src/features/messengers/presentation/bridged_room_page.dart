@@ -247,14 +247,6 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
     if (!mounted) return;
     _makeAgent();
     setState(() {});
-    final msgs = widget.repo.messagesOf(widget.chatId);
-    if (msgs.isNotEmpty && msgs.last.id != _lastSeen) {
-      final newest = msgs.last;
-      final first = _lastSeen.isEmpty;
-      _lastSeen = newest.id;
-      // A message that arrives while the chat is open is read.
-      if (!first && !newest.sender.me) unawaited(widget.repo.markRead(widget.chatId));
-    }
   }
 
   /// The profile of the chat, or of one person seen in it ([userId]); a group's page also manages the group.
@@ -446,6 +438,8 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
         showListHeader: false,
         topContentInset: topInset,
         twoPeople: chat.kind == 'dm',
+        receiptOf: (m) => byId[m.id]?.receipt(tells: chat.caps.readReceipts),
+        onRead: () => repo.markRead(chat.id),
         hint: chat.kind == 'dm'
             ? inlineText(context, 'Message', 'پیام')
             : inlineText(context, 'Message ${chat.title}', 'پیام به ${chat.title}'),

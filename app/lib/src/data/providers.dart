@@ -14,7 +14,6 @@ import 'local_messenger/local_aware_agent_api.dart';
 import 'local_messenger/local_messenger_hub.dart';
 import 'messenger_plugins/plugin_host.dart';
 import 'repositories/agent_overlay_repository.dart';
-import 'repositories/messenger_repository.dart';
 import 'services/bale_pay_gateway.dart';
 import 'services/messenger_api.dart';
 import 'services/node.dart';
@@ -55,14 +54,16 @@ extension FollowsTheNode on Ref {
 
   /// Has a notifier's [read] keep its state as the node has it: now, and
   /// whenever something of [interest] changes. For a notifier that puts what
-  /// it reads together with more; a plain list or record uses [follow].
+  /// it reads together with more; a plain list or record uses [follow]. [take]
+  /// is for events that carry what changed ([LiveReader.new]).
   LiveReader keepRead(
     Future<void> Function() read,
     LiveInterest interest, {
     required Duration unheard,
     Duration rest = const Duration(milliseconds: 250),
+    bool Function(LiveEvent event)? take,
   }) {
-    final reader = LiveReader(watch(liveProvider), interest, read, unheard: unheard, rest: rest);
+    final reader = LiveReader(watch(liveProvider), interest, read, unheard: unheard, rest: rest, take: take);
     onDispose(reader.close);
     unawaited(Future.microtask(reader.refresh));
     return reader;
@@ -127,19 +128,6 @@ final messengerPluginsProvider = Provider<MessengerPluginHost?>((ref) {
   final plugins = MessengerPluginHost(api);
   ref.onDispose(plugins.dispose);
   return plugins;
-});
-
-/// Every messenger's chats and messages. What it holds belongs to the account
-/// that was signed in: a sign-out or another account starts it empty.
-final messengersProvider = Provider<MessengerRepository?>((ref) {
-  final api = ref.watch(messengerApiProvider);
-  if (api == null) return null;
-  final messengers = MessengerRepository(api);
-  if (ref.watch(messengerPluginsProvider) case final plugins?) messengers.attachPlugins(plugins);
-  ref
-    ..listen(accountIdProvider, (_, _) => messengers.reset())
-    ..onDispose(messengers.dispose);
-  return messengers;
 });
 
 /// Asking agents from anywhere in the app; null in an app without them.
