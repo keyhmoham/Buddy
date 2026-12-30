@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/brand/brand.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../data/repositories/agent_overlay_repository.dart';
 import '../../../design/theme/theme_chrome.dart';
@@ -130,7 +131,7 @@ class _AskSheetState extends State<_AskSheet> {
             label: context.l10n.agent,
             value: _agent,
             choices: [
-              for (final a in widget.agents) AppChoice(a.id, a.kind == 'brain' ? context.l10n.decillionYours : a.name),
+              for (final a in widget.agents) AppChoice(a.id, a.kind == 'brain' ? context.l10n.decillionYours(Brand.shown) : a.name),
             ],
             onChanged: (v) => setState(() => _agent = v),
           ),

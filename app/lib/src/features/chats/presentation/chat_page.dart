@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/brand/brand.dart';
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
@@ -91,7 +92,7 @@ Future<ChatSummary?> openAssistantChat(BuildContext context) async {
     return await app.read(assistantChatProvider.future);
   } catch (e) {
     if (context.mounted) {
-      context.showMessage(context.l10n.couldNotOpenDecillionAssistant3(errorText(e)));
+      context.showMessage(context.l10n.couldNotOpenDecillionAssistant3(errorText(e), Brand.shown));
     }
     return null;
   }

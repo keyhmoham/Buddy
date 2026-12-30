@@ -2645,8 +2645,8 @@ abstract class AppLocalizations {
   /// No description provided for @powersTalkOnTheHomeDecillion.
   ///
   /// In en, this message translates to:
-  /// **'Powers Talk on the home Decillion assistant sheet: mic → transcription → Decillion assistant → speech. Run deploy/voice (Parakeet V3 + Kokoro) as an OpenAI-compatible provider, mark its models Speech / Transcription, then enable the roles below.'**
-  String get powersTalkOnTheHomeDecillion;
+  /// **'Powers Talk on the home {brand} assistant sheet: mic → transcription → {brand} assistant → speech. Run deploy/voice (Parakeet V3 + Kokoro) as an OpenAI-compatible provider, mark its models Speech / Transcription, then enable the roles below.'**
+  String powersTalkOnTheHomeDecillion(String brand);
 
   /// No description provided for @noEnabledLlmProviderWithAn.
   ///
@@ -2669,8 +2669,8 @@ abstract class AppLocalizations {
   /// No description provided for @turnsThePersonSSpokenAudio.
   ///
   /// In en, this message translates to:
-  /// **'Turns the person\'\'s spoken audio into text before the Decillion assistant answers. Mark a model \"Transcription\" on the Models page (e.g. parakeet-tdt-0.6b-v3).'**
-  String get turnsThePersonSSpokenAudio;
+  /// **'Turns the person\'\'s spoken audio into text before the {brand} assistant answers. Mark a model \"Transcription\" on the Models page (e.g. parakeet-tdt-0.6b-v3).'**
+  String turnsThePersonSSpokenAudio(String brand);
 
   /// No description provided for @speechTts.
   ///
@@ -6995,8 +6995,8 @@ abstract class AppLocalizations {
   /// No description provided for @whatPeopleAskedTheirDecillionAssistant.
   ///
   /// In en, this message translates to:
-  /// **'What people asked their Decillion assistant'**
-  String get whatPeopleAskedTheirDecillionAssistant;
+  /// **'What people asked their {brand} assistant'**
+  String whatPeopleAskedTheirDecillionAssistant(String brand);
 
   /// No description provided for @siteEmailsAndWording.
   ///
@@ -7745,8 +7745,8 @@ abstract class AppLocalizations {
   /// No description provided for @askYourDecillionAssistantOrAn.
   ///
   /// In en, this message translates to:
-  /// **'Ask your Decillion assistant, or an agent in a workspace, to make you one — a tracker, a board, a dashboard. It shows up here, ready to float on screen or tuck away.'**
-  String get askYourDecillionAssistantOrAn;
+  /// **'Ask your {brand} assistant, or an agent in a workspace, to make you one — a tracker, a board, a dashboard. It shows up here, ready to float on screen or tuck away.'**
+  String askYourDecillionAssistantOrAn(String brand);
 
   /// No description provided for @nothing.
   ///
@@ -10043,8 +10043,8 @@ abstract class AppLocalizations {
   /// No description provided for @messengersAreOffOnThisNode.
   ///
   /// In en, this message translates to:
-  /// **'This Decillion node has no messengers switched on, or it could not be reached.'**
-  String get messengersAreOffOnThisNode;
+  /// **'This {brand} node has no messengers switched on, or it could not be reached.'**
+  String messengersAreOffOnThisNode(String brand);
 
   /// No description provided for @yourAccounts.
   ///
@@ -10247,8 +10247,8 @@ abstract class AppLocalizations {
   /// No description provided for @decillionYours.
   ///
   /// In en, this message translates to:
-  /// **'Decillion (yours)'**
-  String get decillionYours;
+  /// **'{brand} (yours)'**
+  String decillionYours(String brand);
 
   /// No description provided for @useMyComputer.
   ///
@@ -15785,8 +15785,8 @@ abstract class AppLocalizations {
   /// No description provided for @decillionAssistant.
   ///
   /// In en, this message translates to:
-  /// **'Decillion assistant'**
-  String get decillionAssistant;
+  /// **'{brand} assistant'**
+  String decillionAssistant(String brand);
 
   /// No description provided for @toolbox.
   ///
@@ -15839,8 +15839,8 @@ abstract class AppLocalizations {
   /// No description provided for @couldNotOpenDecillionAssistant3.
   ///
   /// In en, this message translates to:
-  /// **'Could not open Decillion assistant: {tootiError}'**
-  String couldNotOpenDecillionAssistant3(Object tootiError);
+  /// **'Could not open {brand} assistant: {tootiError}'**
+  String couldNotOpenDecillionAssistant3(Object tootiError, String brand);
 
   /// No description provided for @nothingHereYetFollowPeopleOr.
   ///
@@ -16661,8 +16661,8 @@ abstract class AppLocalizations {
   /// No description provided for @yourNotesWithTheDecillionAssistant.
   ///
   /// In en, this message translates to:
-  /// **'Your notes with the Decillion assistant are removed for you.'**
-  String get yourNotesWithTheDecillionAssistant;
+  /// **'Your notes with the {brand} assistant are removed for you.'**
+  String yourNotesWithTheDecillionAssistant(String brand);
 
   /// No description provided for @itIsDeletedForYouOnly.
   ///
@@ -16997,8 +16997,8 @@ abstract class AppLocalizations {
   /// No description provided for @decillionAssistantIsThinking.
   ///
   /// In en, this message translates to:
-  /// **'Decillion assistant is thinking…'**
-  String get decillionAssistantIsThinking;
+  /// **'{brand} assistant is thinking…'**
+  String decillionAssistantIsThinking(String brand);
 
   /// No description provided for @myTheme.
   ///
@@ -19445,8 +19445,8 @@ abstract class AppLocalizations {
   /// No description provided for @signInOnItsOwnPage.
   ///
   /// In en, this message translates to:
-  /// **'Sign in as you normally do on {name}’s own page. Decillion reads the session it creates and never sees your password.'**
-  String signInOnItsOwnPage(Object name);
+  /// **'Sign in as you normally do on {name}’s own page. {brand} reads the session it creates and never sees your password.'**
+  String signInOnItsOwnPage(Object name, String brand);
 
   /// No description provided for @pasteInstead.
   ///
@@ -19517,8 +19517,8 @@ abstract class AppLocalizations {
   /// No description provided for @remoteDefaultNote.
   ///
   /// In en, this message translates to:
-  /// **'Sign in as you normally do. This is {name}’s own page, shown from your Decillion server.'**
-  String remoteDefaultNote(Object name);
+  /// **'Sign in as you normally do. This is {name}’s own page, shown from your {brand} server.'**
+  String remoteDefaultNote(Object name, String brand);
 
   /// No description provided for @remoteTypeHint.
   ///
@@ -19547,8 +19547,8 @@ abstract class AppLocalizations {
   /// No description provided for @onDeviceFooter.
   ///
   /// In en, this message translates to:
-  /// **'The login stays in this device’s secure storage and the messages go straight between this device and the network, not through your Decillion server. Nothing is received while the app is closed, and Decillion agents only see a chat when you ask one a question about it.'**
-  String get onDeviceFooter;
+  /// **'The login stays in this device’s secure storage and the messages go straight between this device and the network, not through your {brand} server. Nothing is received while the app is closed, and {brand} agents only see a chat when you ask one a question about it.'**
+  String onDeviceFooter(String brand);
 
   /// No description provided for @muteChat.
   ///
@@ -19589,8 +19589,8 @@ abstract class AppLocalizations {
   /// No description provided for @clearChatHides.
   ///
   /// In en, this message translates to:
-  /// **'{platform} cannot clear this kind of chat, so Decillion only hides what is shown so far, here. The messages stay on {platform} and in its other apps.'**
-  String clearChatHides(Object platform);
+  /// **'{platform} cannot clear this kind of chat, so {brand} only hides what is shown so far, here. The messages stay on {platform} and in its other apps.'**
+  String clearChatHides(Object platform, String brand);
 
   /// No description provided for @clearDoneEmptied.
   ///
@@ -20903,8 +20903,8 @@ abstract class AppLocalizations {
   /// No description provided for @forwardDecillionFilter.
   ///
   /// In en, this message translates to:
-  /// **'Decillion'**
-  String get forwardDecillionFilter;
+  /// **'{brand}'**
+  String forwardDecillionFilter(String brand);
 
   /// No description provided for @forwardSelectedCount.
   ///

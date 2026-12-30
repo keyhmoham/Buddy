@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/brand/brand.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/error_text.dart';
@@ -137,7 +138,7 @@ class _GadgetManagerState extends ConsumerState<GadgetManager> {
             ),
           )
         : all.isEmpty && !_gadgets.loading
-        ? NothingHere(icon: AppIcons.spark, title: l.noGadgetsYet, text: l.askYourDecillionAssistantOrAn)
+        ? NothingHere(icon: AppIcons.spark, title: l.noGadgetsYet, text: l.askYourDecillionAssistantOrAn(Brand.shown))
         : universal.isEmpty && space.isEmpty && all.isNotEmpty
         ? NothingHere(
             icon: AppIcons.funnelX,

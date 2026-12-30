@@ -38,7 +38,7 @@ mixin _ChatPageConversation on _ChatPageBase {
       context,
       title: context.l10n.deleteThisChat,
       text: chat.saved
-          ? context.l10n.yourNotesWithTheDecillionAssistant
+          ? context.l10n.yourNotesWithTheDecillionAssistant(Brand.shown)
           : context.l10n.itIsDeletedForYouOnly(chat.title),
       action: context.l10n.delete2,
       danger: true,

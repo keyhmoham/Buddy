@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/brand/brand.dart';
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
@@ -106,7 +107,7 @@ class _FollowingPageState extends ConsumerState<FollowingPage> {
                       for (final s in sources)
                         switch (s) {
                           '' => inlineText(context, 'All', 'همه'),
-                          FollowedPosts.decillion => 'Decillion',
+                          FollowedPosts.decillion => Brand.shown,
                           _ => networkName(s),
                         },
                     ],

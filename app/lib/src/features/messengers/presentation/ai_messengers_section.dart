@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/brand/brand.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../data/repositories/messenger_repository.dart';
 import '../../../data/services/messenger_api.dart';
@@ -259,7 +260,7 @@ class _AiMessengerSheetState extends State<AiMessengerSheet> {
             ),
           ],
         ),
-        _Numbered(title: copy.howItConnects, items: words.steps),
+        _Numbered(title: copy.howItConnects, items: [for (final s in words.steps) Brand.say(s)]),
         _Bulleted(title: copy.limitsAndRisks, items: words.limits, color: AppColors.warningOf(context)),
         if (s.connected && s.chat == null && !s.canStartChat)
           Text(

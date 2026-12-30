@@ -1,3 +1,4 @@
+import '../../../core/brand/brand.dart';
 import '../../../domain/models/chat_summary.dart';
 import 'network_mark.dart';
 
@@ -34,5 +35,5 @@ List<NetworkBadge> networkBadgesOf(Iterable<ChatSummary> chats, {Set<String>? co
       final byCount = b.chats.compareTo(a.chats);
       return byCount != 0 ? byCount : a.name.compareTo(b.name);
     });
-  return [if (own > 0) NetworkBadge(id: decillionNetwork, name: 'Decillion', chats: own), ...others];
+  return [if (own > 0) NetworkBadge(id: decillionNetwork, name: Brand.name, chats: own), ...others];
 }

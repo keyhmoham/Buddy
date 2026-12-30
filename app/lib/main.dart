@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'src/app/app.dart';
 import 'src/app/router.dart';
+import 'src/core/brand/brand.dart';
 import 'src/core/platform/native_text_menu.dart';
 import 'src/core/storage/legacy_name_migration.dart';
 import 'src/design/tokens/app_icons.dart';
@@ -15,6 +16,7 @@ import 'src/shared/navigation/app_routes.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await migrateLegacyAppName();
+  await Brand.restore();
   // In a release build a widget that fails to build is drawn as a plain grey
   // box that can cover a whole message. Draw a small note in its place.
   if (kReleaseMode) {

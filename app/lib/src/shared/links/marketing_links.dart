@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/brand/brand.dart';
 import '../../core/l10n/l10n.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/widgets/overlay_panels.dart';
@@ -51,7 +52,7 @@ class MarketingLinkRow extends StatelessWidget {
         ),
         TextButton(
           onPressed: () =>
-              showMarketingPage(context, title: context.l10n.howItWorks, body: context.l10n.data(howItWorksBlurb)),
+              showMarketingPage(context, title: context.l10n.howItWorks, body: Brand.say(context.l10n.data(howItWorksBlurb))),
           child: Text(context.l10n.howItWorks),
         ),
       ],

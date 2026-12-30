@@ -1,3 +1,4 @@
+import '../../core/brand/brand.dart';
 import '../../core/l10n/l10n.dart';
 import 'receipt.dart';
 
@@ -189,7 +190,7 @@ class ChatSummary {
   bool get isTooti => saved || home || (direct && isPersonalSpaceName(spaceName));
 
   String get title => isTooti
-      ? appL10n.decillionAssistant
+      ? appL10n.decillionAssistant(Brand.shown)
       : direct
       ? (peer?.displayName ?? 'Direct chat')
       : roomName;

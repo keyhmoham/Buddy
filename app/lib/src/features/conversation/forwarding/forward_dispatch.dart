@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/brand/brand.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/error_text.dart';
 import '../../../data/local_messenger/room_sync.dart';
@@ -241,7 +242,7 @@ String _escapeMd(String text) => text.replaceAll(r'\', r'\\').replaceAll('*', r'
 /// Writes the messages into one messenger chat from here: words as words, a Decillion chat's files as files.
 Future<void> _copyInto(MessengerRepository repo, BridgedChat to, ForwardRequest r, RoomChatActions? actions) async {
   final from = forwardOrigin(r);
-  final head = r.hideSender ? '' : '↪ ${appL10n.forwardedFrom2}${from.isEmpty ? 'Decillion' : from}';
+  final head = r.hideSender ? '' : '↪ ${appL10n.forwardedFrom2}${from.isEmpty ? Brand.name : from}';
   if (r.note.trim().isNotEmpty) await repo.send(to.id, r.note.trim());
   var first = true;
   for (final m in r.messages) {

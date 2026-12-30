@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
+import '../../../../core/brand/brand.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../design/theme/style_context.dart';
 import 'embedded_login.dart';
@@ -181,7 +182,7 @@ class _EmbeddedLoginViewState extends State<EmbeddedLoginView> {
           ],
         ),
         Text(
-          context.l10n.signInOnItsOwnPage(widget.networkName),
+          context.l10n.signInOnItsOwnPage(widget.networkName, Brand.shown),
           style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
         ),
         if (_plan.hint.isNotEmpty)

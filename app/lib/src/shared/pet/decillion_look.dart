@@ -20,14 +20,14 @@ class DecillionPet extends ConsumerWidget {
     this.mood = PetMood.idle,
     this.interactive = false,
     this.animated = true,
-    this.semanticLabel = 'Decillion',
+    this.semanticLabel,
   });
 
   final double size;
   final PetMood mood;
   final bool interactive;
   final bool animated;
-  final String semanticLabel;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Pet(

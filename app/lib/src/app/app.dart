@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/brand/brand.dart';
 import '../core/l10n/l10n.dart';
 import '../core/platform/platform_mode.dart';
 import '../core/utils/deferred_loader.dart';
@@ -60,6 +61,19 @@ class _TootiAppState extends ConsumerState<TootiApp> {
     themePacks.addListener(_onThemePackChanged);
     settings.addListener(_onAppearanceChanged);
     unawaited(_restoreTheme());
+    Brand.changes.addListener(_onBrandChanged);
+    unawaited(_learnBrand());
+  }
+
+  /// The platform's name changed (the node's answer differs from the kept one): every text that says it is drawn again.
+  void _onBrandChanged() => WidgetsBinding.instance.addPostFrameCallback((_) => rebuildAllElements());
+
+  /// Asks the node what the platform is called. An older node without the setting, or none reached, leaves the name as it was.
+  Future<void> _learnBrand() async {
+    if (PlatformMode.active) return;
+    try {
+      await Brand.apply(await ref.read(tootiServiceProvider).invokeAction('settings', 'brand', anonymous: true));
+    } catch (_) {}
   }
 
   Locale? _shownLocale;
@@ -107,6 +121,7 @@ class _TootiAppState extends ConsumerState<TootiApp> {
 
   @override
   void dispose() {
+    Brand.changes.removeListener(_onBrandChanged);
     themePacks.removeListener(_onThemePackChanged);
     settings.removeListener(_onAppearanceChanged);
     settings.dispose();

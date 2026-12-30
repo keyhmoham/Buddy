@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/brand/brand.dart';
 import '../../design/theme/app_settings.dart';
 import '../../design/theme/style_context.dart';
 import 'pet_look.dart';
@@ -282,7 +283,7 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
       container: true,
       image: !tappable,
       button: tappable,
-      label: widget.semanticLabel ?? 'Decillion',
+      label: widget.semanticLabel ?? Brand.name,
       child: ExcludeSemantics(
         child: SizedBox(
           width: u,

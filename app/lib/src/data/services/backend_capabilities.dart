@@ -290,7 +290,7 @@ abstract final class BackendCapabilities {
       'reactions',
       'sponsor',
     ],
-    'settings': ['email_preview', 'email_templates', 'get', 'update'],
+    'settings': ['brand', 'email_preview', 'email_templates', 'get', 'update'],
     'spaces': [
       'admin_files',
       'admin_sandboxes',

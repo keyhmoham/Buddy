@@ -633,11 +633,21 @@
   "pickAProviderAndModelBelow2": "Pick a provider and model below to turn it on. Until then agents cannot make images.",
   "agentsCannotMakeImages": "Agents cannot make images.",
   "liveVoice": "Live voice",
-  "powersTalkOnTheHomeDecillion": "Powers Talk on the home Decillion assistant sheet: mic → transcription → Decillion assistant → speech. Run deploy/voice (Parakeet V3 + Kokoro) as an OpenAI-compatible provider, mark its models Speech / Transcription, then enable the roles below.",
+  "powersTalkOnTheHomeDecillion": "Powers Talk on the home {brand} assistant sheet: mic → transcription → {brand} assistant → speech. Run deploy/voice (Parakeet V3 + Kokoro) as an OpenAI-compatible provider, mark its models Speech / Transcription, then enable the roles below.",
+  "@powersTalkOnTheHomeDecillion": {
+    "placeholders": {
+      "brand": {"type": "String"}
+    }
+  },
   "noEnabledLlmProviderWithAn": "No enabled LLM provider with an API key yet. Add one under AI › Providers first.",
   "eachRoleNeedsAModelMarked": "Each role needs a model marked for that purpose on AI › Models.",
   "transcriptionStt": "Transcription (STT)",
-  "turnsThePersonSSpokenAudio": "Turns the person''s spoken audio into text before the Decillion assistant answers. Mark a model \"Transcription\" on the Models page (e.g. parakeet-tdt-0.6b-v3).",
+  "turnsThePersonSSpokenAudio": "Turns the person''s spoken audio into text before the {brand} assistant answers. Mark a model \"Transcription\" on the Models page (e.g. parakeet-tdt-0.6b-v3).",
+  "@turnsThePersonSSpokenAudio": {
+    "placeholders": {
+      "brand": {"type": "String"}
+    }
+  },
   "speechTts": "Speech (TTS)",
   "speaksTootiSReplyAloudMark": "Speaks Tooti''s reply aloud. Mark a model \"Speech\" on the Models page (e.g. kokoro). Optional voice name is passed to the provider.",
   "liveRealtime": "Live (realtime)",
@@ -1804,7 +1814,12 @@
   "memoryModels": "Memory models",
   "learningAndSemanticRecall": "Learning and semantic recall",
   "aiLog": "AI log",
-  "whatPeopleAskedTheirDecillionAssistant": "What people asked their Decillion assistant",
+  "whatPeopleAskedTheirDecillionAssistant": "What people asked their {brand} assistant",
+  "@whatPeopleAskedTheirDecillionAssistant": {
+    "placeholders": {
+      "brand": {"type": "String"}
+    }
+  },
   "siteEmailsAndWording": "Site emails and wording",
   "governance": "Governance",
   "policy": "Policy",
@@ -2021,7 +2036,12 @@
   },
   "couldNotLoadYourGadgets": "Could not load your gadgets",
   "noGadgetsYet": "No gadgets yet",
-  "askYourDecillionAssistantOrAn": "Ask your Decillion assistant, or an agent in a workspace, to make you one — a tracker, a board, a dashboard. It shows up here, ready to float on screen or tuck away.",
+  "askYourDecillionAssistantOrAn": "Ask your {brand} assistant, or an agent in a workspace, to make you one — a tracker, a board, a dashboard. It shows up here, ready to float on screen or tuck away.",
+  "@askYourDecillionAssistantOrAn": {
+    "placeholders": {
+      "brand": {"type": "String"}
+    }
+  },
   "nothing": "Nothing {toLowerCase}",
   "@nothing": {
     "placeholders": {
@@ -2824,7 +2844,12 @@
   "disconnect2": "Disconnect",
   "messengers": "Messengers",
   "messengersAreNotAvailable": "Messengers are not available",
-  "messengersAreOffOnThisNode": "This Decillion node has no messengers switched on, or it could not be reached.",
+  "messengersAreOffOnThisNode": "This {brand} node has no messengers switched on, or it could not be reached.",
+  "@messengersAreOffOnThisNode": {
+    "placeholders": {
+      "brand": {"type": "String"}
+    }
+  },
   "yourAccounts": "Your accounts",
   "signInAgain": "Sign in again",
   "addAMessenger": "Add a messenger",
@@ -2873,7 +2898,12 @@
   "ask": "Ask",
   "whatShouldItDo": "What should it do?",
   "askAnythingAboutThisConversation": "Ask anything about this conversation",
-  "decillionYours": "Decillion (yours)",
+  "decillionYours": "{brand} (yours)",
+  "@decillionYours": {
+    "placeholders": {
+      "brand": {"type": "String"}
+    }
+  },
   "useMyComputer": "Use my computer",
   "letsItRunCodeAndOpen": "Lets it run code and open files on your personal computer.",
   "sendToAsYou": "Send to {platformName} as you?",
@@ -4656,7 +4686,12 @@
   "silver": "Silver",
   "hair": "Hair",
   "accent": "Accent",
-  "decillionAssistant": "Decillion assistant",
+  "decillionAssistant": "{brand} assistant",
+  "@decillionAssistant": {
+    "placeholders": {
+      "brand": {"type": "String"}
+    }
+  },
   "toolbox": "Toolbox",
   "noSpacesYet": "No spaces yet",
   "place": "Place",
@@ -4665,10 +4700,11 @@
   "postPublished": "Post published",
   "failedToPublish": "Failed to publish",
   "newPost": "New post",
-  "couldNotOpenDecillionAssistant3": "Could not open Decillion assistant: {tootiError}",
+  "couldNotOpenDecillionAssistant3": "Could not open {brand} assistant: {tootiError}",
   "@couldNotOpenDecillionAssistant3": {
     "placeholders": {
-      "tootiError": {}
+      "tootiError": {},
+      "brand": {"type": "String"}
     }
   },
   "nothingHereYetFollowPeopleOr": "Nothing here yet — follow people or join spaces to fill your feed.",
@@ -4904,7 +4940,12 @@
     }
   },
   "deleteThisChat": "Delete this chat?",
-  "yourNotesWithTheDecillionAssistant": "Your notes with the Decillion assistant are removed for you.",
+  "yourNotesWithTheDecillionAssistant": "Your notes with the {brand} assistant are removed for you.",
+  "@yourNotesWithTheDecillionAssistant": {
+    "placeholders": {
+      "brand": {"type": "String"}
+    }
+  },
   "itIsDeletedForYouOnly": "It is deleted for you only; {title} keeps their copy. It comes back if a new message arrives.",
   "@itIsDeletedForYouOnly": {
     "placeholders": {
@@ -5013,7 +5054,12 @@
       "raw": {}
     }
   },
-  "decillionAssistantIsThinking": "Decillion assistant is thinking…",
+  "decillionAssistantIsThinking": "{brand} assistant is thinking…",
+  "@decillionAssistantIsThinking": {
+    "placeholders": {
+      "brand": {"type": "String"}
+    }
+  },
   "myTheme": "My theme",
   "controls": "Controls",
   "publishToStore": "Publish to Store",
@@ -5935,10 +5981,11 @@
       "name": {}
     }
   },
-  "signInOnItsOwnPage": "Sign in as you normally do on {name}’s own page. Decillion reads the session it creates and never sees your password.",
+  "signInOnItsOwnPage": "Sign in as you normally do on {name}’s own page. {brand} reads the session it creates and never sees your password.",
   "@signInOnItsOwnPage": {
     "placeholders": {
-      "name": {}
+      "name": {},
+      "brand": {"type": "String"}
     }
   },
   "pasteInstead": "Paste instead",
@@ -5962,17 +6009,23 @@
   },
   "remoteStopped": "The sign-in browser stopped.",
   "remoteSignedIn": "Signed in. Connecting…",
-  "remoteDefaultNote": "Sign in as you normally do. This is {name}’s own page, shown from your Decillion server.",
+  "remoteDefaultNote": "Sign in as you normally do. This is {name}’s own page, shown from your {brand} server.",
   "@remoteDefaultNote": {
     "placeholders": {
-      "name": {}
+      "name": {},
+      "brand": {"type": "String"}
     }
   },
   "remoteTypeHint": "Tap the page, then type here",
   "remoteConnectionLost": "The connection to the sign-in browser was lost. Start again.",
   "remoteCouldNotOpen": "The sign-in browser could not be opened.",
   "connectOnThisDevice": "Connect on this device",
-  "onDeviceFooter": "The login stays in this device’s secure storage and the messages go straight between this device and the network, not through your Decillion server. Nothing is received while the app is closed, and Decillion agents only see a chat when you ask one a question about it.",
+  "onDeviceFooter": "The login stays in this device’s secure storage and the messages go straight between this device and the network, not through your {brand} server. Nothing is received while the app is closed, and {brand} agents only see a chat when you ask one a question about it.",
+  "@onDeviceFooter": {
+    "placeholders": {
+      "brand": {"type": "String"}
+    }
+  },
   "muteChat": "Mute",
   "unmuteChat": "Unmute",
   "clearChatHere": "Clear this chat",
@@ -5989,10 +6042,11 @@
       "platform": {}
     }
   },
-  "clearChatHides": "{platform} cannot clear this kind of chat, so Decillion only hides what is shown so far, here. The messages stay on {platform} and in its other apps.",
+  "clearChatHides": "{platform} cannot clear this kind of chat, so {brand} only hides what is shown so far, here. The messages stay on {platform} and in its other apps.",
   "@clearChatHides": {
     "placeholders": {
-      "platform": {}
+      "platform": {},
+      "brand": {"type": "String"}
     }
   },
   "clearDoneEmptied": "Chat emptied on {platform}",
@@ -6367,7 +6421,12 @@
   "developerRole": "Developer",
   "forwardHideName": "Hide the name of the sender",
   "forwardHideNameHint": "Sent as your own message, without “Forwarded from”",
-  "forwardDecillionFilter": "Decillion",
+  "forwardDecillionFilter": "{brand}",
+  "@forwardDecillionFilter": {
+    "placeholders": {
+      "brand": {"type": "String"}
+    }
+  },
   "forwardSelectedCount": "{count} selected",
   "@forwardSelectedCount": {"placeholders": {"count": {"type": "num"}}},
   "forwardSkippedCount": "{count, plural, =1{1 message could not be carried over} other{{count} messages could not be carried over}}",

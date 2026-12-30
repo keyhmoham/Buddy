@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import '../../core/brand/brand.dart';
 import '../standards/contrast.dart';
 import '../standards/guard.dart';
 import '../standards/rule.dart';
@@ -63,7 +64,7 @@ class AssistantTheme {
         id: 'assistant.${_digest(brief)}',
         name: label,
         description: description,
-        author: 'Decillion',
+        author: Brand.name,
         previewColors: [accent, ?secondary],
       ),
       changes: DesignStyles.of(style).merge(

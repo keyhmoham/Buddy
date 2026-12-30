@@ -1399,8 +1399,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get liveVoice => 'صدای زنده';
 
   @override
-  String get powersTalkOnTheHomeDecillion =>
-      'گفتگوی صوتی را در برگه‌ی دستیار Decillion صفحه‌ی اصلی راه می‌اندازد: میکروفون ← رونویسی ← دستیار Decillion ← گفتار. deploy/voice (Parakeet V3 + Kokoro) را به‌عنوان یک ارائه‌دهنده‌ی سازگار با OpenAI اجرا کنید، مدل‌هایش را «گفتار» و «رونویسی» علامت بزنید و سپس نقش‌های زیر را فعال کنید.';
+  String powersTalkOnTheHomeDecillion(String brand) {
+    return 'گفتگوی صوتی را در برگه‌ی دستیار $brand صفحه‌ی اصلی راه می‌اندازد: میکروفون ← رونویسی ← دستیار $brand ← گفتار. deploy/voice (Parakeet V3 + Kokoro) را به‌عنوان یک ارائه‌دهنده‌ی سازگار با OpenAI اجرا کنید، مدل‌هایش را «گفتار» و «رونویسی» علامت بزنید و سپس نقش‌های زیر را فعال کنید.';
+  }
 
   @override
   String get noEnabledLlmProviderWithAn =>
@@ -1414,8 +1415,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get transcriptionStt => 'رونویسی (STT)';
 
   @override
-  String get turnsThePersonSSpokenAudio =>
-      'صدای گفتاری فرد را پیش از پاسخ دستیار Decillion به متن تبدیل می‌کند. در صفحه‌ی مدل‌ها یک مدل را «رونویسی» علامت بزنید (مثلاً parakeet-tdt-0.6b-v3).';
+  String turnsThePersonSSpokenAudio(String brand) {
+    return 'صدای گفتاری فرد را پیش از پاسخ دستیار $brand به متن تبدیل می‌کند. در صفحه‌ی مدل‌ها یک مدل را «رونویسی» علامت بزنید (مثلاً parakeet-tdt-0.6b-v3).';
+  }
 
   @override
   String get speechTts => 'گفتار (TTS)';
@@ -3848,7 +3850,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get aiLog => 'گزارش هوش مصنوعی';
 
   @override
-  String get whatPeopleAskedTheirDecillionAssistant => 'آنچه افراد از دستیار Decillion خود پرسیده‌اند';
+  String whatPeopleAskedTheirDecillionAssistant(String brand) {
+    return 'آنچه افراد از دستیار $brand خود پرسیده‌اند';
+  }
 
   @override
   String get siteEmailsAndWording => 'ایمیل‌ها و متن‌های سایت';
@@ -4261,8 +4265,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get noGadgetsYet => 'هنوز ابزارکی نیست';
 
   @override
-  String get askYourDecillionAssistantOrAn =>
-      'از دستیار Decillion خود یا یک عامل در فضای کاری بخواهید یکی برایتان بسازد — ردیاب، تخته یا داشبورد. اینجا نمایش داده می‌شود، آماده‌ی شناور شدن روی صفحه یا کنار رفتن.';
+  String askYourDecillionAssistantOrAn(String brand) {
+    return 'از دستیار $brand خود یا یک عامل در فضای کاری بخواهید یکی برایتان بسازد — ردیاب، تخته یا داشبورد. اینجا نمایش داده می‌شود، آماده‌ی شناور شدن روی صفحه یا کنار رفتن.';
+  }
 
   @override
   String nothing(Object toLowerCase) {
@@ -5605,7 +5610,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get messengersAreNotAvailable => 'پیام‌رسان‌ها در دسترس نیستند';
 
   @override
-  String get messengersAreOffOnThisNode => 'در این گره دسیلیون پیام‌رسانی روشن نیست یا گره در دسترس نیست.';
+  String messengersAreOffOnThisNode(String brand) {
+    return 'در این گره $brand پیام‌رسانی روشن نیست یا گره در دسترس نیست.';
+  }
 
   @override
   String get yourAccounts => 'حساب‌های شما';
@@ -5722,7 +5729,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get askAnythingAboutThisConversation => 'هر چیزی درباره‌ی این گفتگو بپرسید';
 
   @override
-  String get decillionYours => 'Decillion (مال شما)';
+  String decillionYours(String brand) {
+    return '$brand (مال شما)';
+  }
 
   @override
   String get useMyComputer => 'استفاده از رایانه‌ی من';
@@ -8933,7 +8942,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get accent => 'رنگ تأکیدی';
 
   @override
-  String get decillionAssistant => 'دستیار Decillion';
+  String decillionAssistant(String brand) {
+    return 'دستیار $brand';
+  }
 
   @override
   String get toolbox => 'جعبه‌ابزار';
@@ -8960,8 +8971,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get newPost => 'پست تازه';
 
   @override
-  String couldNotOpenDecillionAssistant3(Object tootiError) {
-    return 'باز کردن دستیار Decillion ممکن نشد: $tootiError';
+  String couldNotOpenDecillionAssistant3(Object tootiError, String brand) {
+    return 'باز کردن دستیار $brand ممکن نشد: $tootiError';
   }
 
   @override
@@ -9426,7 +9437,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get deleteThisChat => 'این گفتگو حذف شود؟';
 
   @override
-  String get yourNotesWithTheDecillionAssistant => 'یادداشت‌های شما با دستیار Decillion برای شما حذف می‌شود.';
+  String yourNotesWithTheDecillionAssistant(String brand) {
+    return 'یادداشت‌های شما با دستیار $brand برای شما حذف می‌شود.';
+  }
 
   @override
   String itIsDeletedForYouOnly(Object title) {
@@ -9617,7 +9630,9 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get decillionAssistantIsThinking => 'دستیار Decillion در حال فکر کردن است…';
+  String decillionAssistantIsThinking(String brand) {
+    return 'دستیار $brand در حال فکر کردن است…';
+  }
 
   @override
   String get myTheme => 'پوسته‌ی من';
@@ -11089,8 +11104,8 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String signInOnItsOwnPage(Object name) {
-    return 'مثل همیشه در صفحه‌ی خود $name وارد شوید. دسیلیون نشستی را که ساخته می‌شود می‌خواند و رمز عبور شما را هرگز نمی‌بیند.';
+  String signInOnItsOwnPage(Object name, String brand) {
+    return 'مثل همیشه در صفحه‌ی خود $name وارد شوید. $brand نشستی را که ساخته می‌شود می‌خواند و رمز عبور شما را هرگز نمی‌بیند.';
   }
 
   @override
@@ -11134,8 +11149,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get remoteSignedIn => 'وارد شدید. در حال اتصال…';
 
   @override
-  String remoteDefaultNote(Object name) {
-    return 'مثل همیشه وارد شوید. این صفحه‌ی خود $name است که از سرور دسیلیون شما نمایش داده می‌شود.';
+  String remoteDefaultNote(Object name, String brand) {
+    return 'مثل همیشه وارد شوید. این صفحه‌ی خود $name است که از سرور $brand شما نمایش داده می‌شود.';
   }
 
   @override
@@ -11151,8 +11166,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get connectOnThisDevice => 'اتصال روی این دستگاه';
 
   @override
-  String get onDeviceFooter =>
-      'ورود در حافظه‌ی امن همین دستگاه می‌ماند و پیام‌ها مستقیم بین این دستگاه و شبکه می‌روند، نه از سرور دسیلیون شما. تا وقتی برنامه بسته است چیزی دریافت نمی‌شود و عامل‌های دسیلیون فقط وقتی درباره یک گفتگو از آن‌ها بپرسید آن را می‌بینند.';
+  String onDeviceFooter(String brand) {
+    return 'ورود در حافظه‌ی امن همین دستگاه می‌ماند و پیام‌ها مستقیم بین این دستگاه و شبکه می‌روند، نه از سرور $brand شما. تا وقتی برنامه بسته است چیزی دریافت نمی‌شود و عامل‌های $brand فقط وقتی درباره یک گفتگو از آن‌ها بپرسید آن را می‌بینند.';
+  }
 
   @override
   String get muteChat => 'بی‌صدا کردن';
@@ -11177,8 +11193,8 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String clearChatHides(Object platform) {
-    return '$platform نمی‌تواند این نوع گفتگو را پاک کند، پس دسیلیون فقط پیام‌های نمایش‌داده‌شده تا اینجا را همین‌جا پنهان می‌کند. آن‌ها در $platform و برنامه‌های دیگرش می‌مانند.';
+  String clearChatHides(Object platform, String brand) {
+    return '$platform نمی‌تواند این نوع گفتگو را پاک کند، پس $brand فقط پیام‌های نمایش‌داده‌شده تا اینجا را همین‌جا پنهان می‌کند. آن‌ها در $platform و برنامه‌های دیگرش می‌مانند.';
   }
 
   @override
@@ -11895,7 +11911,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get forwardHideNameHint => 'به‌عنوان پیام خودتان و بدون «بازارسال از» فرستاده می‌شود';
 
   @override
-  String get forwardDecillionFilter => 'دسیلیون';
+  String forwardDecillionFilter(String brand) {
+    return '$brand';
+  }
 
   @override
   String forwardSelectedCount(num count) {

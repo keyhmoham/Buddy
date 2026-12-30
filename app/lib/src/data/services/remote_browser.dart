@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../core/brand/brand.dart';
 import '../../core/l10n/l10n.dart';
 import '../../domain/models/messenger_login.dart';
 
@@ -96,5 +97,5 @@ String statusLine(BrowserStatus? s, String networkName) {
   if (s.state == 'failed') return s.reason.isNotEmpty ? s.reason : appL10n.remoteStopped;
   if (s.state == 'done') return appL10n.remoteSignedIn;
   if (s.notice.isNotEmpty) return s.notice;
-  return appL10n.remoteDefaultNote(networkName);
+  return appL10n.remoteDefaultNote(networkName, Brand.shown);
 }

@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../core/brand/brand.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
@@ -151,12 +152,12 @@ mixin MessagesApi on TootiApi, SpacesApi, FilesApi {
     final m = (resp.body as Map?)?.cast<String, dynamic>() ?? const {};
     final botId = '${m['bot_id'] ?? ''}';
     if (botId.isEmpty) return null;
-    final name = '${m['name'] ?? m['display_name'] ?? m['handle'] ?? 'Decillion'}';
+    final name = '${m['name'] ?? m['display_name'] ?? m['handle'] ?? Brand.name}';
     return Bot(
       id: botId,
       ownerId: '',
       accountId: '${m['id'] ?? ''}',
-      name: name.isNotEmpty ? name : 'Decillion',
+      name: name.isNotEmpty ? name : Brand.name,
       kind: 'agent',
       vmType: '',
       status: '',

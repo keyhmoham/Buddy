@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/brand/brand.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
@@ -22,7 +23,7 @@ Widget voicePage(AdminPageHostState host) {
       children: [
         ConsoleSection(
           title: host.context.l10n.liveVoice,
-          subtitle: host.context.l10n.powersTalkOnTheHomeDecillion,
+          subtitle: host.context.l10n.powersTalkOnTheHomeDecillion(Brand.shown),
           child: ConsoleText(
             providers.isEmpty
                 ? host.context.l10n.noEnabledLlmProviderWithAn
@@ -38,7 +39,7 @@ Widget voicePage(AdminPageHostState host) {
           role: 'transcription',
           title: host.context.l10n.transcriptionStt,
           icon: AppIcons.mic,
-          subtitle: host.context.l10n.turnsThePersonSSpokenAudio,
+          subtitle: host.context.l10n.turnsThePersonSSpokenAudio(Brand.shown),
           roles: roles,
           providers: providers,
           showVoiceName: false,

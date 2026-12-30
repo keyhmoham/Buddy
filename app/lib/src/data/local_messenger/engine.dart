@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
+import '../../core/brand/brand.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/storage/secure_kv_store.dart';
 import '../../domain/models/messenger.dart';
@@ -667,8 +668,8 @@ class LocalMessengerEngine {
     if (l == null) {
       throw StateError(
         _d.roomSync != null
-            ? 'This chat has no agents room yet. It is created the first time the list syncs with Decillion; try again in a moment.'
-            : 'Agents need Decillion to link this chat to a room, and syncing is off.',
+            ? Brand.say('This chat has no agents room yet. It is created the first time the list syncs with Decillion; try again in a moment.')
+            : Brand.say('Agents need Decillion to link this chat to a room, and syncing is off.'),
       );
     }
     return l;
@@ -745,8 +746,8 @@ class _NoNodeBrowser implements DeviceNet {
     required Map<String, String> headers,
     Uint8List? body,
     required Duration timeout,
-  }) => Future.error(StateError("This needs the Decillion node's browser, which is not available here."));
+  }) => Future.error(StateError(Brand.say("This needs the Decillion node's browser, which is not available here.")));
   @override
   DeviceSocket openSocket(String url, List<String>? protocols) =>
-      throw StateError("This needs the Decillion node's browser, which is not available here.");
+      throw StateError(Brand.say("This needs the Decillion node's browser, which is not available here."));
 }

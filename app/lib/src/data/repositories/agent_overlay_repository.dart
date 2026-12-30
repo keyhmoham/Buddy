@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../core/brand/brand.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/live/live_connection.dart';
 import '../../core/live/live_event.dart';
@@ -262,7 +263,7 @@ class AgentChatController extends ChangeNotifier {
     try {
       choices = await api.agents();
     } catch (_) {
-      choices = const [AgentChoice(id: 'brain', name: 'Decillion', kind: 'brain')];
+      choices = [AgentChoice(id: 'brain', name: Brand.name, kind: 'brain')];
     }
     try {
       final thread = await api.readThread(threadKey);

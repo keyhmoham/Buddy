@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/brand/brand.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../data/local_messenger/room_sync.dart';
@@ -224,7 +225,7 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
     final networks = _networks();
     if (networks.isEmpty) return const SizedBox.shrink();
     final keys = ['', 'decillion', ...networks];
-    final labels = [context.l10n.all, context.l10n.forwardDecillionFilter, for (final n in networks) networkName(n)];
+    final labels = [context.l10n.all, context.l10n.forwardDecillionFilter(Brand.shown), for (final n in networks) networkName(n)];
     return Padding(
       padding: context.insets(const EdgeInsets.symmetric(horizontal: 16)),
       child: SegmentedTabBar(

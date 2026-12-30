@@ -1376,8 +1376,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveVoice => 'Live voice';
 
   @override
-  String get powersTalkOnTheHomeDecillion =>
-      'Powers Talk on the home Decillion assistant sheet: mic → transcription → Decillion assistant → speech. Run deploy/voice (Parakeet V3 + Kokoro) as an OpenAI-compatible provider, mark its models Speech / Transcription, then enable the roles below.';
+  String powersTalkOnTheHomeDecillion(String brand) {
+    return 'Powers Talk on the home $brand assistant sheet: mic → transcription → $brand assistant → speech. Run deploy/voice (Parakeet V3 + Kokoro) as an OpenAI-compatible provider, mark its models Speech / Transcription, then enable the roles below.';
+  }
 
   @override
   String get noEnabledLlmProviderWithAn =>
@@ -1390,8 +1391,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transcriptionStt => 'Transcription (STT)';
 
   @override
-  String get turnsThePersonSSpokenAudio =>
-      'Turns the person\'s spoken audio into text before the Decillion assistant answers. Mark a model \"Transcription\" on the Models page (e.g. parakeet-tdt-0.6b-v3).';
+  String turnsThePersonSSpokenAudio(String brand) {
+    return 'Turns the person\'s spoken audio into text before the $brand assistant answers. Mark a model \"Transcription\" on the Models page (e.g. parakeet-tdt-0.6b-v3).';
+  }
 
   @override
   String get speechTts => 'Speech (TTS)';
@@ -3733,7 +3735,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiLog => 'AI log';
 
   @override
-  String get whatPeopleAskedTheirDecillionAssistant => 'What people asked their Decillion assistant';
+  String whatPeopleAskedTheirDecillionAssistant(String brand) {
+    return 'What people asked their $brand assistant';
+  }
 
   @override
   String get siteEmailsAndWording => 'Site emails and wording';
@@ -4146,8 +4150,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noGadgetsYet => 'No gadgets yet';
 
   @override
-  String get askYourDecillionAssistantOrAn =>
-      'Ask your Decillion assistant, or an agent in a workspace, to make you one — a tracker, a board, a dashboard. It shows up here, ready to float on screen or tuck away.';
+  String askYourDecillionAssistantOrAn(String brand) {
+    return 'Ask your $brand assistant, or an agent in a workspace, to make you one — a tracker, a board, a dashboard. It shows up here, ready to float on screen or tuck away.';
+  }
 
   @override
   String nothing(Object toLowerCase) {
@@ -5459,8 +5464,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messengersAreNotAvailable => 'Messengers are not available';
 
   @override
-  String get messengersAreOffOnThisNode =>
-      'This Decillion node has no messengers switched on, or it could not be reached.';
+  String messengersAreOffOnThisNode(String brand) {
+    return 'This $brand node has no messengers switched on, or it could not be reached.';
+  }
 
   @override
   String get yourAccounts => 'Your accounts';
@@ -5577,7 +5583,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get askAnythingAboutThisConversation => 'Ask anything about this conversation';
 
   @override
-  String get decillionYours => 'Decillion (yours)';
+  String decillionYours(String brand) {
+    return '$brand (yours)';
+  }
 
   @override
   String get useMyComputer => 'Use my computer';
@@ -8697,7 +8705,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accent => 'Accent';
 
   @override
-  String get decillionAssistant => 'Decillion assistant';
+  String decillionAssistant(String brand) {
+    return '$brand assistant';
+  }
 
   @override
   String get toolbox => 'Toolbox';
@@ -8724,8 +8734,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newPost => 'New post';
 
   @override
-  String couldNotOpenDecillionAssistant3(Object tootiError) {
-    return 'Could not open Decillion assistant: $tootiError';
+  String couldNotOpenDecillionAssistant3(Object tootiError, String brand) {
+    return 'Could not open $brand assistant: $tootiError';
   }
 
   @override
@@ -9175,7 +9185,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteThisChat => 'Delete this chat?';
 
   @override
-  String get yourNotesWithTheDecillionAssistant => 'Your notes with the Decillion assistant are removed for you.';
+  String yourNotesWithTheDecillionAssistant(String brand) {
+    return 'Your notes with the $brand assistant are removed for you.';
+  }
 
   @override
   String itIsDeletedForYouOnly(Object title) {
@@ -9363,7 +9375,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get decillionAssistantIsThinking => 'Decillion assistant is thinking…';
+  String decillionAssistantIsThinking(String brand) {
+    return '$brand assistant is thinking…';
+  }
 
   @override
   String get myTheme => 'My theme';
@@ -10775,8 +10789,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String signInOnItsOwnPage(Object name) {
-    return 'Sign in as you normally do on $name’s own page. Decillion reads the session it creates and never sees your password.';
+  String signInOnItsOwnPage(Object name, String brand) {
+    return 'Sign in as you normally do on $name’s own page. $brand reads the session it creates and never sees your password.';
   }
 
   @override
@@ -10820,8 +10834,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remoteSignedIn => 'Signed in. Connecting…';
 
   @override
-  String remoteDefaultNote(Object name) {
-    return 'Sign in as you normally do. This is $name’s own page, shown from your Decillion server.';
+  String remoteDefaultNote(Object name, String brand) {
+    return 'Sign in as you normally do. This is $name’s own page, shown from your $brand server.';
   }
 
   @override
@@ -10837,8 +10851,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectOnThisDevice => 'Connect on this device';
 
   @override
-  String get onDeviceFooter =>
-      'The login stays in this device’s secure storage and the messages go straight between this device and the network, not through your Decillion server. Nothing is received while the app is closed, and Decillion agents only see a chat when you ask one a question about it.';
+  String onDeviceFooter(String brand) {
+    return 'The login stays in this device’s secure storage and the messages go straight between this device and the network, not through your $brand server. Nothing is received while the app is closed, and $brand agents only see a chat when you ask one a question about it.';
+  }
 
   @override
   String get muteChat => 'Mute';
@@ -10863,8 +10878,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String clearChatHides(Object platform) {
-    return '$platform cannot clear this kind of chat, so Decillion only hides what is shown so far, here. The messages stay on $platform and in its other apps.';
+  String clearChatHides(Object platform, String brand) {
+    return '$platform cannot clear this kind of chat, so $brand only hides what is shown so far, here. The messages stay on $platform and in its other apps.';
   }
 
   @override
@@ -11583,7 +11598,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forwardHideNameHint => 'Sent as your own message, without “Forwarded from”';
 
   @override
-  String get forwardDecillionFilter => 'Decillion';
+  String forwardDecillionFilter(String brand) {
+    return '$brand';
+  }
 
   @override
   String forwardSelectedCount(num count) {

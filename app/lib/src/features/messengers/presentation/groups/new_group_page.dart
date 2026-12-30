@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/brand/brand.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../data/providers.dart';
@@ -298,7 +299,7 @@ class _NewGroupFormState extends State<NewGroupForm> {
             label: context.l10n.messenger,
             value: _decillion ? _decillionId : _offer.platform.id,
             choices: [
-              if (withRoom) const AppChoice(_decillionId, 'Decillion'),
+              if (withRoom) AppChoice(_decillionId, Brand.shown),
               for (final o in widget.offers) AppChoice(o.platform.id, o.platform.name),
             ],
             onChanged: _chooseNetwork,

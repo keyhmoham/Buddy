@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/brand/brand.dart';
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
@@ -197,7 +198,7 @@ class _MessengersPanelState extends State<MessengersPanel> {
             SettingsEmpty(
               icon: AppIcons.cloudOff,
               title: context.l10n.messengersAreNotAvailable,
-              message: context.l10n.messengersAreOffOnThisNode,
+              message: context.l10n.messengersAreOffOnThisNode(Brand.shown),
             ),
             FilledButton.tonal(
               key: const ValueKey('retry-messengers'),
@@ -288,7 +289,7 @@ class _MessengersPanelState extends State<MessengersPanel> {
         ),
       SettingsGroup(
         caption: context.l10n.connectOnThisDevice,
-        footer: context.l10n.onDeviceFooter,
+        footer: context.l10n.onDeviceFooter(Brand.shown),
         children: [
           for (final p in platforms)
             if (p.flows.isNotEmpty) _offer(p, local: true),

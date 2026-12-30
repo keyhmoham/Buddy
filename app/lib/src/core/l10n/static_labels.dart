@@ -2,10 +2,13 @@
 // (admin pages, option lists, enum names) and their translations. Display code
 // calls `context.l10n.data(label)`; an unknown label is shown as it is.
 import '../../../l10n/app_localizations.dart';
+import '../brand/brand.dart';
 import 'more_fa.dart';
 
 extension StaticLabels on AppLocalizations {
-  String data(String english) => switch (english) {
+  String data(String english) => Brand.say(_data(english));
+
+  String _data(String english) => switch (english) {
     'A quick side question: no computer, and the room’s memory is left out.' => aQuickSideQuestionNoComputer,
     'A token from the app' => aTokenFromTheApp,
     'AI log' => aiLog,
@@ -433,7 +436,7 @@ extension StaticLabels on AppLocalizations {
     'What agents make images with' => whatAgentsMakeImagesWith,
     'What every agent on this node runs on' => whatEveryAgentOnThisNode2,
     'What needs attention' => whatNeedsAttention,
-    'What people asked their Decillion assistant' => whatPeopleAskedTheirDecillionAssistant,
+    'What people asked their Decillion assistant' => whatPeopleAskedTheirDecillionAssistant(Brand.shown),
     'Where people reach their agents' => wherePeopleReachTheirAgents,
     'Work without the room’s memory of earlier conversations.' => workWithoutTheRoomSMemory,
     'Workflows' => workflows,
@@ -462,7 +465,7 @@ extension StaticLabels on AppLocalizations {
     'Copy text' => copyText,
     'Create account' => createAccount,
     'Credits' => credits,
-    'Decillion assistant' => decillionAssistant,
+    'Decillion assistant' => decillionAssistant(Brand.shown),
     'Declined' => declined,
     'Delete for everyone' => deleteForEveryone,
     'Edit' => edit,

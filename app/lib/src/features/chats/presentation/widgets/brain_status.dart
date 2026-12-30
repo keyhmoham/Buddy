@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/brand/brand.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/live/live_event.dart';
 import '../../../../data/providers.dart';
@@ -80,7 +81,7 @@ class BrainStatusBar extends ConsumerWidget {
                   child: CircularProgressIndicator(strokeWidth: 2, color: scheme.primary),
                 ),
                 SizedBox(width: context.space(10)),
-                Text(context.l10n.decillionAssistantIsThinking, style: AppRow.subtitleStyle(context)),
+                Text(context.l10n.decillionAssistantIsThinking(Brand.shown), style: AppRow.subtitleStyle(context)),
               ],
             ),
           ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/brand/brand.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../data/repositories/messenger_repository.dart';
 import '../../../design/widgets/app_form.dart';
@@ -18,7 +19,7 @@ Future<String?> clearBridgedChat(
   final message = switch (chat.clearMode) {
     'empties' => l.clearChatEmpties(platformName),
     'removes' => l.clearChatRemoves(platformName),
-    _ => l.clearChatHides(platformName),
+    _ => l.clearChatHides(platformName, Brand.shown),
   };
   final ok = await askFirst(context, title: l.clearChatHere, text: message, action: l.clearAction, forGood: true);
   if (!ok || !context.mounted) return null;
