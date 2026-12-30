@@ -156,6 +156,10 @@ class ChatsNotifier extends Notifier<Chats> {
   /// Reads the lists again.
   Future<void> refresh() => Future.wait([_directReader.refresh(), _projectsReader.refresh()]);
 
+  /// Reads the list that has [chat] again: the person changed or deleted a
+  /// message in it, which may be the one its row shows.
+  Future<void> reread(ChatSummary chat) => (chat.direct ? _directReader : _projectsReader).refresh();
+
   /// The lists as they were on the last visit (offline cache), until the node
   /// answers.
   Future<void> _showLastVisit() async {

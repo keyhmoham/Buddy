@@ -302,13 +302,19 @@ class ConversationNotifier extends Notifier<Conversation> {
 
   Future<void> edit(RoomMessage m, String body) async {
     await (state.chat.direct ? _service.editDirectMessage(m.id, body) : _service.editRoomMessage(m.id, body));
-    await load();
+    await _changed();
   }
 
   Future<void> delete(RoomMessage m) async {
     await (state.chat.direct
         ? _service.deleteDirectMessage(m.id)
         : _service.deleteRoomMessage(state.chat.spaceId, m.id));
+    await _changed();
+  }
+
+  /// A message is not what it was: the chat shows it, and so does its row.
+  Future<void> _changed() async {
+    if (ref.mounted) unawaited(_chats.reread(state.chat));
     await load();
   }
 

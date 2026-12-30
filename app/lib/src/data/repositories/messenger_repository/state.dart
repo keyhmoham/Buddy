@@ -150,6 +150,13 @@ abstract class _MessengerBase extends ChangeNotifier {
   void _showChats();
   void _change(String chatId, BridgedChat Function(BridgedChat known) change);
   void _settleEchoes(String chatId);
+  Future<T> _optimistic<T>(
+    String chatId,
+    List<(String, BridgedMessage Function(BridgedMessage))> edits,
+    Future<T> Function() call,
+  );
+  void _deleted(String chatId, String id);
+  BridgedMessage? _lastShown(BridgedChat c);
   List<BridgedMessage> messagesOf(String chatId);
   void _showNewestInList(String chatId);
   Future<void> openChat(String chatId);

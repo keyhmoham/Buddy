@@ -232,6 +232,7 @@ class BridgedChat {
   BridgedChat copyWith({
     int? unread,
     BridgedMessage? last,
+    bool clearLast = false,
     int? activityAt,
     bool? pinned,
     int? pinnedAt,
@@ -248,7 +249,7 @@ class BridgedChat {
     members: members,
     unread: unread ?? this.unread,
     readMark: readMark,
-    last: last ?? this.last,
+    last: clearLast ? null : last ?? this.last,
     activityAt: activityAt ?? this.activityAt,
     request: request,
     blocked: blocked,

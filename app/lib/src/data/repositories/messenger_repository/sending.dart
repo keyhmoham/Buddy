@@ -73,6 +73,7 @@ mixin _MessengerSending on _MessengerBase {
   }
 
   /// Shows [edits] (message id and what changes) at once, then runs [call]. Whatever [call] throws, the changes are taken back.
+  @override
   Future<T> _optimistic<T>(
     String chatId,
     List<(String, BridgedMessage Function(BridgedMessage))> edits,
@@ -82,13 +83,13 @@ mixin _MessengerSending on _MessengerBase {
     final now = DateTime.now();
     (_overlays[chatId] ??= []).removeWhere((o) => o.until != null && o.until!.isBefore(now));
     _overlays[chatId]!.addAll(os);
-    _notify();
+    _chatsChanged();
     final T r;
     try {
       r = await call();
     } catch (_) {
       _overlays[chatId]?.removeWhere(os.contains);
-      _notify();
+      _chatsChanged();
       rethrow;
     }
     final until = DateTime.now().add(_overlayHold);
@@ -189,11 +190,6 @@ mixin _MessengerSending on _MessengerBase {
     // Read the chat back at once whether or not a live feed runs: the feed's answer is the slower way to the screen.
     unawaited(_syncMessages(chatId));
     return id;
-  }
-
-  Future<void> deleteMessage(String chatId, String eventId) async {
-    await _optimistic(chatId, [(eventId, (m) => m.copyWith(redacted: true))], () => api.deleteMessage(chatId, eventId));
-    unawaited(_syncMessages(chatId));
   }
 
   /// Which emoji [chatId] takes. Asked of the node and kept a few minutes (an admin can change it); where it cannot

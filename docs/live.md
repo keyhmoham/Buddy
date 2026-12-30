@@ -49,6 +49,14 @@ place for each kind of chat: `chatsProvider` for Decillion's own,
 `MessengerRepository` for the messengers'. The list, the open chat and the
 profiles all use it and show what it has.
 
+The row of a chat says what is left of it: its newest message that is not deleted,
+the time of that one, and the unread ones among the rest. The node answers that for
+Decillion's own chats, so a deletion only has the list read again
+(`ChatsNotifier.reread`). A messenger's deletion names one message and no more, so
+`MessengerRepository` works it out from what it holds and asks where that does not
+tell (`messenger_repository/deleting.dart`). A deletion is final: an older copy that
+arrives later does not bring the message back.
+
 ## Sent and seen
 
 Every chat, Decillion's own and the messengers', draws the ticks of what the

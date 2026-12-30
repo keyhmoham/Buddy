@@ -75,6 +75,10 @@ mixin _MessengerLive on _MessengerBase {
         _drop(e.chatId);
       case 'message' || 'message_update':
         final m = e.message;
+        if (m != null && m.redacted) {
+          _deleted(m.chatId, m.id);
+          break;
+        }
         if (m != null && _messages.containsKey(m.chatId)) {
           _messages[m.chatId] = _merge(_messages[m.chatId]!, [m]);
           _settleEchoes(m.chatId);
