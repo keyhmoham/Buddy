@@ -172,7 +172,9 @@ class BridgedChat {
     this.caps = const BridgedCaps(),
     this.agentAccess = false,
     this.pinned = false,
+    this.pinnedAt = 0,
     this.muted = false,
+    this.cleared = false,
     this.bot,
     this.disappearAfter = 0,
     this.clearMode = '',
@@ -205,6 +207,12 @@ class BridgedChat {
   final bool pinned;
   final bool muted;
 
+  /// When it was pinned (ms), which orders the pinned chats; 0 when it is not, or when the node does not say.
+  final int pinnedAt;
+
+  /// The person cleared all it holds. A chat that is neither cleared nor has a [last] message only left it out.
+  final bool cleared;
+
   /// Set for a chat with a bot: its commands and menu app.
   final BotInfo? bot;
 
@@ -217,6 +225,7 @@ class BridgedChat {
     BridgedMessage? last,
     int? activityAt,
     bool? pinned,
+    int? pinnedAt,
     bool? muted,
     int? disappearAfter,
   }) => BridgedChat(
@@ -236,7 +245,9 @@ class BridgedChat {
     caps: caps,
     agentAccess: agentAccess,
     pinned: pinned ?? this.pinned,
+    pinnedAt: pinnedAt ?? this.pinnedAt,
     muted: muted ?? this.muted,
+    cleared: cleared,
     bot: bot,
     disappearAfter: disappearAfter ?? this.disappearAfter,
     clearMode: clearMode,
@@ -265,6 +276,8 @@ class BridgedChat {
     caps: BridgedCaps.fromJson(j['caps']),
     agentAccess: messengerBool(j['agent_access']),
     pinned: messengerBool(j['pinned']),
+    pinnedAt: messengerInt(j['pinned_at']),
+    cleared: messengerBool(j['cleared']),
     muted: messengerBool(j['muted']),
     bot: j['bot'] is Map ? BotInfo.fromJson((j['bot'] as Map).cast()) : null,
     disappearAfter: messengerInt(j['disappear_after_s']),
@@ -282,6 +295,9 @@ class ChatClearResult {
   bool get onNetwork => scope == 'network';
 }
 
+/// The person's own choices about a chat.
+typedef ChatPrefs = ({bool pinned, int pinnedAt, bool muted});
+
 /// One change the node reports.
 class GatewayEvent {
   const GatewayEvent(
@@ -294,6 +310,8 @@ class GatewayEvent {
     this.platform = '',
     this.state = '',
     this.count = 0,
+    this.prefs,
+    this.askedAt,
   });
   final String type;
 
@@ -307,8 +325,12 @@ class GatewayEvent {
   final BridgedMessage? message;
   final List<String> typing;
 
-  /// The opening `snapshot` event: every chat as it is now.
+  /// The opening `snapshot` event: every chat as it is now, and when it was asked for.
   final List<BridgedChat>? snapshot;
+  final DateTime? askedAt;
+
+  /// A `chat_prefs` event: what the person chose for the chat, here or on another device.
+  final ChatPrefs? prefs;
 
   factory GatewayEvent.parse(String type, Map<String, dynamic> j) {
     if (type == 'snapshot') {
@@ -323,6 +345,14 @@ class GatewayEvent {
       platform: messengerStr(j['platform']),
       state: messengerStr(j['state']),
       count: j['count'] is num ? (j['count'] as num).toInt() : 0,
+      prefs: switch (j['prefs']) {
+        final Map<dynamic, dynamic> p => (
+          pinned: messengerBool(p['pinned']),
+          pinnedAt: messengerInt(p['pinned_at']),
+          muted: messengerBool(p['muted']),
+        ),
+        _ => null,
+      },
     );
   }
 }

@@ -4,14 +4,12 @@ import '../../../../domain/models/profile.dart';
 import '../../../../domain/models/space.dart';
 import '../../../../shared/profile/profile_model.dart';
 import '../../../conversation/presentation/widgets/new_room_form.dart';
-import 'listed_chat.dart';
 
 /// A space: what it is, its rooms, its people and agents, what it used, and
 /// what the reader ([me]) may change about it.
-class SpaceProfileModel extends ProfileModel with ListedChat {
+class SpaceProfileModel extends ProfileModel {
   SpaceProfileModel({required this.service, required this.me, this.spaceId = '', this.name = ''});
 
-  @override
   final BuddyService service;
   final String me;
 
@@ -67,7 +65,6 @@ class SpaceProfileModel extends ProfileModel with ListedChat {
         ],
       ),
       readAlso(() async => usage = await service.fetchUsageSummary(id)),
-      readListed(service.fetchProjectChats, (c) => c.spaceId == id),
     ]);
   }
 

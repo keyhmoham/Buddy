@@ -39,8 +39,8 @@ abstract class ChatProfileModel extends ProfileModel {
     profile?.stories ?? const [],
   );
 
-  Future<void> mute(bool on) => repo.setChatPrefs(chatId, muted: on);
-  Future<void> pin(bool on) => repo.setChatPrefs(chatId, pinned: on);
+  Future<void> mute(bool on) => repo.mute(chatId, on: on);
+  Future<void> pin(bool on) => repo.pin(chatId, on: on);
 
   @override
   void dispose() {

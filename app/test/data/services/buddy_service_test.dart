@@ -1,6 +1,7 @@
 import 'package:buddy/src/core/network/api_client.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
+import 'package:buddy/src/domain/models/chat_summary.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A client that returns canned responses, shaped exactly like the real
@@ -122,6 +123,54 @@ void main() {
     expect(posts[0].likedByMe, isTrue);
     expect(posts[1].likedByMe, isFalse);
   });
+
+  test('a project has its unread count and the time it was pinned', () async {
+    final projects = await BuddyService(_ProjectsClient()).fetchProjectChats();
+    expect([for (final p in projects) (p.id, p.unread)], [('a', 2), ('b', 0), ('c', 0)]);
+    expect(projects[0].pinnedAt, DateTime.utc(2026, 5).toLocal());
+    expect(projects[1].pinned, isTrue, reason: 'an older node says only in which order');
+    expect(projects[2].pinned, isFalse);
+  });
+
+  test('pinning a project tells the node of that one only', () async {
+    final client = _ProjectsClient();
+    await BuddyService(client).setPinned(const ChatSummary(spaceId: 'c', roomId: 'r'), true);
+    expect(client.asked, {
+      'space_pin': {'space': 'c', 'pinned': true},
+    });
+  });
+}
+
+/// Three projects, of which two are pinned.
+class _ProjectsClient extends BuddyApiClient {
+  _ProjectsClient() : super(baseUrl: 'http://localhost:8080');
+
+  final asked = <String, Map<String, dynamic>>{};
+
+  @override
+  Future<ApiResponse> call(
+    String namespace,
+    String action, {
+    Map<String, dynamic> body = const {},
+    Duration? requestTimeout,
+    bool anonymous = false,
+  }) async {
+    asked[action] = body;
+    return ApiResponse(200, switch (action) {
+      'space_list' => {
+        'spaces': [
+          {'id': 'a', 'name': 'A', 'unread': 2},
+          {'id': 'b', 'name': 'B'},
+          {'id': 'c', 'name': 'C'},
+        ],
+      },
+      'pins_get' => {
+        'ids': ['a', 'b'],
+        'pinned_at': {'a': '2026-05-01T00:00:00Z'},
+      },
+      _ => const <String, dynamic>{},
+    });
+  }
 }
 
 /// Answers auth calls like the gateway and records the session each call was

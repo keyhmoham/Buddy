@@ -31,6 +31,24 @@ When an event carries something a running read will also bring, call
 `LiveReader.overtaken()`: the read began earlier and would put back what was.
 What is new on the node needs a topic there first.
 
+## A change the node has not agreed to
+
+A pin shows the moment it is tapped, but the lists that are read meanwhile do
+not have it, and the node may refuse it. `Wanted` (`core/live/wanted.dart`) keeps
+what the person asked for apart from the node's copy:
+
+* what is shown is the copy with the wanted value laid over it, so nothing has to
+  be put back when the node refuses;
+* one ask of a thing is under way at a time, and of quick taps the last one wins;
+* once the node agrees, the copy gets the value. A list that was asked for before
+  that is not taken: it is read again (`chatsProvider`, `notifyPrefsProvider`), or
+  keeps what the chat said by itself (`MessengerRepository`).
+
+What a person does to a chat (pin, mute, mark read, delete) goes through one
+place for each kind of chat: `chatsProvider` for Decillion's own,
+`MessengerRepository` for the messengers'. The list, the open chat and the
+profiles all use it and show what it has.
+
 ## When it does not connect
 
 | `LiveMode` | What happened | What the app does |

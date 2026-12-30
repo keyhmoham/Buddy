@@ -555,17 +555,9 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   }
 
   @override
-  Future<BridgedChat> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false}) async {
-    Map<String, dynamic> j = const {};
-    if (pinned != null) j = await _call(pinned ? 'chat_pin' : 'chat_unpin', {'chat': chatId});
-    if (muted != null) j = await _call(muted ? 'chat_mute' : 'chat_unmute', {'chat': chatId});
-    if (clear) {
-      j = await _call('chat_clear', {'chat': chatId});
-      _forget(chatId);
-    }
-    final c = j['chat'];
-    if (c is Map) return BridgedChat.fromJson(c.cast<String, dynamic>());
-    return BridgedChat.fromJson((await _call('chat', {'chat': chatId}))['chat'] as Map<String, dynamic>);
+  Future<void> setChatPrefs(String chatId, {bool? pinned, bool? muted}) async {
+    if (pinned != null) await _call(pinned ? 'chat_pin' : 'chat_unpin', {'chat': chatId});
+    if (muted != null) await _call(muted ? 'chat_mute' : 'chat_unmute', {'chat': chatId});
   }
 
   @override
@@ -914,13 +906,14 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
     LiveReader? reader;
     var cursor = '';
 
-    void apply(Map<String, dynamic> news) {
+    void apply(Map<String, dynamic> news, DateTime askedAt) {
       if (out.isClosed) return;
       cursor = '${news['cursor'] ?? cursor}';
       if (news['reset'] == true) {
         out.add(
           GatewayEvent(
             'snapshot',
+            askedAt: askedAt,
             snapshot: [
               for (final c in (news['chats'] as List? ?? const []))
                 if (c is Map) BridgedChat.fromJson(c.cast()),
@@ -934,8 +927,9 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
     }
 
     Future<void> catchUp() async {
+      final askedAt = DateTime.now();
       try {
-        apply(await _call('updates', {if (cursor.isNotEmpty) 'cursor': cursor}));
+        apply(await _call('updates', {if (cursor.isNotEmpty) 'cursor': cursor}), askedAt);
       } on GatewayException catch (e) {
         // Whoever follows starts again, later.
         reader?.close();
@@ -954,7 +948,7 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
           unheard: const Duration(seconds: 3),
           take: (event) {
             if (cursor.isEmpty || event.data['from'] != cursor) return false;
-            apply(event.data);
+            apply(event.data, DateTime.now());
             return true;
           },
         );

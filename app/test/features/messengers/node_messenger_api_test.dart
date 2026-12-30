@@ -99,6 +99,8 @@ void main() {
       await gw.startDm('whatsapp', 'L1', '+15551234567');
       await gw.logout('whatsapp', 'L1');
       await gw.markRead('chat1');
+      await gw.setChatPrefs('chat1', pinned: true);
+      await gw.setChatPrefs('chat1', muted: false);
       await gw.deleteMessage('chat1', r'$e');
       await gw.vote('chat1', r'$p', ['a']);
       await gw.syncPlatform('telegram');
@@ -114,6 +116,8 @@ void main() {
           'chat_start {"platform":"whatsapp","identifier":"+15551234567","login":"L1"}',
           'logout {"platform":"whatsapp","login":"L1"}',
           'read {"chat":"chat1"}',
+          'chat_pin {"chat":"chat1"}',
+          'chat_unmute {"chat":"chat1"}',
           r'delete {"chat":"chat1","event":"$e"}',
           r'poll_vote {"chat":"chat1","poll":"$p","answers":["a"]}',
           'platform_sync {"platform":"telegram"}',
@@ -499,6 +503,13 @@ void main() {
     });
     expect(ev.message?.sender.me, isTrue);
     expect(ev.message?.plugin, isNull);
+    final prefs = GatewayEvent.parse('', {
+      'type': 'chat_prefs',
+      'chat_id': 'c1',
+      'prefs': {'pinned': true, 'pinned_at': 7},
+    });
+    expect((prefs.type, prefs.chatId), ('chat_prefs', 'c1'));
+    expect(prefs.prefs, (pinned: true, pinnedAt: 7, muted: false));
     final c = BridgedChat.fromJson({
       'id': 'c',
       'platform': 'x',

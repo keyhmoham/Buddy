@@ -75,6 +75,9 @@ class SpaceEntry extends ChatEntry {
 
   int get unread => rooms.fold(0, (sum, room) => sum + room.unread);
   bool get working => rooms.any((room) => room.working);
+
+  /// Nothing in it can be heard.
+  bool get muted => rooms.every((room) => room.muted);
   bool get typing => rooms.any((room) => room.typing);
 
   @override
@@ -120,7 +123,8 @@ class SpaceEntry extends ChatEntry {
     final epoch = DateTime.fromMillisecondsSinceEpoch(0);
     copy.sort((a, b) {
       if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
-      return (b.updatedAt ?? epoch).compareTo(a.updatedAt ?? epoch);
+      final by = (b.updatedAt ?? epoch).compareTo(a.updatedAt ?? epoch);
+      return by != 0 ? by : a.roomId.compareTo(b.roomId);
     });
     return copy;
   }

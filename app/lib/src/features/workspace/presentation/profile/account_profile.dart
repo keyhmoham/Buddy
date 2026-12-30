@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../data/providers.dart';
+import '../../../../data/repositories/chats.dart';
 import '../../../../design/theme/halo_ring_cache.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/docked_panel.dart';
@@ -23,6 +24,7 @@ import '../../../posts/presentation/author_posts.dart';
 import '../../data/account_follows.dart';
 import 'account_profile_model.dart';
 import 'direct_chat.dart';
+import 'listed_chat.dart';
 
 /// A person of Decillion.
 class AccountProfilePage extends ConsumerWidget {
@@ -31,19 +33,24 @@ class AccountProfilePage extends ConsumerWidget {
   final String handle;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ProfilePage<AccountProfileModel>(
-    create: () => AccountProfileModel(
-      service: ref.read(buddyServiceProvider),
-      me: ref.read(sessionProvider).session?.accountId ?? '',
-      accountId: accountId,
-      handle: handle,
-    ),
-    view: _view,
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Its commands follow the reader's chat with it.
+    ref.watch(chatsProvider);
+    return ProfilePage<AccountProfileModel>(
+      create: () => AccountProfileModel(
+        service: ref.read(buddyServiceProvider),
+        me: ref.read(sessionProvider).session?.accountId ?? '',
+        accountId: accountId,
+        handle: handle,
+      ),
+      view: (context, model) => _view(context, ref, model),
+    );
+  }
 
-  ProfileView _view(BuildContext context, AccountProfileModel model) {
+  ProfileView _view(BuildContext context, WidgetRef ref, AccountProfileModel model) {
     final u = model.user!;
     final idle = !model.busy;
+    final own = listedChatCommands(context, ref, model, u.id);
     return ProfileView(
       avatar: AppAvatar(u.name, size: profileAvatarSize, avatar: u.avatar, identity: HaloRingCache.person(u.id)),
       name: u.name,
@@ -64,10 +71,10 @@ class AccountProfilePage extends ConsumerWidget {
             onTap: idle ? () => _follow(context, model) : null,
           ),
         ],
-        ...model.muteCommands(context),
+        ...own.mute,
         ProfileCommands.share(context, context.l10n.onBuddy(u.name, u.handle), about: u.bio),
       ],
-      menu: [...model.pinCommands(context), ProfileCommands.copyName(context, u.handle)],
+      menu: [...own.pin, ProfileCommands.copyName(context, u.handle)],
       modules: [
         ProfileModule(
           ProfilePlace.facts,

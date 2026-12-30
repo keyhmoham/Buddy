@@ -67,7 +67,7 @@ class SpaceChatTile extends StatelessWidget {
         end: RowEnd(
           time: whenOf(context, space.updatedAt),
           count: space.unread,
-          marks: _RowMarks(pinned: space.pinnedAt != null),
+          marks: _RowMarks(muted: space.muted, pinned: space.pinnedAt != null),
         ),
       ),
     );

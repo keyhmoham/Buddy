@@ -27,7 +27,23 @@ abstract class _MessengerBase extends ChangeNotifier {
   /// The networks that run on this device (local mode), with their accounts.
   List<MessengerPlatform> devicePlatforms = const [];
 
+  /// The chats as they are shown: what the node has ([_known]) with what the person asked for and is sending on top, in the
+  /// order of the list. Only [_showChats] makes it.
   List<BridgedChat> chats = const [];
+
+  /// The chats as the node has them. Nothing of the person's shows here before the node took it.
+  List<BridgedChat> _known = const [];
+
+  /// When a chat's copy was last brought up to date by itself: an event about it, or something the node agreed to. A list
+  /// that was asked for before that says less than the copy does.
+  final Map<String, DateTime> _heard = {};
+
+  /// What the person asked for and the node has not agreed to yet: when each chat was pinned (ms, 0 to let it go), whether
+  /// it is muted, that it is read, and its timer.
+  late final _pins = Wanted<String, int>(_chatsChanged);
+  late final _mutes = Wanted<String, bool>(_chatsChanged);
+  late final _reads = Wanted<String, _Read>(_chatsChanged);
+  late final _timers = Wanted<String, int>(_chatsChanged);
 
   String? error;
 
@@ -80,8 +96,9 @@ abstract class _MessengerBase extends ChangeNotifier {
 
   final Set<String> _synced = {};
 
-  /// Chats the person left or the network removed: a later read that lacks them is believed.
-  final Set<String> _gone = {};
+  /// Chats the person left, deleted or the network removed, and when. A list asked for later that has one brings it back:
+  /// someone wrote there again.
+  final Map<String, DateTime> _gone = {};
 
   Future<void>? _chatsRead;
 
@@ -120,17 +137,14 @@ abstract class _MessengerBase extends ChangeNotifier {
   int _liveUsers = 0;
 
   Future<void> refreshPlatforms();
-  List<BridgedChat> _reconcile(List<BridgedChat> fresh);
   Future<void> refreshChats();
   BridgedChat? chat(String id);
   Future<void> loadChatInfo(String chatId);
   List<BridgedMessage> _withOverlays(String chatId, List<BridgedMessage> real);
-  Future<T> _optimisticChat<T>(
-    String chatId,
-    BridgedChat Function(BridgedChat) apply,
-    BridgedChat Function(BridgedChat) undo,
-    Future<T> Function() call,
-  );
+  void _take(List<BridgedChat> fresh, DateTime asked);
+  void _drop(String chatId);
+  void _showChats();
+  void _change(String chatId, BridgedChat Function(BridgedChat known) change);
   void _settleEchoes(String chatId);
   List<BridgedMessage> messagesOf(String chatId);
   void _showNewestInList(String chatId);
@@ -140,4 +154,9 @@ abstract class _MessengerBase extends ChangeNotifier {
   Future<void> _syncMessages(String chatId);
   void _noteInList(BridgedMessage m, {required bool isNew});
   void _notify();
+
+  void _chatsChanged() {
+    _showChats();
+    _notify();
+  }
 }

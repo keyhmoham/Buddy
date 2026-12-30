@@ -207,8 +207,8 @@ return $default(_that.off,_that.mutedPeers,_that.mutedSpaces);case _:
 /// @nodoc
 
 
-class _NotifyPrefs implements NotifyPrefs {
-  const _NotifyPrefs({final  Set<String> off = const {}, final  Set<String> mutedPeers = const {}, final  Set<String> mutedSpaces = const {}}): _off = off,_mutedPeers = mutedPeers,_mutedSpaces = mutedSpaces;
+class _NotifyPrefs extends NotifyPrefs {
+  const _NotifyPrefs({final  Set<String> off = const {}, final  Set<String> mutedPeers = const {}, final  Set<String> mutedSpaces = const {}}): _off = off,_mutedPeers = mutedPeers,_mutedSpaces = mutedSpaces,super._();
   
 
  final  Set<String> _off;

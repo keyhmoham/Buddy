@@ -150,6 +150,9 @@ class FakeBuddyService extends BuddyService {
   }
 
   @override
+  Future<Map<String, DateTime>> projectPins() async => const {};
+
+  @override
   Future<List<Workspace>> fetchSpaces({int limit = 100, int offset = 0}) async => List<Workspace>.of(_spaces);
 
   @override

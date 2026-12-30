@@ -166,6 +166,18 @@ class ChatSummary {
   bool get canModerate => !direct && canManage;
   String get key => '$spaceId/$roomId';
 
+  /// What a pin, a mute and a read of this chat are kept under: the chat of a
+  /// messenger, the other side of a direct chat, or the project. Unlike [key]
+  /// it stays when the project speaks in another room.
+  String get id => isBridged
+      ? roomId
+      : direct
+      ? peer?.id ?? roomId
+      : spaceId;
+
+  /// Whether something was written in it after [time].
+  bool spokeAfter(DateTime time) => updatedAt?.isAfter(time) ?? false;
+
   /// Personal Buddy = home: flagged [saved]/[home], or a Direct whose space
   /// is still named Buddy / legacy "Saved Messages".
   bool get isBuddy => saved || home || (direct && isPersonalSpaceName(spaceName));
@@ -182,6 +194,7 @@ class ChatSummary {
     bool clearPin = false,
     bool? blocked,
     bool? canSend,
+    int? unread,
     bool? muted,
     bool? working,
     bool? typing,
@@ -198,7 +211,7 @@ class ChatSummary {
     lastSenderName: lastSenderName,
     lastAttachments: lastAttachments,
     updatedAt: updatedAt,
-    unread: unread,
+    unread: unread ?? this.unread,
     working: working ?? this.working,
     role: role,
     pinnedAt: clearPin ? null : pinnedAt ?? this.pinnedAt,

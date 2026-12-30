@@ -14,6 +14,7 @@ class Workspace {
     this.spaceKind = '',
     this.working = false,
     this.seenAt,
+    this.unread = 0,
     this.lastRoomId = '',
     this.lastBody = '',
     this.lastSenderId = '',
@@ -49,6 +50,9 @@ class Workspace {
   /// How far the caller has read this project (`seen_at`).
   final DateTime? seenAt;
 
+  /// How many messages of others came after that.
+  final int unread;
+
   /// Latest conversation activity from `activity.last_message` (Home Rooms row).
   final String lastRoomId;
   final String lastBody;
@@ -82,6 +86,7 @@ class Workspace {
       spaceKind: '${json['space_kind'] ?? ''}',
       working: activity['working'] == true,
       seenAt: DateTime.tryParse('${json['seen_at'] ?? ''}')?.toLocal(),
+      unread: (json['unread'] as num?)?.toInt() ?? 0,
       lastRoomId: '${last['room_id'] ?? ''}',
       lastBody: '${last['body'] ?? ''}',
       lastSenderId: '${sender['id'] ?? ''}',
@@ -103,6 +108,7 @@ class Workspace {
     spaceKind: spaceKind,
     working: working,
     seenAt: seenAt,
+    unread: unread,
     lastRoomId: lastRoomId,
     lastBody: lastBody,
     lastSenderId: lastSenderId,

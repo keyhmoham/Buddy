@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:buddy/src/app/app_shell.dart';
 import 'package:buddy/src/core/live/live_event.dart';
+import 'package:buddy/src/data/repositories/chats.dart';
 import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:buddy/src/domain/models/bot.dart';
 import 'package:buddy/src/domain/models/chat_summary.dart';
@@ -559,6 +560,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(service.chatCalls.single, startsWith('pin:'));
     expect(find.byIcon(AppIcons.pin), findsOneWidget);
+  });
+
+  testWidgets('a chat with unread messages can be marked read from the list, and only such a one', (tester) async {
+    final service = await openMessenger(tester);
+    service.chats = [
+      for (final c in service.chats) c.direct && c.title == 'Maya Chen' ? c.copyWith(unread: 2) : c.copyWith(unread: 0),
+    ];
+    app.live.deliver(const LiveEvent('direct'));
+    await tester.pumpAndSettle();
+    await tester.longPress(inMessenger(find.text('Maya Chen')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mark as read'));
+    await tester.pumpAndSettle();
+    expect(app.read(chatsProvider).all.fold(0, (sum, c) => sum + c.unread), 0);
+
+    // The node has it read by now too.
+    service.chats = [for (final c in service.chats) c.copyWith(unread: 0)];
+    await tester.longPress(inMessenger(find.text('Maya Chen')));
+    await tester.pumpAndSettle();
+    expect(find.text('Mark as read'), findsNothing);
+    expect(find.text('Pin to top'), findsOneWidget);
   });
 
   testWidgets('long-pressing a space spreads its rooms in the chat list', (tester) async {

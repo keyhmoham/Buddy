@@ -1,13 +1,14 @@
 part of '../messenger_repository.dart';
 
-List<BridgedChat> _sorted(List<BridgedChat> list) => [...list]
-  ..sort(
-    (a, b) => a.pinned != b.pinned
-        ? (a.pinned ? -1 : 1)
-        : b.activityAt != a.activityAt
-        ? b.activityAt.compareTo(a.activityAt)
-        : a.title.compareTo(b.title),
-  );
+/// The order of the list: the pinned chats first, the one pinned last on top, then whoever spoke last. The id ends every
+/// tie, so two chats never swap places when the list is read again.
+int _inOrder(BridgedChat a, BridgedChat b) {
+  if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
+  var by = a.pinned ? b.pinnedAt.compareTo(a.pinnedAt) : 0;
+  if (by == 0) by = b.activityAt.compareTo(a.activityAt);
+  if (by == 0) by = a.title.compareTo(b.title);
+  return by == 0 ? a.id.compareTo(b.id) : by;
+}
 
 /// The connected networks and the list of their chats.
 mixin _MessengerChatList on _MessengerBase {
@@ -24,7 +25,7 @@ mixin _MessengerChatList on _MessengerBase {
       final kept = await (reads as CachedMessengerReads).cachedChats();
       // Only until the first real answer: a cached list never replaces a live one.
       if (kept == null || kept.isEmpty || _disposed || _chatsFresh) return;
-      chats = _sorted(_reconcile(kept));
+      _take(kept, DateTime.fromMillisecondsSinceEpoch(0));
       _notify();
     } catch (_) {}
   }
@@ -118,37 +119,117 @@ mixin _MessengerChatList on _MessengerBase {
     final connected = {for (final p in connectedPlatforms) p.id};
     _synced.removeWhere((id) => !connected.contains(id));
     syncState.removeWhere((id, _) => !connected.contains(id));
-    if (platforms.isNotEmpty && chats.any((c) => c.platform.isNotEmpty && !connectedIds.contains(c.platform))) {
-      chats = [
-        for (final c in chats)
-          if (c.platform.isEmpty || connectedIds.contains(c.platform)) c,
+    final ids = connectedIds;
+    if (platforms.isNotEmpty && _known.any((c) => c.platform.isNotEmpty && !ids.contains(c.platform))) {
+      _known = [
+        for (final c in _known)
+          if (c.platform.isEmpty || ids.contains(c.platform)) c,
       ];
-      _notify();
+      _chatsChanged();
     }
     for (final id in connected) {
       if (!_synced.contains(id)) unawaited(syncPlatform(id));
     }
   }
 
-  /// A list read while a network is syncing or reconnecting can be short or empty for a moment. A chat that is missing from
-  /// it stays on screen while its network has an account and is still syncing, or when the read has no chat of that network at
-  /// all (a whole network never vanishes in one read: that is a read in the middle of a sync). A chat that was removed
-  /// ([_gone]), or one missing from a network that otherwise answered, goes.
+  /// Takes a whole list that was asked for at [asked].
+  ///
+  /// What a chat said by itself since then ([_heard]) stays: the list is older than that. And a list read while a network is
+  /// syncing or reconnecting can be short or empty for a moment, so a chat that is missing from it stays on screen while its
+  /// network has an account and is still syncing, or when the read has no chat of that network at all (a whole network never
+  /// vanishes in one read: that is a read in the middle of a sync). One missing from a network that otherwise answered goes.
   @override
-  List<BridgedChat> _reconcile(List<BridgedChat> fresh) {
-    if (chats.isEmpty) return fresh;
-    final have = {for (final c in fresh) c.id};
-    final seen = {for (final c in fresh) c.platform};
+  void _take(List<BridgedChat> fresh, DateTime asked) {
+    bool since(DateTime? at) => at != null && at.isAfter(asked);
+    // What is there before the first answer is of the last visit: an event about a chat then does not make the rest of its
+    // copy new. The answer is taken whole, and read again if something was said meanwhile.
+    bool heard(BridgedChat c) => _chatsFresh && since(_heard[c.id]);
+    if (!_chatsFresh && _heard.values.any(since)) unawaited(refreshChats());
+    final held = {for (final c in _known) c.id: c};
+    final platforms = {for (final c in fresh) c.platform};
     final connected = connectedIds;
-    final kept = [
-      for (final old in chats)
-        if (!have.contains(old.id) &&
-            !_gone.contains(old.id) &&
-            connected.contains(old.platform) &&
-            (isSyncing(old.platform) || !seen.contains(old.platform)))
-          old,
+    final taken = [
+      for (final c in fresh)
+        if (!since(_gone[c.id])) heard(c) ? _brought(held.remove(c.id), c) : c,
     ];
-    return kept.isEmpty ? fresh : [...fresh, ...kept];
+    for (final c in taken) {
+      held.remove(c.id);
+      _gone.remove(c.id);
+    }
+    _known = [
+      ...taken,
+      for (final c in held.values)
+        if (heard(c) ||
+            (!_gone.containsKey(c.id) &&
+                connected.contains(c.platform) &&
+                (isSyncing(c.platform) || !platforms.contains(c.platform))))
+          c,
+    ];
+    // Lists can cross on their way; none is on it this long.
+    final old = asked.subtract(const Duration(minutes: 2));
+    _heard.removeWhere((_, at) => at.isBefore(old));
+    _showChats();
+  }
+
+  /// The [fresh] copy of a chat of which events said more since it was asked for.
+  static BridgedChat _brought(BridgedChat? known, BridgedChat fresh) => known == null
+      ? fresh
+      : known.cleared
+      ? known
+      : fresh.copyWith(
+          pinned: known.pinned,
+          pinnedAt: known.pinnedAt,
+          muted: known.muted,
+          unread: known.unread,
+          last: known.last,
+          activityAt: known.activityAt,
+          disappearAfter: known.disappearAfter,
+        );
+
+  /// Changes the node's copy of a chat as the node itself said or agreed.
+  @override
+  void _change(String chatId, BridgedChat Function(BridgedChat known) change) {
+    _heard[chatId] = DateTime.now();
+    _known = [for (final c in _known) c.id == chatId ? change(c) : c];
+  }
+
+  @override
+  void _showChats() => chats = [for (final c in _known) _shown(c)]..sort(_inOrder);
+
+  /// A chat as the list shows it: with what the person asked for, and with a message still on its way as its newest.
+  BridgedChat _shown(BridgedChat c) {
+    final pin = _pins[c.id], muted = _mutes[c.id], read = _reads[c.id], timer = _timers[c.id];
+    final sending = _echoes[c.id]?.lastOrNull?.message;
+    final last = sending != null && sending.ts >= (c.last?.ts ?? 0) ? sending : null;
+    if (pin == null && muted == null && read == null && timer == null && last == null) return c;
+    return c.copyWith(
+      pinned: pin == null ? null : pin > 0,
+      pinnedAt: pin,
+      muted: muted,
+      unread: read?.leaves(c),
+      disappearAfter: timer,
+      last: last,
+      activityAt: last == null ? null : max(last.ts, c.activityAt),
+    );
+  }
+
+  /// Forgets what was read of a chat.
+  void _forget(String chatId) {
+    _messages.remove(chatId);
+    _echoes.remove(chatId);
+    _older.remove(chatId);
+  }
+
+  /// A chat that is no longer the person's.
+  @override
+  void _drop(String chatId) {
+    _gone[chatId] = DateTime.now();
+    _forget(chatId);
+    _known = [
+      for (final c in _known)
+        if (c.id != chatId) c,
+    ];
+    _showChats();
   }
 
   /// Reads the chat list. Asked again while a read is under way (a sync's burst of avatar and idle events does this dozens of
@@ -171,7 +252,8 @@ mixin _MessengerChatList on _MessengerBase {
       loadingChats = true;
       _notify();
       try {
-        chats = _sorted(_reconcile(await api.chats()));
+        final asked = DateTime.now();
+        _take(await api.chats(), asked);
         _chatsFresh = true;
         error = null;
       } on GatewayException catch (e) {
@@ -231,12 +313,11 @@ mixin _MessengerChatList on _MessengerBase {
   }
 
   Future<void> setDisappear(String chatId, int seconds) async {
-    final before = chat(chatId)?.disappearAfter ?? 0;
-    await _optimisticChat(
+    await _timers.ask(
       chatId,
-      (c) => c.copyWith(disappearAfter: seconds),
-      (c) => c.copyWith(disappearAfter: before),
-      () => api.setDisappear(chatId, seconds),
+      seconds,
+      send: (seconds) => api.setDisappear(chatId, seconds),
+      agreed: (seconds) => _change(chatId, (c) => c.copyWith(disappearAfter: seconds)),
     );
     unawaited(refreshChats());
   }
@@ -245,13 +326,7 @@ mixin _MessengerChatList on _MessengerBase {
   Future<GroupOutcome> leaveGroup(String chatId) async {
     final out = await api.leaveGroup(chatId);
     if (out.ok) {
-      chats = [
-        for (final c in chats)
-          if (c.id != chatId) c,
-      ];
-      _gone.add(chatId);
-      _messages.remove(chatId);
-      _echoes.remove(chatId);
+      _drop(chatId);
       _notify();
     }
     return out;
@@ -270,8 +345,8 @@ mixin _MessengerChatList on _MessengerBase {
 
   Future<void> setAgentAccess(String chatId, bool allow) async {
     final updated = await api.setAgentAccess(chatId, allow);
-    chats = _sorted([for (final c in chats) c.id == chatId ? updated : c]);
-    _notify();
+    _change(chatId, (_) => updated);
+    _chatsChanged();
   }
 
   /// Clears a chat for the person only. The node asks the network first (it empties the chat, or deletes the conversation from the
@@ -279,86 +354,69 @@ mixin _MessengerChatList on _MessengerBase {
   /// falls to the end of the list, and, where the network dropped it, leaves the list until someone writes again.
   Future<ChatClearResult> clearChat(String chatId) async {
     final r = await api.clearChat(chatId);
-    _messages.remove(chatId);
-    _echoes.remove(chatId);
-    _older.remove(chatId);
     if (r.removed) {
-      chats = [
-        for (final c in chats)
-          if (c.id != chatId) c,
-      ];
-      _gone.add(chatId);
+      _drop(chatId);
     } else {
-      chats = _sorted([for (final c in chats) c.id == chatId ? r.chat : c]);
+      _forget(chatId);
+      _change(chatId, (_) => r.chat);
     }
-    _notify();
+    _chatsChanged();
     return r;
   }
 
-  /// Pin, mute or clear a chat (the person's own view of it).
-  Future<void> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false}) async {
-    // A pin or a mute shows at once (the chat moves, the bell crosses); it goes back if the node refuses.
-    final before = chat(chatId);
-    final BridgedChat updated;
-    if (clear || before == null) {
-      updated = await api.setChatPrefs(chatId, pinned: pinned, muted: muted, clear: clear);
-    } else {
-      updated = await _optimisticChat(
-        chatId,
-        (c) => c.copyWith(pinned: pinned, muted: muted),
-        (c) => c.copyWith(pinned: before.pinned, muted: before.muted),
-        () => api.setChatPrefs(chatId, pinned: pinned, muted: muted),
-      );
-    }
-    chats = _sorted([for (final c in chats) c.id == chatId ? updated : c]);
-    if (clear) {
-      _messages.remove(chatId);
-      _echoes.remove(chatId);
-      _older.remove(chatId);
-    }
-    _notify();
-  }
+  /// Pins a chat to the top of the list, or lets it go. Like [mute] it shows at once, and shows the node's word again when
+  /// the node refuses, which this throws.
+  Future<void> pin(String chatId, {required bool on}) => _pins.ask(
+    chatId,
+    on ? DateTime.now().millisecondsSinceEpoch : 0,
+    send: (at) => api.setChatPrefs(chatId, pinned: at > 0),
+    agreed: (at) => _change(chatId, (c) => c.copyWith(pinned: at > 0, pinnedAt: at)),
+  );
 
-  /// Brings the chat list up to date with a message that just arrived (or changed). A chat the list does not have yet is read.
-  /// Shows the newest message of a chat in the list, whatever put it there: a message the person is sending (shown before the
-  /// network answers), its confirmed copy, one an agent wrote. The list used to wait for the network to say it back, which some
-  /// do late. Nothing is counted as unread.
+  /// Turns the notifications of a chat off or on.
+  Future<void> mute(String chatId, {required bool on}) => _mutes.ask(
+    chatId,
+    on,
+    send: (on) => api.setChatPrefs(chatId, muted: on),
+    agreed: (on) => _change(chatId, (c) => c.copyWith(muted: on)),
+  );
+
+  /// Has the list know the newest message that was read of a chat: some networks are late to say back what was sent. Nothing
+  /// is counted as unread.
   @override
   void _showNewestInList(String chatId) {
-    final i = chats.indexWhere((c) => c.id == chatId);
-    if (i < 0) return;
-    final shown = messagesOf(chatId);
-    if (shown.isEmpty) return;
-    final newest = shown.reduce((a, b) => b.ts >= a.ts ? b : a);
-    final c = chats[i];
-    final last = c.last;
-    if (last != null && (newest.id == last.id || (newest.ts < last.ts && !last.id.startsWith('pending-')))) return;
-    chats = _sorted([
-      for (final x in chats)
-        x.id == chatId ? x.copyWith(last: newest, activityAt: newest.ts > c.activityAt ? newest.ts : c.activityAt) : x,
-    ]);
+    final newest = _messages[chatId]?.lastOrNull;
+    final known = _known.where((c) => c.id == chatId).firstOrNull;
+    if (newest == null || known == null) return;
+    final last = known.last;
+    if (last != null && newest.ts < last.ts) return;
+    _change(chatId, (c) => c.copyWith(last: newest, activityAt: max(newest.ts, c.activityAt)));
+    _showChats();
   }
 
+  /// Brings the list up to date with a message that just arrived (or changed). A chat the list does not have is read.
   @override
   void _noteInList(BridgedMessage m, {required bool isNew}) {
-    final i = chats.indexWhere((c) => c.id == m.chatId);
-    if (i < 0) {
-      if (isNew && !_gone.contains(m.chatId)) unawaited(refreshChats());
+    final known = _known.where((c) => c.id == m.chatId).firstOrNull;
+    if (known == null) {
+      if (isNew) unawaited(refreshChats());
       return;
     }
-    final c = chats[i];
-    final last = c.last;
+    final last = known.last;
     if (last != null && last.id == m.id) {
       // The newest message was edited, deleted or reacted to.
-      chats = [for (final x in chats) x.id == c.id ? x.copyWith(last: m) : x];
+      _change(m.chatId, (c) => c.copyWith(last: m));
+    } else if (isNew && (last == null || m.ts >= last.ts)) {
+      final unread = !m.sender.me && _watching != m.chatId;
+      if (unread) _reads[m.chatId]?.since++;
+      _change(
+        m.chatId,
+        (c) => c.copyWith(last: m, activityAt: max(m.ts, c.activityAt), unread: unread ? c.unread + 1 : c.unread),
+      );
+    } else {
+      // An older message (history arriving) changes nothing in the list.
       return;
     }
-    // An older message (history arriving) changes nothing in the list.
-    if (!isNew || (last != null && m.ts < last.ts)) return;
-    final unread = !m.sender.me && _watching != c.id ? c.unread + 1 : c.unread;
-    chats = _sorted([
-      for (final x in chats)
-        x.id == c.id ? x.copyWith(last: m, activityAt: m.ts > c.activityAt ? m.ts : c.activityAt, unread: unread) : x,
-    ]);
+    _showChats();
   }
 }

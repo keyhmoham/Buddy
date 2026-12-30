@@ -152,7 +152,12 @@ void main() {
     await expectLater(api.startPoll(local, question: 'q', answers: ['a', 'b']), throwsA(isA<GatewayException>()));
     // Agent access, pin, mute and clear for a chat on this device are device-only settings.
     expect((await api.setAgentAccess(local, true)).agentAccess, isTrue);
-    expect((await api.setChatPrefs(local, pinned: true)).pinned, isTrue);
+    await api.setChatPrefs(local, pinned: true);
+    final pinned = (await api.chats()).firstWhere((c) => c.id == local);
+    expect(pinned.pinned, isTrue);
+    expect(pinned.pinnedAt, isPositive);
+    final cleared = (await api.clearChat(local)).chat;
+    expect((cleared.cleared, cleared.last, cleared.unread, cleared.pinned), (true, null, 0, true));
     expect(
       calls.where((c) => c.contains('pin') || c.contains('agent')),
       isEmpty,

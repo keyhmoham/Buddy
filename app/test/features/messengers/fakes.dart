@@ -129,11 +129,8 @@ class FakeMessengerApi implements MessengerApi {
       );
 
   @override
-  Future<BridgedChat> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false}) async {
-    final c = chatList.firstWhere((c) => c.id == chatId);
-    final next = c.copyWith(pinned: pinned, muted: muted);
-    chatList = [for (final x in chatList) x.id == chatId ? next : x];
-    return next;
+  Future<void> setChatPrefs(String chatId, {bool? pinned, bool? muted}) async {
+    chatList = [for (final x in chatList) x.id == chatId ? x.copyWith(pinned: pinned, muted: muted) : x];
   }
 
   /// What the next clear answers; null makes it a clear only the app's view carries.

@@ -62,24 +62,17 @@ mixin _MessengerLive on _MessengerBase {
   void _apply(GatewayEvent e) {
     switch (e.type) {
       case 'snapshot':
-        chats = _sorted(_reconcile(e.snapshot ?? const []));
+        _take(e.snapshot ?? const [], e.askedAt ?? DateTime.now());
+        _chatsFresh = true;
       case 'chat':
-        final c = e.chat;
-        if (c != null) {
-          chats = _sorted([
-            for (final x in chats)
-              if (x.id != c.id) x,
-            c,
-          ]);
+        if (e.chat case final c?) _noteChat(c);
+      case 'chat_prefs':
+        if (e.prefs case final p?) {
+          _change(e.chatId, (c) => c.copyWith(pinned: p.pinned, pinnedAt: p.pinnedAt, muted: p.muted));
+          _showChats();
         }
       case 'chat_remove':
-        chats = [
-          for (final c in chats)
-            if (c.id != e.chatId) c,
-        ];
-        _gone.add(e.chatId);
-        _messages.remove(e.chatId);
-        _echoes.remove(e.chatId);
+        _drop(e.chatId);
       case 'message' || 'message_update':
         final m = e.message;
         if (m != null && _messages.containsKey(m.chatId)) {
@@ -102,9 +95,9 @@ mixin _MessengerLive on _MessengerBase {
         // The network brought older messages of a chat after it was shown (WhatsApp reads them from the phone).
         if (_watching == e.chatId || _messages.containsKey(e.chatId)) unawaited(_syncMessages(e.chatId));
       case 'read_self':
-        // The chat was read on another device of the person.
-        final c = chat(e.chatId);
-        if (c != null && c.unread > 0) chats = [for (final x in chats) x.id == c.id ? x.copyWith(unread: 0) : x];
+        // The person read the chat, here or on another device: what is left is what came after.
+        _change(e.chatId, (c) => c.copyWith(unread: e.count));
+        _showChats();
       case 'avatar':
         // A chat's picture landed after the list was sent.
         unawaited(refreshChats());
@@ -117,6 +110,19 @@ mixin _MessengerLive on _MessengerBase {
         _setTyping(e.chatId, e.typing);
     }
     _notify();
+  }
+
+  /// A chat the node tells of: a new one, or one that changed. What it leaves out of a chat it does not know the messages
+  /// of is no reason to blank the row.
+  void _noteChat(BridgedChat c) {
+    final known = _known.where((k) => k.id == c.id).firstOrNull;
+    final told = c.last == null && !c.cleared && known?.last != null
+        ? c.copyWith(last: known!.last, activityAt: max(c.activityAt, known.activityAt))
+        : c;
+    _gone.remove(c.id);
+    if (known == null) _known = [..._known, told];
+    _change(c.id, (_) => told);
+    _showChats();
   }
 
   void _setTyping(String chatId, List<String> who) {

@@ -98,30 +98,6 @@ mixin _MessengerSending on _MessengerBase {
     return r;
   }
 
-  /// Changes a chat of the list at once; [undo] puts it back when [call] fails.
-  @override
-  Future<T> _optimisticChat<T>(
-    String chatId,
-    BridgedChat Function(BridgedChat) apply,
-    BridgedChat Function(BridgedChat) undo,
-    Future<T> Function() call,
-  ) async {
-    final c = chat(chatId);
-    if (c != null) {
-      chats = _sorted([for (final x in chats) x.id == chatId ? apply(x) : x]);
-      _notify();
-    }
-    try {
-      return await call();
-    } catch (_) {
-      if (c != null && chat(chatId) != null) {
-        chats = _sorted([for (final x in chats) x.id == chatId ? undo(x) : x]);
-        _notify();
-      }
-      rethrow;
-    }
-  }
-
   /// Draws a message the person is sending, at once.
   _Echo _addEcho(String chatId, {String body = '', String replyTo = '', BridgedPoll? poll}) {
     final echo = _Echo(
@@ -137,8 +113,7 @@ mixin _MessengerSending on _MessengerBase {
       ),
     );
     (_echoes[chatId] ??= []).add(echo);
-    _showNewestInList(chatId);
-    _notify();
+    _chatsChanged();
     return echo;
   }
 
@@ -146,9 +121,7 @@ mixin _MessengerSending on _MessengerBase {
   void _dropEcho(String chatId, _Echo? echo) {
     if (echo == null) return;
     _echoes[chatId]?.remove(echo);
-    final c = chat(chatId);
-    if (c?.last?.id == echo.message.id) unawaited(refreshChats()); // the list shows it no longer
-    _notify();
+    _chatsChanged();
   }
 
   /// Whether [id] is a send the network has not confirmed yet.
@@ -162,6 +135,7 @@ mixin _MessengerSending on _MessengerBase {
     final have = {for (final m in _messages[chatId] ?? const <BridgedMessage>[]) m.id};
     echoes.removeWhere((e) => e.confirmedId != null && have.contains(e.confirmedId));
     if (echoes.isEmpty) _echoes.remove(chatId);
+    _showChats();
   }
 
   /// Sends a message to the network. Returns the new message's id.

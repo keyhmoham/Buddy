@@ -75,8 +75,10 @@ singletons.
   unless the app needs it all the time. Two pages that watch it share one request.
 * **To change something**, an `AsyncNotifier` with a method for each thing a
   person can do (`features/posts/presentation/comments.dart`,
-  `data/repositories/notify_prefs.dart`). It shows the change at once, puts back
-  what was there when the node refuses, and throws, so that the page can say so.
+  `data/repositories/notify_prefs.dart`). It shows the change at once, shows what
+  the node has when it refuses, and throws, so that the page can say so. Where
+  lists are read again while a change is on its way, or people tap fast, use
+  `Wanted`; see [live.md](live.md#a-change-the-node-has-not-agreed-to).
 * **A page with several fields that change together** has a freezed state
   (`features/conversation/presentation/conversation.dart`). Run
   `dart run build_runner build` after changing one; the generated files are

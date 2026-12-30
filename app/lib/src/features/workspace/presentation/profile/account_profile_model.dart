@@ -2,11 +2,10 @@ import '../../../../data/services/buddy_service.dart';
 import '../../../../domain/models/profile.dart';
 import '../../../../shared/profile/profile_model.dart';
 import '../../../posts/presentation/author_posts.dart';
-import 'listed_chat.dart';
 
 /// An account of Decillion: who they are, what they wrote, and whether the
 /// reader ([me]) follows them.
-class AccountProfileModel extends ProfileModel with AuthorPosts, ListedChat {
+class AccountProfileModel extends ProfileModel with AuthorPosts {
   AccountProfileModel({required this.service, required this.me, required this.accountId, this.handle = ''});
 
   @override
@@ -36,10 +35,7 @@ class AccountProfileModel extends ProfileModel with AuthorPosts, ListedChat {
     }
     user = await service.fetchUserProfile(id);
     notifyListeners();
-    await Future.wait([
-      readAlso(() => readPosts(id)),
-      if (id != me) readListed(service.fetchChats, (c) => c.direct && c.peer?.id == id),
-    ]);
+    await readAlso(() => readPosts(id));
   }
 
   Future<void> follow(bool on) async {

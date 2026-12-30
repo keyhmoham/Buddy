@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../data/providers.dart';
+import '../../../../data/repositories/chats.dart';
 import '../../../../design/theme/halo_ring_cache.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_form.dart';
@@ -24,6 +25,7 @@ import '../../../../shared/widgets/avatar_editor.dart';
 import '../../../../shared/widgets/backend_action_ui.dart';
 import '../../../../shared/widgets/bot_avatar.dart';
 import '../../../conversation/presentation/widgets/new_room_form.dart';
+import 'listed_chat.dart';
 import 'space_forms.dart';
 import 'space_profile_model.dart';
 import 'space_rooms.dart';
@@ -47,19 +49,24 @@ class SpaceProfilePage extends ConsumerWidget {
   final ValueChanged<SpaceProfile>? onChanged;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ProfilePage<SpaceProfileModel>(
-    create: () => SpaceProfileModel(
-      service: ref.read(buddyServiceProvider),
-      me: ref.read(sessionProvider).session?.accountId ?? '',
-      spaceId: spaceId,
-      name: name,
-    ),
-    view: _view,
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Its commands follow the reader's chat with it.
+    ref.watch(chatsProvider);
+    return ProfilePage<SpaceProfileModel>(
+      create: () => SpaceProfileModel(
+        service: ref.read(buddyServiceProvider),
+        me: ref.read(sessionProvider).session?.accountId ?? '',
+        spaceId: spaceId,
+        name: name,
+      ),
+      view: (context, model) => _view(context, ref, model),
+    );
+  }
 
-  ProfileView _view(BuildContext context, SpaceProfileModel model) {
+  ProfileView _view(BuildContext context, WidgetRef ref, SpaceProfileModel model) {
     final s = model.space!;
     final idle = !model.busy;
+    final own = listedChatCommands(context, ref, model, s.id);
     return ProfileView(
       avatar: AvatarEditor(
         avatar: s.avatar,
@@ -89,12 +96,12 @@ class SpaceProfilePage extends ConsumerWidget {
             onTap: idle ? () => _join(context, model) : null,
           ),
         if (model.isMember && onSearch != null) ProfileCommands.search(context, onSearch),
-        ...model.muteCommands(context),
+        ...own.mute,
         if (model.canManage) ProfileCommands.edit(context, idle ? () => _edit(context, model, s) : null),
         if (model.isMember) ProfileCommands.addPeople(context, idle ? () => _invite(context, model) : null),
         ProfileCommands.share(context, context.l10n.onBuddy2(context.l10n.workspace, s.name), about: s.description),
       ],
-      menu: model.pinCommands(context),
+      menu: own.pin,
       modules: [
         ProfileModule(
           ProfilePlace.facts,

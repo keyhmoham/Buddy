@@ -5,11 +5,6 @@ import 'buddy_api.dart';
 
 /// The Store, talent and published themes.
 mixin MarketApi on BuddyApi {
-  /// Records that the caller has read a space's conversation up to [at].
-  Future<void> markSeen(String spaceId, DateTime at) async {
-    await client.call('spaces', 'seen_set', body: {'space': spaceId, 'at': at.toUtc().toIso8601String()});
-  }
-
   Future<List<MarketListing>> fetchMarket({String? type, String? query, int limit = 50, int offset = 0}) async {
     final resp = await client.call(
       'market',

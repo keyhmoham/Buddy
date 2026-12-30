@@ -353,6 +353,7 @@ abstract final class BackendCapabilities {
       'sandbox_exec',
       'sandbox_files',
       'seen_set',
+      'space_pin',
       'service_agents',
       'service_answer',
       'service_run',

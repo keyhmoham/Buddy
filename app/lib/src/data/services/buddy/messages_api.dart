@@ -44,7 +44,7 @@ mixin MessagesApi on BuddyApi, SpacesApi, FilesApi {
   /// Skips `home` and any `direct` kind. One row per project.
   Future<List<ChatSummary>> fetchProjectChats() async {
     final spaces = await fetchSpaces();
-    final pins = await projectPinIds();
+    final pins = await projectPins();
     return [
       for (final s in spaces)
         if (!s.home && s.spaceKind != 'direct')
@@ -59,33 +59,31 @@ mixin MessagesApi on BuddyApi, SpacesApi, FilesApi {
             lastSenderId: s.lastSenderId,
             lastSenderName: s.lastSenderName,
             updatedAt: s.lastAt,
+            unread: s.unread,
             working: s.working,
             role: s.role,
-            pinnedAt: pins.contains(s.id)
-                ? DateTime.fromMillisecondsSinceEpoch(pins.length - pins.indexOf(s.id))
-                : null,
+            pinnedAt: pins[s.id],
           ),
     ];
   }
 
-  /// Project pin order (`spaces.pins_get`).
-  Future<List<String>> projectPinIds() async {
-    try {
-      final resp = await readBody('spaces', 'pins_get');
-      final ids = (resp.body as Map?)?['ids'];
-      if (ids is! List) return const [];
-      return [for (final id in ids) '$id'];
-    } catch (_) {
-      return const [];
-    }
+  /// The projects the person pinned and when (`spaces.pins_get`).
+  Future<Map<String, DateTime>> projectPins() async {
+    final resp = await readBody('spaces', 'pins_get');
+    final body = (resp.body as Map?)?.cast<String, dynamic>() ?? const {};
+    final ids = [for (final id in body['ids'] as List? ?? const []) '$id'];
+    final times = body['pinned_at'] as Map? ?? const {};
+    return {
+      // A node that does not say when still says in which order.
+      for (final (i, id) in ids.indexed)
+        id: DateTime.tryParse('${times[id] ?? ''}')?.toLocal() ?? DateTime.fromMillisecondsSinceEpoch(ids.length - i),
+    };
   }
 
-  /// Pin or unpin a project on Home Rooms (`spaces.pins_set`).
-  Future<void> pinProject(String spaceId, bool pinned) async {
-    final ids = [...await projectPinIds()]..remove(spaceId);
-    if (pinned) ids.insert(0, spaceId);
-    await client.call('spaces', 'pins_set', body: {'ids': ids});
-  }
+  /// Pins a project or takes its pin off, and leaves the others alone
+  /// (`spaces.space_pin`).
+  Future<void> pinProject(String spaceId, bool pinned) =>
+      client.call('spaces', 'space_pin', body: {'space': spaceId, 'pinned': pinned});
 
   bool _chatMatchesQuery(ChatSummary c, String q) {
     final peer = c.peer;
@@ -216,14 +214,15 @@ mixin MessagesApi on BuddyApi, SpacesApi, FilesApi {
 
   /// Pins [chat], whatever kind it is, or takes its pin off.
   Future<void> setPinned(ChatSummary chat, bool pinned) =>
-      chat.direct ? pinChat(chat.peer?.id ?? chat.roomId, pinned) : pinProject(chat.spaceId, pinned);
+      chat.direct ? pinChat(chat.id, pinned) : pinProject(chat.id, pinned);
 
   /// Mutes [chat], whatever kind it is, or lets it be heard again.
-  Future<void> setMuted(ChatSummary chat, bool muted) => notifyMute(
-    space: chat.direct ? '' : chat.spaceId,
-    peer: chat.direct ? chat.peer?.id ?? chat.roomId : '',
-    muted: muted,
-  );
+  Future<void> setMuted(ChatSummary chat, bool muted) =>
+      notifyMute(space: chat.direct ? '' : chat.id, peer: chat.direct ? chat.id : '', muted: muted);
+
+  /// Marks [chat], whatever kind it is, read up to [until].
+  Future<void> markChatRead(ChatSummary chat, DateTime until) =>
+      chat.direct ? markDirectRead(chat.id) : markSeen(chat.id, until);
 
   /// Deletes a direct chat for the caller only (`users.dm_delete`).
   Future<void> clearChat(String peer) async {
@@ -342,6 +341,11 @@ mixin MessagesApi on BuddyApi, SpacesApi, FilesApi {
   /// Marks a direct conversation read (`users.dm_read`).
   Future<void> markDirectRead(String peer) async {
     await client.call('users', 'dm_read', body: {'peer': peer});
+  }
+
+  /// Marks a project read up to [at] (`spaces.seen_set`).
+  Future<void> markSeen(String spaceId, DateTime at) async {
+    await client.call('spaces', 'seen_set', body: {'space': spaceId, 'at': at.toUtc().toIso8601String()});
   }
 
   /// Changes the text of a room message the caller sent.

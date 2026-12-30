@@ -8,6 +8,7 @@ import '../../../core/live/live_connection.dart';
 import '../../../core/live/live_event.dart';
 import '../../../core/live/live_reader.dart';
 import '../../../data/providers.dart';
+import '../../../data/repositories/chats.dart';
 import '../../../data/repositories/my_places.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../domain/models/bot.dart';
@@ -66,6 +67,7 @@ class ConversationNotifier extends Notifier<Conversation> {
   DateTime? _seen;
 
   BuddyService get _service => ref.read(buddyServiceProvider);
+  ChatsNotifier get _chats => ref.read(chatsProvider.notifier);
   LiveConnection get _live => ref.read(liveProvider);
 
   /// Done once the chat's own space is known (its desk, the agents it can
@@ -76,6 +78,8 @@ class ConversationNotifier extends Notifier<Conversation> {
   Conversation build() {
     ref.onDispose(_silence);
     unawaited(Future.microtask(_open));
+    // A pin or a mute made in the list, or on another device, is this chat's.
+    ref.listen(chatsProvider, (_, _) => _listed());
     return Conversation(chat: _at.chat, thread: _at.thread);
   }
 
@@ -93,10 +97,15 @@ class ConversationNotifier extends Notifier<Conversation> {
     if (!_at.chat.direct) return;
     try {
       final chat = await _service.ensureDirectSpace(_at.chat);
-      if (ref.mounted) state = state.copyWith(chat: chat);
+      if (ref.mounted) state = state.copyWith(chat: _chats.asListed(chat));
     } catch (_) {
       // The chat works without it.
     }
+  }
+
+  void _listed() {
+    final chat = _chats.asListed(state.chat);
+    if (chat.signature != state.chat.signature) state = state.copyWith(chat: chat);
   }
 
   // ---- as the node has it ----
@@ -187,10 +196,7 @@ class ConversationNotifier extends Notifier<Conversation> {
     final newest = messages.map((m) => m.createdAt).reduce((a, b) => a.isAfter(b) ? a : b);
     if (_seen != null && !newest.isAfter(_seen!)) return;
     _seen = newest;
-    unawaited(
-      (state.chat.direct ? _service.markDirectRead(state.peerId) : _service.markSeen(state.chat.spaceId, newest))
-          .catchError((_) {}),
-    );
+    unawaited(_chats.markRead(state.chat, until: newest).catchError((_) {}));
   }
 
   // ---- what the person does ----
@@ -292,16 +298,10 @@ class ConversationNotifier extends Notifier<Conversation> {
     unawaited(load());
   }
 
-  Future<void> pin(bool on) async {
-    await _service.pinChat(state.peerId, on);
-    if (ref.mounted) {
-      state = state.copyWith(
-        chat: on ? state.chat.copyWith(pinnedAt: DateTime.now()) : state.chat.copyWith(clearPin: true),
-      );
-    }
-  }
+  Future<void> pin(bool on) => _chats.pin(state.chat, pinned: on);
 
-  Future<void> clear() => _service.clearChat(state.peerId);
+  /// Deletes the chat for the person only.
+  Future<void> clear() => _chats.delete(state.chat);
 
   Future<void> block(bool on) async {
     await _service.blockDirect(state.peerId, on);

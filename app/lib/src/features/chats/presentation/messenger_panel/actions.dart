@@ -38,51 +38,41 @@ mixin _ChatListActions on _ChatListBase {
     });
   }
 
-  // Long-pressing a chat pins or unpins it (and deletes a direct chat for
-  // the caller).
+  // What a long press on a chat offers, the same for every kind of chat; a
+  // direct chat can be deleted too, for the person only.
   @override
   Future<void> _chatMenu(ChatSummary chat, {Offset? at, BuildContext? anchor}) async {
-    final repo = ref.read(messengersProvider);
+    final l = context.l10n;
     final picked = await showActions<String>(
       context,
       [
         (
           value: 'pin',
           icon: chat.pinned ? AppIcons.pinFilled : AppIcons.pin,
-          label: chat.pinned ? context.l10n.unpin : context.l10n.pinToTop,
+          label: chat.pinned ? l.unpin : l.pinToTop,
           danger: false,
         ),
         (
           value: 'mute',
           icon: chat.muted ? AppIcons.bellRing : AppIcons.bellOff,
-          label: chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat,
+          label: chat.muted ? l.unmuteChat : l.muteChat,
           danger: false,
         ),
-        if (chat.isBridged)
-          (value: 'read', icon: AppIcons.messageSquareCheck, label: context.l10n.markAsRead, danger: false),
+        if (chat.unread > 0) (value: 'read', icon: AppIcons.messageSquareCheck, label: l.markAsRead, danger: false),
         if (chat.direct && !chat.isBridged)
-          (value: 'clear', icon: AppIcons.trash2, label: context.l10n.deleteChatForMe, danger: true),
+          (value: 'clear', icon: AppIcons.trash2, label: l.deleteChatForMe, danger: true),
       ],
       anchor: anchor,
       at: at,
     );
     if (picked == null || !mounted) return;
+    final messengers = chat.isBridged ? ref.read(messengersProvider) : null;
     try {
-      if (chat.isBridged) {
-        // The node keeps the choice; the repository shows it at once and takes it back if the node refuses.
-        if (picked == 'pin') {
-          await repo?.setChatPrefs(chat.roomId, pinned: !chat.pinned);
-        }
-        if (picked == 'mute') {
-          await repo?.setChatPrefs(chat.roomId, muted: !chat.muted);
-        }
-        if (picked == 'read') await repo?.markRead(chat.roomId);
-        return;
-      }
       await switch (picked) {
-        'pin' => _does.pin(chat, pinned: !chat.pinned),
-        'mute' => _does.mute(chat, muted: !chat.muted),
-        _ => _does.clear(chat),
+        'pin' => messengers?.pin(chat.id, on: !chat.pinned) ?? _does.pin(chat, pinned: !chat.pinned),
+        'mute' => messengers?.mute(chat.id, on: !chat.muted) ?? _does.mute(chat, muted: !chat.muted),
+        'read' => messengers?.markRead(chat.id) ?? _does.markRead(chat),
+        _ => _does.delete(chat),
       };
     } catch (e) {
       if (!mounted) return;

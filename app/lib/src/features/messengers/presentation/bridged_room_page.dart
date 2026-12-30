@@ -298,9 +298,9 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
   Future<void> _chatPref(BridgedChat chat, String what) async {
     try {
       if (what == 'pin') {
-        await widget.repo.setChatPrefs(chat.id, pinned: !chat.pinned);
+        await widget.repo.pin(chat.id, on: !chat.pinned);
       } else if (what == 'mute') {
-        await widget.repo.setChatPrefs(chat.id, muted: !chat.muted);
+        await widget.repo.mute(chat.id, on: !chat.muted);
       } else if (what == 'clear') {
         final said = await clearBridgedChat(context, widget.repo, chat, _platformName);
         if (said != null) say(said);

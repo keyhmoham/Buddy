@@ -151,17 +151,14 @@ mixin _ChatListFiltering on _ChatListBase {
   }
 
   int _newerFirst(ChatEntry a, ChatEntry b) {
-    final ap = a.pinnedAt;
-    final bp = b.pinnedAt;
+    final ap = a.pinnedAt, bp = b.pinnedAt;
     if ((ap != null) != (bp != null)) return ap == null ? 1 : -1;
-    if (ap != null && bp != null) {
-      final byPin = bp.compareTo(ap);
-      if (byPin != 0) return byPin;
-    }
+    var by = ap != null && bp != null ? bp.compareTo(ap) : 0;
+    if (by != 0) return by;
     final epoch = DateTime.fromMillisecondsSinceEpoch(0);
-    final au = a.updatedAt ?? epoch;
-    final bu = b.updatedAt ?? epoch;
-    return bu.compareTo(au);
+    by = (b.updatedAt ?? epoch).compareTo(a.updatedAt ?? epoch);
+    // Two chats that tie never swap places when the list is read again.
+    return by != 0 ? by : a.cacheKey.compareTo(b.cacheKey);
   }
 
   /// How many list rows each filter shows (a project counts once).

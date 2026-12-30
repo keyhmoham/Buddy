@@ -41,7 +41,7 @@ import '../../settings/presentation/profile_menu.dart' show openMessengerSetting
 import 'chat_list_entries.dart';
 import 'chat_list_tiles.dart';
 import 'chat_page.dart';
-import 'chats.dart';
+import '../../../data/repositories/chats.dart';
 import 'messenger_chrome.dart';
 import 'new_chat_page.dart';
 import 'requests.dart';

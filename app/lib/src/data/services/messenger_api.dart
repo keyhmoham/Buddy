@@ -77,9 +77,8 @@ abstract class MessengerApi {
   Future<void> typing(String chatId, {required bool on});
   Future<BridgedChat> setAgentAccess(String chatId, bool allow);
 
-  /// The person's own view of a chat: pin it, mute it, or clear what it shows so far. Like agent access it
-  /// never reaches the network. Null leaves a setting as it is.
-  Future<BridgedChat> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false});
+  /// The person's own view of a chat: pin it or mute it. It never reaches the network. Null leaves a setting as it is.
+  Future<void> setChatPrefs(String chatId, {bool? pinned, bool? muted});
 
   /// Clears a chat for the person only: the network empties it (or deletes the conversation from the person's side) where it
   /// can, otherwise the node hides what it held. The answer says which happened.

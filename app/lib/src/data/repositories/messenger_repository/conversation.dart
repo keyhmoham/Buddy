@@ -207,14 +207,12 @@ mixin _MessengerConversation on _MessengerBase {
 
   Future<void> markRead(String chatId) async {
     if (visitOf(chatId)?.join != null) return; // looking is not reading: nothing is told to the network
-    final before = chat(chatId)?.unread ?? 0;
     try {
-      // The badge goes at once; it comes back if the network could not be told.
-      await _optimisticChat(
+      await _reads.ask(
         chatId,
-        (c) => c.copyWith(unread: 0),
-        (c) => c.copyWith(unread: before),
-        () => api.markRead(chatId),
+        _Read(),
+        send: (_) => api.markRead(chatId),
+        agreed: (read) => _change(chatId, (c) => c.copyWith(unread: read.leaves(c))),
       );
     } on GatewayException {
       // Not being able to mark it read is not worth interrupting anyone for.

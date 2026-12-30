@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../core/live/wanted.dart';
 import '../../domain/models/gateway_exception.dart';
 import '../../domain/models/messenger.dart';
 import '../../domain/models/messenger_group.dart';
@@ -46,7 +48,12 @@ class MessengerRepository extends _MessengerBase
   /// Forgets everything held for the account that was signed in (sign-out, or another account): the chats, their
   /// messages and the networks. Screens still open read the empty state and the next account's first read fills it.
   void reset() {
-    chats = const [];
+    chats = _known = const [];
+    for (final wanted in [_pins, _mutes, _reads, _timers]) {
+      wanted.clear();
+    }
+    _heard.clear();
+    _gone.clear();
     platforms = const [];
     devicePlatforms = const [];
     error = null;
@@ -115,4 +122,11 @@ class _Echo {
   _Echo(this.message);
   final BridgedMessage message;
   String? confirmedId;
+}
+
+/// That a chat is read, asked of the network: the messages that arrive before it answers stay unread.
+class _Read {
+  int since = 0;
+
+  int leaves(BridgedChat c) => min(c.unread, since);
 }

@@ -521,8 +521,7 @@ class LocalMessengerEngine {
       'login_id': account.id,
       'caps': {...bundle.manifest.caps, if (pc['caps'] is Map) ...(pc['caps'] as Map).cast<String, dynamic>()},
       'agent_access': true,
-      'pinned': _prefs[id]?['pinned'] ?? false,
-      'muted': _prefs[id]?['muted'] ?? false,
+      ..._chosen(id),
       'thread_key': id,
     };
     _chats[id] = _ChatRec(chat, account.id, '${pc['id']}');
@@ -638,16 +637,30 @@ class LocalMessengerEngine {
     final p = {
       ...?_prefs[chat],
       'pinned': ?pinned,
+      if (pinned == true && _prefs[chat]?['pinned'] != true) 'pinned_at': DateTime.now().millisecondsSinceEpoch,
       'muted': ?muted,
       'agent_access': ?agentAccess,
       if (clear) 'cleared_at': DateTime.now().millisecondsSinceEpoch,
     };
     _prefs[chat] = p;
     await _d.kv.set(_prefsKey, jsonEncode(_prefs));
-    rec.chat = {...rec.chat, 'pinned': p['pinned'] ?? false, 'muted': p['muted'] ?? false, 'agent_access': true};
-    final c = BridgedChat.fromJson(rec.chat);
+    rec.chat = {
+      ...rec.chat,
+      ..._chosen(chat),
+      'agent_access': true,
+      // Nothing it held is shown any more, in the list neither.
+      if (clear) ...{'last': null, 'unread': 0, 'activity_at': 0},
+    };
+    final c = BridgedChat.fromJson({...rec.chat, if (clear) 'cleared': true});
     _emit(GatewayEvent('chat', chatId: chat, chat: c));
     return c;
+  }
+
+  /// What the person chose for a chat, as the node's chats carry it.
+  Json _chosen(String chat) {
+    final p = _prefs[chat];
+    final pinned = p?['pinned'] == true;
+    return {'pinned': pinned, 'pinned_at': pinned ? p!['pinned_at'] ?? 0 : 0, 'muted': p?['muted'] == true};
   }
 
   /// The room of agents the node linked to this chat, or why there is none yet.

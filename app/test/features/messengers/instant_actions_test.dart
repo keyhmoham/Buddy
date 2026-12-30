@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
+import 'package:buddy/src/data/services/messenger_api.dart';
 import 'package:buddy/src/domain/models/gateway_exception.dart';
 import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/domain/models/messenger_message.dart';
@@ -46,6 +47,15 @@ class _Slow extends FakeMessengerApi {
   @override
   Future<void> markRead(String chatId) => _wait();
 
+  final asked = <String>[];
+
+  @override
+  Future<void> setChatPrefs(String chatId, {bool? pinned, bool? muted}) async {
+    asked.add('$chatId $pinned $muted');
+    await _wait();
+    await super.setChatPrefs(chatId, pinned: pinned, muted: muted);
+  }
+
   @override
   Future<String> send(
     String chatId,
@@ -80,6 +90,15 @@ class _Slow extends FakeMessengerApi {
     await _wait();
     return super.sendMedia(chatId, bytes, name: name, mime: mime, caption: caption);
   }
+}
+
+/// Kept the chats of the last visit.
+class _Kept extends FakeMessengerApi implements CachedMessengerReads {
+  late final _last = chatList;
+  @override
+  Future<List<BridgedChat>?> cachedChats() async => _last;
+  @override
+  Future<({List<BridgedMessage> messages, String next})?> cachedHistory(String chatId, {int limit = 40}) async => null;
 }
 
 BridgedMessage _poll(String id) => BridgedMessage(
@@ -225,15 +244,14 @@ void main() {
 
   test('opening a chat clears its badge at once', () async {
     await open([msg(r'$1', 'hi')], chat: chatOf().copyWith(unread: 3));
-    // openChat has already asked; ask again with the network held up.
+    expect(repo.chat('chat1')!.unread, 0);
+    // The node was not told yet: a list it answers now still counts them.
     api.chatList = [chatOf().copyWith(unread: 3)];
     await repo.refreshChats();
-    expect(repo.chat('chat1')!.unread, 3);
-    final done = repo.markRead('chat1');
-    await Future<void>.delayed(Duration.zero);
     expect(repo.chat('chat1')!.unread, 0);
     api.gate.complete();
-    await done;
+    await pumpEventQueue();
+    expect(repo.chat('chat1')!.unread, 0);
   });
 
   test('a badge comes back when the network could not be told it was read', () async {
@@ -313,5 +331,138 @@ void main() {
     await repo.init();
     repo.applyEvent(const GatewayEvent('read_self', chatId: 'chat1'));
     expect(repo.chat('chat1')!.unread, 0);
+  });
+
+  group('the chats list', () {
+    BridgedChat shownChat() => repo.chat('chat1')!;
+    ChatPrefs prefs({bool pinned = false, int at = 0, bool muted = false}) =>
+        (pinned: pinned, pinnedAt: at, muted: muted);
+
+    setUp(() async {
+      api.chatList = [chatOf().copyWith(unread: 3, last: msg(r'$1', 'hi')), chatOf(id: 'chat2', activity: 9)];
+      await repo.init();
+    });
+
+    test('a list that was on its way when a chat is pinned does not take the pin back', () async {
+      final answer = Completer<void>();
+      final old = api.chatList;
+      api.onChats = () => answer.future;
+      final reading = repo.refreshChats();
+      api.gate.complete();
+      await repo.pin('chat1', on: true);
+      api.chatList = old;
+      answer.complete();
+      await reading;
+      expect(shownChat().pinned, isTrue);
+      expect(repo.chats.first.id, 'chat1');
+      // One asked for later is believed: it was let go on another device.
+      await repo.refreshChats();
+      expect(shownChat().pinned, isFalse);
+    });
+
+    test('of quick taps the last one wins', () async {
+      final all = [repo.pin('chat1', on: true), repo.pin('chat1', on: false), repo.pin('chat1', on: true)];
+      expect(shownChat().pinned, isTrue);
+      api.gate.complete();
+      await Future.wait(all);
+      expect(api.asked, ['chat1 true null', 'chat1 true null']);
+      expect(shownChat().pinned, isTrue);
+    });
+
+    test('a refused pin goes back and leaves the rest of the chat as it is by now', () async {
+      final pinning = repo.pin('chat1', on: true);
+      repo.applyEvent(GatewayEvent('chat_prefs', chatId: 'chat1', prefs: prefs(muted: true)));
+      repo.applyEvent(GatewayEvent('message', chatId: 'chat1', message: msg(r'$9', 'news', ts: 9)));
+      expect((shownChat().pinned, shownChat().muted), (true, true));
+      api.refuse = true;
+      final refused = expectLater(pinning, throwsA(isA<GatewayException>()));
+      api.gate.complete();
+      await refused;
+      expect((shownChat().pinned, shownChat().muted), (false, true));
+      expect((shownChat().unread, shownChat().last!.body), (4, 'news'));
+    });
+
+    test('a message that arrives while a chat is marked read stays unread', () async {
+      final reading = repo.markRead('chat1');
+      expect(shownChat().unread, 0);
+      repo.applyEvent(GatewayEvent('message', chatId: 'chat1', message: msg(r'$9', 'news', ts: 9)));
+      expect(shownChat().unread, 1);
+      api.gate.complete();
+      await reading;
+      expect(shownChat().unread, 1);
+    });
+
+    test('a pin, a mute and a read of another device show', () {
+      repo.applyEvent(GatewayEvent('chat_prefs', chatId: 'chat1', prefs: prefs(pinned: true, at: 5, muted: true)));
+      expect((repo.chats.first.id, repo.chats.first.muted), ('chat1', true));
+      repo.applyEvent(const GatewayEvent('read_self', chatId: 'chat1', count: 1));
+      expect(shownChat().unread, 1);
+    });
+
+    test('the chat pinned last is on top, and a message does not move the pinned ones', () {
+      repo
+        ..applyEvent(GatewayEvent('chat_prefs', chatId: 'chat1', prefs: prefs(pinned: true, at: 5)))
+        ..applyEvent(GatewayEvent('chat_prefs', chatId: 'chat2', prefs: prefs(pinned: true, at: 6)));
+      expect(repo.chats.map((c) => c.id), ['chat2', 'chat1']);
+      repo.applyEvent(GatewayEvent('message', chatId: 'chat1', message: msg(r'$9', 'news', ts: 99)));
+      expect(repo.chats.map((c) => c.id), ['chat2', 'chat1']);
+    });
+
+    test('a chat event that leaves out the last message keeps the preview; a clear empties it', () {
+      repo.applyEvent(
+        GatewayEvent(
+          'chat',
+          chatId: 'chat1',
+          chat: chatOf(title: 'Dana B'),
+        ),
+      );
+      expect((shownChat().title, shownChat().last?.body), ('Dana B', 'hi'));
+      repo.applyEvent(
+        GatewayEvent('chat', chatId: 'chat1', chat: BridgedChat.fromJson(const {'id': 'chat1', 'cleared': true})),
+      );
+      expect(shownChat().last, isNull);
+    });
+
+    test('a chat that was deleted is back when someone writes in it', () async {
+      repo.applyEvent(const GatewayEvent('chat_remove', chatId: 'chat1'));
+      expect(repo.chat('chat1'), isNull);
+      repo.applyEvent(GatewayEvent('message', chatId: 'chat1', message: msg(r'$9', 'news', ts: 9)));
+      await pumpEventQueue();
+      expect(repo.chat('chat1'), isNotNull);
+    });
+
+    test('a list asked for before a chat was deleted does not bring it back', () async {
+      final answer = Completer<void>();
+      api.onChats = () => answer.future;
+      final reading = repo.refreshChats();
+      repo.applyEvent(const GatewayEvent('chat_remove', chatId: 'chat1'));
+      answer.complete();
+      await reading;
+      expect(repo.chat('chat1'), isNull);
+    });
+
+    test('an event about a chat of the last visit does not keep the rest of that old copy', () async {
+      final kept = _Kept()..chatList = [chatOf().copyWith(unread: 9)];
+      final answer = Completer<void>();
+      final late = MessengerRepository(kept..onChats = () => answer.future);
+      addTearDown(late.dispose);
+      final started = late.init();
+      await pumpEventQueue();
+      expect(late.chat('chat1')!.unread, 9);
+      late.applyEvent(GatewayEvent('chat_prefs', chatId: 'chat1', prefs: prefs(muted: true)));
+      kept.chatList = [chatOf().copyWith(unread: 1, muted: true)];
+      answer.complete();
+      await started;
+      expect((late.chat('chat1')!.unread, late.chat('chat1')!.muted), (1, true));
+    });
+
+    test('chats that tie keep their places', () async {
+      api.chatList = [chatOf(id: 'b'), chatOf(id: 'a')];
+      await repo.refreshChats();
+      final first = repo.chats.map((c) => c.id).toList();
+      api.chatList = api.chatList.reversed.toList();
+      await repo.refreshChats();
+      expect(repo.chats.map((c) => c.id), first);
+    });
   });
 }
