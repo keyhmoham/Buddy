@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tooti</title>
+<style>
+@font-face{font-family:'Lalezar';src:url(fonts/lalezar.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Vazirmatn';font-weight:400;src:url(fonts/vazirmatn-400.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Vazirmatn';font-weight:500;src:url(fonts/vazirmatn-500.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Vazirmatn';font-weight:700;src:url(fonts/vazirmatn-700.ttf) format('truetype');font-display:swap}
+/* Plan: single bright theme. Macaw feather palette; leaf-corner cards echo a feather; one big moment = the feather fan in the hero. */
+:root{
+  --ink:#10231e; --mist:#f3f8f5; --paper:#ffffff;
+  --red:#e8283c; --orange:#ff8a1c; --yellow:#ffc81f; --green:#12b25a; --cyan:#12b8c8; --blue:#2a5bea;
+  --muted:#4d625b;
+  --display:'Lalezar','Vazirmatn',system-ui,sans-serif; --body:'Vazirmatn',system-ui,sans-serif;
+  --leaf:0 44px 0 44px;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--mist);color:var(--ink);font:400 17px/1.9 var(--body);overflow-x:hidden}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.25;text-wrap:balance}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:rgba(243,248,245,.9);backdrop-filter:blur(10px);border-bottom:1px solid rgba(16,35,30,.08)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.brand{font:400 28px/1 var(--display);text-decoration:none;display:flex;align-items:center;gap:8px}
+.brand i{width:14px;height:14px;border-radius:0 8px 0 8px;background:linear-gradient(135deg,var(--red),var(--yellow));display:block}
+.navr{display:flex;gap:10px;align-items:center}
+.navr a.lnk{text-decoration:none;font-size:15px;padding:6px 10px;border-radius:10px}
+.navr a.lnk:hover{background:rgba(16,35,30,.06)}
+button.lang{font:700 14px var(--body);border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:4px 14px;cursor:pointer}
+button.lang:hover{background:var(--ink);color:var(--mist)}
+@media(max-width:620px){.navr a.lnk{display:none}}
+/* hero */
+.hero{padding:40px 0 20px;position:relative}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:center}
+.word{font:400 clamp(110px,22vw,230px)/1.05 var(--display);background:linear-gradient(100deg,var(--red) 5%,var(--orange) 28%,var(--yellow) 48%,var(--green) 70%,var(--blue) 95%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:4px 0;display:block;letter-spacing:0}
+html[lang=en] .word{font-size:clamp(90px,19vw,200px)}
+.hero h1{font-size:clamp(30px,4.6vw,52px);margin-top:4px}
+.hero p.lede{max-width:34em;margin-top:14px;color:var(--muted);font-size:18px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.btn{display:inline-block;text-decoration:none;font:700 17px var(--body);padding:12px 26px;border-radius:0 22px 0 22px;border:2px solid var(--ink);transition:transform .15s}
+.btn.p{background:var(--ink);color:#fff}
+.btn.s{background:transparent}
+.btn:hover{transform:translateY(-3px)}
+#fan{width:100%;height:auto;display:block;max-width:520px;margin:0 auto}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}#fan{max-width:360px;order:-1}}
+/* networks */
+.nets{padding:34px 0 10px}
+.nets h2{font-size:22px;color:var(--muted);margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font:700 15px var(--body);padding:5px 16px 5px 14px;border-radius:999px;background:var(--paper);border:2px solid var(--c);display:flex;align-items:center;gap:8px}
+.chip:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.note{font-size:14px;color:var(--muted);margin-top:12px}
+/* band */
+section{padding:64px 0}
+.sec-h{font-size:clamp(30px,4.4vw,48px);max-width:18em}
+.sec-p{color:var(--muted);margin-top:8px;max-width:38em}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:34px}
+.card{grid-column:span 2;background:var(--paper);border-radius:var(--leaf);padding:26px 24px 26px;border:2px solid var(--ink);position:relative;overflow:hidden}
+.card.w{grid-column:span 3}
+.card:before{content:"";position:absolute;inset-inline-start:0;top:0;width:100%;height:10px;background:var(--c)}
+.card h3{font-size:26px;margin-top:6px}
+.card p{margin-top:6px;color:var(--muted);font-size:16px;line-height:1.85}
+.card .dot{width:42px;height:42px;border-radius:0 16px 0 16px;background:var(--c);margin-top:6px}
+@media(max-width:560px){.card{grid-column:span 6}}
+@media(min-width:561px) and (max-width:900px){.card{grid-column:span 3}}
+/* steps */
+.steps{background:var(--ink);color:#fff}
+.steps .sec-p{color:#b7cbc3}
+.sl{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:34px;counter-reset:s;list-style:none;padding:0}
+.sl li{counter-increment:s;padding:24px;border-radius:var(--leaf);background:rgba(255,255,255,.06);border:2px solid var(--c)}
+.sl li:before{content:counter(s);font:400 54px/1 var(--display);color:var(--c);display:block}
+.sl h3{font-size:25px}
+.sl p{color:#c9d8d2;margin-top:6px;font-size:16px}
+@media(max-width:820px){.sl{grid-template-columns:1fr}}
+/* phone */
+.show .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:36px;align-items:center}
+.phone{width:min(300px,100%);margin:0 auto;background:var(--ink);border-radius:36px;padding:10px;box-shadow:0 30px 60px -20px rgba(42,91,234,.4)}
+.scr{background:var(--mist);border-radius:28px;padding:14px 12px;display:flex;flex-direction:column;gap:8px;min-height:420px}
+.scr .top{font:400 22px var(--display);padding:2px 6px 4px;display:flex;justify-content:space-between;align-items:center}
+.row{background:#fff;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;border-inline-start:6px solid var(--c)}
+.av{width:38px;height:38px;border-radius:0 14px 0 14px;background:var(--c);flex:none}
+.row b{display:block;font-size:14px;line-height:1.4}
+.row span{font-size:13px;color:var(--muted);line-height:1.4}
+.ask{margin-top:auto;background:linear-gradient(100deg,var(--red),var(--orange),var(--yellow));border-radius:18px;padding:10px 14px;font-weight:700;font-size:14px;color:var(--ink)}
+@media(max-width:820px){.show .wrap{grid-template-columns:1fr}}
+.list{list-style:none;padding:0;margin-top:20px;display:grid;gap:12px}
+.list li{padding-inline-start:30px;position:relative}
+.list li:before{content:"";position:absolute;inset-inline-start:0;top:12px;width:16px;height:16px;border-radius:0 9px 0 9px;background:var(--c)}
+/* final */
+.final .btn.s{color:var(--ink)}
+.final{background:linear-gradient(100deg,var(--red),var(--orange) 30%,var(--yellow) 50%,var(--green) 72%,var(--blue));color:#fff;text-align:center;border-radius:0}
+.final h2{font-size:clamp(34px,6vw,64px);color:var(--ink);background:rgba(255,255,255,.88);display:inline-block;padding:6px 26px;border-radius:0 34px 0 34px}
+.final p{margin:16px auto 0;max-width:34em;color:var(--ink);font-weight:500}
+.final .cta{justify-content:center}
+.final .btn.p{background:var(--ink)}
+.final .btn.s{background:#fff}
+footer{padding:26px 0;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media (prefers-reduced-motion:no-preference){
+  .feather{transform-origin:260px 470px;animation:sway 7s ease-in-out infinite alternate}
+  .feather:nth-child(even){animation-duration:9s;animation-direction:alternate-reverse}
+  @keyframes sway{from{transform:rotate(var(--r)) rotate(-1.6deg)}to{transform:rotate(var(--r)) rotate(1.6deg)}}
+}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><i></i><span data-en="Tooti">طوطی</span></a>
+  <div class="navr">
+    <a class="lnk" href="#features" data-en="Features">امکانات</a>
+    <a class="lnk" href="#how" data-en="How it works">چطور کار می‌کند</a>
+    <button class="lang" id="lang" type="button" aria-label="Switch language">EN</button>
+  </div>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <div>
+    <span class="word" data-en="Tooti">طوطی</span>
+    <h1 data-en="Every messenger, one perch.">همهٔ پیام‌رسان‌هایت، روی یک شاخه.</h1>
+    <p class="lede" data-en="Tooti puts your chats from Telegram, WhatsApp, Discord, Slack and more into one colourful app, and gives you AI agents that help you with them.">طوطی گفتگوهای تلگرام، واتساپ، دیسکورد، اسلک و بقیه را در یک برنامهٔ رنگارنگ کنار هم می‌گذارد و دستیارهای هوشمندی به تو می‌دهد که در کارهایت کمک کنند.</p>
+    <div class="cta">
+      <a class="btn p" href="/" data-en="Get started">شروع کن</a>
+      <a class="btn s" href="#features" data-en="See what it does">ببین چه می‌کند</a>
+    </div>
+  </div>
+  <svg id="fan" viewBox="-60 0 640 500" role="img" aria-label="A fan of parrot feathers"></svg>
+</div></header>
+
+<div class="nets"><div class="wrap">
+  <h2 data-en="Chats from">گفتگوها از</h2>
+  <div class="chips" id="chips"></div>
+  <p class="note" data-en="Which networks are available depends on how your Tooti server is set up.">در دسترس بودن هر شبکه به تنظیمات سرور طوطی تو بستگی دارد.</p>
+</div></div>
+
+<section id="features"><div class="wrap">
+  <h2 class="sec-h" data-en="Built for people who live in many chats">برای کسی ساخته شده که در چند گفتگو زندگی می‌کند</h2>
+  <p class="sec-p" data-en="Everything below is in the app today. Nothing here is a promise for later." >هرچه اینجا می‌بینی همین حالا در برنامه هست و وعدهٔ آینده نیست.</p>
+  <div class="grid">
+    <article class="card" style="--c:var(--red)"><div class="dot"></div><h3 data-en="Sign in the way you already do">همان‌طور که عادت داری وارد شو</h3><p data-en="Add a network by logging in inside Tooti. No cookies to copy, no tokens, no terminal commands.">شبکه را با ورود از داخل خود طوطی اضافه کن. بدون کپی کردن کوکی، بدون توکن و بدون دستور ترمینال.</p></article>
+    <article class="card" style="--c:var(--orange)"><div class="dot"></div><h3 data-en="Chats that feel like Telegram">گفتگویی در حس تلگرام</h3><p data-en="Replies, edits, reactions, polls, voice messages, files, link previews, and read ticks, in the same chat screen for every network.">پاسخ، ویرایش، واکنش، نظرسنجی، پیام صوتی، فایل، پیش‌نمایش لینک و تیک خوانده‌شدن، در یک صفحهٔ گفتگوی مشترک برای همهٔ شبکه‌ها.</p></article>
+    <article class="card" style="--c:var(--yellow)"><div class="dot"></div><h3 data-en="Agents that work with you">دستیارهایی که کنارت کار می‌کنند</h3><p data-en="Ask an agent about a chat, send it off with a routine, and see its work in the same place.">از یک دستیار دربارهٔ یک گفتگو بپرس، با یک روتین کارها را زمان‌بندی کن و نتیجه را همان‌جا ببین.</p></article>
+    <article class="card" style="--c:var(--green)"><div class="dot"></div><h3 data-en="One search for everything">یک جستجو برای همه‌چیز</h3><p data-en="Explore searches across your connected messengers, so you stop remembering which app a message was in.">بخش کاوش در همهٔ پیام‌رسان‌های وصل‌شده می‌گردد؛ دیگر لازم نیست یادت باشد پیام در کدام برنامه بود.</p></article>
+    <article class="card" style="--c:var(--cyan)"><div class="dot"></div><h3 data-en="Your colours, your theme">رنگ‌های خودت، پوستهٔ خودت</h3><p data-en="Pick a theme or design one in the theme studio. Light and dark, right to left and left to right.">یک پوسته انتخاب کن یا در استودیوی پوسته خودت بسازی. روشن و تیره، راست‌به‌چپ و چپ‌به‌راست.</p></article>
+    <article class="card" style="--c:var(--blue)"><div class="dot"></div><h3 data-en="Fast on a phone, roomy on a desktop">روی گوشی سریع، روی دسکتاپ جادار</h3><p data-en="Layouts for phone, tablet and desktop, and a per-account cache so recent chats open without waiting.">چیدمان جدا برای گوشی، تبلت و دسکتاپ، و حافظهٔ نهان جدا برای هر حساب تا گفتگوهای اخیر بی‌انتظار باز شوند.</p></article>
+  </div>
+</div></section>
+
+<section class="show"><div class="wrap">
+  <div class="phone" aria-hidden="true"><div class="scr">
+    <div class="top"><span data-en="Chats">گفتگوها</span><span style="font-size:15px">⌕</span></div>
+    <div class="row" style="--c:var(--cyan)"><div class="av"></div><div><b>Telegram</b><span data-en="Example message">پیام نمونه</span></div></div>
+    <div class="row" style="--c:var(--green)"><div class="av"></div><div><b>WhatsApp</b><span data-en="Example message">پیام نمونه</span></div></div>
+    <div class="row" style="--c:var(--blue)"><div class="av"></div><div><b>Discord</b><span data-en="Example message">پیام نمونه</span></div></div>
+    <div class="row" style="--c:var(--red)"><div class="av"></div><div><b>Slack</b><span data-en="Example message">پیام نمونه</span></div></div>
+    <div class="ask" data-en="Ask Tooti about any chat">دربارهٔ هر گفتگو از طوطی بپرس</div>
+  </div></div>
+  <div>
+    <h2 class="sec-h" data-en="One inbox. Many colours." style="font-size:clamp(28px,4vw,42px)">یک صندوق. چند رنگ.</h2>
+    <p class="sec-p" data-en="Each network keeps its own colour, so you always know where a message came from, and you reply from the same screen.">هر شبکه رنگ خودش را دارد؛ همیشه می‌دانی پیام از کجا آمده و از همان صفحه جواب می‌دهی.</p>
+    <ul class="list">
+      <li style="--c:var(--red)" data-en="Pin, mute and mark read from the list">سنجاق، بی‌صدا و خوانده‌شده، مستقیم از فهرست</li>
+      <li style="--c:var(--yellow)" data-en="Forward a message from any chat to any other, across networks">فرستادن پیام از هر گفتگو به گفتگوی دیگر، حتی بین شبکه‌ها</li>
+      <li style="--c:var(--green)" data-en="Photos, video, voice and files stream in as you open them">عکس، ویدیو، صدا و فایل هنگام باز کردن بارگذاری می‌شوند</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="steps" id="how"><div class="wrap">
+  <h2 class="sec-h" data-en="Three steps to a full inbox">سه قدم تا صندوق کامل</h2>
+  <ol class="sl">
+    <li style="--c:var(--yellow)"><h3 data-en="Add a network">یک شبکه اضافه کن</h3><p data-en="Choose it from the list and sign in inside Tooti.">از فهرست انتخابش کن و از داخل طوطی وارد شو.</p></li>
+    <li style="--c:var(--cyan)"><h3 data-en="Chat">گفتگو کن</h3><p data-en="Your chats show up together, ready to answer.">گفتگوهایت کنار هم می‌آیند و آمادهٔ پاسخ‌اند.</p></li>
+    <li style="--c:var(--orange)"><h3 data-en="Ask for help">کمک بخواه</h3><p data-en="Ask an agent to read, summarise or follow up on a chat.">از یک دستیار بخواه گفتگو را بخواند، خلاصه کند یا پیگیری کند.</p></li>
+  </ol>
+</div></section>
+
+<section class="final" id="connect"><div class="wrap">
+  <h2 data-en="Give your chats a nest.">برای گفتگوهایت یک لانه بساز.</h2>
+  <p data-en="Tooti runs on your own Decillion server, so your accounts stay under your control.">طوطی روی سرور دسیلیون خودت اجرا می‌شود، پس حساب‌هایت در اختیار خودت می‌ماند.</p>
+  <div class="cta"><a class="btn p" id="open" href="/" data-en="Open Tooti">باز کردن طوطی</a><a class="btn s" href="#features" data-en="Read the features again">دوباره امکانات را ببین</a></div>
+</div></section>
+
+<footer><div class="wrap"><span data-en="Tooti · the parrot that carries your messages">طوطی · پرنده‌ای که پیام‌هایت را می‌رساند</span><span>Tooti / طوطی</span></div></footer>
+
+<script>
+// Fan of feathers, generated so they stay editable.
+(function(){
+  var svg=document.getElementById('fan'),ns='http://www.w3.org/2000/svg';
+  var cols=['#e8283c','#ff8a1c','#ffc81f','#12b25a','#12b8c8','#2a5bea'];
+  var n=9,L=400,W=62,cx=260,cy=470,html='';
+  for(var i=0;i<n;i++){
+    var t=i/(n-1),r=-64+t*128,c1=cols[Math.min(cols.length-1,Math.floor(t*cols.length))];
+    var c2=cols[Math.min(cols.length-1,Math.floor(t*cols.length)+1)];
+    var len=L-Math.abs(t-.5)*70,w=W-Math.abs(t-.5)*10;
+    html+='<g class="feather" style="--r:'+r+'deg" transform="rotate('+r+' '+cx+' '+cy+')">'+
+    '<defs><linearGradient id="g'+i+'" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient></defs>'+
+    '<path d="M'+cx+' '+cy+' C'+(cx-w*1.1)+' '+(cy-len*.25)+' '+(cx-w)+' '+(cy-len*.85)+' '+cx+' '+(cy-len)+' C'+(cx+w)+' '+(cy-len*.85)+' '+(cx+w*1.1)+' '+(cy-len*.25)+' '+cx+' '+cy+'Z" fill="url(#g'+i+')" stroke="#10231e" stroke-width="3" stroke-linejoin="round"/>'+
+    '<path d="M'+cx+' '+(cy-14)+' L'+cx+' '+(cy-len+26)+'" stroke="#10231e" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/></g>';
+  }
+  html+='<circle cx="'+cx+'" cy="'+cy+'" r="16" fill="#10231e"/>';
+  svg.innerHTML=html;
+  var nets=[['Telegram','#12b8c8'],['WhatsApp','#12b25a'],['Discord','#2a5bea'],['Slack','#e8283c'],['Signal','#2a5bea'],['Instagram','#ff8a1c'],['Messenger','#12b8c8'],['Google Messages','#12b25a'],['Bale','#12b25a'],['Eitaa','#ff8a1c'],['Rubika','#e8283c'],['Soroush Plus','#2a5bea']];
+  document.getElementById('chips').innerHTML=nets.map(function(n){return '<span class="chip" style="--c:'+n[1]+'">'+n[0]+'</span>'}).join('');
+  // language switch
+  var els=[].slice.call(document.querySelectorAll('[data-en]'));
+  els.forEach(function(e){e.setAttribute('data-fa',e.textContent)});
+  var btn=document.getElementById('lang');
+  function set(l){
+    var h=document.documentElement;h.lang=l;h.dir=l==='fa'?'rtl':'ltr';
+    els.forEach(function(e){e.textContent=e.getAttribute('data-'+l)});
+    btn.textContent=l==='fa'?'EN':'فارسی';
+    document.title=l==='fa'?'طوطی':'Tooti';
+  }
+  btn.addEventListener('click',function(){set(document.documentElement.lang==='fa'?'en':'fa')});
+  set('fa');
+})();
+</script>
+</body>
+</html>
