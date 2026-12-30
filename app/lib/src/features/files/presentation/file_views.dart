@@ -9,6 +9,7 @@ import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
 
@@ -291,48 +292,43 @@ class HexView extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final shown = bytes.length > _limit ? bytes.sublist(0, _limit) : bytes;
     final rows = (shown.length / 16).ceil();
-    return Column(
-      children: [
-        Container(
-          width: double.infinity,
-          color: context.surfaceColor(SurfaceRole.inset),
-          padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 8)),
-          child: Text(
-            bytes.length > _limit
-                ? context.l10n.binaryFileSizeTruncated(formatBytes(bytes.length), formatBytes(_limit))
-                : context.l10n.binaryFileSize(formatBytes(bytes.length)),
-            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-          ),
+    return ScrollEdges(
+      top: Container(
+        width: double.infinity,
+        padding: context.insets(const EdgeInsets.symmetric(horizontal: 14)),
+        child: Text(
+          bytes.length > _limit
+              ? context.l10n.binaryFileSizeTruncated(formatBytes(bytes.length), formatBytes(_limit))
+              : context.l10n.binaryFileSize(formatBytes(bytes.length)),
+          style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
         ),
-        Expanded(
-          child: ListView.builder(
-            padding: context.insets(const EdgeInsets.all(12)),
-            itemCount: rows,
-            itemBuilder: (_, r) {
-              final line = shown.sublist(r * 16, (r * 16 + 16).clamp(0, shown.length));
-              final hex = [for (final b in line) b.toRadixString(16).padLeft(2, '0')].join(' ');
-              final ascii = String.fromCharCodes([for (final b in line) b >= 32 && b < 127 ? b : 46]);
-              return Text.rich(
+      ),
+      child: ListView.builder(
+        padding: context.insets(const EdgeInsets.all(12)),
+        itemCount: rows,
+        itemBuilder: (_, r) {
+          final line = shown.sublist(r * 16, (r * 16 + 16).clamp(0, shown.length));
+          final hex = [for (final b in line) b.toRadixString(16).padLeft(2, '0')].join(' ');
+          final ascii = String.fromCharCodes([for (final b in line) b >= 32 && b < 127 ? b : 46]);
+          return Text.rich(
+            TextSpan(
+              children: [
                 TextSpan(
-                  children: [
-                    TextSpan(
-                      text: '${(r * 16).toRadixString(16).padLeft(8, '0')}  ',
-                      style: TextStyle(color: scheme.onSurfaceVariant),
-                    ),
-                    TextSpan(text: hex.padRight(49)),
-                    TextSpan(
-                      text: ' $ascii',
-                      style: TextStyle(color: scheme.primary),
-                    ),
-                  ],
+                  text: '${(r * 16).toRadixString(16).padLeft(8, '0')}  ',
+                  style: TextStyle(color: scheme.onSurfaceVariant),
                 ),
-                softWrap: false,
-                style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small),
-              );
-            },
-          ),
-        ),
-      ],
+                TextSpan(text: hex.padRight(49)),
+                TextSpan(
+                  text: ' $ascii',
+                  style: TextStyle(color: scheme.primary),
+                ),
+              ],
+            ),
+            softWrap: false,
+            style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small),
+          );
+        },
+      ),
     );
   }
 }

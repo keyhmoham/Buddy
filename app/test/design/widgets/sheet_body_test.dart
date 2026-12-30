@@ -4,6 +4,7 @@ import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/design/widgets/adaptive_sheet.dart';
 import 'package:buddy/src/design/widgets/app_sheet.dart';
 import 'package:buddy/src/design/widgets/overlay_panels.dart';
+import 'package:buddy/src/design/widgets/scroll_edges.dart';
 import 'package:buddy/src/design/widgets/sheet_body.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -90,7 +91,8 @@ void main() {
     await _open(tester, const Size(360, 760), (c) => showFloatingPanel(c, _body(rows: 10)));
     await tester.dragFrom(const Offset(180, 600), const Offset(0, -500));
     await tester.pumpAndSettle();
-    expect(tester.getBottomLeft(find.text('Row 9')).dy, moreOrLessEquals(tester.getTopLeft(_bottom).dy, epsilon: 1));
+    final cut = tester.getTopLeft(_bottom).dy - ScrollEdges.gap(tester.element(_bottom));
+    expect(tester.getBottomLeft(find.text('Row 9')).dy, moreOrLessEquals(cut, epsilon: 1));
     expect(_top.hitTestable(at: const Alignment(0, .9)), findsOneWidget);
   });
 

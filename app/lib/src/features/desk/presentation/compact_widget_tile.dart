@@ -7,6 +7,7 @@ import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_surfaces.dart';
 import '../../../design/widgets/app_tag.dart';
 import '../../../design/widgets/app_text_field.dart';
+import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/sheet_body.dart';
 import '../../../design/widgets/soft_card.dart';
@@ -239,7 +240,6 @@ class WindowSheet extends StatelessWidget {
                   ],
                 ),
               ),
-              Divider(height: 1, color: AppSurfaces.cardBorder(scheme)),
             ],
           ),
           body: content(w),
@@ -317,152 +317,143 @@ class _WidgetMenuState extends State<WidgetMenu> {
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: maxH),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SoftCard(
-              padding: context.insets(const EdgeInsets.all(AppSpacing.sm)),
-              child: Row(
-                children: [
-                  ToolAvatar(tool: widget.window.tool, name: widget.window.name, size: 40),
-                  SizedBox(width: context.space(AppSpacing.sm)),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.window.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: text.titleMedium?.copyWith(fontWeight: context.weight(700)),
-                        ),
-                        Text(
-                          subtitle.isEmpty ? context.l10n.boardWidget : subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: text.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                  ),
-                  AppTag(context.l10n.data(_sizeLabels[_size] ?? _size)),
-                ],
-              ),
-            ),
-            SizedBox(height: context.space(AppSpacing.md)),
-            Flexible(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AppFieldLabel(context.l10n.size),
-                    SegmentedChoice<String>(
-                      choices: {for (final s in DeskCompact.sizes) s: context.l10n.data(_sizeLabels[s]!)},
-                      value: _size,
-                      onChanged: (v) => _set(size: v),
-                    ),
-                    SizedBox(height: context.space(AppSpacing.md)),
-                    AppFieldLabel(context.l10n.shape),
-                    SizedBox(
-                      height: 76,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: DeskCompact.shapes.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm - 2),
-                        itemBuilder: (context, i) {
-                          final s = DeskCompact.shapes[i];
-                          final selected = s == _shape;
-                          return Semantics(
-                            button: true,
-                            selected: selected,
-                            label: context.l10n.data(_shapeLabels[s]!),
-                            child: InkWell(
-                              customBorder: boardShape(context, s),
-                              onTap: () => _set(shape: s),
-                              child: AnimatedContainer(
-                                duration: context.motion(180),
-                                curve: context.motionCurve,
-                                width: s == 'pill' ? 76 : 64,
-                                padding: context.insets(const EdgeInsets.fromLTRB(8, 8, 8, 6)),
-                                decoration: ThemeChrome.cardDecoration(
-                                  context,
-                                  selected: selected,
-                                  borderRadius: context.corners(14),
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Container(
-                                      width: s == 'pill' ? 44 : 28,
-                                      height: 28,
-                                      decoration: ShapeDecoration(
-                                        color: selected
-                                            ? scheme.primary
-                                            : scheme.onSurfaceVariant.withValues(alpha: .35),
-                                        shape: boardShape(context, s),
-                                      ),
-                                    ),
-                                    SizedBox(height: context.space(6)),
-                                    Text(
-                                      context.l10n.data(_shapeLabels[s]!),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: text.labelSmall?.copyWith(
-                                        fontWeight: selected ? context.weight(700) : context.weight(500),
-                                        color: selected ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm + 2),
-            Row(
+        child: ScrollEdges(
+          hug: true,
+          top: SoftCard(
+            padding: context.insets(const EdgeInsets.all(AppSpacing.sm)),
+            child: Row(
               children: [
+                ToolAvatar(tool: widget.window.tool, name: widget.window.name, size: 40),
+                SizedBox(width: context.space(AppSpacing.sm)),
                 Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      widget.onOpen();
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.window.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.titleMedium?.copyWith(fontWeight: context.weight(700)),
+                      ),
+                      Text(
+                        subtitle.isEmpty ? context.l10n.boardWidget : subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ),
+                AppTag(context.l10n.data(_sizeLabels[_size] ?? _size)),
+              ],
+            ),
+          ),
+          bottom: Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    widget.onOpen();
+                  },
+                  icon: Icon(AppIcons.maximize2, size: context.iconSize(18)),
+                  label: Text(context.l10n.open),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm - 2),
+              IconButton.filledTonal(
+                tooltip: widget.pinned ? context.l10n.unpin : context.l10n.pin,
+                onPressed: () {
+                  widget.onPin();
+                  Navigator.of(context).pop();
+                },
+                icon: Icon(widget.pinned ? AppIcons.pinFilled : AppIcons.pin),
+              ),
+              SizedBox(width: context.space(AppSpacing.xs)),
+              IconButton.filledTonal(
+                tooltip: context.l10n.deleteWindow,
+                style: IconButton.styleFrom(
+                  foregroundColor: scheme.error,
+                  backgroundColor: scheme.errorContainer.withValues(alpha: .55),
+                ),
+                onPressed: () {
+                  widget.onClose();
+                  Navigator.of(context).pop();
+                },
+                icon: const Icon(AppIcons.trash2),
+              ),
+            ],
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppFieldLabel(context.l10n.size),
+                SegmentedChoice<String>(
+                  choices: {for (final s in DeskCompact.sizes) s: context.l10n.data(_sizeLabels[s]!)},
+                  value: _size,
+                  onChanged: (v) => _set(size: v),
+                ),
+                SizedBox(height: context.space(AppSpacing.md)),
+                AppFieldLabel(context.l10n.shape),
+                SizedBox(
+                  height: 76,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: DeskCompact.shapes.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm - 2),
+                    itemBuilder: (context, i) {
+                      final s = DeskCompact.shapes[i];
+                      final selected = s == _shape;
+                      return Semantics(
+                        button: true,
+                        selected: selected,
+                        label: context.l10n.data(_shapeLabels[s]!),
+                        child: InkWell(
+                          customBorder: boardShape(context, s),
+                          onTap: () => _set(shape: s),
+                          child: AnimatedContainer(
+                            duration: context.motion(180),
+                            curve: context.motionCurve,
+                            width: s == 'pill' ? 76 : 64,
+                            padding: context.insets(const EdgeInsets.fromLTRB(8, 8, 8, 6)),
+                            decoration: ThemeChrome.cardDecoration(
+                              context,
+                              selected: selected,
+                              borderRadius: context.corners(14),
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  width: s == 'pill' ? 44 : 28,
+                                  height: 28,
+                                  decoration: ShapeDecoration(
+                                    color: selected ? scheme.primary : scheme.onSurfaceVariant.withValues(alpha: .35),
+                                    shape: boardShape(context, s),
+                                  ),
+                                ),
+                                SizedBox(height: context.space(6)),
+                                Text(
+                                  context.l10n.data(_shapeLabels[s]!),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text.labelSmall?.copyWith(
+                                    fontWeight: selected ? context.weight(700) : context.weight(500),
+                                    color: selected ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
                     },
-                    icon: Icon(AppIcons.maximize2, size: context.iconSize(18)),
-                    label: Text(context.l10n.open),
                   ),
-                ),
-                const SizedBox(width: AppSpacing.sm - 2),
-                IconButton.filledTonal(
-                  tooltip: widget.pinned ? context.l10n.unpin : context.l10n.pin,
-                  onPressed: () {
-                    widget.onPin();
-                    Navigator.of(context).pop();
-                  },
-                  icon: Icon(widget.pinned ? AppIcons.pinFilled : AppIcons.pin),
-                ),
-                SizedBox(width: context.space(AppSpacing.xs)),
-                IconButton.filledTonal(
-                  tooltip: context.l10n.deleteWindow,
-                  style: IconButton.styleFrom(
-                    foregroundColor: scheme.error,
-                    backgroundColor: scheme.errorContainer.withValues(alpha: .55),
-                  ),
-                  onPressed: () {
-                    widget.onClose();
-                    Navigator.of(context).pop();
-                  },
-                  icon: const Icon(AppIcons.trash2),
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );

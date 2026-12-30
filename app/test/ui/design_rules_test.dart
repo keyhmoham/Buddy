@@ -188,6 +188,34 @@ void main() {
     });
   }
 
+  test('a list meets what stays above or below it in one way', () {
+    // Only the only child of a Column may fill it and scroll. A list beside
+    // something (in a Row) scrolls sideways or has nothing over it.
+    final list = RegExp(
+      r'\b(?:Expanded|Flexible)\(\s*(?:key:[^,]*,\s*)?child:\s*(?:[^,;]*\?\s*)?'
+      r'(?:RefreshIndicator|NearEnd|\w*ListView|SingleChildScrollView|CustomScrollView|NestedScrollView|GridView|TabBarView)\b',
+    );
+    const alone = [
+      'design/widgets/scroll_edges.dart',
+      // Lines of code, which scroll sideways.
+      'files/presentation/code_view.dart',
+      // The whole sheet scrolls.
+      'messengers/presentation/login_flow_sheet.dart',
+      // The few words of a question a mini app asks.
+      'messengers/presentation/mini_app/mini_app_page.dart',
+    ];
+    expect(
+      [
+        for (final MapEntry(key: path, value: lines) in sources.entries)
+          if (!alone.any(path.endsWith))
+            for (final m in list.allMatches(lines.join('\n')))
+              '$path:${'\n'.allMatches(lines.join('\n').substring(0, m.start)).length + 1}',
+      ],
+      isEmpty,
+      reason: 'use ScrollEdges(top: …, child: …, bottom: …), see docs/design-rules.md',
+    );
+  });
+
   test('a field has its name above it', () {
     expect(find(RegExp(r'\blabelText:'), (_) => true), isEmpty, reason: 'use AppTextField(label: …)');
   });

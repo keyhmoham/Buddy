@@ -32,6 +32,7 @@ import '../../../../design/widgets/chat_parts.dart';
 import '../../../../design/widgets/corner_clip.dart';
 import '../../../../design/widgets/page_metrics.dart';
 import '../../../../design/widgets/page_parts.dart';
+import '../../../../design/widgets/scroll_edges.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../design/widgets/surface_box.dart';
 import '../../../../domain/models/bot.dart';
@@ -512,29 +513,20 @@ class RoomChatState extends _RoomChatBase
     }
     return FloatingChatPanel(
       flat: widget.flat || widget.bare,
-      child: Column(
-        children: [
-          _chatHeader(),
-          Expanded(
-            child: CustomPaint(
-              painter: _wall(context),
-              child:
-                  messages.isEmpty &&
-                      widget.typing.isEmpty &&
-                      working == null &&
-                      !widget.loadingOlder &&
-                      !widget.loading
-                  ? _emptyState()
-                  : messages.isEmpty && widget.loading
-                  ? const SkeletonMessages()
-                  : _messageList(
-                      padding: context.insets(const EdgeInsets.all(12)),
-                      children: _messageChildren(context, messages, working),
-                    ),
-            ),
-          ),
-          Padding(padding: context.insets(const EdgeInsets.fromLTRB(12, 0, 12, 16)), child: _composer()),
-        ],
+      child: ScrollEdges(
+        top: _chatHeader(),
+        bottom: Padding(padding: context.insets(const EdgeInsets.fromLTRB(12, 0, 12, 16)), child: _composer()),
+        child: CustomPaint(
+          painter: _wall(context),
+          child: messages.isEmpty && widget.typing.isEmpty && working == null && !widget.loadingOlder && !widget.loading
+              ? _emptyState()
+              : messages.isEmpty && widget.loading
+              ? const SkeletonMessages()
+              : _messageList(
+                  padding: context.insets(const EdgeInsets.all(12)),
+                  children: _messageChildren(context, messages, working),
+                ),
+        ),
       ),
     );
   }

@@ -284,55 +284,49 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
           const SingleActivator(LogicalKeyboardKey.enter, control: true): _publish,
           const SingleActivator(LogicalKeyboardKey.enter, meta: true): _publish,
         },
-        child: Padding(
-          padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 12)),
-          child: SheetBody(
-            top: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                PanelHeader(title: context.l10n.data(widget.title), onClose: () => Navigator.pop(context)),
-                SizedBox(height: context.space(8)),
-                _modes(mode, wide),
+        child: SheetBody(
+          inset: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 12)),
+          top: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PanelHeader(title: context.l10n.data(widget.title), onClose: () => Navigator.pop(context)),
+              SizedBox(height: context.space(8)),
+              _modes(mode, wide),
+              if (!narrow && mode == _Mode.design) ...[
                 gap,
-                if (!narrow && mode == _Mode.design) ...[
-                  Palette(onAdd: _add),
-                  if (formats != null) ...[SizedBox(height: context.space(4)), formats],
-                  gap,
-                ],
+                Palette(onAdd: _add),
+                if (formats != null) ...[SizedBox(height: context.space(4)), formats],
               ],
-            ),
-            body: wide && mode == _Mode.design
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(flex: 6, child: editor),
-                      SizedBox(width: context.space(16)),
-                      Expanded(
-                        flex: 5,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(context.l10n.livePreview, style: SectionTitle.styleOf(context)),
-                            SizedBox(height: context.space(6)),
-                            Expanded(child: _Preview(markup: _markup)),
-                          ],
-                        ),
+            ],
+          ),
+          body: wide && mode == _Mode.design
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(flex: 6, child: editor),
+                    SizedBox(width: context.space(16)),
+                    Expanded(
+                      flex: 5,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(context.l10n.livePreview, style: SectionTitle.styleOf(context)),
+                          SizedBox(height: context.space(6)),
+                          Expanded(child: _Preview(markup: _markup)),
+                        ],
                       ),
-                    ],
-                  )
-                : editor,
-            bottom: Padding(
-              padding: context.insets(const EdgeInsets.only(top: 8)),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // On a phone, above the keyboard and under the thumb.
-                  if (narrow && formats != null) ...[formats, SizedBox(height: context.space(4))],
-                  _footer(narrow),
-                ],
-              ),
-            ),
+                    ),
+                  ],
+                )
+              : editor,
+          bottom: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // On a phone, above the keyboard and under the thumb.
+              if (narrow && formats != null) ...[formats, SizedBox(height: context.space(4))],
+              _footer(narrow),
+            ],
           ),
         ),
       );

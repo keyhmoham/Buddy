@@ -109,66 +109,61 @@ class _SearchPanelState extends State<SearchPanel> with SingleTickerProviderStat
     // Outside a space there is nothing to scope the search to.
     final scope = widget.feed
         ? null
-        : Padding(
-            padding: context.insets(const EdgeInsets.only(top: 9)),
-            child: SegmentedTabBar(
-              controller: tabs,
-              compact: compact,
-              labels: [context.l10n.inLabel(widget.workspace), context.l10n.exploreBuddy],
-              icons: const [AppIcons.hub, AppIcons.search],
-            ),
+        : SegmentedTabBar(
+            controller: tabs,
+            compact: compact,
+            labels: [context.l10n.inLabel(widget.workspace), context.l10n.exploreBuddy],
+            icons: const [AppIcons.hub, AppIcons.search],
           );
     final inSheet = AppSheetScope.inBottomSheetOf(context);
-    return Padding(
-      padding: context.insets(EdgeInsets.fromLTRB(compact ? 16 : 24, inSheet ? 4 : 18, compact ? 16 : 24, 12)),
-      child: SheetBody(
-        top: Column(
-          children: [
-            PanelHeader(
-              title: widget.feed
-                  ? context.l10n.explore
-                  : compact
-                  ? context.l10n.discover
-                  : context.l10n.searchDiscover,
-              onClose: inSheet ? null : () => Navigator.pop(context),
-            ),
-            SizedBox(height: context.space(12)),
-            SoftSearchField(
-              controller: searchField,
-              autofocus: true,
-              onChanged: (value) => setState(() => query = value),
-              hintText: _local ? context.l10n.search3(widget.workspace) : context.l10n.searchAllOfBuddy,
-            ),
-            SizedBox(height: context.space(9)),
-            _SearchSectionNav(
-              sections: sections,
-              selected: selected,
-              onSelect: (value) => setState(() {
-                if (_local) {
-                  localSection = value;
-                } else {
-                  globalSection = value;
-                }
-              }),
-            ),
-            if (inSheet) ?scope,
-          ],
-        ),
-        body: AnimatedSwitcher(
-          duration: context.motion(240),
-          child: _SearchResults(
-            key: ValueKey('${tabs.index}-$selected-$query'),
-            section: sections[selected],
-            global: !_local,
-            feed: widget.feed,
-            workspace: widget.workspace,
-            spaceId: widget.spaceId,
-            query: query,
-            onOpenSpace: widget.onOpenSpace,
+    return SheetBody(
+      inset: context.insets(EdgeInsets.fromLTRB(compact ? 16 : 24, inSheet ? 4 : 18, compact ? 16 : 24, 12)),
+      top: Column(
+        children: [
+          PanelHeader(
+            title: widget.feed
+                ? context.l10n.explore
+                : compact
+                ? context.l10n.discover
+                : context.l10n.searchDiscover,
+            onClose: inSheet ? null : () => Navigator.pop(context),
           ),
-        ),
-        bottom: inSheet ? null : scope,
+          SizedBox(height: context.space(12)),
+          SoftSearchField(
+            controller: searchField,
+            autofocus: true,
+            onChanged: (value) => setState(() => query = value),
+            hintText: _local ? context.l10n.search3(widget.workspace) : context.l10n.searchAllOfBuddy,
+          ),
+          SizedBox(height: context.space(9)),
+          _SearchSectionNav(
+            sections: sections,
+            selected: selected,
+            onSelect: (value) => setState(() {
+              if (_local) {
+                localSection = value;
+              } else {
+                globalSection = value;
+              }
+            }),
+          ),
+          if (inSheet) ?scope,
+        ],
       ),
+      body: AnimatedSwitcher(
+        duration: context.motion(240),
+        child: _SearchResults(
+          key: ValueKey('${tabs.index}-$selected-$query'),
+          section: sections[selected],
+          global: !_local,
+          feed: widget.feed,
+          workspace: widget.workspace,
+          spaceId: widget.spaceId,
+          query: query,
+          onOpenSpace: widget.onOpenSpace,
+        ),
+      ),
+      bottom: inSheet ? null : scope,
     );
   }
 }
@@ -263,89 +258,82 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
     final count = found.loading ? null : items.length;
     // The results that are rows (not posts or files) share one card.
     final rows = items.where((h) => h.payload is! SocialPost && h.payload is! UploadedFile).toList();
-    return Column(
-      children: [
-        SizedBox(height: context.space(16)),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                widget.feed ? _feedScope(section) : context.l10n.data(section),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: SectionTitle.styleOf(context),
+    if (found.loading) return const SkeletonList();
+    if (items.isEmpty) {
+      return PanelEmpty(
+        icon: AppIcons.searchX,
+        title: context.l10n.noMatchingResults,
+        message: context.l10n.tryAnotherQueryOrClearFilters,
+      );
+    }
+    final name = Padding(
+      padding: context.insets(const EdgeInsets.symmetric(vertical: 8)),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              widget.feed ? _feedScope(section) : context.l10n.data(section),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: SectionTitle.styleOf(context),
+            ),
+          ),
+          if (count != null && count > 0) Text(localDigits(context, '$count'), style: AppRow.subtitleStyle(context)),
+        ],
+      ),
+    );
+    return NearEnd(
+      onNear: () => unawaited(ref.read(workspaceSearchProvider(_ask).notifier).loadMore()),
+      child: ListView.builder(
+        padding: context.insets(const EdgeInsets.only(bottom: 12)),
+        itemCount: 1 + items.length + (found.more ? 1 : 0),
+        itemBuilder: (context, at) {
+          if (at == 0) return name;
+          final index = at - 1;
+          if (index >= items.length) {
+            return const SkeletonListTile();
+          }
+          final hit = items[index];
+          final payload = hit.payload;
+          // A post shows in full, as the feed shows it.
+          if (payload is SocialPost) {
+            return SearchPostCard(key: ValueKey('post-${payload.id}'), post: payload);
+          }
+          // A file shows as its own card: a player, a picture, a link
+          // or a document.
+          if (payload is UploadedFile) {
+            return Padding(
+              padding: context.insets(const EdgeInsets.only(bottom: 10)),
+              child: SearchMediaCard(file: payload),
+            );
+          }
+          // People, agents, apps, spaces and messages sit together on
+          // one card, a row each.
+          final first = identical(rows.first, hit);
+          final last = identical(rows.last, hit);
+          final r = Radius.circular(AppShape.innerOf(context) - 2);
+          return Container(
+            margin: context.insets(EdgeInsets.only(bottom: last ? 10 : 0)),
+            padding: context.insets(EdgeInsets.fromLTRB(8, first ? 8 : 0, 8, last ? 8 : 0)),
+            decoration: ShapeDecoration(
+              color: context.surfaceColor(SurfaceRole.card),
+              shape: context.style.shapeOf(
+                BorderRadius.vertical(top: first ? r : Radius.zero, bottom: last ? r : Radius.zero),
               ),
             ),
-            if (count != null && count > 0) Text(localDigits(context, '$count'), style: AppRow.subtitleStyle(context)),
-          ],
-        ),
-        SizedBox(height: context.space(8)),
-        Expanded(
-          child: Builder(
-            builder: (context) {
-              if (found.loading) return const SkeletonList();
-              if (items.isEmpty) {
-                return PanelEmpty(
-                  icon: AppIcons.searchX,
-                  title: context.l10n.noMatchingResults,
-                  message: context.l10n.tryAnotherQueryOrClearFilters,
-                );
-              }
-              return NearEnd(
-                onNear: () => unawaited(ref.read(workspaceSearchProvider(_ask).notifier).loadMore()),
-                child: ListView.builder(
-                  padding: context.insets(const EdgeInsets.only(bottom: 12)),
-                  itemCount: items.length + (found.more ? 1 : 0),
-                  itemBuilder: (context, index) {
-                    if (index >= items.length) {
-                      return const SkeletonListTile();
-                    }
-                    final hit = items[index];
-                    final payload = hit.payload;
-                    // A post shows in full, as the feed shows it.
-                    if (payload is SocialPost) {
-                      return SearchPostCard(key: ValueKey('post-${payload.id}'), post: payload);
-                    }
-                    // A file shows as its own card: a player, a picture, a link
-                    // or a document.
-                    if (payload is UploadedFile) {
-                      return Padding(
-                        padding: context.insets(const EdgeInsets.only(bottom: 10)),
-                        child: SearchMediaCard(file: payload),
-                      );
-                    }
-                    // People, agents, apps, spaces and messages sit together on
-                    // one card, a row each.
-                    final first = identical(rows.first, hit);
-                    final last = identical(rows.last, hit);
-                    final r = Radius.circular(AppShape.innerOf(context) - 2);
-                    return Container(
-                      margin: context.insets(EdgeInsets.only(bottom: last ? 10 : 0)),
-                      padding: context.insets(EdgeInsets.fromLTRB(8, first ? 8 : 0, 8, last ? 8 : 0)),
-                      decoration: ShapeDecoration(
-                        color: context.surfaceColor(SurfaceRole.card),
-                        shape: context.style.shapeOf(
-                          BorderRadius.vertical(top: first ? r : Radius.zero, bottom: last ? r : Radius.zero),
-                        ),
-                      ),
-                      child: SearchResultCard(
-                        section: section,
-                        title: hit.title,
-                        avatar: hit.avatar,
-                        subtitle: hit.subtitle,
-                        feed: widget.feed,
-                        spaceId: widget.spaceId,
-                        index: index,
-                        onOpen: widget.feed ? _opener(hit) : null,
-                      ),
-                    );
-                  },
-                ),
-              );
-            },
-          ),
-        ),
-      ],
+            child: SearchResultCard(
+              section: section,
+              title: hit.title,
+              avatar: hit.avatar,
+              subtitle: hit.subtitle,
+              feed: widget.feed,
+              spaceId: widget.spaceId,
+              index: index,
+              onOpen: widget.feed ? _opener(hit) : null,
+            ),
+          );
+        },
+      ),
     );
   }
 }

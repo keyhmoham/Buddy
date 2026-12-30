@@ -11,6 +11,7 @@ import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../domain/models/bot.dart';
 import '../../../shared/library_presence.dart';
@@ -264,69 +265,68 @@ class LibraryPanel extends ConsumerWidget {
           Expanded(
             child: Padding(
               padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(8, 16, 14, 14)),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              context.l10n.data(labels[active]),
-                              style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
-                            ),
-                            SizedBox(height: context.space(2)),
-                            Text(
-                              room ?? workspace,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: context.text.small,
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              child: ScrollEdges(
+                top: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                context.l10n.data(labels[active]),
+                                style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
                               ),
-                            ),
-                          ],
+                              SizedBox(height: context.space(2)),
+                              Text(
+                                room ?? workspace,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: context.text.small,
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      // A facility tab carries its own actions.
-                      if (active < facilitiesTab) ...[
-                        IconButton.filledTonal(
-                          visualDensity: VisualDensity.compact,
-                          tooltip: context.l10n.find2(context.l10n.data(labels[active]).toLowerCase()),
-                          onPressed: onSearch,
-                          icon: Icon(AppIcons.search, size: context.iconSize(18)),
-                        ),
-                        SizedBox(width: context.space(3)),
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          tooltip: active == 0 ? context.l10n.newRoom : context.l10n.add2,
-                          onPressed: active == 0 ? onCreateRoom : null,
-                          icon: Icon(AppIcons.plus, size: context.iconSize(19)),
-                        ),
+                        // A facility tab carries its own actions.
+                        if (active < facilitiesTab) ...[
+                          IconButton.filledTonal(
+                            visualDensity: VisualDensity.compact,
+                            tooltip: context.l10n.find2(context.l10n.data(labels[active]).toLowerCase()),
+                            onPressed: onSearch,
+                            icon: Icon(AppIcons.search, size: context.iconSize(18)),
+                          ),
+                          SizedBox(width: context.space(3)),
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            tooltip: active == 0 ? context.l10n.newRoom : context.l10n.add2,
+                            onPressed: active == 0 ? onCreateRoom : null,
+                            icon: Icon(AppIcons.plus, size: context.iconSize(19)),
+                          ),
+                        ],
                       ],
-                    ],
-                  ),
-                  if (spaceBots.isNotEmpty) ...[
-                    SizedBox(height: context.space(8)),
-                    OrbitStrip(
-                      agents: spaceBots.where((b) => b.isAgent).toList(),
-                      tools: spaceBots.where((b) => b.isTool && !b.isSandbox).toList(),
-                      userId: ref.watch(accountIdProvider),
                     ),
-                  ],
-                  SizedBox(height: context.space(12)),
-                  Expanded(
-                    child: AnimatedSwitcher(
-                      duration: context.motion(220),
-                      child: KeyedSubtree(
-                        key: ValueKey('$workspace-$room-$active'),
-                        child: _libraryContent(context, ref, active),
+                    if (spaceBots.isNotEmpty) ...[
+                      SizedBox(height: context.space(8)),
+                      OrbitStrip(
+                        agents: spaceBots.where((b) => b.isAgent).toList(),
+                        tools: spaceBots.where((b) => b.isTool && !b.isSandbox).toList(),
+                        userId: ref.watch(accountIdProvider),
                       ),
-                    ),
+                    ],
+                  ],
+                ),
+                child: AnimatedSwitcher(
+                  duration: context.motion(220),
+                  child: KeyedSubtree(
+                    key: ValueKey('$workspace-$room-$active'),
+                    child: _libraryContent(context, ref, active),
                   ),
-                ],
+                ),
               ),
             ),
           ),

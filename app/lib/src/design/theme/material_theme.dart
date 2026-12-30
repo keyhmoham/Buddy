@@ -480,7 +480,11 @@ class _MaterialTheme {
       alignment: AlignmentDirectional.topEnd,
     ),
     appBarTheme: AppBarTheme(
-      backgroundColor: p.page,
+      // Flat on its page, and lifted while something is under it, like the
+      // parts of ScrollEdges.
+      backgroundColor: WidgetStateColor.resolveWith(
+        (states) => states.contains(WidgetState.scrolledUnder) ? p.lifted : p.lifted.withValues(alpha: 0),
+      ),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,

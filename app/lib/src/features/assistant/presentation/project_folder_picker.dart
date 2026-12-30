@@ -80,7 +80,7 @@ class _ProjectFolderPickerState extends ConsumerState<ProjectFolderPicker> {
           ),
           body: _folders(folders, () => ref.invalidate(here)),
           bottom: Padding(
-            padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 16, 16)),
+            padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 16)),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,

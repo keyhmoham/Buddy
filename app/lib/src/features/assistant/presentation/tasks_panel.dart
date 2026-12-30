@@ -19,6 +19,7 @@ import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../data/assistant_reads.dart';
@@ -83,33 +84,26 @@ class _TasksPanelState extends ConsumerState<TasksPanel> {
         ),
       ],
     ),
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
-          child: SegmentedTabBar(
-            labels: [for (final f in TodayFilter.values) _name(f)],
-            selectedIndex: _day.filter.index,
-            onTap: (i) => _notifier.pick(TodayFilter.values[i]),
+    body: ScrollEdges(
+      inset: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
+      top: SegmentedTabBar(
+        labels: [for (final f in TodayFilter.values) _name(f)],
+        selectedIndex: _day.filter.index,
+        onTap: (i) => _notifier.pick(TodayFilter.values[i]),
+      ),
+      child: RefreshIndicator(
+        onRefresh: _notifier.load,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(
+            context.metrics.gutter,
+            0,
+            context.metrics.gutter,
+            context.space(24) + MediaQuery.viewPaddingOf(context).bottom,
           ),
+          children: _parts(),
         ),
-        Expanded(
-          child: RefreshIndicator(
-            onRefresh: _notifier.load,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(
-                context.metrics.gutter,
-                0,
-                context.metrics.gutter,
-                context.space(24) + MediaQuery.viewPaddingOf(context).bottom,
-              ),
-              children: _parts(),
-            ),
-          ),
-        ),
-      ],
+      ),
     ),
   );
 

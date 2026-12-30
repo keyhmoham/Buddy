@@ -13,6 +13,7 @@ import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../design/widgets/row_parts.dart';
+import '../../../../design/widgets/scroll_edges.dart';
 import '../../data/theme_draft_store.dart';
 import '../../domain/studio_scope.dart';
 import 'studio_canvas.dart';
@@ -101,13 +102,12 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
       builder: (context, _) => LayoutBuilder(
         builder: (context, box) {
           if (box.maxWidth < 760) return _narrow(context, box);
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _header(context, actions: true),
-              ?_failure(context),
-              Expanded(child: _wide(context)),
-            ],
+          return ScrollEdges(
+            top: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [_header(context, actions: true), ?_failure(context)],
+            ),
+            child: _wide(context),
           );
         },
       ),
@@ -117,7 +117,7 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
   // -- Bars -----------------------------------------------------------------
 
   Widget _header(BuildContext context, {required bool actions}) => Padding(
-    padding: context.insets(const EdgeInsets.fromLTRB(8, 8, 12, 8)),
+    padding: context.insets(const EdgeInsets.fromLTRB(8, 8, 12, 0)),
     child: Row(
       children: [
         IconButton(
@@ -263,19 +263,14 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
         Padding(padding: context.insets(const EdgeInsets.fromLTRB(12, 4, 12, 0)), child: _view(context, scenes: true)),
       ],
     ),
-    below: DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: context.palette.outline)),
-      ),
-      child: Padding(
-        padding: context.insets(const EdgeInsets.fromLTRB(8, 8, 16, 8)),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ?_failure(context),
-            Row(children: [..._steps(context), const Spacer(), _saveButton(context)]),
-          ],
-        ),
+    below: Padding(
+      padding: context.insets(const EdgeInsets.fromLTRB(8, 0, 16, 8)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ?_failure(context),
+          Row(children: [..._steps(context), const Spacer(), _saveButton(context)]),
+        ],
       ),
     ),
   );
@@ -285,22 +280,18 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Expanded(
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 8, 8)),
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: context.space(16),
-                  runSpacing: context.space(16),
-                  children: [for (final s in StudioScene.values) SizedBox(width: 372, child: _canvas(s))],
-                ),
-              ),
+        child: ScrollEdges(
+          inset: EdgeInsets.only(bottom: context.space(8)),
+          bottom: _view(context, scenes: false),
+          child: SingleChildScrollView(
+            padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 8, 8)),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: context.space(16),
+              runSpacing: context.space(16),
+              children: [for (final s in StudioScene.values) SizedBox(width: 372, child: _canvas(s))],
             ),
-            _view(context, scenes: false),
-            SizedBox(height: context.space(8)),
-          ],
+          ),
         ),
       ),
       SizedBox(width: 400, child: StudioDeck(model: _model)),

@@ -7,6 +7,7 @@ import '../theme/style_context.dart';
 import 'app_inputs.dart';
 import 'app_text_field.dart';
 import 'page_parts.dart';
+import 'scroll_edges.dart';
 
 /// Shows [form] as a bottom sheet on phones and as a glass dialog elsewhere, and
 /// returns what the form pops with.
@@ -60,59 +61,60 @@ class AppFormFrame extends StatelessWidget {
     final compact = MediaQuery.sizeOf(context).width < 600;
     return Form(
       key: formKey,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: SingleChildScrollView(
-              padding: context.insets(EdgeInsets.fromLTRB(16, compact ? 0 : 16, 16, 8)),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: ScrollEdges(
+        hug: true,
+        bottom: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (error.isNotEmpty) FormProblem(error),
+            Padding(
+              padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 16)),
+              child: Row(
                 children: [
-                  SheetTitle(title, text: subtitle ?? ''),
-                  for (var i = 0; i < children.length; i++) ...[
-                    if (i > 0) SizedBox(height: context.space(16)),
-                    children[i],
+                  if (cancels) ...[
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(72, 48),
+                        textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: context.text.body),
+                      ),
+                      onPressed: busy ? null : () => Navigator.pop(context),
+                      child: Text(cancel ?? context.l10n.cancel),
+                    ),
+                    SizedBox(width: context.space(8)),
                   ],
+                  Expanded(
+                    child: FilledButton(
+                      key: submitKey,
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: context.text.body),
+                        backgroundColor: destructive ? scheme.error : null,
+                        foregroundColor: destructive ? scheme.onError : null,
+                      ),
+                      onPressed: busy ? null : onSubmit,
+                      child: busy
+                          ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                          : Text(submit, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ),
+                  ),
                 ],
               ),
             ),
-          ),
-          if (error.isNotEmpty) FormProblem(error),
-          Padding(
-            padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 16, 16)),
-            child: Row(
-              children: [
-                if (cancels) ...[
-                  TextButton(
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(72, 48),
-                      textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: context.text.body),
-                    ),
-                    onPressed: busy ? null : () => Navigator.pop(context),
-                    child: Text(cancel ?? context.l10n.cancel),
-                  ),
-                  SizedBox(width: context.space(8)),
-                ],
-                Expanded(
-                  child: FilledButton(
-                    key: submitKey,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48),
-                      textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: context.text.body),
-                      backgroundColor: destructive ? scheme.error : null,
-                      foregroundColor: destructive ? scheme.onError : null,
-                    ),
-                    onPressed: busy ? null : onSubmit,
-                    child: busy
-                        ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                        : Text(submit, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  ),
-                ),
+          ],
+        ),
+        child: SingleChildScrollView(
+          padding: context.insets(EdgeInsets.fromLTRB(16, compact ? 0 : 16, 16, 8)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SheetTitle(title, text: subtitle ?? ''),
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0) SizedBox(height: context.space(16)),
+                children[i],
               ],
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

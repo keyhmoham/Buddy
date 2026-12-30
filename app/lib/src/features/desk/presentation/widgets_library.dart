@@ -44,34 +44,57 @@ class _WidgetsLibraryPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final read = ref.watch(mySpacesProvider);
-    final compact = MediaQuery.sizeOf(context).width < Breakpoints.expanded;
+    final spaces = read.value ?? const <Workspace>[];
     return Material(
       color: Colors.transparent,
-      child: SheetBody(
-        top: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: context.insetsDirectional(EdgeInsetsDirectional.fromSTEB(20, compact ? 8 : 16, 16, 0)),
-              child: PanelHeader(
-                title: context.l10n.widgetsWindows,
-                subtitle: context.l10n.pinnedWidgetsAndWindowsFromEvery,
-                onClose: () => Navigator.of(context).maybePop(),
-                actions: [
-                  RoundAction(
-                    icon: AppIcons.refreshCw,
-                    tooltip: context.l10n.refresh,
-                    onPressed: () => ref
-                      ..invalidate(mySpacesProvider)
-                      ..invalidate(libraryPinsProvider),
-                  ),
-                ],
+      child: DefaultTabController(
+        key: ValueKey(spaces.length),
+        length: spaces.length,
+        child: SheetBody(
+          top: _top(context, ref, spaces),
+          // The lists lie in the pages of the tabs.
+          depth: 1,
+          body: _body(context, read),
+        ),
+      ),
+    );
+  }
+
+  Widget _top(BuildContext context, WidgetRef ref, List<Workspace> spaces) {
+    final compact = MediaQuery.sizeOf(context).width < Breakpoints.expanded;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: context.insetsDirectional(EdgeInsetsDirectional.fromSTEB(20, compact ? 8 : 16, 16, 0)),
+          child: PanelHeader(
+            title: context.l10n.widgetsWindows,
+            subtitle: context.l10n.pinnedWidgetsAndWindowsFromEvery,
+            onClose: () => Navigator.of(context).maybePop(),
+            actions: [
+              RoundAction(
+                icon: AppIcons.refreshCw,
+                tooltip: context.l10n.refresh,
+                onPressed: () => ref
+                  ..invalidate(mySpacesProvider)
+                  ..invalidate(libraryPinsProvider),
+              ),
+            ],
+          ),
+        ),
+        if (spaces.isNotEmpty)
+          Padding(
+            padding: context.insets(const EdgeInsets.fromLTRB(12, 8, 12, 0)),
+            child: Builder(
+              builder: (context) => SegmentedTabBar(
+                controller: DefaultTabController.of(context),
+                compact: compact,
+                labels: [for (final s in spaces) s.name],
+                icons: [for (final _ in spaces) AppIcons.boxes],
               ),
             ),
-          ],
-        ),
-        body: _body(context, read),
-      ),
+          ),
+      ],
     );
   }
 
@@ -92,35 +115,9 @@ class _WidgetsLibraryPanel extends ConsumerWidget {
         message: context.l10n.joinOrCreateAWorkspaceTo,
       );
     }
-    return DefaultTabController(
-      key: ValueKey(spaces.length),
-      length: spaces.length,
-      child: Builder(builder: (context) => _tabs(context, spaces)),
-    );
-  }
-
-  Widget _tabs(BuildContext context, List<Workspace> spaces) {
-    final controller = DefaultTabController.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return TabBarView(
       children: [
-        Padding(
-          padding: context.insets(const EdgeInsets.fromLTRB(12, 8, 12, 8)),
-          child: SegmentedTabBar(
-            controller: controller,
-            compact: MediaQuery.sizeOf(context).width < Breakpoints.expanded,
-            labels: [for (final s in spaces) s.name],
-            icons: [for (final _ in spaces) AppIcons.boxes],
-          ),
-        ),
-        Expanded(
-          child: TabBarView(
-            controller: controller,
-            children: [
-              for (final space in spaces) _SpacePins(space: space, onOpenSpace: () => _openSpace(context, space.name)),
-            ],
-          ),
-        ),
+        for (final space in spaces) _SpacePins(space: space, onOpenSpace: () => _openSpace(context, space.name)),
       ],
     );
   }

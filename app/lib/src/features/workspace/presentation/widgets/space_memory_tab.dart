@@ -11,7 +11,7 @@ import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_form.dart';
 import '../../../../design/widgets/page_parts.dart';
-import '../../../../design/widgets/row_parts.dart';
+import '../../../../design/widgets/scroll_edges.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../domain/models/bot.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
@@ -153,86 +153,80 @@ class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
                 ),
               ),
               clipBehavior: Clip.antiAlias,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6)),
-                    child: Row(
-                      children: [
-                        Icon(AppIcons.fileText, size: context.iconSize(15), color: scheme.onSurfaceVariant),
-                        SizedBox(width: context.space(6)),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'AGENTS.md',
-                                style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(700)),
-                              ),
-                              Text(
-                                loading
-                                    ? context.l10n.loading2
-                                    : _saving
-                                    ? context.l10n.saving
-                                    : _dirty
-                                    ? context.l10n.unsavedChanges
-                                    : context.l10n.saved,
-                                style: TextStyle(
-                                  fontSize: context.text.small,
-                                  color: _dirty ? scheme.primary : scheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: _preview ? context.l10n.edit : context.l10n.preview,
-                          iconSize: context.iconSize(20),
-                          isSelected: _preview,
-                          onPressed: loading ? null : () => setState(() => _preview = !_preview),
-                          icon: const Icon(AppIcons.eye),
-                          selectedIcon: const Icon(AppIcons.pencil),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const RowLine(inset: 0),
-                  Expanded(
-                    child: loading
-                        ? Padding(
-                            padding: context.insets(const EdgeInsets.all(16)),
-                            child: const SkeletonParagraph(lines: 8),
-                          )
-                        : _preview
-                        ? (_text.text.trim().isEmpty
-                              ? Center(
-                                  child: Text(
-                                    context.l10n.nothingWrittenYet,
-                                    style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                                  ),
-                                )
-                              : SingleChildScrollView(
-                                  padding: context.insets(const EdgeInsets.all(12)),
-                                  child: RichPostContent(_text.text),
-                                ))
-                        : TextField(
-                            controller: _text,
-                            expands: true,
-                            maxLines: null,
-                            textAlignVertical: TextAlignVertical.top,
-                            style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small, height: 1.5),
-                            decoration: InputDecoration(
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              filled: false,
-                              contentPadding: context.insets(const EdgeInsets.all(12)),
-                              hintText: appL10n.data('# Project memory\n\nDecisions, preferences and ways of working…'),
+              child: ScrollEdges(
+                top: Padding(
+                  padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 0)),
+                  child: Row(
+                    children: [
+                      Icon(AppIcons.fileText, size: context.iconSize(15), color: scheme.onSurfaceVariant),
+                      SizedBox(width: context.space(6)),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'AGENTS.md',
+                              style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(700)),
                             ),
-                          ),
+                            Text(
+                              loading
+                                  ? context.l10n.loading2
+                                  : _saving
+                                  ? context.l10n.saving
+                                  : _dirty
+                                  ? context.l10n.unsavedChanges
+                                  : context.l10n.saved,
+                              style: TextStyle(
+                                fontSize: context.text.small,
+                                color: _dirty ? scheme.primary : scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: _preview ? context.l10n.edit : context.l10n.preview,
+                        iconSize: context.iconSize(20),
+                        isSelected: _preview,
+                        onPressed: loading ? null : () => setState(() => _preview = !_preview),
+                        icon: const Icon(AppIcons.eye),
+                        selectedIcon: const Icon(AppIcons.pencil),
+                      ),
+                    ],
                   ),
-                ],
+                ),
+                child: loading
+                    ? Padding(
+                        padding: context.insets(const EdgeInsets.all(16)),
+                        child: const SkeletonParagraph(lines: 8),
+                      )
+                    : _preview
+                    ? (_text.text.trim().isEmpty
+                          ? Center(
+                              child: Text(
+                                context.l10n.nothingWrittenYet,
+                                style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+                              ),
+                            )
+                          : SingleChildScrollView(
+                              padding: context.insets(const EdgeInsets.all(12)),
+                              child: RichPostContent(_text.text),
+                            ))
+                    : TextField(
+                        controller: _text,
+                        expands: true,
+                        maxLines: null,
+                        textAlignVertical: TextAlignVertical.top,
+                        style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small, height: 1.5),
+                        decoration: InputDecoration(
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          filled: false,
+                          contentPadding: context.insets(const EdgeInsets.all(12)),
+                          hintText: appL10n.data('# Project memory\n\nDecisions, preferences and ways of working…'),
+                        ),
+                      ),
               ),
             ),
           ),

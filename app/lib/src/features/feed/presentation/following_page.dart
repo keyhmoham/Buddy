@@ -18,6 +18,7 @@ import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/messenger_find.dart';
@@ -96,13 +97,10 @@ class _FollowingPageState extends ConsumerState<FollowingPage> {
         builder: (context, box) {
           // The room there is: on a wide window this page is a panel beside the chat.
           final pad = AppLayout.columnMargin(context, box.maxWidth);
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (sources.length > 2)
-                Padding(
-                  padding: EdgeInsets.fromLTRB(pad, context.space(4), pad, 0),
-                  child: SegmentedTabBar(
+          return ScrollEdges(
+            inset: EdgeInsets.fromLTRB(pad, context.space(4), pad, 0),
+            top: sources.length > 2
+                ? SegmentedTabBar(
                     key: const ValueKey('followed-sources'),
                     labels: [
                       for (final s in sources)
@@ -114,10 +112,9 @@ class _FollowingPageState extends ConsumerState<FollowingPage> {
                     ],
                     selectedIndex: sources.indexOf(only),
                     onTap: (i) => setState(() => _only = sources[i]),
-                  ),
-                ),
-              Expanded(child: _posts(context, all, failed, pad)),
-            ],
+                  )
+                : null,
+            child: _posts(context, all, failed, pad),
           );
         },
       ),

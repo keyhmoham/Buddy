@@ -32,6 +32,7 @@ import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/quiet_list.dart';
+import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/settings_kit.dart';
 import '../../../shared/links/marketing_links.dart';

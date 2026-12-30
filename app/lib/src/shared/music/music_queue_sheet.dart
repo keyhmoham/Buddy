@@ -27,50 +27,48 @@ class _Queue extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(musicPlayerProvider);
     final player = ref.read(musicPlayerProvider.notifier);
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
-      child: SheetBody(
-        top: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SheetTitle(context.l10n.queue),
-            // The rest of the person's music, beyond this chat.
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: () => unawaited(AppRoutes.current.openMusicLibrary(context)),
-                icon: const Icon(AppIcons.music),
-                label: Text(inlineText(context, 'All my music', 'همه موسیقی‌های من')),
-              ),
+    return SheetBody(
+      inset: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
+      top: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SheetTitle(context.l10n.queue),
+          // The rest of the person's music, beyond this chat.
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () => unawaited(AppRoutes.current.openMusicLibrary(context)),
+              icon: const Icon(AppIcons.music),
+              label: Text(inlineText(context, 'All my music', 'همه موسیقی‌های من')),
             ),
-          ],
-        ),
-        body: ListView.builder(
-          itemCount: state.queue.length,
-          itemBuilder: (context, i) {
-            final track = state.queue[i];
-            final now = i == state.index;
-            return AppRow(
-              title: track.title,
-              titleColor: now ? context.palette.accent : null,
-              leading: MusicCover(name: track.title, size: context.metrics.avatar),
-              subtitle: track.subtitle.isEmpty
-                  ? null
-                  : Text(
-                      track.subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppRow.subtitleStyle(context),
-                    ),
-              end: now
-                  ? Icon(state.playing ? AppIcons.audioLines : AppIcons.pause, color: context.palette.accent)
-                  : track.duration > Duration.zero
-                  ? Text(appDigits(clockOf(track.duration)), style: AppRow.subtitleStyle(context))
-                  : null,
-              onTap: () => player.jumpTo(i),
-            );
-          },
-        ),
+          ),
+        ],
+      ),
+      body: ListView.builder(
+        itemCount: state.queue.length,
+        itemBuilder: (context, i) {
+          final track = state.queue[i];
+          final now = i == state.index;
+          return AppRow(
+            title: track.title,
+            titleColor: now ? context.palette.accent : null,
+            leading: MusicCover(name: track.title, size: context.metrics.avatar),
+            subtitle: track.subtitle.isEmpty
+                ? null
+                : Text(
+                    track.subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppRow.subtitleStyle(context),
+                  ),
+            end: now
+                ? Icon(state.playing ? AppIcons.audioLines : AppIcons.pause, color: context.palette.accent)
+                : track.duration > Duration.zero
+                ? Text(appDigits(clockOf(track.duration)), style: AppRow.subtitleStyle(context))
+                : null,
+            onTap: () => player.jumpTo(i),
+          );
+        },
       ),
     );
   }

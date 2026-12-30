@@ -7,6 +7,7 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import 'agents_screen.dart';
 
@@ -39,30 +40,19 @@ class _MyAgentsPageState extends State<MyAgentsPage> {
           ),
         ],
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
-            child: SegmentedTabBar(
-              labels: [l.agents, l.apps],
-              selectedIndex: _tab,
-              onTap: (i) => setState(() => _tab = i),
-            ),
+      body: ScrollEdges(
+        inset: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
+        top: SegmentedTabBar(labels: [l.agents, l.apps], selectedIndex: _tab, onTap: (i) => setState(() => _tab = i)),
+        child: AgentsScreen(
+          key: _mineKey,
+          kind: apps ? MineKind.apps : MineKind.agents,
+          padding: EdgeInsets.fromLTRB(
+            context.metrics.gutter,
+            0,
+            context.metrics.gutter,
+            context.space(24) + MediaQuery.viewPaddingOf(context).bottom,
           ),
-          Expanded(
-            child: AgentsScreen(
-              key: _mineKey,
-              kind: apps ? MineKind.apps : MineKind.agents,
-              padding: EdgeInsets.fromLTRB(
-                context.metrics.gutter,
-                0,
-                context.metrics.gutter,
-                context.space(24) + MediaQuery.viewPaddingOf(context).bottom,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

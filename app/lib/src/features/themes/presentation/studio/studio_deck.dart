@@ -71,7 +71,7 @@ class _StudioDeckState extends State<StudioDeck> {
         children: [
           ?widget.above,
           Padding(
-            padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 4)),
+            padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 0)),
             child: part == null
                 ? SegmentedTabBar(
                     labels: [
@@ -90,7 +90,7 @@ class _StudioDeckState extends State<StudioDeck> {
       ),
       body: ListView(
         key: list,
-        padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 16, 24)),
+        padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 24)),
         children: part != null
             ? [_editors(part.props)]
             : switch (_tab) {

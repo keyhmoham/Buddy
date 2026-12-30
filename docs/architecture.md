@@ -124,6 +124,7 @@ Look here before writing a new one:
 | A list of actions, a choice of one | `showActions`, `showSettingsChoice`; an agent: `pickBot` |
 | A form, a question, a warning | `showAppForm`, `askText`, `askFirst` (`design/widgets/app_form.dart`) |
 | What a sheet or panel holds | `SheetBody`, `PanelScaffold` with a `PanelHeader` |
+| A list under or over something that stays | `ScrollEdges` |
 | A page of the developer or admin console | `shared/console` |
 | A size of a file, "5 minutes ago", 12.4K | `core/utils/format_bytes.dart`, `agoOf`, `shortCount` |
 | Telling the person something | `say(…)` in a page, `context.showMessage(…)` elsewhere |

@@ -4,12 +4,10 @@ part of '../settings_screen.dart';
 mixin _SettingsScreenHub on _SettingsScreenBase {
   /// The hub with its page's title over it.
   Widget _hubPane(BuildContext context, double pad, bool isAdmin, Widget top, {bool split = false}) => SafeArea(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(padding: EdgeInsets.fromLTRB(pad, context.metrics.barTop, pad, 0), child: top),
-        Expanded(child: _buildHub(context, pad, isAdmin, split: split)),
-      ],
+    child: ScrollEdges(
+      inset: EdgeInsets.fromLTRB(pad, context.metrics.barTop, pad, 0),
+      top: top,
+      child: _buildHub(context, pad, isAdmin, split: split),
     ),
   );
 

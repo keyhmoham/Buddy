@@ -8,6 +8,7 @@ import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/panel_header.dart';
+import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../domain/desk_models.dart';
 import 'desk_controller.dart';
@@ -46,60 +47,50 @@ class PinnedDesk extends StatelessWidget {
             elevated: true,
             wash: true,
             padding: EdgeInsets.zero,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: context.insetsDirectional(
-                    const EdgeInsetsDirectional.fromSTEB(
-                      AppSpacing.lg,
-                      AppSpacing.md + 2,
-                      AppSpacing.sm,
-                      AppSpacing.xs,
-                    ),
-                  ),
-                  child: PanelHeader(
-                    title: context.l10n.pinnedDesk,
-                    subtitle: context.l10n.windowsYouPinnedReadyToOpen,
-                    onClose: () => controller.setPinnedOpen(false),
-                  ),
+            child: ScrollEdges(
+              top: Padding(
+                padding: context.insetsDirectional(
+                  const EdgeInsetsDirectional.fromSTEB(AppSpacing.lg, AppSpacing.md + 2, AppSpacing.sm, AppSpacing.xs),
                 ),
-                Expanded(
-                  child: pins.isEmpty
-                      ? PanelEmpty(
-                          icon: AppIcons.pin,
-                          title: context.l10n.nothingPinnedYet,
-                          message: context.l10n.pinAWindowFromItsTitle,
-                        )
-                      : GridView.builder(
-                          padding: context.insets(
-                            const EdgeInsets.fromLTRB(
-                              AppSpacing.md + 4,
-                              AppSpacing.xs,
-                              AppSpacing.md + 4,
-                              AppSpacing.md + 4,
-                            ),
-                          ),
-                          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                            maxCrossAxisExtent: 240,
-                            mainAxisSpacing: 14,
-                            crossAxisSpacing: 14,
-                            childAspectRatio: .78,
-                          ),
-                          itemCount: pins.length,
-                          itemBuilder: (context, i) => _PinTile(
-                            key: ValueKey(pins[i].id),
-                            pin: pins[i],
-                            preview: preview(pins[i]),
-                            onOpen: () {
-                              controller.setPinnedOpen(false);
-                              controller.openPin(pins[i]);
-                            },
-                            onUnpin: () => controller.unpin(pins[i].id),
-                          ),
+                child: PanelHeader(
+                  title: context.l10n.pinnedDesk,
+                  subtitle: context.l10n.windowsYouPinnedReadyToOpen,
+                  onClose: () => controller.setPinnedOpen(false),
+                ),
+              ),
+              child: pins.isEmpty
+                  ? PanelEmpty(
+                      icon: AppIcons.pin,
+                      title: context.l10n.nothingPinnedYet,
+                      message: context.l10n.pinAWindowFromItsTitle,
+                    )
+                  : GridView.builder(
+                      padding: context.insets(
+                        const EdgeInsets.fromLTRB(
+                          AppSpacing.md + 4,
+                          AppSpacing.xs,
+                          AppSpacing.md + 4,
+                          AppSpacing.md + 4,
                         ),
-                ),
-              ],
+                      ),
+                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 240,
+                        mainAxisSpacing: 14,
+                        crossAxisSpacing: 14,
+                        childAspectRatio: .78,
+                      ),
+                      itemCount: pins.length,
+                      itemBuilder: (context, i) => _PinTile(
+                        key: ValueKey(pins[i].id),
+                        pin: pins[i],
+                        preview: preview(pins[i]),
+                        onOpen: () {
+                          controller.setPinnedOpen(false);
+                          controller.openPin(pins[i]);
+                        },
+                        onUnpin: () => controller.unpin(pins[i].id),
+                      ),
+                    ),
             ),
           ),
         ),

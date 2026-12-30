@@ -65,106 +65,100 @@ class AgentVoiceSheet extends StatelessWidget {
         return Material(
           type: MaterialType.transparency,
           child: SafeArea(
-            child: Padding(
-              padding: context.insets(const EdgeInsets.fromLTRB(20, 8, 20, 20)),
-              child: SheetBody(
-                top: Column(
-                  children: [
-                    Row(
-                      children: [
-                        const Spacer(),
-                        IconButton(
-                          tooltip: context.l10n.close,
-                          onPressed: () => Navigator.of(context).maybePop(),
-                          icon: Icon(AppIcons.close, size: context.iconSize(20)),
-                        ),
-                      ],
-                    ),
-                    if (isBuddy)
-                      DecillionPet(
-                        size: 108,
-                        mood: state == LiveState.listening ? PetMood.asking : PetMood.idle,
-                        interactive: true,
-                      )
-                    else
-                      BotAvatar(
-                        bot: Bot(
-                          id: '',
-                          ownerId: '',
-                          accountId: '',
-                          name: title,
-                          kind: 'agent',
-                          vmType: '',
-                          status: '',
-                          avatar: peerAvatar,
-                        ),
-                        size: 108,
-                        mood: state == LiveState.listening ? PetMood.asking : PetMood.idle,
+            child: SheetBody(
+              inset: context.insets(const EdgeInsets.fromLTRB(20, 8, 20, 20)),
+              top: Column(
+                children: [
+                  Row(
+                    children: [
+                      const Spacer(),
+                      IconButton(
+                        tooltip: context.l10n.close,
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        icon: Icon(AppIcons.close, size: context.iconSize(20)),
                       ),
-                    SizedBox(height: context.space(14)),
-                    Text(
-                      title,
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: context.weight(700)),
+                    ],
+                  ),
+                  if (isBuddy)
+                    DecillionPet(
+                      size: 108,
+                      mood: state == LiveState.listening ? PetMood.asking : PetMood.idle,
+                      interactive: true,
+                    )
+                  else
+                    BotAvatar(
+                      bot: Bot(
+                        id: '',
+                        ownerId: '',
+                        accountId: '',
+                        name: title,
+                        kind: 'agent',
+                        vmType: '',
+                        status: '',
+                        avatar: peerAvatar,
+                      ),
+                      size: 108,
+                      mood: state == LiveState.listening ? PetMood.asking : PetMood.idle,
                     ),
-                    SizedBox(height: context.space(4)),
-                    Text(liveCaptions[state] ?? '', style: TextStyle(color: scheme.onSurfaceVariant)),
-                    if (voice.notice.isNotEmpty) ...[
+                  SizedBox(height: context.space(14)),
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: context.weight(700)),
+                  ),
+                  SizedBox(height: context.space(4)),
+                  Text(liveCaptions[state] ?? '', style: TextStyle(color: scheme.onSurfaceVariant)),
+                  if (voice.notice.isNotEmpty) ...[
+                    SizedBox(height: context.space(10)),
+                    Text(
+                      voice.notice,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: failed ? scheme.error : scheme.onSurfaceVariant,
+                        fontSize: context.text.label,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              body: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (voice.heard.isNotEmpty)
+                      Text(appL10n.youColonText(voice.heard), style: TextStyle(fontSize: context.text.body)),
+                    if (voice.said.isNotEmpty) ...[
                       SizedBox(height: context.space(10)),
                       Text(
-                        voice.notice,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: failed ? scheme.error : scheme.onSurfaceVariant,
-                          fontSize: context.text.label,
-                        ),
+                        '$title: ${voice.said}',
+                        style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(600)),
                       ),
                     ],
-                    SizedBox(height: context.space(16)),
                   ],
                 ),
-                body: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (voice.heard.isNotEmpty)
-                        Text(appL10n.youColonText(voice.heard), style: TextStyle(fontSize: context.text.body)),
-                      if (voice.said.isNotEmpty) ...[
-                        SizedBox(height: context.space(10)),
-                        Text(
-                          '$title: ${voice.said}',
-                          style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(600)),
-                        ),
-                      ],
-                    ],
+              ),
+              bottom: Row(
+                children: [
+                  FilledButton.tonalIcon(
+                    onPressed: state == LiveState.starting ? null : voice.tap,
+                    icon: Icon(switch (state) {
+                      LiveState.listening => AppIcons.check,
+                      LiveState.thinking || LiveState.speaking => AppIcons.squareFilled,
+                      _ => AppIcons.audioLines,
+                    }),
+                    label: Text(switch (state) {
+                      LiveState.listening => context.l10n.done,
+                      LiveState.thinking || LiveState.speaking => context.l10n.interrupt,
+                      _ => context.l10n.talk,
+                    }),
                   ),
-                ),
-                bottom: Padding(
-                  padding: context.insets(const EdgeInsets.only(top: 12)),
-                  child: Row(
-                    children: [
-                      FilledButton.tonalIcon(
-                        onPressed: state == LiveState.starting ? null : voice.tap,
-                        icon: Icon(switch (state) {
-                          LiveState.listening => AppIcons.check,
-                          LiveState.thinking || LiveState.speaking => AppIcons.squareFilled,
-                          _ => AppIcons.audioLines,
-                        }),
-                        label: Text(switch (state) {
-                          LiveState.listening => context.l10n.done,
-                          LiveState.thinking || LiveState.speaking => context.l10n.interrupt,
-                          _ => context.l10n.talk,
-                        }),
-                      ),
-                      const Spacer(),
-                      FilledButton.icon(
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        icon: const Icon(AppIcons.phoneOff),
-                        label: Text(context.l10n.end),
-                        style: FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError),
-                      ),
-                    ],
+                  const Spacer(),
+                  FilledButton.icon(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: const Icon(AppIcons.phoneOff),
+                    label: Text(context.l10n.end),
+                    style: FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError),
                   ),
-                ),
+                ],
               ),
             ),
           ),

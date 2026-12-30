@@ -14,6 +14,7 @@ import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/soft_search_field.dart';
@@ -132,43 +133,38 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
         title: Text(inlineText(context, 'Agents & apps', 'عامل‌ها و برنامه‌ها')),
         actions: [RoundAction(icon: AppIcons.megaphone, tooltip: l.publish, primary: true, onPressed: _publish)],
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SoftSearchField(
-                  controller: search,
-                  hintText: inlineText(context, 'Search agents and apps', 'جستجوی عامل‌ها و برنامه‌ها'),
-                  textInputAction: TextInputAction.search,
-                  onChanged: _typed,
-                  onSubmitted: (_) => _look(),
-                  trailing: search.text.isEmpty
-                      ? null
-                      : RoundAction(
-                          icon: AppIcons.close,
-                          iconSize: 20,
-                          tooltip: l.clear,
-                          onPressed: () {
-                            search.clear();
-                            _look();
-                          },
-                        ),
-                ),
-                SizedBox(height: context.space(4)),
-                SegmentedTabBar(
-                  labels: [l.all, l.agents, l.apps],
-                  selectedIndex: _tab.index,
-                  onTap: (i) => _pick(MarketTab.values[i]),
-                ),
-              ],
+      body: ScrollEdges(
+        inset: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
+        top: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SoftSearchField(
+              controller: search,
+              hintText: inlineText(context, 'Search agents and apps', 'جستجوی عامل‌ها و برنامه‌ها'),
+              textInputAction: TextInputAction.search,
+              onChanged: _typed,
+              onSubmitted: (_) => _look(),
+              trailing: search.text.isEmpty
+                  ? null
+                  : RoundAction(
+                      icon: AppIcons.close,
+                      iconSize: 20,
+                      tooltip: l.clear,
+                      onPressed: () {
+                        search.clear();
+                        _look();
+                      },
+                    ),
             ),
-          ),
-          Expanded(child: _body(context)),
-        ],
+            SizedBox(height: context.space(4)),
+            SegmentedTabBar(
+              labels: [l.all, l.agents, l.apps],
+              selectedIndex: _tab.index,
+              onTap: (i) => _pick(MarketTab.values[i]),
+            ),
+          ],
+        ),
+        child: _body(context),
       ),
     );
   }

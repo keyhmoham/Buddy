@@ -9,6 +9,7 @@ import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_chip.dart';
 import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/scroll_edges.dart';
 import '../domain/documents.dart';
 
 /// A text document as a page of paper: headings, paragraphs, lists and
@@ -199,68 +200,63 @@ class _SpreadsheetViewState extends State<SpreadsheetView> {
         style: style ?? TextStyle(fontSize: context.text.small),
       ),
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: rows.isEmpty
-              ? Center(child: Text(context.l10n.thisSheetIsEmpty))
-              : SingleChildScrollView(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Table(
-                      defaultColumnWidth: const IntrinsicColumnWidth(),
-                      border: TableBorder.all(color: scheme.outlineVariant),
+    return ScrollEdges(
+      bottom: widget.sheets.length > 1 || sheet.rows.length > _maxRows
+          ? Padding(
+              padding: context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 4)),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: context.space(6),
+                children: [
+                  for (final (i, s) in widget.sheets.indexed)
+                    AppChip(label: s.name, selected: i == _sheet, onTap: () => setState(() => _sheet = i)),
+                  if (sheet.rows.length > _maxRows)
+                    Padding(
+                      padding: context.insets(const EdgeInsets.symmetric(horizontal: 4)),
+                      child: Text(
+                        context.l10n.firstOfRows(_maxRows, sheet.rows.length),
+                        style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+                      ),
+                    ),
+                ],
+              ),
+            )
+          : null,
+      child: rows.isEmpty
+          ? Center(child: Text(context.l10n.thisSheetIsEmpty))
+          : SingleChildScrollView(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Table(
+                  defaultColumnWidth: const IntrinsicColumnWidth(),
+                  border: TableBorder.all(color: scheme.outlineVariant),
+                  children: [
+                    TableRow(
+                      decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset)),
                       children: [
-                        TableRow(
-                          decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset)),
-                          children: [
-                            cell('', style: header),
-                            for (var c = 0; c < columns; c++) cell(_columnName(c), style: header),
-                          ],
-                        ),
-                        for (final (i, row) in rows.indexed)
-                          TableRow(
-                            children: [
-                              cell('${i + 1}', style: header, fill: context.surfaceColor(SurfaceRole.inset)),
-                              for (final v in row)
-                                cell(
-                                  v,
-                                  style: TextStyle(
-                                    fontSize: context.text.small,
-                                    fontFeatures: const [FontFeature.tabularFigures()],
-                                    fontWeight: i == 0 ? context.weight(700) : null,
-                                  ),
-                                ),
-                            ],
-                          ),
+                        cell('', style: header),
+                        for (var c = 0; c < columns; c++) cell(_columnName(c), style: header),
                       ],
                     ),
-                  ),
+                    for (final (i, row) in rows.indexed)
+                      TableRow(
+                        children: [
+                          cell('${i + 1}', style: header, fill: context.surfaceColor(SurfaceRole.inset)),
+                          for (final v in row)
+                            cell(
+                              v,
+                              style: TextStyle(
+                                fontSize: context.text.small,
+                                fontFeatures: const [FontFeature.tabularFigures()],
+                                fontWeight: i == 0 ? context.weight(700) : null,
+                              ),
+                            ),
+                        ],
+                      ),
+                  ],
                 ),
-        ),
-        if (widget.sheets.length > 1 || sheet.rows.length > _maxRows)
-          Container(
-            color: context.surfaceColor(SurfaceRole.inset),
-            padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 4)),
-            child: Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: context.space(6),
-              children: [
-                for (final (i, s) in widget.sheets.indexed)
-                  AppChip(label: s.name, selected: i == _sheet, onTap: () => setState(() => _sheet = i)),
-                if (sheet.rows.length > _maxRows)
-                  Padding(
-                    padding: context.insets(const EdgeInsets.symmetric(horizontal: 4)),
-                    child: Text(
-                      context.l10n.firstOfRows(_maxRows, sheet.rows.length),
-                      style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
-                    ),
-                  ),
-              ],
+              ),
             ),
-          ),
-      ],
     );
   }
 }

@@ -22,6 +22,11 @@ class DesignPalette {
   Color get page => _of(ColorProps.page);
   Color get card => _of(ColorProps.card);
 
+  /// A bar while something is scrolled under it: Material 3's
+  /// `surfaceContainer`, measured from the page, as here that lies between the
+  /// bar and the cards. Apart from both in light and in dark.
+  Color get lifted => Color.alphaBlend(ink.withValues(alpha: brightness == Brightness.dark ? .15 : .07), page);
+
   /// Behind what is typed.
   Color get field => _of(ColorProps.field);
 

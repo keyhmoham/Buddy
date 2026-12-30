@@ -15,6 +15,7 @@ import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/panel_header.dart';
 import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../data/gadgets_api.dart';
 import 'gadget_tile.dart';
@@ -184,25 +185,20 @@ class _GadgetManagerState extends ConsumerState<GadgetManager> {
     final side = context.space(16);
     return Material(
       type: MaterialType.transparency,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (!inSheet) ...top,
-          Flexible(
-            child: ListView(
-              shrinkWrap: true,
-              padding: EdgeInsets.only(bottom: context.space(16) + MediaQuery.paddingOf(context).bottom),
-              children: [
-                if (inSheet) ...top,
-                Padding(
-                  padding: EdgeInsets.fromLTRB(side, context.space(4), side, 0),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-                ),
-              ],
+      child: ScrollEdges(
+        hug: true,
+        top: inSheet ? null : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: top),
+        child: ListView(
+          shrinkWrap: true,
+          padding: EdgeInsets.only(bottom: context.space(16) + MediaQuery.paddingOf(context).bottom),
+          children: [
+            if (inSheet) ...top,
+            Padding(
+              padding: EdgeInsets.fromLTRB(side, context.space(4), side, 0),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

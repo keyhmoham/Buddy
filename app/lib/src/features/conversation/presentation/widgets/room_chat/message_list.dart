@@ -121,7 +121,7 @@ mixin _RoomChatMessageList on _RoomChatBase {
     final scheme = Theme.of(context).colorScheme;
     final count = widget.messages.where((m) => m.kind != 'log').length;
     return Padding(
-      padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(14, 12, 8, 12)),
+      padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(14, 12, 8, 4)),
       child: LayoutBuilder(
         builder: (context, constraints) => Row(
           children: [

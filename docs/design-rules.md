@@ -28,6 +28,18 @@ every theme, and `test/l10n/persian_audit_test.dart` draws them in Persian.
   scroll away with the list; only the main button (or the field to write in)
   stays. `SheetBody` and `PanelScaffold` do that, and keep the top still where
   there is room.
+* **Where a list meets something that stays** (a bar, a search field, tabs, a
+  main button) there are two rules, and `ScrollEdges` keeps both ✓. The list is
+  cut a clear space (8) away from what stays, never at its edge. And what stays
+  is flat until something is under it; then its surface turns to
+  `palette.lifted`, and back when the list is at its start again. That is
+  Material 3's lift on scroll
+  ([app bars](https://m3.material.io/components/app-bars/guidelines),
+  [the colour](https://github.com/material-components/material-components-android/blob/master/docs/components/TopAppBar.md)):
+  a change of colour, not a shadow. The space is our own rule, as our fields and
+  tabs are rounded shapes on the bar. `PageAppBar`, `SheetBody` and
+  `PanelScaffold` do it already. The bars that float over a chat and the tab bar
+  of a phone have a surface of their own at all times and stay as they are.
 * **No page draws its own controls** ✓. Every dialog, row, chip, choice, tab,
   menu, field and table is one of [the parts](architecture.md#one-place-for-each-thing),
   so a change to one changes all of them, and a theme reaches everything.

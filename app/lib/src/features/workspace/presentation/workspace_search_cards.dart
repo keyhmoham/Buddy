@@ -12,6 +12,7 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/scroll_edges.dart';
 import '../../../domain/models/post.dart';
 import '../../../domain/models/uploaded_file.dart';
 import '../../../shared/files/file_types.dart';
@@ -286,16 +287,12 @@ class PostPreview extends ConsumerWidget {
         ),
       ),
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (!scrolls) title,
-        Flexible(
-          child: SingleChildScrollView(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [if (scrolls) title, body]),
-          ),
-        ),
-      ],
+    return ScrollEdges(
+      hug: true,
+      top: scrolls ? null : title,
+      child: SingleChildScrollView(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [if (scrolls) title, body]),
+      ),
     );
   }
 }

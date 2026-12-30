@@ -14,6 +14,7 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../shared/files/file_types.dart';
 import '../../../shared/media/media_players.dart';
@@ -188,45 +189,40 @@ class _WorkspaceFileViewerState extends ConsumerState<WorkspaceFileViewer> {
     final kind = bytes == null ? _type.kind : _kindOf(bytes);
     return Material(
       type: MaterialType.transparency,
-      child: Column(
-        children: [
-          _header(context, bytes, kind),
-          Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
-          Expanded(
-            child: _error != null
-                ? FileMessage(
-                    icon: AppIcons.circleAlert,
-                    title: context.l10n.couldNotOpen3(_name),
-                    detail: '$_error',
-                    onRetry: _load,
-                  )
-                : bytes == null
-                ? Padding(padding: context.insets(const EdgeInsets.all(24)), child: const SkeletonParagraph(lines: 10))
-                : _editor != null
-                ? CallbackShortcuts(
-                    bindings: {
-                      const SingleActivator(LogicalKeyboardKey.keyS, control: true): _save,
-                      const SingleActivator(LogicalKeyboardKey.keyS, meta: true): _save,
-                    },
-                    child: TextField(
-                      controller: _editor,
-                      autofocus: true,
-                      expands: true,
-                      maxLines: null,
-                      textAlignVertical: TextAlignVertical.top,
-                      style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label, height: 1.45),
-                      decoration: InputDecoration(
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        filled: false,
-                        contentPadding: context.insets(const EdgeInsets.all(14)),
-                      ),
-                    ),
-                  )
-                : _body(context, bytes, kind),
-          ),
-        ],
+      child: ScrollEdges(
+        top: _header(context, bytes, kind),
+        child: _error != null
+            ? FileMessage(
+                icon: AppIcons.circleAlert,
+                title: context.l10n.couldNotOpen3(_name),
+                detail: '$_error',
+                onRetry: _load,
+              )
+            : bytes == null
+            ? Padding(padding: context.insets(const EdgeInsets.all(24)), child: const SkeletonParagraph(lines: 10))
+            : _editor != null
+            ? CallbackShortcuts(
+                bindings: {
+                  const SingleActivator(LogicalKeyboardKey.keyS, control: true): _save,
+                  const SingleActivator(LogicalKeyboardKey.keyS, meta: true): _save,
+                },
+                child: TextField(
+                  controller: _editor,
+                  autofocus: true,
+                  expands: true,
+                  maxLines: null,
+                  textAlignVertical: TextAlignVertical.top,
+                  style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label, height: 1.45),
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    filled: false,
+                    contentPadding: context.insets(const EdgeInsets.all(14)),
+                  ),
+                ),
+              )
+            : _body(context, bytes, kind),
       ),
     );
   }

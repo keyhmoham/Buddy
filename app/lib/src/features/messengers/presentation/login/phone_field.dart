@@ -102,7 +102,7 @@ class _CountryListState extends State<_CountryList> {
       height: AppSheetScope.inBottomSheetOf(context) ? MediaQuery.sizeOf(context).height * .7 : 420,
       child: SheetBody(
         top: Padding(
-          padding: context.insets(const EdgeInsets.fromLTRB(12, 8, 12, 4)),
+          padding: context.insets(const EdgeInsets.fromLTRB(12, 8, 12, 0)),
           child: SoftSearchField(hintText: appL10n.data('Search'), onChanged: (v) => setState(() => _q = v)),
         ),
         body: ListView.builder(

@@ -16,6 +16,7 @@ import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/action_list.dart';
 import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../shared/files/file_types.dart';
 import '../data/workspace_files.dart';
@@ -258,72 +259,66 @@ class _WorkspaceFileTreeState extends ConsumerState<WorkspaceFileTree> {
     final rootError = _errors[WorkspaceFiles.root];
     final rootEntries = _children[WorkspaceFiles.root];
     final rows = _rows();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Icon(AppIcons.server, size: context.iconSize(14), color: scheme.onSurfaceVariant),
-            SizedBox(width: context.space(6)),
-            Expanded(
-              child: Text(
-                '/workspace',
-                style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small, color: scheme.onSurfaceVariant),
+    return ScrollEdges(
+      top: Row(
+        children: [
+          Icon(AppIcons.server, size: context.iconSize(14), color: scheme.onSurfaceVariant),
+          SizedBox(width: context.space(6)),
+          Expanded(
+            child: Text(
+              '/workspace',
+              style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small, color: scheme.onSurfaceVariant),
+            ),
+          ),
+          AppPopupMenuButton<VoidCallback>(
+            tooltip: context.l10n.newLabel2,
+            icon: Icon(AppIcons.plus, size: context.iconSize(18)),
+            style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
+            onSelected: (action) => action(),
+            itemBuilder: (_) => [
+              for (final a in _folderActions(WorkspaceFiles.root)) menuItem(a.value, a.icon, a.label),
+            ],
+          ),
+          IconButton(
+            tooltip: context.l10n.collapseFolders,
+            visualDensity: VisualDensity.compact,
+            onPressed: _expanded.isEmpty ? null : () => setState(() => _expanded.clear()),
+            icon: Icon(AppIcons.chevronsDownUp, size: context.iconSize(17)),
+          ),
+          IconButton(
+            tooltip: context.l10n.refreshFiles,
+            visualDensity: VisualDensity.compact,
+            onPressed: _refresh,
+            icon: Icon(AppIcons.refreshCw, size: context.iconSize(17)),
+          ),
+        ],
+      ),
+      child: rootEntries == null && rootError == null
+          ? SkeletonList(
+              itemCount: 8,
+              spacing: 0,
+              item: SkeletonListTile(
+                leadingSize: 18,
+                lines: 1,
+                padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 7)),
+              ),
+            )
+          : rootError != null && rootEntries == null
+          ? _Note(icon: AppIcons.cloudOff, text: rootError, onRetry: _refresh)
+          : rows.isEmpty
+          ? _Note(
+              icon: AppIcons.folderOpen,
+              text: context.l10n.noFilesYetFilesAgentsAnd,
+              action: (appL10n.data('New file'), () => _newFile(WorkspaceFiles.root)),
+            )
+          : RefreshIndicator(
+              onRefresh: _refresh,
+              child: ListView.builder(
+                padding: context.insets(const EdgeInsets.only(bottom: 12)),
+                itemCount: rows.length,
+                itemBuilder: (context, i) => _tile(context, rows[i]),
               ),
             ),
-            AppPopupMenuButton<VoidCallback>(
-              tooltip: context.l10n.newLabel2,
-              icon: Icon(AppIcons.plus, size: context.iconSize(18)),
-              style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
-              onSelected: (action) => action(),
-              itemBuilder: (_) => [
-                for (final a in _folderActions(WorkspaceFiles.root)) menuItem(a.value, a.icon, a.label),
-              ],
-            ),
-            IconButton(
-              tooltip: context.l10n.collapseFolders,
-              visualDensity: VisualDensity.compact,
-              onPressed: _expanded.isEmpty ? null : () => setState(() => _expanded.clear()),
-              icon: Icon(AppIcons.chevronsDownUp, size: context.iconSize(17)),
-            ),
-            IconButton(
-              tooltip: context.l10n.refreshFiles,
-              visualDensity: VisualDensity.compact,
-              onPressed: _refresh,
-              icon: Icon(AppIcons.refreshCw, size: context.iconSize(17)),
-            ),
-          ],
-        ),
-        SizedBox(height: context.space(4)),
-        Expanded(
-          child: rootEntries == null && rootError == null
-              ? SkeletonList(
-                  itemCount: 8,
-                  spacing: 0,
-                  item: SkeletonListTile(
-                    leadingSize: 18,
-                    lines: 1,
-                    padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 7)),
-                  ),
-                )
-              : rootError != null && rootEntries == null
-              ? _Note(icon: AppIcons.cloudOff, text: rootError, onRetry: _refresh)
-              : rows.isEmpty
-              ? _Note(
-                  icon: AppIcons.folderOpen,
-                  text: context.l10n.noFilesYetFilesAgentsAnd,
-                  action: (appL10n.data('New file'), () => _newFile(WorkspaceFiles.root)),
-                )
-              : RefreshIndicator(
-                  onRefresh: _refresh,
-                  child: ListView.builder(
-                    padding: context.insets(const EdgeInsets.only(bottom: 12)),
-                    itemCount: rows.length,
-                    itemBuilder: (context, i) => _tile(context, rows[i]),
-                  ),
-                ),
-        ),
-      ],
     );
   }
 

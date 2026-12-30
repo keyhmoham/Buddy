@@ -52,7 +52,8 @@ class PageAppBar extends AppBar {
                    ),
                ],
          titleSpacing: 0,
-         backgroundColor: Colors.transparent,
+         // The lift is a change of colour, which the theme has.
+         animateColor: true,
          surfaceTintColor: Colors.transparent,
          scrolledUnderElevation: 0,
          title: Builder(

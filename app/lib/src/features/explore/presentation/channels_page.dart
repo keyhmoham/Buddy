@@ -10,6 +10,7 @@ import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/soft_search_field.dart';
 import '../../../domain/models/found_at.dart';
 import '../../../domain/models/messenger.dart';
@@ -94,37 +95,31 @@ class _ChannelsPageState extends State<ChannelsPage> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
-            child: SoftSearchField(
-              controller: _query,
-              hintText: t('Search channels and groups', 'جستجوی کانال‌ها و گروه‌ها'),
-              textInputAction: TextInputAction.search,
-              onChanged: (v) {
-                _open.clear();
-                _search.look(v, _kinds);
-              },
-              onSubmitted: (_) => _search.submit(),
+      body: ScrollEdges(
+        inset: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
+        top: SoftSearchField(
+          controller: _query,
+          hintText: t('Search channels and groups', 'جستجوی کانال‌ها و گروه‌ها'),
+          textInputAction: TextInputAction.search,
+          onChanged: (v) {
+            _open.clear();
+            _search.look(v, _kinds);
+          },
+          onSubmitted: (_) => _search.submit(),
+        ),
+        child: ListenableBuilder(
+          listenable: Listenable.merge([_search, widget.choices.repo]),
+          builder: (context, _) => ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.fromLTRB(
+              context.metrics.gutter,
+              0,
+              context.metrics.gutter,
+              context.space(24) + MediaQuery.paddingOf(context).bottom,
             ),
+            children: _body(context),
           ),
-          Expanded(
-            child: ListenableBuilder(
-              listenable: Listenable.merge([_search, widget.choices.repo]),
-              builder: (context, _) => ListView(
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: EdgeInsets.fromLTRB(
-                  context.metrics.gutter,
-                  0,
-                  context.metrics.gutter,
-                  context.space(24) + MediaQuery.paddingOf(context).bottom,
-                ),
-                children: _body(context),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

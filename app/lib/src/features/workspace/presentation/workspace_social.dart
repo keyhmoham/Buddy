@@ -13,6 +13,7 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/near_end.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/post.dart';
 import '../../../shared/rich_text/post_editor.dart';
@@ -69,7 +70,7 @@ class _SocialFeedState extends ConsumerState<SocialFeed> {
     final feed = widget.spaceId.isEmpty ? const AsyncLoading<Paged<SocialPost>>() : ref.watch(_posts);
     final posts = feed.value?.items ?? const <SocialPost>[];
     final header = Padding(
-      padding: context.insets(const EdgeInsets.all(18)),
+      padding: context.insets(const EdgeInsets.fromLTRB(18, 18, 18, 10)),
       child: Row(
         children: [
           Expanded(
@@ -146,12 +147,7 @@ class _SocialFeedState extends ConsumerState<SocialFeed> {
     if (widget.flat) return WorkspacePanel(flat: true, child: body);
     return WorkspacePanel(
       flat: widget.flat,
-      child: Column(
-        children: [
-          header,
-          Expanded(child: body),
-        ],
-      ),
+      child: ScrollEdges(top: header, child: body),
     );
   }
 

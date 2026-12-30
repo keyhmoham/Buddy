@@ -15,6 +15,7 @@ import '../../../../design/widgets/app_text_field.dart';
 import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/panel_empty.dart';
 import '../../../../design/widgets/row_parts.dart';
+import '../../../../design/widgets/scroll_edges.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../domain/models/computer.dart';
 import '../../../computer/presentation/preview_thumbnail.dart';
@@ -67,42 +68,36 @@ class _SpacePreviewsTabState extends ConsumerState<SpacePreviewsTab> {
     final state = ref.watch(spaceComputerProvider(widget.spaceId)).state;
     final listed = ref.watch(_previews);
     final previews = listed.value ?? const [];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        WideButton(label: context.l10n.publishAPort, icon: AppIcons.link, quiet: true, onPressed: _publish),
-        SizedBox(height: context.space(10)),
-        Expanded(
-          child: listed.isLoading && !listed.hasValue
-              ? const SkeletonList(item: SkeletonCard(mediaHeight: 0), spacing: 10)
-              : RefreshIndicator(
-                  onRefresh: () => ref.refresh(_previews.future),
-                  child: previews.isEmpty
-                      ? ListView(
-                          children: [
-                            SizedBox(height: context.space(24)),
-                            PanelEmpty(
-                              compact: true,
-                              icon: AppIcons.appWindow,
-                              title: context.l10n.noPreviewsYet,
-                              message: context.l10n.whenAnAppRunsOnThe,
-                            ),
-                          ],
-                        )
-                      : ListView.separated(
-                          padding: context.insets(const EdgeInsets.only(bottom: 8)),
-                          itemCount: previews.length,
-                          separatorBuilder: (_, _) => SizedBox(height: context.space(10)),
-                          itemBuilder: (context, i) => _PreviewCard(
-                            preview: previews[i],
-                            state: state,
-                            onOpen: () => _open(previews[i]),
-                            onRemove: () => _remove(previews[i]),
-                          ),
+    return ScrollEdges(
+      top: WideButton(label: context.l10n.publishAPort, icon: AppIcons.link, quiet: true, onPressed: _publish),
+      child: listed.isLoading && !listed.hasValue
+          ? const SkeletonList(item: SkeletonCard(mediaHeight: 0), spacing: 10)
+          : RefreshIndicator(
+              onRefresh: () => ref.refresh(_previews.future),
+              child: previews.isEmpty
+                  ? ListView(
+                      children: [
+                        SizedBox(height: context.space(24)),
+                        PanelEmpty(
+                          compact: true,
+                          icon: AppIcons.appWindow,
+                          title: context.l10n.noPreviewsYet,
+                          message: context.l10n.whenAnAppRunsOnThe,
                         ),
-                ),
-        ),
-      ],
+                      ],
+                    )
+                  : ListView.separated(
+                      padding: context.insets(const EdgeInsets.only(bottom: 8)),
+                      itemCount: previews.length,
+                      separatorBuilder: (_, _) => SizedBox(height: context.space(10)),
+                      itemBuilder: (context, i) => _PreviewCard(
+                        preview: previews[i],
+                        state: state,
+                        onOpen: () => _open(previews[i]),
+                        onRemove: () => _remove(previews[i]),
+                      ),
+                    ),
+            ),
     );
   }
 }

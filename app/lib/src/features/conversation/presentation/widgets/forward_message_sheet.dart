@@ -138,7 +138,8 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
     final rooms = _open(ref.watch(directChatsProvider).value);
     final messengers = _messengerChats();
     return [
-      if (_filter.isEmpty || _filter == 'decillion') for (final c in rooms) ForwardTarget.room(c),
+      if (_filter.isEmpty || _filter == 'decillion')
+        for (final c in rooms) ForwardTarget.room(c),
       for (final c in messengers)
         if (_filter.isEmpty || canonicalNetwork(c.platform) == _filter) ForwardTarget.messenger(c),
     ];
@@ -224,7 +225,7 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
     final keys = ['', 'decillion', ...networks];
     final labels = [context.l10n.all, context.l10n.forwardDecillionFilter, for (final n in networks) networkName(n)];
     return Padding(
-      padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 8)),
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: 16)),
       child: SegmentedTabBar(
         key: const ValueKey('forward-filter'),
         labels: labels,
@@ -323,7 +324,7 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
   }
 
   Widget _bottomBar() => Padding(
-    padding: context.insets(const EdgeInsets.fromLTRB(16, 10, 16, 14)),
+    padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 14)),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

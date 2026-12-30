@@ -11,6 +11,7 @@ import '../../design/widgets/glass_surface.dart';
 import '../../design/widgets/page_app_bar.dart';
 import '../../design/widgets/page_parts.dart';
 import '../../design/widgets/panel_header.dart';
+import '../../design/widgets/scroll_edges.dart';
 
 /// The pages of a console that belong together, by the names and icons they
 /// have in its menu.
@@ -67,14 +68,12 @@ class ConsoleFrame extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(32, 20, 20, 12)),
-                      child: PanelHeader(title: title, subtitle: hint, actions: actions, onClose: onClose),
-                    ),
-                    Expanded(child: child),
-                  ],
+                child: ScrollEdges(
+                  top: Padding(
+                    padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(32, 20, 20, 4)),
+                    child: PanelHeader(title: title, subtitle: hint, actions: actions, onClose: onClose),
+                  ),
+                  child: child,
                 ),
               ),
             ],

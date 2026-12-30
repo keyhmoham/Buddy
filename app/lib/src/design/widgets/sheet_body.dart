@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import 'app_sheet.dart';
+import 'scroll_edges.dart';
 
 /// What a panel shows: its [top] (title, search, tabs), the [body] that
 /// scrolls, and at the [bottom] the one thing it is for.
@@ -12,19 +13,33 @@ import 'app_sheet.dart';
 /// screen, or over the keyboard, the content has the height and not the parts
 /// around it. It goes no further than the content needs: with a short list
 /// nothing moves. In a dialog or a docked panel there is room, and the [top]
-/// stays.
+/// stays. What stays is an edge of [ScrollEdges], which also brings the space
+/// between it and the [body].
 ///
 /// The [body] scrolls by itself (a list, a grid, a scroll view) without a
 /// controller of its own, or has nothing to scroll. It must be all that fills
 /// the panel: for a sheet that hugs a short list, put the top in the list.
 class SheetBody extends StatefulWidget {
-  const SheetBody({super.key, required this.top, required this.body, this.bottom});
+  const SheetBody({
+    super.key,
+    required this.top,
+    required this.body,
+    this.bottom,
+    this.inset = EdgeInsets.zero,
+    this.depth = 0,
+  });
 
   final Widget top;
   final Widget body;
 
   /// Always in reach: the main button, a field to write in. Keep it to that.
   final Widget? bottom;
+
+  /// Around all three.
+  final EdgeInsets inset;
+
+  /// See [ScrollEdges.depth].
+  final int depth;
 
   @override
   State<SheetBody> createState() => _SheetBodyState();
@@ -56,27 +71,38 @@ class _SheetBodyState extends State<SheetBody> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (AppSheetScope.inBottomSheetOf(context))
-        Expanded(
-          child: NotificationListener<ScrollMetricsNotification>(
-            onNotification: _measure,
-            child: NestedScrollView(
-              key: _scroll,
-              headerSliverBuilder: (_, _) => [_SliverTop(hidden: _hidden, child: widget.top)],
-              body: widget.body,
-            ),
-          ),
-        )
-      else ...[
-        widget.top,
-        Expanded(child: widget.body),
-      ],
-      ?widget.bottom,
-    ],
-  );
+  Widget build(BuildContext context) {
+    final inset = widget.inset, scrolls = AppSheetScope.inBottomSheetOf(context);
+    final body = Padding(
+      padding: inset.copyWith(top: 0, bottom: widget.bottom == null ? null : 0),
+      child: widget.body,
+    );
+    return ScrollEdges(
+      inset: inset,
+      top: scrolls ? null : widget.top,
+      bottom: widget.bottom,
+      // In a sheet the body lies in the scroll that takes the top away.
+      depth: widget.depth + (scrolls ? 1 : 0),
+      child: scrolls
+          ? NotificationListener<ScrollMetricsNotification>(
+              onNotification: _measure,
+              child: NestedScrollView(
+                key: _scroll,
+                headerSliverBuilder: (context, _) => [
+                  _SliverTop(
+                    hidden: _hidden,
+                    child: Padding(
+                      padding: inset.copyWith(bottom: ScrollEdges.gap(context)),
+                      child: widget.top,
+                    ),
+                  ),
+                ],
+                body: body,
+              ),
+            )
+          : body,
+    );
+  }
 }
 
 /// A box that scrolls away by [hidden] at most.

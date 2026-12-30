@@ -123,27 +123,25 @@ class _NotificationsBodyState extends ConsumerState<_NotificationsBody> {
   @override
   Widget build(BuildContext context) {
     final invitations = ref.watch(invitationsProvider);
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
-      child: SheetBody(
-        top: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SheetTitle(context.l10n.notifications),
-            SegmentedTabBar(
-              labels: [context.l10n.all, appL10n.data('Invites')],
-              counts: [0, invitations.value?.length ?? 0],
-              width: double.infinity,
-              selectedIndex: _tab,
-              onTap: (i) => setState(() => _tab = i),
-            ),
-          ],
-        ),
-        // Only the open tab: two lists in one sheet would scroll together.
-        body: KeyedSubtree(
-          key: ValueKey(_tab),
-          child: _tab == 0 ? _all(context, invitations) : _invites(context, invitations),
-        ),
+    return SheetBody(
+      inset: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
+      top: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SheetTitle(context.l10n.notifications),
+          SegmentedTabBar(
+            labels: [context.l10n.all, appL10n.data('Invites')],
+            counts: [0, invitations.value?.length ?? 0],
+            width: double.infinity,
+            selectedIndex: _tab,
+            onTap: (i) => setState(() => _tab = i),
+          ),
+        ],
+      ),
+      // Only the open tab: two lists in one sheet would scroll together.
+      body: KeyedSubtree(
+        key: ValueKey(_tab),
+        child: _tab == 0 ? _all(context, invitations) : _invites(context, invitations),
       ),
     );
   }

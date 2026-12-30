@@ -20,6 +20,7 @@ import '../../../../design/widgets/page_app_bar.dart';
 import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/panel_header.dart';
 import '../../../../design/widgets/row_parts.dart';
+import '../../../../design/widgets/scroll_edges.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../domain/models/found_at.dart';
 import '../../../../domain/models/messenger_find.dart';
@@ -121,7 +122,7 @@ class _PostTalkViewState extends ConsumerState<PostTalkView> {
     final can = now.hit.can.contains(FoundActs.reply);
     final scrolls = AppSheetScope.inBottomSheetOf(context);
     final title = Padding(
-      padding: context.insetsDirectional(EdgeInsetsDirectional.fromSTEB(20, scrolls ? 4 : 12, 16, 8)),
+      padding: context.insetsDirectional(EdgeInsetsDirectional.fromSTEB(20, scrolls ? 4 : 12, 16, 0)),
       child: PanelHeader(title: context.l10n.comments, onClose: () => Navigator.maybePop(context)),
     );
     return ListenableBuilder(
@@ -132,31 +133,28 @@ class _PostTalkViewState extends ConsumerState<PostTalkView> {
           builder: (context, box) {
             // The column of the room there is, which on a wide window may be a panel beside a chat.
             final side = widget.whole ? AppLayout.columnMargin(context, box.maxWidth) : 0.0;
-            return Column(
-              children: [
-                if (!widget.whole && !scrolls) title,
-                Expanded(
-                  child: NearEnd(
-                    onNear: () {
-                      if (talk.asked && talk.next.isNotEmpty && talk.error.isEmpty) unawaited(_reads.more());
-                    },
-                    child: _list(
-                      context,
-                      talk,
-                      now,
-                      side: widget.whole ? side : 8,
-                      top: !widget.whole && scrolls ? title : null,
-                    ),
-                  ),
+            return ScrollEdges(
+              top: widget.whole || scrolls ? null : title,
+              bottom: can
+                  ? Padding(
+                      padding: EdgeInsets.symmetric(horizontal: math.max(0, side - context.space(16))),
+                      child: _composer(context),
+                    )
+                  : talk.asked || !widget.whole
+                  ? _closed(context)
+                  : null,
+              child: NearEnd(
+                onNear: () {
+                  if (talk.asked && talk.next.isNotEmpty && talk.error.isEmpty) unawaited(_reads.more());
+                },
+                child: _list(
+                  context,
+                  talk,
+                  now,
+                  side: widget.whole ? side : 8,
+                  top: !widget.whole && scrolls ? title : null,
                 ),
-                if (can)
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: math.max(0, side - context.space(16))),
-                    child: _composer(context),
-                  )
-                else if (talk.asked || !widget.whole)
-                  _closed(context),
-              ],
+              ),
             );
           },
         ),
@@ -228,7 +226,7 @@ class _PostTalkViewState extends ConsumerState<PostTalkView> {
   }
 
   Widget _closed(BuildContext context) => Padding(
-    padding: context.insets(const EdgeInsets.all(16)),
+    padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 16, 16)),
     child: Text(
       inlineText(context, 'Comments are closed for this post.', 'نظر دادن برای این پست بسته است.'),
       textAlign: TextAlign.center,
@@ -240,7 +238,7 @@ class _PostTalkViewState extends ConsumerState<PostTalkView> {
     final to = _to, net = networkName(_source.platform);
     final ready = _text.text.trim().isNotEmpty && !_sending;
     return Padding(
-      padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 16, 12)),
+      padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 12)),
       child: SafeArea(
         top: false,
         child: Column(

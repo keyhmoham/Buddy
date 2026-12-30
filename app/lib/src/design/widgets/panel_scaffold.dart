@@ -25,20 +25,17 @@ class PanelScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCompact = compact ?? MediaQuery.sizeOf(context).width < Breakpoints.compact;
-    return Padding(
-      padding: AppSpacing.panelPadding(isCompact),
-      child: SheetBody(
-        top: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // In line with the names of the sections.
-            Padding(padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 4)), child: header),
-            if (toolbar != null) ...[const SizedBox(height: AppSpacing.sm + 2), toolbar!],
-            SizedBox(height: context.space(AppSpacing.sm)),
-          ],
-        ),
-        body: body,
+    return SheetBody(
+      inset: AppSpacing.panelPadding(isCompact),
+      top: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // In line with the names of the sections.
+          Padding(padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 4)), child: header),
+          if (toolbar != null) ...[const SizedBox(height: AppSpacing.sm + 2), toolbar!],
+        ],
       ),
+      body: body,
     );
   }
 }

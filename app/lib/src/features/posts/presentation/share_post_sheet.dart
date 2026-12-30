@@ -167,7 +167,7 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
       color: Colors.transparent,
       child: SheetBody(
         top: Padding(
-          padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 14, 8, 4)),
+          padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 14, 8, 0)),
           child: Row(
             children: [
               Expanded(
@@ -187,7 +187,7 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
         body: CustomScrollView(
           slivers: [
             SliverPadding(
-              padding: context.insets(const EdgeInsets.fromLTRB(16, 4, 16, 0)),
+              padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 0)),
               sliver: SliverList.list(
                 children: [
                   SharePostPreview(post: post),

@@ -22,6 +22,7 @@ import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/messenger.dart' show BridgedChat;
@@ -376,48 +377,41 @@ class _ChatListState extends _ChatListBase with _ChatListLoading, _ChatListActio
       // Host glass ([GlassSurface] / sheet / floating panel) paints the fill;
       // an opaque scaffold would hide the frost.
       backgroundColor: Colors.transparent,
-      body: Padding(
-        padding: EdgeInsets.fromLTRB(gutter, top, gutter, 0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            chrome,
-            ?syncNotice,
-            ?networks,
-            SizedBox(height: context.space(8)),
-            Expanded(
-              child: connectPanel != null
-                  ? SingleChildScrollView(
-                      padding: EdgeInsets.only(bottom: listBottom),
-                      child: connectPanel,
-                    )
-                  : waiting
-                  ? _listPlaceholder(shown, expand: true)
-                  : RefreshIndicator(
-                      onRefresh: _refresh,
-                      // The app's own design has one card for the rows, here too.
-                      child: !dense
-                          ? CustomScrollView(
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              slivers: [
-                                if (stories != null) SliverToBoxAdapter(child: stories),
-                                SliverPadding(
-                                  padding: EdgeInsets.only(bottom: listBottom),
-                                  sliver: SliverListCard(
-                                    itemCount: shown.length,
-                                    itemBuilder: (context, i) => _rowFor(shown[i], dense, grouped: true),
-                                  ),
-                                ),
-                              ],
-                            )
-                          : ListView.builder(
+      body: ScrollEdges(
+        inset: EdgeInsets.fromLTRB(gutter, top, gutter, 0),
+        top: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [chrome, ?syncNotice, ?networks]),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: gutter),
+          child: connectPanel != null
+              ? SingleChildScrollView(
+                  padding: EdgeInsets.only(bottom: listBottom),
+                  child: connectPanel,
+                )
+              : waiting
+              ? _listPlaceholder(shown, expand: true)
+              : RefreshIndicator(
+                  onRefresh: _refresh,
+                  // The app's own design has one card for the rows, here too.
+                  child: !dense
+                      ? CustomScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          slivers: [
+                            if (stories != null) SliverToBoxAdapter(child: stories),
+                            SliverPadding(
                               padding: EdgeInsets.only(bottom: listBottom),
-                              itemCount: shown.length,
-                              itemBuilder: (context, i) => _rowFor(shown[i], dense),
+                              sliver: SliverListCard(
+                                itemCount: shown.length,
+                                itemBuilder: (context, i) => _rowFor(shown[i], dense, grouped: true),
+                              ),
                             ),
-                    ),
-            ),
-          ],
+                          ],
+                        )
+                      : ListView.builder(
+                          padding: EdgeInsets.only(bottom: listBottom),
+                          itemCount: shown.length,
+                          itemBuilder: (context, i) => _rowFor(shown[i], dense),
+                        ),
+                ),
         ),
       ),
     );

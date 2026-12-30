@@ -18,6 +18,7 @@ import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/panel_header.dart';
+import '../../../design/widgets/scroll_edges.dart';
 import '../../../domain/models/feed_post.dart';
 import '../../../domain/models/post.dart';
 import '../../../shared/rich_text/rich_post_preview.dart';
@@ -183,19 +184,17 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     final scrolls = AppSheetScope.inBottomSheetOf(context);
     return Material(
       color: Colors.transparent,
-      child: Column(
-        children: [
-          if (!scrolls) header,
-          Expanded(child: _body(read, top: scrolls ? header : null)),
-          _composer(),
-        ],
+      child: ScrollEdges(
+        top: scrolls ? null : header,
+        bottom: _composer(),
+        child: _body(read, top: scrolls ? header : null),
       ),
     );
   }
 
   Widget _header(int? count, {required bool inSheet}) => Padding(
     // A sheet already has its handle above.
-    padding: context.insetsDirectional(EdgeInsetsDirectional.fromSTEB(20, inSheet ? 4 : 12, 16, 8)),
+    padding: context.insetsDirectional(EdgeInsetsDirectional.fromSTEB(20, inSheet ? 4 : 12, 16, 0)),
     child: PanelHeader(
       title: count == null || count == 0
           ? context.l10n.comments
@@ -287,7 +286,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
   Widget _composer() {
     final canSend = _input.text.trim().isNotEmpty && !_sending;
     return Padding(
-      padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 16, 12)),
+      padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 12)),
       child: SafeArea(
         top: false,
         child: Row(

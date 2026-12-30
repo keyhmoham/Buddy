@@ -16,6 +16,7 @@ import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../shared/console/console_frame.dart';
@@ -240,17 +241,15 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
               padding: context.insets(EdgeInsets.symmetric(horizontal: gutter)),
               child: SettingsError(errorText(orgs.error!), onRetry: _readOrgs),
             )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // On the first page: an invitation is not about the others.
-                if (_invites.isNotEmpty && (_section, _page) == (0, 0))
-                  Padding(
-                    padding: context.insets(EdgeInsets.fromLTRB(gutter, 4, gutter, 12)),
-                    child: ListCard(children: [for (final invite in _invites) _invite(context, invite)]),
-                  ),
-                Expanded(child: _pageBody(_org, _org == 'personal')),
-              ],
+          : ScrollEdges(
+              top: // On the first page: an invitation is not about the others.
+              _invites.isNotEmpty && (_section, _page) == (0, 0)
+                  ? Padding(
+                      padding: context.insets(EdgeInsets.fromLTRB(gutter, 4, gutter, 4)),
+                      child: ListCard(children: [for (final invite in _invites) _invite(context, invite)]),
+                    )
+                  : null,
+              child: _pageBody(_org, _org == 'personal'),
             ),
     );
   }
