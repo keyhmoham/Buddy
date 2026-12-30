@@ -320,6 +320,25 @@ mixin _MessengerChatList on _MessengerBase {
   }
 
   /// Brings the chat list up to date with a message that just arrived (or changed). A chat the list does not have yet is read.
+  /// Shows the newest message of a chat in the list, whatever put it there: a message the person is sending (shown before the
+  /// network answers), its confirmed copy, one an agent wrote. The list used to wait for the network to say it back, which some
+  /// do late. Nothing is counted as unread.
+  @override
+  void _showNewestInList(String chatId) {
+    final i = chats.indexWhere((c) => c.id == chatId);
+    if (i < 0) return;
+    final shown = messagesOf(chatId);
+    if (shown.isEmpty) return;
+    final newest = shown.reduce((a, b) => b.ts >= a.ts ? b : a);
+    final c = chats[i];
+    final last = c.last;
+    if (last != null && (newest.id == last.id || (newest.ts < last.ts && !last.id.startsWith('pending-')))) return;
+    chats = _sorted([
+      for (final x in chats)
+        x.id == chatId ? x.copyWith(last: newest, activityAt: newest.ts > c.activityAt ? newest.ts : c.activityAt) : x,
+    ]);
+  }
+
   @override
   void _noteInList(BridgedMessage m, {required bool isNew}) {
     final i = chats.indexWhere((c) => c.id == m.chatId);

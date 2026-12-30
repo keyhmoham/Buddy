@@ -137,6 +137,7 @@ mixin _MessengerSending on _MessengerBase {
       ),
     );
     (_echoes[chatId] ??= []).add(echo);
+    _showNewestInList(chatId);
     _notify();
     return echo;
   }
@@ -145,6 +146,8 @@ mixin _MessengerSending on _MessengerBase {
   void _dropEcho(String chatId, _Echo? echo) {
     if (echo == null) return;
     _echoes[chatId]?.remove(echo);
+    final c = chat(chatId);
+    if (c?.last?.id == echo.message.id) unawaited(refreshChats()); // the list shows it no longer
     _notify();
   }
 

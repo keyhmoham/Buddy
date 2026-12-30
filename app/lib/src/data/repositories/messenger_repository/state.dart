@@ -132,6 +132,8 @@ abstract class _MessengerBase extends ChangeNotifier {
     Future<T> Function() call,
   );
   void _settleEchoes(String chatId);
+  List<BridgedMessage> messagesOf(String chatId);
+  void _showNewestInList(String chatId);
   Future<void> openChat(String chatId);
   void startLive();
   void stopLive();

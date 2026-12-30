@@ -174,6 +174,34 @@ void main() {
     expect(shown(r'$1').body, 'old');
   });
 
+  test('a message being sent is the chat\'s preview in the list at once, and the chat moves to the top', () async {
+    api.chatList = [chatOf(), chatOf(id: 'chat2', title: 'Other', activity: 5)];
+    api.messages['chat1'] = [msg(r'$1', 'hi')];
+    await repo.init();
+    await repo.openChat('chat1');
+    expect(repo.chats.first.id, 'chat2');
+    final done = repo.send('chat1', 'on my way');
+    await Future<void>.delayed(Duration.zero);
+    expect(repo.chats.first.id, 'chat1');
+    expect(repo.chats.first.last?.body, 'on my way');
+    expect(repo.chats.first.unread, 0);
+    api.gate.complete();
+    await done;
+    expect(repo.chats.first.id, 'chat1');
+  });
+
+  test('a message the network refused does not stay in the list', () async {
+    await open([msg(r'$1', 'hi')]);
+    final done = repo.send('chat1', 'nope');
+    await Future<void>.delayed(Duration.zero);
+    expect(repo.chats.single.last?.body, 'nope');
+    api.refuse = true;
+    api.gate.complete();
+    await expectLater(done, throwsA(isA<GatewayException>()));
+    await Future<void>.delayed(Duration.zero);
+    expect(repo.chats.single.last?.body, isNot('nope'));
+  });
+
   test('a pin shows at once', () async {
     await open([msg(r'$1', 'hi')]);
     final done = repo.pinMessage('chat1', r'$1', on: true);

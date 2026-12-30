@@ -64,6 +64,7 @@ mixin _MessengerConversation on _MessengerBase {
     return r;
   }
 
+  @override
   List<BridgedMessage> messagesOf(String chatId) {
     var real = _messages[chatId] ?? const <BridgedMessage>[];
     // A disappearing message is not shown past its time, even from a copy read earlier.
@@ -227,6 +228,7 @@ mixin _MessengerConversation on _MessengerBase {
       _messages[chatId] = _merge(_messages[chatId] ?? const [], page.messages);
       _answered(chatId);
       _settleEchoes(chatId);
+      _showNewestInList(chatId);
       _notify();
     } on GatewayException {
       // The next poll tries again.
