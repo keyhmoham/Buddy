@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tooti/src/core/brand/brand.dart';
@@ -44,5 +46,15 @@ void main() {
     await Brand.apply('nonsense');
     await Brand.apply({'name': ' '});
     expect(Brand.name, 'Decillion');
+  });
+
+  test('answers of the real node handler (DecillionAIOS dev 77fbdea) are taken as they are', () async {
+    // settings.brand with DECILLION_BRAND_NAME unset, then set to "Tooti AI".
+    await Brand.apply(jsonDecode('{"agent":"decillion","handle":"decillion","name":"Decillion"}'));
+    expect([Brand.name, Brand.agent, Brand.handle], ['Decillion', 'decillion', 'decillion']);
+    expect(Brand.say('Your Decillion node'), 'Your Decillion node');
+    await Brand.apply(jsonDecode('{"agent":"tooti ai","handle":"tootiai","name":"Tooti AI"}'));
+    expect([Brand.name, Brand.agent, Brand.handle], ['Tooti AI', 'tooti ai', 'tootiai']);
+    expect(appL10n.data('Decillion assistant'), 'Tooti AI assistant');
   });
 }
