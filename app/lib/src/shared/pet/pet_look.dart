@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' show Color;
 
@@ -136,21 +137,28 @@ PetLook randomPetLook([PetLook? not, math.Random? random]) {
   return defaultPetLook;
 }
 
-/// The creature an agent without a stored avatar wears: the same one every time
-/// for the same [seed] (its id), on every device, so a list and the open chat
-/// agree. (Dart's `hashCode` of a string is not stable between runs.)
+/// The creature the node gives an agent nobody drew one for: FNV-1a (64 bit) of [seed], taken apart in the same
+/// order as `persona.PetFor` in the node, so an app that has to guess agrees with a node that already said. BigInt
+/// because the web build has no 64-bit integers.
 PetLook petLookFor(String seed) {
-  var h = 0x811c9dc5;
-  for (final unit in seed.codeUnits) {
-    h = ((h ^ unit) * 0x01000193) & 0xffffffff;
+  final mask = (BigInt.one << 64) - BigInt.one;
+  final prime = BigInt.parse('1099511628211');
+  var n = BigInt.parse('14695981039346656037');
+  for (final byte in utf8.encode(seed)) {
+    n = ((n ^ BigInt.from(byte)) * prime) & mask;
   }
-  final rng = math.Random(h);
-  T pick<T>(List<T> list) => list[rng.nextInt(list.length)];
+  String pick(List<String> parts) {
+    final len = BigInt.from(parts.length);
+    final v = parts[(n % len).toInt()];
+    n = n ~/ len;
+    return v;
+  }
+
   return PetLook(
-    color: pick(petColors).id,
-    topper: pick(petToppers).id,
-    eyes: pick(petEyes).id,
-    accessory: pick(petAccessories).id,
-    pattern: pick(petPatterns).id,
+    color: pick(const ['mint', 'sky', 'grape', 'berry', 'sunset', 'honey', 'ocean', 'slate']),
+    topper: pick(const ['sprout', 'antenna', 'ears', 'bow', 'none']),
+    eyes: pick(const ['round', 'wide', 'sleepy']),
+    accessory: pick(const ['none', 'glasses', 'headphones', 'scarf', 'cap']),
+    pattern: pick(const ['none', 'spots', 'belly']),
   );
 }

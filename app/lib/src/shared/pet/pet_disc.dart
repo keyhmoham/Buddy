@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../design/theme/app_settings.dart';
 import '../../design/theme/theme_chrome.dart';
 import '../../design/widgets/corner_clip.dart';
 import 'pet.dart';
@@ -19,7 +20,8 @@ class PetDisc extends StatelessWidget {
     this.semanticLabel,
   });
 
-  final PetLook look;
+  /// Null is the original creature in the app's accent colour (Decillion's own).
+  final PetLook? look;
   final double size;
 
   /// The pack's avatar shape when omitted.
@@ -39,7 +41,7 @@ class PetDisc extends StatelessWidget {
       child: CornerClip(
         corners: corners,
         child: ColoredBox(
-          color: petColorOf(look.color).withAlpha(0x26),
+          color: (look != null ? petColorOf(look!.color) : (AppSettingsScope.maybeOf(context)?.accent ?? Theme.of(context).colorScheme.primary)).withAlpha(0x26),
           child: Center(
             child: Pet(
               size: (size * 0.9).roundToDouble(),

@@ -131,7 +131,7 @@ List<Widget> agentRow(AdminPageHostState host, Map<String, dynamic> b, Map<Strin
   final status = '${listing?['status'] ?? 'unlisted'}';
   final name = '${b['name'] ?? b['handle'] ?? 'Agent'}';
   return [
-    host.personCell(name, atName(b['handle'] ?? shortId(b['id'])), avatar: avatarOf(b), agentId: '${b['id'] ?? ''}'),
+    host.personCell(name, atName(b['handle'] ?? shortId(b['id'])), avatar: avatarOf(b), agentId: '${b['id'] ?? ''}', accountId: '${b['account_id'] ?? ''}'),
     ConsoleText(atName(b['owner_handle'] ?? shortId(b['owner_id']))),
     primaryCell('${b['model'] ?? 'Default'}', '${b['provider'] ?? 'platform'}'),
     ConsoleText(perMinute(b['per_minute'] ?? asJsonMap(b['cost'])['per_minute']), textAlign: TextAlign.end),

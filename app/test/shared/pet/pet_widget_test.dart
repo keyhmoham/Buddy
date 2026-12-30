@@ -105,13 +105,22 @@ void main() {
     expect(petLookFor('a2'), petLookFor('a2'));
   });
 
+  test("the app guesses the creature the node would send (same hash, same order)", () {
+    // Printed by the node's persona.PetFor; the two must never drift apart.
+    expect(petLookFor('acc1').encoded, 'pet:v1:sky.sprout.round.none.belly');
+    expect(petLookFor('0194a3c2-1f00-7000-8000-000000000001').encoded, 'pet:v1:berry.ears.sleepy.none.belly');
+    expect(petLookFor('reality checker').encoded, 'pet:v1:mint.ears.wide.headphones.none');
+    expect(petLookFor('é').encoded, 'pet:v1:sky.ears.sleepy.glasses.belly');
+  });
+
   testWidgets('the same agent wears the same creature on every screen', (tester) async {
-    // Profile (bot id), chat header (account id), search hit (title only), bubble (sender id).
+    // Profile, chat header and bubble all know the account id (the bot id differs or is missing).
     final faces = <Widget>[
-      BotAvatar.fromFields(id: 'bot-1', name: 'Reality Checker', size: 48),
-      BotAvatar.fromFields(id: 'acc-9', accountId: 'acc-9', name: 'Reality Checker', size: 48),
-      BotAvatar.fromFields(id: 'Reality Checker', name: ' reality checker ', size: 48),
-      BotAvatar(bot: const Bot(id: '', ownerId: '', accountId: 'u7', name: 'Reality Checker', vmType: '', status: '')),
+      BotAvatar.fromFields(id: 'bot-1', accountId: 'acc1', name: 'Reality Checker', size: 48),
+      BotAvatar.fromFields(id: 'acc1', accountId: 'acc1', name: 'Reality Checker', size: 48),
+      BotAvatar(bot: const Bot(id: '', ownerId: '', accountId: 'acc1', name: 'Reality  Checker', vmType: '', status: '')),
+      // What the node sends is what is drawn, whichever screen holds it.
+      BotAvatar.fromFields(id: 'x', name: 'Reality Checker', avatar: petLookFor('acc1').encoded, size: 48),
     ];
     final looks = <PetLook>[];
     for (final f in faces) {
@@ -119,5 +128,18 @@ void main() {
       looks.add(tester.widget<Pet>(find.byType(Pet)).look!);
     }
     expect(looks.toSet().length, 1);
+  });
+
+  testWidgets('the built-in assistant is the accent-coloured original, never a fixed creature', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        const BotAvatar(
+          // Renamed on purpose: it is known by its built-in image, not by its name.
+          bot: Bot(id: 'b', ownerId: '', accountId: 'a', name: 'Anything', vmType: '', status: '', imageRef: 'decillion.wasm'),
+          size: 48,
+        ),
+      ),
+    );
+    expect(tester.widget<Pet>(find.byType(Pet)).look, isNull);
   });
 }

@@ -201,13 +201,13 @@ class AdminPageHostState extends State<AdminPageHost> {
       await askFirst(context, title: title, text: message, action: action);
 
   /// [agentId] makes it an agent's cell: its creature, a stable one when it has no avatar yet.
-  Widget personCell(String name, String secondary, {IconData? icon, String avatar = '', String? agentId}) => Row(
+  Widget personCell(String name, String secondary, {IconData? icon, String avatar = '', String? agentId, String? accountId}) => Row(
     children: [
       if (agentId != null)
         AppAvatar(
           name,
           size: 36,
-          avatar: avatar.isNotEmpty ? avatar : agentFallbackAvatar(name),
+          avatar: avatar.isNotEmpty ? avatar : agentFallbackAvatar(accountId ?? '', name),
         )
       else
         AppAvatar(name, size: 36, icon: icon, avatar: avatar),

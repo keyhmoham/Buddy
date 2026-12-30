@@ -52,6 +52,8 @@ class BotProfilePage extends ConsumerWidget {
     return ProfileView(
       avatar: BotAvatar.fromFields(
         id: b.id,
+        accountId: b.accountId,
+        imageRef: b.imageRef,
         name: b.name,
         kind: b.kind.isNotEmpty ? b.kind : (isAgent ? 'agent' : 'tool'),
         avatar: b.avatar,

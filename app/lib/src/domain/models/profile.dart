@@ -60,6 +60,7 @@ class BotProfile {
     this.vmType = '',
     this.status = '',
     this.imageRef = '',
+    this.accountId = '',
     this.ownerId = '',
     this.ownerHandle = '',
     this.description = '',
@@ -78,6 +79,7 @@ class BotProfile {
   final String vmType;
   final String status;
   final String imageRef;
+  final String accountId;
   final String ownerId;
   final String ownerHandle;
   final String description;
@@ -105,6 +107,7 @@ class BotProfile {
     ownerHandle: json['owner_handle'] as String? ?? '',
     description: json['description'] as String? ?? '',
     avatar: json['avatar'] as String? ?? '',
+    accountId: json['account_id'] as String? ?? '',
     resources: (json['resources'] as Map?)?.cast<String, dynamic>() ?? const {},
     cost: (json['cost'] as Map?)?.cast<String, dynamic>() ?? const {},
     usage: (json['usage'] as Map?)?.cast<String, dynamic>() ?? const {},
