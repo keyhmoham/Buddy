@@ -8,14 +8,14 @@ import '../domain/account_area.dart';
 /// The person's credits.
 final walletProvider = FutureProvider.autoDispose<Wallet>((ref) {
   ref.follow({'wallet'});
-  return ref.watch(buddyServiceProvider).fetchWallet();
+  return ref.watch(tootiServiceProvider).fetchWallet();
 });
 
 /// What the node answers for each call of an account area, by the call's
 /// label. One that fails is {'error': why}: the others still show.
 final accountAreaProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, AccountArea>((ref, area) async {
   if (area.follows.isNotEmpty) ref.follow(area.follows);
-  final service = ref.watch(buddyServiceProvider);
+  final service = ref.watch(tootiServiceProvider);
   Future<MapEntry<String, dynamic>> read(AccountCall call) async {
     try {
       return MapEntry(

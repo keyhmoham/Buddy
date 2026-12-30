@@ -1,7 +1,7 @@
-import 'package:buddy/src/domain/models/messenger_message.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/body_framing.dart';
-import 'package:buddy/src/features/messengers/presentation/chat/room_adapter.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/messenger_message.dart';
+import 'package:tooti/src/features/conversation/presentation/widgets/body_framing.dart';
+import 'package:tooti/src/features/messengers/presentation/chat/room_adapter.dart';
 
 BridgedMessage message({String body = '', BridgedMedia? media, String kind = 'text'}) => BridgedMessage(
   id: r'$1',

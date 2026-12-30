@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:buddy/src/features/voice/live/transcribe_queue.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/features/voice/live/transcribe_queue.dart';
 
 void main() {
   test('folds chunks into one note in the order they were spoken', () async {

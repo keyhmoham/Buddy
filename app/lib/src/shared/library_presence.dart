@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/utils/json_read.dart';
 import '../data/providers.dart';
-import '../data/services/buddy_service.dart';
 import '../data/services/messenger_api.dart';
+import '../data/services/tooti_service.dart';
 
 /// The library tabs a chat's drawer shows only once there is something to show in them: Links, GIFs, Media, Audio and
 /// the space's Previews. Agents, Apps, Docs, and the space's own facilities are always there (they do more than list).
@@ -46,7 +46,7 @@ final roomLibraryProvider = FutureProvider.family<Set<int>, RoomLibrary>((ref, o
   ref
     ..watch(accountIdProvider)
     ..follow({'files', if (of.whole) 'computer'}, space: of.space, room: of.room);
-  final service = ref.watch(buddyServiceProvider);
+  final service = ref.watch(tootiServiceProvider);
   final (files, previews, notes) = await (
     _kindsOfFiles(service, of.space, of.room),
     of.whole ? _hasPreviews(service, of.space) : Future.value(false),
@@ -57,7 +57,7 @@ final roomLibraryProvider = FutureProvider.family<Set<int>, RoomLibrary>((ref, o
 
 /// Reads up to three pages of a room's files, and stops once every kind has
 /// been seen.
-Future<Set<int>> _kindsOfFiles(BuddyService service, String space, String room) async {
+Future<Set<int>> _kindsOfFiles(TootiService service, String space, String room) async {
   const kinds = {4, 5, 6, 7};
   final found = <int>{};
   for (var page = 0; page < 3 && !found.containsAll(kinds); page++) {
@@ -71,7 +71,7 @@ Future<Set<int>> _kindsOfFiles(BuddyService service, String space, String room) 
   return found;
 }
 
-Future<bool> _hasPreviews(BuddyService service, String space) async {
+Future<bool> _hasPreviews(TootiService service, String space) async {
   try {
     final listed = asJsonMap(
       await service.invokeAction('spaces', 'proxy_list', body: {'space': space}, timeout: const Duration(seconds: 20)),
@@ -89,7 +89,7 @@ final _notesProvider = FutureProvider.family<({bool written, DateTime at}), ({St
   of,
 ) async {
   ref.watch(accountIdProvider);
-  final service = ref.watch(buddyServiceProvider);
+  final service = ref.watch(tootiServiceProvider);
   var written = false;
   for (final path in [
     'AGENTS.md',

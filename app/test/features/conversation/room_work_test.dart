@@ -1,11 +1,11 @@
-import 'package:buddy/src/core/live/live_event.dart';
-import 'package:buddy/src/domain/models/room_work.dart';
-import 'package:buddy/src/features/conversation/presentation/room_work.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/live/live_event.dart';
+import 'package:tooti/src/domain/models/room_work.dart';
+import 'package:tooti/src/features/conversation/presentation/room_work.dart';
+import 'package:tooti/src/features/conversation/presentation/widgets/room_chat.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 WorkRun _run(String turn, String status, {String room = 'room-1', String bot = 'bot-a', String name = 'Ada'}) =>
@@ -20,7 +20,7 @@ WorkRun _run(String turn, String status, {String room = 'room-1', String bot = '
     );
 
 /// A node whose room has whatever work, drafts and questions a test sets.
-class _Node extends FakeBuddyService {
+class _Node extends FakeTootiService {
   List<WorkRun> live = [];
   List<WorkRun> queued = [];
   List<WorkEntry> entries = [];

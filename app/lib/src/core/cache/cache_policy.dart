@@ -34,7 +34,7 @@ class CachePolicy {
     'spaces.file_get',
     'spaces.kv_list',
     'users.storage_files',
-    // Agents and the assistant (Buddy brain)
+    // Agents and the assistant (Tooti brain)
     'bots.bot_list',
     'bots.bot_get',
     'bots.bot_detail',

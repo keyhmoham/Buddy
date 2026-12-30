@@ -30,18 +30,18 @@ final _platformHome = DeferredLoader(() => platform.loadLibrary());
 /// Loads a platform client's home.
 Future<void> loadPlatformHome() async => _platformHome.ensure();
 
-class BuddyApp extends ConsumerStatefulWidget {
-  const BuddyApp({super.key});
+class TootiApp extends ConsumerStatefulWidget {
+  const TootiApp({super.key});
 
   @override
-  ConsumerState<BuddyApp> createState() => _BuddyAppState();
+  ConsumerState<TootiApp> createState() => _TootiAppState();
 }
 
-class _BuddyAppState extends ConsumerState<BuddyApp> {
+class _TootiAppState extends ConsumerState<TootiApp> {
   final settings = AppSettingsController();
   final themePacks = ThemePackController();
   late final SessionThemeSync _sessionTheme = SessionThemeSync(
-    service: ref.read(buddyServiceProvider),
+    service: ref.read(tootiServiceProvider),
     settings: settings,
     packs: themePacks,
   );
@@ -137,7 +137,7 @@ class _BuddyAppState extends ConsumerState<BuddyApp> {
         child: MaterialApp(
           navigatorKey: appNavigatorKey,
           debugShowCheckedModeBanner: false,
-          title: PlatformMode.active ? PlatformMode.slug : 'Buddy',
+          title: PlatformMode.active ? PlatformMode.slug : 'Tooti',
           theme: _themeIn(context, Brightness.light),
           darkTheme: _themeIn(context, Brightness.dark),
           themeMode: settings.themeMode,
@@ -170,7 +170,7 @@ class _BuddyAppState extends ConsumerState<BuddyApp> {
             );
           },
           // A platform's client opens on the platform's frontend.
-          // Deferred so main Buddy builds do not ship PlatformHome's
+          // Deferred so main Tooti builds do not ship PlatformHome's
           // Elpian host in the initial JS chunk.
           home: PlatformMode.active ? const _DeferredPlatformHome() : const AppShell(),
         ),

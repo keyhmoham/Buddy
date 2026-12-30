@@ -79,7 +79,7 @@ class TodayNotifier extends Notifier<Today> {
 
   Future<Map<String, dynamic>?> _ask(String action) async {
     try {
-      return asJsonMap(await ref.read(buddyServiceProvider).invokeAction('proactive', action));
+      return asJsonMap(await ref.read(tootiServiceProvider).invokeAction('proactive', action));
     } catch (_) {
       return null;
     }

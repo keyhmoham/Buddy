@@ -1,6 +1,6 @@
-import 'package:buddy/src/core/live/live_connection.dart';
-import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/live/live_connection.dart';
+import 'package:tooti/src/data/repositories/agent_overlay_repository.dart';
 
 import 'fakes.dart';
 

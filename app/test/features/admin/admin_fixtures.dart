@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:buddy/src/domain/models/llm_provider.dart';
 import 'package:flutter/services.dart';
+import 'package:tooti/src/domain/models/llm_provider.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 
 /// Backend responses shaped like the node's admin actions, with long values
 /// so layout problems surface in tests rather than in production.
@@ -134,12 +134,12 @@ Map<String, dynamic> adminFixtures() {
       'nodes': [
         {
           'id': 'node-a',
-          'url': 'https://node-a.buddy.example.com',
+          'url': 'https://node-a.tooti.example.com',
           'status': 'healthy',
           'is_central': true,
           'last_seen': now,
         },
-        {'id': 'node-b', 'url': 'https://node-b.buddy.example.com', 'status': 'unreachable', 'last_seen': now},
+        {'id': 'node-b', 'url': 'https://node-b.tooti.example.com', 'status': 'unreachable', 'last_seen': now},
       ],
     },
     'finance.payouts_list': {
@@ -340,11 +340,11 @@ Map<String, dynamic> adminFixtures() {
       'volumes': [
         {
           'id': 'vol_0123456789abcdef',
-          'name': 'buddy-space-1',
+          'name': 'tooti-space-1',
           'project': {'id': 'space-1', 'name': 'Atlas Collective research space'},
           'created_at': now,
         },
-        {'id': 'vol_orphan_0123', 'name': 'buddy-old', 'created_at': now},
+        {'id': 'vol_orphan_0123', 'name': 'tooti-old', 'created_at': now},
       ],
     },
     'settings.get': {
@@ -406,7 +406,7 @@ Map<String, dynamic> adminFixtures() {
 }
 
 /// Fake service answering every admin action from [fixtures].
-class AdminFakeService extends FakeBuddyService {
+class AdminFakeService extends FakeTootiService {
   AdminFakeService(this.fixtures);
   final Map<String, dynamic> fixtures;
 

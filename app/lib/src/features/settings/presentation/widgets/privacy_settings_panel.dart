@@ -29,7 +29,7 @@ final _privacyProvider = AsyncNotifierProvider.autoDispose<_Privacy, Map<String,
 class _Privacy extends AsyncNotifier<Map<String, String>> {
   @override
   Future<Map<String, String>> build() async {
-    final said = await ref.watch(buddyServiceProvider).privacyGet();
+    final said = await ref.watch(tootiServiceProvider).privacyGet();
     return {
       for (final (key, _, _) in _fields) key: _audiences.any((a) => a.value == said[key]) ? '${said[key]}' : 'everyone',
     };
@@ -40,7 +40,7 @@ class _Privacy extends AsyncNotifier<Map<String, String>> {
     final before = state;
     state = AsyncData({...?before.value, key: audience});
     try {
-      await ref.read(buddyServiceProvider).privacySet({key: audience});
+      await ref.read(tootiServiceProvider).privacySet({key: audience});
     } catch (_) {
       if (ref.mounted) state = before;
       rethrow;

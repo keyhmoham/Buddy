@@ -3,10 +3,10 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:buddy/src/core/network/signing.dart';
+import 'package:tooti/src/core/network/signing.dart';
 
 /// End-to-end smoke test of the client signing protocol against a live
-/// Buddy node. Run with the daemon up:
+/// Tooti node. Run with the daemon up:
 ///   dart run tool/e2e_signing_test.dart
 Future<void> main(List<String> args) async {
   const base = 'http://localhost:8080';

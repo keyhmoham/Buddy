@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:buddy/src/elpian/core/lenient.dart';
 import 'package:flutter/material.dart';
+import 'package:tooti/src/elpian/core/lenient.dart';
 
 import '../../design/theme/style_context.dart';
 import 'data_widgets.dart';

@@ -1,12 +1,12 @@
-import 'package:buddy/src/domain/models/post.dart';
-import 'package:buddy/src/features/feed/presentation/following_feed.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/post.dart';
+import 'package:tooti/src/features/feed/presentation/following_feed.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 /// Follows people too, so the Following feed has both of its sources.
-class _FollowingFake extends FakeBuddyService {
+class _FollowingFake extends FakeTootiService {
   final DateTime now = DateTime.now();
 
   @override
@@ -15,13 +15,13 @@ class _FollowingFake extends FakeBuddyService {
       ? [
           SocialPost(
             id: 'f1',
-            authorId: FakeBuddyService.atlasId,
+            authorId: FakeTootiService.atlasId,
             body: 'Newest from someone I follow.',
             createdAt: now.subtract(const Duration(minutes: 1)),
           ),
           SocialPost(
             id: 'f2',
-            authorId: FakeBuddyService.atlasId,
+            authorId: FakeTootiService.atlasId,
             body: 'Older from someone I follow.',
             createdAt: now.subtract(const Duration(minutes: 9)),
           ),

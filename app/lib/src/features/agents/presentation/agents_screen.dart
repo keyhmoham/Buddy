@@ -59,7 +59,7 @@ class AgentsScreen extends ConsumerStatefulWidget {
 class AgentsScreenState extends ConsumerState<AgentsScreen> {
   EdgeInsets get _padding => widget.padding ?? EdgeInsets.symmetric(horizontal: context.metrics.gutter);
 
-  late final _work = BotWork(ref.read(buddyServiceProvider), ref.read(myBotsProvider.notifier));
+  late final _work = BotWork(ref.read(tootiServiceProvider), ref.read(myBotsProvider.notifier));
 
   /// Runs [change] and says how it went; null from it says nothing.
   Future<void> _do(Future<String?> Function() change, {required String Function(Object error) failed}) async {

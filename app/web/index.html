@@ -4,10 +4,10 @@
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Buddy — a digital social environment for people and agents">
+  <meta name="description" content="Tooti — a digital social environment for people and agents">
   <meta name="theme-color" content="#07111f">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Buddy</title>
+  <title>Tooti</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="favicon.png">
   <!-- Kick off Flutter bootstrap as early as possible (critical path only).
@@ -24,7 +24,7 @@
       font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
     }
     /* Plain HTML splash: paints before Flutter/CanvasKit finish downloading. */
-    #buddy-boot {
+    #tooti-boot {
       position: fixed;
       inset: 0;
       display: flex;
@@ -37,24 +37,24 @@
       transition: opacity 180ms ease-out;
       pointer-events: none;
     }
-    #buddy-boot.buddy-boot-hide {
+    #tooti-boot.tooti-boot-hide {
       opacity: 0;
     }
-    #buddy-boot .mark {
+    #tooti-boot .mark {
       font-size: 28px;
       font-weight: 600;
       letter-spacing: 0.04em;
     }
-    #buddy-boot .ring {
+    #tooti-boot .ring {
       width: 28px;
       height: 28px;
       border: 2px solid rgba(54, 167, 255, 0.25);
       border-top-color: #36a7ff;
       border-radius: 50%;
-      animation: buddy-spin 0.75s linear infinite;
+      animation: tooti-spin 0.75s linear infinite;
     }
     /* Shown when the app has not drawn anything after a while. */
-    #buddy-boot .slow {
+    #tooti-boot .slow {
       display: none;
       max-width: 320px;
       padding: 0 24px;
@@ -63,13 +63,13 @@
       line-height: 1.6;
       pointer-events: auto;
     }
-    #buddy-boot.buddy-boot-slow .slow {
+    #tooti-boot.tooti-boot-slow .slow {
       display: block;
     }
-    #buddy-boot .slow span {
+    #tooti-boot .slow span {
       display: block;
     }
-    #buddy-boot .slow button {
+    #tooti-boot .slow button {
       display: block;
       margin: 14px auto;
       padding: 10px 20px;
@@ -80,23 +80,23 @@
       font: inherit;
       font-weight: 600;
     }
-    #buddy-boot .slow small {
+    #tooti-boot .slow small {
       opacity: 0.6;
       overflow-wrap: anywhere;
     }
-    @keyframes buddy-spin {
+    @keyframes tooti-spin {
       to { transform: rotate(360deg); }
     }
   </style>
 </head>
 <body>
-  <div id="buddy-boot" aria-busy="true" aria-live="polite">
-    <div class="mark">Buddy</div>
+  <div id="tooti-boot" aria-busy="true" aria-live="polite">
+    <div class="mark">Tooti</div>
     <div class="ring" role="progressbar" aria-label="Loading"></div>
     <div class="slow">
-      <span id="buddy-boot-text" dir="auto">Buddy is taking longer than usual to start.</span>
-      <button type="button" id="buddy-boot-again">Try again</button>
-      <small id="buddy-boot-why" dir="ltr"></small>
+      <span id="tooti-boot-text" dir="auto">Tooti is taking longer than usual to start.</span>
+      <button type="button" id="tooti-boot-again">Try again</button>
+      <small id="tooti-boot-why" dir="ltr"></small>
     </div>
   </div>
 
@@ -113,8 +113,8 @@
     // The splash never spins for good without a word: after 20 seconds it offers to try again, and says what went
     // wrong when the browser told (a script that did not load, an error on the way).
     (function () {
-      var boot = document.getElementById('buddy-boot');
-      var why = document.getElementById('buddy-boot-why');
+      var boot = document.getElementById('tooti-boot');
+      var why = document.getElementById('tooti-boot-why');
       function failed(event) {
         var from = event.target;
         if (from && from.dataset && 'optional' in from.dataset) return;
@@ -124,14 +124,14 @@
       window.addEventListener('error', failed, true);
       window.addEventListener('unhandledrejection', failed);
       if ((navigator.language || '').slice(0, 2) === 'fa') {
-        document.getElementById('buddy-boot-text').textContent = 'باز شدن بادی بیشتر از همیشه طول کشیده است.';
-        document.getElementById('buddy-boot-again').textContent = 'تلاش دوباره';
+        document.getElementById('tooti-boot-text').textContent = 'باز شدن طوطی بیشتر از همیشه طول کشیده است.';
+        document.getElementById('tooti-boot-again').textContent = 'تلاش دوباره';
       }
-      document.getElementById('buddy-boot-again').addEventListener('click', function () { location.reload(); });
-      function say() { boot.classList.add('buddy-boot-slow'); }
+      document.getElementById('tooti-boot-again').addEventListener('click', function () { location.reload(); });
+      function say() { boot.classList.add('tooti-boot-slow'); }
       var slow = setTimeout(say, 20000);
       // For flutter_bootstrap.js, which fetches the app: how much of it is here, and that it gave up.
-      window.buddyBoot = {
+      window.tootiBoot = {
         progress: function (part) { why.textContent = Math.floor(part * 100) + '%'; },
         failed: function (message) { why.textContent = 'Not loaded: ' + message; say(); }
       };
@@ -144,9 +144,9 @@
 
     // Drop the HTML splash once Flutter paints its first frame.
     window.addEventListener('flutter-first-frame', function () {
-      var boot = document.getElementById('buddy-boot');
+      var boot = document.getElementById('tooti-boot');
       if (!boot) return;
-      boot.classList.add('buddy-boot-hide');
+      boot.classList.add('tooti-boot-hide');
       setTimeout(function () { boot.remove(); }, 220);
     });
   </script>

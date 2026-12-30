@@ -366,7 +366,7 @@ abstract final class DefaultThemePacks {
       id: id,
       name: name,
       description: description,
-      author: 'Buddy',
+      author: 'Tooti',
       previewColors: preview,
       builtin: true,
     ),

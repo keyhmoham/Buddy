@@ -1,7 +1,7 @@
-import 'package:buddy/src/core/network/node_address.dart';
-import 'package:buddy/src/shared/widgets/network_content_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/network/node_address.dart';
+import 'package:tooti/src/shared/widgets/network_content_image.dart';
 
 void main() {
   const fileUrl = 'https://node.example/v1/files/00000000000000010000000000000001/content';

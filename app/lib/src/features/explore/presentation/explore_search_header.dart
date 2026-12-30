@@ -150,7 +150,7 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
       textInputAction: TextInputAction.search,
       onChanged: c.setQuery,
       onSubmitted: (_) => c.submit(),
-      hintText: inlineText(context, 'Search or ask Buddy', 'جستجو یا پرسش از بادی'),
+      hintText: inlineText(context, 'Search or ask Tooti', 'جستجو یا پرسش از طوطی'),
       trailing: c.query.isNotEmpty
           ? RoundAction(
               icon: AppIcons.close,

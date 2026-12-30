@@ -1,5 +1,5 @@
-import 'package:buddy/src/data/local_messenger/local_aware_agent_api.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/data/local_messenger/local_aware_agent_api.dart';
 
 void main() {
   test('only the key of a chat on this device is recognised', () {

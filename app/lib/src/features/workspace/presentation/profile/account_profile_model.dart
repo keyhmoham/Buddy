@@ -1,4 +1,4 @@
-import '../../../../data/services/buddy_service.dart';
+import '../../../../data/services/tooti_service.dart';
 import '../../../../domain/models/profile.dart';
 import '../../../../shared/profile/profile_model.dart';
 import '../../../posts/presentation/author_posts.dart';
@@ -9,7 +9,7 @@ class AccountProfileModel extends ProfileModel with AuthorPosts {
   AccountProfileModel({required this.service, required this.me, required this.accountId, this.handle = ''});
 
   @override
-  final BuddyService service;
+  final TootiService service;
   final String me;
 
   /// Empty when only the [handle] is known.

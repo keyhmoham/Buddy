@@ -11,7 +11,7 @@ typedef LibraryPin = ({String room, DeskPin pin});
 /// The windows pinned in the rooms of a space, by its id: read when the space
 /// is looked at. A room that does not answer is left out.
 final libraryPinsProvider = FutureProvider.autoDispose.family<List<LibraryPin>, String>((ref, space) async {
-  final service = ref.watch(buddyServiceProvider);
+  final service = ref.watch(tootiServiceProvider);
   final desks = ref.watch(deskApiProvider);
   final rooms = await service.fetchRoomsForSpace(space).catchError((_) => const <Never>[]);
   Future<List<LibraryPin>> read(String id, String name) async {

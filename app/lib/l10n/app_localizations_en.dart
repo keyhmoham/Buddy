@@ -1209,7 +1209,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trustDomain => 'Trust domain';
 
   @override
-  String get eGBuddyInternal => 'e.g. buddy.internal';
+  String get eGTootiInternal => 'e.g. tooti.internal';
 
   @override
   String get jwksBundleUrl => 'JWKS bundle URL';
@@ -1397,8 +1397,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speechTts => 'Speech (TTS)';
 
   @override
-  String get speaksBuddySReplyAloudMark =>
-      'Speaks Buddy\'s reply aloud. Mark a model \"Speech\" on the Models page (e.g. kokoro). Optional voice name is passed to the provider.';
+  String get speaksTootiSReplyAloudMark =>
+      'Speaks Tooti\'s reply aloud. Mark a model \"Speech\" on the Models page (e.g. kokoro). Optional voice name is passed to the provider.';
 
   @override
   String get liveRealtime => 'Live (realtime)';
@@ -1584,7 +1584,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get forAProviderThatWillNot =>
-      'For a provider that will not register Buddy by itself: create an OAuth client there, then save it here. People sign in with it; its secret stays on the node.';
+      'For a provider that will not register Tooti by itself: create an OAuth client there, then save it here. People sign in with it; its secret stays on the node.';
 
   @override
   String get redirectAddress => 'Redirect address';
@@ -2590,7 +2590,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get isolatedByDefaultBridgingLetsThat =>
-      'Isolated by default. Bridging lets that platform and main Buddy see each other; platforms never see each other.';
+      'Isolated by default. Bridging lets that platform and main Tooti see each other; platforms never see each other.';
 
   @override
   String get noPlatformsYet => 'No platforms yet.';
@@ -2599,7 +2599,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platform => 'Platform';
 
   @override
-  String get mainBuddy => 'Main Buddy';
+  String get mainTooti => 'Main Tooti';
 
   @override
   String get bridged => 'Bridged';
@@ -2611,7 +2611,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get isolate => 'Isolate';
 
   @override
-  String get bridgeToBuddy => 'Bridge to Buddy';
+  String get bridgeToTooti => 'Bridge to Tooti';
 
   @override
   String get noRequestsYet => 'No requests yet.';
@@ -3125,7 +3125,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noAiLogRows => 'No AI log rows';
 
   @override
-  String get questionsPeopleAskTheirBuddyAppear => 'Questions people ask their Buddy appear here.';
+  String get questionsPeopleAskTheirTootiAppear => 'Questions people ask their Tooti appear here.';
 
   @override
   String get recentAiActivity => 'Recent AI activity';
@@ -3414,7 +3414,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get suspicious => 'Suspicious';
 
   @override
-  String get payTheCreatorOutsideBuddyFirst => 'Pay the creator outside Buddy first, then record the transfer here.';
+  String get payTheCreatorOutsideTootiFirst => 'Pay the creator outside Tooti first, then record the transfer here.';
 
   @override
   String get theReservedAmountGoesBackTo => 'The reserved amount goes back to the creator’s wallet.';
@@ -4314,7 +4314,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformApi => 'Platform API';
 
   @override
-  String get everyNonAdminActionForA => 'Every non-admin action for a full Buddy client';
+  String get everyNonAdminActionForA => 'Every non-admin action for a full Tooti client';
 
   @override
   String get workflows => 'Workflows';
@@ -4470,7 +4470,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get agentsApps => 'Agents & apps';
 
   @override
-  String get bridgedToMainBuddyYourUsers => 'Bridged to main Buddy: your users and Buddy users can see each other.';
+  String get bridgedToMainTootiYourUsers => 'Bridged to main Tooti: your users and Tooti users can see each other.';
 
   @override
   String get isolatedOnlyThisPlatformSAccounts => 'Isolated: only this platform’s accounts see its spaces and agents.';
@@ -6212,7 +6212,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can close this: once Bale confirms the payment the credits are added to your wallet on their own.';
 
   @override
-  String get howPeopleSeeYouAcrossBuddy => 'How people see you across Buddy.';
+  String get howPeopleSeeYouAcrossTooti => 'How people see you across Tooti.';
 
   @override
   String get saveProfile => 'Save profile';
@@ -6620,7 +6620,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get aboutBuddy => 'About Buddy';
+  String get aboutTooti => 'About Tooti';
 
   @override
   String get pricingAndHowItWorks => 'Pricing and how it works';
@@ -6704,7 +6704,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get biometricUnlock => 'Biometric unlock';
 
   @override
-  String get useFingerprintOrFaceToOpen => 'Use fingerprint or face to open Buddy';
+  String get useFingerprintOrFaceToOpen => 'Use fingerprint or face to open Tooti';
 
   @override
   String get passkeysAndTwoFactor => 'Passkeys and two-factor';
@@ -6716,7 +6716,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareAnonymousAnalytics => 'Share anonymous analytics';
 
   @override
-  String get helpsImproveBuddyNeverIncludesYour => 'Helps improve Buddy. Never includes your content';
+  String get helpsImproveTootiNeverIncludesYour => 'Helps improve Tooti. Never includes your content';
 
   @override
   String get exportYourData => 'Export your data';
@@ -7108,7 +7108,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get allowTheMicrophoneForBuddyTo => 'Allow the microphone for Buddy to dictate.';
+  String get allowTheMicrophoneForTootiTo => 'Allow the microphone for Tooti to dictate.';
 
   @override
   String get dictate => 'Dictate';
@@ -7182,8 +7182,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onceADay => 'Once a day';
 
   @override
-  String sendThisToTheBuddyApp(Object value, Object value2) {
-    return 'Send this to the Buddy app in $value within $value2 minutes:';
+  String sendThisToTheTootiApp(Object value, Object value2) {
+    return 'Send this to the Tooti app in $value within $value2 minutes:';
   }
 
   @override
@@ -7452,7 +7452,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get searchAllOfBuddy => 'Search all of Buddy…';
+  String get searchAllOfTooti => 'Search all of Tooti…';
 
   @override
   String inLabel(Object workspace) {
@@ -7460,7 +7460,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get exploreBuddy => 'Explore Buddy';
+  String get exploreTooti => 'Explore Tooti';
 
   @override
   String get publicSpace => 'Public space';
@@ -7498,7 +7498,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tryAnotherQueryOrClearFilters => 'Try another query or clear filters.';
 
   @override
-  String get personOnBuddy => 'Person on Buddy';
+  String get personOnTooti => 'Person on Tooti';
 
   @override
   String get room2 => 'Room';
@@ -7614,13 +7614,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get private => 'Private';
 
   @override
-  String onBuddy(Object name, Object handle) {
-    return '$name (@$handle) on Buddy';
+  String onTooti(Object name, Object handle) {
+    return '$name (@$handle) on Tooti';
   }
 
   @override
-  String onBuddy2(Object singular, Object name) {
-    return '$singular \"$name\" on Buddy';
+  String onTooti2(Object singular, Object name) {
+    return '$singular \"$name\" on Tooti';
   }
 
   @override
@@ -8724,8 +8724,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newPost => 'New post';
 
   @override
-  String couldNotOpenDecillionAssistant3(Object buddyError) {
-    return 'Could not open Decillion assistant: $buddyError';
+  String couldNotOpenDecillionAssistant3(Object tootiError) {
+    return 'Could not open Decillion assistant: $tootiError';
   }
 
   @override
@@ -8925,7 +8925,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pasteAWebAddressOnPublish =>
-      'Paste a web address. On publish it is saved on Buddy and readers load it from here, not the original link.';
+      'Paste a web address. On publish it is saved on Tooti and readers load it from here, not the original link.';
 
   @override
   String get agentName => 'Agent name';
@@ -9032,12 +9032,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get report => 'Report';
 
   @override
-  String onBuddy3(Object byline, Object text) {
-    return '$byline on Buddy:\n\n$text';
+  String onTooti3(Object byline, Object text) {
+    return '$byline on Tooti:\n\n$text';
   }
 
   @override
-  String get aPostOnBuddy => 'A post on Buddy';
+  String get aPostOnTooti => 'A post on Tooti';
 
   @override
   String get sharingIsNotAvailableHereThe2 => 'Sharing is not available here; the post was copied';
@@ -10214,8 +10214,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get theDesktopDidNotSayWhere => 'The desktop did not say where it is.';
 
   @override
-  String get buddyIsFreeToStartBuy =>
-      'Buddy is free to start. Buy credits for agent work, models and compute. Granted and purchased credits appear in your wallet; projects spend from the balance of whoever pays for the work.';
+  String get tootiIsFreeToStartBuy =>
+      'Tooti is free to start. Buy credits for agent work, models and compute. Granted and purchased credits appear in your wallet; projects spend from the balance of whoever pays for the work.';
 
   @override
   String get enterTheDockerImage => 'Enter the docker image.';
@@ -11509,7 +11509,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addABlock => 'Add a block';
 
   @override
-  String get whatBuddyIsFor => 'Your chats, your work and your agents in one place';
+  String get whatTootiIsFor => 'Your chats, your work and your agents in one place';
 
   @override
   String get emptyMessage => 'No text';

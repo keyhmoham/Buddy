@@ -12,10 +12,10 @@ import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
+import '../../../../design/widgets/docked_panel.dart';
 import '../../../../design/widgets/page_tiles.dart';
 import '../../../../design/widgets/row_parts.dart';
 import 'device_location.dart';
-import '../../../../design/widgets/docked_panel.dart';
 
 export '../../../../core/map/geocoder.dart' show MapPlace;
 

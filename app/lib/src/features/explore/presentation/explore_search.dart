@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import '../../../core/cache/read_cache.dart';
 import '../../../core/l10n/inline_text.dart';
 import '../../../data/repositories/messenger_repository.dart';
-import '../../../data/services/buddy_service.dart';
 import '../../../data/services/messenger_api.dart';
+import '../../../data/services/tooti_service.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/found_at.dart';
@@ -30,10 +30,10 @@ String exploreScopeLabel(BuildContext context, ExploreScope s) => switch (s) {
   ExploreScope.apps => inlineText(context, 'Apps', 'برنامه‌ها'),
 };
 
-/// What Buddy itself has answers of.
+/// What Tooti itself has answers of.
 enum HitKind { chats, spaces, people, posts, agents, apps, themes, tasks }
 
-/// Buddy's own kinds on a tab.
+/// Tooti's own kinds on a tab.
 Set<HitKind> hitKindsOf(ExploreScope s) => switch (s) {
   ExploreScope.all => {...HitKind.values},
   ExploreScope.chats => const {HitKind.chats, HitKind.spaces},
@@ -150,14 +150,14 @@ class ExploreSearchController extends ChangeNotifier {
   List<String> get findKinds =>
       _scope != ExploreScope.chats || _chats == allChats ? findKindsOf(_scope) : [_onMedia ? FindKinds.media : _chats];
 
-  /// Whether the page shows Buddy's own answers: not when it is narrowed to
+  /// Whether the page shows Tooti's own answers: not when it is narrowed to
   /// messages or media.
   bool get showsOwn => _scope != ExploreScope.chats || _chats == allChats;
 
   /// The person pressed search: the words go to the messengers too.
   void submit() => network?.submit();
 
-  final BuddyService _service;
+  final TootiService _service;
 
   /// The person's messengers; null when this node or build has none.
   final MessengerRepository? messengers;

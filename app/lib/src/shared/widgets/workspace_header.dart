@@ -15,7 +15,7 @@ import 'floating_app_bar_layout.dart';
 ButtonStyle _barIconStyle(BuildContext context) => context.barIconButtonStyle(iconSize: context.iconSize(18));
 
 /// Shared floating top app bar of the workspace and the feed: a long glass
-/// pill over the page. BUDDY sits in the middle. On the right: the widgets /
+/// pill over the page. TOOTI sits in the middle. On the right: the widgets /
 /// windows library, and on wide screens the account avatar beside it. Phones
 /// hide the avatar (profile lives in Home's You tab). On the workspace the
 /// left edge is a Home pill that returns to the chats list. On the feed the
@@ -225,7 +225,7 @@ class WorkspaceHeader extends StatelessWidget {
     ];
     final centerItems = <Widget>[
       Text(
-        'Buddy',
+        'Tooti',
         maxLines: 1,
         style: TextStyle(
           fontSize: compact ? context.text.label : context.text.body,

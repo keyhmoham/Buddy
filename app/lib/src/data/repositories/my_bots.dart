@@ -13,7 +13,7 @@ class MyBots extends AsyncNotifier<List<Bot>> {
     ref
       ..watch(accountIdProvider)
       ..follow(const {'bots'});
-    return ref.watch(buddyServiceProvider).fetchBots(limit: 200);
+    return ref.watch(tootiServiceProvider).fetchBots(limit: 200);
   }
 
   /// Reads them again; the ones that are known stay meanwhile.

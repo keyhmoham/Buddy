@@ -250,7 +250,7 @@ class _NotificationRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final title = note.title.isEmpty ? 'Buddy' : note.title;
+    final title = note.title.isEmpty ? 'Tooti' : note.title;
     return AppRow(
       leading: AppAvatar(title),
       title: title,

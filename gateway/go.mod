@@ -1,4 +1,4 @@
-module github.com/keyhmoham/buddy/gateway
+module github.com/keyhmoham/tooti/gateway
 
 go 1.26.0
 

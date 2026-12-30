@@ -1,5 +1,5 @@
-import 'package:buddy/src/shared/agui/replies.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/shared/agui/replies.dart';
 
 void main() {
   test('the last line offers replies, and is not shown', () {

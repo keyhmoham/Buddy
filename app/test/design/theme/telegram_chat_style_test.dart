@@ -1,6 +1,6 @@
-import 'package:buddy/src/design/theme/telegram_chat_style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/theme/telegram_chat_style.dart';
 
 void main() {
   const rect = Rect.fromLTWH(20, 10, 200, 60);

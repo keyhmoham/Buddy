@@ -1,16 +1,16 @@
-import 'package:buddy/src/data/repositories/messenger_repository.dart';
-import 'package:buddy/src/domain/models/messenger.dart';
-import 'package:buddy/src/domain/models/messenger_group.dart';
-import 'package:buddy/src/domain/models/messenger_login.dart';
-import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
-import 'package:buddy/src/features/messengers/presentation/profile/chat_profile.dart';
-import 'package:buddy/src/features/messengers/presentation/profile/group_profile.dart';
-import 'package:buddy/src/features/messengers/presentation/profile/person_profile.dart';
-import 'package:buddy/src/features/messengers/presentation/profile/profile_words.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/data/repositories/messenger_repository.dart';
+import 'package:tooti/src/domain/models/messenger.dart';
+import 'package:tooti/src/domain/models/messenger_group.dart';
+import 'package:tooti/src/domain/models/messenger_login.dart';
+import 'package:tooti/src/features/messengers/presentation/bridged_room_page.dart';
+import 'package:tooti/src/features/messengers/presentation/profile/chat_profile.dart';
+import 'package:tooti/src/features/messengers/presentation/profile/group_profile.dart';
+import 'package:tooti/src/features/messengers/presentation/profile/person_profile.dart';
+import 'package:tooti/src/features/messengers/presentation/profile/profile_words.dart';
 
 import 'fakes.dart';
 import 'themed.dart';

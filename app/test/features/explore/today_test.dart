@@ -1,19 +1,19 @@
-import 'package:buddy/src/core/l10n/l10n.dart';
-import 'package:buddy/src/core/live/live_event.dart';
-import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
-import 'package:buddy/src/features/assistant/presentation/tasks_panel.dart';
-import 'package:buddy/src/features/assistant/presentation/today.dart';
-import 'package:buddy/src/features/explore/presentation/explore_landing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/l10n/l10n.dart';
+import 'package:tooti/src/core/live/live_event.dart';
+import 'package:tooti/src/core/network/api_client.dart';
+import 'package:tooti/src/design/widgets/segmented_tab_bar.dart';
+import 'package:tooti/src/features/assistant/presentation/tasks_panel.dart';
+import 'package:tooti/src/features/assistant/presentation/today.dart';
+import 'package:tooti/src/features/explore/presentation/explore_landing.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 /// A node with a task that needs the person, a working
 /// one, a suggestion, a finished one, and a brief with a meeting.
-class _Node extends FakeBuddyService {
+class _Node extends FakeTootiService {
   final calls = <String>[];
   bool away = false;
   final bodies = <String, Map<String, dynamic>>{};
@@ -66,7 +66,7 @@ class _Node extends FakeBuddyService {
 }
 
 /// The card of Explore over [node], loaded.
-Future<TestApp> pumpCard(WidgetTester tester, FakeBuddyService node, {Locale locale = const Locale('en')}) async {
+Future<TestApp> pumpCard(WidgetTester tester, FakeTootiService node, {Locale locale = const Locale('en')}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -86,7 +86,7 @@ Future<TestApp> pumpCard(WidgetTester tester, FakeBuddyService node, {Locale loc
 }
 
 /// The Today page over [node].
-Future<void> pumpPage(WidgetTester tester, FakeBuddyService node) async {
+Future<void> pumpPage(WidgetTester tester, FakeTootiService node) async {
   tester.view.physicalSize = const Size(390, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -222,7 +222,7 @@ class _Growing extends _Node {
   }
 }
 
-class _Empty extends FakeBuddyService {
+class _Empty extends FakeTootiService {
   @override
   Future<dynamic> invokeAction(
     String namespace,
@@ -239,7 +239,7 @@ class _Empty extends FakeBuddyService {
   };
 }
 
-class _NoProactive extends FakeBuddyService {
+class _NoProactive extends FakeTootiService {
   @override
   Future<dynamic> invokeAction(
     String namespace,

@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buddy/src/design/tokens/app_text.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/tokens/app_text.dart';
 
 /// The rules that keep every page of the app one design. They read the source,
 /// so a new page that brings a size, a corner or an icon of its own fails here

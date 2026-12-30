@@ -1,18 +1,18 @@
 import 'dart:convert';
 
-import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/data/providers.dart';
-import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
-import 'package:buddy/src/data/repositories/messenger_repository.dart';
-import 'package:buddy/src/data/services/buddy_service.dart';
-import 'package:buddy/src/features/desk/presentation/desk_layout_switch.dart';
-import 'package:buddy/src/features/desk/presentation/free_desk.dart';
-import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:tooti/src/core/network/api_client.dart';
+import 'package:tooti/src/core/network/session_store.dart';
+import 'package:tooti/src/data/providers.dart';
+import 'package:tooti/src/data/repositories/agent_overlay_repository.dart';
+import 'package:tooti/src/data/repositories/messenger_repository.dart';
+import 'package:tooti/src/data/services/tooti_service.dart';
+import 'package:tooti/src/features/desk/presentation/desk_layout_switch.dart';
+import 'package:tooti/src/features/desk/presentation/free_desk.dart';
+import 'package:tooti/src/features/messengers/presentation/bridged_room_page.dart';
 
 import '../../support/test_app.dart';
 import 'fakes.dart';
@@ -62,7 +62,7 @@ class _Node {
 }
 
 TestApp _deps(_Node node, FakeMessengerApi api) {
-  final service = BuddyService(BuddyApiClient(baseUrl: 'http://node', httpClient: MockClient(node.handle)));
+  final service = TootiService(TootiApiClient(baseUrl: 'http://node', httpClient: MockClient(node.handle)));
   final d = TestApp(
     service,
     messengerApi: api,

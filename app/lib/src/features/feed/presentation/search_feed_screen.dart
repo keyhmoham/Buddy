@@ -46,7 +46,7 @@ import 'followed_posts.dart';
 import 'following_page.dart';
 import 'home_tab_bar.dart';
 
-/// Landing page. On a wide screen the feed sits to the left of Buddy
+/// Landing page. On a wide screen the feed sits to the left of Tooti
 /// (chat + desk), which fills the right side. On a phone a floating pill
 /// switches Chats, Explore and You, with the Decillion assistant's own round
 /// button beside it: it opens the assistant's chat / desk page as a bottom
@@ -118,7 +118,7 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen> with Ticker
       HomeMobileTab.you => FeatureSlots.homeYou,
     };
     exploreSearch = ExploreSearchController(
-      ref.read(buddyServiceProvider),
+      ref.read(tootiServiceProvider),
       messengers: ref.read(messengersProvider),
       today: () => ref.read(todayProvider).tasks,
     )..addListener(_onSearchChanged);
@@ -198,7 +198,7 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen> with Ticker
       await showAppSheet<void>(
         context,
         Builder(
-          builder: (sheet) => _buddyPane(
+          builder: (sheet) => _tootiPane(
             bottomInset: MediaQuery.viewPaddingOf(context).bottom,
             initialDraft: draft,
             onBack: () => Navigator.of(sheet).maybePop(),
@@ -269,7 +269,7 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen> with Ticker
     if (chat == null) {
       return KeyedSubtree(
         key: ValueKey('assistant-$_drafts'),
-        child: _buddyPane(bottomInset: 0, initialDraft: _draft),
+        child: _tootiPane(bottomInset: 0, initialDraft: _draft),
       );
     }
     final key = ValueKey('${chat.spaceId}/${chat.roomId}');
@@ -302,7 +302,7 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen> with Ticker
   ///
   /// [topInset] clears the floating app bar on a phone, where the assistant
   /// is a tab under it; the wide layouts draw their bar in the page column.
-  Widget _buddyPane({
+  Widget _tootiPane({
     required double bottomInset,
     double topInset = 0,
     VoidCallback? onBack,
@@ -553,7 +553,7 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen> with Ticker
       unreadNotifications: 0,
       handle: session.session?.handle ?? '',
       accountId: session.accountId,
-      avatar: ref.read(buddyServiceProvider).avatarImage(session.avatar),
+      avatar: ref.read(tootiServiceProvider).avatarImage(session.avatar),
       // Profile and admin live in Settings. Widgets stays: pinned windows
       // are not a settings section.
       onOpenWidgetsLibrary: _openWidgets,

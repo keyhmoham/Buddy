@@ -37,7 +37,7 @@ class BrainStatusNotifier extends Notifier<BrainStatus> {
 
   Future<void> _read() async {
     try {
-      final chat = await ref.read(buddyServiceProvider).dmListSelf();
+      final chat = await ref.read(tootiServiceProvider).dmListSelf();
       if (!ref.mounted) return;
       final working = chat['agents_working'];
       var logins = const <LoginCard>[];

@@ -1,6 +1,6 @@
-import 'package:buddy/src/domain/models/chat_summary.dart';
-import 'package:buddy/src/features/messengers/presentation/network_badges.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/chat_summary.dart';
+import 'package:tooti/src/features/messengers/presentation/network_badges.dart';
 
 ChatSummary chat(String id, {String network = ''}) =>
     ChatSummary(spaceId: network.isEmpty ? 's$id' : 'bridge:$network', roomId: id, direct: true, network: network);

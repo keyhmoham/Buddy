@@ -1,22 +1,22 @@
 import 'dart:async';
 
-import 'package:buddy/src/core/live/live_event.dart';
-import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/domain/models/chat_summary.dart';
-import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/domain/models/room_work.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/core/live/live_event.dart';
+import 'package:tooti/src/core/network/api_client.dart';
+import 'package:tooti/src/design/tokens/app_icons.dart';
+import 'package:tooti/src/domain/models/chat_summary.dart';
+import 'package:tooti/src/domain/models/room_message.dart';
+import 'package:tooti/src/domain/models/room_work.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../navigation.dart';
 import '../../support/test_app.dart';
 
 typedef _Page = ({List<RoomMessage> messages, String working, String workingDetail, bool hasMore});
 
-class _Service extends FakeBuddyService {
+class _Service extends FakeTootiService {
   Completer<_Page>? pending;
   int pendingCalls = 0;
   bool failSending = false;
@@ -55,7 +55,7 @@ class _Service extends FakeBuddyService {
 
 RoomMessage _message(String id, String room, String body) => RoomMessage(
   id: id,
-  spaceId: FakeBuddyService.atlasId,
+  spaceId: FakeTootiService.atlasId,
   roomId: room,
   senderId: '00000000000000010000000000000099',
   body: body,
@@ -69,7 +69,7 @@ void main() {
   /// saying that the room changed.
   Future<VoidCallback> open(WidgetTester tester, _Service service) async {
     SharedPreferences.setMockInitialValues({
-      'buddy.session':
+      'tooti.session':
           '{"account_id":"00000000000000010000000000000001","handle":"test",'
           '"token":"x","private_key":"","public_key":"",'
           '"home_space_id":"00000000000000010000000000000002"}',
@@ -80,7 +80,7 @@ void main() {
     await tester.pumpWidget(app.app);
     await tester.pumpAndSettle();
     await openSpaceRoom(tester);
-    return () => app.live.deliver(const LiveEvent('room', space: FakeBuddyService.atlasId, room: 'a1'));
+    return () => app.live.deliver(const LiveEvent('room', space: FakeTootiService.atlasId, room: 'a1'));
   }
 
   testWidgets('the room\'s Work button shows what its agents did', (tester) async {
@@ -137,10 +137,10 @@ void main() {
 
   testWidgets('same-size message page rotation updates the visible conversation', (tester) async {
     final service = _Service();
-    service.roomMessages['${FakeBuddyService.atlasId}/a1'] = [_message('old', 'a1', 'Old delivery')];
+    service.roomMessages['${FakeTootiService.atlasId}/a1'] = [_message('old', 'a1', 'Old delivery')];
     final changed = await open(tester, service);
     expect(find.textContaining('Old delivery'), findsOneWidget);
-    service.roomMessages['${FakeBuddyService.atlasId}/a1'] = [_message('new', 'a1', 'Corrected delivery')];
+    service.roomMessages['${FakeTootiService.atlasId}/a1'] = [_message('new', 'a1', 'Corrected delivery')];
     changed();
     await tester.pump();
     await tester.pump();
@@ -151,10 +151,10 @@ void main() {
 
   testWidgets('late room response cannot replace a different room or its composer', (tester) async {
     final service = _Service();
-    service.roomMessages['${FakeBuddyService.atlasId}/a2'] = [_message('ideas', 'a2', 'Ideas room content')];
+    service.roomMessages['${FakeTootiService.atlasId}/a2'] = [_message('ideas', 'a2', 'Ideas room content')];
     service.chats.add(
       ChatSummary(
-        spaceId: FakeBuddyService.atlasId,
+        spaceId: FakeTootiService.atlasId,
         roomId: 'a2',
         spaceName: 'Atlas Collective',
         roomName: 'Ideas',

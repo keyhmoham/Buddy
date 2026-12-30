@@ -1,9 +1,9 @@
-import 'package:buddy/src/design/standards/contrast.dart';
-import 'package:buddy/src/design/standards/guard.dart';
-import 'package:buddy/src/design/standards/relation.dart';
-import 'package:buddy/src/design/standards/rule.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/standards/contrast.dart';
+import 'package:tooti/src/design/standards/guard.dart';
+import 'package:tooti/src/design/standards/relation.dart';
+import 'package:tooti/src/design/standards/rule.dart';
 
 const _why = 'because';
 const _source = StandardSource.rendering;

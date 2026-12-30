@@ -32,7 +32,7 @@ abstract class DeveloperPageState<T extends DeveloperPage> extends ConsumerState
   Json get data => ref.read(read).value ?? const {};
 
   Future<Json> call(String action, [Json body = const {}]) =>
-      ref.read(buddyServiceProvider).developer(action, {'org': widget.org, ...body});
+      ref.read(tootiServiceProvider).developer(action, {'org': widget.org, ...body});
 
   Future<void> reload() async {
     ref.invalidate(read);

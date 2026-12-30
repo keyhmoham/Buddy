@@ -9,6 +9,7 @@ import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
 import '../../../../design/widgets/corner_clip.dart';
+import '../../../../design/widgets/docked_panel.dart';
 import '../../../../design/widgets/page_app_bar.dart';
 import '../../../../design/widgets/page_metrics.dart';
 import '../../../../design/widgets/page_parts.dart';
@@ -17,7 +18,6 @@ import '../../../../design/widgets/row_parts.dart';
 import '../../../../domain/models/messenger.dart';
 import '../../data/network_reads.dart';
 import '../chat_media_list.dart';
-import '../../../../design/widgets/docked_panel.dart';
 
 /// The newest pictures of a chat on its profile, with a way to all of them and
 /// to its links. Draws nothing until the network answered, and nothing when it

@@ -6,7 +6,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import '../../core/l10n/l10n.dart';
 
 /// Owns the native/provider SDK sessions and emits identity tokens that the
-/// Buddy backend exchanges for a platform session.
+/// Tooti backend exchanges for a platform session.
 class FederatedSignIn {
   FederatedSignIn._();
 

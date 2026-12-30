@@ -14,7 +14,7 @@ import '../tokens/design_palette.dart';
 /// to the platform store on Android, iOS, macOS, Windows, and Linux, and to
 /// `localStorage` on the web, so the choice survives a restart everywhere.
 class AppSettingsController extends ChangeNotifier {
-  static const storageKey = 'buddy.theme';
+  static const storageKey = 'tooti.theme';
 
   /// The accent of the app's own design.
   static const defaultAccent = DesignPalette.standardAccent;

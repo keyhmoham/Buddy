@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:buddy/src/data/local_messenger/node_browser_net.dart';
-import 'package:buddy/src/data/local_messenger/protocol.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/data/local_messenger/node_browser_net.dart';
+import 'package:tooti/src/data/local_messenger/protocol.dart';
 
 class _NoSockets implements DeviceNet {
   @override

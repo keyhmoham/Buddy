@@ -11,7 +11,7 @@ import '../../domain/models/bot.dart';
 import '../../domain/models/chat_summary.dart';
 import '../../domain/models/space.dart';
 import '../providers.dart';
-import '../services/buddy_service.dart';
+import '../services/tooti_service.dart';
 import 'my_bots.dart';
 import 'notify_prefs.dart';
 import 'read_marks.dart';
@@ -81,7 +81,7 @@ class ChatsNotifier extends Notifier<Chats> {
   final Set<String> _ended = {};
   final Map<String, Object> _failed = {};
 
-  BuddyService get _service => ref.read(buddyServiceProvider);
+  TootiService get _service => ref.read(tootiServiceProvider);
 
   @override
   Chats build() {

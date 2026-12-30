@@ -108,7 +108,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   /// asks what they work on; the setup checklist then shows what is left.
   Future<void> _firstDay() async {
     try {
-      final out = await ref.read(buddyServiceProvider).invokeAction('proactive', 'first_day');
+      final out = await ref.read(tootiServiceProvider).invokeAction('proactive', 'first_day');
       if (!mounted || out is! Map || out['started'] != true) return;
       await openPanel(context, const SetupPanel());
     } catch (_) {

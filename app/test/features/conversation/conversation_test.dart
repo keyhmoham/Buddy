@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:buddy/src/core/live/live_event.dart';
-import 'package:buddy/src/domain/models/bot.dart';
-import 'package:buddy/src/domain/models/chat_summary.dart';
-import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/features/conversation/domain/addressees.dart';
-import 'package:buddy/src/features/conversation/presentation/conversation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/live/live_event.dart';
+import 'package:tooti/src/domain/models/bot.dart';
+import 'package:tooti/src/domain/models/chat_summary.dart';
+import 'package:tooti/src/domain/models/room_message.dart';
+import 'package:tooti/src/features/conversation/domain/addressees.dart';
+import 'package:tooti/src/features/conversation/presentation/conversation.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
-class _Node extends FakeBuddyService {
+class _Node extends FakeTootiService {
   /// A node that opens a chat without saying who it is with.
   @override
   Future<ChatSummary> openDirect(String peer) async => ChatSummary(

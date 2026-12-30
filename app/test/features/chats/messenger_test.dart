@@ -1,25 +1,25 @@
 import 'dart:async';
 
-import 'package:buddy/src/app/app_shell.dart';
-import 'package:buddy/src/core/live/live_event.dart';
-import 'package:buddy/src/data/repositories/chats.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/domain/models/bot.dart';
-import 'package:buddy/src/domain/models/chat_summary.dart';
-import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/features/chats/presentation/chat_page.dart';
-import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
-import 'package:buddy/src/features/chats/presentation/new_chat_page.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
-import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
-import 'package:buddy/src/features/workspace/presentation/workspace_screen.dart';
-import 'package:buddy/src/shared/navigation/app_routes.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/app/app_shell.dart';
+import 'package:tooti/src/core/live/live_event.dart';
+import 'package:tooti/src/data/repositories/chats.dart';
+import 'package:tooti/src/design/tokens/app_icons.dart';
+import 'package:tooti/src/domain/models/bot.dart';
+import 'package:tooti/src/domain/models/chat_summary.dart';
+import 'package:tooti/src/domain/models/room_message.dart';
+import 'package:tooti/src/features/chats/presentation/chat_page.dart';
+import 'package:tooti/src/features/chats/presentation/messenger_panel.dart';
+import 'package:tooti/src/features/chats/presentation/new_chat_page.dart';
+import 'package:tooti/src/features/conversation/presentation/widgets/room_chat.dart';
+import 'package:tooti/src/features/feed/presentation/home_tab_bar.dart';
+import 'package:tooti/src/features/workspace/presentation/workspace_screen.dart';
+import 'package:tooti/src/shared/navigation/app_routes.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 Future<void> openAtlas(WidgetTester tester) async {
@@ -32,11 +32,11 @@ Future<void> openAtlas(WidgetTester tester) async {
 }
 
 /// Records what the messenger sends, and installs the direct chat's agent.
-class _MessengerService extends FakeBuddyService {
+class _MessengerService extends FakeTootiService {
   final sent = <({String space, String body, List<String> mentions, String replyTo})>[];
 
   @override
-  Future<List<Bot>> fetchSpaceBots(String spaceId) async => spaceId == FakeBuddyService.agentDirectId
+  Future<List<Bot>> fetchSpaceBots(String spaceId) async => spaceId == FakeTootiService.agentDirectId
       ? const <Bot>[
           Bot(
             id: 'bot-alpha',
@@ -59,10 +59,10 @@ class _MessengerService extends FakeBuddyService {
     String replyTo = '',
     bool voice = false,
   }) async {
-    sent.add((space: FakeBuddyService.directId, body: body, mentions: const [], replyTo: replyTo));
+    sent.add((space: FakeTootiService.directId, body: body, mentions: const [], replyTo: replyTo));
     return RoomMessage(
       id: 'dm-${sent.length}',
-      spaceId: FakeBuddyService.directId,
+      spaceId: FakeTootiService.directId,
       roomId: 'd1',
       senderId: '00000000000000010000000000000001',
       body: body,
@@ -96,13 +96,13 @@ void main() {
   /// On a wide screen the assistant is a chat page of its own beside everything else, so "the last chat page" is not
   /// the one that was opened: it is the last that is not the assistant's.
   Finder inChat(Finder finder) =>
-      find.descendant(of: find.byWidgetPredicate((w) => w is ChatPage && !w.chat.isBuddy).last, matching: finder);
+      find.descendant(of: find.byWidgetPredicate((w) => w is ChatPage && !w.chat.isTooti).last, matching: finder);
 
   late TestApp app;
 
   Future<_MessengerService> openMessenger(WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({
-      'buddy.session':
+      'tooti.session':
           '{"account_id":"00000000000000010000000000000001","handle":"test",'
           '"token":"x","private_key":"","public_key":"",'
           '"home_space_id":"00000000000000010000000000000002"}',
@@ -122,7 +122,7 @@ void main() {
 
   testWidgets('You holds the wallet and the developer API; invitations are under the bell', (tester) async {
     SharedPreferences.setMockInitialValues({
-      'buddy.session':
+      'tooti.session':
           '{"account_id":"00000000000000010000000000000001","handle":"test",'
           '"token":"x","private_key":"","public_key":"",'
           '"home_space_id":"00000000000000010000000000000002"}',
@@ -210,9 +210,9 @@ void main() {
 
   /// The home chats list (desktop rail or phone Chats tab), not the floating
   /// messenger opened from a workspace.
-  Future<void> openHomeChats(WidgetTester tester, Size size, [FakeBuddyService? service]) async {
+  Future<void> openHomeChats(WidgetTester tester, Size size, [FakeTootiService? service]) async {
     SharedPreferences.setMockInitialValues({
-      'buddy.session':
+      'tooti.session':
           '{"account_id":"00000000000000010000000000000001","handle":"test",'
           '"token":"x","private_key":"","public_key":"",'
           '"home_space_id":"00000000000000010000000000000002"}',
@@ -220,7 +220,7 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(TestApp(service ?? FakeBuddyService()).app);
+    await tester.pumpWidget(TestApp(service ?? FakeTootiService()).app);
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(
@@ -233,8 +233,8 @@ void main() {
 
   /// Enough direct chats that the list is taller than either the phone tab
   /// or the desktop rail.
-  FakeBuddyService longChatList() {
-    final service = FakeBuddyService();
+  FakeTootiService longChatList() {
+    final service = FakeTootiService();
     service.chats = [
       ...service.chats,
       for (var i = 0; i < 24; i++)
@@ -422,21 +422,21 @@ void main() {
     await tester.tap(inChat(find.byTooltip('Send')));
     await tester.pumpAndSettle();
     expect(service.sent, hasLength(1));
-    expect(service.sent.single.space, FakeBuddyService.agentDirectId);
+    expect(service.sent.single.space, FakeTootiService.agentDirectId);
     // A bare note names nobody: the founding peer of the direct space runs.
     expect(service.sent.single.mentions, isEmpty);
     // The read cursor follows the open chat.
-    expect(service.seen, contains(FakeBuddyService.agentDirectId));
+    expect(service.seen, contains(FakeTootiService.agentDirectId));
   });
 
   const me = '00000000000000010000000000000001';
   const maya = '00000000000000010000000000000042';
-  const mayaRoom = '${FakeBuddyService.directId}/d1';
+  const mayaRoom = '${FakeTootiService.directId}/d1';
 
   RoomMessage msg(String id, String sender, String body, int minute, {String replyTo = '', DateTime? editedAt}) =>
       RoomMessage(
         id: id,
-        spaceId: FakeBuddyService.directId,
+        spaceId: FakeTootiService.directId,
         roomId: 'd1',
         senderId: sender,
         body: body,
@@ -457,7 +457,7 @@ void main() {
       msg('m2', me, 'Yes, at ten', 2, replyTo: 'm1'),
       msg('m3', me, 'Bring the charts', 3, editedAt: DateTime(2026, 3, 4, 9, 4)),
     ];
-    service.chatState[FakeBuddyService.directId] = RoomChatPage(
+    service.chatState[FakeTootiService.directId] = RoomChatPage(
       typing: const ['Maya Chen'],
       peerSeenAt: DateTime(2026, 3, 4, 9, 2),
     );
@@ -588,7 +588,7 @@ void main() {
     service.chats = [
       ...service.chats,
       ChatSummary(
-        spaceId: FakeBuddyService.atlasId,
+        spaceId: FakeTootiService.atlasId,
         roomId: 'a2',
         spaceName: 'Atlas Collective',
         roomName: 'research',

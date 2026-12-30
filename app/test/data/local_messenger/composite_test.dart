@@ -1,16 +1,16 @@
 import 'dart:convert';
 
-import 'package:buddy/src/core/live/live_connection.dart';
-import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/data/local_messenger/composite_messenger_api.dart';
-import 'package:buddy/src/data/local_messenger/host_policy.dart';
-import 'package:buddy/src/data/local_messenger/local_messenger_hub.dart';
-import 'package:buddy/src/data/local_messenger/protocol.dart';
-import 'package:buddy/src/data/services/node_messenger_api.dart';
-import 'package:buddy/src/domain/models/gateway_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:tooti/src/core/live/live_connection.dart';
+import 'package:tooti/src/core/network/api_client.dart';
+import 'package:tooti/src/data/local_messenger/composite_messenger_api.dart';
+import 'package:tooti/src/data/local_messenger/host_policy.dart';
+import 'package:tooti/src/data/local_messenger/local_messenger_hub.dart';
+import 'package:tooti/src/data/local_messenger/protocol.dart';
+import 'package:tooti/src/data/services/node_messenger_api.dart';
+import 'package:tooti/src/domain/models/gateway_exception.dart';
 
 import 'engine_test.dart' show FakePlugin;
 import 'host_test.dart' show FakeNet, MemKv;
@@ -29,7 +29,7 @@ void main() {
   setUp(() async {
     calls = [];
     pluginLog = [];
-    final client = BuddyApiClient(
+    final client = TootiApiClient(
       baseUrl: 'https://node.test',
       httpClient: MockClient((req) async {
         final action = RegExp(r'/v1/messenger/([a-z_]+)$').firstMatch(req.url.path)!.group(1)!;

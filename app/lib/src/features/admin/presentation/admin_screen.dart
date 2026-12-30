@@ -75,7 +75,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     if (body == null || !mounted) return;
     try {
       var value = await ref
-          .read(buddyServiceProvider)
+          .read(tootiServiceProvider)
           .invokeAction(call.namespace, call.action, body: body, timeout: const Duration(minutes: 10));
       String? summary;
       if (call.namespace == 'bots' && call.action == 'agent_import_samples') {
@@ -87,7 +87,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
         for (var round = 0; round < 40 && remaining > 0 && mounted; round++) {
           final before = added;
           value = await ref
-              .read(buddyServiceProvider)
+              .read(tootiServiceProvider)
               .invokeAction(call.namespace, call.action, body: body, timeout: const Duration(minutes: 10));
           added += _importCount(value, 'added');
           failed += _importCount(value, 'failed');
@@ -112,7 +112,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   Future<dynamic> runDirectAction(String namespace, String action, Map<String, dynamic> body) async {
     try {
       final value = await ref
-          .read(buddyServiceProvider)
+          .read(tootiServiceProvider)
           .invokeAction(namespace, action, body: body, timeout: const Duration(minutes: 10));
       if (!mounted) return value;
       const mutations = {
@@ -237,7 +237,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                     onDirectAction: runDirectAction,
                     onNavigate: navigateToLabel,
                     onQuery: ref.read(_answers!.notifier).ask,
-                    oauthRedirectUri: McpSignIn(ref.read(buddyServiceProvider)).redirectUri,
+                    oauthRedirectUri: McpSignIn(ref.read(tootiServiceProvider)).redirectUri,
                   ),
           ),
         ),

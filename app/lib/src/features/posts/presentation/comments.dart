@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/providers.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../data/services/tooti_service.dart';
 import '../../../domain/models/post.dart';
 import '../../../domain/models/profile.dart';
 
@@ -11,7 +11,7 @@ import '../../../domain/models/profile.dart';
 final accountProvider = FutureProvider.autoDispose.family<UserProfile?, String>((ref, id) async {
   if (id.isEmpty) return null;
   try {
-    return await ref.watch(buddyServiceProvider).fetchUserProfile(id);
+    return await ref.watch(tootiServiceProvider).fetchUserProfile(id);
   } catch (_) {
     return null;
   }
@@ -27,13 +27,13 @@ class Comments extends AsyncNotifier<List<SocialPost>> {
   /// Comments whose like is on its way to the node.
   final _liking = <String>{};
 
-  BuddyService get _service => ref.read(buddyServiceProvider);
+  TootiService get _service => ref.read(tootiServiceProvider);
   String get _me => ref.read(accountIdProvider);
   List<SocialPost> get _all => state.value ?? const [];
 
   @override
   Future<List<SocialPost>> build() async {
-    final comments = await ref.watch(buddyServiceProvider).fetchComments(_post);
+    final comments = await ref.watch(tootiServiceProvider).fetchComments(_post);
     // The list is there first, then the names it came without.
     unawaited(Future(_nameAuthors));
     return comments;

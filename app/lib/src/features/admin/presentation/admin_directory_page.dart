@@ -155,7 +155,7 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              adminField(trustDomain, context.l10n.trustDomain, help: context.l10n.eGBuddyInternal),
+              adminField(trustDomain, context.l10n.trustDomain, help: context.l10n.eGTootiInternal),
               adminField(bundleUrl, context.l10n.jwksBundleUrl, help: context.l10n.eGHttpSpireOidc8008),
               adminField(audience, context.l10n.audience),
               AppSwitchCard(

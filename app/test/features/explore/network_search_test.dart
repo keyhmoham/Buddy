@@ -1,22 +1,22 @@
 import 'dart:async';
 
-import 'package:buddy/src/core/l10n/l10n.dart';
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/domain/models/gateway_exception.dart';
-import 'package:buddy/src/domain/models/messenger.dart';
-import 'package:buddy/src/domain/models/messenger_find.dart';
-import 'package:buddy/src/domain/models/messenger_group.dart';
-import 'package:buddy/src/domain/models/messenger_message.dart';
-import 'package:buddy/src/features/explore/presentation/explore_results.dart';
-import 'package:buddy/src/features/explore/presentation/explore_search.dart';
-import 'package:buddy/src/features/explore/presentation/explore_search_header.dart';
-import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
-import 'package:buddy/src/features/messengers/presentation/found/network_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/core/l10n/l10n.dart';
+import 'package:tooti/src/design/customization/default_theme_packs.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/design/tokens/app_icons.dart';
+import 'package:tooti/src/domain/models/gateway_exception.dart';
+import 'package:tooti/src/domain/models/messenger.dart';
+import 'package:tooti/src/domain/models/messenger_find.dart';
+import 'package:tooti/src/domain/models/messenger_group.dart';
+import 'package:tooti/src/domain/models/messenger_message.dart';
+import 'package:tooti/src/features/explore/presentation/explore_results.dart';
+import 'package:tooti/src/features/explore/presentation/explore_search.dart';
+import 'package:tooti/src/features/explore/presentation/explore_search_header.dart';
+import 'package:tooti/src/features/messengers/presentation/bridged_room_page.dart';
+import 'package:tooti/src/features/messengers/presentation/found/network_search.dart';
 
 import '../../support/test_app.dart';
 import '../messengers/fakes.dart';
@@ -347,7 +347,7 @@ void main() {
       expect(t.takeException(), isNull);
     });
 
-    testWidgets('the chats of the messengers are found by name beside Buddy’s own, and open', (t) async {
+    testWidgets('the chats of the messengers are found by name beside Tooti’s own, and open', (t) async {
       api.chatList = [
         chatOf(title: 'Maya Tehran', activity: DateTime(2026, 3, 5).millisecondsSinceEpoch),
         chatOf(id: 'chat2', title: 'Someone else'),
@@ -355,7 +355,7 @@ void main() {
       await pump(t);
       await type(t, 'maya', enter: false);
       expect(find.text('Maya Tehran'), findsOneWidget);
-      expect(find.text('Maya Chen'), findsWidgets, reason: 'Buddy’s own chat');
+      expect(find.text('Maya Chen'), findsWidgets, reason: 'Tooti’s own chat');
       expect(find.text('Someone else'), findsNothing);
       expect(api.asked, isEmpty);
       await t.tap(find.text('Maya Tehran'));
@@ -432,7 +432,7 @@ void main() {
       await t.pump(const Duration(seconds: 1));
       expect(api.joined, [
         'c77',
-      ], reason: 'the network knows it by the id it was found with, not by the id of the chat in Buddy');
+      ], reason: 'the network knows it by the id it was found with, not by the id of the chat in Tooti');
       expect(find.text('Join channel'), findsNothing);
       expect(deps.messengers!.visitOf('ch1'), isNull);
       await t.pumpWidget(const SizedBox());

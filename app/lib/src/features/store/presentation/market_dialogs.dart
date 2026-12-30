@@ -140,7 +140,7 @@ class _PublishDialogState extends ConsumerState<PublishDialog> {
     final price = creditsToLedger(_price);
     try {
       await ref
-          .read(buddyServiceProvider)
+          .read(tootiServiceProvider)
           .publishListing(
             botId: bot.id,
             type: type,
@@ -251,7 +251,7 @@ Future<bool> addMarketListingToSpace(BuildContext context, MarketListing listing
   final messenger = context.messenger;
   final l10n = context.l10n;
   try {
-    await context.read(buddyServiceProvider).installListing(listing.id, spaceId: choice.id);
+    await context.read(tootiServiceProvider).installListing(listing.id, spaceId: choice.id);
     messenger(l10n.addedTo(listing.name, choice.title));
     return true;
   } catch (e) {

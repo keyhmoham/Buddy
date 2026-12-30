@@ -8,6 +8,6 @@ final followsProvider = FutureProvider.autoDispose.family<List<AccountSummary>, 
   ref,
   of,
 ) {
-  final service = ref.watch(buddyServiceProvider);
+  final service = ref.watch(tootiServiceProvider);
   return of.following ? service.fetchFollowing(accountId: of.account) : service.fetchFollowers(accountId: of.account);
 });

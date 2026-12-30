@@ -1,14 +1,14 @@
-import 'package:buddy/src/design/layout/feature_visibility.dart';
-import 'package:buddy/src/design/layout/pane_layout.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/room_chat_chrome.dart';
-import 'package:buddy/src/shared/library_presence.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/layout/feature_visibility.dart';
+import 'package:tooti/src/design/layout/pane_layout.dart';
+import 'package:tooti/src/features/conversation/presentation/widgets/room_chat_chrome.dart';
+import 'package:tooti/src/shared/library_presence.dart';
 
-import '../fake_buddy_service.dart';
+import '../fake_tooti_service.dart';
 import '../support/test_app.dart';
 import 'desk/compact_desk_test.dart' show fakeDesk, window;
 
-class _Files extends FakeBuddyService {
+class _Files extends FakeTootiService {
   _Files(this.pages);
   final List<List<Map<String, dynamic>>> pages;
   int reads = 0;
@@ -26,7 +26,7 @@ class _Files extends FakeBuddyService {
   }
 }
 
-class _Notes extends FakeBuddyService {
+class _Notes extends FakeTootiService {
   _Notes(this.files);
   final Map<String, String> files;
   final reads = <String>[];
@@ -48,7 +48,7 @@ class _Notes extends FakeBuddyService {
 }
 
 /// What the drawer of room 'r' in [space] shows with [service] as the node.
-Future<Set<int>> libraryOf(FakeBuddyService service, String space, {bool whole = false, String agents = ''}) =>
+Future<Set<int>> libraryOf(FakeTootiService service, String space, {bool whole = false, String agents = ''}) =>
     TestApp(service).read(roomLibraryProvider((space: space, room: 'r', whole: whole, agents: agents)).future);
 
 void main() {

@@ -1,5 +1,5 @@
-import 'package:buddy/src/domain/models/bot.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/bot.dart';
 
 void main() {
   Bot bot({required String name, String kind = 'tool', String vmType = 'container'}) =>

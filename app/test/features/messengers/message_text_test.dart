@@ -1,7 +1,7 @@
-import 'package:buddy/src/features/messengers/presentation/chat/message_text.dart';
-import 'package:buddy/src/shared/rich_text/rich_post_blocks.dart';
-import 'package:buddy/src/shared/rich_text/rich_post_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/features/messengers/presentation/chat/message_text.dart';
+import 'package:tooti/src/shared/rich_text/rich_post_blocks.dart';
+import 'package:tooti/src/shared/rich_text/rich_post_parser.dart';
 
 void main() {
   group('when a message from a network is drawn as markdown', () {

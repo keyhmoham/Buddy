@@ -1,14 +1,14 @@
 import 'dart:typed_data';
 
-import 'package:buddy/src/core/live/live_connection.dart';
-import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
-import 'package:buddy/src/features/messengers/presentation/agent_reply.dart';
-import 'package:buddy/src/features/messengers/presentation/agent_widgets.dart';
-import 'package:buddy/src/shared/agui/agui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/live/live_connection.dart';
+import 'package:tooti/src/data/repositories/agent_overlay_repository.dart';
+import 'package:tooti/src/features/messengers/presentation/agent_reply.dart';
+import 'package:tooti/src/features/messengers/presentation/agent_widgets.dart';
+import 'package:tooti/src/shared/agui/agui.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import 'fakes.dart';
 import 'themed.dart';
 
@@ -129,7 +129,7 @@ void main() {
     });
 
     testWidgets('an approval card or Elpian program in a reply acts on that thread', (tester) async {
-      final service = FakeBuddyService();
+      final service = FakeTootiService();
       final e = AgentExchange(runId: 'r', instruction: 'x', startedAt: DateTime.now(), status: 'done', reply: 'Hello');
       await tester.pumpWidget(
         themedHost(
@@ -160,9 +160,9 @@ void main() {
       tester.view.physicalSize = const Size(420, 1200);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final service = FakeBuddyService();
+      final service = FakeTootiService();
       final file = await service.uploadFile(
-        FakeBuddyService.homeId,
+        FakeTootiService.homeId,
         name: 'report.pdf',
         mime: 'application/pdf',
         bytes: Uint8List.fromList([1, 2, 3]),

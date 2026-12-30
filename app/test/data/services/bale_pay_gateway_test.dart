@@ -1,14 +1,14 @@
 import 'dart:convert';
 
-import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/data/services/bale_pay_gateway.dart';
-import 'package:buddy/src/domain/models/bale_pay.dart';
-import 'package:buddy/src/domain/models/gateway_exception.dart';
 import 'package:crypto/crypto.dart';
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:tooti/src/core/network/session_store.dart';
+import 'package:tooti/src/data/services/bale_pay_gateway.dart';
+import 'package:tooti/src/domain/models/bale_pay.dart';
+import 'package:tooti/src/domain/models/gateway_exception.dart';
 
 // A real Ed25519 identity: 32-byte seed, then its public key (64 bytes in hex).
 Future<Session> makeSession() async {
@@ -75,7 +75,7 @@ void main() {
       session: () => session,
       client: MockClient((req) async {
         seen.add('${req.method} ${req.url.path} ${req.headers['Authorization'] ?? '-'}');
-        if (req.url.path == '/_buddy/v1/session') {
+        if (req.url.path == '/_tooti/v1/session') {
           final body = (jsonDecode(req.body) as Map).cast<String, dynamic>();
           expect((body['proof'] as Map).keys, containsAll(['authorization', 'nonce', 'timestamp', 'signature']));
           return json(200, {'token': 'gw-token', 'expires_at': expiresIn(const Duration(minutes: 30))});
@@ -86,9 +86,9 @@ void main() {
     await gw.balePayInfo();
     await gw.balePayInfo();
     expect(seen, [
-      'POST /_buddy/v1/session -',
-      'GET /_buddy/v1/payments/bale Bearer gw-token',
-      'GET /_buddy/v1/payments/bale Bearer gw-token',
+      'POST /_tooti/v1/session -',
+      'GET /_tooti/v1/payments/bale Bearer gw-token',
+      'GET /_tooti/v1/payments/bale Bearer gw-token',
     ]);
   });
 

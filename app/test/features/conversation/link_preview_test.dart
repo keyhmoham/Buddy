@@ -1,11 +1,11 @@
-import 'package:buddy/src/features/conversation/presentation/widgets/link_preview_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/features/conversation/presentation/widgets/link_preview_card.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
-class _Node extends FakeBuddyService {
+class _Node extends FakeTootiService {
   final asked = <String>[];
 
   @override

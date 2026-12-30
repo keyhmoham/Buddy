@@ -77,7 +77,7 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
       label: 'Build',
       pages: [
         (label: 'Platforms', hint: 'Your isolated product environments and their users', icon: AppIcons.layers),
-        (label: 'Platform API', hint: 'Every non-admin action for a full Buddy client', icon: AppIcons.hub),
+        (label: 'Platform API', hint: 'Every non-admin action for a full Tooti client', icon: AppIcons.hub),
         (label: 'Workflows', hint: 'Install a whole product from one JSON document', icon: AppIcons.network),
       ],
     ),
@@ -117,7 +117,7 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
     );
     if (name == null || !mounted) return;
     try {
-      final r = await ref.read(buddyServiceProvider).developer('org_create', {'name': name});
+      final r = await ref.read(tootiServiceProvider).developer('org_create', {'name': name});
       if (!mounted) return;
       setState(() => _picked = '${asJsonMap(r['org'])['id']}');
       _readOrgs();
@@ -128,7 +128,7 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
 
   Future<void> _respond(Json invite, bool accept) async {
     try {
-      await ref.read(buddyServiceProvider).developer('invite_respond', {'org': invite['org'], 'accept': accept});
+      await ref.read(tootiServiceProvider).developer('invite_respond', {'org': invite['org'], 'accept': accept});
       if (mounted) _readOrgs();
     } catch (e) {
       say(errorText(e));

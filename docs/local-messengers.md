@@ -1,6 +1,6 @@
 # Messengers: signing in, and running on the device
 
-Buddy is the client of the Decillion node's messenger system. Two things are built on the client side:
+Tooti is the client of the Decillion node's messenger system. Two things are built on the client side:
 
 1. **Cloud mode login** (`app/lib/src/features/messengers/presentation/login/`): signing in to a network of the node on the network's own page.
 2. **Local mode** (`app/lib/src/data/local_messenger/`): the network's client runs on this device as a JavaScript plugin in a hidden sandbox. The plugin files and the sandbox runtime are the ones the Expo client ships (`DecillionAIOS/frontend/src/features/localMessenger/`), reused as they are.

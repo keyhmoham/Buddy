@@ -1,10 +1,10 @@
-import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/features/conversation/presentation/room_chat_scroll.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/room_message.dart';
+import 'package:tooti/src/features/conversation/presentation/room_chat_scroll.dart';
+import 'package:tooti/src/features/conversation/presentation/widgets/room_chat.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 RoomMessage _msg(String id, String body) => RoomMessage(
@@ -27,7 +27,7 @@ Future<ScrollController?> _controllerOf(WidgetTester tester) async {
 
 Future<void> _open(WidgetTester tester, List<RoomMessage> messages) async {
   await tester.pumpWidget(
-    TestApp(FakeBuddyService()).wrap(
+    TestApp(FakeTootiService()).wrap(
       MaterialApp(
         home: Scaffold(
           body: SizedBox(
@@ -88,7 +88,7 @@ void main() {
 
   testWidgets('messages are already at the bottom on the first frame', (tester) async {
     await tester.pumpWidget(
-      TestApp(FakeBuddyService()).wrap(
+      TestApp(FakeTootiService()).wrap(
         MaterialApp(
           home: Scaffold(
             body: SizedBox(

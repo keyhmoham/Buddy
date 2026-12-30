@@ -73,7 +73,7 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
   final _problems = <String, String>{};
   final _added = <String>{};
 
-  McpSignIn get _sign => widget.sign ?? McpSignIn(ref.read(buddyServiceProvider));
+  McpSignIn get _sign => widget.sign ?? McpSignIn(ref.read(tootiServiceProvider));
 
   bool _has(GlamaConnector c) => widget.installed.contains(c.key) || _added.contains(c.key);
 
@@ -90,7 +90,7 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
     });
     final window = c.auth == 'oauth2' ? OAuthWindow.open() : null;
     try {
-      final res = await ref.read(buddyServiceProvider).mcpInstall(spaceId: widget.spaceId, key: c.key);
+      final res = await ref.read(tootiServiceProvider).mcpInstall(spaceId: widget.spaceId, key: c.key);
       _added.add(c.key);
       widget.onInstalled();
       final next = res.next;

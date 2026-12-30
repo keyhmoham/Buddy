@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:js_interop';
-import 'package:buddy/src/data/local_messenger/rpc.dart';
-import 'package:buddy/src/data/local_messenger/runtime_source.dart';
-import 'package:buddy/src/data/local_messenger/sandbox_html.dart';
-import 'package:buddy/src/data/local_messenger/sandbox_web.dart';
-import 'package:buddy/src/core/storage/secure_kv_web.dart';
+
+import 'package:tooti/src/core/storage/secure_kv_web.dart';
+import 'package:tooti/src/data/local_messenger/rpc.dart';
+import 'package:tooti/src/data/local_messenger/runtime_source.dart';
+import 'package:tooti/src/data/local_messenger/sandbox_html.dart';
+import 'package:tooti/src/data/local_messenger/sandbox_web.dart';
 import 'package:web/web.dart' as web;
 
 const plugin = r'''

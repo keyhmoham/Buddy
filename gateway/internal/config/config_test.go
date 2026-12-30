@@ -12,7 +12,7 @@ func env(m map[string]string) Getenv { return func(k string) string { return m[k
 
 func good() map[string]string {
 	return map[string]string{
-		"BUDDY_GATEWAY_DATABASE_URL": "postgres://buddy_gateway:x@127.0.0.1:5432/postgres",
+		"TOOTI_GATEWAY_DATABASE_URL": "postgres://tooti_gateway:x@127.0.0.1:5432/postgres",
 	}
 }
 
@@ -27,21 +27,21 @@ func TestLoadAppliesDefaults(t *testing.T) {
 }
 
 func TestLoadReportsEveryProblemAtOnce(t *testing.T) {
-	_, err := Load(env(map[string]string{"DECILLION_API_URL": "ftp://x", "BUDDY_SESSION_SECRET": "short", "BUDDY_SESSION_TTL": "5s"}))
+	_, err := Load(env(map[string]string{"DECILLION_API_URL": "ftp://x", "TOOTI_SESSION_SECRET": "short", "TOOTI_SESSION_TTL": "5s"}))
 	if err == nil {
 		t.Fatal("want an error")
 	}
-	for _, want := range []string{"BUDDY_SESSION_TTL"} {
+	for _, want := range []string{"TOOTI_SESSION_TTL"} {
 		if !strings.Contains(err.Error(), want) {
 			t.Fatalf("missing %q in %v", want, err)
 		}
 	}
 	m := good()
 	m["DECILLION_API_URL"] = "ftp://x"
-	m["BUDDY_SESSION_SECRET"] = "short"
-	delete(m, "BUDDY_GATEWAY_DATABASE_URL")
+	m["TOOTI_SESSION_SECRET"] = "short"
+	delete(m, "TOOTI_GATEWAY_DATABASE_URL")
 	_, err = Load(env(m))
-	for _, want := range []string{"DECILLION_API_URL", "BUDDY_SESSION_SECRET", "BUDDY_GATEWAY_DATABASE_URL"} {
+	for _, want := range []string{"DECILLION_API_URL", "TOOTI_SESSION_SECRET", "TOOTI_GATEWAY_DATABASE_URL"} {
 		if err == nil || !strings.Contains(err.Error(), want) {
 			t.Fatalf("missing %q in %v", want, err)
 		}
@@ -50,7 +50,7 @@ func TestLoadReportsEveryProblemAtOnce(t *testing.T) {
 
 func TestAllowedAccountsAreNormalised(t *testing.T) {
 	m := good()
-	m["BUDDY_ALLOWED_ACCOUNTS"] = " AAAA ,bbbb,, "
+	m["TOOTI_ALLOWED_ACCOUNTS"] = " AAAA ,bbbb,, "
 	c, err := Load(env(m))
 	if err != nil || !c.AllowedAccounts["aaaa"] || !c.AllowedAccounts["bbbb"] || len(c.AllowedAccounts) != 2 {
 		t.Fatalf("%+v %v", c, err)
@@ -60,7 +60,7 @@ func TestAllowedAccountsAreNormalised(t *testing.T) {
 func TestEnsureSessionSecretPersistsAcrossRestarts(t *testing.T) {
 	dir := t.TempDir()
 	m := good()
-	m["BUDDY_DATA_DIR"] = dir
+	m["TOOTI_DATA_DIR"] = dir
 	a, _ := Load(env(m))
 	if err := a.EnsureSessionSecret(); err != nil || len(a.SessionSecret) < 32 {
 		t.Fatalf("%v %d", err, len(a.SessionSecret))
@@ -83,11 +83,11 @@ func TestBalePaymentsAreOffUnlessConfigured(t *testing.T) {
 
 func TestBalePaymentsAreReadFromTheEnvironment(t *testing.T) {
 	m := good()
-	m["BUDDY_BALE_PAY_TOKEN"] = "WALLET-x"
-	m["BUDDY_BALE_BOT_TOKEN"] = "111:bot"
-	m["BUDDY_BALE_DECILLION_API_KEY"] = "dk_live_x"
-	m["BUDDY_BALE_GIFT_CARD_CODES"] = "GC-AAA"
-	m["BUDDY_BALE_TOMAN_PER_CREDIT"] = "1500"
+	m["TOOTI_BALE_PAY_TOKEN"] = "WALLET-x"
+	m["TOOTI_BALE_BOT_TOKEN"] = "111:bot"
+	m["TOOTI_BALE_DECILLION_API_KEY"] = "dk_live_x"
+	m["TOOTI_BALE_GIFT_CARD_CODES"] = "GC-AAA"
+	m["TOOTI_BALE_TOMAN_PER_CREDIT"] = "1500"
 	c, err := Load(env(m))
 	if err != nil || c.BalePay == nil || c.BalePay.TomanPerCredit != 1500 || c.BalePay.PayToken != "WALLET-x" {
 		t.Fatalf("%+v %v", c, err)
@@ -96,12 +96,12 @@ func TestBalePaymentsAreReadFromTheEnvironment(t *testing.T) {
 
 func TestAHalfConfiguredBalePaymentStopsTheGatewayAtStart(t *testing.T) {
 	m := good()
-	m["BUDDY_BALE_PAY_TOKEN"] = "WALLET-x" // the payment token alone cannot call Bale
+	m["TOOTI_BALE_PAY_TOKEN"] = "WALLET-x" // the payment token alone cannot call Bale
 	_, err := Load(env(m))
 	if err == nil {
 		t.Fatal("a partial payment setup must not start silently")
 	}
-	for _, want := range []string{"BUDDY_BALE_BOT_TOKEN", "BUDDY_BALE_GIFT_CARD_CODES", "BUDDY_BALE_TOMAN_PER_CREDIT"} {
+	for _, want := range []string{"TOOTI_BALE_BOT_TOKEN", "TOOTI_BALE_GIFT_CARD_CODES", "TOOTI_BALE_TOMAN_PER_CREDIT"} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("missing %s in %v", want, err)
 		}

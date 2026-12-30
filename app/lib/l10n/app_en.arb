@@ -530,7 +530,7 @@
   "workloadIdentitySpiffe": "Workload identity (SPIFFE)",
   "theAgentRuntimeProvesWhoIt": "The agent runtime proves who it is with a JWT-SVID before the node runs its calls.",
   "trustDomain": "Trust domain",
-  "eGBuddyInternal": "e.g. buddy.internal",
+  "eGTootiInternal": "e.g. tooti.internal",
   "jwksBundleUrl": "JWKS bundle URL",
   "eGHttpSpireOidc8008": "e.g. http://spire-oidc:8008/keys",
   "audience": "Audience",
@@ -639,7 +639,7 @@
   "transcriptionStt": "Transcription (STT)",
   "turnsThePersonSSpokenAudio": "Turns the person''s spoken audio into text before the Decillion assistant answers. Mark a model \"Transcription\" on the Models page (e.g. parakeet-tdt-0.6b-v3).",
   "speechTts": "Speech (TTS)",
-  "speaksBuddySReplyAloudMark": "Speaks Buddy''s reply aloud. Mark a model \"Speech\" on the Models page (e.g. kokoro). Optional voice name is passed to the provider.",
+  "speaksTootiSReplyAloudMark": "Speaks Tooti''s reply aloud. Mark a model \"Speech\" on the Models page (e.g. kokoro). Optional voice name is passed to the provider.",
   "liveRealtime": "Live (realtime)",
   "optionalEndToEndRealtimeModel": "Optional end-to-end realtime model. Leave off when using separate transcription + speech (recommended for the local sidecar).",
   "pickAProviderAndModelBelow3": "Pick a provider and model below to turn it on.",
@@ -709,7 +709,7 @@
       "name": {}
     }
   },
-  "forAProviderThatWillNot": "For a provider that will not register Buddy by itself: create an OAuth client there, then save it here. People sign in with it; its secret stays on the node.",
+  "forAProviderThatWillNot": "For a provider that will not register Tooti by itself: create an OAuth client there, then save it here. People sign in with it; its secret stays on the node.",
   "redirectAddress": "Redirect address",
   "savedTypeANewOneTo": "Saved. Type a new one to replace it",
   "removeClient": "Remove client",
@@ -1245,14 +1245,14 @@
   "lastRequest": "Last request",
   "latestRequests": "Latest requests",
   "platforms": "Platforms",
-  "isolatedByDefaultBridgingLetsThat": "Isolated by default. Bridging lets that platform and main Buddy see each other; platforms never see each other.",
+  "isolatedByDefaultBridgingLetsThat": "Isolated by default. Bridging lets that platform and main Tooti see each other; platforms never see each other.",
   "noPlatformsYet": "No platforms yet.",
   "platform": "Platform",
-  "mainBuddy": "Main Buddy",
+  "mainTooti": "Main Tooti",
   "bridged": "Bridged",
   "isolated": "Isolated",
   "isolate": "Isolate",
-  "bridgeToBuddy": "Bridge to Buddy",
+  "bridgeToTooti": "Bridge to Tooti",
   "noRequestsYet": "No requests yet.",
   "request": "Request",
   "heldForRunningWork": "{money} held for running work",
@@ -1538,7 +1538,7 @@
   "search2": "Search",
   "couldNotLoadAiLog": "Could not load AI log",
   "noAiLogRows": "No AI log rows",
-  "questionsPeopleAskTheirBuddyAppear": "Questions people ask their Buddy appear here.",
+  "questionsPeopleAskTheirTootiAppear": "Questions people ask their Tooti appear here.",
   "recentAiActivity": "Recent AI activity",
   "mostRecentEntries": "{count} most recent entries",
   "@mostRecentEntries": {
@@ -1653,7 +1653,7 @@
   "invalidDetails": "Invalid details",
   "creatorAsked": "Creator asked",
   "suspicious": "Suspicious",
-  "payTheCreatorOutsideBuddyFirst": "Pay the creator outside Buddy first, then record the transfer here.",
+  "payTheCreatorOutsideTootiFirst": "Pay the creator outside Tooti first, then record the transfer here.",
   "theReservedAmountGoesBackTo": "The reserved amount goes back to the creator’s wallet.",
   "outcome": "Outcome",
   "paid": "Paid",
@@ -2090,7 +2090,7 @@
   "build": "Build",
   "yourIsolatedProductEnvironmentsAndTheir": "Your isolated product environments and their users",
   "platformApi": "Platform API",
-  "everyNonAdminActionForA": "Every non-admin action for a full Buddy client",
+  "everyNonAdminActionForA": "Every non-admin action for a full Tooti client",
   "workflows": "Workflows",
   "installAWholeProductFromOne": "Install a whole product from one JSON document",
   "newOrganization": "New organization",
@@ -2175,7 +2175,7 @@
   "createAnIsolatedProductEnvironmentFor": "A platform is a product of your own on this node. Its people, spaces and agents stay apart from everyone else’s.",
   "rename": "Rename",
   "agentsApps": "Agents & apps",
-  "bridgedToMainBuddyYourUsers": "Bridged to main Buddy: your users and Buddy users can see each other.",
+  "bridgedToMainTootiYourUsers": "Bridged to main Tooti: your users and Tooti users can see each other.",
   "isolatedOnlyThisPlatformSAccounts": "Isolated: only this platform’s accounts see its spaces and agents.",
   "authRegisterLoginOauthWithPlatform": "Auth: register / login / oauth_* with '{' \"platform\": \"{slug}\" '}'",
   "@authRegisterLoginOauthWithPlatform": {
@@ -3249,7 +3249,7 @@
   "copyBotLink": "Copy bot link",
   "startAgain": "Start again",
   "youCanCloseThisOnceBale": "You can close this: once Bale confirms the payment the credits are added to your wallet on their own.",
-  "howPeopleSeeYouAcrossBuddy": "How people see you across Buddy.",
+  "howPeopleSeeYouAcrossTooti": "How people see you across Tooti.",
   "saveProfile": "Save profile",
   "whatYouDoAndWhatYou": "What you do and what you are good at",
   "availableForHire": "Available for hire",
@@ -3479,7 +3479,7 @@
       "mediaQuality": {}
     }
   },
-  "aboutBuddy": "About Buddy",
+  "aboutTooti": "About Tooti",
   "pricingAndHowItWorks": "Pricing and how it works",
   "peopleRoomsMoneyAndTheNode": "People, rooms, money and the node",
   "mode": "Mode",
@@ -3507,11 +3507,11 @@
   "quietHours": "Quiet hours",
   "security": "Security",
   "biometricUnlock": "Biometric unlock",
-  "useFingerprintOrFaceToOpen": "Use fingerprint or face to open Buddy",
+  "useFingerprintOrFaceToOpen": "Use fingerprint or face to open Tooti",
   "passkeysAndTwoFactor": "Passkeys and two-factor",
   "yourData": "Your data",
   "shareAnonymousAnalytics": "Share anonymous analytics",
-  "helpsImproveBuddyNeverIncludesYour": "Helps improve Buddy. Never includes your content",
+  "helpsImproveTootiNeverIncludesYour": "Helps improve Tooti. Never includes your content",
   "exportYourData": "Export your data",
   "appliesToPhotosAndVideosYou": "Applies to photos and videos you upload.",
   "uploadQuality": "Upload quality",
@@ -3716,7 +3716,7 @@
       "value": {}
     }
   },
-  "allowTheMicrophoneForBuddyTo": "Allow the microphone for Buddy to dictate.",
+  "allowTheMicrophoneForTootiTo": "Allow the microphone for Tooti to dictate.",
   "dictate": "Dictate",
   "stopAndWriteItDown": "Stop and write it down",
   "test": "Test",
@@ -3749,8 +3749,8 @@
   "n6Hours": "6 hours",
   "n12Hours": "12 hours",
   "onceADay": "Once a day",
-  "sendThisToTheBuddyApp": "Send this to the Buddy app in {value} within {value2} minutes:",
-  "@sendThisToTheBuddyApp": {
+  "sendThisToTheTootiApp": "Send this to the Tooti app in {value} within {value2} minutes:",
+  "@sendThisToTheTootiApp": {
     "placeholders": {
       "value": {},
       "value2": {}
@@ -3891,14 +3891,14 @@
       "workspace": {}
     }
   },
-  "searchAllOfBuddy": "Search all of Buddy…",
+  "searchAllOfTooti": "Search all of Tooti…",
   "inLabel": "In {workspace}",
   "@inLabel": {
     "placeholders": {
       "workspace": {}
     }
   },
-  "exploreBuddy": "Explore Buddy",
+  "exploreTooti": "Explore Tooti",
   "publicSpace": "Public space",
   "yourSpace": "Your space",
   "inTheMarket": "In the market · {kindLabel}",
@@ -3915,7 +3915,7 @@
   "fromTheMarket": "From the market",
   "noMatchingResults": "No matching results",
   "tryAnotherQueryOrClearFilters": "Try another query or clear filters.",
-  "personOnBuddy": "Person on Buddy",
+  "personOnTooti": "Person on Tooti",
   "room2": "Room",
   "space": "Space",
   "post": "Post",
@@ -3992,15 +3992,15 @@
   },
   "public": "Public",
   "private": "Private",
-  "onBuddy": "{name} (@{handle}) on Buddy",
-  "@onBuddy": {
+  "onTooti": "{name} (@{handle}) on Tooti",
+  "@onTooti": {
     "placeholders": {
       "name": {},
       "handle": {}
     }
   },
-  "onBuddy2": "{singular} \"{name}\" on Buddy",
-  "@onBuddy2": {
+  "onTooti2": "{singular} \"{name}\" on Tooti",
+  "@onTooti2": {
     "placeholders": {
       "singular": {},
       "name": {}
@@ -4665,10 +4665,10 @@
   "postPublished": "Post published",
   "failedToPublish": "Failed to publish",
   "newPost": "New post",
-  "couldNotOpenDecillionAssistant3": "Could not open Decillion assistant: {buddyError}",
+  "couldNotOpenDecillionAssistant3": "Could not open Decillion assistant: {tootiError}",
   "@couldNotOpenDecillionAssistant3": {
     "placeholders": {
-      "buddyError": {}
+      "tootiError": {}
     }
   },
   "nothingHereYetFollowPeopleOr": "Nothing here yet — follow people or join spaces to fill your feed.",
@@ -4766,7 +4766,7 @@
   "addPoint": "Add point",
   "enterAFullWebAddress": "Enter a full web address",
   "paste": "Paste",
-  "pasteAWebAddressOnPublish": "Paste a web address. On publish it is saved on Buddy and readers load it from here, not the original link.",
+  "pasteAWebAddressOnPublish": "Paste a web address. On publish it is saved on Tooti and readers load it from here, not the original link.",
   "agentName": "Agent name",
   "appName": "App name",
   "about2": "About",
@@ -4821,14 +4821,14 @@
   "detailsOptional": "Details (optional)",
   "anythingThatHelpsTheAdminsDecide": "Anything that helps the admins decide",
   "report": "Report",
-  "onBuddy3": "{byline} on Buddy:\n\n{text}",
-  "@onBuddy3": {
+  "onTooti3": "{byline} on Tooti:\n\n{text}",
+  "@onTooti3": {
     "placeholders": {
       "byline": {},
       "text": {}
     }
   },
-  "aPostOnBuddy": "A post on Buddy",
+  "aPostOnTooti": "A post on Tooti",
   "sharingIsNotAvailableHereThe2": "Sharing is not available here; the post was copied",
   "bulletList": "Bullet list",
   "numberedList": "Numbered list",
@@ -5688,7 +5688,7 @@
     }
   },
   "theDesktopDidNotSayWhere": "The desktop did not say where it is.",
-  "buddyIsFreeToStartBuy": "Buddy is free to start. Buy credits for agent work, models and compute. Granted and purchased credits appear in your wallet; projects spend from the balance of whoever pays for the work.",
+  "tootiIsFreeToStartBuy": "Tooti is free to start. Buy credits for agent work, models and compute. Granted and purchased credits appear in your wallet; projects spend from the balance of whoever pays for the work.",
   "enterTheDockerImage": "Enter the docker image.",
   "enterAPort165535": "Enter a port (1–65535).",
   "theMcpPathStartsWith": "The MCP path starts with /.",
@@ -6332,7 +6332,7 @@
   "developerNoFrontend": "Nothing published yet",
   "developerSetCap": "No cap · tap to set one",
   "addABlock": "Add a block",
-  "whatBuddyIsFor": "Your chats, your work and your agents in one place",
+  "whatTootiIsFor": "Your chats, your work and your agents in one place",
   "emptyMessage": "No text",
   "noKey": "No key",
   "countModels": "{count, plural, =1{1 model} other{{count} models}}",

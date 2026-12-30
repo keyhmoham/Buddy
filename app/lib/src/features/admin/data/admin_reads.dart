@@ -7,7 +7,7 @@ import '../../../domain/models/llm_provider.dart';
 /// What a settings page of the console reads: one call, by namespace and
 /// action.
 final adminReadProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, ({String namespace, String action})>(
-  (ref, call) async => asJsonMap(await ref.watch(buddyServiceProvider).invokeAction(call.namespace, call.action)),
+  (ref, call) async => asJsonMap(await ref.watch(tootiServiceProvider).invokeAction(call.namespace, call.action)),
 );
 
 /// Who may sign in to this node and with which keys its computers speak.
@@ -25,20 +25,20 @@ final adminDirectoryProvider = FutureProvider.autoDispose<Map<String, dynamic>>(
 /// What people asked their assistant, by words of the question or answer.
 final adminAILogProvider = FutureProvider.autoDispose.family<List<Map<String, dynamic>>, String>(
   (ref, words) async => asJsonMaps(
-    (await ref.watch(buddyServiceProvider).adminAILog(body: {if (words.isNotEmpty) 'q': words, 'limit': 50}))['rows'],
+    (await ref.watch(tootiServiceProvider).adminAILog(body: {if (words.isNotEmpty) 'q': words, 'limit': 50}))['rows'],
   ),
 );
 
 /// The emails the node may send.
 final emailTemplatesProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>(
-  (ref) async => asJsonMaps((await ref.watch(buddyServiceProvider).emailTemplates())['templates']),
+  (ref) async => asJsonMaps((await ref.watch(tootiServiceProvider).emailTemplates())['templates']),
 );
 
 /// The node's model providers, and the kinds one can be.
 final llmProvidersProvider = FutureProvider.autoDispose<({List<LlmProvider> providers, List<LlmKind> kinds})>((
   ref,
 ) async {
-  final service = ref.watch(buddyServiceProvider);
+  final service = ref.watch(tootiServiceProvider);
   final (providers, kinds) = await (service.adminLlmProviders(), service.adminLlmKinds()).wait;
   return (providers: providers, kinds: kinds);
 });
@@ -46,14 +46,14 @@ final llmProvidersProvider = FutureProvider.autoDispose<({List<LlmProvider> prov
 /// One project of the node, its work of late, and its files.
 final adminProjectProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>(
   (ref, space) async => asJsonMap(
-    await ref.watch(buddyServiceProvider).invokeAction('spaces', 'space_detail', body: {'space': space, 'admin': true}),
+    await ref.watch(tootiServiceProvider).invokeAction('spaces', 'space_detail', body: {'space': space, 'admin': true}),
   ),
 );
 
 final adminWorkProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>(
   (ref, space) async => asJsonMap(
     await ref
-        .watch(buddyServiceProvider)
+        .watch(tootiServiceProvider)
         .invokeAction('spaces', 'admin_work_log', body: {'space': space, 'limit': 200}),
   ),
 );
@@ -61,7 +61,7 @@ final adminWorkProvider = FutureProvider.autoDispose.family<Map<String, dynamic>
 final adminFilesProvider = FutureProvider.autoDispose.family<List<Map<String, dynamic>>, String>(
   (ref, space) async => asJsonMaps(
     asJsonMap(
-      await ref.watch(buddyServiceProvider).invokeAction('spaces', 'admin_files', body: {'space': space}),
+      await ref.watch(tootiServiceProvider).invokeAction('spaces', 'admin_files', body: {'space': space}),
     )['files'],
   ),
 );
@@ -70,7 +70,7 @@ final adminFilesProvider = FutureProvider.autoDispose.family<List<Map<String, dy
 final adminFinanceProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>(
   (ref, account) async => asJsonMap(
     await ref
-        .watch(buddyServiceProvider)
+        .watch(tootiServiceProvider)
         .invokeAction('finance', 'admin_account', body: {'account': account, 'limit': 200}),
   ),
 );

@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buddy/src/core/network/program_requests.dart';
-import 'package:buddy/src/features/tools/presentation/elpian_app/elpian_app_host.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:tooti/src/core/network/program_requests.dart';
+import 'package:tooti/src/features/tools/presentation/elpian_app/elpian_app_host.dart';
 
 const page = '/v1/proxy/0123456789abcdef0123456789abcdef/';
 

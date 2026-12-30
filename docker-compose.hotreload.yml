@@ -1,4 +1,4 @@
-# Debug overlay for the Flutter client. `./buddy.sh up --hot-reload` adds this file so the
+# Debug overlay for the Flutter client. `./tooti.sh up --hot-reload` adds this file so the
 # app is served by `flutter run` (debug mode) and hot-reloads when source
 # changes, instead of building the release web image.
 #
@@ -10,7 +10,7 @@ services:
     build: !override
       context: ./app
       dockerfile: Dockerfile.debug
-    image: buddy/flutter-web:debug
+    image: tooti/flutter-web:debug
     init: true
     environment:
       DEVELOPER_API_BASE: ${DEVELOPER_API_BASE:-${DEVELOPER_DOMAIN:+https://${DEVELOPER_DOMAIN}/v1}}
@@ -18,13 +18,13 @@ services:
       DECILLION_API_HOST: ${DECILLION_API_HOST:-}
       DECILLION_API_RESOLVER: ${DECILLION_API_RESOLVER:-1.1.1.1 8.8.8.8}
       PAYMENTS_BASE_URL: ${PAYMENTS_BASE_URL:-}
-      BUDDY_PAYMENTS_URL: ${BUDDY_PAYMENTS_URL:-http://payments:8480}
-      BUDDY_UID: ${BUDDY_UID:-0}
-      BUDDY_GID: ${BUDDY_GID:-0}
+      TOOTI_PAYMENTS_URL: ${TOOTI_PAYMENTS_URL:-http://payments:8480}
+      TOOTI_UID: ${TOOTI_UID:-0}
+      TOOTI_GID: ${TOOTI_GID:-0}
     volumes: !override
       - ./app:/src
-      - ./app/deploy/nginx.debug.conf:/etc/nginx/buddy-debug.conf:ro
-      - ./app/tool/debug_server.sh:/usr/local/bin/buddy-debug-server:ro
+      - ./app/deploy/nginx.debug.conf:/etc/nginx/tooti-debug.conf:ro
+      - ./app/tool/debug_server.sh:/usr/local/bin/tooti-debug-server:ro
       - flutter-pub-cache:/root/.pub-cache
       - flutter-web-debug-dart-tool:/src/.dart_tool
     ports: !override

@@ -13,7 +13,7 @@ mixin _BridgedRoomPageLibrary on _BridgedRoomPageBase {
     final space = _agent?.spaceId ?? '';
     if (space.isEmpty) return;
     try {
-      await ref.read(buddyServiceProvider).addBotToSpace(space, bot.id);
+      await ref.read(tootiServiceProvider).addBotToSpace(space, bot.id);
       if (bot.kind == 'tool' && mounted) {
         await connectMcpToolIfNeeded(context, botId: bot.id, spaceId: space, name: bot.name);
       }
@@ -27,7 +27,7 @@ mixin _BridgedRoomPageLibrary on _BridgedRoomPageBase {
     final space = _agent?.spaceId ?? '';
     if (space.isEmpty) return;
     try {
-      await ref.read(buddyServiceProvider).removeBotFromSpace(space, bot.id);
+      await ref.read(tootiServiceProvider).removeBotFromSpace(space, bot.id);
       _helpersChanged(space);
     } catch (e) {
       say(appL10n.couldNotRemove2(errorText(e)));

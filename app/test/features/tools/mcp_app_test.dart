@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:buddy/src/features/tools/data/tools_api.dart';
-import 'package:buddy/src/features/tools/presentation/mcp_app/mcp_app_frame_io.dart' show withMcpShim;
-import 'package:buddy/src/features/tools/presentation/mcp_app/mcp_app_host.dart';
-import 'package:buddy/src/features/tools/presentation/mcp_app_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/features/tools/data/tools_api.dart';
+import 'package:tooti/src/features/tools/presentation/mcp_app/mcp_app_frame_io.dart' show withMcpShim;
+import 'package:tooti/src/features/tools/presentation/mcp_app/mcp_app_host.dart';
+import 'package:tooti/src/features/tools/presentation/mcp_app_view.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 void main() {
@@ -107,8 +107,8 @@ void main() {
 
   test('the web-view shim goes first in the head', () {
     final html = withMcpShim('<html><head><title>x</title></head></html>');
-    expect(html.indexOf('BuddyMcpHost'), lessThan(html.indexOf('<title>')));
-    expect(html.indexOf('<head>'), lessThan(html.indexOf('BuddyMcpHost')));
+    expect(html.indexOf('TootiMcpHost'), lessThan(html.indexOf('<title>')));
+    expect(html.indexOf('<head>'), lessThan(html.indexOf('TootiMcpHost')));
   });
 
   testWidgets('a window runs the tool\'s app with its call', (tester) async {
@@ -138,7 +138,7 @@ void main() {
     void Function(Object?)? toHost;
     final toApp = <Map<String, dynamic>>[];
     await tester.pumpWidget(
-      TestApp(FakeBuddyService(), overrides: [toolsApiProvider.overrideWithValue(api)]).wrap(
+      TestApp(FakeTootiService(), overrides: [toolsApiProvider.overrideWithValue(api)]).wrap(
         MaterialApp(
           home: Scaffold(
             body: McpAppView(

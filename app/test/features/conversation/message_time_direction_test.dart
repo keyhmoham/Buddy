@@ -1,9 +1,9 @@
-import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/room_message.dart';
+import 'package:tooti/src/features/conversation/presentation/widgets/room_chat.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 /// The time stands under the text, at the end of the line in the direction the app is read in.
@@ -13,7 +13,7 @@ Future<void> _check(
   required String body,
   required bool timeOnRight,
 }) async {
-  final service = FakeBuddyService();
+  final service = FakeTootiService();
   await tester.pumpWidget(
     TestApp(service).wrap(
       MaterialApp(
@@ -24,7 +24,7 @@ Future<void> _check(
             messages: [
               RoomMessage(
                 id: 'm1',
-                spaceId: FakeBuddyService.atlasId,
+                spaceId: FakeTootiService.atlasId,
                 roomId: 'a1',
                 senderId: '00000000000000010000000000000001',
                 body: body,
@@ -32,7 +32,7 @@ Future<void> _check(
               ),
             ],
             me: '00000000000000010000000000000001',
-            spaceId: FakeBuddyService.atlasId,
+            spaceId: FakeTootiService.atlasId,
             roomId: 'a1',
             bare: true,
           ),

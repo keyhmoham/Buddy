@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/theme_chrome.dart';
 import '../tokens/app_colors.dart';
 
-/// Buddy UI primitives — quiet structure first.
+/// Tooti UI primitives — quiet structure first.
 ///
 /// Everyday pages use flat tinted surfaces, tonal icon wells, and type for
 /// hierarchy. Signature atmospheres (workspace switcher portals, auth glow,

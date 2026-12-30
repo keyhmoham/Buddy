@@ -71,7 +71,7 @@ class _AccountPanelState extends ConsumerState<AccountPanel> {
     if (request == null || !mounted) return;
     try {
       await ref
-          .read(buddyServiceProvider)
+          .read(tootiServiceProvider)
           .invokeAction(endpoint.namespace, endpoint.action, body: request, timeout: const Duration(minutes: 10));
       if (!mounted) return;
       context.showMessage(inLanguage('${endpoint.label} completed', '${appL10n.data(endpoint.label)} انجام شد'));

@@ -1,14 +1,14 @@
 import 'dart:convert';
 
-import 'package:buddy/src/core/cache/cache_backend.dart';
-import 'package:buddy/src/core/cache/read_cache.dart';
-import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/data/services/buddy_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sembast/sembast_memory.dart';
+import 'package:tooti/src/core/cache/cache_backend.dart';
+import 'package:tooti/src/core/cache/read_cache.dart';
+import 'package:tooti/src/core/network/api_client.dart';
+import 'package:tooti/src/core/network/session_store.dart';
+import 'package:tooti/src/data/services/tooti_service.dart';
 
 void main() {
   test(
@@ -33,9 +33,9 @@ void main() {
         );
       });
       final cache = ReadCache(SembastBackend(factory: newDatabaseFactoryMemory(), location: (n) => n));
-      final client = BuddyApiClient(baseUrl: 'http://node', httpClient: http0, cache: cache)
+      final client = TootiApiClient(baseUrl: 'http://node', httpClient: http0, cache: cache)
         ..session = const Session(accountId: 'alice', handle: 'alice', token: 't', privateKey: '', publicKey: '');
-      final service = BuddyService(client);
+      final service = TootiService(client);
 
       await expectLater(
         service.fromCache(() => service.fetchChats()),
@@ -78,7 +78,7 @@ void main() {
       return http.Response(jsonEncode({'groups': <dynamic>[]}), 200);
     });
     final cache = ReadCache(SembastBackend(factory: newDatabaseFactoryMemory(), location: (n) => n));
-    final client = BuddyApiClient(baseUrl: 'http://node', httpClient: http0, cache: cache)
+    final client = TootiApiClient(baseUrl: 'http://node', httpClient: http0, cache: cache)
       ..session = const Session(accountId: 'alice', handle: 'alice', token: 't', privateKey: '', publicKey: '');
     final r = await client.call('messenger', 'profile', body: {'chat': 'c'});
     expect(r.status, 200);

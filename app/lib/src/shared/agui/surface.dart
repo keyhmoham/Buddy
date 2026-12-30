@@ -1,7 +1,7 @@
 import 'dart:convert';
 import '../../core/l10n/l10n.dart';
 
-/// Buddy AG-UI surface for in-chat generative UI (decillion.surface/v1).
+/// Tooti AG-UI surface for in-chat generative UI (decillion.surface/v1).
 class AgUiSurface {
   const AgUiSurface({
     this.surfaceId = '',

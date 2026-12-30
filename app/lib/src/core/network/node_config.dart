@@ -6,9 +6,9 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 /// (the docker compose setup serves the app and proxies the API on one origin).
 const String kApiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'http://10.0.2.2:8080');
 
-/// Where Buddy's payments gateway (`gateway/`, `/_buddy/v1`) lives, for Bale
+/// Where Tooti's payments gateway (`gateway/`, `/_tooti/v1`) lives, for Bale
 /// (`--dart-define=PAYMENTS_BASE_URL=https://...`). Left empty (or `same-origin`) a web build looks for it
-/// on the page's own origin, where Buddy's container proxies `/_buddy/` to it, and a native build has none
+/// on the page's own origin, where Tooti's container proxies `/_tooti/` to it, and a native build has none
 /// (give it the gateway's URL). `off` turns Bale payments off for the build. Wherever the gateway is not
 /// answering the wallet simply does not offer them. (Messengers are not here: they are the Decillion
 /// node's own `messenger` actions, called through the same signed client as everything else.)

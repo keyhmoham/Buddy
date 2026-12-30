@@ -5,22 +5,22 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Your position is used only when you choose to send your location in a chat.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Buddy uses the microphone for voice messages, dictation, and calls.</string>
+	<string>Tooti uses the microphone for voice messages, dictation, and calls.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Buddy uses the camera for video calls.</string>
+	<string>Tooti uses the camera for video calls.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Buddy</string>
+	<string>Tooti</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Buddy connects to your federated Buddy node on the local network.</string>
+	<string>Tooti connects to your federated Tooti node on the local network.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -39,7 +39,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>buddy</string>
+	<string>tooti</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

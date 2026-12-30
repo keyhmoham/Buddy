@@ -1,15 +1,15 @@
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/customization/props/props.dart';
-import 'package:buddy/src/design/customization/theme_pack.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/design/widgets/app_fab.dart';
-import 'package:buddy/src/design/widgets/chat_parts.dart';
-import 'package:buddy/src/design/widgets/glass_surface.dart';
-import 'package:buddy/src/design/widgets/halo_ring.dart';
-import 'package:buddy/src/design/widgets/sky_backdrop.dart';
-import 'package:buddy/src/design/widgets/soft_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/customization/default_theme_packs.dart';
+import 'package:tooti/src/design/customization/props/props.dart';
+import 'package:tooti/src/design/customization/theme_pack.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/design/widgets/app_fab.dart';
+import 'package:tooti/src/design/widgets/chat_parts.dart';
+import 'package:tooti/src/design/widgets/glass_surface.dart';
+import 'package:tooti/src/design/widgets/halo_ring.dart';
+import 'package:tooti/src/design/widgets/sky_backdrop.dart';
+import 'package:tooti/src/design/widgets/soft_card.dart';
 
 import '../../glass_pack.dart';
 

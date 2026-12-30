@@ -274,6 +274,6 @@ String _titleOf(_SettingsPane pane) => switch (pane) {
   _SettingsPane.privacy => appL10n.privacySecurity,
   _SettingsPane.devices => appL10n.data('Devices'),
   _SettingsPane.storage => appL10n.storageData,
-  _SettingsPane.about => appL10n.aboutBuddy,
+  _SettingsPane.about => appL10n.aboutTooti,
   _SettingsPane.admin => appL10n.adminConsole,
 };

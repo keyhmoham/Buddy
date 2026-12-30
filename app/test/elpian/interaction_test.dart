@@ -1,6 +1,6 @@
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/elpian/elpian.dart';
-import 'package:buddy/src/shared/ui_kit/kit.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/elpian/elpian.dart';
+import 'package:tooti/src/shared/ui_kit/kit.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

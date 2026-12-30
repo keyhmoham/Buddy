@@ -6,7 +6,7 @@ import '../storage/secure_kv.dart';
 import 'cache_backend.dart';
 import 'cache_codec.dart';
 
-const _keyName = 'buddy.cache.key';
+const _keyName = 'tooti.cache.key';
 
 /// The browser's cache: IndexedDB, encrypted with a key held (non-extractable) by the browser's own
 /// secure store. Like the sessions, this protects the browser's files, not script running on the page.

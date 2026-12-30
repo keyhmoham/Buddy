@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buddy/src/core/network/api_client.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/network/api_client.dart';
 
 void main() {
   test('empty body is sent as {} so Decode and signatures match the node', () async {
@@ -16,7 +16,7 @@ void main() {
       await request.response.close();
       done.complete(body);
     });
-    final client = BuddyApiClient(baseUrl: 'http://127.0.0.1:${server.port}');
+    final client = TootiApiClient(baseUrl: 'http://127.0.0.1:${server.port}');
     try {
       await client.call('auth', 'config');
       expect(await done.future, '{}');
@@ -35,7 +35,7 @@ void main() {
       requests.add(request);
       if (requests.length == 2) arrived.complete();
     });
-    final client = BuddyApiClient(
+    final client = TootiApiClient(
       baseUrl: 'http://127.0.0.1:${server.port}',
       timeout: const Duration(milliseconds: 100),
     );
@@ -70,7 +70,7 @@ void main() {
         r.response.write(page);
         await r.response.close();
       });
-      final client = BuddyApiClient(baseUrl: 'http://127.0.0.1:${server.port}');
+      final client = TootiApiClient(baseUrl: 'http://127.0.0.1:${server.port}');
       try {
         await expectLater(
           client.call('messenger', 'send'),
@@ -84,16 +84,16 @@ void main() {
     });
 
     test('tells the proxy from the node: the node always answers in JSON', () {
-      expect(BuddyApiClient.isEdgeFailure(500, page), true);
-      expect(BuddyApiClient.isEdgeFailure(502, '{}'), true);
-      expect(BuddyApiClient.isEdgeFailure(500, ''), true);
+      expect(TootiApiClient.isEdgeFailure(500, page), true);
+      expect(TootiApiClient.isEdgeFailure(502, '{}'), true);
+      expect(TootiApiClient.isEdgeFailure(500, ''), true);
       expect(
-        BuddyApiClient.isEdgeFailure(500, '{"error":"INTERNAL: boom","code":"INTERNAL"}'),
+        TootiApiClient.isEdgeFailure(500, '{"error":"INTERNAL: boom","code":"INTERNAL"}'),
         false,
         reason: 'the node\'s own error is final',
       );
-      expect(BuddyApiClient.isEdgeFailure(403, page), false);
-      expect(BuddyApiClient.isEdgeFailure(200, page), false);
+      expect(TootiApiClient.isEdgeFailure(403, page), false);
+      expect(TootiApiClient.isEdgeFailure(200, page), false);
     });
   });
 }

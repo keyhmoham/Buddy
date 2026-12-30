@@ -54,7 +54,7 @@ class SpaceProfilePage extends ConsumerWidget {
     ref.watch(chatsProvider);
     return ProfilePage<SpaceProfileModel>(
       create: () => SpaceProfileModel(
-        service: ref.read(buddyServiceProvider),
+        service: ref.read(tootiServiceProvider),
         me: ref.read(sessionProvider).session?.accountId ?? '',
         spaceId: spaceId,
         name: name,
@@ -99,7 +99,7 @@ class SpaceProfilePage extends ConsumerWidget {
         ...own.mute,
         if (model.canManage) ProfileCommands.edit(context, idle ? () => _edit(context, model, s) : null),
         if (model.isMember) ProfileCommands.addPeople(context, idle ? () => _invite(context, model) : null),
-        ProfileCommands.share(context, context.l10n.onBuddy2(context.l10n.workspace, s.name), about: s.description),
+        ProfileCommands.share(context, context.l10n.onTooti2(context.l10n.workspace, s.name), about: s.description),
       ],
       menu: own.pin,
       modules: [

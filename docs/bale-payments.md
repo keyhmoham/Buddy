@@ -1,13 +1,13 @@
 # Buying credits with Bale (پرداخت بازو)
 
-The Buddy payments gateway (`gateway/`) can sell Decillion credits through a **Bale
+The Tooti payments gateway (`gateway/`) can sell Decillion credits through a **Bale
 bot's payment service** and credit the buyer's Decillion wallet from **gift
-cards**. It is a small standalone Go service, the only server-side part Buddy has.
+cards**. It is a small standalone Go service, the only server-side part Tooti has.
 
-It is **off** until you set the `BUDDY_BALE_*` variables below.
+It is **off** until you set the `TOOTI_BALE_*` variables below.
 
 ```
- Buddy app            gateway (this repo)                    Bale                    Decillion node
+ Tooti app            gateway (this repo)                    Bale                    Decillion node
  ──────────            ───────────────────                    ────                    ──────────────
  pick a pack ─POST /payments/bale/checkout {pack_id}─▶
                         price the pack (server-side)
@@ -48,40 +48,40 @@ It is **off** until you set the `BUDDY_BALE_*` variables below.
 ## Set it up
 
 1. **Bale bot.** Create the bot with `@botfather` in Bale. Its **API token** is
-   `BUDDY_BALE_BOT_TOKEN`. Use a bot **of its own** for payments (see *Operating*).
+   `TOOTI_BALE_BOT_TOKEN`. Use a bot **of its own** for payments (see *Operating*).
 2. **Payment token.** Enable payments for the bot and take its **payment token**
-   (توکن پرداخت بازو). It is `BUDDY_BALE_PAY_TOKEN` and is sent with every invoice
+   (توکن پرداخت بازو). It is `TOOTI_BALE_PAY_TOKEN` and is sent with every invoice
    as `provider_token`.
    > The payment token is not enough on its own: every call to Bale is made with
    > the *bot's* token in the URL (`https://tapi.bale.ai/bot<token>/…`). You need both.
 3. **Decillion account and key.** On the Decillion node, use the account that will
-   sell credits (for example `buddy`). Create its API key at `/developers/keys`
-   with Platform: **Write** → `BUDDY_BALE_DECILLION_API_KEY`.
+   sell credits (for example `tooti`). Create its API key at `/developers/keys`
+   with Platform: **Write** → `TOOTI_BALE_DECILLION_API_KEY`.
 4. **Gift cards.** Ask a Decillion admin to issue gift cards with **Only this account**
-   set to that account. Their `GC-…` codes go in `BUDDY_BALE_GIFT_CARD_CODES`
+   set to that account. Their `GC-…` codes go in `TOOTI_BALE_GIFT_CARD_CODES`
    (comma-separated). The stock of credits you can sell is exactly what is left on them.
-5. **Price.** `BUDDY_BALE_TOMAN_PER_CREDIT` is what one credit costs in Toman.
+5. **Price.** `TOOTI_BALE_TOMAN_PER_CREDIT` is what one credit costs in Toman.
    There is deliberately **no default**: a wrong default price loses money.
 6. Start the gateway. It is already part of the deployment and does nothing until the
    variables above are set: `docker compose up -d --build` runs it (service `payments`,
-   with its own small PostgreSQL), and `render.yaml` declares it (`buddy-payments`, a
-   private service with a database). Set the `BUDDY_BALE_*` variables on it and
-   restart. The web container proxies `/_buddy/` to it (`BUDDY_PAYMENTS_URL`) and the
+   with its own small PostgreSQL), and `render.yaml` declares it (`tooti-payments`, a
+   private service with a database). Set the `TOOTI_BALE_*` variables on it and
+   restart. The web container proxies `/_tooti/` to it (`TOOTI_PAYMENTS_URL`) and the
    client looks for it there by default (build setting `PAYMENTS_BASE_URL`: empty or
    `same-origin` = the page's own origin, a URL = elsewhere, `off` = no Bale in that
    build; the gateway sends no CORS headers, so a web build needs the proxy). Where no
-   gateway is configured `/_buddy/` answers 404 and the app shows no Bale panel.
+   gateway is configured `/_tooti/` answers 404 and the app shows no Bale panel.
    The log says `bale payments are on` with the bot's username.
 
 | variable | meaning |
 |---|---|
-| `BUDDY_BALE_BOT_TOKEN` | **Required.** The bot's API token. Secret. |
-| `BUDDY_BALE_PAY_TOKEN` | **Required.** The bot's payment token (`provider_token`). Secret. |
-| `BUDDY_BALE_DECILLION_API_KEY` | **Required.** API key (`dk_live_…`, Platform: Write) of the account that owns the gift cards. Secret. |
-| `BUDDY_BALE_GIFT_CARD_CODES` | **Required.** `GC-…` codes issued to that account, comma-separated. Secret. |
-| `BUDDY_BALE_TOMAN_PER_CREDIT` | **Required.** Price of one credit, in Toman (1 – 10,000,000). |
-| `BUDDY_BALE_PACK_CREDITS` | Packs on sale, in whole credits. Default `500,1000,2500,5000`. |
-| `BUDDY_BALE_API_URL` | Bale's Bot API. Default `https://tapi.bale.ai`. |
+| `TOOTI_BALE_BOT_TOKEN` | **Required.** The bot's API token. Secret. |
+| `TOOTI_BALE_PAY_TOKEN` | **Required.** The bot's payment token (`provider_token`). Secret. |
+| `TOOTI_BALE_DECILLION_API_KEY` | **Required.** API key (`dk_live_…`, Platform: Write) of the account that owns the gift cards. Secret. |
+| `TOOTI_BALE_GIFT_CARD_CODES` | **Required.** `GC-…` codes issued to that account, comma-separated. Secret. |
+| `TOOTI_BALE_TOMAN_PER_CREDIT` | **Required.** Price of one credit, in Toman (1 – 10,000,000). |
+| `TOOTI_BALE_PACK_CREDITS` | Packs on sale, in whole credits. Default `500,1000,2500,5000`. |
+| `TOOTI_BALE_API_URL` | Bale's Bot API. Default `https://tapi.bale.ai`. |
 
 All unset: payments are off and the app is told so (`GET /payments/bale` → `enabled: false`).
 **Any of the four secrets set but others missing: the gateway refuses to start** and
@@ -91,21 +91,21 @@ they are read where the new one is not set, and the log says which.
 
 ## The gateway API
 
-All under `/_buddy/v1`, with the usual gateway session (`Authorization: Bearer …`).
+All under `/_tooti/v1`, with the usual gateway session (`Authorization: Bearer …`).
 The account is **always the signed-in one**: a body cannot name another.
 
 ```http
 GET /payments/bale
-→ 200 { "enabled": true, "currency": "IRT", "bot": "buddy_pay_bot",
+→ 200 { "enabled": true, "currency": "IRT", "bot": "tooti_pay_bot",
         "packs": [ { "id": "c500", "credits": 500, "price_toman": 500000 } ] }
    (enabled:false and no packs when payments are off)
 
 POST /payments/bale/checkout   { "pack_id": "c500" }
 → 201 { "payment": { "id": "…", "status": "pending", "credits": 500, "price_toman": 500000,
                      "created_at": "…", "expires_at": "…" },
-        "code": "ABCD-2345", "bot": "buddy_pay_bot",
-        "bot_url":   "https://ble.ir/buddy_pay_bot",
-        "start_url": "https://ble.ir/buddy_pay_bot?start=ABCD2345" }
+        "code": "ABCD-2345", "bot": "tooti_pay_bot",
+        "bot_url":   "https://ble.ir/tooti_pay_bot",
+        "start_url": "https://ble.ir/tooti_pay_bot?start=ABCD2345" }
    400 unknown_pack · 429 rate_limited · 503 payments_disabled | payments_starting
 
 GET /payments/bale/{id}
@@ -132,11 +132,11 @@ Logs worth alerting on (they are all `ERROR`):
 
 | message | what to do |
 |---|---|
-| `PAID BUT NOT FULLY CREDITED` | The gift cards cannot cover a paid purchase. Issue a **new** card, add its code to `BUDDY_BALE_GIFT_CARD_CODES`, restart. The payment is credited by the next pass. (A card only shrinks, so a drained card is never refilled: a new card is a new code and a restart.) |
+| `PAID BUT NOT FULLY CREDITED` | The gift cards cannot cover a paid purchase. Issue a **new** card, add its code to `TOOTI_BALE_GIFT_CARD_CODES`, restart. The payment is credited by the next pass. (A card only shrinks, so a drained card is never refilled: a new card is a new code and a restart.) |
 | `a gift card cannot be spent by this key` | A code is wrong, or issued to another account. |
 | `DOUBLE PAYMENT` | The same invoice was paid twice. One credit was given; refund the other in Bale's panel (the charge id is in the log and in the payment's `last_error`). |
 | `MONEY TAKEN FOR A DIFFERENT AMOUNT` / `…AN INVOICE THIS SERVER DOES NOT KNOW` | Money moved that cannot be matched to an invoice made here. Nothing was credited; handle it by hand. |
-| `Bale refused BUDDY_BALE_BOT_TOKEN` | The bot token is wrong (the payment token will not do). |
+| `Bale refused TOOTI_BALE_BOT_TOKEN` | The bot token is wrong (the payment token will not do). |
 | `this bot has a webhook set` | Bale will not give `getUpdates` to a bot with a webhook. |
 
 * **One gateway per bot token.** Updates go to whoever polls. A second deployment

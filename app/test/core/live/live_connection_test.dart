@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buddy/src/core/live/live_connection.dart';
-import 'package:buddy/src/core/live/live_event.dart';
-import 'package:buddy/src/core/live/live_reader.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:tooti/src/core/live/live_connection.dart';
+import 'package:tooti/src/core/live/live_event.dart';
+import 'package:tooti/src/core/live/live_reader.dart';
 
 /// Plays the node: every request is written down, and the test answers it.
 class _Node {

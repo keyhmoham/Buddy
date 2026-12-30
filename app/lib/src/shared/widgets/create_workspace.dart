@@ -19,7 +19,7 @@ Future<Workspace?> promptCreateWorkspace(BuildContext context) async {
   );
   if (name == null || !context.mounted) return null;
   try {
-    return await context.read(buddyServiceProvider).createSpace(name, '');
+    return await context.read(tootiServiceProvider).createSpace(name, '');
   } catch (e) {
     if (!context.mounted) return null;
     context.showMessage(context.l10n.createFailed(errorText(e)));

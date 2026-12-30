@@ -33,7 +33,7 @@ class SpaceFiles extends PagedNotifier<Map<String, dynamic>> {
     // to the next, so that every read shows something new.
     while (true) {
       final page = await ref
-          .read(buddyServiceProvider)
+          .read(tootiServiceProvider)
           .fetchFiles(of.space, roomId: of.room, limit: _pageSize, offset: _read);
       _read += page.length;
       final more = page.length >= _pageSize;

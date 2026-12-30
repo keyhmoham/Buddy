@@ -1,14 +1,14 @@
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/features/desk/data/desk_api.dart';
-import 'package:buddy/src/features/desk/presentation/card_window.dart';
-import 'package:buddy/src/features/desk/presentation/desk_controller.dart';
-import 'package:buddy/src/features/desk/presentation/floating_desk.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/customization/default_theme_packs.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/design/tokens/app_icons.dart';
+import 'package:tooti/src/features/desk/data/desk_api.dart';
+import 'package:tooti/src/features/desk/presentation/card_window.dart';
+import 'package:tooti/src/features/desk/presentation/desk_controller.dart';
+import 'package:tooti/src/features/desk/presentation/floating_desk.dart';
 
 Finder windowChrome(String tooltip) =>
     find.byWidgetPredicate((widget) => widget is WindowChromeButton && widget.tooltip == tooltip);

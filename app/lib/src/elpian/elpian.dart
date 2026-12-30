@@ -1,4 +1,4 @@
-/// Elpian inside Buddy: the engine a tool's frontend runs on.
+/// Elpian inside Tooti: the engine a tool's frontend runs on.
 ///
 ///   * the rendering engine: JSON nodes (HTML, CSS, the Flutter DSL, canvas)
 ///     rendered as Flutter widgets;
@@ -8,7 +8,7 @@
 ///   * the miniapp host (manifest, grant, governed runtime).
 ///
 /// Copied from Elpian's Flutter host (github.com/cosmopole-org/elpian,
-/// flutter/lib/src), not depended on: see README.md here. Buddy's own code
+/// flutter/lib/src), not depended on: see README.md here. Tooti's own code
 /// reaches it only through this library.
 library;
 

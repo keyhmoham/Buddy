@@ -20,7 +20,7 @@ import 'services/node.dart';
 import 'services/node_messenger_api.dart';
 import 'services/session.dart';
 
-export 'services/node.dart' show apiClientProvider, buddyServiceProvider;
+export 'services/node.dart' show apiClientProvider, tootiServiceProvider;
 export 'services/session.dart' show accountIdProvider, pushNotificationsProvider, sessionProvider;
 
 // What the whole app is built on, each made once, when it is first needed.
@@ -132,10 +132,10 @@ final messengerPluginsProvider = Provider<MessengerPluginHost?>((ref) {
 
 /// Asking agents from anywhere in the app; null in an app without them.
 final agentApiProvider = Provider<AgentApi?>(
-  (ref) => LocalAwareAgentApi(DecillionAgentApi(ref.watch(buddyServiceProvider)), ref.watch(nodeMessengerApiProvider)),
+  (ref) => LocalAwareAgentApi(DecillionAgentApi(ref.watch(tootiServiceProvider)), ref.watch(nodeMessengerApiProvider)),
 );
 
-/// Credits through Bale: Buddy's own small gateway, null when this build
+/// Credits through Bale: Tooti's own small gateway, null when this build
 /// names none.
 final balePayProvider = Provider<BalePayApi?>((ref) {
   final url = resolvePaymentsBaseUrl();
@@ -157,5 +157,5 @@ extension ReadProvider on BuildContext {
 /// The platform this client was made for: its name and its frontend
 /// (`PlatformMode`).
 final platformInfoProvider = FutureProvider.autoDispose<PlatformInfo>(
-  (ref) => ref.watch(buddyServiceProvider).platformInfo(),
+  (ref) => ref.watch(tootiServiceProvider).platformInfo(),
 );

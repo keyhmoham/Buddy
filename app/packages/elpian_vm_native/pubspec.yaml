@@ -1,5 +1,5 @@
-name: buddy_elpian_vm
-description: The Elpian VM native library (libelpian_vm), built from its Rust sources for every platform Buddy ships. The Dart side lives in lib/src/elpian of the app.
+name: tooti_elpian_vm
+description: The Elpian VM native library (libelpian_vm), built from its Rust sources for every platform Tooti ships. The Dart side lives in lib/src/elpian of the app.
 version: 0.1.0
 publish_to: none
 

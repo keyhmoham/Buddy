@@ -294,8 +294,8 @@ const moreFa = <String, String>{
   'The connection was lost. Open Messengers and reconnect.':
       'اتصال قطع شد. پیام‌رسان‌ها را باز کنید و دوباره وصل شوید.',
   'The connection failed.': 'اتصال برقرار نشد.',
-  'Buddy is free to start. Buy credits for agent work, models and compute. Granted and purchased credits appear in your wallet; projects spend from the balance of whoever pays for the work.':
-      'شروع با بادی رایگان است. برای کار عامل‌ها، مدل‌ها و پردازش اعتبار بخرید. اعتبارهای هدیه و خریده‌شده در کیف پول شماست و پروژه‌ها از موجودی کسی که هزینه را می‌دهد خرج می‌کنند.',
+  'Tooti is free to start. Buy credits for agent work, models and compute. Granted and purchased credits appear in your wallet; projects spend from the balance of whoever pays for the work.':
+      'شروع با طوطی رایگان است. برای کار عامل‌ها، مدل‌ها و پردازش اعتبار بخرید. اعتبارهای هدیه و خریده‌شده در کیف پول شماست و پروژه‌ها از موجودی کسی که هزینه را می‌دهد خرج می‌کنند.',
   'Create a project, add agents and apps, and work in rooms and chats. Your personal Decillion assistant has a chat of its own. Invite people, share files, and let agents handle research and routine work with your approval.':
       'پروژه بسازید، عامل و برنامه اضافه کنید و در اتاق‌ها و گفتگوها کار کنید. دستیار شخصی Decillion گفتگوی خودش را دارد. دیگران را دعوت کنید، فایل بفرستید و بگذارید عامل‌ها پژوهش و کارهای روزمره را با تأیید شما انجام دهند.',
   'Agent': 'عامل',
@@ -332,8 +332,8 @@ const moreFa = <String, String>{
   'Paste the client id you created first.': 'اول client id را که ساخته‌اید بچسبانید.',
   'Enter the username and password first.': 'اول نام کاربری و رمز را وارد کنید.',
   'Paste the key first.': 'اول کلید را بچسبانید.',
-  'This app shows its results in its own screen, which runs in the web, Android, iOS and macOS versions of Buddy.':
-      'این برنامه نتیجه را در صفحه‌ی خودش نشان می‌دهد که در نسخه‌های وب، اندروید، iOS و مک بادی اجرا می‌شود.',
+  'This app shows its results in its own screen, which runs in the web, Android, iOS and macOS versions of Tooti.':
+      'این برنامه نتیجه را در صفحه‌ی خودش نشان می‌دهد که در نسخه‌های وب، اندروید، iOS و مک طوطی اجرا می‌شود.',
   'Reload app': 'بارگذاری دوباره‌ی برنامه',
   'Could not load the app': 'برنامه بار نشد',
   'Retry': 'دوباره',

@@ -36,7 +36,7 @@ class BotProfilePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => ProfilePage<BotProfileModel>(
     create: () => BotProfileModel(
-      service: ref.read(buddyServiceProvider),
+      service: ref.read(tootiServiceProvider),
       isAgent: isAgent,
       botId: botId,
       name: name,
@@ -71,7 +71,7 @@ class BotProfilePage extends ConsumerWidget {
             done: model.inSpace,
             onTap: idle && !model.inSpace ? () => _add(context, model) : null,
           ),
-        ProfileCommands.share(context, context.l10n.onBuddy2(kind, b.name), about: b.description),
+        ProfileCommands.share(context, context.l10n.onTooti2(kind, b.name), about: b.description),
       ],
       modules: [
         ProfileModule(

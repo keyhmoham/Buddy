@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/providers.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../data/services/tooti_service.dart';
 import '../../../domain/models/tool_models.dart';
 
 /// Runs one node action and returns its decoded JSON body.
@@ -9,7 +9,7 @@ typedef ActionCall =
     Future<dynamic> Function(String namespace, String action, Map<String, dynamic> body, {Duration? timeout});
 
 /// The node's `tools` actions, as the person who is signed in.
-final toolsApiProvider = Provider<ToolsApi>((ref) => ToolsApi.of(ref.watch(buddyServiceProvider)));
+final toolsApiProvider = Provider<ToolsApi>((ref) => ToolsApi.of(ref.watch(tootiServiceProvider)));
 
 /// The tools namespace: creating tools, calling their microtools and
 /// fetching their frontends. Every call is signed as the person using the
@@ -17,7 +17,7 @@ final toolsApiProvider = Provider<ToolsApi>((ref) => ToolsApi.of(ref.watch(buddy
 class ToolsApi {
   ToolsApi(this._call, {this.service});
 
-  factory ToolsApi.of(BuddyService service) => ToolsApi(
+  factory ToolsApi.of(TootiService service) => ToolsApi(
     (namespace, action, body, {timeout}) async =>
         (await service.client.call(namespace, action, body: body, requestTimeout: timeout)).body,
     service: service,
@@ -25,7 +25,7 @@ class ToolsApi {
 
   /// The node connection behind it, when there is one: frontends load the
   /// space's files and the node's media through it.
-  final BuddyService? service;
+  final TootiService? service;
 
   final ActionCall _call;
 

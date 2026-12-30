@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/keyhmoham/buddy/gateway/internal/balepay"
+	"github.com/keyhmoham/tooti/gateway/internal/balepay"
 )
 
 // Config is everything the gateway needs to run.
@@ -36,7 +36,7 @@ type Config struct {
 	// AllowedAccounts, when set, restricts the gateway to those Decillion
 	// accounts (comma-separated ids). Empty: every person the node signs in.
 	AllowedAccounts map[string]bool
-	// BalePay is the Bale bot payment service's settings; nil when no BUDDY_BALE_*
+	// BalePay is the Bale bot payment service's settings; nil when no TOOTI_BALE_*
 	// secret is set (credits cannot be bought through Bale).
 	BalePay *balepay.Config
 }
@@ -56,20 +56,20 @@ func Load(get Getenv) (*Config, error) {
 		return fallback
 	}
 	c := &Config{
-		Addr:         def("BUDDY_GATEWAY_ADDR", "127.0.0.1:8480"),
+		Addr:         def("TOOTI_GATEWAY_ADDR", "127.0.0.1:8480"),
 		DecillionURL: strings.TrimRight(def("DECILLION_API_URL", "https://preview.decillionai.com"), "/"),
-		DatabaseURL:  def("BUDDY_GATEWAY_DATABASE_URL", ""),
-		DataDir:      def("BUDDY_DATA_DIR", "/data/gateway"),
+		DatabaseURL:  def("TOOTI_GATEWAY_DATABASE_URL", ""),
+		DataDir:      def("TOOTI_DATA_DIR", "/data/gateway"),
 		SessionTTL:   30 * time.Minute,
 	}
-	if v := get("BUDDY_SESSION_TTL"); strings.TrimSpace(v) != "" {
+	if v := get("TOOTI_SESSION_TTL"); strings.TrimSpace(v) != "" {
 		d, err := time.ParseDuration(strings.TrimSpace(v))
 		if err != nil || d < time.Minute {
-			return nil, fmt.Errorf("BUDDY_SESSION_TTL must be a duration of at least 1m, got %q", v)
+			return nil, fmt.Errorf("TOOTI_SESSION_TTL must be a duration of at least 1m, got %q", v)
 		}
 		c.SessionTTL = d
 	}
-	if raw := strings.TrimSpace(get("BUDDY_ALLOWED_ACCOUNTS")); raw != "" {
+	if raw := strings.TrimSpace(get("TOOTI_ALLOWED_ACCOUNTS")); raw != "" {
 		c.AllowedAccounts = map[string]bool{}
 		for _, id := range strings.Split(raw, ",") {
 			if id = strings.ToLower(strings.TrimSpace(id)); id != "" {
@@ -80,14 +80,14 @@ func Load(get Getenv) (*Config, error) {
 
 	var problems []error
 	if c.DatabaseURL == "" {
-		problems = append(problems, errors.New("BUDDY_GATEWAY_DATABASE_URL is required "))
+		problems = append(problems, errors.New("TOOTI_GATEWAY_DATABASE_URL is required "))
 	}
 	if !strings.HasPrefix(c.DecillionURL, "http://") && !strings.HasPrefix(c.DecillionURL, "https://") {
 		problems = append(problems, fmt.Errorf("DECILLION_API_URL must be an http(s) URL, got %q", c.DecillionURL))
 	}
-	if s := strings.TrimSpace(get("BUDDY_SESSION_SECRET")); s != "" {
+	if s := strings.TrimSpace(get("TOOTI_SESSION_SECRET")); s != "" {
 		if len(s) < 32 {
-			problems = append(problems, errors.New("BUDDY_SESSION_SECRET must be at least 32 characters"))
+			problems = append(problems, errors.New("TOOTI_SESSION_SECRET must be at least 32 characters"))
 		}
 		c.SessionSecret = []byte(s)
 	}

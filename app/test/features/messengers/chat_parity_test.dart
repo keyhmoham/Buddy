@@ -1,14 +1,14 @@
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/design/widgets/floating_chat_header.dart';
-import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
-import 'package:buddy/src/domain/models/chat_summary.dart';
-import 'package:buddy/src/domain/models/messenger.dart';
-import 'package:buddy/src/features/chats/presentation/chat_page.dart';
-import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/tokens/app_icons.dart';
+import 'package:tooti/src/design/widgets/floating_chat_header.dart';
+import 'package:tooti/src/design/widgets/segmented_tab_bar.dart';
+import 'package:tooti/src/domain/models/chat_summary.dart';
+import 'package:tooti/src/domain/models/messenger.dart';
+import 'package:tooti/src/features/chats/presentation/chat_page.dart';
+import 'package:tooti/src/features/messengers/presentation/bridged_room_page.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 import 'fakes.dart';
 import 'themed.dart';
@@ -59,7 +59,7 @@ void parity(Size size) {
         fakeDeps(),
         const ChatPage(
           chat: ChatSummary(
-            spaceId: FakeBuddyService.homeId,
+            spaceId: FakeTootiService.homeId,
             roomId: 'direct-1',
             direct: true,
             spaceName: 'Direct',

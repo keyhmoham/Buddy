@@ -20,7 +20,7 @@ class UnreadNotifications extends Notifier<int> {
 
   Future<void> _read() async {
     try {
-      final unread = (await ref.read(buddyServiceProvider).fetchNotifications(limit: 1)).unread;
+      final unread = (await ref.read(tootiServiceProvider).fetchNotifications(limit: 1)).unread;
       if (ref.mounted) state = unread;
     } catch (_) {
       // The number stays until the next change.
@@ -34,7 +34,7 @@ class UnreadNotifications extends Notifier<int> {
 /// The latest notifications as they are when the list opens. Reading them
 /// marks them seen on the node; the marks stay for this look.
 final notificationsProvider = FutureProvider.autoDispose<List<AppNotification>>((ref) async {
-  final service = ref.watch(buddyServiceProvider);
+  final service = ref.watch(tootiServiceProvider);
   final page = await service.fetchNotifications();
   if (page.unread > 0) unawaited(service.markNotificationsRead().then((_) {}, onError: (_) {}));
   return page.items;
@@ -49,12 +49,12 @@ class Invitations extends AsyncNotifier<List<Invitation>> {
     ref
       ..watch(accountIdProvider)
       ..follow(const {'invitations'});
-    return ref.watch(buddyServiceProvider).fetchInvitations();
+    return ref.watch(tootiServiceProvider).fetchInvitations();
   }
 
   /// Goes into the space, or not. The invitation is gone either way.
   Future<void> answer(Invitation invitation, {required bool accept}) async {
-    await ref.read(buddyServiceProvider).answerInvitation(invitation.id, accept: accept);
+    await ref.read(tootiServiceProvider).answerInvitation(invitation.id, accept: accept);
     if (ref.mounted) ref.invalidateSelf();
   }
 }

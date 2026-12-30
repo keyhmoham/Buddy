@@ -2,8 +2,8 @@
 /// progress, ratings, key–value lists, timelines and callouts.
 library;
 
-import 'package:buddy/src/elpian/core/lenient.dart';
 import 'package:flutter/material.dart';
+import 'package:tooti/src/elpian/core/lenient.dart';
 
 import '../../design/theme/shapes.dart';
 import '../../design/theme/style_context.dart';

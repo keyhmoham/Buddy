@@ -1,12 +1,12 @@
-import 'package:buddy/src/domain/models/bot.dart';
-import 'package:buddy/src/features/agents/presentation/my_agents_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/bot.dart';
+import 'package:tooti/src/features/agents/presentation/my_agents_page.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
-class _Owner extends FakeBuddyService {
+class _Owner extends FakeTootiService {
   @override
   Future<List<Bot>> fetchBots({int limit = 100, int offset = 0}) async => const [
     Bot(id: 'a', ownerId: 'me', accountId: 'acct-a', name: 'Nova Helper', vmType: 'harness', status: 'running'),

@@ -1,15 +1,15 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:buddy/src/core/storage/secure_kv_store.dart';
-import 'package:buddy/src/data/local_messenger/broker.dart';
-import 'package:buddy/src/data/local_messenger/host_policy.dart';
-import 'package:buddy/src/data/local_messenger/protocol.dart';
-import 'package:buddy/src/data/local_messenger/room_sync.dart';
-import 'package:buddy/src/data/local_messenger/rpc.dart';
-import 'package:buddy/src/data/local_messenger/sandbox_html.dart';
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/storage/secure_kv_store.dart';
+import 'package:tooti/src/data/local_messenger/broker.dart';
+import 'package:tooti/src/data/local_messenger/host_policy.dart';
+import 'package:tooti/src/data/local_messenger/protocol.dart';
+import 'package:tooti/src/data/local_messenger/room_sync.dart';
+import 'package:tooti/src/data/local_messenger/rpc.dart';
+import 'package:tooti/src/data/local_messenger/sandbox_html.dart';
 
 class MemKv implements SecureKV {
   final map = <String, String>{};

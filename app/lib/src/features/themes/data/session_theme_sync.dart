@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import '../../../core/network/device_meta.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../data/services/tooti_service.dart';
 import '../../../design/customization/theme_pack.dart';
 import '../../../design/customization/theme_pack_codec.dart';
 import '../../../design/customization/theme_pack_controller.dart';
@@ -24,7 +24,7 @@ import '../../../design/theme/app_settings.dart';
 class SessionThemeSync {
   SessionThemeSync({required this.service, required this.settings, required this.packs});
 
-  final BuddyService service;
+  final TootiService service;
   final AppSettingsController settings;
   final ThemePackController packs;
 

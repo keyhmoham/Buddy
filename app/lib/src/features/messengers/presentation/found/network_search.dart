@@ -58,7 +58,7 @@ class NetworkSearch extends ChangeNotifier {
   /// What the person did to posts and people since they were read.
   late final deeds = FoundDeeds(finder);
 
-  static const prefsKey = 'buddy.find.sources';
+  static const prefsKey = 'tooti.find.sources';
 
   /// Networks asked without a first tap on their badge. The others are left to the person: they are meant to be used from
   /// their own apps, and see every search as account activity. Instagram sees it too, but searching is what people do there

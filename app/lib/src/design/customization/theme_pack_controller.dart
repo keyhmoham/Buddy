@@ -11,9 +11,9 @@ import 'theme_pack_codec.dart';
 
 /// Active installable theme pack (device cache + optional account sync).
 class ThemePackController extends ChangeNotifier {
-  static const storageKey = 'buddy.theme_pack';
-  static const idKey = 'buddy.theme_pack_id';
-  static const listingKey = 'buddy.theme_listing_id';
+  static const storageKey = 'tooti.theme_pack';
+  static const idKey = 'tooti.theme_pack_id';
+  static const listingKey = 'tooti.theme_listing_id';
 
   ThemePack pack = DefaultThemePacks.defaultPack;
   String? listingId;
@@ -31,7 +31,7 @@ class ThemePackController extends ChangeNotifier {
       final id = prefs.getString(idKey);
       final raw = prefs.getString(storageKey);
       listingId = prefs.getString(listingKey);
-      themeBotId = prefs.getString('buddy.theme_bot_id');
+      themeBotId = prefs.getString('tooti.theme_bot_id');
       ThemePack? next;
       if (raw != null && raw.isNotEmpty) {
         next = ThemePackCodec.tryDecode(raw);
@@ -109,9 +109,9 @@ class ThemePackController extends ChangeNotifier {
             await prefs.setString(listingKey, listing);
           }
           if (bot == null || bot.isEmpty) {
-            await prefs.remove('buddy.theme_bot_id');
+            await prefs.remove('tooti.theme_bot_id');
           } else {
-            await prefs.setString('buddy.theme_bot_id', bot);
+            await prefs.setString('tooti.theme_bot_id', bot);
           }
         } catch (_) {
           return;

@@ -12,7 +12,7 @@ class MyPreferences extends AsyncNotifier<({String name, Map<String, dynamic> ch
   @override
   Future<({String name, Map<String, dynamic> chosen})> build() async {
     ref.watch(accountIdProvider);
-    final profile = asJsonMap((await ref.watch(buddyServiceProvider).fetchMyMetadata())['profile']);
+    final profile = asJsonMap((await ref.watch(tootiServiceProvider).fetchMyMetadata())['profile']);
     return (name: '${profile['displayName'] ?? ''}'.trim(), chosen: asJsonMap(profile['preferences']));
   }
 
@@ -22,7 +22,7 @@ class MyPreferences extends AsyncNotifier<({String name, Map<String, dynamic> ch
     final now = before ?? (name: '', chosen: const <String, dynamic>{});
     state = AsyncData((name: now.name, chosen: {...now.chosen, key: value}));
     try {
-      await ref.read(buddyServiceProvider).updateMetadata([
+      await ref.read(tootiServiceProvider).updateMetadata([
         {'op': 'set', 'path': 'profile/preferences/$key', 'value': value},
       ]);
     } catch (_) {

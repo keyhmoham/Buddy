@@ -5,7 +5,7 @@ import '../../../domain/models/llm_provider.dart';
 
 /// The model providers an agent can think with, each with its models.
 final llmCatalogProvider = FutureProvider.autoDispose<List<LlmProvider>>((ref) async {
-  final providers = await ref.watch(buddyServiceProvider).fetchLlmCatalog();
+  final providers = await ref.watch(tootiServiceProvider).fetchLlmCatalog();
   return [
     for (final p in providers)
       if (p.models.isNotEmpty) p,

@@ -1,14 +1,14 @@
-import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/domain/models/post.dart';
-import 'package:buddy/src/domain/models/profile.dart';
-import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/features/posts/domain/feed_post_mapper.dart';
-import 'package:buddy/src/features/posts/presentation/feed_post_card.dart';
-import 'package:buddy/src/shared/rich_text/post_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/network/session_store.dart';
+import 'package:tooti/src/domain/models/post.dart';
+import 'package:tooti/src/domain/models/profile.dart';
+import 'package:tooti/src/domain/models/room_message.dart';
+import 'package:tooti/src/features/posts/domain/feed_post_mapper.dart';
+import 'package:tooti/src/features/posts/presentation/feed_post_card.dart';
+import 'package:tooti/src/shared/rich_text/post_links.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 const _me = '00000000000000010000000000000001';
@@ -16,7 +16,7 @@ const _alice = '00000000000000010000000000000077';
 const _bob = '00000000000000010000000000000088';
 
 /// Records what the card asks of the server.
-class _PostsFake extends FakeBuddyService {
+class _PostsFake extends FakeTootiService {
   final calls = <String>[];
 
   final comments = <SocialPost>[
@@ -255,7 +255,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(service.calls, contains('forward p1 public'));
-    expect(service.calls, contains('forward p1 ${FakeBuddyService.atlasId}'));
+    expect(service.calls, contains('forward p1 ${FakeTootiService.atlasId}'));
     final sent = service.calls.singleWhere((c) => c.startsWith('send '));
     expect(sent, startsWith('send dm:${chat.peer?.id ?? chat.roomId} look\n\n:::post '));
     expect(sent, contains('"author_id":"$_alice"'));

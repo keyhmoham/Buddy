@@ -1,9 +1,9 @@
-import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/features/gadgets/data/gadgets_api.dart';
-import 'package:buddy/src/features/gadgets/presentation/gadgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/network/session_store.dart';
+import 'package:tooti/src/features/gadgets/data/gadgets_api.dart';
+import 'package:tooti/src/features/gadgets/presentation/gadgets.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 /// A node whose gadget list the test edits between refreshes.
@@ -41,7 +41,7 @@ void main() {
 
   setUp(() {
     node = _Node();
-    deps = TestApp(FakeBuddyService(), overrides: [gadgetsApiProvider.overrideWithValue(node.api)]);
+    deps = TestApp(FakeTootiService(), overrides: [gadgetsApiProvider.overrideWithValue(node.api)]);
     deps.signIn(const Session(accountId: 'me', handle: 'test', token: 'x', privateKey: '', publicKey: ''));
     gadgets = deps.read(gadgetsProvider.notifier);
   });

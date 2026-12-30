@@ -36,7 +36,7 @@ class MyProfile extends ConsumerStatefulWidget {
 
 class _MyProfileState extends ConsumerState<MyProfile> {
   late final _model = MyProfileModel(
-    service: ref.read(buddyServiceProvider),
+    service: ref.read(tootiServiceProvider),
     session: ref.read(sessionProvider.notifier),
     accountId: ref.read(accountIdProvider),
     handle: ref.read(sessionProvider).session?.handle ?? 'guest',
@@ -105,7 +105,7 @@ class _MyProfileState extends ConsumerState<MyProfile> {
       status: atName(m.handle),
       actions: [
         ProfileCommands.edit(context, m.busy ? null : _edit),
-        ProfileCommands.share(context, l10n.onBuddy(m.name, m.handle), about: m.bio),
+        ProfileCommands.share(context, l10n.onTooti(m.name, m.handle), about: m.bio),
         if (m.accountId.isNotEmpty)
           ProfileCommand(
             id: 'profile-copy-id',

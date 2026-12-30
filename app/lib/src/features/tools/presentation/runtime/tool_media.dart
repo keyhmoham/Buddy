@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../data/providers.dart';
-import '../../../../data/services/buddy_service.dart';
+import '../../../../data/services/tooti_service.dart';
 import '../../../../elpian/core/media.dart';
 
 /// Reads a file of the space's project computer (`/workspace/...`) as bytes.
@@ -16,7 +16,7 @@ typedef SandboxRead = Future<Uint8List> Function(String path);
 /// frontends shown there share the files that were read.
 final toolMediaProvider = Provider.autoDispose.family<ToolMedia, String>((ref, space) {
   ref.watch(accountIdProvider);
-  return ToolMedia.of(ref.watch(buddyServiceProvider), space);
+  return ToolMedia.of(ref.watch(tootiServiceProvider), space);
 });
 
 /// Has every image, video and sound under [child] load from the space's
@@ -53,7 +53,7 @@ class ToolMedia {
     this.proxyUrl,
   });
 
-  factory ToolMedia.of(BuddyService service, String spaceId) => ToolMedia(
+  factory ToolMedia.of(TootiService service, String spaceId) => ToolMedia(
     baseUrl: service.client.baseUrl,
     headers: service.authHeaders,
     fileUrl: service.fileContentUrl,

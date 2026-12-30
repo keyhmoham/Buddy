@@ -1,17 +1,17 @@
-import 'package:buddy/src/domain/models/bot.dart';
-import 'package:buddy/src/domain/models/mcp_directory.dart';
-import 'package:buddy/src/features/tools/presentation/connect/add_app.dart';
-import 'package:buddy/src/design/widgets/row_parts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/widgets/row_parts.dart';
+import 'package:tooti/src/domain/models/bot.dart';
+import 'package:tooti/src/domain/models/mcp_directory.dart';
+import 'package:tooti/src/features/tools/presentation/connect/add_app.dart';
 
-import '../../fake_buddy_service.dart';
-import '../../support/test_app.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/find_parts.dart';
+import '../../support/test_app.dart';
 
 /// A node with one catalog app that needs each person's account, and a
 /// server that only answers once it is registered for per-person sign-in.
-class _Service extends FakeBuddyService {
+class _Service extends FakeTootiService {
   final added = <String>[];
   final removed = <String>[];
 

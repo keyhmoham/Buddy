@@ -10,6 +10,7 @@ import '../../../design/customization/app_style.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
+import '../../../design/widgets/docked_panel.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
@@ -29,7 +30,6 @@ import '../../messengers/presentation/reels/reels_page.dart';
 import 'channels_page.dart';
 import 'explore_market.dart' as market;
 import 'explore_search.dart';
-import '../../../design/widgets/docked_panel.dart';
 
 /// Explore at rest: the day, the places to go, what is popular in the person's
 /// messengers and what those they follow wrote.

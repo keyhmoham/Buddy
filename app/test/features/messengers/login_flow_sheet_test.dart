@@ -1,11 +1,11 @@
-import 'package:buddy/src/domain/models/gateway_exception.dart';
-import 'package:buddy/src/domain/models/messenger_login.dart';
-import 'package:buddy/src/features/messengers/presentation/login_flow_sheet.dart';
-import 'package:buddy/src/features/messengers/presentation/platform_traits.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/gateway_exception.dart';
+import 'package:tooti/src/domain/models/messenger_login.dart';
+import 'package:tooti/src/features/messengers/presentation/login_flow_sheet.dart';
+import 'package:tooti/src/features/messengers/presentation/platform_traits.dart';
 
 import 'fakes.dart';
 

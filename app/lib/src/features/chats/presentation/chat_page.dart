@@ -97,7 +97,7 @@ Future<ChatSummary?> openAssistantChat(BuildContext context) async {
   }
 }
 
-/// Opens [chat]: on a wide screen a direct chat (or personal Buddy) is a
+/// Opens [chat]: on a wide screen a direct chat (or personal Tooti) is a
 /// full-height sheet stuck to the trailing edge; project rooms and compact
 /// widths keep a full-page push
 /// on the root navigator (so an embedded chats tab never hosts the chat).
@@ -151,14 +151,14 @@ class ChatPage extends ConsumerStatefulWidget {
   });
   final ChatSummary chat;
 
-  /// Text the composer starts with (Explore's "Ask Buddy" hands its query
+  /// Text the composer starts with (Explore's "Ask Tooti" hands its query
   /// over this way); the person still has to press send.
   final String initialDraft;
 
   /// Shown as a floating desktop panel: close control instead of back-to-list.
   final bool asModal;
 
-  /// Hosted inside the home Buddy tab (no back/close; respects [bottomInset]).
+  /// Hosted inside the home Tooti tab (no back/close; respects [bottomInset]).
   final bool embedded;
 
   /// Extra bottom padding when embedded under the home tab pill.
@@ -201,7 +201,7 @@ class _ChatPageState extends _ChatPageBase
     _bindDesk();
     if (_talk.withAi) {
       _voice = LiveVoiceController(
-        backend: ServiceLiveVoiceBackend(ref.read(buddyServiceProvider), ref.read(liveProvider), peer: _talk.peerId),
+        backend: ServiceLiveVoiceBackend(ref.read(tootiServiceProvider), ref.read(liveProvider), peer: _talk.peerId),
       )..addListener(_changed);
       unawaited(_voice?.loadConfig());
     }
@@ -321,12 +321,12 @@ class _ChatPageState extends _ChatPageBase
         showListHeader: !useOuterAvatar,
         topContentInset: chat.direct ? topPad + chrome : 0,
         bottomContentInset: embedded ? bottomInset : 0,
-        hint: chat.isBuddy
+        hint: chat.isTooti
             ? inlineText(context, 'Message the assistant', 'پیام به دستیار')
             : chat.direct && !(peer?.isAgent ?? false)
             ? inlineText(context, 'Message', 'پیام')
             : inlineText(context, 'Message ${chat.title}', 'پیام به ${chat.title}'),
-        subtitle: chat.isBuddy
+        subtitle: chat.isTooti
             ? context.l10n.yourPersonalAssistant
             : chat.direct
             ? (peer == null
@@ -354,8 +354,8 @@ class _ChatPageState extends _ChatPageBase
     );
 
     // Outside the workspace shell (home chats), space gadgets still float
-    // over this page; Buddy's own stay universal on the app overlay.
-    if (!chat.isBuddy && chat.spaceId.isNotEmpty) {
+    // over this page; Tooti's own stay universal on the app overlay.
+    if (!chat.isTooti && chat.spaceId.isNotEmpty) {
       chatBody = Stack(
         fit: StackFit.expand,
         children: [
@@ -374,7 +374,7 @@ class _ChatPageState extends _ChatPageBase
           // The chat and its desk: the desk's width is the person's to drag,
           // and the two can trade places (kept per kind of chat).
           SplitPane(
-            storageKey: chat.isBuddy ? 'desk.assistant' : 'desk.direct',
+            storageKey: chat.isTooti ? 'desk.assistant' : 'desk.direct',
             sideLabel: context.l10n.desk,
             swappable: true,
             minSideWidth: 220,
@@ -386,7 +386,7 @@ class _ChatPageState extends _ChatPageBase
                   Positioned.fill(
                     child: Column(
                       children: [
-                        if (chat.isBuddy) const BrainStatusBar(),
+                        if (chat.isTooti) const BrainStatusBar(),
                         Expanded(child: chatBody),
                       ],
                     ),
@@ -432,7 +432,7 @@ class _ChatPageState extends _ChatPageBase
     } else if (!_showDualTabs) {
       final column = Column(
         children: [
-          if (chat.isBuddy) const BrainStatusBar(),
+          if (chat.isTooti) const BrainStatusBar(),
           Expanded(child: chatBody),
         ],
       );
@@ -482,7 +482,7 @@ class _ChatPageState extends _ChatPageBase
                 ),
                 Column(
                   children: [
-                    if (chat.isBuddy) const BrainStatusBar(),
+                    if (chat.isTooti) const BrainStatusBar(),
                     Expanded(child: chatBody),
                   ],
                 ),
@@ -527,7 +527,7 @@ class _ChatPageState extends _ChatPageBase
       );
     }
 
-    // The home Buddy tab hosts this inside glass — stay clear so the frost
+    // The home Tooti tab hosts this inside glass — stay clear so the frost
     // shows. Full-page pushes and floating panels need an opaque theme fill
     // or dark mode falls through to a white route backdrop.
     final background = embedded ? Colors.transparent : Theme.of(context).scaffoldBackgroundColor;

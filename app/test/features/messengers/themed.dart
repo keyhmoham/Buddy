@@ -1,28 +1,28 @@
-import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/data/providers.dart';
-import 'package:buddy/src/data/repositories/messenger_repository.dart';
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/customization/theme_pack.dart';
-import 'package:buddy/src/design/customization/theme_pack_controller.dart';
-import 'package:buddy/src/design/theme/app_settings.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tooti/src/core/network/session_store.dart';
+import 'package:tooti/src/data/providers.dart';
+import 'package:tooti/src/data/repositories/messenger_repository.dart';
+import 'package:tooti/src/design/customization/default_theme_packs.dart';
+import 'package:tooti/src/design/customization/theme_pack.dart';
+import 'package:tooti/src/design/customization/theme_pack_controller.dart';
+import 'package:tooti/src/design/theme/app_settings.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 import 'fakes.dart';
 
 /// The app's real theme around [child], as `theme_matrix_audit_test` builds it:
 /// a plain MaterialApp has a transparent bottom-sheet theme the app never uses
 /// bare, so a test with one cannot see a sheet that forgot the app's chrome.
-Widget themedHost(ThemePack pack, bool dark, Widget child, {FakeBuddyService? service}) {
+Widget themedHost(ThemePack pack, bool dark, Widget child, {FakeTootiService? service}) {
   final settings = AppSettingsController()..themeMode = dark ? ThemeMode.dark : ThemeMode.light;
   final packs = ThemePackController()..pack = pack;
   settings.syncPaletteToPack(pack);
   return ProviderScope(
     retry: (_, _) => null,
-    overrides: [if (service != null) buddyServiceProvider.overrideWithValue(service)],
+    overrides: [if (service != null) tootiServiceProvider.overrideWithValue(service)],
     child: AppSettingsScope(
       controller: settings,
       child: ThemePackScope(
@@ -42,8 +42,8 @@ Widget themedHost(ThemePack pack, bool dark, Widget child, {FakeBuddyService? se
 List<ThemePack> get themePacks => DefaultThemePacks.all;
 
 /// The app with a fake Decillion service and a fake messenger gateway.
-TestApp fakeDeps({FakeMessengerApi? messenger, FakeAgentApi? agents, FakeBuddyService? svc}) {
-  final service = svc ?? FakeBuddyService();
+TestApp fakeDeps({FakeMessengerApi? messenger, FakeAgentApi? agents, FakeTootiService? svc}) {
+  final service = svc ?? FakeTootiService();
   final api = messenger ?? FakeMessengerApi();
   final d = TestApp(service, messengerApi: api, messengers: MessengerRepository(api), agents: agents ?? FakeAgentApi());
   d.signIn(
@@ -53,7 +53,7 @@ TestApp fakeDeps({FakeMessengerApi? messenger, FakeAgentApi? agents, FakeBuddySe
       token: 'x',
       privateKey: '',
       publicKey: '',
-      homeSpaceId: FakeBuddyService.homeId,
+      homeSpaceId: FakeTootiService.homeId,
     ),
   );
   return d;

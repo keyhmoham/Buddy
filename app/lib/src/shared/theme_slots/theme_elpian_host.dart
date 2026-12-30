@@ -3,15 +3,15 @@ import 'dart:async';
 import '../../core/network/api_client.dart';
 import '../../core/network/node_address.dart';
 import '../../core/network/program_requests.dart';
-import '../../data/services/buddy_service.dart';
+import '../../data/services/tooti_service.dart';
 import '../../elpian/vm/vm_runtime_client.dart';
 import '../elpian/host_values.dart';
 
 /// Host bridge for theme-declared Elpian programs (UI islands / slot panels).
 ///
-/// Speaks the same `buddy.*` protocol as [ElpianAppHost], but routes
+/// Speaks the same `tooti.*` protocol as [ElpianAppHost], but routes
 /// `target: "core"` (and core-shaped `decillion` calls) through the signed-in
-/// [BuddyService] client — so theme islands can use the full platform API.
+/// [TootiService] client — so theme islands can use the full platform API.
 class ThemeElpianHost {
   ThemeElpianHost({
     required this.service,
@@ -24,7 +24,7 @@ class ThemeElpianHost {
     ProgramRequests? requests,
   }) : _requests = requests ?? ProgramRequests();
 
-  final BuddyService service;
+  final TootiService service;
   final Map<String, dynamic> Function() env;
   final Future<void> Function(Map<String, dynamic> result) settle;
   final String slot;
@@ -83,7 +83,7 @@ class ThemeElpianHost {
         case 'decillion':
           // Theme panels have no sandbox preview page; map page ops that are
           // really platform actions onto the core client, else reject.
-          return await _buddyOp(req);
+          return await _tootiOp(req);
         case 'http':
         case 'url':
           return await _httpFetch(req);
@@ -128,7 +128,7 @@ class ThemeElpianHost {
     }
   }
 
-  Future<Map<String, dynamic>> _buddyOp(Map<String, dynamic> req) async {
+  Future<Map<String, dynamic>> _tootiOp(Map<String, dynamic> req) async {
     final op = '${req['op'] ?? ''}'.trim();
     // Convenience aliases used by the stock SDK when a space page is absent.
     switch (op) {

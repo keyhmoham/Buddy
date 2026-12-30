@@ -1,18 +1,18 @@
-import 'package:buddy/src/app/platform_home.dart';
-import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/core/platform/platform_mode.dart';
-import 'package:buddy/src/data/services/buddy_service.dart';
-import 'package:buddy/src/features/tools/presentation/elpian_app/elpian_app_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/app/platform_home.dart';
+import 'package:tooti/src/core/network/api_client.dart';
+import 'package:tooti/src/core/network/session_store.dart';
+import 'package:tooti/src/core/platform/platform_mode.dart';
+import 'package:tooti/src/data/services/tooti_service.dart';
+import 'package:tooti/src/features/tools/presentation/elpian_app/elpian_app_view.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 /// Records what each auth call sent and answers like the node.
-class _AuthClient extends BuddyApiClient {
+class _AuthClient extends TootiApiClient {
   _AuthClient() : super(baseUrl: 'http://localhost:8080');
 
   final sent = <String, Map<String, dynamic>>{};
@@ -44,7 +44,7 @@ class _AuthClient extends BuddyApiClient {
 }
 
 /// A service whose platform has [info] (or cannot be reached: null).
-class _PlatformService extends FakeBuddyService {
+class _PlatformService extends FakeTootiService {
   _PlatformService(this.info);
 
   PlatformInfo? info;
@@ -75,7 +75,7 @@ class _PlatformService extends FakeBuddyService {
 void main() {
   tearDown(() => PlatformMode.debugSlug = null);
 
-  test('main Buddy unless a valid platform slug is configured', () {
+  test('main Tooti unless a valid platform slug is configured', () {
     expect(PlatformMode.active, isFalse);
     expect(PlatformMode.authField, isEmpty);
     PlatformMode.debugSlug = 'Acme';
@@ -87,7 +87,7 @@ void main() {
 
   test('a platform client signs in to the platform and keeps it', () async {
     final client = _AuthClient();
-    final service = BuddyService(client);
+    final service = TootiService(client);
 
     await service.login(account: 'shopper', password: 'pw');
     expect(client.sent['auth.login']!.containsKey('platform'), isFalse);
@@ -111,7 +111,7 @@ void main() {
   });
 
   test('the frontend address is a gateway path, signed in', () {
-    final service = BuddyService(BuddyApiClient(baseUrl: 'https://node.test'))
+    final service = TootiService(TootiApiClient(baseUrl: 'https://node.test'))
       ..client.session = const Session(accountId: 'u7', handle: 'shopper', token: 'tok', privateKey: '', publicKey: '');
     expect(service.proxyUrl('/v1/platforms/acme/app/'), 'https://node.test/v1/platforms/acme/app/?token=tok');
     expect(() => service.proxyUrl('/v1/platforms/acme/other/'), throwsFormatException);

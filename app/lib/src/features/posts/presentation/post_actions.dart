@@ -26,7 +26,7 @@ String postShareText(FeedPost post) {
   final handle = post.isForward ? (post.forwardHandle.isEmpty ? '' : '@${post.forwardHandle}') : post.handle;
   final byline = [who, if (handle.isNotEmpty && handle != who) '($handle)'].join(' ');
   final text = markupPlainText(post.body);
-  return appL10n.onBuddy3(byline, text);
+  return appL10n.onTooti3(byline, text);
 }
 
 /// Opens the platform's share sheet (the share intent on Android, the
@@ -41,7 +41,7 @@ Future<void> sharePostExternally(BuildContext context, FeedPost post) async {
     // Where the platform has no share sheet, share_plus falls back to an
     // email draft; it only throws when it cannot do either.
     await SharePlus.instance.share(
-      ShareParams(text: text, subject: context.l10n.aPostOnBuddy, sharePositionOrigin: origin),
+      ShareParams(text: text, subject: context.l10n.aPostOnTooti, sharePositionOrigin: origin),
     );
   } catch (_) {
     await Clipboard.setData(ClipboardData(text: text));

@@ -95,7 +95,7 @@ class _AddAppSheetState extends ConsumerState<AddAppSheet> {
   /// back out, so the space only gets apps the person finished adding.
   Future<void> _add(CatalogApp app) async {
     // Taken now: the app is taken back out even when this sheet is gone.
-    final service = ref.read(buddyServiceProvider);
+    final service = ref.read(tootiServiceProvider);
     final name = _nameOf(app);
     setState(() {
       _busy = app.id;
@@ -256,7 +256,7 @@ class _AddressFormState extends ConsumerState<_AddressForm> {
     });
     try {
       final app = await ref
-          .read(buddyServiceProvider)
+          .read(tootiServiceProvider)
           .mcpInstall(
             spaceId: widget.spaceId,
             url: address,

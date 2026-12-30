@@ -1,19 +1,19 @@
 // A narrow desk (a phone) switches between the widget grid and the free
 // whiteboard the wide desktop desk shows; the choice is kept on the device.
-import 'package:buddy/src/design/layout/pane_layout.dart';
-import 'package:buddy/src/features/desk/presentation/compact_desk.dart';
-import 'package:buddy/src/features/desk/presentation/desk_controller.dart';
-import 'package:buddy/src/features/desk/presentation/desk_dock.dart';
-import 'package:buddy/src/features/desk/presentation/desk_layout_switch.dart';
-import 'package:buddy/src/features/desk/presentation/floating_desk.dart';
-import 'package:buddy/src/features/desk/presentation/free_desk.dart';
-import 'package:buddy/src/features/desk_host/presentation/dm_desk_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/design/layout/pane_layout.dart';
+import 'package:tooti/src/features/desk/presentation/compact_desk.dart';
+import 'package:tooti/src/features/desk/presentation/desk_controller.dart';
+import 'package:tooti/src/features/desk/presentation/desk_dock.dart';
+import 'package:tooti/src/features/desk/presentation/desk_layout_switch.dart';
+import 'package:tooti/src/features/desk/presentation/floating_desk.dart';
+import 'package:tooti/src/features/desk/presentation/free_desk.dart';
+import 'package:tooti/src/features/desk_host/presentation/dm_desk_panel.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 import 'compact_desk_test.dart' show fakeDesk, window;
 
@@ -40,7 +40,7 @@ void main() {
     final (c, _) = fakeDesk(windows, items: items);
     addTearDown(c.dispose);
     await tester.pumpWidget(
-      TestApp(FakeBuddyService()).wrap(
+      TestApp(FakeTootiService()).wrap(
         MaterialApp(
           home: Scaffold(
             body: DmDeskPanel(controller: c, spaceId: 's1', roomId: 'r1', title: 'Assistant', board: board),

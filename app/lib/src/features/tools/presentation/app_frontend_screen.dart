@@ -77,7 +77,7 @@ class AppFrontendScreen extends ConsumerWidget {
   Widget _program(BuildContext context, WidgetRef ref, String source) {
     if (source.isEmpty) return Center(child: Text(appL10n.data('This app has no screen.')));
     final bridge = AppHostBridge(
-      ref.read(buddyServiceProvider),
+      ref.read(tootiServiceProvider),
       botId: bot.id,
       userId: ref.read(sessionProvider).session?.accountId ?? '',
       spaceId: spaceId,

@@ -1,4 +1,4 @@
-import '../../../../data/services/buddy_service.dart';
+import '../../../../data/services/tooti_service.dart';
 import '../../../../domain/models/bot.dart';
 import '../../../../domain/models/profile.dart';
 import '../../../../shared/profile/profile_model.dart';
@@ -8,7 +8,7 @@ import '../../../../shared/profile/profile_model.dart';
 class BotProfileModel extends ProfileModel {
   BotProfileModel({required this.service, required this.isAgent, this.botId = '', this.name = '', this.spaceId = ''});
 
-  final BuddyService service;
+  final TootiService service;
   final bool isAgent;
 
   /// Empty when only its [name] is known.

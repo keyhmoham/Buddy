@@ -1,27 +1,27 @@
 import 'dart:io';
 
-import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/customization/theme_pack.dart';
-import 'package:buddy/src/design/customization/theme_pack_codec.dart';
-import 'package:buddy/src/design/customization/theme_pack_controller.dart';
-import 'package:buddy/src/design/theme/app_settings.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/features/account/domain/account_area.dart';
-import 'package:buddy/src/features/account/presentation/account_panel.dart';
-import 'package:buddy/src/features/agents/presentation/agents_screen.dart';
-import 'package:buddy/src/features/chats/presentation/chat_page.dart';
-import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
-import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
-import 'package:buddy/src/features/store/presentation/market_screen.dart';
-import 'package:buddy/src/features/themes/presentation/themes_store_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/core/network/session_store.dart';
+import 'package:tooti/src/design/customization/default_theme_packs.dart';
+import 'package:tooti/src/design/customization/theme_pack.dart';
+import 'package:tooti/src/design/customization/theme_pack_codec.dart';
+import 'package:tooti/src/design/customization/theme_pack_controller.dart';
+import 'package:tooti/src/design/theme/app_settings.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/features/account/domain/account_area.dart';
+import 'package:tooti/src/features/account/presentation/account_panel.dart';
+import 'package:tooti/src/features/agents/presentation/agents_screen.dart';
+import 'package:tooti/src/features/chats/presentation/chat_page.dart';
+import 'package:tooti/src/features/chats/presentation/messenger_panel.dart';
+import 'package:tooti/src/features/settings/presentation/settings_screen.dart';
+import 'package:tooti/src/features/store/presentation/market_screen.dart';
+import 'package:tooti/src/features/themes/presentation/themes_store_screen.dart';
 
 import '../extreme_packs.dart';
-import '../fake_buddy_service.dart';
+import '../fake_tooti_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
 import '../support/test_app.dart';
 
@@ -48,7 +48,7 @@ void main() {
   });
 
   TestApp deps() {
-    final d = TestApp(FakeBuddyService());
+    final d = TestApp(FakeTootiService());
     d.signIn(
       const Session(
         accountId: '00000000000000010000000000000001',
@@ -56,7 +56,7 @@ void main() {
         token: 'x',
         privateKey: '',
         publicKey: '',
-        homeSpaceId: FakeBuddyService.homeId,
+        homeSpaceId: FakeTootiService.homeId,
       ),
     );
     return d;
@@ -87,8 +87,8 @@ void main() {
     // The phone Chats tab: pinned / recent rows grouped into cards.
     'chats_tab': () => const MessengerPanel(embedded: true),
     'chat_direct': () =>
-        ChatPage(chat: FakeBuddyService().chats.firstWhere((c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false))),
-    'chat_agent': () => ChatPage(chat: FakeBuddyService().chats.firstWhere((c) => c.peer?.isAgent ?? false)),
+        ChatPage(chat: FakeTootiService().chats.firstWhere((c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false))),
+    'chat_agent': () => ChatPage(chat: FakeTootiService().chats.firstWhere((c) => c.peer?.isAgent ?? false)),
     'market': () => const MarketScreen(),
     'my_bots': () => const AgentsScreen(),
     'market_agents': () => const MarketScreen(tab: MarketTab.agents),
@@ -167,7 +167,7 @@ void main() {
           final failures = <String>[];
           Future<void> shell(String name, [Future<void> Function()? interact]) async {
             SharedPreferences.setMockInitialValues({
-              'buddy.session':
+              'tooti.session':
                   '{"account_id":"00000000000000010000000000000001",'
                   '"handle":"test","token":"x","private_key":"",'
                   '"public_key":"",'
@@ -177,7 +177,7 @@ void main() {
               AppSettingsController.storageKey: '{"mode":"$mode"}',
             });
             final errors = await run(tester, size.value, '${short}_${mode}_${size.key}_$name', () async {
-              await tester.pumpWidget(TestApp(FakeBuddyService()).app);
+              await tester.pumpWidget(TestApp(FakeTootiService()).app);
               await tester.pumpAndSettle();
               await interact?.call();
               await tester.pumpAndSettle();

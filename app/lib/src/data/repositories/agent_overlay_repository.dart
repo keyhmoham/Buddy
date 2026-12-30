@@ -8,7 +8,7 @@ import '../../core/live/live_event.dart';
 import '../../core/live/live_reader.dart';
 import '../../domain/models/messenger.dart';
 import '../../domain/models/messenger_message.dart';
-import '../services/buddy_service.dart';
+import '../services/tooti_service.dart';
 
 /// Asking the person's agents about a messenger chat.
 ///
@@ -110,7 +110,7 @@ abstract class AgentApi {
 /// The Decillion node's side, through the signed `spaces.service_*` actions.
 class DecillionAgentApi implements AgentApi {
   DecillionAgentApi(this.service);
-  final BuddyService service;
+  final TootiService service;
 
   @override
   Future<List<AgentChoice>> agents() async {

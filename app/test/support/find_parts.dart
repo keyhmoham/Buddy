@@ -1,7 +1,7 @@
-import 'package:buddy/src/design/widgets/app_chip.dart';
-import 'package:buddy/src/design/widgets/app_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/widgets/app_chip.dart';
+import 'package:tooti/src/design/widgets/app_text_field.dart';
 
 /// The field with [label] above it.
 Finder fieldNamed(String label) => find.descendant(

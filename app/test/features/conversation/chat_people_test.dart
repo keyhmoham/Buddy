@@ -1,13 +1,13 @@
-import 'package:buddy/src/core/l10n/l10n.dart';
-import 'package:buddy/src/domain/models/bot.dart';
-import 'package:buddy/src/domain/models/room_message.dart';
-import 'package:buddy/src/features/chats/presentation/chat_page.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
-import 'package:buddy/src/features/workspace/presentation/workspace_entry.dart' as entry;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/l10n/l10n.dart';
+import 'package:tooti/src/domain/models/bot.dart';
+import 'package:tooti/src/domain/models/room_message.dart';
+import 'package:tooti/src/features/chats/presentation/chat_page.dart';
+import 'package:tooti/src/features/conversation/presentation/widgets/room_chat.dart';
+import 'package:tooti/src/features/workspace/presentation/workspace_entry.dart' as entry;
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 import '../messengers/themed.dart';
 
@@ -59,7 +59,7 @@ void main() {
 
   testWidgets('a face in a room opens the profile of the person or agent who wrote', (t) async {
     phone(t);
-    final deps = TestApp(FakeBuddyService());
+    final deps = TestApp(FakeTootiService());
     RoomMessage m(String id, String who, {bool agent = false}) => RoomMessage(
       id: id,
       spaceId: 's',
@@ -78,7 +78,7 @@ void main() {
               room: 'general',
               messages: [m('m1', maya), m('m2', 'agent-acc', agent: true), m('m3', 'stranger-agent', agent: true)],
               me: 'me',
-              spaceId: FakeBuddyService.atlasId,
+              spaceId: FakeTootiService.atlasId,
               roomId: 'a1',
               bare: true,
               mentionable: const [

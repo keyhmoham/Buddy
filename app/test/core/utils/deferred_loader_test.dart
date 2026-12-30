@@ -1,5 +1,5 @@
-import 'package:buddy/src/core/utils/deferred_loader.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/utils/deferred_loader.dart';
 
 void main() {
   test('a deferred library loads once, then opens without waiting', () async {

@@ -33,7 +33,7 @@ class LinkPreviewData {
 final linkPreviewProvider = FutureProvider.autoDispose.family<LinkPreviewData?, String>((ref, url) async {
   ref.watch(accountIdProvider);
   try {
-    final answer = await ref.watch(buddyServiceProvider).actionMap('users', 'link_preview', body: {'url': url});
+    final answer = await ref.watch(tootiServiceProvider).actionMap('users', 'link_preview', body: {'url': url});
     ref.keepAlive();
     return LinkPreviewData.fromJson(asJsonMap(answer['preview']));
   } catch (_) {

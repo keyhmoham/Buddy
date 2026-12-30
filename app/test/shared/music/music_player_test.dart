@@ -1,8 +1,8 @@
-import 'package:buddy/src/data/providers.dart';
-import 'package:buddy/src/shared/music/music_player.dart';
-import 'package:buddy/src/shared/music/music_track.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/data/providers.dart';
+import 'package:tooti/src/shared/music/music_player.dart';
+import 'package:tooti/src/shared/music/music_track.dart';
 
 import '../../support/fake_music_engine.dart';
 

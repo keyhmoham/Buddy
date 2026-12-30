@@ -1,12 +1,12 @@
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
-import 'package:buddy/src/domain/models/bot.dart';
-import 'package:buddy/src/features/store/presentation/market_screen.dart';
-import 'package:buddy/src/features/themes/presentation/themes_store_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/tokens/app_icons.dart';
+import 'package:tooti/src/design/widgets/segmented_tab_bar.dart';
+import 'package:tooti/src/domain/models/bot.dart';
+import 'package:tooti/src/features/store/presentation/market_screen.dart';
+import 'package:tooti/src/features/themes/presentation/themes_store_screen.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 /// A tab of the Store by its name (a category chip can have the same one).
@@ -14,7 +14,7 @@ Finder _tab(String name) => find.descendant(of: find.byType(SegmentedTabBar), ma
 
 void main() {
   testWidgets('agents and apps can both be got', (tester) async {
-    await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(const MaterialApp(home: Scaffold(body: MarketScreen()))));
+    await tester.pumpWidget(TestApp(FakeTootiService()).wrap(const MaterialApp(home: Scaffold(body: MarketScreen()))));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'a');
@@ -109,12 +109,12 @@ void main() {
     await tester.tap(find.text('Atlas Collective'));
     await tester.pumpAndSettle();
 
-    expect(service.installs, [('agent-0', FakeBuddyService.atlasId)]);
+    expect(service.installs, [('agent-0', FakeTootiService.atlasId)]);
     expect(find.text('Field Agent 0 added to Atlas Collective'), findsOneWidget);
   });
 }
 
-class _CatalogService extends FakeBuddyService {
+class _CatalogService extends FakeTootiService {
   @override
   Future<List<MarketListing>> fetchMarket({String? type, String? query, int limit = 50, int offset = 0}) async {
     final all = <MarketListing>[

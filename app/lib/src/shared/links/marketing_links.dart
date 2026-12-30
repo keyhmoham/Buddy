@@ -13,7 +13,7 @@ Future<void> showMarketingPage(BuildContext context, {required String title, req
       PanelScaffold(
         header: PanelHeader(
           title: title,
-          subtitle: context.l10n.aboutBuddy,
+          subtitle: context.l10n.aboutTooti,
           onClose: () => Navigator.maybePop(context),
         ),
         body: ListView(
@@ -25,7 +25,7 @@ Future<void> showMarketingPage(BuildContext context, {required String title, req
     );
 
 const pricingBlurb =
-    'Buddy is free to start. Buy credits for agent work, models and compute. '
+    'Tooti is free to start. Buy credits for agent work, models and compute. '
     'Granted and purchased credits appear in your wallet; projects spend from '
     'the balance of whoever pays for the work.';
 

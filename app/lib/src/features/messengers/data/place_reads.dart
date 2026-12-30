@@ -11,7 +11,7 @@ import '../../../domain/models/gateway_exception.dart';
 import '../../../domain/models/messenger_find.dart';
 
 /// The person's accounts whose network has a place to read ([Places]): a feed, stories, reels. A network joins a page of
-/// Buddy by naming the place, and nothing on the page asks which network it is.
+/// Tooti by naming the place, and nothing on the page asks which network it is.
 final placeSourcesProvider = NotifierProvider.autoDispose.family<PlaceSources, List<FindSource>, String>(
   PlaceSources.new,
 );

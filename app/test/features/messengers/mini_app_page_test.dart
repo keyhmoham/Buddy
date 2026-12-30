@@ -1,9 +1,9 @@
-import 'package:buddy/l10n/app_localizations.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/design/widgets/adaptive_sheet.dart';
-import 'package:buddy/src/features/messengers/presentation/mini_app/mini_app_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/l10n/app_localizations.dart';
+import 'package:tooti/src/design/tokens/app_icons.dart';
+import 'package:tooti/src/design/widgets/adaptive_sheet.dart';
+import 'package:tooti/src/features/messengers/presentation/mini_app/mini_app_page.dart';
 
 bool _told = false;
 void Function(String, Object?)? _emit;

@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:file_selector/file_selector.dart';
 
-import '../../data/services/buddy_service.dart';
+import '../../data/services/tooti_service.dart';
 import '../../elpian/elpian.dart';
 import 'host_values.dart';
 
@@ -34,7 +34,7 @@ import 'host_values.dart';
 class AppHostBridge {
   AppHostBridge(this.service, {required this.botId, this.userId = '', this.spaceId = ''});
 
-  final BuddyService service;
+  final TootiService service;
   final String botId;
   final String userId;
   final String spaceId;

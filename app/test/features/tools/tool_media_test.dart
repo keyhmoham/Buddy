@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:buddy/src/elpian/core/media.dart';
-import 'package:buddy/src/features/tools/presentation/runtime/tool_media.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/elpian/core/media.dart';
+import 'package:tooti/src/features/tools/presentation/runtime/tool_media.dart';
 
 /// A 1x1 transparent PNG.
 final _png = base64.decode(

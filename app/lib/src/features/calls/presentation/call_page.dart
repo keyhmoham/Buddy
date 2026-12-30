@@ -207,7 +207,7 @@ Future<void> startDirectCall(
   bool video = false,
 }) async {
   try {
-    final call = DirectCall.read(await context.read(buddyServiceProvider).callStart(peerId, video: video));
+    final call = DirectCall.read(await context.read(tootiServiceProvider).callStart(peerId, video: video));
     if (call != null && context.mounted) await CallPage.open(context, call.calling(peerLabel));
   } catch (e) {
     if (context.mounted) {

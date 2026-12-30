@@ -34,7 +34,7 @@ class _McpLoginCardViewState extends ConsumerState<McpLoginCardView> {
   bool _busy = false;
   String? _problem;
 
-  McpSignIn get _sign => widget.sign ?? McpSignIn(ref.read(buddyServiceProvider));
+  McpSignIn get _sign => widget.sign ?? McpSignIn(ref.read(tootiServiceProvider));
 
   /// Runs inside the tap: on the web the sign-in window has to open before
   /// anything is awaited.

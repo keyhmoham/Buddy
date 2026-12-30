@@ -7,7 +7,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import '../../../core/live/live_event.dart';
 import '../../../core/platform/on_screen.dart';
 import '../../../data/providers.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../data/services/tooti_service.dart';
 import '../../../domain/models/computer.dart';
 
 part 'space_computer.freezed.dart';
@@ -45,7 +45,7 @@ class SpaceComputerNotifier extends Notifier<SpaceComputer> {
   /// the wallet that pays for it is empty.
   static const _lookAgain = Duration(minutes: 1);
 
-  BuddyService get _service => ref.read(buddyServiceProvider);
+  TootiService get _service => ref.read(tootiServiceProvider);
 
   @override
   SpaceComputer build() {
@@ -109,7 +109,7 @@ final spaceComputerProvider = NotifierProvider.autoDispose.family<SpaceComputerN
 /// until the computer sleeps. Invalidate it to connect again.
 final computerDesktopProvider = FutureProvider.family<ComputerDesktop, String>((ref, space) {
   ref.watch(accountIdProvider);
-  return ref.watch(buddyServiceProvider).startDesktop(space);
+  return ref.watch(tootiServiceProvider).startDesktop(space);
 }, retry: (_, _) => null);
 
 /// The pages published from a space's computer, read again when it changes:
@@ -126,17 +126,17 @@ class Previews extends AsyncNotifier<List<PublishedPreview>> {
   @override
   Future<List<PublishedPreview>> build() {
     ref.watch(spaceComputerProvider(space).select((c) => c.last.rev));
-    return ref.watch(buddyServiceProvider).previews(space);
+    return ref.watch(tootiServiceProvider).previews(space);
   }
 
   Future<PublishedPreview> publish(int port, {String title = ''}) async {
-    final published = await ref.read(buddyServiceProvider).publishPreview(space, port, title: title);
+    final published = await ref.read(tootiServiceProvider).publishPreview(space, port, title: title);
     if (ref.mounted) ref.invalidateSelf();
     return published;
   }
 
   Future<void> remove(PublishedPreview preview) async {
-    await ref.read(buddyServiceProvider).removePreview(preview.id);
+    await ref.read(tootiServiceProvider).removePreview(preview.id);
     if (!ref.mounted) return;
     state = AsyncData([
       for (final p in state.value ?? const <PublishedPreview>[])

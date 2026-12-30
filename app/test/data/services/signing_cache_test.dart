@@ -1,11 +1,11 @@
-import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/core/network/session_store.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/network/api_client.dart';
+import 'package:tooti/src/core/network/session_store.dart';
 
 void main() {
   test('one signer is kept for as long as the key is the same', () {
     final seed = '11' * 32;
-    final client = BuddyApiClient(
+    final client = TootiApiClient(
       baseUrl: 'https://n',
       session: Session(token: 't', accountId: 'a', handle: 'h', publicKey: '', privateKey: seed + '22' * 32),
     );

@@ -1,6 +1,6 @@
 # Design rules
 
-How a page of Buddy looks and behaves. [theming.md](theming.md) says how the
+How a page of Tooti looks and behaves. [theming.md](theming.md) says how the
 values are made and what a theme may change; this page says how to use them.
 Rules marked ✓ are held by a test: `test/ui/design_rules_test.dart` reads the
 source, `ui_audit_test.dart` and `theme_matrix_audit_test.dart` draw the pages in
@@ -141,7 +141,7 @@ into a `ProfileView`; it does not get a page or a look of its own.
 
 * Short, in sentence case, and about the reader: "Your messages", not "User
   messages". A button says what it does.
-* An agent is an "agent" and an app an "app". Buddy never says "bot" to a person.
+* An agent is an "agent" and an app an "app". Tooti never says "bot" to a person.
 * No name of a technology, no code of an error without a sentence before it.
 * Every text exists in English and Persian ✓; see
   [localization.md](localization.md). Layouts use start and end, never left and

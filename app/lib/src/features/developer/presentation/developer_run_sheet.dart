@@ -63,7 +63,7 @@ class _RunSheetState extends ConsumerState<RunSheet> {
   Future<void> _read() async {
     if (!mounted || !runActive(_run['status'])) return;
     try {
-      final r = await ref.read(buddyServiceProvider).developer('workflow_run_get', {
+      final r = await ref.read(tootiServiceProvider).developer('workflow_run_get', {
         'org': widget.org,
         'id': _run['id'],
       });
@@ -76,7 +76,7 @@ class _RunSheetState extends ConsumerState<RunSheet> {
   Future<void> _cancel() async {
     setState(() => _cancelling = true);
     try {
-      final r = await ref.read(buddyServiceProvider).developer('workflow_run_cancel', {
+      final r = await ref.read(tootiServiceProvider).developer('workflow_run_cancel', {
         'org': widget.org,
         'id': _run['id'],
       });

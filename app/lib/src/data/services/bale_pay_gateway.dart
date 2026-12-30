@@ -21,7 +21,7 @@ abstract class BalePayApi {
   Future<BalePayment> balePayStatus(String paymentId);
 }
 
-/// Buddy's small payments gateway (`gateway/`, `/_buddy/v1`). Messengers are not here: they are the
+/// Tooti's small payments gateway (`gateway/`, `/_tooti/v1`). Messengers are not here: they are the
 /// Decillion node's `messenger` actions. A person proves their Decillion identity once with a signed
 /// `whoami` and gets a short-lived gateway session.
 class BalePayGateway implements BalePayApi {
@@ -29,7 +29,7 @@ class BalePayGateway implements BalePayApi {
     : _session = session,
       _http = client ?? http.Client();
 
-  static const prefix = '/_buddy/v1';
+  static const prefix = '/_tooti/v1';
 
   final String baseUrl;
   final Session? Function() _session;

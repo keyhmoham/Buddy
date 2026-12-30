@@ -26,7 +26,7 @@ Future<Map<String, dynamic>?> runAction(
   String? done,
 ]) async {
   try {
-    final out = asJsonMap(await context.read(buddyServiceProvider).invokeAction(namespace, action, body: body));
+    final out = asJsonMap(await context.read(tootiServiceProvider).invokeAction(namespace, action, body: body));
     if (done != null && context.mounted) context.showMessage(done);
     return out;
   } catch (e) {

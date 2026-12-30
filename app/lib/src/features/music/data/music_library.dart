@@ -56,7 +56,7 @@ class MusicLibrary extends Notifier<MusicLibraryState> {
   }
 
   Future<List<_Place>> _gather() async {
-    final service = ref.read(buddyServiceProvider);
+    final service = ref.read(tootiServiceProvider);
     final api = ref.read(messengerApiProvider);
     final List<Workspace> spaces;
     try {

@@ -1,17 +1,17 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:buddy/src/core/map/geocoder.dart';
-import 'package:buddy/src/data/repositories/messenger_repository.dart';
-import 'package:buddy/src/domain/models/messenger.dart';
-import 'package:buddy/src/domain/models/messenger_group.dart';
-import 'package:buddy/src/domain/models/messenger_message.dart';
-import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
-import 'package:buddy/src/features/messengers/presentation/chat/location_picker.dart';
-import 'package:buddy/src/features/messengers/presentation/chat/message_ops.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/map/geocoder.dart';
+import 'package:tooti/src/data/repositories/messenger_repository.dart';
+import 'package:tooti/src/domain/models/messenger.dart';
+import 'package:tooti/src/domain/models/messenger_group.dart';
+import 'package:tooti/src/domain/models/messenger_message.dart';
+import 'package:tooti/src/features/messengers/presentation/bridged_room_page.dart';
+import 'package:tooti/src/features/messengers/presentation/chat/location_picker.dart';
+import 'package:tooti/src/features/messengers/presentation/chat/message_ops.dart';
 
 import 'fakes.dart';
 import 'themed.dart';

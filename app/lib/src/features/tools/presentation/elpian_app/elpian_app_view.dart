@@ -128,7 +128,7 @@ class _ElpianAppViewState extends ConsumerState<ElpianAppView> {
     super.dispose();
   }
 
-  String get _base => ref.read(buddyServiceProvider).client.baseUrl;
+  String get _base => ref.read(tootiServiceProvider).client.baseUrl;
 
   Future<void> _load() async {
     setState(() {
@@ -140,7 +140,7 @@ class _ElpianAppViewState extends ConsumerState<ElpianAppView> {
     _host = ElpianAppHost(
       baseUrl: _base,
       page: page,
-      headers: ref.read(buddyServiceProvider).authHeaders,
+      headers: ref.read(tootiServiceProvider).authHeaders,
       env: () => _env,
       settle: (result) => _vm.callFunction('__decillionSettle', input: jsonEncode(result)),
       onCompact: _onCompact,
@@ -179,7 +179,7 @@ class _ElpianAppViewState extends ConsumerState<ElpianAppView> {
     final s = theme.colorScheme;
     final style = AppStyle.of(context), p = style.palette;
     String hex(Color c) => '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
-    final session = ref.read(buddyServiceProvider).session;
+    final session = ref.read(tootiServiceProvider).session;
     final presentation = FrontendPresentation.maybeOf(context);
     final display = FrontendPresentation.displayOf(context);
     return {

@@ -1,7 +1,7 @@
-import 'package:buddy/src/design/theme/halo_ring_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/design/theme/halo_ring_cache.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -73,7 +73,7 @@ class _NewChatSheetState extends ConsumerState<NewChatSheet> {
       try {
         // People and agents are searched apart: users.search only ever
         // returns people, and apps are not chat partners.
-        final service = ref.read(buddyServiceProvider);
+        final service = ref.read(tootiServiceProvider);
         final found = await service.searchUsers(q, limit: 12);
         final bots = await service.searchBots(q, kind: 'agent', limit: 12).catchError((_) => <Map<String, dynamic>>[]);
         if (!mounted) return;

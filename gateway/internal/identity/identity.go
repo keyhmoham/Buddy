@@ -136,7 +136,7 @@ type claims struct {
 
 func (s *Sessions) mac(payload string) []byte {
 	m := hmac.New(sha256.New, s.Secret)
-	m.Write([]byte("buddy-session-v1."))
+	m.Write([]byte("tooti-session-v1."))
 	m.Write([]byte(payload))
 	return m.Sum(nil)
 }

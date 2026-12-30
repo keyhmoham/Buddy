@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/error_text.dart';
-import '../../../../data/services/buddy_service.dart';
+import '../../../../data/services/tooti_service.dart';
 import 'oauth_window.dart';
 
 /// Overrides where providers send people back after signing in
@@ -11,7 +11,7 @@ import 'oauth_window.dart';
 const String kOAuthRedirectUri = String.fromEnvironment('OAUTH_REDIRECT_URI');
 
 /// The provider wants an OAuth client someone creates (it will not register
-/// Buddy by itself): the person supplies its id.
+/// Tooti by itself): the person supplies its id.
 class McpNeedsClient implements Exception {
   McpNeedsClient(this.message, this.redirectUri);
   final String message;
@@ -50,7 +50,7 @@ class McpConnectOutcome {
 /// ever reaches it. One sign-in serves every space the server is added to.
 class McpSignIn {
   McpSignIn(this.service);
-  final BuddyService service;
+  final TootiService service;
 
   String get redirectUri => kOAuthRedirectUri.isNotEmpty ? kOAuthRedirectUri : oauthRedirectUri(service.client.baseUrl);
 

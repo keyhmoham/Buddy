@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/core/network/program_requests.dart';
-import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/data/services/buddy_service.dart';
-import 'package:buddy/src/shared/theme_slots/theme_elpian_host.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:tooti/src/core/network/api_client.dart';
+import 'package:tooti/src/core/network/program_requests.dart';
+import 'package:tooti/src/core/network/session_store.dart';
+import 'package:tooti/src/data/services/tooti_service.dart';
+import 'package:tooti/src/shared/theme_slots/theme_elpian_host.dart';
 
 /// Anyone can publish a theme with a program in it.
 void main() {
@@ -16,8 +16,8 @@ void main() {
     late http.BaseRequest sent;
     final answered = Completer<void>();
     final host = ThemeElpianHost(
-      service: BuddyService(
-        BuddyApiClient(
+      service: TootiService(
+        TootiApiClient(
           baseUrl: 'https://node.example',
           session: const Session(
             accountId: '1',

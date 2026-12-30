@@ -3,20 +3,20 @@ import 'dart:ui';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/providers.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../data/services/tooti_service.dart';
 import '../../tools/data/tools_api.dart' show ActionCall;
 import '../domain/desk_board.dart';
 import '../domain/desk_models.dart';
 
 /// The desks of rooms, as the person who is signed in.
-final deskApiProvider = Provider<DeskApi>((ref) => DeskApi.of(ref.watch(buddyServiceProvider)));
+final deskApiProvider = Provider<DeskApi>((ref) => DeskApi.of(ref.watch(tootiServiceProvider)));
 
 /// A room's desk on the node (spaces.desktop_get / desktop_update). [room]
 /// is a room id, or `home` for the space's own desk.
 class DeskApi {
   DeskApi(this._call);
 
-  factory DeskApi.of(BuddyService service) => DeskApi(
+  factory DeskApi.of(TootiService service) => DeskApi(
     (namespace, action, body, {timeout}) async =>
         (await service.client.call(namespace, action, body: body, requestTimeout: timeout)).body,
   );

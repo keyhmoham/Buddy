@@ -1,6 +1,6 @@
-import 'package:buddy/src/core/platform/native_text_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/platform/native_text_menu.dart';
 
 void main() {
   testWidgets('browser menu is allowed only while a text field has focus', (tester) async {

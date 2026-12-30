@@ -4,8 +4,8 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:buddy/src/elpian/core/lenient.dart';
 import 'package:flutter/material.dart';
+import 'package:tooti/src/elpian/core/lenient.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/utils/capitalized.dart';

@@ -174,7 +174,7 @@ class _LivePreviewState extends ConsumerState<LivePreview> {
       return;
     }
     try {
-      final page = await ref.read(buddyServiceProvider).preparePreview(id);
+      final page = await ref.read(tootiServiceProvider).preparePreview(id);
       if (!mounted) return;
       if (!page.ready) {
         setState(() {
@@ -219,7 +219,7 @@ class _LivePreviewState extends ConsumerState<LivePreview> {
 
   Uri? get _browserUrl {
     try {
-      return Uri.parse(ref.read(buddyServiceProvider).proxyUrl(widget.page));
+      return Uri.parse(ref.read(tootiServiceProvider).proxyUrl(widget.page));
     } catch (_) {
       return null;
     }
@@ -350,7 +350,7 @@ class _LivePreviewState extends ConsumerState<LivePreview> {
 
 /// Copies a preview's address (without the sign-in it is opened with).
 Future<void> copyPreviewLink(BuildContext context, String page) async {
-  final url = Uri.parse(context.read(buddyServiceProvider).proxyUrl(page));
+  final url = Uri.parse(context.read(tootiServiceProvider).proxyUrl(page));
   final bare = url.replace(
     queryParameters: {
       for (final e in url.queryParameters.entries)

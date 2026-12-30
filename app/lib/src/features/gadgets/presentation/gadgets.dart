@@ -71,7 +71,7 @@ abstract class Gadgets with _$Gadgets {
   bool isOpen(String id) => layoutOf(id).mode == GadgetMode.open;
 }
 
-final gadgetsApiProvider = Provider<GadgetsApi>((ref) => GadgetsApi.of(ref.watch(buddyServiceProvider)));
+final gadgetsApiProvider = Provider<GadgetsApi>((ref) => GadgetsApi.of(ref.watch(tootiServiceProvider)));
 
 final gadgetsProvider = NotifierProvider<GadgetsNotifier, Gadgets>(GadgetsNotifier.new);
 

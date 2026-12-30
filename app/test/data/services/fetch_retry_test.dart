@@ -1,7 +1,7 @@
-import 'package:buddy/src/core/network/fetch_retry.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:tooti/src/core/network/fetch_retry.dart';
 
 void main() {
   const fast = Duration(milliseconds: 1);

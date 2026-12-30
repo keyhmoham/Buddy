@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// the studio loses nothing.
 class ThemeDraftStore {
   const ThemeDraftStore();
-  static const _key = 'buddy.theme_draft';
+  static const _key = 'tooti.theme_draft';
 
   Future<String?> read() async => (await SharedPreferences.getInstance()).getString(_key);
 

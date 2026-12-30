@@ -7,7 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../data/providers.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../data/services/tooti_service.dart';
 import '../../../design/theme/app_settings.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -63,7 +63,7 @@ Map<String, dynamic> webPageTheme(ThemeData theme, {String embed = 'desk', Color
 
 /// The address of [page] (a preview gateway path) as the frame loads it:
 /// signed in, with the app's theme for the kit to start in.
-String webPageUrl(BuddyService service, String page, Map<String, dynamic> theme) {
+String webPageUrl(TootiService service, String page, Map<String, dynamic> theme) {
   final base = Uri.parse(service.proxyUrl(page));
   final scheme = base64Url.encode(utf8.encode(jsonEncode(theme['scheme']))).replaceAll('=', '');
   return base
@@ -134,7 +134,7 @@ class _WebPageViewState extends ConsumerState<WebPageView> {
     _theme = theme;
     if (_url == null) {
       try {
-        _url = webPageUrl(ref.read(buddyServiceProvider), widget.page, theme);
+        _url = webPageUrl(ref.read(tootiServiceProvider), widget.page, theme);
       } catch (_) {
         _error = context.l10n.thisIsNotAPageOf;
       }

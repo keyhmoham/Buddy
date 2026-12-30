@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:buddy/src/data/repositories/messenger_repository.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/design/widgets/app_inputs.dart';
-import 'package:buddy/src/design/widgets/skeleton.dart';
-import 'package:buddy/src/domain/models/messenger.dart';
-import 'package:buddy/src/domain/models/messenger_message.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
-import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/data/repositories/messenger_repository.dart';
+import 'package:tooti/src/design/tokens/app_icons.dart';
+import 'package:tooti/src/design/widgets/app_inputs.dart';
+import 'package:tooti/src/design/widgets/skeleton.dart';
+import 'package:tooti/src/domain/models/messenger.dart';
+import 'package:tooti/src/domain/models/messenger_message.dart';
+import 'package:tooti/src/features/conversation/presentation/widgets/room_chat.dart';
+import 'package:tooti/src/features/messengers/presentation/bridged_room_page.dart';
 
 import 'fakes.dart';
 import 'themed.dart';

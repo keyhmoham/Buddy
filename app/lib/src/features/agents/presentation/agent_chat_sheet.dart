@@ -52,7 +52,7 @@ class _AgentChatSheetState extends ConsumerState<AgentChatSheet> {
     });
     controller.clear();
     try {
-      final reply = await ref.read(buddyServiceProvider).askBot(widget.bot.id, text, history: history);
+      final reply = await ref.read(tootiServiceProvider).askBot(widget.bot.id, text, history: history);
       if (!mounted) return;
       setState(() {
         _messages.add({'role': 'agent', 'body': reply});

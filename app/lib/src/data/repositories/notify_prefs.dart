@@ -62,7 +62,7 @@ class NotifyPrefsNotifier extends AsyncNotifier<NotifyPrefs> {
       () async {
         final asked = DateTime.now();
         try {
-          final read = NotifyPrefs.fromJson(await ref.read(buddyServiceProvider).notifyPrefs());
+          final read = NotifyPrefs.fromJson(await ref.read(tootiServiceProvider).notifyPrefs());
           if (!ref.mounted) return;
           if (_agreedAt == null || !asked.isBefore(_agreedAt!)) _known = read;
           first.isCompleted ? _show() : first.complete(_shown);
@@ -93,14 +93,14 @@ class NotifyPrefsNotifier extends AsyncNotifier<NotifyPrefs> {
   Future<void> setKind(String kind, {required bool on}) => _choose(
     (what: _What.kind, id: kind),
     on: on,
-    send: (on) => ref.read(buddyServiceProvider).notifySet(category: kind, enabled: on),
+    send: (on) => ref.read(tootiServiceProvider).notifySet(category: kind, enabled: on),
   );
 
   /// Turns the notifications of [chat] off or on.
   Future<void> mute(ChatSummary chat, {required bool muted}) => _choose(
     (what: chat.direct ? _What.peer : _What.space, id: chat.id),
     on: !muted,
-    send: (on) => ref.read(buddyServiceProvider).setMuted(chat, !on),
+    send: (on) => ref.read(tootiServiceProvider).setMuted(chat, !on),
   );
 
   /// Shows the choice at once; the node's word is shown again when it refuses,

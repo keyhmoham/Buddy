@@ -78,7 +78,7 @@ class _AuthGateState extends ConsumerState<AuthGate> {
       _themeSyncedFor = null;
       return;
     }
-    final sync = SessionThemeSync(service: ref.read(buddyServiceProvider), settings: settings, packs: packs);
+    final sync = SessionThemeSync(service: ref.read(tootiServiceProvider), settings: settings, packs: packs);
     await sync.syncFromServer();
   }
 
@@ -129,7 +129,7 @@ class _SignedOutState extends State<_SignedOut> with WidgetsBindingObserver {
   );
 }
 
-/// Login / register screen against the Buddy auth namespace.
+/// Login / register screen against the Tooti auth namespace.
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
 
@@ -293,7 +293,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
     if (email == null || !mounted) return;
     try {
       await ref
-          .read(buddyServiceProvider)
+          .read(tootiServiceProvider)
           .invokeAction('auth', 'password_forgot', body: {'email': email, ...PlatformMode.authField}, anonymous: true);
       if (!mounted) return;
       final typed = await askTexts(
@@ -317,7 +317,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
       );
       if (typed == null || !mounted) return;
       await ref
-          .read(buddyServiceProvider)
+          .read(tootiServiceProvider)
           .invokeAction(
             'auth',
             'password_reset',
@@ -344,7 +344,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
     email = email?.trim();
     if (email == null || email.isEmpty || !mounted) return;
     final address = email;
-    final service = ref.read(buddyServiceProvider);
+    final service = ref.read(tootiServiceProvider);
     String delivery;
     try {
       delivery = await service.sendVerification(address);
@@ -408,7 +408,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
                     ],
                     SizedBox(height: context.space(8)),
                     Text(
-                      PlatformMode.active ? context.l10n.signInOrCreateYourAccount : context.l10n.whatBuddyIsFor,
+                      PlatformMode.active ? context.l10n.signInOrCreateYourAccount : context.l10n.whatTootiIsFor,
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: context.text.body, height: 1.5, color: context.palette.secondary),
                     ),

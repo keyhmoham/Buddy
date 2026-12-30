@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:buddy/src/features/voice/live/device_voice.dart';
-import 'package:buddy/src/features/voice/live/live_speaker.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/features/voice/live/device_voice.dart';
+import 'package:tooti/src/features/voice/live/live_speaker.dart';
 
 class _Player implements ClipPlayer {
   final played = <int>[];
@@ -151,7 +151,7 @@ void main() {
     expect(voiceLanguageFor('سلام، حالت چطوره؟'), 'fa-IR');
     expect(voiceLanguageFor('Hello there'), 'en-US');
     expect(voiceLanguageFor('Hello there', fallback: 'de-DE'), 'de-DE');
-    expect(voiceLanguageFor('سلام from Buddy and others'), 'en-US');
+    expect(voiceLanguageFor('سلام from Tooti and others'), 'en-US');
   });
 
   test('a piece the node cannot say is said by the device voice instead, in order', () async {

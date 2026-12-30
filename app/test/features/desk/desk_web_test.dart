@@ -1,16 +1,16 @@
 import 'dart:convert';
 
-import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/features/desk/data/desk_api.dart';
-import 'package:buddy/src/features/desk/domain/desk_models.dart';
-import 'package:buddy/src/features/desk/presentation/desk_controller.dart';
-import 'package:buddy/src/features/desk/presentation/web_page_view.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/design/customization/default_theme_packs.dart';
+import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/features/desk/data/desk_api.dart';
+import 'package:tooti/src/features/desk/domain/desk_models.dart';
+import 'package:tooti/src/features/desk/presentation/desk_controller.dart';
+import 'package:tooti/src/features/desk/presentation/web_page_view.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 const _page = '/v1/proxy/0000000000000001626f3df602aaad3d/orders';
@@ -115,7 +115,7 @@ void main() {
   String hex(Color c) => '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
   test('the page loads signed in, in the app theme', () async {
-    final service = FakeBuddyService();
+    final service = FakeTootiService();
     const accent = Color(0xFF8B7BFF);
     final theme = webPageTheme(
       AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: accent),
@@ -146,7 +146,7 @@ void main() {
   testWidgets('where pages cannot show in the app, they open in the browser', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     await tester.pumpWidget(
-      TestApp(FakeBuddyService()).wrap(
+      TestApp(FakeTootiService()).wrap(
         MaterialApp(
           theme: AppTheme.light,
           home: const Scaffold(body: WebPageView(page: _page)),

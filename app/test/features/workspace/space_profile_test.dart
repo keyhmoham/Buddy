@@ -1,15 +1,15 @@
-import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/design/tokens/app_icons.dart';
-import 'package:buddy/src/domain/models/profile.dart';
-import 'package:buddy/src/features/workspace/presentation/profile/space_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/core/network/session_store.dart';
+import 'package:tooti/src/design/tokens/app_icons.dart';
+import 'package:tooti/src/domain/models/profile.dart';
+import 'package:tooti/src/features/workspace/presentation/profile/space_profile.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
 
 /// Remembers what was asked of it.
-class _Service extends FakeBuddyService {
+class _Service extends FakeTootiService {
   final calls = <String>[];
 
   /// Whether the reader is in the space.
@@ -74,7 +74,7 @@ void main() {
         token: 'x',
         privateKey: '',
         publicKey: '',
-        homeSpaceId: FakeBuddyService.homeId,
+        homeSpaceId: FakeTootiService.homeId,
       ),
     );
     final closed = <String?>[];
@@ -102,7 +102,7 @@ void main() {
   double topOf(WidgetTester tester, Finder f) => tester.getTopLeft(f.first).dy;
 
   testWidgets('its parts stand in the order every profile has them', (tester) async {
-    await open(tester, FakeBuddyService.atlasId);
+    await open(tester, FakeTootiService.atlasId);
     expect(find.byKey(const ValueKey('group-title')), findsOneWidget);
     expect(find.text('3 members · public space'), findsOneWidget);
     final parts = [
@@ -125,7 +125,7 @@ void main() {
   });
 
   testWidgets('an owner deletes it, after agreeing, and the page closes', (tester) async {
-    final closed = await open(tester, FakeBuddyService.atlasId);
+    final closed = await open(tester, FakeTootiService.atlasId);
     expect(find.text('Leave workspace'), findsNothing);
     await tester.tap(find.text('Delete workspace'));
     await tester.pumpAndSettle();
@@ -141,7 +141,7 @@ void main() {
   });
 
   testWidgets('a member leaves it, and is offered nothing they may not do', (tester) async {
-    final closed = await open(tester, FakeBuddyService.sharedId);
+    final closed = await open(tester, FakeTootiService.sharedId);
     expect(find.text('Delete workspace'), findsNothing);
     expect(find.byKey(const ValueKey('profile-edit')), findsNothing);
     expect(find.byKey(const ValueKey('new-room')), findsNothing);
@@ -160,7 +160,7 @@ void main() {
 
   testWidgets('someone who is not in it sees it and can join', (tester) async {
     service.member = false;
-    await open(tester, FakeBuddyService.sharedId);
+    await open(tester, FakeTootiService.sharedId);
     expect(find.text('general'), findsOneWidget);
     expect(find.text('Members'), findsNothing);
     expect(find.byKey(const ValueKey('leave-group')), findsNothing);
@@ -172,7 +172,7 @@ void main() {
   });
 
   testWidgets('an edit sends only what changed', (tester) async {
-    await open(tester, FakeBuddyService.atlasId);
+    await open(tester, FakeTootiService.atlasId);
     await tester.tap(find.byKey(const ValueKey('profile-edit')));
     await tester.pumpAndSettle();
     final save = find.widgetWithText(FilledButton, 'Save');
@@ -185,7 +185,7 @@ void main() {
   });
 
   testWidgets('an owner makes a member an admin', (tester) async {
-    await open(tester, FakeBuddyService.atlasId);
+    await open(tester, FakeTootiService.atlasId);
     expect(find.byKey(const ValueKey('member-menu-me')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('member-menu-u1')));
     await tester.pumpAndSettle();
@@ -196,7 +196,7 @@ void main() {
   });
 
   testWidgets('it fits a small phone', (tester) async {
-    await open(tester, FakeBuddyService.homeId, size: const Size(360, 640));
+    await open(tester, FakeTootiService.homeId, size: const Size(360, 640));
     expect(tester.takeException(), isNull);
     await tester.scrollUntilVisible(find.byIcon(AppIcons.trash2), 300);
     expect(tester.takeException(), isNull);

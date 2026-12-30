@@ -1,23 +1,23 @@
-import 'package:buddy/src/domain/models/chat_summary.dart';
-import 'package:buddy/src/domain/models/messenger_login.dart';
-import 'package:buddy/src/domain/models/space.dart';
-import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/chat_summary.dart';
+import 'package:tooti/src/domain/models/messenger_login.dart';
+import 'package:tooti/src/domain/models/space.dart';
+import 'package:tooti/src/features/chats/presentation/messenger_panel.dart';
 
-import '../../fake_buddy_service.dart';
+import '../../fake_tooti_service.dart';
 import 'fakes.dart';
 import 'themed.dart';
 
-/// An account with nothing in it: no direct chat and no space but the Buddy home.
-class _NewAccountService extends FakeBuddyService {
+/// An account with nothing in it: no direct chat and no space but the Tooti home.
+class _NewAccountService extends FakeTootiService {
   @override
   Future<List<ChatSummary>> fetchChats({String kind = '', String query = '', bool includeSaved = false}) async =>
       const [];
 
   @override
   Future<List<Workspace>> fetchSpaces({int limit = 100, int offset = 0}) async => const [
-    Workspace(id: FakeBuddyService.homeId, ownerId: 'me', name: 'Buddy', home: true),
+    Workspace(id: FakeTootiService.homeId, ownerId: 'me', name: 'Tooti', home: true),
   ];
 }
 
@@ -35,7 +35,7 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final deps = fakeDeps(messenger: api, svc: noChats ? _NewAccountService() : FakeBuddyService());
+    final deps = fakeDeps(messenger: api, svc: noChats ? _NewAccountService() : FakeTootiService());
     await tester.pumpWidget(deps.wrap(themedHost(themePacks.first, false, const MessengerPanel(embedded: true))));
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 300));

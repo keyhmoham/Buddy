@@ -46,7 +46,7 @@ FoundActions foundActions(NetworkSearch search) => FoundActions(
   },
 );
 
-/// What a network shows of a post with its answers, a feed, a list, a server or an app, drawn by Buddy. Everything
+/// What a network shows of a post with its answers, a feed, a list, a server or an app, drawn by Tooti. Everything
 /// tapped on it opens another such page; the network itself is only a button in the bar.
 class FoundPageScreen extends ConsumerStatefulWidget {
   const FoundPageScreen({super.key, required this.found, required this.actions});

@@ -59,7 +59,7 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
     );
     if (!ok || !mounted) return;
     try {
-      await ref.read(buddyServiceProvider).adminDeleteLlmProvider(p.id);
+      await ref.read(tootiServiceProvider).adminDeleteLlmProvider(p.id);
       await _refresh();
     } catch (e) {
       tell(appL10n.deleteFailed(errorText(e)));
@@ -69,7 +69,7 @@ class _LlmProvidersTabState extends ConsumerState<LlmProvidersTab> {
   Future<void> _quick(LlmProvider p, {bool? enabled, bool? isDefault}) async {
     try {
       await ref
-          .read(buddyServiceProvider)
+          .read(tootiServiceProvider)
           .adminSetLlmProvider(
             id: p.id,
             name: p.name,
@@ -301,7 +301,7 @@ class _ProviderFormState extends ConsumerState<_ProviderForm> {
     if (problem != null) return;
     try {
       await ref
-          .read(buddyServiceProvider)
+          .read(tootiServiceProvider)
           .adminSetLlmProvider(
             id: widget.provider?.id,
             name: name.text.trim(),

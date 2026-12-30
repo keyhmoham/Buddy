@@ -1,5 +1,5 @@
-import 'package:buddy/src/features/messengers/presentation/chat/html_text.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/features/messengers/presentation/chat/html_text.dart';
 
 String plain(List<HtmlRun> r) => r.map((e) => e.text).join();
 

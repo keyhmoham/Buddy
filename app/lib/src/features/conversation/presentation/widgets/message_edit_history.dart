@@ -90,7 +90,7 @@ class _MessageEditHistorySheetState extends ConsumerState<_MessageEditHistoryShe
   }
 
   Widget _version(String label, String body, DateTime at, {bool current = false}) {
-    final p = context.palette, service = ref.read(buddyServiceProvider);
+    final p = context.palette, service = ref.read(tootiServiceProvider);
     return GlassSurface(
       child: Padding(
         padding: context.insets(const EdgeInsets.all(16)),

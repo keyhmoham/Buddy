@@ -20,7 +20,7 @@ class StoriesSeen extends Notifier<Map<String, int>> {
 
   @override
   Map<String, int> build() {
-    _name = 'buddy.stories.seen.${ref.watch(accountIdProvider)}';
+    _name = 'tooti.stories.seen.${ref.watch(accountIdProvider)}';
     unawaited(_restore(_name));
     return const {};
   }

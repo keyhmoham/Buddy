@@ -28,7 +28,7 @@ class AppBrand extends StatelessWidget {
         SizedBox(width: context.space(10)),
         Flexible(
           child: Text(
-            'Buddy',
+            'Tooti',
             maxLines: 1,
             overflow: TextOverflow.fade,
             softWrap: false,

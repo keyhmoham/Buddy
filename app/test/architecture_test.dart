@@ -58,8 +58,8 @@ void main() {
     for (final line in sources[path]!) {
       final to = import.firstMatch(line.trimLeft())?[1];
       if (to == null || to.startsWith('dart:')) continue;
-      if (to.startsWith('package:buddy/src/')) {
-        yield to.substring('package:buddy/src/'.length);
+      if (to.startsWith('package:tooti/src/')) {
+        yield to.substring('package:tooti/src/'.length);
       } else if (!to.startsWith('package:')) {
         yield Uri.parse(path).resolve(to).path;
       }
@@ -179,7 +179,7 @@ void main() {
   // its page, and lower the number.
   test('pages do not take up calling services themselves', () {
     final call = RegExp(
-      r'await [^;{}]*?(\(buddyServiceProvider\)|\b\w*([sS]ervice|[aA]pi|[rR]epo|[rR]epository|[mM]essengers))[!?]?\s*\.\w+\(',
+      r'await [^;{}]*?(\(tootiServiceProvider\)|\b\w*([sS]ervice|[aA]pi|[rR]epo|[rR]epository|[mM]essengers))[!?]?\s*\.\w+\(',
     );
     var left = 0;
     for (final MapEntry(key: path, value: lines) in sources.entries) {
@@ -249,7 +249,7 @@ void main() {
     }
     expect(without, {
       // The ways to the node themselves: they carry who is signed in.
-      'apiClientProvider', 'buddyServiceProvider', 'sessionProvider', 'pushNotificationsProvider',
+      'apiClientProvider', 'tootiServiceProvider', 'sessionProvider', 'pushNotificationsProvider',
       'nodeMessengerApiProvider', 'agentApiProvider', 'toolsApiProvider', 'deskApiProvider', 'gadgetsApiProvider',
       // Made again with what they are built on.
       'messengerPluginsProvider', 'pictureProvider', 'decillionLookProvider',
@@ -321,7 +321,7 @@ void main() {
   test('nothing is handed the node: it is read where it is used', () {
     expect(
       {
-        for (final path in filesWith(RegExp(r'^\s+final BuddyService\?? \w+;')))
+        for (final path in filesWith(RegExp(r'^\s+final TootiService\?? \w+;')))
           if (path.contains('/presentation/') && !path.endsWith('_model.dart')) path,
       },
       {
@@ -333,7 +333,7 @@ void main() {
         'features/messengers/presentation/agent_reply.dart',
         'features/tools/presentation/connect/mcp_sign_in.dart',
       },
-      reason: 'ref.watch(buddyServiceProvider)',
+      reason: 'ref.watch(tootiServiceProvider)',
     );
   });
 

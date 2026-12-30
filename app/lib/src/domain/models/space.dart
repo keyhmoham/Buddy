@@ -1,4 +1,4 @@
-/// A workspace (space) as returned by the Buddy spaces namespace.
+/// A workspace (space) as returned by the Tooti spaces namespace.
 library;
 
 class Workspace {

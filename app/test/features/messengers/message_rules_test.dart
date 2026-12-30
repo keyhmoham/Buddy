@@ -1,8 +1,8 @@
-import 'package:buddy/src/domain/models/messenger.dart';
-import 'package:buddy/src/domain/models/messenger_message.dart';
-import 'package:buddy/src/domain/models/reaction_choices.dart';
-import 'package:buddy/src/features/messengers/presentation/chat/message_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/domain/models/messenger.dart';
+import 'package:tooti/src/domain/models/messenger_message.dart';
+import 'package:tooti/src/domain/models/reaction_choices.dart';
+import 'package:tooti/src/features/messengers/presentation/chat/message_rules.dart';
 
 BridgedMessage m(
   String id,

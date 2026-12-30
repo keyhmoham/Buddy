@@ -1,4 +1,4 @@
-# buddy_elpian_godot
+# tooti_elpian_godot
 
 The embedded **Godot 4** engine behind the `Scene3D` widget of the app's
 Elpian engine. The Dart side — the `Scene3D` widget, `GodotSceneController`,
@@ -14,10 +14,10 @@ an engine.
 ## Origin
 
 Copied from [Elpian](https://github.com/cosmopole-org/elpian) (BSD-3-Clause),
-`godot/`: `android/`, `ios/`, `extension/`, `godot-project/`, `web/`. Buddy
+`godot/`: `android/`, `ios/`, `extension/`, `godot-project/`, `web/`. Tooti
 does not depend on Elpian's packages; to refresh, copy those directories
 again. Only the Flutter package name changed (`elpian_godot` →
-`buddy_elpian_godot`, and the podspec with it); channel names, the Kotlin and
+`tooti_elpian_godot`, and the podspec with it); channel names, the Kotlin and
 Swift classes and the GDExtension keep their names, since the Dart side and
 the Godot project address them by those names.
 
@@ -65,7 +65,7 @@ and the extensions-support, no-threads export template).
 
 ```sh
 tool/build-web-export.sh [OUT_DIR]            # builds the export, in Docker (default OUT_DIR: web-export/)
-tool/install-web-export.sh OUT_DIR ../../web  # Buddy: installs it beside index.html
+tool/install-web-export.sh OUT_DIR ../../web  # Tooti: installs it beside index.html
 ```
 
 `build-web-export.sh` needs only Docker and curl. It pins Godot 4.3-stable

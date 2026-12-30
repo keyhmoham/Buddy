@@ -220,8 +220,8 @@ class LogSection extends ConsumerWidget {
                     )
                   : RichPostContent(
                       body,
-                      headers: ref.watch(buddyServiceProvider).authHeaders(),
-                      resolveUrl: ref.watch(buddyServiceProvider).resolveContentUrl,
+                      headers: ref.watch(tootiServiceProvider).authHeaders(),
+                      resolveUrl: ref.watch(tootiServiceProvider).resolveContentUrl,
                     ),
             ),
         ],

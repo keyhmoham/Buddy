@@ -49,7 +49,7 @@ Widget voicePage(AdminPageHostState host) {
           role: 'speech',
           title: host.context.l10n.speechTts,
           icon: AppIcons.volume2,
-          subtitle: host.context.l10n.speaksBuddySReplyAloudMark,
+          subtitle: host.context.l10n.speaksTootiSReplyAloudMark,
           roles: roles,
           providers: providers,
           showVoiceName: true,

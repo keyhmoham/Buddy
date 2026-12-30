@@ -1,4 +1,4 @@
-import '../../../data/services/buddy_service.dart';
+import '../../../data/services/tooti_service.dart';
 import '../../../domain/models/uploaded_file.dart';
 import '../../../shared/music/music_track.dart';
 
@@ -25,7 +25,7 @@ MusicTrack musicOfFile(
 /// The music of the room a file was shared in, newest first; null where the file is in no room (a direct chat),
 /// so it plays alone. [urlOf] and [headers] are how the room's files are fetched.
 MusicSource? musicOfRoom(
-  BuddyService service,
+  TootiService service,
   UploadedFile file, {
   required String Function(UploadedFile file) urlOf,
   required Map<String, String> headers,

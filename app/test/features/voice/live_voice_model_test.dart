@@ -1,5 +1,5 @@
-import 'package:buddy/src/features/voice/live/live_voice_model.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/features/voice/live/live_voice_model.dart';
 
 void main() {
   group('sentenceEnd', () {

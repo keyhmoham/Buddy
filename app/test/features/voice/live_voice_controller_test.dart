@@ -1,13 +1,13 @@
 import 'dart:typed_data';
 
-import 'package:buddy/src/features/voice/live/device_voice.dart';
-import 'package:buddy/src/features/voice/live/live_recording_session.dart';
-import 'package:buddy/src/features/voice/live/live_speaker.dart';
-import 'package:buddy/src/features/voice/live/live_vad.dart';
-import 'package:buddy/src/features/voice/live/live_voice_backend.dart';
-import 'package:buddy/src/features/voice/live/live_voice_controller.dart';
-import 'package:buddy/src/features/voice/live/live_voice_model.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/features/voice/live/device_voice.dart';
+import 'package:tooti/src/features/voice/live/live_recording_session.dart';
+import 'package:tooti/src/features/voice/live/live_speaker.dart';
+import 'package:tooti/src/features/voice/live/live_vad.dart';
+import 'package:tooti/src/features/voice/live/live_voice_backend.dart';
+import 'package:tooti/src/features/voice/live/live_voice_controller.dart';
+import 'package:tooti/src/features/voice/live/live_voice_model.dart';
 
 /// A microphone whose loudness the test sets.
 class _Mic implements LiveRecordingSession {
