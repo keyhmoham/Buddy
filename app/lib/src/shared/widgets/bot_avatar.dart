@@ -35,10 +35,10 @@ class BotAvatar extends StatelessWidget {
     size: size,
   );
 
-  String get _fallback {
-    final seed = bot.id.isNotEmpty ? bot.id : (bot.accountId.isNotEmpty ? bot.accountId : bot.name);
-    return seed.isEmpty ? '' : petLookFor(seed).encoded;
-  }
+  /// The one place that decides an agent's creature when none is stored. The
+  /// same agent is known by a bot id on one screen, an account id on another and
+  /// only by name in a search hit, so only the name is common to all of them.
+  String get _fallback => agentFallbackAvatar(bot.name);
 
   @override
   Widget build(BuildContext context) => AppAvatar(
@@ -55,4 +55,11 @@ class BotAvatar extends StatelessWidget {
     mood: mood,
     animated: animated,
   );
+}
+
+/// The creature an agent without a stored avatar wears, from its [name] alone
+/// (case and outer spaces ignored): every screen shows the same one.
+String agentFallbackAvatar(String name) {
+  final seed = name.trim().toLowerCase();
+  return seed.isEmpty ? '' : petLookFor(seed).encoded;
 }

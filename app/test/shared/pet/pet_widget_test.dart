@@ -104,4 +104,20 @@ void main() {
     expect(find.text('DA'), findsNothing);
     expect(petLookFor('a2'), petLookFor('a2'));
   });
+
+  testWidgets('the same agent wears the same creature on every screen', (tester) async {
+    // Profile (bot id), chat header (account id), search hit (title only), bubble (sender id).
+    final faces = <Widget>[
+      BotAvatar.fromFields(id: 'bot-1', name: 'Reality Checker', size: 48),
+      BotAvatar.fromFields(id: 'acc-9', accountId: 'acc-9', name: 'Reality Checker', size: 48),
+      BotAvatar.fromFields(id: 'Reality Checker', name: ' reality checker ', size: 48),
+      BotAvatar(bot: const Bot(id: '', ownerId: '', accountId: 'u7', name: 'Reality Checker', vmType: '', status: '')),
+    ];
+    final looks = <PetLook>[];
+    for (final f in faces) {
+      await tester.pumpWidget(_host(f));
+      looks.add(tester.widget<Pet>(find.byType(Pet)).look!);
+    }
+    expect(looks.toSet().length, 1);
+  });
 }
