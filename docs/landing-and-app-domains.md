@@ -39,10 +39,20 @@ A browser keeps its data per address. On `app.tooti.site` nobody is signed in ye
 installed to the home screen from the old address stays a separate installation (it keeps working while the old address serves the
 app). Web users sign in again once. The Android app does not depend on the web address.
 
-## Check after switching
+## Checked in the code (nothing here was run against live accounts)
 
-- Messenger sign-in windows and sign-in with a provider (`/oauth.html`, `/sso/complete`): a provider app registered with a fixed return
-  address needs `https://app.tooti.site/oauth.html` (and the SSO return) added next to the old one.
-- Bale payments: the page calls `/_tooti/` on its own address, which works on the app address too; check a test purchase.
-- Links the node prints for people (emails, invites) are built from the node's `DECILLION_PUBLIC_URL`. This was not traced for every
-  kind of link, so open one of each after switching and make sure it lands on the app address.
+- **Node setting to change:** after a Google connect and after an enterprise SSO sign-in, the node sends the person back to
+  `DECILLION_APP_URL` (the node's `.env`; default `http://localhost:3000`). Set it to `https://app.tooti.site` and restart the node.
+  Until then people land on the old address, which still serves the app, so nothing breaks, they just return to the old origin.
+- **Return addresses that stay as they are:** the Google callback (`/google/v1/oauth/callback`) and the SSO callback
+  (`/sso/v1/callback`) are on the node's own address (`DECILLION_PUBLIC_URL`), so the addresses registered with Google and with
+  identity providers do not change.
+- **Return address that changes:** signing in to an MCP tool from the web app uses the page's own address (`https://app.tooti.site/oauth.html`).
+  Providers that register clients themselves need nothing. A provider that makes someone create the OAuth client by hand (the app then
+  shows the address to use) must be given the new address, and a tool already connected with a client created for the old address asks for it
+  again the next time it signs in. Connections already made keep working: their tokens are on the node. A build can pin the address
+  with the `kOAuthRedirectUri` define.
+- **Bale payments:** the gateway sends nobody anywhere. The buyer pays inside Bale and the app polls `/_tooti/v1/payments/bale/{id}`
+  on its own address, so there is no return address. Nothing to change.
+- **Not found in the code:** no email or invite link builder that uses the web address; the only two places that use it are Google and SSO above.
+  Do one test of each after switching.
