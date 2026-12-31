@@ -46,11 +46,8 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
   }
 
   @override
-  Future<void> _addAppToWorkspace() async {
-    final spaceId = _open.spaceId;
-    if (spaceId.isEmpty) return;
-    final added = await showAddApp(context, spaceId: spaceId);
-    if (added && mounted) _does.helpersChanged();
+  void _addAppToWorkspace() {
+    if (_open.spaceId.isNotEmpty) openAddApp(context, spaceId: _open.spaceId);
   }
 
   @override
@@ -82,7 +79,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
       // frontend runs in-app.
       deskController.open(bot.id, title: bot.name);
       if (_compact && _mobilePage != 0) {
-        setState(() => _mobilePage = 0);
+        parts.show(ChatSurface.desk);
         if (mobilePages.hasClients) {
           mobilePages.animateToPage(0, duration: context.motion(320), curve: Curves.easeOutCubic);
         }

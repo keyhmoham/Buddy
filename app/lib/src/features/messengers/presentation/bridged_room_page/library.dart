@@ -34,11 +34,9 @@ mixin _BridgedRoomPageLibrary on _BridgedRoomPageBase {
     }
   }
 
-  Future<void> _addLibraryApp() async {
+  void _addLibraryApp() {
     final space = _agent?.spaceId ?? '';
-    if (space.isEmpty) return;
-    final added = await showAddApp(context, spaceId: space);
-    if (added) _helpersChanged(space);
+    if (space.isNotEmpty) openAddApp(context, spaceId: space);
   }
 
   Future<void> _connectLibraryApp(Bot bot, bool reconnect) async {
@@ -54,9 +52,9 @@ mixin _BridgedRoomPageLibrary on _BridgedRoomPageBase {
       final helpers = _helpersIn(ref);
       return DirectChatLibrary(
         title: chat.title,
-        tab: _libraryTab,
+        tab: _parts.tab,
         // Switching tab only changes what the drawer lists; it must stay open.
-        onTab: (t) => setState(() => _libraryTab = t),
+        onTab: _parts.pickTab,
         spaceId: a?.spaceId ?? '',
         roomId: a?.roomId ?? '',
         agents: helpers?.agents ?? const [],

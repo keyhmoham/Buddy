@@ -130,6 +130,10 @@ abstract final class AppPaths {
   /// The app [id] at work: in a space, or by itself.
   static String runningApp(String id, {String space = ''}) =>
       _join(space.isEmpty ? ['apps', id, 'run'] : ['spaces', space, 'apps', id]);
+
+  /// What can be added to a space; [filter]: by how one signs in to it.
+  static String addApp(String space, {String filter = ''}) =>
+      _join(['spaces', space, 'add-app', if (filter.isNotEmpty) filter]);
   static String gadget(String id, {String space = '', String room = ''}) =>
       _join(['gadgets', id], {'space': space, 'room': room});
   static String spaceFeed(String space) => _join(['spaces', space, 'feed']);
@@ -231,6 +235,10 @@ abstract final class AppPaths {
   /// The part [tab] of the page at [page]: a name, or two with a `/` between.
   static String _part(String page, String tab) =>
       tab.isEmpty ? page : _join([...Uri.parse(page).pathSegments, ...tab.split('/')]);
+
+  /// The address of a part of the page [at], by its [segments]; what the page
+  /// was asked for stays.
+  static String within(Uri at, List<String> segments) => _join(segments, at.queryParameters);
 
   static String _named(String kind, String id, String name, [String space = '']) =>
       _join([kind, id.isNotEmpty ? id : '@${name.replaceFirst('@', '')}'], {'space': space});

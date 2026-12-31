@@ -6,6 +6,7 @@ import '../../features/conversation/presentation/widgets/room_work_view.dart';
 import '../../features/files/presentation/file_viewer.dart';
 import '../../features/gadgets/presentation/gadgets_panel.dart';
 import '../../features/routines/presentation/routines_panel.dart';
+import '../../features/tools/presentation/connect/add_app.dart';
 import '../../features/workspace/presentation/workspace_entry.dart' as workspace;
 import '../../shared/navigation/app_paths.dart';
 import 'over_page.dart';
@@ -70,6 +71,15 @@ List<OverPage> spacePages() => [
       (at) => workspace.appPage(at['bot'], spaceId: at['id'], known: at.known is Bot ? at.known! as Bot : null),
       shape: OverShape.window,
     ),
+  ...tabbed(
+    'spaces/:id/add-app',
+    (at) => AddAppSheet(
+      spaceId: at['id'],
+      filter: at['tab'],
+      onFilter: (filter) => at.move(AppPaths.addApp(at['id'], filter: filter)),
+    ),
+    shape: OverShape.form,
+  ),
   OverPage(
     'spaces/:id/feed',
     (at) => workspace.spaceFeedPage(at['id']),

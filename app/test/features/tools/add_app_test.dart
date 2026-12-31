@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tooti/src/data/repositories/my_places.dart';
 import 'package:tooti/src/design/widgets/row_parts.dart';
 import 'package:tooti/src/domain/models/bot.dart';
 import 'package:tooti/src/domain/models/mcp_directory.dart';
@@ -14,6 +16,15 @@ import '../../support/test_app.dart';
 class _Service extends FakeTootiService {
   final added = <String>[];
   final removed = <String>[];
+
+  /// How often what the space has was read.
+  int reads = 0;
+
+  @override
+  Future<List<Bot>> fetchSpaceBots(String spaceId) async {
+    reads++;
+    return const [];
+  }
 
   @override
   Future<List<({String id, String name, String auth, String avatar})>> mcpCatalog() async => const [
@@ -105,23 +116,25 @@ Future<void> _tapAdd(WidgetTester tester, int n) async {
   await tester.tap(button);
 }
 
-Future<Future<bool>> _open(WidgetTester tester, _Service service) async {
-  late Future<bool> result;
+/// Opens it over a page that shows what the space has.
+Future<void> _open(WidgetTester tester, _Service service) async {
   await tester.pumpWidget(
     TestApp(service).wrap(
       MaterialApp(
-        home: Builder(
-          builder: (context) => FilledButton(
-            onPressed: () => result = showAddApp(context, spaceId: 'space-1'),
-            child: const Text('open'),
-          ),
+        home: Consumer(
+          builder: (context, ref, _) {
+            ref.watch(spaceBotsProvider('space-1'));
+            return FilledButton(
+              onPressed: () => openAddApp(context, spaceId: 'space-1'),
+              child: const Text('open'),
+            );
+          },
         ),
       ),
     ),
   );
   await tester.tap(find.text('open'));
   await tester.pumpAndSettle();
-  return result;
 }
 
 void main() {
@@ -135,7 +148,7 @@ void main() {
 
   testWidgets('adding a catalog app that needs an account asks to sign in', (tester) async {
     final service = _Service();
-    final result = await _open(tester, service);
+    await _open(tester, service);
     expect(find.text('Add an app'), findsOneWidget);
     expect(find.text('Sign in with your own account'), findsOneWidget);
 
@@ -155,7 +168,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
-    expect(await result, isFalse);
+    expect(service.reads, 1, reason: 'nothing was added');
   });
 
   testWidgets('the person\'s own apps can be added too, once each', (tester) async {
@@ -171,12 +184,13 @@ void main() {
 
   testWidgets('a ready-to-use catalog app is added without a sign-in', (tester) async {
     final service = _Service();
-    final result = await _open(tester, service);
+    await _open(tester, service);
     await _tapAdd(tester, 1);
     await tester.pumpAndSettle();
     expect(service.added, ['space-1/bot-wx']);
     expect(find.textContaining('Connect '), findsNothing);
-    expect(await result, isTrue);
+    expect(find.text('Add an app'), findsNothing);
+    expect(service.reads, 2, reason: 'the page under it shows the new app');
   });
 
   testWidgets('a server added by address is installed in one call and asks to sign in when it wants to', (

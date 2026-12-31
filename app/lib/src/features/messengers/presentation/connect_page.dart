@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../data/repositories/messenger_repository.dart';
 import '../../../data/repositories/messengers.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../domain/models/messenger_login.dart';
 import '../../../shared/navigation/app_paths.dart';
 import '../../../shared/navigation/app_routes.dart';
@@ -51,7 +52,7 @@ class ConnectPage extends ConsumerWidget {
       );
     }
     return Padding(
-      padding: const EdgeInsets.all(32),
+      padding: context.insets(const EdgeInsets.all(32)),
       child: Center(
         heightFactor: 1,
         child: read.isLoading

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,11 +10,12 @@ import '../../../design/layout/feature_visibility.dart';
 import '../../../design/layout/split_pane.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/floating_chat_header.dart';
-import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
+import '../../../shared/navigation/chat_parts.dart';
 import '../../desk/data/desk_api.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../gadgets/presentation/gadgets_overlay.dart';
+import '../../workspace/presentation/library_scaffold.dart';
 import '../../workspace/presentation/workspace_library_flyout.dart';
 import 'deferred_desk_panel.dart';
 
@@ -43,6 +42,7 @@ class ChatShell extends ConsumerStatefulWidget {
     required this.avatarBuilder,
     required this.chat,
     required this.library,
+    required this.parts,
     this.spaceId = '',
     this.roomId = '',
     this.menu,
@@ -67,6 +67,9 @@ class ChatShell extends ConsumerStatefulWidget {
   /// The conversation: [topInset] is what the header and tabs cover.
   final Widget Function(BuildContext context, double topInset) chat;
 
+  /// The chat or its desk, and the library over them. The page owns it.
+  final ChatParts parts;
+
   /// The library drawer (and the desktop flyout, as a [card]).
   final Widget Function(BuildContext context, {bool card}) library;
 
@@ -85,13 +88,12 @@ class ChatShell extends ConsumerStatefulWidget {
 }
 
 class _ChatShellState extends ConsumerState<ChatShell> {
-  final _scaffoldKey = GlobalKey<ScaffoldState>();
   late final DeskController _desk = DeskController(ref.read(deskApiProvider), live: ref.read(liveProvider));
 
   /// 0 = Desk, 1 = Chat.
-  int _surface = 1;
+  int get _surface => _parts.surface == ChatSurface.desk ? 0 : 1;
+  ChatParts get _parts => widget.parts;
   bool _deskBeside = false;
-  bool _libraryOpen = false;
 
   /// The desk has something on it (an app's window, a pin, a drawing). Until then the chat is all there is: no Desk tab
   /// and no desk pane, and they appear as soon as the desk's own poll sees the first thing.
@@ -108,9 +110,10 @@ class _ChatShellState extends ConsumerState<ChatShell> {
     super.initState();
     widget.controller?._openApp = (id, title) {
       _desk.open(id, title: title);
-      if (_libraryOpen) setState(() => _libraryOpen = false);
-      if (!_deskBeside && _surface != 0) setState(() => _surface = 0);
+      _parts.openLibrary(open: false);
+      if (!_deskBeside) _parts.show(ChatSurface.desk);
     };
+    _parts.addListener(_redraw);
     _desk.addListener(_deskChanged);
     FeatureVisibility.listenable.addListener(_deskChanged);
     _bind();
@@ -121,14 +124,17 @@ class _ChatShellState extends ConsumerState<ChatShell> {
   void _deskChanged() {
     final has = _desk.hasContent && !FeatureVisibility.hidden(FeatureVisibility.desk, _deskKey, _desk.state.version);
     if (has == _hasDesk || !mounted) return;
-    setState(() {
-      _hasDesk = has;
-      if (!has) _surface = 1;
-    });
+    setState(() => _hasDesk = has);
+    if (!has) _parts.show(null);
+  }
+
+  void _redraw() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    _parts.removeListener(_redraw);
     _desk.removeListener(_deskChanged);
     FeatureVisibility.listenable.removeListener(_deskChanged);
     // Its poll must stop with the screen: left running it reads the desk every few seconds for as long as the app lives.
@@ -146,18 +152,8 @@ class _ChatShellState extends ConsumerState<ChatShell> {
     if (widget.spaceId.isNotEmpty) _desk.attach(widget.spaceId, widget.roomId);
   }
 
-  void _select(int v) {
-    if (_surface == v) return;
-    setState(() => _surface = v);
-  }
-
-  void _openLibrary() {
-    if (_deskBeside) {
-      setState(() => _libraryOpen = !_libraryOpen);
-      return;
-    }
-    _scaffoldKey.currentState?.openDrawer();
-  }
+  /// A card from the bar of a wide window, which closes it too; else a drawer.
+  void _openLibrary() => _parts.openLibrary(open: !_deskBeside || !_parts.libraryOpen);
 
   Widget _header(BuildContext context, {bool library = false}) {
     final canPop = Navigator.of(context).canPop();
@@ -257,9 +253,9 @@ class _ChatShellState extends ConsumerState<ChatShell> {
             ),
           ),
           SpaceLibraryFlyout(
-            open: _libraryOpen,
+            open: _parts.libraryOpen,
             top: topPad + _headerHeight,
-            onDismiss: () => setState(() => _libraryOpen = false),
+            onDismiss: () => _parts.openLibrary(open: false),
             builder: (_) => widget.library(context, card: true),
           ),
         ],
@@ -307,7 +303,7 @@ class _ChatShellState extends ConsumerState<ChatShell> {
                   child: Center(
                     child: SegmentedTabBar(
                       selectedIndex: _surface,
-                      onTap: _select,
+                      onTap: (at) => _parts.show(at == 0 ? ChatSurface.desk : null),
                       labels: [context.l10n.desk, context.l10n.chat],
                       icons: const [AppIcons.layoutDashboard, AppIcons.messagesSquare],
                     ),
@@ -321,19 +317,13 @@ class _ChatShellState extends ConsumerState<ChatShell> {
     }
 
     final background = embedded ? Colors.transparent : Theme.of(context).scaffoldBackgroundColor;
-    return Scaffold(
-      key: _scaffoldKey,
+    return LibraryScaffold(
+      parts: _parts,
       backgroundColor: background,
-      drawer: !_deskBeside
-          ? Drawer(
-              backgroundColor: Colors.transparent,
-              width: math.min(340, MediaQuery.sizeOf(context).width * .88),
-              child: GlassDrawerSurface(
-                child: Padding(
-                  padding: EdgeInsets.only(top: widget.topInset, bottom: embedded ? bottomInset : 0),
-                  child: SafeArea(child: widget.library(context)),
-                ),
-              ),
+      library: !_deskBeside
+          ? (context) => Padding(
+              padding: EdgeInsets.only(top: widget.topInset, bottom: embedded ? bottomInset : 0),
+              child: SafeArea(child: widget.library(context)),
             )
           : null,
       body: SafeArea(top: false, bottom: !embedded, child: body),

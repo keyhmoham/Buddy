@@ -45,12 +45,19 @@ class McpDirectoryView extends ConsumerStatefulWidget {
     required this.installed,
     required this.onInstalled,
     this.words = '',
+    this.filter = '',
+    this.onFilter,
     this.sign,
   });
   final String spaceId;
 
   /// What to look for; all of it when empty.
   final String words;
+
+  /// By which sign-in the servers are listed, such as `oauth2`, and who hears
+  /// of another choice; all of them when empty.
+  final String filter;
+  final ValueChanged<String>? onFilter;
 
   /// Keys of the directory servers this space already has.
   final Set<String> installed;
@@ -66,7 +73,8 @@ class McpDirectoryView extends ConsumerStatefulWidget {
 }
 
 class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
-  String _filter = 'all';
+  /// The id of the filter that is on.
+  late String _filter = widget.filter;
   String? _busy;
 
   /// Why a server was not added, or not signed in to, said on its row.
@@ -74,6 +82,17 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
   final _added = <String>{};
 
   McpSignIn get _sign => widget.sign ?? McpSignIn(ref.read(tootiServiceProvider));
+
+  @override
+  void didUpdateWidget(McpDirectoryView old) {
+    super.didUpdateWidget(old);
+    if (widget.filter != old.filter) _filter = widget.filter;
+  }
+
+  void _pick(String filter) {
+    setState(() => _filter = filter);
+    widget.onFilter?.call(filter == 'all' ? '' : filter);
+  }
 
   bool _has(GlamaConnector c) => widget.installed.contains(c.key) || _added.contains(c.key);
 
@@ -153,7 +172,8 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
     // A node without the directory offers its own apps and an address.
     if (attributes == null && !directory.isLoading && !directory.hasError) return const SizedBox.shrink();
     final filters = authFilters(attributes ?? const []);
-    final asked = directoryProvider((words: widget.words, filter: _filter));
+    final on = filters.where((f) => f.id == _filter).firstOrNull ?? filters.first;
+    final asked = directoryProvider((words: widget.words, filter: on.id));
     final found = attributes == null ? null : ref.watch(asked);
     final pages = found?.value;
     final rows = mergePages(pages?.items ?? const []);
@@ -166,8 +186,8 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
           SegmentedTabBar(
             compact: true,
             labels: [for (final f in filters) f.label],
-            selectedIndex: filters.indexWhere((f) => f.id == _filter),
-            onTap: (i) => setState(() => _filter = filters[i].id),
+            selectedIndex: filters.indexOf(on),
+            onTap: (i) => _pick(filters[i].id),
           ),
           SizedBox(height: context.space(8)),
         ],

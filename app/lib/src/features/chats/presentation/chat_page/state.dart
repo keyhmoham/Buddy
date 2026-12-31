@@ -14,19 +14,15 @@ abstract class _ChatPageBase extends ConsumerState<ChatPage> {
 
   late final DeskController _desk = DeskController(ref.read(deskApiProvider), live: ref.read(liveProvider));
 
+  /// The chat or its desk, and the library over them. It starts on the agents,
+  /// the first tab of a direct chat.
+  final _parts = ChatParts(tab: 1);
+
   /// 0 = Desk, 1 = Chat (same order as space mobile tabs).
-  int _surface = 1;
-
-  final _scaffoldKey = GlobalKey<ScaffoldState>();
-
-  /// Library rail selection. Agents, matching the first direct-chat tab.
-  int _libraryTab = 1;
+  int get _surface => _parts.surface == ChatSurface.desk ? 0 : 1;
 
   /// Desktop: the desk is a pane beside the chat, so the Desk/Chat tabs hide.
   bool _deskBeside = false;
-
-  /// The desktop library card is open over the chat.
-  bool _libraryOpen = false;
 
   /// Work and Routines for the collapsing header, filled by [RoomChat].
   final _roomChrome = RoomChatChrome();

@@ -37,6 +37,7 @@ import '../../../domain/models/room_message.dart';
 import '../../../shared/library_presence.dart';
 import '../../../shared/navigation/app_paths.dart';
 import '../../../shared/navigation/app_routes.dart';
+import '../../../shared/navigation/chat_parts.dart';
 import '../../conversation/data/chat_helpers.dart';
 import '../../conversation/presentation/widgets/body_framing.dart';
 import '../../conversation/presentation/widgets/room_chat.dart';
@@ -206,7 +207,14 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _parts.follow(context);
+  }
+
+  @override
   void dispose() {
+    _parts.dispose();
     _links?.dispose();
     _chrome.removeListener(_redraw);
     FeatureVisibility.listenable.removeListener(_redraw);
@@ -310,6 +318,7 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
     final summary = summaryOfBridged(chat, imageUrl: widget.api.mediaUrl(chat.avatar) ?? '');
     return ChatShell(
       controller: _shell,
+      parts: _parts,
       embedded: widget.embedded,
       chatOnly: _join != null,
       title: chat.title,

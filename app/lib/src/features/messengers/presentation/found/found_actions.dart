@@ -66,8 +66,9 @@ class FoundActions {
     if (h.suspicious && !await _sure(context, h)) return;
     if (!context.mounted) return;
     try {
-      if (h.chatId.isNotEmpty && h.open != 'app')
+      if (h.chatId.isNotEmpty && h.open != 'app') {
         return await openMessengerChat(context, _repo, h.chatId, at: h.message);
+      }
       switch (h.open) {
         case 'chat':
           await openMessengerChat(context, _repo, h.chatId);

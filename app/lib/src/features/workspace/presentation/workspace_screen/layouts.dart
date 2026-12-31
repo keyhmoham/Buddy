@@ -3,6 +3,9 @@ part of '../workspace_screen.dart';
 /// Space under the floating app bar reserved for the Desk / Feed|Chat tabs.
 const _mobileTabsInset = 62.0;
 
+/// The phone's pages, in their order.
+const _surfaces = [ChatSurface.desk, ChatSurface.chat];
+
 /// Layouts.
 mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
   /// The rooms, agents and apps library. [floating] draws it as the card
@@ -10,7 +13,7 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
   Widget _libraryPanel({required bool floating}) {
     void close() {
       if (floating) {
-        setState(() => _libraryOpen = false);
+        parts.openLibrary(open: false);
       } else {
         Navigator.pop(context);
       }
@@ -27,7 +30,7 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
           workspace: workspace,
           rooms: _open.roomNames,
           spaceBots: spaceBots,
-          tab: _libraryTab,
+          tab: parts.tab,
           flat: !floating,
           onOpenSettings: _open.space == null
               ? null
@@ -37,7 +40,7 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
                 },
           spaceId: spaceId,
           roomId: roomId,
-          onTab: (tab) => setState(() => _libraryTab = tab),
+          onTab: parts.pickTab,
           onOpenApp: (bot) {
             close();
             openApp(bot);
@@ -150,7 +153,7 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
               listenable: DeskBoardMode.listenable,
               builder: (context, _) => PageView(
                 controller: mobilePages,
-                onPageChanged: (page) => setState(() => _mobilePage = page),
+                onPageChanged: (page) => parts.show(_surfaces[page]),
                 // The whiteboard takes one-finger drags (to select, draw, move),
                 // so on its page a sideways drag does not turn the page; the
                 // Desk / Chat tabs still do.
@@ -182,7 +185,7 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
                 selected: _mobilePage,
                 room: room,
                 onSelect: (value) {
-                  setState(() => _mobilePage = value);
+                  parts.show(_surfaces[value]);
                   mobilePages.animateToPage(value, duration: context.motion(320), curve: Curves.easeOutCubic);
                 },
               ),

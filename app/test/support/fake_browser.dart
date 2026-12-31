@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tooti/src/app/router/app_router.dart';
 import 'package:tooti/src/core/platform/browser_history.dart';
+import 'package:tooti/src/data/repositories/messenger_repository.dart';
 
 import '../fake_tooti_service.dart';
 import 'test_app.dart';
@@ -36,7 +38,12 @@ class FakeBrowser implements BrowserHistory {
   void travel(int pages) => scheduleMicrotask(() => _go(_at + pages));
 
   /// Opens the app at the address: the first time, or again as a reload does.
-  Future<TestApp> open({FakeTootiService? service, bool signedIn = true}) async {
+  Future<TestApp> open({
+    FakeTootiService? service,
+    MessengerRepository? messengers,
+    bool signedIn = true,
+    List<Override> overrides = const [],
+  }) async {
     SharedPreferences.setMockInitialValues(
       signedIn
           ? {
@@ -51,7 +58,11 @@ class FakeBrowser implements BrowserHistory {
     tester.platformDispatcher.defaultRouteNameTestValue = address;
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.navigation, _follow);
-    final app = TestApp(service ?? FakeTootiService(), overrides: [browserHistoryProvider.overrideWithValue(this)]);
+    final app = TestApp(
+      service ?? FakeTootiService(),
+      messengers: messengers,
+      overrides: [browserHistoryProvider.overrideWithValue(this), ...overrides],
+    );
     tester.view.physicalSize = size;
     await tester.pumpWidget(app.app);
     await tester.pumpAndSettle();

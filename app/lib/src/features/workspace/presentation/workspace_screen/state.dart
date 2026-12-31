@@ -3,15 +3,15 @@ part of '../workspace_screen.dart';
 /// What the parts of this page share: its state, and the steps one part takes
 /// for another.
 abstract class _WorkspaceScreenBase extends ConsumerState<WorkspaceScreen> with SingleTickerProviderStateMixin {
-  final scaffoldKey = GlobalKey<ScaffoldState>();
+  /// The room (or the feed) or its desk, and the library over them. A phone
+  /// starts on the desk, where there is one.
+  final parts = ChatParts(tab: 0);
 
-  final mobilePages = PageController();
+  PageController mobilePages = PageController();
 
   /// Work, Routines and Threads of the open room, filled by its [RoomChat];
   /// the header's menu opens them.
   final _chrome = RoomChatChrome();
-
-  bool _libraryOpen = false;
 
   /// The room's desk has something on it (an app, a pin, a drawing) and was not put away by hand. Until then the room
   /// is its chat (or feed) alone: no Desk tab, no desk pane.
@@ -32,13 +32,11 @@ abstract class _WorkspaceScreenBase extends ConsumerState<WorkspaceScreen> with 
   /// The desk of the room on screen (the space's own on the feed).
   late final deskController = DeskController(ref.read(deskApiProvider), live: ref.read(liveProvider));
 
-  int _libraryTab = 0;
-
   /// The workspace file opened last, highlighted in the Files tab.
   String _openFilePath = '';
 
   /// The phone's page: the desk or the conversation.
-  int _mobilePage = 0;
+  int get _mobilePage => parts.surface == ChatSurface.chat ? 1 : 0;
 
   Offset pointer = Offset.zero;
 
@@ -56,7 +54,7 @@ abstract class _WorkspaceScreenBase extends ConsumerState<WorkspaceScreen> with 
   Future<void> _leaveToFeed();
   Future<void> _connectApp(Bot bot, bool reconnect);
   Future<void> _addBotToWorkspace(Bot bot);
-  Future<void> _addAppToWorkspace();
+  void _addAppToWorkspace();
   Future<void> _removeBotFromWorkspace(Bot bot);
   Future<void> _tell(Future<void> Function() run, String Function(Object error) say);
   Future<void> _createRoom();

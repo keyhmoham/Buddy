@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,7 +19,6 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/floating_chat_header.dart';
-import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../domain/models/bot.dart';
@@ -28,6 +26,7 @@ import '../../../domain/models/chat_summary.dart';
 import '../../../shared/library_presence.dart';
 import '../../../shared/navigation/app_paths.dart';
 import '../../../shared/navigation/app_routes.dart';
+import '../../../shared/navigation/chat_parts.dart';
 import '../../../shared/pet/decillion_look.dart';
 import '../../../shared/pet/pet.dart';
 import '../../../shared/widgets/bot_avatar.dart';
@@ -46,6 +45,7 @@ import '../../tools/presentation/connect/mcp_connect_form.dart';
 import '../../voice/live/live_voice_backend.dart';
 import '../../voice/live/live_voice_controller.dart';
 import '../../voice/live/live_voice_model.dart';
+import '../../workspace/presentation/library_scaffold.dart';
 import '../../workspace/presentation/workspace_library.dart';
 import '../../workspace/presentation/workspace_library_flyout.dart';
 import 'agent_voice_sheet.dart';
@@ -136,7 +136,14 @@ class _ChatPageState extends _ChatPageBase
     FeatureVisibility.listenable.addListener(_deskChanged);
     FeatureVisibility.listenable.addListener(_chromeChanged);
     _roomChrome.addListener(_chromeChanged);
+    _parts.addListener(_changed);
     unawaited(_boot());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _parts.follow(context);
   }
 
   /// What needs the chat's own space: its desk, and talking to its agent.
@@ -164,6 +171,7 @@ class _ChatPageState extends _ChatPageBase
     FeatureVisibility.listenable.removeListener(_deskChanged);
     FeatureVisibility.listenable.removeListener(_chromeChanged);
     _roomChrome.removeListener(_chromeChanged);
+    _parts.dispose();
     _desk.dispose();
     _voice?.removeListener(_changed);
     _voice?.dispose();
@@ -369,9 +377,9 @@ class _ChatPageState extends _ChatPageBase
             ),
           ),
           SpaceLibraryFlyout(
-            open: _libraryOpen,
+            open: _parts.libraryOpen,
             top: topPad + _avatarHeaderHeight,
-            onDismiss: () => setState(() => _libraryOpen = false),
+            onDismiss: () => _parts.openLibrary(open: false),
             builder: (_) => _library(card: true),
           ),
         ],
@@ -478,21 +486,15 @@ class _ChatPageState extends _ChatPageBase
     // shows. Full-page pushes and floating panels need an opaque theme fill
     // or dark mode falls through to a white route backdrop.
     final background = embedded ? Colors.transparent : Theme.of(context).scaffoldBackgroundColor;
-    return Scaffold(
-      key: _scaffoldKey,
+    return LibraryScaffold(
+      parts: _parts,
       backgroundColor: background,
-      drawer: chat.direct && !_deskBeside
-          ? Drawer(
-              backgroundColor: Colors.transparent,
-              width: math.min(340, MediaQuery.sizeOf(context).width * .88),
-              child: GlassDrawerSurface(
-                // Embedded under the home app bar and tab pill, which float
-                // over this page: keep the library clear of both.
-                child: Padding(
-                  padding: EdgeInsets.only(top: widget.topInset, bottom: embedded ? bottomInset : 0),
-                  child: SafeArea(child: _library()),
-                ),
-              ),
+      library: chat.direct && !_deskBeside
+          // Embedded under the home app bar and tab pill, which float over
+          // this page: keep the library clear of both.
+          ? (_) => Padding(
+              padding: EdgeInsets.only(top: widget.topInset, bottom: embedded ? bottomInset : 0),
+              child: SafeArea(child: _library()),
             )
           : null,
       body: SafeArea(top: false, bottom: !embedded, child: body),

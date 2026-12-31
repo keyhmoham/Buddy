@@ -20,6 +20,17 @@ void main() {
     AppPaths.direct(maya),
     AppPaths.space(FakeTootiService.atlasId),
     AppPaths.space(FakeTootiService.atlasId, room: 'a1'),
+    for (final page in [
+      AppPaths.assistant,
+      AppPaths.direct(maya),
+      AppPaths.messengerChat('telegram', 'c1'),
+      AppPaths.space(FakeTootiService.atlasId),
+      AppPaths.space(FakeTootiService.atlasId, room: 'a1'),
+    ])
+      for (final part in ['desk', 'library/agents', 'library/media']) '$page/$part',
+    '${AppPaths.space(FakeTootiService.atlasId)}/feed',
+    '${AppPaths.space(FakeTootiService.atlasId, room: 'a1')}/chat',
+    '${AppPaths.space(FakeTootiService.atlasId, room: 'a1')}/library/files',
     AppPaths.explore,
     for (final tab in ['personal', 'rooms', 'messengers', 'messengers/telegram']) AppPaths.chatList(tab),
     for (final tab in ['chats', 'people', 'channels', 'posts', 'apps']) AppPaths.search(query: 'atlas', tab: tab),
@@ -102,6 +113,8 @@ void main() {
     AppPaths.preview('/v1/proxy/px1/'),
     AppPaths.runningApp('tool-1', space: FakeTootiService.atlasId),
     AppPaths.runningApp('tool-1'),
+    AppPaths.addApp(FakeTootiService.atlasId),
+    AppPaths.addApp(FakeTootiService.atlasId, filter: 'oauth2'),
     AppPaths.spaceFeed(FakeTootiService.atlasId),
     AppPaths.gadget('g1', space: FakeTootiService.atlasId),
   ];
