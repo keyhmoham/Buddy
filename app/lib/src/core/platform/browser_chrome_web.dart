@@ -11,15 +11,25 @@ void paint(int argb) {
   try {
     final head = web.document.head;
     if (head == null) return;
-    // Remove every theme-color tag (the page ships one with a fixed colour, perhaps with a media query) and set one.
-    final old = web.document.querySelectorAll('meta[name="theme-color"]');
-    for (var i = 0; i < old.length; i++) {
-      (old.item(i) as web.Element).remove();
+    // Change the tag that is already in the page, the way Chrome watches for: a tag taken out and put back
+    // was not noticed by Chrome on Android. Extra tags (one with a media query would win) are taken out.
+    final tags = web.document.querySelectorAll('meta[name="theme-color"]');
+    web.HTMLMetaElement? meta;
+    for (var i = 0; i < tags.length; i++) {
+      final tag = tags.item(i) as web.HTMLMetaElement;
+      if (meta == null) {
+        meta = tag;
+      } else {
+        tag.remove();
+      }
     }
-    final meta = web.document.createElement('meta') as web.HTMLMetaElement
-      ..name = 'theme-color'
+    if (meta == null) {
+      meta = web.document.createElement('meta') as web.HTMLMetaElement..name = 'theme-color';
+      head.append(meta);
+    }
+    meta
+      ..removeAttribute('media')
       ..content = hex;
-    head.append(meta);
     web.document.documentElement?.setAttribute('style', 'background-color:$hex');
     web.document.body?.style.backgroundColor = hex;
   } catch (_) {}
