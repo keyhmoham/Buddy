@@ -273,6 +273,8 @@ void main() {
         'features/conversation/presentation/room_chat_scroll.dart',
         'features/conversation/presentation/widgets/attachment_bubble.dart',
         'features/tools/presentation/connect/mcp_sign_in.dart',
+        // The drawn lines of the parrots, the same for everyone.
+        'shared/pet/parrot_painter.dart',
         // The look before a theme was tried.
         'shared/agui/theme_card.dart',
       },

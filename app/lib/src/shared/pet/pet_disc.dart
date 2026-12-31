@@ -41,7 +41,11 @@ class PetDisc extends StatelessWidget {
       child: CornerClip(
         corners: corners,
         child: ColoredBox(
-          color: (look != null ? petColorOf(look!.color) : (AppSettingsScope.maybeOf(context)?.accent ?? Theme.of(context).colorScheme.primary)).withAlpha(0x26),
+          color:
+              (look != null
+                      ? petColorOf(look!.color)
+                      : (AppSettingsScope.maybeOf(context)?.accent ?? Theme.of(context).colorScheme.primary))
+                  .withAlpha(0x26),
           child: Center(
             child: Pet(
               size: (size * 0.9).roundToDouble(),

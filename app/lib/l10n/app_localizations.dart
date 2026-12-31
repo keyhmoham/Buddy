@@ -19589,7 +19589,7 @@ abstract class AppLocalizations {
   /// No description provided for @petYourCreature.
   ///
   /// In en, this message translates to:
-  /// **'Your creature. Tap it.'**
+  /// **'Your parrot. Tap it.'**
   String get petYourCreature;
 
   /// No description provided for @petGiveTap.
@@ -19631,13 +19631,13 @@ abstract class AppLocalizations {
   /// No description provided for @petColour.
   ///
   /// In en, this message translates to:
-  /// **'Colour'**
+  /// **'Plumage'**
   String get petColour;
 
   /// No description provided for @petTopper.
   ///
   /// In en, this message translates to:
-  /// **'Topper'**
+  /// **'Crest'**
   String get petTopper;
 
   /// No description provided for @petExtras.
@@ -19649,7 +19649,7 @@ abstract class AppLocalizations {
   /// No description provided for @petPattern.
   ///
   /// In en, this message translates to:
-  /// **'Pattern'**
+  /// **'Marking'**
   String get petPattern;
 
   /// No description provided for @petEyes.
@@ -19673,79 +19673,79 @@ abstract class AppLocalizations {
   /// No description provided for @petColorMint.
   ///
   /// In en, this message translates to:
-  /// **'Mint'**
+  /// **'Emerald amazon'**
   String get petColorMint;
 
   /// No description provided for @petColorSky.
   ///
   /// In en, this message translates to:
-  /// **'Sky'**
+  /// **'Budgie'**
   String get petColorSky;
 
   /// No description provided for @petColorGrape.
   ///
   /// In en, this message translates to:
-  /// **'Grape'**
+  /// **'Violet lorikeet'**
   String get petColorGrape;
 
   /// No description provided for @petColorBerry.
   ///
   /// In en, this message translates to:
-  /// **'Berry'**
+  /// **'Galah'**
   String get petColorBerry;
 
   /// No description provided for @petColorSunset.
   ///
   /// In en, this message translates to:
-  /// **'Sunset'**
+  /// **'Scarlet macaw'**
   String get petColorSunset;
 
   /// No description provided for @petColorHoney.
   ///
   /// In en, this message translates to:
-  /// **'Honey'**
+  /// **'Sun conure'**
   String get petColorHoney;
 
   /// No description provided for @petColorOcean.
   ///
   /// In en, this message translates to:
-  /// **'Ocean'**
+  /// **'Blue-and-gold macaw'**
   String get petColorOcean;
 
   /// No description provided for @petColorSlate.
   ///
   /// In en, this message translates to:
-  /// **'Slate'**
+  /// **'African grey'**
   String get petColorSlate;
 
   /// No description provided for @petTopperSprout.
   ///
   /// In en, this message translates to:
-  /// **'Sprout'**
+  /// **'Curl'**
   String get petTopperSprout;
 
   /// No description provided for @petTopperAntenna.
   ///
   /// In en, this message translates to:
-  /// **'Antenna'**
+  /// **'Cockatiel'**
   String get petTopperAntenna;
 
   /// No description provided for @petTopperEars.
   ///
   /// In en, this message translates to:
-  /// **'Ears'**
+  /// **'Swept tufts'**
   String get petTopperEars;
 
   /// No description provided for @petTopperBow.
   ///
   /// In en, this message translates to:
-  /// **'Bow'**
+  /// **'Cockatoo fan'**
   String get petTopperBow;
 
   /// No description provided for @petTopperNone.
   ///
   /// In en, this message translates to:
-  /// **'None'**
+  /// **'Round'**
   String get petTopperNone;
 
   /// No description provided for @petEyesRound.
@@ -19823,13 +19823,13 @@ abstract class AppLocalizations {
   /// No description provided for @petPatternSpots.
   ///
   /// In en, this message translates to:
-  /// **'Spots'**
+  /// **'Cheek patch'**
   String get petPatternSpots;
 
   /// No description provided for @petPatternBelly.
   ///
   /// In en, this message translates to:
-  /// **'Belly'**
+  /// **'Bright chest'**
   String get petPatternBelly;
 
   /// No description provided for @botKeyboardHide.

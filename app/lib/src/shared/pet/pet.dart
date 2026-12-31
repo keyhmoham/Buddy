@@ -8,8 +8,9 @@ import 'package:flutter/services.dart';
 import '../../core/brand/brand.dart';
 import '../../design/theme/app_settings.dart';
 import '../../design/theme/style_context.dart';
+import '../brand/tooti_bird.dart';
+import 'parrot_painter.dart';
 import 'pet_look.dart';
-import 'pet_painters.dart';
 
 /// How the creature feels; it moves as the mood says. Ported one to one from
 /// the Expo client's `ui/pet/Pet.tsx`.
@@ -17,23 +18,6 @@ import 'pet_painters.dart';
 /// idle (breathes, blinks), working (quick and busy), thinking (looks around),
 /// asking (tilts its head: it needs you), sleeping (eyes shut), happy (hops).
 enum PetMood { idle, working, thinking, asking, sleeping, happy }
-
-const _leaf = Color(0xFF9BE3BC);
-const _blush = Color.fromRGBO(255, 150, 140, 0.55);
-const _bow = Color(0xFFFFD3E0);
-const _headphone = Color(0xFF2B3440);
-const _cap = Color(0xFFF2C94C);
-const _capTop = Color(0xFFE0A81F);
-const _santa = Color(0xFFD93A3A);
-const _santaTrim = Color(0xFFFFFFFF);
-const _witch = Color(0xFF3B2A5C);
-const _witchBand = Color(0xFFF2994A);
-const _party = Color(0xFFFF7AB6);
-const _partyPom = Color(0xFFFFD84D);
-const _scarf = Color(0xFFFF8A7A);
-const _scarfTail = Color(0xFFE8695A);
-const _bowKnot = Color(0xFFFF9DB8);
-const _spot = Color.fromRGBO(255, 255, 255, 0.2);
 
 class _Motion {
   const _Motion(this.bob, this.bobMs, this.sway, this.swayMs, this.tilt, this.look, this.hop);
@@ -64,33 +48,34 @@ const _bubble = <PetMood, String>{
 
 double _lerp(double a, double b, double t) => a + (b - a) * t;
 
-/// A small living creature, drawn from plain widgets so it is the same on
-/// every platform: the presence layer for an agent or for Decillion itself.
+/// How the head is held, in degrees, moving or not.
+const _headTilt = <PetMood, double>{
+  PetMood.idle: 0,
+  PetMood.working: 0,
+  PetMood.thinking: -9,
+  PetMood.asking: 13,
+  PetMood.sleeping: 8,
+  PetMood.happy: -6,
+};
+
+/// A small living parrot, painted so it is the same on every platform: the presence layer for an agent or for Decillion itself.
 class Pet extends StatefulWidget {
   const Pet({
     super.key,
     this.size = 64,
     this.mood = PetMood.idle,
-    this.tint,
-    this.face,
     this.look,
     this.animated = true,
     this.onPress,
     this.interactive = false,
     this.semanticLabel,
+    this.framed = false,
   });
 
   final double size;
   final PetMood mood;
 
-  /// The body colour; its look's colour, else the app accent.
-  final Color? tint;
-
-  /// The colour of its eyes, mouth and cheeks' outline; the accent's
-  /// foreground by default (for a body that is not).
-  final Color? face;
-
-  /// Its colour, topper and eyes; the default creature without one.
+  /// An agent's parrot; without one, the logo's bird in the accent.
   final PetLook? look;
 
   /// Still (a list full of them should not all move).
@@ -105,6 +90,12 @@ class Pet extends StatefulWidget {
   /// A tap makes it happy for a moment.
   final bool interactive;
   final String? semanticLabel;
+
+  /// A disc around it cuts it to shape.
+  final bool framed;
+
+  /// Under this it shows the head alone, which is what can still be told apart.
+  static const headOnlyBelow = 34.0;
 
   @override
   State<Pet> createState() => _PetState();
@@ -258,24 +249,9 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
     final m = _motion[shown]!;
     final u = widget.size;
     final look = widget.look;
-    final faceColor = widget.face ?? scheme.onPrimary;
-    final body = widget.tint ?? (look != null ? petColorOf(look.color) : accent);
-    final accessory = look?.accessory ?? 'none';
-    final pattern = look?.pattern ?? 'none';
-    // A hat takes the place of whatever would grow on top.
-    final hat = accessory == 'cap' || accessory == 'santa' || accessory == 'witch' || accessory == 'party';
-    final topper = hat ? 'none' : (look?.topper ?? 'sprout');
-    final eyesKind = look?.eyes ?? 'round';
-    final eyeW = u * (eyesKind == 'wide' ? 0.17 : 0.13);
-    final eyeH =
-        u *
-        (eyesKind == 'wide'
-            ? 0.21
-            : eyesKind == 'sleepy'
-            ? 0.1
-            : 0.18);
     final asleep = shown == PetMood.sleeping;
-    final squint = shown == PetMood.happy;
+    final happy = shown == PetMood.happy;
+    final small = u < Pet.headOnlyBelow;
     final text = _bubble[shown];
     final tappable = widget.onPress != null || widget.interactive;
 
@@ -291,81 +267,83 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: AnimatedBuilder(
-                  animation: Listenable.merge([_bob, _sway, _tilt, _look, _hop, _blink, _bubbleC]),
-                  builder: (context, _) {
-                    final bob = _bob.value;
-                    final sway = -1 + 2 * _sway.value;
-                    final tilt = -1 + 2 * _tilt.value;
-                    final lookV = -1 + 2 * _look.value;
-                    final bobY = _lerp(0, -u * m.bob, bob);
-                    final squash = _lerp(1, 1 + m.bob * 1.6, bob);
-                    final hopY = -u * m.hop * _hopValue;
-                    final leafDeg = sway * m.sway;
-                    final leafRad = leafDeg * math.pi / 180;
-                    final bodyDeg = _lerp(-m.tilt * 0.4, m.tilt, (tilt + 1) / 2);
-                    final lookX = lookV * u * m.look;
-                    final eyeScale = asleep
-                        ? 0.1
-                        : squint
-                        ? 0.45
-                        : _blinkScale;
-                    final bowPulse = _lerp(0.96, 1.06, (sway + 1) / 2);
-                    return Transform.translate(
-                      offset: Offset(0, hopY),
-                      child: Transform.translate(
-                        offset: Offset(0, bobY),
-                        child: Transform.rotate(
-                          angle: bodyDeg * math.pi / 180,
-                          child: Transform.scale(
-                            scaleX: 1,
-                            scaleY: squash,
-                            child: _body(
-                              u: u,
-                              body: body,
-                              faceColor: faceColor,
-                              topper: topper,
-                              accessory: accessory,
-                              pattern: pattern,
-                              eyeW: eyeW,
-                              eyeH: eyeH,
-                              eyeScale: eyeScale,
-                              leafRad: leafRad,
-                              bowPulse: bowPulse,
-                              lookX: lookX,
-                              shown: shown,
-                              asleep: asleep,
-                            ),
-                          ),
-                        ),
+              AnimatedBuilder(
+                animation: Listenable.merge([_bob, _sway, _tilt, _look, _hop, _blink]),
+                builder: (context, _) {
+                  final moving = _animated;
+                  final bob = _bob.value;
+                  final sway = moving ? -1 + 2 * _sway.value : 0.0;
+                  final tilt = -1 + 2 * _tilt.value;
+                  final lookV = -1 + 2 * _look.value;
+                  final head = _headTilt[shown]! + (moving && m.tilt != 0 ? tilt * m.tilt * .45 : 0);
+                  final beak = shown == PetMood.working
+                      ? (moving ? bob : 1.0)
+                      : happy
+                      ? 1.0
+                      : 0.0;
+                  return Transform.translate(
+                    offset: Offset(0, -u * m.hop * _hopValue + _lerp(0, -u * m.bob, bob)),
+                    child: Transform.scale(
+                      alignment: Alignment.bottomCenter,
+                      scaleX: 1,
+                      scaleY: _lerp(1, 1 + m.bob * .8, bob),
+                      child: CustomPaint(
+                        size: Size.square(u),
+                        painter: look == null
+                            ? _AssistantPainter(
+                                colours: BirdColours.accent(accent),
+                                pose: BirdPose(
+                                  lid: asleep ? 1 : 1 - _blinkScale,
+                                  beak: beak,
+                                  look: shown == PetMood.thinking ? Offset(lookV, -1) : Offset.zero,
+                                ),
+                                head: head * .5,
+                                small: small,
+                                framed: widget.framed,
+                              )
+                            : ParrotPainter(
+                                look: look,
+                                head: head,
+                                crest: sway * m.sway * .4,
+                                eyeOpen: _blinkScale,
+                                happy: happy,
+                                asleep: asleep,
+                                glance: shown == PetMood.thinking ? Offset(lookV * 1.6, -1.8) : Offset.zero,
+                                beak: beak,
+                                wing: sway * 8,
+                                small: small,
+                                framed: widget.framed,
+                              ),
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                },
               ),
               if (text != null && u >= 44)
                 Positioned(
-                  top: -u * 0.04,
-                  right: -u * 0.02,
+                  top: u * 0.06,
+                  right: u * 0.08,
                   child: IgnorePointer(
                     child: AnimatedBuilder(
                       animation: _bubbleC,
                       builder: (context, _) {
                         final b = _bubbleC.value;
-                        final opacity = b < .3 ? _lerp(.25, 1, b / .3) : _lerp(1, .55, (b - .3) / .7);
+                        final opacity = !_animated
+                            ? 1.0
+                            : b < .3
+                            ? _lerp(.25, 1, b / .3)
+                            : _lerp(1, .55, (b - .3) / .7);
                         return Opacity(
                           opacity: opacity,
                           child: Transform.translate(
-                            offset: Offset(0, -u * 0.08 * b),
+                            offset: Offset(0, -u * 0.05 * b),
                             child: Text(
                               text,
                               style: TextStyle(
                                 fontWeight: context.weight(700),
-                                fontSize: u * 0.26,
+                                fontSize: u * 0.2,
                                 height: 1.1,
-                                color: body,
+                                color: scheme.onSurface,
                               ),
                             ),
                           ),
@@ -392,357 +370,42 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
       child: creature,
     );
   }
+}
 
-  /// Absolutely placed inside the body, centred on the cross axis when no
-  /// side is given (as React Native does for a parent that centres).
-  Widget _at(double top, Widget child, {double? left, double? right}) {
-    if (left == null && right == null) {
-      return Positioned(
-        top: top,
-        left: 0,
-        right: 0,
-        child: Center(child: child),
-      );
-    }
-    return Positioned(top: top, left: left, right: right, child: child);
+/// The assistant: the logo's own bird in the accent, cut as the parrots are.
+class _AssistantPainter extends CustomPainter {
+  const _AssistantPainter({
+    required this.colours,
+    required this.pose,
+    required this.head,
+    required this.small,
+    required this.framed,
+  });
+
+  final BirdColours colours;
+  final BirdPose pose;
+  final double head;
+  final bool small, framed;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final window = small ? const Rect.fromLTWH(10, 6, 84, 84) : parrotWindow(small: false);
+    canvas
+      ..save()
+      ..scale(size.shortestSide / window.width)
+      ..translate(-window.left, -window.top);
+    if (!framed) canvas.clipPath(parrotCut(window));
+    canvas
+      ..translate(48, 66)
+      ..rotate(head * math.pi / 180)
+      ..translate(-48, -66)
+      // The logo's 512 box at a fifth, where the design placed it.
+      ..translate(-4, -1.8);
+    BirdPainter(pose: pose, colours: colours).paint(canvas, const Size.square(102.4));
+    canvas.restore();
   }
 
-  Widget _box(double w, double h, {Color? color, BorderRadius? radius}) => SizedBox(
-    width: w,
-    height: h,
-    child: DecoratedBox(
-      decoration: BoxDecoration(color: color, borderRadius: radius),
-    ),
-  );
-
-  Widget _body({
-    required double u,
-    required Color body,
-    required Color faceColor,
-    required String topper,
-    required String accessory,
-    required String pattern,
-    required double eyeW,
-    required double eyeH,
-    required double eyeScale,
-    required double leafRad,
-    required double bowPulse,
-    required double lookX,
-    required PetMood shown,
-    required bool asleep,
-  }) {
-    BorderRadius r(double v) => BorderRadius.circular(v);
-    final stroke2 = math.max(2.0, u * 0.045);
-    final lens = u * 0.24;
-    final lensBorder = math.max(1.5, u * 0.03);
-    final gap = u * 0.2;
-    final children = <Widget>[];
-
-    if (topper == 'sprout') {
-      // Its sprout: the one mark the creature shares with the brand. Pivots at its base.
-      children.add(
-        _at(
-          -u * 0.2,
-          Transform.rotate(
-            angle: leafRad,
-            alignment: Alignment.bottomCenter,
-            child: SizedBox(
-              width: u * 0.15,
-              height: u * 0.26,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: _leaf,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(u * 0.13),
-                    topRight: Radius.circular(u * 0.13),
-                    bottomLeft: Radius.circular(u * 0.13),
-                    bottomRight: Radius.circular(u * 0.02),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-    if (topper == 'antenna') {
-      children.add(
-        _at(
-          -u * 0.2,
-          Transform(
-            alignment: Alignment.center,
-            origin: Offset(0, u * 0.1),
-            transform: Matrix4.rotationZ(leafRad),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _box(u * 0.15, u * 0.15, color: _leaf, radius: r(u * 0.075)),
-                _box(math.max(2, u * 0.035), u * 0.12, color: body),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-    if (topper == 'ears') {
-      for (final left in [true, false]) {
-        children.add(
-          _at(
-            -u * 0.08,
-            Transform.rotate(
-              angle: leafRad,
-              child: _box(u * 0.2, u * 0.22, color: body, radius: r(u * 0.1)),
-            ),
-            left: left ? u * 0.06 : null,
-            right: left ? null : u * 0.06,
-          ),
-        );
-      }
-    }
-    if (topper == 'bow') {
-      children.add(
-        _at(
-          -u * 0.06,
-          Transform.scale(
-            scale: bowPulse,
-            child: Transform.rotate(
-              angle: 12 * math.pi / 180,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Transform.rotate(
-                    angle: -22 * math.pi / 180,
-                    child: _box(u * 0.13, u * 0.1, color: _bow, radius: r(u * 0.05)),
-                  ),
-                  _box(u * 0.06, u * 0.06, color: _bowKnot, radius: r(u * 0.03)),
-                  Transform.rotate(
-                    angle: 22 * math.pi / 180,
-                    child: _box(u * 0.13, u * 0.1, color: _bow, radius: r(u * 0.05)),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          right: u * 0.1,
-        ),
-      );
-    }
-
-    // The eyes (with glasses) and a poke of looking around.
-    final eyesW = eyeW * 2 + gap;
-    Widget eye() => Transform.scale(
-      scaleY: eyeScale,
-      child: _box(eyeW, eyeH, color: faceColor, radius: r(eyeW / 2)),
-    );
-    Widget ring(double left) => Positioned(
-      left: left,
-      top: -(lens - eyeH) / 2,
-      child: Opacity(
-        opacity: 0.95,
-        child: Container(
-          width: lens,
-          height: lens,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: faceColor, width: lensBorder),
-          ),
-        ),
-      ),
-    );
-    children.add(
-      _at(
-        u * 0.24,
-        Transform.translate(
-          offset: Offset(lookX, 0),
-          child: SizedBox(
-            width: eyesW,
-            height: eyeH,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned(left: 0, top: 0, child: eye()),
-                Positioned(left: eyeW + gap, top: 0, child: eye()),
-                if (accessory == 'glasses') ...[
-                  ring(-(lens - eyeW) / 2),
-                  ring(eyeW + gap - (lens - eyeW) / 2),
-                  Positioned(
-                    left: eyeW + (lens - eyeW) / 2 - u * 0.005,
-                    top: eyeH / 2,
-                    child: Opacity(
-                      opacity: 0.95,
-                      child: _box(u * 0.2 - (lens - eyeW) + u * 0.01, math.max(1.5, u * 0.03), color: faceColor),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-
-    if (pattern == 'spots') {
-      children.addAll([
-        _at(
-          u * 0.08,
-          _box(u * 0.1, u * 0.1, color: _spot, radius: r(u * 0.05)),
-          left: u * 0.12,
-        ),
-        _at(
-          u * 0.56,
-          _box(u * 0.12, u * 0.12, color: _spot, radius: r(u * 0.06)),
-          right: u * 0.12,
-        ),
-        _at(
-          u * 0.12,
-          _box(u * 0.07, u * 0.07, color: _spot, radius: r(u * 0.035)),
-          right: u * 0.22,
-        ),
-      ]);
-    }
-    if (pattern == 'belly') {
-      children.add(
-        Positioned(
-          bottom: u * 0.05,
-          left: 0,
-          right: 0,
-          child: Center(
-            child: _box(u * 0.46, u * 0.24, color: _spot, radius: r(u * 0.2)),
-          ),
-        ),
-      );
-    }
-    if (accessory == 'headphones') {
-      children.addAll([
-        _at(-u * 0.03, CustomPaint(size: Size(u * 0.8, u * 0.42), painter: ArchPainter(_headphone, stroke2))),
-        _at(
-          u * 0.22,
-          _box(u * 0.1, u * 0.22, color: _headphone, radius: r(u * 0.05)),
-          left: -u * 0.03,
-        ),
-        _at(
-          u * 0.22,
-          _box(u * 0.1, u * 0.22, color: _headphone, radius: r(u * 0.05)),
-          right: -u * 0.03,
-        ),
-      ]);
-    }
-    if (accessory == 'cap') {
-      children.addAll([
-        _at(
-          -u * 0.12,
-          _box(
-            u * 0.56,
-            u * 0.26,
-            color: _cap,
-            radius: BorderRadius.only(topLeft: Radius.circular(u * 0.28), topRight: Radius.circular(u * 0.28)),
-          ),
-        ),
-        _at(
-          u * 0.1,
-          _box(u * 0.24, u * 0.06, color: _cap, radius: r(u * 0.03)),
-          right: u * 0.05,
-        ),
-        _at(-u * 0.15, _box(u * 0.07, u * 0.07, color: _capTop, radius: r(u * 0.035))),
-      ]);
-    }
-    if (accessory == 'santa') {
-      children.addAll([
-        _at(
-          -u * 0.2,
-          Transform.rotate(
-            angle: -8 * math.pi / 180,
-            child: _box(
-              u * 0.52,
-              u * 0.32,
-              color: _santa,
-              radius: BorderRadius.only(
-                topLeft: Radius.circular(u * 0.26),
-                topRight: Radius.circular(u * 0.12),
-                bottomRight: Radius.circular(u * 0.02),
-              ),
-            ),
-          ),
-          left: u * 0.1,
-        ),
-        _at(u * 0.06, _box(u * 0.66, u * 0.1, color: _santaTrim, radius: r(u * 0.05))),
-        _at(
-          -u * 0.22,
-          _box(u * 0.12, u * 0.12, color: _santaTrim, radius: r(u * 0.06)),
-          left: u * 0.06,
-        ),
-      ]);
-    }
-    if (accessory == 'witch') {
-      children.addAll([
-        _at(
-          -u * 0.34,
-          Transform.rotate(
-            angle: 6 * math.pi / 180,
-            child: CustomPaint(size: Size(u * 0.4, u * 0.4), painter: const TrianglePainter(_witch)),
-          ),
-        ),
-        _at(u * 0.04, _box(u * 0.72, u * 0.08, color: _witch, radius: r(u * 0.04))),
-        _at(0, _box(u * 0.3, u * 0.05, color: _witchBand)),
-      ]);
-    }
-    if (accessory == 'party') {
-      children.addAll([
-        _at(
-          -u * 0.3,
-          Transform.rotate(
-            angle: -6 * math.pi / 180,
-            child: CustomPaint(size: Size(u * 0.34, u * 0.36), painter: const TrianglePainter(_party)),
-          ),
-        ),
-        _at(-u * 0.34, _box(u * 0.1, u * 0.1, color: _partyPom, radius: r(u * 0.05))),
-      ]);
-    }
-    if (accessory == 'scarf') {
-      children.addAll([
-        _at(u * 0.56, _box(u * 0.72, u * 0.12, color: _scarf, radius: r(u * 0.06))),
-        _at(
-          u * 0.62,
-          _box(u * 0.1, u * 0.16, color: _scarfTail, radius: r(u * 0.04)),
-          right: u * 0.16,
-        ),
-      ]);
-    }
-
-    Widget cheek() => _box(u * 0.11, u * 0.07, color: _blush, radius: r(u * 0.05));
-    children.addAll([_at(u * 0.42, cheek(), left: u * 0.1), _at(u * 0.42, cheek(), right: u * 0.1)]);
-    // The mouth: a smile, or a small "o" while it works.
-    if (shown == PetMood.working) {
-      children.add(
-        _at(
-          u * 0.5,
-          Opacity(
-            opacity: 0.9,
-            child: _box(u * 0.08, u * 0.08, color: faceColor, radius: r(u * 0.04)),
-          ),
-        ),
-      );
-    } else if (!asleep) {
-      children.add(
-        _at(
-          u * 0.47,
-          Opacity(
-            opacity: 0.9,
-            child: CustomPaint(
-              size: Size(u * 0.15, u * 0.075),
-              painter: SmilePainter(faceColor, math.max(1.5, u * 0.03)),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      width: u * 0.84,
-      height: u * 0.74,
-      decoration: BoxDecoration(color: body, borderRadius: r(u * 0.42)),
-      child: Stack(clipBehavior: Clip.none, children: children),
-    );
-  }
+  @override
+  bool shouldRepaint(_AssistantPainter o) =>
+      o.colours != colours || o.pose != pose || o.head != head || o.small != small || o.framed != framed;
 }

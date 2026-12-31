@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// The colours of the logo. It is a picture: it looks the same in every theme.
@@ -34,10 +35,57 @@ class BirdPose {
   int get hashCode => Object.hash(lid, wing, beak, look);
 }
 
+/// The bird's feathers. The logo has its own; the assistant wears the theme's accent.
+@immutable
+class BirdColours {
+  const BirdColours({
+    this.feather = const [Color(0xFF3F93F5), Color(0xFF1857C8)],
+    this.tail = const [Color(0xFF1F6FE0), Color(0xFF16B9C4)],
+    this.belly = const [Color(0xFFFFD84A), Color(0xFFF6AD1B)],
+    this.wing = const [Color(0xFF1F7DE8), Color(0xFF1498D6), Color(0xFF16B9C4)],
+    this.crown = const Color(0xFF3FBF6A),
+    this.wrinkles = const Color(0x591857C8),
+  });
+
+  /// One hue only, all of it from [accent].
+  factory BirdColours.accent(Color accent) {
+    Color lighter(double t) => Color.lerp(accent, Colors.white, t)!;
+    final deep = Color.lerp(accent, Colors.black, .26)!;
+    return BirdColours(
+      feather: [lighter(.14), accent],
+      tail: [deep, deep],
+      belly: [lighter(.76), lighter(.66)],
+      wing: [deep, deep, deep],
+      crown: const Color(0x00000000),
+      wrinkles: const Color(0x00000000),
+    );
+  }
+
+  final List<Color> feather, tail, belly, wing;
+
+  /// The patch over its beak, and the lines under its eye.
+  final Color crown, wrinkles;
+
+  @override
+  bool operator ==(Object other) =>
+      other is BirdColours &&
+      listEquals(other.feather, feather) &&
+      listEquals(other.tail, tail) &&
+      listEquals(other.belly, belly) &&
+      listEquals(other.wing, wing) &&
+      other.crown == crown &&
+      other.wrinkles == wrinkles;
+
+  @override
+  int get hashCode => Object.hash(Object.hashAll(feather), Object.hashAll(belly), crown);
+}
+
 /// Tooti's parrot, from the same lines as assets/brand/tooti_icon.svg (tool/logo/render.js): a square picture whose
 /// tail hangs out below it.
 class BirdPainter extends CustomPainter {
-  const BirdPainter({this.pose = const BirdPose(), this.flip = false});
+  const BirdPainter({this.pose = const BirdPose(), this.flip = false, this.colours = const BirdColours()});
+
+  final BirdColours colours;
 
   final BirdPose pose;
 
@@ -98,8 +146,6 @@ class BirdPainter extends CustomPainter {
     ..moveTo(278, 206)
     ..cubicTo(286, 217, 306, 217, 314, 206);
 
-  static const _blue = [Color(0xFF3F93F5), Color(0xFF1857C8)];
-
   /// A fill that runs over [box] from one corner to the other, or from the top down.
   static Paint _fill(Rect box, List<Color> colors, {List<double>? stops, bool down = false}) => Paint()
     ..isAntiAlias = true
@@ -110,19 +156,6 @@ class BirdPainter extends CustomPainter {
       stops: stops,
     ).createShader(box);
 
-  static final _tailFill = _fill(_tail.getBounds(), const [Color(0xFF1F6FE0), Color(0xFF16B9C4)], down: true);
-  static final _crestFill = _fill(_crest.getBounds(), _blue);
-  static final _bodyFill = _fill(_bodyOval, _blue);
-  static final _headFill = _fill(_headCircle, _blue);
-  static final _gold = _fill(const Rect.fromLTRB(0, 250, 512, 480), const [
-    Color(0xFFFFD84A),
-    Color(0xFFF6AD1B),
-  ], down: true);
-  static final _wingFill = _fill(
-    _wing.getBounds(),
-    const [Color(0xFF1F7DE8), Color(0xFF1498D6), Color(0xFF16B9C4)],
-    stops: const [0, .6, 1],
-  );
   static final _beakFill = _fill(_beakTop.getBounds(), const [Color(0xFF4A5568), Color(0xFF262D3A)]);
 
   static Paint _line(Color color, double width) => Paint()
@@ -135,26 +168,27 @@ class BirdPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final gold = _fill(const Rect.fromLTRB(0, 250, 512, 480), colours.belly, down: true);
     canvas.save();
     if (flip) canvas.transform((Matrix4.translationValues(size.width, 0, 0)..scaleByDouble(-1, 1, 1, 1)).storage);
     canvas
       ..scale(size.shortestSide / box)
       ..translate(10, 14)
-      ..drawPath(_tail, _tailFill)
-      ..drawPath(_crest, _crestFill)
-      ..drawOval(_bodyOval, _bodyFill)
-      ..drawOval(_headCircle, _headFill)
+      ..drawPath(_tail, _fill(_tail.getBounds(), colours.tail, down: true))
+      ..drawPath(_crest, _fill(_crest.getBounds(), colours.feather))
+      ..drawOval(_bodyOval, _fill(_bodyOval, colours.feather))
+      ..drawOval(_headCircle, _fill(_headCircle, colours.feather))
       ..save()
       ..clipPath(_shape)
-      ..drawOval(const Rect.fromLTRB(222, 232, 414, 512), _gold)
-      ..drawOval(const Rect.fromLTRB(258, 254, 378, 346), _gold)
-      ..drawOval(const Rect.fromLTRB(252, 58, 392, 134), _flat(const Color(0xFF3FBF6A)))
+      ..drawOval(const Rect.fromLTRB(222, 232, 414, 512), gold)
+      ..drawOval(const Rect.fromLTRB(258, 254, 378, 346), gold)
+      ..drawOval(const Rect.fromLTRB(252, 58, 392, 134), _flat(colours.crown))
       ..restore();
     if (pose.wing == 0) _paintWing(canvas);
 
     canvas
       ..drawOval(const Rect.fromLTRB(244, 167, 344, 257), _flat(Colors.white))
-      ..drawPath(_wrinkles, _line(const Color(0x591857C8), 4));
+      ..drawPath(_wrinkles, _line(colours.wrinkles, 4));
 
     // The lower half of the beak turns where the two meet.
     canvas
@@ -193,13 +227,13 @@ class BirdPainter extends CustomPainter {
       ..rotate(-1.16 * pose.wing)
       ..scale(1 + .42 * pose.wing)
       ..translate(-150, -340)
-      ..drawPath(_wing, _wingFill)
+      ..drawPath(_wing, _fill(_wing.getBounds(), colours.wing, stops: const [0, .6, 1]))
       ..drawPath(_feathers, _line(const Color(0x59FFFFFF), 6))
       ..restore();
   }
 
   @override
-  bool shouldRepaint(BirdPainter old) => old.pose != pose || old.flip != flip;
+  bool shouldRepaint(BirdPainter old) => old.pose != pose || old.flip != flip || old.colours != colours;
 }
 
 /// The bird standing in its light disc, as on the launch screens (tool/logo/render.js, inDisc).

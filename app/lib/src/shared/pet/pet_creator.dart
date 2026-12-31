@@ -46,6 +46,7 @@ class _PetCreatorState extends State<PetCreator> {
     final scheme = Theme.of(context).colorScheme;
     final value = widget.value;
     final hex = petColorOf(value.color);
+    final ink = petInkOf(value.color, dark: scheme.brightness == Brightness.dark);
     const gap = AppSpacing.xs;
 
     final moods = [
@@ -98,7 +99,7 @@ class _PetCreatorState extends State<PetCreator> {
                       style: TextStyle(
                         fontSize: context.text.small,
                         fontWeight: context.weight(500),
-                        color: on ? hex : scheme.onSurface,
+                        color: on ? ink : scheme.onSurface,
                       ),
                     ),
                   ],
@@ -173,7 +174,7 @@ class _PetCreatorState extends State<PetCreator> {
                     ),
                     child: Text(
                       l.petSurprise,
-                      style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(700), color: hex),
+                      style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(700), color: ink),
                     ),
                   ),
                 ),
@@ -210,7 +211,7 @@ class _PetCreatorState extends State<PetCreator> {
                       style: TextStyle(
                         fontSize: context.text.small,
                         fontWeight: context.weight(500),
-                        color: _mood == id ? hex : scheme.onSurfaceVariant,
+                        color: _mood == id ? ink : scheme.onSurfaceVariant,
                       ),
                     ),
                   ),
