@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tooti/src/domain/models/bot.dart';
+import 'package:tooti/src/shared/pet/parrot_painter.dart';
 import 'package:tooti/src/shared/pet/pet.dart';
 import 'package:tooti/src/shared/pet/pet_look.dart';
 import 'package:tooti/src/shared/widgets/bot_avatar.dart';
@@ -47,12 +48,12 @@ void main() {
   });
 
   testWidgets('blinks now and then, and never when asleep', (tester) async {
-    await tester.pumpWidget(_host(const Pet(size: 80)));
+    await tester.pumpWidget(_host(const Pet(size: 80, look: PetLook())));
     // First blink after 900 ms: mid-blink the eyes are squashed.
     await tester.pump(const Duration(milliseconds: 900));
     await tester.pump(const Duration(milliseconds: 60));
-    final scales = tester.widgetList<Transform>(find.byType(Transform)).map((t) => t.transform.storage[5]).toList();
-    expect(scales.any((y) => y < 0.5), isTrue);
+    final paint = tester.widget<CustomPaint>(find.descendant(of: find.byType(Pet), matching: find.byType(CustomPaint)));
+    expect((paint.painter! as ParrotPainter).eyeOpen, lessThan(0.5));
     await tester.pumpWidget(_host(const SizedBox()));
 
     await tester.pumpWidget(_host(const Pet(size: 80, mood: PetMood.sleeping, animated: true)));
@@ -118,7 +119,9 @@ void main() {
     final faces = <Widget>[
       BotAvatar.fromFields(id: 'bot-1', accountId: 'acc1', name: 'Reality Checker', size: 48),
       BotAvatar.fromFields(id: 'acc1', accountId: 'acc1', name: 'Reality Checker', size: 48),
-      BotAvatar(bot: const Bot(id: '', ownerId: '', accountId: 'acc1', name: 'Reality  Checker', vmType: '', status: '')),
+      BotAvatar(
+        bot: const Bot(id: '', ownerId: '', accountId: 'acc1', name: 'Reality  Checker', vmType: '', status: ''),
+      ),
       // What the node sends is what is drawn, whichever screen holds it.
       BotAvatar.fromFields(id: 'x', name: 'Reality Checker', avatar: petLookFor('acc1').encoded, size: 48),
     ];
@@ -135,7 +138,15 @@ void main() {
       _host(
         const BotAvatar(
           // Renamed on purpose: it is known by its built-in image, not by its name.
-          bot: Bot(id: 'b', ownerId: '', accountId: 'a', name: 'Anything', vmType: '', status: '', imageRef: 'decillion.wasm'),
+          bot: Bot(
+            id: 'b',
+            ownerId: '',
+            accountId: 'a',
+            name: 'Anything',
+            vmType: '',
+            status: '',
+            imageRef: 'decillion.wasm',
+          ),
           size: 48,
         ),
       ),

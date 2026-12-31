@@ -25,22 +25,23 @@ class PetColor extends PetOption {
 }
 
 const petColors = <PetColor>[
-  PetColor('mint', 'Mint', Color(0xFF187A52)),
-  PetColor('sky', 'Sky', Color(0xFF2A8FBF)),
-  PetColor('grape', 'Grape', Color(0xFF7A55D1)),
-  PetColor('berry', 'Berry', Color(0xFFC2418A)),
-  PetColor('sunset', 'Sunset', Color(0xFFE0663A)),
-  PetColor('honey', 'Honey', Color(0xFFC9901A)),
-  PetColor('ocean', 'Ocean', Color(0xFF2F5FC4)),
-  PetColor('slate', 'Slate', Color(0xFF56677A)),
+  PetColor('mint', 'Emerald amazon', Color(0xFF1F9D63)),
+  PetColor('sky', 'Budgie', Color(0xFF2AA7D8)),
+  PetColor('grape', 'Violet lorikeet', Color(0xFF7A55D1)),
+  PetColor('berry', 'Galah', Color(0xFFD9529A)),
+  PetColor('sunset', 'Scarlet macaw', Color(0xFFE2492F)),
+  PetColor('honey', 'Sun conure', Color(0xFFF4B41A)),
+  PetColor('ocean', 'Blue-and-gold macaw', Color(0xFF2F5FC4)),
+  PetColor('slate', 'African grey', Color(0xFF718196)),
 ];
 
+/// The crests. The ids are older than the parrots and are what is stored.
 const petToppers = <PetOption>[
-  PetOption('sprout', 'Sprout'),
-  PetOption('antenna', 'Antenna'),
-  PetOption('ears', 'Ears'),
-  PetOption('bow', 'Bow'),
-  PetOption('none', 'None'),
+  PetOption('sprout', 'Curl'),
+  PetOption('antenna', 'Cockatiel'),
+  PetOption('ears', 'Swept tufts'),
+  PetOption('bow', 'Cockatoo fan'),
+  PetOption('none', 'Round'),
 ];
 
 const petEyes = <PetOption>[PetOption('round', 'Round'), PetOption('wide', 'Wide'), PetOption('sleepy', 'Sleepy')];
@@ -61,7 +62,11 @@ const petSeasonal = <PetOption>[
   PetOption('party', 'Party hat'),
 ];
 
-const petPatterns = <PetOption>[PetOption('none', 'Plain'), PetOption('spots', 'Spots'), PetOption('belly', 'Belly')];
+const petPatterns = <PetOption>[
+  PetOption('none', 'Plain'),
+  PetOption('spots', 'Cheek patch'),
+  PetOption('belly', 'Bright chest'),
+];
 
 class PetLook {
   const PetLook({
@@ -101,6 +106,11 @@ const defaultPetLook = PetLook();
 const _prefix = 'pet:v1:';
 
 Color petColorOf(String id) => (petColors.where((c) => c.id == id).firstOrNull ?? petColors.first).color;
+
+/// The plumage colour made readable as text: darkened on a light page,
+/// lightened on a dark one.
+Color petInkOf(String id, {required bool dark}) =>
+    Color.lerp(petColorOf(id), Color(dark ? 0xFFFFFFFF : 0xFF000000), dark ? .25 : .35)!;
 
 bool isPetAvatar(String? value) => value != null && value.startsWith(_prefix);
 

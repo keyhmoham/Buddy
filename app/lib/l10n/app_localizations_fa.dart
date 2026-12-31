@@ -11201,7 +11201,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get petYourCreature => 'موجود شما. رویش بزنید.';
+  String get petYourCreature => 'طوطی شما. رویش بزنید.';
 
   @override
   String get petGiveTap => 'یک ضربه به آن بزنید';
@@ -11222,16 +11222,16 @@ class AppLocalizationsFa extends AppLocalizations {
   String get petMoodSleepy => 'خواب‌آلود';
 
   @override
-  String get petColour => 'رنگ';
+  String get petColour => 'پر و بال';
 
   @override
-  String get petTopper => 'روی سر';
+  String get petTopper => 'کاکل';
 
   @override
   String get petExtras => 'وسایل';
 
   @override
-  String get petPattern => 'طرح';
+  String get petPattern => 'نشان';
 
   @override
   String get petEyes => 'چشم‌ها';
@@ -11245,43 +11245,43 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get petColorMint => 'نعنایی';
+  String get petColorMint => 'آمازون سبز';
 
   @override
-  String get petColorSky => 'آسمانی';
+  String get petColorSky => 'مرغ عشق';
 
   @override
-  String get petColorGrape => 'انگوری';
+  String get petColorGrape => 'لوری بنفش';
 
   @override
-  String get petColorBerry => 'توتی';
+  String get petColorBerry => 'کاکادوی صورتی';
 
   @override
-  String get petColorSunset => 'غروب';
+  String get petColorSunset => 'ماکائوی سرخ';
 
   @override
-  String get petColorHoney => 'عسلی';
+  String get petColorHoney => 'کانور خورشیدی';
 
   @override
-  String get petColorOcean => 'اقیانوسی';
+  String get petColorOcean => 'ماکائوی آبی و طلایی';
 
   @override
-  String get petColorSlate => 'سربی';
+  String get petColorSlate => 'طوطی خاکستری';
 
   @override
-  String get petTopperSprout => 'جوانه';
+  String get petTopperSprout => 'فرفری';
 
   @override
-  String get petTopperAntenna => 'آنتن';
+  String get petTopperAntenna => 'کاکل بلند';
 
   @override
-  String get petTopperEars => 'گوش';
+  String get petTopperEars => 'پرهای خوابیده';
 
   @override
-  String get petTopperBow => 'پاپیون';
+  String get petTopperBow => 'تاج بادبزنی';
 
   @override
-  String get petTopperNone => 'هیچ';
+  String get petTopperNone => 'گرد';
 
   @override
   String get petEyesRound => 'گرد';
@@ -11320,10 +11320,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get petPatternNone => 'ساده';
 
   @override
-  String get petPatternSpots => 'خال‌خالی';
+  String get petPatternSpots => 'لکه‌ی گونه';
 
   @override
-  String get petPatternBelly => 'شکم روشن';
+  String get petPatternBelly => 'سینه‌ی روشن';
 
   @override
   String get botKeyboardHide => 'پنهان کردن صفحه‌کلید';

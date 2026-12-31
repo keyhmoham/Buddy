@@ -10886,7 +10886,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get petYourCreature => 'Your creature. Tap it.';
+  String get petYourCreature => 'Your parrot. Tap it.';
 
   @override
   String get petGiveTap => 'Give it a tap';
@@ -10907,16 +10907,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get petMoodSleepy => 'Sleepy';
 
   @override
-  String get petColour => 'Colour';
+  String get petColour => 'Plumage';
 
   @override
-  String get petTopper => 'Topper';
+  String get petTopper => 'Crest';
 
   @override
   String get petExtras => 'Extras';
 
   @override
-  String get petPattern => 'Pattern';
+  String get petPattern => 'Marking';
 
   @override
   String get petEyes => 'Eyes';
@@ -10930,43 +10930,43 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get petColorMint => 'Mint';
+  String get petColorMint => 'Emerald amazon';
 
   @override
-  String get petColorSky => 'Sky';
+  String get petColorSky => 'Budgie';
 
   @override
-  String get petColorGrape => 'Grape';
+  String get petColorGrape => 'Violet lorikeet';
 
   @override
-  String get petColorBerry => 'Berry';
+  String get petColorBerry => 'Galah';
 
   @override
-  String get petColorSunset => 'Sunset';
+  String get petColorSunset => 'Scarlet macaw';
 
   @override
-  String get petColorHoney => 'Honey';
+  String get petColorHoney => 'Sun conure';
 
   @override
-  String get petColorOcean => 'Ocean';
+  String get petColorOcean => 'Blue-and-gold macaw';
 
   @override
-  String get petColorSlate => 'Slate';
+  String get petColorSlate => 'African grey';
 
   @override
-  String get petTopperSprout => 'Sprout';
+  String get petTopperSprout => 'Curl';
 
   @override
-  String get petTopperAntenna => 'Antenna';
+  String get petTopperAntenna => 'Cockatiel';
 
   @override
-  String get petTopperEars => 'Ears';
+  String get petTopperEars => 'Swept tufts';
 
   @override
-  String get petTopperBow => 'Bow';
+  String get petTopperBow => 'Cockatoo fan';
 
   @override
-  String get petTopperNone => 'None';
+  String get petTopperNone => 'Round';
 
   @override
   String get petEyesRound => 'Round';
@@ -11005,10 +11005,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get petPatternNone => 'Plain';
 
   @override
-  String get petPatternSpots => 'Spots';
+  String get petPatternSpots => 'Cheek patch';
 
   @override
-  String get petPatternBelly => 'Belly';
+  String get petPatternBelly => 'Bright chest';
 
   @override
   String get botKeyboardHide => 'Hide keyboard';
