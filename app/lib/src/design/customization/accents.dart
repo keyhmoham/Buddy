@@ -8,7 +8,7 @@ import 'theme_palette.dart';
 /// grey and ink. Each has a deeper tone for the light and a lighter one for
 /// the dark, and [ThemeResolver] settles both until they can be read.
 ///
-/// Teal is the tone the app itself was designed in.
+/// Blue is the tone Tooti starts in; teal is the one the pages were first drawn in.
 /// https://m2.material.io/design/color/the-color-system.html#tools-for-picking-colors
 abstract final class Accents {
   static List<ThemePaletteOption> get all => [
@@ -22,7 +22,7 @@ abstract final class Accents {
       ),
   ];
 
-  static const standard = 'teal', warmGrey = 'warm_grey';
+  static const standard = 'blue', warmGrey = 'warm_grey';
 
   static ThemePaletteOption? byId(String id) => all.where((o) => o.id == id).firstOrNull;
 
@@ -39,10 +39,10 @@ abstract final class Accents {
   }
 
   static final _tones = <(String, String, String, int, int?)>[
-    (standard, 'Teal', 'سبزآبی', DesignPalette.standardAccent.toARGB32(), null),
+    ('teal', 'Teal', 'سبزآبی', DesignPalette.drawnAccent.toARGB32(), null),
     ('cyan', 'Cyan', 'فیروزه‌ای', 0xFF0097A7, 0xFF4DD0E1),
     ('light_blue', 'Light blue', 'آبی روشن', 0xFF0288D1, 0xFF4FC3F7),
-    ('blue', 'Blue', 'آبی', 0xFF1976D2, 0xFF64B5F6),
+    (standard, 'Blue', 'آبی', DesignPalette.standardAccent.toARGB32(), 0xFF64B5F6),
     ('indigo', 'Indigo', 'نیلی', 0xFF3949AB, 0xFF9FA8DA),
     ('deep_purple', 'Deep purple', 'بنفش تیره', 0xFF5E35B1, 0xFFB39DDB),
     ('purple', 'Purple', 'بنفش', 0xFF8E24AA, 0xFFCE93D8),

@@ -42,7 +42,7 @@ void main() {
         'all': {'shape.card': 12},
       });
       expect((json['tokens'] as Map).keys, ['light', 'dark']);
-      expect((json['tokens'] as Map)['light'], {'accent': 'ff0d9488', 'scaffold': 'fff3f3f5', 'surface': 'ffffffff'});
+      expect((json['tokens'] as Map)['light'], {'accent': 'ff1976d2', 'scaffold': 'fff3f3f5', 'surface': 'ffffffff'});
     });
 
     test('keeps a change this app does not know for the next that does', () {

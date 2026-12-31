@@ -133,7 +133,7 @@ abstract final class PaletteRecipes {
   static Map<ColorProp, Color> _drawn(Color accent, Brightness brightness, double text) {
     final dark = brightness == Brightness.dark;
     final base = dark ? _dark : _light;
-    final teal = DesignPalette.standardAccent;
+    final teal = DesignPalette.drawnAccent;
     if (accent.toARGB32() == teal.toARGB32()) return base;
     final from = HSLColor.fromColor(teal), to = HSLColor.fromColor(accent);
     // A greyer accent makes a greyer page, never a more colourful one.
