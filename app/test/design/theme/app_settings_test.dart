@@ -15,9 +15,9 @@ void main() {
     expect(first.themeMode, ThemeMode.system);
     expect(first.accent, AppSettingsController.defaultAccent);
     expect(first.accent.toARGB32(), DefaultThemePacks.defaultPack.defaultPalette.accent.toARGB32());
-    expect(DefaultThemePacks.defaultPack.defaultPalette.id, 'teal');
+    expect(DefaultThemePacks.defaultPack.defaultPalette.id, 'blue');
     // A fresh install (no palette id) lands on the default pack's first accent.
-    expect(DefaultThemePacks.defaultPack.resolvePalette(paletteId: first.paletteId, accent: first.accent).id, 'teal');
+    expect(DefaultThemePacks.defaultPack.resolvePalette(paletteId: first.paletteId, accent: first.accent).id, 'blue');
 
     first.setThemeMode(ThemeMode.dark);
     first.setPalette(const ThemePaletteOption(id: 'cyan', label: 'Cyan', accent: Color(0xFF00BCD4)));
@@ -51,7 +51,7 @@ void main() {
 
   test('the accent of a theme changes with the theme', () {
     final settings = AppSettingsController()..syncPaletteToPack(DefaultThemePacks.sky);
-    expect(settings.paletteId, 'teal');
+    expect(settings.paletteId, 'blue');
     settings.syncPaletteToPack(DefaultThemePacks.paper);
     expect(settings.paletteId, Accents.warmGrey);
   });

@@ -31,7 +31,7 @@ abstract final class DefaultThemePacks {
     skyId,
     appL10n.sky,
     inLanguage('The design of the app, as it is.', 'طراحی خود برنامه، همان‌طور که هست.'),
-    preview: const [Color(0xFF0D9488), Color(0xFFD5EBE8), Color(0xFFF3F3F5)],
+    preview: const [Color(0xFF1976D2), Color(0xFFD7E6F6), Color(0xFFF3F3F5)],
   );
 
   /// Warm paper: tones of one quiet colour, a thin edge round each card.

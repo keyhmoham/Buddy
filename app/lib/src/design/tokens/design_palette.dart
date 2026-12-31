@@ -13,8 +13,11 @@ class DesignPalette {
   final Brightness brightness;
   final Map<String, Object?> _colors;
 
-  /// The accent the design was drawn with.
-  static const standardAccent = Color(0xFF0D9488);
+  /// The accent every new install starts with: Tooti's blue, also the colour of its icon.
+  static const standardAccent = Color(0xFF1976D2);
+
+  /// The accent the page palettes were first drawn with; every other accent turns them.
+  static const drawnAccent = Color(0xFF0D9488);
 
   Color _of(ColorProp role) => _colors[role.path]! as Color;
 
