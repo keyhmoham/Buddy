@@ -73,6 +73,23 @@ mixin _RoomChatAgentWork on _RoomChatBase {
     }
   }
 
+  /// The pages of the room's work and of its routines, over the chat.
+  void _openWork(RoomPlace place, {VoidCallback? onHide}) => unawaited(
+    AppRoutes.current.open(
+      context,
+      AppPaths.roomWork(place.room, space: place.space),
+      known: RoomWorkHost(onRunAgain: widget.onSend == null ? null : _runAgain, onHide: onHide),
+    ),
+  );
+
+  void _openRoutines({VoidCallback? onHide}) => unawaited(
+    AppRoutes.current.open(
+      context,
+      AppPaths.roomRoutines(widget.roomId, space: widget.spaceId),
+      known: (room: widget.room, onHide: onHide),
+    ),
+  );
+
   /// The one place the room's work shows: below the last message, who is
   /// working and on what (or the answer being written), and how much waits.
   Widget? _workingIndicator() {
@@ -81,16 +98,7 @@ mixin _RoomChatAgentWork on _RoomChatBase {
     final draft = work?.drafting;
     final task = (work?.running ?? const <WorkRun>[]).firstOrNull?.prompt ?? '';
     final place = _workPlace;
-    final open = place == null
-        ? null
-        : () => unawaited(
-            showRoomWork(
-              context,
-              place,
-              onRunAgain: widget.onSend == null ? null : _runAgain,
-              onHide: widget.chrome?.hideWork,
-            ),
-          );
+    final open = place == null ? null : () => _openWork(place, onHide: widget.chrome?.hideWork);
     if (draft != null) {
       return WorkingIndicator(task: task, onOpen: open, agent: draft.agent, draft: draft.draft, waiting: waiting);
     }
@@ -163,10 +171,8 @@ mixin _RoomChatAgentWork on _RoomChatBase {
     }
 
     final place = _workPlace;
-    final openWork = place == null
-        ? null
-        : () => showRoomWork(context, place, onRunAgain: widget.onSend == null ? null : _runAgain);
-    void openRoutines() => unawaited(showRoutinesSheet(context, widget.spaceId, widget.roomId, widget.room));
+    final openWork = place == null ? null : () => _openWork(place);
+    void openRoutines() => _openRoutines();
 
     if (compact) {
       return [

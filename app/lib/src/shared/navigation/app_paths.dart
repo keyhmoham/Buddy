@@ -19,6 +19,7 @@ abstract final class AppPaths {
   static const home = '/';
   static const chats = '/chats';
   static const assistant = '/chats/assistant';
+  static const newChat = '/chats/new';
   static const explore = '/explore';
   static const settings = '/settings';
 
@@ -72,6 +73,10 @@ abstract final class AppPaths {
   static String room(String id, {String name = '', String space = ''}) => _named('rooms', id, name, space);
   static String post(String id) => _join(['posts', id]);
 
+  /// Whom the account [id] follows, or who follows it.
+  static String follows(String id, {required bool following}) =>
+      _join(['people', id, following ? 'following' : 'followers']);
+
   /// The profile of what a list or a search calls [title].
   ///
   /// [section] says what kind of thing it is, by the word its list has: Users,
@@ -88,6 +93,42 @@ abstract final class AppPaths {
         _ => throw ArgumentError.value(section, 'section'),
       };
 
+  // ---- what a space has, over whatever shows it ----
+
+  /// What the agents of a room do and did, and what is planned in it.
+  static String roomWork(String room, {required String space}) => _join(['rooms', room, 'work'], {'space': space});
+  static String roomRoutines(String room, {required String space, String tab = ''}) =>
+      _join(['rooms', room, 'routines', if (tab.isNotEmpty) tab], {'space': space});
+
+  /// The space's computer; [full]: with the whole window for its screen.
+  static String computer(String space, {bool full = false}) => _join(['spaces', space, 'computer', if (full) 'full']);
+
+  /// The file at [path], `/workspace/…`, of the space.
+  static String file(String space, String path) =>
+      _join(['spaces', space, 'files', ...path.split('/').where((s) => s.isNotEmpty)]);
+
+  /// The page [page] (`/v1/proxy/<id>/…`) that a program of the space serves.
+  static String preview(String page, {String space = ''}) {
+    final served = Uri.parse(page).pathSegments.skip(2).where((s) => s.isNotEmpty);
+    return _join([
+      if (space.isNotEmpty) ...['spaces', space],
+      'previews',
+      ...served,
+    ]);
+  }
+
+  /// The page that [preview] made an address of.
+  static String previewed(String served) => '/v1/proxy/$served${served.contains('/') ? '' : '/'}';
+
+  /// The app [id] at work: in a space, or by itself.
+  static String runningApp(String id, {String space = ''}) =>
+      _join(space.isEmpty ? ['apps', id, 'run'] : ['spaces', space, 'apps', id]);
+  static String gadget(String id, {String space = '', String room = ''}) =>
+      _join(['gadgets', id], {'space': space, 'room': room});
+  static String spaceFeed(String space) => _join(['spaces', space, 'feed']);
+
+  // ---- the person's own ----
+
   // The pages with tabs take the name of one; without it they open on their
   // first.
 
@@ -95,7 +136,12 @@ abstract final class AppPaths {
   static const themes = '/themes';
   static String themeStudio([String tab = '']) => _part('/themes/studio', tab);
   static String myAgents([String tab = '']) => _part('/my-agents', tab);
+
+  /// A talk with the agent [id], to try it.
+  static String agentTalk(String id) => _join(['my-agents', id, 'chat']);
   static const music = '/music';
+  static const musicPlayer = '/music/player';
+  static const musicQueue = '/music/queue';
 
   /// What those the person follows posted: everywhere, or in one network.
   static String following([String network = '']) => _part('/following', network);
@@ -108,6 +154,8 @@ abstract final class AppPaths {
   static const messengers = '/messengers';
   static String notifications([String tab = '']) => _part('/notifications', tab);
   static const devices = '/devices';
+  static const setup = '/setup';
+  static const sharedFolders = '/shared-folders';
 
   /// A page a theme pack adds to the app.
   static String themePage(String id) => _join(['pages', id]);
@@ -128,6 +176,9 @@ abstract final class AppPaths {
   /// One person and one project in the administration, on the part [tab].
   static String adminUser(String id, {String tab = ''}) => _join(['admin', 'users', id, if (tab.isNotEmpty) tab]);
   static String adminProject(String id, {String tab = ''}) => _join(['admin', 'projects', id, if (tab.isNotEmpty) tab]);
+
+  /// An organization of the developer API in the administration.
+  static String adminOrg(String id) => _join(['admin', 'developer-api', id]);
 
   static const pricing = '/pricing';
   static const howItWorks = '/how-it-works';

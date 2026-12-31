@@ -14,6 +14,8 @@ import 'package:tooti/src/features/settings/presentation/settings_entry.dart';
 import 'package:tooti/src/features/settings/presentation/settings_pane.dart';
 import 'package:tooti/src/features/workspace/presentation/workspace_entry.dart';
 
+import 'address_match.dart';
+
 /// Opens pages in a test that shows one page without the app around it: there
 /// is no router then, and what the page opens goes on its own navigator, as
 /// the panel or the page it is in the app.
@@ -26,7 +28,7 @@ class PagesAlone extends AppNavigation {
     final uri = Uri.parse(path);
     if (_place(uri, known) case final place?) return _push(context, place);
     for (final (path, over) in everyOverPage()) {
-      final names = _match(path.split('/'), uri.pathSegments);
+      final names = matchAddress(path, uri.pathSegments);
       if (names == null) continue;
       final page = over.child(path: names, query: uri.queryParameters, known: known);
       if (over.fills) return _push(context, page);
@@ -84,19 +86,6 @@ class PagesAlone extends AppNavigation {
     ['settings', final name] => SettingsPane.named(name),
     _ => null,
   };
-
-  static Map<String, String>? _match(List<String> pattern, List<String> path) {
-    if (pattern.length != path.length) return null;
-    final names = <String, String>{};
-    for (final (i, part) in pattern.indexed) {
-      if (part.startsWith(':')) {
-        names[part.substring(1)] = path[i];
-      } else if (part != path[i]) {
-        return null;
-      }
-    }
-    return names;
-  }
 
   static Future<Object?> _push(BuildContext context, Widget page) =>
       Navigator.of(context, rootNavigator: true).push<Object>(MaterialPageRoute(builder: (_) => page));

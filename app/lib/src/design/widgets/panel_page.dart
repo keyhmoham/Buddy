@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../layout/breakpoints.dart';
+import 'adaptive_sheet.dart';
 import 'app_sheet.dart';
 import 'docked_panel.dart';
 
@@ -14,6 +15,10 @@ enum NarrowPanel {
 
   /// A sheet that opens at two thirds of the screen, all of it when pulled up.
   lowSheet,
+
+  /// A sheet for the screen of another machine, which is touched itself: only
+  /// the handle moves the sheet.
+  screen,
 }
 
 /// A page with an address that opens over a place of the app: on a wide window
@@ -63,6 +68,7 @@ class PanelPage<T> extends Page<T> {
         heightFactor: 2 / 3,
         fullScreen: false,
       ),
+      NarrowPanel.screen => screenSheetRoute<T>(context, const _PageChild(), settings: this),
     };
   }
 }

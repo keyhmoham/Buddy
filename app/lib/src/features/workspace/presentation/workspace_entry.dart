@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/utils/deferred_loader.dart';
+import '../../../domain/models/bot.dart';
 import '../../../domain/models/post.dart';
 import '../../../shared/navigation/deferred_destination.dart';
 import 'workspace_screen.dart' deferred as workspace;
@@ -38,6 +39,25 @@ Widget profilePage({required String section, String id = '', String title = '', 
 Widget postPage(String id, {SocialPost? known}) => DeferredDestination(
   loader: _workspace,
   builder: (_) => workspace.PostPage(id: id, known: known),
+);
+
+/// Whom the account [id] follows, or who follows it.
+Widget followsPage(String id, {required bool following}) => DeferredDestination(
+  loader: _workspace,
+  builder: (_) => workspace.AccountFollows(accountId: id, following: following),
+);
+
+/// The app [id] at work, in the space [spaceId] or by itself; [known] where it
+/// was just on the screen.
+Widget appPage(String id, {String spaceId = '', Bot? known}) => DeferredDestination(
+  loader: _workspace,
+  builder: (_) => workspace.AppScreen(id: id, spaceId: spaceId, known: known),
+);
+
+/// What is posted in the space [spaceId].
+Widget spaceFeedPage(String spaceId) => DeferredDestination(
+  loader: _workspace,
+  builder: (_) => workspace.SpaceFeedPage(spaceId: spaceId),
 );
 
 /// The space [spaceId] with its room [roomId] open, "" for its feed, on the

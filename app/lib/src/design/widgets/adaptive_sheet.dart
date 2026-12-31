@@ -530,16 +530,19 @@ class AdaptiveSheetHandle extends StatelessWidget {
 
 /// Opens [body] on an opaque [color] sheet (a remote screen's bezel) that
 /// only its handle drags, so touches inside the body stay the body's.
-Future<T?> showOpaqueAdaptiveSheet<T>(BuildContext context, {required Widget body, required Color color}) =>
-    showAdaptiveSheet<T>(
-      context,
-      body: body,
-      alwaysExpandable: true,
-      dragFromContent: false,
-      cornerRadius: 24,
-      handle: const AdaptiveSheetHandle(),
-      surface: (context, radius, content) => CornerClip(
-        corners: radius,
-        child: ColoredBox(color: color, child: content),
-      ),
-    );
+Route<T> screenSheetRoute<T>(BuildContext context, Widget body, {RouteSettings? settings}) => adaptiveSheetRoute<T>(
+  context,
+  settings: settings,
+  body: body,
+  alwaysExpandable: true,
+  dragFromContent: false,
+  cornerRadius: 24,
+  handle: const AdaptiveSheetHandle(),
+  surface: (context, radius, content) => CornerClip(
+    corners: radius,
+    child: ColoredBox(color: screenBezel, child: content),
+  ),
+);
+
+/// The frame around a screen of another machine, in every theme.
+const screenBezel = Color(0xFF1B1F25);

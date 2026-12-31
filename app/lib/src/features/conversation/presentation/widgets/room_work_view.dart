@@ -9,7 +9,6 @@ import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_colors.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/theme_surface.dart';
-import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/panel_empty.dart';
 import '../../../../design/widgets/panel_header.dart';
@@ -149,28 +148,23 @@ class RoomWorkNeeds extends ConsumerWidget {
   }
 }
 
+/// What the chat that shows a room can do for its work, and the page of the
+/// work alone cannot: null is not offered.
+class RoomWorkHost {
+  const RoomWorkHost({this.onRunAgain, this.onHide});
+  final void Function(WorkEntry failed)? onRunAgain;
+
+  /// Puts the Work entry away from the chat's menu until there is something new.
+  final VoidCallback? onHide;
+}
+
 /// The room's work: what is running and waiting now, then what ran. What an
 /// agent is doing is shown in the thread and Stop is the composer's; here a
 /// waiting request can be dropped and a failed one run again.
-Future<void> showRoomWork(
-  BuildContext context,
-  RoomPlace place, {
-  void Function(WorkEntry failed)? onRunAgain,
-  VoidCallback? onHide,
-}) => showFloatingPanel(
-  context,
-  RoomWorkPanel(place: place, onRunAgain: onRunAgain, onHide: onHide),
-  maxWidth: 520,
-  barrierLabel: context.l10n.closeWork,
-);
-
 class RoomWorkPanel extends ConsumerWidget {
-  const RoomWorkPanel({super.key, required this.place, this.onRunAgain, this.onHide});
+  const RoomWorkPanel({super.key, required this.place, this.host = const RoomWorkHost()});
   final RoomPlace place;
-
-  /// Puts the Work entry away from the chat's menu until there is something new (null: it is not offered).
-  final VoidCallback? onHide;
-  final void Function(WorkEntry failed)? onRunAgain;
+  final RoomWorkHost host;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -185,12 +179,12 @@ class RoomWorkPanel extends ConsumerWidget {
         title: context.l10n.work,
         subtitle: context.l10n.whatTheRoomSAgentsAre,
         actions: [
-          if (onHide != null)
+          if (host.onHide case final hide?)
             RoundAction(
               icon: AppIcons.eyeOff,
               tooltip: context.l10n.hideWork,
               onPressed: () {
-                onHide!();
+                hide();
                 Navigator.of(context).maybePop();
               },
             ),
@@ -260,11 +254,11 @@ class RoomWorkPanel extends ConsumerWidget {
         if (e.error.isNotEmpty) e.error,
         if (e.prompt.isNotEmpty) _clip(e.prompt),
       ].join(' · '),
-      trailing: e.failed && onRunAgain != null && e.prompt.trim().isNotEmpty
+      trailing: e.failed && host.onRunAgain != null && e.prompt.trim().isNotEmpty
           ? RowButton(
               onPressed: () {
                 Navigator.of(context).pop();
-                onRunAgain!(e);
+                host.onRunAgain!(e);
               },
               label: context.l10n.runAgain,
             )

@@ -13,8 +13,9 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/adaptive_sheet.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../domain/models/computer.dart';
+import '../../../shared/navigation/app_paths.dart';
+import '../../../shared/navigation/app_routes.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../desk/presentation/web_page_view.dart';
 import 'computer_monitor.dart';
@@ -37,40 +38,19 @@ Future<void> openPreview(
     await desk.openPage(page, title: title);
     return;
   }
-  if (MediaQuery.sizeOf(context).width >= computerSheetBreakpoint) {
-    // Wide screen without a desk: a docked panel, never a bottom sheet.
-    await showFloatingPanel(
-      context,
-      Builder(
-        builder: (panel) => ColoredBox(
-          color: const Color(0xFF1B1F25),
-          child: LivePreview(
-            spaceId: spaceId,
-            page: page,
-            title: title,
-            embed: 'screen',
-            onClose: () => Navigator.of(panel).pop(),
-          ),
-        ),
-      ),
-      maxWidth: 960,
-    );
-    return;
-  }
-  await showOpaqueAdaptiveSheet<void>(
-    context,
-    // Opaque bezel, not the frosted app-sheet chrome. The screen is touched,
-    // so only the handle moves the sheet.
-    color: const Color(0xFF1B1F25),
-    body: Builder(
-      builder: (sheet) => LivePreview(
-        spaceId: spaceId,
-        page: page,
-        title: title,
-        embed: 'screen',
-        onClose: () => Navigator.of(sheet).pop(),
-      ),
-    ),
+  await AppRoutes.current.open(context, AppPaths.preview(page, space: spaceId), known: title);
+}
+
+/// A preview as a page: a sheet on phones, a docked panel on wide screens.
+class PreviewPanel extends StatelessWidget {
+  const PreviewPanel({super.key, this.spaceId = '', required this.page, this.title = '', required this.onClose});
+  final String spaceId, page, title;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: screenBezel,
+    child: LivePreview(spaceId: spaceId, page: page, title: title, embed: 'screen', onClose: onClose),
   );
 }
 
@@ -311,9 +291,13 @@ class _LivePreviewState extends ConsumerState<LivePreview> {
                           children: [
                             ComputerStateLight(computer.state, size: 6),
                             SizedBox(width: context.space(5)),
-                            Text(
-                              context.l10n.computer2(computer.state.label.toLowerCase()),
-                              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+                            Flexible(
+                              child: Text(
+                                context.l10n.computer2(computer.state.label.toLowerCase()),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
+                              ),
                             ),
                           ],
                         ),

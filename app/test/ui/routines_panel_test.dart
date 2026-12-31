@@ -94,7 +94,11 @@ void main() {
                     ).textTheme.apply(fontFamily: fa ? 'Vazirmatn' : null),
                   ),
               home: const Scaffold(
-                body: RoutinesPanel(spaceId: FakeTootiService.atlasId, roomId: 'room-1', roomName: 'General'),
+                body: RoutinesPanel(
+                  spaceId: FakeTootiService.atlasId,
+                  roomId: 'room-1',
+                  host: (room: 'General', onHide: null),
+                ),
               ),
             ),
           ),

@@ -48,8 +48,14 @@ class AppNavigation extends AppRoutes {
     final router = _router(context);
     // A second tap on what opened it.
     if ('${router.state.uri}' == path) return null;
-    if (AppPlace.has(Uri.parse(path).path)) return _openPlace(context, router, path, known);
+    if (_isPlace(router, path)) return _openPlace(context, router, path, known);
     return router.push<Object>(path, extra: known);
+  }
+
+  /// Whether the page at [path] is one of a place, and does not open over it.
+  static bool _isPlace(GoRouter router, String path) {
+    final route = router.configuration.findMatch(Uri.parse(path)).matches.lastOrNull?.route;
+    return !(route is GoRoute && route.parentNavigatorKey == appNavigatorKey);
   }
 
   @override

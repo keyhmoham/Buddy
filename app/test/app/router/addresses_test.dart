@@ -7,6 +7,7 @@ import 'package:tooti/src/features/settings/presentation/settings_pane.dart';
 import 'package:tooti/src/shared/navigation/app_paths.dart';
 
 import '../../fake_tooti_service.dart';
+import '../../support/address_match.dart';
 import '../../support/fake_browser.dart';
 
 /// Every page opens at its address by itself, as a link or a reload opens it,
@@ -70,17 +71,35 @@ void main() {
     AppPaths.adminUser(maya),
     AppPaths.adminUser(maya, tab: 'wallet'),
     AppPaths.adminProject(FakeTootiService.atlasId, tab: 'cost'),
+    AppPaths.adminOrg('org-1'),
+    AppPaths.newChat,
+    AppPaths.agentTalk('agent-1'),
+    AppPaths.musicQueue,
+    AppPaths.follows(maya, following: false),
+    AppPaths.follows(maya, following: true),
+    AppPaths.setup,
+    AppPaths.sharedFolders,
+    AppPaths.roomWork('a1', space: FakeTootiService.atlasId),
+    AppPaths.roomRoutines('a1', space: FakeTootiService.atlasId),
+    AppPaths.roomRoutines('a1', space: FakeTootiService.atlasId, tab: 'paused'),
+    AppPaths.computer(FakeTootiService.atlasId),
+    AppPaths.computer(FakeTootiService.atlasId, full: true),
+    AppPaths.file(FakeTootiService.atlasId, '/docs/plan.md'),
+    AppPaths.preview('/v1/proxy/px1/docs/index.html', space: FakeTootiService.atlasId),
+    AppPaths.preview('/v1/proxy/px1/'),
+    AppPaths.runningApp('tool-1', space: FakeTootiService.atlasId),
+    AppPaths.runningApp('tool-1'),
+    AppPaths.spaceFeed(FakeTootiService.atlasId),
+    AppPaths.gadget('g1', space: FakeTootiService.atlasId),
   ];
 
   test('the list above names every page that opens over a place', () {
-    bool fits(String pattern, String address) {
-      final names = pattern.split('/'), path = Uri.parse(address).pathSegments;
-      return names.length == path.length && names.indexed.every((n) => n.$2.startsWith(':') || n.$2 == path[n.$1]);
-    }
+    bool fits(String pattern, String address) => matchAddress(pattern, Uri.parse(address).pathSegments) != null;
 
     expect([
       for (final (path, _) in everyOverPage())
-        if (!over.any((address) => fits(path, address))) path,
+        // The player goes by itself when nothing plays: see panels_test.dart.
+        if (![...over, AppPaths.musicPlayer].any((address) => fits(path, address))) path,
     ], isEmpty);
   });
 

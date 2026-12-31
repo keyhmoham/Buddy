@@ -5,12 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
+import '../../../data/repositories/chats.dart';
 import '../../../data/repositories/messengers.dart';
 import '../../../data/repositories/my_bots.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/page_tiles.dart';
@@ -21,17 +23,28 @@ import '../../../design/widgets/soft_search_field.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/messenger_group.dart';
 import '../../../domain/models/messenger_login.dart';
+import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/bot_avatar.dart';
 import '../../messengers/presentation/network_mark.dart';
 import '../../messengers/presentation/new_messenger_chat.dart';
 import '../../messengers/presentation/row_avatar.dart';
 
-/// Opens the new-chat sheet; what it pops with, or null when it was closed.
-Future<Object?> showNewChat(BuildContext context) => showAppSheet<Object>(context, const NewChatSheet());
+/// Starts the direct chat with who was [picked] (an account by its id, or a
+/// [NewChatPick] on a connected messenger), and opens it.
+Future<void> _start(BuildContext context, Object picked) async {
+  try {
+    final chat = picked is NewChatPick
+        ? await startNetworkChat(context, picked)
+        : await context.read(chatsProvider.notifier).openDirect('$picked');
+    if (chat != null && context.mounted) AppRoutes.current.openChat(context, chat);
+  } catch (e) {
+    if (context.mounted) context.showMessage(context.l10n.couldNotStartChat(errorText(e)));
+  }
+}
 
 /// Picks who to start a direct chat with: a person or agent found by @handle,
-/// or one of the account's own agents. Pops with the chosen account id. Shown with [showNewChat].
+/// or one of the account's own agents.
 class NewChatSheet extends ConsumerStatefulWidget {
   const NewChatSheet({super.key});
 
@@ -130,7 +143,13 @@ class _NewChatSheetState extends ConsumerState<NewChatSheet> {
   @override
   Widget build(BuildContext context) {
     String t(String en, String fa) => inlineText(context, en, fa);
-    void pick(Object? who) => Navigator.of(context).pop(who);
+    void pick(Object? who) {
+      // The page closes first, so that the chat opens over the list and not
+      // over this one.
+      final navigator = Navigator.of(context)..pop();
+      if (who != null) unawaited(_start(navigator.context, who));
+    }
+
     final raw = _query.text.trim();
     final pastedId = RegExp(r'^[0-9a-fA-F]{32}$').hasMatch(raw);
     final mine = _agentsOf(ref.watch(myBotsProvider));

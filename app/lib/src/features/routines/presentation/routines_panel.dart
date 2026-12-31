@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,7 +12,6 @@ import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/panel_empty.dart';
@@ -25,20 +26,10 @@ import 'routine_form.dart';
 import 'routine_row.dart';
 import 'routine_time_text.dart';
 
-/// Opens the per-room routines manager as a floating panel (a bottom sheet on
-/// compact widths), the same as the messenger and requests panels. Lists,
-/// creates, edits, pauses and deletes delayed / periodic routines for the room.
-Future<void> showRoutinesSheet(
-  BuildContext context,
-  String spaceId,
-  String roomId,
-  String roomName, {
-  VoidCallback? onHide,
-}) => showFloatingPanel(
-  context,
-  RoutinesPanel(spaceId: spaceId, roomId: roomId, roomName: roomName, onHide: onHide),
-  maxWidth: 760,
-);
+/// What the chat that shows a room knows of it, and lets its routines do:
+/// [onHide] puts the Routines entry away from the chat's menu until there is
+/// something new (null: it is not offered).
+typedef RoutinesHost = ({String room, VoidCallback? onHide});
 
 /// The filter tabs above the list, in display order.
 const _filters = ['all', 'active', 'paused', 'done', 'failed'];
@@ -51,21 +42,47 @@ final routinesProvider = FutureProvider.autoDispose.family<List<Map<String, dyna
   return ref.watch(tootiServiceProvider).fetchRoutines(of.space, roomId: of.room);
 });
 
+/// The routines of a room: lists, creates, edits, pauses and deletes what is
+/// done in it later, or again and again.
 class RoutinesPanel extends ConsumerStatefulWidget {
-  const RoutinesPanel({super.key, required this.spaceId, required this.roomId, required this.roomName, this.onHide});
+  const RoutinesPanel({
+    super.key,
+    required this.spaceId,
+    required this.roomId,
+    this.host = (room: '', onHide: null),
+    this.tab = '',
+    this.onTab,
+  });
 
-  /// Puts the Routines entry away from the chat's menu until there is something new (null: it is not offered).
-  final VoidCallback? onHide;
   final String spaceId;
   final String roomId;
-  final String roomName;
+  final RoutinesHost host;
+
+  /// The filter it is on, by its name; all of them for any other word.
+  final String tab;
+
+  /// The person went to another filter.
+  final ValueChanged<String>? onTab;
 
   @override
   ConsumerState<RoutinesPanel> createState() => _RoutinesPanelState();
 }
 
 class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
-  int _filter = 0;
+  late int _filter = _named(widget.tab);
+
+  static int _named(String tab) => math.max(0, _filters.indexOf(tab));
+
+  @override
+  void didUpdateWidget(RoutinesPanel old) {
+    super.didUpdateWidget(old);
+    if (widget.tab != old.tab) _filter = _named(widget.tab);
+  }
+
+  void _pick(int filter) {
+    setState(() => _filter = filter);
+    widget.onTab?.call(filter == 0 ? '' : _filters[filter]);
+  }
 
   RoutinesOf get _of => (space: widget.spaceId, room: widget.roomId);
 
@@ -202,16 +219,20 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
         children: [
           PanelHeader(
             title: context.l10n.routines,
-            subtitle: context.l10n.scheduledTask(widget.roomName, count, count == 1 ? '' : 's'),
+            subtitle: context.l10n.scheduledTask(
+              widget.host.room.isEmpty ? context.l10n.room : widget.host.room,
+              count,
+              count == 1 ? '' : 's',
+            ),
             onClose: () => Navigator.pop(context),
             actions: [
               RoundAction(icon: AppIcons.refreshCw, tooltip: context.l10n.refresh, onPressed: _refresh),
-              if (widget.onHide != null)
+              if (widget.host.onHide case final hide?)
                 RoundAction(
                   icon: AppIcons.eyeOff,
                   tooltip: context.l10n.hideRoutines,
                   onPressed: () {
-                    widget.onHide!();
+                    hide();
                     Navigator.pop(context);
                   },
                 ),
@@ -226,7 +247,7 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
               compact: compact,
               width: 620,
               selectedIndex: _filter,
-              onTap: (i) => setState(() => _filter = i),
+              onTap: _pick,
               labels: [for (final f in _filters) _filterLabel(f)],
             ),
           ],

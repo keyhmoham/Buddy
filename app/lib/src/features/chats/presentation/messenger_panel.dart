@@ -37,12 +37,10 @@ import '../../messengers/presentation/connected_messengers_page.dart' show Messe
 import '../../messengers/presentation/groups/new_group_page.dart';
 import '../../messengers/presentation/network_badges.dart';
 import '../../messengers/presentation/network_mark.dart';
-import '../../messengers/presentation/new_messenger_chat.dart';
 import '../../messengers/presentation/stories/stories_row.dart';
 import 'chat_list_entries.dart';
 import 'chat_list_tiles.dart';
 import 'messenger_chrome.dart';
-import 'new_chat_page.dart';
 import 'requests.dart';
 
 part 'messenger_panel/actions.dart';

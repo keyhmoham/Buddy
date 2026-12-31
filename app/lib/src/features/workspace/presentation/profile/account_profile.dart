@@ -9,13 +9,14 @@ import '../../../../data/providers.dart';
 import '../../../../data/repositories/chats.dart';
 import '../../../../design/theme/halo_ring_cache.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/widgets/docked_panel.dart';
 import '../../../../design/widgets/page_app_bar.dart';
 import '../../../../design/widgets/page_metrics.dart';
 import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/profile_parts.dart';
 import '../../../../design/widgets/row_parts.dart';
 import '../../../../design/widgets/skeleton.dart';
+import '../../../../shared/navigation/app_paths.dart';
+import '../../../../shared/navigation/app_routes.dart';
 import '../../../../shared/profile/profile_commands.dart';
 import '../../../../shared/profile/profile_page.dart';
 import '../../../../shared/profile/profile_view.dart';
@@ -117,12 +118,12 @@ class AccountProfilePage extends ConsumerWidget {
   }
 
   void _accounts(BuildContext context, String accountId, {required bool following}) =>
-      unawaited(showPageOrDock<void>(context, (_) => _AccountList(accountId: accountId, following: following)));
+      unawaited(AppRoutes.current.open(context, AppPaths.follows(accountId, following: following)));
 }
 
 /// Who follows someone, or whom they follow.
-class _AccountList extends ConsumerWidget {
-  const _AccountList({required this.accountId, required this.following});
+class AccountFollows extends ConsumerWidget {
+  const AccountFollows({super.key, required this.accountId, required this.following});
   final String accountId;
   final bool following;
 
@@ -143,7 +144,9 @@ class _AccountList extends ConsumerWidget {
                   title: '@${a.handle}',
                   titleDirection: TextDirection.ltr,
                   end: const RowArrow(),
-                  onTap: () => openProfile<void>(context, (_) => AccountProfilePage(accountId: a.id, handle: a.handle)),
+                  onTap: () => unawaited(
+                    AppRoutes.current.open(context, AppPaths.person(a.id, handle: a.handle), known: a.handle),
+                  ),
                 ),
             ],
           ),

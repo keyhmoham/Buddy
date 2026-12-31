@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/widgets/adaptive_sheet.dart';
-import '../../../design/widgets/overlay_panels.dart';
+import '../../../shared/navigation/app_paths.dart';
+import '../../../shared/navigation/app_routes.dart';
 import '../../desk/presentation/desk_controller.dart';
 import 'computer_session.dart';
 
@@ -20,32 +21,25 @@ Future<void> openComputer(BuildContext context, String spaceId) async {
     await desk.openComputer();
     return;
   }
-  await showComputerSheet(context, spaceId: spaceId);
+  if (context.mounted) await AppRoutes.current.open(context, AppPaths.computer(spaceId));
 }
 
-/// The computer in a bottom sheet on phones, or a docked panel on wide
-/// screens that have no desk to host it. Its body is a remote screen, so the
-/// sheet is not dragged by it: the handle and the close button dismiss it.
-Future<void> showComputerSheet(BuildContext context, {required String spaceId}) {
-  if (MediaQuery.sizeOf(context).width >= computerSheetBreakpoint) {
-    return showFloatingPanel(
-      context,
-      Builder(
-        builder: (panel) => ColoredBox(
-          color: const Color(0xFF1B1F25),
-          child: ComputerSession(spaceId: spaceId, onClose: () => Navigator.of(panel).pop()),
-        ),
-      ),
-      maxWidth: 960,
-    );
+/// The computer as a page: a sheet on phones, a docked panel on wide screens
+/// that have no desk to host it, and with [fullScreen] the whole window.
+class ComputerPanel extends StatelessWidget {
+  const ComputerPanel({super.key, required this.spaceId, required this.onClose, this.fullScreen = false});
+  final String spaceId;
+  final VoidCallback onClose;
+  final bool fullScreen;
+
+  @override
+  Widget build(BuildContext context) {
+    final session = ComputerSession(spaceId: spaceId, fullScreen: fullScreen, onClose: onClose);
+    return fullScreen
+        ? Scaffold(
+            backgroundColor: screenBezel,
+            body: SafeArea(child: session),
+          )
+        : ColoredBox(color: screenBezel, child: session);
   }
-  return showOpaqueAdaptiveSheet<void>(
-    context,
-    // Opaque bezel, not the frosted app-sheet chrome. The screen is touched,
-    // so only the handle moves the sheet.
-    color: const Color(0xFF1B1F25),
-    body: Builder(
-      builder: (sheet) => ComputerSession(spaceId: spaceId, onClose: () => Navigator.of(sheet).pop()),
-    ),
-  );
 }

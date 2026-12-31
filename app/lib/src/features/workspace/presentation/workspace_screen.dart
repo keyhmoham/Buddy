@@ -23,7 +23,6 @@ import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/floating_chat_header.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/glow_painter.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/workspace_panel_motion.dart';
 import '../../../domain/models/bot.dart';
@@ -42,13 +41,10 @@ import '../../conversation/presentation/widgets/room_chat_chrome.dart';
 import '../../desk/data/desk_api.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../desk/presentation/desk_layout_switch.dart';
-import '../../files/presentation/file_viewer.dart';
 import '../../gadgets/presentation/gadgets.dart';
 import '../../gadgets/presentation/gadgets_overlay.dart';
-import '../../tools/presentation/app_frontend_screen.dart';
 import '../../tools/presentation/connect/add_app.dart';
 import '../../tools/presentation/connect/mcp_connect_form.dart';
-import '../../tools/presentation/tool_screen.dart';
 import 'profile/space_profile.dart';
 import 'workspace.dart';
 import 'workspace_desk.dart';
@@ -57,11 +53,14 @@ import 'workspace_library.dart';
 import 'workspace_library_flyout.dart';
 import 'workspace_social.dart';
 
+export '../../tools/presentation/app_screen.dart';
+export 'profile/account_profile.dart' show AccountFollows;
 export 'profile/entity_profile.dart';
 // The rest of what opens with this part of the app, which loads when it is
 // first needed.
 export 'workspace_explore.dart';
 export 'workspace_search_cards.dart' show PostPage;
+export 'workspace_social.dart' show SpaceFeedPage;
 
 part 'workspace_screen/header.dart';
 part 'workspace_screen/layouts.dart';

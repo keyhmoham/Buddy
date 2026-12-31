@@ -12,14 +12,13 @@ import '../../design/tokens/app_icons.dart';
 import '../../design/widgets/app_chip.dart';
 import '../../design/widgets/floating_chat_header.dart';
 import '../../design/widgets/page_metrics.dart';
+import '../navigation/app_paths.dart';
+import '../navigation/app_routes.dart';
 import 'music_cover.dart';
 import 'music_player.dart';
-import 'music_queue_sheet.dart';
 
 /// Opens the full player over the current page.
-Future<void> openMusicPlayer(BuildContext context) => Navigator.of(
-  context,
-).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => const MusicPlayerPage()));
+Future<void> openMusicPlayer(BuildContext context) => AppRoutes.current.open(context, AppPaths.musicPlayer);
 
 /// The player in full, as Telegram's: the cover, what is playing, the seek bar, shuffle, previous, play, next,
 /// repeat, and the queue.
@@ -75,7 +74,7 @@ class _MusicPlayerPageState extends ConsumerState<MusicPlayerPage> {
             ),
             end: IconButton(
               tooltip: context.l10n.queue,
-              onPressed: () => unawaited(showMusicQueue(context)),
+              onPressed: () => unawaited(AppRoutes.current.open(context, AppPaths.musicQueue)),
               icon: const Icon(AppIcons.listMusic),
             ),
             child: Column(
@@ -159,7 +158,7 @@ class _MusicPlayerPageState extends ConsumerState<MusicPlayerPage> {
                           AppChip(
                             icon: AppIcons.listMusic,
                             label: context.l10n.queue,
-                            onTap: () => unawaited(showMusicQueue(context)),
+                            onTap: () => unawaited(AppRoutes.current.open(context, AppPaths.musicQueue)),
                           ),
                         ],
                       ),

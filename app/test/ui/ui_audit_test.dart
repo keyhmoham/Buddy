@@ -156,7 +156,7 @@ void main() {
     'agent_profile': () => const BotProfilePage(isAgent: true, botId: 'agent-1'),
     'account_profile': () => const AccountProfilePage(accountId: 'u1-0000-0000'),
     'routines': () => const Scaffold(
-      body: RoutinesPanel(spaceId: FakeTootiService.atlasId, roomId: 'room-1', roomName: 'General'),
+      body: RoutinesPanel(spaceId: FakeTootiService.atlasId, roomId: 'room-1', host: (room: 'General', onHide: null)),
     ),
   };
 

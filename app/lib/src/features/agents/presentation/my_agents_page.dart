@@ -11,6 +11,8 @@ import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import 'agents_screen.dart';
 
+export 'agent_chat_sheet.dart' show AgentChatSheet;
+
 /// The agents and apps the person made, on two tabs, each with what can be
 /// configured or controlled: chat, edit, start and stop, open.
 class MyAgentsPage extends StatefulWidget {

@@ -2,7 +2,6 @@
 /// connections and shared folders.
 library;
 
-export 'assistant_common.dart' show openPanel;
 export 'connections_panel.dart';
 export 'dictation_button.dart';
 export 'setup_panel.dart';

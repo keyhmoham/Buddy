@@ -12,6 +12,7 @@ import '../../shared/navigation/app_paths.dart';
 import '../../shared/navigation/app_routes.dart';
 import 'app_place.dart';
 import 'not_found_page.dart';
+import 'over_pages.dart';
 import 'place_list.dart';
 import 'place_page.dart';
 
@@ -33,6 +34,7 @@ List<RouteBase> placeRoutes({required GoRouterPageBuilder home, required List<Ro
     pageBuilder: placeHome,
     routes: [
       _assistant(),
+      for (final page in chatListPages()) page.route(appNavigatorKey),
       for (final path in const ['spaces/:space', 'spaces/:space/:room', 'spaces/:space/:room/:thread'])
         GoRoute(path: path, pageBuilder: _space),
       ..._chats(),

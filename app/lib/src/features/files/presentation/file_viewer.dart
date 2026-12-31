@@ -13,7 +13,6 @@ import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
-import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../shared/files/file_types.dart';
@@ -25,17 +24,6 @@ import 'document_views.dart';
 import 'file_actions.dart';
 import 'file_views.dart';
 import 'html_preview/html_preview.dart';
-
-/// Opens a workspace file in a bottom sheet (phones).
-Future<void> showWorkspaceFileSheet(BuildContext context, {required String spaceId, required String path}) =>
-    showAppSheet<void>(
-      context,
-      Builder(
-        builder: (sheet) => WorkspaceFileViewer(spaceId: spaceId, path: path, onClose: () => Navigator.of(sheet).pop()),
-      ),
-      heightFactor: .94,
-      maxWidth: double.infinity,
-    );
 
 /// A file of the space's workspace, shown as what it is: highlighted code,
 /// rendered Markdown, an image, a video or audio player, a PDF, a document,

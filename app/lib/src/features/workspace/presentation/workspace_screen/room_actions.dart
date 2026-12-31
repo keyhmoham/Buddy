@@ -89,14 +89,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
       }
       return;
     }
-    Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute<void>(
-        builder: (_) => bot.isUnifiedTool
-            // A tool, through its static or generated frontend, in this space.
-            ? ToolScreen(bot: bot, spaceId: spaceId)
-            : AppFrontendScreen(bot: bot, spaceId: spaceId),
-      ),
-    );
+    unawaited(AppRoutes.current.open(context, AppPaths.runningApp(bot.id, space: spaceId), known: bot));
   }
 
   /// Opens a workspace file: as a card window on the desk, or straight in
@@ -107,7 +100,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
     if (spaceId.isEmpty) return;
     setState(() => _openFilePath = path);
     if (_compact) {
-      showWorkspaceFileSheet(context, spaceId: spaceId, path: path);
+      unawaited(AppRoutes.current.open(context, AppPaths.file(spaceId, path)));
       return;
     }
     deskController.openFile(path);
@@ -116,13 +109,5 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
   /// The space feed when the desktop layout is too narrow to dock it as a
   /// third pane (expanded windows).
   @override
-  void _openSpaceFeed() {
-    showFloatingPanel(
-      context,
-      SocialFeed(workspace: _open.name, spaceId: _open.spaceId, flat: true),
-      maxWidth: 760,
-      maxHeight: 820,
-      barrierLabel: context.l10n.closeSpaceFeed,
-    );
-  }
+  void _openSpaceFeed() => unawaited(AppRoutes.current.open(context, AppPaths.spaceFeed(_open.spaceId)));
 }

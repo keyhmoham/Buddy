@@ -7,6 +7,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/error_text.dart';
 import '../../../data/paged.dart';
+import '../../../data/repositories/my_places.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -21,6 +22,22 @@ import '../../posts/domain/feed_post_mapper.dart';
 import '../../posts/presentation/feed_post_card.dart';
 import '../data/space_feed.dart';
 import 'workspace_wallpaper.dart';
+
+/// What is posted in the space [spaceId], as a page of its own.
+class SpaceFeedPage extends ConsumerWidget {
+  const SpaceFeedPage({super.key, required this.spaceId});
+  final String spaceId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final spaces = ref.watch(mySpacesProvider).value;
+    return SocialFeed(
+      workspace: spaces?.where((s) => s.id == spaceId).firstOrNull?.name ?? '',
+      spaceId: spaceId,
+      flat: true,
+    );
+  }
+}
 
 class SocialFeed extends ConsumerStatefulWidget {
   const SocialFeed({
