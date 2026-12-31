@@ -6,18 +6,19 @@ const fs = require('fs');
 const path = require('path');
 const APP = path.resolve(__dirname, '../..');
 
-const BLUE = ['#42a5f5', '#1976d2'];
+const BLUE = ['#eaf4fe', '#cfe4fa']; // light blue tile
+const BODY = '#1976d2', WING = '#0f5cab', TAIL = '#0f5cab';
 const bird = () => `
-<path d="M130 400C104 450 92 510 80 580L196 540C214 490 212 440 196 396Z" fill="#cfe5fa"/>
-<path d="M214 124C176 96 126 84 74 100C112 108 140 126 154 150Z" fill="#fff"/>
-<circle cx="250" cy="228" r="134" fill="#fff"/>
-<ellipse cx="226" cy="360" rx="140" ry="122" fill="#fff"/>
-<path d="M150 318C214 296 304 336 296 408C238 444 162 408 140 350Z" fill="#cfe5fa"/>
+<path d="M130 400C104 450 92 510 80 580L196 540C214 490 212 440 196 396Z" fill="${TAIL}"/>
+<path d="M214 124C176 96 126 84 74 100C112 108 140 126 154 150Z" fill="${BODY}"/>
+<circle cx="250" cy="228" r="134" fill="${BODY}"/>
+<ellipse cx="226" cy="360" rx="140" ry="122" fill="${BODY}"/>
+<path d="M150 318C214 296 304 336 296 408C238 444 162 408 140 350Z" fill="${WING}"/>
 <path d="M330 156C410 142 468 196 454 266C448 296 424 314 396 306C402 286 392 268 368 262C346 256 332 248 326 238Z" fill="#ffb21f"/>
 <path d="M330 156C380 150 424 170 440 204C410 186 366 184 330 196Z" fill="#ffd266" opacity=".9"/>
 <path d="M330 262C362 262 392 272 396 298C370 304 344 292 332 274Z" fill="#e8920f"/>
-<ellipse cx="262" cy="262" rx="26" ry="16" fill="#ff8f86" opacity=".7"/>
-<circle cx="296" cy="204" r="24" fill="#0e2a47"/><circle cx="304" cy="195" r="8.5" fill="#fff"/>`;
+<ellipse cx="262" cy="262" rx="26" ry="16" fill="#ff9a92" opacity=".8"/>
+<circle cx="296" cy="204" r="26" fill="#fff"/><circle cx="296" cy="204" r="17" fill="#0e2a47"/><circle cx="302" cy="198" r="6" fill="#fff"/>`;
 const grad = `<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${BLUE[0]}"/><stop offset="1" stop-color="${BLUE[1]}"/></linearGradient>`;
 // scale/shift place the bird; 'round' clips the tile, 'bg'/'fg' draw one layer.
 const svg = ({ round = 112, scale = 1, dx = 10, dy = 14, layer = 'all' } = {}) => {
@@ -33,7 +34,7 @@ const out = (p) => { const f = path.join(APP, p); fs.mkdirSync(path.dirname(f), 
   const browser = await chromium.launch();
   const png = async (s, size, file, opaque = false) => {
     const page = await browser.newPage({ viewport: { width: size, height: size } });
-    await page.setContent(`<body style="margin:0;background:${opaque ? '#1976d2' : 'transparent'}">${s.replace('<svg', `<svg width="${size}" height="${size}"`)}`);
+    await page.setContent(`<body style="margin:0;background:${opaque ? '#eaf4fe' : 'transparent'}">${s.replace('<svg', `<svg width="${size}" height="${size}"`)}`);
     await page.screenshot({ path: out(file), omitBackground: !opaque });
     await page.close();
   };
