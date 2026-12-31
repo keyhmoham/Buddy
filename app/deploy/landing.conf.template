@@ -31,12 +31,16 @@ server {
         add_header Cache-Control "public, max-age=86400";
         try_files $uri =404;
     }
-    location ~ ^/(?:img/|favicon\.png$) {
+    # Every picture that lies in app/landing, whatever its name, so a new one needs no line here.
+    location ~ \.(?:png|jpe?g|webp|svg|ico)$ {
         add_header Cache-Control "public, max-age=86400";
-        try_files $uri =404;
+        try_files $uri @app;
     }
     # Anything else was an address of the app (sign-in returns, invites, /oauth.html, /sso/complete...): same path on the app's address.
     location / {
+        return 302 ${TOOTI_APP_URL}$request_uri;
+    }
+    location @app {
         return 302 ${TOOTI_APP_URL}$request_uri;
     }
 }
