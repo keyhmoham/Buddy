@@ -1,25 +1,26 @@
 import 'package:web/web.dart' as web;
 
-int? _shown;
-
-/// Sets the page colour the browser reads for its bars: the `theme-color` tag (address bar) and the background of
+/// Sets the page colour the browser reads for its bars: every `theme-color` tag (address bar) and the background of
 /// the page itself (Chrome on Android takes the bottom bar from it). [argb] is 0xAARRGGBB; the page is opaque.
+///
+/// Flutter's own engine writes a tag too (`#flutterweb-theme`, from the app's title colour) after every frame that
+/// changes it, so no tag is taken out or added here: each one that exists is changed in place, and this runs after
+/// the frame, so the page colour is what is left.
 void paint(int argb) {
-  if (_shown == argb) return;
-  _shown = argb;
   final hex = '#${(argb & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
   try {
     final head = web.document.head;
     if (head == null) return;
-    // Remove every theme-color tag (the page ships one with a fixed colour, perhaps with a media query) and set one.
-    final old = web.document.querySelectorAll('meta[name="theme-color"]');
-    for (var i = 0; i < old.length; i++) {
-      (old.item(i) as web.Element).remove();
+    var tags = web.document.querySelectorAll('meta[name="theme-color"]');
+    if (tags.length == 0) {
+      head.append(web.document.createElement('meta')..setAttribute('name', 'theme-color'));
+      tags = web.document.querySelectorAll('meta[name="theme-color"]');
     }
-    final meta = web.document.createElement('meta') as web.HTMLMetaElement
-      ..name = 'theme-color'
-      ..content = hex;
-    head.append(meta);
+    for (var i = 0; i < tags.length; i++) {
+      (tags.item(i)! as web.Element)
+        ..removeAttribute('media')
+        ..setAttribute('content', hex);
+    }
     web.document.documentElement?.setAttribute('style', 'background-color:$hex');
     web.document.body?.style.backgroundColor = hex;
     // The splash of the next visit starts in this colour (web/index.html).
