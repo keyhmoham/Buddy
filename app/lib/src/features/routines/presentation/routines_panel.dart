@@ -42,6 +42,12 @@ final routinesProvider = FutureProvider.autoDispose.family<List<Map<String, dyna
   return ref.watch(tootiServiceProvider).fetchRoutines(of.space, roomId: of.room);
 });
 
+/// What the room is called, for a page that a link opened.
+final _roomNameProvider = FutureProvider.autoDispose.family<String, RoutinesOf>((ref, of) async {
+  final rooms = await ref.watch(tootiServiceProvider).fetchRoomsForSpace(of.space);
+  return rooms.where((r) => r.id == of.room).firstOrNull?.name ?? '';
+});
+
 /// The routines of a room: lists, creates, edits, pauses and deletes what is
 /// done in it later, or again and again.
 class RoutinesPanel extends ConsumerStatefulWidget {
@@ -211,6 +217,7 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
     final next = _dueSoon;
     final shown = _shown;
     final count = _routines.length;
+    final handed = widget.host.room, room = handed.isEmpty ? ref.watch(_roomNameProvider(_of)).value ?? '' : handed;
     final hasRoutines = !loading && _routines.isNotEmpty;
     return SheetBody(
       inset: EdgeInsets.fromLTRB(gutter, compact ? context.space(8) : context.space(22), gutter, 0),
@@ -220,7 +227,7 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
           PanelHeader(
             title: context.l10n.routines,
             subtitle: context.l10n.scheduledTask(
-              widget.host.room.isEmpty ? context.l10n.room : widget.host.room,
+              room.isEmpty ? context.l10n.room2 : room,
               count,
               count == 1 ? '' : 's',
             ),

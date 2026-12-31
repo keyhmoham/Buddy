@@ -138,6 +138,7 @@ void main() {
           expect(tester.takeException(), isNull);
           expect(browser.visited, [address]);
           expect(find.byType(NotFoundPage), findsNothing);
+          expect(find.textContaining(RegExp(r'Closure|Instance of|\bnull\b')), findsNothing);
         });
       }
 

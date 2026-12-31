@@ -9,6 +9,7 @@ import 'package:tooti/src/features/workspace/presentation/workspace_library.dart
 import 'package:tooti/src/shared/music/music_player_page.dart';
 import 'package:tooti/src/shared/navigation/app_paths.dart';
 
+import '../../fake_tooti_service.dart';
 import '../../features/messengers/fakes.dart';
 import '../../support/fake_browser.dart';
 
@@ -76,6 +77,17 @@ void main() {
         expect(browser.address, dana);
         expect(find.byType(LibraryPanel), findsNothing);
         expect(find.byType(BridgedRoomPage), findsOneWidget);
+      });
+
+      testWidgets('the routines a link opens say which room they are of', (tester) async {
+        const space = FakeTootiService.atlasId;
+        final browser = FakeBrowser(
+          tester,
+          address: AppPaths.roomRoutines('a1', space: space),
+          size: size,
+        );
+        await browser.open();
+        expect(find.textContaining('general · 0'), findsOneWidget);
       });
 
       testWidgets('the player goes by itself when nothing plays', (tester) async {
