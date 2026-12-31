@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../customization/app_style.dart';
 import '../customization/props/props.dart';
 import '../theme/theme_chrome.dart';
+import '../tokens/app_icons.dart';
 import 'app_chip.dart';
 import 'glass_surface.dart';
 import 'page_metrics.dart';
@@ -270,7 +271,8 @@ class SheetTitle extends StatelessWidget {
   );
 }
 
-/// The button at the end of a sheet or a page, as wide as it.
+/// The button at the end of a sheet, a form or a page, as wide as it: what all of
+/// it is for. A page has one; whatever else stands beside it is [quiet].
 class WideButton extends StatelessWidget {
   const WideButton({
     super.key,
@@ -279,6 +281,8 @@ class WideButton extends StatelessWidget {
     this.icon,
     this.quiet = false,
     this.danger = false,
+    this.busy = false,
+    this.onward = false,
   });
   final String label;
   final IconData? icon;
@@ -290,28 +294,60 @@ class WideButton extends StatelessWidget {
   /// Takes something away.
   final bool danger;
 
+  /// It is on its way: a turning ring for its words, and no second press.
+  final bool busy;
+
+  /// It leads into something: an arrow after its words, the way the page reads.
+  final bool onward;
+
+  /// How high it is: easy to hit with a thumb, and the largest thing in a form.
+  static double heightOf(BuildContext context) => math.max(52, context.style(SizeProps.button));
+
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    final style = TextButton.styleFrom(
-      minimumSize: Size.fromHeight(math.max(48, context.style(SizeProps.button))),
-      backgroundColor: quiet ? null : p.soft,
-      foregroundColor: danger
-          ? p.danger
-          : quiet
-          ? p.ink
-          : p.onSoft,
-      shape: context.style.shape(context.style(ShapeProps.button), side: context.style.line(ShapeProps.buttonLine)),
-      textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: context.text.body),
-    );
-    return icon == null
-        ? TextButton(onPressed: onPressed, style: style, child: Text(label))
-        : TextButton.icon(
-            onPressed: onPressed,
-            style: style,
-            icon: Icon(icon!, size: context.iconSize(20)),
-            label: Text(label),
+    final p = context.palette, scheme = Theme.of(context).colorScheme;
+    final size = Size.fromHeight(quiet ? math.max(48, context.style(SizeProps.button)) : heightOf(context));
+    final words = Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: context.text.body);
+    final text = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
+    final content = busy
+        ? SizedBox.square(
+            dimension: 20,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: quiet
+                  ? p.accent
+                  : danger
+                  ? scheme.onError
+                  : null,
+            ),
+          )
+        : icon == null && !onward
+        ? text
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[Icon(icon, size: context.iconSize(20)), SizedBox(width: context.space(8))],
+              Flexible(child: text),
+              if (onward) ...[SizedBox(width: context.space(8)), Icon(AppIcons.arrowRight, size: context.iconSize(20))],
+            ],
           );
+    if (quiet) {
+      return TextButton(
+        onPressed: busy ? null : onPressed,
+        style: TextButton.styleFrom(minimumSize: size, foregroundColor: danger ? p.danger : p.ink, textStyle: words),
+        child: content,
+      );
+    }
+    return FilledButton(
+      onPressed: busy ? null : onPressed,
+      style: FilledButton.styleFrom(
+        minimumSize: size,
+        textStyle: words,
+        backgroundColor: danger ? scheme.error : null,
+        foregroundColor: danger ? scheme.onError : null,
+      ),
+      child: content,
+    );
   }
 }
 
@@ -331,7 +367,7 @@ class NothingHere extends StatelessWidget {
           padding: context.insets(const EdgeInsets.fromLTRB(24, 56, 24, 20)),
           child: Column(
             children: [
-              IconTile(icon, size: 64, iconSize: 28),
+              IconRings(child: IconTile(icon, size: 64, iconSize: 28)),
               SizedBox(height: context.space(14)),
               Text(
                 title,

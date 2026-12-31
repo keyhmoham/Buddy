@@ -5,8 +5,7 @@ import '../../../../design/customization/app_style.dart';
 import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_shape.dart';
-import '../../../../design/tokens/theme_roles.dart';
+import '../../../../design/widgets/panel_empty.dart';
 
 /// The conversation could not be read: why, and a way to ask again.
 class MessagesFailed extends StatelessWidget {
@@ -16,77 +15,32 @@ class MessagesFailed extends StatelessWidget {
   final VoidCallback? onRetry;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Center(
-      child: Padding(
-        padding: context.insets(const EdgeInsets.all(28)),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(AppIcons.cloudOff, size: context.iconSize(36), color: scheme.onSurfaceVariant),
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: context.insets(const EdgeInsets.symmetric(vertical: 28)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          PanelEmpty(icon: AppIcons.cloudOff, title: context.l10n.messagesCouldNotLoad, message: reason, warning: true),
+          if (onRetry != null) ...[
             SizedBox(height: context.space(14)),
-            Text(
-              context.l10n.messagesCouldNotLoad,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
-            ),
-            if (reason.isNotEmpty) ...[
-              SizedBox(height: context.space(4)),
-              Text(
-                reason,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
-              ),
-            ],
-            if (onRetry != null) ...[
-              SizedBox(height: context.space(14)),
-              FilledButton.tonal(onPressed: onRetry, child: Text(context.l10n.tryAgain)),
-            ],
+            FilledButton.tonal(onPressed: onRetry, child: Text(context.l10n.tryAgain)),
           ],
-        ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }
 
 class NoMessages extends StatelessWidget {
   const NoMessages({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Center(
-      child: Padding(
-        padding: context.insets(const EdgeInsets.all(28)),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: ShapeDecoration(
-                color: ThemeRoles.wellFill(context),
-                shape: context.style.shape(AppShape.innerOf(context)),
-              ),
-              child: Icon(AppIcons.messagesSquare, size: context.iconSize(30), color: ThemeRoles.wellInk(context)),
-            ),
-            SizedBox(height: context.space(14)),
-            Text(
-              context.l10n.noMessagesYet,
-              style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
-            ),
-            SizedBox(height: context.space(4)),
-            Text(
-              context.l10n.sayHelloOrMentionAnAgent,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => PanelEmpty(
+    icon: AppIcons.messagesSquare,
+    title: context.l10n.noMessagesYet,
+    message: context.l10n.sayHelloOrMentionAnAgent,
+  );
 }
 
 /// Compact "edited · time" affordance; opens the message's earlier wording.

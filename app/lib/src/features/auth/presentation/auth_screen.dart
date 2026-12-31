@@ -20,6 +20,7 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_text_field.dart';
+import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
@@ -546,9 +547,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
                 alignment: AlignmentDirectional.centerEnd,
                 child: TextButton(onPressed: _forgotPassword, child: Text(context.l10n.forgotPassword)),
               ),
-            AuthButton(
+            WideButton(
               label: _creating ? context.l10n.createAccount : context.l10n.logIn,
               busy: busy,
+              onward: true,
               onPressed: _submit,
             ),
             if (_creating) ...[

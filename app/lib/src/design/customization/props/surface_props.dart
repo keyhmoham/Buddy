@@ -96,6 +96,14 @@ abstract final class SurfaceProps {
     },
   );
 
+  static const light = NumberProp(
+    'surface.light',
+    group: PropGroup.surface,
+    rule: Standards.tint,
+    standard: 1,
+    en: 'Light on the main button and card',
+    fa: 'نور دکمه و کارت اصلی',
+  );
   static const cardShadow = NumberProp(
     'surface.shadow_card',
     group: PropGroup.surface,
@@ -164,7 +172,7 @@ abstract final class SurfaceProps {
 
   static final all = <Prop<Object?>>[
     cardOpacity, overlayOpacity, barOpacity, blur, sheen, backdrop, avatarFill, avatarRing, //
-    cardShadow, buttonShadow, floatShadow, barShadow, shadowBlur, shadowX,
+    light, cardShadow, buttonShadow, floatShadow, barShadow, shadowBlur, shadowX,
     shadowY, shadowColor,
   ];
 }

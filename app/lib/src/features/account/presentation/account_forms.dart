@@ -192,6 +192,7 @@ class _IdentityFormState extends State<_IdentityForm> {
       AppTextField(
         controller: handle,
         label: context.l10n.username,
+        icon: AppIcons.at,
         validator: (v) => RegExp(r'^@?[A-Za-z0-9_.-]{2,}$').hasMatch((v ?? '').trim())
             ? null
             : context.l10n.lettersNumbersDotsDashesAndUnderscores,

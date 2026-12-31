@@ -43,6 +43,7 @@ abstract final class DefaultThemePacks {
     changes: ThemeChanges.of(
       [
         ColorProps.recipe.to(PaletteRecipe.tonal),
+        SurfaceProps.light.to(0),
         ColorProps.warning.to(const Color(0xFFB45309)),
         TextProps.titleWeight.to(600),
         TextProps.strongWeight.to(500),
@@ -128,6 +129,7 @@ abstract final class DefaultThemePacks {
     changes: ThemeChanges.of(
       [
         ColorProps.recipe.to(PaletteRecipe.mixed),
+        SurfaceProps.light.to(0),
         SurfaceProps.avatarFill.to(AvatarFill.flat),
         ColorProps.textContrast.to(7),
         ColorProps.shapeContrast.to(4.5),
@@ -208,6 +210,7 @@ abstract final class DefaultThemePacks {
     changes: ThemeChanges.of(
       [
         ColorProps.recipe.to(PaletteRecipe.mixed),
+        SurfaceProps.light.to(0),
         TextProps.titleWeight.to(600),
         TextProps.titleSpacing.to(-.2),
         ...corners(8, button: 4),
@@ -243,6 +246,7 @@ abstract final class DefaultThemePacks {
     changes: ThemeChanges.of(
       [
         ColorProps.recipe.to(PaletteRecipe.mixed),
+        SurfaceProps.light.to(0),
         TextProps.titleSpacing.to(-.4),
         ShapeProps.corners.to(CornerStyle.smooth),
         ...corners(14, button: 12),
@@ -286,6 +290,7 @@ abstract final class DefaultThemePacks {
     changes: ThemeChanges.of(
       [
         ColorProps.recipe.to(PaletteRecipe.mixed),
+        SurfaceProps.light.to(0),
         ColorProps.tint.to(.4),
         TextProps.titleWeight.to(900),
         TextProps.strongWeight.to(800),

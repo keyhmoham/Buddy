@@ -189,7 +189,11 @@ class _McpDirectoryViewState extends ConsumerState<McpDirectoryView> {
           ),
         if (pages != null && pages.hasMore) ...[
           SizedBox(height: context.space(8)),
-          WideButton(label: l10n.showMore, onPressed: pages.loadingMore ? null : ref.read(asked.notifier).more),
+          WideButton(
+            label: l10n.showMore,
+            quiet: true,
+            onPressed: pages.loadingMore ? null : ref.read(asked.notifier).more,
+          ),
         ],
         // Glama's licence: a visible credit on every screen that shows its data.
         if (attributes != null)

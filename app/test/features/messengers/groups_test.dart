@@ -7,6 +7,7 @@ import 'package:tooti/src/data/repositories/messenger_repository.dart';
 import 'package:tooti/src/design/widgets/app_form.dart';
 import 'package:tooti/src/design/widgets/app_text_field.dart';
 import 'package:tooti/src/design/widgets/floating_chat_header.dart';
+import 'package:tooti/src/design/widgets/page_parts.dart';
 import 'package:tooti/src/design/widgets/row_parts.dart';
 import 'package:tooti/src/domain/models/gateway_exception.dart';
 import 'package:tooti/src/domain/models/messenger.dart';
@@ -136,7 +137,7 @@ void main() {
 
     testWidgets('Create stays off until the bridge\'s own rules are met, and says what is missing', (tester) async {
       await openNew(tester);
-      FilledButton create() => tester.widget<FilledButton>(find.byKey(const ValueKey('create-group')));
+      WideButton create() => tester.widget<WideButton>(find.byKey(const ValueKey('create-group')));
       expect(create().onPressed, isNull);
       await tester.enterText(find.byKey(const ValueKey('group-name')), 'Crew');
       await tester.pump();

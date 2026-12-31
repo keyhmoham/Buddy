@@ -7,6 +7,7 @@ import '../standards/contrast.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/design_palette.dart';
 import '../tokens/theme_surface.dart';
+import 'light.dart';
 import 'theme_chrome.dart';
 
 /// The look of everything Material draws by itself, so that a menu, a dialog
@@ -175,7 +176,7 @@ class _MaterialTheme {
       ButtonTone.ink => (p.ink, p.card),
     };
     final filled = fill == null
-        ? button
+        ? button.copyWith(backgroundBuilder: (_, _, child) => LitFill(child: child!))
         : button.copyWith(backgroundColor: ink(fill, ground: true), foregroundColor: ink(onFill!));
     final chipLabel = label.copyWith(fontWeight: fontWeight(style(TextProps.mediumWeight)), color: p.ink);
     final chipLine = style(ShapeProps.chipLine);
@@ -202,7 +203,7 @@ class _MaterialTheme {
           iconSize: icon(22),
           shape: style.shape(style(ShapeProps.button) >= 99 ? 999 : style(ShapeProps.button)),
           splashFactory: splash,
-        ),
+        ).copyWith(backgroundBuilder: (_, _, child) => LitFill(child: child!)),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(

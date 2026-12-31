@@ -45,7 +45,7 @@ class PinnedDesk extends StatelessWidget {
           ),
           child: SoftCard(
             elevated: true,
-            wash: true,
+            lit: true,
             padding: EdgeInsets.zero,
             child: ScrollEdges(
               top: Padding(

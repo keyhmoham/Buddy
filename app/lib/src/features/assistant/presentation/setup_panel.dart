@@ -49,7 +49,7 @@ class SetupPanel extends StatelessWidget {
         Padding(
           padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.lg)),
           child: SoftCard(
-            wash: true,
+            lit: true,
             padding: context.insets(const EdgeInsets.all(AppSpacing.md + 2)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

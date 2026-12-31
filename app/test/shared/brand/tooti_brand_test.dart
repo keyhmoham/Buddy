@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tooti/src/design/customization/default_theme_packs.dart';
 import 'package:tooti/src/design/theme/app_theme.dart';
 import 'package:tooti/src/design/widgets/segmented_tab_bar.dart';
-import 'package:tooti/src/features/auth/presentation/auth_card.dart';
+import 'package:tooti/src/design/widgets/page_parts.dart';
 import 'package:tooti/src/features/auth/presentation/auth_scene.dart';
 import 'package:tooti/src/shared/brand/app_brand.dart';
 import 'package:tooti/src/shared/brand/tooti_parrot.dart';
@@ -71,7 +71,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(TestApp(FakeTootiService()).app);
     await tester.pumpAndSettle();
-    final tabs = find.byType(SegmentedTabBar), button = find.byType(AuthButton);
+    final tabs = find.byType(SegmentedTabBar), button = find.byType(WideButton);
     double middle(String label) => tester.getCenter(find.descendant(of: tabs, matching: find.text(label))).dx;
     final bar = tester.getRect(tabs);
     expect(middle('Log in') - bar.left, moreOrLessEquals(bar.right - middle('Create account'), epsilon: 1));

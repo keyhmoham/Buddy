@@ -20,6 +20,7 @@ class SurfaceBox extends StatelessWidget {
     this.onTap,
     this.accent,
     this.blurs = true,
+    this.gradient,
   });
 
   /// The fill. One that can be seen through is glass.
@@ -37,28 +38,38 @@ class SurfaceBox extends StatelessWidget {
   /// and changes nothing.
   final bool blurs;
 
+  /// Over [color], for a card that stands out.
+  final Gradient? gradient;
+
   @override
   Widget build(BuildContext context) {
     final style = context.style;
     final glass = color.a > 0 && color.a < 1;
     final sigma = glass && blurs ? style(SurfaceProps.blur) : 0.0;
     final sheen = glass ? style(SurfaceProps.sheen) : 0.0;
+    Widget inside = onTap == null
+        ? child
+        : InkWell(
+            onTap: onTap,
+            customBorder: shape,
+            splashFactory: ThemeChrome.splashFactory(context),
+            highlightColor: ThemeChrome.pressHighlight(context, accent: accent),
+            splashColor: ThemeChrome.pressSplash(context, accent: accent),
+            child: child,
+          );
+    if (gradient != null) {
+      inside = Ink(
+        decoration: ShapeDecoration(shape: shape, gradient: gradient),
+        child: inside,
+      );
+    }
     Widget box = Material(
       color: color,
       elevation: 0,
       surfaceTintColor: Colors.transparent,
       shape: shape,
       clipBehavior: Clip.antiAlias,
-      child: onTap == null
-          ? child
-          : InkWell(
-              onTap: onTap,
-              customBorder: shape,
-              splashFactory: ThemeChrome.splashFactory(context),
-              highlightColor: ThemeChrome.pressHighlight(context, accent: accent),
-              splashColor: ThemeChrome.pressSplash(context, accent: accent),
-              child: child,
-            ),
+      child: inside,
     );
     if (sheen > 0) {
       box = CustomPaint(

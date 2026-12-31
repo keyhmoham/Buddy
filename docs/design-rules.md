@@ -44,6 +44,53 @@ every theme, and `test/l10n/persian_audit_test.dart` draws them in Persian.
   menu, field and table is one of [the parts](architecture.md#one-place-for-each-thing),
   so a change to one changes all of them, and a theme reaches everything.
 
+## What makes it beautiful
+
+The look was set by the sign-in page and holds for every page. Beauty here is
+order first and light second: a quiet page with one thing that shines. All of it
+is in the shared parts, so a page gets it by using them and adds nothing itself.
+
+1. **One thing shines.** The main button is lit: a run of the accent with a soft
+   glow under it. Every `FilledButton` and filled round button is, from the theme
+   ✓; `WideButton` is the one at the end of a sheet, a form or a page. Whatever
+   stands beside it is `quiet`, tonal or a text button. Two lit buttons side by
+   side cancel each other out.
+2. **One card stands out.** What a page is about (the balance, the day, the form)
+   may be one `SoftCard(lit: true)`: a breath of the accent at its top, a thin
+   edge and a wide soft shadow. At most one on a page ✓. Lists stay flat; when
+   everything is lifted, nothing is.
+3. **Depth is light, not dirt.** A shadow is wide, faint and in the accent, never
+   a dark line under a box. No page writes a shadow or a gradient of its own for
+   a button or a card.
+4. **What is chosen slides.** The mark of a tab bar, of the navigation and of two
+   halves moves to the new place, it does not jump ✓. A card or a form that gets
+   longer grows (`AnimatedSize`). Movements last 150 to 300 ms, stop for a person
+   who asks for less, and never make anyone wait.
+5. **A field shows its kind.** An email, a password, a phone number and an address
+   have their sign at the start, from `keyboard` and `obscure` alone ✓. Give
+   `icon` where another field has one everybody knows; a field without one is
+   better than a guess. The fill of a field stays grey, so it is seen as a place
+   to write.
+6. **Help stands where it is needed.** "Forgot password?" is under the password,
+   not at the end of the page. The way out of a problem is beside the problem.
+7. **An arrow means onward.** `WideButton(onward: true)` leads into something new,
+   and points the way the page reads. A button that saves or sends has none.
+8. **An empty place is friendly.** Its icon stands in soft rings (`IconRings`), as
+   the parrot does. `NothingHere`, `PanelEmpty` and `SettingsEmpty` do it.
+9. **Tints have colour.** The quiet areas are a light tone of the accent, not a
+   grey, and there is one tone for all of them (`palette.soft`).
+10. **One character.** The parrot speaks on the sign-in page, the creature is the
+    assistant. No other page gets a figure, a pattern or a decoration.
+
+A theme sets how strong the light is (`surface.light`); a flat design such as
+Paper, Fluent or High contrast has none. Words on a lit button keep the contrast
+of the theme along the whole run ✓.
+
+Before adding something for its looks, ask what it tells the person. When the
+answer is nothing, leave it out.
+
+These are held by `test/ui/look_test.dart`.
+
 ## Forms
 
 * **The name of a field stands above it** ✓ and stays there while the person
@@ -55,7 +102,8 @@ every theme, and `test/l10n/persian_audit_test.dart` draws them in Persian.
   `askFirst`.
 * **What is wrong stands at the field**, or above the button when it is about the
   whole form, and what was written stays.
-* **A choice** of two to four short things is `SegmentedTabBar`, of several at
+* **A choice** of two to four short things is `SegmentedTabBar`, of two or three
+  that split a whole card `SegmentedTabBar(even: true)`, of several at
   once `AppChips`, of a long list `SettingsChoiceRow`, which opens a sheet.
 * What most people never change is behind "More options" (`ConsoleFold`).
 
@@ -85,8 +133,8 @@ hold it.
 
 * Colours come from `context.palette` and have a job (`card`, `ink`, `soft`,
   `strong`), so light, dark and every theme are right without more work.
-* The accent marks what is chosen, what is new and the main button. It is not
-  decoration.
+* The accent marks what is chosen, what is new, the main button and the one card
+  a page is about. It is not decoration.
 * Text has a contrast of 4.5 to 1, marks 3 to 1 ✓. Colour is never the only sign:
   a state also has a word or an icon
   ([WCAG 1.4.1](https://www.w3.org/TR/WCAG22/#use-of-color)).
@@ -106,10 +154,8 @@ where it stays sharp and can move. Change both together.
   name that is written and lifts its wing in front of its eye at a password. It
   never says or keeps anything of a password. As a figure it looks to the form,
   so there it is mirrored.
-* The card of that page is its own (`AuthCard`, `AuthButton`): it is the one
-  thing there, so it is lifted off the page, and on a phone the parrot holds on
-  to its edge. Its two tabs are `SegmentedTabBar(even: true)`, equal halves for
-  a form of two or three. Do not use the glowing button on any other page.
+* On a phone it stands behind the card of the form and holds on to its edge
+  (`AuthCard`).
 * The web splash, the launch screens of Android and iOS and `TootiSplash` are one
   picture on the colour of the page, light and dark; a test holds the colours
   together. A phone cannot know the theme picked in the app before it runs, so

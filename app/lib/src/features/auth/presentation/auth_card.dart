@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../design/customization/app_style.dart';
 import '../../../design/customization/props/props.dart';
-import '../../../design/standards/contrast.dart';
 import '../../../design/theme/theme_chrome.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/glass_surface.dart';
+import '../../../design/widgets/soft_card.dart';
 
-/// The card of the sign-in form: the one thing on its page, so it is lifted off it, with a breath of the accent at
-/// its top. With [perch] the parrot holds on to its upper edge there, that far from its end.
+/// The card of the sign-in form. With [perch] the parrot holds on to its upper edge there, that far from its end.
 class AuthCard extends StatelessWidget {
   const AuthCard({super.key, required this.child, this.perch, this.foot = 1});
 
@@ -19,67 +15,37 @@ class AuthCard extends StatelessWidget {
   final double foot;
 
   @override
-  Widget build(BuildContext context) {
-    final p = context.palette, dark = Theme.of(context).brightness == Brightness.dark;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        DecoratedBox(
-          decoration: ShapeDecoration(
-            shape: context.style.shape(
-              context.style(ShapeProps.card),
-              side: BorderSide(color: p.accent.withValues(alpha: dark ? .16 : .1)),
-            ),
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color.alphaBlend(p.accent.withValues(alpha: dark ? .1 : .06), p.card),
-                p.card,
-              ],
-              stops: const [0, .45],
-            ),
-            shadows: [
-              BoxShadow(
-                color: (dark ? Colors.black : p.accent).withValues(alpha: dark ? .4 : .13),
-                blurRadius: 40,
-                offset: const Offset(0, 18),
-                spreadRadius: -8,
-              ),
-            ],
-          ),
-          child: OnCard(
-            true,
-            child: Padding(
-              padding: context.insets(const EdgeInsets.fromLTRB(20, 24, 20, 16)),
-              child: AnimatedSize(
-                duration: context.motion(220),
-                curve: context.motionCurve,
-                alignment: Alignment.topCenter,
-                child: child,
-              ),
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      SoftCard(
+        lit: true,
+        corners: BorderRadius.circular(context.style(ShapeProps.card)),
+        padding: context.insets(const EdgeInsets.fromLTRB(20, 24, 20, 16)),
+        child: AnimatedSize(
+          duration: context.motion(220),
+          curve: context.motionCurve,
+          alignment: Alignment.topCenter,
+          child: child,
+        ),
+      ),
+      if (perch case final from?)
+        PositionedDirectional(
+          top: -7 * foot,
+          end: from - (_Feet.width / 2 - 10) * foot,
+          child: IgnorePointer(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: context.motion(760),
+              // It has to be up before it can hold on.
+              curve: const Interval(.6, 1, curve: Curves.easeOutBack),
+              builder: (context, t, child) => Transform.scale(scaleY: t, alignment: Alignment.topCenter, child: child),
+              child: CustomPaint(size: Size(_Feet.width * foot, _Feet.height * foot), painter: const _Feet()),
             ),
           ),
         ),
-        if (perch case final from?)
-          PositionedDirectional(
-            top: -7 * foot,
-            end: from - (_Feet.width / 2 - 10) * foot,
-            child: IgnorePointer(
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: 1),
-                duration: context.motion(760),
-                // It has to be up before it can hold on.
-                curve: const Interval(.6, 1, curve: Curves.easeOutBack),
-                builder: (context, t, child) =>
-                    Transform.scale(scaleY: t, alignment: Alignment.topCenter, child: child),
-                child: CustomPaint(size: Size(_Feet.width * foot, _Feet.height * foot), painter: const _Feet()),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
+    ],
+  );
 }
 
 /// Two feet with three toes each, bent over an edge.
@@ -119,70 +85,4 @@ class _Feet extends CustomPainter {
 
   @override
   bool shouldRepaint(_Feet old) => false;
-}
-
-/// The one button of the form, in the light of the accent, with the way on after its name.
-class AuthButton extends StatelessWidget {
-  const AuthButton({super.key, required this.label, required this.busy, required this.onPressed});
-
-  final String label;
-  final bool busy;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    // As much of the accent as its words can be read on.
-    final bright = firstShade(p.accent, p.unread, (c) => contrastRatio(c, p.onUnread) >= 4.5);
-    final shape = context.style.shape(context.style(ShapeProps.button));
-    return AnimatedOpacity(
-      opacity: busy ? .7 : 1,
-      duration: context.motion(160),
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          shape: shape,
-          gradient: LinearGradient(
-            begin: AlignmentDirectional.topStart,
-            end: AlignmentDirectional.bottomEnd,
-            colors: [bright, Color.lerp(bright, p.unread, .7)!],
-          ),
-          shadows: [
-            BoxShadow(
-              color: p.accent.withValues(alpha: .3),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-              spreadRadius: -4,
-            ),
-          ],
-        ),
-        child: SizedBox(
-          width: double.infinity,
-          height: 52,
-          child: FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.transparent,
-              disabledBackgroundColor: Colors.transparent,
-              foregroundColor: p.onUnread,
-              disabledForegroundColor: p.onUnread,
-              shadowColor: Colors.transparent,
-              shape: shape,
-              side: BorderSide.none,
-              textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: context.text.lead),
-            ),
-            onPressed: busy ? null : onPressed,
-            child: busy
-                ? SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2, color: p.onUnread))
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                      SizedBox(width: context.space(8)),
-                      Icon(AppIcons.arrowRight, size: context.iconSize(20)),
-                    ],
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../customization/app_style.dart';
 import '../customization/props/props.dart';
+import '../theme/light.dart';
 import '../theme/theme_chrome.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/app_shape.dart';
@@ -47,6 +48,42 @@ class IconTile extends StatelessWidget {
             ? p.onWarningSoft
             : p.onSoft,
       ),
+    );
+  }
+}
+
+/// The rings round a picture that stands alone, as they are round the parrot of
+/// the sign-in page: an empty place is quiet, not broken.
+class IconRings extends StatelessWidget {
+  const IconRings({super.key, required this.child, this.size = 64, this.color});
+  final Widget child;
+
+  /// How large [child] is.
+  final double size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = context.style, light = style.light;
+    if (light <= 0) return child;
+    final tint = color ?? context.palette.accent;
+    Widget ring(double grow, double alpha) => Positioned(
+      left: -grow,
+      right: -grow,
+      top: -grow,
+      bottom: -grow,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: tint.withValues(alpha: alpha * light),
+          shape: style.shape((size + 2 * grow) * style(ShapeProps.iconTile)),
+        ),
+      ),
+    );
+    // The inner ring takes room, the outer one lies under what is around.
+    final near = size * .16;
+    return Padding(
+      padding: EdgeInsets.all(near),
+      child: Stack(clipBehavior: Clip.none, children: [ring(size * .34, .05), ring(near, .07), child]),
     );
   }
 }

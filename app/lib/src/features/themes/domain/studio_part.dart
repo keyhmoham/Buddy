@@ -55,6 +55,7 @@ enum StudioPart {
       ShapeProps.button,
       SizeProps.button,
       SpaceProps.button,
+      SurfaceProps.light,
       SurfaceProps.buttonShadow,
       ColorProps.unread,
     ],

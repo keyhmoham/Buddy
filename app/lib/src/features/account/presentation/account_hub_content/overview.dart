@@ -157,7 +157,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
     );
 
     return SoftCard(
-      wash: true,
+      lit: true,
       padding: context.insets(const EdgeInsets.all(AppSpacing.md + 2)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

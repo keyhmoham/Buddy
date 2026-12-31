@@ -125,6 +125,7 @@ Future<void> showStandard(BuildContext context, Prop<Object?> prop) {
         WideButton(
           label: source.title,
           icon: AppIcons.externalLink,
+          quiet: true,
           onPressed: () => launchUrl(Uri.parse(source.url), mode: LaunchMode.externalApplication),
         ),
     ],
