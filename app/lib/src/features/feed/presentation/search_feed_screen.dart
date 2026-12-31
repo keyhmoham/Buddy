@@ -28,6 +28,7 @@ import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/workspace_panel_motion.dart';
 import '../../../domain/models/chat_summary.dart';
+import '../../../shared/brand/app_brand.dart';
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
 import '../../../shared/widgets/floating_app_bar_layout.dart';
@@ -229,7 +230,7 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen> with Ticker
           ColorProps.feed,
           child: ExploreSearchHeader(
             controller: exploreSearch,
-            title: PageTop(title: context.l10n.explore, actions: [_bell()]),
+            title: PageTop(title: context.l10n.explore, leading: const TootiLogo(), actions: [_bell()]),
           ),
         ),
         child: SingleChildScrollView(
@@ -322,7 +323,10 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen> with Ticker
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(context.l10n.couldNotOpenDecillionAssistant3(errorText(read.error!), Brand.shown), textAlign: TextAlign.center),
+                Text(
+                  context.l10n.couldNotOpenDecillionAssistant3(errorText(read.error!), Brand.shown),
+                  textAlign: TextAlign.center,
+                ),
                 SizedBox(height: context.space(12)),
                 FilledButton(onPressed: () => ref.invalidate(assistantChatProvider), child: Text(context.l10n.retry)),
               ],
@@ -574,7 +578,7 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen> with Ticker
           context.metrics.gutter,
           0,
         ),
-        top: PageTop(title: context.l10n.you, actions: [_bell()]),
+        top: PageTop(title: context.l10n.you, leading: const TootiLogo(), actions: [_bell()]),
         child: PlaceAccent(
           ColorProps.settings,
           child: YouSettingsTab(

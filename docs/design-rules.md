@@ -148,8 +148,8 @@ The parrot has one drawing, `tool/logo/render.js`, which writes every icon and
 launch picture, and the same lines in the app (`shared/brand/tooti_bird.dart`),
 where it stays sharp and can move. Change both together.
 
-* `TootiLogo` is the sign before a title: on the Chats tab, and beside the name
-  (`AppBrand`). It is not mirrored in Persian and not in the accent.
+* `TootiLogo` is the sign before a title: on the three tabs of home (Chats,
+  Explore, You), and beside the name (`AppBrand`). No other page has it. It is not mirrored in Persian and not in the accent.
 * `TootiParrot` is the one that lives, on the sign-in page only: it repeats the
   name that is written and lifts its wing in front of its eye at a password. It
   never says or keeps anything of a password. As a figure it looks to the form,

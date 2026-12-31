@@ -17,7 +17,7 @@ class PageTop extends StatelessWidget {
   const PageTop({super.key, required this.title, this.leading, this.actions = const []});
   final String title;
 
-  /// Before the name: the logo, on the app's first page.
+  /// Before the name: the logo, on the tabs of home.
   final Widget? leading;
   final List<Widget> actions;
 

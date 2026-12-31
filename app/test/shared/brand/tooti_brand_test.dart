@@ -3,11 +3,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/app/app_shell.dart';
 import 'package:tooti/src/design/customization/default_theme_packs.dart';
 import 'package:tooti/src/design/theme/app_theme.dart';
 import 'package:tooti/src/design/widgets/segmented_tab_bar.dart';
 import 'package:tooti/src/design/widgets/page_parts.dart';
 import 'package:tooti/src/features/auth/presentation/auth_scene.dart';
+import 'package:tooti/src/features/feed/presentation/home_tab_bar.dart';
 import 'package:tooti/src/shared/brand/app_brand.dart';
 import 'package:tooti/src/shared/brand/tooti_parrot.dart';
 
@@ -85,19 +87,32 @@ void main() {
     expect(find.text('Verify email'), findsOneWidget);
   });
 
-  testWidgets('the logo stands before the name of the chats page, on its start side', (tester) async {
-    for (final (lang, title) in [('en', 'Chats'), ('fa', 'گفتگوها')]) {
-      SharedPreferences.setMockInitialValues({'tooti.theme': '{"locale":"$lang"}'});
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final app = TestApp(FakeTootiService())..signIn();
-      await tester.pumpWidget(KeyedSubtree(key: ValueKey(lang), child: app.app));
-      await tester.pumpAndSettle();
-      final logo = tester.getCenter(find.byType(TootiLogo).first);
-      final name = tester.getCenter(find.text(title).first);
-      expect(logo.dy, moreOrLessEquals(name.dy, epsilon: 4), reason: lang);
-      expect(logo.dx, lang == 'fa' ? greaterThan(name.dx) : lessThan(name.dx), reason: lang);
+  testWidgets('the logo stands before the name of every tab of home, on its start side', (tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1;
+    for (final (lang, titles) in [
+      ('en', ['Chats', 'Explore', 'You']),
+      ('fa', ['گفتگوها', 'کاوش', 'شما']),
+    ]) {
+      for (final size in const [Size(390, 844), Size(1280, 800)]) {
+        final where = '$lang ${size.width}';
+        SharedPreferences.setMockInitialValues({'tooti.theme': '{"locale":"$lang"}'});
+        tester.view.physicalSize = size;
+        final app = TestApp(FakeTootiService())..signIn();
+        await tester.pumpWidget(KeyedSubtree(key: ValueKey(where), child: app.app));
+        await tester.pumpAndSettle();
+        final tabs = find.byType(size.width < 600 ? HomeTabBar : AppRail);
+        for (final title in titles) {
+          await tester.tap(find.descendant(of: tabs, matching: find.text(title)));
+          await tester.pumpAndSettle();
+          final top = find.widgetWithText(PageTop, title);
+          expect(top, findsOneWidget, reason: '$where $title');
+          final logo = tester.getCenter(find.descendant(of: top, matching: find.byType(TootiLogo)));
+          final name = tester.getCenter(find.descendant(of: top, matching: find.text(title)));
+          expect(logo.dy, moreOrLessEquals(name.dy, epsilon: 4), reason: '$where $title');
+          expect(logo.dx, lang == 'fa' ? greaterThan(name.dx) : lessThan(name.dx), reason: '$where $title');
+        }
+      }
     }
   });
 
