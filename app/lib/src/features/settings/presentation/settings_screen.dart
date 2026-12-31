@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/platform/platform_mode.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/error_text.dart';
 import '../../../core/utils/format_bytes.dart';
@@ -35,6 +36,7 @@ import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/settings_kit.dart';
 import '../../../shared/brand/app_brand.dart';
+import '../../../shared/links/legal_links.dart';
 import '../../../shared/links/marketing_links.dart';
 import '../../../shared/navigation/app_paths.dart';
 import '../../../shared/navigation/app_routes.dart';

@@ -2070,6 +2070,8 @@
   "whoCanReachYou": "چه کسی می‌تواند به شما پیام دهد",
   "appliesToEveryoneWhoIsNot": "برای همه‌ی کسانی که از قبل در مخاطبان شما نیستند اعمال می‌شود.",
   "privacy": "حریم خصوصی",
+  "termsOfUse": "شرایط استفاده",
+  "support": "پشتیبانی",
   "muteAChatOrRoomFrom": "برای بی‌صدا کردن اعلان‌های یک گفتگو یا اتاق، از منوی آن بی‌صدایش کنید.",
   "roomsAndChatsAreMutedUnmute": "{mutedSpaces} اتاق و {mutedPeers} گفتگو بی‌صدا هستند. از منوی هر گفتگو صدادارشان کنید.",
   "window": "پنجره",

@@ -36,6 +36,15 @@ server {
         add_header Cache-Control "public, max-age=86400";
         try_files $uri @app;
     }
+    # The reading pages beside it (privacy, terms, support...): the addresses the app stores and Google are given.
+    location ~ ^/(privacy|terms|support|how-it-works|pricing)(\.html)?$ {
+        add_header Cache-Control "no-cache";
+        try_files /$1.html =404;
+    }
+    location ~ ^/pages\.(css|js)$ {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
     # Anything else was an address of the app (sign-in returns, invites, /oauth.html, /sso/complete...): same path on the app's address.
     location / {
         return 302 ${TOOTI_APP_URL}$request_uri;
