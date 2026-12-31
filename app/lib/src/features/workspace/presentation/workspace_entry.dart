@@ -15,9 +15,15 @@ final _workspace = DeferredLoader(() => workspace.loadLibrary());
 Future<void> loadWorkspace() async => _workspace.ensure();
 
 /// The search over Tooti, or over the space [spaceId].
-Widget searchPage({String query = '', String spaceId = '', String name = ''}) => DeferredDestination(
+Widget searchPage({
+  String query = '',
+  String spaceId = '',
+  String name = '',
+  String tab = '',
+  void Function(String query, String tab)? onAsked,
+}) => DeferredDestination(
   loader: _workspace,
-  builder: (_) => workspace.SearchPage(query: query, spaceId: spaceId, name: name),
+  builder: (_) => workspace.SearchPage(query: query, spaceId: spaceId, name: name, tab: tab, onAsked: onAsked),
 );
 
 /// The profile of a person, an agent, an app, a space or a room; [section]

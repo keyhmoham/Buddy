@@ -15,8 +15,7 @@ T _$identity<T>(T value) => value;
 mixin _$Today {
 
  Map<String, dynamic> get brief; List<Map<String, dynamic>> get tasks;/// False on a node without proactive work: nothing to show.
- bool get available; bool get loaded;/// The part the person opened.
- TodayFilter? get picked;
+ bool get available; bool get loaded;
 /// Create a copy of Today
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,16 +26,16 @@ $TodayCopyWith<Today> get copyWith => _$TodayCopyWithImpl<Today>(this as Today, 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Today&&const DeepCollectionEquality().equals(other.brief, brief)&&const DeepCollectionEquality().equals(other.tasks, tasks)&&(identical(other.available, available) || other.available == available)&&(identical(other.loaded, loaded) || other.loaded == loaded)&&(identical(other.picked, picked) || other.picked == picked));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Today&&const DeepCollectionEquality().equals(other.brief, brief)&&const DeepCollectionEquality().equals(other.tasks, tasks)&&(identical(other.available, available) || other.available == available)&&(identical(other.loaded, loaded) || other.loaded == loaded));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(brief),const DeepCollectionEquality().hash(tasks),available,loaded,picked);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(brief),const DeepCollectionEquality().hash(tasks),available,loaded);
 
 @override
 String toString() {
-  return 'Today(brief: $brief, tasks: $tasks, available: $available, loaded: $loaded, picked: $picked)';
+  return 'Today(brief: $brief, tasks: $tasks, available: $available, loaded: $loaded)';
 }
 
 
@@ -47,7 +46,7 @@ abstract mixin class $TodayCopyWith<$Res>  {
   factory $TodayCopyWith(Today value, $Res Function(Today) _then) = _$TodayCopyWithImpl;
 @useResult
 $Res call({
- Map<String, dynamic> brief, List<Map<String, dynamic>> tasks, bool available, bool loaded, TodayFilter? picked
+ Map<String, dynamic> brief, List<Map<String, dynamic>> tasks, bool available, bool loaded
 });
 
 
@@ -64,14 +63,13 @@ class _$TodayCopyWithImpl<$Res>
 
 /// Create a copy of Today
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? brief = null,Object? tasks = null,Object? available = null,Object? loaded = null,Object? picked = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? brief = null,Object? tasks = null,Object? available = null,Object? loaded = null,}) {
   return _then(_self.copyWith(
 brief: null == brief ? _self.brief : brief // ignore: cast_nullable_to_non_nullable
 as Map<String, dynamic>,tasks: null == tasks ? _self.tasks : tasks // ignore: cast_nullable_to_non_nullable
 as List<Map<String, dynamic>>,available: null == available ? _self.available : available // ignore: cast_nullable_to_non_nullable
 as bool,loaded: null == loaded ? _self.loaded : loaded // ignore: cast_nullable_to_non_nullable
-as bool,picked: freezed == picked ? _self.picked : picked // ignore: cast_nullable_to_non_nullable
-as TodayFilter?,
+as bool,
   ));
 }
 
@@ -156,10 +154,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, dynamic> brief,  List<Map<String, dynamic>> tasks,  bool available,  bool loaded,  TodayFilter? picked)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, dynamic> brief,  List<Map<String, dynamic>> tasks,  bool available,  bool loaded)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Today() when $default != null:
-return $default(_that.brief,_that.tasks,_that.available,_that.loaded,_that.picked);case _:
+return $default(_that.brief,_that.tasks,_that.available,_that.loaded);case _:
   return orElse();
 
 }
@@ -177,10 +175,10 @@ return $default(_that.brief,_that.tasks,_that.available,_that.loaded,_that.picke
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, dynamic> brief,  List<Map<String, dynamic>> tasks,  bool available,  bool loaded,  TodayFilter? picked)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, dynamic> brief,  List<Map<String, dynamic>> tasks,  bool available,  bool loaded)  $default,) {final _that = this;
 switch (_that) {
 case _Today():
-return $default(_that.brief,_that.tasks,_that.available,_that.loaded,_that.picked);case _:
+return $default(_that.brief,_that.tasks,_that.available,_that.loaded);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -197,10 +195,10 @@ return $default(_that.brief,_that.tasks,_that.available,_that.loaded,_that.picke
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, dynamic> brief,  List<Map<String, dynamic>> tasks,  bool available,  bool loaded,  TodayFilter? picked)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, dynamic> brief,  List<Map<String, dynamic>> tasks,  bool available,  bool loaded)?  $default,) {final _that = this;
 switch (_that) {
 case _Today() when $default != null:
-return $default(_that.brief,_that.tasks,_that.available,_that.loaded,_that.picked);case _:
+return $default(_that.brief,_that.tasks,_that.available,_that.loaded);case _:
   return null;
 
 }
@@ -212,7 +210,7 @@ return $default(_that.brief,_that.tasks,_that.available,_that.loaded,_that.picke
 
 
 class _Today extends Today {
-  const _Today({final  Map<String, dynamic> brief = const {}, final  List<Map<String, dynamic>> tasks = const [], this.available = false, this.loaded = false, this.picked}): _brief = brief,_tasks = tasks,super._();
+  const _Today({final  Map<String, dynamic> brief = const {}, final  List<Map<String, dynamic>> tasks = const [], this.available = false, this.loaded = false}): _brief = brief,_tasks = tasks,super._();
   
 
  final  Map<String, dynamic> _brief;
@@ -232,8 +230,6 @@ class _Today extends Today {
 /// False on a node without proactive work: nothing to show.
 @override@JsonKey() final  bool available;
 @override@JsonKey() final  bool loaded;
-/// The part the person opened.
-@override final  TodayFilter? picked;
 
 /// Create a copy of Today
 /// with the given fields replaced by the non-null parameter values.
@@ -245,16 +241,16 @@ _$TodayCopyWith<_Today> get copyWith => __$TodayCopyWithImpl<_Today>(this, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Today&&const DeepCollectionEquality().equals(other._brief, _brief)&&const DeepCollectionEquality().equals(other._tasks, _tasks)&&(identical(other.available, available) || other.available == available)&&(identical(other.loaded, loaded) || other.loaded == loaded)&&(identical(other.picked, picked) || other.picked == picked));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Today&&const DeepCollectionEquality().equals(other._brief, _brief)&&const DeepCollectionEquality().equals(other._tasks, _tasks)&&(identical(other.available, available) || other.available == available)&&(identical(other.loaded, loaded) || other.loaded == loaded));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_brief),const DeepCollectionEquality().hash(_tasks),available,loaded,picked);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_brief),const DeepCollectionEquality().hash(_tasks),available,loaded);
 
 @override
 String toString() {
-  return 'Today(brief: $brief, tasks: $tasks, available: $available, loaded: $loaded, picked: $picked)';
+  return 'Today(brief: $brief, tasks: $tasks, available: $available, loaded: $loaded)';
 }
 
 
@@ -265,7 +261,7 @@ abstract mixin class _$TodayCopyWith<$Res> implements $TodayCopyWith<$Res> {
   factory _$TodayCopyWith(_Today value, $Res Function(_Today) _then) = __$TodayCopyWithImpl;
 @override @useResult
 $Res call({
- Map<String, dynamic> brief, List<Map<String, dynamic>> tasks, bool available, bool loaded, TodayFilter? picked
+ Map<String, dynamic> brief, List<Map<String, dynamic>> tasks, bool available, bool loaded
 });
 
 
@@ -282,14 +278,13 @@ class __$TodayCopyWithImpl<$Res>
 
 /// Create a copy of Today
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? brief = null,Object? tasks = null,Object? available = null,Object? loaded = null,Object? picked = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? brief = null,Object? tasks = null,Object? available = null,Object? loaded = null,}) {
   return _then(_Today(
 brief: null == brief ? _self._brief : brief // ignore: cast_nullable_to_non_nullable
 as Map<String, dynamic>,tasks: null == tasks ? _self._tasks : tasks // ignore: cast_nullable_to_non_nullable
 as List<Map<String, dynamic>>,available: null == available ? _self.available : available // ignore: cast_nullable_to_non_nullable
 as bool,loaded: null == loaded ? _self.loaded : loaded // ignore: cast_nullable_to_non_nullable
-as bool,picked: freezed == picked ? _self.picked : picked // ignore: cast_nullable_to_non_nullable
-as TodayFilter?,
+as bool,
   ));
 }
 

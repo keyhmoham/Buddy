@@ -38,7 +38,7 @@ class NotificationsBell extends ConsumerWidget {
     icon: AppIcons.bell,
     tooltip: context.l10n.notifications,
     count: ref.watch(unreadNotificationsProvider),
-    onPressed: () => unawaited(AppRoutes.current.open(context, AppPaths.notifications)),
+    onPressed: () => unawaited(AppRoutes.current.open(context, AppPaths.notifications())),
   );
 }
 
@@ -46,7 +46,15 @@ class NotificationsBell extends ConsumerWidget {
 /// one, **Invites** the invitations to projects that wait for an answer. A
 /// message leads to its space, an invitation to its tab.
 class NotificationsPage extends ConsumerStatefulWidget {
-  const NotificationsPage({super.key});
+  const NotificationsPage({super.key, this.tab = '', this.onTab});
+
+  /// The tab it is on: [invites], or all of them for any other word.
+  final String tab;
+
+  /// The person went to another tab.
+  final ValueChanged<String>? onTab;
+
+  static const invites = 'invites';
 
   @override
   ConsumerState<NotificationsPage> createState() => _NotificationsPageState();
@@ -76,7 +84,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final body = _NotificationsBody(onSelect: (note) => unawaited(_open(note)));
+    final body = _NotificationsBody(tab: widget.tab, onTab: widget.onTab, onSelect: (note) => unawaited(_open(note)));
     return AppSheetScope.inBottomSheetOf(context)
         ? body
         : SafeArea(
@@ -86,7 +94,9 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
 }
 
 class _NotificationsBody extends ConsumerStatefulWidget {
-  const _NotificationsBody({required this.onSelect});
+  const _NotificationsBody({required this.tab, required this.onTab, required this.onSelect});
+  final String tab;
+  final ValueChanged<String>? onTab;
   final ValueChanged<AppNotification> onSelect;
   @override
   ConsumerState<_NotificationsBody> createState() => _NotificationsBodyState();
@@ -96,8 +106,18 @@ class _NotificationsBodyState extends ConsumerState<_NotificationsBody> {
   /// An answer to an invitation is on its way.
   bool _answering = false;
 
-  /// 0 = All, 1 = Invites.
-  int _tab = 0;
+  late bool _invited = widget.tab == NotificationsPage.invites;
+
+  @override
+  void didUpdateWidget(_NotificationsBody old) {
+    super.didUpdateWidget(old);
+    if (widget.tab != old.tab) _invited = widget.tab == NotificationsPage.invites;
+  }
+
+  void _show({required bool invites}) {
+    setState(() => _invited = invites);
+    widget.onTab?.call(invites ? NotificationsPage.invites : '');
+  }
 
   Future<void> _answer(Invitation invitation, {required bool accept}) async {
     if (_answering) return;
@@ -113,7 +133,7 @@ class _NotificationsBodyState extends ConsumerState<_NotificationsBody> {
   }
 
   void _onNotificationTap(AppNotification note) {
-    if (note.kind == 'invite') return setState(() => _tab = 1);
+    if (note.kind == 'invite') return _show(invites: true);
     widget.onSelect(note);
   }
 
@@ -130,15 +150,15 @@ class _NotificationsBodyState extends ConsumerState<_NotificationsBody> {
             labels: [context.l10n.all, appL10n.data('Invites')],
             counts: [0, invitations.value?.length ?? 0],
             width: double.infinity,
-            selectedIndex: _tab,
-            onTap: (i) => setState(() => _tab = i),
+            selectedIndex: _invited ? 1 : 0,
+            onTap: (i) => _show(invites: i == 1),
           ),
         ],
       ),
       // Only the open tab: two lists in one sheet would scroll together.
       body: KeyedSubtree(
-        key: ValueKey(_tab),
-        child: _tab == 0 ? _all(context, invitations) : _invites(context, invitations),
+        key: ValueKey(_invited),
+        child: _invited ? _invites(context, invitations) : _all(context, invitations),
       ),
     );
   }
@@ -166,9 +186,7 @@ class _NotificationsBodyState extends ConsumerState<_NotificationsBody> {
           n,
           onTap: () => _onNotificationTap(n),
           // An invitation is answered where it is read.
-          accept: n.kind == 'invite' && (invitations.value?.isNotEmpty ?? false)
-              ? () => setState(() => _tab = 1)
-              : null,
+          accept: n.kind == 'invite' && (invitations.value?.isNotEmpty ?? false) ? () => _show(invites: true) : null,
         ),
     ]);
   }

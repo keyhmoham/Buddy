@@ -23,7 +23,7 @@ mixin _ChatListRows on _ChatListBase {
         key: const ValueKey('network-badges'),
         labels: [context.l10n.all, for (final b in badges) b.name],
         selected: badges.indexWhere((b) => b.id == _network) + 1,
-        onSelected: (i) => setState(() => _network = i == 0 ? null : badges[i - 1].id),
+        onSelected: (i) => _pick(ChatFilter.messengers, i == 0 ? null : badges[i - 1].id),
       ),
     );
   }

@@ -28,14 +28,19 @@ import 'look_card.dart';
 import 'prop_editor.dart';
 import 'theme_studio_model.dart';
 
-enum _Tab { feel, colour, style, all }
+/// The tabs of the studio's tools.
+enum StudioTab { feel, colour, style, all }
 
 /// The tools of the studio: a few big ones first, every prop behind the last
 /// tab, and the props of one part while that part is chosen. In a bottom sheet
 /// what is [above] them scrolls away with them.
 class StudioDeck extends StatefulWidget {
-  const StudioDeck({super.key, required this.model, this.above, this.below});
+  const StudioDeck({super.key, required this.model, this.tab = StudioTab.feel, this.onTab, this.above, this.below});
   final ThemeStudioModel model;
+  final StudioTab tab;
+
+  /// The person went to another tab.
+  final ValueChanged<StudioTab>? onTab;
   final Widget? above;
 
   /// Always in reach.
@@ -48,8 +53,19 @@ class StudioDeck extends StatefulWidget {
 class _StudioDeckState extends State<StudioDeck> {
   ThemeStudioModel get _model => widget.model;
   final _search = TextEditingController();
-  _Tab _tab = _Tab.feel;
+  late StudioTab _tab = widget.tab;
   PropGroup _group = PropGroup.color;
+
+  @override
+  void didUpdateWidget(StudioDeck old) {
+    super.didUpdateWidget(old);
+    if (widget.tab != old.tab) _tab = widget.tab;
+  }
+
+  void _pick(StudioTab tab) {
+    setState(() => _tab = tab);
+    widget.onTab?.call(tab);
+  }
 
   @override
   void dispose() {
@@ -81,11 +97,11 @@ class _StudioDeckState extends State<StudioDeck> {
                       inLanguage('All', 'همه'),
                     ],
                     selectedIndex: _tab.index,
-                    onTap: (i) => setState(() => _tab = _Tab.values[i]),
+                    onTap: (i) => _pick(StudioTab.values[i]),
                   )
                 : _partTitle(context, part),
           ),
-          if (_model.scope != StudioScope.all && (part != null || _tab != _Tab.all)) _scopeNote(context),
+          if (_model.scope != StudioScope.all && (part != null || _tab != StudioTab.all)) _scopeNote(context),
         ],
       ),
       body: ListView(
@@ -94,10 +110,10 @@ class _StudioDeckState extends State<StudioDeck> {
         children: part != null
             ? [_editors(part.props)]
             : switch (_tab) {
-                _Tab.feel => _feel(context),
-                _Tab.colour => _colour(context),
-                _Tab.style => _style(context),
-                _Tab.all => _all(context),
+                StudioTab.feel => _feel(context),
+                StudioTab.colour => _colour(context),
+                StudioTab.style => _style(context),
+                StudioTab.all => _all(context),
               },
       ),
       bottom: widget.below,

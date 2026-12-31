@@ -113,7 +113,7 @@ Future<void> dispatchProfileAction(BuildContext context, AccountAction action) {
   final at = appNavigatorKey.currentContext ?? context;
   final path = switch (action) {
     AccountAction.wallet => AppPaths.account(),
-    AccountAction.agents => AppPaths.myAgents,
+    AccountAction.agents => AppPaths.myAgents(),
     AccountAction.devices => AppPaths.devices,
     AccountAction.developer => AppPaths.developer(),
     AccountAction.admin => AppPaths.admin(),

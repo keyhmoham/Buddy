@@ -39,10 +39,14 @@ import 'not_found_page.dart';
 
 /// What the address of a page says, and what the one who opened it knows.
 class PageAt {
-  const PageAt({this.path = const {}, this.query = const {}, this.known});
+  const PageAt(this._context, {this.path = const {}, this.query = const {}, this.known});
 
+  final BuildContext _context;
   final Map<String, String> path, query;
   final Object? known;
+
+  /// The page shows another part of itself, whose address is [to].
+  void move(String to) => AppRoutes.current.move(_context, to, known: known);
 
   String operator [](String name) => path[name] ?? query[name] ?? '';
 
@@ -97,8 +101,13 @@ class OverPage {
     routes: [for (final next in under) next.route(navigator)],
   );
 
+  /// The page as the address says it.
+  Widget child({required Map<String, String> path, required Map<String, String> query, Object? known}) => Builder(
+    builder: (context) => build(PageAt(context, path: path, query: query, known: known)),
+  );
+
   Page<Object?> page(BuildContext context, GoRouterState state) {
-    final child = build(PageAt(path: state.pathParameters, query: state.uri.queryParameters, known: state.extra));
+    final child = this.child(path: state.pathParameters, query: state.uri.queryParameters, known: state.extra);
     return fills
         ? MaterialPage(key: state.pageKey, name: state.uri.path, child: child)
         : PanelPage(
@@ -139,6 +148,21 @@ Widget _profile(String section, PageAt at) =>
 
 String _closeProfile(AppLocalizations l) => l.closeProfile;
 
+/// A page with tabs: the first is at [path] itself, and each of the others has
+/// its name after it.
+List<OverPage> _tabbed(
+  String path,
+  Widget Function(PageAt at) build, {
+  double width = 560,
+  NarrowPanel narrow = NarrowPanel.page,
+  DockedEdge edge = DockedEdge.trailing,
+  bool fills = false,
+  String Function(AppLocalizations l) closeLabel = OverPage._close,
+}) => [
+  for (final path in [path, '$path/:tab'])
+    OverPage(path, build, width: width, narrow: narrow, edge: edge, fills: fills, closeLabel: closeLabel),
+];
+
 /// Every page that opens over a place of the app: the profiles, and the pages
 /// the You page, Explore and a chat lead to.
 List<OverPage> overPages() => [
@@ -157,57 +181,78 @@ List<OverPage> overPages() => [
     narrow: NarrowPanel.sheet,
     closeLabel: (l) => l.closePost,
   ),
-  OverPage(
+  ..._tabbed(
     'store',
     (at) => _later(
       _market,
-      () => Builder(
-        builder: (context) => market.MarketScreen(
-          tab: at['tab'],
-          onTab: (tab) => AppRoutes.current.move(context, AppPaths.store(tab: tab)),
-        ),
-      ),
+      () => market.MarketScreen(tab: at['tab'], onTab: (tab) => at.move(AppPaths.store(tab))),
       accent: ColorProps.market,
     ),
   ),
   OverPage('themes', (_) => _later(_themes, () => themes.ThemesStoreScreen(), accent: ColorProps.market)),
-  OverPage(
+  ..._tabbed(
     'themes/studio',
-    (_) => _later(_studio, () => studio.ThemeStudioScreen()),
+    (at) => _later(
+      _studio,
+      () => studio.ThemeStudioScreen(tab: at['tab'], onTab: (tab) => at.move(AppPaths.themeStudio(tab))),
+    ),
     width: 1240,
     narrow: NarrowPanel.sheet,
   ),
-  OverPage('my-agents', (_) => _later(_myAgents, () => my_agents.MyAgentsPage(), accent: ColorProps.market)),
+  ..._tabbed(
+    'my-agents',
+    (at) => _later(
+      _myAgents,
+      () => my_agents.MyAgentsPage(tab: at['tab'], onTab: (tab) => at.move(AppPaths.myAgents(tab))),
+      accent: ColorProps.market,
+    ),
+  ),
   OverPage('music', (_) => const MusicLibraryPage()),
-  OverPage('following', (_) => const PlaceAccent(ColorProps.feed, child: FollowingPage())),
+  ..._tabbed(
+    'following',
+    (at) => PlaceAccent(
+      ColorProps.feed,
+      child: FollowingPage(tab: at['tab'], onTab: (tab) => at.move(AppPaths.following(tab))),
+    ),
+  ),
   OverPage('channels', (at) => ChannelsPage(choices: at.known is NetworkSearch ? at.known! as NetworkSearch : null)),
-  OverPage('tasks', (_) => const TasksPanel(), closeLabel: (l) => l.closeTasks),
+  ..._tabbed(
+    'tasks',
+    (at) => TasksPanel(tab: at['tab'], onTab: (tab) => at.move(AppPaths.tasks(tab))),
+    closeLabel: (l) => l.closeTasks,
+  ),
   OverPage('requests', (_) => const RequestsPanel(), width: 720, narrow: NarrowPanel.sheet),
-  OverPage(
+  ..._tabbed(
     'widgets',
-    (_) => const WidgetsLibrary(),
+    (at) => WidgetsLibrary(space: at['tab'], onSpace: (space) => at.move(AppPaths.widgets(space))),
     width: 980,
     narrow: NarrowPanel.sheet,
     closeLabel: (l) => l.closeWidgetsLibrary,
   ),
   OverPage('messengers', (_) => settingsPage(SettingsPane.messengers), closeLabel: (l) => l.data('Close messengers')),
-  OverPage(
+  ..._tabbed(
     'notifications',
-    (_) => const NotificationsPage(),
+    (at) => NotificationsPage(tab: at['tab'], onTab: (tab) => at.move(AppPaths.notifications(tab))),
     width: 400,
     edge: DockedEdge.leading,
     narrow: NarrowPanel.lowSheet,
     closeLabel: (l) => l.closeNotifications,
   ),
   OverPage('devices', (_) => _later(_devices, () => devices.DevicesPanel()), narrow: NarrowPanel.sheet),
-  OverPage(
-    'search',
-    (at) =>
-        workspace.searchPage(query: at['q'], spaceId: at['space'], name: at.known is String ? at.known! as String : ''),
-    width: 920,
-    narrow: NarrowPanel.sheet,
-    closeLabel: (l) => l.closeExplore,
-  ),
+  for (final path in const ['search', 'search/:tab', 'search/:scope/:tab'])
+    OverPage(
+      path,
+      (at) => workspace.searchPage(
+        query: at['q'],
+        spaceId: at['space'],
+        name: at.known is String ? at.known! as String : '',
+        tab: [if (at['scope'].isNotEmpty) at['scope'], at['tab']].join('/'),
+        onAsked: (query, tab) => at.move(AppPaths.find(query: query, space: at['space'], tab: tab)),
+      ),
+      width: 920,
+      narrow: NarrowPanel.sheet,
+      closeLabel: (l) => l.closeExplore,
+    ),
   for (final area in AccountArea.values)
     OverPage(
       'account/${area.name}',
@@ -221,24 +266,14 @@ List<OverPage> overPages() => [
       path,
       (at) => _later(
         _developer,
-        () => Builder(
-          builder: (context) => developer.DeveloperConsole(
-            page: at['page'],
-            onPage: (page) => AppRoutes.current.move(context, AppPaths.developer(page)),
-          ),
-        ),
+        () => developer.DeveloperConsole(page: at['page'], onPage: (page) => at.move(AppPaths.developer(page))),
       ),
       fills: true,
     ),
   for (final path in const ['admin', 'admin/:page'])
     OverPage(
       path,
-      (at) => _adminPage(
-        (context) => admin.AdminScreen(
-          page: at['page'],
-          onPage: (page) => AppRoutes.current.move(context, AppPaths.admin(page)),
-        ),
-      ),
+      (at) => _adminPage(() => admin.AdminScreen(page: at['page'], onPage: (page) => at.move(AppPaths.admin(page)))),
       fills: true,
       under: path == 'admin' ? const [] : _adminDetails,
     ),
@@ -262,19 +297,19 @@ final _adminDetails = [
       path,
       (at) => switch (at['page']) {
         'users' => _adminPage(
-          (context) => admin.UserPage(
+          () => admin.UserPage(
             id: at['id'],
             known: at.row,
             tab: at['tab'],
-            onTab: (tab) => AppRoutes.current.move(context, AppPaths.adminUser(at['id'], tab: tab), known: at.known),
+            onTab: (tab) => at.move(AppPaths.adminUser(at['id'], tab: tab)),
           ),
         ),
         'projects' => _adminPage(
-          (context) => admin.ProjectPage(
+          () => admin.ProjectPage(
             id: at['id'],
             known: at.row,
             tab: at['tab'],
-            onTab: (tab) => AppRoutes.current.move(context, AppPaths.adminProject(at['id'], tab: tab), known: at.known),
+            onTab: (tab) => at.move(AppPaths.adminProject(at['id'], tab: tab)),
           ),
         ),
         _ => const NotFoundPage(),
@@ -283,6 +318,4 @@ final _adminDetails = [
     ),
 ];
 
-Widget _adminPage(WidgetBuilder page) => AdminOnly(
-  child: _later(_admin, () => Builder(builder: page), accent: ColorProps.admin),
-);
+Widget _adminPage(Widget Function() page) => AdminOnly(child: _later(_admin, page, accent: ColorProps.admin));

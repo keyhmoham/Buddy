@@ -27,7 +27,13 @@ import 'theme_studio_model.dart';
 /// Every step can be taken back, and the standards keep each of them readable
 /// and easy to use.
 class ThemeStudioScreen extends ConsumerStatefulWidget {
-  const ThemeStudioScreen({super.key});
+  const ThemeStudioScreen({super.key, this.tab = '', this.onTab});
+
+  /// The tab its tools are on, by its name; the first for any other word.
+  final String tab;
+
+  /// The person went to another tab.
+  final ValueChanged<String>? onTab;
 
   @override
   ConsumerState<ThemeStudioScreen> createState() => _ThemeStudioScreenState();
@@ -246,8 +252,7 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
 
   /// The picture over the tools, scrolling away with them. The steps and Save
   /// stay, so a change can be taken back wherever it was made.
-  Widget _narrow(BuildContext context, BoxConstraints box) => StudioDeck(
-    model: _model,
+  Widget _narrow(BuildContext context, BoxConstraints box) => _deck(
     above: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -290,7 +295,15 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
           ),
         ),
       ),
-      SizedBox(width: 400, child: StudioDeck(model: _model)),
+      SizedBox(width: 400, child: _deck()),
     ],
+  );
+
+  Widget _deck({Widget? above, Widget? below}) => StudioDeck(
+    model: _model,
+    tab: StudioTab.values.asNameMap()[widget.tab] ?? StudioTab.feel,
+    onTab: (tab) => widget.onTab?.call(tab == StudioTab.feel ? '' : tab.name),
+    above: above,
+    below: below,
   );
 }

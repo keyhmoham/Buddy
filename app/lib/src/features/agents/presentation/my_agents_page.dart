@@ -14,7 +14,13 @@ import 'agents_screen.dart';
 /// The agents and apps the person made, on two tabs, each with what can be
 /// configured or controlled: chat, edit, start and stop, open.
 class MyAgentsPage extends StatefulWidget {
-  const MyAgentsPage({super.key});
+  const MyAgentsPage({super.key, this.tab = '', this.onTab});
+
+  /// The tab it is on: `apps`, or the agents for any other word.
+  final String tab;
+
+  /// The person went to another tab.
+  final ValueChanged<String>? onTab;
 
   @override
   State<MyAgentsPage> createState() => _MyAgentsPageState();
@@ -22,12 +28,23 @@ class MyAgentsPage extends StatefulWidget {
 
 class _MyAgentsPageState extends State<MyAgentsPage> {
   final _mineKey = GlobalKey<AgentsScreenState>();
-  int _tab = 0;
+  late bool _apps = widget.tab == 'apps';
+
+  @override
+  void didUpdateWidget(MyAgentsPage old) {
+    super.didUpdateWidget(old);
+    if (widget.tab != old.tab) _apps = widget.tab == 'apps';
+  }
+
+  void _pick(bool apps) {
+    setState(() => _apps = apps);
+    widget.onTab?.call(apps ? 'apps' : '');
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final apps = _tab == 1;
+    final apps = _apps;
     return Scaffold(
       appBar: PageAppBar(
         title: Text(inlineText(context, 'Your agents & apps', 'عامل‌ها و برنامه‌های شما')),
@@ -42,7 +59,7 @@ class _MyAgentsPageState extends State<MyAgentsPage> {
       ),
       body: ScrollEdges(
         inset: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
-        top: SegmentedTabBar(labels: [l.agents, l.apps], selectedIndex: _tab, onTap: (i) => setState(() => _tab = i)),
+        top: SegmentedTabBar(labels: [l.agents, l.apps], selectedIndex: apps ? 1 : 0, onTap: (i) => _pick(i == 1)),
         child: AgentsScreen(
           key: _mineKey,
           kind: apps ? MineKind.apps : MineKind.agents,

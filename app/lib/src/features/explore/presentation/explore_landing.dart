@@ -201,7 +201,7 @@ class TodayCard extends ConsumerWidget {
         lit: true,
         padding: EdgeInsets.zero,
         onTap: () async {
-          await AppRoutes.current.open(context, AppPaths.tasks);
+          await AppRoutes.current.open(context, AppPaths.tasks());
           if (context.mounted) await ref.read(todayProvider.notifier).load();
         },
         child: Padding(

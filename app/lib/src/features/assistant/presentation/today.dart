@@ -10,13 +10,18 @@ part 'today.freezed.dart';
 
 /// The parts the day's tasks are shown in, what needs the person first.
 enum TodayFilter {
-  needsYou({'needs_input', 'ready_for_review', 'failed'}),
-  working({'working'}),
-  suggested({'suggested'}),
-  done({'resolved'});
+  needsYou('needs-you', {'needs_input', 'ready_for_review', 'failed'}),
+  working('working', {'working'}),
+  suggested('suggested', {'suggested'}),
+  done('done', {'resolved'});
 
-  const TodayFilter(this.statuses);
+  const TodayFilter(this.address, this.statuses);
+
+  /// What it is called in the address of the page.
+  final String address;
   final Set<String> statuses;
+
+  static TodayFilter? named(String address) => values.where((f) => f.address == address).firstOrNull;
 }
 
 /// The person's day: the brief, their tasks and what waits for them.
@@ -29,9 +34,6 @@ abstract class Today with _$Today {
     /// False on a node without proactive work: nothing to show.
     @Default(false) bool available,
     @Default(false) bool loaded,
-
-    /// The part the person opened.
-    TodayFilter? picked,
   }) = _Today;
 
   const Today._();
@@ -46,10 +48,8 @@ abstract class Today with _$Today {
   int get done => count(TodayFilter.done);
   int get total => [for (final f in TodayFilter.values) count(f)].fold(0, (a, b) => a + b);
 
-  /// The part on screen: the person's pick, else the first with anything in
-  /// it.
-  TodayFilter get filter =>
-      picked ?? TodayFilter.values.firstWhere((f) => count(f) > 0, orElse: () => TodayFilter.needsYou);
+  /// The part to start with: the first with anything in it.
+  TodayFilter get first => TodayFilter.values.firstWhere((f) => count(f) > 0, orElse: () => TodayFilter.needsYou);
 
   Map<String, dynamic> get briefContent => asJsonMap(brief['content']);
 }
@@ -62,8 +62,6 @@ class TodayNotifier extends Notifier<Today> {
     ref.keepRead(load, const LiveInterest({'today'}), unheard: const Duration(minutes: 1));
     return const Today();
   }
-
-  void pick(TodayFilter f) => state = state.copyWith(picked: f);
 
   Future<void> load() async {
     final [tasks, brief] = await Future.wait([_ask('tasks_list'), _ask('brief_today')]);

@@ -59,7 +59,16 @@ part 'messenger_panel/state.dart';
 /// With [dense] chrome and rows shrink for a narrow desktop rail — not for
 /// the full-width mobile chats tab.
 class MessengerPanel extends StatelessWidget {
-  const MessengerPanel({super.key, this.dense = false, this.topContentInset = 0, this.bell});
+  const MessengerPanel({super.key, this.dense = false, this.topContentInset = 0, this.bell, this.tab = '', this.onTab});
+
+  /// The tab the address names: a [ChatFilter] by its name, for the chats of
+  /// one messenger with the messenger after it (`messengers/telegram`), "" for
+  /// all of them. Null where the address says nothing of the list, which stays
+  /// as it was left then.
+  final String? tab;
+
+  /// The person went to another tab.
+  final ValueChanged<String>? onTab;
 
   /// Narrow desktop rail sizing; leave false on the mobile chats tab.
   final bool dense;
@@ -73,12 +82,16 @@ class MessengerPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ScaffoldMessenger(
-    child: _ChatList(dense: dense, topContentInset: topContentInset, bell: bell),
+    child: _ChatList(dense: dense, topContentInset: topContentInset, bell: bell, tab: tab, onTab: onTab),
   );
 }
 
 class _ChatList extends ConsumerStatefulWidget {
-  const _ChatList({this.dense = false, this.topContentInset = 0, this.bell});
+  const _ChatList({this.dense = false, this.topContentInset = 0, this.bell, this.tab, this.onTab});
+
+  /// See [MessengerPanel.tab] and [MessengerPanel.onTab].
+  final String? tab;
+  final ValueChanged<String>? onTab;
 
   /// See [MessengerPanel.bell].
   final Widget? bell;
@@ -97,6 +110,7 @@ class _ChatListState extends _ChatListBase with _ChatListLoading, _ChatListActio
   @override
   void initState() {
     super.initState();
+    _ask(widget.tab);
     final repo = _messengers = ref.read(messengersProvider);
     if (repo != null) {
       _lastRepoSig = _repoSig();
@@ -106,6 +120,12 @@ class _ChatListState extends _ChatListBase with _ChatListLoading, _ChatListActio
       repo.retainLive();
       unawaited(repo.init());
     }
+  }
+
+  @override
+  void didUpdateWidget(_ChatList old) {
+    super.didUpdateWidget(old);
+    if (widget.tab != old.tab) _ask(widget.tab);
   }
 
   @override
@@ -170,7 +190,7 @@ class _ChatListState extends _ChatListBase with _ChatListLoading, _ChatListActio
         _query = '';
       }),
       filterIndex: math.max(0, filters.indexOf(_filter)),
-      onFilter: (i) => setState(() => _filter = filters[i.clamp(0, filters.length - 1)]),
+      onFilter: (i) => _pick(filters[i.clamp(0, filters.length - 1)]),
       filterNames: [for (final f in filters) _filterName(context, f)],
       // Only what is new in all of them: how many chats there are says nothing.
       filterCounts: [for (final f in filters) f == ChatFilter.all ? d.unreadAll : 0],

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../domain/models/chat_summary.dart';
+import '../../features/chats/presentation/chat_list_entries.dart';
 import '../../features/chats/presentation/chat_places.dart';
+import '../../features/explore/presentation/explore_search.dart';
 import '../../features/settings/presentation/settings_entry.dart';
 import '../../features/settings/presentation/settings_pane.dart';
 import '../../features/workspace/presentation/workspace_entry.dart' as workspace;
@@ -17,27 +19,30 @@ import 'place_page.dart';
 /// are the pages that open over any of them.
 List<RouteBase> placeRoutes({required GoRouterPageBuilder home, required List<RouteBase> over}) => [
   GoRoute(path: AppPaths.home, pageBuilder: home, routes: over),
+  // A tab of a list is the same page as the list, and stands before what is
+  // opened from it.
+  for (final path in [
+    for (final tab in AppPlace.chatTabs) AppPaths.chatList(tab),
+    '${AppPaths.chatList(ChatFilter.messengers.name)}/:network',
+    for (final scope in ExploreScope.values)
+      if (scope != ExploreScope.all) AppPaths.search(tab: scope.name),
+  ])
+    GoRoute(path: path, pageBuilder: placeHome),
   GoRoute(
     path: AppPaths.chats,
     pageBuilder: placeHome,
     routes: [
-      _assistant,
+      _assistant(),
       for (final path in const ['spaces/:space', 'spaces/:space/:room', 'spaces/:space/:room/:thread'])
         GoRoute(path: path, pageBuilder: _space),
-      ..._chats,
+      ..._chats(),
     ],
   ),
   GoRoute(
     path: AppPaths.explore,
     pageBuilder: placeHome,
-    routes: [
-      // A chat beside the results it was found in.
-      GoRoute(
-        path: 'chats',
-        redirect: (_, state) => state.uri.path == AppPaths.besideExplore(AppPaths.chats) ? AppPaths.explore : null,
-        routes: [_assistant, ..._chats],
-      ),
-    ],
+    // A chat beside the results it was found in.
+    routes: [_assistant('chats/'), ..._chats('chats/')],
   ),
   GoRoute(
     path: AppPaths.settings,
@@ -71,8 +76,8 @@ Page<void> _beside(GoRouterState state, String key, Widget Function(bool beside)
   child: Builder(builder: (context) => child(PlaceScope.isSplit(context))),
 );
 
-final _assistant = GoRoute(
-  path: 'assistant',
+GoRoute _assistant([String before = '']) => GoRoute(
+  path: '${before}assistant',
   pageBuilder: (context, state) {
     final draft = AssistantDraft.of(state.extra);
     if (PlaceLayout.of(context, AppSection.chats) == PlaceLayout.phone) {
@@ -101,9 +106,10 @@ final _assistant = GoRoute(
   },
 );
 
-final _chats = [
+/// The chats of the person, in Chats or with [before] in front of them.
+List<GoRoute> _chats([String before = '']) => [
   GoRoute(
-    path: ':peer',
+    path: '$before:peer',
     pageBuilder: (context, state) {
       final peer = state.pathParameters['peer']!;
       return _beside(
@@ -114,7 +120,7 @@ final _chats = [
     },
   ),
   GoRoute(
-    path: ':network/:chat',
+    path: '$before:network/:chat',
     pageBuilder: (context, state) {
       final id = state.pathParameters['chat']!;
       return _beside(

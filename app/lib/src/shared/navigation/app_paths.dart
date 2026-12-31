@@ -22,6 +22,10 @@ abstract final class AppPaths {
   static const explore = '/explore';
   static const settings = '/settings';
 
+  /// The list of the chats on its tab [tab], such as `rooms`, or
+  /// `messengers/telegram` for the chats of one messenger.
+  static String chatList([String tab = '']) => _part(chats, tab);
+
   /// The direct chat with the account [peer].
   static String direct(String peer) => _join(['chats', peer]);
 
@@ -44,10 +48,14 @@ abstract final class AppPaths {
     _ => space(chat.spaceId, room: chat.roomId),
   };
 
-  /// [chat], a path of Chats, beside the results of Explore.
-  static String besideExplore(String chat) => '$explore$chat';
+  /// Explore, searched for [query] on its tab [tab]; [only] is what the tab is
+  /// narrowed to.
+  static String search({String query = '', String tab = '', String only = ''}) =>
+      _join(['explore', if (tab.isNotEmpty) tab], {'q': query, 'only': only});
 
-  static String search({String query = '', String tab = ''}) => _join(['explore'], {'q': query, 'tab': tab});
+  /// [chat], a path of Chats, beside the results of Explore it was found in.
+  static String besideExplore(String chat, {String query = '', String tab = '', String only = ''}) =>
+      _join(['explore', ...Uri.parse(chat).pathSegments], {'q': query, 'tab': tab, 'only': only});
 
   /// A page of the settings by its name in the address, such as `appearance`.
   static String setting(String name) => _join(['settings', name]);
@@ -80,25 +88,34 @@ abstract final class AppPaths {
         _ => throw ArgumentError.value(section, 'section'),
       };
 
-  static String store({String tab = ''}) => _join(['store'], {'tab': tab});
+  // The pages with tabs take the name of one; without it they open on their
+  // first.
+
+  static String store([String tab = '']) => _part('/store', tab);
   static const themes = '/themes';
-  static const themeStudio = '/themes/studio';
-  static const myAgents = '/my-agents';
+  static String themeStudio([String tab = '']) => _part('/themes/studio', tab);
+  static String myAgents([String tab = '']) => _part('/my-agents', tab);
   static const music = '/music';
-  static const following = '/following';
+
+  /// What those the person follows posted: everywhere, or in one network.
+  static String following([String network = '']) => _part('/following', network);
   static const channels = '/channels';
-  static const tasks = '/tasks';
+  static String tasks([String tab = '']) => _part('/tasks', tab);
   static const requests = '/requests';
-  static const widgets = '/widgets';
+
+  /// What is pinned: in the person's first space, or in the one with this id.
+  static String widgets([String space = '']) => _part('/widgets', space);
   static const messengers = '/messengers';
-  static const notifications = '/notifications';
+  static String notifications([String tab = '']) => _part('/notifications', tab);
   static const devices = '/devices';
 
   /// A page a theme pack adds to the app.
   static String themePage(String id) => _join(['pages', id]);
 
-  /// The search over the whole of Tooti that Ctrl+K opens, or over one space.
-  static String find({String space = ''}) => _join(['search'], {'space': space});
+  /// The search over the whole of Tooti that Ctrl+K opens, or over one space,
+  /// in the section [tab] of it, such as `users`.
+  static String find({String query = '', String space = '', String tab = ''}) =>
+      _join(['search', ...tab.split('/').where((s) => s.isNotEmpty)], {'q': query, 'space': space});
 
   /// A page of the wallet and the account's papers, such as `usage`.
   static String account([String area = 'wallet']) => _join(['account', area]);
@@ -123,6 +140,10 @@ abstract final class AppPaths {
   /// The name in an address that stands for an id nobody has: `@maya`.
   static ({String id, String name}) idOrName(String segment) =>
       segment.startsWith('@') ? (id: '', name: segment.substring(1)) : (id: segment, name: '');
+
+  /// The part [tab] of the page at [page]: a name, or two with a `/` between.
+  static String _part(String page, String tab) =>
+      tab.isEmpty ? page : _join([...Uri.parse(page).pathSegments, ...tab.split('/')]);
 
   static String _named(String kind, String id, String name, [String space = '']) =>
       _join([kind, id.isNotEmpty ? id : '@${name.replaceFirst('@', '')}'], {'space': space});

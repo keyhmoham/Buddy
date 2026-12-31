@@ -13,6 +13,9 @@ abstract class _ChatListBase extends ConsumerState<_ChatList> {
   /// The messenger badge picked above the list (null: every chat).
   String? _network;
 
+  /// The tab an address asked for, until there are chats to show on it.
+  ({ChatFilter filter, String? network})? _asked;
+
   /// Spaces whose rooms are spread open inside the list.
   final _openSpaces = <String>{};
 
@@ -64,6 +67,7 @@ abstract class _ChatListBase extends ConsumerState<_ChatList> {
 
   void _open(ChatSummary chat);
   void _toggleSpace(String spaceId);
+  void _pick(ChatFilter filter, [String? network]);
   Future<void> _chatMenu(ChatSummary chat, {Offset? at, BuildContext? anchor});
   Derived get _d;
 }

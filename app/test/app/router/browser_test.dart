@@ -222,7 +222,7 @@ void main() {
     final browser = FakeBrowser(tester, address: '/store', size: FakeBrowser.desktop);
     await browser.open();
     await tap(tester, find.text('Agents').last);
-    expect(browser.visited, ['/store?tab=agents']);
+    expect(browser.visited, ['/store/agents']);
   });
 
   testWidgets('the rail leads back to where the person left each part', (tester) async {

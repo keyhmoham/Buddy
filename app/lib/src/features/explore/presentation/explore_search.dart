@@ -224,9 +224,11 @@ class ExploreSearchController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Shows the search of an address: its words, on its tab.
-  void show(String query, ExploreScope scope) {
+  /// Shows the search of an address: its words, on its tab, narrowed to [only]
+  /// (see [chatFilter]).
+  void show(String query, ExploreScope scope, {String only = allChats}) {
     setScope(scope);
+    if (scope == ExploreScope.chats) setChatFilter(only);
     setQuery(query);
   }
 

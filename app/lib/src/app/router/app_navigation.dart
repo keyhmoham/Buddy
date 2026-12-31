@@ -98,7 +98,12 @@ class AppNavigation extends AppRoutes {
       unawaited(_openPlace(context, router, path, chat.direct || chat.isBridged ? chat : chat.spaceName));
       return;
     }
-    go(context, '${here.root.replace(path: AppPaths.besideExplore(path))}', known: chat);
+    final (:query, :tab, :only) = here.ask!;
+    go(
+      context,
+      AppPaths.besideExplore(path, query: query, tab: tab, only: only),
+      known: chat,
+    );
   }
 
   @override

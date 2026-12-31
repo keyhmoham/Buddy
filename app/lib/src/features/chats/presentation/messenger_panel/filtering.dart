@@ -9,6 +9,38 @@ mixin _ChatListFiltering on _ChatListBase {
       if (_count(f) > 0) f,
   ];
 
+  /// Shows the tab [address] names (see [MessengerPanel.tab]) once it has a
+  /// chat to show.
+  void _ask(String? address) {
+    if (address == null) return;
+    final [name, ...rest] = address.split('/');
+    _asked = (filter: ChatFilter.values.asNameMap()[name] ?? ChatFilter.all, network: rest.firstOrNull);
+  }
+
+  /// The person goes to another tab, or to the chats of one messenger on it.
+  @override
+  void _pick(ChatFilter filter, [String? network]) {
+    setState(() {
+      _asked = null;
+      _filter = filter;
+      _network = network;
+    });
+    widget.onTab?.call(filter == ChatFilter.all ? '' : [filter.name, ?network].join('/'));
+  }
+
+  /// Turns to the tab that was asked for, when [list] has something on it.
+  bool _answered(Derived list) {
+    final asked = _asked;
+    if (asked == null) return false;
+    final (:filter, :network) = asked;
+    if (filter != ChatFilter.all && (list.counts[filter] ?? 0) == 0) return false;
+    if (network != null && !list.badges.any((b) => b.id == network)) return false;
+    _asked = null;
+    _filter = filter;
+    _network = network;
+    return true;
+  }
+
   String _filterName(BuildContext context, ChatFilter f) => switch (f) {
     ChatFilter.all => context.l10n.all,
     ChatFilter.personal => context.l10n.personal,
@@ -32,10 +64,12 @@ mixin _ChatListFiltering on _ChatListBase {
         _dConnected == connectedHash &&
         _dFilter == _filter &&
         _dNetwork == _network &&
-        _dQuery == _query) {
+        _dQuery == _query &&
+        !_answered(cached)) {
       return cached;
     }
     var fresh = _derive(bridged, accounts, connected);
+    if (_answered(fresh)) fresh = _derive(bridged, accounts, connected);
     // A tab with no chat left is gone from the bar: the list falls back to All.
     if (_filter != ChatFilter.all && (fresh.counts[_filter] ?? 0) == 0) {
       _filter = ChatFilter.all;

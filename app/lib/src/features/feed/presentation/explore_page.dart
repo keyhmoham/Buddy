@@ -30,7 +30,7 @@ import 'home_tab_bar.dart';
 
 /// What Explore is asked for, as its address says it: the words, and the name
 /// of the tab ("" is the first).
-typedef ExploreAsk = ({String query, String tab});
+typedef ExploreAsk = ({String query, String tab, String only});
 
 /// Explore: its field and tabs stay at the top, and what is new, or what was
 /// found, scrolls under them.
@@ -86,9 +86,9 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
       messengers: ref.read(messengersProvider),
       today: () => ref.read(todayProvider).tasks,
     );
-    _addressed = widget.ask ?? (query: '', tab: '');
+    _addressed = widget.ask ?? (query: '', tab: '', only: '');
     _search
-      ..show(_addressed.query, _scopeOf(_addressed.tab))
+      ..show(_addressed.query, _scopeOf(_addressed.tab), only: _addressed.only)
       ..addListener(_searchChanged);
     _searched = _searchOnPage;
   }
@@ -102,7 +102,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
     _asking?.cancel();
     _addressed = ask;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _search.show(ask.query, _scopeOf(ask.tab));
+      if (mounted) _search.show(ask.query, _scopeOf(ask.tab), only: ask.only);
     });
   }
 
@@ -118,8 +118,11 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
 
   static ExploreScope _scopeOf(String tab) => ExploreScope.values.asNameMap()[tab] ?? ExploreScope.all;
 
-  ExploreAsk get _asked =>
-      (query: _search.query.trim(), tab: _search.scope == ExploreScope.all ? '' : _search.scope.name);
+  ExploreAsk get _asked => (
+    query: _search.query.trim(),
+    tab: _search.scope == ExploreScope.all ? '' : _search.scope.name,
+    only: _search.chatFilter,
+  );
 
   String get _searchOnPage => '${_search.query}\n${_search.scope}\n${_search.chatFilter}';
 
@@ -184,7 +187,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
       child: ExploreLanding(
         search: _search,
         followed: FollowedPreview(
-          onMore: () => unawaited(AppRoutes.current.open(context, AppPaths.following)),
+          onMore: () => unawaited(AppRoutes.current.open(context, AppPaths.following())),
           shown: widget.shown,
         ),
         shown: widget.shown,

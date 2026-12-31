@@ -31,7 +31,14 @@ import 'following_feed.dart';
 
 /// Everything those the person follows posted, in Decillion and on their networks, and the way to post in Decillion.
 class FollowingPage extends ConsumerStatefulWidget {
-  const FollowingPage({super.key});
+  const FollowingPage({super.key, this.tab = '', this.onTab});
+
+  /// Whose posts are shown: Decillion's, one network's, or everyone's for any
+  /// other word.
+  final String tab;
+
+  /// The person went to the posts of another.
+  final ValueChanged<String>? onTab;
 
   @override
   ConsumerState<FollowingPage> createState() => _FollowingPageState();
@@ -42,8 +49,18 @@ class _FollowingPageState extends ConsumerState<FollowingPage> {
 
   FollowingFeedNotifier get _feed => ref.read(followingFeedProvider.notifier);
 
-  /// Whose posts are shown: everyone's, Decillion's or one network's.
-  String _only = '';
+  late String _only = widget.tab;
+
+  @override
+  void didUpdateWidget(FollowingPage old) {
+    super.didUpdateWidget(old);
+    if (widget.tab != old.tab) _only = widget.tab;
+  }
+
+  void _pick(String source) {
+    setState(() => _only = source);
+    widget.onTab?.call(source);
+  }
 
   @override
   void initState() {
@@ -112,7 +129,7 @@ class _FollowingPageState extends ConsumerState<FollowingPage> {
                         },
                     ],
                     selectedIndex: sources.indexOf(only),
-                    onTap: (i) => setState(() => _only = sources[i]),
+                    onTap: (i) => _pick(sources[i]),
                   )
                 : null,
             child: _posts(context, all, failed, pad),

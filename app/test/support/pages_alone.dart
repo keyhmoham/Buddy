@@ -28,7 +28,7 @@ class PagesAlone extends AppNavigation {
     for (final (path, over) in everyOverPage()) {
       final names = _match(path.split('/'), uri.pathSegments);
       if (names == null) continue;
-      final page = over.build(PageAt(path: names, query: uri.queryParameters, known: known));
+      final page = over.child(path: names, query: uri.queryParameters, known: known);
       if (over.fills) return _push(context, page);
       if (MediaQuery.sizeOf(context).width >= Breakpoints.expanded) {
         return showDockedPanel<Object>(context: context, builder: (_) => page, width: over.width, edge: over.edge);
@@ -47,6 +47,12 @@ class PagesAlone extends AppNavigation {
     final pane = _paneAt(Uri.parse(path));
     if (settings != null && pane != null && settings._wide) return settings._show(pane);
     unawaited(open(context, path, known: known));
+  }
+
+  @override
+  void move(BuildContext context, String path, {Object? known}) {
+    // Without an address there is nothing to change: the page has turned.
+    if (AppNavigation.routerOf(context) != null) super.move(context, path, known: known);
   }
 
   @override

@@ -32,7 +32,14 @@ import 'today.dart';
 /// lead; a task that needs input takes an answer; a finished one is resolved
 /// or reopened.
 class TasksPanel extends ConsumerStatefulWidget {
-  const TasksPanel({super.key});
+  const TasksPanel({super.key, this.tab = '', this.onTab});
+
+  /// The part it is on, by its address; for any other word the first with
+  /// anything in it.
+  final String tab;
+
+  /// The person went to another part.
+  final ValueChanged<String>? onTab;
 
   @override
   ConsumerState<TasksPanel> createState() => _TasksPanelState();
@@ -42,6 +49,19 @@ class _TasksPanelState extends ConsumerState<TasksPanel> {
   Today get _day => ref.watch(todayProvider);
   TodayNotifier get _notifier => ref.read(todayProvider.notifier);
   bool _looking = false;
+  late TodayFilter? _picked = TodayFilter.named(widget.tab);
+  TodayFilter get _filter => _picked ?? _day.first;
+
+  @override
+  void didUpdateWidget(TasksPanel old) {
+    super.didUpdateWidget(old);
+    if (widget.tab != old.tab) _picked = TodayFilter.named(widget.tab);
+  }
+
+  void _pick(TodayFilter filter) {
+    setState(() => _picked = filter);
+    widget.onTab?.call(filter.address);
+  }
 
   /// Has the agents look for something to suggest.
   Future<void> _look() async {
@@ -84,8 +104,8 @@ class _TasksPanelState extends ConsumerState<TasksPanel> {
       inset: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
       top: SegmentedTabBar(
         labels: [for (final f in TodayFilter.values) _name(f)],
-        selectedIndex: _day.filter.index,
-        onTap: (i) => _notifier.pick(TodayFilter.values[i]),
+        selectedIndex: _filter.index,
+        onTap: (i) => _pick(TodayFilter.values[i]),
       ),
       child: RefreshIndicator(
         onRefresh: _notifier.load,
@@ -123,7 +143,7 @@ class _TasksPanelState extends ConsumerState<TasksPanel> {
         ),
       ];
     }
-    final filter = _day.filter;
+    final filter = _filter;
     final plan = filter == TodayFilter.needsYou ? _plan() : const <Widget>[];
     final parts = [
       if (plan.isNotEmpty) ...[
@@ -331,7 +351,7 @@ class SuggestionBanner extends ConsumerWidget {
             SizedBox(width: context.space(8)),
             Expanded(
               child: InkWell(
-                onTap: onOpenTasks ?? () => AppRoutes.current.open(context, AppPaths.tasks),
+                onTap: onOpenTasks ?? () => AppRoutes.current.open(context, AppPaths.tasks()),
                 child: Text(
                   '${task['title']}',
                   maxLines: 2,
