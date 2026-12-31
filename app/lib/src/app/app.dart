@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/brand/brand.dart';
 import '../core/l10n/l10n.dart';
+import '../core/platform/browser_chrome.dart';
 import '../core/platform/platform_mode.dart';
 import '../core/utils/deferred_loader.dart';
 import '../data/providers.dart';
@@ -172,12 +173,14 @@ class _TootiAppState extends ConsumerState<TootiApp> {
           // cover home and every pushed workspace.
           builder: (context, child) {
             _syncLocale(Localizations.localeOf(context));
-            return _LocaleTypography(
-              child: _DesktopSnackBarWidth(
-                child: AuthGate(
-                  child: CallOverlay(
-                    child: MusicPlayerHost(
-                      child: GadgetsOverlay(navigatorKey: appNavigatorKey, child: child ?? const SizedBox.shrink()),
+            return BrowserChrome(
+              child: _LocaleTypography(
+                child: _DesktopSnackBarWidth(
+                  child: AuthGate(
+                    child: CallOverlay(
+                      child: MusicPlayerHost(
+                        child: GadgetsOverlay(navigatorKey: appNavigatorKey, child: child ?? const SizedBox.shrink()),
+                      ),
                     ),
                   ),
                 ),
