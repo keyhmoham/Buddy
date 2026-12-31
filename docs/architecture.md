@@ -161,6 +161,6 @@ Look here before writing a new one:
   the answer to a button. They work and are tested as they are. The architecture
   test holds their number: it may only go down, so move one when you change its
   page.
-* A room's threads, the detail pages of the administration (one user, one
-  project) and the detail pages inside other pages have no address of their own:
-  a link leads to the page they open from.
+* The detail pages inside other pages (one of the person's agents, one key of the
+  developer console) have no address of their own: a link leads to the page they
+  open from.

@@ -68,13 +68,18 @@ part 'workspace_screen/layouts.dart';
 part 'workspace_screen/room_actions.dart';
 part 'workspace_screen/state.dart';
 
+/// The page of a space shows [room] ("" for the feed) on [thread] ("" for the
+/// main one). [corrected]: nobody went there, what the address named is gone.
+typedef OnSpacePlace = void Function(String room, String thread, {required bool corrected});
+
 class WorkspaceScreen extends ConsumerStatefulWidget {
   const WorkspaceScreen({
     super.key,
     this.spaceId = '',
     this.name = '',
     this.roomId = '',
-    this.onRoom,
+    this.threadId = '',
+    this.onPlace,
     this.onLeave,
     this.desktopShell = false,
   });
@@ -88,8 +93,11 @@ class WorkspaceScreen extends ConsumerStatefulWidget {
   /// address of the page: another room given here opens in place.
   final String roomId;
 
-  /// The person went to another room, or to the feed ("").
-  final ValueChanged<String>? onRoom;
+  /// The thread of the room that is open; "" for its main one.
+  final String threadId;
+
+  /// The page shows another place of the space than it was given.
+  final OnSpacePlace? onPlace;
 
   /// The way back to the chats, where the space is a page over them.
   final VoidCallback? onLeave;
@@ -136,6 +144,7 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
   void initState() {
     super.initState();
     ref.listenManual(_provider, _moved);
+    unawaited(_follow(_does.opened));
     deskController.addListener(_deskChanged);
     FeatureVisibility.listenable.addListener(_deskChanged);
     FeatureVisibility.listenable.addListener(_chromeChanged);
@@ -146,18 +155,33 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
   @override
   void didUpdateWidget(WorkspaceScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.roomId == oldWidget.roomId) return;
+    if (widget.roomId == oldWidget.roomId && widget.threadId == oldWidget.threadId) return;
     // Not while building: the page shows what the provider has.
-    unawaited(
-      Future.microtask(() {
-        if (mounted) _does.openRoomOf(widget.roomId);
-      }),
-    );
+    unawaited(_follow(Future.microtask(() => mounted ? _does.openAt(widget.roomId, widget.threadId) : null)));
+  }
+
+  /// What the address names is being opened: until then the page tells nobody
+  /// where it is.
+  Future<void>? _following;
+
+  Future<void> _follow(Future<void> opening) async {
+    _following = opening;
+    await opening;
+    if (!mounted || _following != opening) return;
+    _following = null;
+    if (_open.rooms.isNotEmpty) _tellPlace(corrected: true);
+  }
+
+  void _tellPlace({required bool corrected}) {
+    final OpenWorkspace(:roomId, :threadId) = _open;
+    if (roomId == widget.roomId && threadId == widget.threadId) return;
+    widget.onPlace?.call(roomId, threadId, corrected: corrected);
   }
 
   /// The address, the desk and the gadgets go along to another room or space.
   void _moved(OpenWorkspace? from, OpenWorkspace to) {
-    if (from?.roomId != to.roomId && to.roomId != widget.roomId) widget.onRoom?.call(to.roomId);
+    final moved = from?.roomId != to.roomId || from?.threadId != to.threadId;
+    if (moved && _following == null) _tellPlace(corrected: false);
     if (from?.spaceId != to.spaceId) ref.read(gadgetsProvider.notifier).attach(spaceId: to.spaceId);
     if (from?.spaceId != to.spaceId || from?.roomId != to.roomId) {
       deskController.attach(to.spaceId, to.roomId);

@@ -18,30 +18,63 @@ import '../../../shared/console/console_text.dart';
 import '../../../shared/console/console_tone.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../data/admin_reads.dart';
-import 'admin_calls.dart';
+import 'admin_detail.dart';
 import 'admin_editors.dart';
 import 'admin_format.dart';
 
+/// What the form that changes an account starts with.
+Map<String, dynamic> accountForm(Map<String, dynamic> a) => {
+  'account': a['id'],
+  'handle': a['handle'],
+  'email': a['email'],
+  'role': a['role'],
+  'is_admin': a['is_admin'],
+  'status': a['status'],
+  'profile': a['profile'] ?? <String, dynamic>{},
+};
+
+/// The parts of a person's page, by their names in the address.
+enum UserTab { summary, purchases, wallet, profile }
+
+/// One person of the node, for its administrators.
 class UserPage extends ConsumerStatefulWidget {
-  const UserPage({super.key, required this.account, required this.onAction, required this.onEdit, this.initialTab = 0});
-  final Map<String, dynamic> account;
-  final AdminAction onAction;
-  final VoidCallback onEdit;
-  final int initialTab;
+  const UserPage({super.key, required this.id, this.known = const {}, this.tab = '', this.onTab});
+  final String id;
+
+  /// What the list knew of them.
+  final Map<String, dynamic> known;
+
+  /// The part that is open, a [UserTab]; the first without one.
+  final String tab;
+  final ValueChanged<String>? onTab;
   @override
   ConsumerState<UserPage> createState() => _UserPageState();
 }
 
-class _UserPageState extends ConsumerState<UserPage> {
-  late int tab = widget.initialTab;
+class _UserPageState extends ConsumerState<UserPage> with AdminDetail {
+  UserTab get tab => UserTab.values.asNameMap()[widget.tab] ?? UserTab.summary;
 
-  late final _money = adminFinanceProvider('${widget.account['id']}');
+  late final _account = adminAccountProvider(widget.id);
+  Map<String, dynamic> get account => {...widget.known, ...?ref.watch(_account).value};
+
+  late final _money = adminFinanceProvider(widget.id);
   Map<String, dynamic> get finance => ref.watch(_money).value ?? const {};
 
   @override
+  void readAgain() => ref
+    ..invalidate(adminReadProvider((namespace: 'users', action: 'accounts_list')))
+    ..invalidate(_money);
+
+  void _edit() => act('users', 'account_update', accountForm(account));
+
+  @override
   Widget build(BuildContext context) {
-    ref.listen(_money, tellFailure);
-    final a = widget.account;
+    ref
+      ..listen(_account, tellFailure)
+      ..listen(_money, tellFailure);
+    final read = ref.watch(_account), a = account;
+    if (read.hasValue && read.value == null) return const DetailGone();
+    if (a.isEmpty && read.hasError) return DetailGone(error: read.error, onRetry: readAgain);
     final name = displayName(a);
     return DetailFrame(
       title: name,
@@ -53,23 +86,23 @@ class _UserPageState extends ConsumerState<UserPage> {
         (context.l10n.wallet, AppIcons.wallet),
         (context.l10n.profileAndAccess, AppIcons.userRoundCog),
       ],
-      tab: tab,
-      onTab: (value) => setState(() => tab = value),
-      onRefresh: () => ref.invalidate(_money),
-      loading: ref.watch(_money.select((read) => read.isLoading && !read.hasValue)),
+      tab: tab.index,
+      onTab: (value) => widget.onTab?.call(UserTab.values[value].name),
+      onRefresh: readAgain,
+      loading: a.isEmpty || ref.watch(_money.select((read) => read.isLoading && !read.hasValue)),
       menu: AppPopupMenuButton<String>(
         onSelected: (value) {
           if (value == 'delete') {
-            widget.onAction('users', 'account_delete', {'account': a['id'], '_name': name});
+            act('users', 'account_delete', {'account': a['id'], '_name': name});
           }
         },
         itemBuilder: (_) => [menuItem('delete', AppIcons.trash2, context.l10n.deleteUser, danger: true)],
       ),
       child: switch (tab) {
-        0 => _summary(),
-        1 => _purchases(),
-        2 => _wallet(),
-        _ => _profile(),
+        UserTab.summary => _summary(),
+        UserTab.purchases => _purchases(),
+        UserTab.wallet => _wallet(),
+        UserTab.profile => _profile(),
       },
     );
   }
@@ -214,7 +247,7 @@ class _UserPageState extends ConsumerState<UserPage> {
   }
 
   Widget _profile() {
-    final a = widget.account;
+    final a = account;
     final name = displayName(a);
     final disabled = '${a['status']}' == 'disabled';
     return Column(
@@ -223,7 +256,7 @@ class _UserPageState extends ConsumerState<UserPage> {
         ConsoleSection(
           title: context.l10n.profile,
           trailing: FilledButton.tonalIcon(
-            onPressed: widget.onEdit,
+            onPressed: _edit,
             icon: Icon(AppIcons.pencil, size: context.iconSize(18)),
             label: ConsoleText(context.l10n.edit),
           ),
@@ -248,19 +281,19 @@ class _UserPageState extends ConsumerState<UserPage> {
               icon: disabled ? AppIcons.lockOpen : AppIcons.blocked,
               label: disabled ? context.l10n.allowSignIn : context.l10n.blockSignIn,
               subtitle: disabled ? context.l10n.currentlyBlocked : context.l10n.dataAndWalletAreKept,
-              onTap: widget.onEdit,
+              onTap: _edit,
             ),
             QuietTile(
               icon: AppIcons.rectangleEllipsis,
               label: context.l10n.setNewPassword,
               subtitle: context.l10n.replaceTheirSignInPassword,
-              onTap: () => widget.onAction('users', 'account_password', {'account': a['id'], '_name': name}),
+              onTap: () => act('users', 'account_password', {'account': a['id'], '_name': name}),
             ),
             QuietTile(
               icon: AppIcons.creditCard,
               label: context.l10n.grantCredits,
               subtitle: context.l10n.addCreditsToTheirWallet,
-              onTap: () => widget.onAction('finance', 'wallet_mint', {'target': a['id'], '_name': name}),
+              onTap: () => act('finance', 'wallet_mint', {'target': a['id'], '_name': name}),
             ),
           ],
         ),

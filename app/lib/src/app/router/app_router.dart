@@ -171,10 +171,7 @@ RouteBase _app(OpenOverlays overlays) => ShellRoute(
   ),
   routes: placeRoutes(
     home: PlatformMode.active ? _platformStart : placeHome,
-    over: [
-      for (final over in overPages())
-        GoRoute(path: over.path, parentNavigatorKey: appNavigatorKey, pageBuilder: over.page),
-    ],
+    over: [for (final over in overPages()) over.route(appNavigatorKey)],
   ),
 );
 

@@ -34,13 +34,15 @@ Widget postPage(String id, {SocialPost? known}) => DeferredDestination(
   builder: (_) => workspace.PostPage(id: id, known: known),
 );
 
-/// The space [spaceId] with its room [roomId] open, "" for its feed.
+/// The space [spaceId] with its room [roomId] open, "" for its feed, on the
+/// thread [threadId] of it, "" for the main one.
 Widget spacePage({
   Key? key,
   required String spaceId,
   String name = '',
   String roomId = '',
-  ValueChanged<String>? onRoom,
+  String threadId = '',
+  void Function(String room, String thread, {required bool corrected})? onPlace,
   VoidCallback? onLeave,
   bool desktopShell = false,
 }) => DeferredDestination(
@@ -50,7 +52,8 @@ Widget spacePage({
     spaceId: spaceId,
     name: name,
     roomId: roomId,
-    onRoom: onRoom,
+    threadId: threadId,
+    onPlace: onPlace,
     onLeave: onLeave,
     desktopShell: desktopShell,
   ),

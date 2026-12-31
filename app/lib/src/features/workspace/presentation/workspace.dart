@@ -18,9 +18,10 @@ import '../../desk/data/tool_pictures.dart';
 
 part 'workspace.freezed.dart';
 
-/// The space a workspace opens with, and the room in it ("" for its feed). An
-/// id wins over a name, which can change or belong to two of them.
-typedef WorkspaceAt = ({String name, String spaceId, String roomId});
+/// The space a workspace opens with, the room in it ("" for its feed) and the
+/// thread of the room ("" for its main one). An id wins over a name, which can
+/// change or belong to two of them.
+typedef WorkspaceAt = ({String name, String spaceId, String roomId, String threadId});
 
 /// A space on the workspace page, with the room that is open in it.
 @freezed
@@ -53,6 +54,9 @@ abstract class OpenWorkspace with _$OpenWorkspace {
   /// The open room, "" on the feed.
   String get roomId => talk?.chat.roomId ?? '';
 
+  /// The open thread, "" for the main one of the room.
+  String get threadId => talk?.thread?.id ?? '';
+
   /// Null on the feed.
   String? get room => talk?.chat.roomName;
   List<String> get roomNames => [hall, for (final r in rooms) r.name];
@@ -69,10 +73,13 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
   List<ProviderSubscription<Object?>> _helpers = const [];
 
   /// The thread each room was left on.
-  final Map<String, RoomThread> _threads = {};
+  final Map<String, RoomThread?> _threads = {};
 
-  /// The room to open once the rooms are known.
-  late String _wanted = _at.roomId;
+  /// The room and the thread to open, once they are known.
+  late ({String room, String thread}) _wanted = (room: _at.roomId, thread: _at.threadId);
+
+  /// Done once the page shows what it was opened for, or cannot.
+  late Future<void> opened;
 
   TootiService get _service => ref.read(tootiServiceProvider);
 
@@ -81,7 +88,7 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
     ref
       ..watch(accountIdProvider)
       ..onDispose(_silence);
-    unawaited(Future.microtask(_open));
+    opened = Future.microtask(_open);
     return OpenWorkspace(name: _at.name);
   }
 
@@ -114,7 +121,7 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
     _follow(space.id);
     await loadRooms();
     if (!ref.mounted || state.spaceId != space.id) return;
-    if (state.talk == null) openRoomOf(_wanted);
+    if (state.talk == null) await openAt(_wanted.room, _wanted.thread);
   }
 
   void _silence() {
@@ -179,20 +186,46 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
 
   // ---- what the person does ----
 
-  /// Opens the room with this name, or the feed.
-  void openRoom(String name) => _enter(state.rooms.where((r) => r.name == name).firstOrNull);
-
-  /// Opens the room with this id, or the feed; once the rooms are known, if
-  /// they are not yet.
-  void openRoomOf(String id) {
-    _wanted = id;
-    _enter(state.rooms.where((r) => r.id == id).firstOrNull);
+  /// Opens the room with this name on the thread it was left on, or the feed.
+  void openRoom(String name) {
+    final room = state.rooms.where((r) => r.name == name).firstOrNull;
+    _enter(room, _threads[room?.id]);
   }
 
-  void _enter(WorkspaceRoom? room) {
+  /// Opens the room and the thread with these ids; "" is the feed, and the main
+  /// thread. Once the rooms are known, if they are not yet.
+  Future<void> openAt(String room, String thread) async {
+    final wanted = _wanted = (room: room, thread: thread);
+    if (room == state.roomId && thread == state.threadId) return;
+    final found = state.rooms.where((r) => r.id == room).firstOrNull;
+    if (found == null) return goHome();
+    final to = thread.isEmpty ? null : await _threadOf(room, thread);
+    if (ref.mounted && _wanted == wanted) _enter(found, to);
+  }
+
+  /// Null when the room has no such thread any more. Where the threads cannot
+  /// be read it is taken as it is, without its title.
+  Future<RoomThread?> _threadOf(String room, String id) async {
+    try {
+      final all = await _service.fetchRoomThreads(state.spaceId, room);
+      return all.threads.where((t) => t.id == id).firstOrNull;
+    } catch (_) {
+      return RoomThread(id: id, title: '', roomId: room);
+    }
+  }
+
+  /// Opens another thread of the open room.
+  void openThread(RoomThread to) {
+    final room = state.rooms.where((r) => r.id == state.roomId).firstOrNull;
+    if (room != null) _enter(room, to.isMain || to.id == room.id ? null : to);
+  }
+
+  void _enter(WorkspaceRoom? room, RoomThread? thread) {
+    _wanted = (room: room?.id ?? '', thread: thread?.id ?? '');
     final space = state.space;
     if (space == null || room == null) return goHome();
-    if (room.id == state.roomId) return;
+    _threads[room.id] = thread;
+    if (room.id == state.roomId && _wanted.thread == state.threadId) return;
     state = state.copyWith(
       talk: (
         chat: ChatSummary(
@@ -202,13 +235,10 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
           roomName: room.name,
           role: space.role,
         ),
-        thread: _threads[room.id],
+        thread: thread,
       ),
     );
   }
-
-  /// The person went to another thread of the open room: it opens there again.
-  void threadOpened(RoomThread thread) => _threads[state.roomId] = thread;
 
   void goHome() {
     if (state.talk != null) state = state.copyWith(talk: null);

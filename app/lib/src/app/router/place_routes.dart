@@ -22,7 +22,8 @@ List<RouteBase> placeRoutes({required GoRouterPageBuilder home, required List<Ro
     pageBuilder: placeHome,
     routes: [
       _assistant,
-      for (final path in const ['spaces/:space', 'spaces/:space/:room']) GoRoute(path: path, pageBuilder: _space),
+      for (final path in const ['spaces/:space', 'spaces/:space/:room', 'spaces/:space/:room/:thread'])
+        GoRoute(path: path, pageBuilder: _space),
       ..._chats,
     ],
   ),
@@ -130,7 +131,7 @@ ChatSummary? _rowOf(GoRouterState state) => switch (state.extra) {
   _ => null,
 };
 
-/// A space, whose rooms are parts of its page.
+/// A space, whose rooms and their threads are parts of its page.
 Page<void> _space(BuildContext context, GoRouterState state) {
   final space = state.pathParameters['space']!;
   return PlacePage(
@@ -143,7 +144,11 @@ Page<void> _space(BuildContext context, GoRouterState state) {
           spaceId: space,
           name: state.extra is String ? state.extra! as String : '',
           roomId: state.pathParameters['room'] ?? '',
-          onRoom: (room) => AppRoutes.current.go(context, AppPaths.space(space, room: room)),
+          threadId: state.pathParameters['thread'] ?? '',
+          onPlace: (room, thread, {required corrected}) {
+            final to = AppPaths.space(space, room: room, thread: thread);
+            corrected ? AppRoutes.current.correct(context, to) : AppRoutes.current.go(context, to);
+          },
           onLeave: layout == PlaceLayout.split ? null : () => Navigator.of(context).maybePop(),
           desktopShell: layout != PlaceLayout.phone,
         );

@@ -25,8 +25,8 @@ class PagesAlone extends AppNavigation {
     if (AppNavigation.routerOf(context) != null) return super.open(context, path, known: known);
     final uri = Uri.parse(path);
     if (_place(uri, known) case final place?) return _push(context, place);
-    for (final over in overPages()) {
-      final names = _match(over.path.split('/'), uri.pathSegments);
+    for (final (path, over) in everyOverPage()) {
+      final names = _match(path.split('/'), uri.pathSegments);
       if (names == null) continue;
       final page = over.build(PageAt(path: names, query: uri.queryParameters, known: known));
       if (over.fills) return _push(context, page);
@@ -66,6 +66,11 @@ class PagesAlone extends AppNavigation {
     ['settings', _] => settingsPage(_paneAt(uri)!),
     ['chats', 'spaces', final space] => spacePage(spaceId: space, name: known is String ? known : ''),
     ['chats', 'spaces', final space, final room] => spacePage(spaceId: space, roomId: room),
+    ['chats', 'spaces', final space, final room, final thread] => spacePage(
+      spaceId: space,
+      roomId: room,
+      threadId: thread,
+    ),
     _ => null,
   };
 

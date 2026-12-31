@@ -66,6 +66,12 @@ final adminFilesProvider = FutureProvider.autoDispose.family<List<Map<String, dy
   ),
 );
 
+/// One account of the node; null when there is none with this id.
+final adminAccountProvider = FutureProvider.autoDispose.family<Map<String, dynamic>?, String>((ref, id) async {
+  final read = await ref.watch(adminReadProvider((namespace: 'users', action: 'accounts_list')).future);
+  return asJsonMaps(read['accounts']).where((a) => '${a['id']}' == id).firstOrNull;
+});
+
 /// What a person bought, was given and spent.
 final adminFinanceProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>(
   (ref, account) async => asJsonMap(

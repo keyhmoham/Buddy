@@ -105,10 +105,7 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
         suggestions: open.space?.home ?? false,
         threadRoomId: open.roomId,
         threadTitle: talk.thread?.title ?? '',
-        onThread: (thread) {
-          does.openThread(thread);
-          _does.threadOpened(thread);
-        },
+        onThread: _does.openThread,
         chrome: _chrome,
         showListHeader: false,
         mentionable: [...open.spaceBots.where((b) => b.isAgent)],

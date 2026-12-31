@@ -55,6 +55,9 @@ void main() {
     AppPaths.developer('platform-api'),
     AppPaths.admin(),
     AppPaths.admin('users'),
+    AppPaths.adminUser(maya),
+    AppPaths.adminUser(maya, tab: 'wallet'),
+    AppPaths.adminProject(FakeTootiService.atlasId, tab: 'cost'),
   ];
 
   test('the list above names every page that opens over a place', () {
@@ -64,8 +67,8 @@ void main() {
     }
 
     expect([
-      for (final page in overPages())
-        if (!over.any((address) => fits(page.path, address))) page.path,
+      for (final (path, _) in everyOverPage())
+        if (!over.any((address) => fits(path, address))) path,
     ], isEmpty);
   });
 
@@ -82,7 +85,7 @@ void main() {
       }
 
       testWidgets('a page nobody made is said so, and leads home', (tester) async {
-        for (final address in ['/nothing/here', '/settings/nothing']) {
+        for (final address in ['/nothing/here', '/settings/nothing', '/admin/health/nothing']) {
           final browser = FakeBrowser(tester, address: address, size: size);
           await browser.open();
           expect(find.byType(NotFoundPage), findsOneWidget, reason: address);

@@ -32,6 +32,7 @@ with what opens from its list.
 | `/chats/<account>` | A direct chat |
 | `/chats/<network>/<chat>` | A chat of a connected messenger |
 | `/chats/spaces/<space>`, `/chats/spaces/<space>/<room>` | A space, a room in it |
+| `/chats/spaces/<space>/<room>/<thread>` | A thread of a room; without one, its main conversation |
 | `/explore?q=…&tab=…` | Explore, with what is searched for |
 | `/explore/chats/…` | A chat beside the results it was found in |
 | `/settings`, `/settings/<page>` | You, and a page of it |
@@ -45,6 +46,11 @@ window with the place still under it: `/people/<id>`, `/agents/<id>`,
 `/account/<page>`, `/pages/<id>`, `/search`, `/developer/<page>`,
 `/admin/<page>`. Opened by a link, it stands over the first place.
 
+One person and one project of the node stand over their list in the
+administration, also when a link leads there: `/admin/users/<id>/<part>` and
+`/admin/projects/<id>/<part>`. The part is a `UserTab` or a `ProjectTab`, and
+may be left out.
+
 `/login`, `/signup` and `/sso/complete` sign in; `/pricing` and `/how-it-works`
 are open to everyone.
 
@@ -57,6 +63,7 @@ window decides that (`PlaceLayout`), so changing it changes no address.
 AppRoutes.current.open(context, AppPaths.person(id), known: name); // over this one
 AppRoutes.current.go(context, AppPaths.settings);                  // in place of it
 AppRoutes.current.move(context, AppPaths.store(tab: 'apps'));      // the same page, another part
+AppRoutes.current.correct(context, AppPaths.space(id));             // what the address named is gone
 AppRoutes.current.openChat(context, chat);                         // beside its list, or over the tabs
 ```
 
@@ -70,7 +77,8 @@ address. Back closes it before it leaves the page.
 ## Adding a page
 
 1. Its address in `AppPaths`.
-2. Its line in `overPages()`, or its route in `placeRoutes()`.
+2. Its line in `overPages()`, or its route in `placeRoutes()`. A page that
+   belongs over another goes in the `under` of that one.
 3. Its address in `test/app/router/addresses_test.dart`, which opens each one by
    itself on a phone and on a wide window. It fails when a page is missing there.
 
