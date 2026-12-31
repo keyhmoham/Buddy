@@ -3604,6 +3604,8 @@
   "whoCanReachYou": "Who can reach you",
   "appliesToEveryoneWhoIsNot": "Applies to everyone who is not already in your contacts.",
   "privacy": "Privacy",
+  "termsOfUse": "Terms of use",
+  "support": "Support",
   "muteAChatOrRoomFrom": "Mute a chat or room from its menu to silence its push alerts.",
   "roomsAndChatsAreMutedUnmute": "{mutedSpaces} rooms and {mutedPeers} chats are muted. Unmute them from each chat’s menu.",
   "@roomsAndChatsAreMutedUnmute": {

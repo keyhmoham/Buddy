@@ -6843,6 +6843,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacy => 'Privacy';
 
   @override
+  String get termsOfUse => 'Terms of use';
+
+  @override
+  String get support => 'Support';
+
+  @override
   String get muteAChatOrRoomFrom => 'Mute a chat or room from its menu to silence its push alerts.';
 
   @override

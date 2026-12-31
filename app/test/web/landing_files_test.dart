@@ -18,4 +18,21 @@ void main() {
       expect(served.any((rule) => rule.hasMatch('/$file')), isTrue, reason: '/$file goes to the app instead');
     }
   });
+
+  test('the legal and help pages are there, with their parts, and both hosts answer for them', () {
+    final landing = File('deploy/landing.conf.template').readAsStringSync();
+    final app = File('deploy/nginx.conf').readAsStringSync();
+    final index = File('landing/index.html').readAsStringSync();
+    for (final name in ['privacy', 'terms', 'support', 'how-it-works', 'pricing']) {
+      final page = File('landing/$name.html').readAsStringSync();
+      for (final m in RegExp(r'(?:src|href)="([^"#:?]+\.\w+)"').allMatches(page)) {
+        expect(File('landing/${m[1]}').existsSync(), isTrue, reason: '$name.html asks for ${m[1]}');
+      }
+      expect(index, contains('href="$name.html"'));
+      expect(landing, contains(RegExp('[(|]$name[|)]')), reason: 'the landing host sends /$name to the app');
+    }
+    for (final name in ['privacy', 'terms', 'support']) {
+      expect(app, contains(RegExp('[(|]$name[|)]')), reason: 'the app host shows the app at /$name');
+    }
+  });
 }

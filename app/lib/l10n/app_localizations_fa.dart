@@ -7035,6 +7035,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get privacy => 'حریم خصوصی';
 
   @override
+  String get termsOfUse => 'شرایط استفاده';
+
+  @override
+  String get support => 'پشتیبانی';
+
+  @override
   String get muteAChatOrRoomFrom => 'برای بی‌صدا کردن اعلان‌های یک گفتگو یا اتاق، از منوی آن بی‌صدایش کنید.';
 
   @override

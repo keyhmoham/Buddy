@@ -25,6 +25,7 @@ import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/auth_config.dart';
 import '../../../shared/brand/app_brand.dart';
 import '../../../shared/brand/tooti_splash.dart';
+import '../../../shared/links/legal_links.dart';
 import '../../../shared/links/marketing_links.dart';
 import '../../themes/data/session_theme_sync.dart';
 import '../data/sign_in_ways.dart';
@@ -437,7 +438,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
                           (moment) => AuthScene(moment: moment, title: platform ?? tootiName, text: text, low: low),
                         ),
                       _panel(context, busy, wide: wide, low: low),
-                      if (!PlatformMode.active) ...[SizedBox(height: context.space(8)), const MarketingLinkRow()],
+                      if (!PlatformMode.active) ...[
+                        SizedBox(height: context.space(8)),
+                        const MarketingLinkRow(),
+                        const LegalLinkRow(),
+                      ],
                     ],
                   ),
                 ),

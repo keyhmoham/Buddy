@@ -421,6 +421,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
             caption: context.l10n.howItWorks,
             child: Text(appL10n.data(howItWorksBlurb), style: body),
           ),
+          if (!PlatformMode.active) const LegalLinkRow(),
         ];
     }
   }

@@ -30,7 +30,7 @@ case "$app_url" in
     ;;
 esac
 case "$app_url" in *[\|\&\;\{\}\ ]*) echo "TOOTI_APP_URL has a character that is not allowed" >&2; exit 1 ;; esac
-sed -i "s|__APP_URL__|${app_url}|g" /usr/share/nginx/html/welcome/index.html
+sed -i "s|__APP_URL__|${app_url}|g" /usr/share/nginx/html/welcome/*.html
 if [ -n "${TOOTI_LANDING_HOSTS:-}" ] && [ "$app_url" != "/" ]; then
   case "$TOOTI_LANDING_HOSTS" in
     *[!A-Za-z0-9.\ -]*) echo "TOOTI_LANDING_HOSTS is a space separated list of host names: $TOOTI_LANDING_HOSTS" >&2; exit 1 ;;

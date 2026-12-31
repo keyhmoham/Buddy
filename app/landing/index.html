@@ -147,6 +147,7 @@ html[dir=rtl] .shots .p3{transform:translateX(-112px) rotate(-6deg)}
 .final .cta{justify-content:center}
 footer{background:var(--ink);color:#cfe0d9;padding:22px 0;font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer .legal{display:flex;flex-wrap:wrap;gap:6px 18px;flex-basis:100%}
 
 /* ---------- finish ---------- */
 .red{background:radial-gradient(120% 90% at 78% 20%,#ee3a50 0%,#d4182f 45%,#a30f26 100%)}
@@ -293,7 +294,7 @@ footer{background:#0d1815}
   <div class="cta"><a class="btn" href="__APP_URL__" data-en="Open Tooti">باز کردن طوطی</a></div>
 </div></section>
 
-<footer><div class="wrap"><span data-en="Tooti · the parrot that repeats your messages">طوطی · پرنده‌ای که پیام‌هایت را تکرار می‌کند</span><span data-en="Screens are shown in Persian with example chats.">صفحه‌ها با گفتگوهای نمونه نشان داده شده‌اند.</span></div></footer>
+<footer><div class="wrap"><span data-en="Tooti · the parrot that repeats your messages">طوطی · پرنده‌ای که پیام‌هایت را تکرار می‌کند</span><span data-en="Screens are shown in Persian with example chats.">صفحه‌ها با گفتگوهای نمونه نشان داده شده‌اند.</span><div class="legal"><a href="how-it-works.html" data-en="How it works">طوطی چطور کار می‌کند</a><a href="pricing.html" data-en="Pricing">هزینه‌ها</a><a href="support.html" data-en="Support">پشتیبانی</a><a href="privacy.html" data-en="Privacy">حریم خصوصی</a><a href="terms.html" data-en="Terms">شرایط استفاده</a></div></div></footer>
 
 <script>
 (function(){
@@ -323,6 +324,7 @@ footer{background:#0d1815}
     var d=document.documentElement;d.lang=l;d.dir=l==='fa'?'rtl':'ltr';
     els.forEach(function(e){e.textContent=e.getAttribute('data-'+l)});
     btn.textContent=l==='fa'?'EN':'فارسی';
+    [].slice.call(document.querySelectorAll('footer .legal a')).forEach(function(a){a.setAttribute('href',a.getAttribute('href').split('?')[0]+(l==='en'?'?lang=en':''))});
     document.title=l==='fa'?'طوطی':'Tooti';
   }
   btn.addEventListener('click',function(){set(document.documentElement.lang==='fa'?'en':'fa')});

@@ -56,3 +56,12 @@ app). Web users sign in again once. The Android app does not depend on the web a
   on its own address, so there is no return address. Nothing to change.
 - **Not found in the code:** no email or invite link builder that uses the web address; the only two places that use it are Google and SSO above.
   Do one test of each after switching.
+
+## Legal and help pages
+
+`app/landing` also holds `privacy.html`, `terms.html`, `support.html`, `how-it-works.html` and `pricing.html` (Persian,
+and English with `?lang=en`). On the landing hosts they answer at `/privacy`, `/terms`, `/support`, `/how-it-works` and
+`/pricing`; give those addresses to the app stores and to Google's consent screen, e.g.
+`https://tooti.site/privacy?lang=en`. On the app's address `/privacy`, `/terms` and `/support` lead to the same pages, and
+the app's sign-in page and Settings → About link to them. `/pricing` and `/how-it-works` there stay the app's own pages.
+The English text of the policy and the terms is the one that applies; change both languages together.
