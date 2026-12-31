@@ -1,36 +1,28 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/inline_text.dart';
+import '../../../../core/utils/context_extensions.dart';
+import '../../../../core/utils/error_text.dart';
 import '../../../../data/repositories/messenger_repository.dart';
 import '../../../../data/services/messenger_api.dart';
 import '../../../../shared/profile/profile_commands.dart';
 import '../../../../shared/profile/profile_members.dart';
 import '../../../../shared/profile/profile_page.dart';
 import '../../../../shared/profile/profile_view.dart';
+import '../open_chat.dart';
 import '../row_avatar.dart';
 import 'chat_profile_parts.dart';
 import 'person_profile_model.dart';
 import 'profile_words.dart';
 import 'shared_media.dart';
 
-/// Opens the direct chat a profile made.
-typedef OpenDirect = Future<void> Function(String chatId);
-
 /// A person of a messenger. Everything shown is something the network answered; the page never fills a gap.
 class PersonProfilePage extends StatelessWidget {
-  const PersonProfilePage({
-    super.key,
-    required this.repo,
-    required this.api,
-    required this.chatId,
-    this.userId = '',
-    this.onMessage,
-  });
+  const PersonProfilePage({super.key, required this.repo, required this.api, required this.chatId, this.userId = ''});
   final MessengerRepository repo;
   final MessengerApi api;
   final String chatId;
   final String userId;
-  final OpenDirect? onMessage;
 
   @override
   Widget build(BuildContext context) => ProfilePage<PersonProfileModel>(
@@ -101,6 +93,11 @@ class PersonProfilePage extends StatelessWidget {
     });
     if (!ok || !context.mounted) return;
     pages.pop();
-    if (made != chatId) await onMessage?.call(made);
+    if (made == chatId || !pages.mounted) return;
+    try {
+      await openMessengerChat(pages.context, repo, made);
+    } catch (e) {
+      if (pages.mounted) pages.context.showMessage(errorText(e));
+    }
   }
 }

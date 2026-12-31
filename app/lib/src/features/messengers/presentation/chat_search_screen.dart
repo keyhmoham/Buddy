@@ -18,7 +18,7 @@ import 'found/network_results.dart' show markedText;
 
 /// Searches one chat. What the chat already holds answers while the person types; the network is asked only when they press
 /// search. Where it has no search of its own the node reads the chat back a stretch at a time, and the page says how far.
-/// Returns the message the person chose, for the chat to go to.
+/// The chat goes to the message the person chose, which is also what the page returns.
 class ChatSearchScreen extends StatefulWidget {
   const ChatSearchScreen({super.key, required this.repo, required this.api, required this.chatId});
   final MessengerRepository repo;
@@ -129,7 +129,10 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
     final text = m.body.isEmpty ? (m.media?.name ?? '') : m.body.replaceAll(RegExp(r'\s*\n\s*'), ' ');
     return InkWell(
       key: ValueKey('chat-hit-${m.id}'),
-      onTap: () => Navigator.of(context).pop(m),
+      onTap: () {
+        widget.repo.goTo(widget.chatId, m);
+        Navigator.of(context).pop(m);
+      },
       child: Padding(
         padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10)),
         child: Column(

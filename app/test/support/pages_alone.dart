@@ -13,6 +13,7 @@ import 'package:tooti/src/features/chats/presentation/chat_places.dart';
 import 'package:tooti/src/features/settings/presentation/settings_entry.dart';
 import 'package:tooti/src/features/settings/presentation/settings_pane.dart';
 import 'package:tooti/src/features/workspace/presentation/workspace_entry.dart';
+import 'package:tooti/src/shared/navigation/app_paths.dart';
 
 import 'address_match.dart';
 
@@ -45,6 +46,8 @@ class PagesAlone extends AppNavigation {
   @override
   void go(BuildContext context, String path, {Object? known}) {
     if (AppNavigation.routerOf(context) != null) return super.go(context, path, known: known);
+    // The list of chats is what stands under everything here.
+    if (path == AppPaths.chats) return Navigator.of(context, rootNavigator: true).popUntil((page) => page.isFirst);
     final settings = context.findAncestorStateOfType<_SettingsAloneState>();
     final pane = _paneAt(Uri.parse(path));
     if (settings != null && pane != null && settings._wide) return settings._show(pane);

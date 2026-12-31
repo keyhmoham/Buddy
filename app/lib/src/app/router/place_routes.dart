@@ -11,6 +11,7 @@ import '../../features/workspace/presentation/workspace_entry.dart' as workspace
 import '../../shared/navigation/app_paths.dart';
 import '../../shared/navigation/app_routes.dart';
 import 'app_place.dart';
+import 'messenger_pages.dart';
 import 'not_found_page.dart';
 import 'over_pages.dart';
 import 'place_list.dart';
@@ -131,6 +132,10 @@ List<GoRoute> _chats([String before = '']) => [
         (beside) => MessengerChatPlace(id: id, known: _rowOf(state), beside: beside),
       );
     },
+    routes: [
+      if (before.isEmpty)
+        for (final page in messengerChatPages()) page.route(appNavigatorKey),
+    ],
   ),
 ];
 

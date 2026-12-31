@@ -10,7 +10,6 @@ import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_shape.dart';
 import '../../design/widgets/app_menu.dart';
 import '../../design/widgets/corner_clip.dart';
-import '../../design/widgets/docked_panel.dart';
 import '../../design/widgets/near_end.dart';
 import '../../design/widgets/page_app_bar.dart';
 import '../../design/widgets/page_metrics.dart';
@@ -19,11 +18,6 @@ import '../../design/widgets/profile_parts.dart';
 import '../../design/widgets/skeleton.dart';
 import 'profile_model.dart';
 import 'profile_view.dart';
-
-/// Opens a profile the one way the app does: a page on a phone, a panel at the
-/// page's end on a wide screen. Returns what the page was closed with.
-Future<T?> openProfile<T>(BuildContext context, WidgetBuilder page) =>
-    showPageOrDock<T>(context, page, barrierLabel: context.l10n.closeProfile);
 
 /// The app's one profile page. [create] makes what the page knows, [view] says
 /// what is on it, and this draws it the same for everyone: the picture and the

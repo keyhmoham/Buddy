@@ -33,6 +33,13 @@ abstract final class AppPaths {
   /// The chat [id] of the messenger [network].
   static String messengerChat(String network, String id) => _join(['chats', network, id]);
 
+  // What opens over a chat of a messenger.
+  static String chatProfile(String network, String id) => _join(['chats', network, id, 'profile']);
+  static String chatPerson(String network, String id, String person) => _join(['chats', network, id, 'people', person]);
+  static String chatSearch(String network, String id) => _join(['chats', network, id, 'search']);
+  static String chatMedia(String network, String id, {bool links = false}) =>
+      _join(['chats', network, id, links ? 'links' : 'media']);
+
   /// A space, on its feed or in the room [room], in its main conversation or in
   /// the thread [thread].
   static String space(String id, {String room = '', String thread = ''}) => _join([

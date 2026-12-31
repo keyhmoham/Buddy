@@ -324,7 +324,7 @@ void main() {
             },
           ),
         );
-        unawaited(openChatProfile(page, repo: repo, api: api, chatId: 'chat7'));
+        openChatProfile(page, repo.chat('chat7')!);
         await settle(t);
         await settle(t);
         expect(find.bySemanticsLabel('New stories of Sara'), findsOneWidget);

@@ -16,18 +16,16 @@ import '../../../../shared/profile/profile_commands.dart';
 import '../../../../shared/profile/profile_members.dart';
 import '../../../../shared/profile/profile_page.dart';
 import '../../../../shared/profile/profile_view.dart';
+import '../../../../shared/navigation/app_paths.dart';
+import '../../../../shared/navigation/app_routes.dart';
 import '../groups/new_group_page.dart' show AvatarPicker, pickGroupPicture;
 import '../groups/people_picker.dart';
 import '../row_avatar.dart';
 import 'chat_profile_parts.dart';
 import 'group_edit_form.dart';
 import 'group_profile_model.dart';
-import 'person_profile.dart';
 import 'profile_words.dart';
 import 'shared_media.dart';
-
-/// What the group page returns when the person left the group, so the chat under it closes too.
-const leftGroup = 'left';
 
 /// A group or channel of a messenger. Nothing is offered that the person cannot do; a change goes to the network and
 /// the page says what the network answered.
@@ -38,15 +36,11 @@ class GroupProfilePage extends StatelessWidget {
     required this.api,
     required this.chatId,
     this.pickPicture = pickGroupPicture,
-    this.onMessage,
   });
   final MessengerRepository repo;
   final MessengerApi api;
   final String chatId;
   final AvatarPicker pickPicture;
-
-  /// Opens the direct chat a member's profile made ("Message").
-  final OpenDirect? onMessage;
 
   @override
   Widget build(BuildContext context) => ProfilePage<GroupProfileModel>(
@@ -192,10 +186,7 @@ class GroupProfilePage extends StatelessWidget {
       onTap: m.me
           ? null
           : () => unawaited(
-              openProfile<void>(
-                context,
-                (_) => PersonProfilePage(repo: repo, api: api, chatId: chatId, userId: m.id, onMessage: onMessage),
-              ),
+              AppRoutes.current.open(context, AppPaths.chatPerson(repo.chat(chatId)?.platform ?? '', chatId, m.id)),
             ),
       commands: [
         if (m.canSetRole)
@@ -299,6 +290,7 @@ class GroupProfilePage extends StatelessWidget {
       left = !(await model.leave()).pending;
       return left ? l10n.youLeft(g.name) : l10n.sentHasNotConfirmedThatYou(network);
     });
-    if (left && context.mounted) Navigator.of(context).pop(leftGroup);
+    // The chat under this page is gone too.
+    if (left && context.mounted) AppRoutes.current.go(context, AppPaths.chats);
   }
 }

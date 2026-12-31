@@ -528,8 +528,8 @@ class AdaptiveSheetHandle extends StatelessWidget {
   }
 }
 
-/// Opens [body] on an opaque [color] sheet (a remote screen's bezel) that
-/// only its handle drags, so touches inside the body stay the body's.
+/// Opens [body] on a sheet with a remote screen's bezel. Only its handle drags
+/// it, so touches inside the body stay the body's.
 Route<T> screenSheetRoute<T>(BuildContext context, Widget body, {RouteSettings? settings}) => adaptiveSheetRoute<T>(
   context,
   settings: settings,

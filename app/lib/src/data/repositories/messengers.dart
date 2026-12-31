@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../domain/models/messenger.dart';
 import '../providers.dart';
 import 'messenger_repository.dart';
 import 'read_marks.dart';
@@ -15,4 +16,10 @@ final messengersProvider = Provider<MessengerRepository?>((ref) {
     ..listen(accountIdProvider, (_, _) => messengers.reset())
     ..onDispose(messengers.dispose);
   return messengers;
+});
+
+/// A chat of a connected messenger by its id; null when the person has none.
+final messengerChatProvider = FutureProvider.autoDispose.family<BridgedChat?, String>((ref, id) async {
+  ref.watch(accountIdProvider);
+  return ref.watch(messengersProvider)?.find(id);
 });

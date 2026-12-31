@@ -9,13 +9,14 @@ import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
 import '../../../../design/widgets/corner_clip.dart';
-import '../../../../design/widgets/docked_panel.dart';
 import '../../../../design/widgets/page_app_bar.dart';
 import '../../../../design/widgets/page_metrics.dart';
 import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/page_tiles.dart';
 import '../../../../design/widgets/row_parts.dart';
 import '../../../../domain/models/messenger.dart';
+import '../../../../shared/navigation/app_paths.dart';
+import '../../../../shared/navigation/app_routes.dart';
 import '../../data/network_reads.dart';
 import '../chat_media_list.dart';
 
@@ -29,37 +30,20 @@ class SharedMedia extends ConsumerWidget {
 
   static const _shown = 3;
 
-  void _open(BuildContext context, String title, List<String> kinds) => unawaited(
-    showPageOrDock<void>(
-      context,
-      (_) => Scaffold(
-        appBar: PageAppBar(title: Text(title)),
-        body: Padding(
-          padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
-          child: ChatMediaList(api: api, chat: chat, kinds: kinds),
-        ),
-      ),
-      width: 620,
-    ),
-  );
+  void _open(BuildContext context, {bool links = false}) =>
+      unawaited(AppRoutes.current.open(context, AppPaths.chatMedia(chat.platform, chat.id, links: links)));
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final shared = ref.watch(sharedMediaProvider((api: api, chat: chat.id))).value;
     if (shared == null) return const SizedBox.shrink();
     final shown = shared.media.take(_shown).toList();
-    final media = inlineText(context, 'Media', 'رسانه');
-    final links = inlineText(context, 'Links', 'پیوندها');
     final count = shared.links.counts['links'] ?? 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (shown.isNotEmpty) ...[
-          SectionTitle(
-            media,
-            more: inlineText(context, 'More', 'بیشتر'),
-            onMore: () => _open(context, media, const ['media', 'gif']),
-          ),
+          SectionTitle(_media(context), more: inlineText(context, 'More', 'بیشتر'), onMore: () => _open(context)),
           Row(
             children: [
               for (var i = 0; i < _shown; i++) ...[
@@ -88,13 +72,13 @@ class SharedMedia extends ConsumerWidget {
                 leading: const IconTile(AppIcons.link),
                 title: count > 0
                     ? inlineText(context, count == 1 ? '1 link' : '$count links', '${persianDigits('$count')} پیوند')
-                    : links,
+                    : _links(context),
                 subtitle: Text(
                   inlineText(context, 'In this chat', 'در این گفتگو'),
                   style: AppRow.subtitleStyle(context),
                 ),
                 end: const RowArrow(),
-                onTap: () => _open(context, links, const ['links']),
+                onTap: () => _open(context, links: true),
               ),
             ],
           ),
@@ -102,4 +86,24 @@ class SharedMedia extends ConsumerWidget {
       ],
     );
   }
+}
+
+String _media(BuildContext context) => inlineText(context, 'Media', 'رسانه');
+String _links(BuildContext context) => inlineText(context, 'Links', 'پیوندها');
+
+/// All the pictures and videos of a chat, or all its links.
+class SharedMediaPage extends StatelessWidget {
+  const SharedMediaPage({super.key, required this.api, required this.chat, this.links = false});
+  final MessengerApi api;
+  final BridgedChat chat;
+  final bool links;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: PageAppBar(title: Text(links ? _links(context) : _media(context))),
+    body: Padding(
+      padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
+      child: ChatMediaList(api: api, chat: chat, kinds: links ? const ['links'] : const ['media', 'gif']),
+    ),
+  );
 }

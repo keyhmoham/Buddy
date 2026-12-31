@@ -40,6 +40,7 @@ import '../../shared/theme_slots/theme_slot_host.dart';
 import '../../shared/widgets/notifications_menu.dart';
 import 'not_found_page.dart';
 import 'over_page.dart';
+import 'messenger_pages.dart';
 import 'space_pages.dart';
 
 /// A library whose page loads when it is first opened.
@@ -211,6 +212,7 @@ List<OverPage> chatListPages() => [OverPage('new', (_) => const NewChatSheet(), 
 Iterable<(String, OverPage)> everyOverPage() => [
   ..._withAddress('', overPages()),
   ..._withAddress('chats/', chatListPages()),
+  ..._withAddress('chats/:network/:chat/', messengerChatPages()),
 ];
 
 Iterable<(String, OverPage)> _withAddress(String before, List<OverPage> pages) sync* {
