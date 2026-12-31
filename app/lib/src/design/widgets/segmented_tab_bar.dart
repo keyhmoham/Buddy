@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../customization/app_style.dart';
 import '../customization/props/props.dart';
 import '../layout/breakpoints.dart';
 import '../theme/theme_chrome.dart';
@@ -30,6 +31,7 @@ class SegmentedTabBar extends StatefulWidget {
     this.width,
     this.selectedIndex,
     this.onTap,
+    this.even = false,
   });
 
   final List<String> labels;
@@ -39,6 +41,9 @@ class SegmentedTabBar extends StatefulWidget {
   final List<int>? counts;
   final TabController? controller;
   final bool compact;
+
+  /// Two or three short choices as wide as their card: equal parts in a groove, and the mark slides between them.
+  final bool even;
   final AlignmentGeometry alignment;
 
   /// The widest the pill may grow before its tabs scroll.
@@ -78,7 +83,7 @@ class _SegmentedTabBarState extends State<SegmentedTabBar> with TickerProviderSt
         if (!mounted) return;
         final live = _own;
         if (live != null && live.index != index && live.length > index) {
-          live.animateTo(index);
+          live.animateTo(index, duration: context.motion(260), curve: Curves.easeOutCubic);
         }
       });
     }
@@ -127,6 +132,9 @@ class _SegmentedTabBarState extends State<SegmentedTabBar> with TickerProviderSt
             ),
           )
         : ShapeDecoration(color: p.soft, shape: shape);
+    if (widget.even && !underline) {
+      return _EvenTabs(controller: tabs, labels: labels, height: height, style: other, onTap: widget.onTap);
+    }
     final (track, inset) = switch (look) {
       TabsLook.pill => (
         ShapeDecoration(
@@ -211,6 +219,108 @@ class _SegmentedTabBarState extends State<SegmentedTabBar> with TickerProviderSt
                   ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// See [SegmentedTabBar.even].
+class _EvenTabs extends StatelessWidget {
+  const _EvenTabs({
+    required this.controller,
+    required this.labels,
+    required this.height,
+    required this.style,
+    this.onTap,
+  });
+  final TabController controller;
+  final List<String> labels;
+  final double height;
+  final TextStyle style;
+  final ValueChanged<int>? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette, dark = Theme.of(context).brightness == Brightness.dark;
+    final corner = context.style(ShapeProps.tabs);
+    final chosen = style.copyWith(fontWeight: context.weight(700), color: dark ? p.ink : p.accentText);
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      role: SemanticsRole.tabBar,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(color: context.surfaceColor(SurfaceRole.inset), shape: context.style.shape(corner)),
+        child: Padding(
+          padding: context.insets(const EdgeInsets.all(4)),
+          child: AnimatedBuilder(
+            animation: controller.animation!,
+            builder: (context, _) {
+              final at = controller.animation!.value.clamp(0, labels.length - 1).toDouble();
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: Align(
+                      alignment: AlignmentDirectional(labels.length < 2 ? 0 : 2 * at / (labels.length - 1) - 1, 0),
+                      child: FractionallySizedBox(
+                        widthFactor: 1 / labels.length,
+                        heightFactor: 1,
+                        child: DecoratedBox(
+                          decoration: ShapeDecoration(
+                            color: dark ? Color.alphaBlend(p.accent.withValues(alpha: .36), p.card) : p.card,
+                            shape: context.style.shape(corner),
+                            shadows: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: dark ? .3 : .1),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      for (final (i, label) in labels.indexed)
+                        Expanded(
+                          child: Semantics(
+                            role: SemanticsRole.tab,
+                            selected: controller.index == i,
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                customBorder: context.style.shape(corner),
+                                onTap: () {
+                                  if (controller.index != i) {
+                                    controller.animateTo(i, duration: context.motion(260), curve: Curves.easeOutCubic);
+                                  }
+                                  onTap?.call(i);
+                                },
+                                child: SizedBox(
+                                  height: math.max(height, 40),
+                                  child: Center(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        label,
+                                        maxLines: 1,
+                                        style: TextStyle.lerp(style, chosen, (1 - (at - i).abs()).clamp(0, 1)),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
       ),
     );
   }
@@ -313,6 +423,8 @@ class _FilledTabsState extends State<_FilledTabs> {
               role: SemanticsRole.tabBar,
               child: _ShareRow(
                 textDirection: Directionality.of(context),
+                at: widget.controller.animation!,
+                mark: widget.mark,
                 children: [for (var i = 0; i < n; i++) _tab(context, i)],
               ),
             ),
@@ -334,23 +446,15 @@ class _FilledTabsState extends State<_FilledTabs> {
         child: InkWell(
           customBorder: context.style.shapeOf(widget.corners),
           onTap: () {
-            if (widget.controller.index != i) widget.controller.animateTo(i);
+            if (widget.controller.index != i) {
+              widget.controller.animateTo(i, duration: context.motion(260), curve: Curves.easeOutCubic);
+            }
             widget.onTap?.call(i);
           },
-          child: AnimatedContainer(
-            duration: context.motion(180),
+          child: Container(
             height: widget.height,
             padding: context.insets(const EdgeInsets.symmetric(horizontal: 7)),
             alignment: Alignment.center,
-            decoration: on
-                ? widget.mark
-                : ShapeDecoration(
-                    color: widget.mark.color?.withValues(alpha: 0),
-                    shape: switch (widget.mark.shape) {
-                      Border() => const Border(),
-                      final shape => shape,
-                    },
-                  ),
             child: DefaultTextStyle(
               style: on ? widget.selectedStyle : widget.style,
               maxLines: 1,
@@ -367,18 +471,23 @@ class _FilledTabsState extends State<_FilledTabs> {
 }
 
 /// Children side by side, each as wide as it asks to be; the room that is left
-/// over is shared out equally.
+/// over is shared out equally. The [mark] lies under the one [at] stands at and
+/// slides, growing and shrinking, on the way to the next.
 class _ShareRow extends MultiChildRenderObjectWidget {
-  const _ShareRow({required this.textDirection, required super.children});
+  const _ShareRow({required this.textDirection, required this.at, required this.mark, required super.children});
 
   final TextDirection textDirection;
+  final Animation<double> at;
+  final Decoration mark;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderShareRow(textDirection);
+  RenderObject createRenderObject(BuildContext context) => _RenderShareRow(textDirection, at, mark);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderShareRow renderObject) =>
-      renderObject.textDirection = textDirection;
+  void updateRenderObject(BuildContext context, _RenderShareRow renderObject) => renderObject
+    ..textDirection = textDirection
+    ..at = at
+    ..mark = mark;
 }
 
 class _ShareRowData extends ContainerBoxParentData<RenderBox> {}
@@ -387,7 +496,44 @@ class _RenderShareRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _ShareRowData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _ShareRowData> {
-  _RenderShareRow(this._textDirection);
+  _RenderShareRow(this._textDirection, this._at, this._mark);
+
+  Animation<double> _at;
+  set at(Animation<double> value) {
+    if (_at == value) return;
+    if (attached) _at.removeListener(markNeedsPaint);
+    _at = value;
+    if (attached) _at.addListener(markNeedsPaint);
+    markNeedsPaint();
+  }
+
+  Decoration _mark;
+  BoxPainter? _painter;
+  set mark(Decoration value) {
+    if (_mark == value) return;
+    _mark = value;
+    _painter?.dispose();
+    _painter = null;
+    markNeedsPaint();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _at.addListener(markNeedsPaint);
+  }
+
+  @override
+  void detach() {
+    _at.removeListener(markNeedsPaint);
+    super.detach();
+  }
+
+  @override
+  void dispose() {
+    _painter?.dispose();
+    super.dispose();
+  }
 
   TextDirection _textDirection;
   set textDirection(TextDirection value) {
@@ -470,7 +616,19 @@ class _RenderShareRow extends RenderBox
       defaultHitTestChildren(result, position: position);
 
   @override
-  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
+  void paint(PaintingContext context, Offset offset) {
+    if (childCount > 0) {
+      final at = _at.value.clamp(0, childCount - 1).toDouble();
+      final tabs = [for (final c in getChildrenAsList()) (c.parentData! as _ShareRowData).offset & c.size];
+      final under = Rect.lerp(tabs[at.floor()], tabs[at.ceil()], at - at.floor())!;
+      (_painter ??= _mark.createBoxPainter(markNeedsPaint)).paint(
+        context.canvas,
+        offset + under.topLeft,
+        ImageConfiguration(size: under.size, textDirection: _textDirection),
+      );
+    }
+    defaultPaint(context, offset);
+  }
 }
 
 /// "Caption 12": the number is a size smaller than its caption.

@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Tooti — a digital social environment for people and agents">
-  <meta name="theme-color" content="#07111f">
+  <meta name="theme-color" content="#f3f3f5">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tooti</title>
   <link rel="manifest" href="manifest.json">
@@ -15,88 +15,146 @@
        do not compete with CanvasKit / main.dart.js for bandwidth. -->
   <link rel="preload" href="flutter_bootstrap.js" as="script">
 
+  <script>
+    // The splash has the colour the app was last seen in (kept by core/platform/browser_chrome_web.dart), so that it,
+    // the browser's bars and the first page are one; on a first visit it follows the device.
+    (function () {
+      var root = document.documentElement, page = null, lang = navigator.language || '';
+      try {
+        page = localStorage.getItem('tooti.page');
+        // As shared_preferences keeps it: a string in JSON, which is JSON itself.
+        lang = JSON.parse(JSON.parse(localStorage.getItem('flutter.tooti.theme'))).locale || lang;
+      } catch (e) {}
+      if (!/^#[0-9a-f]{6}$/.test(page || '')) {
+        page = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? '#0d1012' : '#f3f3f5';
+      }
+      var n = parseInt(page.slice(1), 16);
+      var light = (n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114 > 128;
+      root.style.setProperty('--page', page);
+      root.classList.add(light ? 'tooti-light' : 'tooti-dark');
+      root.lang = lang.slice(0, 2) === 'fa' ? 'fa' : 'en';
+      document.querySelector('meta[name="theme-color"]').content = page;
+    })();
+  </script>
   <style>
+    :root { --page: #f3f3f5; --ink: #171a1d; --ring: rgba(25, 118, 210, 0.1); --accent: #1976d2; }
+    :root.tooti-dark { --ink: #e6ebec; --ring: rgba(100, 181, 246, 0.1); --accent: #64b5f6; }
     html, body {
       margin: 0;
       height: 100%;
-      background: #07111f;
-      color: #e8eef7;
+      background: var(--page);
+      color: var(--ink);
       font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
     }
-    /* Plain HTML splash: paints before Flutter/CanvasKit finish downloading. */
+    /* Plain HTML splash: paints before Flutter/CanvasKit finish downloading. The app's own first picture is the same
+       (lib/src/shared/brand/tooti_splash.dart): the disc in the middle, 176 wide, and the name under it. */
     #tooti-boot {
       position: fixed;
       inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      gap: 18px;
-      background: radial-gradient(ellipse at 50% 35%, #0d1c30 0%, #07111f 70%);
+      background: var(--page);
       z-index: 9999;
-      transition: opacity 180ms ease-out;
+      transition: opacity 260ms ease-out;
       pointer-events: none;
     }
-    #tooti-boot.tooti-boot-hide {
-      opacity: 0;
-    }
-    #tooti-boot .mark {
-      font-size: 28px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-    }
-    #tooti-boot .ring {
-      width: 28px;
-      height: 28px;
-      border: 2px solid rgba(54, 167, 255, 0.25);
-      border-top-color: #42a5f5;
+    #tooti-boot.tooti-boot-hide { opacity: 0; }
+    #tooti-boot .disc, #tooti-boot .under { position: absolute; left: 50%; top: 50%; }
+    #tooti-boot .disc {
+      width: 176px;
+      height: 176px;
+      margin: -88px;
       border-radius: 50%;
-      animation: tooti-spin 0.75s linear infinite;
+      background: linear-gradient(135deg, #eaf4fe 15%, #cfe4fa 85%);
     }
+    #tooti-boot .disc::before, #tooti-boot .disc::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      border-radius: 50%;
+      background: var(--ring);
+      animation: tooti-ring 2.4s ease-in-out infinite;
+    }
+    #tooti-boot .disc::before { inset: -13px; }
+    #tooti-boot .disc::after { inset: -28px; opacity: 0.5; animation-delay: 0.2s; }
+    #tooti-boot .disc svg { position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; }
+    #tooti-boot .bird { animation: tooti-nod 2.4s ease-in-out infinite; }
+    #tooti-boot .eye { transform-origin: 296px 204px; animation: tooti-blink 3.6s linear infinite; }
+    #tooti-boot .under {
+      width: 320px;
+      margin: 136px 0 0 -160px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    #tooti-boot .name { height: 34px; fill: var(--ink); }
+    #tooti-boot .name.fa, :root[lang="fa"] #tooti-boot .name.en { display: none; }
+    :root[lang="fa"] #tooti-boot .name.fa { display: block; }
+    #tooti-boot .bar {
+      position: relative;
+      width: 96px;
+      height: 4px;
+      margin-top: 22px;
+      border-radius: 2px;
+      overflow: hidden;
+      background: var(--ring);
+    }
+    #tooti-boot .bar i {
+      position: absolute;
+      inset: 0;
+      width: 40%;
+      border-radius: 2px;
+      background: var(--accent);
+      animation: tooti-run 1.4s ease-in-out infinite;
+    }
+    /* How much is here is known: the bar says it. */
+    #tooti-boot .bar.known i { animation: none; transition: width 200ms ease-out; }
+    :root[lang="fa"] #tooti-boot .bar { direction: rtl; }
+    :root[lang="fa"] #tooti-boot .bar i { left: auto; animation-direction: reverse; }
     /* Shown when the app has not drawn anything after a while. */
     #tooti-boot .slow {
       display: none;
-      max-width: 320px;
+      margin-top: 20px;
       padding: 0 24px;
       text-align: center;
       font-size: 14px;
       line-height: 1.6;
       pointer-events: auto;
     }
-    #tooti-boot.tooti-boot-slow .slow {
-      display: block;
-    }
-    #tooti-boot .slow span {
-      display: block;
-    }
+    #tooti-boot.tooti-boot-slow .slow { display: block; }
+    #tooti-boot .slow span { display: block; }
     #tooti-boot .slow button {
       display: block;
       margin: 14px auto;
-      padding: 10px 20px;
+      padding: 12px 24px;
       border: 0;
-      border-radius: 12px;
-      background: #42a5f5;
-      color: #07111f;
+      border-radius: 24px;
+      background: var(--accent);
+      color: var(--page);
       font: inherit;
       font-weight: 600;
     }
-    #tooti-boot .slow small {
-      opacity: 0.6;
-      overflow-wrap: anywhere;
-    }
-    @keyframes tooti-spin {
-      to { transform: rotate(360deg); }
+    #tooti-boot .slow small { opacity: 0.7; overflow-wrap: anywhere; }
+    @keyframes tooti-run { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
+    @keyframes tooti-nod { 0%, 100% { transform: none; } 50% { transform: translateY(6px); } }
+    @keyframes tooti-ring { 0%, 100% { transform: none; } 50% { transform: scale(1.04); } }
+    @keyframes tooti-blink { 0%, 92%, 100% { transform: none; } 96% { transform: scaleY(0.1); } }
+    @media (prefers-reduced-motion: reduce) {
+      #tooti-boot .disc::before, #tooti-boot .disc::after, #tooti-boot .bird, #tooti-boot .eye { animation: none; }
     }
   </style>
 </head>
 <body>
   <div id="tooti-boot" aria-busy="true" aria-live="polite">
-    <div class="mark">Tooti</div>
-    <div class="ring" role="progressbar" aria-label="Loading"></div>
-    <div class="slow">
-      <span id="tooti-boot-text" dir="auto">Tooti is taking longer than usual to start.</span>
-      <button type="button" id="tooti-boot-again">Try again</button>
-      <small id="tooti-boot-why" dir="ltr"></small>
+    <div class="disc"><!-- bird --><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eaf4fe"/><stop offset="1" stop-color="#cfe4fa"/></linearGradient><clipPath id="c"><circle cx="88" cy="88" r="88"/></clipPath></defs><g clip-path="url(#c)"><g transform="translate(0 0) scale(0.34375) translate(-40.96 0) scale(1.08) translate(10 14)"><g class="bird"><defs><linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f93f5"/><stop offset="1" stop-color="#1857c8"/></linearGradient><linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="250" x2="0" y2="480"><stop offset="0" stop-color="#ffd84a"/><stop offset="1" stop-color="#f6ad1b"/></linearGradient><linearGradient id="wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f7de8"/><stop offset=".6" stop-color="#1498d6"/><stop offset="1" stop-color="#16b9c4"/></linearGradient><linearGradient id="tail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6fe0"/><stop offset="1" stop-color="#16b9c4"/></linearGradient><linearGradient id="beak" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a5568"/><stop offset="1" stop-color="#262d3a"/></linearGradient></defs><path d="M130 400C104 450 92 510 80 580L196 540C214 490 212 440 196 396Z" fill="url(#tail)"/><path d="M214 124C176 96 126 84 74 100C112 108 140 126 154 150Z" fill="url(#blue)"/><clipPath id="shape"><ellipse cx="226" cy="360" rx="140" ry="122"/><circle cx="250" cy="228" r="134"/></clipPath><ellipse cx="226" cy="360" rx="140" ry="122" fill="url(#blue)"/><circle cx="250" cy="228" r="134" fill="url(#blue)"/><g clip-path="url(#shape)"><ellipse cx="318" cy="372" rx="96" ry="140" fill="url(#gold)"/><ellipse cx="318" cy="300" rx="60" ry="46" fill="url(#gold)"/><ellipse cx="322" cy="96" rx="70" ry="38" fill="#3fbf6a"/></g><path d="M150 318C214 296 304 336 296 408C238 444 162 408 140 350Z" fill="url(#wing)"/><path d="M172 356C214 344 258 364 268 396M178 380C212 372 244 384 256 406" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="6" stroke-linecap="round"/><ellipse cx="294" cy="212" rx="50" ry="45" fill="#fff"/><path d="M262 226c14 8 30 10 46 6M266 240c14 8 28 8 42 2" fill="none" stroke="#1857c8" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/><path d="M330 156C410 142 468 196 454 266C448 296 424 314 396 306C402 286 392 268 368 262C346 256 332 248 326 238Z" fill="url(#beak)"/><path d="M330 156C380 150 424 170 440 204C410 186 366 184 330 196Z" fill="#fff" opacity=".22"/><path d="M330 262C362 262 392 272 396 298C370 304 344 292 332 274Z" fill="#1c222d"/><ellipse cx="268" cy="248" rx="20" ry="11" fill="#ff9a92" opacity=".75"/><g class="eye"><circle cx="296" cy="204" r="17" fill="#0e2a47"/><circle cx="302" cy="198" r="6" fill="#fff"/></g></g></g></g></svg><!-- /bird --></div>
+    <div class="under">
+      <!-- The name in the app's own letters, which are not here yet. -->
+      <svg class="name en" role="img" aria-label="Tooti" viewBox="0 -1000 2251 1300"><path d="M599 -592H381V0H234V-592H20V-711H599ZM549 -269Q549 -348 580 -409Q610 -471 667 -504Q724 -538 799 -538Q906 -538 973 -473Q1041 -407 1049 -295L1050 -259Q1050 -137 982 -64Q914 10 800 10Q686 10 617 -63Q549 -137 549 -263ZM690 -259Q690 -184 719 -144Q747 -104 800 -104Q851 -104 880 -143Q909 -183 909 -269Q909 -343 880 -383Q851 -424 799 -424Q747 -424 719 -384Q690 -343 690 -259ZM1115 -269Q1115 -348 1145 -409Q1175 -471 1232 -504Q1289 -538 1364 -538Q1471 -538 1539 -473Q1606 -407 1614 -295L1615 -259Q1615 -137 1547 -64Q1479 10 1365 10Q1251 10 1183 -63Q1115 -137 1115 -263ZM1256 -259Q1256 -184 1284 -144Q1312 -104 1365 -104Q1417 -104 1445 -143Q1474 -183 1474 -269Q1474 -343 1445 -383Q1417 -424 1364 -424Q1312 -424 1284 -384Q1256 -343 1256 -259ZM1871 -658V-528H1961V-425H1871V-161Q1871 -132 1882 -119Q1894 -106 1925 -106Q1949 -106 1967 -110V-3Q1925 10 1881 10Q1733 10 1730 -140V-425H1653V-528H1730V-658ZM2189 0H2047V-528H2189ZM2039 -665Q2039 -697 2060 -717Q2082 -738 2118 -738Q2154 -738 2176 -717Q2197 -697 2197 -665Q2197 -633 2176 -612Q2154 -592 2118 -592Q2083 -592 2061 -612Q2039 -633 2039 -665Z"/></svg>
+      <svg class="name fa" role="img" aria-label="طوطی" viewBox="0 -1000 2434 1300"><path d="M346 251Q239 251 172 210Q105 169 74 101Q42 32 42 -51Q42 -97 52 -148Q61 -199 81 -253L191 -213Q161 -124 161 -52Q161 -4 178 35Q195 75 236 98Q276 122 346 122Q423 122 471 105Q519 88 542 67Q564 46 564 33Q564 15 547 7Q529 0 492 0H416Q398 0 393 -10Q387 -20 382 -36L363 -106Q360 -117 362 -124Q363 -131 379 -131H669V0H668Q672 11 673 18Q674 24 674 33Q674 89 636 139Q598 189 525 220Q452 251 346 251ZM721 -131Q728 -143 736 -154Q743 -166 751 -177V-682H874V-333Q920 -379 968 -406Q1015 -433 1071 -433Q1132 -433 1179 -407Q1226 -382 1252 -337Q1279 -292 1279 -234Q1279 -146 1230 -95Q1181 -44 1096 -22Q1011 0 902 0H649V-131ZM1075 -304Q1037 -304 998 -281Q959 -257 923 -218Q887 -178 855 -131H906Q978 -131 1035 -139Q1092 -146 1125 -167Q1159 -187 1159 -225Q1159 -261 1135 -282Q1111 -304 1075 -304ZM1543 -395Q1603 -395 1646 -360Q1688 -324 1713 -264Q1737 -205 1741 -131H1782V0H1732Q1706 106 1627 172Q1549 237 1405 265L1360 145Q1456 126 1525 90Q1594 53 1613 0H1561Q1464 0 1413 -41Q1362 -81 1362 -170Q1362 -206 1373 -245Q1384 -285 1407 -319Q1429 -353 1463 -374Q1498 -395 1543 -395ZM1560 -131H1626Q1624 -166 1614 -196Q1605 -227 1588 -246Q1570 -266 1542 -266Q1518 -266 1504 -250Q1489 -235 1483 -214Q1478 -192 1478 -175Q1478 -147 1500 -139Q1521 -131 1560 -131ZM1834 -131Q1841 -143 1849 -154Q1856 -166 1864 -177V-682H1987V-333Q2033 -379 2081 -406Q2128 -433 2184 -433Q2246 -433 2292 -407Q2339 -382 2366 -337Q2392 -292 2392 -234Q2392 -146 2343 -95Q2294 -44 2209 -22Q2124 0 2015 0H1762V-131ZM2188 -304Q2150 -304 2111 -281Q2073 -257 2036 -218Q2000 -178 1968 -131H2020Q2091 -131 2148 -139Q2205 -146 2239 -167Q2272 -187 2272 -225Q2272 -261 2248 -282Q2225 -304 2188 -304Z"/></svg>
+      <div class="bar" role="progressbar" aria-label="Loading"><i></i></div>
+      <div class="slow">
+        <span id="tooti-boot-text" dir="auto">Tooti is taking longer than usual to start.</span>
+        <button type="button" id="tooti-boot-again">Try again</button>
+        <small id="tooti-boot-why" dir="ltr"></small>
+      </div>
     </div>
   </div>
 
@@ -123,7 +181,7 @@
       }
       window.addEventListener('error', failed, true);
       window.addEventListener('unhandledrejection', failed);
-      if ((navigator.language || '').slice(0, 2) === 'fa') {
+      if (document.documentElement.lang === 'fa') {
         document.getElementById('tooti-boot-text').textContent = 'باز شدن طوطی بیشتر از همیشه طول کشیده است.';
         document.getElementById('tooti-boot-again').textContent = 'تلاش دوباره';
       }
@@ -132,7 +190,12 @@
       var slow = setTimeout(say, 20000);
       // For flutter_bootstrap.js, which fetches the app: how much of it is here, and that it gave up.
       window.tootiBoot = {
-        progress: function (part) { why.textContent = Math.floor(part * 100) + '%'; },
+        progress: function (part) {
+          why.textContent = Math.floor(part * 100) + '%';
+          var bar = document.querySelector('#tooti-boot .bar');
+          bar.classList.add('known');
+          bar.firstElementChild.style.width = part * 100 + '%';
+        },
         failed: function (message) { why.textContent = 'Not loaded: ' + message; say(); }
       };
       window.addEventListener('flutter-first-frame', function () {
@@ -147,7 +210,7 @@
       var boot = document.getElementById('tooti-boot');
       if (!boot) return;
       boot.classList.add('tooti-boot-hide');
-      setTimeout(function () { boot.remove(); }, 220);
+      setTimeout(function () { boot.remove(); }, 300);
     });
   </script>
   <!-- Only there when the 3D engine is installed (packages/elpian_godot_native). -->

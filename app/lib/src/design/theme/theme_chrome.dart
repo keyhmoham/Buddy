@@ -62,8 +62,8 @@ abstract final class ThemeChrome {
   /// The corners of a card, whatever is in it.
   static BorderRadius cardCorners(BuildContext context) => BorderRadius.circular(AppShape.innerOf(context));
 
-  static Color cardFillColor(BuildContext context, {Color? accent, bool selected = false, bool wash = false}) =>
-      ThemeSurface.color(context, SurfaceRole.card, accent: accent, selected: selected, wash: wash);
+  static Color cardFillColor(BuildContext context, {Color? accent, bool selected = false}) =>
+      ThemeSurface.color(context, SurfaceRole.card, accent: accent, selected: selected);
 
   static OutlinedBorder cardShape(BuildContext context, {Color? accent, bool selected = false}) =>
       context.style.shapeOf(
@@ -78,7 +78,6 @@ abstract final class ThemeChrome {
     Color? accent,
     bool selected = false,
     bool elevated = false,
-    bool wash = false,
     BorderRadius? borderRadius,
   }) => ThemeSurface.decoration(
     context,
@@ -86,7 +85,6 @@ abstract final class ThemeChrome {
     accent: accent,
     selected: selected,
     elevated: elevated,
-    wash: wash,
     borderRadius: borderRadius,
   );
 

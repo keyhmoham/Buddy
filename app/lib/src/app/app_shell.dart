@@ -28,6 +28,7 @@ import '../features/feed/presentation/search_feed_screen.dart';
 import '../features/gadgets/presentation/gadgets.dart';
 import '../features/settings/presentation/profile_menu.dart';
 import '../features/workspace/presentation/workspace_entry.dart' as workspace_entry;
+import '../shared/brand/app_brand.dart';
 import '../shared/pet/decillion_look.dart';
 import '../shared/rich_text/post_links.dart';
 import '../shared/theme_slots/theme_slot_host.dart';
@@ -327,6 +328,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                 bottomInset: 32,
                 paneTop: PageTop(
                   title: context.l10n.you,
+                  leading: const TootiLogo(),
                   actions: [NotificationsBell(onOpenSpace: _openWorkspace)],
                 ),
                 onOpenWidgets: () => unawaited(showWidgetsLibrary(context, onOpenSpace: _openWorkspace)),

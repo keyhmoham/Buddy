@@ -61,6 +61,9 @@ class AppTextField extends StatefulWidget {
 
   /// What is wrong with it, instead of [help].
   final String? error;
+
+  /// At its start. A field of a kind everyone knows (an email, a password, a
+  /// phone number, an address) has its sign by itself.
   final IconData? icon;
 
   /// At the end of the field: a unit, a button.
@@ -95,6 +98,17 @@ class AppTextField extends StatefulWidget {
       OnCard.of(context) && context.style(ControlProps.field) != FieldLook.outlined
       ? context.surfaceColor(SurfaceRole.inset)
       : null;
+
+  IconData? get _sign =>
+      icon ??
+      (obscure
+          ? AppIcons.lock
+          : switch (keyboard) {
+              TextInputType.emailAddress => AppIcons.mail,
+              TextInputType.phone => AppIcons.phone,
+              TextInputType.url => AppIcons.link,
+              _ => null,
+            });
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -159,7 +173,7 @@ class _AppTextFieldState extends State<AppTextField> {
         errorText: widget.error,
         errorMaxLines: 4,
         fillColor: AppTextField.fillOf(context),
-        prefixIcon: widget.icon == null ? null : Icon(widget.icon, size: context.iconSize(20)),
+        prefixIcon: widget._sign == null ? null : Icon(widget._sign, size: context.iconSize(20)),
         suffixIcon: end,
         suffixIconConstraints: end == null ? null : const BoxConstraints(minHeight: 44),
       ),

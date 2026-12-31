@@ -119,6 +119,7 @@ Look here before writing a new one:
 | A profile of anyone or any place | `shared/profile` ([rules](design-rules.md#profiles)) |
 | A picture of someone | `AppAvatar`, `LetterTile` |
 | A row, card, section, empty page | `design/widgets/page_parts.dart`, `row_parts.dart` |
+| The main button of a page or form, the one card that stands out | `WideButton` or `FilledButton`, `SoftCard(lit: true)` ([rules](design-rules.md#what-makes-it-beautiful)) |
 | A chip to press, a word to read | `AppChip` and `AppChips`, `AppTag` |
 | A field, a choice, a box to tick | `AppTextField`, `AppChoiceField` or `SettingsChoiceRow`, `AppCheckRow` |
 | A value to copy | `CopyBox` |

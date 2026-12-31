@@ -298,7 +298,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
 
     return [
       SoftCard(
-        wash: true,
+        lit: true,
         padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -7,6 +7,7 @@ import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../../design/widgets/app_menu.dart';
 import '../../design/widgets/chat_parts.dart';
+import '../brand/app_brand.dart';
 import 'avatar.dart';
 import 'floating_app_bar_layout.dart';
 
@@ -223,17 +224,7 @@ class WorkspaceHeader extends StatelessWidget {
         ),
       ],
     ];
-    final centerItems = <Widget>[
-      Text(
-        'Tooti',
-        maxLines: 1,
-        style: TextStyle(
-          fontSize: compact ? context.text.label : context.text.body,
-          fontWeight: context.weight(700),
-          color: Theme.of(context).colorScheme.onSurface,
-        ),
-      ),
-    ];
+    final centerItems = <Widget>[const Flexible(child: AppBrand(compact: true))];
     final bar = Row(
       children: [
         if (startItems.isNotEmpty)

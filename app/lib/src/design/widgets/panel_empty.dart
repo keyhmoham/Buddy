@@ -32,7 +32,11 @@ class PanelEmpty extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconTile(icon, size: compact ? 44 : 64, iconSize: compact ? 20 : 28, warning: warning),
+          IconRings(
+            size: compact ? 44 : 64,
+            color: warning ? context.palette.warning : null,
+            child: IconTile(icon, size: compact ? 44 : 64, iconSize: compact ? 20 : 28, warning: warning),
+          ),
           SizedBox(height: compact ? context.space(10) : context.space(14)),
           Text(
             title,

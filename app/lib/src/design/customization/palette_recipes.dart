@@ -128,6 +128,11 @@ abstract final class PaletteRecipes {
     ColorProps.onUnread: ColorProps.unread,
   };
 
+  /// The quiet tints of the accent. Teal is a strong tint by nature; another hue
+  /// turned from it at the same saturation comes out as a grey, so these get
+  /// more of their colour.
+  static const _tints = {ColorProps.soft, ColorProps.ask, ColorProps.avatar, ColorProps.bubbleOut, ColorProps.wallNear};
+
   /// The design's own palette, set out for its teal and turned to the hue of
   /// any other accent.
   static Map<ColorProp, Color> _drawn(Color accent, Brightness brightness, double text) {
@@ -138,14 +143,18 @@ abstract final class PaletteRecipes {
     final from = HSLColor.fromColor(teal), to = HSLColor.fromColor(accent);
     // A greyer accent makes a greyer page, never a more colourful one.
     final keep = (to.saturation / from.saturation).clamp(0.0, 1.0);
-    Color turn(Color c) {
+    Color turn(ColorProp role, Color c) {
       final hsl = HSLColor.fromColor(c);
-      return hsl.withHue((hsl.hue + to.hue - from.hue) % 360).withSaturation(hsl.saturation * keep).toColor();
+      final more = _tints.contains(role) && !dark ? 1.8 : 1.0;
+      return hsl
+          .withHue((hsl.hue + to.hue - from.hue) % 360)
+          .withSaturation((hsl.saturation * keep * more).clamp(0, 1))
+          .toColor();
     }
 
     final out = {
       for (final MapEntry(key: role, value: c) in base.entries)
-        role: _fixed.contains(role) || (role == ColorProps.page && !dark) ? c : turn(c),
+        role: _fixed.contains(role) || (role == ColorProps.page && !dark) ? c : turn(role, c),
     };
     out[ColorProps.accent] = accent;
     for (final MapEntry(key: ink, value: ground) in _grounds.entries) {

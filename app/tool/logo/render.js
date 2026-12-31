@@ -1,5 +1,6 @@
 // Draws Tooti's icon (a parrot, in the app's blue) and writes every size the
-// app, the web build and the landing page use.
+// app, the web build and the landing page use, and the pictures of the launch
+// screens. The app itself draws the same lines (lib/src/shared/brand).
 //   NODE_PATH=$(npm root -g) node tool/logo/render.js        (needs playwright)
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -31,7 +32,7 @@ const bird = () => `
 <path d="M330 156C380 150 424 170 440 204C410 186 366 184 330 196Z" fill="#fff" opacity=".22"/>
 <path d="M330 262C362 262 392 272 396 298C370 304 344 292 332 274Z" fill="#1c222d"/>
 <ellipse cx="268" cy="248" rx="20" ry="11" fill="#ff9a92" opacity=".75"/>
-<circle cx="296" cy="204" r="17" fill="#0e2a47"/><circle cx="302" cy="198" r="6" fill="#fff"/>`;
+<g class="eye"><circle cx="296" cy="204" r="17" fill="#0e2a47"/><circle cx="302" cy="198" r="6" fill="#fff"/></g>`;
 const grad = `<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${BLUE[0]}"/><stop offset="1" stop-color="${BLUE[1]}"/></linearGradient>`;
 // scale/shift place the bird; 'round' clips the tile, 'bg'/'fg' draw one layer.
 const svg = ({ round = 112, scale = 1, dx = 10, dy = 14, layer = 'all' } = {}) => {
@@ -41,6 +42,14 @@ const svg = ({ round = 112, scale = 1, dx = 10, dy = 14, layer = 'all' } = {}) =
   const f = layer === 'bg' ? '' : `<g transform="translate(${(1 - scale) * 256 + dx * scale} ${(1 - scale) * 256 + dy * scale}) scale(${scale})">${bird()}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs>${grad}<clipPath id="c"><rect width="512" height="512" rx="${round}"/></clipPath></defs><g clip-path="url(#c)">${b}${f}</g></svg>`;
 };
+// The bird in its disc, as the launch screens and the app's splash show it (BirdOnDisc): a disc 176 wide in the
+// middle of [canvas]; 0 leaves the disc to the page.
+const DISC = 176;
+const inDisc = (canvas) => {
+  const side = canvas || DISC, at = (side - DISC) / 2, s = DISC / 512;
+  const disc = canvas ? `<circle cx="${side / 2}" cy="${side / 2}" r="${DISC / 2}" fill="url(#g)"/>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${side} ${side}"><defs>${grad}<clipPath id="c"><circle cx="${side / 2}" cy="${side / 2}" r="${DISC / 2}"/></clipPath></defs>${disc}<g clip-path="url(#c)"><g transform="translate(${at} ${at}) scale(${s}) translate(-40.96 0) scale(1.08) translate(10 14)"><g class="bird">${bird()}</g></g></g></svg>`;
+};
 const out = (p) => { const f = path.join(APP, p); fs.mkdirSync(path.dirname(f), { recursive: true }); return f; };
 
 (async () => {
@@ -49,6 +58,20 @@ const out = (p) => { const f = path.join(APP, p); fs.mkdirSync(path.dirname(f), 
     const page = await browser.newPage({ viewport: { width: size, height: size } });
     await page.setContent(`<body style="margin:0;background:${opaque ? '#eaf4fe' : 'transparent'}">${s.replace('<svg', `<svg width="${size}" height="${size}"`)}`);
     await page.screenshot({ path: out(file), omitBackground: !opaque });
+    await page.close();
+  };
+  // A tenth of the size of a PNG, with the same see-through corners.
+  const webp = async (s, size, file) => {
+    const page = await browser.newPage();
+    const data = await page.evaluate(async ([s, size]) => {
+      const image = new Image(size, size);
+      image.src = 'data:image/svg+xml,' + encodeURIComponent(s.replace('<svg', `<svg width="${size}" height="${size}"`));
+      await image.decode();
+      const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size });
+      canvas.getContext('2d').drawImage(image, 0, 0);
+      return canvas.toDataURL('image/webp', 0.95).split(',')[1];
+    }, [s, size]);
+    fs.writeFileSync(out(file), Buffer.from(data, 'base64'));
     await page.close();
   };
   const tile = svg(), square = svg({ round: 0 });
@@ -85,5 +108,16 @@ const out = (p) => { const f = path.join(APP, p); fs.mkdirSync(path.dirname(f), 
     <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
 </adaptive-icon>
 `);
+  // Launch screens: Android 12 shows a circle of 192 in a picture of 288 dp; older ones and iOS the same picture.
+  for (const [d, k] of Object.entries({ hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 })) {
+    await webp(inDisc(288), 288 * k, `${res}/drawable-${d}/launch_logo.webp`);
+  }
+  for (const [n, k] of Object.entries({ '': 1, '@2x': 2, '@3x': 3 })) {
+    await png(inDisc(DISC), DISC * k, `ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage${n}.png`);
+  }
+  // The web splash has the drawing itself: it is there with the page, and it moves.
+  const page = out('web/index.html');
+  const lines = inDisc(0).replace('<svg ', '<svg aria-hidden="true" ').replace(/\n\s*/g, '');
+  fs.writeFileSync(page, fs.readFileSync(page, 'utf8').replace(/<!-- bird -->[^]*<!-- \/bird -->/, `<!-- bird -->${lines}<!-- /bird -->`));
   await browser.close();
 })();

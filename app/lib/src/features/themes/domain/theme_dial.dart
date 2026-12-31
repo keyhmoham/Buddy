@@ -84,6 +84,7 @@ enum ThemeDial {
     },
     depth => {
       SurfaceProps.floatShadow: _step(t, 0, SurfaceProps.floatShadow.standard, _deepest),
+      SurfaceProps.light: _step(t, 0, SurfaceProps.light.standard, 1),
       SurfaceProps.cardShadow: _step(t, 0, 0, .16),
       SurfaceProps.buttonShadow: _step(t, 0, 0, .2),
       // Without a shadow an edge says what floats.

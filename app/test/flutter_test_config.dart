@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tooti/src/app/deferred_libraries.dart';
 import 'package:tooti/src/app/router.dart';
+import 'package:tooti/src/shared/brand/tooti_parrot.dart';
 import 'package:tooti/src/shared/navigation/app_routes.dart';
 import 'package:tooti/src/shared/pet/pet.dart';
 
@@ -16,6 +17,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // A creature breathes for ever, which would keep every screen with one on
   // it from settling; the pet's own tests switch its motion back on.
   Pet.motionEnabled = false;
+  TootiParrot.blinks = false;
   // Every chat composer (the assistant's, always open on Home) creates an audio recorder; tests have no such plugin.
   // The mock is installed per test (setUp), not here: ensureInitialized() up front would put every test file under the
   // test binding, which answers all HttpClient requests with 400.

@@ -306,6 +306,7 @@ a page of a document looks like paper in every theme.
 | `surface.backdrop` | Behind a page | plain | plain, glow |
 | `surface.avatar_fill` | Avatars without a picture | gradient | gradient, flat, accent |
 | `surface.avatar_ring` | Ring of avatars | none | none, line, colours |
+| `surface.light` | Light on the main button and card | 1 | 0 to 1 |
 | `surface.shadow_card` | Shadow of cards | 0 | 0 to 1 |
 | `surface.shadow_button` | Shadow of buttons | 0 | 0 to 1 |
 | `surface.shadow_float` | Shadow of what floats | 0.1 | 0 to 1 |

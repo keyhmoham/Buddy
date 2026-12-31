@@ -10,6 +10,7 @@ import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/soft_search_field.dart';
+import '../../../shared/brand/app_brand.dart';
 
 /// The top of the chats: the title with its buttons, the search field, the
 /// tabs, and the questions that wait for an answer.
@@ -66,6 +67,7 @@ class MessengerChrome extends StatelessWidget {
       children: [
         PageTop(
           title: title,
+          leading: const TootiLogo(),
           actions: [
             if (onConnect != null)
               RoundAction(

@@ -21,7 +21,10 @@ void paint(int argb) {
         ..removeAttribute('media')
         ..setAttribute('content', hex);
     }
-    web.document.documentElement?.setAttribute('style', 'background-color:$hex');
+    // `--page` is the colour of the splash, which is still fading out over the first frame.
+    web.document.documentElement?.setAttribute('style', 'background-color:$hex;--page:$hex');
     web.document.body?.style.backgroundColor = hex;
+    // The splash of the next visit starts in this colour (web/index.html).
+    web.window.localStorage.setItem('tooti.page', hex);
   } catch (_) {}
 }

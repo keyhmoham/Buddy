@@ -39,7 +39,7 @@ enum SurfaceRole {
 
 /// Paints a [SurfaceRole] in the theme that is on.
 abstract final class ThemeSurface {
-  static Color colorIn(AppStyle style, SurfaceRole role, {Color? accent, bool selected = false, bool wash = false}) {
+  static Color colorIn(AppStyle style, SurfaceRole role, {Color? accent, bool selected = false}) {
     final p = style.palette;
     Color over(double light, double dark) =>
         (style.dark ? Colors.white : p.ink).withValues(alpha: style.dark ? dark : light);
@@ -49,8 +49,8 @@ abstract final class ThemeSurface {
         return p.page;
       case SurfaceRole.card:
         final card = p.card.withValues(alpha: style(SurfaceProps.cardOpacity));
-        if (!selected && !wash) return card;
-        return Color.alphaBlend((accent ?? p.accent).withValues(alpha: selected ? .10 : .05), card);
+        if (!selected) return card;
+        return Color.alphaBlend((accent ?? p.accent).withValues(alpha: .10), card);
       case SurfaceRole.overlay:
         return p.card.withValues(alpha: style(SurfaceProps.overlayOpacity));
       case SurfaceRole.inset:
@@ -62,13 +62,8 @@ abstract final class ThemeSurface {
     }
   }
 
-  static Color color(
-    BuildContext context,
-    SurfaceRole role, {
-    Color? accent,
-    bool selected = false,
-    bool wash = false,
-  }) => colorIn(context.style, role, accent: accent, selected: selected, wash: wash);
+  static Color color(BuildContext context, SurfaceRole role, {Color? accent, bool selected = false}) =>
+      colorIn(context.style, role, accent: accent, selected: selected);
 
   /// The edge of [role] where a widget draws its own.
   static BorderSide edge(BuildContext context, SurfaceRole role) {
@@ -88,12 +83,11 @@ abstract final class ThemeSurface {
     Color? accent,
     bool selected = false,
     bool elevated = false,
-    bool wash = false,
     double? radiusOverride,
     BorderRadius? borderRadius,
   }) {
     final style = context.style;
-    final fill = colorIn(style, role, accent: accent, selected: selected, wash: wash);
+    final fill = colorIn(style, role, accent: accent, selected: selected);
     if (role == SurfaceRole.page || role == SurfaceRole.pane) {
       return ShapeDecoration(color: fill, shape: const RoundedRectangleBorder());
     }
@@ -115,8 +109,8 @@ abstract final class ThemeSurface {
 
 /// `context.surfaceColor(SurfaceRole.inset)` / `.surfaceDecoration(...)`.
 extension SurfaceRoleContext on BuildContext {
-  Color surfaceColor(SurfaceRole role, {Color? accent, bool selected = false, bool wash = false}) =>
-      ThemeSurface.color(this, role, accent: accent, selected: selected, wash: wash);
+  Color surfaceColor(SurfaceRole role, {Color? accent, bool selected = false}) =>
+      ThemeSurface.color(this, role, accent: accent, selected: selected);
 
   BorderSide surfaceEdge(SurfaceRole role) => ThemeSurface.edge(this, role);
 
@@ -125,7 +119,6 @@ extension SurfaceRoleContext on BuildContext {
     Color? accent,
     bool selected = false,
     bool elevated = false,
-    bool wash = false,
     double? radius,
     BorderRadius? borderRadius,
   }) => ThemeSurface.decoration(
@@ -134,7 +127,6 @@ extension SurfaceRoleContext on BuildContext {
     accent: accent,
     selected: selected,
     elevated: elevated,
-    wash: wash,
     radiusOverride: radius,
     borderRadius: borderRadius,
   );

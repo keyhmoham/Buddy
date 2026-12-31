@@ -9,9 +9,8 @@ import '../../../core/l10n/when.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_shape.dart';
 import '../../../design/widgets/docked_panel.dart';
-import '../../../design/widgets/glass_surface.dart';
+import '../../../design/widgets/soft_card.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/page_tiles.dart';
@@ -199,9 +198,10 @@ class TodayCard extends ConsumerWidget {
         : inlineText(context, 'Nothing is waiting for you', 'کاری منتظر شما نیست');
     return Padding(
       padding: context.insets(const EdgeInsets.only(top: 12)),
-      child: GlassSurface(
+      child: SoftCard(
         key: const ValueKey('home-assistant'),
-        borderRadius: context.corners(AppShape.inner),
+        lit: true,
+        padding: EdgeInsets.zero,
         onTap: () async {
           await showTasksPanel(context);
           if (context.mounted) await ref.read(todayProvider.notifier).load();

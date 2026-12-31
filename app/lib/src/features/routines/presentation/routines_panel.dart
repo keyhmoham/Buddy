@@ -295,7 +295,7 @@ class _NextRunBanner extends StatelessWidget {
     final name = routine['name'] as String? ?? '';
     final next = parseT(routine['next_run_at']);
     return SoftCard(
-      wash: true,
+      lit: true,
       padding: EdgeInsets.zero,
       child: AppRow(
         title: name.isEmpty ? context.l10n.untitledRoutine : name,

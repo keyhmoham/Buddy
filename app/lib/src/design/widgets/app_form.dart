@@ -57,7 +57,6 @@ class AppFormFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final compact = MediaQuery.sizeOf(context).width < 600;
     return Form(
       key: formKey,
@@ -66,7 +65,11 @@ class AppFormFrame extends StatelessWidget {
         bottom: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (error.isNotEmpty) FormProblem(error),
+            AnimatedSize(
+              duration: context.motion(200),
+              curve: context.motionCurve,
+              child: error.isEmpty ? const SizedBox(width: double.infinity) : FormProblem(error),
+            ),
             Padding(
               padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 16)),
               child: Row(
@@ -74,7 +77,7 @@ class AppFormFrame extends StatelessWidget {
                   if (cancels) ...[
                     TextButton(
                       style: TextButton.styleFrom(
-                        minimumSize: const Size(72, 48),
+                        minimumSize: Size(72, WideButton.heightOf(context)),
                         textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: context.text.body),
                       ),
                       onPressed: busy ? null : () => Navigator.pop(context),
@@ -83,18 +86,12 @@ class AppFormFrame extends StatelessWidget {
                     SizedBox(width: context.space(8)),
                   ],
                   Expanded(
-                    child: FilledButton(
+                    child: WideButton(
                       key: submitKey,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
-                        textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: context.text.body),
-                        backgroundColor: destructive ? scheme.error : null,
-                        foregroundColor: destructive ? scheme.onError : null,
-                      ),
-                      onPressed: busy ? null : onSubmit,
-                      child: busy
-                          ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                          : Text(submit, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      label: submit,
+                      danger: destructive,
+                      busy: busy,
+                      onPressed: onSubmit,
                     ),
                   ),
                 ],
