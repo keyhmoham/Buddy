@@ -20,12 +20,7 @@ abstract class _WorkspaceScreenBase extends ConsumerState<WorkspaceScreen> with 
   final _chatKeys = <String, GlobalKey>{};
 
   /// The space on the page, and what the person can do with it.
-  late final _provider = workspaceProvider((
-    name: widget.initialWorkspace,
-    spaceId: widget.initialSpaceId ?? '',
-    room: widget.initialRoom ?? '',
-    roomId: widget.initialRoomId ?? '',
-  ));
+  late final _provider = workspaceProvider((name: widget.name, spaceId: widget.spaceId, roomId: widget.roomId));
   OpenWorkspace get _open => ref.read(_provider);
   WorkspaceNotifier get _does => ref.read(_provider.notifier);
 
@@ -63,7 +58,6 @@ abstract class _WorkspaceScreenBase extends ConsumerState<WorkspaceScreen> with 
   void openApp(Bot bot);
   void _openFile(String path);
   void _openSpaceFeed();
-  Future<void> switchWorkspace(String value, {String spaceId = ''});
   void _search(BuildContext context);
   Future<void> _openSpaceProfile();
 }

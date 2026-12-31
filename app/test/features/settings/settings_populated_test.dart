@@ -8,9 +8,9 @@ import 'package:tooti/src/design/customization/default_theme_packs.dart';
 import 'package:tooti/src/design/theme/app_settings.dart';
 import 'package:tooti/src/design/theme/app_theme.dart';
 import 'package:tooti/src/design/widgets/quiet_list.dart';
-import 'package:tooti/src/features/settings/presentation/settings_screen.dart';
 
 import '../../fake_tooti_service.dart';
+import '../../support/pages_alone.dart';
 import '../../support/test_app.dart';
 import '../admin/admin_fixtures.dart' show loadFonts;
 
@@ -165,7 +165,7 @@ void main() {
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
             theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: const Color(0xFF6750A4)),
-            home: const SettingsScreen(),
+            home: const SettingsAlone(),
           ),
         ),
       ),
@@ -215,7 +215,7 @@ void main() {
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
             theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: const Color(0xFF6750A4)),
-            home: const SettingsScreen(),
+            home: const SettingsAlone(),
           ),
         ),
       ),

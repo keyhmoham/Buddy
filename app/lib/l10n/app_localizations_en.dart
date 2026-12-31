@@ -6768,12 +6768,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get howItWorks => 'How it works';
 
   @override
-  String get peopleRoomsMoneyAndTheNode2 => 'People, rooms, money and the node.';
-
-  @override
-  String get openAdminConsole => 'Open admin console';
-
-  @override
   String get soon => 'Soon';
 
   @override
@@ -9168,9 +9162,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get closeChat => 'Close chat';
-
-  @override
   String get pinnedToTheTopOfYour => 'Pinned to the top of your chats';
 
   @override
@@ -9290,9 +9281,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get answerTheQuestion => 'Answer the question';
-
-  @override
-  String get closeMessages => 'Close messages';
 
   @override
   String get markAsRead => 'Mark as read';

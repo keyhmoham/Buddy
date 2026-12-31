@@ -38,6 +38,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/network/node_config.dart';
 import '../core/lenient.dart';
 import '../core/node_events.dart';
 import '../html_widgets/html_embedded_content.dart';
@@ -226,7 +227,7 @@ class _Scene3DState extends State<Scene3D> {
     _stopMessages = null;
     _listeningTo = url;
     if (fallback == null || url == null) return;
-    final uri = Uri.base.resolve(url);
+    final uri = appBase.resolve(url);
     final id = fallback['id']!;
     _stopMessages = listenGameMessages(uri.hasAuthority ? uri.origin : '', (
       event,

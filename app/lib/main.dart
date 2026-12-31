@@ -6,12 +6,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'src/app/app.dart';
-import 'src/app/router.dart';
+import 'src/app/router/app_navigation.dart';
 import 'src/core/brand/brand.dart';
 import 'src/core/platform/native_text_menu.dart';
 import 'src/core/storage/legacy_name_migration.dart';
 import 'src/design/tokens/app_icons.dart';
-import 'src/shared/navigation/app_routes.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,7 +28,7 @@ Future<void> main() async {
     unawaited(BrowserContextMenu.disableContextMenu());
     installNativeTextMenu();
   }
-  AppRoutes.current = const AppRouter();
+  installAppNavigation();
   runApp(
     ProviderScope(
       // A failed read says so on its page, which offers to try again; nothing

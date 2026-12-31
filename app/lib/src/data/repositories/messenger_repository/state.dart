@@ -148,6 +148,7 @@ abstract class _MessengerBase extends ChangeNotifier {
   void _take(List<BridgedChat> fresh, DateTime asked);
   void _drop(String chatId);
   void _showChats();
+  void visit(Visit v);
   void _change(String chatId, BridgedChat Function(BridgedChat known) change);
   void _settleEchoes(String chatId);
   Future<T> _optimistic<T>(

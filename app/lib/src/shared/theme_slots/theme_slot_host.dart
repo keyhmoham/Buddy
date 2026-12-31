@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/inline_text.dart';
 import '../../core/utils/deferred_loader.dart';
 import '../../design/customization/app_style.dart';
 import '../../design/customization/theme_ui_spec.dart';
+import '../../design/tokens/app_icons.dart';
 import '../../design/widgets/page_app_bar.dart';
+import '../../design/widgets/panel_empty.dart';
+import '../navigation/app_paths.dart';
+import '../navigation/app_routes.dart';
 import 'theme_elpian_surface.dart' deferred as theme_surface;
 
 /// The Elpian theme surface library, loaded on first use (once).
@@ -245,7 +250,9 @@ Future<void> openThemeIslandPage(
   String spaceId = '',
   String roomId = '',
 }) {
-  return Navigator.of(context).push(
+  // Over one room it shows that room: only the person's own page has an address.
+  if (spaceId.isEmpty) return AppRoutes.current.open(context, AppPaths.themePage(island.id));
+  return Navigator.of(context, rootNavigator: true).push(
     MaterialPageRoute<void>(
       builder: (_) => Scaffold(
         appBar: PageAppBar(title: Text(island.title)),
@@ -255,4 +262,29 @@ Future<void> openThemeIslandPage(
       ),
     ),
   );
+}
+
+/// The page of the island [id] of the theme in use.
+class ThemeIslandPage extends StatelessWidget {
+  const ThemeIslandPage({super.key, required this.id});
+  final String id;
+
+  @override
+  Widget build(BuildContext context) {
+    final island = themeIslandOf(context, id);
+    return Scaffold(
+      appBar: PageAppBar(title: Text(island?.title ?? '')),
+      body: island == null
+          ? PanelEmpty(
+              icon: AppIcons.palette,
+              title: inlineText(context, 'This page is not here', 'این صفحه پیدا نشد'),
+              message: inlineText(
+                context,
+                'It belongs to a theme that is not in use.',
+                'این صفحه از پوسته‌ای است که اکنون فعال نیست.',
+              ),
+            )
+          : SafeArea(child: ThemeIslandHost(island: island)),
+    );
+  }
 }

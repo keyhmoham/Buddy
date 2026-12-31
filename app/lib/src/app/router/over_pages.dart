@@ -1,0 +1,234 @@
+// A page of a library that loads when it is first opened has no const
+// constructor.
+// ignore_for_file: prefer_const_constructors
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/l10n/l10n.dart';
+import '../../core/utils/deferred_loader.dart';
+import '../../design/customization/props/color_props.dart';
+import '../../design/theme/place_accent.dart';
+import '../../design/widgets/docked_panel.dart';
+import '../../design/widgets/panel_page.dart';
+import '../../domain/models/post.dart';
+import '../../features/account/domain/account_area.dart';
+import '../../features/account/presentation/account_panel.dart';
+import '../../features/admin/presentation/admin_screen.dart' deferred as admin;
+import '../../features/agents/presentation/my_agents_page.dart' deferred as my_agents;
+import '../../features/assistant/presentation/tasks_panel.dart';
+import '../../features/chats/presentation/requests_panel.dart';
+import '../../features/desk/presentation/widgets_library.dart';
+import '../../features/developer/presentation/developer_console.dart' deferred as developer;
+import '../../features/explore/presentation/channels_page.dart';
+import '../../features/feed/presentation/following_page.dart';
+import '../../features/messengers/presentation/found/network_search.dart';
+import '../../features/music/presentation/music_library_page.dart';
+import '../../features/settings/presentation/settings_entry.dart';
+import '../../features/settings/presentation/settings_pane.dart';
+import '../../features/settings/presentation/widgets/devices_panel.dart' deferred as devices;
+import '../../features/store/presentation/market_screen.dart' deferred as market;
+import '../../features/themes/presentation/studio/theme_studio_screen.dart' deferred as studio;
+import '../../features/themes/presentation/themes_store_screen.dart' deferred as themes;
+import '../../features/workspace/presentation/workspace_entry.dart' as workspace;
+import '../../shared/navigation/app_paths.dart';
+import '../../shared/navigation/app_routes.dart';
+import '../../shared/navigation/deferred_destination.dart';
+import '../../shared/theme_slots/theme_slot_host.dart';
+import '../../shared/widgets/notifications_menu.dart';
+import 'not_found_page.dart';
+
+/// What the address of a page says, and what the one who opened it knows.
+class PageAt {
+  const PageAt({this.path = const {}, this.query = const {}, this.known});
+
+  final Map<String, String> path, query;
+  final Object? known;
+
+  String operator [](String name) => path[name] ?? query[name] ?? '';
+
+  /// What the page is about: an id, or a name where nobody has the id.
+  ({String id, String name}) get subject {
+    final (:id, :name) = AppPaths.idOrName(this['id']);
+    return (id: id, name: name.isEmpty && known is String ? known! as String : name);
+  }
+}
+
+/// A page that opens over a place of the app.
+class OverPage {
+  const OverPage(
+    this.path,
+    this.build, {
+    this.width = 560,
+    this.narrow = NarrowPanel.page,
+    this.edge = DockedEdge.trailing,
+    this.fills = false,
+    this.closeLabel = _close,
+  });
+
+  /// Its address, as the router writes it, with no `/` before it.
+  final String path;
+  final Widget Function(PageAt at) build;
+
+  /// How wide it is as a panel, and what it is where there is no room for one.
+  final double width;
+  final NarrowPanel narrow;
+  final DockedEdge edge;
+
+  /// It takes the whole window at any width.
+  final bool fills;
+
+  /// What the space beside the panel says that a tap there does.
+  final String Function(AppLocalizations l) closeLabel;
+  static String _close(AppLocalizations l) => l.data('Close panel');
+
+  Page<Object?> page(BuildContext context, GoRouterState state) {
+    final child = build(PageAt(path: state.pathParameters, query: state.uri.queryParameters, known: state.extra));
+    return fills
+        ? MaterialPage(key: state.pageKey, name: state.uri.path, child: child)
+        : PanelPage(
+            key: state.pageKey,
+            name: state.uri.path,
+            width: width,
+            narrow: narrow,
+            edge: edge,
+            barrierLabel: closeLabel(context.l10n),
+            child: child,
+          );
+  }
+}
+
+/// A library whose page loads when it is first opened.
+final _admin = DeferredLoader(() => admin.loadLibrary());
+final _developer = DeferredLoader(() => developer.loadLibrary());
+final _devices = DeferredLoader(() => devices.loadLibrary());
+final _market = DeferredLoader(() => market.loadLibrary());
+final _myAgents = DeferredLoader(() => my_agents.loadLibrary());
+final _studio = DeferredLoader(() => studio.loadLibrary());
+final _themes = DeferredLoader(() => themes.loadLibrary());
+
+/// Loads every page that loads on first use.
+Future<void> loadOverPages() async {
+  for (final loader in [_admin, _developer, _devices, _market, _myAgents, _studio, _themes]) {
+    await loader.ensure();
+  }
+}
+
+Widget _later(DeferredLoader loader, Widget Function() page, {PartProp? accent}) {
+  final shown = DeferredDestination(loader: loader, builder: (_) => page());
+  return accent == null ? shown : PlaceAccent(accent, child: shown);
+}
+
+Widget _profile(String section, PageAt at) =>
+    workspace.profilePage(section: section, id: at.subject.id, title: at.subject.name, spaceId: at['space']);
+
+String _closeProfile(AppLocalizations l) => l.closeProfile;
+
+/// Every page that opens over a place of the app: the profiles, and the pages
+/// the You page, Explore and a chat lead to.
+List<OverPage> overPages() => [
+  for (final (path, section) in const [
+    ('people', 'Users'),
+    ('agents', 'Agents'),
+    ('apps', 'Apps'),
+    ('spaces', 'Spaces'),
+    ('rooms', 'Rooms'),
+  ])
+    OverPage('$path/:id', (at) => _profile(section, at), closeLabel: _closeProfile),
+  OverPage(
+    'posts/:id',
+    (at) => workspace.postPage(at['id'], known: at.known is SocialPost ? at.known! as SocialPost : null),
+    width: 640,
+    narrow: NarrowPanel.sheet,
+    closeLabel: (l) => l.closePost,
+  ),
+  OverPage(
+    'store',
+    (at) => _later(
+      _market,
+      () => Builder(
+        builder: (context) => market.MarketScreen(
+          tab: at['tab'],
+          onTab: (tab) => AppRoutes.current.move(context, AppPaths.store(tab: tab)),
+        ),
+      ),
+      accent: ColorProps.market,
+    ),
+  ),
+  OverPage('themes', (_) => _later(_themes, () => themes.ThemesStoreScreen(), accent: ColorProps.market)),
+  OverPage(
+    'themes/studio',
+    (_) => _later(_studio, () => studio.ThemeStudioScreen()),
+    width: 1240,
+    narrow: NarrowPanel.sheet,
+  ),
+  OverPage('my-agents', (_) => _later(_myAgents, () => my_agents.MyAgentsPage(), accent: ColorProps.market)),
+  OverPage('music', (_) => const MusicLibraryPage()),
+  OverPage('following', (_) => const PlaceAccent(ColorProps.feed, child: FollowingPage())),
+  OverPage('channels', (at) => ChannelsPage(choices: at.known is NetworkSearch ? at.known! as NetworkSearch : null)),
+  OverPage('tasks', (_) => const TasksPanel(), closeLabel: (l) => l.closeTasks),
+  OverPage('requests', (_) => const RequestsPanel(), width: 720, narrow: NarrowPanel.sheet),
+  OverPage(
+    'widgets',
+    (_) => const WidgetsLibrary(),
+    width: 980,
+    narrow: NarrowPanel.sheet,
+    closeLabel: (l) => l.closeWidgetsLibrary,
+  ),
+  OverPage('messengers', (_) => settingsPage(SettingsPane.messengers), closeLabel: (l) => l.data('Close messengers')),
+  OverPage(
+    'notifications',
+    (_) => const NotificationsPage(),
+    width: 400,
+    edge: DockedEdge.leading,
+    narrow: NarrowPanel.lowSheet,
+    closeLabel: (l) => l.closeNotifications,
+  ),
+  OverPage('devices', (_) => _later(_devices, () => devices.DevicesPanel()), narrow: NarrowPanel.sheet),
+  OverPage(
+    'search',
+    (at) =>
+        workspace.searchPage(query: at['q'], spaceId: at['space'], name: at.known is String ? at.known! as String : ''),
+    width: 920,
+    narrow: NarrowPanel.sheet,
+    closeLabel: (l) => l.closeExplore,
+  ),
+  for (final area in AccountArea.values)
+    OverPage(
+      'account/${area.name}',
+      (_) => AccountPanel(area: area),
+      width: area == AccountArea.invitations ? 760 : 1000,
+      narrow: NarrowPanel.sheet,
+    ),
+  OverPage('pages/:id', (at) => ThemeIslandPage(id: at['id'])),
+  for (final path in const ['developer', 'developer/:page'])
+    OverPage(
+      path,
+      (at) => _later(
+        _developer,
+        () => Builder(
+          builder: (context) => developer.DeveloperConsole(
+            page: at['page'],
+            onPage: (page) => AppRoutes.current.move(context, AppPaths.developer(page)),
+          ),
+        ),
+      ),
+      fills: true,
+    ),
+  for (final path in const ['admin', 'admin/:page'])
+    OverPage(
+      path,
+      (at) => AdminOnly(
+        child: _later(
+          _admin,
+          () => Builder(
+            builder: (context) => admin.AdminScreen(
+              page: at['page'],
+              onPage: (page) => AppRoutes.current.move(context, AppPaths.admin(page)),
+            ),
+          ),
+          accent: ColorProps.admin,
+        ),
+      ),
+      fills: true,
+    ),
+];

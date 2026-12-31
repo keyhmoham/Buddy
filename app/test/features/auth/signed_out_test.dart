@@ -6,8 +6,8 @@ import '../../fake_tooti_service.dart';
 import '../../support/find_parts.dart';
 import '../../support/test_app.dart';
 
-/// The sign-in page stands in place of the whole app, above its navigator.
-/// What it opens has to work all the same.
+/// What the sign-in page opens is closed by the back button before the app is
+/// left.
 void main() {
   for (final (name, size) in [('phone', const Size(390, 844)), ('desktop', const Size(1440, 900))]) {
     testWidgets('$name: a forgotten password asks for the email and takes the code', (tester) async {

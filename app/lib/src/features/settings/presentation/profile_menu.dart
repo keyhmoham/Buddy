@@ -1,6 +1,3 @@
-// The pages behind the menu are loaded when they are opened, and such a class
-// has no const constructor.
-// ignore_for_file: prefer_const_constructors
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -8,164 +5,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/utils/context_extensions.dart';
-import '../../../core/utils/deferred_loader.dart';
-import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../design/customization/feature_slots.dart';
-import '../../../design/customization/props/color_props.dart';
-import '../../../design/customization/theme_ui_spec.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/halo_ring_cache.dart';
-import '../../../design/theme/place_accent.dart';
 import '../../../design/theme/shell_layout_builder.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/app_tag.dart';
-import '../../../design/widgets/docked_panel.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/settings_kit.dart' show shortAccountId;
+import '../../../shared/navigation/app_paths.dart';
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
 import '../../../shared/widgets/avatar_editor.dart';
 import '../../account/data/account_reads.dart';
-import '../../account/domain/account_area.dart';
-import '../../account/presentation/account_panel.dart';
-import '../../admin/presentation/admin_screen.dart' deferred as admin;
-import '../../agents/presentation/my_agents_page.dart' deferred as mine_ui;
-import '../../developer/presentation/developer_console.dart' deferred as developer;
-import 'settings_screen.dart' deferred as settings_ui;
-import 'widgets/devices_panel.dart' deferred as devices_ui;
-
-// The menu's screens load on first use, each once (DeferredLoader).
-final _developerConsole = DeferredLoader(() => developer.loadLibrary());
-final _adminConsole = DeferredLoader(() => admin.loadLibrary());
-final _settingsScreen = DeferredLoader(() => settings_ui.loadLibrary());
-final _myAgents = DeferredLoader(() => mine_ui.loadLibrary());
-
-/// Opens the agents and apps the person made, to configure and control.
-Future<void> openMyAgents(BuildContext context) async {
-  await _myAgents.ensure();
-  if (!context.mounted) return;
-  await showPageOrDock<void>(context, (_) => PlaceAccent(ColorProps.market, child: mine_ui.MyAgentsPage()));
-}
-
-/// Opens Settings on its Messengers page, where accounts are connected.
-Future<void> openMessengerSettings(BuildContext context) async {
-  await _settingsScreen.ensure();
-  if (!context.mounted) return;
-  // A phone pushes the page; a wide screen slides it in as a panel, like the app's other panels. Pushed on the chats pane's own
-  // navigator it was squeezed into that narrow column.
-  await showPageOrDock<void>(
-    context,
-    (_) => PlaceAccent(ColorProps.settings, child: settings_ui.SettingsScreen(openMessengers: true)),
-    barrierLabel: appL10n.data('Close messengers'),
-  );
-}
-
-final _devicesPanel = DeferredLoader(() => devices_ui.loadLibrary());
-
-/// Loads the profile menu's screens (developer console, admin
-/// console, settings, devices).
-Future<void> loadProfileScreens() async {
-  await Future.wait([
-    for (final loader in [_developerConsole, _adminConsole, _settingsScreen, _devicesPanel])
-      loader.ensure() ?? Future<void>.value(),
-  ]);
-}
-
-/// The phone You tab: Settings' hub (account card, every settings section,
-/// Wallet, Developer API, admin, theme pages, Log out) as one page. Settings
-/// loads on first show, so the tab keeps the previous body meanwhile.
-class YouSettingsTab extends StatefulWidget {
-  const YouSettingsTab({
-    super.key,
-    required this.topInset,
-    required this.bottomInset,
-    this.onOpenWidgets,
-    this.paneTop,
-  });
-
-  /// See [SettingsScreen.paneTop].
-  final Widget? paneTop;
-  final double topInset;
-  final double bottomInset;
-
-  /// Opens the widgets and windows the person pinned.
-  final VoidCallback? onOpenWidgets;
-
-  @override
-  State<YouSettingsTab> createState() => _YouSettingsTabState();
-}
-
-class _YouSettingsTabState extends State<YouSettingsTab> {
-  Object? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    final loading = _settingsScreen.ensure();
-    if (loading != null) {
-      loading.then<void>(
-        (_) {
-          if (mounted) setState(() {});
-        },
-        onError: (Object e) {
-          if (mounted) setState(() => _error = e);
-        },
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (!_settingsScreen.isLoaded) {
-      return Padding(
-        padding: EdgeInsets.only(top: widget.topInset),
-        child: Center(
-          child: _error == null
-              ? const CircularProgressIndicator()
-              : Text(context.l10n.couldnTOpen(errorText(_error!))),
-        ),
-      );
-    }
-    return PlaceAccent(
-      ColorProps.settings,
-      child: settings_ui.SettingsScreen(
-        paneTop: widget.paneTop,
-        embedded: true,
-        topInset: widget.topInset,
-        bottomInset: widget.bottomInset,
-        onOpenAgents: () => unawaited(dispatchProfileAction(context, AccountAction.agents)),
-        onOpenDeveloper: () => unawaited(dispatchProfileAction(context, AccountAction.developer)),
-        onLogOut: () => unawaited(dispatchProfileAction(context, AccountAction.logout)),
-        profileItems: [
-          QuietTile(
-            icon: AppIcons.music,
-            label: inlineText(context, 'Music', 'موسیقی'),
-            onTap: () => unawaited(AppRoutes.current.openMusicLibrary(context)),
-          ),
-          if (widget.onOpenWidgets != null)
-            QuietTile(icon: AppIcons.miniApps, label: context.l10n.widgetsWindows, onTap: widget.onOpenWidgets),
-          for (final island in themeUiOf(context).islandsFor(ThemeIslandPlacement.profile))
-            ThemeSlotHost(
-              slot: island.id,
-              child: QuietTile(
-                icon: island.iconData,
-                label: island.title,
-                onTap: () => openThemeIslandPage(context, island),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
 
 enum AccountAction { wallet, agents, devices, developer, admin, settings, logout }
 
@@ -249,37 +108,20 @@ class _DesktopAccountMenu extends StatelessWidget {
 }
 
 /// Opens one of the account's places, or signs out.
-Future<void> dispatchProfileAction(BuildContext context, AccountAction action) async {
-  // The menu it was picked in can be gone once that part of the app is loaded.
+Future<void> dispatchProfileAction(BuildContext context, AccountAction action) {
+  // The menu it was picked in can be gone by now.
   final at = appNavigatorKey.currentContext ?? context;
-  final session = at.read(sessionProvider.notifier);
-  Future<void> open(DeferredLoader part, Widget Function() page) async {
-    await part.ensure();
-    if (!at.mounted) return;
-    await Navigator.of(at).push(MaterialPageRoute<void>(builder: (_) => page()));
-  }
-
-  try {
-    switch (action) {
-      case AccountAction.wallet:
-        await showAccountPanel(at, AccountArea.wallet);
-      case AccountAction.agents:
-        await openMyAgents(at);
-      case AccountAction.devices:
-        await _devicesPanel.ensure();
-        if (at.mounted) await devices_ui.showDevicesPanel(at);
-      case AccountAction.developer:
-        await open(_developerConsole, () => developer.DeveloperConsole());
-      case AccountAction.admin:
-        await open(_adminConsole, () => PlaceAccent(ColorProps.admin, child: admin.AdminScreen()));
-      case AccountAction.settings:
-        await open(_settingsScreen, () => PlaceAccent(ColorProps.settings, child: settings_ui.SettingsScreen()));
-      case AccountAction.logout:
-        await session.logout();
-    }
-  } catch (e) {
-    if (at.mounted) at.showMessage(appL10n.couldnTOpen(errorText(e)));
-  }
+  final path = switch (action) {
+    AccountAction.wallet => AppPaths.account(),
+    AccountAction.agents => AppPaths.myAgents,
+    AccountAction.devices => AppPaths.devices,
+    AccountAction.developer => AppPaths.developer(),
+    AccountAction.admin => AppPaths.admin(),
+    AccountAction.settings => AppPaths.settings,
+    AccountAction.logout => '',
+  };
+  if (path.isEmpty) return at.read(sessionProvider.notifier).logout();
+  return AppRoutes.current.open(at, path);
 }
 
 /// The menu's body on a phone: the account, then its places, then log out.

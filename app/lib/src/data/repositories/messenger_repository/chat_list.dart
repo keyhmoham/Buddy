@@ -300,6 +300,19 @@ mixin _MessengerChatList on _MessengerBase {
     return _visited[id]?.chat;
   }
 
+  /// The chat with this id, which is read by itself when the list has not
+  /// brought it: a chat with nothing in it yet is in no list. Null when the
+  /// person has none.
+  Future<BridgedChat?> find(String id) async {
+    if (id.isEmpty) return null;
+    if (chat(id) case final known?) return known;
+    await refreshChats();
+    if (chat(id) case final listed?) return listed;
+    final read = await api.chat(id);
+    if (read != null) visit(Visit(read));
+    return read;
+  }
+
   /// Reads what only a single read of the chat has (a bot's commands), once per chat and only where the network has bots.
   @override
   Future<void> loadChatInfo(String chatId) async {

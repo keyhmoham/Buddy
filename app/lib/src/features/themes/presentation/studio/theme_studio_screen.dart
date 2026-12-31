@@ -11,7 +11,6 @@ import '../../../../design/customization/theme_pack_controller.dart';
 import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../design/widgets/row_parts.dart';
 import '../../../../design/widgets/scroll_edges.dart';
 import '../../data/theme_draft_store.dart';
@@ -21,9 +20,6 @@ import 'studio_deck.dart';
 import 'studio_scenes.dart';
 import 'studio_sheets.dart';
 import 'theme_studio_model.dart';
-
-Future<void> showThemeStudio(BuildContext context) =>
-    showFloatingPanel(context, const ThemeStudioScreen(), maxWidth: 1240);
 
 /// Makes a theme by touching it. The app as the theme draws it stands beside
 /// the tools, or over them on a phone, in light and dark at once: tap a part

@@ -14,6 +14,7 @@ It is made of Flutter's usual parts, one for each job:
 | Changes on the server | one live connection to the node | [live.md](live.md) |
 | Requests | `http`, in `TootiApiClient` | `core/network` |
 | What is kept for offline | `sembast` | [offline-cache.md](offline-cache.md) |
+| Addresses of the pages | `go_router` | [routing.md](routing.md) |
 | Rules for the code | `flutter_lints`, strict types, `dart format` | `app/analysis_options.yaml` |
 
 The rules below are read from the code by `app/test/architecture_test.dart`.
@@ -26,7 +27,7 @@ above it.
 
 | Folder | What is in it | May use |
 | --- | --- | --- |
-| `app` | Start of the app: the material app, the shell, `router.dart` (opens the pages) | everything |
+| `app` | Start of the app: the material app, the shell, `router` (which page is at which address, see [routing.md](routing.md)) | everything |
 | `features` | What a person does with the app, one folder each | all but `app` |
 | `shared` | Parts that several features show: profiles, rich text, media, agent cards, avatars, the UI kit | `elpian` and below |
 | `elpian` | The engine that runs the programs of apps and themes | `design`, `core` |
@@ -54,7 +55,8 @@ Only the folders a feature needs exist.
 * **A feature uses only features before it** in the list of the architecture
   test, and no file needs one that needs it, so there are no circles. To open a
   page of a later feature it asks `AppRoutes`
-  (`shared/navigation/app_routes.dart`), which `app/router.dart` answers.
+  (`shared/navigation/app_routes.dart`) for its address, which
+  `app/router/app_navigation.dart` answers ([routing.md](routing.md)).
 * **Only the data side talks to a server.** `package:http`, web sockets and
   the database are imported in `core`, `data` and `features/<name>/data`.
 * **The session goes to the node and nowhere else.** A post, a message or a
@@ -159,6 +161,6 @@ Look here before writing a new one:
   the answer to a button. They work and are tested as they are. The architecture
   test holds their number: it may only go down, so move one when you change its
   page.
-* Pages are opened with `Navigator` through `AppRoutes`, not with go_router: the
-  app opens most pages beside or above others, which a list of addresses does
-  not describe.
+* A room's threads, the detail pages of the administration (one user, one
+  project) and the detail pages inside other pages have no address of their own:
+  a link leads to the page they open from.

@@ -21,11 +21,10 @@ import 'explore_search.dart';
 /// The answers of a search: a card for each kind of thing, with Tooti's own and
 /// the messengers' in one list.
 class ExploreResults extends StatefulWidget {
-  const ExploreResults({super.key, required this.controller, required this.onAsk, this.onOpenSpace});
+  const ExploreResults({super.key, required this.controller, required this.onAsk});
 
   final ExploreSearchController controller;
   final ValueChanged<String> onAsk;
-  final ValueChanged<String>? onOpenSpace;
 
   @override
   State<ExploreResults> createState() => _ExploreResultsState();
@@ -444,6 +443,6 @@ class _ExploreResultsState extends State<ExploreResults> {
       onTap: () => unawaited(_open(a)),
     ),
     KeptMessage() => KeptRow(kept: a, actions: _actions, query: q),
-    _ => HitRow(hit: a as ExploreHit, query: q, controller: c, onOpenSpace: widget.onOpenSpace),
+    _ => HitRow(hit: a as ExploreHit, query: q, controller: c),
   };
 }

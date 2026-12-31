@@ -29,7 +29,7 @@ class ExploreSearchHeader extends StatefulWidget {
 }
 
 class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
-  final _field = TextEditingController();
+  late final _field = TextEditingController(text: widget.controller.query);
   // Keeps the field's text and focus when the page swaps between its resting
   // layout and the results.
   final _pillKey = GlobalKey();

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,7 +15,6 @@ import 'package:tooti/src/features/chats/presentation/new_chat_page.dart';
 import 'package:tooti/src/features/conversation/presentation/widgets/room_chat.dart';
 import 'package:tooti/src/features/feed/presentation/home_tab_bar.dart';
 import 'package:tooti/src/features/workspace/presentation/workspace_screen.dart';
-import 'package:tooti/src/shared/navigation/app_routes.dart';
 
 import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
@@ -86,8 +83,7 @@ class _MessengerService extends FakeTootiService {
 }
 
 void main() {
-  /// Matches inside the messenger only: the feed under it lists the same
-  /// spaces and direct chats in its side panels.
+  /// Matches inside the chats list only.
   Finder inMessenger(Finder finder) => find.descendant(of: find.byType(MessengerPanel), matching: finder);
 
   /// Matches inside the open chat only — the workspace under a floating
@@ -100,6 +96,7 @@ void main() {
 
   late TestApp app;
 
+  /// The chats list of a wide window, a chat opens beside it.
   Future<_MessengerService> openMessenger(WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({
       'tooti.session':
@@ -114,8 +111,7 @@ void main() {
     app = TestApp(service);
     await tester.pumpWidget(app.app);
     await tester.pumpAndSettle();
-    final nav = appNavigatorKey.currentContext!;
-    unawaited(showMessenger(nav));
+    await tester.tap(find.descendant(of: find.byType(AppRail), matching: find.text('Chats')));
     await tester.pumpAndSettle();
     return service;
   }
@@ -166,7 +162,7 @@ void main() {
     expect(inMessenger(find.text('Atlas Collective')), findsOneWidget);
   });
 
-  testWidgets('a direct chat opens as a floating modal and close returns to the list', (tester) async {
+  testWidgets('a direct chat opens beside the list', (tester) async {
     await openMessenger(tester);
     await tester.tap(inMessenger(find.text('Maya Chen')));
     await tester.pumpAndSettle();
@@ -183,33 +179,10 @@ void main() {
     await tester.tapAt(const Offset(2, 2));
     await tester.pumpAndSettle();
     expect(inChat(find.byTooltip('Attach file')), findsOneWidget);
-    // Direct chats float above the messenger: close the chat, not the list.
-    final closeChat = find.descendant(of: find.byType(ChatPage), matching: find.byTooltip('Close'));
-    expect(closeChat, findsOneWidget);
-
-    await tester.tap(closeChat);
-    await tester.pumpAndSettle();
-    expect(find.text('Search chats'), findsOneWidget);
-    // The home assistant stays open behind the messenger.
-    expect(find.byType(ChatPage), findsOneWidget);
-  });
-
-  testWidgets('a project room chat still opens inside the messenger panel', (tester) async {
-    await openMessenger(tester);
-    await tester.tap(inMessenger(find.text('Atlas Collective')));
-    await tester.pumpAndSettle();
-    await tester.tap(inMessenger(find.text('general')));
-    await tester.pumpAndSettle();
-    expect(find.text('Message general'), findsOneWidget);
-    expect(find.byTooltip('Back to chats'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('Back to chats'));
-    await tester.pumpAndSettle();
     expect(find.text('Search chats'), findsOneWidget);
   });
 
-  /// The home chats list (desktop rail or phone Chats tab), not the floating
-  /// messenger opened from a workspace.
+  /// The home chats list (desktop rail or phone Chats tab).
   Future<void> openHomeChats(WidgetTester tester, Size size, [FakeTootiService? service]) async {
     SharedPreferences.setMockInitialValues({
       'tooti.session':
@@ -591,7 +564,7 @@ void main() {
         spaceId: FakeTootiService.atlasId,
         roomId: 'a2',
         spaceName: 'Atlas Collective',
-        roomName: 'research',
+        roomName: 'Ideas',
         role: 'owner',
         lastBody: 'Charts are in',
         updatedAt: DateTime(2026, 3, 2),
@@ -602,20 +575,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(inMessenger(find.text('Atlas Collective')), findsOneWidget);
     expect(inMessenger(find.text('general')), findsNothing);
-    expect(inMessenger(find.text('research')), findsNothing);
+    expect(inMessenger(find.text('Ideas')), findsNothing);
 
     await tester.longPress(inMessenger(find.text('Atlas Collective')));
     await tester.pumpAndSettle();
     expect(find.text('Pin to top'), findsNothing);
     expect(inMessenger(find.text('general')), findsOneWidget);
-    expect(inMessenger(find.text('research')), findsOneWidget);
+    expect(inMessenger(find.text('Ideas')), findsOneWidget);
     // The space's row stays, with its rooms nested under it (the space's own entry in the list shows nested too, by the
     // space's name, as one more room).
     expect(inMessenger(find.text('Atlas Collective')), findsWidgets);
 
-    await tester.tap(inMessenger(find.text('research')));
+    await tester.tap(inMessenger(find.text('Ideas')));
     await tester.pumpAndSettle();
-    expect(find.text('Message research'), findsOneWidget);
+    expect(find.text('Message Ideas'), findsOneWidget);
   });
 
   testWidgets('right-clicking a space spreads its rooms in the chat list', (tester) async {

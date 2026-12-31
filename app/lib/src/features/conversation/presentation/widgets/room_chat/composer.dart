@@ -201,7 +201,7 @@ mixin _RoomChatComposer on _RoomChatBase {
     final banner = widget.suggestions
         ? Padding(
             padding: context.insets(const EdgeInsets.only(bottom: 6)),
-            child: SuggestionBanner(onOpenTasks: () => showTasksPanel(context)),
+            child: SuggestionBanner(onOpenTasks: () => AppRoutes.current.open(context, AppPaths.tasks)),
           )
         : null;
     if (place == null && banner == null) return box;

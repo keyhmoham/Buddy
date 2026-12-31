@@ -3,33 +3,7 @@ part of '../messenger_panel.dart';
 /// Actions.
 mixin _ChatListActions on _ChatListBase {
   @override
-  Future<void> _open(ChatSummary chat) async {
-    // A messenger chat opens the way a direct chat does: in the pane beside the list where there
-    // is one, else as its own full page above the tabs (never inside the Chats tab) or, in the
-    // floating messenger on a wide screen, as the panel. It is never a project room.
-    if (chat.isBridged) {
-      final pick = widget.onSelect;
-      if (pick != null) {
-        pick(chat);
-      } else {
-        await showChat(context, chat);
-      }
-      return;
-    }
-    final select = widget.onSelect;
-    if (select != null) {
-      select(chat);
-      return;
-    }
-    // A project's room, from the home chats list, opens that room in its
-    // workspace. Direct chats, and rooms in the floating messenger, open here.
-    final openRoom = widget.onOpenSpaceRoom;
-    if (!chat.direct && openRoom != null && (chat.spaceId.isNotEmpty || chat.spaceName.isNotEmpty)) {
-      openRoom(chat.spaceId, chat.spaceName, chat.roomName, chat.roomId);
-      return;
-    }
-    await showChat(context, chat);
-  }
+  void _open(ChatSummary chat) => AppRoutes.current.openChat(context, chat);
 
   @override
   void _toggleSpace(String spaceId) {
@@ -86,14 +60,14 @@ mixin _ChatListActions on _ChatListBase {
     // Someone on a connected messenger: the same list, a different way to start the chat.
     if (picked is NewChatPick) {
       final chat = await startNetworkChat(context, picked);
-      if (chat != null && mounted) await _open(chat);
+      if (chat != null && mounted) _open(chat);
       return;
     }
     final peer = picked as String;
     try {
       final chat = await _does.openDirect(peer);
       if (!mounted) return;
-      await _open(chat);
+      _open(chat);
     } catch (e) {
       if (!mounted) return;
       context.showMessage(context.l10n.couldNotStartChat(errorText(e)));
@@ -114,18 +88,8 @@ mixin _ChatListActions on _ChatListBase {
     }
   }
 
-  Future<void> _openCreatedSpace(Workspace created) async {
-    // Prefer id so the desk loads this project, not a name collision / home.
-    final openRoom = widget.onOpenSpaceRoom;
-    if (openRoom != null && created.id.isNotEmpty) {
-      openRoom(created.id, created.name, '', '');
-      return;
-    }
-    final open = widget.onOpenWorkspace;
-    if (open != null) {
-      open(created.name);
-    }
-  }
+  Future<void> _openCreatedSpace(Workspace created) =>
+      AppRoutes.current.openSpace(context, id: created.id, name: created.name);
 
   Future<void> _composeMenu(BuildContext fabContext) async {
     final box = fabContext.findRenderObject();
@@ -157,7 +121,7 @@ mixin _ChatListActions on _ChatListBase {
       if (room != null) {
         await _openCreatedSpace(room!);
       } else if (chat != null) {
-        await _open(chat);
+        _open(chat);
       }
     } else if (picked == 'chat') {
       await _newChat();

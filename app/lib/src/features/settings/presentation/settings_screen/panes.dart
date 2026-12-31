@@ -3,42 +3,26 @@ part of '../settings_screen.dart';
 // ---------------------------------------------------------------- panes
 
 const _refreshable = {
-  _SettingsPane.account,
-  _SettingsPane.wallet,
-  _SettingsPane.assistant,
-  _SettingsPane.connections,
-  _SettingsPane.notifications,
-  _SettingsPane.privacy,
-  _SettingsPane.devices,
+  SettingsPane.account,
+  SettingsPane.wallet,
+  SettingsPane.assistant,
+  SettingsPane.connections,
+  SettingsPane.notifications,
+  SettingsPane.privacy,
+  SettingsPane.devices,
 };
 
 /// The page of each part of the settings.
 mixin _SettingsScreenPanes on _SettingsScreenBase {
-  /// A page of the embedded hub opens on the app navigator (above the home
-  /// tab bar), then the hub re-reads the preferences it summarises.
-  @override
-  Future<void> _openPage(_SettingsPane pane) async {
-    await Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute<void>(
-        // The admin row goes straight to the console, not to a page that
-        // only holds its button.
-        builder: (_) => pane == _SettingsPane.admin
-            ? const PlaceAccent(ColorProps.admin, child: AdminScreen())
-            : SettingsScreen._page(pane),
-      ),
-    );
-    if (mounted) ref.invalidate(myPreferencesProvider);
-  }
-
-  @override
-  Widget _buildDetail(BuildContext context, double side, _SettingsPane pane, {VoidCallback? onBack}) => Scaffold(
+  /// A page of its own, with the way back in its bar.
+  Widget _page(BuildContext context, double side, SettingsPane pane) => Scaffold(
     key: ValueKey('settings-${pane.name}'),
-    backgroundColor: Colors.transparent,
+    backgroundColor: context.surfaceColor(SurfaceRole.page),
     appBar: PageAppBar(
       flushIn: context,
       title: Text(_titleOf(pane)),
-      leading: BackButton(onPressed: onBack ?? () => setState(() => _mobilePane = null)),
-      actions: [if (pane == _SettingsPane.messengers) goToAddMessenger(context, _addMessenger)],
+      leading: BackButton(onPressed: () => Navigator.of(context).maybePop()),
+      actions: [if (pane == SettingsPane.messengers) goToAddMessenger(context, _addMessenger)],
     ),
     // One scroll view of whole panes, so a page can go to a part of itself.
     body: RefreshIndicator(
@@ -51,10 +35,46 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
     ),
   );
 
+  /// The page beside the list.
+  Widget _pageBeside(BuildContext context, BoxConstraints box, SettingsPane pane) {
+    final pad = AppLayout.columnMargin(context, box.maxWidth);
+    return ColoredBox(
+      color: context.surfaceColor(SurfaceRole.page),
+      child: SafeArea(
+        child: CustomScrollView(
+          key: ValueKey(pane),
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(pad, context.metrics.barTop, pad, 0),
+              sliver: SliverToBoxAdapter(
+                child: PageTop(
+                  title: _titleOf(pane),
+                  actions: [
+                    if (pane == SettingsPane.messengers) goToAddMessenger(context, _addMessenger),
+                    if (_refreshable.contains(pane))
+                      RoundAction(
+                        icon: AppIcons.refreshCw,
+                        tooltip: context.l10n.refresh,
+                        onPressed: _refresh.refreshAll,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(pad, 0, pad, context.space(AppSpacing.xl)),
+              sliver: SliverList.list(children: [_paneBody(pane, split: true)]),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// The content of one settings pane, wrapped in the theme slot it belongs
   /// to. [split] is the wide layout, where the account card heads the
   /// account pane (a phone shows it on the hub instead).
-  Widget _paneBody(_SettingsPane pane, {required bool split}) {
+  Widget _paneBody(SettingsPane pane, {required bool split}) {
     final body = SettingsRefreshScope(
       registry: _refresh,
       child: Column(
@@ -63,27 +83,27 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
       ),
     );
     final slot = switch (pane) {
-      _SettingsPane.appearance => FeatureSlots.settingsAppearance,
-      _SettingsPane.profile => FeatureSlots.settingsAccount,
-      _SettingsPane.notifications => FeatureSlots.settingsNotifications,
-      _SettingsPane.privacy ||
-      _SettingsPane.devices ||
-      _SettingsPane.storage ||
-      _SettingsPane.about => FeatureSlots.settingsAdvanced,
+      SettingsPane.appearance => FeatureSlots.settingsAppearance,
+      SettingsPane.profile => FeatureSlots.settingsAccount,
+      SettingsPane.notifications => FeatureSlots.settingsNotifications,
+      SettingsPane.privacy ||
+      SettingsPane.devices ||
+      SettingsPane.storage ||
+      SettingsPane.about => FeatureSlots.settingsAdvanced,
       _ => null,
     };
     return slot == null ? body : ThemeSlotHost(slot: slot, child: body);
   }
 
-  List<Widget> _paneSections(_SettingsPane pane, {required bool split}) {
+  List<Widget> _paneSections(SettingsPane pane, {required bool split}) {
     final settings = AppSettingsScope.of(context);
     final scheme = Theme.of(context).colorScheme;
 
     switch (pane) {
-      case _SettingsPane.account:
+      case SettingsPane.account:
         return [const AccountPanel(area: AccountArea.account, embedded: true)];
 
-      case _SettingsPane.appearance:
+      case SettingsPane.appearance:
         final textScale = _chosen('textScale', 1.0);
         final textSize = _textSizes.keys.reduce((a, b) => (a - textScale).abs() <= (b - textScale).abs() ? a : b);
         final packs = ThemePackScope.maybeOf(context);
@@ -113,7 +133,11 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
             value: settings.themeMode,
             onChanged: settings.setThemeMode,
           ),
-          SectionTitle(inlineText(context, 'Theme', 'پوسته'), more: more, onMore: () => showThemesPage(context)),
+          SectionTitle(
+            inlineText(context, 'Theme', 'پوسته'),
+            more: more,
+            onMore: () => AppRoutes.current.open(context, AppPaths.themes),
+          ),
           Row(
             children: [
               for (final (i, p) in shown.indexed) ...[
@@ -166,16 +190,16 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
           ),
         ];
 
-      case _SettingsPane.profile:
-        return [const MyProfile()];
+      case SettingsPane.profile:
+        return [MyProfile(onEdited: () => ref.invalidate(myPreferencesProvider))];
 
-      case _SettingsPane.wallet:
+      case SettingsPane.wallet:
         return [const AccountPanel(area: AccountArea.wallet, embedded: true)];
 
-      case _SettingsPane.assistant:
+      case SettingsPane.assistant:
         return [const SetupPanel(embedded: true)];
 
-      case _SettingsPane.connections:
+      case SettingsPane.connections:
         return [
           const ConnectionsPanel(),
           SettingsGroup(
@@ -189,7 +213,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
           ),
         ];
 
-      case _SettingsPane.messengers:
+      case SettingsPane.messengers:
         final repo = ref.read(messengersProvider), api = ref.read(messengerApiProvider);
         if (repo == null || api == null) return const [];
         return [
@@ -203,7 +227,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
           ),
         ];
 
-      case _SettingsPane.agents:
+      case SettingsPane.agents:
         return [
           SettingsGroup(
             caption: context.l10n.defaults,
@@ -237,7 +261,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
           ),
         ];
 
-      case _SettingsPane.notifications:
+      case SettingsPane.notifications:
         return [
           const NotifyPrefsPanel(),
           SettingsGroup(
@@ -279,7 +303,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
           ),
         ];
 
-      case _SettingsPane.privacy:
+      case SettingsPane.privacy:
         return [
           const PrivacySettingsPanel(),
           SettingsGroup(
@@ -310,10 +334,10 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
           ),
         ];
 
-      case _SettingsPane.devices:
+      case SettingsPane.devices:
         return [const DevicesPanel(embedded: true)];
 
-      case _SettingsPane.storage:
+      case SettingsPane.storage:
         return [
           SettingsGroup(
             caption: context.l10n.media,
@@ -361,7 +385,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
           ),
         ];
 
-      case _SettingsPane.about:
+      case SettingsPane.about:
         final body = TextStyle(height: 1.5, color: scheme.onSurfaceVariant);
         return [
           Padding(
@@ -396,23 +420,6 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
           SettingsCard(
             caption: context.l10n.howItWorks,
             child: Text(appL10n.data(howItWorksBlurb), style: body),
-          ),
-        ];
-
-      case _SettingsPane.admin:
-        if (!ref.read(sessionProvider).isAdmin) return const [];
-        return [
-          SettingsGroup(
-            footer: context.l10n.peopleRoomsMoneyAndTheNode2,
-            children: [
-              QuietTile(
-                icon: AppIcons.layoutDashboard,
-                label: context.l10n.openAdminConsole,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const PlaceAccent(ColorProps.admin, child: AdminScreen())),
-                ),
-              ),
-            ],
           ),
         ];
     }

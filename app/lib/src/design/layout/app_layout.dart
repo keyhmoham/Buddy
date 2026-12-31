@@ -116,32 +116,6 @@ abstract final class AppLayout {
   }
 }
 
-/// Gives descendants a [MediaQuery] whose size is the available content box
-/// rather than the whole window.
-///
-/// A desktop rail removes 80–256 logical pixels from the content area. Without
-/// this override every feature's `MediaQuery.sizeOf(context).width` would keep
-/// reporting the full window and make the wrong pane decision.
-class AppContentMedia extends StatelessWidget {
-  const AppContentMedia({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      if (!box.hasBoundedWidth || !box.hasBoundedHeight) return child;
-      final media = MediaQuery.of(context);
-      final size = Size(box.maxWidth, box.maxHeight);
-      if (media.size == size) return child;
-      return MediaQuery(
-        data: media.copyWith(size: size),
-        child: child,
-      );
-    },
-  );
-}
-
 /// A pane that fills its slot and meets its neighbors on a shared edge.
 class AppPane extends StatelessWidget {
   const AppPane({

@@ -20,19 +20,18 @@ import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/messenger_find.dart';
 import '../../../domain/models/post.dart';
+import '../../../shared/navigation/app_paths.dart';
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/bot_avatar.dart';
 import '../../../shared/widgets/chat_avatar.dart';
 import '../../assistant/presentation/assistant_common.dart';
-import '../../assistant/presentation/tasks_panel.dart';
 import '../../assistant/presentation/today.dart';
 import '../../messengers/presentation/found/found_actions.dart';
 import '../../messengers/presentation/found/found_sheets.dart';
 import '../../messengers/presentation/found/network_results.dart';
 import '../../messengers/presentation/found/network_search.dart';
 import '../../messengers/presentation/row_avatar.dart';
-import '../../workspace/presentation/workspace_entry.dart' as entry;
 import 'explore_market.dart' as store;
 import 'explore_search.dart';
 
@@ -176,12 +175,11 @@ class KeptRow extends StatelessWidget {
 
 /// One of Tooti's own answers.
 class HitRow extends ConsumerStatefulWidget {
-  const HitRow({super.key, required this.hit, required this.query, required this.controller, this.onOpenSpace});
+  const HitRow({super.key, required this.hit, required this.query, required this.controller});
 
   final ExploreHit hit;
   final String query;
   final ExploreSearchController controller;
-  final ValueChanged<String>? onOpenSpace;
 
   @override
   ConsumerState<HitRow> createState() => _HitRowState();
@@ -201,24 +199,24 @@ class _HitRowState extends ConsumerState<HitRow> {
     _ => false,
   };
 
-  Future<void> _entity(String section) =>
-      entry.showExploreEntity(context, section: section, title: hit.title, id: hit.id);
+  Future<void> _entity(String section) => AppRoutes.current.open(
+    context,
+    AppPaths.profile(section: section, title: hit.title, id: hit.id),
+    known: hit.title,
+  );
 
   Future<void> _open() async {
     final p = hit.payload;
     switch (hit.kind) {
       case HitKind.chats:
-        if (p is ChatSummary) await AppRoutes.current.openChat(context, p);
+        if (p is ChatSummary) AppRoutes.current.openChat(context, p);
       case HitKind.posts:
-        if (p is SocialPost) {
-          await entry.showExplorePost(context, p);
-        }
+        if (p is SocialPost) await AppRoutes.current.open(context, AppPaths.post(p.id), known: p);
       case HitKind.people:
         await _entity('Users');
       case HitKind.spaces:
-        final open = widget.onOpenSpace;
-        if (p is Map && p['member'] != false && open != null) {
-          open(hit.title);
+        if (p is Map && p['member'] != false) {
+          await AppRoutes.current.openSpace(context, id: hit.id, name: hit.title);
         } else {
           await _entity('Spaces');
         }
@@ -229,7 +227,7 @@ class _HitRowState extends ConsumerState<HitRow> {
       case HitKind.themes:
         await _act();
       case HitKind.tasks:
-        await showTasksPanel(context);
+        await AppRoutes.current.open(context, AppPaths.tasks);
         if (!mounted) return;
         await ref.read(todayProvider.notifier).load();
     }

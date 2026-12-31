@@ -31,7 +31,12 @@ mixin _MessengerLive on _MessengerBase {
   }
 
   /// The chat on screen, or none.
-  void watch(String? chatId) => _watching = chatId;
+  void watch(String chatId) => _watching = chatId;
+
+  /// The chat's page closed. Another one may have opened just before.
+  void unwatch(String chatId) {
+    if (_watching == chatId) _watching = null;
+  }
 
   void _connect() {
     if (!_liveOn || _disposed) return;

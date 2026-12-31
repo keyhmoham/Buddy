@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import '../../../../core/network/node_config.dart';
 import '../../../../core/network/program_requests.dart';
 import '../../../../elpian/elpian.dart';
 import '../../../../shared/elpian/host_values.dart';
@@ -128,7 +129,7 @@ class ElpianAppHost {
   /// a Scene3D's models and game packs, which the engine downloads itself.
   String get appUrl {
     final root = '${baseUrl.replaceFirst(RegExp(r'/+$'), '')}$page';
-    final abs = Uri.base.resolve(root).toString();
+    final abs = appBase.resolve(root).toString();
     return abs.endsWith('/') ? abs : '$abs/';
   }
 

@@ -12380,18 +12380,6 @@ abstract class AppLocalizations {
   /// **'How it works'**
   String get howItWorks;
 
-  /// No description provided for @peopleRoomsMoneyAndTheNode2.
-  ///
-  /// In en, this message translates to:
-  /// **'People, rooms, money and the node.'**
-  String get peopleRoomsMoneyAndTheNode2;
-
-  /// No description provided for @openAdminConsole.
-  ///
-  /// In en, this message translates to:
-  /// **'Open admin console'**
-  String get openAdminConsole;
-
   /// No description provided for @soon.
   ///
   /// In en, this message translates to:
@@ -16628,12 +16616,6 @@ abstract class AppLocalizations {
   /// **'Could not remove: {e}'**
   String couldNotRemove2(Object e);
 
-  /// No description provided for @closeChat.
-  ///
-  /// In en, this message translates to:
-  /// **'Close chat'**
-  String get closeChat;
-
   /// No description provided for @pinnedToTheTopOfYour.
   ///
   /// In en, this message translates to:
@@ -16843,12 +16825,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Answer the question'**
   String get answerTheQuestion;
-
-  /// No description provided for @closeMessages.
-  ///
-  /// In en, this message translates to:
-  /// **'Close messages'**
-  String get closeMessages;
 
   /// No description provided for @markAsRead.
   ///

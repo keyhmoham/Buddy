@@ -13,7 +13,6 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_sheet.dart';
-import '../../../design/widgets/docked_panel.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
@@ -22,14 +21,11 @@ import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../shared/navigation/app_paths.dart';
+import '../../../shared/navigation/app_routes.dart';
 import '../data/assistant_reads.dart';
 import 'assistant_common.dart';
 import 'today.dart';
-
-/// Opens the day and its tasks: a page on phones, a panel at the side on
-/// wider screens.
-Future<void> showTasksPanel(BuildContext context) =>
-    showPageOrDock(context, (_) => const TasksPanel(), barrierLabel: context.l10n.closeTasks);
 
 /// The person's day: what is planned, what their agents need from them, and
 /// what those suggest, work on or finished. Start hands a suggestion to the
@@ -335,7 +331,7 @@ class SuggestionBanner extends ConsumerWidget {
             SizedBox(width: context.space(8)),
             Expanded(
               child: InkWell(
-                onTap: onOpenTasks ?? () => showTasksPanel(context),
+                onTap: onOpenTasks ?? () => AppRoutes.current.open(context, AppPaths.tasks),
                 child: Text(
                   '${task['title']}',
                   maxLines: 2,

@@ -7,10 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tooti/src/app/app.dart';
-import 'package:tooti/src/app/router.dart';
+import 'package:tooti/src/app/router/app_navigation.dart';
 import 'package:tooti/src/core/live/live_connection.dart';
 import 'package:tooti/src/data/providers.dart';
-import 'package:tooti/src/shared/navigation/app_routes.dart';
 
 import '../test/fake_tooti_service.dart';
 
@@ -26,7 +25,7 @@ void main() {
           '"home_space_id":"00000000000000010000000000000002"}',
     if (lang != null) 'tooti.theme': '{"locale":"$lang"}',
   });
-  AppRoutes.current = const AppRouter();
+  installAppNavigation();
   runApp(
     ProviderScope(
       overrides: [

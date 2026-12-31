@@ -59,7 +59,7 @@ class _ComputerSessionState extends ConsumerState<ComputerSession> {
     setState(() => _generation++);
   }
 
-  void _fullScreen() => Navigator.of(context).push(
+  void _fullScreen() => Navigator.of(context, rootNavigator: true).push(
     MaterialPageRoute<void>(
       fullscreenDialog: true,
       builder: (route) => Scaffold(

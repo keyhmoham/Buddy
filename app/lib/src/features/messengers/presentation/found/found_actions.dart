@@ -16,6 +16,7 @@ import '../../../../domain/models/messenger.dart';
 import '../../../../domain/models/messenger_find.dart';
 import '../../../../domain/models/messenger_group.dart';
 import '../../../../domain/models/messenger_message.dart';
+import '../../../../shared/navigation/app_paths.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../bridged_summary.dart';
 import '../mini_app/mini_app_page.dart';
@@ -252,7 +253,7 @@ class FoundActions {
       inlineText(context, 'Connect your $net account to do that.', 'برای این کار حساب $net خود را وصل کنید.'),
       action: (
         label: inlineText(context, 'Connect', 'اتصال'),
-        onPressed: () => context.mounted ? unawaited(AppRoutes.current.openMessengerSettings(context)) : null,
+        onPressed: () => context.mounted ? unawaited(AppRoutes.current.open(context, AppPaths.messengers)) : null,
       ),
     );
     return false;
@@ -304,34 +305,23 @@ class FoundActions {
   /// A chat of the person. One the list has not brought yet is read by itself.
   Future<void> _openChat(BuildContext context, String id, {BridgedMessage? at}) async {
     if (id.isEmpty) return;
-    var chat = _repo.chat(id);
-    if (chat == null) {
-      await _repo.refreshChats();
-      chat = _repo.chat(id);
-    }
-    if (chat == null) {
-      chat = await _repo.api.chat(id);
-      if (chat == null) {
-        if (context.mounted) {
-          say(
-            context,
-            inlineText(
-              context,
-              'That chat is not here yet. Try again in a moment.',
-              'این گفتگو هنوز نرسیده است. کمی بعد دوباره امتحان کنید.',
-            ),
-          );
-        }
-        return;
-      }
-      _repo.visit(Visit(chat));
-    }
+    final chat = await _repo.find(id);
     if (!context.mounted) return;
+    if (chat == null) {
+      return say(
+        context,
+        inlineText(
+          context,
+          'That chat is not here yet. Try again in a moment.',
+          'این گفتگو هنوز نرسیده است. کمی بعد دوباره امتحان کنید.',
+        ),
+      );
+    }
     if (at != null) _repo.goTo(id, at);
-    await _show(context, chat);
+    _show(context, chat);
   }
 
-  Future<void> _show(BuildContext context, BridgedChat chat) =>
+  void _show(BuildContext context, BridgedChat chat) =>
       AppRoutes.current.openChat(context, summaryOfBridged(chat, imageUrl: _repo.api.mediaUrl(chat.avatar) ?? ''));
 
   /// Shows a public chat with a Join button where the composer goes.
@@ -392,12 +382,9 @@ class FoundActions {
       if (joined != null && joined.isNotEmpty && context.mounted) await _openChat(context, joined);
       return;
     }
-    _repo.visit(Visit(chat, join: join));
+    _repo.visit(Visit(chat, join: join, onLeft: () => unawaited(_finder.forgetKept(chat.id))));
     if (at != null) _repo.goTo(chat.id, at);
-    await _show(context, chat);
-    final stayed = _repo.chats.any((c) => c.id == chat.id);
-    _repo.endVisit(chat.id);
-    if (!stayed) unawaited(_finder.forgetKept(chat.id));
+    _show(context, chat);
   }
 
   /// A message this device keeps: its chat opens.

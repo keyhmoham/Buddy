@@ -10,10 +10,9 @@ mixin _ChatPageHeader on _ChatPageBase {
     if (!chat.direct || chat.saved || chat.isTooti || peer == null) return null;
     if (peer.isAgent) {
       if (peer.botId.isEmpty) return null;
-      return () =>
-          unawaited(entry.showExploreEntity(context, section: 'Agents', title: peer.displayName, id: peer.botId));
+      return () => unawaited(AppRoutes.current.open(context, AppPaths.agent(peer.botId), known: peer.displayName));
     }
-    return () => unawaited(entry.showAccountProfile(context, accountId: peer.id, handle: peer.handle));
+    return () => unawaited(AppRoutes.current.open(context, AppPaths.person(peer.id), known: peer.handle));
   }
 
   /// The arrow (or the cross of a floating panel) at the bar's start.

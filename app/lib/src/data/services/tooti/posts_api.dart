@@ -5,6 +5,9 @@ import 'tooti_api.dart';
 
 /// Posts and their comments.
 mixin PostsApi on TootiApi {
+  Future<SocialPost> fetchPost(String id) async =>
+      _seen((await client.call('posts', 'post_get', body: {'post': id})).body as Map<String, dynamic>);
+
   Future<List<SocialPost>> fetchFeed({bool following = false, String? spaceId, int limit = 30, int offset = 0}) async {
     final resp = await client.call(
       'posts',
@@ -17,12 +20,14 @@ mixin PostsApi on TootiApi {
       },
     );
     final list = (resp.body as Map?)?['posts'] as List? ?? [];
-    final me = session?.accountId ?? '';
-    return list.whereType<Map<String, dynamic>>().map((j) {
-      final p = SocialPost.fromJson(j);
-      final liked = p.likedByMe || _likedBy(j['liked_by']).contains(me);
-      return p.withLike(likes: p.likes, likedByMe: liked);
-    }).toList();
+    return [for (final j in list.whereType<Map<String, dynamic>>()) _seen(j)];
+  }
+
+  /// A post as this person sees it.
+  SocialPost _seen(Map<String, dynamic> json) {
+    final p = SocialPost.fromJson(json);
+    final liked = p.likedByMe || _likedBy(json['liked_by']).contains(session?.accountId ?? '');
+    return p.withLike(likes: p.likes, likedByMe: liked);
   }
 
   /// Decode the JSON-encoded `liked_by` column. The backend stores it as a

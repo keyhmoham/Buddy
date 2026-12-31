@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:tooti/src/app/router.dart';
 import 'package:tooti/src/core/utils/merge_feeds.dart';
 import 'package:tooti/src/data/repositories/messenger_repository.dart';
 import 'package:tooti/src/domain/models/chat_summary.dart';
@@ -35,6 +34,7 @@ import 'package:tooti/src/features/messengers/presentation/stories/stories_row.d
 import 'package:tooti/src/features/messengers/presentation/stories/story_viewer.dart';
 import 'package:tooti/src/shared/navigation/app_routes.dart';
 
+import '../../support/pages_alone.dart';
 import '../../support/test_app.dart';
 import '../explore/fake_finder.dart';
 import 'fakes.dart' show chatOf;
@@ -101,12 +101,12 @@ Found told(String id, int ts) => Found(
 );
 
 /// Remembers which chats were opened.
-class _Routes extends AppRouter {
+class _Routes extends PagesAlone {
   const _Routes(this.opened);
   final List<String> opened;
 
   @override
-  Future<void> openChat(BuildContext context, ChatSummary chat) async => opened.add(chat.roomId);
+  void openChat(BuildContext context, ChatSummary chat) => opened.add(chat.roomId);
 }
 
 void main() {
@@ -293,7 +293,7 @@ void main() {
         expect(find.byKey(const ValueKey('told:b')), findsOneWidget);
         final opened = <String>[];
         AppRoutes.current = _Routes(opened);
-        addTearDown(() => AppRoutes.current = const AppRouter());
+        addTearDown(() => AppRoutes.current = const PagesAlone());
         await t.tap(find.byKey(const ValueKey('story-owner')));
         await settle(t);
         expect(find.byType(StoryViewer), findsNothing);

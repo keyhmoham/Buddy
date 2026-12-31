@@ -10,7 +10,6 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_text_field.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/panel_header.dart';
@@ -23,11 +22,8 @@ import '../../../domain/models/room_message.dart';
 import '../../../shared/widgets/avatar.dart';
 import 'requests.dart';
 
-/// Opens the questions people and agents asked the caller and are waiting on
-/// (the message namespace's asks), to answer them one by one.
-Future<void> showRequestsPanel(BuildContext context) =>
-    showFloatingPanel(context, const RequestsPanel(), maxWidth: 720);
-
+/// The questions people and agents asked the caller and are waiting on (the
+/// message namespace's asks), to answer them one by one.
 class RequestsPanel extends ConsumerWidget {
   const RequestsPanel({super.key});
 

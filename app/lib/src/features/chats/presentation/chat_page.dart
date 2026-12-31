@@ -11,13 +11,10 @@ import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/deferred_loader.dart';
 import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
-import '../../../data/repositories/my_places.dart';
-import '../../../design/customization/props/color_props.dart';
 import '../../../design/layout/app_layout.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/layout/feature_visibility.dart';
 import '../../../design/layout/split_pane.dart';
-import '../../../design/theme/place_accent.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
@@ -29,6 +26,7 @@ import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../shared/library_presence.dart';
+import '../../../shared/navigation/app_paths.dart';
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/pet/decillion_look.dart';
 import '../../../shared/pet/pet.dart';
@@ -43,13 +41,11 @@ import '../../desk/data/desk_api.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../desk_host/presentation/deferred_desk_panel.dart';
 import '../../gadgets/presentation/gadgets_overlay.dart';
-import '../../messengers/presentation/bridged_chat_view.dart';
 import '../../tools/presentation/connect/add_app.dart';
 import '../../tools/presentation/connect/mcp_connect_form.dart';
 import '../../voice/live/live_voice_backend.dart';
 import '../../voice/live/live_voice_controller.dart';
 import '../../voice/live/live_voice_model.dart';
-import '../../workspace/presentation/workspace_entry.dart' as entry;
 import '../../workspace/presentation/workspace_library.dart';
 import '../../workspace/presentation/workspace_library_flyout.dart';
 import 'agent_voice_sheet.dart';
@@ -82,56 +78,6 @@ Future<void> _startCall(
 }) async {
   await _callPage.ensure();
   if (context.mounted) await call_page.startDirectCall(context, peerId: peerId, peerLabel: peerLabel, video: video);
-}
-
-/// The assistant's chat, or null after saying that it could not be opened.
-Future<ChatSummary?> openAssistantChat(BuildContext context) async {
-  try {
-    final app = ProviderScope.containerOf(context, listen: false);
-    if (app.read(assistantChatProvider).hasError) app.invalidate(assistantChatProvider);
-    return await app.read(assistantChatProvider.future);
-  } catch (e) {
-    if (context.mounted) {
-      context.showMessage(context.l10n.couldNotOpenDecillionAssistant3(errorText(e), Brand.shown));
-    }
-    return null;
-  }
-}
-
-/// Opens [chat]: on a wide screen a direct chat (or personal Tooti) is a
-/// full-height sheet stuck to the trailing edge; project rooms and compact
-/// widths keep a full-page push
-/// on the root navigator (so an embedded chats tab never hosts the chat).
-Future<void> showChat(BuildContext context, ChatSummary chat) {
-  final beside = context.getInheritedWidgetOfExactType<ChatBeside>();
-  if (beside != null && (chat.isBridged || chat.direct)) {
-    beside.show(chat);
-    return Future.value();
-  }
-  // A chat on another messenger has its own page, opened the same way.
-  if (chat.isBridged) {
-    final wide = MediaQuery.sizeOf(context).width >= Breakpoints.expanded;
-    final page = PlaceAccent(ColorProps.chat, child: BridgedChatView(chat: chat));
-    if (wide) {
-      return showFloatingPanel(context, page, maxWidth: 720, maxHeight: 860, barrierLabel: context.l10n.closeChat);
-    }
-    return Navigator.of(context, rootNavigator: true).push<void>(MaterialPageRoute<void>(builder: (_) => page));
-  }
-  final wide = MediaQuery.sizeOf(context).width >= Breakpoints.expanded;
-  if (wide && chat.direct) {
-    return showFloatingPanel(
-      context,
-      PlaceAccent(ColorProps.chat, child: ChatPage(chat: chat, asModal: true)),
-      maxWidth: 720,
-      maxHeight: 860,
-      barrierLabel: context.l10n.closeChat,
-    );
-  }
-  return Navigator.of(context, rootNavigator: true).push<void>(
-    MaterialPageRoute<void>(
-      builder: (_) => PlaceAccent(ColorProps.chat, child: ChatPage(chat: chat)),
-    ),
-  );
 }
 
 /// One conversation of the messenger, direct or a project room. Direct chats

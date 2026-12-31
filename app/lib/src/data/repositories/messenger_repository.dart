@@ -34,11 +34,14 @@ abstract interface class ChatSyncPlugins {
 
 /// A chat opened from a search without being in the chat list.
 class Visit {
-  const Visit(this.chat, {this.join});
+  const Visit(this.chat, {this.join, this.onLeft});
   final BridgedChat chat;
 
   /// Joins the chat and answers its id among the person's chats (empty: none yet); null when they are already in it.
   final Future<String> Function()? join;
+
+  /// Told when the chat's page closed and the chat is not one of the person's.
+  final VoidCallback? onLeft;
 }
 
 /// The person's chats on other networks.

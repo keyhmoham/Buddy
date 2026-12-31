@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tooti/src/domain/models/messenger.dart';
 import 'package:tooti/src/domain/models/messenger_group.dart';
 import 'package:tooti/src/domain/models/messenger_login.dart';
 import 'package:tooti/src/features/chats/presentation/new_chat_page.dart';
-import 'package:tooti/src/features/feed/presentation/search_feed_screen.dart';
 import 'package:tooti/src/features/messengers/presentation/groups/new_group_page.dart';
 
 import '../../support/find_parts.dart';
@@ -43,11 +43,11 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final deps = fakeDeps(messenger: api());
-    // These flows start in the Chats tab; the home opens on the Assistant.
-    await tester.pumpWidget(
-      deps.wrap(themedHost(themePacks.first, false, const SearchFeedScreen(initialMobileTab: HomeMobileTab.chats))),
-    );
+    SharedPreferences.setMockInitialValues({});
+    final deps = fakeDeps(messenger: api())..signIn();
+    // A phone opens on the Chats tab.
+    await tester.pumpWidget(deps.app);
+    await tester.pumpAndSettle();
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }

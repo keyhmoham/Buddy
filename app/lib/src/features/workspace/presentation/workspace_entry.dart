@@ -5,89 +5,53 @@ import '../../../domain/models/post.dart';
 import '../../../shared/navigation/deferred_destination.dart';
 import 'workspace_screen.dart' deferred as workspace;
 
-/// The way into the workspace library from the feed and the shell: the
-/// workspace desk, its tools and Elpian stack stay off the initial bundle
-/// until someone opens a space, Explore or a profile. Every entry goes
-/// through one loader, so after the first the library opens at once.
+/// The way into the workspace library: the workspace desk, its tools and
+/// Elpian stack stay off the initial bundle until someone opens a space, a
+/// search, a post or a profile. Every page goes through one loader, so after
+/// the first the library opens at once.
 final _workspace = DeferredLoader(() => workspace.loadLibrary());
 
 /// Loads the workspace library (instant once loaded).
 Future<void> loadWorkspace() async => _workspace.ensure();
 
-/// Explore from the feed: a search across Tooti with no space scope.
-Future<void> showExplore(BuildContext context, {String query = '', ValueChanged<String>? onOpenSpace}) async {
-  await _workspace.ensure();
-  if (!context.mounted) return;
-  return workspace.showExplore(context, query: query, onOpenSpace: onOpenSpace);
-}
-
-/// Opens a profile (person, agent, app, space) found by an inline search.
-Future<void> showExploreEntity(
-  BuildContext context, {
-  required String section,
-  required String title,
-  String id = '',
-}) async {
-  await _workspace.ensure();
-  if (!context.mounted) return;
-  return workspace.showExploreEntity(context, section: section, title: title, id: id);
-}
-
-/// Opens a post found by an inline search.
-Future<void> showExplorePost(BuildContext context, SocialPost post) async {
-  await _workspace.ensure();
-  if (!context.mounted) return;
-  return workspace.showExplorePost(context, post);
-}
-
-/// A person's profile, wherever a post names them.
-Future<void> showAccountProfile(BuildContext context, {required String accountId, String handle = ''}) async {
-  await _workspace.ensure();
-  if (!context.mounted) return;
-  await workspace.showAccountProfile(context, accountId: accountId, handle: handle);
-}
-
-/// The workspace desk for [initialWorkspace]. Call [loadWorkspace] first.
-Widget workspaceScreen({
-  Key? key,
-  required String initialWorkspace,
-  String? initialSpaceId,
-  String? initialRoom,
-  String? initialRoomId,
-  VoidCallback? onBackToFeed,
-  ValueChanged<String>? onWorkspaceChanged,
-  bool desktopShell = false,
-}) => workspace.WorkspaceScreen(
-  key: key,
-  initialWorkspace: initialWorkspace,
-  initialSpaceId: initialSpaceId,
-  initialRoom: initialRoom,
-  initialRoomId: initialRoomId,
-  onBackToFeed: onBackToFeed,
-  onWorkspaceChanged: onWorkspaceChanged,
-  desktopShell: desktopShell,
+/// The search over Tooti, or over the space [spaceId].
+Widget searchPage({String query = '', String spaceId = '', String name = ''}) => DeferredDestination(
+  loader: _workspace,
+  builder: (_) => workspace.SearchPage(query: query, spaceId: spaceId, name: name),
 );
 
-/// The workspace, shown once its library has loaded.
-Widget deferredWorkspaceScreen({
+/// The profile of a person, an agent, an app, a space or a room; [section]
+/// says which (see `entityProfile`).
+Widget profilePage({required String section, String id = '', String title = '', String spaceId = ''}) =>
+    DeferredDestination(
+      loader: _workspace,
+      builder: (_) => workspace.entityProfile(section: section, id: id, title: title, spaceId: spaceId),
+    );
+
+/// The post [id], which is [known] where it was just on the screen.
+Widget postPage(String id, {SocialPost? known}) => DeferredDestination(
+  loader: _workspace,
+  builder: (_) => workspace.PostPage(id: id, known: known),
+);
+
+/// The space [spaceId] with its room [roomId] open, "" for its feed.
+Widget spacePage({
   Key? key,
-  required String initialWorkspace,
-  String? initialSpaceId,
-  String? initialRoom,
-  String? initialRoomId,
-  VoidCallback? onBackToFeed,
-  ValueChanged<String>? onWorkspaceChanged,
+  required String spaceId,
+  String name = '',
+  String roomId = '',
+  ValueChanged<String>? onRoom,
+  VoidCallback? onLeave,
   bool desktopShell = false,
 }) => DeferredDestination(
   key: key,
   loader: _workspace,
-  builder: (_) => workspaceScreen(
-    initialWorkspace: initialWorkspace,
-    initialSpaceId: initialSpaceId,
-    initialRoom: initialRoom,
-    initialRoomId: initialRoomId,
-    onBackToFeed: onBackToFeed,
-    onWorkspaceChanged: onWorkspaceChanged,
+  builder: (_) => workspace.WorkspaceScreen(
+    spaceId: spaceId,
+    name: name,
+    roomId: roomId,
+    onRoom: onRoom,
+    onLeave: onLeave,
     desktopShell: desktopShell,
   ),
 );

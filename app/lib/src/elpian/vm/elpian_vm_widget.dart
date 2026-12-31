@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../../core/network/node_config.dart';
 import '../core/elpian_engine.dart';
 import '../core/event_system.dart';
 import 'elpian_vm.dart';
@@ -294,7 +295,8 @@ class _ElpianVmWidgetState extends State<ElpianVmWidget>
     final orientation = logicalSize.width >= logicalSize.height
         ? 'landscape'
         : 'portrait';
-    final uri = Uri.base;
+    // Which page of Tooti is open is not told to a program.
+    final uri = appBase;
 
     return <String, dynamic>{
       'machineId': widget.machineId,

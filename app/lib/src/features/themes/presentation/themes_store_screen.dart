@@ -22,8 +22,9 @@ import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/bot.dart';
+import '../../../shared/navigation/app_paths.dart';
+import '../../../shared/navigation/app_routes.dart';
 import '../data/published_themes.dart';
-import 'studio/theme_studio_screen.dart';
 
 /// Discover / apply installable theme packs (builtins + marketplace).
 class ThemesStoreScreen extends ConsumerStatefulWidget {
@@ -54,7 +55,7 @@ class _ThemesStoreScreenState extends ConsumerState<ThemesStoreScreen> {
   }
 
   Future<void> _openStudio() async {
-    await showThemeStudio(context);
+    await AppRoutes.current.open(context, AppPaths.themeStudio);
     if (mounted) await _load();
   }
 

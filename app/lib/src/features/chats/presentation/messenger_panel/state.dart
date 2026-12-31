@@ -62,7 +62,7 @@ abstract class _ChatListBase extends ConsumerState<_ChatList> {
   ChatsNotifier get _does => ref.read(chatsProvider.notifier);
   String get _me => ref.read(accountIdProvider);
 
-  Future<void> _open(ChatSummary chat);
+  void _open(ChatSummary chat);
   void _toggleSpace(String spaceId);
   Future<void> _chatMenu(ChatSummary chat, {Offset? at, BuildContext? anchor});
   Derived get _d;

@@ -21,6 +21,7 @@ import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../shared/console/console_frame.dart';
 import '../../../shared/console/console_text.dart';
+import '../../../shared/navigation/app_paths.dart';
 import '../data/developer_reads.dart';
 import 'developer_computers.dart';
 import 'developer_keys.dart';
@@ -34,7 +35,13 @@ import 'developer_workflows.dart';
 /// storage and a playground. It talks to the `developer` namespace signed in
 /// as the person; the API itself is called with the keys made here.
 class DeveloperConsole extends ConsumerStatefulWidget {
-  const DeveloperConsole({super.key});
+  const DeveloperConsole({super.key, this.page = '', this.onPage});
+
+  /// The page it shows by its name in the address; the first without one.
+  final String page;
+
+  /// The person went to another page.
+  final ValueChanged<String>? onPage;
 
   @override
   ConsumerState<DeveloperConsole> createState() => _DeveloperConsoleState();
@@ -84,14 +91,37 @@ class _DeveloperConsoleState extends ConsumerState<DeveloperConsole> {
   ];
 
   String _picked = 'personal';
-  int _section = 0;
-  int _page = 0;
+  late int _section, _page;
+
+  @override
+  void initState() {
+    super.initState();
+    _show(_named(widget.page));
+  }
+
+  void _show((int, int) at) {
+    _section = at.$1;
+    _page = at.$2;
+  }
+
+  /// The section and the page in it that an address names.
+  static (int, int) _named(String name) =>
+      [
+        for (final (s, section) in _sections.indexed)
+          for (final (p, page) in section.pages.indexed)
+            if (AppPaths.slug(page.label) == name) (s, p),
+      ].firstOrNull ??
+      (0, 0);
+
+  @override
+  void didUpdateWidget(DeveloperConsole old) {
+    super.didUpdateWidget(old);
+    if (widget.page != old.page) _show(_named(widget.page));
+  }
 
   void _select(int section, int page) {
-    setState(() {
-      _section = section;
-      _page = page;
-    });
+    setState(() => _show((section, page)));
+    widget.onPage?.call(AppPaths.slug(_currentPage.label));
   }
 
   _Page get _currentPage => _sections[_section].pages[_page];

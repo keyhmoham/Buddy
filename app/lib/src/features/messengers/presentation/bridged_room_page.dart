@@ -18,9 +18,7 @@ import '../../../data/repositories/agent_overlay_repository.dart';
 import '../../../data/repositories/messenger_repository.dart';
 import '../../../data/repositories/my_places.dart';
 import '../../../data/services/messenger_api.dart';
-import '../../../design/customization/props/color_props.dart';
 import '../../../design/layout/feature_visibility.dart';
-import '../../../design/theme/place_accent.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
@@ -38,6 +36,8 @@ import '../../../domain/models/messenger_group.dart';
 import '../../../domain/models/messenger_message.dart';
 import '../../../domain/models/room_message.dart';
 import '../../../shared/library_presence.dart';
+import '../../../shared/navigation/app_paths.dart';
+import '../../../shared/navigation/app_routes.dart';
 import '../../conversation/data/chat_helpers.dart';
 import '../../conversation/presentation/widgets/body_framing.dart';
 import '../../conversation/presentation/widgets/room_chat.dart';
@@ -117,26 +117,14 @@ class BridgedRoomPage extends ConsumerStatefulWidget {
 
 class _BridgedRoomPageState extends _BridgedRoomPageBase
     with _BridgedRoomPageSending, _BridgedRoomPageAgents, _BridgedRoomPageBots, _BridgedRoomPageLibrary {
-  /// The page of another chat of the same account.
-  Widget _pageOf(String id) => PlaceAccent(
-    ColorProps.chat,
-    child: BridgedRoomPage(
-      repo: widget.repo,
-      api: widget.api,
-      chatId: id,
-      agents: widget.agents,
-      platformName: widget.platformName,
-      plugins: widget.plugins,
-      richHost: widget.richHost,
-      openUrl: widget.openUrl,
-    ),
-  );
+  /// Opens another chat of the same account.
+  void _openChat(BridgedChat chat) => AppRoutes.current.openChat(context, summaryOfBridged(chat));
 
-  /// A thread started under a message is a chat of its own: it opens next to this one.
+  /// A thread started under a message is a chat of its own.
   @override
   void _openThread(String id) {
-    if (!mounted || widget.repo.chat(id) == null) return;
-    unawaited(showPageOrDock<void>(context, (_) => _pageOf(id), width: 720));
+    if (!mounted) return;
+    if (widget.repo.chat(id) case final chat?) _openChat(chat);
   }
 
   @override
@@ -155,8 +143,8 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
       if (!mounted) return;
       if (id.isNotEmpty && id != widget.chatId && widget.repo.chat(id) != null) {
         // The network gave the joined chat another id: the page follows it.
-        await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => _pageOf(id)));
-        return;
+        final joined = summaryOfBridged(widget.repo.chat(id)!);
+        return AppRoutes.current.move(context, AppPaths.chat(joined), known: joined);
       }
     } catch (e) {
       say(errorText(e));
@@ -231,8 +219,10 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
     FeatureVisibility.listenable.removeListener(_redraw);
     widget.repo.removeListener(_changed);
     widget.plugins?.removeListener(_redraw);
-    widget.repo.watch(null);
-    widget.repo.releaseLive();
+    widget.repo
+      ..unwatch(widget.chatId)
+      ..releaseLive()
+      ..endVisit(widget.chatId);
     _agent?.dispose();
     _input.removeListener(_saveDraft);
     _input.dispose();
@@ -259,32 +249,25 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
       userId: userId,
       onMessage: _openDirect,
     );
-    if (r == leftGroup && mounted) Navigator.of(context).pop();
+    if (r == leftGroup && mounted) AppRoutes.current.go(context, AppPaths.chats);
   }
 
   /// Opens the direct chat made from a participant's profile.
   Future<void> _openDirect(String chatId) async {
-    var chat = widget.repo.chat(chatId);
-    if (chat == null) {
-      // A chat with nothing in it yet is not in the network's list: it is read by itself.
-      try {
-        chat = await widget.api.chat(chatId);
-      } on GatewayException catch (e) {
-        say(e.message);
-        return;
-      }
-      if (chat == null) {
-        return say(
-          inLanguage(
-            'The chat was made, but is not here yet. Try again in a moment.',
-            'گفتگو ساخته شد ولی هنوز نرسیده است. کمی بعد دوباره امتحان کنید.',
-          ),
-        );
-      }
-      widget.repo.visit(Visit(chat));
+    final BridgedChat? chat;
+    try {
+      chat = await widget.repo.find(chatId);
+    } on GatewayException catch (e) {
+      return say(e.message);
     }
     if (!mounted) return;
-    await showPageOrDock<void>(context, (_) => _pageOf(chatId), width: 720);
+    if (chat != null) return _openChat(chat);
+    say(
+      inLanguage(
+        'The chat was made, but is not here yet. Try again in a moment.',
+        'گفتگو ساخته شد ولی هنوز نرسیده است. کمی بعد دوباره امتحان کنید.',
+      ),
+    );
   }
 
   Future<void> _chatPref(BridgedChat chat, String what) async {

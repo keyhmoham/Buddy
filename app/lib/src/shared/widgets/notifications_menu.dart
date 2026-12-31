@@ -8,14 +8,11 @@ import '../../core/l10n/l10n.dart';
 import '../../core/l10n/when.dart';
 import '../../core/utils/context_extensions.dart';
 import '../../core/utils/error_text.dart';
-import '../../data/providers.dart';
 import '../../data/repositories/my_places.dart';
 import '../../design/customization/app_style.dart';
-import '../../design/layout/breakpoints.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/widgets/app_sheet.dart';
-import '../../design/widgets/docked_panel.dart';
 import '../../design/widgets/page_metrics.dart';
 import '../../design/widgets/page_parts.dart';
 import '../../design/widgets/panel_empty.dart';
@@ -25,67 +22,67 @@ import '../../design/widgets/sheet_body.dart';
 import '../../design/widgets/skeleton.dart';
 import '../../domain/models/app_notification.dart';
 import '../../domain/models/invitation.dart';
+import '../../domain/models/space.dart';
+import '../navigation/app_paths.dart';
+import '../navigation/app_routes.dart';
 import '../notifications.dart';
 import 'avatar.dart';
 
 /// The way to the notifications from the top of a page, with how many are
 /// unread.
 class NotificationsBell extends ConsumerWidget {
-  const NotificationsBell({super.key, this.onOpenSpace});
-  final ValueChanged<String>? onOpenSpace;
+  const NotificationsBell({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => RoundAction(
     icon: AppIcons.bell,
     tooltip: context.l10n.notifications,
     count: ref.watch(unreadNotificationsProvider),
-    onPressed: () {
-      ref.read(unreadNotificationsProvider.notifier).clear();
-      unawaited(showNotificationsMenu(context, onOpenSpace: onOpenSpace));
-    },
+    onPressed: () => unawaited(AppRoutes.current.open(context, AppPaths.notifications)),
   );
 }
 
-/// Opens the latest notifications. On desktop it is a full-height sheet stuck
-/// to the leading edge; on phones it is a bottom sheet.
-/// Opening it marks them read. The sheet is tabbed: **All** for notifications,
-/// **Invites** for pending project invitations. Tapping a message notification
-/// opens its space through [onOpenSpace] (by name); tapping an invite
-/// notification switches to the Invites tab.
-Future<void> showNotificationsMenu(BuildContext context, {ValueChanged<String>? onOpenSpace}) async {
-  final compact = MediaQuery.sizeOf(context).width < Breakpoints.expanded;
-  final AppNotification? picked;
-  if (compact) {
-    picked = await showAppSheet<AppNotification>(
-      context,
-      Builder(builder: (sheetContext) => _NotificationsBody(onSelect: (n) => Navigator.pop(sheetContext, n))),
-      // Two thirds of the screen, and all of it when pulled up.
-      heightFactor: 2 / 3,
-      fullScreen: false,
-    );
-  } else {
-    picked = await showDockedPanel<AppNotification>(
-      context: context,
-      width: 400,
-      edge: DockedEdge.leading,
-      barrierLabel: context.l10n.closeNotifications,
-      builder: (panelContext) => SafeArea(
-        child: Padding(
-          padding: context.insets(const EdgeInsets.only(top: 20)),
-          child: _NotificationsBody(onSelect: (n) => Navigator.pop(panelContext, n)),
-        ),
-      ),
+/// The latest notifications; opening them marks them read. **All** has every
+/// one, **Invites** the invitations to projects that wait for an answer. A
+/// message leads to its space, an invitation to its tab.
+class NotificationsPage extends ConsumerStatefulWidget {
+  const NotificationsPage({super.key});
+
+  @override
+  ConsumerState<NotificationsPage> createState() => _NotificationsPageState();
+}
+
+class _NotificationsPageState extends ConsumerState<NotificationsPage> {
+  @override
+  void initState() {
+    super.initState();
+    // Not while building: the bell shows the count.
+    unawaited(
+      Future.microtask(() {
+        if (mounted) ref.read(unreadNotificationsProvider.notifier).clear();
+      }),
     );
   }
-  if (picked == null || !context.mounted) return;
-  final open = onOpenSpace;
-  if (open == null || picked.space.isEmpty) return;
-  try {
-    final spaces = await context.read(mySpacesProvider.future);
-    for (final sp in spaces) {
-      if (sp.id == picked.space) return open(sp.name);
-    }
-  } catch (_) {}
+
+  /// Opens the space of [note], when the person is in it.
+  Future<void> _open(AppNotification note) async {
+    if (note.space.isEmpty) return;
+    final spaces = await ref
+        .read(mySpacesProvider.future)
+        .then<List<Workspace>>((s) => s, onError: (_) => const <Workspace>[]);
+    if (!mounted || !spaces.any((s) => s.id == note.space)) return;
+    AppRoutes.current.go(context, AppPaths.space(note.space));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final body = _NotificationsBody(onSelect: (note) => unawaited(_open(note)));
+    return AppSheetScope.inBottomSheetOf(context)
+        ? body
+        : SafeArea(
+            child: Padding(padding: context.insets(const EdgeInsets.only(top: 20)), child: body),
+          );
+  }
 }
 
 class _NotificationsBody extends ConsumerStatefulWidget {

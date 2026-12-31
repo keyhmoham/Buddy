@@ -8,7 +8,6 @@ import '../core/brand/brand.dart';
 import '../core/l10n/l10n.dart';
 import '../core/platform/browser_chrome.dart';
 import '../core/platform/platform_mode.dart';
-import '../core/utils/deferred_loader.dart';
 import '../data/providers.dart';
 import '../data/repositories/messengers.dart';
 import '../design/customization/theme_changes.dart';
@@ -23,14 +22,7 @@ import '../features/gadgets/presentation/gadgets_overlay.dart';
 import '../features/themes/data/session_theme_sync.dart';
 import '../shared/music/music_mini_bar.dart';
 import '../shared/navigation/app_routes.dart';
-import 'app_shell.dart';
-import 'platform_home.dart' deferred as platform;
-
-/// A platform's own home (its published frontend), loaded on first use.
-final _platformHome = DeferredLoader(() => platform.loadLibrary());
-
-/// Loads a platform client's home.
-Future<void> loadPlatformHome() async => _platformHome.ensure();
+import 'router/app_router.dart';
 
 class TootiApp extends ConsumerStatefulWidget {
   const TootiApp({super.key});
@@ -150,8 +142,8 @@ class _TootiAppState extends ConsumerState<TootiApp> {
       controller: settings,
       child: ThemePackScope(
         controller: themePacks,
-        child: MaterialApp(
-          navigatorKey: appNavigatorKey,
+        child: MaterialApp.router(
+          routerConfig: ref.watch(routerProvider),
           debugShowCheckedModeBanner: false,
           title: PlatformMode.active ? PlatformMode.slug : 'Tooti',
           theme: _themeIn(context, Brightness.light),
@@ -177,56 +169,21 @@ class _TootiAppState extends ConsumerState<TootiApp> {
               child: _LocaleTypography(
                 child: _DesktopSnackBarWidth(
                   child: AuthGate(
-                    child: CallOverlay(
+                    signedIn: (app) => CallOverlay(
                       child: MusicPlayerHost(
-                        child: GadgetsOverlay(navigatorKey: appNavigatorKey, child: child ?? const SizedBox.shrink()),
+                        child: GadgetsOverlay(navigatorKey: appNavigatorKey, child: app),
                       ),
                     ),
+                    child: child ?? const SizedBox.shrink(),
                   ),
                 ),
               ),
             );
           },
-          // A platform's client opens on the platform's frontend.
-          // Deferred so main Tooti builds do not ship PlatformHome's
-          // Elpian host in the initial JS chunk.
-          home: PlatformMode.active ? const _DeferredPlatformHome() : const AppShell(),
         ),
       ),
     ),
   );
-}
-
-class _DeferredPlatformHome extends StatefulWidget {
-  const _DeferredPlatformHome();
-
-  @override
-  State<_DeferredPlatformHome> createState() => _DeferredPlatformHomeState();
-}
-
-class _DeferredPlatformHomeState extends State<_DeferredPlatformHome> {
-  bool _ready = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _ready = _platformHome.isLoaded;
-    if (!_ready) {
-      _platformHome.ensure()?.then((_) {
-        if (mounted) setState(() => _ready = true);
-      }).ignore();
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (!_ready) {
-      return const Scaffold(
-        body: Center(child: SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2))),
-      );
-    }
-    return platform.PlatformHome();
-  }
 }
 
 /// Keeps snackbar toasts a comfortable, fixed width on wide (desktop / web)

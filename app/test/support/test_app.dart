@@ -55,6 +55,8 @@ class TestApp {
   /// Someone is signed in.
   void signIn([Session session = someone]) => (read(sessionProvider.notifier) as _Session).put(session);
 
+  void signOut() => (read(sessionProvider.notifier) as _Session).drop();
+
   static const someone = Session(accountId: 'me', handle: 'test', token: 'x', privateKey: '', publicKey: '');
 
   /// [child] with these providers above it.
@@ -88,6 +90,8 @@ class _ProvidersState extends State<_Providers> {
 }
 
 class _Session extends SessionNotifier {
+  void drop() => state = const SessionState(ready: true);
+
   void put(Session session) {
     state = state.copyWith(session: session);
     refreshRole();

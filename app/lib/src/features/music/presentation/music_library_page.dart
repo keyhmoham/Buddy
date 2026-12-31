@@ -9,7 +9,6 @@ import '../../../core/utils/format_clock.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/docked_panel.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/panel_empty.dart';
@@ -18,10 +17,6 @@ import '../../../shared/music/music_cover.dart';
 import '../../../shared/music/music_player.dart';
 import '../../../shared/music/music_track.dart';
 import '../data/music_library.dart';
-
-/// Opens the person's music.
-Future<void> openMusicLibrary(BuildContext context) =>
-    showPageOrDock<void>(context, (_) => const MusicLibraryPage());
 
 /// All the music the person sent or received, in Decillion and in every messenger, newest first. A tap plays it in
 /// the app's one player, with the rest of this list as its queue.

@@ -33,10 +33,13 @@ enum MarketTab { all, agents, apps }
 /// Agents and apps: what others published, to add to a space. The person's
 /// own are on the You tab; publishing one of them is behind the plus.
 class MarketScreen extends ConsumerStatefulWidget {
-  const MarketScreen({super.key, this.tab = MarketTab.all});
+  const MarketScreen({super.key, this.tab = '', this.onTab});
 
-  /// The tab it opens on.
-  final MarketTab tab;
+  /// The tab it is on, by its name; the first for any other word.
+  final String tab;
+
+  /// The person went to another tab.
+  final ValueChanged<String>? onTab;
 
   @override
   ConsumerState<MarketScreen> createState() => _MarketScreenState();
@@ -49,12 +52,20 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
   static const _few = 5;
   final search = TextEditingController();
   final _scroll = ScrollController();
-  late MarketTab _tab = widget.tab;
+  late MarketTab _tab = _named(widget.tab);
   Timer? _typing;
   String _query = '';
 
   /// The category picked under a tab; null is all of them.
   String? _category;
+
+  static MarketTab _named(String name) => MarketTab.values.asNameMap()[name] ?? MarketTab.all;
+
+  @override
+  void didUpdateWidget(MarketScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.tab != old.tab) _tab = _named(widget.tab);
+  }
 
   @override
   void dispose() {
@@ -118,6 +129,7 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
       _category = null;
     });
     if (_scroll.hasClients) _scroll.jumpTo(0);
+    widget.onTab?.call(tab == MarketTab.all ? '' : tab.name);
   }
 
   Future<void> _publish() async {

@@ -43,6 +43,7 @@ import '../../../../domain/models/room_message.dart';
 import '../../../../domain/models/room_work.dart';
 import '../../../../domain/models/uploaded_file.dart';
 import '../../../../shared/agui/agui.dart';
+import '../../../../shared/navigation/app_paths.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../../../../shared/rich_text/post_editor.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';

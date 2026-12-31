@@ -23,11 +23,11 @@ bool get _inAppWebView =>
         defaultTargetPlatform == TargetPlatform.macOS);
 
 /// Signs in with the provider that serves [email]. Errors are thrown with
-/// the node's message.
-Future<void> signInWithSso(BuildContext context, String email) async {
+/// the node's message. [back] is the page of the app the person goes on to.
+Future<void> signInWithSso(BuildContext context, String email, {String back = '/'}) async {
   final out = await context
       .read(tootiServiceProvider)
-      .invokeAction('enterprise', 'sso_start', body: {'email': email, 'return': '/'}, anonymous: true);
+      .invokeAction('enterprise', 'sso_start', body: {'email': email, 'return': back}, anonymous: true);
   final url = Uri.parse('${out is Map ? out['url'] : ''}');
   if (kIsWeb) {
     await launchUrl(url, webOnlyWindowName: '_self');
@@ -54,9 +54,6 @@ Future<void> completeSso(BuildContext context, Uri uri) async {
   final session = context.read(sessionProvider.notifier);
   await session.adopt(await context.read(tootiServiceProvider).ssoComplete(handoff));
 }
-
-/// On the web, the page the provider sent the person back to.
-bool get returnedFromSso => kIsWeb && Uri.base.path.endsWith('/sso/complete');
 
 class _SsoWebView extends StatefulWidget {
   const _SsoWebView({required this.start});

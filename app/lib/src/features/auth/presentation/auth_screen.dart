@@ -11,11 +11,9 @@ import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../data/services/federated_sign_in.dart';
 import '../../../data/services/session.dart';
-import '../../../design/customization/props/color_props.dart';
 import '../../../design/customization/theme_pack_controller.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/app_settings.dart';
-import '../../../design/theme/place_accent.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
@@ -36,11 +34,15 @@ import 'google_sign_in_button.dart';
 import 'sso_sign_in.dart';
 import 'verify_code_form.dart';
 
-/// Gates the whole app behind authentication. Shows the auth screen until a
-/// session exists, then the main shell.
+/// Holds the app back until it is known who is signed in, and brings their
+/// theme when someone is. Which page they get is the router's to say.
 class AuthGate extends ConsumerStatefulWidget {
-  const AuthGate({super.key, required this.child});
+  const AuthGate({super.key, required this.signedIn, required this.child});
   final Widget child;
+
+  /// Puts around the app what only a person who is signed in has: their calls,
+  /// their music, their gadgets.
+  final Widget Function(Widget app) signedIn;
 
   @override
   ConsumerState<AuthGate> createState() => _AuthGateState();
@@ -48,6 +50,9 @@ class AuthGate extends ConsumerStatefulWidget {
 
 class _AuthGateState extends ConsumerState<AuthGate> {
   String? _themeSyncedFor;
+
+  /// The app moves in and out of [AuthGate.signedIn] as it is.
+  final _app = GlobalKey();
 
   @override
   void initState() {
@@ -88,52 +93,26 @@ class _AuthGateState extends ConsumerState<AuthGate> {
   Widget build(BuildContext context) {
     final (ready, loggedIn) = ref.watch(sessionProvider.select((s) => (s.ready, s.isLoggedIn)));
     if (!ready) return const TootiSplash();
-    return loggedIn ? widget.child : const _SignedOut();
+    final app = KeyedSubtree(key: _app, child: widget.child);
+    return loggedIn ? widget.signedIn(app) : app;
   }
-}
-
-/// The sign-in page with a navigator of its own: it stands in place of the
-/// app's, and what it opens (a forgotten password, the emailed code, a company's
-/// sign-in page) needs one.
-class _SignedOut extends StatefulWidget {
-  const _SignedOut();
-
-  @override
-  State<_SignedOut> createState() => _SignedOutState();
-}
-
-class _SignedOutState extends State<_SignedOut> with WidgetsBindingObserver {
-  final _pages = GlobalKey<NavigatorState>();
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  /// The back button of the phone closes what is open here.
-  @override
-  Future<bool> didPopRoute() async => await _pages.currentState?.maybePop() ?? false;
-
-  @override
-  Widget build(BuildContext context) => PlaceAccent(
-    ColorProps.auth,
-    child: Navigator(
-      key: _pages,
-      onGenerateRoute: (settings) => MaterialPageRoute<void>(settings: settings, builder: (_) => const AuthScreen()),
-    ),
-  );
 }
 
 /// Login / register screen against the Tooti auth namespace.
 class AuthScreen extends ConsumerStatefulWidget {
-  const AuthScreen({super.key});
+  const AuthScreen({super.key, this.creating = false, this.onCreating, this.back = '/', this.returned});
+
+  /// It opens on making an account, not on signing in.
+  final bool creating;
+
+  /// The person turned to the other of the two.
+  final ValueChanged<bool>? onCreating;
+
+  /// Where in the app the person goes from here.
+  final String back;
+
+  /// The address a company's sign-in page sent the person back to.
+  final Uri? returned;
 
   @override
   ConsumerState<AuthScreen> createState() => _AuthScreenState();
@@ -168,9 +147,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
   @override
   void initState() {
     super.initState();
-    tabs = TabController(length: 2, vsync: this)
+    _tab = widget.creating ? 1 : 0;
+    tabs = TabController(length: 2, initialIndex: _tab, vsync: this)
       ..addListener(() {
-        if (tabs.index != _tab && mounted) setState(() => _tab = tabs.index);
+        if (tabs.index == _tab || !mounted) return;
+        setState(() => _tab = tabs.index);
+        if (widget.creating != (_tab == 1)) widget.onCreating?.call(_tab == 1);
       });
     for (final field in [accountController, handleController, emailController, passwordController]) {
       field.addListener(_forgetFailure);
@@ -183,17 +165,31 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
     unawaited(_finishSso());
   }
 
+  @override
+  void didUpdateWidget(AuthScreen old) {
+    super.didUpdateWidget(old);
+    final index = widget.creating ? 1 : 0;
+    if (old.creating != widget.creating && index != tabs.index) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) tabs.index = index;
+      });
+    }
+  }
+
   void _forgetFailure() {
     if (_failed) setState(() => _failed = false);
   }
 
   /// Finishes a sign-in with a company that came back to this page.
   Future<void> _finishSso() async {
-    if (PlatformMode.active || !returnedFromSso) return;
+    final returned = widget.returned;
+    if (PlatformMode.active || returned == null) return;
     try {
-      await completeSso(context, Uri.base);
+      await completeSso(context, returned);
     } catch (e) {
       say(appL10n.singleSignOnFailed(errorText(e)));
+      // What the company said is good for one try.
+      if (mounted) widget.onCreating?.call(false);
     }
   }
 
@@ -201,7 +197,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
     final email = await _askEmail(context.l10n.continueWithSingleSignOn, context.l10n.workEmail);
     if (email == null || !mounted) return;
     try {
-      await signInWithSso(context, email);
+      await signInWithSso(context, email, back: widget.back);
     } catch (e) {
       say(errorText(e));
     }
